@@ -81,6 +81,9 @@ export interface Needs {
 /** How long a camera move takes where motion is allowed, in milliseconds. */
 export const MOVE = 500;
 
+/** How long a trick asked out of sight waits for the canvas to come into view before it lands unplayed, in ms (D-602). */
+export const SHOWN = 1500;
+
 /** The lens: a long one, so the board's proportions read true. */
 export const FOV = 30;
 
@@ -286,9 +289,16 @@ export function stage( needs: Needs ): Renderer & {
 				target: Vector3;
 		  }
 		| undefined;
+	// A trick asked while the canvas is out of sight starts on the first frame drawn once it shows: `start` is null till
+	// then, and `given` lands it where the canvas never shows (D-602).
 	let trick:
-		| { start: number; trick: Trick; done: ( played: boolean ) => void }
+		| {
+				start: number | null;
+				trick: Trick;
+				done: ( played: boolean ) => void;
+		  }
 		| undefined;
+	let given = 0;
 	let queue: Promise< boolean > = Promise.resolve( true );
 	// Where the camera was last sent, and whether the shopper has moved it since.
 	let sentTo: Place = 'reset';
@@ -319,7 +329,9 @@ export function stage( needs: Needs ): Renderer & {
 		}
 		if ( ! visible || view.document.hidden ) {
 			waiting = true;
-			land();
+			if ( null !== ( trick?.start ?? 0 ) ) {
+				land();
+			}
 			return;
 		}
 		if ( 0 === frame ) {
@@ -411,6 +423,10 @@ export function stage( needs: Needs ): Renderer & {
 			}
 		}
 		if ( trick ) {
+			if ( null === trick.start ) {
+				trick.start = now;
+				view.clearTimeout( given );
+			}
 			const t = Math.min(
 				( now - trick.start ) / trick.trick.duration,
 				1
@@ -442,6 +458,7 @@ export function stage( needs: Needs ): Renderer & {
 			return;
 		}
 		rest();
+		view.clearTimeout( given );
 		const { done } = trick;
 		trick = undefined;
 		controls.enabled = true;
@@ -578,6 +595,20 @@ export function stage( needs: Needs ): Renderer & {
 		}
 	};
 
+	/**
+	 * A trick asked from a button the canvas is out of sight of, as on a phone where the buttons run below the
+	 * screen's height: the canvas brought into view, since a trick is over once played. A turn or a zoom stays where
+	 * it left the board, so it waits to be seen and the pressed button stays in view (D-602).
+	 */
+	const bring = (): void => {
+		if ( ! visible ) {
+			canvas.scrollIntoView?.( {
+				block: 'nearest',
+				behavior: reduced() ? 'instant' : 'smooth',
+			} );
+		}
+	};
+
 	const lost = ( event: Event ): void => {
 		event.preventDefault();
 		fail( event );
@@ -585,8 +616,8 @@ export function stage( needs: Needs ): Renderer & {
 
 	const shows = (): void => {
 		if ( ! visible || view.document.hidden ) {
-			// A trick landed out of sight is drawn at rest once the canvas shows again.
-			if ( trick ) {
+			// A trick landed out of sight is drawn at rest once the canvas shows again; one still waiting to be seen waits.
+			if ( trick && null !== trick.start ) {
 				land();
 				waiting = true;
 			}
@@ -687,6 +718,7 @@ export function stage( needs: Needs ): Renderer & {
 			view.clearTimeout( lighting );
 		}
 		frame = 0;
+		view.clearTimeout( given );
 		trick?.done( false );
 		trick = undefined;
 		seen?.disconnect();
@@ -790,13 +822,21 @@ export function stage( needs: Needs ): Renderer & {
 							done( false );
 							return;
 						}
+						// The shopper's drag waits for the board to land, as a camera button does.
+						controls.enabled = false;
+						if ( ! visible ) {
+							// Out of sight, as a phone's buttons can leave it: brought into view, and played once it shows.
+							trick = { start: null, trick: played, done };
+							given = view.setTimeout( land, SHOWN );
+							waiting = true;
+							bring();
+							return;
+						}
 						trick = {
 							start: view.performance.now(),
 							trick: played,
 							done,
 						};
-						// The shopper's drag waits for the board to land, as a camera button does.
-						controls.enabled = false;
 						invalidate();
 					} )
 			);

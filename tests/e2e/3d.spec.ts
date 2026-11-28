@@ -1203,6 +1203,12 @@ test.describe( '3D view (milestone 14)', () => {
 		await page.keyboard.press( 'Enter' );
 		await expect( ollie ).toHaveAttribute( 'aria-disabled', 'true' );
 		await expect( ollie ).toBeFocused();
+		// CI's webkit-phone (D-602): on a phone the press left the canvas out of sight, and the trick landed unseen.
+		await expect(
+			page.locator( '.cbuild-3d__canvas' ),
+			'the board in view as it plays'
+		).toBeInViewport();
+		await expect( ollie, 'the button pressed too' ).toBeInViewport();
 		// While it plays, the meets-WCAG check reads the buttons disabled.
 		await axe( page, 'the 3D view, a trick playing', '.cbuild-3d' );
 		await expect( ollie ).toHaveAttribute( 'aria-disabled', 'false', {

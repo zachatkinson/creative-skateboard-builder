@@ -1551,6 +1551,70 @@ describe( 'play', () => {
 		expect( camera().y ).toBeLessThan( 1000 );
 	} );
 
+	// CI's webkit-phone (D-602): with the turn and zoom row, a trick's button could sit where the canvas is out of
+	// sight, and a trick asked there landed at once, unseen.
+	it( 'brings the canvas into view for a trick asked off the screen, and plays it once it shows', async () => {
+		const { shown, renderer, board } = open();
+		const scrolled = vi.fn();
+		renderer.domElement.scrollIntoView = scrolled;
+		shown.show( scene(), false );
+		frame();
+		seen!( [ { isIntersecting: false } ] );
+		const played = shown.play( trick().trick );
+		await Promise.resolve();
+		await Promise.resolve();
+		expect( scrolled ).toHaveBeenCalledWith( {
+			block: 'nearest',
+			behavior: 'smooth',
+		} );
+		expect( shown.probe().playing ).toBe( true );
+		vi.advanceTimersByTime( 400 );
+		seen!( [ { isIntersecting: true } ] );
+		frame();
+		vi.advanceTimersByTime( 450 );
+		frame();
+		expect(
+			board().position.z,
+			'from its start, once seen'
+		).toBeGreaterThan( 0 );
+		expect( board().position.z ).toBeLessThan( 100 );
+		vi.advanceTimersByTime( 900 );
+		frame();
+		await expect( played ).resolves.toBe( true );
+	} );
+
+	it( 'lands a trick asked off the screen that never comes into view', async () => {
+		const { shown, renderer, board } = open();
+		renderer.domElement.scrollIntoView = vi.fn();
+		shown.show( scene(), false );
+		frame();
+		seen!( [ { isIntersecting: false } ] );
+		const played = shown.play( trick().trick );
+		await Promise.resolve();
+		await Promise.resolve();
+		vi.advanceTimersByTime( 2000 );
+		await expect( played ).resolves.toBe( true );
+		expect( shown.probe().playing ).toBe( false );
+		expect( board().position.toArray() ).toEqual( [ 0, 0, 0 ] );
+	} );
+
+	it( 'leaves the page where it is for a turn or zoom off the screen, which waits to be seen', () => {
+		const { shown, renderer, frames } = open();
+		const scrolled = vi.fn();
+		renderer.domElement.scrollIntoView = scrolled;
+		shown.show( scene(), false );
+		frame();
+		seen!( [ { isIntersecting: false } ] );
+		const drawn = frames();
+		shown.nudge( 'in' );
+		frame();
+		expect( scrolled ).not.toHaveBeenCalled();
+		expect( frames() ).toBe( drawn );
+		seen!( [ { isIntersecting: true } ] );
+		frame();
+		expect( frames() ).toBe( drawn + 1 );
+	} );
+
 	it( 'lands a trick at rest once the canvas leaves the screen, and draws no more', async () => {
 		const { shown, frames, board } = open();
 		shown.show( scene(), false );

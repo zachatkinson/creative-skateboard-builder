@@ -175,6 +175,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-599 · Add to cart is worded through cbuild_kit_text's add_to_cart, and Save changes is not](#d-599--add-to-cart-is-worded-through-cbuild_kit_texts-add_to_cart-and-save-changes-is-not--2026-11-28)
 - [D-600 · cbuild_email_picture leaves the build's picture out of an order email](#d-600--cbuild_email_picture-leaves-the-builds-picture-out-of-an-order-email--2026-11-28)
 - [D-601 · --cbuild-maple colours the deck's maple, flat and in 3D](#d-601----cbuild-maple-colours-the-decks-maple-flat-and-in-3d--2026-11-28)
+- [D-602 · On a phone a trick brings the board into view, and the tricks sit next to the places](#d-602--on-a-phone-a-trick-brings-the-board-into-view-and-the-tricks-sit-next-to-the-places--2026-11-28)
 
 ### Kits and their settings
 
@@ -8694,3 +8695,19 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 - The deck's top back to `COLOURS.maple`: "expected 'dcbf8f' to be '102030'".
 - `colour()` without its second ground: "expected '#000000' to be undefined".
 - The flat rule back to `#dcbf8f`: "the flat board's top", Expected "rgb(10, 20, 30)", Received "rgb(220, 191, 143)".
+
+### D-602 · On a phone a trick brings the board into view, and the tricks sit next to the places · 2026-11-28
+
+**Context.** CI run 46191127663 on cb76cdc failed one test of 739 in "Browser (newest)": on webkit-phone, "a trick is played from the keyboard" pressed Ollie and the button never said it was disabled. Here it failed every time on webkit-phone, and passed at the commit before F49 (dabca74^). F49's turn and zoom row (D-589) made the view's controls taller than a phone's screen. On a 390 by 664 phone, with Ollie in the middle of the screen, the canvas was out of sight, its bottom edge 44 px above the top. A trick asked there landed at once, since the stage lands a trick it can't see (M14). The press did nothing a shopper could see. The canvas, the hint, the places, the turn and zoom row and the tricks were 632 px from top to bottom, and the phone leaves 543 px above the builder's bar.
+
+**Decision.**
+
+- **A trick asked while the canvas is out of sight** brings it into view (`scrollIntoView`, `block: 'nearest'`, smooth, or instant with reduced motion, though a trick is offered then only by a test) and starts on the first frame drawn once it shows, so it is seen whole. If the canvas never shows within 1.5 seconds, the trick lands unplayed, as before. A trick under way that leaves the screen still lands.
+- **A turn or a zoom off the screen** leaves the page where it is. It stays where it left the board, so it is seen once the shopper scrolls back, and scrolling for it could put the pressed button under the bar.
+- **The tricks sit next to the places,** before the turn and zoom row, so the canvas and the trick buttons fit a phone's screen together. The turn and zoom buttons' order among themselves is unchanged. The 3D screenshots don't change, since they show the canvas alone.
+
+**Tests.**
+
+- **Vitest:** "brings the canvas into view for a trick asked off the screen, and plays it once it shows"; "lands a trick asked off the screen that never comes into view"; "leaves the page where it is for a turn or zoom off the screen, which waits to be seen".
+- **Browser:** "a trick is played from the keyboard" now also asks that the canvas and the pressed button are in the viewport as it plays. It passes on webkit-phone, chromium-phone and webkit-desktop, twice each, and the 3D file passes whole on both phones (84).
+- **Red runs:** CI's "Expected: \"true\" Received: \"false\"" at `3d.spec.ts:1203`, reproduced here; and, with the out-of-sight branch taken out, "expected \"vi.fn()\" to be called with arguments: [ { block: 'nearest', …(1) } ]".
