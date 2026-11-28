@@ -8895,82 +8895,109 @@ test.describe( 'Saved builds', () => {
 			) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
 		);
 	for ( const theme of [ 'twentytwentyfive', 'storefront', 'kadence' ] ) {
-		test( `My builds stays in its column beside the theme's sidebar at a tablet's width, on ${ theme }`, async ( {
-			page,
-			context,
-			baseURL,
-		} ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
-			await page.setViewportSize( { width: 768, height: 1024 } );
-			await customer( page );
-			clearColumn();
-			const picks = {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-54' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1-25' ),
-				grip: id( 'builder-test-grip' ),
-			};
-			// Two builds, so each row has its Compare box too: the row at its widest.
-			runPhp(
-				`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
-					columnNames
-				) }', true ) as $n ) { if ( 'saved' !== $s->save( $u->ID, ${
-					fixture().kit
-				}, json_decode( '${ JSON.stringify(
-					picks
-				) }', true ), true, $n )['code'] ) { throw new RuntimeException( $n ); } }`
-			);
-			try {
-				await page.goto( '/my-account/my-builds/' );
-				const row = page
-					.locator( '.cbuild-my-builds__build' )
-					.filter( { hasText: columnNames[ 1 ]! } );
-				await expect( row ).toHaveCount( 1 );
-				const placed = await row.evaluate( ( shown ) => {
-					const column = shown
-						.closest( '.woocommerce-MyAccount-content' )!
-						.getBoundingClientRect();
-					return Array.from(
-						shown.querySelectorAll< HTMLElement >(
-							'a, button, input:not([type=hidden])'
-						)
-					).map( ( control ) => {
-						control.scrollIntoView( { block: 'center' } );
-						const box = control.getBoundingClientRect();
-						const hit = document.elementFromPoint(
-							box.left + box.width / 2,
-							box.top + box.height / 2
-						);
-						return {
-							control:
-								control.getAttribute( 'aria-label' ) ??
-								control.textContent?.trim(),
-							inColumn:
-								box.left >= Math.floor( column.left ) &&
-								box.right <= Math.ceil( column.right ),
-							pressed: null !== hit && control.contains( hit ),
-						};
-					} );
-				} );
-				expect( placed.length ).toBeGreaterThanOrEqual( 5 );
-				for ( const { control, inColumn, pressed } of placed ) {
-					expect(
-						{ control, inColumn, pressed },
-						'in the column, and its own press'
-					).toEqual( { control, inColumn: true, pressed: true } );
-				}
-			} finally {
+		for ( const width of [ 768, 1024 ] ) {
+			test( `My builds stays in its column beside the theme's sidebar at ${ width } px, on ${ theme }`, async ( {
+				page,
+				context,
+				baseURL,
+			} ) => {
+				await context.addCookies( [
+					{
+						name: 'cbuild_e2e_theme',
+						value: theme,
+						url: baseURL || SITE,
+					},
+				] );
+				await page.setViewportSize( { width, height: 1024 } );
+				await customer( page );
 				clearColumn();
-			}
-		} );
+				const picks = {
+					deck: id( 'builder-test-deck-8-0' ),
+					trucks: id( 'builder-test-trucks-139' ),
+					wheels: id( 'builder-test-wheels-54' ),
+					bearings: id( 'builder-test-bearings' ),
+					hardware: id( 'builder-test-bolts-1-25' ),
+					grip: id( 'builder-test-grip' ),
+				};
+				// Two builds, so each row has its Compare box too: the row at its widest.
+				runPhp(
+					`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
+						columnNames
+					) }', true ) as $n ) { if ( 'saved' !== $s->save( $u->ID, ${
+						fixture().kit
+					}, json_decode( '${ JSON.stringify(
+						picks
+					) }', true ), true, $n )['code'] ) { throw new RuntimeException( $n ); } }`
+				);
+				try {
+					await page.goto( '/my-account/my-builds/' );
+					const row = page
+						.locator( '.cbuild-my-builds__build' )
+						.filter( { hasText: columnNames[ 1 ]! } );
+					await expect( row ).toHaveCount( 1 );
+					const placed = await row.evaluate( ( shown ) => {
+						const column = shown
+							.closest( '.woocommerce-MyAccount-content' )!
+							.getBoundingClientRect();
+						return Array.from(
+							shown.querySelectorAll< HTMLElement >(
+								'a, button, input:not([type=hidden])'
+							)
+						).map( ( control ) => {
+							control.scrollIntoView( { block: 'center' } );
+							const box = control.getBoundingClientRect();
+							const hit = document.elementFromPoint(
+								box.left + box.width / 2,
+								box.top + box.height / 2
+							);
+							return {
+								control:
+									control.getAttribute( 'aria-label' ) ??
+									control.textContent?.trim(),
+								inColumn:
+									box.left >= Math.floor( column.left ) &&
+									box.right <= Math.ceil( column.right ),
+								pressed:
+									null !== hit && control.contains( hit ),
+							};
+						} );
+					} );
+					// Nothing runs out of the frame, a longer French word included (D-528's 32rem was measured in English).
+					const frame = page.locator( '.cbuild-my-builds__frame' );
+					const spill = await frame.evaluate( ( shown ) => ( {
+						wide: shown.scrollWidth,
+						room: shown.clientWidth,
+						cells: Array.from(
+							shown.querySelectorAll< HTMLElement >( 'th, td' )
+						)
+							.filter(
+								( cell ) =>
+									cell.scrollWidth > cell.clientWidth + 1
+							)
+							.map( ( cell ) =>
+								cell.textContent?.trim().slice( 0, 40 )
+							),
+					} ) );
+					expect(
+						spill.wide,
+						'the table in its frame'
+					).toBeLessThanOrEqual( spill.room + 1 );
+					expect(
+						spill.cells,
+						'no cell’s words past its edge'
+					).toEqual( [] );
+					expect( placed.length ).toBeGreaterThanOrEqual( 5 );
+					for ( const { control, inColumn, pressed } of placed ) {
+						expect(
+							{ control, inColumn, pressed },
+							'in the column, and its own press'
+						).toEqual( { control, inColumn: true, pressed: true } );
+					}
+				} finally {
+					clearColumn();
+				}
+			} );
+		}
 	}
 } );
 

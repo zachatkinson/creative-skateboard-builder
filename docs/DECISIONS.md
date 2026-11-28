@@ -168,6 +168,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-592 · A texture on another host loads as a CORS request, drawn where the host allows it](#d-592--a-texture-on-another-host-loads-as-a-cors-request-drawn-where-the-host-allows-it--2026-11-28)
 - [D-593 · The 3D view compiles its shaders off the main thread where the browser can, and lights the room in an idle moment](#d-593--the-3d-view-compiles-its-shaders-off-the-main-thread-where-the-browser-can-and-lights-the-room-in-an-idle-moment--2026-11-28)
 - [D-594 · The admin kit's list test waits for a row's menu to close before the next press](#d-594--the-admin-kits-list-test-waits-for-a-rows-menu-to-close-before-the-next-press--2026-11-28)
+- [D-595 · My builds in French fits its column at a tablet's width and at 1024 px, and the test says so](#d-595--my-builds-in-french-fits-its-column-at-a-tablets-width-and-at-1024-px-and-the-test-says-so--2026-11-28)
 
 ### Kits and their settings
 
@@ -8613,3 +8614,13 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Decision.** The test's `act()` waits, after each action, until no row's menu is left (no item named Edit, which only the rows' menus hold; WordPress's admin bar has menus of its own). Nothing in the kit changes.
 
 **Tests.** 20 of 20 runs (webkit-phone, webkit-desktop, chromium-desktop and firefox-phone, five each). **Red run:** CI's. A wait on the chosen item's name alone passed at once after Move up, whose re-drawn menu no longer offers it, and the next press then met two menus on every run, 5 of 5, which shows the race.
+
+### D-595 · My builds in French fits its column at a tablet's width and at 1024 px, and the test says so · 2026-11-28
+
+**Context.** Owed since 1.4.0's note to Cowork: My builds' stacked table in French at a tablet's width was unread, and its longer words might need a column wider than D-528's 32rem, which was measured in English.
+
+**Read.** "My builds stays in its column beside the theme's sidebar" ran in French (the fr-ca project) and English, on Twenty Twenty-Five, Storefront and Kadence, at 768 px, where Storefront and Kadence stack the rows, and at 1024 px, where Storefront keeps its four columns in a 531 px column. Every control stayed in the column and took its own press, and no table or cell ran past its edge. 32rem holds in French, so nothing in the plugin changes.
+
+**Decision.** The test runs at both widths, and checks the words as well as the controls: the frame's table is no wider than the frame, and no header or cell's words run past its own edge. It runs in French on the fr-ca project, as the rest of the file does.
+
+**Tests.** 12 of 12 (three themes, two widths, fr-ca and chromium-desktop). **Deliberate break:** the stacking rule's 32rem made 1rem, so Storefront never stacks at 768 px: "the table in its frame", "Expected: <= 388 Received: 456".
