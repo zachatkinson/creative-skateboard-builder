@@ -50,7 +50,11 @@ export interface Drawing {
 export interface Needs {
 	renderer: Drawing;
 	/** A texture at an address, or null where none is loaded; `arrived` is called once it has. */
-	texture: ( url: string, arrived: () => void ) => Texture | null;
+	texture: (
+		url: string,
+		arrived: () => void,
+		under: string
+	) => Texture | null;
 	/** Whether the shopper's device asks for reduced motion, read at each move. */
 	reduced: () => boolean;
 	/** Told once, when the stage fails and has closed itself. */
@@ -228,18 +232,22 @@ export function stage( needs: Needs ): Renderer & {
 	const drawn = new Map< Slot, { from: string; group: Group | null } >();
 	// A texture is drawn once it has arrived; until then, and where it fails, the part's colour shows.
 	const textures: Textures = {
-		load: ( url, use ) => {
+		load: ( url, use, under ) => {
 			if ( ! url || closed ) {
 				return null;
 			}
-			const texture = needs.texture( url, () => {
-				// An image that arrives after the view has closed is put on nothing.
-				if ( closed || ! texture ) {
-					return;
-				}
-				use( texture );
-				invalidate();
-			} );
+			const texture = needs.texture(
+				url,
+				() => {
+					// An image that arrives after the view has closed is put on nothing.
+					if ( closed || ! texture ) {
+						return;
+					}
+					use( texture );
+					invalidate();
+				},
+				under
+			);
 			return texture;
 		},
 	};

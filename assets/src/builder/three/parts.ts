@@ -34,12 +34,14 @@ import type { Scene, Slot } from './scene';
 
 /**
  * What a part asks for its textures: the texture at an address, handed to `use` once its image has arrived, or null
- * where there is none to draw. Where the image fails, `use` is never called.
+ * where there is none to draw. Where the image fails, `use` is never called. The image is drawn over `under`, the
+ * part's colour, so its transparent pixels show the part, not the colour they store (F46, D-588).
  */
 export interface Textures {
 	load: (
 		url: string | null | undefined,
-		use: ( texture: Texture ) => void
+		use: ( texture: Texture ) => void,
+		under: string
 	) => Texture | null;
 }
 
@@ -146,11 +148,15 @@ function textured(
 	roughness: number
 ): MeshStandardMaterial {
 	const made = material( null, colour, roughness );
-	made.userData.texture = textures.load( url, ( arrived ) => {
-		made.map = arrived;
-		made.color.set( '#ffffff' );
-		made.needsUpdate = true;
-	} );
+	made.userData.texture = textures.load(
+		url,
+		( arrived ) => {
+			made.map = arrived;
+			made.color.set( '#ffffff' );
+			made.needsUpdate = true;
+		},
+		colour
+	);
 	return made;
 }
 

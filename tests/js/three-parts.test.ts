@@ -166,11 +166,13 @@ describe( 'deck', () => {
 		const [ top, bottom ] = meshes( deck( textured, { load } ) );
 		expect( load ).toHaveBeenCalledWith(
 			'/top.png',
-			expect.any( Function )
+			expect.any( Function ),
+			COLOURS.maple
 		);
 		expect( load ).toHaveBeenCalledWith(
 			'/bottom.png',
-			expect.any( Function )
+			expect.any( Function ),
+			COLOURS.maple
 		);
 		for ( const use of arrive ) {
 			use( new Texture() );
@@ -185,7 +187,8 @@ describe( 'deck', () => {
 		deck( gripped, { load } );
 		expect( load ).toHaveBeenCalledWith(
 			'/grip.png',
-			expect.any( Function )
+			expect.any( Function ),
+			COLOURS.grip
 		);
 	} );
 
@@ -389,7 +392,8 @@ describe( 'wheels', () => {
 		const [ one ] = meshes( wheels( plain, { load } ) );
 		expect( load ).toHaveBeenCalledWith(
 			'/wheel.png',
-			expect.any( Function )
+			expect.any( Function ),
+			COLOURS.wheel
 		);
 		expect( look( one ).map ).toBeInstanceOf( Texture );
 	} );
@@ -431,11 +435,13 @@ describe( 'wheels with a face', () => {
 		expect( look( rest ).color.getHexString() ).toBe( 'c81e28' );
 		expect( load ).toHaveBeenCalledWith(
 			'/wheel-768x768.jpg',
-			expect.any( Function )
+			expect.any( Function ),
+			'#c81e28'
 		);
 		expect( load ).not.toHaveBeenCalledWith(
 			'/wheel-layer.png',
-			expect.any( Function )
+			expect.any( Function ),
+			expect.anything()
 		);
 		// One shape for the four, each half's.
 		expect( meshes( four[ 3 ]! )[ 0 ]!.geometry ).toBe( outer!.geometry );

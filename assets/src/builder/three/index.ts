@@ -6,12 +6,12 @@
  * A browser without WebGL 2 throws from here, and the store goes back to the 2D board.
  */
 import {
+	ImageLoader,
 	NeutralToneMapping,
 	PMREMGenerator,
 	SRGBColorSpace,
-	TextureLoader,
+	Texture,
 	WebGLRenderer,
-	type Texture,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Renderer } from '../picture';
@@ -67,7 +67,7 @@ export function open( opening: Opening ): Renderer {
 	renderer.outputColorSpace = SRGBColorSpace;
 	// Khronos's neutral tone mapping keeps a graphic's colours as they are, where a filmic one would shift them.
 	renderer.toneMapping = NeutralToneMapping;
-	const loader = new TextureLoader();
+	const loader = new ImageLoader();
 	const page = view.location.href;
 	const shown = stage( {
 		renderer: renderer as unknown as Drawing,
@@ -75,14 +75,30 @@ export function open( opening: Opening ): Renderer {
 		failed: opening.failed,
 		memory: ( view.navigator as Navigator & { deviceMemory?: number } )
 			.deviceMemory,
-		texture( url, arrived ) {
+		texture( url, arrived, under ) {
 			if ( ! own( url, page ) ) {
 				return null;
 			}
-			// Only an image that loads is put on its part; one that fails leaves the part in its colour (F1).
-			const texture: Texture = loader.load( url, arrived );
+			// Only an image that loads is put on its part; one that fails leaves the part in its colour (F1). It is
+			// drawn over the part's colour, so its transparent ground shows the part, where a map would draw the
+			// colour those pixels store, near black, as slivers inside the deck's edge (F46, D-588).
+			const texture = new Texture();
 			texture.colorSpace = SRGBColorSpace;
 			texture.anisotropy = 4;
+			loader.load( url, ( image ) => {
+				const sheet = view.document.createElement( 'canvas' );
+				sheet.width = image.naturalWidth || image.width;
+				sheet.height = image.naturalHeight || image.height;
+				const pen = sheet.getContext( '2d' );
+				if ( pen ) {
+					pen.fillStyle = under;
+					pen.fillRect( 0, 0, sheet.width, sheet.height );
+					pen.drawImage( image, 0, 0, sheet.width, sheet.height );
+				}
+				texture.image = pen ? sheet : image;
+				texture.needsUpdate = true;
+				arrived();
+			} );
 			return texture;
 		},
 		environment( drawing ) {

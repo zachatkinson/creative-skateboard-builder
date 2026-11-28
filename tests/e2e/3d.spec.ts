@@ -390,6 +390,69 @@ test.describe( '3D view (milestone 14)', () => {
 	} );
 
 	// F1: a texture whose image fails leaves its part in the part's colour, never black.
+	// F46 (#185, Cowork's review of 1.4.0; D-588): a layer image's transparent ground drew in the colour its pixels
+	// store, near black, as slivers inside the deck's edge. Each image is drawn over its part's colour, so a wholly
+	// transparent graphic shows the maple.
+	test( 'a texture’s transparent pixels show the part’s colour beneath them', async ( {
+		page,
+		context,
+	} ) => {
+		await scene( context, 'pinned' );
+		const clear = await page.evaluate( async () => {
+			const paper = new OffscreenCanvas( 40, 160 );
+			// Nothing drawn: every pixel transparent, each storing black.
+			paper.getContext( '2d' )!.clearRect( 0, 0, 40, 160 );
+			const bytes = new Uint8Array(
+				await ( await paper.convertToBlob() ).arrayBuffer()
+			);
+			let text = '';
+			for ( const byte of bytes ) {
+				text += String.fromCharCode( byte );
+			}
+			return btoa( text );
+		} );
+		await page.route(
+			( url ) => /\/fixtures\/layers\/deck-/.test( url.pathname ),
+			( route ) =>
+				route.fulfill( {
+					contentType: 'image/png',
+					body: Buffer.from( clear, 'base64' ),
+				} )
+		);
+		await open( page );
+		await page
+			.getByRole( 'group', { name: 'Views of the board' } )
+			.getByRole( 'button', { name: 'Underside', exact: true } )
+			.click();
+		await still( page );
+		const shot = (
+			await page.locator( '.cbuild-3d__canvas' ).screenshot()
+		).toString( 'base64' );
+		// The middle of the underside, between the trucks: the maple (#dcbf8f), lit, as with no texture at all.
+		const [ r, g, b ] = await page.evaluate( async ( png ) => {
+			const image = new Image();
+			image.src = `data:image/png;base64,${ png }`;
+			await image.decode();
+			const sheet = document.createElement( 'canvas' );
+			sheet.width = image.width;
+			sheet.height = image.height;
+			const pen = sheet.getContext( '2d' )!;
+			pen.drawImage( image, 0, 0 );
+			return Array.from(
+				pen.getImageData(
+					Math.floor( image.width / 2 ),
+					Math.floor( image.height / 2 ),
+					1,
+					1
+				).data
+			);
+		}, shot );
+		expect( r! + g! + b!, 'not the stored black' ).toBeGreaterThan(
+			3 * 110
+		);
+		expect( r!, 'the maple’s warmth' ).toBeGreaterThan( b! );
+	} );
+
 	test( 'a texture that fails to load leaves the part in its colour', async ( {
 		page,
 		context,

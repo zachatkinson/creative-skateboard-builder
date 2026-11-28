@@ -57,15 +57,29 @@ vi.mock( 'three', async ( original ) => {
 			made.generators.push( this );
 		}
 	}
-	class TextureLoader {
-		load( url: string, done: () => void ) {
-			made.loads.push( [ url, done ] );
-			const texture = new three.Texture();
-			made.textures.push( texture as unknown as Texture );
-			return texture;
+	// The view loads each image itself and draws it over its part's colour (F46, D-588); a load is kept with the
+	// call that hands it an image, and each texture the view makes is kept.
+	class ImageLoader {
+		load( url: string, done: ( image: HTMLImageElement ) => void ) {
+			made.loads.push( [
+				url,
+				() => done( document.createElement( 'img' ) ),
+			] );
 		}
 	}
-	return { ...three, WebGLRenderer, PMREMGenerator, TextureLoader };
+	class Kept extends three.Texture {
+		constructor() {
+			super();
+			made.textures.push( this as unknown as Texture );
+		}
+	}
+	return {
+		...three,
+		WebGLRenderer,
+		PMREMGenerator,
+		ImageLoader,
+		Texture: Kept,
+	};
 } );
 
 vi.mock( 'three/addons/environments/RoomEnvironment.js', async () => {

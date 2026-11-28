@@ -161,6 +161,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-585 · The kit page's redirect reads what a page cache took out of $_GET from the query string](#d-585--the-kit-pages-redirect-reads-what-a-page-cache-took-out-of-_get-from-the-query-string--2026-11-28)
 - [D-586 · view.scene is null before a deck where the kit's 3D view is on, as its docs say](#d-586--viewscene-is-null-before-a-deck-where-the-kits-3d-view-is-on-as-its-docs-say--2026-11-28)
 - [D-587 · With the 3D view open, the caption leaves out the side it is seen from](#d-587--with-the-3d-view-open-the-caption-leaves-out-the-side-it-is-seen-from--2026-11-28)
+- [D-588 · Each 3D texture is drawn over its part's colour, so a transparent ground shows the part](#d-588--each-3d-texture-is-drawn-over-its-parts-colour-so-a-transparent-ground-shows-the-part--2026-11-28)
 
 ### Kits and their settings
 
@@ -8509,3 +8510,16 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Decision.** The caption's side sentence is `.cbuild-picture__seen`, and the stylesheet takes it out with `display: none` while the picture is `cbuild-picture--3d`, which also takes it out of the accessibility tree. The side line keeps `visibility: hidden`, since its row holds the canvas's place. The caption's own text moves nothing. Closing the view brings the sentence back.
 
 **Tests.** `3d.spec.ts`, "the caption leaves out the side it is seen from while the view is open": the caption's rendered text has the step's side sentence closed, loses it open, and has it back closed again, at both widths. **Red run:** "open: no side", "Expected substring: not "Seen from underneath."", the caption's text still ending "Seen from underneath.".
+
+### D-588 · Each 3D texture is drawn over its part's colour, so a transparent ground shows the part · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F46 (#185): near the nose of HZRD (2527), the 3D view drew thin dark lines just inside the deck's edge, and a dash at the tip. A layer image has a transparent ground around the deck's outline, and three.js draws a map's colour whatever its alpha: where the image's outline is narrower than the generated one, its transparent pixels showed the colour they store, near black.
+
+**Decision.** `open()` loads each image itself (`ImageLoader`) and draws it on a canvas filled with the part's colour, which becomes the texture. A transparent pixel then shows the maple, the grip's colour or the wheel's, as the part does where it has no texture. Each part passes its colour with the image's address (`Textures.load( url, use, under )`, `parts.ts`), the stage passes it on, and a failed image still leaves the part in its colour (F1). No transparency is turned on in the material, so nothing changes in the draw order or the depth.
+
+**Tests.**
+
+- `3d.spec.ts`, "a texture's transparent pixels show the part's colour beneath them": the deck's graphic is served as a wholly transparent image, whose pixels store black, and the middle of the underside must read as maple. **Red run:** "not the stored black", "Expected: > 330 Received: 93". **Deliberate break,** the fill taken out: the same.
+- `three-parts.test.ts`: each part's load is asked with its own colour (maple for the deck, the grip's, the wheel's, the tread's).
+- `three-open.test.ts`: the loader mock is three's `ImageLoader`, and each texture the view makes is kept, so its colour space and angle are still checked.
+- **The 3D baselines** were remade and compared by eye: the fixture's graphic fills its outline, so nothing changed, and they are kept as they were.
