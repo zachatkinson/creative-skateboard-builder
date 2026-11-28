@@ -11486,10 +11486,6 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 			'chromium' !== browserName || ! javaScriptEnabled,
 			'Layout shift entries are Chromium’s, read by a script.'
 		);
-		test.skip(
-			'chromium-tablet' === testInfo.project.name,
-			'Quarantined: CI measures a shift of 0.0000049 here, never seen locally (#177).'
-		);
 		// Every file held back until the cards are in view, so they are laid out before any picture comes: a shift is
 		// counted only where it is seen.
 		let release = (): void => undefined;
@@ -11589,6 +11585,23 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 		const moved = await page.evaluate(
 			() => ( window as unknown as { moved: string[] } ).moved
 		);
+		// Quarantined on chromium-tablet (#177): CI measures 0.0000049 there, never seen off CI (x86 and the job's
+		// order ruled out). The test still measures there, and says what moved in the report, so CI's run names it.
+		if ( 'chromium-tablet' === testInfo.project.name ) {
+			// CI's list reporter prints a test's output, and keeps no report: the line is the job's log's.
+			// eslint-disable-next-line no-console -- the quarantine's measurement, for #177
+			console.log(
+				`#177 layout shift ${ JSON.stringify( { shifted, moved } ) }`
+			);
+			await testInfo.attach( 'layout-shift-177', {
+				body: JSON.stringify( { shifted, moved }, null, 2 ),
+				contentType: 'application/json',
+			} );
+			test.skip(
+				true,
+				`Quarantined (#177); measured ${ shifted }, what moved: ${ moved.join( '; ' ) || 'nothing' }`
+			);
+		}
 		expect(
 			shifted,
 			`the step's layout shift as the pictures load; what moved: ${ moved.join(

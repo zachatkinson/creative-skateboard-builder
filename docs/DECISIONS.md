@@ -171,6 +171,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-595 · My builds in French fits its column at a tablet's width and at 1024 px, and the test says so](#d-595--my-builds-in-french-fits-its-column-at-a-tablets-width-and-at-1024-px-and-the-test-says-so--2026-11-28)
 - [D-596 · The shop's own order emails keep the lead time and leave out the returns notice](#d-596--the-shops-own-order-emails-keep-the-lead-time-and-leave-out-the-returns-notice--2026-11-28)
 - [D-597 · The deck step's lead is worded through cbuild_kit_text's step_lead](#d-597--the-deck-steps-lead-is-worded-through-cbuild_kit_texts-step_lead--2026-11-28)
+- [D-598 · #177's quarantined test measures on chromium-tablet and says what moved before it skips](#d-598--177s-quarantined-test-measures-on-chromium-tablet-and-says-what-moved-before-it-skips--2026-11-28)
 
 ### Kits and their settings
 
@@ -8642,3 +8643,11 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Decision.** The line is asked of `cbuild_kit_text` with the field `step_lead`, `$of` the slot's key and `$text` the plugin's own line in the request's language. A kit's settings and its Help are untouched, and a shop that wants other words answers the filter, as it does for the kit's other texts. A riser's lead, which says something about the build, is not filtered: it is a fact, not a welcome. `HOOKS.md` and the filter's docblock carry `@since 1.5.0`; the hook's arguments are unchanged, so the API snapshot is too.
 
 **Tests.** `BuilderTest`, "a new build opens on the deck": a plugin's answer is the lead, asked with the kit, the deck's key and the line it replaces. **Red run:** "Failed asserting that two strings are identical", expected 'Pick the width you ride.', actual 'Start with a width. Every later step offers only what fits the deck you choose.'
+
+### D-598 · #177's quarantined test measures on chromium-tablet and says what moved before it skips · 2026-11-28
+
+**Context.** "Moves nothing as the pictures load" was quarantined on chromium-tablet on 27 November (#177): CI's job "Browser (rtl, chromium tablet)" measured a shift of 0.0000049 twice, to every digit. Off CI it has not been seen: on the Mac, in Playwright's ARM Linux image, in that image as x86 (OrbStack's Rosetta), or in CI's job whole (`--project=rtl --project=chromium-tablet`, the same order, one site). What is left is CI's runner itself. A draft pull request's lighter run has no tablet job (D-041), and CI keeps no Playwright report, only the job's log.
+
+**Decision.** On chromium-tablet the test no longer skips at the start. It measures as on every other project, prints the shift and what moved on one line of the job's log (`#177 layout shift {…}`), attaches the same, and then skips, so the quarantine still holds and no run fails on it. The next full CI run of the milestone's pull request names the element and its boxes, which a fix needs; the quarantine comes off with that fix.
+
+**Tests.** The test passes on chromium-desktop and skips on chromium-tablet with `#177 layout shift {"shifted":0,"moved":[]}` in its output, here.
