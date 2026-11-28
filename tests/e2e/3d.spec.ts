@@ -1084,6 +1084,43 @@ test.describe( '3D view (milestone 14)', () => {
 		expect( now.board ).toEqual( shown.board );
 	} );
 
+	// F50 (#189, Cowork's review of 1.4.0; D-587): open, the view's camera shows any side, so the caption says none,
+	// as the side line above the board says none (D-484); a screen reader read "Seen from underneath." at Top.
+	test( 'the caption leaves out the side it is seen from while the view is open', async ( {
+		page,
+	} ) => {
+		await page.goto( build( fixture().three.page ) );
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here; the fallback tests cover it.'
+		);
+		const caption = page.locator( '.cbuild-picture__description' );
+		// The side sentence the caption shows, whichever side the step shows.
+		const side = async () =>
+			caption
+				.locator(
+					'[data-wp-text^="state.view.picture.seen."]:not([hidden])'
+				)
+				.first()
+				.textContent();
+		const said = ( await side() )?.trim() ?? '';
+		expect( said, 'the step names a side' ).not.toBe( '' );
+		const shown = () =>
+			caption.evaluate( ( text ) => ( text as HTMLElement ).innerText );
+		expect( await shown(), 'closed: the side is said' ).toContain( said );
+
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		await expect
+			.poll( shown, { message: 'open: no side' } )
+			.not.toContain( said );
+
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await expect
+			.poll( shown, { message: 'closed again: the side is back' } )
+			.toContain( said );
+	} );
+
 	// F45 (#184, Cowork's review of 1.4.0; D-584): the view draws the grip's layer image on the deck's top and the
 	// wheels', so a plugin's class for either reaches the canvas, as the deck's does; before, only the deck's did, and a
 	// flagged grip drew sharp in the view while the flat board blurred it.

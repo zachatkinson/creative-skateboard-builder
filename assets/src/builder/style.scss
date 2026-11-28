@@ -3129,6 +3129,12 @@
 	visibility: hidden;
 }
 
+/* So does the caption's side sentence, which a screen reader reads with the figure: open at Top, it said "Seen from
+   underneath." (F50, D-587). Out of the caption entirely, since the caption's text alone moves nothing. */
+.cbuild-picture--3d .cbuild-picture__seen {
+	display: none;
+}
+
 /* While the view is open the turn's buttons are hidden, since the view's own Top and Underside move its camera, and
    their row, empty, takes no room (M14's walkthrough, D-522). */
 .cbuild-picture--3d .cbuild-picture__turn {

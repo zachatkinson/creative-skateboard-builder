@@ -56,5 +56,5 @@ defined( 'ABSPATH' ) || exit;
 			</li>
 		</template>
 	</ul>
-	<figcaption class="cbuild-picture__description" data-wp-bind--hidden="!state.view.picture.captioned"><span data-wp-text="state.view.picture.description"></span><span data-wp-bind--hidden="!state.view.picture.sided"> <span data-wp-bind--hidden="state.view.picture.turned" data-wp-text="state.view.picture.seen.under"></span><span data-wp-bind--hidden="!state.view.picture.turned" data-wp-text="state.view.picture.seen.top"></span></span></figcaption>
+	<figcaption class="cbuild-picture__description" data-wp-bind--hidden="!state.view.picture.captioned"><span data-wp-text="state.view.picture.description"></span><span class="cbuild-picture__seen" data-wp-bind--hidden="!state.view.picture.sided"> <span data-wp-bind--hidden="state.view.picture.turned" data-wp-text="state.view.picture.seen.under"></span><span data-wp-bind--hidden="!state.view.picture.turned" data-wp-text="state.view.picture.seen.top"></span></span></figcaption>
 </figure>

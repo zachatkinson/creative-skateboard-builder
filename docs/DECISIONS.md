@@ -160,6 +160,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-584 · The 3D canvas carries the classes of every part whose image it draws: the deck, the grip and the wheels](#d-584--the-3d-canvas-carries-the-classes-of-every-part-whose-image-it-draws-the-deck-the-grip-and-the-wheels--2026-11-28)
 - [D-585 · The kit page's redirect reads what a page cache took out of $_GET from the query string](#d-585--the-kit-pages-redirect-reads-what-a-page-cache-took-out-of-_get-from-the-query-string--2026-11-28)
 - [D-586 · view.scene is null before a deck where the kit's 3D view is on, as its docs say](#d-586--viewscene-is-null-before-a-deck-where-the-kits-3d-view-is-on-as-its-docs-say--2026-11-28)
+- [D-587 · With the 3D view open, the caption leaves out the side it is seen from](#d-587--with-the-3d-view-open-the-caption-leaves-out-the-side-it-is-seen-from--2026-11-28)
 
 ### Kits and their settings
 
@@ -8500,3 +8501,11 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Decision.** The code follows the docs, since they are the promise. Where the kit's 3D view is on, `view.scene` is always sent: the scene, or null before a deck with a width. Where the view is off the key is left out, as before and as both texts say, and so it is from a builder given no scene, as an earlier release's container built it (D-208, `BuilderTest`). The builder's own store reads a missing scene and a null one alike (`?? null`, `view.ts`), so the page doesn't change. The `cbuild_scene` row now says "a deck with a width".
 
 **Tests.** `StateRouteTest::test_the_scene_is_null_before_a_deck_where_the_kits_3d_view_is_on`: with the view on and no deck, the key is there and null; with it off, left out. **Red run:** "Failed asserting that an array has the key 'scene'." The scene's other route and view tests pass as before (72 tests).
+
+### D-587 · With the 3D view open, the caption leaves out the side it is seen from · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F50 (#189). D-484 hides the side line above the board while the 3D view is open, since the view's camera keeps no side. The figure's caption kept its side sentence, "Seen from underneath." or "Seen from the top.", and a screen reader read it with the figure: sent to Top, the view showed the top while the caption said underneath.
+
+**Decision.** The caption's side sentence is `.cbuild-picture__seen`, and the stylesheet takes it out with `display: none` while the picture is `cbuild-picture--3d`, which also takes it out of the accessibility tree. The side line keeps `visibility: hidden`, since its row holds the canvas's place. The caption's own text moves nothing. Closing the view brings the sentence back.
+
+**Tests.** `3d.spec.ts`, "the caption leaves out the side it is seen from while the view is open": the caption's rendered text has the step's side sentence closed, loses it open, and has it back closed again, at both widths. **Red run:** "open: no side", "Expected substring: not "Seen from underneath."", the caption's text still ending "Seen from underneath.".
