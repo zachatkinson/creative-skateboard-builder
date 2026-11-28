@@ -109,6 +109,18 @@ describe( 'taking over the form', () => {
 		expect( form.noValidate ).toBe( false );
 	} );
 
+	it( 'holds the checks off until the last of several kits in one form gives it back, in any order', () => {
+		// The product page: one form, and a kit in each variation.
+		const first = takeOver( form );
+		const second = takeOver( form );
+		first();
+		expect( form.noValidate ).toBe( true );
+		first();
+		expect( form.noValidate ).toBe( true );
+		second();
+		expect( form.noValidate ).toBe( false );
+	} );
+
 	it( 'leaves a form that had them off as it was', () => {
 		form.noValidate = true;
 		takeOver( form )();

@@ -108,7 +108,7 @@ export function mount(
 	kit.insertBefore( app, server );
 	server.hidden = true;
 	for ( const list of lists.values() ) {
-		post( server, list, data[ list.id ] as Row[] );
+		post( server, list, data[ list.id ] as Row[], false );
 	}
 
 	const props = (): Drawn => ( {

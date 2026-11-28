@@ -7,6 +7,7 @@ import { DataForm } from '@wordpress/dataviews';
 import { createElement, createRoot } from '@wordpress/element';
 import { listEdit } from './list';
 import { mount, type Draw } from './mount';
+import { watch } from './variations';
 // DataForm's styles (style.css): wp-scripts writes them beside each screen's script, with a right-to-left copy.
 import './style.css';
 
@@ -77,7 +78,8 @@ export function reveal(
 }
 
 /**
- * Mounts every described form inside a part of the page.
+ * Mounts every described form inside a part of the page, but those in the product's variations, which
+ * watchVariations() takes.
  *
  * @param within Where to look: the page, or a panel loaded later.
  * @return What gives each back.
@@ -85,5 +87,24 @@ export function reveal(
 export function mountAll( within: ParentNode = document ): Array< () => void > {
 	return Array.from(
 		within.querySelectorAll< HTMLElement >( '.cbuild-form' )
-	).map( ( kit ) => mount( kit, draw, listEdit ) );
+	)
+		.filter( ( kit ) => null === kit.closest( VARIATIONS ) )
+		.map( ( kit ) => mount( kit, draw, listEdit ) );
+}
+
+/** The product page's variations, which WooCommerce fills later: watched, not mounted at once. */
+const VARIATIONS = '.woocommerce_variations';
+
+/**
+ * Mounts each kit in the product's variations as WooCommerce loads them, and gives each back as it empties them
+ * (variations.ts).
+ *
+ * @param within Where to look for the variations' panel.
+ * @return What stops watching and gives every kit back, or nothing where the page has no variations.
+ */
+export function watchVariations( within: ParentNode = document ): () => void {
+	const panel = within.querySelector< HTMLElement >( VARIATIONS );
+	return null === panel
+		? () => {}
+		: watch( panel, ( kit ) => mount( kit, draw, listEdit ) );
 }

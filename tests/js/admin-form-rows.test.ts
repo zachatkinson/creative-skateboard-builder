@@ -137,6 +137,25 @@ describe( 'what a list posts', () => {
 		expect( changes ).toBe( 2 );
 	} );
 
+	it( 'announces a change from an input, where WooCommerce listens for one, and only when asked', () => {
+		const from: Array< EventTarget | null > = [];
+		document.body.addEventListener( 'change', ( event ) =>
+			from.push( event.target )
+		);
+		post( server, list, [ { size: '10', from: 9, kept: true } ], false );
+		expect( from ).toEqual( [] );
+		post( server, list, [ { size: '10', from: 9, kept: true } ] );
+		post( server, list, [] );
+		expect( from ).toHaveLength( 2 );
+		expect(
+			from.every(
+				( target ) =>
+					target instanceof HTMLInputElement &&
+					target.name.startsWith( 'cbuild[guide][' )
+			)
+		).toBe( true );
+	} );
+
 	it( "gives the server's controls back as they were", () => {
 		post( server, list, [ { size: '10', from: 9, kept: true } ] );
 		release( server, list );

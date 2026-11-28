@@ -1,0 +1,88 @@
+/**
+ * The admin kit in a panel WooCommerce fills later (docs/ADMIN-KIT.md): the variations, which it loads by Ajax, empties
+ * and fills again on each page and save, with no event before it empties them
+ * (meta-boxes-product-variation.js:798 in WooCommerce 11.3.1). The watcher mounts each kit the panel gains and gives
+ * back each one it loses, so no React root or window listener outlives its markup.
+ */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { watch } from '../../assets/src/admin/form/variations';
+import { mountAll, watchVariations } from '../../assets/src/admin/form/draw';
+
+let panel: HTMLElement;
+let mounted: string[];
+let given: string[];
+const mountOne = ( kit: HTMLElement ) => {
+	mounted.push( kit.id );
+	return () => given.push( kit.id );
+};
+const kit = ( id: string ) =>
+	`<div class="woocommerce_variation"><div class="cbuild-form" id="${ id }"></div></div>`;
+const settled = () => new Promise( ( done ) => setTimeout( done, 0 ) );
+
+beforeEach( () => {
+	mounted = [];
+	given = [];
+	document.body.innerHTML = `<div class="woocommerce_variations">${ kit( 'a' ) }</div>`;
+	panel = document.querySelector( '.woocommerce_variations' )!;
+} );
+afterEach( () => {
+	document.body.innerHTML = '';
+} );
+
+describe( 'watching a panel', () => {
+	it( 'mounts the kits it holds, and each it gains, once', async () => {
+		const stop = watch( panel, mountOne );
+		expect( mounted ).toEqual( [ 'a' ] );
+		panel.insertAdjacentHTML( 'afterbegin', kit( 'b' ) );
+		panel.insertAdjacentHTML( 'beforeend', '<p>A note.</p>' );
+		await settled();
+		expect( mounted ).toEqual( [ 'a', 'b' ] );
+		stop();
+	} );
+
+	it( 'gives back each kit it loses, as WooCommerce empties it for the next page', async () => {
+		const stop = watch( panel, mountOne );
+		panel.replaceChildren();
+		panel.insertAdjacentHTML( 'beforeend', kit( 'c' ) );
+		await settled();
+		expect( given ).toEqual( [ 'a' ] );
+		expect( mounted ).toEqual( [ 'a', 'c' ] );
+		stop();
+	} );
+
+	it( 'gives back every kit, and watches no more, once stopped', async () => {
+		const stop = watch( panel, mountOne );
+		stop();
+		expect( given ).toEqual( [ 'a' ] );
+		panel.insertAdjacentHTML( 'beforeend', kit( 'd' ) );
+		await settled();
+		expect( mounted ).toEqual( [ 'a' ] );
+	} );
+
+	it( 'leaves the others mounted where one kit cannot be', async () => {
+		const failing = ( one: HTMLElement ) => {
+			if ( 'b' === one.id ) {
+				throw new Error( 'No description.' );
+			}
+			return mountOne( one );
+		};
+		const stop = watch( panel, failing );
+		panel.insertAdjacentHTML( 'beforeend', kit( 'b' ) + kit( 'e' ) );
+		await settled();
+		expect( mounted ).toEqual( [ 'a', 'e' ] );
+		stop();
+	} );
+} );
+
+describe( "the drawing's start", () => {
+	it( "leaves the variations' kits to the watcher, so none is mounted twice", () => {
+		// A description the mount would refuse: mounting it would throw.
+		document.body.innerHTML = `<div class="woocommerce_variations"><div class="cbuild-form"><script type="application/json" class="cbuild-form__description">{not json</script></div></div>`;
+		expect( mountAll() ).toEqual( [] );
+	} );
+
+	it( 'watches nothing on a page with no variations', () => {
+		document.body.innerHTML = '<p>No variations.</p>';
+		expect( () => watchVariations()() ).not.toThrow();
+	} );
+} );

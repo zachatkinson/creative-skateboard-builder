@@ -152,6 +152,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-576 · The admin kit's leaving warning: the browser's own prompt, only while something differs from what the page loaded with](#d-576--the-admin-kits-leaving-warning-the-browsers-own-prompt-only-while-something-differs-from-what-the-page-loaded-with--2026-11-28)
 - [D-577 · The admin kit sums up the server's refusals in one inline notice that takes focus, its links landing on DataForm's controls](#d-577--the-admin-kit-sums-up-the-servers-refusals-in-one-inline-notice-that-takes-focus-its-links-landing-on-dataforms-controls--2026-11-28)
 - [D-578 · The admin kit's list: a DataViews table with a modal, moves in each row's menu, Remove with an Undo, and the rows posted under the server form's names](#d-578--the-admin-kits-list-a-dataviews-table-with-a-modal-moves-in-each-rows-menu-remove-with-an-undo-and-the-rows-posted-under-the-server-forms-names--2026-11-28)
+- [D-579 · The admin kit in the product's variations: the panel is watched, not WooCommerce's events, and the kits share the page's form](#d-579--the-admin-kit-in-the-products-variations-the-panel-is-watched-not-woocommerces-events-and-the-kits-share-the-pages-form--2026-11-28)
 
 ### Kits and their settings
 
@@ -8385,3 +8386,19 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 - `admin-kit.spec.ts`, in chromium, firefox and webkit at both widths, fr-ca and rtl: a required column holds the modal, Enter is Done, Move up, Remove with the snackbar and focus on Add, Undo, Edit, full at 3, Save in order, the server's refusal in the summary and under the table, and its link landing on the list. With no script: the spare row saves, and a blank row is left out. axe on the list and its modal.
 
 **Red runs:** the unit, integration and Vitest tests failed before the code. In the browser test, Remove first failed in Chromium with no rows found (the fieldset), then on focus (Add not focused, before the two frames). fr-ca first failed because "(Obligatoire)" holds "to", so the test matches From and To exactly. Deliberate break: with a list's change not posted, the browser test failed at the saved order.
+
+### D-579 · The admin kit in the product's variations: the panel is watched, not WooCommerce's events, and the kits share the page's form · 2026-11-28
+
+**Context.** M15's plan puts the kit in each variation of a kit product, and the research found that a variation is saved only once a `change` inside it has marked it (`docs/research/admin-handbooks-2026.md`). Confirmed in WooCommerce 11.3.1's `assets/js/admin/meta-boxes-product-variation.js`:
+
+- **Loading:** a page of variations is fetched by Ajax, the panel is emptied and filled (`.empty().append( response )`, line 798), and only then is `woocommerce_variations_loaded` fired (line 803). A new variation is prepended, then `woocommerce_variations_added` fires (lines 1027 to 1039). No event comes before the panel is emptied.
+- **Marking:** `document.body` listens for `change input` on `#variable_product_options .woocommerce_variations :input` (line 657), which adds `variation-needs-update` and turns on Save changes (`input_changed`, lines 1205 to 1221). A change from anything but an input isn't heard.
+
+**Decision.**
+
+- **The panel is watched, not WooCommerce's events.** `watch()` (`assets/src/admin/form/variations.ts`) mounts each kit the panel holds, then each it gains, through a MutationObserver. It gives back each kit it loses, so no React root or window listener outlives its markup when WooCommerce empties the panel. A kit that can't be mounted stays as the server drew it, and the others mount. `watchVariations()` in `draw.ts` watches `.woocommerce_variations`, and `mountAll()` leaves the kits inside it to the watcher.
+- **The kits share the page's form.** `takeOver()` counts the kits holding a form, and the browser's checks come back as they were once the last gives it back, in any order. Each giving back counts once.
+- **A list's change comes from an input:** its last posted row, or with none, the server's own control, which still dispatches while turned off. As the kit mounts, a list posts without a change, so loading a variation doesn't mark it.
+- **Where it is checked in a browser:** the Build tab's lane, which puts the kit in a variation. Its browser test opens a variable kit, loads a second page of variations and saves, and checks that only the edited variation is marked and saved.
+
+**Tests.** `admin-form-variations.test.ts`: the kits a panel holds and gains, each mounted once; one lost as the panel is emptied, given back; all given back once stopped; one that can't mount leaves the rest; `mountAll()` leaving the variations' kits; nothing watched without variations. `admin-form-inputs.test.ts`: two kits in one form, given back in either order, each once. `admin-form-rows.test.ts`: no change as the kit mounts, then each from an input of the list. All failed before the code. Deliberate break: with `mountAll()` taking the variations' kits too, the test failed on the refused description.

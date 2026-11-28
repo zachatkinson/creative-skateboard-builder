@@ -102,17 +102,20 @@ function controlsOf(
 
 /**
  * Posts a list's rows as they stand, in place of the server's own controls and of the rows last posted, and fires a
- * bubbling `change`, which WooCommerce's Settings and variations listen for (inputs.ts). A boolean column posts 1 when
+ * bubbling `change`, which WooCommerce's Settings and variations listen for (inputs.ts), except as the kit mounts, so
+ * a page loaded is not a page changed. A boolean column posts 1 when
  * on and nothing when off, as an unticked box does.
  *
- * @param server The server form's part inside the kit.
- * @param list   The list.
- * @param rows   The rows.
+ * @param server   The server form's part inside the kit.
+ * @param list     The list.
+ * @param rows     The rows.
+ * @param announce Whether to fire the change: not as the kit mounts.
  */
 export function post(
 	server: HTMLElement,
 	list: ListDescription,
-	rows: readonly Row[]
+	rows: readonly Row[],
+	announce = true
 ): void {
 	for ( const control of controlsOf( server, list ) ) {
 		if ( undefined !== control.dataset[ POSTED ] ) {
@@ -137,7 +140,15 @@ export function post(
 		} )
 	);
 	server.append( ...inputs );
-	server.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	if ( ! announce ) {
+		return;
+	}
+	// From an input: WooCommerce's variations hear a change only from one (`:input`), and with no rows left, from the
+	// server's own control, which still dispatches while turned off.
+	const from = inputs[ inputs.length - 1 ] ?? controlsOf( server, list )[ 0 ];
+	( from ?? server ).dispatchEvent(
+		new Event( 'change', { bubbles: true } )
+	);
 }
 
 /**

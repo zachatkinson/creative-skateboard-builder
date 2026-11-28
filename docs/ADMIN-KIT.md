@@ -55,7 +55,9 @@ On the screen's own `admin_enqueue_scripts`, `Assets::enqueue( '<screen>', CBUIL
 
 ## A screen, in the browser
 
-Each screen has an entry, `assets/src/admin/<screen>.ts`, that calls `mountAll()`. A panel that WooCommerce loads later, such as a variation's, calls `mountAll( panel )`, and gives each back before WooCommerce empties it.
+Each screen has an entry, `assets/src/admin/<screen>.ts`, that calls `mountAll()`. The product page's entry also calls `watchVariations()`: WooCommerce loads the variations by Ajax and empties and fills them again on each page and save, with no event first, so the kit watches the panel, mounts each kit it gains and gives back each it loses. `mountAll()` leaves the variations' kits to it.
+
+Several kits may share one form, as the variations do. The form's own checks stay off until the last gives it back. A list posts its rows as it mounts without a `change`, so a variation loaded is not a variation changed, and after an edit it fires one from an input, which is what WooCommerce listens for.
 
 The kit, in `assets/src/admin/form/`, imports only its own modules and WordPress's packages. ESLint refuses anything else, so the agency's other plugins can copy it.
 
