@@ -8,6 +8,8 @@
 import {
 	ImageLoader,
 	NeutralToneMapping,
+	type Object3D,
+	type PerspectiveCamera,
 	PMREMGenerator,
 	SRGBColorSpace,
 	Texture,
@@ -114,6 +116,14 @@ export function open( opening: Opening ): Renderer {
 			} );
 			return texture;
 		},
+		// Only where the browser compiles shaders in parallel: otherwise three's compileAsync compiles on the main
+		// thread all the same, and the first frame would wait for nothing (F48, D-593).
+		...( renderer.extensions.has( 'KHR_parallel_shader_compile' )
+			? {
+					compile: ( scene: Object3D, camera: PerspectiveCamera ) =>
+						renderer.compileAsync( scene, camera ),
+				}
+			: {} ),
 		environment( drawing ) {
 			const generator = new PMREMGenerator(
 				drawing as unknown as WebGLRenderer

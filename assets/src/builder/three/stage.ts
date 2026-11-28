@@ -59,6 +59,15 @@ export interface Needs {
 	reduced: () => boolean;
 	/** Told once, when the stage fails and has closed itself. */
 	failed: ( why: unknown ) => void;
+	/**
+	 * Compile a scene's shaders off the main thread, given only where the browser compiles them in parallel
+	 * (`KHR_parallel_shader_compile`): the first frame waits for it, and the lighting is compiled before it is on
+	 * (F48, D-593). Without it, each shader compiles when it is first drawn, as before.
+	 */
+	compile?: (
+		scene: Object3D,
+		camera: PerspectiveCamera
+	) => Promise< unknown >;
 	/** The room's lighting, made once the first frame has been drawn; none in a test. */
 	environment?: (
 		renderer: Drawing
@@ -260,6 +269,9 @@ export function stage( needs: Needs ): Renderer & {
 	let waiting = false;
 	let lit: { texture: Texture; dispose: () => void } | null = null;
 	let lighting = 0;
+	let idle = false;
+	// Frames wait for the first compile, where there is one.
+	let ready = ! needs.compile;
 	let move:
 		| {
 				start: number;
@@ -317,7 +329,7 @@ export function stage( needs: Needs ): Renderer & {
 	 */
 	const draw = ( now: number ): void => {
 		frame = 0;
-		if ( closed ) {
+		if ( closed || ! ready ) {
 			return;
 		}
 		try {
@@ -333,24 +345,44 @@ export function stage( needs: Needs ): Renderer & {
 	};
 
 	/**
-	 * Light the room once the first frame is drawn, on a task of its own, since its first build takes a while.
+	 * Light the room once the first frame is drawn, in an idle moment where the browser has them, or else on a task of
+	 * its own, since its first build takes a while (D-492, F48). Where shaders compile in parallel, the lit scene's are
+	 * compiled before the lighting goes on, so no frame stops to compile them.
 	 */
 	const light = (): void => {
 		if ( 0 !== lighting || ! needs.environment ) {
 			return;
 		}
-		lighting = view.setTimeout( () => {
+		const run = (): void => {
 			if ( closed ) {
 				return;
 			}
 			try {
 				lit = needs.environment?.( renderer ) ?? null;
-				world.environment = lit?.texture ?? null;
-				invalidate();
+				const texture = lit?.texture ?? null;
+				const on = (): void => {
+					if ( ! closed ) {
+						world.environment = texture;
+						invalidate();
+					}
+				};
+				if ( needs.compile && texture ) {
+					// The compile reads the scene as it is called, so the scene is lit for the call alone.
+					world.environment = texture;
+					const compiled = needs.compile( world, camera );
+					world.environment = null;
+					compiled.then( on, on );
+				} else {
+					on();
+				}
 			} catch ( error ) {
 				fail( error );
 			}
-		}, 0 );
+		};
+		idle = 'function' === typeof view.requestIdleCallback;
+		lighting = idle
+			? view.requestIdleCallback( run, { timeout: 1000 } )
+			: view.setTimeout( run, 0 );
 	};
 
 	/**
@@ -644,7 +676,11 @@ export function stage( needs: Needs ): Renderer & {
 		}
 		closed = true;
 		view.cancelAnimationFrame( frame );
-		view.clearTimeout( lighting );
+		if ( idle ) {
+			view.cancelIdleCallback( lighting );
+		} else {
+			view.clearTimeout( lighting );
+		}
 		frame = 0;
 		trick?.done( false );
 		trick = undefined;
@@ -707,6 +743,15 @@ export function stage( needs: Needs ): Renderer & {
 				const first = ! shown;
 				top = onTop;
 				shown = true;
+				if ( first && needs.compile ) {
+					// The first frame waits for the board's shaders, compiled off the main thread; one that fails to
+					// compile there compiles when it is drawn, as without (F48).
+					const onward = (): void => {
+						ready = true;
+						invalidate();
+					};
+					needs.compile( world, camera ).then( onward, onward );
+				}
 				if ( first || turned ) {
 					go( 'reset', first );
 				} else if ( changed ) {

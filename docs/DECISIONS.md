@@ -166,6 +166,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-590 · The 3D screenshots are held exact, as the pinned container draws them the same on every run](#d-590--the-3d-screenshots-are-held-exact-as-the-pinned-container-draws-them-the-same-on-every-run--2026-11-28)
 - [D-591 · The review's thumbnail test holds the row to its card's markup, not to the browser's choice of file](#d-591--the-reviews-thumbnail-test-holds-the-row-to-its-cards-markup-not-to-the-browsers-choice-of-file--2026-11-28)
 - [D-592 · A texture on another host loads as a CORS request, drawn where the host allows it](#d-592--a-texture-on-another-host-loads-as-a-cors-request-drawn-where-the-host-allows-it--2026-11-28)
+- [D-593 · The 3D view compiles its shaders off the main thread where the browser can, and lights the room in an idle moment](#d-593--the-3d-view-compiles-its-shaders-off-the-main-thread-where-the-browser-can-and-lights-the-room-in-an-idle-moment--2026-11-28)
 - [D-594 · The admin kit's list test waits for a row's menu to close before the next press](#d-594--the-admin-kits-list-test-waits-for-a-rows-menu-to-close-before-the-next-press--2026-11-28)
 
 ### Kits and their settings
@@ -8584,6 +8585,24 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 
 - `3d.spec.ts`, "a texture on another host is drawn where the host allows it" and "… in its colour where the host refuses it", on chromium, firefox and webkit: the deck's graphic on another host by the scene fixture's `cdn` cookie. Allowed, a route answers it with `Access-Control-Allow-Origin` and the underside reads its blue. Refused, the lane's integration site, another origin, serves a file with no CORS header, since Playwright adds the header to any CORS request a route fulfils; the underside reads maple, no error is thrown and the view stays open. Each checks the request was a CORS request, with the page's `Origin`. **Red run:** "the texture is asked for", "Expected: > 0 Received: 0", on both. **Deliberate break,** no `crossOrigin`: "a CORS request", "Expected: `http://localhost:8900` Received: null".
 - `three-chunk.test.ts`: `source()` takes the page's origin as its own and another scheme, host or port as foreign, and refuses no address, a broken one and other schemes. `three-open.test.ts`: another host's texture loads with `anonymous`, the shop's with the page's own setting.
+
+### D-593 · The 3D view compiles its shaders off the main thread where the browser can, and lights the room in an idle moment · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F48 (#187): the first View in 3D in a browser that had not opened it before ran long tasks of 341, 607 and 471 ms on an M1 Max, and 1,667 ms on an emulated iPhone in cloud Chromium (2,156 ms with a 4x slower CPU). A drag or a tap in that second waits.
+
+**Measured here.**
+
+- **Chromium as the tests run it** (SwiftShader, no `KHR_parallel_shader_compile`): long tasks of about 340, 1,600 and 180 ms on three runs. Chrome's profiler puts the 1.6 s in native code under three's `getProgramInfoLog`, the browser waiting for the shaders to compile; the first `render()` call itself took 26 ms and the room's lighting 46 ms.
+- **This Mac's GPU** (Metal, with `KHR_parallel_shader_compile`): 158, 274, 512 and 438 ms on the first run ever, then no long task at all, even with Chromium's shader caches off and every shader made unique to the run. The driver's own cache or speed answers, so the gain cannot be measured on this machine.
+
+**Decision.** three.js's documented path, with no change to what is drawn:
+
+- **Where the browser compiles shaders in parallel,** the first frame waits for the board's shaders, compiled by `renderer.compileAsync()` off the main thread (`Needs.compile`, given by `open()` only where `KHR_parallel_shader_compile` is offered). Without it compileAsync would compile on the main thread all the same, so the view draws as before. A compile that fails lets the frame draw, and it compiles there.
+- **The lit scene's shaders are compiled before the lighting goes on:** the scene is lit for the compile's call alone, which reads it as it is called, so no frame stops to compile them.
+- **The room's lighting is made in an idle moment** (`requestIdleCallback`, at most a second late), or on a task of its own where the browser has no idle callback (Safari), as D-492 did. Close cancels either.
+- **Not done:** a smaller or prefiltered environment map, Cowork's other suggestion. The lighting took 46 ms here, and a map in the bundle would add bytes to every open.
+
+**Tests.** `three-stage.test.ts`: no frame until the compile ends, then one, and later views draw at once; a failed compile still draws; the lighting is compiled lit and drawn unlit until it is; the lighting waits for an idle moment, `{ timeout: 1000 }`, and close cancels it. `three-open.test.ts`: compileAsync is used only where the extension is offered. **Red runs:** "expected "vi.fn()" to be called 1 times, but got 0 times", "expected [] to deeply equal [ null, …(1) ]", and "expected "vi.fn()" to not be called at all". **Deliberate break,** the frame's wait taken out: "no frame while the shaders compile: expected 1 to be +0". On the Mac's GPU, where the new path runs, the view opened lit with no error and no fallback; the 3D spec and the exact 3D screenshots pass on SwiftShader's path.
 
 ### D-594 · The admin kit's list test waits for a row's menu to close before the next press · 2026-11-28
 

@@ -813,6 +813,117 @@ describe( 'stage', () => {
 		expect( texture ).toHaveBeenCalled();
 	} );
 
+	// F48 (#187, Cowork's review of 1.4.0; D-593): where the browser compiles shaders in parallel, the first frame
+	// waits for the board's shaders to compile off the main thread, and the lighting's are compiled before it is on.
+	it( 'draws its first frame once its shaders have compiled, where they compile in parallel', async () => {
+		let compiled: () => void = () => undefined;
+		const compile = vi.fn(
+			() =>
+				new Promise< void >( ( done ) => {
+					compiled = done;
+				} )
+		);
+		const { shown, frames, renderer } = open( { compile } );
+		shown.show( scene(), false );
+		frame();
+		expect( compile ).toHaveBeenCalledTimes( 1 );
+		const [ world ] = compile.mock.calls[ 0 ] as unknown as [ Object3D ];
+		expect( world.getObjectByName( 'board' ) ).toBeDefined();
+		expect( frames(), 'no frame while the shaders compile' ).toBe( 0 );
+		compiled();
+		await Promise.resolve();
+		frame();
+		expect( frames() ).toBe( 1 );
+		// A later view's parts are drawn at once; only the first frame waits.
+		shown.look( 'top' );
+		frame();
+		expect( frames() ).toBeGreaterThan( 1 );
+		expect( compile ).toHaveBeenCalledTimes( 1 );
+		expect( renderer.disposed ).toBe( 0 );
+	} );
+
+	it( 'draws its first frame anyway where the compile fails', async () => {
+		const { shown, frames, failed } = open( {
+			compile: () => Promise.reject( new Error( 'lost' ) ),
+		} );
+		shown.show( scene(), false );
+		await Promise.resolve();
+		await Promise.resolve();
+		frame();
+		expect( frames() ).toBe( 1 );
+		expect( failed ).not.toHaveBeenCalled();
+	} );
+
+	it( 'compiles the lighting’s shaders before the lighting is on', async () => {
+		const lit = new Texture();
+		let compiled: () => void = () => undefined;
+		const environments: unknown[] = [];
+		const compile = vi.fn( ( world: Object3D ) => {
+			environments.push(
+				( world as unknown as { environment: unknown } ).environment
+			);
+			return new Promise< void >( ( done ) => {
+				compiled = done;
+			} );
+		} );
+		const { shown, renderer } = open( {
+			compile,
+			environment: () => ( { texture: lit, dispose: vi.fn() } ),
+		} );
+		const world = () =>
+			renderer.last!.world as unknown as { environment: unknown };
+		shown.show( scene(), false );
+		compiled();
+		await Promise.resolve();
+		frame();
+		vi.advanceTimersByTime( 1 );
+		// Compiled as it will be drawn, with the lighting, and drawn without it until then.
+		expect( environments ).toEqual( [ null, lit ] );
+		shown.look( 'top' );
+		frame();
+		expect( world().environment ).toBeNull();
+		compiled();
+		await Promise.resolve();
+		frame();
+		expect( world().environment ).toBe( lit );
+	} );
+
+	it( 'lights the room in an idle moment where the browser has one', () => {
+		const idle: ( () => void )[] = [];
+		const options: unknown[] = [];
+		const cancelled: number[] = [];
+		const was = {
+			request: window.requestIdleCallback,
+			cancel: window.cancelIdleCallback,
+		};
+		window.requestIdleCallback = ( ( run: () => void, given: unknown ) => {
+			idle.push( run );
+			options.push( given );
+			return 7;
+		} ) as typeof window.requestIdleCallback;
+		window.cancelIdleCallback = ( ( id: number ) =>
+			cancelled.push( id ) ) as typeof window.cancelIdleCallback;
+		try {
+			const environment = vi.fn( () => null );
+			const { shown } = open( { environment } );
+			shown.show( scene(), false );
+			frame();
+			vi.advanceTimersByTime( 1 );
+			expect( environment ).not.toHaveBeenCalled();
+			expect( options ).toEqual( [ { timeout: 1000 } ] );
+			idle[ 0 ]!();
+			expect( environment ).toHaveBeenCalledTimes( 1 );
+			const other = open( { environment } );
+			other.shown.show( scene(), false );
+			frame();
+			other.shown.close();
+			expect( cancelled ).toEqual( [ 7 ] );
+		} finally {
+			window.requestIdleCallback = was.request;
+			window.cancelIdleCallback = was.cancel;
+		}
+	} );
+
 	it( 'lights nothing once closed, and takes no lighting', () => {
 		const environment = vi.fn( () => null );
 		const { shown } = open( { environment } );

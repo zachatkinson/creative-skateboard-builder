@@ -16,6 +16,7 @@ const made = vi.hoisted( () => ( {
 	}[],
 	loads: [] as [ string, () => void ][],
 	crossOrigins: [] as string[],
+	parallel: false,
 	textures: [] as Texture[],
 	ratios: [] as number[],
 	rooms: 0,
@@ -27,6 +28,12 @@ vi.mock( 'three', async ( original ) => {
 		domElement: HTMLCanvasElement;
 		outputColorSpace = '';
 		toneMapping = 0;
+		// F48 (D-593): whether this browser compiles shaders in parallel, as a test sets it.
+		extensions = {
+			has: ( name: string ) =>
+				'KHR_parallel_shader_compile' === name && made.parallel,
+		};
+		compileAsync = vi.fn( () => Promise.resolve() );
 		info = {
 			render: { frame: 0 },
 			memory: { geometries: 0, textures: 0 },
@@ -112,6 +119,7 @@ beforeEach( () => {
 	made.generators.length = 0;
 	made.loads.length = 0;
 	made.crossOrigins.length = 0;
+	made.parallel = false;
 	made.textures.length = 0;
 	made.ratios.length = 0;
 	made.rooms = 0;
@@ -214,6 +222,29 @@ describe( 'open', () => {
 		const [ texture ] = made.textures;
 		expect( texture!.colorSpace ).toBe( SRGBColorSpace );
 		expect( texture!.anisotropy ).toBe( 4 );
+	} );
+
+	// F48 (D-593): the first frame waits for three's compileAsync only where shaders compile in parallel.
+	it( 'compiles the shaders off the main thread only where the browser can', async () => {
+		const textured = scene();
+		opened().view.show( textured, false );
+		const [ serial ] = made.renderers as unknown as {
+			compileAsync: ReturnType< typeof vi.fn >;
+			info: { render: { frame: number } };
+		}[];
+		vi.advanceTimersToNextFrame();
+		expect( serial!.compileAsync ).not.toHaveBeenCalled();
+		expect( serial!.info.render.frame ).toBe( 1 );
+		made.parallel = true;
+		opened().view.show( textured, false );
+		const parallel = made.renderers.at( -1 ) as unknown as {
+			compileAsync: ReturnType< typeof vi.fn >;
+			info: { render: { frame: number } };
+		};
+		expect( parallel.compileAsync ).toHaveBeenCalledTimes( 1 );
+		await Promise.resolve();
+		vi.advanceTimersToNextFrame();
+		expect( parallel.info.render.frame ).toBe( 1 );
 	} );
 
 	it( 'caps the pixel ratio on a device with little memory', () => {
