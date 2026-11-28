@@ -3200,13 +3200,29 @@
 	font-weight: 600;
 }
 
-:where(.cbuild-3d__places, .cbuild-3d__tricks) {
+/* One wording of the hint: a phone's gestures where the pointer is coarse, the keys where it is fine (F49, D-589). */
+.cbuild-3d__keys-touch {
+	display: none;
+}
+
+@media (pointer: coarse) {
+	.cbuild-3d__keys-touch {
+		display: inline;
+	}
+
+	.cbuild-3d__keys-fine {
+		display: none;
+	}
+}
+
+:where(.cbuild-3d__places, .cbuild-3d__moves, .cbuild-3d__tricks) {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.25rem;
 }
 
 .cbuild.cbuild .cbuild-3d__places .cbuild-button,
+.cbuild.cbuild .cbuild-3d__moves .cbuild-button,
 .cbuild.cbuild .cbuild-3d__tricks .cbuild-button {
 	padding-inline: 0.625rem;
 	font-weight: 400;

@@ -8,6 +8,8 @@ import { setElement, stores } from './support/interactivity';
 import { NAME, reset } from '../../assets/src/builder/view';
 import {
 	flat,
+	NUDGES,
+	nudgeOf,
 	placeOf,
 	PLACES,
 	TRICKS,
@@ -18,6 +20,7 @@ import { scene } from './support/scene';
 const drawn = {
 	show: vi.fn(),
 	look: vi.fn(),
+	nudge: vi.fn(),
 	play: vi.fn( () => Promise.resolve( true ) ),
 	close: vi.fn(),
 };
@@ -48,6 +51,7 @@ interface Defined {
 	actions: {
 		three: () => Promise< void >;
 		look: () => void;
+		nudge: () => void;
 		trick: () => Promise< void >;
 	};
 	callbacks: { init: () => void; scene: () => void };
@@ -296,6 +300,23 @@ describe( 'the camera’s buttons', () => {
 	} );
 } );
 
+describe( 'the turn and zoom buttons', () => {
+	it( 'move the camera the step their values name (F49)', async () => {
+		page();
+		await actions.three();
+		const button = document.createElement( 'button' );
+		button.value = 'in';
+		setElement( button );
+		actions.nudge();
+		expect( drawn.nudge ).toHaveBeenCalledWith( 'in' );
+		button.value = 'up';
+		actions.nudge();
+		setElement( null );
+		actions.nudge();
+		expect( drawn.nudge ).toHaveBeenCalledTimes( 1 );
+	} );
+} );
+
 describe( 'the trick buttons', () => {
 	/**
 	 * Press a trick's button.
@@ -385,6 +406,7 @@ describe( 'the picture’s renderers', () => {
 	it( 'has the board’s draw nothing and play nothing', async () => {
 		expect( flat.show( scene(), true ) ).toBeUndefined();
 		expect( flat.look( 'top' ) ).toBeUndefined();
+		expect( flat.nudge( 'left' ) ).toBeUndefined();
 		expect( flat.close() ).toBeUndefined();
 		await expect(
 			flat.play( { duration: 1, pose: () => undefined } )
@@ -404,6 +426,15 @@ describe( 'the picture’s renderers', () => {
 		}
 		expect( placeOf( 'edge' ) ).toBeNull();
 		expect( placeOf( undefined ) ).toBeNull();
+	} );
+
+	it( 'reads a camera’s step from a button’s value', () => {
+		expect( NUDGES ).toEqual( [ 'left', 'right', 'in', 'out' ] );
+		for ( const one of NUDGES ) {
+			expect( nudgeOf( one ) ).toBe( one );
+		}
+		expect( nudgeOf( 'up' ) ).toBeNull();
+		expect( nudgeOf( undefined ) ).toBeNull();
 	} );
 
 	it( 'reads a trick from a button’s value', () => {

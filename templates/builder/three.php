@@ -32,13 +32,21 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 		$cbuild_assumed = array() !== ( $shown['view']['scene']['assumed'] ?? array() );
 		?>
 		<p class="cbuild-3d__note" id="cbuild-3d-scale"><span<?php echo $cbuild_assumed ? ' hidden' : ''; ?> data-wp-bind--hidden="state.view.scene.assumed.0"><?php esc_html_e( 'Sizes true to scale, shapes simplified.', 'creative-skateboard-builder' ); ?></span><span<?php echo $cbuild_assumed ? '' : ' hidden'; ?> data-wp-bind--hidden="!state.view.scene.assumed.0"><?php esc_html_e( 'Sizes to scale, with usual sizes where a part lists none. Shapes simplified.', 'creative-skateboard-builder' ); ?></span></p>
-		<p class="cbuild-3d__keys" id="cbuild-3d-keys"><?php esc_html_e( 'Drag or use the arrow keys to turn the board, and + and − to zoom.', 'creative-skateboard-builder' ); ?></p>
+		<?php // One wording shows: a phone's gestures where the pointer is coarse, the keys where it is fine (F49, D-589). ?>
+		<p class="cbuild-3d__keys" id="cbuild-3d-keys"><span class="cbuild-3d__keys-fine"><?php esc_html_e( 'Drag or use the arrow keys to turn the board, and + and − to zoom.', 'creative-skateboard-builder' ); ?></span><span class="cbuild-3d__keys-touch"><?php esc_html_e( 'Swipe sideways to turn the board, and pinch to zoom.', 'creative-skateboard-builder' ); ?></span></p>
 		<div class="cbuild-3d__places" role="group" aria-label="<?php esc_attr_e( 'Views of the board', 'creative-skateboard-builder' ); ?>">
 			<button class="cbuild-button" type="button" value="reset" data-wp-on--click="actions.look"><?php esc_html_e( 'Reset view', 'creative-skateboard-builder' ); ?></button>
 			<button class="cbuild-button" type="button" value="top" data-wp-on--click="actions.look"><?php echo esc_html_x( 'Top', 'a view of the board in 3D', 'creative-skateboard-builder' ); ?></button>
 			<button class="cbuild-button" type="button" value="under" data-wp-on--click="actions.look"><?php echo esc_html_x( 'Underside', 'a view of the board in 3D', 'creative-skateboard-builder' ); ?></button>
 			<button class="cbuild-button" type="button" value="side" data-wp-on--click="actions.look"><?php echo esc_html_x( 'Side', 'a view of the board in 3D', 'creative-skateboard-builder' ); ?></button>
 			<button class="cbuild-button" type="button" value="graphic" data-wp-on--click="actions.look"><?php esc_html_e( 'Graphic close-up', 'creative-skateboard-builder' ); ?></button>
+		</div>
+		<?php // The keys' and the gestures' own moves, as buttons a screen reader and a switch can reach (F49, D-589). ?>
+		<div class="cbuild-3d__moves" role="group" aria-label="<?php esc_attr_e( 'Turn and zoom', 'creative-skateboard-builder' ); ?>">
+			<button class="cbuild-button" type="button" value="left" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Turn left', 'creative-skateboard-builder' ); ?></button>
+			<button class="cbuild-button" type="button" value="right" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Turn right', 'creative-skateboard-builder' ); ?></button>
+			<button class="cbuild-button" type="button" value="in" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Zoom in', 'creative-skateboard-builder' ); ?></button>
+			<button class="cbuild-button" type="button" value="out" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Zoom out', 'creative-skateboard-builder' ); ?></button>
 		</div>
 		<?php
 		// The trick buttons, with the kit's Trick buttons on. Each plays once, on its press alone, and while one plays

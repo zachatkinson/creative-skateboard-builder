@@ -58,6 +58,7 @@ import {
 import { add, body } from './cart';
 import {
 	flat,
+	nudgeOf,
 	placeOf,
 	trickOf,
 	type Renderer,
@@ -2244,6 +2245,17 @@ const { state } = store(
 				);
 				if ( where ) {
 					renderer.look( where );
+				}
+			},
+			/**
+			 * One of the 3D view's turn and zoom buttons (F49, D-589): the button's value names the camera's step.
+			 */
+			nudge(): void {
+				const which = nudgeOf(
+					( getElement().ref as HTMLButtonElement | null )?.value
+				);
+				if ( which ) {
+					renderer.nudge( which );
 				}
 			},
 			/**

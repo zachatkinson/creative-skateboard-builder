@@ -712,6 +712,63 @@ describe( 'stage', () => {
 		expect( frames() ).toBe( drawn );
 	} );
 
+	// F49 (D-589): the turn and zoom buttons make the keys' own steps, and none while a trick plays or once closed.
+	it( 'moves a step from the turn and zoom buttons, as the keys do', () => {
+		const { shown, camera, frames } = open();
+		shown.show( scene(), false );
+		frame();
+		const centre = new Vector3( 0, -20, 0 );
+		const away = () => camera().distanceTo( centre );
+		const start = camera();
+		const far = away();
+		shown.nudge( 'left' );
+		frame();
+		expect( camera().distanceTo( start ) ).toBeGreaterThan( 1 );
+		expect( away() ).toBeCloseTo( far, 3 );
+		shown.nudge( 'right' );
+		frame();
+		expect( camera().distanceTo( start ) ).toBeLessThan( 1e-3 );
+		shown.nudge( 'in' );
+		frame();
+		expect( away() ).toBeCloseTo( far / KEYS.zoom, 3 );
+		shown.nudge( 'out' );
+		frame();
+		expect( away() ).toBeCloseTo( far, 3 );
+		const drawn = frames();
+		shown.close();
+		shown.nudge( 'in' );
+		frame();
+		expect( frames() ).toBe( drawn );
+	} );
+
+	// F51 (D-589): the wheel reaches the controls only once the canvas has focus, or with Ctrl or ⌘ held.
+	it( 'keeps the wheel from the controls until the canvas has focus', () => {
+		const { shown, renderer } = open();
+		shown.show( scene(), false );
+		frame();
+		const canvas = renderer.domElement;
+		const heard = vi.fn();
+		canvas.addEventListener( 'wheel', heard );
+		const roll = ( more: WheelEventInit = {} ) =>
+			canvas.dispatchEvent(
+				new WheelEvent( 'wheel', { deltaY: 100, ...more } )
+			);
+		roll();
+		expect( heard ).not.toHaveBeenCalled();
+		roll( { ctrlKey: true } );
+		roll( { metaKey: true } );
+		expect( heard ).toHaveBeenCalledTimes( 2 );
+		canvas.tabIndex = 0;
+		document.body.append( canvas );
+		canvas.focus();
+		roll();
+		expect( heard ).toHaveBeenCalledTimes( 3 );
+		shown.close();
+		canvas.blur();
+		roll();
+		expect( heard ).toHaveBeenCalledTimes( 4 );
+	} );
+
 	it( 'turns by the keys’ angles', () => {
 		const { shown, camera, renderer, reduce } = open();
 		reduce( true );

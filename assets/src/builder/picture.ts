@@ -22,6 +22,14 @@ export const PLACES: readonly Place[] = [
 	'graphic',
 ];
 
+/**
+ * A step of the camera from the turn and zoom buttons, as the canvas's arrow keys and + and − make it (F49, D-589).
+ */
+export type Nudge = 'left' | 'right' | 'in' | 'out';
+
+/** The steps, as the server's buttons name them. */
+export const NUDGES: readonly Nudge[] = [ 'left', 'right', 'in', 'out' ];
+
 /** The tricks, as the server's buttons name them, in their order (1.4.0, #139). */
 export const TRICKS = [
 	'ollie',
@@ -49,6 +57,8 @@ export interface Renderer {
 	show: ( scene: Scene | null | undefined, top: boolean ) => void;
 	/** Send the camera somewhere. */
 	look: ( place: Place ) => void;
+	/** Move the camera a step, as a key does. */
+	nudge: ( step: Nudge ) => void;
 	/** Play a trick once any before it has ended: false where motion is reduced, or nothing plays. */
 	play: ( trick: Trick ) => Promise< boolean >;
 	/** Give everything back. */
@@ -59,6 +69,7 @@ export interface Renderer {
 export const flat: Renderer = {
 	show: () => undefined,
 	look: () => undefined,
+	nudge: () => undefined,
 	play: () => Promise.resolve( false ),
 	close: () => undefined,
 };
@@ -70,6 +81,15 @@ export const flat: Renderer = {
  */
 export function placeOf( value: string | undefined ): Place | null {
 	return PLACES.find( ( one ) => one === value ) ?? null;
+}
+
+/**
+ * Whether a button names one of the camera's steps.
+ *
+ * @param value The button's value.
+ */
+export function nudgeOf( value: string | undefined ): Nudge | null {
+	return NUDGES.find( ( one ) => one === value ) ?? null;
 }
 
 /**

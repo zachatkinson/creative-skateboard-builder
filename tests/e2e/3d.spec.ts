@@ -532,8 +532,13 @@ test.describe( '3D view (milestone 14)', () => {
 		// Named with the build's sentence, and told how to move it.
 		await expect( canvas ).toHaveAttribute( 'role', 'img' );
 		await expect( canvas ).toHaveAccessibleName( /\S/ );
+		// The hint's wording for the device: the keys where the pointer is fine, a phone's gestures where it is coarse (F49).
 		await expect( canvas ).toHaveAccessibleDescription(
-			/arrow keys to turn the board/
+			( await page.evaluate(
+				() => matchMedia( '(pointer: coarse)' ).matches
+			) )
+				? /Swipe sideways to turn the board/
+				: /arrow keys to turn the board/
 		);
 		for ( const key of [ 'ArrowLeft', 'ArrowUp', '+', '-' ] ) {
 			const before = await frames( page );
@@ -867,6 +872,123 @@ test.describe( '3D view (milestone 14)', () => {
 		}
 	} );
 
+	// F49 (#188, Cowork's review of 1.4.0; D-589): a turn by a step and a zoom were a drag, a pinch, the wheel or the
+	// canvas's keys, which a screen reader keeps for itself on a canvas that is an image. Four buttons make the keys'
+	// own moves, and the hint names a phone's own gestures where the pointer is coarse.
+	test( 'turns and zooms from its own buttons, and the hint names the gestures the device has', async ( {
+		page,
+	} ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await open( page );
+		const moves = page.getByRole( 'group', { name: 'Turn and zoom' } );
+		await expect( moves.getByRole( 'button' ) ).toHaveText( [
+			'Turn left',
+			'Turn right',
+			'Zoom in',
+			'Zoom out',
+		] );
+		const camera = async () => {
+			await still( page );
+			const [ x, y, z, tx, ty, tz ] = ( await probe( page ) )!.camera;
+			return {
+				distance: Math.hypot( x! - tx!, y! - ty!, z! - tz! ),
+				around: Math.atan2( x! - tx!, z! - tz! ),
+			};
+		};
+		const start = await camera();
+		await moves.getByRole( 'button', { name: 'Zoom in' } ).click();
+		const nearer = await camera();
+		expect( nearer.distance, 'Zoom in: nearer' ).toBeLessThan(
+			start.distance - 1
+		);
+		await moves.getByRole( 'button', { name: 'Zoom out' } ).click();
+		expect( ( await camera() ).distance, 'Zoom out: back' ).toBeCloseTo(
+			start.distance,
+			0
+		);
+		await moves.getByRole( 'button', { name: 'Turn left' } ).click();
+		const left = await camera();
+		expect(
+			Math.abs( left.around - start.around ),
+			'Turn left: turned'
+		).toBeGreaterThan( 0.1 );
+		await moves.getByRole( 'button', { name: 'Turn right' } ).click();
+		expect( ( await camera() ).around, 'Turn right: back' ).toBeCloseTo(
+			start.around,
+			2
+		);
+		await axe( page, 'the 3D view’s turn and zoom', '.cbuild-3d__moves' );
+
+		// One wording shows: a phone's gestures where the pointer is coarse, the keys where it is fine.
+		const coarse = await page.evaluate(
+			() => matchMedia( '(pointer: coarse)' ).matches
+		);
+		const hint = page.locator( '#cbuild-3d-keys' );
+		await expect(
+			hint.locator( '.cbuild-3d__keys-touch' ),
+			'the touch wording'
+		).toBeVisible( { visible: coarse } );
+		await expect(
+			hint.locator( '.cbuild-3d__keys-fine' ),
+			'the keys’ wording'
+		).toBeVisible( { visible: ! coarse } );
+	} );
+
+	// F51 (#190, Cowork's review of 1.4.0; D-589): the wheel over the canvas zoomed the board wherever the pointer
+	// passed, so the page couldn't be scrolled there. It zooms once the canvas has focus, or with Ctrl or ⌘ held, as an
+	// embedded map does; otherwise the page scrolls.
+	test( 'the wheel scrolls the page over the view until the view has focus', async ( {
+		page,
+		isMobile,
+	} ) => {
+		test.skip( isMobile, 'A phone has no wheel; a pinch zooms.' );
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await open( page );
+		const canvas = page.locator( '.cbuild-3d__canvas' );
+		await canvas.evaluate( ( shown ) =>
+			shown.scrollIntoView( { block: 'center' } )
+		);
+		const distance = async () => {
+			await still( page );
+			const [ x, y, z, tx, ty, tz ] = ( await probe( page ) )!.camera;
+			return Math.hypot( x! - tx!, y! - ty!, z! - tz! );
+		};
+		const box = ( await canvas.boundingBox() )!;
+		await page.mouse.move( box.x + box.width / 2, box.y + box.height / 2 );
+		const before = await distance();
+		const top = await page.evaluate( () => window.scrollY );
+		await page.mouse.wheel( 0, 300 );
+		await expect
+			.poll( () => page.evaluate( () => window.scrollY ), {
+				message: 'unfocused: the page scrolls',
+			} )
+			.toBeGreaterThan( top );
+		expect( await distance(), 'unfocused: no zoom' ).toBeCloseTo(
+			before,
+			0
+		);
+
+		await canvas.focus();
+		await canvas.evaluate( ( shown ) =>
+			shown.scrollIntoView( { block: 'center' } )
+		);
+		const box2 = ( await canvas.boundingBox() )!;
+		await page.mouse.move(
+			box2.x + box2.width / 2,
+			box2.y + box2.height / 2
+		);
+		const held = await page.evaluate( () => window.scrollY );
+		const focused = await distance();
+		await page.mouse.wheel( 0, 300 );
+		await expect
+			.poll( distance, { message: 'focused: the wheel zooms' } )
+			.toBeGreaterThan( focused + 1 );
+		expect(
+			await page.evaluate( () => window.scrollY ),
+			'focused: the page stays'
+		).toBe( held );
+	} );
+
 	test( 'offers no trick where the kit’s Trick buttons is off', async ( {
 		page,
 	} ) => {
@@ -1010,11 +1132,12 @@ test.describe( '3D view (milestone 14)', () => {
 		expect( played ).toBe( false );
 		await page.waitForTimeout( 1000 );
 		expect( await frames( page ) ).toBe( before );
-		// As the open view's own check: its controls measured where a shopper sees them on a phone.
+		// As the open view's own check: its controls measured where a shopper sees them on a phone, the last row, the
+		// turn and zoom (F49), brought clear of the bar by the page's scroll padding (D-288, D-380).
 		await page
-			.locator( '.cbuild-3d__open' )
+			.locator( '.cbuild-3d__moves' )
 			.evaluate( ( shown ) =>
-				shown.scrollIntoView( { block: 'center' } )
+				shown.scrollIntoView( { block: 'nearest' } )
 			);
 		await axe( page, 'the 3D view, reduced motion', '.cbuild' );
 		// The kit's Motion subtle hides them too.
@@ -1301,11 +1424,12 @@ test.describe( '3D view (milestone 14)', () => {
 	test( 'meets WCAG 2.2 AA open', async ( { page } ) => {
 		await open( page );
 		// On a phone the open view is taller than the screen: its controls are measured where a shopper sees them,
-		// not where the bar fixed to the foot of the screen lies over them at the scroll the press left.
+		// not where the bar fixed to the foot of the screen lies over them at the scroll the press left. The last row,
+		// the turn and zoom (F49), is brought clear of the bar by the page's scroll padding (D-288, D-380).
 		await page
-			.locator( '.cbuild-3d__open' )
+			.locator( '.cbuild-3d__moves' )
 			.evaluate( ( shown ) =>
-				shown.scrollIntoView( { block: 'center' } )
+				shown.scrollIntoView( { block: 'nearest' } )
 			);
 		await axe( page, 'the 3D view, open', '.cbuild' );
 	} );

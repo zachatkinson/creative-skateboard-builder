@@ -162,6 +162,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-586 · view.scene is null before a deck where the kit's 3D view is on, as its docs say](#d-586--viewscene-is-null-before-a-deck-where-the-kits-3d-view-is-on-as-its-docs-say--2026-11-28)
 - [D-587 · With the 3D view open, the caption leaves out the side it is seen from](#d-587--with-the-3d-view-open-the-caption-leaves-out-the-side-it-is-seen-from--2026-11-28)
 - [D-588 · Each 3D texture is drawn over its part's colour, so a transparent ground shows the part](#d-588--each-3d-texture-is-drawn-over-its-parts-colour-so-a-transparent-ground-shows-the-part--2026-11-28)
+- [D-589 · The 3D view gains turn and zoom buttons and a phone's own hint, and the wheel zooms only once the view has focus](#d-589--the-3d-view-gains-turn-and-zoom-buttons-and-a-phones-own-hint-and-the-wheel-zooms-only-once-the-view-has-focus--2026-11-28)
 
 ### Kits and their settings
 
@@ -8523,3 +8524,25 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 - `three-parts.test.ts`: each part's load is asked with its own colour (maple for the deck, the grip's, the wheel's, the tread's).
 - `three-open.test.ts`: the loader mock is three's `ImageLoader`, and each texture the view makes is kept, so its colour space and angle are still checked.
 - **The 3D baselines** were remade and compared by eye: the fixture's graphic fills its outline, so nothing changed, and they are kept as they were.
+
+### D-589 · The 3D view gains turn and zoom buttons and a phone's own hint, and the wheel zooms only once the view has focus · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0:
+
+- **F49 (#188).** A turn by a step and a zoom were a drag, a pinch, the wheel or the canvas's arrow keys and + and −. VoiceOver on an iPhone keeps a swipe for itself, and a canvas that is an image gets no keys from it, so a screen reader's or a switch's user could reach the five places and no step between. The hint named the arrow keys on a phone, which has none.
+- **F51 (#190).** The wheel over the canvas zoomed the board wherever the pointer passed, and the page could not be scrolled there: on a laptop the view is most of a screen's width.
+
+**Decision.**
+
+- **Four buttons, Turn left, Turn right, Zoom in and Zoom out,** in a group named "Turn and zoom" (`.cbuild-3d__moves`) after the places. Each makes the arrow key's or + and −'s own step (`KEYS`), through `Renderer.nudge()` and the store's `actions.nudge`, so a button and its key never differ. A step does nothing while a trick plays, as a key does. Tilting stays with the keys and a drag: Top and Underside are its two ends, and two more buttons would lengthen the row on a phone for little.
+- **The hint has two wordings,** of which the stylesheet shows one: "Swipe sideways to turn the board, and pinch to zoom." where the pointer is coarse, and the keys' where it is fine. The canvas's description reads the one shown.
+- **The wheel zooms once the canvas has focus, or with Ctrl or ⌘ held,** as an embedded map does (Google Maps' and Mapbox's cooperative gestures). Otherwise a listener on the canvas in the capture phase stops the event before OrbitControls' own listener, and the page scrolls. A pinch is touch, not the wheel, and a trackpad's pinch arrives as a wheel with Ctrl held, so both still zoom.
+- **On a phone the open view is taller than the screen,** so the two axe checks of it bring the last row, the turn and zoom, into view, which the page's scroll padding keeps clear of the bar, as D-288 and D-380 do for other states. Every target is still checked.
+
+**Tests.**
+
+- `3d.spec.ts`, "turns and zooms from its own buttons, and the hint names the gestures the device has": the four buttons, each moving the camera as its key does, axe on the row, and one wording shown for the device. **Red run:** "expect(locator).toHaveText(expected) failed", no group.
+- `3d.spec.ts`, "the wheel scrolls the page over the view until the view has focus" (not on a phone): **red run** "unfocused: the page scrolls", "Expected: > 379 Received: 379".
+- `three-stage.test.ts`: `nudge()` steps as the keys do and does nothing once closed; the wheel reaches the controls only with focus, Ctrl or ⌘. `three-store.test.ts`: `actions.nudge`, `nudgeOf` and the flat renderer's `nudge`.
+- **The 3D baselines were remade on purpose** (`--update-snapshots=all`). On a desktop the stage is as high as the screen, so the new row takes its height from the frame, and the camera's fit draws the board a little smaller at every place. Each was compared by eye with the last: the same poses, the nose on the left at Top (D-583).
+- **French:** « Tourner et zoomer », « Tourner à gauche », « Tourner à droite », « Zoom avant », « Zoom arrière », and « Balayez de côté pour tourner la planche, et pincez pour zoomer. »

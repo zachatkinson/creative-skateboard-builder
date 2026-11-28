@@ -335,7 +335,7 @@ msgstr "Pièce par défaut"
 #: src/Admin/BuildTab.php:828
 #: src/Admin/PartSpecsPanel.php:772
 #: src/Front/BuilderView.php:1949
-#: src/Front/BuilderView.php:2617
+#: src/Front/BuilderView.php:2626
 #: src/Health/SiteHealth.php:399
 #: templates/account/compare.php:50
 msgid "None"
@@ -1728,7 +1728,7 @@ msgstr "Pour une pièce, ce que le panier affiche quand son montage est retiré.
 #. translators: 1: a spec's name, such as Deck width; 2: its value, such as 8.5″.
 #: src/Admin/Form/Mount.php:105
 #: src/Cart/ShowHooks.php:539
-#: src/Front/BuilderView.php:2177
+#: src/Front/BuilderView.php:2186
 #: src/Front/Words.php:545
 #: src/Front/Words.php:650
 #: src/Order/OrderHooks.php:291
@@ -1872,7 +1872,7 @@ msgstr "Voir l’image"
 
 #. translators: %s: the build's total, such as $184.00.
 #: src/Front/BuilderView.php:401
-#: src/Front/BuilderView.php:2682
+#: src/Front/BuilderView.php:2691
 #: src/Front/ShareCard.php:128
 #, php-format
 msgid "Total: %s"
@@ -2042,180 +2042,180 @@ msgid "Recommended for your %s"
 msgstr "Recommandé pour vos pièces : %s"
 
 #. translators: 1: a slot's label, such as Trucks. 2: a part's name.
-#: src/Front/BuilderView.php:2189
-#: src/Front/BuilderView.php:2306
+#: src/Front/BuilderView.php:2198
+#: src/Front/BuilderView.php:2315
 #, php-format
 msgid "%1$s: %2$s no longer fits."
 msgstr "%1$s : %2$s n’est plus compatible."
 
-#: src/Front/BuilderView.php:2192
-#: src/Front/BuilderView.php:2309
+#: src/Front/BuilderView.php:2201
+#: src/Front/BuilderView.php:2318
 msgid "Nothing the shop has fits here, so this slot would be left for you to choose again."
 msgstr "Rien dans le magasin n’est compatible ici, donc cet emplacement resterait vide et vous auriez à choisir de nouveau."
 
 #. translators: %s: a part's name.
-#: src/Front/BuilderView.php:2194
-#: src/Front/BuilderView.php:2311
+#: src/Front/BuilderView.php:2203
+#: src/Front/BuilderView.php:2320
 #, php-format
 msgid "Closest fit: %s"
 msgstr "Choix le plus proche : %s"
 
-#: src/Front/BuilderView.php:2215
+#: src/Front/BuilderView.php:2224
 msgid "This change affects parts you chose"
 msgstr "Ce changement touche des pièces que vous avez choisies"
 
-#: src/Front/BuilderView.php:2216
+#: src/Front/BuilderView.php:2225
 msgid "Kept"
 msgstr "Conservées"
 
-#: src/Front/BuilderView.php:2219
+#: src/Front/BuilderView.php:2228
 msgid "No longer fits"
 msgstr "Ne sont plus compatibles"
 
-#: src/Front/BuilderView.php:2231
-#: src/Front/BuilderView.php:2380
+#: src/Front/BuilderView.php:2240
+#: src/Front/BuilderView.php:2389
 msgid "Use these"
 msgstr "Utiliser ces pièces"
 
 #. translators: %s: the deleted build's name.
 #: src/Admin/Form/Mount.php:67
-#: src/Front/BuilderView.php:2235
+#: src/Front/BuilderView.php:2244
 #: templates/account/my-builds.php:43
 msgid "Undo"
 msgstr "Annuler"
 
 #. translators: 1: the build in a sentence. 2: the build's total, such as $184.00.
-#: src/Front/BuilderView.php:2404
+#: src/Front/BuilderView.php:2413
 #, php-format
 msgid "%1$s Total: %2$s."
 msgstr "%1$s Total : %2$s."
 
 #. translators: 1: the build in a sentence. 2: the build's total, such as $70.00. 3: the estimate for a complete board, such as $184.00.
-#: src/Front/BuilderView.php:2407
+#: src/Front/BuilderView.php:2416
 #, php-format
 msgid "%1$s Total: %2$s. A complete board from about %3$s."
 msgstr "%1$s Total : %2$s. Une planche complète à partir d’environ %3$s."
 
 #. translators: %s: how many of a part a build takes.
-#: src/Front/BuilderView.php:2506
+#: src/Front/BuilderView.php:2515
 #, php-format
 msgid "× %s"
 msgstr "× %s"
 
-#: src/Front/BuilderView.php:2514
+#: src/Front/BuilderView.php:2523
 #: src/Order/OrderHooks.php:200
 msgid "Assembly: not added"
 msgstr "Assemblage : non ajouté"
 
-#: src/Front/BuilderView.php:2517
+#: src/Front/BuilderView.php:2526
 #: src/Order/OrderHooks.php:201
 msgid "Assembly: free"
 msgstr "Assemblage : gratuit"
 
 #. translators: %s: the assembly fee, such as $15.00.
-#: src/Front/BuilderView.php:2519
+#: src/Front/BuilderView.php:2528
 #: src/Order/OrderHooks.php:203
 #, php-format
 msgid "Assembly: %s"
 msgstr "Assemblage : %s"
 
-#: src/Front/BuilderView.php:2524
+#: src/Front/BuilderView.php:2533
 msgid "Your build"
 msgstr "Votre montage"
 
-#: src/Front/BuilderView.php:2527
+#: src/Front/BuilderView.php:2536
 #: src/Front/Words.php:645
 msgid "Nothing is chosen yet."
 msgstr "Rien n’est encore choisi."
 
-#: src/Front/BuilderView.php:2532
+#: src/Front/BuilderView.php:2541
 msgid "Remove assembly"
 msgstr "Retirer l’assemblage"
 
-#: src/Front/BuilderView.php:2532
+#: src/Front/BuilderView.php:2541
 msgid "Add assembly"
 msgstr "Ajouter l’assemblage"
 
 #. translators: %s: an amount of money, such as $12.00.
-#: src/Front/BuilderView.php:2536
+#: src/Front/BuilderView.php:2545
 #, php-format
 msgid "Build discount: %s"
 msgstr "Rabais sur le montage : %s"
 
-#: src/Front/BuilderView.php:2537
+#: src/Front/BuilderView.php:2546
 #: templates/builder/bar.php:38
 msgid "Total"
 msgstr "Total"
 
 #. translators: %s: an amount of money, such as $184.00.
-#: src/Front/BuilderView.php:2543
+#: src/Front/BuilderView.php:2552
 #, php-format
 msgid "A complete board from about %s"
 msgstr "Une planche complète à partir d’environ %s"
 
-#: src/Front/BuilderView.php:2619
+#: src/Front/BuilderView.php:2628
 msgid "Fits"
 msgstr "Compatible"
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Front/BuilderView.php:2597
-#: src/Front/BuilderView.php:2625
+#: src/Front/BuilderView.php:2606
+#: src/Front/BuilderView.php:2634
 #, php-format
 msgid "Change %s"
 msgstr "Changer : %s"
 
 #. translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days.
-#: src/Front/BuilderView.php:2635
+#: src/Front/BuilderView.php:2644
 #, php-format
 msgid "Assembly time: %s"
 msgstr "Délai d’assemblage : %s"
 
 #: src/Front/BuilderView.php:240
-#: src/Front/BuilderView.php:2669
+#: src/Front/BuilderView.php:2678
 msgid "Check your build"
 msgstr "Vérifiez votre montage"
 
-#: src/Front/BuilderView.php:2693
+#: src/Front/BuilderView.php:2702
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
 
-#: src/Front/BuilderView.php:2693
+#: src/Front/BuilderView.php:2702
 msgid "Add to cart"
 msgstr "Ajouter au panier"
 
-#: src/Front/BuilderView.php:2695
+#: src/Front/BuilderView.php:2704
 msgid "Saving replaces the build in your cart."
 msgstr "L’enregistrement remplace le montage dans votre panier."
 
-#: src/Front/BuilderView.php:2697
+#: src/Front/BuilderView.php:2706
 msgid "Your cart has the changed build."
 msgstr "Votre panier contient le montage modifié."
 
-#: src/Front/BuilderView.php:2697
+#: src/Front/BuilderView.php:2706
 msgid "The build is in your cart."
 msgstr "Le montage est dans votre panier."
 
-#: src/Front/BuilderView.php:2701
+#: src/Front/BuilderView.php:2710
 msgid "Link to this build"
 msgstr "Lien vers ce montage"
 
-#: src/Front/BuilderView.php:2702
+#: src/Front/BuilderView.php:2711
 msgid "Copy link"
 msgstr "Copier le lien"
 
-#: src/Front/BuilderView.php:2703
+#: src/Front/BuilderView.php:2712
 msgid "Link copied."
 msgstr "Lien copié."
 
-#: src/Front/BuilderView.php:2706
+#: src/Front/BuilderView.php:2715
 msgid "Save build"
 msgstr "Enregistrer le montage"
 
-#: src/Front/BuilderView.php:2707
+#: src/Front/BuilderView.php:2716
 msgid "Name it (optional)"
 msgstr "Nommez-le (facultatif)"
 
-#: src/Front/BuilderView.php:2709
+#: src/Front/BuilderView.php:2718
 msgid "Sign in to save this build"
 msgstr "Connectez-vous pour enregistrer ce montage"
 
@@ -2650,7 +2650,7 @@ msgid "%s: the part chosen does not fit the rest of the build."
 msgstr "%s : la pièce choisie n’est pas compatible avec le reste du montage."
 
 #. translators: 1: a slot's label, such as Wheels. 2: a part's name.
-#: src/Front/BuilderView.php:2304
+#: src/Front/BuilderView.php:2313
 #: src/Front/Words.php:364
 #, php-format
 msgid "%1$s: %2$s is sold out."
@@ -4059,8 +4059,8 @@ msgid "Choose your grip tape"
 msgstr "Choisissez votre grip"
 
 #: src/Front/BuilderView.php:1426
-#: src/Front/BuilderView.php:2595
-#: src/Front/BuilderView.php:2623
+#: src/Front/BuilderView.php:2604
+#: src/Front/BuilderView.php:2632
 msgid "Change"
 msgstr "Changer"
 
@@ -4082,11 +4082,11 @@ msgstr "%s de moins"
 msgid "Also in %s"
 msgstr "Aussi en %s"
 
-#: src/Front/PageHooks.php:309
+#: src/Front/PageHooks.php:328
 msgid "Skateboard kit"
 msgstr "Planche en kit"
 
-#: src/Front/PageHooks.php:310
+#: src/Front/PageHooks.php:329
 msgid "A kit product: its builder at the page's width, then its description, specs and reviews."
 msgstr "Un produit en kit : son configurateur sur toute la largeur de la page, puis sa description, ses caractéristiques et ses avis."
 
@@ -4148,11 +4148,11 @@ msgstr "Recommandé pour votre planche de %s"
 msgid "Skip to the step"
 msgstr "Aller à l’étape"
 
-#: src/Front/BuilderView.php:2590
+#: src/Front/BuilderView.php:2599
 msgid "Included with your wheels"
 msgstr "Fournis avec vos roues"
 
-#: src/Front/BuilderView.php:2674
+#: src/Front/BuilderView.php:2683
 msgid "Add risers"
 msgstr "Ajouter des risers"
 
@@ -4348,48 +4348,48 @@ msgstr "Aucun grip ne correspond à « %s »."
 msgid "No parts match %s."
 msgstr "Aucune pièce ne correspond à « %s »."
 
-#: src/Front/BuilderView.php:2223
-#: src/Front/BuilderView.php:2373
+#: src/Front/BuilderView.php:2232
+#: src/Front/BuilderView.php:2382
 msgid "New prices"
 msgstr "Nouveaux prix"
 
-#: src/Front/BuilderView.php:2297
+#: src/Front/BuilderView.php:2306
 msgid "a part"
 msgstr "une pièce"
 
 #. translators: 1: a slot's label, such as Wheels. 2: a part's name.
-#: src/Front/BuilderView.php:2302
+#: src/Front/BuilderView.php:2311
 #, php-format
 msgid "%1$s: %2$s is no longer in the shop."
 msgstr "%1$s : %2$s n’est plus en boutique."
 
 #. translators: 1: a part's name, such as Independent 149 trucks. 2: its price when the build was saved. 3: its price now.
-#: src/Front/BuilderView.php:2319
+#: src/Front/BuilderView.php:2328
 #, php-format
 msgid "%1$s: %2$s when you saved, %3$s now"
 msgstr "%1$s : %2$s à l’enregistrement, %3$s maintenant"
 
 #. translators: %s: the build's total now.
-#: src/Front/BuilderView.php:2327
+#: src/Front/BuilderView.php:2336
 #, php-format
 msgid "Total now: %s"
 msgstr "Total actuel : %s"
 
 #. translators: 1: the build's total when it was saved. 2: its total now.
-#: src/Front/BuilderView.php:2329
+#: src/Front/BuilderView.php:2338
 #, php-format
 msgid "Total: %1$s when you saved, %2$s now"
 msgstr "Total : %1$s à l’enregistrement, %2$s maintenant"
 
-#: src/Front/BuilderView.php:2364
+#: src/Front/BuilderView.php:2373
 msgid "Your build has changed"
 msgstr "Votre montage a changé"
 
-#: src/Front/BuilderView.php:2370
+#: src/Front/BuilderView.php:2379
 msgid "Changed since you saved it"
 msgstr "Changé depuis l’enregistrement"
 
-#: src/Front/BuilderView.php:2384
+#: src/Front/BuilderView.php:2393
 msgid "Choose myself"
 msgstr "Choisir moi-même"
 
@@ -4417,12 +4417,12 @@ msgstr "%s, épuisé"
 msgid "Size for %s"
 msgstr "Taille pour %s"
 
-#: src/Front/BuilderView.php:2278
+#: src/Front/BuilderView.php:2287
 msgid "Filters"
 msgstr "Filtres"
 
 #. translators: %s: how many filter choices are chosen, such as 2.
-#: src/Front/BuilderView.php:2281
+#: src/Front/BuilderView.php:2290
 #, php-format
 msgid "Filters, %s chosen"
 msgid_plural "Filters, %s chosen"
@@ -4502,7 +4502,7 @@ msgid "Brand or name, like %s"
 msgstr "Marque ou nom, comme %s"
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:298
+#: src/Front/Builder.php:299
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr "%1$s est maintenant en %2$s."
@@ -4594,14 +4594,14 @@ msgid "%s: make a choice first."
 msgstr "%s : faites d’abord un choix."
 
 #. translators: %s: how many more brands there are to filter by, such as 7. The button shows their chips.
-#: src/Front/BuilderView.php:2255
+#: src/Front/BuilderView.php:2264
 #, php-format
 msgid "%s more brand"
 msgid_plural "%s more brands"
 msgstr[0] "%s autre marque"
 msgstr[1] "%s autres marques"
 
-#: src/Front/BuilderView.php:2261
+#: src/Front/BuilderView.php:2270
 msgid "Show fewer"
 msgstr "Afficher moins"
 
@@ -5218,7 +5218,7 @@ msgstr "Proposer des remplacements futés"
 msgid "On the review and on the chosen card, offers the same board for less and a part for less or a better one in each slot, each checked to fit the build. Off, the builder offers none."
 msgstr "Sur le récapitulatif et sur la carte choisie, propose la même planche pour moins cher et, dans chaque emplacement, une pièce moins chère ou une meilleure, chacune vérifiée pour convenir au montage. Désactivé, le configurateur n’en propose aucun."
 
-#: src/Front/BuilderView.php:2474
+#: src/Front/BuilderView.php:2483
 msgid "Undo swap"
 msgstr "Annuler le remplacement"
 
@@ -5313,67 +5313,67 @@ msgstr "Voir en 3D"
 msgid "Sizes true to scale, shapes simplified."
 msgstr "Tailles à l’échelle, formes simplifiées."
 
-#: templates/builder/three.php:35
+#: templates/builder/three.php:36
 msgid "Drag or use the arrow keys to turn the board, and + and − to zoom."
 msgstr "Faites glisser ou utilisez les flèches pour tourner la planche, et + et − pour zoomer."
 
-#: templates/builder/three.php:36
+#: templates/builder/three.php:37
 msgid "Views of the board"
 msgstr "Vues de la planche"
 
-#: templates/builder/three.php:37
+#: templates/builder/three.php:38
 msgid "Reset view"
 msgstr "Vue de départ"
 
-#: templates/builder/three.php:38
+#: templates/builder/three.php:39
 msgctxt "a view of the board in 3D"
 msgid "Top"
 msgstr "Dessus"
 
-#: templates/builder/three.php:39
+#: templates/builder/three.php:40
 msgctxt "a view of the board in 3D"
 msgid "Underside"
 msgstr "Dessous"
 
-#: templates/builder/three.php:40
+#: templates/builder/three.php:41
 msgctxt "a view of the board in 3D"
 msgid "Side"
 msgstr "De côté"
 
-#: templates/builder/three.php:41
+#: templates/builder/three.php:42
 msgid "Graphic close-up"
 msgstr "Gros plan sur le graphisme"
 
-#: templates/builder/three.php:62
+#: templates/builder/three.php:70
 msgid "The 3D view can’t be shown here, so the board is drawn flat."
 msgstr "La vue 3D ne peut pas s’afficher ici, la planche est donc montrée à plat."
 
-#: templates/builder/three.php:48
+#: templates/builder/three.php:56
 msgctxt "a skateboard trick"
 msgid "Ollie"
 msgstr "Ollie"
 
-#: templates/builder/three.php:49
+#: templates/builder/three.php:57
 msgctxt "a skateboard trick"
 msgid "Kickflip"
 msgstr "Kickflip"
 
-#: templates/builder/three.php:50
+#: templates/builder/three.php:58
 msgctxt "a skateboard trick"
 msgid "Heelflip"
 msgstr "Heelflip"
 
-#: templates/builder/three.php:51
+#: templates/builder/three.php:59
 msgctxt "a skateboard trick"
 msgid "Pop shove-it"
 msgstr "Pop shove-it"
 
-#: templates/builder/three.php:52
+#: templates/builder/three.php:60
 msgctxt "a skateboard trick"
 msgid "360 flip"
 msgstr "360 flip"
 
-#: templates/builder/three.php:55
+#: templates/builder/three.php:63
 msgctxt "skateboard tricks the 3D view plays"
 msgid "Tricks"
 msgstr "Figures"
@@ -5475,3 +5475,27 @@ msgstr "Annuler"
 #: src/Admin/Form/Mount.php:69
 msgid "Done"
 msgstr "Terminé"
+
+#: templates/builder/three.php:36
+msgid "Swipe sideways to turn the board, and pinch to zoom."
+msgstr "Balayez de côté pour tourner la planche, et pincez pour zoomer."
+
+#: templates/builder/three.php:45
+msgid "Turn and zoom"
+msgstr "Tourner et zoomer"
+
+#: templates/builder/three.php:46
+msgid "Turn left"
+msgstr "Tourner à gauche"
+
+#: templates/builder/three.php:47
+msgid "Turn right"
+msgstr "Tourner à droite"
+
+#: templates/builder/three.php:48
+msgid "Zoom in"
+msgstr "Zoom avant"
+
+#: templates/builder/three.php:49
+msgid "Zoom out"
+msgstr "Zoom arrière"

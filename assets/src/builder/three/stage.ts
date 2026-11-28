@@ -29,7 +29,7 @@ import {
 	type Texture,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { Place, Renderer, Trick } from '../picture';
+import type { Nudge, Place, Renderer, Trick } from '../picture';
 import { drawnFrom, part, type Textures } from './parts';
 import { ends, mm } from './shapes';
 import { SLOTS, type Slot } from './scene';
@@ -488,30 +488,57 @@ export function stage( needs: Needs ): Renderer & {
 		invalidate();
 	};
 
-	const keys = ( event: KeyboardEvent ): void => {
-		const moves: Record< string, () => void > = {
-			ArrowLeft: () => controls.rotateLeft( KEYS.turn ),
-			ArrowRight: () => controls.rotateLeft( -KEYS.turn ),
-			ArrowUp: () => controls.rotateUp( KEYS.tilt ),
-			ArrowDown: () => controls.rotateUp( -KEYS.tilt ),
-			// The controls' dolly out brings the camera in (examples/jsm/controls/OrbitControls.js, `_dollyOut`).
-			'+': () => controls.dollyOut( KEYS.zoom ),
-			'=': () => controls.dollyOut( KEYS.zoom ),
-			'-': () => controls.dollyIn( KEYS.zoom ),
-			'−': () => controls.dollyIn( KEYS.zoom ),
-		};
-		const moved = moves[ event.key ];
-		if ( ! moved || event.altKey || event.ctrlKey || event.metaKey ) {
-			return;
-		}
-		event.preventDefault();
+	// The camera's steps, the keys' and the turn and zoom buttons' alike (F49, D-589). The controls' dolly out brings
+	// the camera in (examples/jsm/controls/OrbitControls.js, `_dollyOut`).
+	const steps: Record< Nudge | 'up' | 'down', () => void > = {
+		left: () => controls.rotateLeft( KEYS.turn ),
+		right: () => controls.rotateLeft( -KEYS.turn ),
+		up: () => controls.rotateUp( KEYS.tilt ),
+		down: () => controls.rotateUp( -KEYS.tilt ),
+		in: () => controls.dollyOut( KEYS.zoom ),
+		out: () => controls.dollyIn( KEYS.zoom ),
+	};
+	const nudged = ( which: keyof typeof steps ): void => {
 		// The camera holds still while a trick plays.
-		if ( trick ) {
+		if ( closed || trick ) {
 			return;
 		}
 		move = undefined;
 		touched = true;
-		moved();
+		steps[ which ]();
+		controls.update();
+		invalidate();
+	};
+	const KEYED: Record< string, keyof typeof steps > = {
+		ArrowLeft: 'left',
+		ArrowRight: 'right',
+		ArrowUp: 'up',
+		ArrowDown: 'down',
+		'+': 'in',
+		'=': 'in',
+		'-': 'out',
+		'−': 'out',
+	};
+	const keys = ( event: KeyboardEvent ): void => {
+		const which = KEYED[ event.key ];
+		if ( ! which || event.altKey || event.ctrlKey || event.metaKey ) {
+			return;
+		}
+		event.preventDefault();
+		nudged( which );
+	};
+
+	// The wheel zooms once the canvas has focus, or with Ctrl or ⌘ held, as an embedded map does; otherwise it is kept
+	// from the controls, which listen on the canvas after this, and the page scrolls (F51, D-589). A pinch is touch,
+	// not the wheel, and still zooms.
+	const wheel = ( event: WheelEvent ): void => {
+		if (
+			view.document.activeElement !== canvas &&
+			! event.ctrlKey &&
+			! event.metaKey
+		) {
+			event.stopImmediatePropagation();
+		}
 	};
 
 	const lost = ( event: Event ): void => {
@@ -549,6 +576,7 @@ export function stage( needs: Needs ): Renderer & {
 	sized?.observe( canvas );
 	view.document.addEventListener( 'visibilitychange', shows );
 	canvas.addEventListener( 'keydown', keys );
+	canvas.addEventListener( 'wheel', wheel, { capture: true } );
 	canvas.addEventListener( 'webglcontextlost', lost );
 	// The shopper's own move ends the camera's.
 	const taken = (): void => {
@@ -624,6 +652,7 @@ export function stage( needs: Needs ): Renderer & {
 		sized?.disconnect();
 		view.document.removeEventListener( 'visibilitychange', shows );
 		canvas.removeEventListener( 'keydown', keys );
+		canvas.removeEventListener( 'wheel', wheel, { capture: true } );
 		canvas.removeEventListener( 'webglcontextlost', lost );
 		controls.removeEventListener( 'start', taken );
 		controls.removeEventListener( 'change', invalidate );
@@ -686,6 +715,9 @@ export function stage( needs: Needs ): Renderer & {
 			} catch ( error ) {
 				fail( error );
 			}
+		},
+		nudge( which ) {
+			nudged( which );
 		},
 		look( place ) {
 			if ( closed ) {
