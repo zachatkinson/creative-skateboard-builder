@@ -390,6 +390,111 @@ test.describe( '3D view (milestone 14)', () => {
 	} );
 
 	// F1: a texture whose image fails leaves its part in the part's colour, never black.
+	// F54 (#193, Cowork's review of 1.4.0; D-592): an image CDN puts the uploads on its own host. The view loads a
+	// texture there as an anonymous cross-origin image: drawn where the host allows it (CORS), and the part's colour,
+	// with no error, where it does not. Allowed, a route answers it; refused, the lane's integration site, another
+	// origin, serves the fixture with no CORS header, since Playwright adds one to any CORS request a route fulfils.
+	for ( const allowed of [ true, false ] ) {
+		test( `a texture on another host is drawn ${
+			allowed
+				? 'where the host allows it'
+				: 'in its colour where the host refuses it'
+		}`, async ( { page, context } ) => {
+			await scene( context, 'cdn' );
+			const elsewhere = `http://localhost:${
+				process.env.CBUILD_TESTS_PORT ?? '8899'
+			}/wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/layers/grip-sheet-printed.png`;
+			if ( ! allowed ) {
+				await context.addCookies( [
+					{ name: 'cbuild_e2e_cdn', value: elsewhere, url: SITE },
+				] );
+			}
+			// A graphic of one blue, so the underside reads blue where it is drawn and maple where it is not.
+			await page.goto( SITE );
+			const blue = await page.evaluate( async () => {
+				const paper = new OffscreenCanvas( 40, 160 );
+				const pen = paper.getContext( '2d' )!;
+				pen.fillStyle = '#1040e0';
+				pen.fillRect( 0, 0, 40, 160 );
+				const bytes = new Uint8Array(
+					await ( await paper.convertToBlob() ).arrayBuffer()
+				);
+				let text = '';
+				for ( const byte of bytes ) {
+					text += String.fromCharCode( byte );
+				}
+				return btoa( text );
+			} );
+			const asked: ( string | null )[] = [];
+			page.on( 'request', ( request ) => {
+				if ( request.url() === elsewhere ) {
+					asked.push( request.headers().origin ?? null );
+				}
+			} );
+			await page.route( 'https://cdn.cbuild.test/**', ( route ) => {
+				asked.push( route.request().headers().origin ?? null );
+				return route.fulfill( {
+					status: 200,
+					contentType: 'image/png',
+					headers: allowed
+						? { 'Access-Control-Allow-Origin': '*' }
+						: {},
+					body: Buffer.from( blue, 'base64' ),
+				} );
+			} );
+			const failed: string[] = [];
+			page.on( 'pageerror', ( error ) => failed.push( error.message ) );
+			await open( page );
+			await page
+				.getByRole( 'group', { name: 'Views of the board' } )
+				.getByRole( 'button', { name: 'Underside', exact: true } )
+				.click();
+			await still( page );
+			await expect
+				.poll( () => asked.length, {
+					message: 'the texture is asked for',
+				} )
+				.toBeGreaterThan( 0 );
+			// Asked for as a CORS request, which sends the page's origin.
+			expect( asked[ 0 ], 'a CORS request' ).toBe(
+				new URL( SITE ).origin
+			);
+			const shot = (
+				await page.locator( '.cbuild-3d__canvas' ).screenshot()
+			).toString( 'base64' );
+			const [ r, , b ] = await page.evaluate( async ( png ) => {
+				const image = new Image();
+				image.src = `data:image/png;base64,${ png }`;
+				await image.decode();
+				const sheet = document.createElement( 'canvas' );
+				sheet.width = image.width;
+				sheet.height = image.height;
+				const pen = sheet.getContext( '2d' )!;
+				pen.drawImage( image, 0, 0 );
+				return Array.from(
+					pen.getImageData(
+						Math.floor( image.width / 2 ),
+						Math.floor( image.height / 2 ),
+						1,
+						1
+					).data
+				);
+			}, shot );
+			if ( allowed ) {
+				// The graphic's blue, between the trucks.
+				expect( b!, 'the graphic, drawn' ).toBeGreaterThan( r! + 60 );
+			} else {
+				// The maple (#dcbf8f), as with no texture.
+				expect( r!, 'the maple' ).toBeGreaterThan( b! );
+			}
+			expect( failed, 'no error' ).toEqual( [] );
+			await expect(
+				page.locator( '.cbuild-3d__failed' ),
+				'the view stays open'
+			).toBeHidden();
+		} );
+	}
+
 	// F46 (#185, Cowork's review of 1.4.0; D-588): a layer image's transparent ground drew in the colour its pixels
 	// store, near black, as slivers inside the deck's edge. Each image is drawn over its part's colour, so a wholly
 	// transparent graphic shows the maple.

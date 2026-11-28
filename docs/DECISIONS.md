@@ -165,6 +165,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-589 · The 3D view gains turn and zoom buttons and a phone's own hint, and the wheel zooms only once the view has focus](#d-589--the-3d-view-gains-turn-and-zoom-buttons-and-a-phones-own-hint-and-the-wheel-zooms-only-once-the-view-has-focus--2026-11-28)
 - [D-590 · The 3D screenshots are held exact, as the pinned container draws them the same on every run](#d-590--the-3d-screenshots-are-held-exact-as-the-pinned-container-draws-them-the-same-on-every-run--2026-11-28)
 - [D-591 · The review's thumbnail test holds the row to its card's markup, not to the browser's choice of file](#d-591--the-reviews-thumbnail-test-holds-the-row-to-its-cards-markup-not-to-the-browsers-choice-of-file--2026-11-28)
+- [D-592 · A texture on another host loads as a CORS request, drawn where the host allows it](#d-592--a-texture-on-another-host-loads-as-a-cors-request-drawn-where-the-host-allows-it--2026-11-28)
 
 ### Kits and their settings
 
@@ -7118,7 +7119,7 @@ A browser test reads the frames and the memory through a probe the page exposes 
 
 **Decision:** a scene's texture address on another origin is not loaded, and its part draws its colour, as a part with no texture does. The scene's textures are the plugin's renditions, on the shop's origin, and a cross-origin image would need CORS to be drawn at all. Colours go out in sRGB with Khronos's neutral tone mapping, which keeps a graphic's colours as printed where a filmic curve shifts them.
 
-**Status:** Accepted.
+**Status:** Accepted; its first sentence is replaced by D-592, which loads another origin's texture as a CORS request.
 
 ### D-497 · `view.three` says whether the view is offered, and the scene stays lane 1's · 2026-11-26
 
@@ -8566,3 +8567,19 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Decision.** Zach asked for the best practice on 28 Nov. The test holds what the plugin controls, as D-403 promises it: the row's image has the card's `src`, `srcset` and `sizes`, and the file the row shows is one of the card's own (its `src` or a `srcset` candidate), so it is a rendition the card already offered. The integration test still holds the server's markup to the card's (`BuilderPageTest`).
 
 **Tests.** Twelve of 12 runs (chromium-desktop, chromium-phone, webkit-phone and firefox-desktop, three each). **Deliberate break:** the row given `sizes="3rem"` of its own, and the test failed, "the Deck' card's picture, its renditions and sizes", `"sizes": "29px"` against `"auto, 3rem"`.
+
+### D-592 · A texture on another host loads as a CORS request, drawn where the host allows it · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F54 (#193): an image CDN plugin can put the uploads' address, and so the renditions' (`WpLayerRenditions`, built on `wp_upload_dir()['baseurl']`), on its own host. D-496 refused any texture off the page's origin, so on such a shop every part drew in its plain colour, with no word to anyone, while the flat picture, plain `img` elements, showed the artwork.
+
+**Decision.**
+
+- **Another origin's texture is asked for as a CORS request with no credentials** (`crossOrigin = 'anonymous'`, `source()` in `three/index.ts`). Where the host allows the page's origin, which image CDNs offer for exactly this use, it is drawn. Where it does not, the image fails to load and the part keeps its colour, as any failed image does (F1): WebGL never reads an image a host has not allowed, so nothing is tainted and nothing throws. The shop's own images load as before.
+- **Only `http:` and `https:` addresses load.** A `data:`, `blob:` or `javascript:` address in the scene is refused, as a broken one is.
+- **No filter of trusted hosts.** CORS is the host's own answer to whether another site may draw its images, so a list kept by the shop would add a setting and decide nothing CORS does not.
+- **Telling the owner** that the renditions are on another host, Cowork's second ask, goes with the Catalogue check's screen in this milestone, with F52, where the check's notes are being reworked; this entry is where it starts.
+
+**Tests.**
+
+- `3d.spec.ts`, "a texture on another host is drawn where the host allows it" and "… in its colour where the host refuses it", on chromium, firefox and webkit: the deck's graphic on another host by the scene fixture's `cdn` cookie. Allowed, a route answers it with `Access-Control-Allow-Origin` and the underside reads its blue. Refused, the lane's integration site, another origin, serves a file with no CORS header, since Playwright adds the header to any CORS request a route fulfils; the underside reads maple, no error is thrown and the view stays open. Each checks the request was a CORS request, with the page's `Origin`. **Red run:** "the texture is asked for", "Expected: > 0 Received: 0", on both. **Deliberate break,** no `crossOrigin`: "a CORS request", "Expected: `http://localhost:8900` Received: null".
+- `three-chunk.test.ts`: `source()` takes the page's origin as its own and another scheme, host or port as foreign, and refuses no address, a broken one and other schemes. `three-open.test.ts`: another host's texture loads with `anonymous`, the shop's with the page's own setting.

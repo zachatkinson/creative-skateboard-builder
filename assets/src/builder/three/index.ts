@@ -30,20 +30,30 @@ export interface Opening {
 }
 
 /**
- * Whether a texture's address is the shop's own: the scene's are the plugin's renditions, on the same origin, and
- * nothing else is loaded.
+ * How a texture's address is loaded: the scene's are the plugin's renditions, on the shop's origin, or on an image
+ * CDN's host where a plugin moves the uploads there (F54, D-592). Another host's image is asked for anonymously, as a
+ * CORS request with no credentials, so it is drawn where the host allows it and fails, leaving the part's colour,
+ * where it does not; WebGL draws no image a host has not allowed. Only `http:` and `https:` addresses load.
  *
  * @param url  The address.
  * @param page The page's own address.
+ * @return The address to load and whether it is another origin's, or null where nothing loads.
  */
-export function own( url: string | null | undefined, page: string ): boolean {
+export function source(
+	url: string | null | undefined,
+	page: string
+): { url: string; foreign: boolean } | null {
 	if ( ! url ) {
-		return false;
+		return null;
 	}
 	try {
-		return new URL( url, page ).origin === new URL( page ).origin;
+		const at = new URL( url, page );
+		if ( 'http:' !== at.protocol && 'https:' !== at.protocol ) {
+			return null;
+		}
+		return { url: at.href, foreign: at.origin !== new URL( page ).origin };
 	} catch {
-		return false;
+		return null;
 	}
 }
 
@@ -76,16 +86,19 @@ export function open( opening: Opening ): Renderer {
 		memory: ( view.navigator as Navigator & { deviceMemory?: number } )
 			.deviceMemory,
 		texture( url, arrived, under ) {
-			if ( ! own( url, page ) ) {
+			const from = source( url, page );
+			if ( ! from ) {
 				return null;
 			}
+			// An image of the shop's own origin is asked for as before; another host's anonymously (F54).
+			loader.setCrossOrigin( from.foreign ? 'anonymous' : '' );
 			// Only an image that loads is put on its part; one that fails leaves the part in its colour (F1). It is
 			// drawn over the part's colour, so its transparent ground shows the part, where a map would draw the
 			// colour those pixels store, near black, as slivers inside the deck's edge (F46, D-588).
 			const texture = new Texture();
 			texture.colorSpace = SRGBColorSpace;
 			texture.anisotropy = 4;
-			loader.load( url, ( image ) => {
+			loader.load( from.url, ( image ) => {
 				const sheet = view.document.createElement( 'canvas' );
 				sheet.width = image.naturalWidth || image.width;
 				sheet.height = image.naturalHeight || image.height;

@@ -15,6 +15,7 @@ const made = vi.hoisted( () => ( {
 		dispose: ReturnType< typeof vi.fn >;
 	}[],
 	loads: [] as [ string, () => void ][],
+	crossOrigins: [] as string[],
 	textures: [] as Texture[],
 	ratios: [] as number[],
 	rooms: 0,
@@ -60,7 +61,13 @@ vi.mock( 'three', async ( original ) => {
 	// The view loads each image itself and draws it over its part's colour (F46, D-588); a load is kept with the
 	// call that hands it an image, and each texture the view makes is kept.
 	class ImageLoader {
+		crossOrigin = 'anonymous';
+		setCrossOrigin( value: string ) {
+			this.crossOrigin = value;
+			return this;
+		}
 		load( url: string, done: ( image: HTMLImageElement ) => void ) {
+			made.crossOrigins.push( this.crossOrigin );
 			made.loads.push( [
 				url,
 				() => done( document.createElement( 'img' ) ),
@@ -104,6 +111,7 @@ beforeEach( () => {
 	made.renderers.length = 0;
 	made.generators.length = 0;
 	made.loads.length = 0;
+	made.crossOrigins.length = 0;
 	made.textures.length = 0;
 	made.ratios.length = 0;
 	made.rooms = 0;
@@ -174,7 +182,7 @@ describe( 'open', () => {
 		expect( generator!.target.dispose ).toHaveBeenCalled();
 	} );
 
-	it( 'loads the shop’s own textures in sRGB, and draws once each arrives', () => {
+	it( 'loads the shop’s textures, another host’s anonymously, and draws once each arrives', () => {
 		const { view } = opened();
 		const textured = scene();
 		textured.deck.texture = {
@@ -183,8 +191,11 @@ describe( 'open', () => {
 		};
 		view.show( textured, false );
 		expect( made.loads.map( ( [ url ] ) => url ) ).toEqual( [
+			'https://cdn.example/top.png',
 			window.location.origin + '/graphic.png',
 		] );
+		// F54 (D-592): another host's as a CORS request with no credentials, the shop's own as an image of the page.
+		expect( made.crossOrigins ).toEqual( [ 'anonymous', '' ] );
 		vi.advanceTimersToNextFrame();
 		const [ renderer ] = made.renderers as unknown as {
 			info: { render: { frame: number } };
