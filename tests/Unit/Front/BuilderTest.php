@@ -960,6 +960,23 @@ final class BuilderTest extends TestCase {
 		self::assertSame( 'cbuild[step]', $step['stepName'] );
 		self::assertTrue( $step['hasLead'], 'The deck step says to start with a width until a deck is chosen.' );
 		self::assertSame( 'Start with a width. Every later step offers only what fits the deck you choose.', $step['lead'] );
+
+		// The options audit's C3 (D-597): a plugin words the deck step's lead through `cbuild_kit_text`'s `step_lead`.
+		$asked                          = array();
+		$GLOBALS['cbuild_test_filters'] = array(
+			'cbuild_kit_text' => static function ( string $text, string $field, int $kit, string $of ) use ( &$asked ): string {
+				$asked[] = array( $field, $kit, $of, $text );
+				return 'step_lead' === $field ? 'Pick the width you ride.' : $text;
+			},
+		);
+		$worded = $this->show( new BuildLink() )['view']['step'];
+		unset( $GLOBALS['cbuild_test_filters'] );
+		self::assertSame( 'Pick the width you ride.', $worded['lead'] );
+		self::assertContains(
+			array( 'step_lead', self::KIT, SlotKey::DECK, 'Start with a width. Every later step offers only what fits the deck you choose.' ),
+			$asked,
+			'asked with the kit, the slot and the lead it replaces'
+		);
 		self::assertFalse( $step['hasHelp'] );
 		self::assertSame( array( 101, 102, 103 ), array_column( $step['options'], 'id' ) );
 		self::assertFalse( $step['empty'] );

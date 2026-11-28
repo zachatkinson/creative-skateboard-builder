@@ -170,6 +170,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-594 · The admin kit's list test waits for a row's menu to close before the next press](#d-594--the-admin-kits-list-test-waits-for-a-rows-menu-to-close-before-the-next-press--2026-11-28)
 - [D-595 · My builds in French fits its column at a tablet's width and at 1024 px, and the test says so](#d-595--my-builds-in-french-fits-its-column-at-a-tablets-width-and-at-1024-px-and-the-test-says-so--2026-11-28)
 - [D-596 · The shop's own order emails keep the lead time and leave out the returns notice](#d-596--the-shops-own-order-emails-keep-the-lead-time-and-leave-out-the-returns-notice--2026-11-28)
+- [D-597 · The deck step's lead is worded through cbuild_kit_text's step_lead](#d-597--the-deck-steps-lead-is-worded-through-cbuild_kit_texts-step_lead--2026-11-28)
 
 ### Kits and their settings
 
@@ -8633,3 +8634,11 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Decision.** Where WooCommerce says an email goes to the shop (`woocommerce_email_after_order_table`'s `$sent_to_admin`), the returns notice is left out and the lead time kept, in HTML and plain text. To tell them apart, an ordered build's notes are kept by their snapshot keys (`lead_time`, `returns_notice`) in `OrderedBuild::$notes`, which no public API exposes. The shopper's emails are unchanged.
 
 **Tests.** `OrderEmailTest`, "the shop's own email keeps the lead time and leaves out the returns notice": the new-order email in both forms, and the shopper's processing email still with both. **Red run:** "html: no returns notice", "Failed asserting that '<!DOCTYPE html>…' does not contain". `OrderReadingTest` holds the notes by their keys.
+
+### D-597 · The deck step's lead is worded through cbuild_kit_text's step_lead · 2026-11-28
+
+**Context.** The options audit's C3, settled by Zach on 27 November (M15's plan, owner call 4): the line that opens the deck step until a width is chosen, "Start with a width. Every later step offers only what fits the deck you choose.", is the plugin's own and was fixed in code (`BuilderView.php`). The draft's way, the deck slot's Help in its place, would change every live kit whose deck slot has Help, since that Help already shows under the step.
+
+**Decision.** The line is asked of `cbuild_kit_text` with the field `step_lead`, `$of` the slot's key and `$text` the plugin's own line in the request's language. A kit's settings and its Help are untouched, and a shop that wants other words answers the filter, as it does for the kit's other texts. A riser's lead, which says something about the build, is not filtered: it is a fact, not a welcome. `HOOKS.md` and the filter's docblock carry `@since 1.5.0`; the hook's arguments are unchanged, so the API snapshot is too.
+
+**Tests.** `BuilderTest`, "a new build opens on the deck": a plugin's answer is the lead, asked with the kit, the deck's key and the line it replaces. **Red run:** "Failed asserting that two strings are identical", expected 'Pick the width you ride.', actual 'Start with a width. Every later step offers only what fits the deck you choose.'

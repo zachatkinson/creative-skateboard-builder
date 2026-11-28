@@ -1924,7 +1924,8 @@ final class BuilderView {
 			'legend'    => Cast::str( $step['label'] ?? $slot ),
 			'help'      => Cast::str( $step['help'] ?? null ),
 			'hasHelp'   => '' !== Cast::str( $step['help'] ?? null ),
-			'lead'      => '' !== $lead ? $lead : __( 'Start with a width. Every later step offers only what fits the deck you choose.', 'creative-skateboard-builder' ),
+			// From 1.5.0 a plugin words the deck step's lead through `cbuild_kit_text`'s `step_lead` (options audit C3, D-597).
+			'lead'      => '' !== $lead ? $lead : StateAnswer::text( __( 'Start with a width. Every later step offers only what fits the deck you choose.', 'creative-skateboard-builder' ), 'step_lead', $state->id, $slot ),
 			// The deck step's lead until a width is chosen: then the width says it, and its line goes to the cards (#122).
 			'hasLead'   => '' !== $lead || ( SlotKey::DECK === $slot && ! isset( $counted[ $slot ] ) && '' === self::shown( $shelf ?? array() ) ),
 			'name'      => BuildLink::PARAM . '[' . $slot . ']',
