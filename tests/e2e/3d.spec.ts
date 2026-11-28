@@ -555,7 +555,8 @@ test.describe( '3D view (milestone 14)', () => {
 				return [
 					Math.round( ( y! - ty! ) * 10 ) / 10,
 					Math.round( ( ( x! - tx! ) / ( z! - tz! ) ) * 100 ) / 100,
-					z! - tz! > 0,
+					// From the -z side, with the nose on the left (F43, D-583).
+					z! - tz! < 0,
 				];
 			} )
 			.toEqual( [ 0, 0.3, true ] );
@@ -646,8 +647,8 @@ test.describe( '3D view (milestone 14)', () => {
 		const side = await drawn();
 		expect( side.above, 'Side: clear of the top' ).toBeGreaterThan( 0 );
 		expect( side.below, 'Side: clear of the foot' ).toBeGreaterThan( 0 );
-		expect( side.before, 'Side: the tail inside' ).toBeGreaterThan( 0 );
-		expect( side.after, 'Side: the nose inside' ).toBeGreaterThan( 0 );
+		expect( side.before, 'Side: the nose inside' ).toBeGreaterThan( 0 );
+		expect( side.after, 'Side: the tail inside' ).toBeGreaterThan( 0 );
 		expect(
 			Math.abs( side.above - side.below ),
 			`Side: in the middle, ${ side.above } px above and ${ side.below } px below`
@@ -661,10 +662,146 @@ test.describe( '3D view (milestone 14)', () => {
 			close.above,
 			'the close-up: the nose clear of the top'
 		).toBeGreaterThan( 0 );
+		// The nose is on the left (F43, D-583).
 		expect(
-			close.after,
+			close.before,
 			'the close-up: the nose clear of the side'
 		).toBeGreaterThan( 0 );
+	} );
+
+	// F43 (#182, Cowork's review of 1.4.0; D-568, D-583): the graphic and the grip drew mirrored, and every gate held the
+	// mirror, since the shape test checked one face against the other and the baselines were made from it. Read from
+	// the pixels, with a texture no turn can confuse with its mirror: a red bar down the image's left edge and a blue band
+	// across its top, the nose. The flat board on a phone is the image turned a quarter to the left (`rotate: -90deg`):
+	// its nose on the left and its left edge at the foot. Top and Underside show it the same way.
+	test( 'shows the graphic and the grip the right way round, with the nose where the flat board has it (F43)', async ( {
+		page,
+		context,
+	} ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await scene( context, 'pinned' );
+		const art = await page.evaluate( async () => {
+			const paper = new OffscreenCanvas( 200, 800 );
+			const pen = paper.getContext( '2d' )!;
+			pen.fillStyle = '#ffffff';
+			pen.fillRect( 0, 0, 200, 800 );
+			pen.fillStyle = '#ff0000';
+			pen.fillRect( 0, 0, 50, 800 );
+			pen.fillStyle = '#0000ff';
+			pen.fillRect( 50, 0, 150, 160 );
+			const bytes = new Uint8Array(
+				await ( await paper.convertToBlob() ).arrayBuffer()
+			);
+			let text = '';
+			for ( const byte of bytes ) {
+				text += String.fromCharCode( byte );
+			}
+			return btoa( text );
+		} );
+		await page.route(
+			( url ) =>
+				/\/fixtures\/layers\/(deck-|grip-sheet-)/.test( url.pathname ),
+			( route ) =>
+				route.fulfill( {
+					contentType: 'image/png',
+					body: Buffer.from( art, 'base64' ),
+				} )
+		);
+		await open( page );
+		const canvas = page.locator( '.cbuild-3d__canvas' );
+		// Where the bar and the band fall, against the board's middle: the band's left of it is the nose on the left,
+		// and the bar below it is the image's left edge at the foot, as a quarter turn left puts it and a mirror can't.
+		const read = async () => {
+			await still( page );
+			await canvas.evaluate( ( shown ) =>
+				shown.scrollIntoView( { block: 'center' } )
+			);
+			const shot = ( await canvas.screenshot() ).toString( 'base64' );
+			return page.evaluate( async ( png ) => {
+				const image = await createImageBitmap(
+					await (
+						await fetch( `data:image/png;base64,${ png }` )
+					).blob()
+				);
+				const paper = new OffscreenCanvas( image.width, image.height );
+				const pen = paper.getContext( '2d' )!;
+				pen.drawImage( image, 0, 0 );
+				const { data } = pen.getImageData(
+					0,
+					0,
+					image.width,
+					image.height
+				);
+				const corner = ( image.width - 1 ) * 4;
+				const ground = [ 0, 1, 2 ].map( ( c ) => data[ corner + c ]! );
+				const box = [ image.width, image.height, -1, -1 ];
+				const sums = { red: [ 0, 0, 0 ], blue: [ 0, 0, 0 ] };
+				for ( let y = 0; y < image.height; y++ ) {
+					for ( let x = 0; x < image.width; x++ ) {
+						const i = ( y * image.width + x ) * 4;
+						const [ r, g, b ] = [
+							data[ i ]!,
+							data[ i + 1 ]!,
+							data[ i + 2 ]!,
+						];
+						if (
+							Math.abs( r - ground[ 0 ]! ) +
+								Math.abs( g - ground[ 1 ]! ) +
+								Math.abs( b - ground[ 2 ]! ) >
+							24
+						) {
+							box[ 0 ] = Math.min( box[ 0 ]!, x );
+							box[ 1 ] = Math.min( box[ 1 ]!, y );
+							box[ 2 ] = Math.max( box[ 2 ]!, x );
+							box[ 3 ] = Math.max( box[ 3 ]!, y );
+						}
+						let colour: number[] | null = null;
+						if ( r > 100 && r > 2 * g && r > 2 * b ) {
+							colour = sums.red;
+						} else if ( b > 100 && b > 2 * r && b > 1.5 * g ) {
+							colour = sums.blue;
+						}
+						if ( colour ) {
+							colour[ 0 ]! += x;
+							colour[ 1 ]! += y;
+							colour[ 2 ]! += 1;
+						}
+					}
+				}
+				const middle = [
+					( box[ 0 ]! + box[ 2 ]! ) / 2,
+					( box[ 1 ]! + box[ 3 ]! ) / 2,
+				];
+				const from = ( [ x, y, n ]: number[] ) =>
+					n! > 0
+						? [ x! / n! - middle[ 0 ]!, y! / n! - middle[ 1 ]! ]
+						: null;
+				return { bar: from( sums.red ), band: from( sums.blue ) };
+			}, shot );
+		};
+		const places = page.getByRole( 'group', {
+			name: 'Views of the board',
+		} );
+		for ( const [ name, what ] of [
+			[ 'Top', 'the grip' ],
+			[ 'Underside', 'the graphic' ],
+		] as const ) {
+			await places.getByRole( 'button', { name, exact: true } ).click();
+			const { bar, band } = await read();
+			expect(
+				band,
+				`${ name }: ${ what }'s band is drawn`
+			).not.toBeNull();
+			expect( bar, `${ name }: ${ what }'s bar is drawn` ).not.toBeNull();
+			expect(
+				band![ 0 ],
+				`${ name }: the nose on the left, as on the flat board`
+			).toBeLessThan( 0 );
+			expect(
+				bar![ 1 ],
+				`${ name }: ${ what }'s left edge at the foot, not mirrored to the top`
+			).toBeGreaterThan( 0 );
+		}
 	} );
 
 	test( 'offers no trick where the kit’s Trick buttons is off', async ( {

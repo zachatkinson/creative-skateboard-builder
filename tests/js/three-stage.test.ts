@@ -229,17 +229,17 @@ describe( 'ease', () => {
 describe( 'aim', () => {
 	it( 'looks down on the top, up at the underside, and close at the graphic', () => {
 		expect( aim( 'top', false ) ).toEqual( {
-			from: [ 0, 1, 0.0001 ],
+			from: [ 0, 1, -0.0001 ],
 			at: 0,
 			near: 1,
 		} );
 		expect( aim( 'under', true ) ).toEqual( {
-			from: [ 0, -1, 0.0001 ],
+			from: [ 0, -1, -0.0001 ],
 			at: 0,
 			near: 1,
 		} );
 		expect( aim( 'graphic', true ) ).toEqual( {
-			from: [ 0.25, -1, 0.35 ],
+			from: [ -0.25, -1, -0.35 ],
 			at: 0.45,
 			near: 0.5,
 		} );
@@ -248,16 +248,38 @@ describe( 'aim', () => {
 	it( 'looks at the side level with the deck’s edge, turned a little toward the nose (#171)', () => {
 		for ( const top of [ true, false ] ) {
 			expect( aim( 'side', top ) ).toEqual( {
-				from: [ 0.3, 0, 1 ],
+				from: [ -0.3, 0, -1 ],
 				at: 0,
 				near: 1,
 			} );
 		}
 	} );
 
+	// F43 (D-583): from the -x and -z side, with three's y up, the screen's right is -x, so the nose (+x) is on the left.
+	it( 'puts the nose on the screen’s left at every place, as the flat board on a phone has it', () => {
+		for ( const place of [
+			'top',
+			'under',
+			'side',
+			'graphic',
+			'reset',
+		] as const ) {
+			for ( const top of [ true, false ] ) {
+				const [ x, y, z ] = aim( place, top ).from;
+				// The camera's right, up × back, with up y: ( z, 0, -x ). Its x is the nose's place across the screen.
+				const right = [ z, 0, -x ];
+				expect(
+					right[ 0 ],
+					`${ place }: the nose to the left`
+				).toBeLessThan( 0 );
+				expect( Math.abs( y ) ).toBeLessThanOrEqual( 1 );
+			}
+		}
+	} );
+
 	it( 'resets to three-quarters above for a top’s step, below for the rest', () => {
-		expect( aim( 'reset', true ).from ).toEqual( [ 0.55, 0.6, 0.75 ] );
-		expect( aim( 'reset', false ).from ).toEqual( [ 0.55, -0.6, 0.75 ] );
+		expect( aim( 'reset', true ).from ).toEqual( [ -0.55, 0.6, -0.75 ] );
+		expect( aim( 'reset', false ).from ).toEqual( [ -0.55, -0.6, -0.75 ] );
 		expect( aim( 'reset', false ).at ).toBe( 0 );
 		expect( aim( 'reset', false ).near ).toBe( 1 );
 	} );
@@ -561,7 +583,8 @@ describe( 'stage', () => {
 		shown.show( scene(), false );
 		frame();
 		expect( camera().y ).toBeLessThan( 0 );
-		expect( camera().x ).toBeGreaterThan( 0 );
+		// From the -x side, so the nose (+x) is on the screen's left (F43, D-583).
+		expect( camera().x ).toBeLessThan( 0 );
 		shown.show( scene(), true );
 		frame();
 		const first = camera();
@@ -624,7 +647,7 @@ describe( 'stage', () => {
 		expect( [ x, y, z ] ).toEqual( camera().toArray() );
 		expect( [ tx, ty, tz ] ).toEqual( [ 0, -20, 0 ] );
 		expect( y ).toBeCloseTo( -20, 6 );
-		expect( z ).toBeGreaterThan( 1000 );
+		expect( z ).toBeLessThan( -1000 );
 		expect( x! / z! ).toBeCloseTo( 0.3, 6 );
 	} );
 

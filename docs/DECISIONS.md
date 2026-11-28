@@ -156,6 +156,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-580 · A table's saved view lives in core's preferences, in the plugin's own scope, with the persistence core already gives them](#d-580--a-tables-saved-view-lives-in-cores-preferences-in-the-plugins-own-scope-with-the-persistence-core-already-gives-them--2026-11-28)
 - [D-581 · focused.sh keeps going when a changed module has no importer yet](#d-581--focusedsh-keeps-going-when-a-changed-module-has-no-importer-yet--2026-11-28)
 - [D-582 · The bundled DataViews gets core's translations of its words, from the file core keeps for wp-media-utils](#d-582--the-bundled-dataviews-gets-cores-translations-of-its-words-from-the-file-core-keeps-for-wp-media-utils--2026-11-28)
+- [D-583 · The 3D view keeps the flat board's ends, its nose on the left, and a browser test reads the graphic's way round from the pixels](#d-583--the-3d-view-keeps-the-flat-boards-ends-its-nose-on-the-left-and-a-browser-test-reads-the-graphics-way-round-from-the-pixels--2026-11-28)
 - [D-584 · The 3D canvas carries the classes of every part whose image it draws: the deck, the grip and the wheels](#d-584--the-3d-canvas-carries-the-classes-of-every-part-whose-image-it-draws-the-deck-the-grip-and-the-wheels--2026-11-28)
 - [D-585 · The kit page's redirect reads what a page cache took out of $_GET from the query string](#d-585--the-kit-pages-redirect-reads-what-a-page-cache-took-out-of-_get-from-the-query-string--2026-11-28)
 
@@ -8445,6 +8446,26 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Measured on the fixture page in fr_CA, without the change:** 79 of the file's 184 messages were still English in the page's `wp.i18n`, among them "Hide column", "Sort by", "Items per page", "No results" and "Search items". Others, such as "Move left", were already French from another script on the page.
 
 **Tests.** `AdminFormMountTest`: with a translation for `wp-media-utils`, the screen's script has a `before` script that sets `default` with core's words; with none, nothing. `admin-kit.spec.ts` in fr-ca: the page's `wp.i18n` gives "Masquer la colonne" for "Hide column". **Red runs:** the integration test, "Failed asserting that false is of type "array"." before the code. A first browser test checked "Move left" in the column menu and passed with the change taken out, since another script translates it. The test was rewritten on a word only this change translates. Deliberate break, with the change taken out: "Expected: "Masquer la colonne" Received: "Hide column"".
+
+### D-583 · The 3D view keeps the flat board's ends, its nose on the left, and a browser test reads the graphic's way round from the pixels · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F43 (#182): the 3D view mirrored every deck graphic and grip, and no gate caught it. D-568 had already fixed the mirror on 27 November, after the tag, with a unit test that projects a face through the stage's cameras. But that test rebuilds the stage's turn of the axes itself, and Cowork asked for one that reads the drawing. "While in there," it added: on a phone the flat board is the image turned a quarter to the left (`rotate: -90deg`, `style.scss`), its nose on the left, and every 3D place put the nose on the right, so the board changed ends as the view opened.
+
+**Decision.**
+
+- **Every place looks from the -x and -z side** (`aim()`, `three/stage.ts`): the camera's direction at each place is turned half a turn about the vertical. With three's y up, the screen's right is then -x, so the nose (+x) is on the left at Top, Underside, Side, the close-up and the reset. The flat board and the 3D view agree on a phone, and the board keeps its ends from place to place. The close-up's point is a share toward the nose, so it still frames the nose. A turn in the screen's plane can't mirror, so D-568's handedness test stands unchanged.
+- **On a desktop** the flat board stands nose up, and the wide canvas lies the board across, so one end has to be chosen. The left is chosen, the same as the phone.
+
+**Tests.**
+
+- `3d.spec.ts`, "shows the graphic and the grip the right way round, with the nose where the flat board has it (F43)". The deck's and the grip's layer images are served as one asymmetric picture: a red bar down its left edge and a blue band across its top, the nose. At Top and Underside it reads the canvas's pixels. The band must lie left of the board's middle, and the bar below it, as a quarter turn left puts them and a mirror can't.
+  - **Red run before the change:** "Top: the nose on the left, as on the flat board", "Expected: < 0 Received: 114.66624685138538".
+  - **Deliberate break,** with the old `u` of 1.4.0 put back in `face()`: "Top: the grip's left edge at the foot, not mirrored to the top", "Expected: > 0 Received: -28.333805955033426".
+- `three-stage.test.ts`: `aim()`'s pinned directions move to the new side, with a case that the nose is on the screen's left at every place for both steps' sides. The stage's opening and Side cases now expect the camera on the -x and -z side.
+- `3d.spec.ts`'s Side (#171) and D-530 tests: the camera is on the -z side, and the close-up's nose is clear of the left edge.
+- **The 3D visual baselines,** all nine, are remade on purpose in Playwright's Linux container (`tools/visual.sh --update-snapshots=all`), since every place now looks from the other side.
+
+**What the baselines missed.** A plain `--update-snapshots` rewrote only five of the nine. `3d-top.png` still matched within its 1 % tolerance, though its grip's star had moved from the upper left to the upper right: the star is under 1 % of the frame. The star's place also shows that `3d-top.png` had held the mirrored drawing since 1.4.0. D-568 un-mirrored the top and remade only `3d-close-up.png` ("no other baseline changed"), for the same reason. The new baseline puts the star where a quarter turn left of the grip sheet puts it (`fixtures/layers/grip-sheet-printed.png`: right edge, toward the tail). The pixel test above guards the orientation, since a picture's tolerance can't. Whether the 3D baselines' tolerance should be tighter is for Zach, as it is a floor.
 
 ### D-584 · The 3D canvas carries the classes of every part whose image it draws: the deck, the grip and the wheels · 2026-11-28
 

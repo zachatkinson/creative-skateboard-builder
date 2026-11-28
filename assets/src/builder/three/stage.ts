@@ -107,7 +107,9 @@ export function ease( t: number ): number {
 
 /**
  * Where the camera looks from at a place, as a direction from the board in three's axes (y up, the nose toward +x),
- * and the point it looks at as a share of the deck's half-length toward the nose.
+ * and the point it looks at as a share of the deck's half-length toward the nose. Every place looks from the -x and -z
+ * side, so the nose is on the screen's left, where the flat board on a phone has it (its image turned a quarter to the
+ * left), and the board keeps its ends as the view opens and from place to place (F43, D-583).
  *
  * @param place The place.
  * @param top   Whether the step shows the top, for the reset.
@@ -118,17 +120,17 @@ export function aim(
 ): { from: [ number, number, number ]; at: number; near: number } {
 	switch ( place ) {
 		case 'top':
-			return { from: [ 0, 1, 0.0001 ], at: 0, near: 1 };
+			return { from: [ 0, 1, -0.0001 ], at: 0, near: 1 };
 		case 'under':
-			return { from: [ 0, -1, 0.0001 ], at: 0, near: 1 };
+			return { from: [ 0, -1, -0.0001 ], at: 0, near: 1 };
 		// Level with the deck's edge, turned 17 degrees toward the nose: both wheels on the near side, and the truck
 		// and the riser between each and the deck, show (#171, D-518).
 		case 'side':
-			return { from: [ 0.3, 0, 1 ], at: 0, near: 1 };
+			return { from: [ -0.3, 0, -1 ], at: 0, near: 1 };
 		case 'graphic':
-			return { from: [ 0.25, -1, 0.35 ], at: 0.45, near: 0.5 };
+			return { from: [ -0.25, -1, -0.35 ], at: 0.45, near: 0.5 };
 		case 'reset':
-			return { from: [ 0.55, top ? 0.6 : -0.6, 0.75 ], at: 0, near: 1 };
+			return { from: [ -0.55, top ? 0.6 : -0.6, -0.75 ], at: 0, near: 1 };
 	}
 }
 
