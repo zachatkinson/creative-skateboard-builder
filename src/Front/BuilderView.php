@@ -2061,7 +2061,8 @@ final class BuilderView {
 
 	/**
 	 * The 3D view's part of the view (1.4.0, #139): whether the kit offers it, whether it offers the trick buttons, and
-	 * the canvas's classes, the deck's `cbuild_part_classes` after its own.
+	 * the canvas's classes: its own, then the `cbuild_part_classes` of each part whose image it draws (the deck, the
+	 * grip and the wheels; D-584).
 	 *
 	 * @param State              $state   The build's state.
 	 * @param array<string, int> $counted The parts the total counts, by slot.
@@ -2069,11 +2070,19 @@ final class BuilderView {
 	 */
 	private static function three( State $state, array $counted ): array {
 		$settings = $state->kit->settings;
-		$own      = array( Options::CLASS_THREE_CANVAS );
+		// The canvas draws the deck's graphic, the grip's sheet on its top and the wheels' images, so it takes each of
+		// those parts' classes, as their pictures on the flat board do (F45, D-584). The other parts are drawn in a
+		// colour, from no image a plugin could flag.
+		$added = array();
+		foreach ( array( SlotKey::DECK, SlotKey::GRIP, SlotKey::WHEELS ) as $slot ) {
+			if ( isset( $counted[ $slot ] ) ) {
+				$added = array_merge( $added, self::added( $state->id, $slot, $counted[ $slot ] ) );
+			}
+		}
 		return array(
 			'shown'  => $settings->view3d,
 			'tricks' => $settings->view3d && $settings->tricks,
-			'canvas' => isset( $counted[ SlotKey::DECK ] ) ? self::flagged( $own, $state->id, SlotKey::DECK, $counted[ SlotKey::DECK ] ) : implode( ' ', $own ),
+			'canvas' => self::joined( array( Options::CLASS_THREE_CANVAS ), $added ),
 		);
 	}
 

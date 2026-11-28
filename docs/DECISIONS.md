@@ -156,6 +156,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-580 · A table's saved view lives in core's preferences, in the plugin's own scope, with the persistence core already gives them](#d-580--a-tables-saved-view-lives-in-cores-preferences-in-the-plugins-own-scope-with-the-persistence-core-already-gives-them--2026-11-28)
 - [D-581 · focused.sh keeps going when a changed module has no importer yet](#d-581--focusedsh-keeps-going-when-a-changed-module-has-no-importer-yet--2026-11-28)
 - [D-582 · The bundled DataViews gets core's translations of its words, from the file core keeps for wp-media-utils](#d-582--the-bundled-dataviews-gets-cores-translations-of-its-words-from-the-file-core-keeps-for-wp-media-utils--2026-11-28)
+- [D-584 · The 3D canvas carries the classes of every part whose image it draws: the deck, the grip and the wheels](#d-584--the-3d-canvas-carries-the-classes-of-every-part-whose-image-it-draws-the-deck-the-grip-and-the-wheels--2026-11-28)
 
 ### Kits and their settings
 
@@ -6940,6 +6941,8 @@ The cost is that the CSS blur covers the whole view, trucks and wheels too, not 
 
 **Tests:** a browser test adds `is-flagged` through `cbuild_part_classes` and a veil to `.cbuild-3d__frame`, then checks the class on the canvas and the veil after a part change and a reopen (lane 2).
 
+**Since (D-584):** the canvas also carries the grip's and the wheels' classes, since the view draws their images too.
+
 **Status:** Accepted.
 
 ### D-466 · My builds, the deck page's start button and the bar run their key browser tests on Kadence and Storefront too · 2026-11-26
@@ -8441,3 +8444,15 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Measured on the fixture page in fr_CA, without the change:** 79 of the file's 184 messages were still English in the page's `wp.i18n`, among them "Hide column", "Sort by", "Items per page", "No results" and "Search items". Others, such as "Move left", were already French from another script on the page.
 
 **Tests.** `AdminFormMountTest`: with a translation for `wp-media-utils`, the screen's script has a `before` script that sets `default` with core's words; with none, nothing. `admin-kit.spec.ts` in fr-ca: the page's `wp.i18n` gives "Masquer la colonne" for "Hide column". **Red runs:** the integration test, "Failed asserting that false is of type "array"." before the code. A first browser test checked "Move left" in the column menu and passed with the change taken out, since another script translates it. The test was rewritten on a word only this change translates. Deliberate break, with the change taken out: "Expected: "Masquer la colonne" Received: "Hide column"".
+
+### D-584 · The 3D canvas carries the classes of every part whose image it draws: the deck, the grip and the wheels · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F45 (#184). D-468 put the deck's `cbuild_part_classes` on `.cbuild-3d__canvas`, so a plugin can blur the view by class and lift the blur on a reveal. But the view also draws the grip's sheet on the deck's top and the wheels' images (D-475, D-572). A flagged grip's or wheel's classes were only on the board's layers, which are hidden while the view is open. So a plugin following HOOKS.md drew a flagged grip sharp in the 3D view while the flat board blurred it.
+
+**Decision.**
+
+- **The canvas carries the classes of the deck, the grip and the wheels:** the builder's own class, then what `cbuild_part_classes` gives each of those parts in the build, each class once (`BuilderView::three()`). These are the parts whose images the view draws. The others are drawn in a colour, from no image a plugin could flag, so their classes would blur the view for nothing.
+- **One list on the canvas, not one attribute per slot,** since there is one canvas to blur. A plugin's CSS stays as D-468 has it: `.cbuild-3d__canvas.<its class>`. A per-slot attribute would make a plugin learn which slots the view draws, which changes as the view grows.
+- **HOOKS.md** says so in the `cbuild-3d__canvas` row and the `cbuild_composed_layer` row, and D-468 points here.
+
+**Tests.** `3d.spec.ts`, "a plugin's class for the grip or the wheels reaches the canvas, as the deck's does": the veil fixture flags the grip, then the wheels, and the canvas carries `is-flagged` each time. **Red run:** "the grip's class on the canvas", "Expected pattern: /(^| )is-flagged( |$)/ Received string: "cbuild-3d__canvas"". D-468's test, the deck's class and the veil through every change, passes as before.

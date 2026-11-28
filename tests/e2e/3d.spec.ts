@@ -947,6 +947,39 @@ test.describe( '3D view (milestone 14)', () => {
 		expect( now.board ).toEqual( shown.board );
 	} );
 
+	// F45 (#184, Cowork's review of 1.4.0; D-584): the view draws the grip's layer image on the deck's top and the
+	// wheels', so a plugin's class for either reaches the canvas, as the deck's does; before, only the deck's did, and a
+	// flagged grip drew sharp in the view while the flat board blurred it.
+	test( 'a plugin’s class for the grip or the wheels reaches the canvas, as the deck’s does', async ( {
+		page,
+		context,
+	} ) => {
+		const { parts } = fixture();
+		for ( const [ slot, sku ] of [
+			[ 'grip', 'builder-test-grip' ],
+			[ 'wheels', 'builder-test-wheels-52' ],
+		] as const ) {
+			await context.clearCookies( { name: 'cbuild_e2e_veil' } );
+			await context.addCookies( [
+				{
+					name: 'cbuild_e2e_veil',
+					value: String( parts[ sku ] ),
+					url: SITE,
+				},
+			] );
+			const url = new URL( build( fixture().three.page ) );
+			url.searchParams.set(
+				'cbuild[grip]',
+				String( parts[ 'builder-test-grip' ] )
+			);
+			await page.goto( url.toString() );
+			await expect(
+				page.locator( '.cbuild-3d__canvas' ),
+				`the ${ slot }'s class on the canvas`
+			).toHaveClass( /(^| )is-flagged( |$)/ );
+		}
+	} );
+
 	// D-468: a plugin blurs the view by class, the deck's from cbuild_part_classes, and puts its veil in the frame,
 	// which the view never replaces: the veil stays through a part's change, a step's and a close and reopen.
 	test( 'a plugin’s class stays on the canvas and its veil in the frame through every change', async ( {
