@@ -37,7 +37,7 @@ echo Mount::close();
 
 Where the server refused anything, `Mount::open()` prints one summary first: an inline error notice that says how many fields need a change and links to each, with its label and message. With a script, the summary takes focus as the page loads and each link moves focus to DataForm's control for the field. With none, each link goes to the server's control by `Mount::controlId()`, so give each control that id. A screen prints no other notice for its refusals.
 
-On the screen's own `admin_enqueue_scripts`, `Assets::enqueue( '<screen>', CBUILD_PATH, CBUILD_URL )` loads `build/admin/<screen>.js` with the dependencies the build wrote, and the kit's shared stylesheet with its right-to-left copy.
+On the screen's own `admin_enqueue_scripts`, `Assets::enqueue( '<screen>', CBUILD_PATH, CBUILD_URL )` loads `build/admin/<screen>.js` with the dependencies the build wrote, and the kit's shared stylesheet with its right-to-left copy. Before the script it gives WordPress's `default` domain core's translations of the bundled DataViews' words, from the file core keeps for `wp-media-utils` (D-582): DataViews asks for its words there, and the kit has none of its own in the browser.
 
 - **Field:**
   - `of( id, name, label, type )` takes DataForm's types;

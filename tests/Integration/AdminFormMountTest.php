@@ -117,6 +117,30 @@ final class AdminFormMountTest extends IntegrationTestCase {
 		return new DOMXPath( $dom );
 	}
 
+	// The research's recommendation 9 (D-582): DataViews, bundled, asks for its words in WordPress's `default` domain,
+	// and core's translations of them are in the file for `wp-media-utils`. They are given to the screen's script first.
+	public function test_a_screens_script_gets_cores_translations_of_the_bundled_tables_words_first(): void {
+		$french = static fn( mixed $translations, string $file, string $handle, string $domain ): mixed => 'wp-media-utils' === $handle && 'default' === $domain
+			? (string) wp_json_encode( array( 'locale_data' => array( 'messages' => array( '' => array( 'lang' => 'fr_CA' ), 'Move left' => array( 'Déplacer à gauche' ) ) ) ) )
+			: $translations;
+		add_filter( 'pre_load_script_translations', $french, 10, 4 );
+		try {
+			self::assertTrue( Assets::enqueue( 'settings', CBUILD_PATH, CBUILD_URL ) );
+		} finally {
+			remove_filter( 'pre_load_script_translations', $french );
+		}
+		$before = wp_scripts()->get_data( 'cbuild-admin-settings', 'before' );
+		self::assertIsArray( $before );
+		$script = implode( "\n", array_filter( $before, 'is_string' ) );
+		self::assertStringContainsString( 'wp.i18n.setLocaleData', $script );
+		self::assertStringContainsString( '"default"', $script, 'into WordPress\'s own domain, where DataViews asks' );
+		self::assertStringContainsString( 'D\u00e9placer \u00e0 gauche', $script, 'core\'s words, as the file has them' );
+
+		wp_deregister_script( 'cbuild-admin-settings' );
+		self::assertTrue( Assets::enqueue( 'settings', CBUILD_PATH, CBUILD_URL ) );
+		self::assertFalse( wp_scripts()->get_data( 'cbuild-admin-settings', 'before' ), 'nothing where the site has no translation' );
+	}
+
 	public function test_a_form_with_a_list_carries_the_kits_own_words_for_it_translated(): void {
 		$columns = array( Field::of( 'size', '[size]', 'Shoe size', 'text' ) );
 		$listed  = Form::of( 'f', array( Field::rows( 'guide', 'cbuild[guide]', 'Width guide', $columns, 3 ) ), array() );

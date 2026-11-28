@@ -155,6 +155,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-579 · The admin kit in the product's variations: the panel is watched, not WooCommerce's events, and the kits share the page's form](#d-579--the-admin-kit-in-the-products-variations-the-panel-is-watched-not-woocommerces-events-and-the-kits-share-the-pages-form--2026-11-28)
 - [D-580 · A table's saved view lives in core's preferences, in the plugin's own scope, with the persistence core already gives them](#d-580--a-tables-saved-view-lives-in-cores-preferences-in-the-plugins-own-scope-with-the-persistence-core-already-gives-them--2026-11-28)
 - [D-581 · focused.sh keeps going when a changed module has no importer yet](#d-581--focusedsh-keeps-going-when-a-changed-module-has-no-importer-yet--2026-11-28)
+- [D-582 · The bundled DataViews gets core's translations of its words, from the file core keeps for wp-media-utils](#d-582--the-bundled-dataviews-gets-cores-translations-of-its-words-from-the-file-core-keeps-for-wp-media-utils--2026-11-28)
 
 ### Kits and their settings
 
@@ -8430,3 +8431,13 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Fix.** The search is `{ grep … || true; }`, as the script's other searches already were. A module nobody imports then falls through to the existing rule: no spec is named after it, so every browser test runs.
 
 **Test.** `tools/focused-selftest.sh`, part of `composer gates`, gains the case: a new admin module nothing imports prints `npm run build` and the whole browser step. Red before the fix: it printed nothing ("did not print '+ npm run build'").
+
+### D-582 · The bundled DataViews gets core's translations of its words, from the file core keeps for wp-media-utils · 2026-11-28
+
+**Context.** The research's finding 1.12 and recommendation 9 (`docs/research/admin-handbooks-2026.md`): DataViews 22.0.0, bundled, asks for its 144 words in WordPress's `default` domain. `wp_set_script_translations()` for our handle loads only our domain, and no release registers DataViews as a script, so most of its words stayed English on a French site. Core's copies sit in the translation file of `wp-media-utils`, a script that bundles DataViews, which core registers on every admin page: 124 of the 144 for fr_CA.
+
+**Decision.** `Assets::enqueue()` reads `load_script_textdomain( 'wp-media-utils', 'default' )` and, where the site has a translation, adds before the screen's script the same merge core makes for a script's own translations: `wp.i18n.setLocaleData( data, 'default' )`. `setLocaleData` merges, so what other scripts gave the domain stays. No file of ours and no string in our POT. A word core's file lacks stays English. The gap closes when core registers DataViews as a script of its own, and this goes then.
+
+**Measured on the fixture page in fr_CA, without the change:** 79 of the file's 184 messages were still English in the page's `wp.i18n`, among them "Hide column", "Sort by", "Items per page", "No results" and "Search items". Others, such as "Move left", were already French from another script on the page.
+
+**Tests.** `AdminFormMountTest`: with a translation for `wp-media-utils`, the screen's script has a `before` script that sets `default` with core's words; with none, nothing. `admin-kit.spec.ts` in fr-ca: the page's `wp.i18n` gives "Masquer la colonne" for "Hide column". **Red runs:** the integration test, "Failed asserting that false is of type "array"." before the code. A first browser test checked "Move left" in the column menu and passed with the change taken out, since another script translates it. The test was rewritten on a word only this change translates. Deliberate break, with the change taken out: "Expected: "Masquer la colonne" Received: "Hide column"".

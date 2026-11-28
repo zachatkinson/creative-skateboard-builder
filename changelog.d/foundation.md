@@ -7,3 +7,4 @@
 - **Development:** the admin kit draws a list of rows as a table: Add and Edit in a modal, Move up and Move down where order matters, and Remove with an Undo, all posted as the server's form names them (D-578).
 - **Development:** the admin kit mounts in the product's variations as WooCommerce loads them, and lets each go as it empties them (D-579).
 - **Development:** the admin's tables can keep each user's view in WordPress's own preferences, and uninstalling takes it out (D-580).
+- **Development:** the admin's tables speak the site's language with WordPress's own translations of their words (D-582).

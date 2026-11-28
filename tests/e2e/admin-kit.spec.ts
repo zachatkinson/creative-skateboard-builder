@@ -303,6 +303,27 @@ test.describe( 'The admin kit', () => {
 		);
 	} );
 
+	test( "the table's own words are core's, in the site's language", async ( {
+		page,
+	}, info ) => {
+		test.skip( 'fr-ca' !== info.project.name, 'The French site.' );
+		await login( page );
+		await page.goto( PAGE );
+		await page.locator( '.cbuild-form__list' ).waitFor();
+		// DataViews asks for its words in WordPress's domain, and core's French for them is in wp-media-utils' file
+		// (D-582). "Hide column" is one nothing else on the page translates; the list turns hiding off, so it is read
+		// from the page's own wp.i18n, where DataViews reads it.
+		expect(
+			await page.evaluate( () =>
+				(
+					window as unknown as {
+						wp: { i18n: { __: ( text: string ) => string } };
+					}
+				 ).wp.i18n.__( 'Hide column' )
+			)
+		).toBe( 'Masquer la colonne' );
+	} );
+
 	test( "with no script the server's form is the page, and saves", async ( {
 		page,
 		javaScriptEnabled,

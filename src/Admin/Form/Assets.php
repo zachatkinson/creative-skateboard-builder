@@ -70,6 +70,31 @@ final class Assets {
 		wp_enqueue_style( self::STYLE, $url . self::KIT_STYLE, array( 'wp-components' ), $version );
 		wp_style_add_data( self::STYLE, 'rtl', 'replace' );
 		wp_enqueue_script( 'cbuild-admin-' . $screen, $url . $built . '.js', $dependencies, $version, true );
+		self::coreWords( 'cbuild-admin-' . $screen );
 		return true;
+	}
+
+	/**
+	 * Gives a screen's script core's translations of the bundled DataViews' words (D-582). DataViews asks for them in
+	 * WordPress's `default` domain, and no release registers it as a script, so core's copies are in the file of a
+	 * script that bundles it, `wp-media-utils` (docs/research/admin-handbooks-2026.md, finding 1.12). They are merged
+	 * into the domain before the screen's script runs, as core gives a script its own; a word core's file lacks stays
+	 * in English. Nothing where the site has no translation.
+	 *
+	 * @param string $handle The screen's script.
+	 */
+	private static function coreWords( string $handle ): void {
+		$translations = load_script_textdomain( 'wp-media-utils', 'default' );
+		if ( ! is_string( $translations ) || '' === $translations ) {
+			return;
+		}
+		wp_add_inline_script(
+			$handle,
+			sprintf(
+				'( function( domain, translations ) { var data = translations.locale_data[ domain ] || translations.locale_data.messages; data[""].domain = domain; wp.i18n.setLocaleData( data, domain ); } )( "default", %s );',
+				$translations
+			),
+			'before'
+		);
 	}
 }
