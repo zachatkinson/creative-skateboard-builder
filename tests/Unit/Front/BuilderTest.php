@@ -1649,6 +1649,22 @@ final class BuilderTest extends TestCase {
 		self::assertSame( 'Your cart has the changed build.', $view['review']['added'] );
 		$fresh = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view']['review'];
 		self::assertSame( array( 'Add to cart', false, 'The build is in your cart.' ), array( $fresh['add'], $fresh['replacing'], $fresh['added'] ) );
+
+		// The options audit's C2 (D-599): a plugin words Add to cart through `cbuild_kit_text`'s `add_to_cart`, the
+		// review's button and the bar's both. Save changes, which says the cart's build is replaced, keeps its words.
+		$asked                          = array();
+		$GLOBALS['cbuild_test_filters'] = array(
+			'cbuild_kit_text' => static function ( string $text, string $field, int $kit, string $of ) use ( &$asked ): string {
+				$asked[] = array( $field, $kit, $of, $text );
+				return 'add_to_cart' === $field ? 'Add the board to the cart' : $text;
+			},
+		);
+		$worded   = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view'];
+		$replaced = $this->show( $link )['view']['review']['add'];
+		unset( $GLOBALS['cbuild_test_filters'] );
+		self::assertSame( array( 'Add the board to the cart', 'Add the board to the cart' ), array( $worded['review']['add'], $worded['bar']['next']['text'] ) );
+		self::assertContains( array( 'add_to_cart', self::KIT, '', 'Add to cart' ), $asked, 'asked with the kit and the words it replaces' );
+		self::assertSame( 'Save changes', $replaced );
 	}
 
 	public function test_the_review_names_every_step_and_posts_the_build_to_the_carts_own_handler(): void {

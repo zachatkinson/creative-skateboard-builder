@@ -1126,14 +1126,15 @@ final class StateAnswer {
 	public static function text( string $text, string $field, int $kit, string $of = '' ): string {
 		/**
 		 * Filter one of a kit's texts as a shopper reads it: a slot's help, a preset's description, the lead time or
-		 * the returns notice, and from 1.5.0 the deck step's lead.
+		 * the returns notice, and from 1.5.0 the deck step's lead and the review's Add to cart.
 		 *
 		 * @since 0.4.0
-		 * @since 1.5.0 `step_lead`, the line that opens the deck step until a width is chosen.
+		 * @since 1.5.0 `step_lead`, the line that opens the deck step until a width is chosen, and `add_to_cart`, the
+		 *              review's and the bar's button (not Save changes, which replaces a build in the cart).
 		 *
-		 * @param string $text  The text the owner typed, or for `step_lead` the plugin's own line.
-		 * @param string $field Which text: `slot_help`, `preset_description`, `lead_time`, `returns_notice` or
-		 *                      `step_lead`.
+		 * @param string $text  The text the owner typed, or for `step_lead` and `add_to_cart` the plugin's own words.
+		 * @param string $field Which text: `slot_help`, `preset_description`, `lead_time`, `returns_notice`,
+		 *                      `step_lead` or `add_to_cart`.
 		 * @param int    $kit   The kit product's ID.
 		 * @param string $of    A slot's key for `slot_help` and `step_lead`, a preset's position from 0 for
 		 *                      `preset_description`, and an empty string otherwise.

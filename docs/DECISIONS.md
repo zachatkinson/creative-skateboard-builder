@@ -172,6 +172,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-596 · The shop's own order emails keep the lead time and leave out the returns notice](#d-596--the-shops-own-order-emails-keep-the-lead-time-and-leave-out-the-returns-notice--2026-11-28)
 - [D-597 · The deck step's lead is worded through cbuild_kit_text's step_lead](#d-597--the-deck-steps-lead-is-worded-through-cbuild_kit_texts-step_lead--2026-11-28)
 - [D-598 · #177's quarantined test measures on chromium-tablet and says what moved before it skips](#d-598--177s-quarantined-test-measures-on-chromium-tablet-and-says-what-moved-before-it-skips--2026-11-28)
+- [D-599 · Add to cart is worded through cbuild_kit_text's add_to_cart, and Save changes is not](#d-599--add-to-cart-is-worded-through-cbuild_kit_texts-add_to_cart-and-save-changes-is-not--2026-11-28)
 
 ### Kits and their settings
 
@@ -8651,3 +8652,11 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Decision.** On chromium-tablet the test no longer skips at the start. It measures as on every other project, prints the shift and what moved on one line of the job's log (`#177 layout shift {…}`), attaches the same, and then skips, so the quarantine still holds and no run fails on it. The next full CI run of the milestone's pull request names the element and its boxes, which a fix needs; the quarantine comes off with that fix.
 
 **Tests.** The test passes on chromium-desktop and skips on chromium-tablet with `#177 layout shift {"shifted":0,"moved":[]}` in its output, here.
+
+### D-599 · Add to cart is worded through cbuild_kit_text's add_to_cart, and Save changes is not · 2026-11-28
+
+**Context.** The options audit's C2 (`docs/research/options-audit-2026.md`), approved on 27 November: the builder's "Add to cart" was fixed in code, while WooCommerce's own button is worded through a filter (`woocommerce_product_single_add_to_cart_text`), which is how a shop expects to change it.
+
+**Decision.** The review's button, and the bar's Next on the review, which is the same words, are asked of `cbuild_kit_text` with the field `add_to_cart`, `$of` empty and `$text` the plugin's own words in the request's language. "Save changes", shown when the build replaces one already in the cart, is not asked: its words say what saving does, and a shop's "Add to cart" in their place would hide that the cart's build is replaced (Cowork's review, should-fix 7: the spec's "Saving there replaces the build", in the words). As C3 (D-597), the hook's arguments are unchanged, so the API snapshot is too.
+
+**Tests.** `BuilderTest`, "Edit build's review sends the build it replaces": a plugin's words are the review's and the bar's button, asked with the kit and the words they replace, and Save changes keeps its own. **Red run:** "Failed asserting that two arrays are identical" (the review's and the bar's 'Add to cart' against 'Add the board to the cart').
