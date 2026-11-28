@@ -159,6 +159,12 @@ test.describe( 'The admin kit', () => {
 				.getByRole( 'button', { name: 'Actions' } )
 				.click();
 			await page.getByRole( 'menuitem', { name: action } ).click();
+			// The menu closes with a transition, as a shopper waits for it to: on WebKit a phone's next press could open
+			// the next row's menu while this one still stood, and two items had the name (CI run 46163520657).
+			await expect(
+				page.getByRole( 'menuitem', { name: 'Edit' } ),
+				`the row's menu closes after ${ action }`
+			).toHaveCount( 0 );
 		};
 		const add = list.getByRole( 'button', { name: 'Add a row' } );
 		const addRow = async ( size: string, from: string, to: string ) => {

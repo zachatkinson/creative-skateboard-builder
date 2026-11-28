@@ -166,6 +166,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-590 · The 3D screenshots are held exact, as the pinned container draws them the same on every run](#d-590--the-3d-screenshots-are-held-exact-as-the-pinned-container-draws-them-the-same-on-every-run--2026-11-28)
 - [D-591 · The review's thumbnail test holds the row to its card's markup, not to the browser's choice of file](#d-591--the-reviews-thumbnail-test-holds-the-row-to-its-cards-markup-not-to-the-browsers-choice-of-file--2026-11-28)
 - [D-592 · A texture on another host loads as a CORS request, drawn where the host allows it](#d-592--a-texture-on-another-host-loads-as-a-cors-request-drawn-where-the-host-allows-it--2026-11-28)
+- [D-594 · The admin kit's list test waits for a row's menu to close before the next press](#d-594--the-admin-kits-list-test-waits-for-a-rows-menu-to-close-before-the-next-press--2026-11-28)
 
 ### Kits and their settings
 
@@ -8583,3 +8584,13 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 
 - `3d.spec.ts`, "a texture on another host is drawn where the host allows it" and "… in its colour where the host refuses it", on chromium, firefox and webkit: the deck's graphic on another host by the scene fixture's `cdn` cookie. Allowed, a route answers it with `Access-Control-Allow-Origin` and the underside reads its blue. Refused, the lane's integration site, another origin, serves a file with no CORS header, since Playwright adds the header to any CORS request a route fulfils; the underside reads maple, no error is thrown and the view stays open. Each checks the request was a CORS request, with the page's `Origin`. **Red run:** "the texture is asked for", "Expected: > 0 Received: 0", on both. **Deliberate break,** no `crossOrigin`: "a CORS request", "Expected: `http://localhost:8900` Received: null".
 - `three-chunk.test.ts`: `source()` takes the page's origin as its own and another scheme, host or port as foreign, and refuses no address, a broken one and other schemes. `three-open.test.ts`: another host's texture loads with `anonymous`, the shop's with the page's own setting.
+
+### D-594 · The admin kit's list test waits for a row's menu to close before the next press · 2026-11-28
+
+**Context.** CI run 46163520657 (m15-admin at 3b13f20), "Plugin Check, the zip, browser (newest)": `admin-kit.spec.ts` "a list adds in a modal, edits, moves, removes with an Undo, and saves in its order" failed on webkit-phone, "strict mode violation: getByRole('menuitem', { name: 'Remove' }) resolved to 2 elements": the menu of the row just moved up and the menu of the row pressed next. 723 others passed.
+
+**Reading.** A row's menu closes with a transition once an item is chosen. The test's next press opened the next row's menu while the last one still stood, which WebKit's slower phone run made likely. Each menu does close: waited for, none is left after any action, so the kit is right and the test was early. A shopper waits for a menu to go before pressing the next.
+
+**Decision.** The test's `act()` waits, after each action, until no row's menu is left (no item named Edit, which only the rows' menus hold; WordPress's admin bar has menus of its own). Nothing in the kit changes.
+
+**Tests.** 20 of 20 runs (webkit-phone, webkit-desktop, chromium-desktop and firefox-phone, five each). **Red run:** CI's. A wait on the chosen item's name alone passed at once after Move up, whose re-drawn menu no longer offers it, and the next press then met two menus on every run, 5 of 5, which shows the race.
