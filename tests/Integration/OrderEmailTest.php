@@ -157,6 +157,26 @@ final class OrderEmailTest extends CartTestCase {
 			self::assertSame( 1, substr_count( $html, 'Assembled builds ship in 3 days.' ), 'layout ' . $improved );
 			self::assertStringContainsString( 'cbuild-order-part', $html, 'parts marked as under their kit' );
 		}
+
+		// The options audit's E1 (D-600): `cbuild_email_picture` leaves the picture out of an email, asked with the
+		// order and the email's ID; an email it is not refused in keeps it.
+		$asked = array();
+		$off   = static function ( mixed $show, mixed $sold, mixed $email ) use ( &$asked ): bool {
+			$asked[] = array( $show, $sold instanceof WC_Order ? $sold->get_id() : null, $email );
+			return 'customer_processing_order' !== $email;
+		};
+		add_filter( 'cbuild_email_picture', $off, 10, 3 );
+		$html  = self::email( $order, false );
+		$admin = WC()->mailer()->get_emails()['WC_Email_New_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $admin );
+		$admin->object = $order;
+		$shop          = $admin->get_content_html();
+		remove_filter( 'cbuild_email_picture', $off, 10 );
+		self::assertStringNotContainsString( 'alt="The build, as drawn"', $html, 'the shopper\'s email, refused' );
+		self::assertStringContainsString( 'cbuild-order-part', $html, 'its parts still listed' );
+		self::assertStringContainsString( 'alt="The build, as drawn"', $shop, 'the shop\'s, not refused' );
+		self::assertContains( array( true, $order->get_id(), 'customer_processing_order' ), $asked );
+		self::assertContains( array( true, $order->get_id(), 'new_order' ), $asked );
 	}
 
 	// Cowork's review of 0.9.0, F4 (#69): a kit has no photo of its own, and its line showed WooCommerce's placeholder,

@@ -4,7 +4,7 @@ Tags: woocommerce, skateboard, product builder, configurator, bundle
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.5
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Creative Skateboard Builder lets a shopper put a complete skateboard together fr
 
 = Features =
 
-This is version 1.4.0.
+This is version 1.5.0.
 
 * **The builder page.** A kit's page is the builder: the board on one side, the steps on the other, and the total at the foot. The Builder block puts it on any other page.
 * **One step a slot.** The shopper goes one step a slot, picks a deck by the width they ride, and sees one card a look with only the parts that fit what they picked.
@@ -33,6 +33,7 @@ This is version 1.4.0.
 * **Compare, from 1.3.0.** Under My builds, a customer can see up to three saved builds side by side at today's prices, with what differs said in words.
 * **Help me choose, from 1.3.0.** At the builder's start, a shopper can answer a shoe size, where they skate and a budget, each optional, and see up to three ready builds from parts in stock that fit, with why.
 * **The 3D view, from 1.4.0.** Where a kit turns it on, the shopper can turn and zoom the build in 3D, drawn to scale from the parts' sizes, and see it from the top, the underside or close to the graphic. Where the browser can't draw it, the board is drawn flat as before.
+* **Order emails, from 1.5.0.** The shop's own new-order email keeps the build's lead time and leaves out the returns notice, which is said to the shopper. A shop can leave the build's picture out of any order email.
 
 = Accessibility and languages =
 
@@ -108,6 +109,10 @@ Kadence can't pick products by type, so add each new kit the same way, or give y
 Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed with the version each arrived in. From 1.0.0 they follow Semantic Versioning: no minor or patch release removes or renames one, and a deprecation comes first.
 
 == Changelog ==
+
+= 1.5.0 =
+* The shop's own new-order email leaves out the returns notice and keeps the build's lead time.
+* For developers: filters for the deck step's first line, the review's Add to cart and the build's picture in order emails.
 
 = 1.4.0 =
 * View in 3D: where a kit turns it on, the shopper turns and zooms the build in 3D, drawn to scale from the parts' sizes. Where the browser can't show it, the board is drawn flat as before.
@@ -271,6 +276,9 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 * Foundation: the plugin skeleton, the two tables, the upgrade steps, uninstall, the update check, the test harness and the CI gates. Nothing a shopper or shop owner sees yet.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+Update from the updater or by uploading the zip; no step is needed.
 
 = 1.4.0 =
 Update from the updater or by uploading the zip; no step is needed.

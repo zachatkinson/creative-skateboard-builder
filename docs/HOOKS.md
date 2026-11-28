@@ -1046,6 +1046,12 @@ For users with `edit_shop_orders`. The Build box, the ticket and the orders list
 
 Both are asked as the ticket is drawn, in the admin's language, so a step a plugin adds goes through its own text domain.
 
+### The order emails
+
+| Filter | Since | Arguments | What a plugin answers |
+| --- | --- | --- | --- |
+| `cbuild_email_picture` | 1.5.0 | `bool $show`, `WC_Order $order`, `string $email` | **@since 1.5.0** (the options audit's E1, D-600). Whether an HTML order email shows the build's picture under its kit's line. Default true. `$email` is the email's ID, such as `customer_processing_order` or `new_order`, and empty where WooCommerce did not say which. Anything but true leaves the picture out; the parts are listed either way, a plain-text email still says the build in words, and the order's own page is not asked. |
+
 The names another plugin may meet on the order screens:
 
 | Item | Since | What it is |

@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use WC_Email;
 use WC_Order;
 use WC_Order_Item_Product;
 use WC_Product;
@@ -55,6 +56,14 @@ final class EmailHooks implements Hookable {
 	private const string INDENT = '.cbuild-order-part td:first-child, .cbuild-order-part th:first-child { padding-inline-start: 24px; }';
 
 	/**
+	 * The email being written, its ID such as `customer_processing_order`, between its order table's start and end;
+	 * null outside an email, on an order's own page (D-600).
+	 *
+	 * @var string|null
+	 */
+	private ?string $email = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.8.0
@@ -71,8 +80,12 @@ final class EmailHooks implements Hookable {
 	 * @since 0.8.0
 	 */
 	public function register(): void {
+		// The email the items are written for: the order items' own hook does not say (templates/emails/
+		// email-order-details.php:49 and :225, WooCommerce 11.3.1).
+		add_action( 'woocommerce_email_before_order_table', array( $this, 'writing' ), 10, 4 );
 		add_action( 'woocommerce_order_item_meta_end', array( $this, 'picture' ), 10, 4 );
 		add_action( 'woocommerce_email_after_order_table', array( $this, 'notes' ), 10, 3 );
+		add_action( 'woocommerce_email_after_order_table', array( $this, 'written' ), PHP_INT_MAX, 0 );
 		add_filter( 'woocommerce_order_item_class', array( $this, 'rowClass' ), 10, 2 );
 		// WooCommerce 11.3.0, templates/emails/email-order-items.php:80 and :166.
 		add_filter( 'woocommerce_order_item_thumbnail', array( $this, 'thumbnail' ), 10, 2 );
@@ -93,6 +106,30 @@ final class EmailHooks implements Hookable {
 			wp_add_inline_style( self::STYLE, self::INDENT );
 			wp_enqueue_style( self::STYLE );
 		}
+	}
+
+	/**
+	 * An email's order table starts: which email it is.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param mixed $order The order.
+	 * @param mixed $admin Whether the email goes to the shop.
+	 * @param mixed $plain Whether the email is plain text.
+	 * @param mixed $email The email.
+	 */
+	public function writing( mixed $order = null, mixed $admin = false, mixed $plain = false, mixed $email = null ): void {
+		unset( $order, $admin, $plain );
+		$this->email = $email instanceof WC_Email ? $email->id : '';
+	}
+
+	/**
+	 * An email's order table ends.
+	 *
+	 * @since 1.5.0
+	 */
+	public function written(): void {
+		$this->email = null;
 	}
 
 	/**
@@ -118,6 +155,24 @@ final class EmailHooks implements Hookable {
 			// &#039;, and French would lose its apostrophes (class-wc-email.php:216, :244).
 			echo "\n" . wp_kses( $words, array() ) . "\n";
 			return;
+		}
+		// The order the build was read from: the one given, or the line's own (as build() reads it).
+		$sold = $order instanceof WC_Order ? $order : ( $item instanceof WC_Order_Item_Product ? $item->get_order() : null );
+		if ( null !== $this->email && $sold instanceof WC_Order ) {
+			/**
+			 * Filter whether an HTML order email shows the build's picture under its kit's line. The parts are listed
+			 * either way, and a plain-text email says the build in words.
+			 *
+			 * @since 1.5.0
+			 *
+			 * @param bool     $show  Whether to show it. Default true.
+			 * @param WC_Order $order The order.
+			 * @param string   $email The email's ID, such as `customer_processing_order` or `new_order`; empty where
+			 *                        WooCommerce did not say.
+			 */
+			if ( true !== apply_filters( 'cbuild_email_picture', true, $sold, $this->email ) ) {
+				return;
+			}
 		}
 		$parts = array();
 		foreach ( $build->picks as $slot => $pick ) {

@@ -173,6 +173,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-597 · The deck step's lead is worded through cbuild_kit_text's step_lead](#d-597--the-deck-steps-lead-is-worded-through-cbuild_kit_texts-step_lead--2026-11-28)
 - [D-598 · #177's quarantined test measures on chromium-tablet and says what moved before it skips](#d-598--177s-quarantined-test-measures-on-chromium-tablet-and-says-what-moved-before-it-skips--2026-11-28)
 - [D-599 · Add to cart is worded through cbuild_kit_text's add_to_cart, and Save changes is not](#d-599--add-to-cart-is-worded-through-cbuild_kit_texts-add_to_cart-and-save-changes-is-not--2026-11-28)
+- [D-600 · cbuild_email_picture leaves the build's picture out of an order email](#d-600--cbuild_email_picture-leaves-the-builds-picture-out-of-an-order-email--2026-11-28)
 
 ### Kits and their settings
 
@@ -8660,3 +8661,11 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Decision.** The review's button, and the bar's Next on the review, which is the same words, are asked of `cbuild_kit_text` with the field `add_to_cart`, `$of` empty and `$text` the plugin's own words in the request's language. "Save changes", shown when the build replaces one already in the cart, is not asked: its words say what saving does, and a shop's "Add to cart" in their place would hide that the cart's build is replaced (Cowork's review, should-fix 7: the spec's "Saving there replaces the build", in the words). As C3 (D-597), the hook's arguments are unchanged, so the API snapshot is too.
 
 **Tests.** `BuilderTest`, "Edit build's review sends the build it replaces": a plugin's words are the review's and the bar's button, asked with the kit and the words they replace, and Save changes keeps its own. **Red run:** "Failed asserting that two arrays are identical" (the review's and the bar's 'Add to cart' against 'Add the board to the cart').
+
+### D-600 · cbuild_email_picture leaves the build's picture out of an order email · 2026-11-28
+
+**Context.** The options audit's E1 (`docs/research/options-audit-2026.md`), approved on 27 November: the build's picture is drawn under the kit's line in every HTML order email, and the audit found few shops would turn it off, so a filter rather than a setting, with the order and the email's ID. WooCommerce's `woocommerce_order_item_meta_end`, where the picture is drawn, does not say which email it is in (`templates/emails/email-order-items.php:148` and `:210`, WooCommerce 11.3.1).
+
+**Decision.** `EmailHooks` notes the email on `woocommerce_email_before_order_table`, which passes it (`templates/emails/email-order-details.php:49`), and forgets it on `woocommerce_email_after_order_table` (`:225`) at the last priority. Between them, before drawing or asking for a picture, it asks `cbuild_email_picture` (`true`, the order, the email's ID). Anything but true leaves the picture out, and the picture is not asked for either. The order's own page is not an email and is not asked; a plain-text email's words are not a picture and stay; the parts are listed under the kit either way. `HOOKS.md` has its entry under "The order emails", and the API snapshot has the filter.
+
+**Tests.** `OrderEmailTest`, "both HTML layouts show the picture": a filter refusing `customer_processing_order` leaves that email without the picture and with its parts, the shop's `new_order` keeps it, and each was asked with `true`, the order's ID and its email's ID. **Red run:** "the shopper's email, refused", "Failed asserting that '<!DOCTYPE html>…' does not contain "alt=\"The build, as drawn\""".
