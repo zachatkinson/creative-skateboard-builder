@@ -12134,15 +12134,33 @@ test.describe( 'Thumbnails in the review (#132)', () => {
 		photo.evaluate(
 			( img: HTMLImageElement ) => img.complete && img.naturalWidth > 0
 		);
-	// The picture the chosen card shows on a step, as the browser chose it.
-	const chosen = async ( page: Page, step: string ): Promise< string > => {
+	// What the server gives a picture: its file, its renditions and their sizes. Which rendition shows is the browser's
+	// choice, which the HTML standard leaves to it and which can differ under load (#181): the row is held to the
+	// card's markup, and to showing one of the card's own files.
+	const markup = ( photo: Locator ) =>
+		photo.evaluate( ( img: HTMLImageElement ) => ( {
+			src: img.getAttribute( 'src' ),
+			srcset: img.getAttribute( 'srcset' ),
+			sizes: img.getAttribute( 'sizes' ),
+		} ) );
+	const files = ( srcset: string | null, src: string | null ) =>
+		[
+			src,
+			...( srcset ?? '' )
+				.split( ',' )
+				.map( ( one ) => one.trim().split( /\s+/ )[ 0 ] ),
+		]
+			.filter( ( one ): one is string => !! one )
+			.map( ( one ) => new URL( one, 'http://localhost' ).pathname );
+	// The picture the chosen card shows on a step.
+	const chosen = async ( page: Page, step: string ) => {
 		await page.goto( linkTo( { ...picks, step } ) );
 		const photo = page
 			.locator( '.cbuild-card--chosen .cbuild-card__photo' )
 			.first();
 		await expect( photo ).toBeVisible();
 		await expect.poll( () => loaded( photo ) ).toBe( true );
-		return photo.evaluate( ( img: HTMLImageElement ) => img.currentSrc );
+		return markup( photo );
 	};
 
 	test( "shows each part's card picture on its row, and keeps the place on a row with none", async ( {
@@ -12168,7 +12186,7 @@ test.describe( 'Thumbnails in the review (#132)', () => {
 			).toHaveAttribute( 'alt', '' );
 		}
 
-		for ( const [ slot, src ] of [
+		for ( const [ slot, card ] of [
 			[ 'Deck', deck ],
 			[ 'Trucks', trucks ],
 		] as const ) {
@@ -12176,11 +12194,16 @@ test.describe( 'Thumbnails in the review (#132)', () => {
 			await expect( photo ).toBeVisible();
 			await expect.poll( () => loaded( photo ) ).toBe( true );
 			expect(
-				await photo.evaluate(
-					( img: HTMLImageElement ) => img.currentSrc
-				),
-				`the ${ slot }' card's picture, in the same rendition`
-			).toBe( src );
+				await markup( photo ),
+				`the ${ slot }' card's picture, its renditions and sizes`
+			).toEqual( card );
+			const shown = await photo.evaluate(
+				( img: HTMLImageElement ) => new URL( img.currentSrc ).pathname
+			);
+			expect(
+				files( card.srcset, card.src ),
+				`the ${ slot }' row shows one of its card's files`
+			).toContain( shown );
 		}
 		await expect(
 			row( page, 'Hardware' ).locator( '.cbuild-review__photo' ),
