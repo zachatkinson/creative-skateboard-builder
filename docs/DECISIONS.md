@@ -163,6 +163,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-587 · With the 3D view open, the caption leaves out the side it is seen from](#d-587--with-the-3d-view-open-the-caption-leaves-out-the-side-it-is-seen-from--2026-11-28)
 - [D-588 · Each 3D texture is drawn over its part's colour, so a transparent ground shows the part](#d-588--each-3d-texture-is-drawn-over-its-parts-colour-so-a-transparent-ground-shows-the-part--2026-11-28)
 - [D-589 · The 3D view gains turn and zoom buttons and a phone's own hint, and the wheel zooms only once the view has focus](#d-589--the-3d-view-gains-turn-and-zoom-buttons-and-a-phones-own-hint-and-the-wheel-zooms-only-once-the-view-has-focus--2026-11-28)
+- [D-590 · The 3D screenshots are held exact, as the pinned container draws them the same on every run](#d-590--the-3d-screenshots-are-held-exact-as-the-pinned-container-draws-them-the-same-on-every-run--2026-11-28)
 
 ### Kits and their settings
 
@@ -8546,3 +8547,13 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 - `three-stage.test.ts`: `nudge()` steps as the keys do and does nothing once closed; the wheel reaches the controls only with focus, Ctrl or ⌘. `three-store.test.ts`: `actions.nudge`, `nudgeOf` and the flat renderer's `nudge`.
 - **The 3D baselines were remade on purpose** (`--update-snapshots=all`). On a desktop the stage is as high as the screen, so the new row takes its height from the frame, and the camera's fit draws the board a little smaller at every place. Each was compared by eye with the last: the same poses, the nose on the left at Top (D-583).
 - **French:** « Tourner et zoomer », « Tourner à gauche », « Tourner à droite », « Zoom avant », « Zoom arrière », and « Balayez de côté pour tourner la planche, et pincez pour zoomer. »
+
+### D-590 · The 3D screenshots are held exact, as the pinned container draws them the same on every run · 2026-11-28
+
+**Context.** The nine 3D baselines were held to 1 % of their pixels. In 1.4.0 that let Top's mirrored drawing through (F43): a board is nearly symmetric, so a mirror changes few pixels. Zach asked for the tolerance to best practice on 28 Nov.
+
+**Measured.** In Playwright's Linux container (`tools/visual.sh`), where Chromium draws WebGL in SwiftShader, the six tests run five times each with no tolerance at all (`maxDiffPixels: 0`, `threshold: 0`) gave the same pixel counts on every run. Against baselines remade at the same commit, 30 of 30 runs matched exactly. The noise is nil, so any tolerance only hides changes. The first run also found one: F46's textures, drawn through a canvas since D-588, differ from the old baselines by 118 to 514 pixels in faint colour, invisible by eye, inside the 1 %.
+
+**Decision.** Each screenshot is held exact, `EXACT = { maxDiffPixels: 0 }`, by Playwright's default colour threshold (0.2). That follows Playwright's own advice: a pinned environment, and the least tolerance that keeps runs stable. A change of Playwright's image, which brings another SwiftShader, remakes the baselines on purpose and says so. The pixel checks in `3d.spec.ts` stay, which read a meaning from the picture (the nose's end, the graphic's way round, F43) that no tolerance can.
+
+**Tests.** The baselines were remade at this commit, with F46 in, and compared by eye with the last. Remade again on top of F49 (D-589), whose row makes the board smaller; three more runs matched exactly (18 of 18). **Deliberate break:** F46's colour fill taken out, and "the 3D view at its fixed places" failed, "33 pixels (ratio 0.01 of all image pixels) are different", which the 1 % passed.

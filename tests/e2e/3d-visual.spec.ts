@@ -10,9 +10,12 @@ import { test, expect, Page, SITE } from './support/test';
  * once. Only `bash tools/visual.sh` runs these, in Playwright's Linux container, where Chromium
  * draws WebGL in software (SwiftShader): the same pixels on every run there, and pictures a Mac's GPU would not match.
  *
- * Tolerance: 1 % of the pixels, each by Playwright's default colour threshold. Antialiased edges move by a pixel between
- * SwiftShader builds; a part drawn wrong, or a camera in the wrong place, moves far more.
+ * Tolerance: none, by Playwright's default colour threshold (D-590). SwiftShader in the pinned container draws the same
+ * pixels on every run: 30 of 30 runs matched with no tolerance at all. The 1 % this held to until 1.5.0 let a mirrored
+ * Top through in 1.4.0 (F43), a nearly symmetric board changing few pixels. A change of Playwright's image, which
+ * brings another SwiftShader, remakes the baselines on purpose.
  */
+const EXACT = { maxDiffPixels: 0 } as const;
 
 const fixture = () =>
 	JSON.parse(
@@ -111,9 +114,7 @@ test( 'the 3D view at its fixed places', async ( { page, context } ) => {
 	] as const ) {
 		await places.getByRole( 'button', { name, exact: true } ).click();
 		await still( page );
-		await expect( frame ).toHaveScreenshot( `3d-${ file }.png`, {
-			maxDiffPixelRatio: 0.01,
-		} );
+		await expect( frame ).toHaveScreenshot( `3d-${ file }.png`, EXACT );
 	}
 } );
 
@@ -164,9 +165,7 @@ test( 'the 3D view side on, level with the deck’s edge', async ( {
 		await page.keyboard.press( '+' );
 	}
 	await still( page );
-	await expect( frame ).toHaveScreenshot( '3d-side.png', {
-		maxDiffPixelRatio: 0.01,
-	} );
+	await expect( frame ).toHaveScreenshot( '3d-side.png', EXACT );
 } );
 
 // 1.4.0, #171: the Side place, level with the deck's edge and turned a little toward the nose, so both near wheels show
@@ -180,7 +179,7 @@ test( 'the 3D view at its Side place', async ( { page, context } ) => {
 	await still( page );
 	await expect( page.locator( '.cbuild-3d__frame' ) ).toHaveScreenshot(
 		'3d-side-place.png',
-		{ maxDiffPixelRatio: 0.01 }
+		EXACT
 	);
 } );
 
@@ -198,7 +197,7 @@ test( 'the wheels’ faces from their photo, at the Side place', async ( {
 	await still( page );
 	await expect( page.locator( '.cbuild-3d__frame' ) ).toHaveScreenshot(
 		'3d-wheel-faces.png',
-		{ maxDiffPixelRatio: 0.01 }
+		EXACT
 	);
 } );
 
@@ -207,7 +206,7 @@ test( 'the 3D view on the dark scheme', async ( { page, context } ) => {
 	await opened( page, context, 'dark' );
 	await expect( page.locator( '.cbuild-3d__frame' ) ).toHaveScreenshot(
 		'3d-dark.png',
-		{ maxDiffPixelRatio: 0.01 }
+		EXACT
 	);
 } );
 
@@ -228,6 +227,6 @@ test( 'a kickflip in the air', async ( { page, context } ) => {
 	await still( page );
 	await expect( page.locator( '.cbuild-3d__frame' ) ).toHaveScreenshot(
 		'3d-kickflip.png',
-		{ maxDiffPixelRatio: 0.01 }
+		EXACT
 	);
 } );
