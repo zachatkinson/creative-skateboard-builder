@@ -30,6 +30,7 @@ import {
 	type Drawing,
 	type Needs,
 } from '../../assets/src/builder/three/stage';
+import { COLOURS } from '../../assets/src/builder/three/parts';
 import { scene } from './support/scene';
 
 type Seen = ( entries: { isIntersecting: boolean }[] ) => void;
@@ -1120,6 +1121,18 @@ describe( 'stage', () => {
 		expect( frames() ).toBe( 1 );
 	} );
 
+	it( 'draws the deck in the maple it was given, and the usual where none (D-601)', () => {
+		const given = open( { maple: '#102030' } );
+		given.shown.show( scene(), false );
+		frame();
+		const top = (
+			given.board().getObjectByName( 'deck' )!.children[ 0 ] as Mesh
+		 ).material as MeshStandardMaterial;
+		expect( top.color.getHexString() ).toBe( '102030' );
+		expect( given.shown.probe().maple ).toBe( '#102030' );
+		expect( open().shown.probe().maple ).toBe( COLOURS.maple );
+	} );
+
 	it( 'reads the probe’s frames and memory from the renderer', () => {
 		const { shown, renderer } = open();
 		renderer.info.memory.geometries = 7;
@@ -1130,6 +1143,7 @@ describe( 'stage', () => {
 			textures: 3,
 			groups: {},
 			closed: false,
+			maple: COLOURS.maple,
 			playing: false,
 			board: [ 0, 0, 0, 0, 0, 0 ],
 			camera: [ 0, 0, 0, 0, 0, 0 ],

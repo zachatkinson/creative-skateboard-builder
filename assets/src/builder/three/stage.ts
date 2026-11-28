@@ -30,7 +30,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Nudge, Place, Renderer, Trick } from '../picture';
-import { drawnFrom, part, type Textures } from './parts';
+import { COLOURS, drawnFrom, part, type Textures } from './parts';
 import { ends, mm } from './shapes';
 import { SLOTS, type Slot } from './scene';
 
@@ -57,6 +57,8 @@ export interface Needs {
 	) => Texture | null;
 	/** Whether the shopper's device asks for reduced motion, read at each move. */
 	reduced: () => boolean;
+	/** The deck's maple, `#rrggbb`, read from the page's `--cbuild-maple` as the view opens; the usual where none. */
+	maple?: string;
 	/** Told once, when the stage fails and has closed itself. */
 	failed: ( why: unknown ) => void;
 	/**
@@ -209,6 +211,8 @@ export function stage( needs: Needs ): Renderer & {
 		board: number[];
 		/** The camera's position and the point it turns about, in millimetres, in three's axes (#171). */
 		camera: number[];
+		/** The deck's maple, as drawn (D-601). */
+		maple: string;
 	};
 	/** For a test's picture: the board held at a moment of a trick, or at rest. */
 	hold: ( trick: Trick | null, progress: number ) => void;
@@ -272,6 +276,7 @@ export function stage( needs: Needs ): Renderer & {
 	let idle = false;
 	// Frames wait for the first compile, where there is one.
 	let ready = ! needs.compile;
+	const maple = needs.maple ?? COLOURS.maple;
 	let move:
 		| {
 				start: number;
@@ -731,7 +736,7 @@ export function stage( needs: Needs ): Renderer & {
 						release( was.group );
 					}
 					// An empty slot is noted too, so the next view that leaves it empty changes nothing.
-					const group = part( slot, scene, textures );
+					const group = part( slot, scene, textures, maple );
 					if ( group ) {
 						board.add( group );
 					}
@@ -823,6 +828,7 @@ export function stage( needs: Needs ): Renderer & {
 				textures: renderer.info.memory.textures,
 				groups,
 				closed,
+				maple,
 				playing: undefined !== trick,
 				board: [
 					...board.position.toArray(),

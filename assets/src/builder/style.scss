@@ -1684,7 +1684,7 @@
 }
 
 :where(.cbuild-board--top .cbuild-board__layer--deck) {
-	background: #dcbf8f;
+	background: var(--cbuild-maple, #dcbf8f);
 }
 
 /* A 1-inch swatch from 1.0.x, repeated nose to tail across the deck. */

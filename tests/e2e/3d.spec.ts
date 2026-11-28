@@ -29,6 +29,7 @@ interface Probe {
 	playing: boolean;
 	board: number[];
 	camera: number[];
+	maple: string;
 }
 
 const fixture = (): Fixture =>
@@ -1294,6 +1295,41 @@ test.describe( '3D view (milestone 14)', () => {
 				)
 			);
 		expect( ( await read() ).frame ).toBe( 'rgb(10, 20, 30)' );
+	} );
+
+	// The options audit's L3 (D-601): a shop's `--cbuild-maple` is the flat board's top and the 3D deck's, so the two
+	// pictures agree for a stained or black-ply deck.
+	test( 'a shop’s maple colours the flat board’s top and the 3D deck alike', async ( {
+		page,
+	} ) => {
+		await page.goto( build( fixture().three.page ) );
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here; the fallback tests cover it.'
+		);
+		await page.addStyleTag( {
+			content: '.cbuild { --cbuild-maple: rgb(10, 20, 30); }',
+		} );
+		expect(
+			await page.evaluate( () => {
+				const top = document.createElement( 'div' );
+				top.className = 'cbuild-board cbuild-board--top';
+				const layer = document.createElement( 'div' );
+				layer.className = 'cbuild-board__layer--deck';
+				top.append( layer );
+				document.querySelector( '.cbuild' )!.append( top );
+				const colour = getComputedStyle( layer ).backgroundColor;
+				top.remove();
+				return colour;
+			} ),
+			'the flat board’s top'
+		).toBe( 'rgb(10, 20, 30)' );
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		await still( page );
+		expect( ( await probe( page ) )?.maple, 'the 3D deck' ).toBe(
+			'#0a141e'
+		);
 	} );
 
 	test( 'on a touch screen a vertical swipe scrolls the page', async ( {

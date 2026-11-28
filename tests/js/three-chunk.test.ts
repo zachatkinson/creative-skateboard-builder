@@ -3,7 +3,7 @@
  * it, so the store goes back to the board.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { open, source } from '../../assets/src/builder/three/index';
+import { colour, open, source } from '../../assets/src/builder/three/index';
 
 afterEach( () => {
 	vi.restoreAllMocks();
@@ -61,5 +61,41 @@ describe( 'open', () => {
 		expect(
 			( window as Window & { cbuildProbe?: unknown } ).cbuildProbe
 		).toBeUndefined();
+	} );
+} );
+
+/**
+ * A pen as a canvas's is for the colours these tests give: an opaque colour said back as `#rrggbb`, a translucent one
+ * as `rgba()`, and one it can't read ignored, so it keeps what it had.
+ */
+function pen(): { fillStyle: string } {
+	const read: Record< string, string > = {
+		'#102030': '#102030',
+		'#FFF': '#ffffff',
+		'rgb(16, 32, 48)': '#102030',
+		'#000000': '#000000',
+		'#ffffff': '#ffffff',
+		'rgb(16 32 48 / 50%)': 'rgba(16, 32, 48, 0.5)',
+	};
+	let held = '#000000';
+	return {
+		get fillStyle() {
+			return held;
+		},
+		set fillStyle( said: string ) {
+			held = read[ said ] ?? held;
+		},
+	};
+}
+
+describe( 'colour', () => {
+	it( 'says a shop’s opaque colour as #rrggbb, and nothing for none, a translucent one or one no pen reads (D-601)', () => {
+		expect( colour( ' #102030 ', pen() ) ).toBe( '#102030' );
+		expect( colour( 'rgb(16, 32, 48)', pen() ) ).toBe( '#102030' );
+		expect( colour( '#FFF', pen() ) ).toBe( '#ffffff' );
+		expect( colour( '', pen() ) ).toBeUndefined();
+		expect( colour( 'nonsense', pen() ) ).toBeUndefined();
+		expect( colour( 'rgb(16 32 48 / 50%)', pen() ) ).toBeUndefined();
+		expect( colour( '#102030', null ) ).toBeUndefined();
 	} );
 } );

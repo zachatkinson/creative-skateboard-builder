@@ -142,6 +142,17 @@ describe( 'deck', () => {
 		expect( look( side ).color.getHexString() ).toBe( 'ffffff' );
 	} );
 
+	it( 'draws its top and underside in the shop’s maple, and its edge in its plies (D-601)', () => {
+		const [ top, bottom, side ] = meshes(
+			deck( scene(), none, '#102030' )
+		);
+		expect( look( top ).color.getHexString() ).toBe( '102030' );
+		expect( look( bottom ).color.getHexString() ).toBe( '102030' );
+		expect( look( side ).color.getHexString() ).toBe( 'ffffff' );
+		const [ through ] = meshes( part( 'deck', scene(), none, '#102030' )! );
+		expect( look( through ).color.getHexString() ).toBe( '102030' );
+	} );
+
 	it( 'draws a grip without a texture in the grip’s colour', () => {
 		const gripped = { ...scene(), grip: { part: 5, texture: null } };
 		const [ top ] = meshes( deck( gripped, none ) );

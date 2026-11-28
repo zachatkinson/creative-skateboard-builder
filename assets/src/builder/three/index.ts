@@ -60,6 +60,33 @@ export function source(
 }
 
 /**
+ * A colour a shop set in CSS, as `#rrggbb`, or none where it set none, or one no canvas can paint, or one that is not
+ * opaque: the board's maple is a wood's (options audit L3, D-601). A canvas's pen says any CSS colour back as
+ * `#rrggbb` when it is opaque, and keeps what it had for one it can't read, so it is asked over two grounds.
+ *
+ * @param said What the property holds.
+ * @param pen  A canvas's 2D context, or none.
+ */
+export function colour(
+	said: string,
+	pen: Pick< CanvasRenderingContext2D, 'fillStyle' > | null
+): string | undefined {
+	const asked = said.trim();
+	if ( '' === asked || ! pen ) {
+		return undefined;
+	}
+	const over = ( ground: string ): string => {
+		pen.fillStyle = ground;
+		pen.fillStyle = asked;
+		return String( pen.fillStyle );
+	};
+	const read = over( '#000000' );
+	return read === over( '#ffffff' ) && /^#[0-9a-f]{6}$/.test( read )
+		? read
+		: undefined;
+}
+
+/**
  * Open the 3D view on a canvas.
  *
  * @param  opening The canvas, and what the view asks the store.
@@ -68,6 +95,11 @@ export function source(
 export function open( opening: Opening ): Renderer {
 	const { canvas } = opening;
 	const view = canvas.ownerDocument.defaultView ?? window;
+	const reader = view.document.createElement( 'canvas' ).getContext( '2d' );
+	const maple = colour(
+		view.getComputedStyle( canvas ).getPropertyValue( '--cbuild-maple' ),
+		reader
+	);
 	const renderer = new WebGLRenderer( {
 		canvas,
 		antialias: true,
@@ -84,6 +116,7 @@ export function open( opening: Opening ): Renderer {
 	const shown = stage( {
 		renderer: renderer as unknown as Drawing,
 		reduced: opening.reduced,
+		...( undefined !== maple ? { maple } : {} ),
 		failed: opening.failed,
 		memory: ( view.navigator as Navigator & { deviceMemory?: number } )
 			.deviceMemory,

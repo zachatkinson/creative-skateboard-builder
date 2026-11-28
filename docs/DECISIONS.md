@@ -174,6 +174,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-598 · #177's quarantined test measures on chromium-tablet and says what moved before it skips](#d-598--177s-quarantined-test-measures-on-chromium-tablet-and-says-what-moved-before-it-skips--2026-11-28)
 - [D-599 · Add to cart is worded through cbuild_kit_text's add_to_cart, and Save changes is not](#d-599--add-to-cart-is-worded-through-cbuild_kit_texts-add_to_cart-and-save-changes-is-not--2026-11-28)
 - [D-600 · cbuild_email_picture leaves the build's picture out of an order email](#d-600--cbuild_email_picture-leaves-the-builds-picture-out-of-an-order-email--2026-11-28)
+- [D-601 · --cbuild-maple colours the deck's maple, flat and in 3D](#d-601----cbuild-maple-colours-the-decks-maple-flat-and-in-3d--2026-11-28)
 
 ### Kits and their settings
 
@@ -8669,3 +8670,27 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Decision.** `EmailHooks` notes the email on `woocommerce_email_before_order_table`, which passes it (`templates/emails/email-order-details.php:49`), and forgets it on `woocommerce_email_after_order_table` (`:225`) at the last priority. Between them, before drawing or asking for a picture, it asks `cbuild_email_picture` (`true`, the order, the email's ID). Anything but true leaves the picture out, and the picture is not asked for either. The order's own page is not an email and is not asked; a plain-text email's words are not a picture and stay; the parts are listed under the kit either way. `HOOKS.md` has its entry under "The order emails", and the API snapshot has the filter.
 
 **Tests.** `OrderEmailTest`, "both HTML layouts show the picture": a filter refusing `customer_processing_order` leaves that email without the picture and with its parts, the shop's `new_order` keeps it, and each was asked with `true`, the order's ID and its email's ID. **Red run:** "the shopper's email, refused", "Failed asserting that '<!DOCTYPE html>…' does not contain "alt=\"The build, as drawn\""".
+
+### D-601 · --cbuild-maple colours the deck's maple, flat and in 3D · 2026-11-28
+
+**Context.** The options audit's L3 (`docs/research/options-audit-2026.md`), approved on 27 November: the deck's maple, `#dcbf8f`, was fixed twice, in the flat board's top (`style.scss`) and in the 3D view's colours (`three/parts.ts`). A shop selling stained or black-ply decks had no way to change it, and could not keep the two pictures agreeing.
+
+**Decision.** One CSS custom property, `--cbuild-maple`, default `#dcbf8f`.
+
+- **The flat board's top** reads it: `var(--cbuild-maple, #dcbf8f)`.
+- **The 3D view** reads it once as it opens, from the canvas's computed style, and draws the deck's top without a grip and the ground under its graphic in it. three.js parses fewer CSS colours than a browser does, so the chunk asks a 2D canvas's pen to say the colour back. It asks over two grounds, since a pen keeps its last colour for one it can't read, and takes the answer only as `#rrggbb`, so a colour that is not opaque, or that no canvas reads, draws the usual maple. A wood is opaque.
+- **A deck's edge** stays in its plies' stripes.
+- **The cost** is the audit's: a `getComputedStyle` and a 1-pixel canvas's context on each open, nothing on a frame.
+
+`HOOKS.md` lists the property with `@since 1.5.0`, and the browser tests' probe reports the maple drawn.
+
+**Tests.**
+
+- **Vitest:** `deck()` and `part()` draw the top and underside in a given maple and the edge in its plies; the stage draws the deck in the maple it is given, and the usual where none; `colour()` takes `#rrggbb` and `rgb()`, and gives nothing for none, a translucent colour, one no pen reads, or no pen.
+- **Browser:** "a shop's maple colours the flat board's top and the 3D deck alike".
+
+**Deliberate breaks:**
+
+- The deck's top back to `COLOURS.maple`: "expected 'dcbf8f' to be '102030'".
+- `colour()` without its second ground: "expected '#000000' to be undefined".
+- The flat rule back to `#dcbf8f`: "the flat board's top", Expected "rgb(10, 20, 30)", Received "rgb(220, 191, 143)".

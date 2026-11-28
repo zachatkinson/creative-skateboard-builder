@@ -178,8 +178,13 @@ function group( slot: Slot, id: number ): Group {
  *
  * @param scene    The scene.
  * @param textures Where its textures come from.
+ * @param maple    The maple's colour, the shop's `--cbuild-maple` as the flat board's (options audit L3, D-601).
  */
-export function deck( scene: Scene, textures: Textures ): Group {
+export function deck(
+	scene: Scene,
+	textures: Textures,
+	maple: string = COLOURS.maple
+): Group {
 	const board = scene.deck;
 	const made = group( 'deck', board.part );
 	const gripped = null !== ( scene.grip ?? null );
@@ -189,13 +194,13 @@ export function deck( scene: Scene, textures: Textures ): Group {
 			textured(
 				textures,
 				board.texture.top ?? scene.grip?.texture,
-				gripped ? COLOURS.grip : COLOURS.maple,
+				gripped ? COLOURS.grip : maple,
 				0.85
 			)
 		),
 		new Mesh(
 			geometry( face( board, 'bottom' ) ),
-			textured( textures, board.texture.bottom, COLOURS.maple, 0.6 )
+			textured( textures, board.texture.bottom, maple, 0.6 )
 		),
 		new Mesh(
 			geometry( edge( board ) ),
@@ -397,15 +402,17 @@ export function bolts( scene: Scene ): Group | null {
  * @param slot     The slot.
  * @param scene    The scene.
  * @param textures Where textures come from.
+ * @param maple    The deck's maple colour.
  */
 export function part(
 	slot: Slot,
 	scene: Scene,
-	textures: Textures
+	textures: Textures,
+	maple: string = COLOURS.maple
 ): Group | null {
 	switch ( slot ) {
 		case 'deck':
-			return deck( scene, textures );
+			return deck( scene, textures, maple );
 		case 'trucks':
 			return trucks( scene );
 		case 'wheels':

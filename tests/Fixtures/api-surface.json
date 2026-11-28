@@ -249,6 +249,7 @@
         "--cbuild-layer-x",
         "--cbuild-layer-y",
         "--cbuild-line",
+        "--cbuild-maple",
         "--cbuild-mask",
         "--cbuild-muted",
         "--cbuild-on-accent",
