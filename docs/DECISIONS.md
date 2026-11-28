@@ -159,6 +159,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-583 · The 3D view keeps the flat board's ends, its nose on the left, and a browser test reads the graphic's way round from the pixels](#d-583--the-3d-view-keeps-the-flat-boards-ends-its-nose-on-the-left-and-a-browser-test-reads-the-graphics-way-round-from-the-pixels--2026-11-28)
 - [D-584 · The 3D canvas carries the classes of every part whose image it draws: the deck, the grip and the wheels](#d-584--the-3d-canvas-carries-the-classes-of-every-part-whose-image-it-draws-the-deck-the-grip-and-the-wheels--2026-11-28)
 - [D-585 · The kit page's redirect reads what a page cache took out of $_GET from the query string](#d-585--the-kit-pages-redirect-reads-what-a-page-cache-took-out-of-_get-from-the-query-string--2026-11-28)
+- [D-586 · view.scene is null before a deck where the kit's 3D view is on, as its docs say](#d-586--viewscene-is-null-before-a-deck-where-the-kits-3d-view-is-on-as-its-docs-say--2026-11-28)
 
 ### Kits and their settings
 
@@ -8491,3 +8492,11 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 
 - **Red run:** "Failed asserting that two strings are identical.", expected `…?page_id=14&foo=bar&utm_source=newsletter&utm_medium=email&gclid=Cj0KCQ`, got `…?page_id=14&foo=bar`.
 - **Deliberate break,** with the query string's part dropped: the same failure.
+
+### D-586 · view.scene is null before a deck where the kit's 3D view is on, as its docs say · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F47 (#186). HOOKS.md and `schema/state.json` say `view.scene` is "null before a deck with a width is picked", a public item since 1.4.0 (D-487). `Builder::show()` left the key out instead, so a plugin testing `view.scene === null` took the missing key for a scene. HOOKS.md's `cbuild_scene` row also said "a deck is picked", where the domain needs a deck with a width.
+
+**Decision.** The code follows the docs, since they are the promise. Where the kit's 3D view is on, `view.scene` is always sent: the scene, or null before a deck with a width. Where the view is off the key is left out, as before and as both texts say, and so it is from a builder given no scene, as an earlier release's container built it (D-208, `BuilderTest`). The builder's own store reads a missing scene and a null one alike (`?? null`, `view.ts`), so the page doesn't change. The `cbuild_scene` row now says "a deck with a width".
+
+**Tests.** `StateRouteTest::test_the_scene_is_null_before_a_deck_where_the_kits_3d_view_is_on`: with the view on and no deck, the key is there and null; with it off, left out. **Red run:** "Failed asserting that an array has the key 'scene'." The scene's other route and view tests pass as before (72 tests).
