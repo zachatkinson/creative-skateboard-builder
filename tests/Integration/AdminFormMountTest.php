@@ -157,6 +157,8 @@ final class AdminFormMountTest extends IntegrationTestCase {
 		self::assertNotNull( $script );
 		self::assertSame( CBUILD_URL . 'build/admin/settings.js', $script->src );
 		self::assertContains( 'wp-components', $script->deps, 'the dependencies the build wrote' );
+		self::assertContains( 'wp-preferences', $script->deps, 'core\'s preferences, with the persistence core gives them, which keep a table\'s view (D-580)' );
+		self::assertSame( array_values( array_unique( $script->deps ) ), $script->deps, 'each once' );
 		$built = require CBUILD_PATH . 'build/admin/settings.asset.php';
 		self::assertSame( $built['version'], $script->ver );
 		$style = wp_styles()->registered[ Assets::STYLE ] ?? null;

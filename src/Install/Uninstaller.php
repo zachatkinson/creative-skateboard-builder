@@ -95,6 +95,7 @@ final class Uninstaller {
 			delete_post_meta_by_key( $key );
 		}
 
+		self::deletePreferences();
 		self::deleteJobs();
 		self::deleteUploads();
 
@@ -102,6 +103,49 @@ final class Uninstaller {
 		if ( wp_cache_supports( 'flush_group' ) ) {
 			wp_cache_flush_group( Options::CACHE_GROUP );
 		}
+	}
+
+	/**
+	 * Take the plugin's saved views out of each user's preferences on this site: its own scopes, `<scope>/<screen>`,
+	 * in core's `{prefix}persisted_preferences` (D-580). The editor's scopes stay, and the meta goes once nothing is
+	 * left in it but the time it was last changed.
+	 *
+	 * @since 1.5.0
+	 */
+	public static function deletePreferences(): void {
+		global $wpdb;
+		$key  = $wpdb->get_blog_prefix() . 'persisted_preferences';
+		$mine = Options::PREFERENCES_SCOPE . '/';
+		$page = 1;
+		do {
+			$users = get_users(
+				array(
+					'blog_id'     => 0,
+					'meta_key'    => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- once, at uninstall.
+					'fields'      => 'ID',
+					'number'      => 200,
+					'paged'       => $page,
+					'count_total' => false,
+				)
+			);
+			foreach ( $users as $user ) {
+				$saved = get_user_meta( (int) $user, $key, true );
+				if ( ! is_array( $saved ) ) {
+					continue;
+				}
+				$kept = array_filter( $saved, static fn( mixed $scope ): bool => ! is_string( $scope ) || ! str_starts_with( $scope, $mine ), ARRAY_FILTER_USE_KEY );
+				if ( count( $kept ) === count( $saved ) ) {
+					continue;
+				}
+				if ( array() === array_diff_key( $kept, array( '_modified' => true ) ) ) {
+					delete_user_meta( (int) $user, $key );
+				} else {
+					update_user_meta( (int) $user, $key, $kept );
+				}
+			}
+			++$page;
+			$found = count( $users );
+		} while ( 200 === $found );
 	}
 
 	/**

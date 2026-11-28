@@ -71,6 +71,10 @@ The kit draws a list as a DataViews table with each column, and nothing else: no
 - **The server's controls for the list** are its no-script form. While the kit is mounted they are turned off, and the kit posts the rows as they stand, under the same names. With no script, print the rows as inputs and a spare row for one more, and leave a blank row out when saving.
 - **A refusal of the list** is shown under its table. The summary's link moves focus to the list, which the message describes.
 
+## A table's saved view
+
+`savedView( screen, fallback )` (`views.ts`) keeps a table's view for each user in core's preferences, which core saves to the user's `persisted_preferences` meta on every admin page. `load()` gives the view kept, at its first page, or the fallback; `save( view )` keeps the columns, sort, filters and page size, never the page or a search. Each screen's script depends on `wp-preferences` (`Assets`), and the uninstaller takes the plugin's scopes out.
+
 ## What DataForm does that a screen should know
 
 - **Number fields clamp to their limits.** A field that says 30 at most posts 30 when 99 is typed. A rule only the server knows, such as one field against another, still comes back as a refusal.

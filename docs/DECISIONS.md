@@ -153,6 +153,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-577 · The admin kit sums up the server's refusals in one inline notice that takes focus, its links landing on DataForm's controls](#d-577--the-admin-kit-sums-up-the-servers-refusals-in-one-inline-notice-that-takes-focus-its-links-landing-on-dataforms-controls--2026-11-28)
 - [D-578 · The admin kit's list: a DataViews table with a modal, moves in each row's menu, Remove with an Undo, and the rows posted under the server form's names](#d-578--the-admin-kits-list-a-dataviews-table-with-a-modal-moves-in-each-rows-menu-remove-with-an-undo-and-the-rows-posted-under-the-server-forms-names--2026-11-28)
 - [D-579 · The admin kit in the product's variations: the panel is watched, not WooCommerce's events, and the kits share the page's form](#d-579--the-admin-kit-in-the-products-variations-the-panel-is-watched-not-woocommerces-events-and-the-kits-share-the-pages-form--2026-11-28)
+- [D-580 · A table's saved view lives in core's preferences, in the plugin's own scope, with the persistence core already gives them](#d-580--a-tables-saved-view-lives-in-cores-preferences-in-the-plugins-own-scope-with-the-persistence-core-already-gives-them--2026-11-28)
+- [D-581 · focused.sh keeps going when a changed module has no importer yet](#d-581--focusedsh-keeps-going-when-a-changed-module-has-no-importer-yet--2026-11-28)
 
 ### Kits and their settings
 
@@ -8402,3 +8404,29 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 - **Where it is checked in a browser:** the Build tab's lane, which puts the kit in a variation. Its browser test opens a variable kit, loads a second page of variations and saves, and checks that only the edited variation is marked and saved.
 
 **Tests.** `admin-form-variations.test.ts`: the kits a panel holds and gains, each mounted once; one lost as the panel is emptied, given back; all given back once stopped; one that can't mount leaves the rest; `mountAll()` leaving the variations' kits; nothing watched without variations. `admin-form-inputs.test.ts`: two kits in one form, given back in either order, each once. `admin-form-rows.test.ts`: no change as the kit mounts, then each from an input of the list. All failed before the code. Deliberate break: with `mountAll()` taking the variations' kits too, the test failed on the refused description.
+
+### D-580 · A table's saved view lives in core's preferences, in the plugin's own scope, with the persistence core already gives them · 2026-11-28
+
+**Context.** D-553 found `@wordpress/views` unusable on WordPress 7.0 and chose `@wordpress/preferences` with `@wordpress/preferences-persistence`, persisted to user meta, for the Catalogue check's saved view. Neither package is installed here, and adding one needs Zach.
+
+**Finding.** Core already gives the `core/preferences` store its persistence layer on every page that loads `wp-preferences`: `wp_default_packages_inline_scripts()` adds `__unstableCreatePersistenceLayer( serverData, userId )` and `setPersistenceLayer()` after the handle (`wp-includes/script-loader.php:381` to `:398` in WordPress 7.1.5), with the user's `{prefix}persisted_preferences` meta preloaded. Core registers that meta on `init` (`wp-includes/user.php:5227`) and saves it through `/wp/v2/users/me`.
+
+**Decision.**
+
+- **No package and no storage of the plugin's own.** `savedView()` (`assets/src/admin/form/views.ts`) reads and writes `core/preferences` by name through `@wordpress/data`, which WordPress provides at run time and the build marks external. `@wordpress/data` joins ESLint's `import/core-modules`, beside `@wordpress/components` and `@wordpress/element`: not a dependency in `package.json`, and nothing bundled.
+- **Each screen's script depends on `wp-preferences`** (`Assets::enqueue()`), so the store and core's layer are there first.
+- **The plugin's scope** is `creative-skateboard-builder/<screen>` (`Options::PREFERENCES_SCOPE`), name `view`.
+- **What is kept:** the user's choices, not where they were. The page and the search are dropped on save, and `load()` opens at page 1. A value of another shape gives the screen's default.
+- **Uninstall** takes the plugin's scopes out of each user's meta on each site (`Uninstaller::deletePreferences()`), leaves every other scope, deletes the meta where only `_modified` is left, and leaves a value it didn't write alone. PRIVACY.md lists it.
+
+**Tests.** `admin-form-views.test.ts`: the default until changed, through `core/preferences`; the user's choices in the screen's scope, without the page or the search; a value of another shape. `UninstallTest`: the plugin's scopes out, the editor's and a look-alike scope kept, the meta gone where nothing is left, a value not an array left alone, single site and network. `AdminFormMountTest`: `wp-preferences` among the script's dependencies, once. `admin-kit.spec.ts` in chromium, firefox and webkit: a view set in the plugin's scope is saved through the REST API and comes back after a reload.
+
+**Red runs:** `UninstallTest`, "Undefined constant ...Options::PREFERENCES_SCOPE"; `admin-form-views.test.ts`, "Failed to resolve import"; `AdminFormMountTest`, "Failed asserting that an array contains 'wp-preferences'." **The browser test can't show the dependency:** with it taken out, the test still passed, since something else on the fixture page loads `wp-preferences`. The integration test holds the dependency; the browser test shows the persistence.
+
+### D-581 · focused.sh keeps going when a changed module has no importer yet · 2026-11-28
+
+**What happened.** /verify on D-580 stopped at "FAILED: the focused browser tests" with no test run and nothing else said. `tools/focused.sh` maps a changed script to the specs of the files that import it, by `grep -rlE`. `assets/src/admin/form/views.ts` has no importer yet, since its first user is a screen still to come, so grep found nothing and exited 1. Under `set -euo pipefail` that ended the run inside the command substitution, before any line was printed.
+
+**Fix.** The search is `{ grep … || true; }`, as the script's other searches already were. A module nobody imports then falls through to the existing rule: no spec is named after it, so every browser test runs.
+
+**Test.** `tools/focused-selftest.sh`, part of `composer gates`, gains the case: a new admin module nothing imports prints `npm run build` and the whole browser step. Red before the fix: it printed nothing ("did not print '+ npm run build'").

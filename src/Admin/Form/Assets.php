@@ -64,6 +64,8 @@ final class Assets {
 		}
 		$asset_file   = require $asset; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable -- the build's own file: the plugin's folder and a screen named in SCREENS.
 		$dependencies = is_array( $asset_file ) && isset( $asset_file['dependencies'] ) && is_array( $asset_file['dependencies'] ) ? array_values( array_filter( $asset_file['dependencies'], static fn( mixed $handle ): bool => is_string( $handle ) && '' !== $handle ) ) : array();
+		// Core's preferences, with the persistence core gives them, which keep a table's view (views.ts, D-580).
+		$dependencies = array_values( array_unique( array_merge( $dependencies, array( 'wp-preferences' ) ) ) );
 		$version      = is_array( $asset_file ) && isset( $asset_file['version'] ) && is_string( $asset_file['version'] ) ? $asset_file['version'] : false;
 		wp_enqueue_style( self::STYLE, $url . self::KIT_STYLE, array( 'wp-components' ), $version );
 		wp_style_add_data( self::STYLE, 'rtl', 'replace' );

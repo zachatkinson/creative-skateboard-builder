@@ -55,6 +55,14 @@ final class Options {
 	public const CACHE_GROUP = 'cbuild';
 
 	/**
+	 * The plugin's scope in core's preferences (`@wordpress/preferences`), which core keeps in each user's
+	 * `{prefix}persisted_preferences` meta: the admin's saved table views, under `<scope>/<screen>` (D-580).
+	 *
+	 * @since 1.5.0
+	 */
+	public const PREFERENCES_SCOPE = 'creative-skateboard-builder';
+
+	/**
 	 * Prefix of every transient the plugin sets.
 	 */
 	public const TRANSIENT_PREFIX = 'cbuild_';

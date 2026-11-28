@@ -1,0 +1,59 @@
+/**
+ * The admin kit's saved views (D-580): a table's view, kept for each user in core's preferences. Core gives the
+ * `core/preferences` store a persistence layer on every admin page (`wp-includes/script-loader.php:381` in WordPress
+ * 7.1.5), saved to the user's `{prefix}persisted_preferences` meta, so the plugin stores nothing of its own beyond a
+ * scope there, `creative-skateboard-builder/<screen>`, which the uninstaller takes out.
+ *
+ * What is kept is what the user chose: the columns, sort, filters and page size. The page they were on and what they
+ * searched are left out, so the table opens at its first page and unfiltered by a search.
+ *
+ * The store is reached by its name through `@wordpress/data`, and src/Admin/Form/Assets.php makes each screen's script
+ * depend on `wp-preferences`, so the store is registered first.
+ */
+import { dispatch, select } from '@wordpress/data';
+
+/** The scope's start: Options::PREFERENCES_SCOPE in PHP. */
+const SCOPE = 'creative-skateboard-builder';
+
+/** Core's preferences store, by name. */
+const STORE = 'core/preferences';
+
+/** What reads and writes the store: `@wordpress/data`, or a stand-in in the tests. */
+type Registry = {
+	select: ( store: string ) => {
+		get: ( scope: string, name: string ) => unknown;
+	};
+	dispatch: ( store: string ) => {
+		set: ( scope: string, name: string, value: unknown ) => void;
+	};
+};
+
+/**
+ * A screen's saved view.
+ *
+ * @param screen   The screen, as its entry is named.
+ * @param fallback The view it opens with until the user changes it.
+ * @param registry What reads and writes core's preferences.
+ * @return Its view as kept, and what keeps a new one.
+ */
+export function savedView< V extends { page?: number; search?: string } >(
+	screen: string,
+	fallback: V,
+	registry: Registry = { select, dispatch } as unknown as Registry
+): { load: () => V; save: ( view: V ) => void } {
+	const scope = `${ SCOPE }/${ screen }`;
+	return {
+		load: () => {
+			const kept = registry.select( STORE ).get( scope, 'view' );
+			return null !== kept && 'object' === typeof kept
+				? { ...fallback, ...( kept as Partial< V > ), page: 1 }
+				: fallback;
+		},
+		save: ( view ) => {
+			const { page, search, ...chosen } = view;
+			void page;
+			void search;
+			registry.dispatch( STORE ).set( scope, 'view', chosen );
+		},
+	};
+}

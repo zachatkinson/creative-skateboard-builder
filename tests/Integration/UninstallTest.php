@@ -281,4 +281,40 @@ final class UninstallTest extends IntegrationTestCase {
 		$this->withRealTables( static fn() => Uninstaller::run() );
 		self::assertFalse( get_option( Options::DB_VERSION ), 'a second run on an empty site raises nothing' );
 	}
+
+	// M15's saved views (D-580): a scope of the plugin's own in core's preferences, which core keeps in each user's
+	// `{prefix}persisted_preferences`. Uninstalling takes the plugin's scopes out, and leaves the editor's.
+	public function test_uninstall_takes_the_plugins_saved_views_out_of_each_users_preferences(): void {
+		global $wpdb;
+		$key     = $wpdb->get_blog_prefix() . 'persisted_preferences';
+		$shopper = self::factory()->user->create( array( 'user_email' => 'shopper+1@example.com' ) );
+		$owner   = self::factory()->user->create( array( 'user_email' => 'shopper+2@example.com' ) );
+		$elsewhere = self::factory()->user->create( array( 'user_email' => 'shopper+3@example.com' ) );
+		update_user_meta(
+			$shopper,
+			$key,
+			array(
+				'core/edit-post'                    => array( 'welcomeGuide' => false ),
+				Options::PREFERENCES_SCOPE . '/check' => array( 'view' => array( 'type' => 'table' ) ),
+				'creative-skateboard-builder-other' => array( 'kept' => true ),
+				'_modified'                         => '2026-11-28T09:00:00.000Z',
+			)
+		);
+		update_user_meta( $owner, $key, array( Options::PREFERENCES_SCOPE . '/import' => array( 'view' => array() ) ) );
+		update_user_meta( $elsewhere, $key, 'not an array' );
+
+		$this->withRealTables( static fn() => Uninstaller::site() );
+
+		self::assertSame(
+			array(
+				'core/edit-post'                    => array( 'welcomeGuide' => false ),
+				'creative-skateboard-builder-other' => array( 'kept' => true ),
+				'_modified'                         => '2026-11-28T09:00:00.000Z',
+			),
+			get_user_meta( $shopper, $key, true ),
+			'the editor\'s and anyone else\'s kept, only the plugin\'s own scopes out'
+		);
+		self::assertSame( '', get_user_meta( $owner, $key, true ), 'none left: the meta goes' );
+		self::assertSame( 'not an array', get_user_meta( $elsewhere, $key, true ), 'a value the plugin did not write, left alone' );
+	}
 }

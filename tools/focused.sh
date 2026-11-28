@@ -185,7 +185,8 @@ map_script() {
 	case "$file" in
 		assets/src/builder/*) pick_builder_specs "$file is the builder's script or style"; return 0 ;;
 	esac
-	entries="$name $(grep -rlE "from '\.{1,2}/([a-z]+/)?${name}'" assets/src 2> /dev/null | sed 's|.*/||; s|\..*$||' | tr '\n' ' ')"
+	# No importer is a fine answer: grep's 1 must not end the run under pipefail (D-581).
+	entries="$name $({ grep -rlE "from '\.{1,2}/([a-z]+/)?${name}'" assets/src 2> /dev/null || true; } | sed 's|.*/||; s|\..*$||' | tr '\n' ' ')"
 	for entry in $entries; do
 		if [ -f "tests/e2e/${entry}.spec.ts" ]; then
 			pick e2e "tests/e2e/${entry}.spec.ts" "named after ${entry}, which is or imports $file"

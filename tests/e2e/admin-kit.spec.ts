@@ -251,6 +251,58 @@ test.describe( 'The admin kit', () => {
 		await expect( sizes() ).toHaveText( [ '8' ] );
 	} );
 
+	test( "a table's view kept in the plugin's scope of core's preferences comes back after a reload", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'Kept by the script.' );
+		await login( page );
+		await page.goto( PAGE );
+		const scope = 'creative-skateboard-builder/e2e';
+		type Preferences = {
+			wp: {
+				data: {
+					select: ( store: string ) => {
+						get: ( s: string, n: string ) => unknown;
+					};
+					dispatch: ( store: string ) => {
+						set: ( s: string, n: string, v: unknown ) => void;
+					};
+				};
+			};
+		};
+		const read = () =>
+			page.evaluate(
+				( where ) =>
+					( window as unknown as Preferences ).wp.data
+						.select( 'core/preferences' )
+						.get( where, 'view' ),
+				scope
+			);
+		const saved = page.waitForResponse(
+			( response ) =>
+				response.url().includes( 'users%2Fme' ) ||
+				response.url().includes( 'users/me' )
+		);
+		await page.evaluate(
+			( where ) =>
+				( window as unknown as Preferences ).wp.data
+					.dispatch( 'core/preferences' )
+					.set( where, 'view', { type: 'table', perPage: 50 } ),
+			scope
+		);
+		await saved;
+		await page.reload();
+		expect( await read() ).toEqual( { type: 'table', perPage: 50 } );
+		await page.evaluate(
+			( where ) =>
+				( window as unknown as Preferences ).wp.data
+					.dispatch( 'core/preferences' )
+					.set( where, 'view', undefined ),
+			scope
+		);
+	} );
+
 	test( "with no script the server's form is the page, and saves", async ( {
 		page,
 		javaScriptEnabled,

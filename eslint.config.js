@@ -11,6 +11,7 @@ module.exports = [
 				'@wordpress/blocks',
 				'@wordpress/block-editor',
 				'@wordpress/components',
+				'@wordpress/data',
 				'@wordpress/element',
 				'@wordpress/api-fetch',
 				'@wordpress/url',
