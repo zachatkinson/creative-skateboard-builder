@@ -157,6 +157,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-581 · focused.sh keeps going when a changed module has no importer yet](#d-581--focusedsh-keeps-going-when-a-changed-module-has-no-importer-yet--2026-11-28)
 - [D-582 · The bundled DataViews gets core's translations of its words, from the file core keeps for wp-media-utils](#d-582--the-bundled-dataviews-gets-cores-translations-of-its-words-from-the-file-core-keeps-for-wp-media-utils--2026-11-28)
 - [D-584 · The 3D canvas carries the classes of every part whose image it draws: the deck, the grip and the wheels](#d-584--the-3d-canvas-carries-the-classes-of-every-part-whose-image-it-draws-the-deck-the-grip-and-the-wheels--2026-11-28)
+- [D-585 · The kit page's redirect reads what a page cache took out of $_GET from the query string](#d-585--the-kit-pages-redirect-reads-what-a-page-cache-took-out-of-_get-from-the-query-string--2026-11-28)
 
 ### Kits and their settings
 
@@ -8456,3 +8457,16 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 - **HOOKS.md** says so in the `cbuild-3d__canvas` row and the `cbuild_composed_layer` row, and D-468 points here.
 
 **Tests.** `3d.spec.ts`, "a plugin's class for the grip or the wheels reaches the canvas, as the deck's does": the veil fixture flags the grip, then the wheels, and the canvas carries `is-flagged` each time. **Red run:** "the grip's class on the canvas", "Expected pattern: /(^| )is-flagged( |$)/ Received string: "cbuild-3d__canvas"". D-468's test, the deck's class and the veil through every change, passes as before.
+
+### D-585 · The kit page's redirect reads what a page cache took out of $_GET from the query string · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F44 (#183). On the demo the kit page's redirect carried `foo=bar`, so D-477 works, but it dropped `utm_*`, `gclid`, `fbclid`, `ref`, `mc_cid` and `srsltid`, the arguments F38 was for. The demo runs WP Super Cache 3.1.5 with Tracking Parameters on.
+
+**Checked in WP Super Cache 3.1.5's source** (tag `3.1.5`, `wp-cache-phase2.php:68` to `:104`, called from `wp-cache-phase1.php:103` before WordPress loads). `wpsc_remove_tracking_params_from_uri()` unsets each tracking key from `$_GET`. Where `$_GET` is then empty, it also cuts the query from `$_SERVER['REQUEST_URI']`. It never touches `$_SERVER['QUERY_STRING']`. The list's default is in `wp-cache.php`, `wpsc_edit_tracking_parameters()`.
+
+**Decision.** `PageHooks::requested()` gives CarriedArgs `$_GET`, then the keys `$_GET` lacks from the server's query string, parsed with `parse_str()` after `wp_unslash()`, as `wp_magic_quotes()` slashes `$_SERVER` too. Where both have a key, `$_GET`'s value is kept, since it is what WordPress and every other plugin see. CarriedArgs judges each value the same way whichever it came from, and leaves out the kit page's own query variables as before. The redirect is never cached by the page cache, which caches only a page's 200.
+
+**Tests.** `BuilderAddressTest::test_the_kits_page_carries_the_arguments_a_page_cache_took_out_of_get`. The request arrives as the cache leaves it: tracking keys unset from `$_GET`, the slashed query string intact, and, where `$_GET` is left empty, the request's address cut. The tracking arguments are carried after `foo`, `$_GET`'s value wins where both have one, and a value with markup and a quote is judged as from `$_GET`.
+
+- **Red run:** "Failed asserting that two strings are identical.", expected `…?page_id=14&foo=bar&utm_source=newsletter&utm_medium=email&gclid=Cj0KCQ`, got `…?page_id=14&foo=bar`.
+- **Deliberate break,** with the query string's part dropped: the same failure.

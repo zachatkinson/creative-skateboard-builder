@@ -144,6 +144,42 @@ final class BuilderAddressTest extends IntegrationTestCase {
 		unset( $_GET['cbuild'] );
 	}
 
+	// F44 (#183, Cowork's review of 1.4.0; D-585): WP Super Cache's Tracking Parameters takes each tracking key out of
+	// $_GET before WordPress runs, and the request's address too once $_GET is left empty, but leaves QUERY_STRING as
+	// it came (wp-cache-phase2.php:68 to :96 in 3.1.5). The redirect reads what $_GET lacks from QUERY_STRING.
+	public function test_the_kits_page_carries_the_arguments_a_page_cache_took_out_of_get(): void {
+		$page = $this->page();
+		$this->settings( array( 'builder_page' => $page ) );
+		$there = (string) get_permalink( $page );
+		// A request to the kit's page with these arguments, as the server gives it: go_to() sets $_GET and the address,
+		// and the server's QUERY_STRING is slashed with the rest of $_SERVER by wp_magic_quotes().
+		$request = function ( array $args ): void {
+			$url = add_query_arg( $args, (string) get_permalink( $this->kit ) );
+			$this->go_to( $url );
+			$_SERVER['QUERY_STRING'] = wp_slash( (string) wp_parse_url( $url, PHP_URL_QUERY ) );
+		};
+		try {
+			$request( array( 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ', 'foo' => 'bar' ) );
+			unset( $_GET['utm_source'], $_GET['utm_medium'], $_GET['gclid'] );
+			self::assertSame( add_query_arg( array( 'foo' => 'bar', 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ' ), $there ), $this->service( PageHooks::class )->elsewhere() );
+
+			// Every argument a tracking one: $_GET is left empty, and the cache cuts the request's address too.
+			$request( array( 'utm_campaign' => 'spring', 'fbclid' => 'IwAR3x' ) );
+			unset( $_GET['utm_campaign'], $_GET['fbclid'] );
+			$_SERVER['REQUEST_URI'] = strtok( (string) $_SERVER['REQUEST_URI'], '?' );
+			self::assertSame( add_query_arg( array( 'utm_campaign' => 'spring', 'fbclid' => 'IwAR3x' ), $there ), $this->service( PageHooks::class )->elsewhere() );
+
+			// $_GET's value is carried where both have the key; one from the query string is judged as $_GET's are.
+			$request( array( 'utm_term' => "it's <b>on</b>" ) );
+			$_GET['utm_term'] = 'kept';
+			self::assertSame( add_query_arg( array( 'utm_term' => 'kept' ), $there ), $this->service( PageHooks::class )->elsewhere() );
+			unset( $_GET['utm_term'] );
+			self::assertSame( add_query_arg( array( 'utm_term' => rawurlencode( "it's on" ) ), $there ), $this->service( PageHooks::class )->elsewhere() );
+		} finally {
+			unset( $_SERVER['QUERY_STRING'] );
+		}
+	}
+
 	public function test_a_page_that_cannot_be_used_now_sends_no_one_there(): void {
 		$own   = (string) get_permalink( $this->kit );
 		$other = KitFactory::kit( 'Cruiser complete' )->get_id();
