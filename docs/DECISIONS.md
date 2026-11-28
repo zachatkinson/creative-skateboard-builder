@@ -169,6 +169,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-593 · The 3D view compiles its shaders off the main thread where the browser can, and lights the room in an idle moment](#d-593--the-3d-view-compiles-its-shaders-off-the-main-thread-where-the-browser-can-and-lights-the-room-in-an-idle-moment--2026-11-28)
 - [D-594 · The admin kit's list test waits for a row's menu to close before the next press](#d-594--the-admin-kits-list-test-waits-for-a-rows-menu-to-close-before-the-next-press--2026-11-28)
 - [D-595 · My builds in French fits its column at a tablet's width and at 1024 px, and the test says so](#d-595--my-builds-in-french-fits-its-column-at-a-tablets-width-and-at-1024-px-and-the-test-says-so--2026-11-28)
+- [D-596 · The shop's own order emails keep the lead time and leave out the returns notice](#d-596--the-shops-own-order-emails-keep-the-lead-time-and-leave-out-the-returns-notice--2026-11-28)
 
 ### Kits and their settings
 
@@ -8624,3 +8625,11 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Decision.** The test runs at both widths, and checks the words as well as the controls: the frame's table is no wider than the frame, and no header or cell's words run past its own edge. It runs in French on the fr-ca project, as the rest of the file does.
 
 **Tests.** 12 of 12 (three themes, two widths, fr-ca and chromium-desktop). **Deliberate break:** the stacking rule's 32rem made 1rem, so Storefront never stacks at 768 px: "the table in its frame", "Expected: <= 388 Received: 456".
+
+### D-596 · The shop's own order emails keep the lead time and leave out the returns notice · 2026-11-28
+
+**Context.** The options audit's E2 (`docs/research/options-audit-2026.md`), approved with the other recommendations on 27 November: every email of an assembled build's order, the shop's own new-order email included, ended with the kit's lead time and its returns notice (`EmailHooks::notes()` dropped its `$admin` argument). The returns notice tells the shopper what they agreed to; the shop wrote it and needs no copy. The lead time is the promise the workshop keeps, which the person packing the order reads.
+
+**Decision.** Where WooCommerce says an email goes to the shop (`woocommerce_email_after_order_table`'s `$sent_to_admin`), the returns notice is left out and the lead time kept, in HTML and plain text. To tell them apart, an ordered build's notes are kept by their snapshot keys (`lead_time`, `returns_notice`) in `OrderedBuild::$notes`, which no public API exposes. The shopper's emails are unchanged.
+
+**Tests.** `OrderEmailTest`, "the shop's own email keeps the lead time and leaves out the returns notice": the new-order email in both forms, and the shopper's processing email still with both. **Red run:** "html: no returns notice", "Failed asserting that '<!DOCTYPE html>…' does not contain". `OrderReadingTest` holds the notes by their keys.

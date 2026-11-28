@@ -140,7 +140,8 @@ final class EmailHooks implements Hookable {
 
 	/**
 	 * After the order table: each assembled build's lead time and returns notice, as the shopper read them, each
-	 * said once.
+	 * said once. The shop's own emails keep the lead time, the promise its workshop keeps, and leave out the returns
+	 * notice, which is said to the shopper (the options audit's E2, D-596).
 	 *
 	 * @since 0.8.0
 	 *
@@ -149,14 +150,15 @@ final class EmailHooks implements Hookable {
 	 * @param mixed $plain Whether the email is plain text.
 	 */
 	public function notes( mixed $order, mixed $admin = false, mixed $plain = false ): void {
-		unset( $admin );
 		if ( ! $order instanceof WC_Order ) {
 			return;
 		}
 		$said = array();
 		foreach ( OrderLines::read( $order )->builds as $build ) {
-			foreach ( $build->notes as $note ) {
-				$said[ $note ] = $note;
+			foreach ( $build->notes as $key => $note ) {
+				if ( true !== $admin || 'returns_notice' !== $key ) {
+					$said[ $note ] = $note;
+				}
 			}
 		}
 		if ( array() === $said ) {

@@ -113,6 +113,25 @@ final class OrderEmailTest extends CartTestCase {
 		self::assertStringNotContainsString( '<img', $text );
 	}
 
+	/**
+	 * The options audit's E2 (D-596): the shop's own new-order email keeps the lead time, the promise the workshop
+	 * keeps, and leaves out the returns notice, which is said to the shopper.
+	 */
+	public function test_the_shops_own_email_keeps_the_lead_time_and_leaves_out_the_returns_notice(): void {
+		$order = $this->order( true );
+		$email = WC()->mailer()->get_emails()['WC_Email_New_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $email );
+		$email->object = $order;
+		foreach ( array( 'html' => $email->get_content_html(), 'plain' => $email->get_content_plain() ) as $form => $body ) {
+			self::assertSame( 1, substr_count( $body, 'Assembled builds ship in 3 days.' ), $form . ': the lead time' );
+			self::assertStringNotContainsString( 'An assembled board comes back as a whole.', $body, $form . ': no returns notice' );
+		}
+		// The shopper's still says both.
+		$html = self::email( $order, false );
+		self::assertStringContainsString( 'Assembled builds ship in 3 days.', $html );
+		self::assertStringContainsString( 'An assembled board comes back as a whole.', $html );
+	}
+
 	public function test_both_html_layouts_show_the_picture_with_a_short_alt_as_the_parts_follow(): void {
 		$order = $this->order( true );
 		$kit   = null;

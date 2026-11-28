@@ -326,7 +326,13 @@ final class OrderReadingTest extends TestCase {
 		$sold['lead_time']      = '  Ships in 3 days.  ';
 		$sold['returns_notice'] = 'Comes back whole.';
 		$lines[0] = new OrderLine( 11, self::KIT, 1, 'Complete', 'a', 'kit', '', true, $sold );
-		self::assertSame( array( 'Ships in 3 days.', 'Comes back whole.' ), OrderReading::of( $lines )->builds[0]->notes );
+		self::assertSame(
+			array(
+				'lead_time'      => 'Ships in 3 days.',
+				'returns_notice' => 'Comes back whole.',
+			),
+			OrderReading::of( $lines )->builds[0]->notes
+		);
 
 		$sold['lead_time']      = '   ';
 		$sold['returns_notice'] = 7;

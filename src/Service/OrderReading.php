@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 0.8.0
  *
- * @phpstan-type Sold array{kit: int, assembly: bool, notes: list<string>, picks: array<string, array{label: string, name: string, sku: string, part: int, quantity: int, specs: array<string, string>}>}
+ * @phpstan-type Sold array{kit: int, assembly: bool, notes: array<'lead_time'|'returns_notice', string>, picks: array<string, array{label: string, name: string, sku: string, part: int, quantity: int, specs: array<string, string>}>}
  */
 final readonly class OrderReading {
 
@@ -248,14 +248,14 @@ final readonly class OrderReading {
 	 * something.
 	 *
 	 * @param array<mixed> $stored The snapshot as stored.
-	 * @return list<string>
+	 * @return array<'lead_time'|'returns_notice', string> Each by its key, so an email can leave one out (D-596).
 	 */
 	private static function notes( array $stored ): array {
 		$notes = array();
 		foreach ( array( 'lead_time', 'returns_notice' ) as $key ) {
 			$note = is_string( $stored[ $key ] ?? null ) ? trim( $stored[ $key ] ) : '';
 			if ( '' !== $note ) {
-				$notes[] = $note;
+				$notes[ $key ] = $note;
 			}
 		}
 		return $notes;

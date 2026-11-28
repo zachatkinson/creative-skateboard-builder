@@ -26,14 +26,14 @@ final readonly class OrderedBuild {
 	 *
 	 * @since 0.8.0
 	 *
-	 * @param string                     $id       The build's `_cbuild_id`.
-	 * @param int                        $item     The kit's order item, 0 where it was removed.
-	 * @param int                        $kit      The kit product's ID, 0 where the snapshot does not say.
-	 * @param int                        $boards   How many boards of it the order holds.
-	 * @param bool                       $assembly Whether the shop assembles it.
-	 * @param array<string, OrderedPick> $picks    Each slot's part, by its key, in step order.
-	 * @param bool                       $read     Whether it was read from its snapshot.
-	 * @param list<string>               $notes    The lead time and returns notice the shopper read, as sold.
+	 * @param string                                      $id       The build's `_cbuild_id`.
+	 * @param int                                         $item     The kit's order item, 0 where it was removed.
+	 * @param int                                         $kit      The kit product's ID, 0 where the snapshot does not say.
+	 * @param int                                         $boards   How many boards of it the order holds.
+	 * @param bool                                        $assembly Whether the shop assembles it.
+	 * @param array<string, OrderedPick>                  $picks    Each slot's part, by its key, in step order.
+	 * @param bool                                        $read     Whether it was read from its snapshot.
+	 * @param array<'lead_time'|'returns_notice', string> $notes The lead time and returns notice the shopper read, as sold, each by its key.
 	 */
 	public function __construct(
 		public string $id,
