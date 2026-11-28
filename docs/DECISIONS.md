@@ -8243,7 +8243,7 @@ About 7 % faster in all, and slower at the gates and `npm ci`. One run is one sa
 
 About 6 % faster in all, again slower at the gates and `npm ci`, and every step passing in both samples: the rule above holds, so the static and js jobs run on `ubuntu-26.04-arm` from 28 November, and the `arm-trial` job is gone. The static job's other steps (the API snapshot, the audits, the benchmarks and the PHP 7.4 parse) were not in the trial; the first run on ARM is their trial, and a benchmark budget that fails there only on ARM is recorded here before anything else changes. The next trial is one integration shard, which needs wp-env's images and Playwright on arm64.
 
-**Status:** Accepted: the static and js jobs moved to ARM (28 November).
+**Status:** Accepted: the static and js jobs moved to ARM (28 November), and kept by Zach the same day ("keep it"), after both passed on ARM on the two pushes since: the static job in 321 s and 325 s, the js job in 112 s and 103 s.
 
 ### D-570 · A push's full browser step splits across two lanes: chromium-phone in the other lane's checkout · 2026-11-27
 
