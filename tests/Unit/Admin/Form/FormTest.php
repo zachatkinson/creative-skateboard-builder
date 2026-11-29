@@ -302,6 +302,10 @@ final class FormTest extends TestCase {
 			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'colour', 'to', 'Reversed.', self::spans() ),
 			'no column &quot;colour&quot;',
 		);
+		yield 'a range to a column the list has not' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'from', 'colour', 'Reversed.', self::spans() ),
+			'no column &quot;colour&quot;',
+		);
 		yield 'a range from a column to itself' => array(
 			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'to', 'to', 'Reversed.', self::spans() ),
 			'from one column to another',
@@ -320,6 +324,10 @@ final class FormTest extends TestCase {
 		);
 		yield 'a column carried that a range shows' => array(
 			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'from', 'to', 'Reversed.', self::spans() )->carries( array( 'from' ) ),
+			'carried',
+		);
+		yield 'a column carried that a range ends on' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'from', 'to', 'Reversed.', self::spans() )->carries( array( 'to' ) ),
 			'carried',
 		);
 		yield 'a range with words missing' => array(
@@ -439,6 +447,7 @@ final class FormTest extends TestCase {
 		$carried = $list->carries( array( 'size' ) );
 		self::assertSame( array( 'size' ), $carried->toArray()['carried'], 'posted with its row, shown neither in the table nor the modal' );
 		self::assertSame( array(), $list->carries( array() )->toArray()['carried'], 'none carried is none' );
+		self::assertSame( array( 'size' ), $list->carries( array( 3 => 'size' ) )->toArray()['carried'], 'a list, whatever keys it was given, as the script reads it' );
 
 		$range = $list->range( 'widths', 'Widths', 'from', 'to', 'The narrowest is over the widest.', self::spans(), ',' );
 		self::assertSame(
