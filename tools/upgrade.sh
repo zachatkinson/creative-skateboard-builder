@@ -174,6 +174,9 @@ if git cat-file -e "v$from:tests/e2e/fixtures/shop.php" 2>/dev/null; then
 	case "$said" in *"Fatal error"*|*"Error:"*) echo "$said" | sed 's/^/   /'; fail "$from's own fixture did not run" ;; esac
 fi
 kits="$(wp eval-file "$here/tools/upgrade/seed.php" kits | tail -n 1)"
+# The kits the old release reads, and how many of them have the 3D view on ("kits:6 3d:2").
+three="${kits##* 3d:}"
+kits="${kits%% *}"
 kits="${kits#kits:}"
 # A release from 0.4.0 on whose own fixture made no kit fails here, with what the fixture said, not later at the grip
 # no kit offers: CI's run on #173 stopped there on 0.9.0 and said nothing of why (D-539).
@@ -223,8 +226,9 @@ kitsread="$(sed -n 's/.*; kits \([0-9]*\) of [0-9]*,.*/\1/p' <<<"$read")"
 [ "$kitsread" = "$kits" ] || fail "after the update, $kitsread kits read where $from read $kits: $read"
 presets="$(sed -n 's/.*presets \([0-9]*\) of \([0-9]*\) priced.*/\1 \2/p' <<<"$read")"
 [ "${presets% *}" = "${presets#* }" ] || fail "after the update, not every preset was priced: $read"
-# A kit saved before 1.4.0 keeps the 3D view off (D-476).
-case "$read" in *"kits with 3D on 0;"*) ;; *) fail "after the update, a kit $from saved has the 3D view on: $read" ;; esac
+# Every kit keeps its 3D view as the old release saved it: off for one saved before 1.4.0 (D-476), and as it was for
+# one saved since, on where the shop turned it on (D-605).
+case "$read" in *"kits with 3D on $three;"*) ;; *) fail "after the update, $from's kits had the 3D view on $three times, and now: $read" ;; esac
 [ "$user" = 0 ] || case "$read" in *"saved builds 1"*) ;; *) fail "after the update, $from's saved build was not listed: $read" ;; esac
 # A build saved before 1.0.0 kept no prices; one saved by 1.0.0 or later kept them, and shows the total it kept (D-254).
 if [ "$(printf '%s\n' 1.0.0 "$from" | sort -V | head -n 1)" = 1.0.0 ]; then

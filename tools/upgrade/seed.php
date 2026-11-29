@@ -96,11 +96,15 @@ if ( 'kits' === ( $cbuild_args[0] ?? '' ) ) {
 		echo "kits:0\n";
 		return;
 	}
-	$read = 0;
+	$read  = 0;
+	$three = 0;
 	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => array( 'publish', 'private', 'draft' ) ) ) as $id ) {
-		$read += null === $kits->kit( (int) $id ) ? 0 : 1;
+		$kit   = $kits->kit( (int) $id );
+		$read += null === $kit ? 0 : 1;
+		// The 3D view arrived in 1.4.0: a release before it has no such setting, and so no kit with it on (D-605).
+		$three += null !== $kit && isset( $kit->settings ) && true === ( $kit->settings->view3d ?? false ) ? 1 : 0;
 	}
-	echo "kits:{$read}\n";
+	echo "kits:{$read} 3d:{$three}\n";
 	return;
 }
 

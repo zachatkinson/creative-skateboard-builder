@@ -178,6 +178,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-602 · On a phone a trick brings the board into view, and the tricks sit next to the places](#d-602--on-a-phone-a-trick-brings-the-board-into-view-and-the-tricks-sit-next-to-the-places--2026-11-28)
 - [D-603 · The 3D frame's corner follows --cbuild-radius, at half of it](#d-603--the-3d-frames-corner-follows---cbuild-radius-at-half-of-it--2026-11-28)
 - [D-604 · The build link's page is the shelf's 30; the route's options and hidden lists keep their 24](#d-604--the-build-links-page-is-the-shelfs-30-the-routes-options-and-hidden-lists-keep-their-24--2026-11-28)
+- [D-605 · The update test holds each kit's 3D view as the old release saved it](#d-605--the-update-test-holds-each-kits-3d-view-as-the-old-release-saved-it--2026-11-28)
 
 ### Kits and their settings
 
@@ -8734,3 +8735,11 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 D-244's line naming both constants was what the code was to do and did not. This decision is what it does.
 
 **Tests.** `BuildLinkTest`: `_shown` of 30 is left out, and 31 is kept. **Red run:** "as many shown as a step shows with data (['30'], [])", "Failed asserting that two arrays are identical". The route's 24 stays held by `StateAnswerTest`'s own cases. The unit suite passes, 2,502 tests.
+
+### D-605 · The update test holds each kit's 3D view as the old release saved it · 2026-11-28
+
+**Context.** CI run 46207050437 on caca00b: every browser test passed, and "The update from the previous release, through the upload screen" failed with "after the update, a kit 1.4.0 saved has the 3D view on … kits with 3D on 2". `tools/upgrade.sh` asked that no kit have the 3D view on after the update, D-476's rule for a kit saved before 1.4.0. Since E1 (D-600) moved the plugin to 1.5.0, the previous release is 1.4.0, whose own browser fixture turns the view on for two kits. The update kept them as the shop left them, which is right; the check was wrong for a release that has the setting.
+
+**Decision.** The seed's `kits` step, run on the old release before the update, also counts the kits it reads with the 3D view on (`kits:6 3d:2`), and the check after the update asks for the same count. A release before 1.4.0 has no such setting and counts 0, so D-476's rule is the same check for it. A kit's 3D view is never turned on or off by an update.
+
+**Tests.** `npm run upgrade` from 1.4.0 on lane 2: "kits with 3D on 2" before and after, and the update passes. **Red run:** CI's, above, which the old check gives on this tree.
