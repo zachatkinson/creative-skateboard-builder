@@ -20,7 +20,11 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 }
 ?>
 <div class="cbuild-3d" data-wp-bind--hidden="!state.view.scene" data-wp-watch="callbacks.scene">
-	<div class="cbuild-3d__stage" data-wp-bind--hidden="!state.three.open">
+	<?php
+	// Where the board opens in 3D (1.5.0, D-690) the stage is laid out from the first paint, its pieces unseen until the
+	// view opens, and goes only where the view can't be shown; otherwise it shows once View in 3D is pressed.
+	?>
+	<div class="cbuild-3d__stage" data-wp-bind--hidden="<?php echo true === ( $shown['view']['three']['first'] ?? false ) ? 'state.three.failed' : '!state.three.open'; ?>">
 		<?php // The frame holds the canvas's place, so the size the canvas is drawn at never changes the page's layout. ?>
 		<div class="cbuild-3d__frame">
 			<canvas class="cbuild-3d__canvas" tabindex="0" role="img" aria-describedby="cbuild-3d-keys cbuild-3d-scale" data-wp-bind--class="state.view.three.canvas" data-wp-bind--aria-label="state.view.picture.description"></canvas>

@@ -160,7 +160,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( 'cbuild-kit-slots', self::field( $described, 'slots' )['drawn'], 'the slots as the server drew them, with their searches' );
 		self::assertSame( 'cbuild-kit-presets', self::field( $described, 'presets' )['drawn'] );
 		self::assertSame( '6 of 6 rules checked', self::field( $described, 'rules_said' )['value'] );
-		self::assertSame( '3D view off', self::field( $described, 'layout_said' )['value'] );
+		self::assertSame( 'The 2D picture', self::field( $described, 'layout_said' )['value'] );
 		self::assertSame( "The builder's sizes", self::field( $described, 'wheels_said' )['value'] );
 		self::assertStringStartsWith( 'Quantities are always checked.', self::card( $described, 'rules_card' )['description'], "the rules' card says what no switch checks" );
 
@@ -269,12 +269,51 @@ final class BuildTabFormTest extends IntegrationTestCase {
 
 		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel, 'drawn, hidden, on a kit whose 3D view is off' );
 		$described = self::described( $panel );
-		self::assertSame( array( 'view_3d' => array( 'true' ) ), self::field( $described, 'tricks' )['visibleWhen'], 'F53: shown the moment the 3D view is ticked' );
+		self::assertSame( array( 'board_view' => array( '3d', 'both' ) ), self::field( $described, 'tricks' )['visibleWhen'], 'F53: shown the moment the board\'s view includes 3D (D-690)' );
+		self::assertSame( 'The 2D picture', self::field( $described, 'layout_said' )['value'] );
 
-		$this->send( $kit, array( 'settings' => array( 'view_3d' => '1' ) ) );
-		$panel = $this->panel( $kit );
-		self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel, 'shown with no script once it is saved on' );
-		self::assertSame( '3D view on', self::field( self::described( $panel ), 'layout_said' )['value'] );
+		foreach ( array(
+			'3d'   => 'Opens in 3D',
+			'both' => 'The 2D picture and View in 3D',
+		) as $view => $said ) {
+			$this->send( $kit, array( 'settings' => array( 'board_view' => $view ) ) );
+			$panel = $this->panel( $kit );
+			self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel, $view . ': shown with no script once it is saved' );
+			self::assertSame( $said, self::field( self::described( $panel ), 'layout_said' )['value'], $view );
+		}
+	}
+
+	// Board view (1.5.0, #156, D-690): a radio group in the Layout card in place of the 3D view's switch, its three views
+	// in order, the value the kit reads, and the trick buttons and where the view opens right after it.
+	public function test_the_board_view_is_a_radio_group_of_three_in_place_of_the_3d_views_switch(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$kit       = KitFactory::kit();
+		$described = self::described( $this->panel( $kit ) );
+		$field     = self::field( $described, 'board_view' );
+		self::assertSame( 'Board view', $field['label'] );
+		self::assertSame( 'radio', $field['control'] ?? null );
+		self::assertSame( '2d', $field['value'] ?? null, 'the 2D picture, for a kit saved before 1.4.0' );
+		self::assertSame(
+			array(
+				array( 'value' => '2d', 'label' => '2D picture' ),
+				array( 'value' => '3d', 'label' => '3D view: the board opens in 3D' ),
+				array( 'value' => 'both', 'label' => 'Both: the 2D picture with View in 3D' ),
+			),
+			array_map( static fn( array $element ): array => array( 'value' => $element['value'], 'label' => $element['label'] ), $field['elements'] )
+		);
+		$layout = self::card( $described, 'layout_card' )['fields'];
+		self::assertNotContains( 'view_3d', $layout, 'the switch it replaces' );
+		$at = array_search( 'board_view', $layout, true );
+		self::assertSame( array( 'board_view', 'tricks', 'view_3d_opens' ), array_slice( $layout, (int) $at, 3 ) );
+
+		foreach ( array(
+			'1.4.0, the 3D view on' => array( array( 'view_3d' => '1' ), 'both' ),
+			'the 3D view'           => array( array( 'board_view' => '3d' ), '3d' ),
+			'the 2D picture'        => array( array( 'board_view' => '2d' ), '2d' ),
+		) as $case => [ $settings, $value ] ) {
+			$this->send( $kit, array( 'settings' => $settings ) );
+			self::assertSame( $value, self::field( self::described( $this->panel( $kit ) ), 'board_view' )['value'] ?? null, $case );
+		}
 	}
 
 	// The options audit's T2 (D-660): where the 3D view opens, a choice of three beside the trick buttons, shown as the
@@ -292,7 +331,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 			array( 'build', 'graphic', 'top' ),
 			array_column( $field['elements'], 'value' )
 		);
-		self::assertSame( array( 'view_3d' => array( 'true' ) ), $field['visibleWhen'] );
+		self::assertSame( array( 'board_view' => array( '3d', 'both' ) ), $field['visibleWhen'] );
 		$layout = self::card( $described, 'layout_card' )['fields'];
 		self::assertSame( array_search( 'tricks', $layout, true ) + 1, array_search( 'view_3d_opens', $layout, true ), 'after the trick buttons' );
 

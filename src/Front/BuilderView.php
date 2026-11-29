@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
@@ -2080,11 +2081,11 @@ final class BuilderView {
 	 * The 3D view's part of the view (1.4.0, #139): whether the kit offers it, whether it offers the trick buttons, and
 	 * the canvas's classes: its own, then the `cbuild_part_classes` of each part whose image it draws (the deck, the
 	 * grip and the wheels; D-584). From 1.5.0 the place it opens on, as its buttons name it: the build's is `reset`
-	 * (the options audit's T2, D-660).
+	 * (the options audit's T2, D-660), and whether the board opens in 3D, the kit's Board view the 3D view (#156, D-690).
 	 *
 	 * @param State              $state   The build's state.
 	 * @param array<string, int> $counted The parts the total counts, by slot.
-	 * @return array{shown: bool, tricks: bool, canvas: string, opens: string}
+	 * @return array{shown: bool, first: bool, tricks: bool, canvas: string, opens: string}
 	 */
 	private static function three( State $state, array $counted ): array {
 		$settings = $state->kit->settings;
@@ -2099,6 +2100,7 @@ final class BuilderView {
 		}
 		return array(
 			'shown'  => $settings->view3d,
+			'first'  => BoardView::Solid === $settings->board,
 			'tricks' => $settings->view3d && $settings->tricks,
 			'canvas' => self::joined( array( Options::CLASS_THREE_CANVAS ), $added ),
 			'opens'  => 'build' === $settings->view3dOpens ? 'reset' : $settings->view3dOpens,

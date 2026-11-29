@@ -131,13 +131,16 @@ test.describe( 'The Build tab with no script', () => {
 		await expect(
 			page.locator( '#post [name="cbuild_kit[end]"]' )
 		).toHaveCount( 1 );
-		// Where the 3D view opens is drawn, hidden, while the kit's 3D view is off (D-660).
+		// Where the 3D view opens is drawn, hidden, while the kit's board view is the 2D picture (D-660, D-690).
 		await expect(
 			page.locator( '#cbuild-kit-settings-view_3d_opens' )
 		).toBeHidden();
 		await expect(
 			page.locator( '#cbuild-kit-settings-view_3d_opens' )
 		).toHaveValue( 'build' );
+		await expect(
+			page.locator( '#cbuild-kit-settings-board_view' )
+		).toHaveValue( '2d' );
 		await update( page );
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 		await expect( page.locator( '#cbuild-kit-slots-1-units' ) ).toHaveValue(
@@ -171,7 +174,9 @@ test.describe( 'The Build tab', () => {
 		await expect(
 			kit( page ).getByText( '6 of 6 rules checked' )
 		).toBeVisible();
-		await expect( kit( page ).getByText( '3D view off' ) ).toBeVisible();
+		await expect(
+			kit( page ).getByText( 'The 2D picture', { exact: true } )
+		).toBeVisible();
 		await axe( page, 'the Build tab', PANEL, [], THEIRS );
 		// The start button's switch says what it shows (M12's audit).
 		await card( page, 'Layout' );
@@ -619,22 +624,39 @@ test.describe( 'The Build tab', () => {
 		] );
 	} );
 
-	// F53 (#192): the trick buttons shown the moment the 3D view is ticked, not after a save.
-	test( 'the trick buttons show as the 3D view is ticked, and go as it is unticked', async ( {
+	// F53 (#192): the trick buttons shown the moment the 3D view is chosen, not after a save. From 1.5.0 Board view, a
+	// radio group of three, in place of the 3D view's switch (#156, D-690), kept as saved.
+	test( 'the trick buttons show as Board view takes in 3D, and go with the 2D picture; the choice is kept as saved', async ( {
 		page,
 	} ) => {
 		await login( page );
 		await edit( page );
 		await tab( page );
 		await card( page, 'Layout' );
-		const view = kit( page ).getByLabel( '3D view', { exact: true } );
+		const board = kit( page ).getByRole( 'radiogroup', {
+			name: 'Board view',
+		} );
+		const flat = board.getByRole( 'radio', {
+			name: '2D picture',
+			exact: true,
+		} );
+		const solid = board.getByRole( 'radio', {
+			name: '3D view: the board opens in 3D',
+		} );
+		const both = board.getByRole( 'radio', {
+			name: 'Both: the 2D picture with View in 3D',
+		} );
+		await expect( board.getByRole( 'radio' ) ).toHaveCount( 3 );
+		await expect( flat ).toBeChecked();
+		await expect(
+			kit( page ).getByLabel( '3D view', { exact: true } )
+		).toHaveCount( 0 );
 		const tricks = kit( page ).getByLabel( 'Trick buttons' );
-		await expect( view ).not.toBeChecked();
 		await expect( tricks ).toHaveCount( 0 );
 		// And where the view opens (the options audit's T2, D-660): on the build until another place is chosen.
 		const opens = kit( page ).getByLabel( 'The 3D view opens on' );
 		await expect( opens ).toHaveCount( 0 );
-		await view.click();
+		await solid.check();
 		await expect( tricks ).toBeVisible();
 		await expect( tricks ).toBeChecked();
 		await expect( opens ).toBeVisible();
@@ -655,9 +677,26 @@ test.describe( 'The Build tab', () => {
 			[],
 			THEIRS
 		);
-		await view.click();
+		await both.check();
+		await expect( tricks ).toBeVisible();
+		await expect( opens ).toBeVisible();
+		await flat.check();
 		await expect( tricks ).toHaveCount( 0 );
 		await expect( opens ).toHaveCount( 0 );
+		// Saved, as the kit's other tests find it after: the build's place, which they read.
+		await solid.check();
+		await opens.selectOption( 'build' );
+		await update( page );
+		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( solid ).toBeChecked();
+		await expect( tricks ).toBeVisible();
+		await flat.check();
+		await update( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( flat ).toBeChecked();
 	} );
 
 	// The options audit's S1 and S2 (D-650): Save build and Link to this build, in Layout with the builder's other

@@ -227,8 +227,9 @@ kitsread="$(sed -n 's/.*; kits \([0-9]*\) of [0-9]*,.*/\1/p' <<<"$read")"
 presets="$(sed -n 's/.*presets \([0-9]*\) of \([0-9]*\) priced.*/\1 \2/p' <<<"$read")"
 [ "${presets% *}" = "${presets#* }" ] || fail "after the update, not every preset was priced: $read"
 # Every kit keeps its 3D view as the old release saved it: off for one saved before 1.4.0 (D-476), and as it was for
-# one saved since, on where the shop turned it on (D-605).
-case "$read" in *"kits with 3D on $three;"*) ;; *) fail "after the update, $from's kits had the 3D view on $three times, and now: $read" ;; esac
+# one saved since, on where the shop turned it on (D-605). From 1.5.0 each with it on has both views, the 2D picture with
+# View in 3D, as it had, and none opens in 3D, so no live page changes (D-690).
+case "$read" in *"kits with 3D on $three, both $three, in 3D first 0;"*) ;; *) fail "after the update, $from's kits had the 3D view on $three times, and now: $read" ;; esac
 [ "$user" = 0 ] || case "$read" in *"saved builds 1"*) ;; *) fail "after the update, $from's saved build was not listed: $read" ;; esac
 # A build saved before 1.0.0 kept no prices; one saved by 1.0.0 or later kept them, and shows the total it kept (D-254).
 if [ "$(printf '%s\n' 1.0.0 "$from" | sort -V | head -n 1)" = 1.0.0 ]; then

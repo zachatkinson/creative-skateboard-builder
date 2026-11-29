@@ -54,6 +54,7 @@ The plugin sets no cookie of its own, sends nothing about a shopper anywhere, an
 
 **1.5.0's options store nothing about a person.**
 
+- **A kit's board view,** `board_view` (D-690), is a key in the kit's `_cbuild_settings`, the shop's own choice, one of three words (`schema/kit-settings.json`), written with the kit's `view_3d` as before.
 - **Where a kit's 3D view opens,** `view_3d_opens` (D-660), is a key in the kit's `_cbuild_settings`, the shop's own choice, one of three words (`schema/kit-settings.json`). No new document, meta key, option or table is added.
 - **The Recommended order,** `recommended_order` (D-661), is a key of the `cbuild_settings` option, the shop's own choice, one of two words. The menu order it reads is the product's own, read from its post each time and kept nowhere by the plugin.
 

@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Preset;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitLayout;
@@ -89,6 +90,11 @@ final class BuildTab {
 	 * a problem's path leads to its field.
 	 */
 	private const IDS = 'cbuild-kit';
+
+	/**
+	 * The board's views that include the 3D view, as the admin kit names them for a field shown only with it (D-690).
+	 */
+	private const SOLID = array( '3d', 'both' );
 
 	/**
 	 * The tab's script, built from assets/src/admin/build-tab.ts, runs after these of the product screen's: jQuery UI's
@@ -1164,28 +1170,37 @@ final class BuildTab {
 			'guide'      => array( __( 'Help me choose', 'creative-skateboard-builder' ), __( 'A few optional questions at the builder\'s start that recommend ready builds.', 'creative-skateboard-builder' ) ),
 			'picks'      => array( __( 'Ready-build picks on cards', 'creative-skateboard-builder' ), __( 'A card whose part a ready build uses says which, such as "Picked for Street".', 'creative-skateboard-builder' ) ),
 			'ratings'    => array( __( 'Ratings on cards', 'creative-skateboard-builder' ), __( 'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.', 'creative-skateboard-builder' ) ),
-			'view_3d'    => array( __( '3D view', 'creative-skateboard-builder' ), __( 'Offers "View in 3D" beside the board: the build drawn from its parts\' sizes, loaded only when pressed.', 'creative-skateboard-builder' ) ),
+			'board_view' => array( '', '' ),
 			'tricks'     => array( __( 'Trick buttons', 'creative-skateboard-builder' ), __( 'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.', 'creative-skateboard-builder' ) ),
 			// From 1.5.0, the review's Save build and the build's link (the options audit's S1 and S2, D-650).
 			'save_build' => array( __( 'Save build', 'creative-skateboard-builder' ), __( 'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.', 'creative-skateboard-builder' ) ),
 			'build_link' => array( __( 'Link to this build', 'creative-skateboard-builder' ), __( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens.', 'creative-skateboard-builder' ) ),
 		) as $key => [ $label, $help ] ) {
-			$value   = $settings[ $key ] ?? 'view_3d' !== $key;
-			$switch_ = $switch( $key, 'settings.' . $key, $label, false === $value ? '' : '1' )->help( $help );
-			// F53 (#192): shown the moment the 3D view is ticked, not after a save.
-			$fields[]       = 'tricks' === $key ? $when( $switch_, 'view_3d' ) : $switch_;
 			$layoutFields[] = $key;
+			if ( 'board_view' === $key ) {
+				// From 1.5.0 the board's view in place of the 3D view's switch (#156, D-690): the 2D picture, the 3D view or
+				// both.
+				$fields[] = Field::of( 'board_view', $name( 'settings.board_view' ), self::boardLabel(), 'text' )
+					->control( 'radio' )
+					->choices( self::boards() )
+					->help( self::boardHelp() )
+					->value( self::board( $settings )->value )
+					->at( self::IDS . '-settings-board_view' );
+				continue;
+			}
+			$value   = $settings[ $key ] ?? true;
+			$switch_ = $switch( $key, 'settings.' . $key, $label, false === $value ? '' : '1' )->help( $help );
+			// F53 (#192): shown the moment the board's view includes 3D, not after a save (D-690).
+			$fields[] = 'tricks' === $key ? $switch_->visibleWhen( 'board_view', self::SOLID ) : $switch_;
 			if ( 'tricks' === $key ) {
 				// Where the 3D view opens (the options audit's T2, D-660): beside the trick buttons, shown as the 3D view is ticked.
-				$fields[]       = $when(
-					Field::of( 'view_3d_opens', $name( 'settings.view_3d_opens' ), __( 'The 3D view opens on', 'creative-skateboard-builder' ), 'text' )
+				$fields[]       = Field::of( 'view_3d_opens', $name( 'settings.view_3d_opens' ), __( 'The 3D view opens on', 'creative-skateboard-builder' ), 'text' )
 					->control( 'select' )
 					->choices( self::opens() )
 					->help( __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ) )
 					->value( self::opening( $settings ) )
-					->at( self::IDS . '-settings-view_3d_opens' ),
-					'view_3d'
-				);
+					->at( self::IDS . '-settings-view_3d_opens' )
+					->visibleWhen( 'board_view', self::SOLID );
 				$layoutFields[] = 'view_3d_opens';
 			}
 		}
@@ -1193,7 +1208,11 @@ final class BuildTab {
 		$fields[] = Field::says(
 			'layout_said',
 			__( 'Layout', 'creative-skateboard-builder' ),
-			true === ( $settings['view_3d'] ?? false ) ? __( '3D view on', 'creative-skateboard-builder' ) : __( '3D view off', 'creative-skateboard-builder' )
+			match ( self::board( $settings ) ) {
+				BoardView::Flat  => __( 'The 2D picture', 'creative-skateboard-builder' ),
+				BoardView::Solid => __( 'Opens in 3D', 'creative-skateboard-builder' ),
+				BoardView::Both  => __( 'The 2D picture and View in 3D', 'creative-skateboard-builder' ),
+			}
 		);
 
 		// Width guide: the shop's own rows shown while the builder's are not chosen.
@@ -1753,10 +1772,7 @@ final class BuildTab {
 				__( 'Ratings on cards', 'creative-skateboard-builder' ),
 				__( 'A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce\'s star ratings are off.', 'creative-skateboard-builder' ),
 			),
-			'view_3d'    => array(
-				__( '3D view', 'creative-skateboard-builder' ),
-				__( 'Offers "View in 3D" beside the board: the build drawn in 3D from its parts\' sizes, loaded only when pressed. Sizes are true to scale and shapes simplified. Save with it ticked to choose its trick buttons.', 'creative-skateboard-builder' ),
-			),
+			'board_view' => array( '', '' ),
 			'tricks'     => array(
 				__( 'Trick buttons', 'creative-skateboard-builder' ),
 				__( 'The 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. None plays until it is pressed.', 'creative-skateboard-builder' ),
@@ -1770,8 +1786,24 @@ final class BuildTab {
 				__( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens.', 'creative-skateboard-builder' ),
 			),
 		) as $key => [ $label, $note ] ) {
-			// The 3D view is off where the kit says nothing, so an update changes no builder; the rest are on.
-			$on       = $settings[ $key ] ?? 'view_3d' !== $key;
+			if ( 'board_view' === $key ) {
+				// From 1.5.0 the board's view in place of the 3D view's box (#156, D-690), read as the kit is: the 2D
+				// picture where it says nothing, so an update changes no builder.
+				$fields[] = $this->field(
+					self::IDS . '-settings-board_view',
+					self::FIELD . '[settings][board_view]',
+					self::boardLabel(),
+					'select',
+					self::board( $settings )->value,
+					array(
+						'options' => self::boards(),
+						'note'    => self::boardHelp() . ' ' . __( 'Save with the 3D view or both chosen to choose its trick buttons and where it opens.', 'creative-skateboard-builder' ),
+					)
+				);
+				continue;
+			}
+			// The rest are on where the kit says nothing.
+			$on       = $settings[ $key ] ?? true;
 			$fields[] = $this->field(
 				self::IDS . '-settings-' . $key,
 				self::FIELD . '[settings][' . $key . ']',
@@ -1783,7 +1815,7 @@ final class BuildTab {
 					'unticked' => '0',
 					// Drawn always, so the admin kit shows it the moment the 3D view is ticked (F53, #192, D-609); with no
 					// script it is hidden until the 3D view is saved on, and posts what the kit has (D-474).
-					'hidden'   => 'tricks' === $key && true !== ( $settings['view_3d'] ?? false ),
+					'hidden'   => 'tricks' === $key && ! self::board( $settings )->offers3d(),
 				)
 			);
 			if ( 'tricks' === $key ) {
@@ -1797,7 +1829,7 @@ final class BuildTab {
 					array(
 						'options' => self::opens(),
 						'note'    => __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ),
-						'hidden'  => true !== ( $settings['view_3d'] ?? false ),
+						'hidden'  => ! self::board( $settings )->offers3d(),
 					)
 				);
 			}
@@ -1826,6 +1858,45 @@ final class BuildTab {
 	private static function opening( array $settings ): string {
 		$opens = $settings['view_3d_opens'] ?? null;
 		return is_string( $opens ) && in_array( $opens, KitSettings::OPENS, true ) ? $opens : KitSettings::OPENS[0];
+	}
+
+	/**
+	 * Board view's label (1.5.0, #156, D-690).
+	 */
+	private static function boardLabel(): string {
+		return __( 'Board view', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * Board view's help (1.5.0, D-690).
+	 */
+	private static function boardHelp(): string {
+		return __( 'The 3D view is drawn from the parts\' sizes, true to scale with shapes simplified. Where a browser can\'t show it, the 2D picture stays.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The board's views, by the value `board_view` stores (1.5.0, #156, D-690).
+	 *
+	 * @return array<string, string>
+	 */
+	private static function boards(): array {
+		return array(
+			BoardView::Flat->value  => __( '2D picture', 'creative-skateboard-builder' ),
+			BoardView::Solid->value => __( '3D view: the board opens in 3D', 'creative-skateboard-builder' ),
+			BoardView::Both->value  => __( 'Both: the 2D picture with View in 3D', 'creative-skateboard-builder' ),
+		);
+	}
+
+	/**
+	 * The kit's board view as the builder reads it (D-690): the one it stores where its `view_3d` agrees, otherwise the
+	 * one `view_3d` stands for, the 2D picture where it has neither.
+	 *
+	 * @param array<mixed> $settings The settings document to show.
+	 */
+	private static function board( array $settings ): BoardView {
+		$named = $settings['board_view'] ?? null;
+		$on    = $settings['view_3d'] ?? null;
+		return BoardView::read( is_string( $named ) ? BoardView::tryFrom( $named ) : null, is_bool( $on ) ? $on : null );
 	}
 
 	/**
@@ -2238,6 +2309,7 @@ final class BuildTab {
 			'picks'              => __( 'Ready-build picks on cards', 'creative-skateboard-builder' ),
 			'ratings'            => __( 'Ratings on cards', 'creative-skateboard-builder' ),
 			'view_3d'            => __( '3D view', 'creative-skateboard-builder' ),
+			'board_view'         => __( 'Board view', 'creative-skateboard-builder' ),
 			'tricks'             => __( 'Trick buttons', 'creative-skateboard-builder' ),
 			'assembly'           => __( 'Who chooses assembly', 'creative-skateboard-builder' ),
 			'save_build'         => __( 'Save build', 'creative-skateboard-builder' ),

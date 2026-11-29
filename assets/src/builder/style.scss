@@ -3277,3 +3277,230 @@
 		}
 	}
 }
+
+/*
+ * The board opens in 3D (1.5.0, the kit's Board view the 3D view, #156, D-690). Wherever the script runs the picture is
+ * laid out for the 3D view from the server's first paint: the stage's pieces join the picture's rows, the frame in the
+ * board's row with the board drawn in its place, and the camera's rows under it, unseen, so nothing moves as the view
+ * opens. Where the view can't be shown the store marks the picture flat, and it is the 2D picture's layout again;
+ * without the script, scripting is none and it is the 2D picture alone.
+ */
+@media (scripting: enabled) {
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)) {
+		grid-template-rows:
+			auto auto minmax(0, 1fr)
+			auto auto auto auto auto auto;
+	}
+
+	:where(.cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(.cbuild-3d__stage:not([hidden])) {
+		display: contents;
+	}
+
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(
+			.cbuild-3d__frame,
+			.cbuild-3d__note,
+			.cbuild-3d__keys,
+			.cbuild-3d__places,
+			.cbuild-3d__tricks,
+			.cbuild-3d__moves
+		) {
+		grid-column: 1 / -1;
+		min-inline-size: 0;
+	}
+
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(.cbuild-3d__frame) {
+		grid-row: 3;
+		margin-block: var(--cbuild-gap-small);
+	}
+
+	/* The board, the outline before a part is picked and a deck's photo share the frame's cell, placed in it, so none
+	   takes a column of its own beside the frame. */
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(
+			.cbuild-board:not(.cbuild-board--bar),
+			.cbuild-picture__empty,
+			.cbuild-picture--hero .cbuild-picture__items
+		) {
+		grid-column: 1 / -1;
+	}
+
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(.cbuild-3d__note) {
+		grid-row: 4;
+	}
+
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(.cbuild-3d__keys) {
+		grid-row: 5;
+	}
+
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(.cbuild-3d__places) {
+		grid-row: 6;
+	}
+
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(.cbuild-3d__tricks) {
+		grid-row: 7;
+	}
+
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(.cbuild-3d__moves) {
+		grid-row: 8;
+	}
+
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(
+			.cbuild-3d__keys,
+			.cbuild-3d__places,
+			.cbuild-3d__tricks,
+			.cbuild-3d__moves
+		) {
+		margin-block-start: var(--cbuild-gap-small);
+	}
+
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(.cbuild-picture__controls, .cbuild-picture__turn) {
+		grid-row: 9;
+	}
+
+	/* Until it opens the canvas and the camera's rows take their room unseen, and the frame's ground is the board's. */
+	.cbuild-picture--first:not(.cbuild-picture--3d, .cbuild-picture--flat)
+		:is(
+			.cbuild-3d__canvas,
+			.cbuild-3d__note,
+			.cbuild-3d__keys,
+			.cbuild-3d__places,
+			.cbuild-3d__tricks,
+			.cbuild-3d__moves
+		) {
+		visibility: hidden;
+	}
+
+	.cbuild-picture--first:not(.cbuild-picture--3d, .cbuild-picture--flat)
+		.cbuild-3d__frame {
+		background: none;
+	}
+
+	/* As the open view has them: the labelled photos and the turn out of its rows, the side line unseen in its own. A
+	   deck's photo in the board's place stays until the view opens, as the board does. */
+	.cbuild-picture--first:not(.cbuild-picture--flat, .cbuild-picture--hero)
+		> .cbuild-picture__items {
+		display: none;
+	}
+
+	.cbuild-picture--first:not(.cbuild-picture--flat) > .cbuild-picture__side {
+		visibility: hidden;
+	}
+
+	.cbuild-picture--first:not(.cbuild-picture--flat) .cbuild-picture__turn {
+		min-block-size: 0;
+		padding-block-end: 0;
+	}
+
+	/* Stacked, the stage takes the 3D view's room from the first paint, as the open view does. */
+	@container cbuild (max-width: 63.99rem) {
+		.cbuild
+			.cbuild__stage:has(
+				.cbuild-picture--first:not(.cbuild-picture--flat)
+					.cbuild-3d:not([hidden])
+			) {
+			position: relative;
+			inset-block-start: auto;
+			block-size: auto;
+		}
+	}
+
+	/* On a phone held sideways the frame is beside the words' column, as the open view is, and the board in it; the
+	   camera's rows go under both. */
+	@media (orientation: landscape) and (max-height: 30rem) {
+		@container cbuild (width < 64rem) {
+			:where(
+				.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)
+			) {
+				grid-template-rows:
+					auto auto auto minmax(0, 1fr)
+					auto auto auto auto auto;
+			}
+
+			:where(
+					.cbuild__stage
+						.cbuild-picture--first:not(.cbuild-picture--flat)
+				)
+				:where(.cbuild-3d__frame) {
+				grid-area: 1 / 2 / 5 / 3;
+				margin-block: 0;
+			}
+
+			:where(
+					.cbuild__stage
+						.cbuild-picture--first:not(.cbuild-picture--flat)
+				)
+				:where(
+					.cbuild-board:not(.cbuild-board--bar),
+					.cbuild-picture__empty,
+					.cbuild-picture--hero .cbuild-picture__items
+				) {
+				grid-area: 1 / 2 / 5 / 3;
+			}
+
+			:where(
+					.cbuild__stage
+						.cbuild-picture--first:not(.cbuild-picture--flat)
+				)
+				:where(.cbuild-3d__note) {
+				grid-row: 5;
+			}
+
+			:where(
+					.cbuild__stage
+						.cbuild-picture--first:not(.cbuild-picture--flat)
+				)
+				:where(.cbuild-3d__keys) {
+				grid-row: 6;
+			}
+
+			:where(
+					.cbuild__stage
+						.cbuild-picture--first:not(.cbuild-picture--flat)
+				)
+				:where(.cbuild-3d__places) {
+				grid-row: 7;
+			}
+
+			:where(
+					.cbuild__stage
+						.cbuild-picture--first:not(.cbuild-picture--flat)
+				)
+				:where(.cbuild-3d__tricks) {
+				grid-row: 8;
+			}
+
+			:where(
+					.cbuild__stage
+						.cbuild-picture--first:not(.cbuild-picture--flat)
+				)
+				:where(.cbuild-3d__moves) {
+				grid-row: 9;
+			}
+
+			:where(
+					.cbuild__stage
+						.cbuild-picture--first:not(.cbuild-picture--flat)
+				)
+				:where(.cbuild-picture__controls) {
+				grid-area: 3 / 1;
+			}
+		}
+	}
+}
+
+/* Without the script the board's view is the 2D picture: no camera, no rows for it. */
+@media (scripting: none) {
+	.cbuild-picture--first .cbuild-3d__stage {
+		display: none;
+	}
+}

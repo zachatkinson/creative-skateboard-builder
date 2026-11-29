@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Kit;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use PHPUnit\Framework\TestCase;
@@ -52,6 +53,51 @@ final class KitSettingsThreeTest extends TestCase {
 			self::assertSame( 'build', $read->view3dOpens, var_export( $other, true ) );
 			self::assertFalse( $read->tricks, 'and the rest is read' );
 		}
+	}
+
+	// Board view (1.5.0, #156, D-690): the 2D picture, the 3D view or both. A kit saved before 1.5.0 has no board_view and
+	// reads from its view_3d, on as both and off as the 2D picture, so an update changes no page. Where the two disagree,
+	// as after a rollback to 1.4.0 turned the 3D view off or on, view_3d is what the owner said last, and wins; so it does
+	// where board_view names a view this release does not know.
+	public function test_the_board_view_reads_from_view_3d_where_it_is_left_out_or_disagrees(): void {
+		foreach ( array(
+			'a kit with no settings'               => array( null, BoardView::Flat ),
+			'settings saved before 1.4.0'          => array( array( 'schema_version' => 1 ), BoardView::Flat ),
+			'1.4.0, the 3D view off'               => array( array( 'schema_version' => 1, 'view_3d' => false ), BoardView::Flat ),
+			'1.4.0, the 3D view on'                => array( array( 'schema_version' => 1, 'view_3d' => true ), BoardView::Both ),
+			'the 2D picture'                       => array( array( 'schema_version' => 1, 'view_3d' => false, 'board_view' => '2d' ), BoardView::Flat ),
+			'the 3D view'                          => array( array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => '3d' ), BoardView::Solid ),
+			'both'                                 => array( array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => 'both' ), BoardView::Both ),
+			'the 3D view, no view_3d'              => array( array( 'schema_version' => 1, 'board_view' => '3d' ), BoardView::Solid ),
+			'the 2D picture, no view_3d'           => array( array( 'schema_version' => 1, 'board_view' => '2d' ), BoardView::Flat ),
+			'the 3D view, view_3d turned off'      => array( array( 'schema_version' => 1, 'view_3d' => false, 'board_view' => '3d' ), BoardView::Flat ),
+			'both, view_3d turned off'             => array( array( 'schema_version' => 1, 'view_3d' => false, 'board_view' => 'both' ), BoardView::Flat ),
+			'the 2D picture, view_3d turned on'    => array( array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => '2d' ), BoardView::Both ),
+			'a view not known, the 3D view on'     => array( array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => 'ar' ), BoardView::Both ),
+			'a view not known, the 3D view off'    => array( array( 'schema_version' => 1, 'view_3d' => false, 'board_view' => '3D' ), BoardView::Flat ),
+			'not a string'                         => array( array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => 3 ), BoardView::Both ),
+			'a list'                               => array( array( 'schema_version' => 1, 'board_view' => array( '3d' ) ), BoardView::Flat ),
+		) as $case => [ $document, $board ] ) {
+			$settings = KitSettings::fromDocument( $document );
+			self::assertSame( $board, $settings->board, $case );
+			self::assertSame( BoardView::Flat !== $board, $settings->view3d, $case . ': the 3D view offered' );
+		}
+		self::assertFalse( KitSettings::fromDocument( array( 'schema_version' => 1, 'board_view' => 'ar', 'tricks' => false ) )->tricks, 'and the rest is read' );
+	}
+
+	public function test_each_board_view_says_whether_it_offers_the_3d_view(): void {
+		self::assertSame( array( '2d', '3d', 'both' ), array_map( static fn( BoardView $view ): string => $view->value, BoardView::cases() ) );
+		self::assertFalse( BoardView::Flat->offers3d() );
+		self::assertTrue( BoardView::Solid->offers3d() );
+		self::assertTrue( BoardView::Both->offers3d() );
+		self::assertSame( BoardView::Both, BoardView::fromSwitch( true ) );
+		self::assertSame( BoardView::Flat, BoardView::fromSwitch( false ) );
+		foreach ( BoardView::cases() as $view ) {
+			self::assertSame( $view, BoardView::read( $view, null ), $view->value . ', no view_3d' );
+			self::assertSame( $view, BoardView::read( $view, $view->offers3d() ), $view->value . ', view_3d agreeing' );
+			self::assertSame( $view->offers3d() ? BoardView::Flat : BoardView::Both, BoardView::read( $view, ! $view->offers3d() ), $view->value . ', view_3d disagreeing' );
+		}
+		self::assertSame( array( BoardView::Flat, BoardView::Both, BoardView::Flat ), array( BoardView::read( null, null ), BoardView::read( null, true ), BoardView::read( null, false ) ), 'none named' );
 	}
 
 	public function test_a_switch_that_is_not_true_or_false_is_refused(): void {

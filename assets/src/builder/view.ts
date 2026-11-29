@@ -94,7 +94,7 @@ interface State {
 	added: boolean;
 	canCopy: boolean;
 	canTurn: boolean;
-	/** Whether the turn's two buttons show: once the store runs, and not while the 3D view is open, whose own Top and Underside move its camera (D-522). */
+	/** Whether the turn's two buttons show: once the store runs, and not while the 3D view is open, whose own Top and Underside move its camera (D-522), nor where the board opens in 3D until the view falls back to the board (D-690). */
 	readonly turns: boolean;
 	live: boolean;
 	turning: boolean;
@@ -1628,8 +1628,44 @@ function fell( state: State, reason: Fall, why: unknown ): void {
 	);
 	if ( within ) {
 		window.requestAnimationFrame( () => {
-			root?.querySelector< HTMLElement >( '.cbuild-3d__open' )?.focus();
+			// Where the board opens in 3D there is no View in 3D: the picture takes it (D-690).
+			(
+				root?.querySelector< HTMLElement >( '.cbuild-3d__open' ) ??
+				root?.querySelector< HTMLElement >( '.cbuild-picture' )
+			)?.focus();
 		} );
+	}
+}
+
+/**
+ * Whether the board opens in 3D, the kit's Board view the 3D view (1.5.0, #156, D-690).
+ *
+ * @param state The store's state.
+ */
+function solid( state: State ): boolean {
+	return true === state.view.three?.first;
+}
+
+/**
+ * Open the 3D view once the page is idle, where the board opens in 3D (D-690): after the page's first paint and its
+ * script's own work, and within two seconds. It opens only while the view has a scene and is neither open, on its way
+ * nor fallen back to the board, which stays where the view can't be shown.
+ *
+ * @param state The store's state.
+ */
+function soon( state: State ): void {
+	const go = (): void => {
+		if (
+			null !== scened( state.view ) &&
+			! ( state.three.open || state.three.loading || state.three.failed )
+		) {
+			void rise( state, false );
+		}
+	};
+	if ( 'function' === typeof window.requestIdleCallback ) {
+		window.requestIdleCallback( go, { timeout: 2000 } );
+	} else {
+		window.setTimeout( go, 1 );
 	}
 }
 
@@ -1638,8 +1674,9 @@ function fell( state: State, reason: Fall, why: unknown ): void {
  * rendered. No WebGL 2, a lost context or anything thrown goes back to the board.
  *
  * @param state The store's state.
+ * @param asked Whether View in 3D was pressed, not the view opening itself where the board opens in 3D (D-690).
  */
-async function rise( state: State ): Promise< void > {
+async function rise( state: State, asked = true ): Promise< void > {
 	const canvas =
 		root?.querySelector< HTMLCanvasElement >( '.cbuild-3d__canvas' );
 	if ( ! canvas ) {
@@ -1693,9 +1730,10 @@ async function rise( state: State ): Promise< void > {
 	// The stage stops sticking as the view opens and grows by the view's height, above the cards: on a phone the
 	// browser's scroll anchoring then kept the cards where they were and left the canvas above the screen (M14's
 	// walkthrough, D-523). Once the open view is laid out, its canvas comes on to the screen by the least scroll, its
-	// top first where it is above, and nothing moves where it is already shown.
+	// top first where it is above, and nothing moves where it is already shown. A view that opens itself, in the
+	// picture's own place, scrolls nothing (D-690).
 	window.requestAnimationFrame( () => {
-		if ( ticket === opening ) {
+		if ( asked && ticket === opening ) {
 			canvas.scrollIntoView( { block: 'nearest' } );
 		}
 	} );
@@ -1853,7 +1891,12 @@ const { state } = store(
 			},
 			missing: '',
 			get turns(): boolean {
-				return state.canTurn && ! state.three.open;
+				// Where the board opens in 3D the turn shows only once the view has fallen back to the board (D-690).
+				return (
+					state.canTurn &&
+					! state.three.open &&
+					( state.three.failed || ! solid( state ) )
+				);
 			},
 			get dimmed(): boolean {
 				return state.live && false === state.view.bar?.next.ready;
@@ -1944,6 +1987,10 @@ const { state } = store(
 				if ( null === shown ) {
 					flatten( state );
 					return;
+				}
+				// Where the board opens in 3D, a view with a scene opens it once the page is idle (D-690).
+				if ( solid( state ) ) {
+					soon( state );
 				}
 				renderer.show( shown, true === state.view.picture?.turned );
 			},

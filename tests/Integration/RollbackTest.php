@@ -134,10 +134,10 @@ final class RollbackTest extends IntegrationTestCase {
 		$this->hooks()->panel();
 		$panel = (string) ob_get_clean();
 
-		// 1.4.0's: the tab shows the trick buttons only once the 3D view is saved on (D-474), so the 3D view is ticked
-		// and saved first, as a shop manager would, and the panel drawn again.
+		// 1.4.0's: the tab shows the trick buttons only once the 3D view is saved on (D-474), so the 3D view is chosen
+		// and saved first, as a shop manager would, and the panel drawn again; from 1.5.0 by Board view (D-690).
 		$first = array(
-			self::named( $panel, '3D view' )            => '1',
+			self::named( $panel, 'Board view' )         => 'both',
 			BuildTab::FIELD . '[' . BuildTab::END . ']' => '1',
 		);
 		parse_str( http_build_query( $first ), $sent );
@@ -173,8 +173,9 @@ final class RollbackTest extends IntegrationTestCase {
 			self::named( $panel, 'Help me choose' )           => '0',
 			self::named( $panel, 'Ready-build picks on cards' ) => '0',
 			self::named( $panel, 'Ratings on cards' )         => '0',
-			// 1.4.0's: the 3D view on, and its trick buttons unticked, sending their 0 (#139, D-474).
-			self::named( $panel, '3D view' )                  => '1',
+			// 1.4.0's: the 3D view on, from 1.5.0 as Board view's 3D view (D-690), and its trick buttons unticked, sending
+			// their 0 (#139, D-474).
+			self::named( $panel, 'Board view' )               => '3d',
 			self::named( $panel, 'Trick buttons' )            => '0',
 			// 1.5.0's: Save build and the build's link unticked, and who chooses assembly (S1, S2, B6, D-650, D-651).
 			self::named( $panel, 'Save build' )               => '0',
@@ -219,7 +220,9 @@ final class RollbackTest extends IntegrationTestCase {
 		self::assertSame( array( true, false ), array( $read?->settings->view3d, $read?->settings->tricks ), 'the 3D view on, its trick buttons off' );
 		$document = json_decode( (string) get_post_meta( $kit->get_id(), '_cbuild_settings', true ), true );
 		self::assertIsArray( $document );
-		self::assertSame( array( true, false ), array( $document['view_3d'] ?? null, $document['tricks'] ?? null ), '1.4.0\'s keys, stored in _cbuild_settings' );
+		self::assertSame( array( true, false ), array( $document['view_3d'] ?? null, $document['tricks'] ?? null ), '1.4.0\'s keys, stored in _cbuild_settings, view_3d beside board_view' );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView::Solid, $read?->settings->board, 'the board opens in 3D' );
+		self::assertSame( '3d', $document['board_view'] ?? null, '1.5.0\'s board_view' );
 		self::assertSame( array( false, false, \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Always ), array( $read?->settings->saves, $read?->settings->shares, $read?->settings->assembly ), '1.5.0\'s settings' );
 		self::assertSame( array( false, false, 'always' ), array( $document['save_build'] ?? null, $document['build_link'] ?? null, $document['assembly'] ?? null ), '1.5.0\'s keys, stored in _cbuild_settings' );
 		self::assertSame( 'Which deck do you ride?', $read?->settings->question( 'deck' ), 'the deck\'s question' );

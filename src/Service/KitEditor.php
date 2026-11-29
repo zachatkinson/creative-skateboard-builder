@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
@@ -863,7 +864,9 @@ final class KitEditor {
 	 * as typed, for the domain to refuse. Offer smart swaps (#135) is stored where it was sent, its box sending 0 when
 	 * unticked, and kept as the kit has it where it was not; so are Help me choose and the cards' picks and ratings
 	 * (1.3.0, D-409), the 3D view and its tricks (1.4.0, D-474), and Save build and the build's link (1.5.0, D-650).
-	 * Where the 3D view opens (1.5.0, D-660) is kept where it is a place the view offers.
+	 * Where the 3D view opens (1.5.0, D-660) is kept where it is a place the view offers. The board's view (1.5.0,
+	 * D-690) is stored where one of its choices is sent, with view_3d beside it, and kept where not, unless view_3d
+	 * now disagrees with it.
 	 * Who decides assembly (1.5.0, D-651) is stored where one of its choices is sent, and kept as the kit has it where
 	 * it is not.
 	 *
@@ -901,6 +904,18 @@ final class KitEditor {
 			} elseif ( null !== $box ) {
 				$document[ $key ] = '' !== $box && '0' !== $box;
 			}
+		}
+		// The board's view, from 1.5.0 (#156, D-690): one of its three choices is stored as sent, with view_3d beside it,
+		// false only for the 2D picture, so a rollback to 1.4.0 reads the kit. Anything else, or a form without it,
+		// keeps the kit's, but not where view_3d, as a form of 1.4.0's sends it, now disagrees: then it is left out, and
+		// read from view_3d.
+		$board = array_key_exists( 'board_view', $sent ) ? self::text( $sent, 'board_view' ) : null;
+		$kept  = $stored['board_view'] ?? null;
+		if ( null !== $board && null !== BoardView::tryFrom( $board ) ) {
+			$document['board_view'] = $board;
+			$document['view_3d']    = BoardView::from( $board )->offers3d();
+		} elseif ( is_string( $kept ) && ( ! isset( $document['view_3d'] ) || ( BoardView::Flat->value !== $kept ) === $document['view_3d'] ) ) {
+			$document['board_view'] = $kept;
 		}
 		// Where the 3D view opens (1.5.0, the options audit's T2, D-660): only a place it offers is stored. A form without
 		// the field keeps the kit's; anything else sent is left out, so the view opens on the build.

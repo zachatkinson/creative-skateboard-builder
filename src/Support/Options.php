@@ -281,6 +281,20 @@ final class Options {
 	public const CLASS_PICTURE_THREE = 'cbuild-picture--3d';
 
 	/**
+	 * The picture's root where the kit's board opens in 3D, laid out for the 3D view from the first paint (D-691).
+	 *
+	 * @since 1.5.0
+	 */
+	public const CLASS_PICTURE_FIRST = 'cbuild-picture--first';
+
+	/**
+	 * The picture's root where the board opens in 3D and the view fell back to the 2D picture (D-691).
+	 *
+	 * @since 1.5.0
+	 */
+	public const CLASS_PICTURE_FLAT = 'cbuild-picture--flat';
+
+	/**
 	 * Order item meta (spec: Data model, Order items). Hidden from customers by their underscore, and kept with the
 	 * shop's order records for good: a key is never renamed.
 	 */
@@ -575,6 +589,8 @@ final class Options {
 			self::CLASS_PRESET_DRAWN,
 			self::CLASS_THREE,
 			self::CLASS_PICTURE_THREE,
+			self::CLASS_PICTURE_FIRST,
+			self::CLASS_PICTURE_FLAT,
 			self::CLASS_THREE_OPEN,
 			self::CLASS_THREE_STAGE,
 			self::CLASS_THREE_FRAME,

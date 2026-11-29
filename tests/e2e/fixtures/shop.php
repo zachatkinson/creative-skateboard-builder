@@ -767,6 +767,38 @@ $cbuild_graphic_page = (int) wp_insert_post(
 	)
 );
 
+// The 3D kit whose board opens in 3D (1.5.0, Board view the 3D view, #156, D-690): the same parts.
+$cbuild_post      = get_page_by_path( 'three-first-kit', OBJECT, 'product' );
+$cbuild_first_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
+$cbuild_first_kit->set_name( '3D test kit opening in 3D' );
+$cbuild_first_kit->set_slug( 'three-first-kit' );
+$cbuild_first_kit->set_status( 'publish' );
+foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
+	if ( is_array( $cbuild_document ) ) {
+		$cbuild_first_kit->setDocument( $cbuild_key, $cbuild_document );
+	}
+}
+$cbuild_first_kit->setDocument(
+	'_cbuild_settings',
+	array(
+		'schema_version' => 1,
+		'view_3d'        => true,
+		'board_view'     => '3d',
+	)
+);
+$cbuild_first_kit->save();
+$cbuild_first_page = get_page_by_path( 'three-first-page' );
+$cbuild_first_page = (int) wp_insert_post(
+	array(
+		'ID'           => $cbuild_first_page instanceof WP_Post ? $cbuild_first_page->ID : 0,
+		'post_type'    => 'page',
+		'post_status'  => 'publish',
+		'post_name'    => 'three-first-page',
+		'post_title'   => 'Build a complete, seen in 3D',
+		'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $cbuild_first_kit->get_id() . '} /-->',
+	)
+);
+
 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- a test fixture, writing where the tests read.
 $cbuild_written = file_put_contents(
 	CBUILD_PATH . 'tmp/e2e-builder.json',
@@ -791,6 +823,8 @@ $cbuild_written = file_put_contents(
 				'page'    => (string) get_permalink( $cbuild_three_page ),
 				'quiet'   => (string) get_permalink( $cbuild_quiet_page ),
 				'graphic' => (string) get_permalink( $cbuild_graphic_page ),
+				'first'   => (string) get_permalink( $cbuild_first_page ),
+				'solid'   => $cbuild_first_kit->get_id(),
 			),
 		)
 	)

@@ -870,13 +870,17 @@ export interface CbuildState {
 			};
 		};
 		/**
-		 * From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own; from 1.5.0 the place it opens on (`view_3d_opens`, D-660).
+		 * From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own; from 1.5.0 the place it opens on (`view_3d_opens`, D-660) and whether the board opens in 3D (`board_view`, #156, D-690).
 		 */
 		three?: {
 			/**
-			 * Whether the kit offers the 3D view.
+			 * Whether the kit offers the 3D view: its Board view is the 3D view or both.
 			 */
 			shown: boolean;
+			/**
+			 * From 1.5.0 (D-690): whether the board opens in 3D, the kit's Board view the 3D view. The store opens it in the 2D picture's place once the page is idle, and offers no View in 3D; where it can't be shown the 2D picture stays. False for both, where View in 3D opens it, and wherever the view is not shown.
+			 */
+			first: boolean;
 			/**
 			 * Whether the 3D view offers its trick buttons: only with the view.
 			 */

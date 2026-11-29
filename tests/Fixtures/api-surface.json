@@ -209,6 +209,8 @@
         "cbuild-part__slot",
         "cbuild-picture",
         "cbuild-picture--3d",
+        "cbuild-picture--first",
+        "cbuild-picture--flat",
         "cbuild-picture__item",
         "cbuild-preset__photo",
         "cbuild-preset__photo--drawn",
@@ -339,11 +341,11 @@
         "schema/kit-picture.json": "f5a644b1f0082bd93867dbc8ac74342730c47a8008128c32380a80485f9ef939",
         "schema/kit-presets.json": "fa1447fe7d550c544db2236d898f02ca63e5966023a875f73bbbd90dba4f66c3",
         "schema/kit-rules.json": "79f9a5c998a63c1ceee8ec7877096515dabd9e75c6116257874e1d4418242c45",
-        "schema/kit-settings.json": "96f9e6b53283fffd036d32b6bee57b251462397498313340d838561f5814e1a6",
+        "schema/kit-settings.json": "7d4752d5e32a0b98dd6eb49214e1d816cbc890e67df7c027f0d077ba39064162",
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "22d23b0213b466dfd4092e7e40ec09574bb4eaed6e99347bd166dadc86c441bb",
         "schema/settings.json": "ea8b62c5ca4acf855101e3f62bfa94c277f32595ed7de2304a4d08d9abe4b4b6",
-        "schema/state.json": "2ae9069be6afbd23d82ee89075f18f5f65621579f298e550d7eda5b877653c90"
+        "schema/state.json": "c49896b94beb7fa628b1aca46907b0022b326765f9e9ad8181566e2b204fff13"
     },
     "spec_keys": [
         "deck_width",

@@ -1259,11 +1259,39 @@ final class BuilderViewTest extends TestCase {
 				true,
 				'graphic',
 			),
+			// From 1.5.0 the board's view (D-690): the 3D view opens first; both offers View in 3D; the 2D picture none.
+			'the 3D view'    => array(
+				array(
+					'view_3d'    => true,
+					'board_view' => '3d',
+				),
+				true,
+				true,
+				'reset',
+				true,
+			),
+			'both'           => array(
+				array(
+					'view_3d'    => true,
+					'board_view' => 'both',
+				),
+				true,
+				true,
+			),
+			'the 2D picture' => array(
+				array(
+					'view_3d'    => false,
+					'board_view' => '2d',
+				),
+				false,
+				false,
+			),
 		) as $case => $expected ) {
 			[ $settings, $shown, $tricks ] = $expected;
 			self::assertSame(
 				array(
 					'shown'  => $shown,
+					'first'  => $expected[4] ?? false,
 					'tricks' => $tricks,
 					'canvas' => 'cbuild-3d__canvas',
 					'opens'  => $expected[3] ?? 'reset',

@@ -580,6 +580,53 @@ final class KitEditorTest extends TestCase {
 		}
 	}
 
+	// Board view (1.5.0, #156, D-690): one of its three choices is stored where sent, and view_3d with it, false only for
+	// the 2D picture, so a rollback to 1.4.0 reads the kit whatever a form sent for view_3d. Anything else, or a form
+	// without it, keeps the kit's, unless view_3d, sent by a form of 1.4.0's, now disagrees with it: then it is left out,
+	// and read from view_3d.
+	public function test_the_board_view_is_stored_with_view_3d_beside_it_and_kept_where_not_sent(): void {
+		$sent             = self::sent();
+		$sent['settings'] = array( 'start_button' => '1' );
+		$document         = fn( array $with, ?array $kit = null ): array => $this->editor->draft( $with, $kit ?? self::stored() )->documents[ KitEditor::SETTINGS ] ?? array();
+		foreach ( array( '2d' => false, '3d' => true, 'both' => true ) as $view => $on ) {
+			foreach ( array( null, '0', '1' ) as $box ) {
+				$with                           = $sent;
+				$with['settings']['board_view'] = $view;
+				if ( null !== $box ) {
+					$with['settings']['view_3d'] = $box;
+				}
+				$drawn = $document( $with );
+				self::assertSame( $view, $drawn['board_view'] ?? null, $view );
+				self::assertSame( $on, $drawn['view_3d'] ?? null, $view . ', view_3d sent as ' . var_export( $box, true ) );
+			}
+		}
+		$stored                       = self::stored();
+		$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => '3d' );
+		foreach ( array( 'not sent' => null, 'a view not known' => 'ar', 'empty' => '', 'upper case' => '3D' ) as $case => $other ) {
+			$with = $sent;
+			if ( null !== $other ) {
+				$with['settings']['board_view'] = $other;
+			}
+			$drawn = $document( $with, $stored );
+			self::assertSame( array( '3d', true ), array( $drawn['board_view'] ?? null, $drawn['view_3d'] ?? null ), $case . ': the kit\'s kept' );
+		}
+		$with                        = $sent;
+		$with['settings']['view_3d'] = '1';
+		self::assertSame( '3d', $document( $with, $stored )['board_view'] ?? null, 'view_3d sent on, as the kit has it: kept' );
+		$with['settings']['view_3d'] = '0';
+		$drawn                       = $document( $with, $stored );
+		self::assertArrayNotHasKey( 'board_view', $drawn, 'view_3d sent off by an older form: left out, read as the 2D picture' );
+		self::assertFalse( $drawn['view_3d'] ?? null );
+		$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, 'view_3d' => false, 'board_view' => '2d' );
+		$with['settings']['view_3d']   = '1';
+		self::assertArrayNotHasKey( 'board_view', $document( $with, $stored ), 'view_3d sent on where the kit has the 2D picture: left out, read as both' );
+		$with['settings']['view_3d'] = '0';
+		self::assertSame( '2d', $document( $with, $stored )['board_view'] ?? null, 'view_3d sent off where the kit has the 2D picture: kept' );
+		$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, 'board_view' => 'both' );
+		self::assertSame( array( 'schema_version', 'start_button', 'board_view' ), array_keys( $document( $sent, $stored ) ), 'kept with no view_3d stored or sent' );
+		self::assertArrayNotHasKey( 'board_view', $document( $sent ), 'none stored and none sent: left out' );
+	}
+
 	// The options audit's T2 (D-660): where the 3D view opens is stored only as a place it offers, kept as the kit has
 	// it where the form sends none, and left out, so the view opens on the build, for anything else.
 	public function test_where_the_3d_view_opens_is_stored_only_as_a_place_it_offers_and_kept_where_not_sent(): void {
