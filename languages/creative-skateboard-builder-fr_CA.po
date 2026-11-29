@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T19:08:00+00:00\n"
+"POT-Creation-Date: 2026-11-29T19:08:49+00:00\n"
 "PO-Revision-Date: 2026-11-18 03:00+0000\n"
 "Language: fr_CA\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -763,7 +763,7 @@ msgid "Layers, from the bottom"
 msgstr "Calques, à partir du bas"
 
 #: src/Admin/BuildTab.php:1080
-#: src/Admin/CheckScreen.php:379
+#: src/Admin/CheckScreen.php:378
 #: templates/admin/order-build.php:45
 #: templates/admin/tickets.php:95
 msgid "Slot"
@@ -1437,18 +1437,18 @@ msgstr "Le délai d’assemblage en jours ouvrables de l’ensemble n’a pas é
 msgid "The slots' questions were not saved. The Build tab shows them as you typed them."
 msgstr "Les questions des emplacements n’ont pas été enregistrées. L’onglet Montage les affiche telles que vous les avez saisies."
 
-#. translators: 1: a date, such as 2026-11-29. 2: a time, such as 14:02.
-#: src/Admin/CheckScreen.php:266
+#. translators: 1: a date, as the site writes dates, such as November 29, 2026. 2: a time, as the site writes times, such as 2:02 pm.
+#: src/Admin/CheckScreen.php:265
 #, php-format
 msgid "Last run on %1$s at %2$s"
 msgstr "Dernière vérification le %1$s à %2$s"
 
-#: src/Admin/CheckScreen.php:375
+#: src/Admin/CheckScreen.php:374
 #: templates/admin/check.php:95
 msgid "What it found"
 msgstr "Ce qu’elle a trouvé"
 
-#: src/Admin/CheckScreen.php:377
+#: src/Admin/CheckScreen.php:376
 #: src/Admin/ImportScreen.php:364
 #: templates/account/compare.php:25
 #: templates/admin/import.php:162
@@ -1457,60 +1457,60 @@ msgstr "Ce qu’elle a trouvé"
 msgid "Part"
 msgstr "Pièce"
 
-#: src/Admin/CheckScreen.php:378
+#: src/Admin/CheckScreen.php:377
 #: src/Privacy/PrivacyHooks.php:136
 #: templates/admin/check.php:160
 #: build/builder/index.js:1
 msgid "Kit"
 msgstr "Ensemble"
 
-#: src/Admin/CheckScreen.php:380
+#: src/Admin/CheckScreen.php:379
 msgid "Kind"
 msgstr "Type"
 
-#: src/Admin/CheckScreen.php:381
+#: src/Admin/CheckScreen.php:380
 #: templates/admin/check.php:93
 msgid "What to fix"
 msgstr "Quoi corriger"
 
-#: src/Admin/CheckScreen.php:385
+#: src/Admin/CheckScreen.php:384
 msgid "Fix"
 msgstr "Corriger"
 
-#: src/Admin/CheckScreen.php:386
+#: src/Admin/CheckScreen.php:385
 msgid "Search by name or SKU"
 msgstr "Chercher par nom ou UGS"
 
-#: src/Admin/CheckScreen.php:396
+#: src/Admin/CheckScreen.php:395
 #: templates/admin/check.php:199
 msgid "Offer in the builder again"
 msgstr "Offrir de nouveau dans le configurateur"
 
-#: src/Admin/CheckScreen.php:397
+#: src/Admin/CheckScreen.php:396
 msgid "Not offered in the builder is unticked on the parts picked, or on their product, and each kit whose slots take them offers them again."
 msgstr "Non proposé dans le configurateur est décoché sur les pièces choisies, ou sur leur produit, et chaque ensemble dont les emplacements les acceptent les offre de nouveau."
 
 #. translators: %s: how many parts are picked.
-#: src/Admin/CheckScreen.php:399
+#: src/Admin/CheckScreen.php:398
 #, php-format
 msgid "Parts picked: %s"
 msgstr "Pièces choisies : %s"
 
-#: src/Admin/CheckScreen.php:400
+#: src/Admin/CheckScreen.php:399
 msgid "Offer them again"
 msgstr "Les offrir de nouveau"
 
-#: src/Admin/CheckScreen.php:401
+#: src/Admin/CheckScreen.php:400
 #: src/Admin/Form/Mount.php:68
 msgid "Cancel"
 msgstr "Annuler"
 
-#: src/Admin/CheckScreen.php:406
+#: src/Admin/CheckScreen.php:405
 msgid "No finding matches. Change the filters to see the others."
 msgstr "Aucun résultat ne correspond. Changez les filtres pour voir les autres."
 
 #. translators: %s: how many more rows a list has than it shows.
-#: src/Admin/CheckScreen.php:410
+#: src/Admin/CheckScreen.php:409
 #: src/Admin/ImportScreen.php:267
 #: templates/admin/check.php:194
 #: templates/admin/import.php:147
@@ -1521,42 +1521,42 @@ msgid_plural "And %s more."
 msgstr[0] "Et %s de plus."
 msgstr[1] "Et %s de plus."
 
-#: src/Admin/CheckScreen.php:423
+#: src/Admin/CheckScreen.php:422
 msgid "Keeps a part out"
 msgstr "Tient une pièce hors du configurateur"
 
-#: src/Admin/CheckScreen.php:424
+#: src/Admin/CheckScreen.php:423
 msgid "Sources disagree"
 msgstr "Les sources ne concordent pas"
 
-#: src/Admin/CheckScreen.php:425
+#: src/Admin/CheckScreen.php:424
 msgid "No layer image"
 msgstr "Sans image de calque"
 
-#: src/Admin/CheckScreen.php:426
+#: src/Admin/CheckScreen.php:425
 #: templates/admin/check.php:107
 msgid "Sizes the 3D view assumes"
 msgstr "Tailles que la vue 3D suppose"
 
-#: src/Admin/CheckScreen.php:427
+#: src/Admin/CheckScreen.php:426
 msgid "Shares a card"
 msgstr "Partage une carte"
 
-#: src/Admin/CheckScreen.php:428
+#: src/Admin/CheckScreen.php:427
 msgid "Kept out on purpose"
 msgstr "Tenue hors exprès"
 
 #. translators: %s: a product's ID.
-#: src/Admin/CheckScreen.php:489
+#: src/Admin/CheckScreen.php:488
 #, php-format
 msgid "Product %s"
 msgstr "Produit %s"
 
-#: src/Admin/CheckScreen.php:491
+#: src/Admin/CheckScreen.php:490
 msgid "Background work"
 msgstr "Tâches en arrière-plan"
 
-#: src/Admin/CheckScreen.php:498
+#: src/Admin/CheckScreen.php:497
 msgid "The kit's Build tab"
 msgstr "L’onglet Montage de l’ensemble"
 

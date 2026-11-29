@@ -258,14 +258,13 @@ final class CheckScreen {
 		$back  = self::url();
 		$none  = array() === $kits;
 		$asked = $this->asked;
-		// When the lists were made, in the site's time zone and written as numbers, so no month name is left in English
-		// (D-633). The Clock gives the moment; wp_date() is not called on it (phpstan.neon: disallowed calls).
-		$at   = $this->ran?->setTimezone( wp_timezone() );
-		$when = null === $at ? '' : sprintf(
-			/* translators: 1: a date, such as 2026-11-29. 2: a time, such as 14:02. */
+		// When the lists were made: the Clock's moment, in the site's own date and time formats and time zone (D-653).
+		$said = null === $this->ran ? null : SiteTime::said( $this->ran );
+		$when = null === $said ? '' : sprintf(
+			/* translators: 1: a date, as the site writes dates, such as November 29, 2026. 2: a time, as the site writes times, such as 2:02 pm. */
 			__( 'Last run on %1$s at %2$s', 'creative-skateboard-builder' ),
-			$at->format( 'Y-m-d' ),
-			$at->format( 'H:i' )
+			$said[0],
+			$said[1]
 		);
 		$offered   = $this->offered;
 		$elsewhere = self::elsewhere( $kits );

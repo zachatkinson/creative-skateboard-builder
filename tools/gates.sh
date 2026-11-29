@@ -59,8 +59,9 @@ fi
 
 # 3. Every way of reading the time: the Clock port is the only clock. The functions, WordPress's own that fall back to
 # now (wp_date(), date_i18n(), human_time_diff()), the request's start time, and a date object made from "now", which
-# is what a bare constructor gives.
-hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\s*\(|REQUEST_TIME' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE '^src/Adapter/SystemClock\.php:' || true)"
+# is what a bare constructor gives. Admin\SiteTime's one wp_date(), on the Clock's moment it is given, writes it in
+# the site's formats and reads no time (D-653).
+hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\s*\(|REQUEST_TIME' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE '^src/Adapter/SystemClock\.php:' | grep -vE '^src/Admin/SiteTime\.php:[0-9]+:\s*\$said\s+= wp_date\( \$format, \$at->getTimestamp\(\) \);$' || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 3: a clock call outside Adapter\\SystemClock; use Port\\Clock:"; echo "$hits"; status=1
 fi

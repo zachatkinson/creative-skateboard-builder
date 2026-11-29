@@ -655,6 +655,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-650 · Save build and the build's link are kit switches, on by default, and a save for a kit with it off is refused](#d-650--save-build-and-the-builds-link-are-kit-switches-on-by-default-and-a-save-for-a-kit-with-it-off-is-refused--2026-11-29)
 - [D-651 · Who chooses assembly is a kit setting, and the kit's choice decides the cart, a saved build and the order whatever is sent](#d-651--who-chooses-assembly-is-a-kit-setting-and-the-kits-choice-decides-the-cart-a-saved-build-and-the-order-whatever-is-sent--2026-11-29)
 - [D-652 · A slot's question is kept in the kit's settings by its key, not in the slots document](#d-652--a-slots-question-is-kept-in-the-kits-settings-by-its-key-not-in-the-slots-document--2026-11-29)
+- [D-653 · The Catalogue check's Last run is written in the site's date and time formats, through one helper allowed wp_date()](#d-653--the-catalogue-checks-last-run-is-written-in-the-sites-date-and-time-formats-through-one-helper-allowed-wp_date--2026-11-29)
 - [D-660 · Where the 3D view opens: a kit choice of the build, the graphic or the top, beside the trick buttons](#d-660--where-the-3d-view-opens-a-kit-choice-of-the-build-the-graphic-or-the-top-beside-the-trick-buttons--2026-11-29)
 - [D-661 · The Recommended order: best-selling first or the shop's own menu order, the step's recommendation first in both](#d-661--the-recommended-order-best-selling-first-or-the-shops-own-menu-order-the-steps-recommendation-first-in-both--2026-11-29)
 
@@ -8923,7 +8924,7 @@ The Catalogue check moves onto the admin kit (#156). With a script, every findin
 - **Offer in the builder again.** The parts kept out on purpose can be picked, in the table with one question and a count, or with no script as a box each beside the list, and offered again by one button (`id="cbuild-offer"`, `cbuild_action=offer`) in the same form as the lists. `handle()` checks the nonce and `manage_woocommerce` as for the other actions, keeps only whole numbers above zero, each once and 5,000 at most, and only the parts the user may edit (`edit_post` on the product, or the variation's product, as WooCommerce's screen asks). `PartsKeptOut::offer()` (1.5.0) unticks Not offered in the builder through WooCommerce's CRUD, on the part or, where its product keeps it out, on the product, saves it and says `cbuild_parts_changed`, as the Part specs panel does. Not offered is not a source of the spec index, so no index job follows. The check then runs again and says how many parts are offered now.
 - **F52 (#191).** A part's sizes the 3D view assumes are one row for each part in each kit's slot, naming them in a list in the plugin's own words (`Words::joined()`, D-460; `wp_sprintf()` is a banned call for that reason), in the server's list and the table alike. A part with one such size keeps the sentence it had. Site Health's count is unchanged, as these were never counted.
 - **F54 (#193).** Where a kit offers the 3D view and the uploads' address has another scheme, host or port than the site's, the check says the view's images are on that host and drawn only where the host allows it (D-592). It is said on the tab before a run, as it needs no check.
-- **When it ran.** "Last run on 2026-11-29 at 14:02", from the Clock in the site's time zone, written as numbers. `wp_date()` is a disallowed call in phpstan.neon, so the time is formatted from the Clock's moment rather than loosening that rule; numbers leave no month name in English on a French site.
+- **When it ran.** "Last run on 2026-11-29 at 14:02", from the Clock in the site's time zone, written as numbers. `wp_date()` is a disallowed call in phpstan.neon, so the time is formatted from the Clock's moment rather than loosening that rule; numbers leave no month name in English on a French site. **From D-653** the site's own date and time formats are used, through `Admin\SiteTime`, the one place `wp_date()` is allowed.
 
 Left as it was: "Read every part again" stays a section of its own below the findings, not an item of a menu, since it is the one thing on the page that changes the index. The lists with no script keep their cut at `CheckScreen::SHOWN` with "And N more.", as the table carries the rest.
 
@@ -9003,6 +9004,20 @@ Left as it was: "Read every part again" stays a section of its own below the fin
 **Tests.** `KitSettingsTest` (none before 1.5.0, a question by key, at 80 characters, each malformed question refused at its path), `KitEditorTest` (kept by key with and without the settings sent, cleared, kept when the slots are not sent, cut at 80, the slots document unchanged, slots refused keep the kit's), `BuilderTest` (the heading, the plugin's words for a slot with none, the filter's answer and an empty one), `BuildTabNoticesTest` (its own sentence), `BuildTabTest` and `RollbackTest` (a question saved through the product form is read by 1.4.0's schemas), and `build-tab.spec.ts` and `builder.spec.ts` (the field and the heading, with a script and without).
 
 **Status:** Accepted. Flagged for Zach: the questions are not in the slots document, for the rollback.
+
+### D-653 · The Catalogue check's Last run is written in the site's date and time formats, through one helper allowed wp_date() · 2026-11-29
+
+**Context.** The Catalogue check said when it ran as "Last run on 2026-11-29 at 14:02" (D-633): `wp_date()` is a disallowed call in `phpstan.neon` and in the grep gates (gate 3), so the moment was formatted from the Clock in numbers. Zach asked on 29 November for the site's own date and time format (Settings > General).
+
+**Decision.**
+
+- **One helper, `Admin\SiteTime::said()`,** writes a moment the Clock gave as its date and its time, each through `wp_date( get_option( 'date_format' | 'time_format' ), $timestamp )`, so the site's format, time zone and month names are used. A site with no format, or an empty one, gets the numbers it had (`Y-m-d`, `H:i`).
+- **`wp_date()` stays disallowed everywhere else.** `phpstan.neon` allows it in `src/Admin/SiteTime.php` alone (`allowIn`, with the reason beside it), and gate 3 lets through only that file's one line, `$said = wp_date( $format, $at->getTimestamp() );`, which always passes the Clock's timestamp, so it never reads the time. The Clock is still the only clock, in UTC.
+- The sentence and its French are unchanged; its translators' comment now says the date and time are the site's.
+
+**Tests.** `CheckScreenTest::test_every_finding_is_one_table_of_the_kit_that_opens_on_the_things_to_fix`: "Last run on November 29, 2026 at 5:02 am" for `F j, Y` and `g:i a` in Toronto, "29/11/2026 at 05h02" for another site's formats, and the numbers for none. **Red run:** it failed at `tests/Integration/CheckScreenTest.php:662`, the page saying "Last run on 2026-11-29 at 05:02".
+
+**Status:** Accepted. D-633's numbers are replaced.
 
 ### D-660 · Where the 3D view opens: a kit choice of the build, the graphic or the top, beside the trick buttons · 2026-11-29
 

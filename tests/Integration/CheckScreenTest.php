@@ -648,11 +648,22 @@ final class CheckScreenTest extends IntegrationTestCase {
 		// The table and the server's lists sit in one form, with the nonce and the button the action presses.
 		self::assertMatchesRegularExpression( '#<form method="post" action="[^"]*">\s*<input type="hidden" name="_wpnonce" value="[0-9a-f]+" />\s*<div class="cbuild-table" data-cbuild-table="cbuild-findings"><div class="cbuild-table__server">#', $page );
 		self::assertStringContainsString( '<button type="submit" class="button" id="cbuild-offer" name="cbuild_action" value="offer">Offer in the builder again</button>', $page );
-		// When it ran, as the site writes dates and times.
+		// When it ran, in the site's time zone and in its own date and time formats (Zach, 29 Nov; D-653).
 		update_option( 'timezone_string', 'America/Toronto' );
+		update_option( 'date_format', 'F j, Y' );
+		update_option( 'time_format', 'g:i a' );
 		$page = self::checked( $screen );
+		update_option( 'date_format', 'd/m/Y' );
+		update_option( 'time_format', 'H\\hi' );
+		$other = self::checked( $screen );
+		update_option( 'date_format', '' );
+		delete_option( 'time_format' );
+		$none = self::checked( $screen );
 		delete_option( 'timezone_string' );
-		self::assertStringContainsString( '<p>Last run on 2026-11-29 at 05:02</p>', $page, 'in the site\'s time zone' );
+		delete_option( 'date_format' );
+		self::assertStringContainsString( '<p>Last run on November 29, 2026 at 5:02 am</p>', $page, 'in the site\'s time zone and formats' );
+		self::assertStringContainsString( '<p>Last run on 29/11/2026 at 05h02</p>', $other, 'another site\'s formats' );
+		self::assertStringContainsString( '<p>Last run on 2026-11-29 at 05:02</p>', $none, 'a site with no formats: numbers' );
 	}
 
 	// Cowork's 1.4.0 review, F52 (#191): a part's sizes the 3D view assumes are one row, naming them all.

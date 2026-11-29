@@ -41,6 +41,10 @@ parameters:
         -
             function: 'wp_date()'
             message: 'use Port\Clock (UTC)'
+            # Admin\SiteTime alone writes a moment the Clock gave in the site's date and time formats, always passing the
+            # timestamp, so wp_date() never reads the time there (D-653).
+            allowIn:
+                - src/Admin/SiteTime.php
         -
             function: 'date_i18n()'
             message: 'use Port\Clock (UTC)'
