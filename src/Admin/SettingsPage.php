@@ -472,7 +472,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	private static function orders(): array {
 		return array(
-			BuildTerms::ORDERS[0] => __( 'Featured, then the most sold', 'creative-skateboard-builder' ),
+			BuildTerms::ORDERS[0] => __( 'Featured, then by popularity', 'creative-skateboard-builder' ),
 			BuildTerms::ORDERS[1] => __( 'The shop\'s own order', 'creative-skateboard-builder' ),
 		);
 	}

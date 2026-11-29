@@ -412,7 +412,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		update_option( Options::SETTINGS, array( 'build_discount' => '5' ) );
 		$settings = $this->service( ShopSettings::class );
 		self::assertSame( 'best_selling', $settings->terms()->recommendedOrder, 'a shop saved before 1.5.0' );
-		self::assertStringContainsString( '<option value="best_selling"  selected=\'selected\'>Featured, then the most sold</option>', self::groups( $this->page() ) );
+		self::assertStringContainsString( '<option value="best_selling"  selected=\'selected\'>Featured, then by popularity</option>', self::groups( $this->page() ) );
 
 		$this->terms( 'shop_manager' );
 		self::assertSame( 'menu_order', $settings->terms()->recommendedOrder );

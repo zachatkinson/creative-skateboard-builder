@@ -196,7 +196,7 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 			name: 'Recommended order',
 		} );
 		await expect(
-			order.getByRole( 'radio', { name: 'Featured, then the most sold' } )
+			order.getByRole( 'radio', { name: 'Featured, then by popularity' } )
 		).toBeChecked();
 		await order
 			.getByRole( 'radio', { name: "The shop's own order" } )

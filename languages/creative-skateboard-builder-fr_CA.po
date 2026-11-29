@@ -2771,10 +2771,6 @@ msgstr "L’ensemble seulement"
 msgid "The kit and every part"
 msgstr "L’ensemble et chaque pièce"
 
-#: src/Admin/SettingsPage.php:475
-msgid "Featured, then the most sold"
-msgstr "Les produits mis en avant, puis les plus vendus"
-
 #: src/Admin/SettingsPage.php:476
 msgid "The shop's own order"
 msgstr "L’ordre de la boutique"
@@ -6254,3 +6250,7 @@ msgid "%s part names this chart and will lose its figures."
 msgid_plural "%s parts name this chart and will lose its figures."
 msgstr[0] "%s pièce nomme ce tableau et perdra ses valeurs."
 msgstr[1] "%s pièces nomment ce tableau et perdront ses valeurs."
+
+#: src/Admin/SettingsPage.php:475
+msgid "Featured, then by popularity"
+msgstr "Les produits mis en avant, puis par popularité"
