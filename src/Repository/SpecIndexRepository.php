@@ -213,34 +213,12 @@ final class SpecIndexRepository implements SpecIndex {
 	}
 
 	/**
-	 * How many parts take a figure from each maker's chart, by the chart's ID (D-641). A reading's reference is the
-	 * chart's ID, a colon and the size (Adapter\TableSpecSource).
-	 *
-	 * @since 1.5.0
-	 *
-	 * @return array<int, int>
-	 */
-	public function partsByTable(): array {
-		global $wpdb;
-		$counts = array();
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is the constant below, a literal with placeholders.
-		foreach ( self::rows( $wpdb->get_results( $wpdb->prepare( self::BY_TABLE, Tables::specs(), Origin::Table->value ), ARRAY_A ) ) as $row ) {
-			$table = Cast::int( $row['spec_table'] ?? null );
-			if ( $table > 0 ) {
-				$counts[ $table ] = Cast::int( $row['parts'] ?? null );
-			}
-		}
-		return $counts;
-	}
-
-	/**
 	 * The candidate queries and the reindex's walk, named so the benchmark can ask the database for the plan of the very statements
 	 * that run.
 	 */
-	public const BETWEEN  = 'SELECT part_id FROM %i WHERE spec = %s AND number BETWEEN %s AND %s ORDER BY number, part_id LIMIT %d';
-	public const WITH     = 'SELECT part_id FROM %i WHERE spec = %s AND text = %s ORDER BY part_id LIMIT %d';
-	public const AFTER    = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
-	public const BY_TABLE = 'SELECT CAST(SUBSTRING_INDEX(source_ref, \':\', 1) AS UNSIGNED) AS spec_table, COUNT(DISTINCT part_id) AS parts FROM %i WHERE source = %s GROUP BY spec_table';
+	public const BETWEEN = 'SELECT part_id FROM %i WHERE spec = %s AND number BETWEEN %s AND %s ORDER BY number, part_id LIMIT %d';
+	public const WITH    = 'SELECT part_id FROM %i WHERE spec = %s AND text = %s ORDER BY part_id LIMIT %d';
+	public const AFTER   = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
 
 	/**
 	 * What a query returned, as rows.

@@ -157,7 +157,7 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 			} )
 		).toBeVisible();
 		await expect(
-			page.getByText( 'No part takes figures from this chart.' )
+			page.getByText( 'No part names this chart.' )
 		).toBeVisible();
 		await clean( 'the question before a chart is deleted' );
 		await page.getByRole( 'link', { name: 'Keep it' } ).click();
@@ -290,7 +290,7 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		);
 		await edit.getByRole( 'button', { name: 'Cancel' } ).click();
 
-		// Delete asks once, from the list, saying how many parts take figures from the chart.
+		// Delete asks once, from the list, saying how many parts name the chart.
 		await page.getByRole( 'link', { name: 'All spec tables' } ).click();
 		const row = charts.getByRole( 'row' ).filter( {
 			has: page.getByRole( 'link', { name: NAME, exact: true } ),
@@ -300,7 +300,7 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 			name: `Delete the chart ${ NAME }?`,
 		} );
 		await expect(
-			ask.getByText( 'No part takes figures from this chart.' )
+			ask.getByText( 'No part names this chart.' )
 		).toBeVisible();
 		await axe( page, 'Delete, asking once', '[role="dialog"]' );
 		await ask.getByRole( 'button', { name: 'Keep it' } ).click();

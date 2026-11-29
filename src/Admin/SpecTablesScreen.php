@@ -18,7 +18,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
-use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
+use CreativeBranding\SkateboardBuilder\Port\ChartNames;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Service\TableDraft;
@@ -34,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * problem in the row it is about. Nothing here needs a script.
  *
  * From 1.5.0 the admin kit stands in front of both forms (docs/ADMIN-KIT.md, D-641): the list of charts is a table
- * whose Delete asks once, with how many parts take figures from the chart; a chart is a card for its name and a table
+ * whose Delete asks once, with how many parts name the chart; a chart is a card for its name and a table
  * of its sizes, each added and edited in a modal, the deck range one field. The forms with no script are the page, as
  * they were.
  *
@@ -76,9 +76,9 @@ final class SpecTablesScreen {
 	 *
 	 * @param SpecTables      $tables The charts.
 	 * @param SpecTableEditor $editor Checks and saves them.
-	 * @param SpecIndex       $index  What each part's figures come from, for how many parts a chart gives figures.
+	 * @param ChartNames      $names  How many parts name each chart, which lose its figures when it is deleted (D-654).
 	 */
-	public function __construct( private SpecTables $tables, private SpecTableEditor $editor, private SpecIndex $index ) {}
+	public function __construct( private SpecTables $tables, private SpecTableEditor $editor, private ChartNames $names ) {}
 
 	/**
 	 * The figures a row shows, in the order the spec names them.
@@ -236,7 +236,7 @@ final class SpecTablesScreen {
 
 		$name = $this->refused['name'] ?? $tables[ $id ]['name'];
 		if ( $asking ) {
-			$lose = self::losing( $this->index->partsByTable()[ $id ] ?? 0 );
+			$lose = self::losing( $this->names->partsByChart()[ $id ] ?? 0 );
 			include CBUILD_PATH . 'templates/admin/spec-table-delete.php';
 			return;
 		}
@@ -274,7 +274,7 @@ final class SpecTablesScreen {
 	}
 
 	/**
-	 * The charts as the list shows them, by name: each one's sizes, how many parts take figures from it, the last day
+	 * The charts as the list shows them, by name: each one's sizes, how many parts name it, the last day
 	 * a size was read, and what Delete asks (D-641).
 	 *
 	 * @since 1.5.0
@@ -282,7 +282,7 @@ final class SpecTablesScreen {
 	 * @return list<array{id: int, name: string, sizes: int, parts: int, read_on: string, url: string, delete: string, question: string, lose: string}>
 	 */
 	public function charts(): array {
-		$parts  = $this->index->partsByTable();
+		$parts  = $this->names->partsByChart();
 		$charts = array();
 		foreach ( $this->tables->all() as $id => $chart ) {
 			$days = array_filter( array_map( static fn( TableRow $row ): string => $row->readOn, $chart['table']->rows ), static fn( string $day ): bool => '' !== $day );
@@ -334,17 +334,17 @@ final class SpecTablesScreen {
 	}
 
 	/**
-	 * What deleting a chart does to the parts that take figures from it, as a sentence.
+	 * What deleting a chart does to the parts that name it, as a sentence.
 	 *
-	 * @param int $parts How many parts take figures from it.
+	 * @param int $parts How many parts name it.
 	 */
 	private static function losing( int $parts ): string {
 		if ( 0 === $parts ) {
-			return __( 'No part takes figures from this chart.', 'creative-skateboard-builder' );
+			return __( 'No part names this chart.', 'creative-skateboard-builder' );
 		}
 		return sprintf(
-			/* translators: %s: how many parts take figures from a maker's chart. */
-			_n( '%s part takes figures from this chart and will lose them.', '%s parts take figures from this chart and will lose them.', $parts, 'creative-skateboard-builder' ),
+			/* translators: %s: how many parts name a maker's chart in their Part specs. */
+			_n( '%s part names this chart and will lose its figures.', '%s parts name this chart and will lose its figures.', $parts, 'creative-skateboard-builder' ),
 			number_format_i18n( $parts )
 		);
 	}

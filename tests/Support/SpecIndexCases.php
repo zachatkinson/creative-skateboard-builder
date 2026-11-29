@@ -166,24 +166,4 @@ trait SpecIndexCases {
 		self::assertSame( array( 44, 45 ), $index->partsAfter( 43, 3 ) );
 		self::assertSame( array(), $index->partsAfter( 45, 3 ) );
 	}
-
-	public function test_how_many_parts_take_a_figure_from_each_chart_each_part_once(): void {
-		$index = $this->index();
-		$truck = static fn( string $ref ): array => array(
-			new IndexedSpec( SpecKey::AxleWidth, '8.5000', Origin::Table, $ref ),
-			new IndexedSpec( SpecKey::DeckMin, '8.3750', Origin::Table, $ref ),
-			new IndexedSpec( SpecKey::TruckHeight, '55.0000', Origin::Field ),
-		);
-		$index->replace( 21, $truck( '7:149' ), self::when() );
-		$index->replace( 22, $truck( '7:159' ), self::when() );
-		$index->replace( 23, $truck( '12:5.2' ), self::when() );
-		$index->replace( 24, self::deck(), self::when() );
-		$index->replace( 25, array( new IndexedSpec( SpecKey::TruckHeight, '52.0000', Origin::Field, '7:149' ) ), self::when() );
-
-		$counts = $index->partsByTable();
-		ksort( $counts );
-		self::assertSame( array( 7 => 2, 12 => 1 ), $counts, 'two rows from one chart are one part, and a field is not the chart\'s (D-641)' );
-		$index->forget( 21, 22, 23 );
-		self::assertSame( array(), $index->partsByTable() );
-	}
 }

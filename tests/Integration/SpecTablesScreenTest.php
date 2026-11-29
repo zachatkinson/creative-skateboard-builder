@@ -39,7 +39,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 	}
 
 	private function screen(): SpecTablesScreen {
-		return new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecIndex::class ) );
+		return new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\ChartNames::class ) );
 	}
 
 	private function as( string $role ): void {

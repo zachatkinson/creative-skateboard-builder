@@ -10,17 +10,12 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
-use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
+use CreativeBranding\SkateboardBuilder\Port\ChartNames;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use DateTimeImmutable;
-use DateTimeZone;
 
 /**
  * M15's spec tables screen (#156, D-641; docs/research/admin-ux-2026.md, "6. The spec tables"): the list of charts as a
@@ -43,7 +38,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	private function screen(): SpecTablesScreen {
-		return new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ), $this->service( SpecIndex::class ) );
+		return new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ), $this->service( ChartNames::class ) );
 	}
 
 	private function as( string $role ): void {
@@ -90,23 +85,23 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * Parts whose figures come from a chart, as the index holds them.
+	 * Parts that name a chart in their own Part specs, as the product's form stores it (D-654): products, each with
+	 * the size it names.
 	 *
 	 * @param int $table The chart's ID.
-	 * @param int ...$parts The parts' IDs.
+	 * @param int $count How many parts.
+	 * @return list<int> The parts' IDs.
 	 */
-	private function taking( int $table, int ...$parts ): void {
-		$at = new DateTimeImmutable( '2026-11-29 12:00:00', new DateTimeZone( 'UTC' ) );
-		foreach ( $parts as $part ) {
-			$this->service( SpecIndex::class )->replace(
-				$part,
-				array(
-					new IndexedSpec( SpecKey::AxleWidth, '8.5000', Origin::Table, $table . ':149' ),
-					new IndexedSpec( SpecKey::DeckMin, '8.3750', Origin::Table, $table . ':149' ),
-				),
-				$at
-			);
+	private function naming( int $table, int $count ): array {
+		$parts = array();
+		for ( $n = 0; $n < $count; ++$n ) {
+			$part = new \WC_Product_Simple();
+			$part->set_name( 'Truck naming ' . $table . ' ' . $n );
+			$part->set_status( 'publish' );
+			$part->update_meta_data( Options::META_SPEC_TABLE, array( 'table' => $table, 'size' => '149' ) );
+			$parts[] = $part->save();
 		}
+		return $parts;
 	}
 
 	/**
@@ -172,12 +167,12 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		return $list;
 	}
 
-	public function test_the_list_names_each_chart_with_its_sizes_the_parts_that_take_its_figures_and_the_last_day_it_was_read(): void {
+	public function test_the_list_names_each_chart_with_its_sizes_the_parts_that_name_it_and_the_last_day_it_was_read(): void {
 		$this->as( 'shop_manager' );
 		$indy    = $this->independent();
 		$thunder = $this->chart( 'Thunder </script><b>', array( array( 'size' => '147' ) ) );
-		$this->taking( $indy, 501, 502, 503 );
-		$this->taking( $thunder, 504 );
+		$this->naming( $indy, 3 );
+		$this->naming( $thunder, 1 );
 
 		$page = self::drawn( $this->screen() );
 		$list = self::listed( $page );
@@ -192,12 +187,12 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 				'url'      => admin_url( 'admin.php?page=cbuild&table=' . $indy ),
 				'delete'   => admin_url( 'admin.php?page=cbuild&table=' . $indy . '&delete=1' ),
 				'question' => 'Delete the chart Independent?',
-				'lose'     => '3 parts take figures from this chart and will lose them.',
+				'lose'     => '3 parts name this chart and will lose its figures.',
 			),
 			$byId[ $indy ],
 			'the last day a size was read'
 		);
-		self::assertSame( '1 part takes figures from this chart and will lose them.', $byId[ $thunder ]['lose'] );
+		self::assertSame( '1 part names this chart and will lose its figures.', $byId[ $thunder ]['lose'] );
 		self::assertSame( '', $byId[ $thunder ]['read_on'], 'a chart no size of which was read says no day' );
 		self::assertStringNotContainsString( '</script><b>', $page, "a maker's name cannot end the description early" );
 		self::assertSame(
@@ -219,15 +214,55 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( '', self::drawn( $this->screen() ), 'nothing for who cannot manage the shop' );
 	}
 
-	public function test_delete_asks_once_saying_how_many_parts_take_figures_from_the_chart(): void {
+	public function test_delete_asks_once_saying_how_many_parts_name_the_chart(): void {
 		$this->as( 'shop_manager' );
 		$id = $this->independent();
-		self::assertSame( 'No part takes figures from this chart.', $this->screen()->charts()[0]['lose'] );
+		self::assertSame( 'No part names this chart.', $this->screen()->charts()[0]['lose'] );
 
-		$this->taking( $id, ...range( 601, 612 ) );
+		$this->naming( $id, 12 );
 		$ask = self::drawn( $this->screen(), array( 'table' => $id, 'delete' => 1 ) );
-		self::assertStringContainsString( '<p>12 parts take figures from this chart and will lose them.</p>', $ask, 'the page that asks with no script says it too' );
+		self::assertStringContainsString( '<p>12 parts name this chart and will lose its figures.</p>', $ask, 'the page that asks with no script says it too' );
 		self::assertStringContainsString( 'A deleted chart cannot be brought back.', $ask );
+	}
+
+	// Zach, 29 November (D-654): "Parts using it" counts every part that names the chart in its own Part specs, from
+	// its meta, whether or not the index takes a figure from it; a variation that names it itself counts, one that
+	// takes its product's does not count again; the trash and another chart's parts are left out; each part once.
+	public function test_the_parts_that_name_a_chart_are_counted_from_their_meta(): void {
+		$this->as( 'shop_manager' );
+		$id    = $this->independent();
+		$other = $this->chart( 'Thunder', array( array( 'size' => '147' ) ) );
+		$this->naming( $id, 1 );
+		$this->naming( $other, 2 );
+
+		$truck = new \WC_Product_Variable();
+		$truck->set_name( 'Variable truck' );
+		$truck->set_status( 'publish' );
+		$truck->update_meta_data( Options::META_SPEC_TABLE, array( 'table' => $id, 'size' => '149' ) );
+		$truck->save();
+		foreach ( array( '159', '' ) as $size ) {
+			$variation = new \WC_Product_Variation();
+			$variation->set_parent_id( $truck->get_id() );
+			$variation->set_status( 'publish' );
+			if ( '' !== $size ) {
+				// Names the chart itself, with its own size.
+				$variation->update_meta_data( Options::META_SPEC_TABLE, array( 'table' => $id, 'size' => $size ) );
+			}
+			$variation->save();
+		}
+		$binned = new \WC_Product_Simple();
+		$binned->set_name( 'Binned truck' );
+		$binned->update_meta_data( Options::META_SPEC_TABLE, array( 'table' => $id, 'size' => '149' ) );
+		$binned->save();
+		wp_trash_post( $binned->get_id() );
+		$sized = new \WC_Product_Simple();
+		$sized->set_name( 'A size alone' );
+		$sized->update_meta_data( Options::META_SPEC_TABLE, array( 'table' => 0, 'size' => '149' ) );
+		$sized->save();
+
+		$parts = array_column( $this->screen()->charts(), 'parts', 'id' );
+		self::assertSame( 3, $parts[ $id ] ?? null, 'the simple truck, the variable truck and the variation that names it' );
+		self::assertSame( 2, $parts[ $other ] ?? null );
 	}
 
 	public function test_the_add_form_is_the_makers_name_with_its_refusal_on_the_field(): void {

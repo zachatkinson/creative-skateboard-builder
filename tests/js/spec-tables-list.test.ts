@@ -19,7 +19,7 @@ const chart: Chart = {
 	url: '/wp-admin/admin.php?page=cbuild&table=42',
 	delete: '/wp-admin/admin.php?page=cbuild&table=42&delete=1',
 	question: 'Delete the chart Independent?',
-	lose: '12 parts take figures from this chart and will lose them.',
+	lose: '12 parts name this chart and will lose its figures.',
 };
 
 function list( json: string ): HTMLElement {

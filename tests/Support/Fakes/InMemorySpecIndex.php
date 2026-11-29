@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
@@ -106,17 +105,5 @@ final class InMemorySpecIndex implements SpecIndex {
 		$found = array_values( array_filter( array_keys( $this->rows ), static fn( int $partId ): bool => $partId > $after ) );
 		sort( $found );
 		return array_slice( $found, 0, $limit );
-	}
-
-	public function partsByTable(): array {
-		$parts = array();
-		foreach ( $this->rows as $partId => $rows ) {
-			foreach ( $rows as $row ) {
-				if ( Origin::Table === $row->origin ) {
-					$parts[ (int) strstr( $row->ref, ':', true ) ][ $partId ] = true;
-				}
-			}
-		}
-		return array_map( 'count', $parts );
 	}
 }

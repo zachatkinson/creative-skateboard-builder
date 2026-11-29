@@ -69,6 +69,7 @@ final class Container {
 			Port\LayerRenditions::class => Adapter\WpLayerRenditions::class,
 			Port\PictureFiles::class    => Adapter\WpPictureFiles::class,
 			Port\ProductMeta::class     => Repository\ProductMetaRepository::class,
+			Port\ChartNames::class      => Repository\ChartNamesRepository::class,
 			Port\PartRanks::class       => Adapter\WooPartRanks::class,
 			Port\SavedBuildStore::class => Repository\SavedBuildRepository::class,
 		);
