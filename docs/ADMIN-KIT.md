@@ -94,6 +94,36 @@ The kit draws a list as a DataViews table with each column, and nothing else: no
 - **A carried column** rides with its row through every edit and posts with it; nothing draws it.
 - **A refusal of the list** is shown under its table. The summary's link moves focus to the list, which the message describes.
 
+## A table of records
+
+What a screen lists and nobody edits in place, such as an import's changes or the Catalogue check's findings, is a `Table` (D-630). The screen prints its own table between `$table->open()` and `Table::close()`, which is the page with no script; the script draws a DataViews table of the same rows in front of it and hides the server's.
+
+```php
+use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
+
+$table = Table::of( 'cbuild-changes', __( 'What would change', 'creative-skateboard-builder' ), array( 'row' => __( 'Row', … ), 'part' => __( 'Part', … ), 'spec' => __( 'Spec', … ) ) )
+    ->numbered( 'row' )
+    ->searched( array( 'part' ), __( 'Search by part', … ) )
+    ->filtered( 'spec', $specs )
+    ->paged( 50 )
+    ->listed( $rows ); // Each row an `id` and a value for each column; listed last.
+
+echo $table->open();
+// The server's own table, and its "And N more." where it cuts the rows.
+echo Table::close();
+```
+
+- `of( id, label, columns )`: the label names the table's region.
+- `listed( rows )`: each row's `id` and a value by column, and the address a linked column goes to. At most 5,000 go to the script (`ROWS_LIMIT`); `beyond()` counts the rest, for `footnote()` to say.
+- `numbered( column )`: whole numbers, sorted as numbers and written as the page's language writes them.
+- `searched( columns, label )`: the search field, matching those columns alone.
+- `filtered( column, choices, shown )`: a filter of the column's values, each shown by its label; `shown` is the values it opens filtered to.
+- `linked( column, link )` draws a column as a link to the row's address under `link`; `opens( column, label )` adds the row action that goes there, such as Fix.
+- `picked( name, submit, column, values, words )`: an action on the rows picked whose column holds one of the values. It asks once, with how many as a label and a number (`words['count']`, one `%s`, so no plural is built in the browser), then posts their ids under `name` by the server's button `submit`, its boxes for them cleared first. With no script, the server's table gives each such row a checkbox of that name.
+- `kept( screen )`: the view kept for each user (below). `paged( rows )`: 5 to 100 a page, 20 unless said. `empty( words )`: what it says where no row is left to show.
+
+In the browser, `mountTables()` (`table-view.ts`) mounts each. Every row is on the page, so the search, filters, sort and pages run in the browser (`filterSortAndPaginate`). The logic is in `table.ts`, tested without React.
+
 ## A table's saved view
 
 `savedView( screen, fallback )` (`views.ts`) keeps a table's view for each user in core's preferences, which core saves to the user's `persisted_preferences` meta on every admin page. `load()` gives the view kept, at its first page, or the fallback; `save( view )` keeps the columns, sort, filters and page size, never the page or a search. Each screen's script depends on `wp-preferences` (`Assets`), and the uninstaller takes the plugin's scopes out.

@@ -7,7 +7,9 @@ import { login } from './support/login';
 /**
  * WooCommerce > Builder, Import and export (milestone 3): the sheet downloaded, a file refused whole, a file shown
  * before anything is written, then confirmed and written in the background. Every form is a plain post, so this runs
- * with scripts off as well. axe-clean in each state.
+ * with scripts off as well. axe-clean in each state. From 1.5.0 the screen is three named steps on the admin kit: the
+ * file's form a card, the changes and the rows that cannot be read DataViews' tables, searched, filtered and paged,
+ * with the shop's specs a download away before an import (D-631).
  */
 
 const TAB = '/wp-admin/admin.php?page=cbuild&tab=import';
@@ -20,16 +22,26 @@ async function submit( page: Page, button: string ) {
 	);
 }
 
-// A file chosen and sent to be checked, matched by SKU.
+// A file chosen and sent to be checked, matched by SKU: a choice of two in the kit's card where scripts run, the server's
+// select with none.
 async function check( page: Page, name: string, text: string ) {
 	await page.getByLabel( /^CSV file/ ).setInputFiles( {
 		name,
 		mimeType: 'text/csv',
 		buffer: Buffer.from( text ),
 	} );
-	await page.getByLabel( 'Match parts by' ).selectOption( 'sku' );
+	if ( scripted ) {
+		await page
+			.getByRole( 'radio', { name: 'SKU, the sku column' } )
+			.check();
+	} else {
+		await page.getByLabel( 'Match parts by' ).selectOption( 'sku' );
+	}
 	await submit( page, 'Check the file' );
 }
+
+// Whether the project runs scripts, set by each test.
+let scripted = false;
 
 // Runs the import's job and waits until the tab says it is done. The shop's own requests start the queue's runner
 // too, so the job may be running in another process already; then this asks again until that one has finished.
@@ -94,6 +106,7 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		// Three imports from end to end, each with its job run through wp-env: 14 seconds here and over a minute on
 		// CI's runner in Firefox, where the usual limit cut it off (10 November 2026).
 		test.slow();
+		scripted = javaScriptEnabled;
 		await login( page );
 		await reset( page, '' );
 
@@ -109,6 +122,23 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		await expect(
 			page.getByRole( 'heading', { name: 'Export', exact: true } )
 		).toBeVisible();
+		// Three named steps, the first the one the import is at.
+		const steps = page.getByRole( 'list', { name: 'Steps of an import' } );
+		await expect( steps.getByRole( 'listitem' ) ).toHaveText( [
+			'Choose the file',
+			'Check what changes',
+			'Import',
+		] );
+		await expect( steps.locator( '[aria-current="step"]' ) ).toHaveText(
+			'Choose the file'
+		);
+		if ( javaScriptEnabled ) {
+			// The kit's card holds the file as the server drew it, and the two ways to match parts.
+			await expect(
+				page.getByRole( 'radio', { name: 'Product ID, the id column' } )
+			).toBeChecked();
+			await expect( page.locator( '#cbuild-key' ) ).toBeHidden();
+		}
 		await clean( 'the import tab' );
 
 		// The export is a file, with a row for the deck.
@@ -181,7 +211,42 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 					name: '3 SKU No product is "no-such-part".',
 				} )
 		).toBeVisible();
+		await expect( steps.locator( '[aria-current="step"]' ) ).toHaveText(
+			'Check what changes'
+		);
+		if ( javaScriptEnabled ) {
+			// The changes are searched by part and filtered by spec, in the browser.
+			await changes
+				.getByRole( 'searchbox', { name: 'Search by part' } )
+				.fill( 'no such deck' );
+			await expect(
+				changes.getByText( 'No change matches.' )
+			).toBeVisible();
+			await changes
+				.getByRole( 'searchbox', { name: 'Search by part' } )
+				.fill( 'Smoke' );
+			await expect(
+				changes.getByRole( 'row', { name: /Smoke test deck/ } )
+			).toHaveCount( 1 );
+		}
 		await clean( 'an import, waiting' );
+
+		// An import has no undo: the shop's specs as they are now are a download away, and the import still waits.
+		const [ backup ] = await Promise.all( [
+			page.waitForEvent( 'download' ),
+			page
+				.getByRole( 'button', {
+					name: 'Download the specs as they are now',
+				} )
+				.click(),
+		] );
+		expect( backup.suggestedFilename() ).toBe( 'part-specs.csv' );
+		expect( readFileSync( await backup.path(), 'utf8' ) ).toMatch(
+			new RegExp( `\\d+,${ SKU },Smoke test deck,` )
+		);
+		await expect(
+			page.getByRole( 'button', { name: 'Import these changes' } )
+		).toBeVisible();
 
 		// Confirmed by keyboard: it runs in the background.
 		await page
@@ -198,6 +263,10 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		const running = page.getByRole( 'link', { name: 'Check again' } );
 		if ( ( await running.count() ) > 0 ) {
 			await expect( page.getByLabel( /^CSV file/ ) ).toHaveCount( 0 );
+			// A bar, named by the sentence that says how far it is.
+			await expect(
+				page.getByRole( 'progressbar', { name: /rows? done\./ } )
+			).toBeVisible();
 			await clean( 'an import, running' );
 		}
 

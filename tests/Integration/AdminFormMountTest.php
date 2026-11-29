@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use DOMDocument;
 use DOMXPath;
@@ -54,6 +55,34 @@ final class AdminFormMountTest extends IntegrationTestCase {
 		self::assertNotFalse( $inputs );
 		self::assertSame( 2, $inputs->length, 'the server\'s controls inside the mount, as they were' );
 		self::assertStringNotContainsString( '</script><b>', $html, 'the help cannot end the script early' );
+	}
+
+	// D-630: a table's mount holds its description beside the server's own table, as a form's does.
+	public function test_a_tables_mount_holds_its_description_and_the_servers_table_as_it_was(): void {
+		$table = Table::of( 'cbuild-changes', 'What would change', array( 'part' => 'Part' ) )
+			->searched( array( 'part' ), 'Search by part' )
+			->listed(
+				array(
+					array(
+						'id'   => '1',
+						'part' => 'Say </script><b>it</b> & "more"',
+					),
+				)
+			);
+		$server = '<table class="widefat"><tr><td>Katie</td></tr></table>';
+		$html   = $table->open() . $server . Table::close();
+
+		$dom = new DOMDocument();
+		self::assertTrue( $dom->loadHTML( '<!doctype html><html><body>' . $html . '</body></html>', LIBXML_NOERROR ) );
+		$xpath   = new DOMXPath( $dom );
+		$scripts = $xpath->query( '//div[@class="cbuild-table"][@data-cbuild-table="cbuild-changes"]/script[@type="application/json"][@class="cbuild-table__description"]' );
+		self::assertNotFalse( $scripts );
+		self::assertSame( 1, $scripts->length, 'the description, as JSON, a child of the mount named by its table' );
+		self::assertSame( $table->toArray(), json_decode( (string) $scripts->item( 0 )?->textContent, true ), 'the whole description, a closing script tag kept as text' );
+		$cells = $xpath->query( '//div[@class="cbuild-table"]/div[@class="cbuild-table__server"]/table//td' );
+		self::assertNotFalse( $cells );
+		self::assertSame( 1, $cells->length, 'the server\'s table inside the mount, as it was' );
+		self::assertStringNotContainsString( '</script><b>', $html, 'no row can end the script early' );
 	}
 
 	// The research's recommendation 13 and finding 4.2: one notice names every refusal and links to each field. Printed

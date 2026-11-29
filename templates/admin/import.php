@@ -18,6 +18,11 @@
  * @var string                                                                             $nonce    The forms' nonce action.
  * @var string                                                                             $file     The file field's name.
  * @var string                                                                             $back     The tab's own address.
+ * @var string                                                                             $step     The step the import is at: choose, check or import.
+ * @var array<string, string>                                                              $steps    Each step's name, by step.
+ * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Form                                   $choose   The file's form, as the admin kit draws it.
+ * @var string                                                                             $part     The id of the file field's own part of the form.
+ * @var array{changes: \CreativeBranding\SkateboardBuilder\Admin\Form\Table, wrong: \CreativeBranding\SkateboardBuilder\Admin\Form\Table} $tables The kit's tables of the changes and of the rows that cannot be read.
  */
 
 declare( strict_types=1 );
@@ -32,6 +37,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php if ( '' !== $notice ) : ?>
 		<div class="notice <?php echo $failed ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>
 	<?php endif; ?>
+	<ol class="cbuild-steps" aria-label="<?php esc_attr_e( 'Steps of an import', 'creative-skateboard-builder' ); ?>">
+		<?php foreach ( $steps as $cbuild_step => $cbuild_name ) : ?>
+			<li<?php echo $cbuild_step === $step ? ' aria-current="step"' : ''; ?>><?php echo esc_html( $cbuild_name ); ?></li>
+		<?php endforeach; ?>
+	</ol>
+	<div class="cbuild-import">
+	<div class="cbuild-import__steps">
 
 	<?php if ( 'waiting' === $status ) : ?>
 		<h2><?php esc_html_e( 'Check the import', 'creative-skateboard-builder' ); ?></h2>
@@ -65,13 +77,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<p class="submit">
 				<?php if ( $counts['changed'] > 0 && $mine ) : ?>
 					<button type="submit" class="button button-primary" name="cbuild_action" value="confirm"><?php esc_html_e( 'Import these changes', 'creative-skateboard-builder' ); ?></button>
+					<?php // An import has no undo: the shop's specs as they are now, before it runs (D-631). ?>
+					<button type="submit" class="button" name="cbuild_action" value="export"><?php esc_html_e( 'Download the specs as they are now', 'creative-skateboard-builder' ); ?></button>
 				<?php endif; ?>
 				<button type="submit" class="button" name="cbuild_action" value="discard"><?php esc_html_e( 'Put the file away', 'creative-skateboard-builder' ); ?></button>
 			</p>
 		</form>
 	<?php elseif ( 'running' === $status ) : ?>
 		<h2><?php esc_html_e( 'The import is running', 'creative-skateboard-builder' ); ?></h2>
-		<p>
+		<progress id="cbuild-progress" max="<?php echo esc_attr( (string) max( 1, $counts['rows'] ) ); ?>" value="<?php echo esc_attr( (string) $counts['done'] ); ?>" aria-labelledby="cbuild-progress-said"></progress>
+		<p id="cbuild-progress-said">
 			<?php
 			/* translators: 1: rows done. 2: rows in the file. */
 			echo esc_html( sprintf( _n( '%1$s of %2$s row done. It runs in the background, so this page can be left.', '%1$s of %2$s rows done. It runs in the background, so this page can be left.', $counts['rows'], 'creative-skateboard-builder' ), number_format_i18n( $counts['done'] ), number_format_i18n( $counts['rows'] ) ) );
@@ -104,6 +119,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<?php if ( array() !== $wrong ) : ?>
 		<h3 id="cbuild-wrong"><?php esc_html_e( 'Rows that cannot be read', 'creative-skateboard-builder' ); ?></h3>
+		<?php echo $tables['wrong']->open(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG. ?>
 		<div class="cbuild-scroll" role="region" aria-labelledby="cbuild-wrong" tabindex="0">
 			<table class="widefat striped">
 				<thead>
@@ -132,10 +148,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 				?>
 			</p>
 		<?php endif; ?>
+		<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Table::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
 	<?php endif; ?>
 
 	<?php if ( array() !== $changes ) : ?>
 		<h3 id="cbuild-changes"><?php esc_html_e( 'What would change', 'creative-skateboard-builder' ); ?></h3>
+		<?php echo $tables['changes']->open(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG. ?>
 		<div class="cbuild-scroll" role="region" aria-labelledby="cbuild-changes" tabindex="0">
 			<table class="widefat striped">
 				<thead>
@@ -168,10 +186,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 				?>
 			</p>
 		<?php endif; ?>
+		<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Table::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
 	<?php endif; ?>
 
-	<?php if ( array() !== $problems ) : ?>
-		<div class="notice notice-error inline" id="cbuild-file-problem">
+	<?php if ( 'running' === $status && array() !== $problems ) : ?>
+		<?php // A file sent while an import runs: there is no file field to say it beside. ?>
+		<div class="notice notice-error inline">
 			<?php foreach ( $problems as $cbuild_problem ) : ?>
 				<p><?php echo esc_html( $cbuild_problem ); ?></p>
 			<?php endforeach; ?>
@@ -183,18 +203,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( $back ); ?>">
 			<?php wp_nonce_field( $nonce ); ?>
 			<input type="hidden" name="cbuild_action" value="read" />
-			<p>
-				<label for="cbuild-file"><?php esc_html_e( 'CSV file, 2 MB and 5,000 rows at most', 'creative-skateboard-builder' ); ?></label><br />
-				<input
-					type="file"
-					id="cbuild-file"
-					name="<?php echo esc_attr( $file ); ?>"
-					accept=".csv,text/csv"
-					<?php if ( array() !== $problems ) : ?>
-						aria-invalid="true" aria-describedby="cbuild-file-problem"
-					<?php endif; ?>
-				/>
-			</p>
+			<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::open( $choose ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attributes escaped and its JSON written with JSON_HEX_TAG. ?>
+			<div id="<?php echo esc_attr( $part ); ?>">
+				<p>
+					<label for="cbuild-file"><?php esc_html_e( 'CSV file, 2 MB and 5,000 rows at most', 'creative-skateboard-builder' ); ?></label><br />
+					<input
+						type="file"
+						id="cbuild-file"
+						name="<?php echo esc_attr( $file ); ?>"
+						accept=".csv,text/csv"
+						<?php if ( array() !== $problems ) : ?>
+							aria-invalid="true" aria-describedby="cbuild-file-problem"
+						<?php endif; ?>
+					/>
+				</p>
+				<?php if ( array() !== $problems ) : ?>
+					<div class="notice notice-error inline" id="cbuild-file-problem">
+						<?php foreach ( $problems as $cbuild_problem ) : ?>
+							<p><?php echo esc_html( $cbuild_problem ); ?></p>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+			</div>
 			<p>
 				<label for="cbuild-key"><?php esc_html_e( 'Match parts by', 'creative-skateboard-builder' ); ?></label><br />
 				<select id="cbuild-key" name="cbuild_key">
@@ -202,15 +232,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<option value="sku"><?php esc_html_e( 'SKU, the sku column', 'creative-skateboard-builder' ); ?></option>
 				</select>
 			</p>
+			<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
 			<?php submit_button( __( 'Check the file', 'creative-skateboard-builder' ), 'primary', 'submit', true ); ?>
 		</form>
 	<?php endif; ?>
+	</div>
 
-	<h2><?php esc_html_e( 'Export', 'creative-skateboard-builder' ); ?></h2>
-	<p><?php esc_html_e( 'A CSV file with a row for every product and variation and what each holds itself. Fill it in with a spreadsheet and import it here.', 'creative-skateboard-builder' ); ?></p>
-	<form method="post" action="<?php echo esc_url( $back ); ?>">
-		<?php wp_nonce_field( $nonce, '_wpnonce', true ); ?>
-		<input type="hidden" name="cbuild_action" value="export" />
-		<?php submit_button( __( 'Download the CSV file', 'creative-skateboard-builder' ), 'secondary', 'submit', true ); ?>
-	</form>
+	<div class="cbuild-import__export card">
+		<h2><?php esc_html_e( 'Export', 'creative-skateboard-builder' ); ?></h2>
+		<p><?php esc_html_e( 'A CSV file with a row for every product and variation and what each holds itself. Fill it in with a spreadsheet and import it here.', 'creative-skateboard-builder' ); ?></p>
+		<form method="post" action="<?php echo esc_url( $back ); ?>">
+			<?php wp_nonce_field( $nonce, '_wpnonce', true ); ?>
+			<input type="hidden" name="cbuild_action" value="export" />
+			<?php submit_button( __( 'Download the CSV file', 'creative-skateboard-builder' ), 'secondary', 'submit', true ); ?>
+		</form>
+	</div>
+	</div>
 </div>

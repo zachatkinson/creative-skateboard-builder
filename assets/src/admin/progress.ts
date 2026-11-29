@@ -1,0 +1,73 @@
+/**
+ * A running import's progress, read again from the page itself every few seconds, so the bar moves without a press of
+ * Check again (D-631). What the server says replaces the bar's value and its sentence; nothing is drawn here. Once the
+ * page has no bar, the import has ended, and the page is loaded again to show how.
+ */
+
+/** How often a running import's progress is read again, in milliseconds. */
+export const EVERY = 5000;
+
+/**
+ * Follows a running import's progress, where the page shows one.
+ *
+ * @param doc    The page.
+ * @param ask    What asks the server for the page, by its address.
+ * @param reload What loads the page again.
+ * @return What stops it.
+ */
+export function follow(
+	doc: Document = document,
+	ask: ( url: string ) => Promise< string > = ( url ) =>
+		window
+			.fetch( url, { credentials: 'same-origin' } )
+			.then( ( answer ) => answer.text() ),
+	reload: () => void = () => window.location.reload()
+): () => void {
+	if ( null === doc.getElementById( 'cbuild-progress' ) ) {
+		return () => {};
+	}
+	let stopped = false;
+	const look = () => {
+		const url = new URL( doc.location.href );
+		// The notice the address asked for, such as "The import has started.", is said once.
+		url.searchParams.delete( 'notice' );
+		ask( url.toString() )
+			.then( ( html ) => {
+				if ( stopped ) {
+					return;
+				}
+				const page = new DOMParser().parseFromString(
+					html,
+					'text/html'
+				);
+				const bar = page.getElementById( 'cbuild-progress' );
+				const said = page.getElementById( 'cbuild-progress-said' );
+				if ( null === bar || null === said ) {
+					stop();
+					reload();
+					return;
+				}
+				const here = doc.getElementById( 'cbuild-progress' );
+				here?.setAttribute( 'max', bar.getAttribute( 'max' ) ?? '1' );
+				here?.setAttribute(
+					'value',
+					bar.getAttribute( 'value' ) ?? '0'
+				);
+				const words = doc.getElementById( 'cbuild-progress-said' );
+				if (
+					null !== words &&
+					words.textContent !== said.textContent
+				) {
+					words.textContent = said.textContent;
+				}
+			} )
+			// A request that fails is asked again at the next turn.
+			.catch( () => {} );
+	};
+	const timer = window.setInterval( look, EVERY );
+	function stop() {
+		stopped = true;
+		window.clearInterval( timer );
+	}
+	return stop;
+}

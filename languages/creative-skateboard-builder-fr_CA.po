@@ -703,49 +703,49 @@ msgstr "Tâches en arrière-plan"
 msgid "The kit's Build tab"
 msgstr "L’onglet Montage de l’ensemble"
 
-#: src/Admin/ImportScreen.php:176
+#: src/Admin/ImportScreen.php:204
 msgid "The import had stopped part way and has been started again from where it was."
 msgstr "L’importation s’était arrêtée en cours de route et a repris là où elle en était."
 
-#: src/Admin/ImportScreen.php:182
+#: src/Admin/ImportScreen.php:210
 msgid "The import stopped: a batch failed four times. The parts before it were written. WooCommerce > Status > Logs has the reason."
 msgstr "L’importation s’est arrêtée : un lot a échoué quatre fois. Les pièces qui le précèdent ont été écrites. La raison se trouve dans WooCommerce > État > Journaux."
 
-#: src/Admin/ImportScreen.php:187
+#: src/Admin/ImportScreen.php:215
 msgid "The file was not read. Nothing has changed."
 msgstr "Le fichier n’a pas été lu. Rien n’a changé."
 
-#: src/Admin/ImportScreen.php:261
+#: src/Admin/ImportScreen.php:424
 msgid "ID"
 msgstr "ID"
 
-#: src/Admin/ImportScreen.php:262
+#: src/Admin/ImportScreen.php:425
 #: templates/admin/order-build.php:47
 #: templates/admin/tickets.php:97
 msgid "SKU"
 msgstr "UGS"
 
-#: src/Admin/ImportScreen.php:263
+#: src/Admin/ImportScreen.php:426
 msgid "Maker's chart"
 msgstr "Tableau du fabricant"
 
-#: src/Admin/ImportScreen.php:264
+#: src/Admin/ImportScreen.php:427
 msgid "Size in the chart"
 msgstr "Taille dans le tableau"
 
-#: src/Admin/ImportScreen.php:278
+#: src/Admin/ImportScreen.php:441
 msgid "Nothing"
 msgstr "Rien"
 
-#: src/Admin/ImportScreen.php:291
+#: src/Admin/ImportScreen.php:454
 msgid "The import has started. It runs in the background, 100 rows at a time."
 msgstr "L’importation a commencé. Elle s’exécute en arrière-plan, 100 lignes à la fois."
 
-#: src/Admin/ImportScreen.php:292
+#: src/Admin/ImportScreen.php:455
 msgid "The import was put away. Nothing was changed."
 msgstr "L’importation a été écartée. Rien n’a été modifié."
 
-#: src/Admin/ImportScreen.php:293
+#: src/Admin/ImportScreen.php:456
 msgid "That import is no longer waiting. Choose the file again."
 msgstr "Cette importation n’est plus en attente. Choisissez le fichier de nouveau."
 
@@ -997,7 +997,7 @@ msgstr "Dessinée à %1$s sur %2$s mm, nez vers le haut. L’image doit faire a
 msgid "Choose an image for %s"
 msgstr "Choisir une image pour %s"
 
-#: src/Admin/ImportScreen.php:265
+#: src/Admin/ImportScreen.php:428
 #: src/Admin/PartSpecsPanel.php:838
 #: templates/admin/part-specs.php:114
 msgid "Layer image"
@@ -3402,9 +3402,10 @@ msgid "What to fix"
 msgstr "Quoi corriger"
 
 #. translators: %s: how many more rows a list has than it shows.
+#: src/Admin/ImportScreen.php:267
 #: templates/admin/check.php:149
-#: templates/admin/import.php:131
-#: templates/admin/import.php:167
+#: templates/admin/import.php:147
+#: templates/admin/import.php:185
 #, php-format
 msgid "And %s more."
 msgid_plural "And %s more."
@@ -3420,16 +3421,16 @@ msgstr "Relire toutes les pièces"
 msgid "The builder keeps an index of each part's specs and updates a part whenever it is saved. Use this when the index was not rebuilt, or stopped part way. It runs in the background, and parts keep what they held until they are reached."
 msgstr "Le configurateur garde un index des caractéristiques de chaque pièce et met une pièce à jour chaque fois qu’elle est enregistrée. Utilisez ceci lorsque l’index n’a pas été reconstruit, ou s’est arrêté en cours de route. La relecture s’exécute en arrière-plan, et les pièces gardent ce qu’elles contenaient jusqu’à ce que leur tour vienne."
 
-#: templates/admin/import.php:37
+#: templates/admin/import.php:49
 msgid "Check the import"
 msgstr "Vérifier l’importation"
 
-#: templates/admin/import.php:38
+#: templates/admin/import.php:50
 msgid "Nothing has been changed yet. This is what the file would do."
 msgstr "Rien n’a encore été modifié. Voici ce que le fichier ferait."
 
 #. translators: %s: a number of parts.
-#: templates/admin/import.php:43
+#: templates/admin/import.php:55
 #, php-format
 msgid "%s part would change."
 msgid_plural "%s parts would change."
@@ -3437,7 +3438,7 @@ msgstr[0] "%s pièce changerait."
 msgstr[1] "%s pièces changeraient."
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:49
+#: templates/admin/import.php:61
 #, php-format
 msgid "%s row is the same as the shop has now."
 msgid_plural "%s rows are the same as the shop has now."
@@ -3445,47 +3446,47 @@ msgstr[0] "%s ligne est identique à ce que le magasin a maintenant."
 msgstr[1] "%s lignes sont identiques à ce que le magasin a maintenant."
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:55
+#: templates/admin/import.php:67
 #, php-format
 msgid "%s row cannot be read, and would be left out."
 msgid_plural "%s rows cannot be read, and would be left out."
 msgstr[0] "%s ligne est illisible, et serait laissée de côté."
 msgstr[1] "%s lignes sont illisibles, et seraient laissées de côté."
 
-#: templates/admin/import.php:60
+#: templates/admin/import.php:72
 msgid "Another person sent this file, and only they can confirm it. You can put it away and choose a file of your own."
 msgstr "Une autre personne a envoyé ce fichier, et elle seule peut le confirmer. Vous pouvez le mettre de côté et choisir votre propre fichier."
 
-#: templates/admin/import.php:67
+#: templates/admin/import.php:79
 msgid "Import these changes"
 msgstr "Importer ces modifications"
 
-#: templates/admin/import.php:69
+#: templates/admin/import.php:83
 msgid "Put the file away"
 msgstr "Mettre le fichier de côté"
 
-#: templates/admin/import.php:73
+#: templates/admin/import.php:87
 msgid "The import is running"
 msgstr "L’importation est en cours"
 
 #. translators: 1: rows done. 2: rows in the file.
-#: templates/admin/import.php:77
+#: templates/admin/import.php:92
 #, php-format
 msgid "%1$s of %2$s row done. It runs in the background, so this page can be left."
 msgid_plural "%1$s of %2$s rows done. It runs in the background, so this page can be left."
 msgstr[0] "%1$s ligne traitée sur %2$s. L’importation s’exécute en arrière-plan, alors vous pouvez quitter cette page."
 msgstr[1] "%1$s lignes traitées sur %2$s. L’importation s’exécute en arrière-plan, alors vous pouvez quitter cette page."
 
-#: templates/admin/import.php:80
+#: templates/admin/import.php:95
 msgid "Check again"
 msgstr "Vérifier de nouveau"
 
-#: templates/admin/import.php:82
+#: templates/admin/import.php:97
 msgid "The last import"
 msgstr "La dernière importation"
 
 #. translators: %s: a number of parts.
-#: templates/admin/import.php:87
+#: templates/admin/import.php:102
 #, php-format
 msgid "%s part was changed."
 msgid_plural "%s parts were changed."
@@ -3493,7 +3494,7 @@ msgstr[0] "%s pièce a été modifiée."
 msgstr[1] "%s pièces ont été modifiées."
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:93
+#: templates/admin/import.php:108
 #, php-format
 msgid "%s row was the same as the shop had."
 msgid_plural "%s rows were the same as the shop had."
@@ -3501,92 +3502,107 @@ msgstr[0] "%s ligne était identique à ce que le magasin avait."
 msgstr[1] "%s lignes étaient identiques à ce que le magasin avait."
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:99
+#: templates/admin/import.php:114
 #, php-format
 msgid "%s row could not be read, and was left out."
 msgid_plural "%s rows could not be read, and were left out."
 msgstr[0] "%s ligne était illisible, et a été laissée de côté."
 msgstr[1] "%s lignes étaient illisibles, et ont été laissées de côté."
 
-#: templates/admin/import.php:106
+#: src/Admin/ImportScreen.php:399
+#: templates/admin/import.php:121
 msgid "Rows that cannot be read"
 msgstr "Lignes illisibles"
 
-#: templates/admin/import.php:111
-#: templates/admin/import.php:143
+#: src/Admin/ImportScreen.php:363
+#: src/Admin/ImportScreen.php:401
+#: templates/admin/import.php:127
+#: templates/admin/import.php:161
 msgid "Row"
 msgstr "Ligne"
 
-#: templates/admin/import.php:112
+#: src/Admin/ImportScreen.php:402
+#: templates/admin/import.php:128
 msgid "Column"
 msgstr "Colonne"
 
-#: templates/admin/import.php:113
+#: src/Admin/ImportScreen.php:403
+#: templates/admin/import.php:129
 msgid "What is wrong"
 msgstr "Le problème"
 
-#: templates/admin/import.php:138
+#: src/Admin/ImportScreen.php:361
+#: templates/admin/import.php:155
 msgid "What would change"
 msgstr "Ce qui changerait"
 
+#: src/Admin/ImportScreen.php:364
 #: templates/account/compare.php:25
-#: templates/admin/import.php:144
+#: templates/admin/import.php:162
 #: templates/admin/order-build.php:46
 #: templates/admin/tickets.php:96
 msgid "Part"
 msgstr "Pièce"
 
+#: src/Admin/ImportScreen.php:365
 #: src/Admin/SettingsPage.php:238
-#: templates/admin/import.php:145
+#: templates/admin/import.php:163
 #: templates/admin/settings-mapping.php:77
 msgid "Spec"
 msgstr "Caractéristique"
 
-#: templates/admin/import.php:146
+#: src/Admin/ImportScreen.php:366
+#: templates/admin/import.php:164
 msgid "Now"
 msgstr "Maintenant"
 
-#: templates/admin/import.php:147
+#: src/Admin/ImportScreen.php:367
+#: templates/admin/import.php:165
 msgid "After"
 msgstr "Après"
 
-#: templates/admin/import.php:181
+#: src/Admin/ImportScreen.php:307
+#: templates/admin/import.php:201
 msgid "Import"
 msgstr "Importation"
 
-#: templates/admin/import.php:182
+#: templates/admin/import.php:202
 msgid "Choose a CSV file with a row for each product or variation, and a column for each spec to set. A column the file leaves out is left as it is, and an empty cell removes the value. The file is checked first and shown here; nothing changes until you confirm."
 msgstr "Choisissez un fichier CSV avec une ligne pour chaque produit ou variation, et une colonne pour chaque caractéristique à définir. Une colonne absente du fichier reste telle quelle, et une cellule vide retire la valeur. Le fichier est d’abord vérifié et affiché ici ; rien ne change tant que vous n’avez pas confirmé."
 
-#: templates/admin/import.php:187
+#: src/Admin/ImportScreen.php:321
+#: templates/admin/import.php:209
 msgid "CSV file, 2 MB and 5,000 rows at most"
 msgstr "Fichier CSV, 2 Mo et 5 000 lignes au plus"
 
-#: templates/admin/import.php:199
+#: src/Admin/ImportScreen.php:322
+#: templates/admin/import.php:229
 msgid "Match parts by"
 msgstr "Associer les pièces par"
 
-#: templates/admin/import.php:201
+#: src/Admin/ImportScreen.php:326
+#: templates/admin/import.php:231
 msgid "Product ID, the id column"
 msgstr "ID du produit, la colonne id"
 
-#: templates/admin/import.php:202
+#: src/Admin/ImportScreen.php:327
+#: templates/admin/import.php:232
 msgid "SKU, the sku column"
 msgstr "UGS, la colonne sku"
 
-#: templates/admin/import.php:205
+#: templates/admin/import.php:236
 msgid "Check the file"
 msgstr "Vérifier le fichier"
 
-#: templates/admin/import.php:209
+#: templates/admin/import.php:242
 msgid "Export"
 msgstr "Exportation"
 
-#: templates/admin/import.php:210
+#: templates/admin/import.php:243
 msgid "A CSV file with a row for every product and variation and what each holds itself. Fill it in with a spreadsheet and import it here."
 msgstr "Un fichier CSV avec une ligne pour chaque produit et chaque variation et les valeurs que chacun contient lui-même. Remplissez-le dans un tableur et importez-le ici."
 
-#: templates/admin/import.php:214
+#: templates/admin/import.php:247
 msgid "Download the CSV file"
 msgstr "Télécharger le fichier CSV"
 
@@ -5999,3 +6015,36 @@ msgstr "Ligne %1$d : %2$s"
 #, php-format
 msgid "Delete the chart %s"
 msgstr "Supprimer le tableau %s"
+
+#: src/Admin/ImportScreen.php:305
+#: src/Admin/ImportScreen.php:334
+msgid "Choose the file"
+msgstr "Choisir le fichier"
+
+#: src/Admin/ImportScreen.php:306
+msgid "Check what changes"
+msgstr "Vérifier ce qui change"
+
+#: src/Admin/ImportScreen.php:335
+msgid "A row for each part and a column for each spec. Start from the export, which has a row for every part."
+msgstr "Une ligne par pièce et une colonne par caractéristique. Partez de l’exportation, qui a une ligne pour chaque pièce."
+
+#: src/Admin/ImportScreen.php:371
+msgid "Search by part"
+msgstr "Chercher par pièce"
+
+#: src/Admin/ImportScreen.php:374
+msgid "No change matches."
+msgstr "Aucune modification ne correspond."
+
+#: src/Admin/ImportScreen.php:409
+msgid "No row matches."
+msgstr "Aucune ligne ne correspond."
+
+#: templates/admin/import.php:40
+msgid "Steps of an import"
+msgstr "Étapes d’une importation"
+
+#: templates/admin/import.php:81
+msgid "Download the specs as they are now"
+msgstr "Télécharger les caractéristiques telles qu’elles sont"
