@@ -20,6 +20,11 @@ const ADMIN = {
 		__dirname,
 		'assets/src/admin/part-specs.ts'
 	),
+	// Part specs on the admin kit (M15, D-621): loaded by admin/part-specs once the panel is opened.
+	'admin/part-specs-form': path.resolve(
+		__dirname,
+		'assets/src/admin/part-specs-form.ts'
+	),
 	'admin/build-tab': path.resolve(
 		__dirname,
 		'assets/src/admin/build-tab.ts'

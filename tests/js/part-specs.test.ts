@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+	REACH,
 	enable,
 	field,
 	groups,
+	kit,
 	layers,
 	named,
 	open,
+	opens,
 	settle,
 	start,
 } from '../../assets/src/admin/part-specs';
@@ -850,5 +853,182 @@ describe( 'the Layer image field', () => {
 			[ { title: '', multiple: false, library: { type: [] } } ],
 		] );
 		expect( opened ).toHaveBeenCalledOnce();
+	} );
+} );
+
+// D-621: the admin kit for the panel is an entry of its own, loaded the first time the panel or a variation is opened.
+describe( 'the admin kit', () => {
+	// A window of its own, whose document is a copy of the page, with frames run at once: each loads the kit once.
+	function host(): Window {
+		const page = document.implementation.createHTMLDocument( '' );
+		page.body.innerHTML = document.body.innerHTML;
+		return {
+			document: page,
+			requestAnimationFrame: ( run: FrameRequestCallback ) => {
+				run( 0 );
+				return 0;
+			},
+		} as unknown as Window;
+	}
+
+	// The scripts a page was given, by their address.
+	function scripts( page: Document = document ): string[] {
+		return Array.from(
+			page.head.querySelectorAll< HTMLScriptElement >( 'script' )
+		).map( ( script ) => script.getAttribute( 'src' ) ?? '' );
+	}
+
+	// The panel as the server draws it with the kit: the address, and a control the kit stands in front of.
+	function drawn( address = 'https://shop.example/kit.js?ver=1' ) {
+		screen();
+		const panel = document.getElementById( 'cbuild_part_specs' );
+		panel?.setAttribute( 'data-cbuild-kit', address );
+		panel?.insertAdjacentHTML(
+			'beforeend',
+			'<div class="cbuild-form"><div class="cbuild-form__server"><input id="cbuild-spec-deck-length"></div></div>'
+		);
+	}
+
+	beforeEach( () => {
+		document.head.innerHTML = '';
+	} );
+
+	it( 'is loaded once however often it is asked for, and says so once it has loaded', async () => {
+		drawn();
+		const win = host();
+		const first = kit( win );
+		const second = kit( win );
+		expect( scripts( win.document ) ).toEqual( [
+			'https://shop.example/kit.js?ver=1',
+		] );
+		win.document.head
+			.querySelector( 'script' )
+			?.dispatchEvent( new Event( 'load' ) );
+		await expect( first ).resolves.toBe( true );
+		await expect( second ).resolves.toBe( true );
+		expect( scripts( win.document ) ).toHaveLength( 1 );
+	} );
+
+	it( "that fails to load says so, and the server's form stays the panel", async () => {
+		drawn();
+		const win = host();
+		const loading = kit( win );
+		win.document.head
+			.querySelector( 'script' )
+			?.dispatchEvent( new Event( 'error' ) );
+		await expect( loading ).resolves.toBe( false );
+	} );
+
+	it( 'is not loaded where the panel carries no address', async () => {
+		screen();
+		const none = host();
+		await expect( kit( none ) ).resolves.toBe( false );
+		drawn( '' );
+		const empty = host();
+		await expect( kit( empty ) ).resolves.toBe( false );
+		expect( [
+			...scripts( none.document ),
+			...scripts( empty.document ),
+		] ).toEqual( [] );
+	} );
+
+	it( "is loaded by a press on the tab, a variation's heading or Expand, and by nothing else", () => {
+		drawn();
+		document
+			.getElementById( 'variable_product_options' )
+			?.insertAdjacentHTML(
+				'beforeend',
+				'<a class="expand_all" href="#">Expand</a>' +
+					variation( 3, true )
+			);
+		for ( const [ selector, loads ] of [
+			[ 'a[href="#general_product_data"]', false ],
+			[ '#row-3 .wc-metabox-content input', false ],
+			[ 'a[href="#cbuild_part_specs"]', true ],
+			[ '#row-3 > h3', true ],
+			[ '.expand_all', true ],
+		] as const ) {
+			const win = host();
+			opens( win );
+			win.document.querySelector< HTMLElement >( selector )?.click();
+			expect( [ selector, scripts( win.document ).length ] ).toEqual( [
+				selector,
+				loads ? 1 : 0,
+			] );
+		}
+	} );
+
+	it( 'is handed a field the address names that it stands in front of, once drawn', async () => {
+		drawn();
+		const seen = clicks();
+		const handed: Element[] = [];
+		document.addEventListener( REACH, ( event ) =>
+			handed.push( event.target as Element )
+		);
+		const { $ } = jQuery();
+		open( document, '#cbuild-spec-deck-length', $, () =>
+			Promise.resolve( true )
+		);
+		expect( seen ).toEqual( [ '#cbuild_part_specs' ] );
+		expect( handed ).toEqual( [] );
+		await vi.waitFor( () => expect( handed ).toHaveLength( 1 ) );
+		expect( handed[ 0 ]?.id ).toBe( 'cbuild-spec-deck-length' );
+	} );
+
+	it( "that did not load leaves the field to the server's control, as before", async () => {
+		drawn();
+		const { $ } = jQuery();
+		const handed: Element[] = [];
+		document.addEventListener( REACH, ( event ) =>
+			handed.push( event.target as Element )
+		);
+		open( document, '#cbuild-spec-deck-length', $, () =>
+			Promise.resolve( false )
+		);
+		await vi.waitFor( () =>
+			expect( focus()?.id ).toBe( 'cbuild-spec-deck-length' )
+		);
+		expect( handed ).toEqual( [] );
+		// A field outside the kit's server form is the server's either way.
+		open( document, '#cbuild-spec-deck-width', $, () =>
+			Promise.resolve( true )
+		);
+		expect( focus()?.id ).toBe( 'cbuild-spec-deck-width' );
+	} );
+
+	it( 'is waited for before focus moves into the panel, past what it hides', async () => {
+		drawn();
+		const panel = document.getElementById( 'cbuild_part_specs' );
+		panel?.insertAdjacentHTML(
+			'afterbegin',
+			'<div hidden><input id="hidden-first"></div>'
+		);
+		const { $ } = jQuery();
+		let loaded: ( done: boolean ) => void = () => undefined;
+		open(
+			document,
+			'#cbuild_part_specs',
+			$,
+			() =>
+				new Promise( ( done ) => {
+					loaded = done;
+				} )
+		);
+		expect( focus()?.id ).not.toBe( 'panel-first' );
+		loaded( true );
+		await vi.waitFor( () => expect( focus()?.id ).toBe( 'panel-first' ) );
+	} );
+
+	it( 'is asked for by the script where the panel carries its address, and not where it does not', () => {
+		drawn();
+		const { $, ready } = jQuery();
+		start( {
+			jQuery: $,
+			document,
+			location: { hash: '#cbuild-spec-deck-length' },
+			addEventListener: () => undefined,
+		} as unknown as Window & { jQuery?: Query } );
+		ready[ 0 ]?.();
+		expect( scripts() ).toEqual( [ 'https://shop.example/kit.js?ver=1' ] );
 	} );
 } );

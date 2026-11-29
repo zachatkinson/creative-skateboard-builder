@@ -867,86 +867,86 @@ msgstr "Arrêté en cours de route"
 msgid "Not rebuilt: it stopped after its failures"
 msgstr "Non reconstruit : arrêté après ses échecs"
 
-#: src/Admin/Labels.php:134
+#: src/Admin/Labels.php:152
 msgctxt "inches, in the label of a field"
 msgid "in"
 msgstr "po"
 
-#: src/Admin/Labels.php:135
+#: src/Admin/Labels.php:153
 msgctxt "millimetres, in the label of a field"
 msgid "mm"
 msgstr "mm"
 
 #. translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm.
-#: src/Admin/Labels.php:138
+#: src/Admin/Labels.php:131
 #, php-format
 msgctxt "the label of a field, with its unit"
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
-#: src/Admin/Labels.php:150
+#: src/Admin/Labels.php:165
 msgid "New school"
 msgstr "New school"
 
-#: src/Admin/Labels.php:151
+#: src/Admin/Labels.php:166
 msgid "Old school"
 msgstr "Old school"
 
-#: src/Admin/Labels.php:152
+#: src/Admin/Labels.php:167
 msgid "Both"
 msgstr "Les deux"
 
-#: src/Admin/Labels.php:153
+#: src/Admin/Labels.php:168
 msgid "Low"
 msgstr "Bas"
 
-#: src/Admin/Labels.php:154
+#: src/Admin/Labels.php:169
 msgid "Mid"
 msgstr "Moyen"
 
-#: src/Admin/Labels.php:155
+#: src/Admin/Labels.php:170
 msgid "High"
 msgstr "Haut"
 
 #. translators: %s: a number of inches.
-#: src/Admin/Labels.php:174
+#: src/Admin/Labels.php:189
 #, php-format
 msgctxt "inches"
 msgid "%s in"
 msgstr "%s po"
 
 #. translators: %s: a number of millimetres.
-#: src/Admin/Labels.php:177
+#: src/Admin/Labels.php:192
 #, php-format
 msgctxt "millimetres"
 msgid "%s mm"
 msgstr "%s mm"
 
-#: src/Admin/Labels.php:180
-#: src/Admin/PartSpecsPanel.php:660
+#: src/Admin/Labels.php:195
+#: src/Admin/PartSpecsPanel.php:891
 #: src/Health/SiteHealth.php:404
 #: src/Order/OrderHooks.php:343
 #: src/Privacy/PrivacyHooks.php:145
 msgid "Yes"
 msgstr "Oui"
 
-#: src/Admin/Labels.php:180
-#: src/Admin/PartSpecsPanel.php:661
+#: src/Admin/Labels.php:195
+#: src/Admin/PartSpecsPanel.php:892
 #: src/Health/SiteHealth.php:404
 #: src/Order/OrderHooks.php:343
 #: src/Privacy/PrivacyHooks.php:145
 msgid "No"
 msgstr "Non"
 
-#: src/Admin/PartSpecsPanel.php:220
+#: src/Admin/PartSpecsPanel.php:262
 #: src/Admin/SettingsPage.php:105
-#: templates/admin/part-specs.php:30
+#: templates/admin/part-specs.php:43
 msgid "Part specs"
 msgstr "Caractéristiques de la pièce"
 
 #. translators: 1: a variation's ID. 2: a sentence saying what was not saved.
-#: src/Admin/PartSpecsPanel.php:469
-#: src/Admin/PartSpecsPanel.php:519
+#: src/Admin/PartSpecsPanel.php:665
+#: src/Admin/PartSpecsPanel.php:749
 #, php-format
 msgid "Variation #%1$d: %2$s"
 msgstr "Variation #%1$d : %2$s"
@@ -980,121 +980,121 @@ msgid "Layer image was not saved: it is too small for the size the picture draws
 msgstr "L’image de calque n’a pas été enregistrée : elle est trop petite pour la taille à laquelle l’illustration dessine cette pièce. Il lui faut au moins %1$s pixels en largeur ou %2$s en longueur."
 
 #. translators: %d: an attachment's ID.
-#: src/Admin/PartSpecsPanel.php:585
+#: src/Admin/PartSpecsPanel.php:815
 #, php-format
 msgid "In use: image #%d, from the parent product."
 msgstr "En usage : image #%d, du produit parent."
 
 #. translators: 1: a part's width in millimetres. 2: its length. 3: a number of pixels. 4: another.
-#: src/Admin/PartSpecsPanel.php:592
+#: src/Admin/PartSpecsPanel.php:822
 #, php-format
 msgid "Drawn %1$s by %2$s mm, nose up. The image needs at least %3$s pixels across or %4$s along."
 msgstr "Dessinée à %1$s sur %2$s mm, nez vers le haut. L’image doit faire au moins %3$s pixels en largeur ou %4$s en longueur."
 
 #. translators: %s: the product's or variation's name.
-#: src/Admin/PartSpecsPanel.php:607
+#: src/Admin/PartSpecsPanel.php:837
 #, php-format
 msgid "Choose an image for %s"
 msgstr "Choisir une image pour %s"
 
 #: src/Admin/ImportScreen.php:265
-#: src/Admin/PartSpecsPanel.php:608
-#: templates/admin/part-specs.php:116
+#: src/Admin/PartSpecsPanel.php:838
+#: templates/admin/part-specs.php:114
 msgid "Layer image"
 msgstr "Image de calque"
 
-#: src/Admin/PartSpecsPanel.php:749
+#: src/Admin/PartSpecsPanel.php:982
 msgid "Sold in sets"
 msgstr "Vendu en jeux"
 
-#: src/Admin/PartSpecsPanel.php:775
+#: src/Admin/PartSpecsPanel.php:1008
 msgid "Leave as it is"
 msgstr "Laisser tel quel"
 
-#: src/Admin/PartSpecsPanel.php:781
+#: src/Admin/PartSpecsPanel.php:1015
 msgid "Maker's chart and size"
 msgstr "Tableau du fabricant et taille"
 
-#: src/Admin/PartSpecsPanel.php:783
+#: src/Admin/PartSpecsPanel.php:1017
 msgid "A truck that names its size in a chart takes that row's figures."
 msgstr "Un truck qui indique sa taille dans un tableau prend les valeurs de cette rangée."
 
 #. translators: 1: a spec's value with its unit, such as 32 in. 2: a product attribute's name, such as Length.
-#: src/Admin/PartSpecsPanel.php:832
+#: src/Admin/PartSpecsPanel.php:1076
 #, php-format
 msgid "In use: %1$s, from the parent product's %2$s attribute."
 msgstr "En usage : %1$s, tiré de l’attribut %2$s du produit parent."
 
 #. translators: 1: a spec's value with its unit, such as 8.25 in. 2: a product attribute's name, such as Width.
-#: src/Admin/PartSpecsPanel.php:835
+#: src/Admin/PartSpecsPanel.php:1079
 #, php-format
 msgid "In use: %1$s, from the %2$s attribute."
 msgstr "En usage : %1$s, tiré de l’attribut %2$s."
 
 #. translators: 1: a spec's value with its unit, such as 8.5 in. 2: a truck maker's name, such as Independent. 3: a size in the maker's chart, such as 149.
-#: src/Admin/PartSpecsPanel.php:841
+#: src/Admin/PartSpecsPanel.php:1085
 #, php-format
 msgid "In use: %1$s, from %2$s's chart, size %3$s."
 msgstr "En usage : %1$s, tiré du tableau du fabricant %2$s, taille %3$s."
 
 #. translators: %s: a spec's value with its unit, such as 8.25 in.
-#: src/Admin/PartSpecsPanel.php:844
+#: src/Admin/PartSpecsPanel.php:1088
 #, php-format
 msgid "In use: %s, from the parent product."
 msgstr "En usage : %s, tiré du produit parent."
 
 #. translators: %s: the size that was chosen.
-#: src/Admin/PartSpecsPanel.php:878
+#: src/Admin/PartSpecsPanel.php:1122
 #, php-format
 msgid "The maker's chart was not saved: the chart has no size %s now. Choose again."
 msgstr "Le tableau du fabricant n’a pas été enregistré : le tableau n’a plus de taille %s. Choisissez de nouveau."
 
-#: src/Admin/PartSpecsPanel.php:879
+#: src/Admin/PartSpecsPanel.php:1123
 msgid "The maker's chart was not saved: that chart is no longer there. Choose again."
 msgstr "Le tableau du fabricant n’a pas été enregistré : ce tableau n’existe plus. Choisissez de nouveau."
 
-#: src/Admin/PartSpecsPanel.php:880
+#: src/Admin/PartSpecsPanel.php:1124
 msgid "The maker's chart was not saved. Choose again."
 msgstr "Le tableau du fabricant n’a pas été enregistré. Choisissez de nouveau."
 
 #. translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in.
-#: src/Admin/PartSpecsPanel.php:887
+#: src/Admin/PartSpecsPanel.php:1131
 #, php-format
 msgid "Narrowest deck and Widest deck were not saved: the narrowest, %1$s, is wider than the widest, %2$s."
 msgstr "Planche la plus étroite et Planche la plus large n’ont pas été enregistrées : la plus étroite, %1$s, est plus large que la plus large, %2$s."
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:889
+#: src/Admin/PartSpecsPanel.php:1133
 #, php-format
 msgid "%1$s was not saved: \"%2$s\" is not a measurement. Type a number, or a fraction such as 8 1/4."
 msgstr "%1$s : la valeur n’a pas été enregistrée. « %2$s » n’est pas une mesure. Saisissez un nombre, ou une fraction comme 8 1/4."
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:891
+#: src/Admin/PartSpecsPanel.php:1135
 #, php-format
 msgid "%1$s was not saved: the fraction in \"%2$s\" divides by zero."
 msgstr "%1$s : la valeur n’a pas été enregistrée. La fraction dans « %2$s » divise par zéro."
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:893
+#: src/Admin/PartSpecsPanel.php:1137
 #, php-format
 msgid "%1$s was not saved: \"%2$s\" is below zero."
 msgstr "%1$s : la valeur n’a pas été enregistrée. « %2$s » est inférieur à zéro."
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:895
+#: src/Admin/PartSpecsPanel.php:1139
 #, php-format
 msgid "%1$s was not saved: \"%2$s\" must be more than zero."
 msgstr "%1$s : la valeur n’a pas été enregistrée. « %2$s » doit être supérieur à zéro."
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:897
+#: src/Admin/PartSpecsPanel.php:1141
 #, php-format
 msgid "%1$s was not saved: \"%2$s\" is too large a number."
 msgstr "%1$s : la valeur n’a pas été enregistrée. « %2$s » est un nombre trop grand."
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:899
+#: src/Admin/PartSpecsPanel.php:1143
 #, php-format
 msgid "%1$s was not saved: \"%2$s\" is not a value it takes."
 msgstr "%1$s : la valeur n’a pas été enregistrée. « %2$s » n’est pas une valeur acceptée."
@@ -3622,19 +3622,20 @@ msgstr "Imprimer la fiche d’assemblage"
 msgid "(opens in a new tab)"
 msgstr "(s’ouvre dans un nouvel onglet)"
 
-#: templates/admin/part-specs.php:34
+#: templates/admin/part-specs.php:47
 msgid "No kit takes this product, so the builder needs nothing of it. To make it a part, put it in a category or brand that a kit's slot takes, or name it in a slot, then save. Its fields appear here."
 msgstr "Aucun ensemble ne prend ce produit, alors le configurateur n’en a besoin de rien. Pour en faire une pièce, placez-le dans une catégorie ou une marque que l’emplacement d’un ensemble prend, ou nommez-le dans un emplacement, puis enregistrez. Ses champs apparaissent alors ici."
 
-#: templates/admin/part-specs.php:36
+#: templates/admin/part-specs.php:49
 msgid "What the builder needs to know of this part to check that it fits. Fill in the group that matches it and leave the rest. A measurement takes a decimal or a fraction: 8.25 or 8 1/4. On a variable product, each variation takes these values unless it has its own."
 msgstr "Ce que le configurateur doit savoir de cette pièce pour vérifier sa compatibilité. Remplissez le groupe qui lui correspond et laissez le reste. Une mesure accepte un nombre décimal ou une fraction : 8,25 ou 8 1/4. Pour un produit variable, chaque variation prend ces valeurs à moins d’avoir les siennes."
 
-#: templates/admin/part-specs.php:38
+#: templates/admin/part-specs.php:51
 msgid "A field left blank takes the parent product's value."
 msgstr "Un champ laissé vide prend la valeur du produit parent."
 
-#: templates/admin/part-specs.php:89
+#: src/Admin/PartSpecsPanel.php:446
+#: templates/admin/part-specs.php:86
 #: templates/admin/spec-table.php:134
 msgid "Not set"
 msgstr "Non défini"
@@ -4487,11 +4488,11 @@ msgid_plural "%1$s, %2$s in stock"
 msgstr[0] "%1$s, %2$s en stock"
 msgstr[1] "%1$s, %2$s en stock"
 
-#: src/Admin/PartSpecsPanel.php:576
+#: src/Admin/PartSpecsPanel.php:806
 msgid "The part's cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the variation takes its parent product's, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr "Le détourage de la pièce sur fond transparent, un PNG, WebP ou AVIF de la médiathèque. Choisissez-en un, ou saisissez l’ID de son fichier joint. Si le champ reste vide, la variation prend celui du produit parent, ou l’illustration affiche sa photo étiquetée. L’image du produit et la galerie restent telles quelles : seule l’illustration du configurateur utilise cette image."
 
-#: src/Admin/PartSpecsPanel.php:577
+#: src/Admin/PartSpecsPanel.php:807
 msgid "The part's cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the picture shows the part's labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr "Le détourage de la pièce sur fond transparent, un PNG, WebP ou AVIF de la médiathèque. Choisissez-en un, ou saisissez l’ID de son fichier joint. Si le champ reste vide, l’illustration affiche la photo étiquetée de la pièce. L’image du produit et la galerie restent telles quelles : seule l’illustration du configurateur utilise cette image."
 
@@ -4573,11 +4574,11 @@ msgstr "Discrète : les pièces apparaissent en fondu, pour chaque client"
 msgid "A shopper whose device asks for less motion always sees fades."
 msgstr "Un client dont l’appareil demande moins d’animation voit toujours des fondus."
 
-#: src/Admin/PartSpecsPanel.php:572
+#: src/Admin/PartSpecsPanel.php:802
 msgid "The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the variation takes its parent product's, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr "La feuille de grip entière, photographiée à plat vue de dessus, un PNG, WebP ou AVIF de la médiathèque. Choisissez-en un, ou saisissez l’ID de son fichier joint. Si le champ reste vide, la variation prend celui du produit parent, ou l’illustration affiche sa photo étiquetée. L’image du produit et la galerie restent telles quelles : seule l’illustration du configurateur utilise cette image."
 
-#: src/Admin/PartSpecsPanel.php:573
+#: src/Admin/PartSpecsPanel.php:803
 msgid "The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the picture shows the part's labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr "La feuille de grip entière, photographiée à plat vue de dessus, un PNG, WebP ou AVIF de la médiathèque. Choisissez-en un, ou saisissez l’ID de son fichier joint. Si le champ reste vide, l’illustration affiche la photo étiquetée de la pièce. L’image du produit et la galerie restent telles quelles : seule l’illustration du configurateur utilise cette image."
 
@@ -4788,15 +4789,15 @@ msgstr "%s : le guide a déjà une ligne pour cette pointure. Donnez à chaque 
 msgid "%s removed. The rows after it moved up."
 msgstr "%s retirée. Les lignes suivantes sont remontées."
 
-#: src/Admin/PartSpecsPanel.php:397
+#: src/Admin/PartSpecsPanel.php:590
 msgid "Not offered in the builder"
 msgstr "Non proposé dans le configurateur"
 
-#: src/Admin/PartSpecsPanel.php:399
+#: src/Admin/PartSpecsPanel.php:592
 msgid "Ticked, no kit offers this product's variations, whatever their own box says. It stays in the shop."
 msgstr "Cochée, aucun ensemble ne propose les variations de ce produit, quelle que soit leur propre case. Le produit reste en boutique."
 
-#: src/Admin/PartSpecsPanel.php:400
+#: src/Admin/PartSpecsPanel.php:593
 msgid "Ticked, no kit offers this part. It stays in the shop, and the Catalogue check lists it."
 msgstr "Cochée, aucun ensemble ne propose cette pièce. Elle reste en boutique, et la vérification du catalogue la liste."
 
@@ -5231,19 +5232,20 @@ msgctxt "a rating and its count of reviews"
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
-#: src/Admin/PartSpecsPanel.php:352
+#: src/Admin/PartSpecsPanel.php:545
 msgid "Rank in its slot"
 msgstr "Rang dans son emplacement"
 
-#: src/Admin/PartSpecsPanel.php:354
+#: src/Admin/PartSpecsPanel.php:497
+#: src/Admin/PartSpecsPanel.php:547
 msgid "A whole number, higher being better. Left empty, the variation takes its product's rank."
 msgstr "Un nombre entier, et plus il est élevé, mieux c’est. Laissé vide, la variation prend le rang de son produit."
 
-#: src/Admin/PartSpecsPanel.php:355
+#: src/Admin/PartSpecsPanel.php:548
 msgid "A whole number, higher being better. When the builder offers a better part, it offers the next rank up, and where no part in the slot has a rank, the next price up. Leave it empty for none."
 msgstr "Un nombre entier, et plus il est élevé, mieux c’est. Quand le configurateur propose une meilleure pièce, il propose le rang suivant, et là où aucune pièce de l’emplacement n’a de rang, le prix suivant. Laissez-le vide pour n’en donner aucun."
 
-#: templates/admin/part-specs.php:146
+#: templates/admin/part-specs.php:163
 msgid "Rank"
 msgstr "Rang"
 
@@ -5475,13 +5477,13 @@ msgstr "Tailles à l’échelle, avec des tailles courantes là où une pièce n
 msgid "Kick angle"
 msgstr "Angle du relevé"
 
-#: src/Admin/Labels.php:129
+#: src/Admin/Labels.php:146
 msgctxt "degrees, in the label of a field"
 msgid "°"
 msgstr "°"
 
 #. translators: %s: a number of degrees.
-#: src/Admin/Labels.php:184
+#: src/Admin/Labels.php:199
 #, php-format
 msgctxt "degrees"
 msgid "%s°"
@@ -5875,3 +5877,17 @@ msgstr "Le grip couvre la planche"
 #, php-format
 msgid "\"%s\""
 msgstr "« %s »"
+
+#. translators: 1: a truck maker's chart, such as Independent. 2: a size in it, such as 149.
+#: src/Admin/PartSpecsPanel.php:453
+#, php-format
+msgid "%1$s, size %2$s"
+msgstr "%1$s, taille %2$s"
+
+#: src/Admin/PartSpecsPanel.php:498
+msgid "A whole number, higher being better. A better part is the next rank up, or the next price up where no part has a rank."
+msgstr "Un nombre entier, plus élevé étant meilleur. Une meilleure pièce a le rang suivant, ou le prix suivant si aucune pièce n’a de rang."
+
+#: src/Admin/PartSpecsPanel.php:509
+msgid "In the builder"
+msgstr "Dans le configurateur"

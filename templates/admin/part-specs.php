@@ -9,6 +9,8 @@
  * @var array{id: string, name: string, value: string, open: bool, note: string, src: string, box: array{int, int}|null, caption: string, choose: string, title: string, types: list<string>}|null $layer The Layer image field (from 0.7.0). None where the panel has no groups.
  * @var array{id: string, name: string, checked: bool, label: string, note: string}|null $offer "Not offered in the builder" (from 1.2.0). None where the panel has no groups and it is not ticked.
  * @var array{id: string, name: string, value: string, open: bool, label: string, note: string}|null $rank The part's rank in its slot (from 1.3.0), a group open where the part has one. None where the panel has no groups and the part has no rank.
+ * @var string $script The address of the admin kit's script for the panel, which the screen's script loads once the panel is opened (from 1.5.0, D-621); '' for a variation, or a build without it.
+ * @var array{specs: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null, builder: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null} $kit The admin kit's two forms (from 1.5.0, D-621): the specs' groups, and "In the builder", which DataForm stands in front of. Each mount holds the server's own controls, which are the page with no script. None where the panel draws none of a form's fields.
  */
 
 declare( strict_types=1 );
@@ -18,9 +20,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $cbuild_row = $whole ? 'form-field' : 'form-row form-row-full';
+// The admin kit's mounts (D-621), which escape the forms' descriptions and their summaries.
+$cbuild_open  = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\Form\Form $form ): void {
+	if ( null !== $form ) {
+		echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::open( $form ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Mount escapes the form's description and its summary.
+	}
+};
+$cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\Form\Form $form ): void {
+	if ( null !== $form ) {
+		echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Two closing tags.
+	}
+};
 ?>
 <?php if ( $whole ) : ?>
-<div id="cbuild_part_specs" class="panel woocommerce_options_panel hidden">
+<div id="cbuild_part_specs" class="panel woocommerce_options_panel hidden"<?php echo '' === $script ? '' : ' data-cbuild-kit="' . esc_url( $script ) . '"'; ?>>
 	<div class="options_group">
 <?php endif; ?>
 <?php if ( $whole ) : ?>
@@ -38,23 +51,7 @@ $cbuild_row = $whole ? 'form-field' : 'form-row form-row-full';
 			<?php esc_html_e( 'A field left blank takes the parent product\'s value.', 'creative-skateboard-builder' ); ?>
 		<?php endif; ?>
 	</p>
-	<?php if ( null !== $offer ) : ?>
-		<?php // A box not ticked sends nothing, so it adds no field to a page of variations (issue #23). ?>
-		<?php // The label first, as woocommerce_wp_checkbox() writes it: the panel floats both, and a label after the box lay over it (M12's walkthrough). ?>
-		<p class="<?php echo esc_attr( $cbuild_row ); ?> cbuild-not-offered">
-			<label for="<?php echo esc_attr( $offer['id'] ); ?>"><?php echo esc_html( $offer['label'] ); ?></label>
-			<input
-				type="checkbox"
-				class="checkbox"
-				id="<?php echo esc_attr( $offer['id'] ); ?>"
-				name="<?php echo esc_attr( $offer['name'] ); ?>"
-				value="1"
-				<?php checked( $offer['checked'] ); ?>
-				aria-describedby="<?php echo esc_attr( $offer['id'] . '-note' ); ?>"
-			/>
-			<span class="description" id="<?php echo esc_attr( $offer['id'] . '-note' ); ?>"><?php echo esc_html( $offer['note'] ); ?></span>
-		</p>
-	<?php endif; ?>
+	<?php $cbuild_open( $kit['specs'] ); ?>
 	<?php // A closed group holds nothing, so its fields are disabled and add nothing to the product's form; the screen's script enables them when the group opens (issue #23). ?>
 	<?php foreach ( $groups as $cbuild_group ) : ?>
 		<details<?php echo $cbuild_group['open'] ? ' open' : ''; ?>>
@@ -107,6 +104,7 @@ $cbuild_row = $whole ? 'form-field' : 'form-row form-row-full';
 			<?php endforeach; ?>
 		</details>
 	<?php endforeach; ?>
+	<?php $cbuild_close( $kit['specs'] ); ?>
 	<?php if ( null !== $layer ) : ?>
 		<?php // The button opens WordPress's media modal; without the script the field takes an attachment's ID, and the button stays hidden. ?>
 		<?php $cbuild_captioned = ( null !== $layer['box'] || '' !== $layer['src'] ) && '' !== $layer['caption']; ?>
@@ -140,6 +138,25 @@ $cbuild_row = $whole ? 'form-field' : 'form-row form-row-full';
 			<?php endif; ?>
 		</details>
 	<?php endif; ?>
+	<?php // In the builder, last (D-621): Not offered and the rank. ?>
+	<?php $cbuild_open( $kit['builder'] ); ?>
+	<?php if ( null !== $offer ) : ?>
+		<?php // A box not ticked sends nothing, so it adds no field to a page of variations (issue #23). ?>
+		<?php // The label first, as woocommerce_wp_checkbox() writes it: the panel floats both, and a label after the box lay over it (M12's walkthrough). ?>
+		<p class="<?php echo esc_attr( $cbuild_row ); ?> cbuild-not-offered">
+			<label for="<?php echo esc_attr( $offer['id'] ); ?>"><?php echo esc_html( $offer['label'] ); ?></label>
+			<input
+				type="checkbox"
+				class="checkbox"
+				id="<?php echo esc_attr( $offer['id'] ); ?>"
+				name="<?php echo esc_attr( $offer['name'] ); ?>"
+				value="1"
+				<?php checked( $offer['checked'] ); ?>
+				aria-describedby="<?php echo esc_attr( $offer['id'] . '-note' ); ?>"
+			/>
+			<span class="description" id="<?php echo esc_attr( $offer['id'] . '-note' ); ?>"><?php echo esc_html( $offer['note'] ); ?></span>
+		</p>
+	<?php endif; ?>
 	<?php if ( null !== $rank ) : ?>
 		<?php // The shop's rank for smart swaps' "better" (#135, D-395): a whole number, higher being better. Closed, its field is disabled, as every group's (issue #23). ?>
 		<details class="cbuild-rank"<?php echo $rank['open'] ? ' open' : ''; ?>>
@@ -164,6 +181,7 @@ $cbuild_row = $whole ? 'form-field' : 'form-row form-row-full';
 			</p>
 		</details>
 	<?php endif; ?>
+	<?php $cbuild_close( $kit['builder'] ); ?>
 <?php if ( $whole ) : ?>
 </div>
 	</div>

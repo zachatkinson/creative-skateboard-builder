@@ -42,12 +42,13 @@ export function watch(
 		}
 	};
 	const observer = new MutationObserver( look );
-	// A row opens by a class (WooCommerce's meta-boxes.js:104), so classes are watched too.
+	// A row opens by a class (WooCommerce's meta-boxes.js:104), and Expand shows every row by its style (:172), so
+	// both are watched too.
 	observer.observe( panel, {
 		childList: true,
 		subtree: true,
 		attributes: true,
-		attributeFilter: [ 'class' ],
+		attributeFilter: [ 'class', 'style' ],
 	} );
 	look();
 	return () => {

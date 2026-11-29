@@ -219,6 +219,10 @@ No setting is added or moved: each is kept where the sections above say. From 1.
 
 Saved by the product's Update, as before, and the page warns before it is left with a change. With no script, the tab is the form the sections above describe, and Update saves it as it stands.
 
+### The Part specs panel on the admin kit (1.5.0)
+
+From 1.5.0 a product's Part specs tab, and each variation's Part specs fields, are drawn on the admin kit (D-621), with the same keys as before. A part a kit's slot takes shows only that slot's groups, each a card; a part no slot takes yet shows every group, shut where it holds nothing. A measure is typed as before, with its unit after the field. A value the part takes from a maker's chart, where the chart comes before its own fields in **Which source wins**, is shown in its field, which can't be typed in, with where it comes from beneath; a value from further down the order, or a variation's from its product, is shown inside the empty field. **Not offered in the builder** and **Rank in its slot** come last, in a card of their own, "In the builder", shut unless one is set. The Layer image keeps its button and preview, between them. What a save refuses is still named in WooCommerce's notice, and is shown on its field the next time the panel is drawn for who sent it. The kit is loaded the first time the tab or a variation is opened; with no script the server's form is the panel, as before, with Not offered beside the rank.
+
 ## Options beside the settings
 
 The plugin keeps seven options of its own, which no screen edits: `cbuild_db_version`, `cbuild_migrations`, `cbuild_migration_lock` and, from 0.3.0, `cbuild_reindex_state`, `cbuild_reindex_owed`, `cbuild_import_state` and `cbuild_import_rows`. [HOOKS.md](HOOKS.md) says what each holds, and [PRIVACY.md](PRIVACY.md) lists everything stored.

@@ -86,6 +86,7 @@ final class UninstallTest extends IntegrationTestCase {
 		set_transient( Options::TRANSIENT_PREFIX . 'wheel_face_' . md5( '1' ), array( 'refused' => 'not_square' ), 30 * DAY_IN_SECONDS );
 		// A section of a kit's Build tab that was not saved, kept for the user who typed it (D-108).
 		set_transient( Options::TRANSIENT_PREFIX . 'kit_draft_12_1', array( 'refused' => array() ), HOUR_IN_SECONDS );
+		set_transient( Options::TRANSIENT_PREFIX . 'part_refused_12_1', array( 'deck_width' => 'x' ), HOUR_IN_SECONDS );
 		set_transient( Options::RENDITIONS_FAILED, 1, 30 * DAY_IN_SECONDS );
 		set_site_transient( Options::UPDATE_MANIFEST, array( 'data' => null ), HOUR_IN_SECONDS );
 		wp_cache_set( 'fit:1', array( 1 ), Options::CACHE_GROUP );

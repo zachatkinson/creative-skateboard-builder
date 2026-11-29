@@ -18,6 +18,12 @@
  * It also keeps the product's form small (issue #23). A group of fields that is closed is drawn with its fields
  * disabled, so a part with no specs sends none: 21 fields in each of 15 variations took a product's form past PHP's
  * max_input_vars on a host that leaves it at 1,000. A group's fields are enabled when it opens and stay so.
+ *
+ * From 1.5.0 it loads the admin kit's entry for the panel (part-specs-form.ts) the first time the tab or a variation
+ * is opened, so a product screen that never opens them loads none of DataForm (D-621). The tab's panel carries its
+ * address.
+ * Once it is loaded, an address that names a field the kit stands in front of is handed to the kit, which moves to
+ * DataForm's own control for it; without it, the server's controls are the panel, as before.
  */
 
 /**
@@ -47,6 +53,88 @@ const VARIATIONS = 'variable_product_options';
 const CONTROLS = 'summary, input:not([type="hidden"]), select, textarea';
 
 const FIELDS = '.cbuild-part-specs';
+
+/** What opens the panel: its tab, a variation's heading, or the variations' Expand. */
+const OPENS = `a[href="#${ PANEL }"], #${ VARIATIONS } .wc-metabox > h3, #${ VARIATIONS } .expand_all`;
+
+/** The event that hands a server's control the address names to the kit (part-specs-form.ts). */
+export const REACH = 'cbuild-reach';
+
+/** Each window's load of the kit: one, however often it is asked for. */
+const loads = new WeakMap< Window, Promise< boolean > >();
+
+/**
+ * Loads the admin kit's entry for the panel, once, and says whether it loaded. A page whose server gave no address,
+ * as a checkout never built, has none, and the server's controls are the panel.
+ *
+ * @param win The window.
+ */
+export function kit( win: Window ): Promise< boolean > {
+	const address =
+		win.document.getElementById( PANEL )?.dataset.cbuildKit ?? '';
+	if ( '' === address ) {
+		return Promise.resolve( false );
+	}
+	let loading = loads.get( win );
+	if ( undefined === loading ) {
+		loading = new Promise< boolean >( ( done ) => {
+			const script = win.document.createElement( 'script' );
+			script.src = address;
+			script.addEventListener( 'load', () => done( true ) );
+			script.addEventListener( 'error', () => done( false ) );
+			win.document.head.append( script );
+		} );
+		loads.set( win, loading );
+	}
+	return loading;
+}
+
+/**
+ * Loads the kit the first time something that opens the panel is pressed, on its way down, before WooCommerce opens it.
+ *
+ * @param win The window.
+ */
+export function opens( win: Window ): void {
+	win.document.addEventListener(
+		'click',
+		( event ) => {
+			if (
+				event.target instanceof Element &&
+				event.target.closest( OPENS )
+			) {
+				void kit( win );
+			}
+		},
+		true
+	);
+}
+
+/**
+ * Waits for the kit, where there is one to wait for, and then for two frames, as React draws DataForm after the
+ * mount: what is shown is then the kit's.
+ *
+ * @param win  The window.
+ * @param load What loads the kit, or nothing.
+ */
+function drawn(
+	win: Window | null,
+	load: ( () => Promise< boolean > ) | undefined
+): Promise< boolean > {
+	if ( ! load ) {
+		return Promise.resolve( false );
+	}
+	return load().then(
+		( loaded ) =>
+			new Promise< boolean >( ( done ) => {
+				const frame = win?.requestAnimationFrame?.bind( win );
+				if ( ! loaded || ! frame ) {
+					done( loaded );
+					return;
+				}
+				frame( () => frame( () => done( true ) ) );
+			} )
+	);
+}
 
 /**
  * Enables a group's fields, so the form sends them.
@@ -109,20 +197,54 @@ export function field( hash: string ): string | null {
 }
 
 /**
+ * Opens a field of the server's form and moves to it: its group opened, and its fields enabled before focus moves to
+ * one, since a closed group's are disabled (issue #23).
+ *
+ * @param doc The product screen.
+ * @param own The field.
+ */
+function reachServer( doc: Document, own: HTMLElement ): void {
+	const group = own.closest( 'details' );
+	if ( group ) {
+		group.open = true;
+		enable( group );
+	}
+	own.scrollIntoView( { block: 'center' } );
+	own.focus( { preventScroll: true } );
+	settle( doc.defaultView, own );
+}
+
+/**
  * Opens what the address names.
  *
  * @param doc  The product screen.
  * @param hash The address's fragment, with its #.
  * @param $    jQuery.
+ * @param load What loads the admin kit, where the page has it: what is shown waits for it.
  */
-export function open( doc: Document, hash: string, $: Query ): void {
-	// Scrolled to, and focus moved to its first control, so a keyboard or a screen reader lands where the eye does.
-	const show = ( element: Element | null ) => {
+export function open(
+	doc: Document,
+	hash: string,
+	$: Query,
+	load?: () => Promise< boolean >
+): void {
+	// Scrolled to, and focus moved to its first control that is shown, so a keyboard or a screen reader lands where
+	// the eye does. The kit hides the server's controls it stands in front of.
+	const now = ( element: Element | null ) => {
 		element?.scrollIntoView( { block: 'start' } );
 		const control =
-			element?.querySelector< HTMLElement >( CONTROLS ) ?? null;
+			Array.from(
+				element?.querySelectorAll< HTMLElement >( CONTROLS ) ?? []
+			).find( ( one ) => null === one.closest( '[hidden]' ) ) ?? null;
 		control?.focus( { preventScroll: true } );
 		settle( doc.defaultView, control );
+	};
+	const show = ( element: Element | null ) => {
+		if ( load ) {
+			void drawn( doc.defaultView, load ).then( () => now( element ) );
+		} else {
+			now( element );
+		}
 	};
 	const tab = ( id: string ) =>
 		doc
@@ -131,17 +253,24 @@ export function open( doc: Document, hash: string, $: Query ): void {
 
 	// The field's ID is the address without its #, where the address names a field.
 	const own = field( hash ) && doc.getElementById( hash.slice( 1 ) );
+	if ( own && load && own.closest( '.cbuild-form__server' ) ) {
+		// A field the kit stands in front of: the kit moves to its own control for it, once drawn. Where the kit
+		// did not load, the server's control is the field, as before.
+		tab( PANEL );
+		void drawn( doc.defaultView, load ).then( ( loaded ) => {
+			if ( loaded ) {
+				own.dispatchEvent(
+					new CustomEvent( REACH, { bubbles: true } )
+				);
+			} else {
+				reachServer( doc, own );
+			}
+		} );
+		return;
+	}
 	if ( own ) {
 		tab( PANEL );
-		const group = own.closest( 'details' );
-		if ( group ) {
-			// Open, and its fields enabled before focus moves to one: a closed group's are disabled (issue #23).
-			group.open = true;
-			enable( group );
-		}
-		own.scrollIntoView( { block: 'center' } );
-		own.focus( { preventScroll: true } );
-		settle( doc.defaultView, own );
+		reachServer( doc, own );
 		return;
 	}
 	const part = named( hash );
@@ -195,11 +324,15 @@ export function start(
 ): void {
 	groups( win.document );
 	layers( win.document, win.wp?.media );
+	opens( win );
 	const $ = win.jQuery;
 	if ( ! $ ) {
 		return;
 	}
-	const now = () => open( win.document, win.location.hash, $ );
+	const load = win.document.getElementById( PANEL )?.dataset.cbuildKit
+		? () => kit( win )
+		: undefined;
+	const now = () => open( win.document, win.location.hash, $, load );
 	$( now );
 	win.addEventListener( 'hashchange', now );
 }

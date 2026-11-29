@@ -123,19 +123,34 @@ final class Labels {
 	 * @param SpecKey $key The spec.
 	 */
 	public static function field( SpecKey $key ): string {
-		$unit = $key->unit();
-		if ( SpecKey::KickAngle === $key ) {
-			// A count of whole degrees (D-472), whose unit is named as a measure's is (the M14 walkthrough's #8, D-533).
-			$short = _x( '°', 'degrees, in the label of a field', 'creative-skateboard-builder' );
-		} elseif ( null === $unit ) {
+		$short = self::short( $key );
+		if ( null === $short ) {
 			return self::spec( $key );
-		} else {
-			$short = Unit::Inch === $unit
-				? _x( 'in', 'inches, in the label of a field', 'creative-skateboard-builder' )
-				: _x( 'mm', 'millimetres, in the label of a field', 'creative-skateboard-builder' );
 		}
 		/* translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm. */
 		return sprintf( _x( '%1$s (%2$s)', 'the label of a field, with its unit', 'creative-skateboard-builder' ), self::spec( $key ), $short );
+	}
+
+	/**
+	 * A spec's unit, short, as a field's label names it and the admin kit draws it after the field (D-621); null for a
+	 * spec with none.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param SpecKey $key The spec.
+	 */
+	public static function short( SpecKey $key ): ?string {
+		$unit = $key->unit();
+		if ( SpecKey::KickAngle === $key ) {
+			// A count of whole degrees (D-472), whose unit is named as a measure's is (the M14 walkthrough's #8, D-533).
+			return _x( '°', 'degrees, in the label of a field', 'creative-skateboard-builder' );
+		}
+		if ( null === $unit ) {
+			return null;
+		}
+		return Unit::Inch === $unit
+			? _x( 'in', 'inches, in the label of a field', 'creative-skateboard-builder' )
+			: _x( 'mm', 'millimetres, in the label of a field', 'creative-skateboard-builder' );
 	}
 
 	/**

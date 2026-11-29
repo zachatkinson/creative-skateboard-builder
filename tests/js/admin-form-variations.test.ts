@@ -102,6 +102,27 @@ describe( 'watching a panel for kits that are ready', () => {
 		expect( given ).toEqual( [ 'a' ] );
 	} );
 
+	// D-621: WooCommerce's Expand shows every row by its style, and leaves its class (meta-boxes.js:172).
+	it( 'mounts a kit once a style shows it, as Expand does', async () => {
+		const row = panel.querySelector< HTMLElement >(
+			'.woocommerce_variation'
+		)!;
+		row.style.display = 'none';
+		const stop = watch(
+			panel,
+			mountOne,
+			( one ) =>
+				'none' !==
+				( one.closest< HTMLElement >( '.woocommerce_variation' )?.style
+					.display ?? '' )
+		);
+		expect( mounted ).toEqual( [] );
+		row.style.display = 'block';
+		await settled();
+		expect( mounted ).toEqual( [ 'a' ] );
+		stop();
+	} );
+
 	it( 'gives back a kit it loses, mounted or not, and mounts none twice', async () => {
 		panel.insertAdjacentHTML(
 			'beforeend',

@@ -201,4 +201,31 @@ final class AdminFormMountTest extends IntegrationTestCase {
 		self::assertArrayNotHasKey( 'cbuild-admin-no-such-screen', wp_scripts()->registered );
 		self::assertArrayNotHasKey( Assets::STYLE, wp_styles()->registered );
 	}
+
+	// D-621: Part specs' kit is loaded by the product screen's script once its panel is opened, not with the page.
+	public function test_a_screen_loaded_later_gives_its_needs_to_the_script_that_loads_it_and_its_address(): void {
+		wp_deregister_style( Assets::STYLE );
+		self::assertFalse( Assets::later( 'part-specs-form', CBUILD_PATH, CBUILD_URL, 'cbuild-no-such-loader' ), 'no script to load it' );
+		self::assertArrayNotHasKey( Assets::STYLE, wp_styles()->registered );
+
+		wp_register_script( 'cbuild-loader', 'https://example.com/loader.js', array( 'jquery' ), '1', true );
+		try {
+			self::assertFalse( Assets::later( 'no-such-screen', CBUILD_PATH, CBUILD_URL, 'cbuild-loader' ) );
+			self::assertTrue( Assets::later( 'part-specs-form', CBUILD_PATH, CBUILD_URL, 'cbuild-loader' ) );
+			$built = require CBUILD_PATH . 'build/admin/part-specs-form.asset.php';
+			$deps  = wp_scripts()->registered['cbuild-loader']->deps;
+			self::assertSame( 'jquery', $deps[0], 'its own first' );
+			foreach ( array_merge( $built['dependencies'], array( 'wp-i18n' ) ) as $handle ) {
+				self::assertContains( $handle, $deps, 'before it, so they are there when it loads the screen: ' . $handle );
+			}
+			self::assertSame( array_values( array_unique( $deps ) ), $deps, 'each once' );
+			self::assertArrayNotHasKey( 'cbuild-admin-part-specs-form', wp_scripts()->registered, 'the screen\'s own script is not on the page' );
+			self::assertSame( CBUILD_URL . 'build/admin/kit.css', wp_styles()->registered[ Assets::STYLE ]->src );
+
+			self::assertSame( CBUILD_URL . 'build/admin/part-specs-form.js?ver=' . $built['version'], Assets::address( 'part-specs-form', CBUILD_PATH, CBUILD_URL ) );
+			self::assertNull( Assets::address( 'no-such-screen', CBUILD_PATH, CBUILD_URL ) );
+		} finally {
+			wp_deregister_script( 'cbuild-loader' );
+		}
+	}
 }

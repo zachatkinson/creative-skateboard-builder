@@ -41,13 +41,15 @@ Where the server refused anything, `Mount::open()` prints one summary first: an 
 
 On the screen's own `admin_enqueue_scripts`, `Assets::enqueue( '<screen>', CBUILD_PATH, CBUILD_URL, $also )` loads `build/admin/<screen>.js` with the dependencies the build wrote, and the kit's shared stylesheet with its right-to-left copy. Before the script it gives WordPress's `default` domain core's translations of the bundled DataViews' words, from the file core keeps for `wp-media-utils` (D-582): DataViews asks for its words there, and the kit has none of its own in the browser. `$also` names handles of the page's own the script must come after, such as the product screen's `wc-admin-product-meta-boxes` (D-609).
 
+A screen whose kit loads only once a part of the page is opened, as Part specs on the product page does (D-621), calls `Assets::later( '<screen>', CBUILD_PATH, CBUILD_URL, '<handle>' )` with the handle of its own script, registered first: the kit's stylesheet loads, the screen's dependencies and `wp-i18n` become that script's, and core's words come before it. `Assets::address( '<screen>', CBUILD_PATH, CBUILD_URL )` is the entry's address with its version, which the page carries for the script to add when it is needed.
+
 - **Field:**
   - `of( id, name, label, type )` takes DataForm's types;
   - `help()` is at most 140 characters;
   - `control()` names one of DataForm's controls;
   - `choices()`, `rules()`, `placeholder()`;
   - `suffix()`, a unit or a word drawn after the control (DataForm's configured control, `{ control, suffix }`);
-  - `readOnly( source )` for a value set elsewhere, with where: drawn as its control turned off, with the source as its description, since DataForm's own `readOnly` draws the value alone with no description in the regular layout;
+  - `readOnly( source )` for a value set elsewhere, with where: drawn as its control turned off, with the source as its description, since DataForm's own `readOnly` draws the value alone with no description in the regular layout. Its text and unit are #757575, 4.6:1 on white, where DataForm greys them to 3.3:1 (D-621);
   - `visibleWhen( field, values )` shows a field only while another holds one of the values;
   - `drawn( id, label, controlId )`: a part of the server's form shown in its card as the server drew it, with the listeners and state its own scripts gave it, for what DataForm can't draw yet, such as a list WooCommerce's own searches fill (D-609). Its controls post as they always did, and the kit writes nothing for it;
   - `says( id, label, words )`: a read-only field that only says something, for a closed card's summary.
@@ -70,7 +72,7 @@ A part the server drew (`Field::drawn()`) is moved into its card as the kit moun
 
 A list announces its change from the server's own control for it, which still dispatches while turned off: WooCommerce's settings bind their listener to each input the page loaded with, so an input the kit adds is never heard, and the Save button would stay off.
 
-`watchVariations( within, ready )` takes a test of whether a kit is to be mounted yet: the product page's Part specs mount a variation's kits once its row is opened, not when WooCommerce loads it, and keep them mounted until the row is emptied.
+`watchVariations( within, ready )` takes a test of whether a kit is to be mounted yet: the product page's Part specs mount a variation's kits once its row is opened, by its heading's class or by Expand's style, not when WooCommerce loads it, and keep them mounted until the row is emptied. The watcher hears both.
 
 A page whose links name the server's controls by their ids (`Field::at()`), as the Catalogue check's do, moves to DataForm's control for the same field with `reach( control )` (`reach.ts`): it finds the control by the field's label, opens a shut card or a folded `details` that holds it, waits a few frames for a card's fields to be drawn, and moves focus there.
 

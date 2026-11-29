@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -209,7 +210,9 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$script = wp_scripts()->registered['cbuild-part-specs'];
 		$built  = require CBUILD_PATH . 'build/admin/part-specs.asset.php';
 		self::assertSame( CBUILD_URL . 'build/admin/part-specs.js', $script->src );
-		self::assertSame( array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ), $script->deps, 'the Layer image field\'s button opens the media modal (0.7.0)' );
+		self::assertSame( array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ), array_slice( $script->deps, 0, 3 ), 'the Layer image field\'s button opens the media modal (0.7.0)' );
+		self::assertContains( 'wp-components', $script->deps, 'and what the admin kit it loads needs, before it (D-621)' );
+		self::assertTrue( wp_style_is( Assets::STYLE, 'enqueued' ), 'with the kit\'s styles' );
 		self::assertTrue( did_action( 'wp_enqueue_media' ) > 0, 'with its templates and settings' );
 		self::assertSame( $built['version'], $script->ver );
 		self::assertMatchesRegularExpression( '/^[0-9a-f]{20}$/', $script->ver );
@@ -219,6 +222,8 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 		wp_dequeue_script( 'cbuild-part-specs' );
 		wp_deregister_script( 'cbuild-part-specs' );
+		wp_dequeue_style( Assets::STYLE );
+		wp_deregister_style( Assets::STYLE );
 
 		wp_deregister_style( 'woocommerce_admin_styles' );
 		wp_deregister_script( 'wc-admin-variation-meta-boxes' );
@@ -239,7 +244,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		);
 		$panel = $this->panel( $product );
 
-		self::assertStringContainsString( '<div id="cbuild_part_specs" class="panel woocommerce_options_panel hidden">', $panel, 'the tab\'s target' );
+		self::assertStringContainsString( '<div id="cbuild_part_specs" class="panel woocommerce_options_panel hidden" data-cbuild-kit="' . esc_url( CBUILD_URL . 'build/admin/part-specs-form.js?ver=' ), $panel, 'the tab\'s target, with the address of the kit its script loads once the tab is opened (D-621)' );
 		foreach ( SpecKey::cases() as $key ) {
 			$id = 'cbuild-spec-' . str_replace( '_', '-', $key->value );
 			self::assertSame( 1, substr_count( $panel, '<label for="' . $id . '">' ), $key->value . ': a visible label' );
