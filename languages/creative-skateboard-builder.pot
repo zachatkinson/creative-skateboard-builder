@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T05:15:20+00:00\n"
+"POT-Creation-Date: 2026-11-29T06:45:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -267,7 +267,7 @@ msgstr ""
 #: src/Admin/BuildTab.php:1066
 #: src/Admin/BuildTab.php:1251
 #: src/Admin/BuildTab.php:2168
-#: templates/admin/part-specs.php:114
+#: templates/admin/part-specs.php:112
 msgid "Picture"
 msgstr ""
 
@@ -389,7 +389,7 @@ msgstr ""
 
 #: src/Admin/BuildTab.php:656
 #: src/Admin/BuildTab.php:903
-#: src/Admin/PartSpecsPanel.php:772
+#: src/Admin/PartSpecsPanel.php:1005
 #: src/Front/BuilderView.php:1950
 #: src/Front/BuilderView.php:2627
 #: src/Health/SiteHealth.php:399
@@ -1181,37 +1181,37 @@ msgid "Leave both empty for the builder's %1$s to %2$s. Leave this one empty for
 msgstr ""
 
 #: src/Admin/BuildTab.php:2016
-#: src/Admin/PartSpecsPanel.php:742
+#: src/Admin/PartSpecsPanel.php:975
 msgid "Deck"
 msgstr ""
 
 #: src/Admin/BuildTab.php:2017
-#: src/Admin/PartSpecsPanel.php:743
+#: src/Admin/PartSpecsPanel.php:976
 msgid "Trucks"
 msgstr ""
 
 #: src/Admin/BuildTab.php:2018
-#: src/Admin/PartSpecsPanel.php:744
+#: src/Admin/PartSpecsPanel.php:977
 msgid "Wheels"
 msgstr ""
 
 #: src/Admin/BuildTab.php:2019
-#: src/Admin/PartSpecsPanel.php:745
+#: src/Admin/PartSpecsPanel.php:978
 msgid "Risers"
 msgstr ""
 
 #: src/Admin/BuildTab.php:2020
-#: src/Admin/PartSpecsPanel.php:747
+#: src/Admin/PartSpecsPanel.php:980
 msgid "Bearings"
 msgstr ""
 
 #: src/Admin/BuildTab.php:2021
-#: src/Admin/PartSpecsPanel.php:746
+#: src/Admin/PartSpecsPanel.php:979
 msgid "Hardware"
 msgstr ""
 
 #: src/Admin/BuildTab.php:2022
-#: src/Admin/PartSpecsPanel.php:748
+#: src/Admin/PartSpecsPanel.php:981
 msgid "Grip tape"
 msgstr ""
 
@@ -1453,8 +1453,8 @@ msgid "Size in the chart"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:265
-#: src/Admin/PartSpecsPanel.php:608
-#: templates/admin/part-specs.php:116
+#: src/Admin/PartSpecsPanel.php:838
+#: templates/admin/part-specs.php:114
 msgid "Layer image"
 msgstr ""
 
@@ -1616,76 +1616,76 @@ msgstr ""
 msgid "Not rebuilt: it stopped after its failures"
 msgstr ""
 
-#: src/Admin/Labels.php:129
-msgctxt "degrees, in the label of a field"
-msgid "°"
-msgstr ""
-
-#: src/Admin/Labels.php:134
-msgctxt "inches, in the label of a field"
-msgid "in"
-msgstr ""
-
-#: src/Admin/Labels.php:135
-msgctxt "millimetres, in the label of a field"
-msgid "mm"
-msgstr ""
-
 #. translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm.
-#: src/Admin/Labels.php:138
+#: src/Admin/Labels.php:131
 #, php-format
 msgctxt "the label of a field, with its unit"
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: src/Admin/Labels.php:150
-msgid "New school"
-msgstr ""
-
-#: src/Admin/Labels.php:151
-msgid "Old school"
+#: src/Admin/Labels.php:146
+msgctxt "degrees, in the label of a field"
+msgid "°"
 msgstr ""
 
 #: src/Admin/Labels.php:152
-msgid "Both"
+msgctxt "inches, in the label of a field"
+msgid "in"
 msgstr ""
 
 #: src/Admin/Labels.php:153
+msgctxt "millimetres, in the label of a field"
+msgid "mm"
+msgstr ""
+
+#: src/Admin/Labels.php:165
+msgid "New school"
+msgstr ""
+
+#: src/Admin/Labels.php:166
+msgid "Old school"
+msgstr ""
+
+#: src/Admin/Labels.php:167
+msgid "Both"
+msgstr ""
+
+#: src/Admin/Labels.php:168
 msgid "Low"
 msgstr ""
 
-#: src/Admin/Labels.php:154
+#: src/Admin/Labels.php:169
 msgid "Mid"
 msgstr ""
 
-#: src/Admin/Labels.php:155
+#: src/Admin/Labels.php:170
 msgid "High"
 msgstr ""
 
 #. translators: %s: a number of inches.
-#: src/Admin/Labels.php:174
+#: src/Admin/Labels.php:189
 #, php-format
 msgctxt "inches"
 msgid "%s in"
 msgstr ""
 
 #. translators: %s: a number of millimetres.
-#: src/Admin/Labels.php:177
+#: src/Admin/Labels.php:192
 #, php-format
 msgctxt "millimetres"
 msgid "%s mm"
 msgstr ""
 
-#: src/Admin/Labels.php:180
-#: src/Admin/PartSpecsPanel.php:660
+#: src/Admin/Labels.php:195
+#: src/Admin/PartSpecsPanel.php:891
 #: src/Health/SiteHealth.php:404
 #: src/Order/OrderHooks.php:343
 #: src/Privacy/PrivacyHooks.php:145
 msgid "Yes"
 msgstr ""
 
-#: src/Admin/Labels.php:180
-#: src/Admin/PartSpecsPanel.php:661
+#: src/Admin/Labels.php:195
+#: src/Admin/PartSpecsPanel.php:892
 #: src/Health/SiteHealth.php:404
 #: src/Order/OrderHooks.php:343
 #: src/Privacy/PrivacyHooks.php:145
@@ -1693,175 +1693,196 @@ msgid "No"
 msgstr ""
 
 #. translators: %s: a number of degrees.
-#: src/Admin/Labels.php:184
+#: src/Admin/Labels.php:199
 #, php-format
 msgctxt "degrees"
 msgid "%s°"
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:220
+#: src/Admin/PartSpecsPanel.php:262
 #: src/Admin/SettingsPage.php:105
-#: templates/admin/part-specs.php:30
+#: templates/admin/part-specs.php:43
 msgid "Part specs"
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:352
-msgid "Rank in its slot"
+#: src/Admin/PartSpecsPanel.php:446
+#: templates/admin/part-specs.php:86
+#: templates/admin/spec-table.php:134
+msgid "Not set"
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:354
+#. translators: 1: a truck maker's chart, such as Independent. 2: a size in it, such as 149.
+#: src/Admin/PartSpecsPanel.php:453
+#, php-format
+msgid "%1$s, size %2$s"
+msgstr ""
+
+#: src/Admin/PartSpecsPanel.php:497
+#: src/Admin/PartSpecsPanel.php:547
 msgid "A whole number, higher being better. Left empty, the variation takes its product's rank."
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:355
+#: src/Admin/PartSpecsPanel.php:498
+msgid "A whole number, higher being better. A better part is the next rank up, or the next price up where no part has a rank."
+msgstr ""
+
+#: src/Admin/PartSpecsPanel.php:509
+msgid "In the builder"
+msgstr ""
+
+#: src/Admin/PartSpecsPanel.php:545
+msgid "Rank in its slot"
+msgstr ""
+
+#: src/Admin/PartSpecsPanel.php:548
 msgid "A whole number, higher being better. When the builder offers a better part, it offers the next rank up, and where no part in the slot has a rank, the next price up. Leave it empty for none."
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:397
+#: src/Admin/PartSpecsPanel.php:590
 msgid "Not offered in the builder"
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:399
+#: src/Admin/PartSpecsPanel.php:592
 msgid "Ticked, no kit offers this product's variations, whatever their own box says. It stays in the shop."
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:400
+#: src/Admin/PartSpecsPanel.php:593
 msgid "Ticked, no kit offers this part. It stays in the shop, and the Catalogue check lists it."
 msgstr ""
 
 #. translators: 1: a variation's ID. 2: a sentence saying what was not saved.
-#: src/Admin/PartSpecsPanel.php:469
-#: src/Admin/PartSpecsPanel.php:519
+#: src/Admin/PartSpecsPanel.php:665
+#: src/Admin/PartSpecsPanel.php:749
 #, php-format
 msgid "Variation #%1$d: %2$s"
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:572
+#: src/Admin/PartSpecsPanel.php:802
 msgid "The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the variation takes its parent product's, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:573
+#: src/Admin/PartSpecsPanel.php:803
 msgid "The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the picture shows the part's labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:576
+#: src/Admin/PartSpecsPanel.php:806
 msgid "The part's cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the variation takes its parent product's, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:577
+#: src/Admin/PartSpecsPanel.php:807
 msgid "The part's cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the picture shows the part's labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr ""
 
 #. translators: %d: an attachment's ID.
-#: src/Admin/PartSpecsPanel.php:585
+#: src/Admin/PartSpecsPanel.php:815
 #, php-format
 msgid "In use: image #%d, from the parent product."
 msgstr ""
 
 #. translators: 1: a part's width in millimetres. 2: its length. 3: a number of pixels. 4: another.
-#: src/Admin/PartSpecsPanel.php:592
+#: src/Admin/PartSpecsPanel.php:822
 #, php-format
 msgid "Drawn %1$s by %2$s mm, nose up. The image needs at least %3$s pixels across or %4$s along."
 msgstr ""
 
 #. translators: %s: the product's or variation's name.
-#: src/Admin/PartSpecsPanel.php:607
+#: src/Admin/PartSpecsPanel.php:837
 #, php-format
 msgid "Choose an image for %s"
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:749
+#: src/Admin/PartSpecsPanel.php:982
 msgid "Sold in sets"
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:775
+#: src/Admin/PartSpecsPanel.php:1008
 msgid "Leave as it is"
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:781
+#: src/Admin/PartSpecsPanel.php:1015
 msgid "Maker's chart and size"
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:783
+#: src/Admin/PartSpecsPanel.php:1017
 msgid "A truck that names its size in a chart takes that row's figures."
 msgstr ""
 
 #. translators: 1: a spec's value with its unit, such as 32 in. 2: a product attribute's name, such as Length.
-#: src/Admin/PartSpecsPanel.php:832
+#: src/Admin/PartSpecsPanel.php:1076
 #, php-format
 msgid "In use: %1$s, from the parent product's %2$s attribute."
 msgstr ""
 
 #. translators: 1: a spec's value with its unit, such as 8.25 in. 2: a product attribute's name, such as Width.
-#: src/Admin/PartSpecsPanel.php:835
+#: src/Admin/PartSpecsPanel.php:1079
 #, php-format
 msgid "In use: %1$s, from the %2$s attribute."
 msgstr ""
 
 #. translators: 1: a spec's value with its unit, such as 8.5 in. 2: a truck maker's name, such as Independent. 3: a size in the maker's chart, such as 149.
-#: src/Admin/PartSpecsPanel.php:841
+#: src/Admin/PartSpecsPanel.php:1085
 #, php-format
 msgid "In use: %1$s, from %2$s's chart, size %3$s."
 msgstr ""
 
 #. translators: %s: a spec's value with its unit, such as 8.25 in.
-#: src/Admin/PartSpecsPanel.php:844
+#: src/Admin/PartSpecsPanel.php:1088
 #, php-format
 msgid "In use: %s, from the parent product."
 msgstr ""
 
 #. translators: %s: the size that was chosen.
-#: src/Admin/PartSpecsPanel.php:878
+#: src/Admin/PartSpecsPanel.php:1122
 #, php-format
 msgid "The maker's chart was not saved: the chart has no size %s now. Choose again."
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:879
+#: src/Admin/PartSpecsPanel.php:1123
 msgid "The maker's chart was not saved: that chart is no longer there. Choose again."
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:880
+#: src/Admin/PartSpecsPanel.php:1124
 msgid "The maker's chart was not saved. Choose again."
 msgstr ""
 
 #. translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in.
-#: src/Admin/PartSpecsPanel.php:887
+#: src/Admin/PartSpecsPanel.php:1131
 #, php-format
 msgid "Narrowest deck and Widest deck were not saved: the narrowest, %1$s, is wider than the widest, %2$s."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:889
+#: src/Admin/PartSpecsPanel.php:1133
 #, php-format
 msgid "%1$s was not saved: \"%2$s\" is not a measurement. Type a number, or a fraction such as 8 1/4."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:891
+#: src/Admin/PartSpecsPanel.php:1135
 #, php-format
 msgid "%1$s was not saved: the fraction in \"%2$s\" divides by zero."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:893
+#: src/Admin/PartSpecsPanel.php:1137
 #, php-format
 msgid "%1$s was not saved: \"%2$s\" is below zero."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:895
+#: src/Admin/PartSpecsPanel.php:1139
 #, php-format
 msgid "%1$s was not saved: \"%2$s\" must be more than zero."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:897
+#: src/Admin/PartSpecsPanel.php:1141
 #, php-format
 msgid "%1$s was not saved: \"%2$s\" is too large a number."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:899
+#: src/Admin/PartSpecsPanel.php:1143
 #, php-format
 msgid "%1$s was not saved: \"%2$s\" is not a value it takes."
 msgstr ""
@@ -5545,24 +5566,19 @@ msgstr ""
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: templates/admin/part-specs.php:34
+#: templates/admin/part-specs.php:47
 msgid "No kit takes this product, so the builder needs nothing of it. To make it a part, put it in a category or brand that a kit's slot takes, or name it in a slot, then save. Its fields appear here."
 msgstr ""
 
-#: templates/admin/part-specs.php:36
+#: templates/admin/part-specs.php:49
 msgid "What the builder needs to know of this part to check that it fits. Fill in the group that matches it and leave the rest. A measurement takes a decimal or a fraction: 8.25 or 8 1/4. On a variable product, each variation takes these values unless it has its own."
 msgstr ""
 
-#: templates/admin/part-specs.php:38
+#: templates/admin/part-specs.php:51
 msgid "A field left blank takes the parent product's value."
 msgstr ""
 
-#: templates/admin/part-specs.php:89
-#: templates/admin/spec-table.php:134
-msgid "Not set"
-msgstr ""
-
-#: templates/admin/part-specs.php:146
+#: templates/admin/part-specs.php:163
 msgid "Rank"
 msgstr ""
 

@@ -262,7 +262,7 @@ msgstr "Ce que le magasin facture pour assembler un montage, et ce qu’on en di
 #: src/Admin/BuildTab.php:1066
 #: src/Admin/BuildTab.php:1251
 #: src/Admin/BuildTab.php:2168
-#: templates/admin/part-specs.php:114
+#: templates/admin/part-specs.php:112
 msgid "Picture"
 msgstr "Illustration"
 
@@ -344,7 +344,7 @@ msgstr "Pièce par défaut"
 
 #: src/Admin/BuildTab.php:656
 #: src/Admin/BuildTab.php:903
-#: src/Admin/PartSpecsPanel.php:772
+#: src/Admin/PartSpecsPanel.php:1005
 #: src/Front/BuilderView.php:1950
 #: src/Front/BuilderView.php:2627
 #: src/Health/SiteHealth.php:399
@@ -542,37 +542,37 @@ msgid "Where the picture puts the trucks on a deck whose wheelbase is not in its
 msgstr "L’endroit où l’illustration place les trucks sur une planche dont l’empattement ne figure pas dans ses caractéristiques, de 10 à 20 po. Laissez vide pour la valeur habituelle d’une planche de cette largeur et de cette longueur."
 
 #: src/Admin/BuildTab.php:2016
-#: src/Admin/PartSpecsPanel.php:742
+#: src/Admin/PartSpecsPanel.php:975
 msgid "Deck"
 msgstr "Planche"
 
 #: src/Admin/BuildTab.php:2017
-#: src/Admin/PartSpecsPanel.php:743
+#: src/Admin/PartSpecsPanel.php:976
 msgid "Trucks"
 msgstr "Trucks"
 
 #: src/Admin/BuildTab.php:2018
-#: src/Admin/PartSpecsPanel.php:744
+#: src/Admin/PartSpecsPanel.php:977
 msgid "Wheels"
 msgstr "Roues"
 
 #: src/Admin/BuildTab.php:2019
-#: src/Admin/PartSpecsPanel.php:745
+#: src/Admin/PartSpecsPanel.php:978
 msgid "Risers"
 msgstr "Risers"
 
 #: src/Admin/BuildTab.php:2020
-#: src/Admin/PartSpecsPanel.php:747
+#: src/Admin/PartSpecsPanel.php:980
 msgid "Bearings"
 msgstr "Roulements"
 
 #: src/Admin/BuildTab.php:2021
-#: src/Admin/PartSpecsPanel.php:746
+#: src/Admin/PartSpecsPanel.php:979
 msgid "Hardware"
 msgstr "Quincaillerie"
 
 #: src/Admin/BuildTab.php:2022
-#: src/Admin/PartSpecsPanel.php:748
+#: src/Admin/PartSpecsPanel.php:981
 msgid "Grip tape"
 msgstr "Grip"
 
