@@ -33,6 +33,8 @@ This is version 1.5.0.
 * **Compare, from 1.3.0.** Under My builds, a customer can see up to three saved builds side by side at today's prices, with what differs said in words.
 * **Help me choose, from 1.3.0.** At the builder's start, a shopper can answer a shoe size, where they skate and a budget, each optional, and see up to three ready builds from parts in stock that fit, with why.
 * **The 3D view, from 1.4.0.** Where a kit turns it on, the shopper can turn and zoom the build in 3D, drawn to scale from the parts' sizes, and see it from the top, the underside or close to the graphic. Where the browser can't draw it, the board is drawn flat as before.
+* **The admin, from 1.5.0.** The builder's settings, a kit's Build tab, Part specs, the makers' charts, the specs import and the Catalogue check are drawn as WordPress's own cards and tables: rare settings wait in shut cards, lists are edited in a modal, a change that can't be saved is named on its field, and long tables filter, search and keep each user's view. Each screen still works with scripts off.
+* **More kit choices, from 1.5.0.** A kit's Build tab can give each step its own question, decide who chooses assembly, turn off Save build or Link to this build, and choose where the 3D view opens. A shop can list each step's parts in its own menu order.
 * **Order emails, from 1.5.0.** The shop's own new-order email keeps the build's lead time and leaves out the returns notice, which is said to the shopper. A shop can leave the build's picture out of any order email.
 
 = Accessibility and languages =
@@ -111,6 +113,11 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 == Changelog ==
 
 = 1.5.0 =
+* The admin is rebuilt on WordPress's own cards and tables: Settings > Builder, a kit's Build tab, Part specs, the makers' charts, the specs import and the Catalogue check. Each still works with scripts off.
+* A kit can give each step its own question, decide who chooses assembly, turn off Save build or Link to this build, and choose where the 3D view opens.
+* A shop can list each step's parts in its own menu order in place of the most sold first.
+* The Catalogue check can offer parts kept out back in the builder, several at once.
+* The 3D view draws a wheel's outer face from its photo, where the photo shows one wheel face-on.
 * The shop's own new-order email leaves out the returns notice and keeps the build's lead time.
 * For developers: filters for the deck step's first line, the review's Add to cart and the build's picture in order emails.
 
