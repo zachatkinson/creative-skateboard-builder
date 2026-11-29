@@ -7,6 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
 	added,
+	clashes,
 	moved,
 	post,
 	release,
@@ -14,6 +15,7 @@ import {
 	replaced,
 	restored,
 	rowsOf,
+	shown,
 	type ListDescription,
 } from '../../assets/src/admin/form/rows';
 
@@ -156,6 +158,18 @@ describe( 'what a list posts', () => {
 		).toBe( true );
 	} );
 
+	it( "announces it from a control the page loaded with, as WooCommerce's settings bind theirs (D-608)", () => {
+		// WooCommerce's settings.js binds `change` to each input on the page as it loads, not to the form.
+		let heard = 0;
+		server
+			.querySelectorAll( 'input' )
+			.forEach( ( input ) =>
+				input.addEventListener( 'change', () => heard++ )
+			);
+		post( server, list, [ { size: '10', from: 9, kept: true } ] );
+		expect( heard ).toBe( 1 );
+	} );
+
 	it( "gives the server's controls back as they were", () => {
 		post( server, list, [ { size: '10', from: 9, kept: true } ] );
 		release( server, list );
@@ -164,5 +178,103 @@ describe( 'what a list posts', () => {
 			[ 'cbuild[guide][0][widths][from]', '8.25' ],
 			[ 'cbuild[guide][1][size]', '' ],
 		] );
+	} );
+} );
+
+describe( "a row's columns shown by another, and rows kept apart (D-608)", () => {
+	const columns = [
+		{
+			id: 'attribute',
+			name: '[attribute]',
+			label: 'Attribute',
+			type: 'text',
+			value: '',
+		},
+		{ id: 'spec', name: '[spec]', label: 'Spec', type: 'text', value: '' },
+		{
+			id: 'unit',
+			name: '[unit]',
+			label: 'Unit',
+			type: 'text',
+			value: '',
+			visibleWhen: { spec: [ 'width', 'length' ] },
+		},
+	];
+
+	it( 'keeps a column while its condition holds, and empties it once it does not', () => {
+		expect(
+			shown(
+				{ attribute: 'pa_width', spec: 'width', unit: 'mm' },
+				columns
+			)
+		).toEqual( {
+			attribute: 'pa_width',
+			spec: 'width',
+			unit: 'mm',
+		} );
+		expect(
+			shown(
+				{ attribute: 'pa_shape', spec: 'shape', unit: 'mm' },
+				columns
+			)
+		).toEqual( {
+			attribute: 'pa_shape',
+			spec: 'shape',
+			unit: '',
+		} );
+		const check = [
+			{
+				...columns[ 0 ],
+				id: 'on',
+				type: 'boolean',
+				visibleWhen: { spec: [ 'width' ] },
+			},
+		];
+		expect( shown( { spec: 'shape', on: true }, check as never ) ).toEqual(
+			{ spec: 'shape', on: false }
+		);
+	} );
+
+	it( "finds a row whose kept-apart columns are another row's, never the row being edited", () => {
+		const rows = [
+			{ attribute: 'pa_width', spec: 'width', unit: 'mm' },
+			{ attribute: 'pa_shape', spec: 'shape', unit: '' },
+		];
+		const apart = [ 'attribute', 'spec' ];
+		expect(
+			clashes(
+				rows,
+				{ attribute: 'pa_width', spec: 'width', unit: 'in' },
+				null,
+				apart
+			)
+		).toBe( true );
+		expect(
+			clashes(
+				rows,
+				{ attribute: 'pa_width', spec: 'width', unit: 'in' },
+				0,
+				apart
+			)
+		).toBe( false );
+		expect(
+			clashes(
+				rows,
+				{ attribute: 'pa_width', spec: 'width', unit: 'in' },
+				1,
+				apart
+			)
+		).toBe( true );
+		expect(
+			clashes(
+				rows,
+				{ attribute: 'pa_width', spec: 'length', unit: 'mm' },
+				null,
+				apart
+			)
+		).toBe( false );
+		expect(
+			clashes( rows, { attribute: 'pa_width', spec: 'width' }, null, [] )
+		).toBe( false );
 	} );
 } );

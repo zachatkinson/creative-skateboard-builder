@@ -8,7 +8,7 @@
  * hidden inputs for the rows as they stand: the list's name, the row's place, the column's name, as
  * `cbuild[guide][0][size]`. The server reads the same names either way.
  */
-import type { ListDescription, Row } from './describe';
+import type { FieldDescription, ListDescription, Row } from './describe';
 
 export {
 	isList,
@@ -85,6 +85,51 @@ export function replaced< T >( rows: readonly T[], at: number, row: T ): T[] {
 }
 
 /**
+ * A row as it is kept: a column shown by another while that holds one of its values, and emptied once it does not, so
+ * a row never posts what the modal hid (D-608).
+ *
+ * @param row     The row.
+ * @param columns The list's columns.
+ */
+export function shown( row: Row, columns: readonly FieldDescription[] ): Row {
+	const kept: Row = { ...row };
+	for ( const column of columns ) {
+		const when = Object.entries( column.visibleWhen ?? {} )[ 0 ];
+		if (
+			undefined !== when &&
+			! when[ 1 ].includes( String( row[ when[ 0 ] ] ) )
+		) {
+			kept[ column.id ] = 'boolean' === column.type ? false : '';
+		}
+	}
+	return kept;
+}
+
+/**
+ * Whether a row's values in the columns that keep rows apart are another row's (D-608).
+ *
+ * @param rows    The list's rows.
+ * @param row     The row being added or edited.
+ * @param at      Its place, or null for a row being added.
+ * @param columns The columns that keep rows apart; none keep none apart.
+ */
+export function clashes(
+	rows: readonly Row[],
+	row: Row,
+	at: number | null,
+	columns: readonly string[]
+): boolean {
+	return (
+		columns.length > 0 &&
+		rows.some(
+			( other, place ) =>
+				place !== at &&
+				columns.every( ( column ) => other[ column ] === row[ column ] )
+		)
+	);
+}
+
+/**
  * The server's own controls for a list, and the inputs the kit posted for it.
  *
  * @param server The server form's part inside the kit.
@@ -143,9 +188,14 @@ export function post(
 	if ( ! announce ) {
 		return;
 	}
-	// From an input: WooCommerce's variations hear a change only from one (`:input`), and with no rows left, from the
-	// server's own control, which still dispatches while turned off.
-	const from = inputs[ inputs.length - 1 ] ?? controlsOf( server, list )[ 0 ];
+	// From the server's own control, which still dispatches while turned off: WooCommerce's settings bind their
+	// listener to each input the page loaded with, not to the form, so an input the kit adds is never heard (D-608).
+	// WooCommerce's variations hear a change only from an input (`:input`), which it is too. A list the server drew no
+	// control for says so from the last input the kit posted.
+	const own = controlsOf( server, list ).find(
+		( control ) => ! ( POSTED in control.dataset )
+	);
+	const from = own ?? inputs[ inputs.length - 1 ];
 	( from ?? server ).dispatchEvent(
 		new Event( 'change', { bubbles: true } )
 	);

@@ -15,6 +15,10 @@
  * - **A removal** speaks "Row removed." in a snackbar with Undo, which puts the row back where it was. It stays until it
  *   is closed or the list changes again, since a list waits for its Save: no timer takes the Undo away (WCAG 2.2.1).
  *   Focus goes to the Add button, which is always there.
+ * - **A fixed set** (D-608) is only moved: its menu holds Move up and Move down, and it has no Add.
+ * - **A column shown by another** shows in the modal only while that column holds one of its values, and is emptied
+ *   on Done once it does not. **Rows kept apart:** Done refuses a row whose kept-apart columns are another row's, and
+ *   the modal says why, so the server's refusal of a duplicate is seldom reached (D-608).
  */
 import { Button, Modal, Snackbar } from '@wordpress/components';
 import { DataForm, DataViews, type View } from '@wordpress/dataviews';
@@ -31,7 +35,15 @@ import {
 	type ListEdit,
 	type Row,
 } from './describe';
-import { added, moved, removed, replaced, restored } from './rows';
+import {
+	added,
+	clashes,
+	moved,
+	removed,
+	replaced,
+	restored,
+	shown,
+} from './rows';
 
 /** A row as the table holds it: the row's values, and its key. */
 type Item = Row & { [ KEY ]: string };
@@ -97,6 +109,7 @@ export const listEdit: ListEdit = ( list, words ) => {
 			at: number | null;
 			row: Row;
 		} | null >( null );
+		const [ clash, setClash ] = useState( false );
 		const [ undo, setUndo ] = useState< {
 			row: Row;
 			key: string;
@@ -120,72 +133,89 @@ export const listEdit: ListEdit = ( list, words ) => {
 			[ KEY ]: keys[ place ] ?? `${ list.id }-row-${ place }`,
 		} ) );
 
-		const actions = [
-			{
-				id: 'edit',
-				label: words.edit,
-				callback: ( [ item ]: Item[] ) => {
-					const place = at( item as Item );
-					setEditing( { at: place, row: rows[ place ] as Row } );
-				},
-			},
-			...( list.ordered
-				? [
-						{
-							id: 'move-up',
-							label: words.moveUp,
-							isEligible: ( item: Item ) => at( item ) > 0,
-							callback: ( [ item ]: Item[] ) => {
-								const place = at( item as Item );
-								change(
-									moved( rows, place, -1 ),
-									moved( keys, place, -1 )
-								);
-							},
+		const moves = list.ordered
+			? [
+					{
+						id: 'move-up',
+						label: words.moveUp,
+						isEligible: ( item: Item ) => at( item ) > 0,
+						callback: ( [ item ]: Item[] ) => {
+							const place = at( item as Item );
+							change(
+								moved( rows, place, -1 ),
+								moved( keys, place, -1 )
+							);
 						},
-						{
-							id: 'move-down',
-							label: words.moveDown,
-							isEligible: ( item: Item ) =>
-								at( item ) < rows.length - 1,
-							callback: ( [ item ]: Item[] ) => {
-								const place = at( item as Item );
-								change(
-									moved( rows, place, 1 ),
-									moved( keys, place, 1 )
-								);
-							},
+					},
+					{
+						id: 'move-down',
+						label: words.moveDown,
+						isEligible: ( item: Item ) =>
+							at( item ) < rows.length - 1,
+						callback: ( [ item ]: Item[] ) => {
+							const place = at( item as Item );
+							change(
+								moved( rows, place, 1 ),
+								moved( keys, place, 1 )
+							);
 						},
-					]
-				: [] ),
-			{
-				id: 'remove',
-				label: words.remove,
-				callback: ( [ item ]: Item[] ) => {
-					const place = at( item as Item );
-					change( removed( rows, place ), removed( keys, place ) );
-					setUndo( {
-						row: rows[ place ] as Row,
-						key: keys[ place ] as string,
-						at: place,
-					} );
-					toAdd();
-				},
-			},
-		];
+					},
+				]
+			: [];
+		const actions = list.fixed
+			? moves
+			: [
+					{
+						id: 'edit',
+						label: words.edit,
+						callback: ( [ item ]: Item[] ) => {
+							const place = at( item as Item );
+							setEditing( {
+								at: place,
+								row: rows[ place ] as Row,
+							} );
+						},
+					},
+					...moves,
+					{
+						id: 'remove',
+						label: words.remove,
+						callback: ( [ item ]: Item[] ) => {
+							const place = at( item as Item );
+							change(
+								removed( rows, place ),
+								removed( keys, place )
+							);
+							setUndo( {
+								row: rows[ place ] as Row,
+								key: keys[ place ] as string,
+								at: place,
+							} );
+							toAdd();
+						},
+					},
+				];
 
 		const done = ( event: FormEvent< HTMLFormElement > ) => {
 			event.preventDefault();
 			if ( null === editing ) {
 				return;
 			}
+			const row = shown( editing.row, list.columns );
+			if (
+				clashes( rows, row, editing.at, list.distinct?.columns ?? [] )
+			) {
+				setClash( true );
+				return;
+			}
+			setClash( false );
 			if ( null === editing.at ) {
 				change(
-					added( rows, editing.row, list.max ),
+					added( rows, row, list.max ),
 					added( keys, key(), list.max )
 				);
 			} else {
-				change( replaced( rows, editing.at, editing.row ), keys );
+				change( replaced( rows, editing.at, row ), keys );
 			}
 			setEditing( null );
 		};
@@ -245,34 +275,35 @@ export const listEdit: ListEdit = ( list, words ) => {
 					},
 					message
 				),
-			createElement(
-				'div',
-				{ className: 'cbuild-form__list-add' },
+			! list.fixed &&
 				createElement(
-					Button,
-					{
-						ref: add,
-						variant: 'secondary',
-						disabled: full,
-						accessibleWhenDisabled: true,
-						'aria-describedby': full
-							? `${ list.id }-full`
-							: undefined,
-						onClick: () =>
-							setEditing( {
-								at: null,
-								row: blank( list.columns ),
-							} ),
-					},
-					list.words.add
-				),
-				full &&
+					'div',
+					{ className: 'cbuild-form__list-add' },
 					createElement(
-						'p',
-						{ id: `${ list.id }-full` },
-						list.words.full
-					)
-			),
+						Button,
+						{
+							ref: add,
+							variant: 'secondary',
+							disabled: full,
+							accessibleWhenDisabled: true,
+							'aria-describedby': full
+								? `${ list.id }-full`
+								: undefined,
+							onClick: () =>
+								setEditing( {
+									at: null,
+									row: blank( list.columns ),
+								} ),
+						},
+						list.words.add
+					),
+					full &&
+						createElement(
+							'p',
+							{ id: `${ list.id }-full` },
+							list.words.full
+						)
+				),
 			null !== editing &&
 				createElement(
 					Modal,
@@ -281,7 +312,10 @@ export const listEdit: ListEdit = ( list, words ) => {
 							null === editing.at
 								? list.words.add
 								: list.words.edit,
-						onRequestClose: () => setEditing( null ),
+						onRequestClose: () => {
+							setClash( false );
+							setEditing( null );
+						},
 					},
 					createElement(
 						'form',
@@ -293,12 +327,23 @@ export const listEdit: ListEdit = ( list, words ) => {
 							data: editing.row,
 							fields: columns as never,
 							form,
-							onChange: ( edits: Partial< Row > ) =>
+							onChange: ( edits: Partial< Row > ) => {
+								setClash( false );
 								setEditing( {
 									...editing,
 									row: { ...editing.row, ...edits } as Row,
-								} ),
+								} );
+							},
 						} ),
+						clash &&
+							createElement(
+								'p',
+								{
+									className: 'cbuild-form__list-clash',
+									role: 'alert',
+								},
+								list.distinct?.message
+							),
 						createElement(
 							'div',
 							{ className: 'cbuild-form__list-buttons' },
@@ -306,7 +351,10 @@ export const listEdit: ListEdit = ( list, words ) => {
 								Button,
 								{
 									variant: 'tertiary',
-									onClick: () => setEditing( null ),
+									onClick: () => {
+										setClash( false );
+										setEditing( null );
+									},
 								},
 								words.cancel
 							),

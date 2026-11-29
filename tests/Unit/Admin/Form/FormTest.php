@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -266,10 +267,24 @@ final class FormTest extends TestCase {
 			static fn(): Field => Field::rows( 'g', 'g', 'G', array( Field::rows( 'h', '[h]', 'H', self::columns(), 2 ) ), 3 ),
 			'a list inside a list',
 		);
-		yield 'a column shown by a condition' => array(
+		yield 'a column shown by no other column' => array(
 			static fn(): Field => Field::rows( 'g', 'g', 'G', array( Field::of( 'a', '[a]', 'A', 'text' )->visibleWhen( 'b', array( 'x' ) ) ), 3 ),
-			'condition',
+			'shown by &quot;b&quot;, which is no other column',
 		);
+		yield 'a column shown by itself' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', array( Field::of( 'a', '[a]', 'A', 'text' )->visibleWhen( 'a', array( 'x' ) ) ), 3 ),
+			'shown by &quot;a&quot;, which is no other column',
+		);
+		yield 'rows kept apart by a column the list has not' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->distinct( array( 'size', 'colour' ), 'Twice.' ),
+			'no column &quot;colour&quot;',
+		);
+		yield 'rows kept apart by no column' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->distinct( array(), 'Twice.' ),
+			'by one column at least',
+		);
+		yield 'rows kept apart on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->distinct( array( 'a' ), 'Twice.' ), 'not a list' );
+		yield 'a fixed set on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->fixed(), 'not a list' );
 		yield 'a row with a column the list has not' => array(
 			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->listed( array( array( 'size' => '8', 'colour' => 'red' ) ) ),
 			'no column &quot;colour&quot;',
@@ -288,6 +303,43 @@ final class FormTest extends TestCase {
 		$this->expectException( InvalidArgumentException::class );
 		$this->expectExceptionMessage( $says );
 		$make();
+	}
+
+	public function test_a_list_shows_a_column_by_another_keeps_its_rows_apart_and_can_be_a_fixed_set(): void {
+		$unit = Field::of( 'unit', '[unit]', 'Unit', 'text' )->visibleWhen( 'spec', array( 'width', 'length' ) );
+		$list = Field::rows( 'mapping', 'm', 'Mapping', array( Field::of( 'attribute', '[attribute]', 'Attribute', 'text' ), Field::of( 'spec', '[spec]', 'Spec', 'text' ), $unit ), 50 );
+		self::assertSame( array( 'spec' => array( 'width', 'length' ) ), $list->toArray()['columns'][2]['visibleWhen'], 'Unit in the modal only for a length (#156)' );
+		self::assertArrayNotHasKey( 'fixed', $list->toArray() );
+		self::assertArrayNotHasKey( 'distinct', $list->toArray() );
+
+		$apart = $list->distinct( array( 'attribute', 'spec' ), 'This attribute already feeds this spec.' );
+		self::assertSame(
+			array(
+				'columns' => array( 'attribute', 'spec' ),
+				'message' => 'This attribute already feeds this spec.',
+			),
+			$apart->toArray()['distinct'],
+			'the modal refuses a row with the same values in these columns as another'
+		);
+
+		$set = Field::rows( 'order', 'o', 'Which source wins', array( Field::of( 'source', '[source]', 'Source', 'text' ) ), 3 )->fixed();
+		self::assertTrue( $set->toArray()['fixed'], 'no Add, Edit or Remove: its rows are only moved' );
+		self::assertTrue( $set->toArray()['ordered'], 'and so it is ordered' );
+		self::assertArrayNotHasKey( 'fixed', $list->toArray(), 'the list it was called on is as it was' );
+	}
+
+	public function test_a_field_names_its_own_control_where_a_screen_keeps_the_id_it_had(): void {
+		$form = Form::of(
+			'cbuild-settings',
+			array(
+				Field::of( 'discount', 'cbuild_terms[discount]', 'Build discount', 'text' )->at( 'cbuild-terms-discount' ),
+				Field::of( 'rate', 'cbuild_terms[rate]', 'Requests a minute', 'integer' ),
+			),
+			array()
+		);
+		self::assertSame( 'cbuild-terms-discount', Mount::controlId( $form, 'discount' ), "the summary's link goes to the control the screen drew (D-608)" );
+		self::assertSame( 'cbuild-form-cbuild-settings-rate', Mount::controlId( $form, 'rate' ), "and to the kit's own id for one that names none" );
+		self::assertArrayNotHasKey( 'at', $form->toArray()['fields'][0], 'the script finds a control by its name' );
 	}
 
 	public function test_a_list_of_rows_is_a_field_of_its_form(): void {

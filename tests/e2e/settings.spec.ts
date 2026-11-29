@@ -1,51 +1,54 @@
 import { test, expect, Page, answered } from './support/test';
 import { axe } from './support/axe';
 import { login } from './support/login';
+import { wp } from './support/cli';
 
 /**
- * WooCommerce > Settings > Builder: the attribute mapping and which source wins (milestone 3), and the terms a build
- * is sold on (milestone 4). Saved by keyboard, refused whole when a line or a field is wrong, with the problem beside
- * its field, and axe-clean in each state.
+ * WooCommerce > Settings > Builder on the admin kit (M15, #156, D-608): DataForm in four cards over the tab's own
+ * form. The mapping is a table with an Add and Edit modal, whose Unit shows only for a length and which refuses a line
+ * another holds; which source wins is the three sources, only moved; the rare settings are in shut cards. One Save,
+ * WooCommerce's, all or nothing, with the server's refusal named on its field. The form with no script is the page, as
+ * SettingsPageTest holds; WooCommerce keeps its save button off until a script sees a change, so it is not run here.
  */
 
 const TAB = '/wp-admin/admin.php?page=wc-settings&tab=cbuild';
 
-// WooCommerce's own tab bar and save bar wrap the form; the plugin's fields are the table inside it.
-const FIELDS = '#mainform .form-table';
-
-// A control of one line of the mapping: the line is a named group, and each control has its own label.
-function field( page: Page, line: number, label: string ) {
-	return page
-		.getByRole( 'group', { name: `Line ${ line }`, exact: true } )
-		.getByLabel( label );
-}
-
 async function save( page: Page ) {
 	await answered( page, () =>
-		// WooCommerce's own button, by its class: its name is WooCommerce's to translate, where the site has
-		// WooCommerce's language pack.
+		// WooCommerce's own button, by its class: its name is WooCommerce's to translate.
 		page.locator( 'button.woocommerce-save-button' ).click()
 	);
 }
 
-// Leaves the mapping empty and the order as a new shop has it, whatever an earlier run left.
-async function reset( page: Page ) {
-	await page.goto( TAB );
-	const attributes = page.locator( 'input[name^="cbuild_mapping"]' );
-	const lines = await attributes.count();
-	for ( let line = 0; line < lines; line++ ) {
-		await attributes.nth( line ).fill( '' );
-		await page
-			.locator( `select[name="cbuild_mapping[${ line }][spec]"]` )
-			.selectOption( '' );
-	}
-	await page.getByLabel( 'First' ).selectOption( 'table' );
-	await page.getByLabel( 'Second' ).selectOption( 'field' );
-	await page.getByLabel( 'Third' ).selectOption( 'attribute' );
-	// WooCommerce enables its save button on a change; one field is touched so it always is.
-	await attributes.first().pressSequentially( 'x' );
-	await attributes.first().fill( '' );
-	await save( page );
+// The tab as a new shop has it, whatever an earlier run left.
+function reset() {
+	wp( 'option delete cbuild_settings' );
+}
+
+// Each row's first cell, in order, for a list by its label.
+function cells( page: Page, list: string ) {
+	return page
+		.getByRole( 'group', { name: list } )
+		.getByRole( 'row' )
+		.filter( { has: page.getByRole( 'cell' ) } )
+		.locator( 'td:first-of-type' );
+}
+
+// A row's action, from its menu, by the row's first cell.
+async function act( page: Page, list: string, first: string, action: string ) {
+	await page
+		.getByRole( 'group', { name: list } )
+		.getByRole( 'row' )
+		.filter( {
+			has: page.getByRole( 'cell', { name: first, exact: true } ),
+		} )
+		.getByRole( 'button', { name: 'Actions' } )
+		.click();
+	await page.getByRole( 'menuitem', { name: action } ).click();
+	await expect(
+		page.getByRole( 'menuitem', { name: action } ),
+		`the row's menu closes after ${ action }`
+	).toHaveCount( 0 );
 }
 
 test.describe( 'WooCommerce > Settings > Builder', () => {
@@ -53,172 +56,153 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		( { javaScriptEnabled } ) => ! javaScriptEnabled,
 		"WooCommerce's settings screen keeps its save button disabled until a script sees a change."
 	);
+	test.beforeEach( () => reset() );
+	test.afterEach( () => reset() );
 
-	test( 'the mapping and the order are saved by keyboard, and a wrong line saves nothing', async ( {
+	test( 'the mapping is added in a modal that shows Unit for a length and refuses a line twice, and the sources move', async ( {
 		page,
 	} ) => {
 		await login( page );
-		await reset( page );
-
 		await page.goto( TAB );
+		const kit = page.locator( '.cbuild-form__app' );
+		await expect( page.locator( '.cbuild-form__server' ) ).toBeHidden();
 		await expect(
-			page.getByRole( 'heading', { name: 'Part specs' } )
+			kit.getByText( 'No attribute feeds a spec yet.', { exact: false } )
 		).toBeVisible();
-		await axe( page, 'the Builder tab, empty', FIELDS );
+		await axe( page, 'the Builder tab on the kit', '#mainform' );
 
-		// By keyboard alone: the attribute, then Tab to its spec and its unit.
-		const attribute = field( page, 1, 'Attribute' );
-		await attribute.focus();
-		await page.keyboard.type( 'pa_width' );
-		await page.keyboard.press( 'Tab' );
-		await expect( field( page, 1, 'Spec' ) ).toBeFocused();
-		await field( page, 1, 'Spec' ).selectOption( 'deck_width' );
-		await page.keyboard.press( 'Tab' );
-		await expect( field( page, 1, 'Unit' ) ).toBeFocused();
-		await field( page, 1, 'Unit' ).selectOption( 'in' );
-		await page.keyboard.press( 'Tab' );
-		await expect( field( page, 2, 'Attribute' ) ).toBeFocused();
+		const add = kit.getByRole( 'button', { name: 'Add a mapping' } );
+		const modal = page.getByRole( 'dialog', { name: 'Add a mapping' } );
+		await add.click();
+		await modal.getByLabel( 'Attribute' ).fill( 'pa_width' );
+		await modal.getByLabel( 'Spec' ).selectOption( 'deck_width' );
+		await modal.getByLabel( 'Unit' ).selectOption( 'mm' );
+		await axe( page, "the mapping's modal", '[role="dialog"]' );
+		await modal.getByRole( 'button', { name: 'Done' } ).click();
+		await expect( modal ).toHaveCount( 0 );
+		await expect( cells( page, 'Attribute mapping' ) ).toHaveText( [
+			'pa_width',
+		] );
 
-		await page.getByLabel( 'First' ).selectOption( 'field' );
-		await page.getByLabel( 'Second' ).selectOption( 'table' );
-		await page.getByLabel( 'Third' ).selectOption( 'attribute' );
+		// The same attribute for the same spec is refused in the modal, which says why and stays open.
+		await add.click();
+		await modal.getByLabel( 'Attribute' ).fill( 'pa_width' );
+		await modal.getByLabel( 'Spec' ).selectOption( 'deck_width' );
+		await modal.getByRole( 'button', { name: 'Done' } ).click();
+		await expect( modal.getByRole( 'alert' ) ).toHaveText(
+			'This attribute already feeds this spec.'
+		);
+		// A spec that is not a length has no unit to choose.
+		await modal.getByLabel( 'Spec' ).selectOption( 'hole_pattern' );
+		await expect( modal.getByRole( 'alert' ) ).toHaveCount( 0 );
+		await expect( modal.getByLabel( 'Unit' ) ).toHaveCount( 0 );
+		await modal.getByRole( 'button', { name: 'Done' } ).click();
+		await expect( modal ).toHaveCount( 0 );
+
+		// Which source wins: three rows, only moved.
+		const sources = 'Which source wins';
+		await expect( cells( page, sources ) ).toHaveText( [
+			"The maker's chart",
+			"The part's own field",
+			'A mapped attribute',
+		] );
+		await expect(
+			page
+				.getByRole( 'group', { name: sources } )
+				.getByRole( 'button', { name: /^Add/ } )
+		).toHaveCount( 0 );
+		await act( page, sources, 'A mapped attribute', 'Move up' );
+		await act( page, sources, 'A mapped attribute', 'Move up' );
+
 		await save( page );
-		await expect(
-			// WooCommerce's own notice, whatever language it says it in.
-			page.locator( '#message.updated' )
-		).toBeVisible();
-
-		// Saved, and three blank lines follow the one kept.
-		await page.goto( TAB );
-		await expect( field( page, 1, 'Attribute' ) ).toHaveValue( 'pa_width' );
-		await expect( field( page, 1, 'Spec' ) ).toHaveValue( 'deck_width' );
-		await expect( field( page, 1, 'Unit' ) ).toHaveValue( 'in' );
-		await expect( page.getByLabel( 'First' ) ).toHaveValue( 'field' );
-		await expect(
-			page.locator( 'input[name^="cbuild_mapping"]' )
-		).toHaveCount( 4 );
-		await axe( page, 'the Builder tab, with a line', FIELDS );
-
-		// A line with no spec, and a source placed twice: nothing is saved, and each problem is beside its field.
-		await field( page, 2, 'Attribute' ).fill( 'pa_length' );
-		await page.getByLabel( 'Second' ).selectOption( 'field' );
-		await save( page );
-		await expect(
-			page.getByText( 'The settings were not saved.' )
-		).toBeVisible();
-		const wrong = field( page, 2, 'Attribute' );
-		await expect( wrong ).toHaveValue( 'pa_length' );
-		await expect( wrong ).toHaveAttribute( 'aria-invalid', 'true' );
-		await expect( wrong ).toHaveAccessibleDescription(
-			'Choose the spec this attribute feeds, or clear the line.'
-		);
-		await expect( page.getByLabel( 'Second' ) ).toHaveAccessibleDescription(
-			'Put each source in one place: first, second and third.'
-		);
-		await expect( field( page, 1, 'Attribute' ) ).not.toHaveAttribute(
-			'aria-invalid',
-			'true'
-		);
-		await axe( page, 'the Builder tab, refused', FIELDS );
-
-		await page.goto( TAB );
-		await expect( field( page, 2, 'Attribute' ) ).toHaveValue( '' );
-		await expect( page.getByLabel( 'Second' ) ).toHaveValue( 'table' );
-
-		await reset( page );
-		await page.goto( TAB );
-		await expect( field( page, 1, 'Attribute' ) ).toHaveValue( '' );
+		await expect( page.locator( '#message.updated' ) ).toBeVisible();
+		await expect( cells( page, 'Attribute mapping' ) ).toHaveText( [
+			'pa_width',
+			'pa_width',
+		] );
+		await expect( cells( page, sources ) ).toHaveText( [
+			'A mapped attribute',
+			"The maker's chart",
+			"The part's own field",
+		] );
+		expect(
+			JSON.parse( wp( 'option get cbuild_settings --format=json' ) )
+				.source_order
+		).toEqual( [ 'attribute', 'table', 'field' ] );
 	} );
 
-	test( 'the terms are saved by keyboard, and a wrong rate saves none of them', async ( {
+	test( "the rare settings wait in shut cards, and the server's refusal opens its card and is named on its field", async ( {
 		page,
 	} ) => {
 		await login( page );
 		await page.goto( TAB );
-		for ( const heading of [ 'Builds', 'Visitors', 'New kits' ] ) {
-			await expect(
-				page.getByRole( 'heading', { name: heading, exact: true } )
-			).toBeVisible();
-		}
-		const discount = page.getByLabel( 'Build discount (%)' );
-		const rate = page.getByLabel( 'Requests a minute from one address' );
-		const lead = page.getByLabel( 'Lead time' );
-		// What a new shop has, whatever an earlier run that stopped part way left stored.
-		const coupons = page.getByLabel(
-			'A fixed product discount coupon applies to'
+		const kit = page.locator( '.cbuild-form__app' );
+		const rate = kit.getByLabel( 'Requests a minute from one address' );
+		await expect( rate ).toBeHidden();
+
+		await kit
+			.getByRole( 'button', { name: 'Advanced: visitor requests' } )
+			.click();
+		await rate.fill( '60' );
+		await kit.getByLabel( 'Trusted proxy header' ).fill( 'Not a header' );
+		await save( page );
+
+		const refusal =
+			"Enter the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.";
+		const summary = page.locator( '.cbuild-form__summary' );
+		await expect( summary ).toBeFocused();
+		await expect( summary ).toContainText(
+			'1 field needs a change before the form can be saved.'
 		);
-		// WooCommerce enables its save button on a change; one field is touched so it always is.
-		await discount.pressSequentially( 'x' );
-		await discount.fill( '0' );
-		await rate.fill( '120' );
-		await lead.fill( '' );
-		await coupons.selectOption( 'kit' );
-		await save( page );
-		await page.goto( TAB );
-		await expect( discount ).toHaveValue( '0' );
-		await expect( rate ).toHaveAccessibleDescription( /from 10 to 6000/ );
-
-		// By keyboard alone: a discount, then a rate below the least, then a lead time.
-		const type = async ( text: string ) => {
-			await page.keyboard.press( 'ControlOrMeta+a' );
-			await page.keyboard.type( text );
-		};
-		await discount.focus();
-		await type( '7.5' );
-		await rate.focus();
-		await type( '5' );
-		await lead.focus();
-		await type( 'Two working days' );
-		await save( page );
-
-		await expect(
-			page.getByText( 'The settings were not saved.' )
-		).toBeVisible();
-		await expect( rate ).toHaveValue( '5' );
-		await expect( rate ).toHaveAttribute( 'aria-invalid', 'true' );
-		await expect( rate ).toHaveAccessibleDescription(
-			/Enter a whole number from 10 to 6000\./
-		);
-		await expect( discount ).toHaveValue( '7.5' );
-		await expect( discount ).not.toHaveAttribute( 'aria-invalid', 'true' );
-		await axe( page, 'the Builder tab, a term refused', FIELDS );
-
-		// None of it was stored.
-		await page.goto( TAB );
-		await expect( discount ).toHaveValue( '0' );
-		await expect( lead ).toHaveValue( '' );
-
-		await discount.focus();
-		await type( '7.5' );
-		await rate.focus();
-		await type( '60' );
-		await page
-			.getByLabel( 'A fixed product discount coupon applies to' )
-			.selectOption( 'parts' );
-		await save( page );
-		await expect(
-			// WooCommerce's own notice, whatever language it says it in.
-			page.locator( '#message.updated' )
-		).toBeVisible();
-		await page.goto( TAB );
-		await expect( discount ).toHaveValue( '7.5' );
+		await expect( kit.getByText( refusal ) ).toBeVisible();
+		await axe( page, 'a refused setting', '#mainform' );
+		await summary
+			.getByRole( 'link', { name: `Trusted proxy header: ${ refusal }` } )
+			.click();
+		await expect( kit.getByLabel( 'Trusted proxy header' ) ).toBeFocused();
 		await expect( rate ).toHaveValue( '60' );
-		await expect(
-			page.getByLabel( 'A fixed product discount coupon applies to' )
-		).toHaveValue( 'parts' );
-		await axe( page, 'the Builder tab, with terms', FIELDS );
+		// All or nothing: the rate typed beside the refused header is not saved either.
+		expect(
+			wp( 'option list --search=cbuild_settings --format=count' ).trim()
+		).toBe( '0' );
 
-		// Back to what a new shop has, so the next run starts from it.
-		await discount.focus();
-		await type( '0' );
-		await rate.focus();
-		await type( '120' );
-		await page
-			.getByLabel( 'A fixed product discount coupon applies to' )
-			.selectOption( 'kit' );
+		await kit
+			.getByLabel( 'Trusted proxy header' )
+			.fill( 'X-Forwarded-For' );
+		await expect( kit.getByText( refusal ) ).toHaveCount( 0 );
 		await save( page );
+		await expect( page.locator( '#message.updated' ) ).toBeVisible();
+		await kit
+			.getByRole( 'button', { name: 'Advanced: visitor requests' } )
+			.click();
+		await expect( rate ).toHaveValue( '60' );
+	} );
+
+	test( 'the builds and new kits are saved by keyboard', async ( {
+		page,
+	} ) => {
+		await login( page );
 		await page.goto( TAB );
-		await expect( rate ).toHaveValue( '120' );
-		await expect( discount ).toHaveValue( '0' );
+		const kit = page.locator( '.cbuild-form__app' );
+		const discount = kit.getByLabel( 'Build discount (%)' );
+		await discount.focus();
+		await page.keyboard.press( 'ControlOrMeta+a' );
+		await page.keyboard.type( '7.5' );
+		await kit
+			.getByRole( 'radio', { name: 'The kit and every part' } )
+			.check();
+		await kit.getByRole( 'button', { name: 'New kits' } ).click();
+		await kit.getByLabel( 'Lead time' ).fill( '2 business days' );
+		await save( page );
+		await expect( page.locator( '#message.updated' ) ).toBeVisible();
+
+		await expect( discount ).toHaveValue( '7.5' );
+		await expect(
+			kit.getByRole( 'radio', { name: 'The kit and every part' } )
+		).toBeChecked();
+		await kit.getByRole( 'button', { name: 'New kits' } ).click();
+		await expect( kit.getByLabel( 'Lead time' ) ).toHaveValue(
+			'2 business days'
+		);
 	} );
 } );

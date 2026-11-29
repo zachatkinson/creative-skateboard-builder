@@ -71,7 +71,8 @@ final class Mount {
 	}
 
 	/**
-	 * The id a screen gives a field's own control, which the summary's link goes to on a page with no script.
+	 * The id a screen gives a field's own control, which the summary's link goes to on a page with no script: the one
+	 * the field names (`Field::at()`), or the kit's.
 	 *
 	 * @since 1.5.0
 	 *
@@ -79,7 +80,7 @@ final class Mount {
 	 * @param string $field The field's id.
 	 */
 	public static function controlId( Form $form, string $field ): string {
-		return 'cbuild-form-' . $form->id . '-' . $field;
+		return $form->control( $field ) ?? 'cbuild-form-' . $form->id . '-' . $field;
 	}
 
 	/**

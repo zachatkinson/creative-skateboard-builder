@@ -143,6 +143,22 @@ final class Form {
 	}
 
 	/**
+	 * The id of the control a screen drew for a field, or null where it names none.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $id The field's id.
+	 */
+	public function control( string $id ): ?string {
+		foreach ( $this->fields as $field ) {
+			if ( $field->id === $id ) {
+				return $field->controlId();
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Its fields' ids.
 	 *
 	 * @since 1.5.0

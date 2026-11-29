@@ -181,6 +181,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-605 · The update test holds each kit's 3D view as the old release saved it](#d-605--the-update-test-holds-each-kits-3d-view-as-the-old-release-saved-it--2026-11-28)
 - [D-606 · A new kit from an existing one is WooCommerce's Duplicate, held by a test; the copy's builder starts on its own page](#d-606--a-new-kit-from-an-existing-one-is-woocommerces-duplicate-held-by-a-test-the-copys-builder-starts-on-its-own-page--2026-11-28)
 - [D-607 · The builder keeps showing sold-out parts whatever WooCommerce's hide box says, and SETTINGS.md says so](#d-607--the-builder-keeps-showing-sold-out-parts-whatever-woocommerces-hide-box-says-and-settingsmd-says-so--2026-11-28)
+- [D-608 · Settings on the admin kit: four cards, a fixed list for the sources, a column shown by another, rows kept apart](#d-608--settings-on-the-admin-kit-four-cards-a-fixed-list-for-the-sources-a-column-shown-by-another-rows-kept-apart--2026-11-28)
 
 ### Kits and their settings
 
@@ -8765,3 +8766,27 @@ D-244's line naming both constants was what the code was to do and did not. This
 **Decision.** No code. SETTINGS.md says, beside Not offered in the builder, that the builder shows sold-out parts whatever that box says, and that a shop hides them with Not offered in the builder or by answering `cbuild_part_available` with `false`.
 
 **Tests.** None new: docs only. The fold is held by the shelf's own tests.
+
+### D-608 · Settings on the admin kit: four cards, a fixed list for the sources, a column shown by another, rows kept apart · 2026-11-28
+
+**Context.** M15's first screen (#156; the plan's "1. Settings"; `docs/research/admin-ux-2026.md`, "1. Settings"). The tab's server form stays the page with no script. The research asks for the mapping as a table whose Unit shows only for a length and whose modal refuses a duplicate, and for which source wins as one list moved up and down, so a source can't be named twice. The kit had no list that is only moved, no condition on a column (refused, since a table can't show one) and no check across rows.
+
+**Decision.**
+
+- **The tab draws its form inside the kit** (`SettingsPage::output()` wraps WooCommerce's `output()` in `Mount`), and `SettingsHooks` loads the kit's script on the Builder tab alone. Four cards: Where specs come from (mapping, order) and Builds (discount, coupons) open; New kits (assembly, fee, lead time, returns notice) shut with the fee, and Advanced: visitor requests (rate, header) shut with the rate. The form is `leftToHost()`: WooCommerce warns before its settings are left. Each help is 140 characters at most; the no-script template keeps its longer notes.
+- **The kit gains four things, none public API:**
+  - `Field::fixed()`: rows that are only moved, with no Add, Edit or Remove.
+  - `Field::distinct( columns, message )`: the modal refuses a row whose values in those columns are another's, with the message, and stays open. The server still refuses a duplicate it is sent.
+  - **A column's `visibleWhen()`** may name another column of its row: the modal shows it while that holds, and Done empties it once it does not, so a hidden unit never reaches the server's "not a length" refusal.
+  - `Field::at( id )`: a field names its server control's id, which `Mount::controlId()` gives back, so the tab's controls keep their ids (`cbuild-terms-discount`, used by five test files) and the summary's links still land on them with no script.
+- **A list announces its change from the server's own control** for it. WooCommerce's `settings.js` binds `change input` to each input the page loaded with (`$( 'input, textarea, select, checkbox' ).on( 'change input', … )`, `assets/js/admin/settings.js:110` in 11.3.1), not to the form, so a hidden input the kit adds is never heard and the Save button stayed off.
+- **The order posts as the kit's rows** (`cbuild_order[0][source]`) or as the selects with no script (`cbuild_order[0]`); `save()` reads both. A row inside a row, one with no source, a source twice or one that is none is refused as before.
+- **WooCommerce's error line stays** beside the kit's summary: `WC_Admin_Settings::save()` adds "Your settings have been saved." after every tab's save (`class-wc-admin-settings.php:98`), and `show_messages()` prints it unless a tab added an error (:157). The summary lists the fields; the line says nothing was saved.
+- **The attribute is a text field** with a 190-character limit and help naming `pa_width`, not a combobox: DataForm's combobox chooses only from its list, and an attribute a product has of its own is typed.
+
+**Tests.**
+
+- `FormTest`: a column shown by another, rows kept apart and a fixed set, and the lists that are refused (a column shown by itself or by none, rows kept apart by no column or by one the list has not); a field's own control id. **Red run:** "test_a_list_shows_a_column_by_another_keeps_its_rows_apart_and_can_be_a_fixed_set", "Error: Call to undefined method Field::distinct()" and six refusals not thrown.
+- `admin-form-rows.test.ts`: `shown()` and `clashes()`; the change heard by a listener bound to a control the page loaded with. **Red run** (the old announcing line): "announces it from a control the page loaded with, as WooCommerce's settings bind theirs (D-608)", "expected +0 to be 1".
+- `SettingsFormTest`: the four cards and their order, each help within 140, the mapping's list, the fixed order, the kit's rows saved as the selects are, five hostile orders refused whole, a refusal by line and its card opened, and the tab drawn inside the kit with the summary's link to `#cbuild-terms-discount`. **Red run:** "test_the_tab_is_described_in_four_cards_most_used_first_the_rare_ones_shut", "Error: Call to undefined method SettingsPage::form()".
+- `settings.spec.ts`, rewritten for the kit: the mapping's modal (Unit for a length only, a duplicate refused), the sources moved and saved; the shut cards, a refused header with the summary focused and its link landing, nothing saved; the builds and new kits saved by keyboard. The old spec drove the server's controls, which the kit hides. 3 passed on chromium-desktop.

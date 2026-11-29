@@ -78,6 +78,8 @@ Five more keys of `cbuild_settings`, on the same screen and saved with the rest:
 
 ### The screen
 
+From 1.5.0 the tab is drawn on the admin kit (D-608): four cards, **Where specs come from** and **Builds** open, **New kits** and **Advanced: visitor requests** shut with the fee and the rate as their summaries. The mapping is a table: **Add a mapping** opens a modal, where Unit shows only for a spec that is a length and the same attribute for the same spec is refused. **Which source wins** is the three sources, each moved up or down. With no script, the form below is the page, as before.
+
 Three groups follow Part specs:
 
 - **Builds.** The build discount (%), and the list that says where a fixed product discount coupon applies.

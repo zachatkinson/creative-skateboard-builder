@@ -35,6 +35,8 @@ echo Mount::open( $form );
 echo Mount::close();
 ```
 
+A screen whose controls keep the ids they had before the kit names each with `Field::at( id )`, and `Mount::controlId()` gives it back.
+
 Where the server refused anything, `Mount::open()` prints one summary first: an inline error notice that says how many fields need a change and links to each, with its label and message. With a script, the summary takes focus as the page loads and each link moves focus to DataForm's control for the field. With none, each link goes to the server's control by `Mount::controlId()`, so give each control that id. A screen prints no other notice for its refusals.
 
 On the screen's own `admin_enqueue_scripts`, `Assets::enqueue( '<screen>', CBUILD_PATH, CBUILD_URL )` loads `build/admin/<screen>.js` with the dependencies the build wrote, and the kit's shared stylesheet with its right-to-left copy. Before the script it gives WordPress's `default` domain core's translations of the bundled DataViews' words, from the file core keeps for `wp-media-utils` (D-582): DataViews asks for its words there, and the kit has none of its own in the browser.
@@ -49,13 +51,18 @@ On the screen's own `admin_enqueue_scripts`, `Assets::enqueue( '<screen>', CBUIL
 - **A list:** `Field::rows( id, name, label, columns, max )` for rows of columns, at most 50. Each column is a field whose name is what follows a row's place, such as `[size]`, so a row posts as `cbuild[guide][0][size]`. Then:
   - `words( add, edit, empty, full )`: the Add button, the modal's title for a row, what it says with no rows (what a row is for, and the first step), and what it says once full;
   - `listed( rows )`: the rows, each a value by column id;
-  - `ordered()`: Move up and Move down, where order matters.
+  - `ordered()`: Move up and Move down, where order matters;
+  - `fixed()`: a set of rows that is only moved, with no Add, Edit or Remove, such as an order of sources;
+  - `distinct( columns, message )`: the modal refuses a row whose values in those columns are another row's, and says the message.
+- **A column shown by another:** `visibleWhen()` on a column names another column of its row. The modal shows it only while that column holds one of the values, and Done empties it once it does not, so a row never posts what was hidden.
 - **Card:** `of( id, label, fields )`, then `closed( summaryFieldId )` to start it shut with a field's value in its header.
 - **Form:** refuses a duplicate id, and a condition, card or summary that names an unknown field. `failed( $errors )` opens the cards that hold an error. `leftToHost()` is for a page that warns before it is left by itself, as WooCommerce's Settings do: the kit adds no second warning.
 
 ## A screen, in the browser
 
 Each screen has an entry, `assets/src/admin/<screen>.ts`, that calls `mountAll()`. The product page's entry also calls `watchVariations()`: WooCommerce loads the variations by Ajax and empties and fills them again on each page and save, with no event first, so the kit watches the panel, mounts each kit it gains and gives back each it loses. `mountAll()` leaves the variations' kits to it.
+
+A list announces its change from the server's own control for it, which still dispatches while turned off: WooCommerce's settings bind their listener to each input the page loaded with, so an input the kit adds is never heard, and the Save button would stay off.
 
 Several kits may share one form, as the variations do. The form's own checks stay off until the last gives it back. A list posts its rows as it mounts without a `change`, so a variation loaded is not a variation changed, and after an edit it fires one from an input, which is what WooCommerce listens for.
 

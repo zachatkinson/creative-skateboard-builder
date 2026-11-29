@@ -67,6 +67,13 @@ final class Field {
 	private string $value = '';
 
 	/**
+	 * The id of the server's own control, where the screen drew it with one of its own; null for the kit's.
+	 *
+	 * @var string|null
+	 */
+	private ?string $control = null;
+
+	/**
 	 * A list's column ids, in order; none for any other field.
 	 *
 	 * @var list<string>
@@ -140,6 +147,7 @@ final class Field {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" holds at least one row and at most %d rows.', $id, self::ROWS_LIMIT ) ) );
 		}
 		$described = array();
+		$ids       = array_map( static fn( Field $column ): string => $column->id, $columns );
 		foreach ( $columns as $column ) {
 			if ( isset( $described[ $column->id ] ) ) {
 				throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" has the column "%s" twice.', $id, $column->id ) ) );
@@ -150,8 +158,10 @@ final class Field {
 			if ( ! str_starts_with( $column->name, '[' ) ) {
 				throw new InvalidArgumentException( esc_html( sprintf( 'The column "%s" of the list "%s" is posted inside its row: its name starts with "[".', $column->id, $id ) ) );
 			}
-			if ( null !== $column->condition() ) {
-				throw new InvalidArgumentException( esc_html( sprintf( 'The column "%s" of the list "%s" has a condition, which a table cannot show.', $column->id, $id ) ) );
+			// A column may be shown by another of its row, in the modal: the table shows what the row holds (D-608).
+			$by = $column->condition();
+			if ( null !== $by && ( $by === $column->id || ! in_array( $by, $ids, true ) ) ) {
+				throw new InvalidArgumentException( esc_html( sprintf( 'The column "%s" of the list "%s" is shown by "%s", which is no other column of its row.', $column->id, $id, $by ) ) );
 			}
 			$described[ $column->id ] = $column->toArray();
 		}
@@ -226,6 +236,49 @@ final class Field {
 	public function ordered(): self {
 		$this->listOnly( 'an order' );
 		return $this->with( 'ordered', true );
+	}
+
+	/**
+	 * The list's rows kept apart: the modal refuses a row whose values in these columns are another row's (D-608).
+	 * The server still refuses a duplicate it is sent.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param list<string> $columns The columns' ids: one at least.
+	 * @param string       $message What the modal says, translated.
+	 *
+	 * @throws InvalidArgumentException A field that is not a list, or a column it has not.
+	 */
+	public function distinct( array $columns, string $message ): self {
+		$this->listOnly( 'rows kept apart' );
+		if ( array() === $columns ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" keeps its rows apart by one column at least.', $this->id ) ) );
+		}
+		foreach ( $columns as $column ) {
+			if ( ! in_array( $column, $this->columns, true ) ) {
+				throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" has no column "%s".', $this->id, $column ) ) );
+			}
+		}
+		return $this->with(
+			'distinct',
+			array(
+				'columns' => array_values( $columns ),
+				'message' => $message,
+			)
+		);
+	}
+
+	/**
+	 * The list as a fixed set of rows, in an order that matters: none is added, edited or removed, and each moves up
+	 * and down (D-608).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @throws InvalidArgumentException A field that is not a list.
+	 */
+	public function fixed(): self {
+		$this->listOnly( 'a fixed set' );
+		return $this->with( 'ordered', true )->with( 'fixed', true );
 	}
 
 	/**
@@ -378,6 +431,29 @@ final class Field {
 	 */
 	public function visibleWhen( string $field, array $values ): self {
 		return $this->with( 'visibleWhen', array( $field => $values ) );
+	}
+
+	/**
+	 * The field with the id of the control the screen drew for it, which the summary's links go to with no script: for
+	 * a screen whose controls kept the ids they had before the kit (D-608).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $control The control's id.
+	 */
+	public function at( string $control ): self {
+		$copy          = clone $this;
+		$copy->control = $control;
+		return $copy;
+	}
+
+	/**
+	 * The id of the control the screen drew for it, or null for the kit's own.
+	 *
+	 * @since 1.5.0
+	 */
+	public function controlId(): ?string {
+		return $this->control;
 	}
 
 	/**

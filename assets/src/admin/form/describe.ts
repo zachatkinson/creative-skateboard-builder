@@ -49,6 +49,10 @@ export type ListDescription = FieldDescription & {
 	rows: Array< Record< string, string > >;
 	max: number;
 	ordered: boolean;
+	/** From D-608: a fixed set of rows, only moved. */
+	fixed?: boolean;
+	/** From D-608: the columns no two rows share, and what the modal says. */
+	distinct?: { columns: string[]; message: string };
 	words: { add: string; edit: string; empty: string; full: string };
 };
 
