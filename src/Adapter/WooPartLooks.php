@@ -31,7 +31,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - its photo (`WC_Product::get_image_id()`, which gives a variation with none its parent's) and its layer image,
  *   its own or its parent's;
  * - its global attributes' values: a variation's own, then those its parent holds and it does not vary;
- * - the product's star, sales count and date made, for the default order.
+ * - the product's star, sales count and date made, for the default order; and from 1.5.0 its menu order, for the
+ *   shop's own (D-661), read from the post each time, never kept with the look: WooCommerce's Sorting writes it
+ *   with no save, so no stamp changes, and cleans the post's cache (`ProductsOrderingMoveService::apply()`).
  *
  * Each part's look is kept in the object cache for an hour at most, against the same stamp as its card
  * (`WooPartCards::stamp()`): read again once the part or its parent is saved. A term renamed without a save shows
@@ -140,8 +142,11 @@ final class WooPartLooks implements PartLooks {
 
 		$ordered = array();
 		foreach ( $ids as $id ) {
-			if ( isset( $facts[ $id ] ) ) {
-				$ordered[ $id ] = $facts[ $id ];
+			$fact = $facts[ $id ] ?? null;
+			if ( null !== $fact ) {
+				// The product's own menu order: a variation's parent's, which Sorting sets (D-661).
+				$owner          = $posts[ $id ]->post_parent > 0 ? get_post( $posts[ $id ]->post_parent ) : $posts[ $id ];
+				$ordered[ $id ] = new LookFact( $fact->product, $fact->photo, $fact->layer, $fact->name, $fact->attributes, $fact->labels, $fact->featured, $fact->sales, $fact->created, $owner instanceof WP_Post ? $owner->menu_order : 0 );
 			}
 		}
 		return $ordered;

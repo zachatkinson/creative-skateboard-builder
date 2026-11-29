@@ -82,7 +82,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 		self::assertSame(
 			array(
 				array( 'specs', array( 'mapping', 'order' ), null ),
-				array( 'builds', array( 'discount', 'coupons' ), null ),
+				array( 'builds', array( 'discount', 'coupons', 'recommended' ), null ),
 				array( 'kits', array( 'default_on', 'fee', 'lead_time', 'returns_notice' ), 'fee' ),
 				array( 'requests', array( 'rate', 'header' ), 'rate' ),
 			),

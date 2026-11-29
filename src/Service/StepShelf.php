@@ -42,18 +42,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   that is the size, never a choice or a chip of its own;
  * - its words for the search: its brand's name, its product's name and its size; and its look's own, its values'
  *   names; each folded;
- * - for a query, Creative Search's ranking where it answers and the kit's Search setting allows it (D-248).
+ * - for a query, Creative Search's ranking where it answers and the kit's Search setting allows it (D-248);
+ * - the shop's Recommended order, best-selling first or its own menu order (1.5.0, D-661).
  *
  * @since 1.0.0
  */
 final class StepShelf {
 
 	/**
-	 * The domain's shelf.
+	 * Picks a look's size where the build decides it.
 	 *
-	 * @var Shelf
+	 * @var SizePicker
 	 */
-	private Shelf $shelf;
+	private SizePicker $sizes;
 
 	/**
 	 * Constructor.
@@ -67,7 +68,7 @@ final class StepShelf {
 	 * @param ShopSettings $settings The attribute mapping.
 	 */
 	public function __construct( private PartLooks $looks, private PartCards $cards, private Ranking $ranking, private TextFolding $folding, private ShopSettings $settings ) {
-		$this->shelf = new Shelf( new SizePicker( FitEngine::standard() ) );
+		$this->sizes = new SizePicker( FitEngine::standard() );
 	}
 
 	/**
@@ -145,7 +146,7 @@ final class StepShelf {
 				$sizes[ Shelf::named( $size ) ] = $size;
 			}
 			$names[ $fact->product ]      = $fact->name;
-			$shelved[ $option->part->id ] = new Shelved( $fact->product, $fact->photo, $fact->layer, $choices, $attributes, $words, $own, $fact->featured, $fact->sales, $fact->created, $fact->name );
+			$shelved[ $option->part->id ] = new Shelved( $fact->product, $fact->photo, $fact->layer, $choices, $attributes, $words, $own, $fact->featured, $fact->sales, $fact->created, $fact->name, $fact->menuOrder );
 		}
 
 		$text      = mb_substr( trim( $query->query ), 0, ShelfQuery::QUERY );
@@ -160,8 +161,8 @@ final class StepShelf {
 			}
 		}
 		// A deck the build holds brings its width, as a preset, a link or a saved build does, and skips the question.
-		$held    = SlotKey::DECK === $slot ? $current->picked?->part->specs->measure( SpecKey::DeckWidth ) : null;
-		$ask     = new ShelfAsk(
+		$held  = SlotKey::DECK === $slot ? $current->picked?->part->specs->measure( SpecKey::DeckWidth ) : null;
+		$ask   = new ShelfAsk(
 			self::width( $query->width ) ?? $held,
 			$query->chips,
 			$this->folding->fold( $text ),
@@ -171,8 +172,9 @@ final class StepShelf {
 			max( 0, $query->from ),
 			max( 1, $query->shown )
 		);
-		$width   = null === $ask->width ? '' : Shelf::named( $ask->width );
-		$listing = $this->shelf->of( $state->kit, $slot, $build, $offered, $current->picked, $current->leads, $shelved, $ask );
+		$width = null === $ask->width ? '' : Shelf::named( $ask->width );
+		// In the shop's Recommended order (D-661), read on each listing, so a change shows on the next.
+		$listing = ( new Shelf( $this->sizes, $this->settings->terms()->recommendedOrder ) )->of( $state->kit, $slot, $build, $offered, $current->picked, $current->leads, $shelved, $ask );
 		// A search that finds nothing to list, here or in another width: how many of the parts that don't fit match it,
 		// for "2 trucks match, but they don't fit" (spec: Search, when nothing is found).
 		$hidden = 0;

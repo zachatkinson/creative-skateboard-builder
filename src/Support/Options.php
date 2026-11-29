@@ -107,6 +107,7 @@ final class Options {
 	public const SETTING_RATE_LIMIT        = 'rate_limit';
 	public const SETTING_PROXY_HEADER      = 'trusted_proxy_header';
 	public const SETTING_KIT_DEFAULTS      = 'kit_defaults';
+	public const SETTING_RECOMMENDED_ORDER = 'recommended_order';
 
 	/**
 	 * The keys a cart line carries (spec: Data model, Cart items): a kit's line holds the build and its parts'
@@ -647,6 +648,6 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function settingsKeys(): array {
-		return array( self::SETTING_ATTRIBUTE_MAPPING, self::SETTING_SOURCE_ORDER, self::SETTING_BUILD_DISCOUNT, self::SETTING_FIXED_COUPONS, self::SETTING_RATE_LIMIT, self::SETTING_PROXY_HEADER, self::SETTING_KIT_DEFAULTS );
+		return array( self::SETTING_ATTRIBUTE_MAPPING, self::SETTING_SOURCE_ORDER, self::SETTING_BUILD_DISCOUNT, self::SETTING_FIXED_COUPONS, self::SETTING_RATE_LIMIT, self::SETTING_PROXY_HEADER, self::SETTING_KIT_DEFAULTS, self::SETTING_RECOMMENDED_ORDER );
 	}
 }

@@ -73,6 +73,10 @@ export interface CbuildSettings {
 	 */
 	trusted_proxy_header?: string;
 	/**
+	 * How each step of the builder lists its parts until a shopper sorts them, from 1.5.0 (the options audit's B1, D-661): best_selling, the step's recommended part, then the shop's featured products, then the best sellers, then by name, as before; or menu_order, the step's recommended part, then the menu order the Products screen's Sorting sets, then by name. Left out, best_selling. Any other string, such as an order a later release adds, reads as best_selling; it has no enum for that reason.
+	 */
+	recommended_order?: string;
+	/**
 	 * What a new kit starts from.
 	 */
 	kit_defaults?: {

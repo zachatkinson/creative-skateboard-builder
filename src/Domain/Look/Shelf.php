@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Look;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -39,7 +40,8 @@ use function usort;
  * - the search (D-248), then the chips (D-247), whose groups and counts follow the search;
  * - in stock first, the sold out in a fold at the end;
  * - in the order asked (D-243): by default the recommendation, then the shop's featured, then best sellers, then by
- *   name, or Creative Search's order for a query it ranked; or by the card's price, or newest;
+ *   name; or, where the shop sets its own order (1.5.0, D-661), the recommendation, then the menu order, then by name;
+ *   or Creative Search's order for a query it ranked; or by the card's price, or newest;
  * - a page at a time (D-244).
  *
  * A part the shelf knows nothing of, as one whose product has gone since the index was read, is left off.
@@ -68,8 +70,10 @@ final class Shelf {
 	 * @since 1.0.0
 	 *
 	 * @param SizePicker $sizes Picks a look's size where the build decides it.
+	 * @param string     $order The shop's Recommended order, one of `BuildTerms::ORDERS` (1.5.0, D-661); anything else
+	 *                          is best-selling first.
 	 */
-	public function __construct( private SizePicker $sizes ) {}
+	public function __construct( private SizePicker $sizes, private string $order ) {}
 
 	/**
 	 * A size as the chips and the route name it: `8.25in`, `54mm`.
@@ -260,7 +264,9 @@ final class Shelf {
 		$names = array_keys( $first );
 		usort( $names, static fn( string $a, string $b ): int => strnatcasecmp( $first[ $a ]->name, $first[ $b ]->name ) );
 		$named = array_flip( $names );
-		$rank  = static function ( ShelfLook $card ) use ( $ask, $ranked, $index, $first, $named, $recommended ): array {
+		// The shop's own order puts its menu order in the place of the star and the sales count (D-661).
+		$own  = BuildTerms::ORDERS[1] === $this->order;
+		$rank = static function ( ShelfLook $card ) use ( $ask, $ranked, $index, $first, $named, $recommended, $own ): array {
 			$key   = $card->look->key;
 			$known = $first[ $key ];
 			$place = $ranked[ $key ] ?? $index[ $key ];
@@ -268,13 +274,22 @@ final class Shelf {
 				'price-asc'  => array( $card->option->part->price, $place ),
 				'price-desc' => array( -$card->option->part->price, $place ),
 				'newest'     => array( -$known->created, $place ),
-				default      => null !== $ranked ? array( $place ) : array(
-					null === $recommended || ! in_array( $recommended->part, $card->look->parts(), true ),
-					! $known->featured,
-					-$known->sales,
-					$named[ $key ],
-					$place,
-				),
+				default      => match ( true ) {
+					null !== $ranked => array( $place ),
+					$own             => array(
+						null === $recommended || ! in_array( $recommended->part, $card->look->parts(), true ),
+						$known->menuOrder,
+						$named[ $key ],
+						$place,
+					),
+					default          => array(
+						null === $recommended || ! in_array( $recommended->part, $card->look->parts(), true ),
+						! $known->featured,
+						-$known->sales,
+						$named[ $key ],
+						$place,
+					),
+				},
 			};
 		};
 		return static fn( ShelfLook $one, ShelfLook $other ): int => $rank( $one ) <=> $rank( $other );

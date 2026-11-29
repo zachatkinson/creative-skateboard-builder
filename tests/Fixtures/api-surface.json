@@ -118,6 +118,7 @@
         "fixed_coupons",
         "kit_defaults",
         "rate_limit",
+        "recommended_order",
         "source_order",
         "trusted_proxy_header"
     ],
@@ -341,7 +342,7 @@
         "schema/kit-settings.json": "3261b17580c91b173f4658b1e64132209ca4791b3736c1050a3e4b5dc44094b0",
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "22d23b0213b466dfd4092e7e40ec09574bb4eaed6e99347bd166dadc86c441bb",
-        "schema/settings.json": "b1d0f645f11ca978b3a12cba411f8328d636a5e2a242db01451282bc6adc88b5",
+        "schema/settings.json": "ea8b62c5ca4acf855101e3f62bfa94c277f32595ed7de2304a4d08d9abe4b4b6",
         "schema/state.json": "2ae9069be6afbd23d82ee89075f18f5f65621579f298e550d7eda5b877653c90"
     },
     "spec_keys": [

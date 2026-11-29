@@ -218,9 +218,23 @@ final class SettingsEditorTest extends TestCase {
 						'returns_notice' => 'An assembled board cannot be returned.',
 					),
 				),
+				'recommended_order'    => 'best_selling',
 			),
 			$this->settings->terms()->toArray()
 		);
+	}
+
+	// The options audit's B1 (D-661): the Recommended order is one of its two choices, kept as the shop has it where
+	// none is sent, and anything else is refused with its code.
+	public function test_the_recommended_order_is_saved_kept_where_none_is_sent_and_refused_where_it_is_no_choice(): void {
+		$this->editor->submit( array(), self::ORDER, array( 'recommended' => 'menu_order' ) + self::TERMS, ',' );
+		self::assertSame( 'menu_order', $this->settings->terms()->recommendedOrder );
+		$this->editor->submit( array(), self::ORDER, self::TERMS, ',' );
+		self::assertSame( 'menu_order', $this->settings->terms()->recommendedOrder, 'none sent: kept' );
+		self::assertSame( array( 'recommended_order_unknown@0' ), $this->wrong( array( 'recommended' => 'newest' ) ) );
+		self::assertSame( 'menu_order', $this->settings->terms()->recommendedOrder, 'nothing saved' );
+		self::assertSame( array(), $this->wrong( array( 'recommended' => ' best_selling ' ) ), 'as typed, trimmed' );
+		self::assertSame( 'best_selling', $this->settings->terms()->recommendedOrder );
 	}
 
 	public function test_fields_left_empty_are_no_discount_no_header_and_no_fee(): void {

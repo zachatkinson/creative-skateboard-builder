@@ -54,6 +54,7 @@ final class BuildTermsTest extends TestCase {
 		self::assertSame( 120, $terms->rateLimit );
 		self::assertSame( '', $terms->proxyHeader );
 		self::assertSame( self::NO_ASSEMBLY, $terms->assembly );
+		self::assertSame( 'best_selling', $terms->recommendedOrder, 'best-selling first, as before 1.5.0' );
 		self::assertSame(
 			array(
 				'build_discount'       => '0',
@@ -61,6 +62,7 @@ final class BuildTermsTest extends TestCase {
 				'rate_limit'           => 120,
 				'trusted_proxy_header' => '',
 				'kit_defaults'         => array( 'assembly' => self::NO_ASSEMBLY ),
+				'recommended_order'    => 'best_selling',
 			),
 			$terms->toArray()
 		);
@@ -81,12 +83,14 @@ final class BuildTermsTest extends TestCase {
 					'returns_notice' => 'An assembled board cannot be returned.',
 				),
 			),
+			'recommended_order'    => 'menu_order',
 		);
 		$terms  = BuildTerms::read( $stored + array( 'attribute_mapping' => array() ) );
 		self::assertSame( 750, $terms->discount );
 		self::assertSame( 'parts', $terms->fixedCoupons );
 		self::assertSame( 60, $terms->rateLimit );
 		self::assertSame( 'CF-Connecting-IP', $terms->proxyHeader );
+		self::assertSame( 'menu_order', $terms->recommendedOrder );
 		self::assertSame( $stored['kit_defaults']['assembly'], $terms->assembly );
 		self::assertSame( $stored, $terms->toArray() );
 	}
@@ -132,6 +136,17 @@ final class BuildTermsTest extends TestCase {
 		self::assertSame( $points, BuildTerms::discountFrom( $value ) );
 		if ( null !== $points ) {
 			self::assertSame( $written, BuildTerms::read( array( 'build_discount' => $value ) )->toArray()['build_discount'] );
+		}
+	}
+
+	// The options audit's B1 (D-661): the Recommended order, best-selling first as before, or the shop's own order.
+	public function test_the_recommended_order_is_best_selling_first_or_the_shops_own(): void {
+		self::assertSame( array( 'best_selling', 'menu_order' ), BuildTerms::ORDERS, 'best-selling first, the default' );
+		self::assertSame( 'best_selling', BuildTerms::orderFrom( 'best_selling' ) );
+		self::assertSame( 'menu_order', BuildTerms::orderFrom( 'menu_order' ) );
+		foreach ( array( 'Menu_order', 'menu', '', null, true, 1, array( 'menu_order' ) ) as $other ) {
+			self::assertNull( BuildTerms::orderFrom( $other ), var_export( $other, true ) );
+			self::assertSame( 'best_selling', BuildTerms::read( array( 'recommended_order' => $other ) )->recommendedOrder );
 		}
 	}
 

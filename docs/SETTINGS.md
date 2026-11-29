@@ -15,6 +15,7 @@ Everything a shop owner can set, with its default and its range. A setting is ad
 - [Milestone 12 (1.2.0)](#milestone-12-120)
   - [Width guide (#114)](#width-guide-114)
   - [Not offered in the builder (#116)](#not-offered-in-the-builder-116)
+- [The Recommended order (1.5.0)](#the-recommended-order-150)
 - [Options beside the settings](#options-beside-the-settings)
 
 ## Milestone 1 (0.1.0)
@@ -223,6 +224,14 @@ Saved by the product's Update, as before, and the page warns before it is left w
 ### The Part specs panel on the admin kit (1.5.0)
 
 From 1.5.0 a product's Part specs tab, and each variation's Part specs fields, are drawn on the admin kit (D-621), with the same keys as before. A part a kit's slot takes shows only that slot's groups, each a card; a part no slot takes yet shows every group, shut where it holds nothing. A measure is typed as before, with its unit after the field. A value the part takes from a maker's chart, where the chart comes before its own fields in **Which source wins**, is shown in its field, which can't be typed in, with where it comes from beneath; a value from further down the order, or a variation's from its product, is shown inside the empty field. **Not offered in the builder** and **Rank in its slot** come last, in a card of their own, "In the builder", shut unless one is set. The Layer image keeps its button and preview, between them. What a save refuses is still named in WooCommerce's notice, and is shown on its field the next time the panel is drawn for who sent it. The kit is loaded the first time the tab or a variation is opened; with no script the server's form is the panel, as before, with Not offered beside the rank.
+
+## The Recommended order (1.5.0)
+
+One more key of `cbuild_settings`, on WooCommerce > Settings > Builder, in the **Builds** card after the coupon's choice (the options audit's B1, D-661), saved with the rest: one wrong field and nothing is stored.
+
+| Setting | Key | Choices | Default | Who can change it | What it does |
+| --- | --- | --- | --- | --- | --- |
+| Recommended order | `recommended_order` | `best_selling` (Featured, then the most sold), `menu_order` (The shop's own order) | `best_selling` (the key left out, as for every shop saved before 1.5.0) | `manage_woocommerce` | How each step of the builder lists its parts while a shopper has not chosen another sort. **Featured, then the most sold**, as before: the step's recommended part, then the shop's featured products, then the best sellers, then by name. **The shop's own order**: the step's recommended part, then the menu order the Products screen's **Sorting** sets (a product's **Menu order** in its Advanced tab), lowest first, then by name; featured and sales count for nothing. The recommendation stays first either way: it is the part that fits the build, not merchandising. A variation is placed by its product's menu order. A change shows on the next step listed, and a Sorting move at once, with no save; the shelf keeps no order of its own. A query Creative Search ranks, and the sorts a shopper picks (price, newest), are as they were. Anything else sent is refused with "Choose the Recommended order from the list."; a form that sends none keeps the shop's, and a stored value this release does not know reads as the first. |
 
 ## Options beside the settings
 

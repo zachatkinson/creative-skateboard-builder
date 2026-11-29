@@ -328,6 +328,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 	private const array TERMS = array(
 		'discount'       => '7,5',
 		'coupons'        => 'parts',
+		'recommended'    => 'menu_order',
 		'rate'           => '60',
 		'header'         => 'X-Forwarded-For',
 		'default_on'     => '1',
@@ -382,6 +383,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 						'returns_notice' => "An assembled board\ncan't be \"returned\".",
 					),
 				),
+				'recommended_order'    => 'menu_order',
 				'attribute_mapping'    => array(),
 				'source_order'         => array( 'table', 'field', 'attribute' ),
 			),
@@ -398,10 +400,40 @@ final class SettingsPageTest extends IntegrationTestCase {
 
 	public function test_the_terms_keys_are_the_domains(): void {
 		self::assertSame(
-			array( BuildTerms::DISCOUNT, BuildTerms::COUPONS, BuildTerms::RATE, BuildTerms::PROXY, BuildTerms::KIT_DEFAULTS ),
-			array( Options::SETTING_BUILD_DISCOUNT, Options::SETTING_FIXED_COUPONS, Options::SETTING_RATE_LIMIT, Options::SETTING_PROXY_HEADER, Options::SETTING_KIT_DEFAULTS )
+			array( BuildTerms::DISCOUNT, BuildTerms::COUPONS, BuildTerms::RATE, BuildTerms::PROXY, BuildTerms::KIT_DEFAULTS, BuildTerms::ORDER ),
+			array( Options::SETTING_BUILD_DISCOUNT, Options::SETTING_FIXED_COUPONS, Options::SETTING_RATE_LIMIT, Options::SETTING_PROXY_HEADER, Options::SETTING_KIT_DEFAULTS, Options::SETTING_RECOMMENDED_ORDER )
 		);
 		self::assertSame( array_keys( BuildTerms::read( null )->toArray() ), array_slice( Options::settingsKeys(), 2 ) );
+	}
+
+	// The options audit's B1 (D-661): the Recommended order, best-selling first for a shop that saved before 1.5.0, kept
+	// where a form sends none, and refused, with nothing saved, where it is neither choice.
+	public function test_the_recommended_order_is_best_selling_for_a_shop_saved_before_and_only_a_choice_is_saved(): void {
+		update_option( Options::SETTINGS, array( 'build_discount' => '5' ) );
+		$settings = $this->service( ShopSettings::class );
+		self::assertSame( 'best_selling', $settings->terms()->recommendedOrder, 'a shop saved before 1.5.0' );
+		self::assertStringContainsString( '<option value="best_selling"  selected=\'selected\'>Featured, then the most sold</option>', self::groups( $this->page() ) );
+
+		$this->terms( 'shop_manager' );
+		self::assertSame( 'menu_order', $settings->terms()->recommendedOrder );
+		self::assertStringContainsString( '<option value="menu_order"  selected=\'selected\'>The shop&#039;s own order</option>', self::groups( $this->page() ) );
+		$this->terms( 'shop_manager', array( 'recommended' => '' ) );
+		self::assertSame( 'menu_order', $settings->terms()->recommendedOrder, 'a form that sends none keeps it' );
+
+		$before = get_option( Options::SETTINGS );
+		foreach ( array( 'newest', 'MENU_ORDER', '"><b>x</b>', array( 'menu_order' ) ) as $hostile ) {
+			$page = $this->terms( 'shop_manager', array( 'recommended' => $hostile ) );
+			if ( is_array( $hostile ) ) {
+				self::assertSame( $before, get_option( Options::SETTINGS ), 'a list is no order: kept' );
+				continue;
+			}
+			self::assertSame( $before, get_option( Options::SETTINGS ), var_export( $hostile, true ) . ' saves nothing' );
+			$drawn = self::groups( $page );
+			self::assertStringContainsString( 'id="cbuild-terms-recommended-problem"><p>Choose the Recommended order from the list.</p>', $drawn );
+			self::assertStringNotContainsString( '<b>x</b>', $drawn );
+		}
+		$this->terms( 'shop_manager', array( 'recommended' => 'best_selling' ) );
+		self::assertSame( 'best_selling', get_option( Options::SETTINGS )['recommended_order'] );
 	}
 
 	public function test_who_cannot_manage_woocommerce_saves_no_terms(): void {
@@ -493,12 +525,12 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertStringContainsString( ">An assembled board\ncan&#039;t be &quot;returned&quot;.</textarea>", $drawn );
 		self::assertStringNotContainsString( 'aria-invalid', $drawn );
 		self::assertStringNotContainsString( 'notice-error', $drawn );
-		foreach ( array( 'discount', 'coupons', 'rate', 'header', 'default_on', 'fee', 'lead_time', 'returns_notice' ) as $field ) {
+		foreach ( array( 'discount', 'coupons', 'recommended', 'rate', 'header', 'default_on', 'fee', 'lead_time', 'returns_notice' ) as $field ) {
 			self::assertSame( 1, substr_count( $drawn, '<label for="cbuild-terms-' . $field . '">' ), $field . ': a visible label' );
 			self::assertSame( 1, preg_match_all( '/\sid="cbuild-terms-' . $field . '"/', $drawn ), $field . ': for one control' );
 			self::assertSame( 1, preg_match_all( '/\sname="cbuild_terms\[' . $field . '\]"/', $drawn ), $field );
 		}
-		self::assertSame( 8, substr_count( $drawn, '<th scope="row" class="titledesc">' ) );
+		self::assertSame( 9, substr_count( $drawn, '<th scope="row" class="titledesc">' ) );
 		self::assertSame( '', self::groups_of( $this->page(), 'nothing' ), 'a group the tab does not have draws nothing' );
 	}
 
@@ -543,6 +575,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 					'returns_notice' => str_repeat( 'é', 1000 ),
 				),
 			),
+			'recommended_order'    => 'menu_order',
 		);
 		self::assertTrue( $accepts( $most ), 'the most each takes' );
 		self::assertSame( $most, BuildTerms::read( $most )->toArray() );
@@ -555,6 +588,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 			'a number'           => array( 'build_discount' => 5 ),
 			'a line after'       => array( 'build_discount' => "5\n" ),
 			'the cart'           => array( 'fixed_coupons' => 'cart' ),
+			'an order in a list' => array( 'recommended_order' => array( 'menu_order' ) ),
 			'too few'            => array( 'rate_limit' => 9 ),
 			'too many'           => array( 'rate_limit' => 6001 ),
 			'a rate in text'     => array( 'rate_limit' => 'often' ),

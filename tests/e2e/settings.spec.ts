@@ -191,6 +191,16 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		await kit
 			.getByRole( 'radio', { name: 'The kit and every part' } )
 			.check();
+		// The Recommended order (the options audit's B1, D-661): best-selling first until the shop chooses its own.
+		const order = kit.getByRole( 'radiogroup', {
+			name: 'Recommended order',
+		} );
+		await expect(
+			order.getByRole( 'radio', { name: 'Featured, then the most sold' } )
+		).toBeChecked();
+		await order
+			.getByRole( 'radio', { name: "The shop's own order" } )
+			.check();
 		await kit.getByRole( 'button', { name: 'New kits' } ).click();
 		await kit.getByLabel( 'Lead time' ).fill( '2 business days' );
 		await save( page );
@@ -199,6 +209,9 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		await expect( discount ).toHaveValue( '7.5' );
 		await expect(
 			kit.getByRole( 'radio', { name: 'The kit and every part' } )
+		).toBeChecked();
+		await expect(
+			order.getByRole( 'radio', { name: "The shop's own order" } )
 		).toBeChecked();
 		await kit.getByRole( 'button', { name: 'New kits' } ).click();
 		await expect( kit.getByLabel( 'Lead time' ) ).toHaveValue(

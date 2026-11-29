@@ -58,6 +58,7 @@ final class SettingsPage extends WC_Settings_Page {
 	private const array FIELDS = array(
 		SettingsEditor::DISCOUNT_INVALID => 'discount',
 		SettingsEditor::COUPONS_INVALID  => 'coupons',
+		SettingsEditor::ORDER_UNKNOWN    => 'recommended',
 		SettingsEditor::RATE_INVALID     => 'rate',
 		SettingsEditor::HEADER_INVALID   => 'header',
 		SettingsEditor::FEE_INVALID      => 'fee',
@@ -122,7 +123,7 @@ final class SettingsPage extends WC_Settings_Page {
 			array(
 				'title' => __( 'Builds', 'creative-skateboard-builder' ),
 				'type'  => 'title',
-				'desc'  => __( 'What every build is sold on.', 'creative-skateboard-builder' ),
+				'desc'  => __( 'What every build is sold on, and the order each step lists its parts in.', 'creative-skateboard-builder' ),
 				'id'    => 'cbuild_pricing_settings',
 			),
 			array(
@@ -275,6 +276,9 @@ final class SettingsPage extends WC_Settings_Page {
 			$term( 'coupons', 'text', __( 'Where a coupon that takes a fixed amount off a product comes off, when the kit is one of its products.', 'creative-skateboard-builder' ) )
 				->control( 'radio' )
 				->choices( self::coupons() ),
+			$term( 'recommended', 'text', __( 'How a step lists its parts until a shopper sorts them. The step\'s recommended part comes first either way.', 'creative-skateboard-builder' ) )
+				->control( 'radio' )
+				->choices( self::orders() ),
 			$term( 'default_on', 'boolean', '' ),
 			$term( 'fee', 'text', __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) )
 				->rules( maxLength: 14 ),
@@ -294,7 +298,7 @@ final class SettingsPage extends WC_Settings_Page {
 			$fields,
 			array(
 				Card::of( 'specs', __( 'Where specs come from', 'creative-skateboard-builder' ), array( 'mapping', 'order' ) ),
-				Card::of( 'builds', __( 'Builds', 'creative-skateboard-builder' ), array( 'discount', 'coupons' ) ),
+				Card::of( 'builds', __( 'Builds', 'creative-skateboard-builder' ), array( 'discount', 'coupons', 'recommended' ) ),
 				Card::of( 'kits', __( 'New kits', 'creative-skateboard-builder' ), array( 'default_on', 'fee', 'lead_time', 'returns_notice' ) )->closed( 'fee' ),
 				Card::of( 'requests', __( 'Advanced: visitor requests', 'creative-skateboard-builder' ), array( 'rate', 'header' ) )->closed( 'rate' ),
 			)
@@ -389,6 +393,14 @@ final class SettingsPage extends WC_Settings_Page {
 				'note'    => __( 'A coupon that takes a fixed amount off a product, where the kit is one of its products. On every part, the amount comes off each part of the build as well.', 'creative-skateboard-builder' ),
 				'options' => self::coupons(),
 			),
+			'recommended'    => array(
+				'group'   => 'pricing',
+				'label'   => __( 'Recommended order', 'creative-skateboard-builder' ),
+				'type'    => 'select',
+				'value'   => $shown['recommended'] ?? '',
+				'note'    => __( 'How each step of the builder lists its parts until a shopper sorts them. The step\'s recommended part comes first either way. The shop\'s own order is the one the Products screen\'s Sorting sets.', 'creative-skateboard-builder' ),
+				'options' => self::orders(),
+			),
 			'rate'           => array(
 				'group' => 'requests',
 				'label' => __( 'Requests a minute from one address', 'creative-skateboard-builder' ),
@@ -454,6 +466,18 @@ final class SettingsPage extends WC_Settings_Page {
 	}
 
 	/**
+	 * The Recommended orders a shop may choose, and each choice's words (D-661).
+	 *
+	 * @return array<string, string>
+	 */
+	private static function orders(): array {
+		return array(
+			BuildTerms::ORDERS[0] => __( 'Featured, then the most sold', 'creative-skateboard-builder' ),
+			BuildTerms::ORDERS[1] => __( 'The shop\'s own order', 'creative-skateboard-builder' ),
+		);
+	}
+
+	/**
 	 * The terms as their fields show them: a decimal with the shop's separator.
 	 *
 	 * @param BuildTerms $terms The terms.
@@ -467,6 +491,7 @@ final class SettingsPage extends WC_Settings_Page {
 		return array(
 			'discount'       => Labels::typed( $text( $discount ) ),
 			'coupons'        => $terms->fixedCoupons,
+			'recommended'    => $terms->recommendedOrder,
 			'rate'           => (string) $terms->rateLimit,
 			'header'         => $terms->proxyHeader,
 			'default_on'     => true === ( $assembly['default_on'] ?? false ) ? '1' : '',
@@ -629,6 +654,7 @@ final class SettingsPage extends WC_Settings_Page {
 			SettingsEditor::ORDER_INVALID     => __( 'Put each source in one place: first, second and third.', 'creative-skateboard-builder' ),
 			SettingsEditor::DISCOUNT_INVALID  => __( 'Enter a percentage below 100 with up to two decimals, or 0 for none.', 'creative-skateboard-builder' ),
 			SettingsEditor::COUPONS_INVALID   => __( 'Choose where the coupon applies from the list.', 'creative-skateboard-builder' ),
+			SettingsEditor::ORDER_UNKNOWN     => __( 'Choose the Recommended order from the list.', 'creative-skateboard-builder' ),
 			SettingsEditor::RATE_INVALID      => __( 'Enter a whole number from 10 to 6000.', 'creative-skateboard-builder' ),
 			SettingsEditor::HEADER_INVALID    => __( 'Enter the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.', 'creative-skateboard-builder' ),
 			SettingsEditor::FEE_INVALID       => __( 'Enter an amount with up to four decimals, or 0 for none.', 'creative-skateboard-builder' ),

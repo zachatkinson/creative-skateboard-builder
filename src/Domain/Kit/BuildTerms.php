@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Kit;
 
+use function in_array;
 use function intdiv;
 use function is_array;
 use function is_int;
@@ -20,11 +21,12 @@ use function substr;
 
 /**
  * What a shop sets once for every kit (spec: Admin, Settings): the build discount, where a fixed-product coupon
- * lands, how often one address may ask the state route and which header names that address behind a proxy, and the
- * assembly settings a new kit starts from. Each reads from what the settings hold, and whatever they hold, the
+ * lands, how often one address may ask the state route and which header names that address behind a proxy, the
+ * assembly settings a new kit starts from and, from 1.5.0, the steps' Recommended order. Each reads from what the settings hold, and whatever they hold, the
  * answer is a valid setting: one that is missing or malformed is its default.
  *
  * @since 0.4.0
+ * @since 1.5.0 The Recommended order.
  */
 final readonly class BuildTerms {
 
@@ -38,6 +40,7 @@ final readonly class BuildTerms {
 	public const string RATE         = 'rate_limit';
 	public const string PROXY        = 'trusted_proxy_header';
 	public const string KIT_DEFAULTS = 'kit_defaults';
+	public const string ORDER        = 'recommended_order';
 
 	/**
 	 * Where a fixed-product coupon lands: on the kit's line alone, or on every part as well.
@@ -46,6 +49,15 @@ final readonly class BuildTerms {
 	 */
 	public const string ON_KIT   = 'kit';
 	public const string ON_PARTS = 'parts';
+
+	/**
+	 * The step's Recommended order (the options audit's B1, D-661): best-selling first, the shop's star then the sales
+	 * count, as before 1.5.0; or the shop's own order, the menu order the Products screen's Sorting sets. The first is
+	 * the default.
+	 *
+	 * @since 1.5.0
+	 */
+	public const array ORDERS = array( 'best_selling', 'menu_order' );
 
 	/**
 	 * How many times a minute one address may ask the state route: the default, and the least and the most a shop
@@ -71,8 +83,9 @@ final readonly class BuildTerms {
 	 * @param int                  $rateLimit    Requests a minute from one address.
 	 * @param string               $proxyHeader  The header a trusted proxy names the visitor's address in, '' for none.
 	 * @param array<string, mixed> $assembly     The assembly document a new kit starts from.
+	 * @param string               $recommendedOrder One of `ORDERS` (1.5.0, D-661).
 	 */
-	private function __construct( public int $discount, public string $fixedCoupons, public int $rateLimit, public string $proxyHeader, public array $assembly ) {}
+	private function __construct( public int $discount, public string $fixedCoupons, public int $rateLimit, public string $proxyHeader, public array $assembly, public string $recommendedOrder ) {}
 
 	/**
 	 * From the settings. Anything that is not a setting reads as its default.
@@ -89,7 +102,8 @@ final readonly class BuildTerms {
 			self::couponsFrom( $stored[ self::COUPONS ] ?? null ) ?? self::ON_KIT,
 			self::rateFrom( $stored[ self::RATE ] ?? null ) ?? self::RATE_DEFAULT,
 			self::headerFrom( $stored[ self::PROXY ] ?? null ) ?? '',
-			self::assemblyFrom( $defaults['assembly'] ?? null ) ?? self::noAssembly()
+			self::assemblyFrom( $defaults['assembly'] ?? null ) ?? self::noAssembly(),
+			self::orderFrom( $stored[ self::ORDER ] ?? null ) ?? self::ORDERS[0]
 		);
 	}
 
@@ -107,7 +121,19 @@ final readonly class BuildTerms {
 			self::RATE         => $this->rateLimit,
 			self::PROXY        => $this->proxyHeader,
 			self::KIT_DEFAULTS => array( 'assembly' => $this->assembly ),
+			self::ORDER        => $this->recommendedOrder,
 		);
+	}
+
+	/**
+	 * The Recommended order, or null when it is neither (1.5.0, D-661).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param mixed $value The setting.
+	 */
+	public static function orderFrom( mixed $value ): ?string {
+		return is_string( $value ) && in_array( $value, self::ORDERS, true ) ? $value : null;
 	}
 
 	/**
