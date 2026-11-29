@@ -76,10 +76,12 @@ export function halfWidth( deck: Deck, x: number ): number {
  * @param slope The kick's rise per millimetre, the tangent of its angle.
  */
 export function rise( past: number, slope: number ): number {
+	// Stryker disable next-line EqualityOperator: the curve rises from nothing, so at its start both ways give 0.
 	if ( past <= 0 ) {
 		return 0;
 	}
 	const bend = KICK.bend;
+	// Stryker disable next-line EqualityOperator: the curve meets the straight at the bend, where both give half of it.
 	return past < bend
 		? ( ( past * past ) / ( 2 * bend ) ) * slope
 		: ( bend / 2 + ( past - bend ) ) * slope;

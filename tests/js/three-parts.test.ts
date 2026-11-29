@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
 	Box3,
+	type BufferAttribute,
 	BoxGeometry,
 	CylinderGeometry,
 	LatheGeometry,
@@ -125,6 +126,13 @@ describe( 'deck', () => {
 		expect( Math.abs( size.x - 812.8 ) ).toBeLessThan( 0.5 );
 		expect( Math.abs( size.y - 209.55 ) ).toBeLessThan( 0.5 );
 		expect( box.min.z ).toBeCloseTo( -11, 3 );
+	} );
+
+	it( 'draws its top at the top and its underside the deck’s thickness under it', () => {
+		const [ top, bottom ] = deck( scene(), none ).children;
+		const over = new Box3().setFromObject( top! );
+		const under = new Box3().setFromObject( bottom! );
+		expect( over.min.z - under.min.z ).toBeCloseTo( 11, 3 );
 	} );
 
 	it( 'draws the maple, a graphic, and the plies on its edge', () => {
@@ -496,6 +504,18 @@ describe( 'wheels with a face', () => {
 		} );
 		const box = new Box3().setFromObject( four[ 0 ]! );
 		expect( box.getSize( new Vector3() ).y ).toBeCloseTo( 32, 3 );
+	} );
+
+	it( 'turns no wheel on the middle line, and marks the photo’s places for the GPU', () => {
+		const made = faced();
+		made.wheels!.places = [ [ 100, 0, -30 ] ];
+		const [ one ] = ( wheels( made, { load: loaded() } )?.children ??
+			[] ) as Group[];
+		expect( one!.rotation.z ).toBe( 0 );
+		const [ outer ] = meshes( one! );
+		expect(
+			( outer!.geometry.getAttribute( 'uv' ) as BufferAttribute ).version
+		).toBeGreaterThan( 0 );
 	} );
 } );
 

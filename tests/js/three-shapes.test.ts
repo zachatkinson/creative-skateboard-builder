@@ -456,4 +456,45 @@ describe( 'halves', () => {
 		expect( outer.length + rest.length - 1 ).toBe( points.length );
 		expect( rest.at( -1 ) ).toEqual( points.at( -1 ) );
 	} );
+
+	it( 'takes a point on the middle line into the rest, and the whole profile as the outer half where none is past it or the first is', () => {
+		expect(
+			halves( [
+				[ 1, -2 ],
+				[ 2, 0 ],
+				[ 3, 1 ],
+			] )
+		).toEqual( {
+			outer: [ [ 1, -2 ] ],
+			rest: [
+				[ 1, -2 ],
+				[ 2, 0 ],
+				[ 3, 1 ],
+			],
+		} );
+		expect(
+			halves( [
+				[ 1, -2 ],
+				[ 2, -1 ],
+			] )
+		).toEqual( {
+			outer: [
+				[ 1, -2 ],
+				[ 2, -1 ],
+			],
+			rest: [ [ 2, -1 ] ],
+		} );
+		expect(
+			halves( [
+				[ 1, 0 ],
+				[ 2, 1 ],
+			] )
+		).toEqual( {
+			outer: [
+				[ 1, 0 ],
+				[ 2, 1 ],
+			],
+			rest: [ [ 2, 1 ] ],
+		} );
+	} );
 } );

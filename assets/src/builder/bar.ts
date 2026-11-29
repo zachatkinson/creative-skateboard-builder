@@ -129,13 +129,14 @@ export function size( root: Element ): void {
 	const bar = root.querySelector( '.cbuild-bar' );
 	const page = root.ownerDocument.documentElement;
 	const view = root.ownerDocument.defaultView;
-	const shown = !! bar && !! view && 0 !== bar.getClientRects().length;
+	// The bar, where it is drawn on a page with a window.
+	const shown = view && bar && 0 !== bar.getClientRects().length ? bar : null;
 	// What a press of the dimmed Next says, and the limit's line (D-383), sit over the bar while they say something,
 	// and cover what is under them as the bar does (WCAG 2.4.11). Empty or hidden, each has no height.
 	let above = 0;
-	if ( bar && shown ) {
-		const top = bar.getBoundingClientRect().top;
-		for ( const line of bar.querySelectorAll(
+	if ( shown ) {
+		const top = shown.getBoundingClientRect().top;
+		for ( const line of shown.querySelectorAll(
 			'.cbuild-bar__missing, .cbuild__limited'
 		) ) {
 			const said = line.getBoundingClientRect();
@@ -152,18 +153,17 @@ export function size( root: Element ): void {
 	} else if ( panel ) {
 		panel.style.removeProperty( 'scroll-padding-block-end' );
 	}
+	// A bar shown is on a page with a window.
 	if (
-		! bar ||
-		! view ||
 		! shown ||
-		'sticky' !== view.getComputedStyle( bar ).position
+		'sticky' !== ( view as Window ).getComputedStyle( shown ).position
 	) {
 		page.style.removeProperty( '--cbuild-bar-size' );
 		return;
 	}
 	page.style.setProperty(
 		'--cbuild-bar-size',
-		`${ Math.ceil( bar.getBoundingClientRect().height + above ) }px`
+		`${ Math.ceil( shown.getBoundingClientRect().height + above ) }px`
 	);
 }
 

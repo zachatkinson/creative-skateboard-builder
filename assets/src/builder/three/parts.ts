@@ -124,7 +124,7 @@ function material(
 	metalness = 0
 ): MeshStandardMaterial {
 	return new MeshStandardMaterial( {
-		color: null === texture ? colour : '#ffffff',
+		color: null === texture ? colour : 0xffffff,
 		map: texture,
 		roughness,
 		metalness,
@@ -199,6 +199,7 @@ export function deck(
 			)
 		),
 		new Mesh(
+			// Stryker disable next-line StringLiteral: any side but the top is the bottom.
 			geometry( face( board, 'bottom' ) ),
 			textured( textures, board.texture.bottom, maple, 0.6 )
 		),
@@ -309,6 +310,7 @@ export function wheels( scene: Scene, textures: Textures ): Group | null {
 	const outside = lathe( outer );
 	const position = outside.getAttribute( 'position' );
 	const uv = outside.getAttribute( 'uv' );
+	// Stryker disable next-line EqualityOperator: a point past the last is written nowhere, as a typed array keeps its length.
 	for ( let at = 0; at < position.count; at++ ) {
 		uv.setXY(
 			at,
