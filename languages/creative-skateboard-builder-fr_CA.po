@@ -171,8 +171,8 @@ msgstr "Vérification du catalogue"
 #: src/Admin/BuilderHooks.php:123
 #: src/Admin/SettingsPage.php:85
 #: templates/admin/builder-tabs.php:16
-#: templates/admin/check.php:34
-#: templates/admin/import.php:30
+#: templates/admin/check.php:39
+#: templates/admin/import.php:35
 #: templates/admin/spec-tables.php:26
 msgid "Builder"
 msgstr "Configurateur"
@@ -1265,7 +1265,7 @@ msgstr "Plus d’un tableau s’appelle « %s ». Renommez-en un sous Tableaux
 msgid "The chart has no size \"%s\"."
 msgstr "Le tableau n’a pas de taille « %s »."
 
-#: src/Admin/Sentences.php:180
+#: src/Admin/Sentences.php:187
 #: src/Admin/SpecTablesScreen.php:607
 msgid "The size is too long. Use 40 characters or fewer."
 msgstr "La taille est trop longue. Utilisez 40 caractères ou moins."
@@ -1276,7 +1276,7 @@ msgstr "La taille est trop longue. Utilisez 40 caractères ou moins."
 msgid "The narrowest deck, %1$s, is wider than the widest deck, %2$s."
 msgstr "La planche la plus étroite, %1$s, est plus large que la planche la plus large, %2$s."
 
-#: src/Admin/Sentences.php:183
+#: src/Admin/Sentences.php:190
 #: src/Admin/SpecTablesScreen.php:590
 #: src/Admin/SpecTablesScreen.php:605
 msgid "That chart is no longer there."
