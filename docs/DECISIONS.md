@@ -176,6 +176,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-600 · cbuild_email_picture leaves the build's picture out of an order email](#d-600--cbuild_email_picture-leaves-the-builds-picture-out-of-an-order-email--2026-11-28)
 - [D-601 · --cbuild-maple colours the deck's maple, flat and in 3D](#d-601----cbuild-maple-colours-the-decks-maple-flat-and-in-3d--2026-11-28)
 - [D-602 · On a phone a trick brings the board into view, and the tricks sit next to the places](#d-602--on-a-phone-a-trick-brings-the-board-into-view-and-the-tricks-sit-next-to-the-places--2026-11-28)
+- [D-603 · The 3D frame's corner follows --cbuild-radius, at half of it](#d-603--the-3d-frames-corner-follows---cbuild-radius-at-half-of-it--2026-11-28)
 
 ### Kits and their settings
 
@@ -8711,3 +8712,11 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 - **Vitest:** "brings the canvas into view for a trick asked off the screen, and plays it once it shows"; "lands a trick asked off the screen that never comes into view"; "leaves the page where it is for a turn or zoom off the screen, which waits to be seen".
 - **Browser:** "a trick is played from the keyboard" now also asks that the canvas and the pressed button are in the viewport as it plays. It passes on webkit-phone, chromium-phone and webkit-desktop, twice each, and the 3D file passes whole on both phones (84).
 - **Red runs:** CI's "Expected: \"true\" Received: \"false\"" at `3d.spec.ts:1203`, reproduced here; and, with the out-of-sight branch taken out, "expected \"vi.fn()\" to be called with arguments: [ { block: 'nearest', …(1) } ]".
+
+### D-603 · The 3D frame's corner follows --cbuild-radius, at half of it · 2026-11-28
+
+**Context.** The options audit's L6 (`docs/research/options-audit-2026.md`), approved on 27 November: the 3D view's frame and canvas were rounded at a fixed `0.25rem`, the one corner in the builder not drawn from `--cbuild-radius`, so a theme that set the radius left the 3D view's corners as they were.
+
+**Decision.** Both are rounded at `calc(var(--cbuild-radius) / 2)`, as the stylesheet's other inner corners are. At the default radius, `0.5rem`, that is the `0.25rem` they had, so no shop sees a change until its theme sets the radius. No property is added.
+
+**Tests.** `3d.spec.ts`, "the frame and canvas round their corners at half the builder's radius": 4 px at the default, and 16 px with `--cbuild-radius: 2rem`. **Red run:** "a theme's radius", the frame and canvas still at 4 px against the 16 px expected.

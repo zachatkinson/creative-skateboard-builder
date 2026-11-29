@@ -3164,7 +3164,7 @@
 :where(.cbuild-3d__frame) {
 	position: relative;
 	min-block-size: 16rem;
-	border-radius: 0.25rem;
+	border-radius: calc(var(--cbuild-radius) / 2);
 	background: var(--cbuild-3d-ground, var(--cbuild-ground));
 }
 
@@ -3174,7 +3174,7 @@
 	display: block;
 	inline-size: 100%;
 	block-size: 100%;
-	border-radius: 0.25rem;
+	border-radius: calc(var(--cbuild-radius) / 2);
 	cursor: grab;
 }
 

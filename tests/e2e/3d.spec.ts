@@ -1338,6 +1338,30 @@ test.describe( '3D view (milestone 14)', () => {
 		);
 	} );
 
+	// The options audit's L6 (D-603): the frame's corner follows the builder's radius, at half of it, which is the
+	// 0.25rem it had at the default.
+	test( 'the frame and canvas round their corners at half the builder’s radius', async ( {
+		page,
+	} ) => {
+		await open( page );
+		const corners = () =>
+			page.evaluate( () =>
+				[ '.cbuild-3d__frame', '.cbuild-3d__canvas' ].map(
+					( at ) =>
+						getComputedStyle( document.querySelector( at )! )
+							.borderTopLeftRadius
+				)
+			);
+		expect( await corners(), 'at the default' ).toEqual( [ '4px', '4px' ] );
+		await page.addStyleTag( {
+			content: '.cbuild { --cbuild-radius: 2rem; }',
+		} );
+		expect( await corners(), 'a theme’s radius' ).toEqual( [
+			'16px',
+			'16px',
+		] );
+	} );
+
 	test( 'on a touch screen a vertical swipe scrolls the page', async ( {
 		page,
 	} ) => {
