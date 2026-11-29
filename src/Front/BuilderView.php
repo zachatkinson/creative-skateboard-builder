@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
@@ -2538,8 +2539,10 @@ final class BuilderView {
 			'empty'          => array() === $rows,
 			'emptyText'      => __( 'Nothing is chosen yet.', 'creative-skateboard-builder' ),
 			'assembly'       => $assembly,
-			// A button in a GET form, not a link (spec: SEO and sharing): a crawler never enters a state.
+			// A button in a GET form, not a link (spec: SEO and sharing): a crawler never enters a state. From 1.5.0 shown
+			// only while the shopper decides assembly; a kit that says always or never offers none (B6, D-651).
 			'toggle'         => array(
+				'shown'  => $state->kit->settings->assembly->shopperChooses(),
 				'fields' => self::flat( $link->assembled( ! $on )->query( $state->kit->slots ) ),
 				'text'   => $on ? __( 'Remove assembly', 'creative-skateboard-builder' ) : __( 'Add assembly', 'creative-skateboard-builder' ),
 			),
@@ -2644,8 +2647,10 @@ final class BuilderView {
 		$on    = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
 		$lead  = $on ? Cast::str( $texts['lead_time'] ?? null ) : '';
 		/* translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days. */
-		$lead   = '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
-		$notice = Cast::str( $texts['returns_notice'] ?? null );
+		$lead = '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
+		// A kit that never assembles says nothing of assembly at the review: no line, no fee, no notice (B6, D-651).
+		$never  = AssemblyChoice::Never === $state->kit->settings->assembly;
+		$notice = $never ? '' : Cast::str( $texts['returns_notice'] ?? null );
 		$fields = array(
 			array(
 				'name'  => 'add-to-cart',
@@ -2678,53 +2683,54 @@ final class BuilderView {
 			);
 		}
 		return array(
-			'heading'    => __( 'Check your build', 'creative-skateboard-builder' ),
-			'items'      => $items,
+			'heading'     => __( 'Check your build', 'creative-skateboard-builder' ),
+			'items'       => $items,
 			// Under the parts, for a rider who wants risers when nothing asks for them (spec: The review, D-246).
-			'addRisers'  => array(
+			'addRisers'   => array(
 				'shown' => in_array( SlotKey::RISERS, $state->kit->slots->keys(), true ) && ! in_array( SlotKey::RISERS, $steps, true ),
 				'text'  => __( 'Add risers', 'creative-skateboard-builder' ),
 				'url'   => $url( $link->at( SlotKey::RISERS ) ),
 			),
 			// All before Add to cart (spec: Review and add to cart), in the summary's own words.
-			'assembly'   => Cast::str( $summary['assembly'] ?? null ),
-			'hasArrival' => Cast::bool( $summary['hasArrival'] ?? null ),
-			'arrival'    => Cast::str( $summary['arrival'] ?? null ),
+			'assembly'    => Cast::str( $summary['assembly'] ?? null ),
+			'hasAssembly' => ! $never,
+			'hasArrival'  => Cast::bool( $summary['hasArrival'] ?? null ),
+			'arrival'     => Cast::str( $summary['arrival'] ?? null ),
 			/* translators: %s: the build's total, such as $184.00. */
-			'total'      => sprintf( __( 'Total: %s', 'creative-skateboard-builder' ), Cast::str( $summary['total'] ?? null ) ),
-			'hasLead'    => '' !== $lead,
-			'lead'       => $lead,
-			'hasNotice'  => '' !== $notice,
-			'notice'     => $notice,
-			'ready'      => Cast::bool( $answer['ready'] ?? null ),
-			'action'     => $url( $link ),
-			'fields'     => $fields,
-			'saveFields' => $saving,
+			'total'       => sprintf( __( 'Total: %s', 'creative-skateboard-builder' ), Cast::str( $summary['total'] ?? null ) ),
+			'hasLead'     => '' !== $lead,
+			'lead'        => $lead,
+			'hasNotice'   => '' !== $notice,
+			'notice'      => $notice,
+			'ready'       => Cast::bool( $answer['ready'] ?? null ),
+			'action'      => $url( $link ),
+			'fields'      => $fields,
+			'saveFields'  => $saving,
 			// From Edit build the add takes the place of the build in the cart, and says so (spec: Review and add to
 			// cart, "Saving there replaces the build"; Cowork's review, should-fix 7).
 			// From 1.5.0 a plugin words Add to cart through `cbuild_kit_text`'s `add_to_cart`; Save changes keeps its words,
 			// which say the cart's build is replaced (options audit C2, D-599).
-			'add'        => $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id ),
-			'replacing'  => $replacing,
-			'replaces'   => __( 'Saving replaces the build in your cart.', 'creative-skateboard-builder' ),
+			'add'         => $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id ),
+			'replacing'   => $replacing,
+			'replaces'    => __( 'Saving replaces the build in your cart.', 'creative-skateboard-builder' ),
 			// Said, and focused, once an add without a page load is done (D-155).
-			'added'      => $replacing ? __( 'Your cart has the changed build.', 'creative-skateboard-builder' ) : __( 'The build is in your cart.', 'creative-skateboard-builder' ),
+			'added'       => $replacing ? __( 'Your cart has the changed build.', 'creative-skateboard-builder' ) : __( 'The build is in your cart.', 'creative-skateboard-builder' ),
 			// The build's link needs no account to open (P12, D-156). It is BuildLink::shared(): the parts, the step
 			// and assembly, and nothing of the shopper's cart or the builder's own keys (spec: Share links; D-157).
-			'link'       => $url( $link->shared()->at( State::REVIEW ) ),
+			'link'        => $url( $link->shared()->at( State::REVIEW ) ),
 			// From 1.5.0 a kit may offer neither the link nor Copy link (the options audit's S2, D-650); a link already
 			// shared still opens, since the page itself works through it.
-			'shares'     => $state->kit->settings->shares,
-			'share'      => __( 'Link to this build', 'creative-skateboard-builder' ),
-			'copy'       => __( 'Copy link', 'creative-skateboard-builder' ),
-			'copied'     => __( 'Link copied.', 'creative-skateboard-builder' ),
+			'shares'      => $state->kit->settings->shares,
+			'share'       => __( 'Link to this build', 'creative-skateboard-builder' ),
+			'copy'        => __( 'Copy link', 'creative-skateboard-builder' ),
+			'copied'      => __( 'Link copied.', 'creative-skateboard-builder' ),
 			// Save build (D-217): for a signed-in customer, a form to My builds; for anyone else, the way to sign in
 			// that brings them back to this build. From 1.5.0 a kit may offer neither (S1, D-650).
-			'saves'      => $state->kit->settings->saves,
-			'save'       => __( 'Save build', 'creative-skateboard-builder' ),
-			'saveName'   => __( 'Name it (optional)', 'creative-skateboard-builder' ),
-			'signIn'     => wp_login_url( $url( $link->shared()->at( State::REVIEW ) ) ),
-			'signInText' => __( 'Sign in to save this build', 'creative-skateboard-builder' ),
+			'saves'       => $state->kit->settings->saves,
+			'save'        => __( 'Save build', 'creative-skateboard-builder' ),
+			'saveName'    => __( 'Name it (optional)', 'creative-skateboard-builder' ),
+			'signIn'      => wp_login_url( $url( $link->shared()->at( State::REVIEW ) ) ),
+			'signInText'  => __( 'Sign in to save this build', 'creative-skateboard-builder' ),
 		);
 	}
 }

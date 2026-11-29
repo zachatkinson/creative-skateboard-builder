@@ -832,6 +832,8 @@ final class KitEditor {
 	 * unticked, and kept as the kit has it where it was not; so are Help me choose and the cards' picks and ratings
 	 * (1.3.0, D-409), the 3D view and its tricks (1.4.0, D-474), and Save build and the build's link (1.5.0, D-650).
 	 * Where the 3D view opens (1.5.0, D-660) is kept where it is a place the view offers.
+	 * Who decides assembly (1.5.0, D-651) is stored where one of its choices is sent, and kept as the kit has it where
+	 * it is not.
 	 *
 	 * @param array<mixed>              $sent      The fields.
 	 * @param array<string, mixed>|null $stored    The settings as stored.
@@ -875,6 +877,14 @@ final class KitEditor {
 			$document['view_3d_opens'] = $stored['view_3d_opens'];
 		} elseif ( null !== $opens && in_array( $opens, KitSettings::OPENS, true ) ) {
 			$document['view_3d_opens'] = $opens;
+		}
+		// Who decides assembly, from 1.5.0 (B6, D-651): one of its three choices, stored as sent; anything else, or a
+		// form without it, keeps the kit's, and one with none stored leaves it out, the shopper's.
+		$assembly = array_key_exists( 'assembly', $sent ) ? self::text( $sent, 'assembly' ) : null;
+		if ( in_array( $assembly, array( 'shopper', 'always', 'never' ), true ) ) {
+			$document['assembly'] = $assembly;
+		} elseif ( isset( $stored['assembly'] ) ) {
+			$document['assembly'] = $stored['assembly'];
 		}
 		$page = array_key_exists( 'builder_page', $sent ) ? self::text( $sent, 'builder_page' ) : null;
 		if ( null === $page && isset( $stored['builder_page'] ) ) {

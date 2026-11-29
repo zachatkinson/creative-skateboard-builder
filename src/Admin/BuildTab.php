@@ -1016,9 +1016,17 @@ final class BuildTab {
 		);
 
 		// Assembly, with the assembly time from the settings document (#142).
-		$symbol   = html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' );
-		$fee      = self::measure( $assembly['fee'] ?? '' );
-		$fields[] = $switch( 'default_on', 'assembly.default_on', __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ), $ticked( $assembly['default_on'] ?? false ) );
+		$symbol = html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' );
+		$fee    = self::measure( $assembly['fee'] ?? '' );
+		// From 1.5.0, who decides it (the options audit's B6, D-651); the start's choice matters only while the shopper does.
+		$decides  = self::decides( $settings );
+		$fields[] = Field::of( 'assembly', $name( 'settings.assembly' ), __( 'Who chooses assembly', 'creative-skateboard-builder' ), 'text' )
+			->control( 'radio' )
+			->choices( self::deciders() )
+			->help( __( 'Always adds the fee to every build. Never leaves out assembly, its fee, the lead time and the returns notice.', 'creative-skateboard-builder' ) )
+			->value( $decides )
+			->at( self::IDS . '-settings-assembly' );
+		$fields[] = $switch( 'default_on', 'assembly.default_on', __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ), $ticked( $assembly['default_on'] ?? false ) )->visibleWhen( 'assembly', array( 'shopper' ) );
 		/* translators: %s: the shop's currency symbol. */
 		$fields[] = $text( 'fee', 'assembly.fee', sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), $symbol ), $assembly['fee'] ?? '' )->help( __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) );
 		$fields[] = $text( 'lead_time', 'assembly.lead_time', __( 'Lead time', 'creative-skateboard-builder' ), self::text( $assembly, 'lead_time' ) )
@@ -1038,11 +1046,15 @@ final class BuildTab {
 		$fields[] = Field::says(
 			'assembly_said',
 			__( 'Assembly', 'creative-skateboard-builder' ),
-			true === ( $assembly['default_on'] ?? false )
+			match ( true ) {
+				'never' === $decides                          => __( 'Never assembled', 'creative-skateboard-builder' ),
 				/* translators: %s: the assembly fee, such as $15.00. */
-				? sprintf( __( 'Chosen at the start, %s fee', 'creative-skateboard-builder' ), $price )
+				'always' === $decides                         => sprintf( __( 'Always assembled, %s fee', 'creative-skateboard-builder' ), $price ),
 				/* translators: %s: the assembly fee, such as $15.00. */
-				: sprintf( __( '%s fee', 'creative-skateboard-builder' ), $price )
+				true === ( $assembly['default_on'] ?? false ) => sprintf( __( 'Chosen at the start, %s fee', 'creative-skateboard-builder' ), $price ),
+				/* translators: %s: the assembly fee, such as $15.00. */
+				default                                       => sprintf( __( '%s fee', 'creative-skateboard-builder' ), $price ),
+			}
 		);
 
 		// Picture: the layers as one list, only moved, so no slot takes two places.
@@ -1265,7 +1277,7 @@ final class BuildTab {
 					->help( __( 'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.', 'creative-skateboard-builder' ) )
 					->closed( 'rules_said' ),
 				Card::of( 'presets_card', __( 'Presets', 'creative-skateboard-builder' ), array( 'presets' ) )->closed( 'presets_said' ),
-				Card::of( 'assembly_card', __( 'Assembly', 'creative-skateboard-builder' ), array( 'default_on', 'fee', 'lead_time', 'lead_days', 'returns_notice' ) )->closed( 'assembly_said' ),
+				Card::of( 'assembly_card', __( 'Assembly', 'creative-skateboard-builder' ), array( 'assembly', 'default_on', 'fee', 'lead_time', 'lead_days', 'returns_notice' ) )->closed( 'assembly_said' ),
 				Card::of( 'picture_card', __( 'Picture', 'creative-skateboard-builder' ), array( 'layers', 'wheelbase' ) )->closed( 'picture_said' ),
 				Card::of( 'layout_card', __( 'Layout', 'creative-skateboard-builder' ), $layoutFields )->closed( 'layout_said' ),
 				Card::of( 'guide_card', __( 'Width guide', 'creative-skateboard-builder' ), array( 'guide_shown', 'guide_plugins', 'guide_rows' ) )->closed( 'guide_said' ),
@@ -1460,6 +1472,18 @@ final class BuildTab {
 				'fold'   => '',
 				'open'   => true,
 				'fields' => array(
+					// From 1.5.0, who decides it (B6, D-651).
+					$this->field(
+						self::IDS . '-settings-assembly',
+						self::FIELD . '[settings][assembly]',
+						__( 'Who chooses assembly', 'creative-skateboard-builder' ),
+						'select',
+						self::decides( $settings ),
+						array(
+							'options' => self::deciders(),
+							'note'    => __( 'Always adds the fee to every build. Never leaves out assembly, its fee, the lead time and the returns notice.', 'creative-skateboard-builder' ),
+						)
+					),
 					$this->field( $id . '-default_on', $name . '[default_on]', __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ), 'checkbox', true === ( $document['default_on'] ?? false ) ? '1' : '' ),
 					/* translators: %s: the shop's currency symbol. */
 					$this->field( $id . '-fee', $name . '[fee]', sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ), 'text', self::measure( $document['fee'] ?? '' ), array( 'note' => __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) ) ),
@@ -1489,6 +1513,29 @@ final class BuildTab {
 				),
 				'more'   => array(),
 			),
+		);
+	}
+
+	/**
+	 * Who decides assembly as the settings say it (1.5.0, B6, D-651): `shopper` where they say nothing or something else.
+	 *
+	 * @param array<mixed> $settings The settings document to show.
+	 */
+	private static function decides( array $settings ): string {
+		$decides = $settings['assembly'] ?? null;
+		return is_string( $decides ) && isset( self::deciders()[ $decides ] ) ? $decides : 'shopper';
+	}
+
+	/**
+	 * The choices of who decides assembly, the shopper's first (1.5.0, B6, D-651).
+	 *
+	 * @return array<string, string>
+	 */
+	private static function deciders(): array {
+		return array(
+			'shopper' => __( 'The shopper chooses', 'creative-skateboard-builder' ),
+			'always'  => __( 'Always assembled', 'creative-skateboard-builder' ),
+			'never'   => __( 'Never assembled', 'creative-skateboard-builder' ),
 		);
 	}
 
@@ -2162,6 +2209,7 @@ final class BuildTab {
 			'ratings'            => __( 'Ratings on cards', 'creative-skateboard-builder' ),
 			'view_3d'            => __( '3D view', 'creative-skateboard-builder' ),
 			'tricks'             => __( 'Trick buttons', 'creative-skateboard-builder' ),
+			'assembly'           => __( 'Who chooses assembly', 'creative-skateboard-builder' ),
 			'save_build'         => __( 'Save build', 'creative-skateboard-builder' ),
 			'build_link'         => __( 'Link to this build', 'creative-skateboard-builder' ),
 		);

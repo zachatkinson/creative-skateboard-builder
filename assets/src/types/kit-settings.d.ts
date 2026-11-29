@@ -9,6 +9,10 @@ export interface CbuildSettings {
 	 */
 	schema_version: 1;
 	/**
+	 * Who decides assembly, from 1.5.0 (the options audit's B6, D-651): shopper, the shopper adds or removes it, starting from the assembly document's default_on, as every kit before 1.5.0; always, every build is assembled with the fee, and the builder offers no toggle; never, no build is, and the builder says nothing of assembly, its fee, its lead time or the returns notice. The server decides with it whatever a request or a link sends. Left out, shopper.
+	 */
+	assembly?: 'shopper' | 'always' | 'never';
+	/**
 	 * The page the kit's builder is on, by its ID: a published page that holds the kit's Builder block, chosen in the Build tab. Left out, the kit's own page. A page that is no longer published, or no longer holds the block, is not used, and the kit's own page is.
 	 */
 	builder_page?: number;

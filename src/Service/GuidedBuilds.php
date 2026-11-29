@@ -100,7 +100,7 @@ final readonly class GuidedBuilds {
 		$totals     = array();
 		foreach ( ( new ReadyBuilds( $engine ) )->choose( $kit, $candidates, $width, $wheels ) as $build ) {
 			// Priced as the cart prices a build: each part with the quantity the engine gives it.
-			$totals[] = $pricer->quote( $kit, $engine->build( $kit, $build->picks ), $kit->assembly->defaultOn, $state->discount, $decimals )->total;
+			$totals[] = $pricer->quote( $kit, $engine->build( $kit, $build->picks ), $kit->assembled( null ), $state->discount, $decimals )->total;
 			$picks    = array();
 			foreach ( $kit->slots->keys() as $slot ) {
 				$part = $build->picks->part( $slot );

@@ -1080,6 +1080,35 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( array( false, true ), $read() );
 	}
 
+	// The options audit's B6 (D-651): Who chooses assembly, first in the Assembly section, the shopper's for a kit saved
+	// before 1.5.0, kept in `_cbuild_settings`; a choice it does not know keeps the kit's.
+	public function test_who_chooses_assembly_is_the_shoppers_on_a_kit_saved_before_and_stored_as_chosen(): void {
+		$this->as( 'shop_manager' );
+		$kit    = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
+		$panel  = $this->panel( $kit );
+		$choice = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->assembly;
+		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-assembly">Who chooses assembly</label>.*?<select[^>]*id="cbuild-kit-settings-assembly"[^>]*name="cbuild_kit\[settings\]\[assembly\]"|<select[^>]*name="cbuild_kit\[settings\]\[assembly\]"[^>]*id="cbuild-kit-settings-assembly"#s', $panel );
+		self::assertMatchesRegularExpression( '#<option value="shopper"\s+selected[^>]*>The shopper chooses</option>\s*<option value="always"\s*>Always assembled</option>\s*<option value="never"\s*>Never assembled</option>#', $panel, 'the shopper\'s, chosen' );
+		self::assertLessThan( strpos( $panel, 'id="cbuild-kit-assembly-default_on"' ), strpos( $panel, 'id="cbuild-kit-settings-assembly"' ), 'before the start\'s choice' );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Shopper, $choice() );
+
+		$sent                         = self::form();
+		$sent['settings']['assembly'] = 'never';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices() );
+		self::assertSame( 'never', self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['assembly'] );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Never, $choice() );
+		self::assertMatchesRegularExpression( '#<option value="never"\s+selected#', $this->panel( $kit ) );
+
+		$sent['settings']['assembly'] = 'sometimes';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices(), 'nothing to put right: the kit\'s is kept' );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Never, $choice() );
+		$sent['settings']['assembly'] = 'always';
+		$this->send( $kit, $sent );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Always, $choice() );
+	}
+
 	// #115: Show on its parts' pages, in the Layout section and kept in `_cbuild_settings` (D-354). Ticked on a kit
 	// saved before 1.2.0; unticked, the kit places no "Build a complete with this deck". Saved by who may manage the
 	// shop alone, through WooCommerce's product save, from wp-admin with no WP-CLI.

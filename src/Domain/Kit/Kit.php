@@ -74,4 +74,16 @@ final readonly class Kit {
 		$drawn = PictureSettings::fromDocument( $picture )->only( ...array_map( static fn( Slot $slot ): string => $slot->key, $kitSlots->all() ) );
 		return new self( $kitSlots, RuleSettings::fromDocument( $rules ), $ready, Assembly::fromDocument( $assembly ), $drawn, KitLayout::fromDocument( $layout ), KitSettings::fromDocument( $settings ) );
 	}
+
+	/**
+	 * Whether a build of the kit is assembled (1.5.0, the options audit's B6, D-651): what was asked, or the kit's
+	 * default where nothing was, while the shopper decides; the kit's own choice otherwise, whatever was asked.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param bool|null $asked What a request or a link asked for, or null for nothing.
+	 */
+	public function assembled( ?bool $asked ): bool {
+		return $this->settings->assembly->decides( $asked, $this->assembly->defaultOn );
+	}
 }

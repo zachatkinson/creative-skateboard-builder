@@ -146,7 +146,8 @@ final class BuildState {
 		$pricer     = new Pricer();
 		$presets    = array();
 		try {
-			$assembled = $assembly ?? $kit->assembly->defaultOn;
+			// The kit decides where it says always or never, whatever the link asks (B6, D-651).
+			$assembled = $kit->assembled( $assembly );
 			$quote     = $pricer->quote( $kit, $validation->build, $assembled, $discount, $decimals );
 			// The estimate, while a recommendation fills a slot and the board it makes is whole: a board that cannot
 			// be finished from what the shop has is given no price.
@@ -159,7 +160,7 @@ final class BuildState {
 			foreach ( $kit->presets as $preset ) {
 				$left      = array();
 				$checked   = self::preset( $validator, $kit, $preset->picks, $parts, $left );
-				$presets[] = new PresetState( $checked, $pricer->quote( $kit, $checked->build, $kit->assembly->defaultOn, $discount, $decimals ), $left );
+				$presets[] = new PresetState( $checked, $pricer->quote( $kit, $checked->build, $kit->assembled( null ), $discount, $decimals ), $left );
 			}
 		} catch ( InvalidMoney $unpriced ) {
 			$this->logger->hourly( 'no_price_' . $id, Logger::ERROR, 'A build could not be priced in the shop\'s currency settings.', array( 'kit' => $id ) );

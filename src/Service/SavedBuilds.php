@@ -123,11 +123,13 @@ final class SavedBuilds {
 			// A kit whose review offers no Save build takes none, whatever is sent; the builds kept already stay (D-650).
 			return self::said( self::NOT_OFFERED );
 		}
-		$kept   = array_map( static fn( $part ): int => $part->id, $state->counted() );
-		$prices = $this->prices( $state );
-		$name   = self::name( $name );
-		$now    = $this->clock->now();
-		$had    = '' === $uuid ? null : $this->store->find( $user, $uuid );
+		// As the kit decides it, where it says always or never (B6, D-651).
+		$assembly = $state->kit->assembled( $assembly );
+		$kept     = array_map( static fn( $part ): int => $part->id, $state->counted() );
+		$prices   = $this->prices( $state );
+		$name     = self::name( $name );
+		$now      = $this->clock->now();
+		$had      = '' === $uuid ? null : $this->store->find( $user, $uuid );
 		if ( null !== $had ) {
 			return $this->put( $had->with( $kit, $kept, $assembly, '' === $name ? $had->name : $name, $now, $prices ) ) ? self::said( self::UPDATED, $had->uuid ) : self::said( self::FAILED );
 		}

@@ -37,9 +37,10 @@ defined( 'ABSPATH' ) || exit;
 	</ul>
 	<?php // For a rider who wants risers when nothing asks for them (spec: The review, D-246). ?>
 	<a class="cbuild-button cbuild-review__add" rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--hidden="!state.view.review.addRisers.shown" data-wp-bind--href="state.view.review.addRisers.url" data-wp-text="state.view.review.addRisers.text"></a>
-	<div class="cbuild-review__assembly">
+	<?php // From 1.5.0 a kit that never assembles says nothing of it, and one that decides it offers no toggle (the options audit's B6, D-651). ?>
+	<div class="cbuild-review__assembly" data-wp-bind--hidden="!state.view.review.hasAssembly">
 		<p data-wp-text="state.view.review.assembly"></p>
-		<form class="cbuild-review__toggle" method="get" data-wp-on--submit="actions.submit" data-wp-bind--action="state.view.action">
+		<form class="cbuild-review__toggle" method="get" data-wp-bind--hidden="!state.view.summary.toggle.shown" data-wp-on--submit="actions.submit" data-wp-bind--action="state.view.action">
 			<template data-wp-each--field="state.view.carry">
 				<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
 			</template>

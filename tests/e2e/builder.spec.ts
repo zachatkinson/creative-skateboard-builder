@@ -9094,6 +9094,82 @@ test.describe( "The review's Save build and link, each switched off (S1, S2)", (
 	} );
 } );
 
+/**
+ * The options audit's B6 (D-651): who decides assembly. The test kit starts a build assembled, with a fee, a lead time
+ * and a returns notice. Always: the review keeps assembly and its fee, with no toggle. Never: it says nothing of
+ * assembly, its fee, its lead time or the returns notice. With the script, and as the store draws the review.
+ */
+test.describe( 'Who decides assembly (B6)', () => {
+	test.describe.configure( { mode: 'serial' } );
+	test.afterAll( () => assemblyChoice( null ) );
+	const full = ( assembly: string ) =>
+		linkTo( {
+			deck: id( 'builder-test-deck-8-0' ),
+			trucks: id( 'builder-test-trucks-139' ),
+			wheels: id( 'builder-test-wheels-54' ),
+			bearings: id( 'builder-test-bearings' ),
+			hardware: id( 'builder-test-bolts-1-25' ),
+			grip: id( 'builder-test-grip' ),
+			assembly,
+			step: 'review',
+		} );
+	const toggle = ( page: Page ) =>
+		page
+			.locator( '.cbuild-review' )
+			.getByRole( 'button', { name: /^(Add|Remove) assembly$/ } );
+
+	test( 'always: assembly and its fee stay, whatever the link asks, and there is no toggle', async ( {
+		page,
+	} ) => {
+		assemblyChoice( 'always' );
+		for ( const asked of [ '0', '1' ] ) {
+			await page.goto( full( asked ) );
+			await expect( heading( page ) ).toHaveText( /: Check your build$/ );
+			await expect(
+				page.locator( '.cbuild-review__assembly > p' )
+			).toHaveText( /^Assembly: \$15[.,]00$/ );
+			await expect( toggle( page ) ).toBeHidden();
+			await expect( page.locator( '.cbuild-review__lead' ) ).toHaveText(
+				'Assembly time: Two business days'
+			);
+			await expect( page.locator( '.cbuild-review__notice' ) ).toHaveText(
+				'An assembled board comes back as parts.'
+			);
+		}
+	} );
+
+	test( 'never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		assemblyChoice( 'never' );
+		const nothing = async () => {
+			await expect( heading( page ) ).toHaveText( /: Check your build$/ );
+			await expect(
+				page.locator( '.cbuild-review__assembly' )
+			).toBeHidden();
+			await expect( toggle( page ) ).toBeHidden();
+			await expect( page.locator( '.cbuild-review__lead' ) ).toBeHidden();
+			await expect(
+				page.locator( '.cbuild-review__notice' )
+			).toBeHidden();
+		};
+		for ( const asked of [ '1', '0' ] ) {
+			await page.goto( full( asked ) );
+			await nothing();
+		}
+		if ( javaScriptEnabled ) {
+			// As the store draws the review from the state route's answer.
+			await page.goto( fixture().page );
+			await page
+				.locator( '.cbuild-presets' )
+				.getByRole( 'button', { name: 'Start from Street' } )
+				.click();
+			await nothing();
+		}
+	} );
+} );
+
 test.describe( 'Compare saved builds (#136)', () => {
 	const names = [ 'Street setup', 'Park setup', 'Bowl setup' ];
 
@@ -9567,6 +9643,24 @@ function reviewSwitches( save: boolean | null, link: boolean | null ): void {
 			'build_link',
 			link
 		) } $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+	);
+}
+
+/**
+ * Who decides the kit's assembly (the options audit's B6, D-651), or its key taken out with null, as a kit saved before
+ * 1.5.0 has it. The kit's other settings are kept.
+ *
+ * @param choice `shopper`, `always` or `never`.
+ */
+function assemblyChoice( choice: string | null ): void {
+	runPhp(
+		`$k = wc_get_product( ${
+			fixture().kit
+		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${
+			null === choice
+				? "unset( $d['assembly'] );"
+				: `$d['assembly'] = '${ choice }';`
+		} $k->setDocument( '_cbuild_settings', $d ); $k->save();`
 	);
 }
 

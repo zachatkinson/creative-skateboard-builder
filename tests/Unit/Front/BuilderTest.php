@@ -1684,6 +1684,46 @@ final class BuilderTest extends TestCase {
 		}
 	}
 
+	// The options audit's B6 (D-651): who decides assembly. Always: no toggle, and the fee on whatever the link asks.
+	// Never: no toggle, no fee, no lead time and no returns notice, whatever the link asks. The shopper: as before.
+	public function test_the_review_follows_who_decides_assembly_whatever_the_link_asks(): void {
+		$kit = function ( string $choice ): void {
+			$this->kits->add(
+			self::KIT,
+			Kit::fromDocuments(
+				KitDocuments::slots(),
+				KitDocuments::rules(),
+				array( 'schema_version' => 1, 'presets' => array() ),
+				array( 'schema_version' => 1, 'default_on' => false, 'fee' => '15', 'lead_time' => '2 business days', 'returns_notice' => 'Assembled builds are final sale.' ),
+				null,
+				null,
+				array( 'schema_version' => 1, 'assembly' => $choice )
+			),
+			Shop::parts()
+			);
+		};
+		$review = fn( ?bool $asked ): array => $this->show( null === $asked ? new BuildLink( self::STREET, null, State::REVIEW ) : ( new BuildLink( self::STREET, null, State::REVIEW ) )->assembled( $asked ) )['view'];
+		$said   = static fn( array $view ): array => array(
+			$view['summary']['toggle']['shown'],
+			$view['review']['hasAssembly'],
+			$view['review']['assembly'],
+			$view['review']['lead'],
+			$view['review']['notice'],
+			array_column( $view['review']['fields'], 'value', 'name' )['cbuild[assembly]'] ?? null,
+		);
+		$kit( 'shopper' );
+		self::assertSame( array( true, true, 'Assembly: not added', '', 'Assembled builds are final sale.', '0' ), $said( $review( null ) ), 'the shopper, from the default' );
+		self::assertSame( array( true, true, 'Assembly: $15.00', 'Assembly time: 2 business days', 'Assembled builds are final sale.', '1' ), $said( $review( true ) ), 'the shopper, who added it' );
+		$kit( 'always' );
+		foreach ( array( null, false, true ) as $asked ) {
+			self::assertSame( array( false, true, 'Assembly: $15.00', 'Assembly time: 2 business days', 'Assembled builds are final sale.', '1' ), $said( $review( $asked ) ), 'always, asked ' . var_export( $asked, true ) );
+		}
+		$kit( 'never' );
+		foreach ( array( null, true, false ) as $asked ) {
+			self::assertSame( array( false, false, 'Assembly: not added', '', '', '0' ), $said( $review( $asked ) ), 'never, asked ' . var_export( $asked, true ) );
+		}
+	}
+
 	public function test_the_review_names_every_step_and_posts_the_build_to_the_carts_own_handler(): void {
 		$view = $this->show( new BuildLink( self::STREET, null, State::REVIEW ), 'https://shop.test/?page_id=5&lang=fr' )['view'];
 

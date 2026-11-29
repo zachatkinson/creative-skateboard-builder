@@ -601,6 +601,29 @@ final class KitEditorTest extends TestCase {
 		}
 	}
 
+	// The options audit's B6 (D-651): who decides assembly is stored as one of its three choices where one is sent;
+	// anything else, or a form without it, keeps the kit's, and one with none stored leaves it out, the shopper's.
+	public function test_who_decides_assembly_is_stored_as_a_choice_and_anything_else_keeps_the_kits(): void {
+		$sent             = self::sent();
+		$sent['settings'] = array( 'start_button' => '1' );
+		self::assertArrayNotHasKey( 'assembly', $this->editor->draft( $sent, self::stored() )->documents[ KitEditor::SETTINGS ], 'none stored and none sent' );
+		foreach ( array( 'shopper', 'always', 'never' ) as $choice ) {
+			$sent['settings']['assembly'] = $choice;
+			$draft                        = $this->editor->draft( $sent, self::stored() );
+			self::assertSame( array(), $draft->problems );
+			self::assertSame( $choice, $draft->documents[ KitEditor::SETTINGS ]['assembly'] ?? null );
+		}
+		$stored                        = self::stored();
+		$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, 'assembly' => 'never' );
+		foreach ( array( 'sometimes', 'Always', '', 'never!' ) as $wrong ) {
+			$sent['settings']['assembly'] = $wrong;
+			self::assertSame( 'never', $this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ]['assembly'] ?? null, var_export( $wrong, true ) . ': the kit\'s kept' );
+			self::assertArrayNotHasKey( 'assembly', $this->editor->draft( $sent, self::stored() )->documents[ KitEditor::SETTINGS ], var_export( $wrong, true ) . ': none stored, left out' );
+		}
+		unset( $sent['settings']['assembly'] );
+		self::assertSame( 'never', $this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ]['assembly'] ?? null, 'not sent: the kit\'s kept' );
+	}
+
 	// #113: the Builder page is a page's ID, or nothing for the kit's own page. Where the tab says which pages may be
 	// chosen, any other is refused; a select not sent at all keeps the page the kit has.
 	public function test_the_builder_page_is_kept_as_an_id_and_one_not_offered_is_refused(): void {

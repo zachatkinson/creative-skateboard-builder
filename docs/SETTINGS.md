@@ -183,6 +183,14 @@ The Build tab's **Assembly** section gains a field beside the lead time, kept in
 
 **Reading it from another plugin.** A cart line of a build carries the kit's ID as `kit` in its `cbuild`; the kit's `_cbuild_settings` meta holds `lead_days`, and `schema/kit-settings.json` describes it. Within a request of the builder, the filters' `lead_days` is already that value.
 
+### Who chooses assembly (1.5.0)
+
+From 1.5.0 the Build tab's **Assembly** section starts with who decides whether a build is assembled (the options audit's B6, D-651), kept in `_cbuild_settings` as `assembly`, so a rollback to 1.4.0 still reads the kit (D-354). A kit saved before 1.5.0 has none, and leaves it to the shopper, as before. On the admin kit it is three radio buttons, and **Assembly is chosen when a build starts** shows only while the shopper chooses; with no script it is a select. Saved by who may manage the shop, through WooCommerce's product save and its nonce.
+
+| Setting | Key | Choices | Default | What it does |
+| --- | --- | --- | --- | --- |
+| Who chooses assembly | `assembly` | `shopper` (The shopper chooses), `always` (Always assembled), `never` (Never assembled) | `shopper` (the key left out) | **The shopper chooses:** as before 1.5.0, a build starts as **Assembly is chosen when a build starts** says, and the review's Add assembly or Remove assembly changes it. **Always assembled:** every build is assembled, with the fee, and the review offers no toggle. **Never assembled:** no build is, and the review says nothing of assembly, its fee, the lead time or the returns notice. The server decides with it whatever a request, a form or a build link sends: the cart, a saved build and the order follow the kit. A value it does not know, sent by a form, keeps what the kit has. A build already in a cart when the choice changes keeps what it had until it is added again. |
+
 ### Not offered in the builder (#116)
 
 On a product's Part specs tab, and on each variation's Part specs fields, kept as `_cbuild_not_offered` product meta (D-351). A part saved before 1.2.0 has none, and is offered.

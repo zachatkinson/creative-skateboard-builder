@@ -79,7 +79,8 @@ final class RollbackTest extends IntegrationTestCase {
 	// 1.1.0 has additionalProperties false, so 1.1.0 read no kit saved on 1.2.0. Every setting of 1.2.0 and of 1.3.0 is
 	// set here, as the Build tab sends them, and every kit document 1.2.0 reads must still pass 1.2.0's schema (the
 	// auditor's 1.3.0 should-fix 6). From 1.4.0 the release before is 1.3.0, and 1.4.0's settings, the 3D view and its
-	// trick buttons, are sent too.
+	// trick buttons, are sent too; from 1.5.0 the release before is 1.4.0, and Save build, the build's link and who
+	// chooses assembly are sent too.
 	public function test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit  = KitFactory::kit();
@@ -139,6 +140,10 @@ final class RollbackTest extends IntegrationTestCase {
 			// 1.4.0's: the 3D view on, and its trick buttons unticked, sending their 0 (#139, D-474).
 			self::named( $panel, '3D view' )                  => '1',
 			self::named( $panel, 'Trick buttons' )            => '0',
+			// 1.5.0's: Save build and the build's link unticked, and who chooses assembly (S1, S2, B6, D-650, D-651).
+			self::named( $panel, 'Save build' )               => '0',
+			self::named( $panel, 'Link to this build' )       => '0',
+			self::named( $panel, 'Who chooses assembly' )     => 'always',
 			BuildTab::FIELD . '[' . BuildTab::END . ']'       => '1',
 		);
 		parse_str( http_build_query( $fields ), $sent );
@@ -177,5 +182,7 @@ final class RollbackTest extends IntegrationTestCase {
 		$document = json_decode( (string) get_post_meta( $kit->get_id(), '_cbuild_settings', true ), true );
 		self::assertIsArray( $document );
 		self::assertSame( array( true, false ), array( $document['view_3d'] ?? null, $document['tricks'] ?? null ), '1.4.0\'s keys, stored in _cbuild_settings' );
+		self::assertSame( array( false, false, \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Always ), array( $read?->settings->saves, $read?->settings->shares, $read?->settings->assembly ), '1.5.0\'s settings' );
+		self::assertSame( array( false, false, 'always' ), array( $document['save_build'] ?? null, $document['build_link'] ?? null, $document['assembly'] ?? null ), '1.5.0\'s keys, stored in _cbuild_settings' );
 	}
 }

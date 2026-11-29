@@ -695,6 +695,61 @@ test.describe( 'The Build tab', () => {
 		await expect( save ).toBeChecked();
 	} );
 
+	// The options audit's B6 (D-651): who chooses assembly, first in the Assembly card, the shopper's for a kit saved
+	// before; the start's choice shows only while the shopper chooses, and the choice is kept as saved.
+	test( "who chooses assembly is the first choice in Assembly, and the start's choice shows only for the shopper", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Assembly' );
+		const choices = kit( page ).getByRole( 'radiogroup', {
+			name: 'Who chooses assembly',
+		} );
+		const start = kit( page ).getByLabel(
+			'Assembly is chosen when a build starts'
+		);
+		await expect(
+			choices.getByRole( 'radio', { name: 'The shopper chooses' } )
+		).toBeChecked();
+		await expect( start ).toBeVisible();
+		await choices.getByRole( 'radio', { name: 'Never assembled' } ).click();
+		await expect( start ).toHaveCount( 0 );
+		await choices
+			.getByRole( 'radio', { name: 'Always assembled' } )
+			.click();
+		await expect( start ).toHaveCount( 0 );
+		await axe(
+			page,
+			'the Build tab, Assembly with who chooses it',
+			PANEL,
+			[],
+			THEIRS
+		);
+		await update( page );
+		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
+		await tab( page );
+		// The shut card says it.
+		await expect(
+			kit( page ).getByText( /^Always assembled, \$\d+[.,]\d{2} fee$/ )
+		).toBeVisible();
+		await card( page, 'Assembly' );
+		await expect(
+			choices.getByRole( 'radio', { name: 'Always assembled' } )
+		).toBeChecked();
+		await choices
+			.getByRole( 'radio', { name: 'The shopper chooses' } )
+			.click();
+		await expect( start ).toBeVisible();
+		await update( page );
+		await tab( page );
+		await card( page, 'Assembly' );
+		await expect(
+			choices.getByRole( 'radio', { name: 'The shopper chooses' } )
+		).toBeChecked();
+	} );
+
 	// #142 in French: the field's label, and its error, in the plugin's French.
 	test( 'the assembly time and its error are said in French', async ( {
 		page,

@@ -109,7 +109,8 @@ final class BuildCart {
 		if ( null === $read ) {
 			return Verdict::refused( CartRefusal::KitNotFound );
 		}
-		$assembly = array_key_exists( 'assembly', $request ) ? self::flag( $request['assembly'] ) : $read->assembly->defaultOn;
+		// The kit decides where it says always or never, whatever the request sends (B6, D-651).
+		$assembly = $read->assembled( array_key_exists( 'assembly', $request ) ? self::flag( $request['assembly'] ) : null );
 		$replace  = $request['replace'] ?? null;
 		$replace  = is_string( $replace ) && 1 === preg_match( '/\A[a-z0-9-]{1,64}\z/', $replace ) ? $replace : '';
 		$asking   = array( $kit, $asked, $assembly, $quantity, $replace );

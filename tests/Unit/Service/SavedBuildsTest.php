@@ -174,6 +174,17 @@ final class SavedBuildsTest extends TestCase {
 		self::assertTrue( $this->builds->find( self::ANA, $before['uuid'] )?->assembly );
 	}
 
+	// The options audit's B6 (D-651): a build is saved assembled as the kit decides it, whatever the form sends.
+	public function test_a_build_is_saved_assembled_as_a_kit_that_decides_it_says(): void {
+		foreach ( array( 'always' => true, 'never' => false ) as $choice => $assembled ) {
+			$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), array( 'schema_version' => 1, 'presets' => array() ), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'assembly' => $choice ) ), Shop::parts() );
+			$saved = $this->builds->save( self::ANA, self::KIT, self::COMPLETE, ! $assembled, $choice );
+			self::assertSame( $assembled, $this->builds->find( self::ANA, $saved['uuid'] )?->assembly, $choice );
+			$again = $this->builds->save( self::ANA, self::KIT, self::COMPLETE, ! $assembled, '', $saved['uuid'] );
+			self::assertSame( array( SavedBuilds::UPDATED, $assembled ), array( $again['code'], $this->builds->find( self::ANA, $saved['uuid'] )?->assembly ), $choice . ', saved again' );
+		}
+	}
+
 	public function test_a_name_is_cut_to_a_hundred_characters(): void {
 		$saved = $this->builds->save( self::ANA, self::KIT, self::COMPLETE, false, str_repeat( 'é', 120 ) );
 		self::assertSame( str_repeat( 'é', 100 ), $this->builds->find( self::ANA, $saved['uuid'] )?->name );
