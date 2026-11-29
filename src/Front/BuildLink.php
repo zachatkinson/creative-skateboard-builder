@@ -56,11 +56,12 @@ final readonly class BuildLink {
 	public const string REVIEW = State::REVIEW;
 
 	/**
-	 * How many options a step lists to begin with, and how many more each Show more adds.
+	 * How many options a step lists to begin with, and how many more each Show more adds: the shelf's page, so a link
+	 * keeps `_shown` only past it (D-244; the options audit's M1, D-604).
 	 *
 	 * @since 0.6.0
 	 */
-	public const int PAGE = 24;
+	public const int PAGE = Shelf::SHOWN;
 
 	/**
 	 * The most options a step lists, as the shelf lists looks, page by page.

@@ -177,8 +177,9 @@ final class BuildLinkTest extends TestCase {
 		yield 'a size that is no value' => array( array( '_size' => '<8.25>' ), array() );
 		yield 'more shown than a slot can hold' => array( array( '_shown' => '99999' ), array( '_shown' => '500' ) );
 		yield 'fewer shown than a step shows' => array( array( '_shown' => '3' ), array() );
-		yield 'as many shown as a step shows' => array( array( '_shown' => '24' ), array() );
-		yield 'one more shown than a step shows' => array( array( '_shown' => '25' ), array( '_shown' => '25' ) );
+		// The options audit's M1 (D-604): a step's page is the shelf's 30 (D-244).
+		yield 'as many shown as a step shows' => array( array( '_shown' => '30' ), array() );
+		yield 'one more shown than a step shows' => array( array( '_shown' => '31' ), array( '_shown' => '31' ) );
 		yield 'a build to replace that is no identifier' => array( array( '_replace' => '../x' ), array() );
 		yield 'a key of the plugin\'s own that it does not have' => array( array( '_other' => '1' ), array() );
 	}

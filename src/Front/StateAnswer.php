@@ -65,7 +65,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class StateAnswer {
 
 	/**
-	 * How many options a step lists.
+	 * How many options, and hidden parts, the route's answer lists for a step: 24 of each, as `schema/state.json` and
+	 * HOOKS.md have said since 0.4.0, so a plugin that reads them is not handed more. The builder's own cards are the
+	 * shelf's, 30 a page (D-244); the two differ on purpose (the options audit's M1, D-604).
 	 *
 	 * @since 0.4.0
 	 */

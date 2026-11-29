@@ -177,6 +177,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-601 · --cbuild-maple colours the deck's maple, flat and in 3D](#d-601----cbuild-maple-colours-the-decks-maple-flat-and-in-3d--2026-11-28)
 - [D-602 · On a phone a trick brings the board into view, and the tricks sit next to the places](#d-602--on-a-phone-a-trick-brings-the-board-into-view-and-the-tricks-sit-next-to-the-places--2026-11-28)
 - [D-603 · The 3D frame's corner follows --cbuild-radius, at half of it](#d-603--the-3d-frames-corner-follows---cbuild-radius-at-half-of-it--2026-11-28)
+- [D-604 · The build link's page is the shelf's 30; the route's options and hidden lists keep their 24](#d-604--the-build-links-page-is-the-shelfs-30-the-routes-options-and-hidden-lists-keep-their-24--2026-11-28)
 
 ### Kits and their settings
 
@@ -8720,3 +8721,16 @@ A deliberate break, the reveal taken out, failed the refusal's test at "Offering
 **Decision.** Both are rounded at `calc(var(--cbuild-radius) / 2)`, as the stylesheet's other inner corners are. At the default radius, `0.5rem`, that is the `0.25rem` they had, so no shop sees a change until its theme sets the radius. No property is added.
 
 **Tests.** `3d.spec.ts`, "the frame and canvas round their corners at half the builder's radius": 4 px at the default, and 16 px with `--cbuild-radius: 2rem`. **Red run:** "a theme's radius", the frame and canvas still at 4 px against the 16 px expected.
+
+### D-604 · The build link's page is the shelf's 30; the route's options and hidden lists keep their 24 · 2026-11-28
+
+**Context.** The options audit's M1 (`docs/research/options-audit-2026.md`), approved on 27 November: the shelf shows 30 looks a page (`Shelf::SHOWN`, D-244), and the state route's lists and the build link still paged at 24 (`StateAnswer::SHOWN`, `BuildLink::PAGE`). D-244 said both grew to 30, but the code kept 24. The audit asked for one constant, or a recorded reason.
+
+**Decision.**
+
+- **`BuildLink::PAGE` is `Shelf::SHOWN`.** It is the threshold under which a link leaves `_shown` out, since the count says no more than the page the step lists anyway. At 24, a link with `_shown` from 25 to 30 kept it, though the builder's page was already 30. It is not public API.
+- **`StateAnswer::SHOWN` keeps 24, on purpose.** It caps the route's `options` and `hidden`, which `schema/state.json` describes as "the first 24" (lines 317, 324, 357) and HOOKS.md as "24 of each at most", since 0.4.0. From 1.0.0 the schema says they "stay as they were, for whoever reads them" (line 723): the builder's cards come from the shelf. Raising them would hand a plugin that reads the route more than it was promised, for nothing the builder shows. The constant's docblock says why.
+
+D-244's line naming both constants was what the code was to do and did not. This decision is what it does.
+
+**Tests.** `BuildLinkTest`: `_shown` of 30 is left out, and 31 is kept. **Red run:** "as many shown as a step shows with data (['30'], [])", "Failed asserting that two arrays are identical". The route's 24 stays held by `StateAnswerTest`'s own cases. The unit suite passes, 2,502 tests.
