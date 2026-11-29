@@ -244,7 +244,9 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		);
 		$panel = $this->panel( $product );
 
-		self::assertStringContainsString( '<div id="cbuild_part_specs" class="panel woocommerce_options_panel hidden" data-cbuild-kit="' . esc_url( CBUILD_URL . 'build/admin/part-specs-form.js?ver=' ), $panel, 'the tab\'s target, with the address of the kit its script loads once the tab is opened (D-621)' );
+		$kit  = require CBUILD_PATH . 'build/admin/kit.asset.php';
+		$form = require CBUILD_PATH . 'build/admin/part-specs-form.asset.php';
+		self::assertStringContainsString( '<div id="cbuild_part_specs" class="panel woocommerce_options_panel hidden" data-cbuild-kit="' . esc_url( CBUILD_URL . 'build/admin/kit.js?ver=' . $kit['version'] ) . ' ' . esc_url( CBUILD_URL . 'build/admin/part-specs-form.js?ver=' . $form['version'] ) . '">', $panel, 'the tab\'s target, with the addresses of the kit\'s scripts its script loads once the tab is opened, the one the screens share first (D-621, D-681)' );
 		foreach ( SpecKey::cases() as $key ) {
 			$id = 'cbuild-spec-' . str_replace( '_', '-', $key->value );
 			self::assertSame( 1, substr_count( $panel, '<label for="' . $id . '">' ), $key->value . ': a visible label' );

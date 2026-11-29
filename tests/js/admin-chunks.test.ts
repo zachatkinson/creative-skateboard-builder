@@ -1,21 +1,33 @@
 /**
- * How the build splits the admin kit (tools/admin-chunks.cjs, D-680): DataViews' parts no screen draws as it loads
- * are each stood in for where DataViews imports them, by a component that loads them once drawn. Read against the
- * pinned DataViews, so an update that moves one of them fails here rather than putting it back in every screen.
+ * How the build splits the admin kit (tools/admin-chunks.cjs): the script every screen shares is one chunk of its own
+ * (D-681), and DataViews' parts no screen draws as it loads are each stood in for where DataViews imports them, by a
+ * component that loads them once drawn (D-680). Read against the pinned DataViews, so an update that moves one of them
+ * fails here rather than putting it back in every screen.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+type Group = {
+	test: ( module: { type: string } ) => boolean;
+	chunks: ( chunk: { name: string | null } ) => boolean;
+	minChunks: number;
+	enforce: boolean;
+	name: string;
+};
+
 const chunks = createRequire( import.meta.url )(
 	'../../tools/admin-chunks.cjs'
 ) as {
+	SCREENS: string[];
+	KIT: string;
+	kitScripts: () => Group;
 	LATER: Record< string, string >;
 	DATAVIEWS: string;
 	standIn: ( request: string, context: string ) => string | null;
 };
-const { LATER, DATAVIEWS, standIn } = chunks;
+const { SCREENS, KIT, kitScripts, LATER, DATAVIEWS, standIn } = chunks;
 
 // Every relative import in DataViews' build-module: the importer's folder and the request, as written.
 function imports(): Array< { context: string; request: string } > {
@@ -117,5 +129,78 @@ describe( 'the parts the admin kit loads later', () => {
 		expect(
 			standIn( './grid/index.mjs', resolve( 'assets/src/admin/form' ) )
 		).toBeNull();
+	} );
+} );
+
+describe( 'the script the screens share', () => {
+	it( 'is the code every screen on the kit holds, from those six and no other entry', () => {
+		const group = kitScripts();
+		expect( SCREENS ).toEqual( [
+			'admin/settings',
+			'admin/import',
+			'admin/check',
+			'admin/spec-tables',
+			'admin/build-tab',
+			'admin/part-specs-form',
+		] );
+		for ( const screen of SCREENS ) {
+			expect( [ screen, group.chunks( { name: screen } ) ] ).toEqual( [
+				screen,
+				true,
+			] );
+		}
+		// The builder's, the carts' and Part specs' own script keep the 15 kB budget, and the parts loaded later
+		// their own chunks.
+		for ( const other of [
+			'admin/part-specs',
+			'cart/lines',
+			'builder/view',
+			'admin/kit-dates',
+			null,
+		] ) {
+			expect( [ other, group.chunks( { name: other } ) ] ).toEqual( [
+				other,
+				false,
+			] );
+		}
+		// Only what all of them hold: a module two screens share stays in theirs.
+		expect( group.minChunks ).toBe( SCREENS.length );
+		expect( group.enforce ).toBe( true );
+	} );
+
+	it( 'is one chunk with the kit’s styles, build/admin/kit, and holds no stylesheet of its own', () => {
+		const group = kitScripts();
+		expect( KIT ).toBe( 'admin/kit' );
+		expect( group.name ).toBe( KIT );
+		expect( group.test( { type: 'javascript/auto' } ) ).toBe( true );
+		expect( group.test( { type: 'javascript/esm' } ) ).toBe( true );
+		expect( group.test( { type: 'css/mini-extract' } ) ).toBe( false );
+	} );
+} );
+
+describe( 'the build', () => {
+	it( 'splits the classic scripts with the shared script, one module however its screens use it, and stands the later parts in', () => {
+		process.env.WP_EXPERIMENTAL_MODULES = 'true';
+		const [ scripts ] = createRequire( import.meta.url )(
+			'../../webpack.config.js'
+		) as Array< {
+			optimization: {
+				splitChunks: {
+					usedExports: boolean;
+					cacheGroups: Record< string, { name?: string } >;
+				};
+			};
+			plugins: object[];
+		} >;
+		const split = scripts!.optimization.splitChunks;
+		// Each screen is a runtime of its own: split by the exports each uses, a module stays in every screen's script.
+		expect( split.usedExports ).toBe( false );
+		expect( split.cacheGroups.kitScripts?.name ).toBe( KIT );
+		expect( split.cacheGroups.kit?.name ).toBe( KIT );
+		expect(
+			scripts!.plugins.filter(
+				( plugin ) => 'Later' === plugin.constructor.name
+			)
+		).toHaveLength( 1 );
 	} );
 } );

@@ -277,13 +277,13 @@ final class PartSpecsPanel {
 		if ( ! $product_object instanceof WC_Product ) {
 			return;
 		}
-		$groups = $this->groups( $product_object, self::FIELDS, 'cbuild_specs', 'cbuild_spec_table' );
-		$layer  = array() === $groups ? null : $this->layer( $product_object, self::FIELDS, 'cbuild_layer' );
-		$offer  = self::offer( $product_object, $groups, self::FIELDS, self::OFFER );
-		$rank   = self::rank( $product_object, $groups, self::FIELDS, self::RANK );
-		$whole  = true;
-		$kit    = $this->forms( $product_object, '', $groups, $offer, $rank );
-		$script = Assets::address( self::KIT, CBUILD_PATH, CBUILD_URL ) ?? '';
+		$groups  = $this->groups( $product_object, self::FIELDS, 'cbuild_specs', 'cbuild_spec_table' );
+		$layer   = array() === $groups ? null : $this->layer( $product_object, self::FIELDS, 'cbuild_layer' );
+		$offer   = self::offer( $product_object, $groups, self::FIELDS, self::OFFER );
+		$rank    = self::rank( $product_object, $groups, self::FIELDS, self::RANK );
+		$whole   = true;
+		$kit     = $this->forms( $product_object, '', $groups, $offer, $rank );
+		$scripts = Assets::addresses( self::KIT, CBUILD_PATH, CBUILD_URL );
 		include CBUILD_PATH . 'templates/admin/part-specs.php';
 	}
 
@@ -305,11 +305,11 @@ final class PartSpecsPanel {
 		if ( null === $offer ) {
 			return;
 		}
-		$layer  = array() === $groups ? null : $this->layer( $product, self::FIELDS . '-' . $loop, 'cbuild_variation_layer[' . $loop . ']' );
-		$rank   = self::rank( $product, $groups, self::FIELDS . '-' . $loop, self::VARIATION_RANK . '[' . $loop . ']' );
-		$whole  = false;
-		$kit    = $this->forms( $product, '-' . $loop, $groups, $offer, $rank );
-		$script = '';
+		$layer   = array() === $groups ? null : $this->layer( $product, self::FIELDS . '-' . $loop, 'cbuild_variation_layer[' . $loop . ']' );
+		$rank    = self::rank( $product, $groups, self::FIELDS . '-' . $loop, self::VARIATION_RANK . '[' . $loop . ']' );
+		$whole   = false;
+		$kit     = $this->forms( $product, '-' . $loop, $groups, $offer, $rank );
+		$scripts = array();
 		include CBUILD_PATH . 'templates/admin/part-specs.php';
 	}
 

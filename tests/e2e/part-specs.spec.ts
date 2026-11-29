@@ -467,8 +467,13 @@ test.describe( 'The Part specs panel with no script', () => {
 			panel.locator( '.cbuild-form__app' ),
 			'nothing drawn in front of it'
 		).toHaveCount( 0 );
+		// Nor the script the screens share, nor a part DataViews loads once drawn (D-680, D-681).
 		expect(
-			asked.filter( ( url ) => url.includes( 'part-specs-form' ) )
+			asked.filter( ( url ) =>
+				/\/build\/admin\/(part-specs-form|kit(-[a-z]+)?)\.js/.test(
+					url
+				)
+			)
 		).toEqual( [] );
 	} );
 } );

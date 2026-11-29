@@ -11,8 +11,9 @@ const [
 	scripts,
 	modules,
 ] = require( '@wordpress/scripts/config/webpack.config' );
-// DataViews' parts no screen draws as it loads, each loaded once it is drawn (D-680).
-const { Later } = require( './tools/admin-chunks.cjs' );
+// The admin kit's script every screen shares (D-681), and DataViews' parts no screen draws as it loads, each loaded
+// once it is drawn (D-680).
+const { KIT, kitScripts, Later } = require( './tools/admin-chunks.cjs' );
 
 const ADMIN = {
 	// The Cart and Checkout blocks' line filters and the carts' styles (milestone 5): a classic script too, since
@@ -52,6 +53,10 @@ module.exports = [
 			...scripts.optimization,
 			splitChunks: {
 				...scripts.optimization.splitChunks,
+				// A module is one module wherever it is used: each screen is a runtime of its own, and a module whose
+				// screens use different exports of it would otherwise be split as one per screen, and stay in each
+				// screen's own script, not in the script they share (D-681).
+				usedExports: false,
 				cacheGroups: {
 					...scripts.optimization.splitChunks.cacheGroups,
 					// The admin kit's styles (M15): one stylesheet every screen shares, build/admin/kit.css, with its
@@ -62,8 +67,10 @@ module.exports = [
 						chunks: 'all',
 						enforce: true,
 						priority: 10,
-						name: 'admin/kit',
+						name: KIT,
 					},
+					// The script the screens share, build/admin/kit.js, beside its styles (D-681).
+					kitScripts: kitScripts(),
 				},
 			},
 		},

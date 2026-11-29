@@ -1,6 +1,7 @@
 <?php
 /**
- * A screen's script and the admin kit's styles, loaded as the build wrote them.
+ * A screen's script, the script every screen on the admin kit shares and the kit's styles, loaded as the build wrote
+ * them.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -15,7 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Each screen's script is its own entry (build/admin/<screen>.js), with the dependencies and version the build wrote
- * beside it (<screen>.asset.php). The kit's styles are one stylesheet every screen shares (build/admin/kit.css), after
+ * beside it (<screen>.asset.php). The code every screen holds, the admin kit with DataForm and DataViews, is one script
+ * they share (build/admin/kit.js, D-681), registered once and given as each screen's dependency, so a browser keeps it
+ * from one screen to the next. The kit's styles are one stylesheet every screen shares (build/admin/kit.css), after
  * `wp-components`' and with its right-to-left copy (docs/research/admin-handbooks-2026.md). A screen calls this from
  * its own `admin_enqueue_scripts`, so nothing loads on a page that is not one of its own.
  *
@@ -29,9 +32,19 @@ final class Assets {
 	public const STYLE = 'cbuild-admin-kit';
 
 	/**
+	 * The handle of the script every screen shares (D-681). A script's handle, beside the stylesheet's of the same name.
+	 */
+	public const SCRIPT = 'cbuild-admin-kit';
+
+	/**
 	 * The kit's stylesheet, which every screen shares.
 	 */
 	private const KIT_STYLE = 'build/admin/kit.css';
+
+	/**
+	 * The script every screen shares, named in full, so the zip's check finds it (tools/build-zip.sh, D-086).
+	 */
+	private const KIT = 'build/admin/kit';
 
 	/**
 	 * The screens' builds, each named in full, so the zip's check finds every one (tools/build-zip.sh, D-086).
@@ -46,7 +59,7 @@ final class Assets {
 	);
 
 	/**
-	 * Loads a screen's script and the kit's styles.
+	 * Loads a screen's script, the script the screens share, and the kit's styles.
 	 *
 	 * @since 1.5.0
 	 *
@@ -55,25 +68,26 @@ final class Assets {
 	 * @param string                 $url    The plugin's URL, with a trailing slash.
 	 * @param list<non-empty-string> $also   Scripts of the page's own the screen's script runs after, such as
 	 *                                       WooCommerce's product screen's (D-609).
-	 * @return bool Whether the screen's build was found.
+	 * @return bool Whether the screen's build, and the script the screens share, were found.
 	 */
 	public static function enqueue( string $screen, string $dir, string $url, array $also = array() ): bool {
 		$build = self::build( $screen, $dir );
-		if ( null === $build ) {
+		$kit   = self::read( self::KIT, $dir );
+		if ( null === $build || null === $kit ) {
 			return false;
 		}
-		wp_enqueue_style( self::STYLE, $url . self::KIT_STYLE, array( 'wp-components' ), $build['version'] );
-		wp_style_add_data( self::STYLE, 'rtl', 'replace' );
-		wp_enqueue_script( 'cbuild-admin-' . $screen, $url . $build['path'] . '.js', array_values( array_unique( array_merge( $build['dependencies'], $also ) ) ), $build['version'], true );
+		self::style( $url, $kit );
+		wp_register_script( self::SCRIPT, $url . self::KIT . '.js', $kit['dependencies'], $kit['version'], true );
+		wp_enqueue_script( 'cbuild-admin-' . $screen, $url . $build['path'] . '.js', array_values( array_unique( array_merge( array( self::SCRIPT ), $build['dependencies'], $also ) ) ), $build['version'], true );
 		self::coreWords( 'cbuild-admin-' . $screen );
 		return true;
 	}
 
 	/**
-	 * Loads what a screen's script needs for another script of the page to load it later, from `address()`, as Part
-	 * specs' script does once its panel is opened (D-621): the kit's styles, the screen's dependencies, and core's
-	 * words for DataViews, given before that script. A product screen whose panel is never opened loads none of
-	 * DataForm.
+	 * Loads what a screen's script needs for another script of the page to load it later, from `addresses()`, as Part
+	 * specs' script does once its panel is opened (D-621): the kit's styles, what the screen and the script the screens
+	 * share need, and core's words for DataViews, given before that script. A product screen whose panel is never
+	 * opened loads none of DataForm: the script the screens share is loaded then too (D-681).
 	 *
 	 * @since 1.5.0
 	 *
@@ -81,42 +95,59 @@ final class Assets {
 	 * @param string $dir    The plugin's folder, with a trailing slash.
 	 * @param string $url    The plugin's URL, with a trailing slash.
 	 * @param string $host   The handle of the script that loads it, registered already and enqueued after.
-	 * @return bool Whether the screen's build, and the script that loads it, were found.
+	 * @return bool Whether the screen's build, the script the screens share and the script that loads them were found.
 	 */
 	public static function later( string $screen, string $dir, string $url, string $host ): bool {
 		$build = self::build( $screen, $dir );
-		if ( null === $build ) {
+		$kit   = self::read( self::KIT, $dir );
+		if ( null === $build || null === $kit ) {
 			return false;
 		}
 		$loader = wp_scripts()->registered[ $host ] ?? null;
 		if ( null === $loader ) {
 			return false;
 		}
-		wp_enqueue_style( self::STYLE, $url . self::KIT_STYLE, array( 'wp-components' ), $build['version'] );
-		wp_style_add_data( self::STYLE, 'rtl', 'replace' );
+		self::style( $url, $kit );
 		// What the screen needs comes before the script that loads it, as core's words do, which need wp-i18n.
-		$loader->deps = array_values( array_unique( array_merge( $loader->deps, $build['dependencies'], array( 'wp-i18n' ) ) ) );
+		$loader->deps = array_values( array_unique( array_merge( $loader->deps, $kit['dependencies'], $build['dependencies'], array( 'wp-i18n' ) ) ) );
 		self::coreWords( $host );
 		return true;
 	}
 
 	/**
-	 * The address of a screen's script, with the version the build wrote, for a page to load it later (`later()`).
+	 * The addresses of a screen's scripts, in the order they run, each with the version the build wrote, for a page to
+	 * load them later (`later()`): the script the screens share, then the screen's own (D-681).
 	 *
 	 * @since 1.5.0
 	 *
 	 * @param string $screen The screen's entry: one of SCREENS' keys.
 	 * @param string $dir    The plugin's folder, with a trailing slash.
 	 * @param string $url    The plugin's URL, with a trailing slash.
-	 * @return string|null Null where the screen's build was not found.
+	 * @return list<string> None where the screen's build, or the script the screens share, was not found.
 	 */
-	public static function address( string $screen, string $dir, string $url ): ?string {
+	public static function addresses( string $screen, string $dir, string $url ): array {
 		$build = self::build( $screen, $dir );
-		return null === $build ? null : add_query_arg( 'ver', false === $build['version'] ? CBUILD_VERSION : $build['version'], $url . $build['path'] . '.js' );
+		$kit   = self::read( self::KIT, $dir );
+		if ( null === $build || null === $kit ) {
+			return array();
+		}
+		$address = static fn( array $built ): string => add_query_arg( 'ver', false === $built['version'] ? CBUILD_VERSION : $built['version'], $url . $built['path'] . '.js' );
+		return array( $address( $kit ), $address( $build ) );
 	}
 
 	/**
-	 * A screen's build, as the build wrote it beside its script.
+	 * The kit's stylesheet, with the version of the chunk it is built in, which the script the screens share is too.
+	 *
+	 * @param string                                                                           $url The plugin's URL, with a trailing slash.
+	 * @param array{path: string, dependencies: list<non-empty-string>, version: string|false} $kit The script the screens share.
+	 */
+	private static function style( string $url, array $kit ): void {
+		wp_enqueue_style( self::STYLE, $url . self::KIT_STYLE, array( 'wp-components' ), $kit['version'] );
+		wp_style_add_data( self::STYLE, 'rtl', 'replace' );
+	}
+
+	/**
+	 * A screen's build, as the build wrote it beside its script, with core's preferences.
 	 *
 	 * @param string $screen The screen's entry: one of SCREENS' keys.
 	 * @param string $dir    The plugin's folder, with a trailing slash.
@@ -124,17 +155,29 @@ final class Assets {
 	 */
 	private static function build( string $screen, string $dir ): ?array {
 		$built = self::SCREENS[ $screen ] ?? null;
-		if ( null === $built ) {
+		$build = null === $built ? null : self::read( $built, $dir );
+		if ( null === $build ) {
 			return null;
 		}
+		// Core's preferences, with the persistence core gives them, which keep a table's view (views.ts, D-580).
+		$build['dependencies'] = array_values( array_unique( array_merge( $build['dependencies'], array( 'wp-preferences' ) ) ) );
+		return $build;
+	}
+
+	/**
+	 * A script's build, as the build wrote it beside the script.
+	 *
+	 * @param string $built The script's path in the plugin's folder, without its extension: one named in this class.
+	 * @param string $dir   The plugin's folder, with a trailing slash.
+	 * @return array{path: string, dependencies: list<non-empty-string>, version: string|false}|null Null for one not built.
+	 */
+	private static function read( string $built, string $dir ): ?array {
 		$asset = $dir . $built . '.asset.php';
 		if ( ! is_readable( $asset ) ) {
 			return null;
 		}
-		$asset_file   = require $asset; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable -- the build's own file: the plugin's folder and a screen named in SCREENS.
+		$asset_file   = require $asset; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable -- the build's own file: the plugin's folder and a script named in this class.
 		$dependencies = is_array( $asset_file ) && isset( $asset_file['dependencies'] ) && is_array( $asset_file['dependencies'] ) ? array_values( array_filter( $asset_file['dependencies'], static fn( mixed $handle ): bool => is_string( $handle ) && '' !== $handle ) ) : array();
-		// Core's preferences, with the persistence core gives them, which keep a table's view (views.ts, D-580).
-		$dependencies = array_values( array_unique( array_merge( $dependencies, array( 'wp-preferences' ) ) ) );
 		$version      = is_array( $asset_file ) && isset( $asset_file['version'] ) && is_string( $asset_file['version'] ) ? $asset_file['version'] : false;
 		return array(
 			'path'         => $built,
@@ -148,7 +191,8 @@ final class Assets {
 	 * WordPress's `default` domain, and no release registers it as a script, so core's copies are in the file of a
 	 * script that bundles it, `wp-media-utils` (docs/research/admin-handbooks-2026.md, finding 1.12). They are merged
 	 * into the domain before the screen's script runs, as core gives a script its own; a word core's file lacks stays
-	 * in English. Nothing where the site has no translation.
+	 * in English. Nothing where the site has no translation. The script the screens share only holds the kit's code,
+	 * which the screen's script runs, so the words come before that.
 	 *
 	 * @param string $handle The screen's script.
 	 */

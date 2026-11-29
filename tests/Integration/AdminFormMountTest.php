@@ -214,11 +214,69 @@ final class AdminFormMountTest extends IntegrationTestCase {
 		self::assertSame( array_values( array_unique( $script->deps ) ), $script->deps, 'each once' );
 		$built = require CBUILD_PATH . 'build/admin/settings.asset.php';
 		self::assertSame( $built['version'], $script->ver );
+		// D-681: the code every screen holds is one script they share, registered once, before the screen's own.
+		$kit = require CBUILD_PATH . 'build/admin/kit.asset.php';
+		self::assertSame( Assets::SCRIPT, $script->deps[0] ?? null, 'the script the screens share first' );
+		$shared = wp_scripts()->registered[ Assets::SCRIPT ] ?? null;
+		self::assertNotNull( $shared );
+		self::assertSame( CBUILD_URL . 'build/admin/kit.js', $shared->src );
+		self::assertSame( $kit['dependencies'], $shared->deps, 'the dependencies the build wrote for it' );
+		self::assertSame( $kit['version'], $shared->ver );
+		self::assertMatchesRegularExpression( '/^[0-9a-f]{20}$/', $shared->ver, 'its own version, from the build' );
+		self::assertNotSame( $built['version'], $shared->ver );
+		self::assertSame( 1, $shared->extra['group'] ?? null, 'in the footer, as the screen\'s' );
 		$style = wp_styles()->registered[ Assets::STYLE ] ?? null;
 		self::assertNotNull( $style );
 		self::assertSame( CBUILD_URL . 'build/admin/kit.css', $style->src );
 		self::assertSame( array( 'wp-components' ), $style->deps, 'after the components\' own styles' );
 		self::assertSame( 'replace', $style->extra['rtl'] ?? null, 'with its right-to-left copy' );
+		self::assertSame( $kit['version'], $style->ver, 'the version of the chunk it is built in' );
+	}
+
+	// D-681: each of the six screens' scripts takes the one script they share, so a browser keeps it from one to the next.
+	public function test_every_screens_script_takes_the_one_script_the_screens_share(): void {
+		$kit = require CBUILD_PATH . 'build/admin/kit.asset.php';
+		foreach ( array( 'settings', 'import', 'check', 'spec-tables', 'build-tab', 'part-specs-form' ) as $screen ) {
+			wp_deregister_script( 'cbuild-admin-' . $screen );
+			self::assertTrue( Assets::enqueue( $screen, CBUILD_PATH, CBUILD_URL ), $screen );
+			$script = wp_scripts()->registered[ 'cbuild-admin-' . $screen ];
+			self::assertContains( Assets::SCRIPT, $script->deps, $screen );
+			self::assertSame( CBUILD_URL . 'build/admin/' . $screen . '.js', $script->src, $screen );
+			self::assertSame( $kit['version'], wp_scripts()->registered[ Assets::SCRIPT ]->ver, $screen . ': the same script, once' );
+			wp_dequeue_script( 'cbuild-admin-' . $screen );
+			wp_deregister_script( 'cbuild-admin-' . $screen );
+		}
+		// A page that loads one screen prints the shared script once, before it.
+		self::assertTrue( Assets::enqueue( 'settings', CBUILD_PATH, CBUILD_URL ) );
+		$page             = new \WP_Scripts();
+		$page->registered = wp_scripts()->registered;
+		$page->all_deps( array( 'cbuild-admin-settings' ) );
+		self::assertLessThan( array_search( 'cbuild-admin-settings', $page->to_do, true ), array_search( Assets::SCRIPT, $page->to_do, true ), 'before the screen\'s own' );
+		self::assertSame( 1, count( array_keys( $page->to_do, Assets::SCRIPT, true ) ), 'printed once' );
+	}
+
+	public function test_a_screen_whose_shared_script_was_not_built_loads_nothing(): void {
+		wp_deregister_style( Assets::STYLE );
+		wp_deregister_script( Assets::SCRIPT );
+		wp_deregister_script( 'cbuild-admin-settings' );
+		$dir = get_temp_dir() . 'cbuild-no-kit-' . wp_generate_password( 6, false ) . '/';
+		wp_mkdir_p( $dir . 'build/admin' );
+		copy( CBUILD_PATH . 'build/admin/settings.asset.php', $dir . 'build/admin/settings.asset.php' );
+		try {
+			self::assertFalse( Assets::enqueue( 'settings', $dir, CBUILD_URL ), 'the screen\'s script runs nothing without it' );
+			self::assertArrayNotHasKey( 'cbuild-admin-settings', wp_scripts()->registered );
+			self::assertArrayNotHasKey( Assets::SCRIPT, wp_scripts()->registered );
+			self::assertSame( array(), Assets::addresses( 'settings', $dir, CBUILD_URL ) );
+			wp_register_script( 'cbuild-loader', 'https://example.com/loader.js', array(), '1', true );
+			self::assertFalse( Assets::later( 'settings', $dir, CBUILD_URL, 'cbuild-loader' ) );
+			self::assertSame( array(), wp_scripts()->registered['cbuild-loader']->deps );
+		} finally {
+			wp_deregister_script( 'cbuild-loader' );
+			unlink( $dir . 'build/admin/settings.asset.php' );
+			rmdir( $dir . 'build/admin' );
+			rmdir( $dir . 'build' );
+			rmdir( $dir );
+		}
 	}
 
 	public function test_a_screen_with_no_build_or_no_slug_loads_nothing(): void {
@@ -242,17 +300,28 @@ final class AdminFormMountTest extends IntegrationTestCase {
 			self::assertFalse( Assets::later( 'no-such-screen', CBUILD_PATH, CBUILD_URL, 'cbuild-loader' ) );
 			self::assertTrue( Assets::later( 'part-specs-form', CBUILD_PATH, CBUILD_URL, 'cbuild-loader' ) );
 			$built = require CBUILD_PATH . 'build/admin/part-specs-form.asset.php';
+			$kit   = require CBUILD_PATH . 'build/admin/kit.asset.php';
 			$deps  = wp_scripts()->registered['cbuild-loader']->deps;
 			self::assertSame( 'jquery', $deps[0], 'its own first' );
-			foreach ( array_merge( $built['dependencies'], array( 'wp-i18n' ) ) as $handle ) {
+			foreach ( array_merge( $kit['dependencies'], $built['dependencies'], array( 'wp-i18n' ) ) as $handle ) {
 				self::assertContains( $handle, $deps, 'before it, so they are there when it loads the screen: ' . $handle );
 			}
 			self::assertSame( array_values( array_unique( $deps ) ), $deps, 'each once' );
 			self::assertArrayNotHasKey( 'cbuild-admin-part-specs-form', wp_scripts()->registered, 'the screen\'s own script is not on the page' );
+			// D-681: nor the script the screens share, which the loader fetches with it once the panel is opened.
+			self::assertNotContains( Assets::SCRIPT, $deps );
+			self::assertFalse( wp_script_is( Assets::SCRIPT, 'enqueued' ), 'none of DataForm until the panel is opened' );
 			self::assertSame( CBUILD_URL . 'build/admin/kit.css', wp_styles()->registered[ Assets::STYLE ]->src );
 
-			self::assertSame( CBUILD_URL . 'build/admin/part-specs-form.js?ver=' . $built['version'], Assets::address( 'part-specs-form', CBUILD_PATH, CBUILD_URL ) );
-			self::assertNull( Assets::address( 'no-such-screen', CBUILD_PATH, CBUILD_URL ) );
+			self::assertSame(
+				array(
+					CBUILD_URL . 'build/admin/kit.js?ver=' . $kit['version'],
+					CBUILD_URL . 'build/admin/part-specs-form.js?ver=' . $built['version'],
+				),
+				Assets::addresses( 'part-specs-form', CBUILD_PATH, CBUILD_URL ),
+				'the script the screens share, then the screen\'s own, in the order they run'
+			);
+			self::assertSame( array(), Assets::addresses( 'no-such-screen', CBUILD_PATH, CBUILD_URL ) );
 		} finally {
 			wp_deregister_script( 'cbuild-loader' );
 		}

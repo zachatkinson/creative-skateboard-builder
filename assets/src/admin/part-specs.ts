@@ -64,26 +64,38 @@ export const REACH = 'cbuild-reach';
 const loads = new WeakMap< Window, Promise< boolean > >();
 
 /**
- * Loads the admin kit's entry for the panel, once, and says whether it loaded. A page whose server gave no address,
- * as a checkout never built, has none, and the server's controls are the panel.
+ * Loads the admin kit's entry for the panel, once, and says whether it loaded. The panel names its scripts' addresses
+ * in order, separated by spaces: the script every screen on the kit shares, then the panel's own (D-681). Each is
+ * fetched at once and run in that order, and the kit has loaded once all of them have. A page whose server gave no
+ * address, as a checkout never built, has none, and the server's controls are the panel.
  *
  * @param win The window.
  */
 export function kit( win: Window ): Promise< boolean > {
-	const address =
-		win.document.getElementById( PANEL )?.dataset.cbuildKit ?? '';
-	if ( '' === address ) {
+	const addresses = (
+		win.document.getElementById( PANEL )?.dataset.cbuildKit ?? ''
+	)
+		.split( ' ' )
+		.filter( ( address ) => '' !== address );
+	if ( 0 === addresses.length ) {
 		return Promise.resolve( false );
 	}
 	let loading = loads.get( win );
 	if ( undefined === loading ) {
-		loading = new Promise< boolean >( ( done ) => {
-			const script = win.document.createElement( 'script' );
-			script.src = address;
-			script.addEventListener( 'load', () => done( true ) );
-			script.addEventListener( 'error', () => done( false ) );
-			win.document.head.append( script );
-		} );
+		loading = Promise.all(
+			addresses.map(
+				( address ) =>
+					new Promise< boolean >( ( done ) => {
+						const script = win.document.createElement( 'script' );
+						script.src = address;
+						// A script added by a script runs as soon as it arrives; these run in the order named.
+						script.async = false;
+						script.addEventListener( 'load', () => done( true ) );
+						script.addEventListener( 'error', () => done( false ) );
+						win.document.head.append( script );
+					} )
+			)
+		).then( ( loaded ) => loaded.every( Boolean ) );
 		loads.set( win, loading );
 	}
 	return loading;

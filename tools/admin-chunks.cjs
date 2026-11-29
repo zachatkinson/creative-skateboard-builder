@@ -1,9 +1,43 @@
 /**
- * How the admin kit's code is split for the build (webpack.config.js, D-680): DataViews' parts that no screen draws
- * as it loads, each a chunk loaded the first time it is drawn. Kept apart from webpack.config.js so tests/js reads the
- * same list the build uses.
+ * How the admin kit's code is split for the build (webpack.config.js): the code every screen shares, one script of its
+ * own, build/admin/kit.js, registered once, so a browser keeps it across the screens (D-681); and DataViews' parts that
+ * no screen draws as it loads, each a chunk loaded the first time it is drawn (D-680). Kept apart from
+ * webpack.config.js so tests/js and tools/budget.mjs read the same lists the build uses.
  */
 const path = require( 'node:path' );
+
+/**
+ * The screens on the admin kit, by their entries, as src/Admin/Form/Assets.php names them. Never the builder's, the
+ * carts' or Part specs' own script, which have the 15 kB budget.
+ */
+const SCREENS = [
+	'admin/settings',
+	'admin/import',
+	'admin/check',
+	'admin/spec-tables',
+	'admin/build-tab',
+	'admin/part-specs-form',
+];
+
+/** The chunk of the code every screen shares. Its styles, build/admin/kit.css, are the same chunk's. */
+const KIT = 'admin/kit';
+
+/**
+ * The cache group that puts the script every screen shares in KIT: each module all of SCREENS hold, and nothing of any
+ * other entry. A module only some screens hold stays in each of theirs, so no screen loads code it never runs.
+ *
+ * @return {Object} The cache group, for optimization.splitChunks.cacheGroups.
+ */
+function kitScripts() {
+	return {
+		test: ( module ) => ! String( module.type ).startsWith( 'css' ),
+		chunks: ( chunk ) => SCREENS.includes( chunk.name ),
+		minChunks: SCREENS.length,
+		enforce: true,
+		priority: 5,
+		name: KIT,
+	};
+}
 
 /**
  * DataViews' parts that no screen draws as it loads, by their path in `@wordpress/dataviews`' build-module, each with the
@@ -95,4 +129,4 @@ class Later {
 	}
 }
 
-module.exports = { LATER, DATAVIEWS, Later, standIn };
+module.exports = { SCREENS, KIT, kitScripts, LATER, DATAVIEWS, Later, standIn };

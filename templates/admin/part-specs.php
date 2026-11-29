@@ -9,7 +9,7 @@
  * @var array{id: string, name: string, value: string, open: bool, note: string, src: string, box: array{int, int}|null, caption: string, choose: string, title: string, types: list<string>}|null $layer The Layer image field (from 0.7.0). None where the panel has no groups.
  * @var array{id: string, name: string, checked: bool, label: string, note: string}|null $offer "Not offered in the builder" (from 1.2.0). None where the panel has no groups and it is not ticked.
  * @var array{id: string, name: string, value: string, open: bool, label: string, note: string}|null $rank The part's rank in its slot (from 1.3.0), a group open where the part has one. None where the panel has no groups and the part has no rank.
- * @var string $script The address of the admin kit's script for the panel, which the screen's script loads once the panel is opened (from 1.5.0, D-621); '' for a variation, or a build without it.
+ * @var list<string> $scripts The addresses of the admin kit's scripts for the panel, in the order they run, which the screen's script loads once the panel is opened (from 1.5.0, D-621): the script every screen on the kit shares, then the panel's own (D-681). None for a variation, or a build without them.
  * @var array{specs: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null, builder: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null} $kit The admin kit's two forms (from 1.5.0, D-621): the specs' groups, and "In the builder", which DataForm stands in front of. Each mount holds the server's own controls, which are the page with no script. None where the panel draws none of a form's fields.
  */
 
@@ -33,7 +33,7 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 };
 ?>
 <?php if ( $whole ) : ?>
-<div id="cbuild_part_specs" class="panel woocommerce_options_panel hidden"<?php echo '' === $script ? '' : ' data-cbuild-kit="' . esc_url( $script ) . '"'; ?>>
+<div id="cbuild_part_specs" class="panel woocommerce_options_panel hidden"<?php echo array() === $scripts ? '' : ' data-cbuild-kit="' . esc_attr( implode( ' ', array_map( 'esc_url', $scripts ) ) ) . '"'; ?>>
 	<div class="options_group">
 <?php endif; ?>
 <?php if ( $whole ) : ?>

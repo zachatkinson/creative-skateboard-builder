@@ -909,6 +909,49 @@ describe( 'the admin kit', () => {
 		expect( scripts( win.document ) ).toHaveLength( 1 );
 	} );
 
+	// D-681: the script the screens share comes first, then the panel's own, each its own address.
+	it( 'is each script the panel names, in order, and loaded once all of them have', async () => {
+		drawn(
+			'https://shop.example/kit.js?ver=1 https://shop.example/part-specs-form.js?ver=2'
+		);
+		const win = host();
+		let loaded = false;
+		const loading = kit( win ).then( ( done ) => {
+			loaded = done;
+			return done;
+		} );
+		expect( scripts( win.document ) ).toEqual( [
+			'https://shop.example/kit.js?ver=1',
+			'https://shop.example/part-specs-form.js?ver=2',
+		] );
+		const [ first, second ] = Array.from(
+			win.document.head.querySelectorAll( 'script' )
+		);
+		// Run in the order given, as the page's own scripts are, though each is fetched at once.
+		expect( [ first?.async, second?.async ] ).toEqual( [ false, false ] );
+		first?.dispatchEvent( new Event( 'load' ) );
+		await Promise.resolve();
+		expect( loaded ).toBe( false );
+		second?.dispatchEvent( new Event( 'load' ) );
+		await expect( loading ).resolves.toBe( true );
+		expect( kit( win ) ).toBe( kit( win ) );
+		expect( scripts( win.document ) ).toHaveLength( 2 );
+	} );
+
+	it( 'is not loaded where any of its scripts fails', async () => {
+		drawn(
+			'https://shop.example/kit.js?ver=1 https://shop.example/part-specs-form.js?ver=2'
+		);
+		const win = host();
+		const loading = kit( win );
+		const [ first, second ] = Array.from(
+			win.document.head.querySelectorAll( 'script' )
+		);
+		second?.dispatchEvent( new Event( 'load' ) );
+		first?.dispatchEvent( new Event( 'error' ) );
+		await expect( loading ).resolves.toBe( false );
+	} );
+
 	it( "that fails to load says so, and the server's form stays the panel", async () => {
 		drawn();
 		const win = host();

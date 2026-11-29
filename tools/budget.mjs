@@ -19,30 +19,39 @@
  * DataViews' parts that no screen draws as it loads are chunks of their own, loaded once drawn (tools/admin-chunks.cjs,
  * D-680): the date controls, the layouts but the table, and a filter's search. Each is held to the screens' line on
  * its own, as a part of the screen that loads it.
+ *
+ * The code every screen holds is one script they share, build/admin/kit.js (D-681), so the line still holds what a
+ * screen's page downloads as it loads: the shared script and the screen's own, each compressed as the server sends it,
+ * added together. Each is held to the line on its own as well. What a page would download with every part it can load
+ * later added is printed after, measured and not held to the line: each part loads only once a screen draws it.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, extname } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
-const { LATER } = createRequire( import.meta.url )( './admin-chunks.cjs' );
+const {
+	SCREENS: ENTRIES,
+	KIT,
+	LATER,
+} = createRequire( import.meta.url )( './admin-chunks.cjs' );
 
 const BUDGETS = { '.js': 15 * 1024, '.css': 10 * 1024 };
 
-/** M15's admin screens, each with a Brotli budget of its own, by path. */
+/** The screens' line (D-553). */
+const SCREEN = 170 * 1024;
+
+const script = ( chunk ) => join( 'build', `${ chunk }.js` );
+
+/** The parts a screen loads once it draws them, each once (D-680). */
+const PARTS = [ ...new Set( Object.values( LATER ) ) ].map( script );
+
+/** M15's admin screens, the script they share and the parts loaded later, each with the screens' line, by path. */
 const SCREENS = Object.fromEntries(
-	[
-		...[
-			'settings',
-			'import',
-			'check',
-			'spec-tables',
-			'build-tab',
-			'part-specs-form',
-		].map( ( screen ) => `admin/${ screen }` ),
-		// The parts a screen loads once it draws them, each once (D-680).
-		...new Set( Object.values( LATER ) ),
-	].map( ( chunk ) => [ join( 'build', `${ chunk }.js` ), 170 * 1024 ] )
+	[ ...ENTRIES.map( script ), script( KIT ), ...PARTS ].map( ( file ) => [
+		file,
+		SCREEN,
+	] )
 );
 
 /** The chunks with a gzip budget of their own, by path. */
@@ -77,10 +86,12 @@ if ( files.length === 0 ) {
 	process.exit( 0 );
 }
 let failed = false;
+const sizes = {};
 for ( const file of files ) {
 	const brotli = brotliCompressSync( readFileSync( file ), {
 		params: { [ constants.BROTLI_PARAM_QUALITY ]: 11 },
 	} ).length;
+	sizes[ file ] = brotli;
 	if ( undefined !== CHUNKS[ file ] ) {
 		const gzip = gzipSync( readFileSync( file ), { level: 9 } ).length;
 		const chunk = CHUNKS[ file ];
@@ -97,6 +108,33 @@ for ( const file of files ) {
 	failed ||= ! ok;
 	console.log(
 		`${ ok ? 'ok  ' : 'OVER' } ${ file }: ${ size } B compressed (budget ${ budget } B)`
+	);
+}
+// Each screen's page as it loads: the script the screens share and its own (D-681).
+const kit = sizes[ script( KIT ) ];
+const later = PARTS.reduce( ( sum, file ) => sum + ( sizes[ file ] ?? 0 ), 0 );
+for ( const file of ENTRIES.map( script ) ) {
+	if ( undefined === sizes[ file ] ) {
+		continue;
+	}
+	if ( undefined === kit ) {
+		failed = true;
+		console.log(
+			`OVER ${ file }: the script the screens share, ${ script(
+				KIT
+			) }, was not built`
+		);
+		continue;
+	}
+	const page = kit + sizes[ file ];
+	const ok = page <= SCREEN;
+	failed ||= ! ok;
+	console.log(
+		`${ ok ? 'ok  ' : 'OVER' } ${ file } with ${ script(
+			KIT
+		) }: ${ page } B as the page loads (budget ${ SCREEN } B); ${
+			page + later
+		} B with every part it can load later, not held`
 	);
 }
 process.exit( failed ? 1 : 0 );

@@ -660,6 +660,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-661 · The Recommended order: best-selling first or the shop's own menu order, the step's recommendation first in both](#d-661--the-recommended-order-best-selling-first-or-the-shops-own-menu-order-the-steps-recommendation-first-in-both--2026-11-29)
 - [D-654 · A chart's Parts using it counts the parts that name it in their own meta, and Delete says they name it](#d-654--a-charts-parts-using-it-counts-the-parts-that-name-it-in-their-own-meta-and-delete-says-they-name-it--2026-11-29)
 - [D-680 · DataViews' date controls, its other layouts and a filter's search load once drawn, not with each admin screen](#d-680--dataviews-date-controls-its-other-layouts-and-a-filters-search-load-once-drawn-not-with-each-admin-screen--2026-11-29)
+- [D-681 · The admin screens share one script, build/admin/kit.js, and the screens' line holds what a page loads: it and the screen's own](#d-681--the-admin-screens-share-one-script-buildadminkitjs-and-the-screens-line-holds-what-a-page-loads-it-and-the-screens-own--2026-11-29)
 
 ## The decisions
 
@@ -9088,5 +9089,35 @@ Left as it was: "Read every part again" stays a section of its own below the fin
 **Before and after,** with Brotli at quality 11: Settings 169,023 to 128,984 B; Import 170,473 to 131,770 B; the Catalogue check 170,271 to 131,419 B; Spec tables 169,580 to 129,492 B; the Build tab 170,344 to 130,203 B; Part specs' kit 169,340 to 129,381 B.
 
 **Tests.** `tests/js/admin-chunks.test.ts`: each part is a module of the pinned DataViews that DataViews imports, and stood in for there, so an update that moves one fails rather than putting it back in every screen; the stand-in loads the part's chunk once drawn and draws nothing until then; the table, the date field's type, the stand-in's own import and anything outside DataViews are left alone. **Red run:** before `tools/admin-chunks.cjs`, the file failed with "Cannot find module '../../tools/admin-chunks.cjs'" (`admin-chunks.test.ts:11`). The admin browser specs draw the dates' chunk in Spec tables' Add a size and Edit the size modals, which hold the Read on column, and open the Catalogue check's filters.
+
+**Status:** Accepted.
+
+### D-681 · The admin screens share one script, build/admin/kit.js, and the screens' line holds what a page loads: it and the screen's own · 2026-11-29
+
+**Context.** After D-680 each of the six screens' scripts was still 128,984 to 131,770 B with Brotli, and about 97 % of each was the same code: the admin kit with DataForm and DataViews, `@wordpress/ui` and base-ui under them, bundled in every screen because WordPress registers no public DataViews script (D-553). A shop owner going from Settings to the Catalogue check fetched it again, and a screen's own growth had only the line's few kB left.
+
+**Decision.**
+
+- **One script the screens share,** `build/admin/kit.js`, in the same chunk as the kit's stylesheet, `admin/kit`. `tools/admin-chunks.cjs` names the six screens' entries and gives webpack the cache group: each module all six hold (`minChunks` of six), and nothing of any other entry, so the builder's, the carts' and Part specs' own script keep their 15 kB and are untouched. A module only some screens hold, such as the table of records the Catalogue check and Import draw, stays in each of theirs: measured, putting every module two screens share in the kit made four of the six pages about 2.7 to 2.9 kB larger than all six, since Settings, for one, would load the tables it never draws, and Import's and the check's no smaller. Externals stay in each screen's script, so `kit.asset.php` names no dependency, and each screen's asset file names what its page needs.
+- **One module however its screens use it:** `optimization.splitChunks.usedExports` is off in the classic scripts' build. Each screen is a runtime of its own, and with it on webpack split a module by the exports each runtime uses, so the kit's mount, draw and summary, whose exports the screens use differently, stayed in all six scripts, about 1 kB each with Brotli. It decides only how modules are grouped; unused exports are still left out (`optimization.usedExports`), and no other entry of that build shares a module.
+- **Registered once,** as `cbuild-admin-kit`, a script handle beside the stylesheet's, with its own version from `kit.asset.php`, which also versions `kit.css`: `Assets::enqueue()` registers it and gives it as the first of the screen's dependencies, so WordPress prints it once, before the screen's, and a browser keeps it across the six screens. Each screen's script holds webpack's runtime, which runs the shared code, as before; core's words for DataViews are still given before the screen's script (D-582), which is what runs the code that asks for them. A build without `kit.asset.php` loads no screen's script, as a build without the screen's own does, and the server's form is the page.
+- **Part specs fetches it with its own, once its panel is opened (D-621).** `Assets::addresses()`, in place of `address()` (both 1.5.0, released in neither), gives the shared script's address and then the screen's, each with its version; the panel carries them separated by spaces in `data-cbuild-kit`, and `kit()` in `part-specs.ts` adds both, `async = false` so they run in that order, and says the kit loaded once both have, and not where either fails. `Assets::later()` gives the loader the shared script's dependencies with the screen's. A product screen whose panel is never opened still loads none of it.
+- **The line holds what a page loads (D-553's meaning).** `tools/budget.mjs` adds the shared script's Brotli size to each screen's, as the server sends each file, and holds the sum to 174,080 B; each script, and each part D-680 loads later, is held to the line on its own as well. It prints each page with every part it can load later added, measured and not held: each loads only once a screen draws it, and the layouts never do, so holding the sum would count code no page downloads.
+- **The zip:** `build/` ships whole and `.distignore` leaves none of it out; `tools/build-zip.sh` checks every `build/` path `src/` names in full, so `Assets::KIT` brings `kit.js` and `kit.asset.php` into its check.
+
+**Before and after,** with Brotli at quality 11 (the screen's own script; the page as it loads, with the shared script's 127,744 B; before, the screen's one script):
+
+| Screen | Before | Own script | Page |
+| --- | --- | --- | --- |
+| Settings | 169,023 | 1,849 | 129,593 |
+| Import | 170,473 | 5,274 | 133,018 |
+| Catalogue check | 170,271 | 5,039 | 132,783 |
+| Spec tables | 169,580 | 2,986 | 130,730 |
+| Build tab | 170,344 | 3,455 | 131,199 |
+| Part specs' kit | 169,340 | 2,544 | 130,288 |
+
+Each page has 41,062 to 44,487 B of the line left, where it had 3,607 to 5,057 B. A second screen fetches its own script alone, 1,849 to 5,274 B, while the browser keeps the shared one. With every part it can load later, a page would be 191,848 to 195,273 B; that is not a page anyone loads, but it is over the line, and whether it should be held is Zach's to say.
+
+**Tests.** `tests/js/admin-chunks.test.ts`: the shared script is the code every screen holds, from the six entries and no other (Part specs' own script, the carts', the builder's, a later part), and one chunk with the kit's styles; `webpack.config.js` splits the classic scripts with it, one module however its screens use it, and stands the later parts in. `tests/js/part-specs.test.ts`: the panel's scripts are each loaded, in order, and the kit has loaded once all have; not where either fails. `AdminFormMountTest`: a screen's script takes the shared one first, registered with the build's dependencies and version, which the stylesheet takes too; every screen's script takes the same one, printed once; a build without it loads nothing; Part specs' loader gets the shared script's needs and not the script, and its addresses are the shared script's and then its own. `PartSpecsPanelTest`: the panel carries both addresses. The no-script Part specs browser test asks for neither script nor a later part. **Red runs:** before `kitScripts()`, "TypeError: kitScripts is not a function" (`admin-chunks.test.ts:137`); with `usedExports` on, "expected true to be false" (`admin-chunks.test.ts:197`); before `kit()` read a list, "expected [ Array(1) ] to deeply equal [ …(2) ]" (`part-specs.test.ts:923`), and with `every` made `some`, the failing script's case failed at `part-specs.test.ts:952`. The integration tests need a WordPress site, and both lanes were busy: their runs are left to `composer test:integration` in a lane.
 
 **Status:** Accepted.
