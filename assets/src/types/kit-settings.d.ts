@@ -41,6 +41,10 @@ export interface CbuildSettings {
 	 */
 	tricks?: boolean;
 	/**
+	 * Where the 3D view opens, from 1.5.0 (the options audit's T2, D-660): build, three-quarters from the step's side, as Reset view shows it; graphic, as Graphic close-up shows it; or top, as Top shows it. It matters only where view_3d is on, and the Build tab shows it only then. The default is build. Any other string, such as a place a later release adds, is read as build, so a rollback still reads the kit; it has no enum for that reason (D-660).
+	 */
+	view_3d_opens?: string;
+	/**
 	 * Whether the builder offers "View in 3D", from 1.4.0 (#139, D-474): a 3D view of the build drawn from its parts' sizes, loaded only when pressed. Off, the page draws no 3D button and the builder's view has no scene. Left out, as in every kit saved before 1.4.0, it is false, so an update changes no builder; a new kit's first Build tab save stores it true (D-476).
 	 */
 	view_3d?: boolean;

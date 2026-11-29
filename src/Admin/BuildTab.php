@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Preset;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
@@ -1147,6 +1148,18 @@ final class BuildTab {
 			$fields[]       = 'tricks' === $key ? $when( $switch_, 'view_3d' ) : $switch_;
 			$layoutFields[] = $key;
 		}
+		// Where the 3D view opens (the options audit's T2, D-660): beside the trick buttons, shown as the 3D view is ticked.
+		$fields[]       = $when(
+			Field::of( 'view_3d_opens', $name( 'settings.view_3d_opens' ), __( 'The 3D view opens on', 'creative-skateboard-builder' ), 'text' )
+				->control( 'select' )
+				->choices( self::opens() )
+				->help( __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ) )
+				->value( self::opening( $settings ) )
+				->at( self::IDS . '-settings-view_3d_opens' ),
+			'view_3d'
+		);
+		$layoutFields[] = 'view_3d_opens';
+
 		$fields[] = Field::says(
 			'layout_said',
 			__( 'Layout', 'creative-skateboard-builder' ),
@@ -1700,7 +1713,43 @@ final class BuildTab {
 				)
 			);
 		}
+		// Where the 3D view opens (the options audit's T2, D-660), hidden as the trick buttons are.
+		$fields[] = $this->field(
+			self::IDS . '-settings-view_3d_opens',
+			self::FIELD . '[settings][view_3d_opens]',
+			__( 'The 3D view opens on', 'creative-skateboard-builder' ),
+			'select',
+			self::opening( $settings ),
+			array(
+				'options' => self::opens(),
+				'note'    => __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ),
+				'hidden'  => true !== ( $settings['view_3d'] ?? false ),
+			)
+		);
 		return $fields;
+	}
+
+	/**
+	 * The places the 3D view may open on, by the names its buttons have (the options audit's T2, D-660).
+	 *
+	 * @return array<string, string>
+	 */
+	private static function opens(): array {
+		return array(
+			'build'   => __( 'The build, as Reset view shows it', 'creative-skateboard-builder' ),
+			'graphic' => __( 'The graphic, as Graphic close-up shows it', 'creative-skateboard-builder' ),
+			'top'     => __( 'The top, as Top shows it', 'creative-skateboard-builder' ),
+		);
+	}
+
+	/**
+	 * Where the kit's 3D view opens: the place it stores, or the build for one it does not know or has none.
+	 *
+	 * @param array<mixed> $settings The settings document to show.
+	 */
+	private static function opening( array $settings ): string {
+		$opens = $settings['view_3d_opens'] ?? null;
+		return is_string( $opens ) && in_array( $opens, KitSettings::OPENS, true ) ? $opens : KitSettings::OPENS[0];
 	}
 
 	/**

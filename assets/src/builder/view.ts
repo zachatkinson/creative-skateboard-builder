@@ -1655,6 +1655,7 @@ async function rise( state: State ): Promise< void > {
 		renderer = chunk.open( {
 			canvas,
 			reduced: () => calm( root ),
+			opens: state.view.three?.opens ?? 'reset',
 			failed: ( why ) =>
 				fell(
 					state,

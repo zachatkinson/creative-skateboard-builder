@@ -580,6 +580,27 @@ final class KitEditorTest extends TestCase {
 		}
 	}
 
+	// The options audit's T2 (D-660): where the 3D view opens is stored only as a place it offers, kept as the kit has
+	// it where the form sends none, and left out, so the view opens on the build, for anything else.
+	public function test_where_the_3d_view_opens_is_stored_only_as_a_place_it_offers_and_kept_where_not_sent(): void {
+		$sent             = self::sent();
+		$sent['settings'] = array( 'start_button' => '1' );
+		$stored           = self::stored();
+		$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, 'view_3d_opens' => 'graphic' );
+		self::assertSame( 'graphic', $this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ]['view_3d_opens'] ?? null, 'not sent: the kit\'s kept' );
+		self::assertArrayNotHasKey( 'view_3d_opens', $this->editor->draft( $sent, self::stored() )->documents[ KitEditor::SETTINGS ], 'none stored and none sent: left out' );
+		foreach ( array( 'build', 'graphic', 'top' ) as $place ) {
+			$with                              = $sent;
+			$with['settings']['view_3d_opens'] = $place;
+			self::assertSame( $place, $this->editor->draft( $with, $stored )->documents[ KitEditor::SETTINGS ]['view_3d_opens'] ?? null, $place . ', in place of the kit\'s' );
+		}
+		foreach ( array( 'side', 'reset', '' ) as $other ) {
+			$with                              = $sent;
+			$with['settings']['view_3d_opens'] = $other;
+			self::assertArrayNotHasKey( 'view_3d_opens', $this->editor->draft( $with, $stored )->documents[ KitEditor::SETTINGS ], var_export( $other, true ) . ' sent: left out, not the kit\'s kept' );
+		}
+	}
+
 	// #113: the Builder page is a page's ID, or nothing for the kit's own page. Where the tab says which pages may be
 	// chosen, any other is refused; a select not sent at all keeps the page the kit has.
 	public function test_the_builder_page_is_kept_as_an_id_and_one_not_offered_is_refused(): void {

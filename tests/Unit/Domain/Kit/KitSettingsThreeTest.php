@@ -37,6 +37,23 @@ final class KitSettingsThreeTest extends TestCase {
 		self::assertFalse( $off->tricks );
 	}
 
+	// The options audit's T2 (D-660): where the 3D view opens, the build's place unless the kit names the graphic or the
+	// top. A place this release does not know, as a later one might add, or anything not a place reads as the build,
+	// so the kit stays readable.
+	public function test_the_3d_view_opens_on_the_build_unless_the_kit_names_a_place_it_knows(): void {
+		self::assertSame( 'build', KitSettings::fromDocument( null )->view3dOpens, 'a kit with no settings' );
+		self::assertSame( 'build', KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d' => true ) )->view3dOpens, 'settings saved before 1.5.0' );
+		foreach ( KitSettings::OPENS as $place ) {
+			self::assertSame( $place, KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d_opens' => $place ) )->view3dOpens );
+		}
+		self::assertSame( array( 'build', 'graphic', 'top' ), KitSettings::OPENS, 'the build first, the default' );
+		foreach ( array( 'side', 'Top', '', 3, true, null, array( 'top' ) ) as $other ) {
+			$read = KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d_opens' => $other, 'tricks' => false ) );
+			self::assertSame( 'build', $read->view3dOpens, var_export( $other, true ) );
+			self::assertFalse( $read->tricks, 'and the rest is read' );
+		}
+	}
+
 	public function test_a_switch_that_is_not_true_or_false_is_refused(): void {
 		$this->expectException( InvalidDocument::class );
 		KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d' => 'on' ) );

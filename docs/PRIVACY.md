@@ -52,6 +52,10 @@ The plugin sets no cookie of its own, sends nothing about a shopper anywhere, an
 
 - **The wheels' faces** (M15, D-572) are read from each wheel part's featured photo, the shop's own image on its own origin, and kept in a transient a photo (the table below): the face's box in the photo and the tread's colour, or why the photo gave none. The photo's address goes to the page in the scene's `wheels.face`, as any product image's does.
 
+**1.5.0's options store nothing about a person.**
+
+- **Where a kit's 3D view opens,** `view_3d_opens` (D-660), is a key in the kit's `_cbuild_settings`, the shop's own choice, one of three words (`schema/kit-settings.json`). No new document, meta key, option or table is added.
+
 **1.5.0's admin keeps one new thing, a shop manager's own choice of view.**
 
 - **A table's view** on the admin's screens (D-580): the columns, sort, filters and page size a user chose, kept in core's preferences, which core saves to that user's `{prefix}persisted_preferences` meta on every admin page. The plugin adds a scope there, `creative-skateboard-builder/<screen>`, and nothing else: no table, option or meta key of its own. The page the user was on and what they searched are not kept. It is about the user's own screen, not a customer, and holds nothing of anyone else. Uninstall takes the plugin's scopes out of every user's meta on every site, and leaves the editor's (the table below).

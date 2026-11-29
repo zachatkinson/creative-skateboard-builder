@@ -8,7 +8,7 @@
  * - **The pixel ratio** is the screen's, at most 2, or 1.5 on a device with 4 GB of memory or less.
  * - **A part change swaps that part's group,** and every other part stays as it was.
  * - **Lighting:** two plain lights for the first frame, then the room's environment once it has been drawn.
- * - **The camera** turns to each step's side; drag, the arrow keys, + and −, and the buttons move it.
+ * - **The camera** opens on the kit's place, then turns to each step's side; drag, the arrow keys, + and −, and the buttons move it.
  * - **Reduced motion:** the camera goes straight to where it is sent, and no trick plays.
  * - **During a trick** the camera holds still: a drag or a key turns nothing, and a camera button waits until the
  *   board lands. A trick lands at rest at once when the canvas leaves the screen, the tab hides or the view closes.
@@ -57,6 +57,8 @@ export interface Needs {
 	) => Texture | null;
 	/** Whether the shopper's device asks for reduced motion, read at each move. */
 	reduced: () => boolean;
+	/** The place the view opens on, the kit's choice (D-660); the reset's, the build's, where none. */
+	opens?: Place;
 	/** The deck's maple, `#rrggbb`, read from the page's `--cbuild-maple` as the view opens; the usual where none. */
 	maple?: string;
 	/** Told once, when the stage fails and has closed itself. */
@@ -790,7 +792,7 @@ export function stage( needs: Needs ): Renderer & {
 					needs.compile( world, camera ).then( onward, onward );
 				}
 				if ( first || turned ) {
-					go( 'reset', first );
+					go( first ? ( needs.opens ?? 'reset' ) : 'reset', first );
 				} else if ( changed ) {
 					invalidate();
 				}

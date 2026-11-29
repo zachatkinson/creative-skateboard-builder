@@ -16,7 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
  * its parts' pages show "Build a complete with this deck" (#115, D-349), the width guide (#114, D-350) and the
  * assembly time in business days (#142, D-375); from 1.3.0 the wheel guide the guided start reads (#134), and whether
  * the builder shows "Help me choose", the cards' ready-build picks and their ratings (D-409); from 1.4.0 whether it
- * offers the 3D view and, with it, the trick buttons (#139, D-474). From the
+ * offers the 3D view and, with it, the trick buttons (#139, D-474); from 1.5.0 where the 3D view opens (D-660). From the
  * `_cbuild_settings` document (`schema/kit-settings.json`), which the release before never reads, so a rollback leaves
  * the kit readable; a kit with none has the defaults. A setting this release does not know is passed over, so a
  * later release can add one here.
@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
  * @since 1.2.0
  * @since 1.3.0 The wheel guide, and the switches for Help me choose and the cards' picks and ratings.
  * @since 1.4.0 The 3D view and its trick buttons.
+ * @since 1.5.0 Where the 3D view opens.
  */
 final readonly class KitSettings {
 
@@ -31,6 +32,14 @@ final readonly class KitSettings {
 	 * The most characters the assembly time is read from: as many as the lead time takes, so anything typed is read and named.
 	 */
 	private const int TYPED = Assembly::MAX_LEAD_TIME;
+
+	/**
+	 * Where the 3D view may open (1.5.0, `view_3d_opens`, the options audit's T2, D-660): on the build, three-quarters
+	 * from its step's side, as before; on the graphic, close; or on the top. The first is the default.
+	 *
+	 * @since 1.5.0
+	 */
+	public const array OPENS = array( 'build', 'graphic', 'top' );
 
 	/**
 	 * Constructor.
@@ -52,8 +61,10 @@ final readonly class KitSettings {
 	 *                                   default, so an update changes no builder.
 	 * @param bool          $tricks      Whether the 3D view offers its trick buttons (1.4.0, `tricks`, D-474). On by
 	 *                                   default; it matters only with the 3D view on.
+	 * @param string        $view3dOpens Where the 3D view opens, one of `OPENS` (1.5.0, `view_3d_opens`, D-660). The
+	 *                                   build by default; it matters only with the 3D view on.
 	 */
-	private function __construct( public bool $startButton, public ?int $builderPage, public SizeGuide $guide, public ?LeadDays $leadDays, public WheelGuide $wheels, public bool $swaps, public bool $guided, public bool $cardPicks, public bool $cardRatings, public bool $view3d, public bool $tricks ) {}
+	private function __construct( public bool $startButton, public ?int $builderPage, public SizeGuide $guide, public ?LeadDays $leadDays, public WheelGuide $wheels, public bool $swaps, public bool $guided, public bool $cardPicks, public bool $cardRatings, public bool $view3d, public bool $tricks, public string $view3dOpens ) {}
 
 	/**
 	 * From the decoded document, or the defaults where there is none.
@@ -66,7 +77,7 @@ final readonly class KitSettings {
 	 */
 	public static function fromDocument( mixed $document ): self {
 		if ( null === $document ) {
-			return new self( true, null, SizeGuide::plugins(), null, WheelGuide::plugins(), true, true, true, true, false, true );
+			return new self( true, null, SizeGuide::plugins(), null, WheelGuide::plugins(), true, true, true, true, false, true, self::OPENS[0] );
 		}
 		$root = Fields::document( $document );
 		// A kit with no start_button shows the button on its parts' pages, as one saved before 1.2.0 did.
@@ -84,7 +95,14 @@ final readonly class KitSettings {
 		// One with no view_3d, as every kit saved before 1.4.0, offers no 3D view; one with no tricks offers them with it
 		// (D-474).
 		$view3d = $root->has( 'view_3d' ) && $root->flag( 'view_3d' );
+		// One with no view_3d_opens, as every kit saved before 1.5.0, opens it on the build; so does one that names a
+		// place this release does not know, as a later one might add, so the kit stays readable after a rollback (D-660).
+		try {
+			$opens = $root->choice( 'view_3d_opens', self::OPENS );
+		} catch ( InvalidDocument ) {
+			$opens = self::OPENS[0];
+		}
 		// One with no builder_page has its builder on the kit's own page.
-		return new self( $starts, $root->idOrNull( 'builder_page' ), $guide, $days, $wheels, $swaps, $shows( 'guide' ), $shows( 'picks' ), $shows( 'ratings' ), $view3d, $shows( 'tricks' ) );
+		return new self( $starts, $root->idOrNull( 'builder_page' ), $guide, $days, $wheels, $swaps, $shows( 'guide' ), $shows( 'picks' ), $shows( 'ratings' ), $view3d, $shows( 'tricks' ), $opens );
 	}
 }

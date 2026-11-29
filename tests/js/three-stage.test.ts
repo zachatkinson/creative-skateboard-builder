@@ -602,6 +602,36 @@ describe( 'stage', () => {
 		expect( frames() ).toBe( done );
 	} );
 
+	// The options audit's T2 (D-660): the view opens on the place the kit names, at once, where the buttons send it; a
+	// step that turns the board sends it to the build's place, as before.
+	it( 'opens on the place the kit names, at once, and turns to the build’s place with the step', () => {
+		for ( const place of [ 'graphic', 'top' ] as const ) {
+			const { shown, camera, frames } = open( { opens: place } );
+			const named = open();
+			named.reduce( true );
+			named.shown.show( scene(), false );
+			frame();
+			named.shown.look( place );
+			frame();
+			shown.show( scene(), false );
+			frame();
+			expect( frames() ).toBe( 1 );
+			expect( camera().distanceTo( named.camera() ) ).toBeLessThan(
+				1e-6
+			);
+			shown.show( scene(), true );
+			vi.advanceTimersByTime( MOVE * 2 );
+			frame();
+			frame();
+			const reset = open();
+			reset.shown.show( scene(), true );
+			frame();
+			expect( camera().distanceTo( reset.camera() ) ).toBeLessThan(
+				1e-6
+			);
+		}
+	} );
+
 	it( 'turns at once under reduced motion', () => {
 		const { shown, frames, camera, reduce } = open();
 		shown.show( scene(), false );

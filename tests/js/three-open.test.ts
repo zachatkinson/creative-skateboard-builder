@@ -266,6 +266,30 @@ describe( 'open', () => {
 		} );
 	} );
 
+	// The options audit's T2 (D-660): the place the store names is the stage's first.
+	it( 'opens the stage on the place the store names, and on the build’s where it names none', () => {
+		document.documentElement.setAttribute( 'data-cbuild-probe', '' );
+		const camera = ( opens?: 'top' ) => {
+			const canvas = document.createElement( 'canvas' );
+			document.body.append( canvas );
+			const view = open( {
+				canvas,
+				reduced: () => false,
+				failed: vi.fn(),
+				...( opens ? { opens } : {} ),
+			} ) as ReturnType< typeof open > & {
+				probe: () => { camera: number[] };
+			};
+			view.show( scene(), false );
+			return view.probe().camera;
+		};
+		const [ x, y, z, tx, ty, tz ] = camera( 'top' );
+		expect( Math.abs( x! - tx! ) ).toBeLessThan( 1 );
+		expect( Math.abs( z! - tz! ) ).toBeLessThan( 1 );
+		expect( y! ).toBeGreaterThan( ty! );
+		expect( camera()[ 1 ]! ).toBeLessThan( 0 );
+	} );
+
 	it( 'sets the probe only where a browser test turns it on', () => {
 		const { view } = opened();
 		expect(

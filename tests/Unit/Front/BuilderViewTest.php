@@ -1249,12 +1249,24 @@ final class BuilderViewTest extends TestCase {
 				true,
 				false,
 			),
-		) as $case => [ $settings, $shown, $tricks ] ) {
+			// From 1.5.0 the place it opens on, as its buttons name it (D-660).
+			'on the graphic' => array(
+				array(
+					'view_3d'       => true,
+					'view_3d_opens' => 'graphic',
+				),
+				true,
+				true,
+				'graphic',
+			),
+		) as $case => $expected ) {
+			[ $settings, $shown, $tricks ] = $expected;
 			self::assertSame(
 				array(
 					'shown'  => $shown,
 					'tricks' => $tricks,
 					'canvas' => 'cbuild-3d__canvas',
+					'opens'  => $expected[3] ?? 'reset',
 				),
 				$three( $settings, $start ),
 				$case

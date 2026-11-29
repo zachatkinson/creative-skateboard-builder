@@ -134,6 +134,22 @@ describe( 'View in 3D', () => {
 		expect( drawn.show ).toHaveBeenCalledWith( state.view.scene, false );
 	} );
 
+	// The options audit's T2 (D-660): the place the kit's view opens on, as the server sends it; the build's where the
+	// view says none.
+	it( 'opens the view on the place the kit names, and on the build where it names none', async () => {
+		page();
+		state.view = {
+			...state.view,
+			three: { shown: true, tricks: true, canvas: '', opens: 'graphic' },
+		};
+		await actions.three();
+		expect( opened.open.mock.calls[ 0 ]![ 0 ].opens ).toBe( 'graphic' );
+		await actions.three();
+		state.view = { ...state.view, three: undefined };
+		await actions.three();
+		expect( opened.open.mock.calls[ 1 ]![ 0 ].opens ).toBe( 'reset' );
+	} );
+
 	it( 'opens on the top where the step shows it', async () => {
 		page();
 		state.view = { ...state.view, picture: { turned: true } };

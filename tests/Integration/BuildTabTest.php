@@ -1001,6 +1001,46 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( array( true, false ), $on( $read() ), 'a form without the fields keeps them' );
 	}
 
+	// The options audit's T2 (D-660): where the 3D view opens, the build for a kit saved before 1.5.0, a select shown
+	// with no script once the 3D view is saved on. Only a place it offers is stored; a form without it keeps the kit's,
+	// and anything else sent is left out, so the kit opens on the build.
+	public function test_where_the_3d_view_opens_is_the_build_for_a_kit_saved_before_and_stores_only_a_place_it_offers(): void {
+		$this->as( 'shop_manager' );
+		$kit    = KitFactory::kit();
+		$panel  = $this->panel( $kit );
+		$opens  = fn(): ?string => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->view3dOpens;
+		$stored = static fn(): mixed => self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['view_3d_opens'] ?? null;
+		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*<select[^>]*id="cbuild-kit-settings-view_3d_opens"[^>]*name="cbuild_kit\[settings\]\[view_3d_opens\]"#s', $panel, 'drawn hidden without the 3D view' );
+		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-view_3d_opens">The 3D view opens on</label>#', $panel );
+		self::assertMatchesRegularExpression( '#<option value="build"\s+selected#', $panel, 'the build, for a kit saved before 1.5.0' );
+		self::assertSame( 'build', $opens() );
+
+		$sent                              = self::form();
+		$sent['settings']['view_3d']       = '1';
+		$sent['settings']['view_3d_opens'] = 'graphic';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices() );
+		self::assertSame( 'graphic', $stored() );
+		self::assertSame( 'graphic', $opens() );
+		$panel = $this->panel( $kit );
+		self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-view_3d_opens"#s', $panel, 'shown with no script once the 3D view is on' );
+		self::assertMatchesRegularExpression( '#<option value="graphic"\s+selected#', $panel );
+
+		unset( $sent['settings']['view_3d_opens'] );
+		$this->send( $kit, $sent );
+		self::assertSame( 'graphic', $stored(), 'a form without it keeps the kit\'s' );
+		foreach ( array( 'side', 'reset', 'TOP', 'top,graphic', array( 'top' ) ) as $hostile ) {
+			$sent['settings']['view_3d_opens'] = $hostile;
+			$this->send( $kit, $sent );
+			self::assertSame( array(), self::notices(), var_export( $hostile, true ) );
+			self::assertNull( $stored(), var_export( $hostile, true ) . ' is not stored' );
+			self::assertSame( 'build', $opens() );
+		}
+		$sent['settings']['view_3d_opens'] = 'top';
+		$this->send( $kit, $sent );
+		self::assertSame( 'top', $stored() );
+	}
+
 	// #115: Show on its parts' pages, in the Layout section and kept in `_cbuild_settings` (D-354). Ticked on a kit
 	// saved before 1.2.0; unticked, the kit places no "Build a complete with this deck". Saved by who may manage the
 	// shop alone, through WooCommerce's product save, from wp-admin with no WP-CLI.

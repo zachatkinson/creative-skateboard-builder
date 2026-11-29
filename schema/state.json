@@ -1015,13 +1015,14 @@
 					]
 				},
 				"three": {
-					"description": "From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own.",
+					"description": "From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own; from 1.5.0 the place it opens on (`view_3d_opens`, D-660).",
 					"type": "object",
-					"required": ["shown", "tricks", "canvas"],
+					"required": ["shown", "tricks", "canvas", "opens"],
 					"properties": {
 						"shown": { "description": "Whether the kit offers the 3D view.", "type": "boolean" },
 						"tricks": { "description": "Whether the 3D view offers its trick buttons: only with the view.", "type": "boolean" },
-						"canvas": { "description": "The canvas's classes.", "type": "string" }
+						"canvas": { "description": "The canvas's classes.", "type": "string" },
+						"opens": { "description": "From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know.", "type": "string", "enum": ["reset", "graphic", "top"] }
 					}
 				}
 			},

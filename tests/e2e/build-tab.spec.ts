@@ -131,6 +131,13 @@ test.describe( 'The Build tab with no script', () => {
 		await expect(
 			page.locator( '#post [name="cbuild_kit[end]"]' )
 		).toHaveCount( 1 );
+		// Where the 3D view opens is drawn, hidden, while the kit's 3D view is off (D-660).
+		await expect(
+			page.locator( '#cbuild-kit-settings-view_3d_opens' )
+		).toBeHidden();
+		await expect(
+			page.locator( '#cbuild-kit-settings-view_3d_opens' )
+		).toHaveValue( 'build' );
 		await update( page );
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 		await expect( page.locator( '#cbuild-kit-slots-1-units' ) ).toHaveValue(
@@ -624,9 +631,23 @@ test.describe( 'The Build tab', () => {
 		const tricks = kit( page ).getByLabel( 'Trick buttons' );
 		await expect( view ).not.toBeChecked();
 		await expect( tricks ).toHaveCount( 0 );
+		// And where the view opens (the options audit's T2, D-660): on the build until another place is chosen.
+		const opens = kit( page ).getByLabel( 'The 3D view opens on' );
+		await expect( opens ).toHaveCount( 0 );
 		await view.click();
 		await expect( tricks ).toBeVisible();
 		await expect( tricks ).toBeChecked();
+		await expect( opens ).toBeVisible();
+		await expect( opens ).toHaveValue( 'build' );
+		await expect( opens.locator( 'option' ) ).toHaveText( [
+			'The build, as Reset view shows it',
+			'The graphic, as Graphic close-up shows it',
+			'The top, as Top shows it',
+		] );
+		await opens.selectOption( 'graphic' );
+		await expect(
+			page.locator( '#cbuild-kit-settings-view_3d_opens' )
+		).toHaveValue( 'graphic' );
 		await axe(
 			page,
 			'the Build tab, Layout with the 3D view',
@@ -636,6 +657,7 @@ test.describe( 'The Build tab', () => {
 		);
 		await view.click();
 		await expect( tricks ).toHaveCount( 0 );
+		await expect( opens ).toHaveCount( 0 );
 	} );
 
 	// #142 in French: the field's label, and its error, in the plugin's French.

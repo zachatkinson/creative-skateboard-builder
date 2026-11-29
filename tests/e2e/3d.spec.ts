@@ -17,7 +17,7 @@ interface Fixture {
 	kit: number;
 	page: string;
 	parts: Record< string, number >;
-	three: { kit: number; page: string; quiet: string };
+	three: { kit: number; page: string; quiet: string; graphic: string };
 }
 
 interface Probe {
@@ -1094,6 +1094,55 @@ test.describe( '3D view (milestone 14)', () => {
 			'focused: the page stays'
 		).toBe( held );
 	} );
+
+	// The options audit's T2 (D-660): the kit's place, at once, where the place's button sends the camera; the build's
+	// three-quarters from the underside where the kit names none, as before.
+	for ( const [ place, button, page ] of [
+		[ 'the build', 'Reset view', 'page' ],
+		[ 'the graphic', 'Graphic close-up', 'graphic' ],
+		[ 'the top', 'Top', 'quiet' ],
+	] as const ) {
+		test( `opens on ${ place } where the kit says so, as ${ button } sends it`, async ( {
+			page: browser,
+		} ) => {
+			await browser.emulateMedia( { reducedMotion: 'reduce' } );
+			await browser.goto( build( fixture().three[ page ] ) );
+			test.skip(
+				! ( await drawsWebGL( browser ) ),
+				'This browser has no WebGL 2 here; the fallback tests cover it.'
+			);
+			await browser.getByRole( 'button', { name: 'View in 3D' } ).click();
+			const places = browser.getByRole( 'group', {
+				name: 'Views of the board',
+			} );
+			await expect( places ).toBeVisible();
+			await still( browser );
+			const opened = ( await probe( browser ) )!.camera;
+			// From the -z side, the nose on the screen's left, at every place (F43, D-583).
+			expect( opened[ 2 ]! - opened[ 5 ]! ).toBeLessThan( 0 );
+			if ( 'Top' === button ) {
+				expect( opened[ 1 ]! - opened[ 4 ]! ).toBeGreaterThan( 0 );
+			} else {
+				expect( opened[ 1 ]! - opened[ 4 ]! ).toBeLessThan( 0 );
+			}
+			// Elsewhere first, so the button's move is one the probe sees.
+			await places
+				.getByRole( 'button', {
+					name: 'Reset view' === button ? 'Side' : 'Reset view',
+					exact: true,
+				} )
+				.click();
+			await still( browser );
+			await places
+				.getByRole( 'button', { name: button, exact: true } )
+				.click();
+			await still( browser );
+			const sent = ( await probe( browser ) )!.camera;
+			expect(
+				sent.map( ( one, at ) => Math.round( one - opened[ at ]! ) )
+			).toEqual( [ 0, 0, 0, 0, 0, 0 ] );
+		} );
+	}
 
 	test( 'offers no trick where the kit’s Trick buttons is off', async ( {
 		page,

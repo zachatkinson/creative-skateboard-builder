@@ -16,7 +16,7 @@ import {
 	WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import type { Renderer } from '../picture';
+import type { Place, Renderer } from '../picture';
 import { stage, type Drawing } from './stage';
 import { TRICKS } from './tricks';
 
@@ -27,6 +27,8 @@ export interface Opening {
 	canvas: HTMLCanvasElement;
 	/** Whether the device asks for reduced motion, read at each move. */
 	reduced: () => boolean;
+	/** The place the view opens on, the kit's choice (D-660). */
+	opens?: Place;
 	/** Told once, when the view fails and has closed itself. */
 	failed: ( why: unknown ) => void;
 }
@@ -116,6 +118,7 @@ export function open( opening: Opening ): Renderer {
 	const shown = stage( {
 		renderer: renderer as unknown as Drawing,
 		reduced: opening.reduced,
+		...( undefined !== opening.opens ? { opens: opening.opens } : {} ),
 		...( undefined !== maple ? { maple } : {} ),
 		failed: opening.failed,
 		memory: ( view.navigator as Navigator & { deviceMemory?: number } )

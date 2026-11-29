@@ -277,6 +277,29 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( '3D view on', self::field( self::described( $panel ), 'layout_said' )['value'] );
 	}
 
+	// The options audit's T2 (D-660): where the 3D view opens, a choice of three beside the trick buttons, shown as the
+	// 3D view is ticked, and written into the server's select.
+	public function test_where_the_3d_view_opens_is_a_choice_shown_as_the_3d_view_is_ticked(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$kit       = KitFactory::kit();
+		$described = self::described( $this->panel( $kit ) );
+		$field     = self::field( $described, 'view_3d_opens' );
+
+		self::assertSame( 'The 3D view opens on', $field['label'] );
+		self::assertSame( 'select', $field['control'] ?? null );
+		self::assertSame( 'build', $field['value'] ?? null, 'the build, for a kit saved before 1.5.0' );
+		self::assertSame(
+			array( 'build', 'graphic', 'top' ),
+			array_column( $field['elements'], 'value' )
+		);
+		self::assertSame( array( 'view_3d' => array( 'true' ) ), $field['visibleWhen'] );
+		$layout = self::card( $described, 'layout_card' )['fields'];
+		self::assertSame( array_search( 'tricks', $layout, true ) + 1, array_search( 'view_3d_opens', $layout, true ), 'after the trick buttons' );
+
+		$this->send( $kit, array( 'settings' => array( 'view_3d' => '1', 'view_3d_opens' => 'top' ) ) );
+		self::assertSame( 'top', self::field( self::described( $this->panel( $kit ) ), 'view_3d_opens' )['value'] );
+	}
+
 	public function test_the_layers_are_a_list_only_moved_saved_in_the_order_it_posts(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit    = KitFactory::kit();

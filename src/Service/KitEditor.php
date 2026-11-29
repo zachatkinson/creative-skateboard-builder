@@ -830,7 +830,7 @@ final class KitEditor {
 	 * where it is empty, and kept as the kit has it where a form does not send it; what is not business days is kept
 	 * as typed, for the domain to refuse. Offer smart swaps (#135) is stored where it was sent, its box sending 0 when
 	 * unticked, and kept as the kit has it where it was not; so are Help me choose and the cards' picks and ratings
-	 * (1.3.0, D-409).
+	 * (1.3.0, D-409). Where the 3D view opens (1.5.0, D-660) is kept where it is a place the view offers.
 	 *
 	 * @param array<mixed>              $sent      The fields.
 	 * @param array<string, mixed>|null $stored    The settings as stored.
@@ -866,6 +866,14 @@ final class KitEditor {
 			} elseif ( null !== $box ) {
 				$document[ $key ] = '' !== $box && '0' !== $box;
 			}
+		}
+		// Where the 3D view opens (1.5.0, the options audit's T2, D-660): only a place it offers is stored. A form without
+		// the field keeps the kit's; anything else sent is left out, so the view opens on the build.
+		$opens = array_key_exists( 'view_3d_opens', $sent ) ? self::text( $sent, 'view_3d_opens' ) : null;
+		if ( null === $opens && isset( $stored['view_3d_opens'] ) ) {
+			$document['view_3d_opens'] = $stored['view_3d_opens'];
+		} elseif ( null !== $opens && in_array( $opens, KitSettings::OPENS, true ) ) {
+			$document['view_3d_opens'] = $opens;
 		}
 		$page = array_key_exists( 'builder_page', $sent ) ? self::text( $sent, 'builder_page' ) : null;
 		if ( null === $page && isset( $stored['builder_page'] ) ) {

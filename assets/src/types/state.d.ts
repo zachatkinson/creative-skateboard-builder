@@ -870,7 +870,7 @@ export interface CbuildState {
 			};
 		};
 		/**
-		 * From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own.
+		 * From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own; from 1.5.0 the place it opens on (`view_3d_opens`, D-660).
 		 */
 		three?: {
 			/**
@@ -885,6 +885,10 @@ export interface CbuildState {
 			 * The canvas's classes.
 			 */
 			canvas: string;
+			/**
+			 * From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know.
+			 */
+			opens: 'reset' | 'graphic' | 'top';
 		};
 		[k: string]: unknown;
 	};

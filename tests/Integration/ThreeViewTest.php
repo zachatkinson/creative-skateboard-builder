@@ -121,6 +121,23 @@ final class ThreeViewTest extends IntegrationTestCase {
 		}
 	}
 
+	// The options audit's T2 (D-660): the place the view opens on, named as its buttons name it. The build's, `reset`,
+	// for a kit saved before 1.5.0 and for a place this release does not know, so the store is sent only a known one.
+	public function test_the_view_opens_on_the_place_the_kit_names_and_on_the_build_for_any_other(): void {
+		foreach ( array(
+			'no settings saved'        => array( null, 'reset' ),
+			'saved before 1.5.0'       => array( array( 'view_3d' => true ), 'reset' ),
+			'the build'                => array( array( 'view_3d_opens' => 'build' ), 'reset' ),
+			'the graphic'              => array( array( 'view_3d_opens' => 'graphic' ), 'graphic' ),
+			'the top'                  => array( array( 'view_3d_opens' => 'top' ), 'top' ),
+			'a place not known'        => array( array( 'view_3d_opens' => 'side' ), 'reset' ),
+			'the buttons\' own name'   => array( array( 'view_3d_opens' => 'reset' ), 'reset' ),
+			'markup'                   => array( array( 'view_3d_opens' => '<b>top</b>' ), 'reset' ),
+		) as $case => [ $settings, $opens ] ) {
+			self::assertSame( $opens, $this->view( null === $settings ? null : array( 'view_3d' => true ) + $settings )['three']['opens'], $case );
+		}
+	}
+
 	public function test_the_canvas_takes_the_classes_a_plugin_gives_the_deck(): void {
 		$deck = $this->deck;
 		add_filter(
