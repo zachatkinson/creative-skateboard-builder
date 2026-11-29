@@ -191,6 +191,14 @@ From 1.5.0 the Build tab's **Assembly** section starts with who decides whether 
 | --- | --- | --- | --- | --- |
 | Who chooses assembly | `assembly` | `shopper` (The shopper chooses), `always` (Always assembled), `never` (Never assembled) | `shopper` (the key left out) | **The shopper chooses:** as before 1.5.0, a build starts as **Assembly is chosen when a build starts** says, and the review's Add assembly or Remove assembly changes it. **Always assembled:** every build is assembled, with the fee, and the review offers no toggle. **Never assembled:** no build is, and the review says nothing of assembly, its fee, the lead time or the returns notice. The server decides with it whatever a request, a form or a build link sends: the cart, a saved build and the order follow the kit. A value it does not know, sent by a form, keeps what the kit has. A build already in a cart when the choice changes keeps what it had until it is added again. |
 
+### A slot's question (1.5.0)
+
+From 1.5.0 each row of the Build tab's **Slots** has a **Question** beside its Label and Help text (the options audit's C1, D-652): the heading of the slot's step in the builder. It is kept in `_cbuild_settings` as `slot_questions`, by the slot's key, not in `_cbuild_slots`, so a rollback to 1.4.0 still reads the kit's slots (D-354). A kit saved before 1.5.0 has none, and every step asks in the builder's words. It is saved with the slots, by who may manage the shop, through WooCommerce's product save and its nonce.
+
+| Setting | Key | Values | Default | What it does |
+| --- | --- | --- | --- | --- |
+| Question | `slot_questions` | An object: a slot's key, then its question, plain text of up to 80 characters | None (the key left out) | The step's heading, such as "Which deck do you ride?", in place of the builder's "Choose your deck" in the shopper's language. Left empty, the step asks in the builder's words. The count before it ("Step 1 of 7:") and the page's title keep the slot's label. A question is trimmed, and one sent longer than 80 characters is cut there, as the field takes. Slots that are not saved keep the questions the kit had. `cbuild_kit_text` answers it as `slot_question`, for a translation plugin. |
+
 ### Not offered in the builder (#116)
 
 On a product's Part specs tab, and on each variation's Part specs fields, kept as `_cbuild_not_offered` product meta (D-351). A part saved before 1.2.0 has none, and is offered.

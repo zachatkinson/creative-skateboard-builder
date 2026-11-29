@@ -1686,6 +1686,56 @@ final class BuilderTest extends TestCase {
 
 	// The options audit's B6 (D-651): who decides assembly. Always: no toggle, and the fee on whatever the link asks.
 	// Never: no toggle, no fee, no lead time and no returns notice, whatever the link asks. The shopper: as before.
+	// The options audit's C1 (D-652): a step's heading is its slot's own question where the kit gives one, and the
+	// builder's words otherwise; `cbuild_kit_text` answers it as `slot_question`, and an empty answer keeps the words.
+	public function test_a_steps_heading_is_its_slots_question_or_the_builders_words(): void {
+		$this->kits->add(
+			self::KIT,
+			Kit::fromDocuments(
+				KitDocuments::slots(),
+				KitDocuments::rules(),
+				array( 'schema_version' => 1, 'presets' => array() ),
+				KitDocuments::assembly(),
+				null,
+				null,
+				array(
+					'schema_version' => 1,
+					'slot_questions' => array( SlotKey::DECK => 'Which deck do you ride?' ),
+				)
+			),
+			Shop::parts()
+		);
+		$heading = fn( string $step ): string => $this->show( new BuildLink( array( SlotKey::DECK => 101 ), null, $step ) )['view']['heading'];
+		self::assertSame( 'Which deck do you ride?', $heading( SlotKey::DECK ) );
+		self::assertSame( 'Choose your trucks', $heading( SlotKey::TRUCKS ), 'a slot given none asks in the builder\'s words' );
+		$view = $this->show( new BuildLink( array(), null, SlotKey::DECK ) )['view'];
+		self::assertSame( array( 'Step 1 of 7:', 'Step 1 of 7: Deck' ), array( $view['count'], $view['title'] ), 'the count and the title keep the slot\'s name' );
+
+		$asked                          = array();
+		$GLOBALS['cbuild_test_filters'] = array(
+			'cbuild_kit_text' => static function ( string $text, string $field, int $kit, string $of ) use ( &$asked ): string {
+				if ( 'slot_question' !== $field ) {
+					return $text;
+				}
+				$asked[] = array( $kit, $of, $text );
+				return SlotKey::TRUCKS === $of ? 'Which trucks fit your deck?' : '  ';
+			},
+		);
+		$deck   = $heading( SlotKey::DECK );
+		$trucks = $heading( SlotKey::TRUCKS );
+		unset( $GLOBALS['cbuild_test_filters'] );
+		self::assertSame( 'Which trucks fit your deck?', $trucks, 'a plugin words a slot given none' );
+		self::assertSame( 'Which deck do you ride?', $deck, 'an answer of nothing but spaces keeps the kit\'s question' );
+		self::assertSame(
+			array(
+				array( self::KIT, SlotKey::DECK, 'Which deck do you ride?' ),
+				array( self::KIT, SlotKey::TRUCKS, 'Choose your trucks' ),
+			),
+			$asked,
+			'asked with the kit, the slot and the question it replaces: the kit\'s, or the builder\'s words'
+		);
+	}
+
 	public function test_the_review_follows_who_decides_assembly_whatever_the_link_asks(): void {
 		$kit = function ( string $choice ): void {
 			$this->kits->add(

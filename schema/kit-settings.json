@@ -46,6 +46,18 @@
 			"description": "Whether a card in the builder shows its part's rating, a star and its score, from 1.3.0 (#137, D-409). Off, no card shows them; on, none show while WooCommerce's star ratings are off. The default is true.",
 			"type": "boolean"
 		},
+		"slot_questions": {
+			"description": "Each slot's own question, from 1.5.0 (the options audit's C1, D-652): the heading of the slot's step, such as \"Which deck do you ride?\", by the slot's key, typed beside its label and help text in the Build tab's Slots. A slot left out asks in the builder's words, \"Choose your deck\" in the shopper's language. cbuild_kit_text answers it as slot_question. Kept here, not in the slots document, so a rollback to 1.4.0 still reads the kit's slots.",
+			"type": "object",
+			"additionalProperties": false,
+			"patternProperties": {
+				"^[a-z][a-z0-9_]{0,31}$": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 80
+				}
+			}
+		},
 		"save_build": {
 			"description": "Whether the builder's review offers Save build, from 1.5.0 (the options audit's S1): to a signed-in customer the form to My builds, and to anyone else \"Sign in to save this build\". Off, the review shows neither and the save is refused for the kit; the builds already in My builds are kept. The default is true.",
 			"type": "boolean"

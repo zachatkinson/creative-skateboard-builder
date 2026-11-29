@@ -117,7 +117,7 @@ final class KitEditor {
 	/**
 	 * The settings' fields refused alone where wrong (D-385). The start button is a box, which is never wrong.
 	 */
-	private const OWN_FIELDS = array( 'width_guide', 'wheel_guide', 'builder_page', 'lead_days' );
+	private const OWN_FIELDS = array( 'width_guide', 'wheel_guide', 'builder_page', 'lead_days', 'slot_questions' );
 
 	/**
 	 * A document the domain read and its schema still refused. The schemas and the domain agree
@@ -211,9 +211,11 @@ final class KitEditor {
 	 *                                                            one it has is kept too. Null checks none.
 	 */
 	public function draft( array $sent, array $stored, string $separator = '.', ?array $pages = null ): KitDraft {
-		$built = array();
+		$built     = array();
+		$questions = null;
 		if ( is_array( $sent['slots'] ?? null ) ) {
-			$built[ self::SLOTS ] = self::slots( $sent['slots'], self::keysOf( $stored[ self::SLOTS ] ?? null ) );
+			$questions            = array();
+			$built[ self::SLOTS ] = self::slots( $sent['slots'], self::keysOf( $stored[ self::SLOTS ] ?? null ), $questions );
 		}
 		if ( is_array( $sent['rules'] ?? null ) ) {
 			$built[ self::RULES ] = self::rules( $sent['rules'], $separator );
@@ -229,6 +231,20 @@ final class KitEditor {
 		}
 		if ( is_array( $sent['settings'] ?? null ) ) {
 			$built[ self::SETTINGS ] = self::settings( $sent['settings'], $stored[ self::SETTINGS ] ?? null, $separator );
+		}
+		// Each slot's question (C1, D-652) is typed in its row and kept in the settings, by the key the row is saved
+		// with, so the slots document stays as 1.4.0 reads it. Settings not sent are the kit's, with the questions.
+		$asking = null;
+		if ( null !== $questions ) {
+			$had    = $stored[ self::SETTINGS ] ?? array( 'schema_version' => 1 );
+			$asking = $built[ self::SETTINGS ] ?? $had;
+			unset( $asking['slot_questions'] );
+			if ( array() !== $questions ) {
+				$asking['slot_questions'] = $questions;
+			}
+			if ( isset( $built[ self::SETTINGS ] ) || $had !== $asking ) {
+				$built[ self::SETTINGS ] = $asking;
+			}
 		}
 
 		$problems = array();
@@ -290,6 +306,16 @@ final class KitEditor {
 				Kit::fromDocuments( $built[ self::SLOTS ], RuleSettings::DEFAULTS, $staying, self::NO_ASSEMBLY );
 			} catch ( InvalidDocument ) {
 				$problems[] = self::problem( self::SLOTS, self::LEAVE_PRESETS, 'slots' );
+			}
+		}
+
+		// Slots refused keep the kit's questions: a new slot's key is made only once it is saved (D-652). Settings that
+		// were not sent and change nothing else are not written.
+		if ( null !== $asking && null !== $saving && $slotsRefused ) {
+			$saving = self::kept( $saving, $stored[ self::SETTINGS ] ?? null, 'slot_questions' );
+			if ( ! is_array( $sent['settings'] ?? null ) ) {
+				$saving = null;
+				$built  = array_diff_key( $built, array_flip( array( self::SETTINGS ) ) );
 			}
 		}
 
@@ -604,11 +630,13 @@ final class KitEditor {
 	/**
 	 * The slots document from the tab's rows, in the order sent. A row with neither a key nor a label is no row.
 	 *
-	 * @param array<mixed> $rows  The rows.
-	 * @param list<string> $known The keys the stored kit's slots have.
+	 * @param array<mixed>          $rows      The rows.
+	 * @param list<string>          $known     The keys the stored kit's slots have.
+	 * @param array<string, string> $questions Filled with each row's question, by its slot's key, for the settings
+	 *                                         (C1, D-652): trimmed and cut to as many characters as the field takes.
 	 * @return array<string, mixed>
 	 */
-	private static function slots( array $rows, array $known ): array {
+	private static function slots( array $rows, array $known, array &$questions ): array {
 		$slots = array();
 		$taken = $known;
 		foreach ( $rows as $row ) {
@@ -647,6 +675,10 @@ final class KitEditor {
 			$help    = self::text( $row, 'help' );
 			if ( '' !== $help ) {
 				$slot['help'] = $help;
+			}
+			$question = self::text( $row, 'question' );
+			if ( '' !== $question && 1 === preg_match( '/\A.{1,' . KitSettings::MAX_QUESTION . '}/su', $question, $cut ) ) {
+				$questions[ $key ] = rtrim( $cut[0] );
 			}
 			$sources = array();
 			foreach ( array( 'categories', 'brands', 'products' ) as $kind ) {
@@ -885,6 +917,10 @@ final class KitEditor {
 			$document['assembly'] = $assembly;
 		} elseif ( isset( $stored['assembly'] ) ) {
 			$document['assembly'] = $stored['assembly'];
+		}
+		// Each slot's question is sent with the slots, not the settings (D-652): the kit's is kept here.
+		if ( isset( $stored['slot_questions'] ) ) {
+			$document['slot_questions'] = $stored['slot_questions'];
 		}
 		$page = array_key_exists( 'builder_page', $sent ) ? self::text( $sent, 'builder_page' ) : null;
 		if ( null === $page && isset( $stored['builder_page'] ) ) {

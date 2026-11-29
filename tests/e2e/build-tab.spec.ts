@@ -750,6 +750,59 @@ test.describe( 'The Build tab', () => {
 		).toBeChecked();
 	} );
 
+	// The options audit's C1 (D-652): a Question in a slot's settings, after its Label and before its Help text, kept
+	// as typed, and emptied again.
+	test( "a slot's question is typed in its settings and kept as saved", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		const open = async () => {
+			const fold = page.locator(
+				'#cbuild-kit-slots-0 details.cbuild-kit-fold'
+			);
+			if ( null === ( await fold.getAttribute( 'open' ) ) ) {
+				await fold.locator( '> summary' ).click();
+			}
+			await expect( fold ).toHaveAttribute( 'open', '' );
+		};
+		await open();
+		const question = page
+			.locator( '#cbuild-kit-slots-0' )
+			.getByRole( 'textbox', {
+				name: 'Question',
+			} );
+		await expect( question ).toHaveValue( '' );
+		await expect( question ).toHaveAttribute( 'maxlength', '80' );
+		await expect(
+			page
+				.locator( '#cbuild-kit-slots-0' )
+				.getByText(
+					'Left empty, the builder asks in its own words, such as "Choose your deck".',
+					{ exact: false }
+				)
+		).toBeVisible();
+		await axe(
+			page,
+			'the Build tab, a slot with its question',
+			PANEL,
+			[],
+			THEIRS
+		);
+		await type( page, question, 'Which deck do you ride?' );
+		await update( page );
+		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
+		await tab( page );
+		await open();
+		await expect( question ).toHaveValue( 'Which deck do you ride?' );
+		await question.fill( '' );
+		await update( page );
+		await tab( page );
+		await open();
+		await expect( question ).toHaveValue( '' );
+	} );
+
 	// #142 in French: the field's label, and its error, in the plugin's French.
 	test( 'the assembly time and its error are said in French', async ( {
 		page,

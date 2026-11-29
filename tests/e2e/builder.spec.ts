@@ -9170,6 +9170,54 @@ test.describe( 'Who decides assembly (B6)', () => {
 	} );
 } );
 
+/**
+ * The options audit's C1 (D-652): a step's heading is its slot's own question where the kit gives one, as the server
+ * draws it and as the store draws the next step, and the builder's words where it gives none.
+ */
+test.describe( "A slot's question (C1)", () => {
+	test.describe.configure( { mode: 'serial' } );
+	test.afterAll( () => slotQuestions( null ) );
+
+	test( "the step's heading asks the kit's question, and a slot with none asks in the builder's words", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		slotQuestions( {
+			trucks: 'Which trucks do you ride?',
+			wheels: 'How big are your wheels?',
+		} );
+		await page.goto(
+			linkTo( { deck: id( 'builder-test-deck-8-0' ), step: 'trucks' } )
+		);
+		await expect( heading( page ) ).toHaveText(
+			/^Step 2 of \d+: Which trucks do you ride\?$/
+		);
+		await expect( page ).toHaveTitle( /^Step 2 of \d+: Trucks/ );
+		await choose( page, 'Builder test trucks 139' );
+		if ( javaScriptEnabled ) {
+			// As the store draws the next step from the state route's answer.
+			// The pick answered first, so Next is pressed where it stays.
+			await expect
+				.poll( () => build( page ) )
+				.toContain( 'cbuild[trucks]' );
+			await page
+				.locator( '.cbuild' )
+				.getByRole( 'button', { name: 'Next: Wheels' } )
+				.filter( { visible: true } )
+				.click();
+		} else {
+			await next( page, 'Next: Wheels' );
+		}
+		await expect( heading( page ) ).toHaveText(
+			/^Step 3 of \d+: How big are your wheels\?$/
+		);
+		await page.goto( linkTo( { step: 'deck' } ) );
+		await expect( heading( page ) ).toHaveText(
+			/^Step 1 of \d+: Choose your deck$/
+		);
+	} );
+} );
+
 test.describe( 'Compare saved builds (#136)', () => {
 	const names = [ 'Street setup', 'Park setup', 'Bowl setup' ];
 
@@ -9660,6 +9708,25 @@ function assemblyChoice( choice: string | null ): void {
 			null === choice
 				? "unset( $d['assembly'] );"
 				: `$d['assembly'] = '${ choice }';`
+		} $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+	);
+}
+
+/**
+ * Gives the test kit's slots their own questions (C1, D-652), or none.
+ *
+ * @param questions Each slot's question by its key, or null for none.
+ */
+function slotQuestions( questions: Record< string, string > | null ): void {
+	runPhp(
+		`$k = wc_get_product( ${
+			fixture().kit
+		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${
+			null === questions
+				? "unset( $d['slot_questions'] );"
+				: `$d['slot_questions'] = json_decode( '${ JSON.stringify(
+						questions
+					) }', true );`
 		} $k->setDocument( '_cbuild_settings', $d ); $k->save();`
 	);
 }

@@ -476,7 +476,7 @@ final class BuildTab {
 			KitEditor::SLOTS    => array(
 				__( 'Slots', 'creative-skateboard-builder' ),
 				__( 'The parts a build is made of, in the order the builder asks for them. The deck comes first, since every other part is checked against it. What may fill a slot: a product in every category and brand named here that also has each attribute value named, and any product named itself. A slot\'s key is made when it is first saved and does not change, since builds and orders store it.', 'creative-skateboard-builder' ),
-				$this->slots( $shown[ KitEditor::SLOTS ], $known, self::naming( $shown[ KitEditor::PRESETS ] ) ),
+				$this->slots( $shown[ KitEditor::SLOTS ], $known, self::naming( $shown[ KitEditor::PRESETS ] ), self::questions( $shown[ KitEditor::SETTINGS ] ?? null ) ),
 			),
 			KitEditor::RULES    => array(
 				__( 'Rules', 'creative-skateboard-builder' ),
@@ -544,9 +544,10 @@ final class BuildTab {
 	 * @param array<mixed>                $document The slots document to show.
 	 * @param list<mixed>                 $known    The keys the stored kit's slots have.
 	 * @param array<string, list<string>> $named    The names of the presets that name each slot, by its key.
+	 * @param array<string, string>       $asked    Each slot's question, by its key, from the settings (C1, D-652).
 	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>}>
 	 */
-	private function slots( array $document, array $known, array $named ): array {
+	private function slots( array $document, array $known, array $named, array $asked ): array {
 		$rows = self::rows( $document, 'slots' );
 		if ( count( $rows ) < Slots::MAX ) {
 			$rows[] = array( 'units' => 1 );
@@ -583,6 +584,18 @@ final class BuildTab {
 				array(
 					'max'  => Slot::MAX_LABEL,
 					'note' => $new ? __( 'Type a label to add a slot. Left empty, nothing is added.', 'creative-skateboard-builder' ) : '',
+				)
+			);
+			// The step's own question, kept in the settings by the slot's key (the options audit's C1, D-652).
+			$fields[] = $this->field(
+				$id . '-question',
+				$name . '[question]',
+				__( 'Question', 'creative-skateboard-builder' ),
+				'text',
+				$asked[ $key ] ?? '',
+				array(
+					'max'  => KitSettings::MAX_QUESTION,
+					'note' => __( 'The heading of the slot\'s step. Left empty, the builder asks in its own words, such as "Choose your deck".', 'creative-skateboard-builder' ),
 				)
 			);
 			$fields[] = $this->field( $id . '-help', $name . '[help]', __( 'Help text', 'creative-skateboard-builder' ), 'textarea', self::text( $row, 'help' ), array( 'max' => Slot::MAX_HELP ) );
@@ -2159,6 +2172,22 @@ final class BuildTab {
 	}
 
 	/**
+	 * Each slot's question in the settings to show, by the slot's key (C1, D-652). Anything else there is passed over.
+	 *
+	 * @param array<mixed>|null $settings The settings document to show.
+	 * @return array<string, string>
+	 */
+	private static function questions( ?array $settings ): array {
+		$asked = array();
+		foreach ( is_array( $settings['slot_questions'] ?? null ) ? $settings['slot_questions'] : array() as $key => $question ) {
+			if ( is_string( $question ) ) {
+				$asked[ (string) $key ] = $question;
+			}
+		}
+		return $asked;
+	}
+
+	/**
 	 * A field's name as the notices say it: where it is, then its label.
 	 *
 	 * @param string                           $document The document's name.
@@ -2170,6 +2199,7 @@ final class BuildTab {
 			'key'                => __( 'Kind of part', 'creative-skateboard-builder' ),
 			'label'              => __( 'Label', 'creative-skateboard-builder' ),
 			'help'               => __( 'Help text', 'creative-skateboard-builder' ),
+			'question'           => __( 'Question', 'creative-skateboard-builder' ),
 			'units'              => __( 'Units per build', 'creative-skateboard-builder' ),
 			'default'            => __( 'Default part', 'creative-skateboard-builder' ),
 			'sources.categories' => __( 'Categories', 'creative-skateboard-builder' ),
@@ -2330,6 +2360,7 @@ final class BuildTab {
 			'width_guide'  => __( 'The kit\'s width guide was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
 			'wheel_guide'  => __( 'The kit\'s wheel guide was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
 			'lead_days'    => __( 'The kit\'s assembly time in business days was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
+			'slot_questions' => __( 'The slots\' questions were not saved. The Build tab shows them as you typed them.', 'creative-skateboard-builder' ),
 			// A field the editor never refuses alone: the sentence for the whole settings is true of it.
 			default        => self::refused( KitEditor::SETTINGS ),
 		};

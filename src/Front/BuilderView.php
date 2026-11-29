@@ -238,7 +238,7 @@ final class BuilderView {
 			'clean'     => $base,
 			'action'    => $action,
 			'carry'     => $carry,
-			'heading'   => $review ? __( 'Check your build', 'creative-skateboard-builder' ) : self::question( $state->step, $name ),
+			'heading'   => $review ? __( 'Check your build', 'creative-skateboard-builder' ) : self::asked( $state, $name ),
 			'count'     => $count,
 			/* translators: %s: the page's heading, such as "Step 2 of 7: Trucks". */
 			'title'     => array() === $errors ? $heading : sprintf( __( 'Error: %s', 'creative-skateboard-builder' ), $heading ),
@@ -1513,6 +1513,21 @@ final class BuilderView {
 			? __( 'Nothing the shop has fits the parts before this step.', 'creative-skateboard-builder' )
 			/* translators: %s: a deck width, such as 8.25″. */
 			: sprintf( __( 'No %s deck is in stock right now.', 'creative-skateboard-builder' ), $width );
+	}
+
+	/**
+	 * A step's heading (D-269): from 1.5.0 its slot's own question where the kit gives one, and the builder's words
+	 * otherwise, as `cbuild_kit_text` answers it with `slot_question`. An empty answer keeps the question asked
+	 * (the options audit's C1, D-652).
+	 *
+	 * @param State  $state The build.
+	 * @param string $name  The step's name, as the kit gives it.
+	 */
+	private static function asked( State $state, string $name ): string {
+		$own      = $state->kit->settings->question( $state->step );
+		$question = '' !== $own ? $own : self::question( $state->step, $name );
+		$said     = StateAnswer::text( $question, 'slot_question', $state->id, $state->step );
+		return '' !== trim( $said ) ? $said : $question;
 	}
 
 	/**

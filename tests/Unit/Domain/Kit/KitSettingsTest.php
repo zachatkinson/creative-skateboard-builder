@@ -123,6 +123,46 @@ final class KitSettingsTest extends TestCase {
 		self::assertFalse( $kit->settings->shares );
 	}
 
+	// The options audit's C1 (D-652): a slot's own question for its step's heading, by the slot's key, up to 80
+	// characters. A kit saved before 1.5.0 has none, and every step asks in the builder's words.
+	public function test_each_slot_asks_the_question_the_kit_gives_it_or_none(): void {
+		foreach ( array(
+			'a kit with no settings'      => null,
+			'settings saved before 1.5.0' => array( 'schema_version' => 1, 'save_build' => false ),
+			'no questions'                => array( 'schema_version' => 1, 'slot_questions' => array() ),
+		) as $case => $document ) {
+			self::assertSame( '', KitSettings::fromDocument( $document )->question( 'deck' ), $case );
+		}
+		$long     = str_repeat( 'é', KitSettings::MAX_QUESTION );
+		$settings = KitSettings::fromDocument(
+			array(
+				'schema_version' => 1,
+				'slot_questions' => array(
+					'deck'     => 'Which deck do you ride?',
+					'stickers' => $long,
+				),
+			)
+		);
+		self::assertSame( 'Which deck do you ride?', $settings->question( 'deck' ) );
+		self::assertSame( $long, $settings->question( 'stickers' ), 'a slot the plugin does not name, at the most characters' );
+		self::assertSame( '', $settings->question( 'trucks' ), 'a slot given none' );
+		self::assertSame( 80, KitSettings::MAX_QUESTION );
+		foreach ( array(
+			'a key that is no key'  => array( array( 'Deck' => 'Which deck?' ), 'document_bad_key', 'slot_questions.Deck' ),
+			'an empty question'     => array( array( 'deck' => '' ), 'document_out_of_range', 'slot_questions.deck' ),
+			'a question too long'   => array( array( 'deck' => $long . 'e' ), 'document_out_of_range', 'slot_questions.deck' ),
+			'a question as a number' => array( array( 'deck' => 3 ), 'document_wrong_type', 'slot_questions.deck' ),
+			'questions as a list'   => array( array( 'Which deck?' ), 'document_not_an_object', 'slot_questions' ),
+		) as $case => [ $questions, $code, $path ] ) {
+			try {
+				KitSettings::fromDocument( array( 'schema_version' => 1, 'slot_questions' => $questions ) );
+				self::fail( $case . ' is refused' );
+			} catch ( InvalidDocument $refused ) {
+				self::assertSame( array( $code, $path ), array( $refused->reason->value, $refused->path ), $case );
+			}
+		}
+	}
+
 	// #113: the Builder page, a page's ID, or none for the kit's own page. A kit saved before 1.2.0 has none.
 	public function test_smart_swaps_are_offered_unless_the_kit_turns_them_off(): void {
 		self::assertTrue( KitSettings::fromDocument( null )->swaps, 'a kit with no settings, as before 1.2.0' );

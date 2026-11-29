@@ -1109,6 +1109,40 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Always, $choice() );
 	}
 
+	// The options audit's C1 (D-652): a Question in each slot's row, after its Label, kept in `_cbuild_settings` by the
+	// slot's key, so `_cbuild_slots` stays as 1.4.0 reads it; the builder's heading asks it. Saved through the product form.
+	public function test_a_slots_question_is_typed_in_its_row_and_kept_in_the_settings(): void {
+		$this->as( 'shop_manager' );
+		$kit   = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
+		$panel = $this->panel( $kit );
+		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-slots-0-question">Question</label>#', $panel );
+		self::assertMatchesRegularExpression( '#<input[^>]*id="cbuild-kit-slots-0-question"[^>]*>#', $panel );
+		preg_match( '#<input[^>]*id="cbuild-kit-slots-0-question"[^>]*>#', $panel, $field );
+		self::assertStringContainsString( 'name="cbuild_kit[slots][0][question]"', $field[0] );
+		self::assertStringContainsString( 'maxlength="80"', $field[0] );
+		self::assertStringContainsString( 'value=""', $field[0], 'a kit saved before 1.5.0 has none' );
+		self::assertLessThan( strpos( $panel, 'id="cbuild-kit-slots-0-help"' ), strpos( $panel, 'id="cbuild-kit-slots-0-question"' ), 'before the help text' );
+		self::assertGreaterThan( strpos( $panel, 'id="cbuild-kit-slots-0-label"' ), strpos( $panel, 'id="cbuild-kit-slots-0-question"' ), 'after the label' );
+		self::assertStringContainsString( 'Left empty, the builder asks in its own words, such as &quot;Choose your deck&quot;.', $panel );
+
+		$sent                             = self::form();
+		$sent['slots'][0]['question']     = 'Which deck do you ride?';
+		$sent['slots'][1]['question']     = '';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices() );
+		$stored = self::stored( $kit->get_id() );
+		self::assertSame( array( 'deck' => 'Which deck do you ride?' ), $stored[ Options::META_KIT_SETTINGS ]['slot_questions'] ?? null );
+		foreach ( $stored[ Options::META_KIT_SLOTS ]['slots'] as $slot ) {
+			self::assertArrayNotHasKey( 'question', $slot, 'the slots document as 1.4.0 reads it' );
+		}
+		self::assertSame( 'Which deck do you ride?', $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->question( 'deck' ) );
+		self::assertMatchesRegularExpression( '#<input[^>]*id="cbuild-kit-slots-0-question"[^>]*value="Which deck do you ride\?"#', $this->panel( $kit ) );
+
+		$sent['slots'][0]['question'] = '';
+		$this->send( $kit, $sent );
+		self::assertArrayNotHasKey( 'slot_questions', self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ], 'emptied, the builder\'s words again' );
+	}
+
 	// #115: Show on its parts' pages, in the Layout section and kept in `_cbuild_settings` (D-354). Ticked on a kit
 	// saved before 1.2.0; unticked, the kit places no "Build a complete with this deck". Saved by who may manage the
 	// shop alone, through WooCommerce's product save, from wp-admin with no WP-CLI.

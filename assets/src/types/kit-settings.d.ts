@@ -33,6 +33,16 @@ export interface CbuildSettings {
 	 */
 	ratings?: boolean;
 	/**
+	 * Each slot's own question, from 1.5.0 (the options audit's C1, D-652): the heading of the slot's step, such as "Which deck do you ride?", by the slot's key, typed beside its label and help text in the Build tab's Slots. A slot left out asks in the builder's words, "Choose your deck" in the shopper's language. cbuild_kit_text answers it as slot_question. Kept here, not in the slots document, so a rollback to 1.4.0 still reads the kit's slots.
+	 */
+	slot_questions?: {
+		/**
+		 * This interface was referenced by `undefined`'s JSON-Schema definition
+		 * via the `patternProperty` "^[a-z][a-z0-9_]{0,31}$".
+		 */
+		[k: string]: string;
+	};
+	/**
 	 * Whether the builder's review offers Save build, from 1.5.0 (the options audit's S1): to a signed-in customer the form to My builds, and to anyone else "Sign in to save this build". Off, the review shows neither and the save is refused for the kit; the builds already in My builds are kept. The default is true.
 	 */
 	save_build?: boolean;
