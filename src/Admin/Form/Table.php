@@ -124,7 +124,7 @@ final class Table {
 	 * @throws InvalidArgumentException A row with no id, an id twice, or a value the table has no place for.
 	 */
 	public function listed( array $rows ): self {
-		$known = array_merge( array( 'id' ), array_keys( $this->columns ), array_values( array_filter( array_map( static fn( array $column ): string => $column['link'] ?? '', $this->columns ), static fn( string $link ): bool => '' !== $link ) ) );
+		$known = array_merge( array( 'id' ), array_keys( $this->columns ), array_column( $this->columns, 'link' ) );
 		$seen  = array();
 		$kept  = array();
 		foreach ( $rows as $row ) {
@@ -132,7 +132,7 @@ final class Table {
 			if ( '' === $id || isset( $seen[ $id ] ) ) {
 				throw new InvalidArgumentException( esc_html( sprintf( 'Each row of the table "%s" needs an id of its own; "%s" is not.', $this->id, $id ) ) );
 			}
-			$seen[ $id ] = true;
+			$seen[ $id ] = $id;
 			foreach ( array_keys( $row ) as $key ) {
 				if ( ! in_array( $key, $known, true ) ) {
 					throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" has no column "%s".', $this->id, $key ) ) );

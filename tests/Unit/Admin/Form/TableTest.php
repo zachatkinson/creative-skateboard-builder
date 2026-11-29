@@ -192,6 +192,61 @@ final class TableTest extends TestCase {
 		);
 	}
 
+	public function test_each_step_leaves_the_table_it_was_called_on_as_it_was(): void {
+		$bare  = Table::of( 'cbuild-x', 'X', array( 'a' => 'A' ) );
+		$was   = $bare->toArray();
+		$steps = array(
+			'listed'   => static fn( Table $table ): Table => $table->listed( array( array( 'id' => '1' ) ) ),
+			'searched' => static fn( Table $table ): Table => $table->searched( array( 'a' ), 'Search' ),
+			'filtered' => static fn( Table $table ): Table => $table->filtered( 'a', array( 'x' => 'X' ) ),
+			'linked'   => static fn( Table $table ): Table => $table->linked( 'a', 'href' ),
+		);
+		foreach ( $steps as $step => $take ) {
+			self::assertNotSame( $was, $take( $bare )->toArray(), $step . ' changes the copy' );
+			self::assertSame( $was, $bare->toArray(), $step . ' leaves the table it was called on' );
+		}
+	}
+
+	public function test_a_page_holds_from_five_to_a_hundred_rows(): void {
+		$one = Table::of( 'cbuild-x', 'X', array( 'a' => 'A' ) );
+		self::assertSame( 5, $one->paged( 5 )->toArray()['perPage'] );
+		self::assertSame( 100, $one->paged( 100 )->toArray()['perPage'] );
+	}
+
+	public function test_the_script_is_given_values_as_words_and_lists_as_lists(): void {
+		$table = Table::of( 'cbuild-x', 'X', array( 'size' => 'Size' ) )
+			->filtered(
+				'size',
+				array(
+					'8'  => 'Eight',
+					'10' => 'Ten',
+				),
+				array( 3 => '10' )
+			)
+			->picked( 'ids[]', 'go', 'size', array( 2 => '8' ), self::words( 'Picked: %s' ) );
+		$described = $table->toArray();
+		self::assertSame(
+			array(
+				'id'       => 'size',
+				'label'    => 'Size',
+				'search'   => false,
+				'elements' => array(
+					array(
+						'value' => '8',
+						'label' => 'Eight',
+					),
+					array(
+						'value' => '10',
+						'label' => 'Ten',
+					),
+				),
+				'shown'    => array( '10' ),
+			),
+			$described['columns'][0] ?? null
+		);
+		self::assertSame( array( '8' ), $described['picked']['values'] ?? null );
+	}
+
 	/**
 	 * Tables the kit can't draw, and what each refusal names.
 	 *
@@ -201,6 +256,9 @@ final class TableTest extends TestCase {
 		$one = static fn(): Table => Table::of( 'cbuild-x', 'X', array( 'a' => 'A' ) );
 		return array(
 			'an id that is no slug'            => array( static fn() => Table::of( 'Findings', 'X', array( 'a' => 'A' ) ), 'slug' ),
+			'an id that ends in no slug'       => array( static fn() => Table::of( 'cbuild-X', 'X', array( 'a' => 'A' ) ), '"cbuild-X"' ),
+			'a column that ends in no slug'    => array( static fn() => Table::of( 'cbuild-x', 'X', array( 'aB' => 'A' ) ), '"aB"' ),
+			'a column that is a number'        => array( static fn() => Table::of( 'cbuild-x', 'X', array( '7' => 'Seven' ) ), '"7"' ),
 			'no label'                         => array( static fn() => Table::of( 'cbuild-x', ' ', array( 'a' => 'A' ) ), 'label' ),
 			'no column'                        => array( static fn() => Table::of( 'cbuild-x', 'X', array() ), 'column' ),
 			'a column named id'                => array( static fn() => Table::of( 'cbuild-x', 'X', array( 'id' => 'ID' ) ), '"id"' ),
@@ -231,6 +289,11 @@ final class TableTest extends TestCase {
 			'a filter opened to a value it has not' => array( static fn() => $one()->filtered( 'a', array( 'x' => 'X' ), array( 'y' ) ), '"y"' ),
 			'a link named as a column'         => array( static fn() => $one()->linked( 'a', 'a' ), '"a"' ),
 			'a link named id'                  => array( static fn() => $one()->linked( 'a', 'id' ), '"id"' ),
+			'a link that starts with no letter' => array( static fn() => $one()->linked( 'a', '1href' ), '"1href"' ),
+			'a link that ends in no slug'      => array( static fn() => $one()->linked( 'a', 'hrefX' ), '"hrefX"' ),
+			'a link on a column it has not'    => array( static fn() => $one()->linked( 'b', 'href' ), 'no column "b"' ),
+			'an action opening a column it has not' => array( static fn() => $one()->opens( 'b', 'Fix' ), 'no column "b"' ),
+			'rows picked by a column it has not' => array( static fn() => $one()->picked( 'ids[]', 'go', 'b', array( 'x' ), self::words( 'Picked: %s' ) ), 'no column "b"' ),
 			'an action opening an unlinked column' => array( static fn() => $one()->opens( 'a', 'Fix' ), 'links nowhere' ),
 			'rows picked with no button'       => array( static fn() => $one()->picked( 'ids[]', '', 'a', array( 'x' ), self::words( 'Picked: %s' ) ), 'button' ),
 			'rows picked with no values'       => array( static fn() => $one()->picked( 'ids[]', 'go', 'a', array(), self::words( 'Picked: %s' ) ), 'values' ),

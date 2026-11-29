@@ -136,6 +136,30 @@ final class SentencesTest extends TestCase {
 				$finding( 'spec_assumed', 'deck', 'nose_length', array( 'note' => 'scene_assumed' ) ),
 				'Nose length is not filled in, so the 3D view draws the usual one. The part is still offered.',
 			),
+			'a part\'s sizes the 3D view assumed, in one row' => array(
+				$finding(
+					'spec_assumed',
+					'deck',
+					'nose_length',
+					array(
+						'note'  => 'scene_assumed',
+						'specs' => ',nose_length,,tail_length,a_new_size',
+					)
+				),
+				'Nose length, Tail length and a_new_size are not filled in, so the 3D view draws the usual ones. The part is still offered.',
+			),
+			'one size the 3D view assumed, in one row' => array(
+				$finding(
+					'spec_assumed',
+					'deck',
+					'nose_length',
+					array(
+						'note'  => 'scene_assumed',
+						'specs' => 'tail_length',
+					)
+				),
+				'Nose length is not filled in, so the 3D view draws the usual one. The part is still offered.',
+			),
 			'a preset names a part not in the slot'  => array(
 				$finding(
 					'preset_broken',

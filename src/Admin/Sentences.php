@@ -90,7 +90,13 @@ final class Sentences {
 			case CatalogueCheck::ASSUMED:
 				// One part's sizes together, the screen's one row for it (F52, D-633): two or more said as a list in the
 				// plugin's own words (D-460), one as before.
-				$names = array_map( static fn( string $name ): string => null === SpecKey::tryFrom( $name ) ? $name : Labels::spec( SpecKey::from( $name ) ), array_values( array_filter( explode( ',', $values['specs'] ?? '' ), static fn( string $name ): bool => '' !== $name ) ) );
+				$names = array();
+				foreach ( explode( ',', $values['specs'] ?? '' ) as $name ) {
+					if ( '' !== $name ) {
+						$key     = SpecKey::tryFrom( $name );
+						$names[] = null === $key ? $name : Labels::spec( $key );
+					}
+				}
 				if ( CatalogueCheck::SCENE_ASSUMED === ( $values['note'] ?? '' ) && count( $names ) > 1 ) {
 					/* translators: %s: two or more specs' names, such as Nose length, Tail length and Concave depth. */
 					return sprintf( __( '%s are not filled in, so the 3D view draws the usual ones. The part is still offered.', 'creative-skateboard-builder' ), Words::joined( $names ) );
