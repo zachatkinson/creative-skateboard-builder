@@ -55,6 +55,35 @@ async function open( page: Page, region: string, card: string ) {
 	await expect( button ).toHaveAttribute( 'aria-expanded', 'true' );
 }
 
+// The fields of the open cards, in the window, whose middle or lower edge something else covers: what a tap there
+// would miss.
+async function clipped( page: Page, region: string ) {
+	return page.locator( region ).evaluate( ( app ) =>
+		Array.from(
+			app.querySelectorAll< HTMLInputElement >(
+				'.dataforms-layouts-card__field:not([data-closed]) input:not([type=hidden])'
+			)
+		)
+			// Each field in the window, where a tap can reach it.
+			.filter( ( input ) => {
+				const box = input.getBoundingClientRect();
+				return (
+					box.height > 0 && box.top >= 0 && box.bottom <= innerHeight
+				);
+			} )
+			.filter( ( input ) => {
+				const box = input.getBoundingClientRect();
+				return [ box.top + box.height / 2, box.bottom - 2 ].some(
+					( y ) =>
+						! input.contains(
+							document.elementFromPoint( box.left + 8, y )
+						)
+				);
+			} )
+			.map( ( input ) => input.id )
+	);
+}
+
 test.describe( 'The Part specs panel', () => {
 	test.skip(
 		( { javaScriptEnabled } ) => ! javaScriptEnabled,
@@ -71,6 +100,9 @@ test.describe( 'The Part specs panel', () => {
 		await expect( page.locator( PANEL ) ).toBeVisible();
 
 		await open( page, PANEL, 'Deck' );
+		// CI's run on 93646fa (D-632): a card opened at once, so its fields are whole targets the moment it is open, and
+		// not clipped under the next card's heading while its height grows.
+		expect( await clipped( page, PANEL ) ).toEqual( [] );
 		await axe( page, 'the Part specs tab', PANEL );
 
 		// By keyboard alone: the width as a fraction, Tab to the length, and a length that is not one. The unit is

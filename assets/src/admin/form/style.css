@@ -71,3 +71,15 @@
 	color: #757575;
 	-webkit-text-fill-color: #757575;
 }
+
+/*
+ * A card of the kit opens at once (D-632). DataForm 22 grows a card's content to its height over 0.15 s with its
+ * overflow hidden, and in that time its fields are clipped under the next card's heading: a tap there lands on the
+ * heading, and axe counted targets 3 to 18 pixels high (WCAG 2.2, 2.5.8). Without the transition the content is
+ * its full height as the card opens. DataForm's class names are hashed, so the content is found by what it keeps.
+ */
+.cbuild-form__app
+	[class~="dataforms-layouts-card__field"]
+	[class*="__content"] {
+	transition: none;
+}
