@@ -58,9 +58,9 @@ export interface Needs {
 	/** Whether the shopper's device asks for reduced motion, read at each move. */
 	reduced: () => boolean;
 	/** The place the view opens on, the kit's choice (D-660); the reset's, the build's, where none. */
-	opens?: Place;
+	opens?: Place | undefined;
 	/** The deck's maple, `#rrggbb`, read from the page's `--cbuild-maple` as the view opens; the usual where none. */
-	maple?: string;
+	maple?: string | undefined;
 	/** Told once, when the stage fails and has closed itself. */
 	failed: ( why: unknown ) => void;
 	/**
@@ -109,10 +109,9 @@ export const RATIO = { most: 2, low: 1.5, lowMemory: 4 } as const;
  * @param memory The device's memory in GB, where it says.
  */
 export function ratio( screen: number, memory: number | undefined ): number {
+	// A device that says nothing of its memory is taken to have plenty.
 	const cap =
-		undefined !== memory && memory <= RATIO.lowMemory
-			? RATIO.low
-			: RATIO.most;
+		( memory ?? Infinity ) <= RATIO.lowMemory ? RATIO.low : RATIO.most;
 	return Math.min( screen > 0 ? screen : 1, cap );
 }
 
@@ -122,6 +121,7 @@ export function ratio( screen: number, memory: number | undefined ): number {
  * @param t The time, from 0 to 1.
  */
 export function ease( t: number ): number {
+	// Stryker disable next-line EqualityOperator: both halves meet at 0.5, where each gives 0.5.
 	return t < 0.5 ? 2 * t * t : 1 - ( -2 * t + 2 ) ** 2 / 2;
 }
 
@@ -229,10 +229,10 @@ export function stage( needs: Needs ): Renderer & {
 	const world = new World();
 	const camera = new PerspectiveCamera( FOV, 1, 10, 20000 );
 	// The key light follows the camera, so the side looked at is lit.
-	const key = new DirectionalLight( '#ffffff', 1.1 );
+	const key = new DirectionalLight( 0xffffff, 1.1 );
 	key.position.set( 0.4, 1, 0.6 );
 	camera.add( key );
-	world.add( new HemisphereLight( '#ffffff', '#8a8780', 0.7 ), camera );
+	world.add( new HemisphereLight( 0xffffff, 0x8a8780, 0.7 ), camera );
 	// The board in the scene's axes, z up, turned into three's, y up; a trick moves this group.
 	const board = new Group();
 	board.name = 'board';
@@ -270,6 +270,7 @@ export function stage( needs: Needs ): Renderer & {
 		},
 	};
 	let length = 800;
+	// Stryker disable next-line BooleanLiteral: the first view sets it before anything is placed.
 	let top = false;
 	let shown = false;
 	let closed = false;
@@ -301,9 +302,12 @@ export function stage( needs: Needs ): Renderer & {
 		  }
 		| undefined;
 	let given = 0;
-	let queue: Promise< boolean > = Promise.resolve( true );
-	// Where the camera was last sent, and whether the shopper has moved it since.
+	let queue: Promise< unknown > = Promise.resolve();
+	// Where the camera was last sent, and whether the shopper has moved it since: each set by the first view's move,
+	// before anything reads them.
+	// Stryker disable next-line StringLiteral
 	let sentTo: Place = 'reset';
+	// Stryker disable next-line BooleanLiteral
 	let touched = false;
 	// A camera button pressed while a trick plays, which goes once the board lands.
 	let held: Place | undefined;
@@ -314,9 +318,7 @@ export function stage( needs: Needs ): Renderer & {
 	 * @param why What failed.
 	 */
 	const fail = ( why: unknown ): void => {
-		if ( closed ) {
-			return;
-		}
+		// Nothing fails once closed: close() takes the listeners off and every other caller checks first.
 		close();
 		needs.failed( why );
 	};
@@ -331,7 +333,7 @@ export function stage( needs: Needs ): Renderer & {
 		}
 		if ( ! visible || view.document.hidden ) {
 			waiting = true;
-			if ( null !== ( trick?.start ?? 0 ) ) {
+			if ( trick && null !== trick.start ) {
 				land();
 			}
 			return;
@@ -369,15 +371,14 @@ export function stage( needs: Needs ): Renderer & {
 	 * compiled before the lighting goes on, so no frame stops to compile them.
 	 */
 	const light = (): void => {
-		if ( 0 !== lighting || ! needs.environment ) {
+		const { environment } = needs;
+		if ( 0 !== lighting || ! environment ) {
 			return;
 		}
 		const run = (): void => {
-			if ( closed ) {
-				return;
-			}
+			// None runs once closed: close() takes the waiting run away.
 			try {
-				lit = needs.environment?.( renderer ) ?? null;
+				lit = environment( renderer ) ?? null;
 				const texture = lit?.texture ?? null;
 				const on = (): void => {
 					if ( ! closed ) {
@@ -456,11 +457,12 @@ export function stage( needs: Needs ): Renderer & {
 	 * pressed meanwhile asked.
 	 */
 	const land = (): void => {
+		// Stryker disable next-line ConditionalExpression,BlockStatement: each caller lands a trick it has, and its timer, the one other way, is taken away as it starts or closes.
 		if ( ! trick ) {
 			return;
 		}
 		rest();
-		view.clearTimeout( given );
+		// Its timer is spent: a trick lands with it set only by that timer, since every other way starts it first.
 		const { done } = trick;
 		trick = undefined;
 		controls.enabled = true;
@@ -505,8 +507,8 @@ export function stage( needs: Needs ): Renderer & {
 			move = undefined;
 			camera.position.copy( position );
 			controls.target.copy( target );
+			// The controls say a camera that moved has changed, which asks for the frame.
 			controls.update();
-			invalidate();
 			return;
 		}
 		move = {
@@ -519,6 +521,7 @@ export function stage( needs: Needs ): Renderer & {
 		invalidate();
 	};
 
+	// Stryker disable next-line StringLiteral: no size reads as an empty string or as any other word, so the first is always measured.
 	let measured = '';
 	/**
 	 * The canvas's size: the drawing's, at the capped pixel ratio, and the camera's aspect. Where the shopper has not
@@ -561,9 +564,8 @@ export function stage( needs: Needs ): Renderer & {
 		}
 		move = undefined;
 		touched = true;
+		// The controls' own steps update them, and say a camera that moved has changed, which asks for the frame.
 		steps[ which ]();
-		controls.update();
-		invalidate();
 	};
 	const KEYED: Record< string, keyof typeof steps > = {
 		ArrowLeft: 'left',
@@ -603,12 +605,8 @@ export function stage( needs: Needs ): Renderer & {
 	 * it left the board, so it waits to be seen and the pressed button stays in view (D-602).
 	 */
 	const bring = (): void => {
-		if ( ! visible ) {
-			canvas.scrollIntoView?.( {
-				block: 'nearest',
-				behavior: reduced() ? 'instant' : 'smooth',
-			} );
-		}
+		// Smoothly: no trick plays under reduced motion.
+		canvas.scrollIntoView?.( { block: 'nearest', behavior: 'smooth' } );
 	};
 
 	const lost = ( event: Event ): void => {

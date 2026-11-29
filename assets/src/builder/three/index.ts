@@ -73,10 +73,11 @@ export function colour(
 	said: string,
 	pen: Pick< CanvasRenderingContext2D, 'fillStyle' > | null
 ): string | undefined {
-	const asked = said.trim();
-	if ( '' === asked || ! pen ) {
+	if ( ! pen ) {
 		return undefined;
 	}
+	// An empty colour is one no pen reads: it keeps what it had.
+	const asked = said.trim();
 	const over = ( ground: string ): string => {
 		pen.fillStyle = ground;
 		pen.fillStyle = asked;
@@ -118,8 +119,8 @@ export function open( opening: Opening ): Renderer {
 	const shown = stage( {
 		renderer: renderer as unknown as Drawing,
 		reduced: opening.reduced,
-		...( undefined !== opening.opens ? { opens: opening.opens } : {} ),
-		...( undefined !== maple ? { maple } : {} ),
+		opens: opening.opens,
+		maple,
 		failed: opening.failed,
 		memory: ( view.navigator as Navigator & { deviceMemory?: number } )
 			.deviceMemory,

@@ -98,4 +98,22 @@ describe( 'colour', () => {
 		expect( colour( 'rgb(16 32 48 / 50%)', pen() ) ).toBeUndefined();
 		expect( colour( '#102030', null ) ).toBeUndefined();
 	} );
+
+	it( 'asks the pen over black and over white, whatever it held before', () => {
+		const used = pen();
+		used.fillStyle = '#ffffff';
+		expect( colour( 'nonsense', used ) ).toBeUndefined();
+	} );
+
+	it( 'takes only what the pen says back as #rrggbb, whole', () => {
+		const odd = ( said: string ) => ( {
+			get fillStyle() {
+				return said;
+			},
+			set fillStyle( _: string ) {},
+		} );
+		expect( colour( 'x', odd( '#1020304' ) ) ).toBeUndefined();
+		expect( colour( 'x', odd( 'a#102030' ) ) ).toBeUndefined();
+		expect( colour( 'x', odd( '#102030' ) ) ).toBe( '#102030' );
+	} );
 } );
