@@ -162,13 +162,16 @@ export function edges( list: Element ): void {
 function kitLink( server: HTMLElement, id: string ): HTMLElement | null {
 	let best: HTMLElement | null = null;
 	let length = 0;
-	server.parentElement
-		?.querySelectorAll< HTMLAnchorElement >(
+	// The server's form is inside the kit's mount, beside its summary.
+	( server.parentElement as HTMLElement )
+		.querySelectorAll< HTMLAnchorElement >(
 			'.cbuild-form__summary a[data-cbuild-field]'
 		)
 		.forEach( ( link ) => {
-			const named = ( link.getAttribute( 'href' ) ?? '' ).slice( 1 );
+			// The address's fragment, without its #: none for a link with no address.
+			const named = link.hash.slice( 1 );
 			if (
+				// Stryker disable next-line EqualityOperator: two links of the same length that both match name the same field, and no two of the summary's fields share one.
 				named.length > length &&
 				( id === named || id.startsWith( `${ named }-` ) )
 			) {
@@ -326,7 +329,7 @@ export function remove( pressed: HTMLButtonElement, speak?: Speak ): void {
 	}
 	const shown = addsOf( section ).filter( ( each ) => ! each.hidden );
 	const at = shown.indexOf( row );
-	const legend = row.querySelector( 'legend' )?.textContent?.trim() ?? '';
+	const legend = ( row.querySelector( 'legend' )?.textContent ?? '' ).trim();
 	shown.slice( at ).forEach( ( each, from ) => {
 		const after = shown[ at + from + 1 ];
 		inputsOf( each ).forEach( ( input, place ) => {

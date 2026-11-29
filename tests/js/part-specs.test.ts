@@ -1074,4 +1074,77 @@ describe( 'the admin kit', () => {
 		ready[ 0 ]?.();
 		expect( scripts() ).toEqual( [ 'https://shop.example/kit.js?ver=1' ] );
 	} );
+
+	it( 'is named by the event the kit listens for', () => {
+		expect( REACH ).toBe( 'cbuild-reach' );
+	} );
+
+	it( 'is not loaded on a page with no panel', async () => {
+		const bare = {
+			document: document.implementation.createHTMLDocument( '' ),
+		} as unknown as Window;
+		await expect( kit( bare ) ).resolves.toBe( false );
+	} );
+
+	it( "is loaded on the press's way down, before a handler on what was pressed can stop it", () => {
+		drawn();
+		const win = host();
+		opens( win );
+		const tabLink = win.document.querySelector< HTMLElement >(
+			'a[href="#cbuild_part_specs"]'
+		)!;
+		tabLink.addEventListener( 'click', ( event ) =>
+			event.stopPropagation()
+		);
+		tabLink.click();
+		expect( scripts( win.document ) ).toHaveLength( 1 );
+	} );
+
+	it( 'is loaded by a press once the script has started', () => {
+		drawn();
+		const win = host();
+		start( win as Window & { jQuery?: Query } );
+		win.document
+			.querySelector< HTMLElement >( 'a[href="#cbuild_part_specs"]' )!
+			.click();
+		expect( scripts( win.document ) ).toHaveLength( 1 );
+	} );
+
+	it( 'is handed the field two frames after it loads, once React has drawn DataForm', async () => {
+		drawn();
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal( 'requestAnimationFrame', ( run: FrameRequestCallback ) =>
+			frames.push( run )
+		);
+		const handed: Element[] = [];
+		document.addEventListener( REACH, ( event ) =>
+			handed.push( event.target as Element )
+		);
+		const { $ } = jQuery();
+		open( document, '#cbuild-spec-deck-length', $, () =>
+			Promise.resolve( true )
+		);
+		await vi.waitFor( () => expect( frames ).toHaveLength( 1 ) );
+		frames.splice( 0 ).forEach( ( run ) => run( 0 ) );
+		expect( handed ).toEqual( [] );
+		expect( frames ).toHaveLength( 1 );
+		frames.splice( 0 ).forEach( ( run ) => run( 0 ) );
+		await vi.waitFor( () => expect( handed ).toHaveLength( 1 ) );
+		vi.unstubAllGlobals();
+	} );
+
+	it( 'is handed the field at once on a page with no window to draw in', async () => {
+		drawn();
+		const page = document.implementation.createHTMLDocument( '' );
+		page.body.innerHTML = document.body.innerHTML;
+		const handed: Element[] = [];
+		page.addEventListener( REACH, ( event ) =>
+			handed.push( event.target as Element )
+		);
+		const { $ } = jQuery();
+		open( page, '#cbuild-spec-deck-length', $, () =>
+			Promise.resolve( true )
+		);
+		await vi.waitFor( () => expect( handed ).toHaveLength( 1 ) );
+	} );
 } );

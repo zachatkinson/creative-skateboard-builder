@@ -32,8 +32,11 @@ export function follow(
 		// The notice the address asked for, such as "The import has started.", is said once.
 		url.searchParams.delete( 'notice' );
 		ask( url.toString() )
+			// A request that fails is asked again at the next turn. Only the request's failure is let go: one in what
+			// follows is the script's own, and is not hidden.
+			.catch( () => null )
 			.then( ( html ) => {
-				if ( stopped ) {
+				if ( stopped || null === html ) {
 					return;
 				}
 				const page = new DOMParser().parseFromString(
@@ -60,9 +63,7 @@ export function follow(
 				) {
 					words.textContent = said.textContent;
 				}
-			} )
-			// A request that fails is asked again at the next turn.
-			.catch( () => {} );
+			} );
 	};
 	const timer = window.setInterval( look, EVERY );
 	function stop() {

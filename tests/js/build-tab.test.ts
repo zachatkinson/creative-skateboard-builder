@@ -1,4 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The admin kit's mount, which the script starts first as the page loads; the kit's own tests mount it for real.
+const kits = vi.hoisted( () => ( { mounted: 0 } ) );
+vi.mock( '../../assets/src/admin/form/draw', () => ( {
+	mountAll: () => {
+		kits.mounted++;
+		return [];
+	},
+} ) );
 import {
 	add,
 	adds,
@@ -316,6 +325,23 @@ describe( 'open, while the admin kit stands in front of the tab', () => {
 		open( document, '#cbuild-kit-slots-1-units' );
 		expect( clicked ).toEqual( [] );
 		expect( focus()?.id ).toBe( 'cbuild-kit-slots-1-units' );
+	} );
+
+	it( 'takes the link that names the most of the field, whatever their order', () => {
+		const clicked = kit();
+		const list = document.querySelector( '.cbuild-form__summary ul' )!;
+		list.append( list.firstElementChild! );
+		open( document, '#cbuild-kit-settings-lead_days' );
+		expect( clicked ).toEqual( [ 'lead_days' ] );
+	} );
+
+	it( 'reads a link with no address as naming no field', () => {
+		const clicked = kit();
+		document
+			.querySelectorAll( '.cbuild-form__summary a' )
+			.forEach( ( link ) => link.removeAttribute( 'href' ) );
+		open( document, '#cbuild-kit-settings-lead_days' );
+		expect( clicked ).toEqual( [] );
 	} );
 
 	it( 'does nothing for a hidden field the kit has no link for', () => {
@@ -650,7 +676,9 @@ describe( 'the script, when the page loads it', () => {
 		screen();
 		window.location.hash = '#cbuild-kit-slots-2-label';
 		vi.resetModules();
+		const before = kits.mounted;
 		await import( '../../assets/src/admin/build-tab' );
+		expect( kits.mounted, 'the admin kit first' ).toBe( before + 1 );
 		expect( focus()?.id ).toBe( 'cbuild-kit-slots-2-label' );
 		expect( disabled() ).toEqual( [
 			'cbuild-kit-slots-0:up',
@@ -908,6 +936,38 @@ describe( 'adds', () => {
 		expect( shown() ).toEqual( [] );
 		expect( speak ).not.toHaveBeenCalled();
 		expect( section.isConnected ).toBe( true );
+	} );
+
+	it( 'does nothing for a Remove in a row already hidden, with every row hidden', () => {
+		const section = guide( [ [ 'a', '7', '' ] ] );
+		section
+			.querySelectorAll< HTMLElement >( '.cbuild-kit-adds' )
+			.forEach( ( each ) => {
+				each.hidden = true;
+			} );
+		expect( () =>
+			remove(
+				document.getElementById( 'g0-remove' ) as HTMLButtonElement
+			)
+		).not.toThrow();
+		expect( shown() ).toEqual( [] );
+	} );
+
+	it( 'unticks the box as a row is typed in, in a section with no Add a row to give its words', () => {
+		guide( [ [ 'a', '7', '' ] ] );
+		const speak = vi.fn();
+		adds( document, speak );
+		addButton().remove();
+		const errors: unknown[] = [];
+		const heard = ( event: ErrorEvent ) => errors.push( event.error );
+		window.addEventListener( 'error', heard );
+		document
+			.getElementById( 'g0-shoe' )!
+			.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		window.removeEventListener( 'error', heard );
+		expect( errors ).toEqual( [] );
+		expect( plugins() ).toBe( false );
+		expect( speak ).not.toHaveBeenCalled();
 	} );
 
 	it( 'shows a row with no field to focus', () => {

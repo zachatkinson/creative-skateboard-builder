@@ -44,6 +44,9 @@ describe( 'a running import', () => {
 		expect(
 			document.getElementById( 'cbuild-progress-said' )?.textContent
 		).toBe( '100 of 300 rows done.' );
+		expect(
+			document.getElementById( 'cbuild-progress' )?.getAttribute( 'max' )
+		).toBe( '300' );
 		expect( reload ).not.toHaveBeenCalled();
 		stop();
 		await vi.advanceTimersByTimeAsync( EVERY * 3 );
@@ -76,13 +79,156 @@ describe( 'a running import', () => {
 } );
 
 describe( 'a page with no import running', () => {
-	it( 'asks nothing', async () => {
+	it( 'asks nothing, and has nothing to stop', async () => {
 		vi.useFakeTimers();
 		document.body.innerHTML = '<h2>Import</h2>';
 		const ask = vi.fn( async () => '' );
-		follow( document, ask, vi.fn() )();
+		const stop = follow( document, ask, vi.fn() );
 		await vi.advanceTimersByTimeAsync( EVERY * 2 );
 		expect( ask ).not.toHaveBeenCalled();
+		expect( vi.getTimerCount() ).toBe( 0 );
+		expect( stop() ).toBeUndefined();
 		vi.useRealTimers();
+	} );
+} );
+
+describe( 'what the server says of a running import', () => {
+	beforeEach( () => {
+		vi.useFakeTimers();
+		document.body.innerHTML = running( 0, 300 );
+	} );
+
+	afterEach( () => {
+		vi.useRealTimers();
+		document.body.innerHTML = '';
+		window.history.replaceState( null, '', '/' );
+	} );
+
+	it( 'is asked of the page at its own address, its notice left out', async () => {
+		window.history.replaceState(
+			null,
+			'',
+			'/wp-admin/admin.php?page=cbuild-import&notice=started'
+		);
+		const asked: string[] = [];
+		follow(
+			document,
+			async ( url ) => {
+				asked.push( url );
+				return running( 1, 300 );
+			},
+			vi.fn()
+		);
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect( asked ).toEqual( [
+			'http://localhost:3000/wp-admin/admin.php?page=cbuild-import',
+		] );
+	} );
+
+	it( 'changes nothing once stopped while it was asked', async () => {
+		let answer: ( html: string ) => void = () => {};
+		const reload = vi.fn();
+		const stop = follow(
+			document,
+			() =>
+				new Promise< string >( ( done ) => {
+					answer = done;
+				} ),
+			reload
+		);
+		await vi.advanceTimersByTimeAsync( EVERY );
+		stop();
+		answer( running( 200, 300 ) );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect(
+			document
+				.getElementById( 'cbuild-progress' )
+				?.getAttribute( 'value' )
+		).toBe( '0' );
+		answer( '<h2>The last import</h2>' );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( reload ).not.toHaveBeenCalled();
+	} );
+
+	it( 'has ended where the page has the bar without its sentence, or the sentence without its bar', async () => {
+		for ( const html of [
+			'<progress id="cbuild-progress" max="3" value="1"></progress>',
+			'<p id="cbuild-progress-said">1 of 3 rows done.</p>',
+		] ) {
+			const reload = vi.fn();
+			const ask = vi.fn( async () => html );
+			follow( document, ask, reload );
+			await vi.advanceTimersByTimeAsync( EVERY * 2 );
+			expect( reload ).toHaveBeenCalledOnce();
+			expect( ask ).toHaveBeenCalledOnce();
+		}
+	} );
+
+	it( 'reads a bar with no limit or value as one to do and none done', async () => {
+		follow(
+			document,
+			async () =>
+				'<progress id="cbuild-progress"></progress><p id="cbuild-progress-said">Starting.</p>',
+			vi.fn()
+		);
+		await vi.advanceTimersByTimeAsync( EVERY );
+		const bar = document.getElementById( 'cbuild-progress' );
+		expect( bar?.getAttribute( 'max' ) ).toBe( '1' );
+		expect( bar?.getAttribute( 'value' ) ).toBe( '0' );
+	} );
+
+	it( 'keeps its sentence where the server says the same', async () => {
+		const said = document.getElementById( 'cbuild-progress-said' )!;
+		const words = said.firstChild;
+		follow( document, async () => running( 0, 300 ), vi.fn() );
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect( said.firstChild ).toBe( words );
+	} );
+
+	it( 'still says the sentence where the bar has gone from the page, and the bar where the sentence has', async () => {
+		follow( document, async () => running( 7, 300 ), vi.fn() );
+		document.getElementById( 'cbuild-progress' )!.remove();
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect(
+			document.getElementById( 'cbuild-progress-said' )?.textContent
+		).toBe( '7 of 300 rows done.' );
+		document.body.innerHTML = running( 0, 300 );
+		follow( document, async () => running( 8, 300 ), vi.fn() );
+		document.getElementById( 'cbuild-progress-said' )!.remove();
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect(
+			document
+				.getElementById( 'cbuild-progress' )
+				?.getAttribute( 'value' )
+		).toBe( '8' );
+	} );
+
+	it( "asks with the browser's own fetch, the shop's cookies sent, and loads the page again itself", async () => {
+		const fetch = vi.fn( async () => ( {
+			text: async () => running( 30, 300 ),
+		} ) );
+		const reload = vi.fn();
+		vi.stubGlobal( 'fetch', fetch );
+		vi.stubGlobal( 'location', { href: 'http://localhost:3000/', reload } );
+		follow( document );
+		await vi.advanceTimersByTimeAsync( EVERY );
+		vi.unstubAllGlobals();
+		expect( fetch ).toHaveBeenCalledWith( 'http://localhost:3000/', {
+			credentials: 'same-origin',
+		} );
+		expect(
+			document
+				.getElementById( 'cbuild-progress' )
+				?.getAttribute( 'value' )
+		).toBe( '30' );
+		expect( reload ).not.toHaveBeenCalled();
+		fetch.mockResolvedValue( {
+			text: async () => '<h2>The last import</h2>',
+		} );
+		vi.stubGlobal( 'fetch', fetch );
+		vi.stubGlobal( 'location', { href: 'http://localhost:3000/', reload } );
+		await vi.advanceTimersByTimeAsync( EVERY );
+		vi.unstubAllGlobals();
+		expect( reload ).toHaveBeenCalledOnce();
 	} );
 } );

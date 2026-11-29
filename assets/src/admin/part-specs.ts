@@ -122,23 +122,20 @@ export function opens( win: Window ): void {
 }
 
 /**
- * Waits for the kit, where there is one to wait for, and then for two frames, as React draws DataForm after the
+ * Waits for the kit, and then for two frames, as React draws DataForm after the
  * mount: what is shown is then the kit's.
  *
  * @param win  The window.
- * @param load What loads the kit, or nothing.
+ * @param load What loads the kit.
  */
 function drawn(
 	win: Window | null,
-	load: ( () => Promise< boolean > ) | undefined
+	load: () => Promise< boolean >
 ): Promise< boolean > {
-	if ( ! load ) {
-		return Promise.resolve( false );
-	}
 	return load().then(
 		( loaded ) =>
 			new Promise< boolean >( ( done ) => {
-				const frame = win?.requestAnimationFrame?.bind( win );
+				const frame = win?.requestAnimationFrame.bind( win );
 				if ( ! loaded || ! frame ) {
 					done( loaded );
 					return;
