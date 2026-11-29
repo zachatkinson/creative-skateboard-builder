@@ -59,7 +59,11 @@ function actionsOf(
 	const link = table.columns.find(
 		( column ) => column.id === opens?.column
 	)?.link;
-	if ( undefined !== opens && undefined !== link ) {
+	if (
+		undefined !== link &&
+		// Stryker disable next-line ConditionalExpression: a link is found only by the column the table opens, so there is one only where it opens one.
+		undefined !== opens
+	) {
 		actions.push( {
 			id: 'open',
 			label: opens.label,

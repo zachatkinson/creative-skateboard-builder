@@ -413,6 +413,16 @@ describe( 'a list in the form', () => {
 		] );
 	} );
 
+	it( 'posts the rows as the kit mounts without a change, so a page loaded is not a page changed', () => {
+		let changes = 0;
+		const count = () => changes++;
+		document.addEventListener( 'change', count );
+		listed();
+		document.removeEventListener( 'change', count );
+		expect( changes ).toBe( 0 );
+		expect( posted() ).toEqual( [ [ 'cbuild[guide][0][size]', '8' ] ] );
+	} );
+
 	it( 'refuses a list with no control to draw it, where none was given', () => {
 		kit().querySelector( 'script' )!.textContent = JSON.stringify( {
 			...description,
@@ -434,5 +444,54 @@ describe( 'counting the refusals to show', () => {
 				c: refused,
 			} )
 		).toBe( 3 );
+	} );
+} );
+
+describe( 'a mount without its parts, and edits it does not know', () => {
+	it( 'names no form where the mount names none, as it says it cannot read its description', () => {
+		document.body.innerHTML =
+			'<div class="cbuild-form"><script type="application/json" class="cbuild-form__description">{</script></div>';
+		expect( () => mounted( kit() ) ).toThrow(
+			/^The form  has no description the script can read\.$/
+		);
+	} );
+
+	it( 'refuses a form with no server controls to write to', () => {
+		server().remove();
+		expect( () => mounted( kit() ) ).toThrow(
+			/^The form cbuild-settings has no server controls to write to\.$/
+		);
+		expect( drawn ).toHaveLength( 0 );
+	} );
+
+	it( 'keeps an edit of something that is not a field as DataForm gave it, and writes nothing for it', () => {
+		mounted( kit() );
+		const before = server().innerHTML;
+		last().onChange( { extra: undefined } as never );
+		expect( last().data ).toHaveProperty( 'extra', undefined );
+		last().onChange( { other: 'x' } as never );
+		expect( last().data ).toMatchObject( { other: 'x', lead_days: 3 } );
+		expect( server().innerHTML ).toBe( before );
+	} );
+
+	it( "takes the summary's handling away when it gives the page back", () => {
+		kit().insertAdjacentHTML(
+			'afterbegin',
+			'<div class="cbuild-form__summary" tabindex="-1"><a href="#x" data-cbuild-field="lead_days">Assembly time</a></div>'
+		);
+		const boxed: Draw = ( where ) => {
+			// Wrapped, so the control is found in the box even once it has left the page.
+			where.innerHTML = '<label>Assembly time <input></label>';
+			return { update: () => {}, unmount: () => {} };
+		};
+		const unmount = mount( kit(), boxed );
+		const link = kit().querySelector( 'a' )!;
+		const click = () =>
+			link.dispatchEvent(
+				new MouseEvent( 'click', { bubbles: true, cancelable: true } )
+			);
+		expect( click() ).toBe( false );
+		unmount();
+		expect( click() ).toBe( true );
 	} );
 } );

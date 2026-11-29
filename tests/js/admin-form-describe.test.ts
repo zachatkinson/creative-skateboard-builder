@@ -7,9 +7,12 @@ import {
 	dataOf,
 	fieldsOf,
 	formOf,
+	rowsOf,
+	typed,
 	validityOf,
 	type Description,
 	type FieldDescription,
+	type ListDescription,
 } from '../../assets/src/admin/form/describe';
 
 const description: Description = {
@@ -116,15 +119,15 @@ describe( 'the data', () => {
 	} );
 
 	it( 'keeps an integer that is no number as it was typed, so the server can name it', () => {
-		const typed: Description = {
+		const given: Description = {
 			...description,
 			fields: [ { ...at( 0 ), value: 'three' } ],
 			cards: [],
 			errors: {},
 		};
-		expect( dataOf( typed ).lead_days ).toBe( 'three' );
+		expect( dataOf( given ).lead_days ).toBe( 'three' );
 		const blank: Description = {
-			...typed,
+			...given,
 			fields: [ { ...at( 0 ), value: '' } ],
 		};
 		expect( dataOf( blank ).lead_days ).toBe( '' );
@@ -288,5 +291,130 @@ describe( 'the validity', () => {
 		expect(
 			validityOf( description, new Set( [ 'lead_days' ] ) )
 		).toBeUndefined();
+	} );
+} );
+
+describe( 'what each field gives DataForm, and nothing more', () => {
+	const keys = ( id: string, fields = fieldsOf( description ) ) =>
+		Object.keys( fields.find( ( made ) => made.id === id )! ).sort();
+
+	it( 'gives a field only the parts its description has', () => {
+		expect( keys( 'lead_days' ) ).toEqual( [
+			'Edit',
+			'description',
+			'id',
+			'isValid',
+			'label',
+			'type',
+		] );
+		expect( keys( 'unit' ) ).toEqual( [
+			'Edit',
+			'elements',
+			'id',
+			'label',
+			'type',
+		] );
+		expect( keys( 'assembly' ) ).toEqual( [
+			'Edit',
+			'id',
+			'label',
+			'type',
+		] );
+		expect( keys( 'note' ) ).toEqual( [
+			'id',
+			'isVisible',
+			'label',
+			'type',
+		] );
+		expect( keys( 'width' ) ).toEqual( [
+			'description',
+			'id',
+			'isDisabled',
+			'isValid',
+			'label',
+			'type',
+		] );
+	} );
+
+	it( "keeps only the limits a number's rules name", () => {
+		const [ field ] = fieldsOf( {
+			...description,
+			fields: [ { ...at( 0 ), rules: { required: true } } ],
+			cards: [],
+			errors: {},
+		} );
+		expect( Object.keys( field!.isValid! ) ).toEqual( [ 'required' ] );
+		const [ max ] = fieldsOf( {
+			...description,
+			fields: [ { ...at( 0 ), rules: { max: 9 } } ],
+			cards: [],
+			errors: {},
+		} );
+		expect( max!.isValid ).toStrictEqual( { max: 9 } );
+		const [ none ] = fieldsOf( {
+			...description,
+			fields: [ { ...at( 0 ), rules: {} } ],
+			cards: [],
+			errors: {},
+		} );
+		expect( none ).not.toHaveProperty( 'isValid' );
+	} );
+
+	const list: ListDescription = {
+		id: 'guide',
+		name: 'cbuild[guide]',
+		label: 'Width guide',
+		type: 'rows',
+		value: '',
+		columns: [
+			{
+				id: 'size',
+				name: '[size]',
+				label: 'Size',
+				type: 'text',
+				value: '',
+			},
+			{ id: 'on', name: '[on]', label: 'On', type: 'boolean', value: '' },
+		],
+		rows: [ { on: '1' } ],
+		max: 3,
+		ordered: false,
+		words: { add: 'Add', edit: 'Edit', empty: 'None.', full: 'Full.' },
+	};
+	const listed = ( one: ListDescription ) =>
+		fieldsOf(
+			{ ...description, fields: [ one ], kit: {} as never },
+			() => () => null
+		);
+
+	it( 'gives a list its label and control, its help and its condition only where it has them', () => {
+		expect( keys( 'guide', listed( list ) ) ).toEqual( [
+			'Edit',
+			'id',
+			'label',
+		] );
+		const [ helped ] = listed( { ...list, description: 'Shoe sizes.' } );
+		expect( helped!.description ).toBe( 'Shoe sizes.' );
+	} );
+
+	it( 'refuses a list with nothing to draw it, or no words to draw it with', () => {
+		expect( () =>
+			fieldsOf( { ...description, fields: [ list ] }, () => () => null )
+		).toThrow(
+			'The form cbuild-settings has the list guide, and nothing to draw it with.'
+		);
+	} );
+
+	it( "reads a row's column it lacks as empty", () => {
+		expect( rowsOf( list ) ).toEqual( [ { size: '', on: true } ] );
+	} );
+
+	it( 'reads a box as ticked by anything but nothing and 0, and a number of spaces as typed', () => {
+		const box = at( 2 );
+		expect(
+			[ '', '0', '1', 'yes' ].map( ( raw ) => typed( box, raw ) )
+		).toEqual( [ false, false, true, true ] );
+		expect( typed( at( 0 ), '  ' ) ).toBe( '  ' );
+		expect( typed( at( 0 ), ' 4 ' ) ).toBe( 4 );
 	} );
 } );

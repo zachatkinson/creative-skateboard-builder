@@ -147,7 +147,10 @@ const SPECIAL = /[.*+?^${}()|[\]\\]/g;
  * @param value     The column's value.
  * @param separator The decimal separator it is typed with.
  */
-export function measured( value: Value, separator: string ): number | null {
+export function measured(
+	value: Value | undefined,
+	separator: string
+): number | null {
 	if ( 'string' !== typeof value ) {
 		return null;
 	}
@@ -155,6 +158,7 @@ export function measured( value: Value, separator: string ): number | null {
 	const sep = separator.replace( SPECIAL, '\\$&' );
 	const decimal = new RegExp( `^(\\d+)(?:${ sep }(\\d+))?$` ).exec( text );
 	if ( null !== decimal ) {
+		// Stryker disable next-line StringLiteral: a number with nothing after its point, such as 8., reads as 8.0 does.
 		return Number( `${ decimal[ 1 ] }.${ decimal[ 2 ] ?? '0' }` );
 	}
 	const fraction = /^(?:(\d+)[ -])?(\d+)\/(\d+)$/.exec( text );
@@ -174,9 +178,14 @@ export function measured( value: Value, separator: string ): number | null {
  * @param range The range.
  */
 export function reversed( row: Row, range: RangeDescription ): boolean {
-	const from = measured( row[ range.from ] ?? '', range.separator );
-	const to = measured( row[ range.to ] ?? '', range.separator );
-	return null !== from && null !== to && from > to;
+	const from = measured( row[ range.from ], range.separator );
+	const to = measured( row[ range.to ], range.separator );
+	return (
+		null !== to &&
+		// Stryker disable next-line ConditionalExpression: measured() reads no number under 0, so an end it cannot read, taken as 0, is never over the other.
+		null !== from &&
+		from > to
+	);
 }
 
 /**
@@ -209,12 +218,11 @@ export function laidOut( list: ListDescription ): {
 	table: string[];
 	modal: Array< string | FormField >;
 } {
-	const carried = list.carried ?? [];
 	const { range } = list;
 	const table: string[] = [];
 	const modal: Array< string | FormField > = [];
 	for ( const { id } of list.columns ) {
-		if ( carried.includes( id ) || id === range?.to ) {
+		if ( true === list.carried?.includes( id ) || id === range?.to ) {
 			continue;
 		}
 		if ( id !== range?.from ) {
@@ -274,7 +282,6 @@ export function post(
 			control.dataset[ OFF ] = '';
 		}
 	}
-	const carried = list.carried ?? [];
 	const inputs = rows.flatMap( ( row, at ) =>
 		list.columns.flatMap( ( column ) => {
 			const value = row[ column.id ];
@@ -283,7 +290,7 @@ export function post(
 			}
 			// A carried column posts only what it holds, so a long list sends no more inputs than it must (D-640).
 			if (
-				carried.includes( column.id ) &&
+				true === list.carried?.includes( column.id ) &&
 				'' === String( value ?? '' )
 			) {
 				return [];

@@ -143,3 +143,44 @@ describe( 'taking over the form', () => {
 		expect( form.noValidate ).toBe( true );
 	} );
 } );
+
+describe( 'writing a value, to the letter', () => {
+	it( 'says a change of a box only when it changes', () => {
+		write( server(), 'cbuild[assembly]', true );
+		write( server(), 'cbuild[assembly]', true );
+		expect( changes ).toEqual( [ 'cbuild[assembly]' ] );
+	} );
+
+	it( 'says a change of a radio, and ticks only the one of the value', () => {
+		const deck = control< HTMLInputElement >( '[value=deck]' );
+		const wheel = control< HTMLInputElement >( '[value=wheel]' );
+		write( server(), 'kind', 'wheel' );
+		expect( changes ).toEqual( [ 'kind' ] );
+		write( server(), 'kind', 'deck' );
+		expect( [ deck.checked, wheel.checked ] ).toEqual( [ true, false ] );
+		expect( changes ).toEqual( [ 'kind', 'kind' ] );
+	} );
+
+	it( 'leaves an element that is no form control alone, whatever its type says', () => {
+		server().insertAdjacentHTML(
+			'beforeend',
+			'<object name="plain" type="checkbox"></object><object name="text" type="text"></object>'
+		);
+		write( server(), 'plain', true );
+		write( server(), 'text', 'x' );
+		expect( changes ).toEqual( [] );
+		expect(
+			( control( '[name=plain]' ) as unknown as { checked?: unknown } )
+				.checked
+		).toBeUndefined();
+	} );
+} );
+
+describe( 'taking over the form again', () => {
+	it( 'reads the checks afresh once the last kit has given the form back', () => {
+		takeOver( form )();
+		form.noValidate = true;
+		takeOver( form )();
+		expect( form.noValidate ).toBe( true );
+	} );
+} );

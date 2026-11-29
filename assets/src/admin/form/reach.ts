@@ -18,7 +18,8 @@ function shut( app: HTMLElement, label: string ): HTMLElement | null {
 		Array.from(
 			app.querySelectorAll< HTMLElement >( '[aria-expanded="false"]' )
 		).find( ( toggle ) =>
-			toggle.textContent?.trim().startsWith( label )
+			// An element's textContent is never null, only a document's or a doctype's is.
+			( toggle.textContent as string ).trim().startsWith( label )
 		) ?? null
 	);
 }
@@ -59,7 +60,10 @@ export function reach(
 				for (
 					let group = found.closest( 'details' );
 					group;
-					group = group.parentElement?.closest( 'details' ) ?? null
+					// A group inside the box has a parent.
+					group = ( group.parentElement as HTMLElement ).closest(
+						'details'
+					)
 				) {
 					group.open = true;
 				}

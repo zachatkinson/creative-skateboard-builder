@@ -55,20 +55,25 @@ export function drawnEdit(
 	changed: () => void
 ): DrawnEdit {
 	return ( field ) => {
-		const drawn = field.drawn ?? '';
+		// A field shown as drawn always names what the server drew (Field::drawn()).
+		const drawn = field.drawn as string;
 		return function Drawn() {
-			useEffect( () => {
-				const element = server.querySelector< HTMLElement >(
-					`#${ CSS.escape( drawn ) }`
-				);
-				const box = server.ownerDocument.getElementById(
-					boxOf( drawn )
-				);
-				if ( null === element || null === box ) {
-					return undefined;
-				}
-				return adopt( element, box, changed );
-			}, [] );
+			useEffect(
+				() => {
+					const element = server.querySelector< HTMLElement >(
+						`#${ CSS.escape( drawn ) }`
+					);
+					const box = server.ownerDocument.getElementById(
+						boxOf( drawn )
+					);
+					if ( null === element || null === box ) {
+						return undefined;
+					}
+					return adopt( element, box, changed );
+				},
+				// Stryker disable next-line ArrayDeclaration: any list that never changes runs the effect once, as none does.
+				[]
+			);
 			return createElement( 'div', {
 				id: boxOf( drawn ),
 				className: 'cbuild-form__drawn',

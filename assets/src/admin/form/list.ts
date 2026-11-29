@@ -89,6 +89,7 @@ export const listEdit: ListEdit = ( list, words ) => {
 	const columns = fieldsOf( {
 		id: list.id,
 		fields: list.columns,
+		// Stryker disable next-line ArrayDeclaration: fieldsOf() reads a form's fields alone, never its cards.
 		cards: [],
 		errors: {},
 	} ).map( ( field ) => ( {
@@ -231,16 +232,19 @@ export const listEdit: ListEdit = ( list, words ) => {
 					},
 				];
 
-		const done = ( event: FormEvent< HTMLFormElement > ) => {
+		// Given the row the modal holds, so it is there only while the modal is.
+		const done = (
+			event: FormEvent< HTMLFormElement >,
+			held: { at: number | null; row: Row }
+		) => {
 			event.preventDefault();
-			if ( null === editing ) {
-				return;
-			}
-			const row = shown( editing.row, list.columns );
+			const row = shown( held.row, list.columns );
+			const { distinct } = list;
 			if (
-				clashes( rows, row, editing.at, list.distinct?.columns ?? [] )
+				undefined !== distinct &&
+				clashes( rows, row, held.at, distinct.columns )
 			) {
-				setClash( list.distinct?.message ?? null );
+				setClash( distinct.message );
 				return;
 			}
 			if ( undefined !== range && reversed( row, range ) ) {
@@ -248,13 +252,13 @@ export const listEdit: ListEdit = ( list, words ) => {
 				return;
 			}
 			setClash( null );
-			if ( null === editing.at ) {
+			if ( null === held.at ) {
 				change(
 					added( rows, row, list.max ),
 					added( keys, key(), list.max )
 				);
 			} else {
-				change( replaced( rows, editing.at, row ), keys );
+				change( replaced( rows, held.at, row ), keys );
 			}
 			setEditing( null );
 		};
@@ -360,7 +364,8 @@ export const listEdit: ListEdit = ( list, words ) => {
 						'form',
 						{
 							className: 'cbuild-form__list-modal',
-							onSubmit: done,
+							onSubmit: ( event: FormEvent< HTMLFormElement > ) =>
+								done( event, editing ),
 						},
 						createElement( DataForm< Row >, {
 							data: editing.row,

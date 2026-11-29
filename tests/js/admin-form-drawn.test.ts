@@ -91,7 +91,46 @@ describe( 'a part the server drew', () => {
 			)
 		).toEqual( [ 'before', 'slots', 'after' ] );
 		input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
 		expect( changes, 'no more once it is back' ).toBe( 2 );
+	} );
+
+	it( 'leaves a mark of its own where it stood while it is away', () => {
+		document.body.innerHTML =
+			'<div id="server"><div id="slots"></div></div><div id="box"></div>';
+		const back = adopt(
+			document.getElementById( 'slots' )!,
+			document.getElementById( 'box' )!,
+			() => {}
+		);
+		const mark = document.getElementById( 'server' )!.firstChild!;
+		expect( mark.nodeType ).toBe( Node.COMMENT_NODE );
+		expect( ( mark as Comment ).data ).toBe( 'cbuild-drawn' );
+		back();
+		expect( document.getElementById( 'server' )!.childNodes ).toHaveLength(
+			1
+		);
+	} );
+
+	it( 'is left where it stands while its box, or the part itself, is not on the page', () => {
+		for ( const html of [
+			'<div id="server"><div id="cbuild-kit-slots"></div></div>',
+			`<div id="server"></div><div id="${ boxOf(
+				'cbuild-kit-slots'
+			) }"></div>`,
+		] ) {
+			document.body.innerHTML = html;
+			const server = document.getElementById( 'server' )!;
+			const [ field ] = fieldsOf(
+				{ ...description, fields: description.fields.slice( 0, 1 ) },
+				undefined,
+				drawnEdit( server, () => {} )
+			);
+			const drawn = run( field!.Edit as () => unknown, {} );
+			expect( () => drawn.render() ).not.toThrow();
+			expect( document.body.innerHTML ).toBe( html );
+			drawn.unmount();
+		}
 	} );
 
 	it( 'is drawn by its own control in DataForm, which moves it in as it mounts and back as it unmounts', () => {
@@ -107,6 +146,7 @@ describe( 'a part the server drew', () => {
 		);
 		const drawn = run( field!.Edit as () => unknown, {} );
 		expect( drawn.render() ).toMatchObject( {
+			type: 'div',
 			props: {
 				id: 'cbuild-kit-slots-card',
 				className: 'cbuild-form__drawn',

@@ -1,7 +1,7 @@
 /**
  * Doubles of the WordPress packages the Builder block's editor uses (`@wordpress/blocks`, `element`, `block-editor`,
  * `components`, `url` and `i18n`): the page loads WordPress's own, never bundled. Elements are plain objects, and
- * `mount()` runs a function component with just enough of the hooks for the block's `Edit`.
+ * `mount()` runs a function component with just enough of the hooks for the block's `Edit` and the admin kit's list.
  */
 
 export interface Element {
@@ -25,6 +25,37 @@ export const InspectorControls = 'InspectorControls';
 export const PanelBody = 'PanelBody';
 export const ComboboxControl = 'ComboboxControl';
 export const Placeholder = 'Placeholder';
+// The admin kit's list and table (assets/src/admin/form/list.ts, table-view.ts) draw these.
+export const Button = 'Button';
+export const Modal = 'Modal';
+export const Snackbar = 'Snackbar';
+
+/** A root as `createRoot()` makes it: what it was drawn with, each time, and whether it was taken away. */
+export interface Root {
+	where: unknown;
+	rendered: unknown[];
+	unmounted: boolean;
+	render: ( element: unknown ) => void;
+	unmount: () => void;
+}
+
+export const roots: Root[] = [];
+
+export function createRoot( where: unknown ): Root {
+	const root: Root = {
+		where,
+		rendered: [],
+		unmounted: false,
+		render: ( element ) => {
+			root.rendered.push( element );
+		},
+		unmount: () => {
+			root.unmounted = true;
+		},
+	};
+	roots.push( root );
+	return root;
+}
 
 export function createElement(
 	type: unknown,
@@ -67,10 +98,14 @@ let slots: unknown[] = [];
 let at = 0;
 let waiting: Array< () => void > = [];
 
-export function useState< T >( initial: T ): [ T, ( next: T ) => void ] {
+export function useState< T >(
+	initial: T | ( () => T )
+): [ T, ( next: T ) => void ] {
 	const i = at++;
 	if ( ! ( i in slots ) ) {
-		slots[ i ] = initial;
+		// A function is React's lazy start: called once, for the value.
+		slots[ i ] =
+			'function' === typeof initial ? ( initial as () => T )() : initial;
 	}
 	return [
 		slots[ i ] as T,
@@ -78,6 +113,14 @@ export function useState< T >( initial: T ): [ T, ( next: T ) => void ] {
 			slots[ i ] = next;
 		},
 	];
+}
+
+export function useRef< T >( initial: T ): { current: T } {
+	const i = at++;
+	if ( ! ( i in slots ) ) {
+		slots[ i ] = { current: initial };
+	}
+	return slots[ i ] as { current: T };
 }
 
 export function useEffect(

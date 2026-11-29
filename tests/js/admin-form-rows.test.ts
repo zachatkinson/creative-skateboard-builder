@@ -443,3 +443,143 @@ describe( 'a range of two columns, and columns carried (D-640)', () => {
 		] );
 	} );
 } );
+
+describe( 'what a list posts, to the letter', () => {
+	let server: HTMLElement;
+	beforeEach( () => {
+		document.body.innerHTML =
+			'<form><div id="server"><input name="cbuild[guide][0][size]" value="8"><input name="cbuild[guide][1][size]" value="" disabled></div></form>';
+		server = document.getElementById( 'server' )!;
+	} );
+	afterEach( () => {
+		document.body.innerHTML = '';
+	} );
+
+	it( "marks the server's controls it turned off and the hidden inputs it posts, and takes the last post's away", () => {
+		post( server, list, [ { size: '10', from: 9, kept: false } ] );
+		post( server, list, [ { size: '12', from: 9, kept: false } ] );
+		const inputs = Array.from(
+			server.querySelectorAll< HTMLInputElement >( 'input' )
+		);
+		expect(
+			inputs.map( ( input ) => [
+				input.name,
+				input.type,
+				input.value,
+				input.disabled,
+				input.getAttribute( 'data-cbuild-off' ),
+				input.getAttribute( 'data-cbuild-posted' ),
+			] )
+		).toEqual( [
+			[ 'cbuild[guide][0][size]', 'text', '8', true, '', null ],
+			[ 'cbuild[guide][1][size]', 'text', '', true, null, null ],
+			[ 'cbuild[guide][0][size]', 'hidden', '12', false, null, '' ],
+			[
+				'cbuild[guide][0][widths][from]',
+				'hidden',
+				'9',
+				false,
+				null,
+				'',
+			],
+		] );
+		expect( server.textContent ).toBe( '' );
+	} );
+
+	it( 'gives back only the controls it turned off, leaving one the server drew turned off as it was', () => {
+		post( server, list, [ { size: '10', from: 9, kept: true } ] );
+		release( server, list );
+		const inputs = Array.from(
+			server.querySelectorAll< HTMLInputElement >( 'input' )
+		);
+		expect(
+			inputs.map( ( input ) => [
+				input.disabled,
+				input.hasAttribute( 'data-cbuild-off' ),
+			] )
+		).toEqual( [
+			[ false, false ],
+			[ true, false ],
+		] );
+	} );
+
+	it( 'posts a column a row lacks as empty', () => {
+		post( server, list, [ { from: 9 } ], false );
+		expect(
+			Array.from(
+				server.querySelectorAll< HTMLInputElement >( '[type=hidden]' ),
+				( input ) => [ input.name, input.value ]
+			)
+		).toEqual( [
+			[ 'cbuild[guide][0][size]', '' ],
+			[ 'cbuild[guide][0][widths][from]', '9' ],
+		] );
+	} );
+
+	it( 'says a change from the last input it posted, where the server drew no control for the list', () => {
+		const bare = document.createElement( 'div' );
+		document.body.append( bare );
+		const from: Array< EventTarget | null > = [];
+		bare.addEventListener( 'change', ( event ) =>
+			from.push( event.target )
+		);
+		post( bare, list, [ { size: '10', from: 9, kept: false } ] );
+		expect( from ).toEqual( [ bare.lastElementChild ] );
+		post( bare, list, [] );
+		expect( from[ 1 ] ).toBe( bare );
+	} );
+} );
+
+describe( 'a range and a carried column, to the letter', () => {
+	const range = {
+		id: 'deck_range',
+		label: 'Deck range',
+		from: 'deck_min',
+		to: 'deck_max',
+		message: 'No.',
+		words: { both: '%1$s to %2$s', from: 'From %s', to: 'Up to %s' },
+		separator: '.',
+	};
+
+	it( 'reads a fraction or mixed number whole, of any number of digits, and nothing around it', () => {
+		expect( measured( '10 1/4', '.' ) ).toBe( 10.25 );
+		expect( measured( '15/16', '.' ) ).toBe( 0.9375 );
+		expect( measured( '1/16', '.' ) ).toBe( 0.0625 );
+		expect( measured( 'x7/8', '.' ) ).toBeNull();
+		expect( measured( '7/8x', '.' ) ).toBeNull();
+		expect( measured( undefined, '.' ) ).toBeNull();
+	} );
+
+	it( 'is not reversed where its second end is not read', () => {
+		expect( reversed( { deck_min: '9', deck_max: 'wide' }, range ) ).toBe(
+			false
+		);
+		expect( reversed( { deck_min: '9' }, range ) ).toBe( false );
+	} );
+
+	it( 'says nothing of ends a row lacks, and reads each end without its spaces', () => {
+		expect( spanned( {}, range ) ).toBe( '' );
+		expect( spanned( { deck_max: '9' }, range ) ).toBe( 'Up to 9' );
+		expect( spanned( { deck_min: '8' }, range ) ).toBe( 'From 8' );
+		expect( spanned( { deck_min: '8', deck_max: ' 9 ' }, range ) ).toBe(
+			'8 to 9'
+		);
+	} );
+
+	it( 'posts no carried column a row lacks', () => {
+		document.body.innerHTML = '<div id="server"></div>';
+		const server = document.getElementById( 'server' )!;
+		post(
+			server,
+			{
+				...list,
+				columns: [ list.columns[ 0 ]! ],
+				carried: [ 'size' ],
+			},
+			[ {} ],
+			false
+		);
+		expect( server.childNodes ).toHaveLength( 0 );
+		document.body.innerHTML = '';
+	} );
+} );

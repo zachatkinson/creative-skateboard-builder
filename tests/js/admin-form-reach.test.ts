@@ -4,7 +4,7 @@
  * same field while the kit is mounted, opening the card or the group it is in (D-620). DataForm is stood in for by
  * markup drawn as it draws its own.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reach } from '../../assets/src/admin/form/reach';
 
 const description = {
@@ -122,6 +122,63 @@ describe( 'reaching a field an address names', () => {
 			);
 		expect(
 			await reach( named( 'cbuild-spec-deck-width' ), 2 )
+		).toBeNull();
+	} );
+
+	it( 'moves focus without scrolling, the page staying where the link left it', async () => {
+		const focus = vi.spyOn( named( 'dataform-1' ), 'focus' );
+		await reach( named( 'cbuild-spec-deck-width' ) );
+		expect( focus ).toHaveBeenCalledWith( { preventScroll: true } );
+	} );
+
+	it( 'opens every group the field is folded into, one inside another', async () => {
+		const outer = document.createElement( 'details' );
+		const inner = document.querySelector( 'details' )!;
+		inner.replaceWith( outer );
+		outer.append( inner );
+		await reach( named( 'cbuild-spec-not-offered' ) );
+		expect( [ outer.open, inner.open ] ).toEqual( [ true, true ] );
+	} );
+
+	it( "opens a card by its toggle's words, read without the space around them", async () => {
+		const wheels = document.querySelector( '.wheels button' )!;
+		wheels.textContent = '\n\t Wheels (2 fields) ';
+		expect(
+			( await reach( named( 'cbuild-spec-wheel-diameter' ) ) )?.id
+		).toBe( 'dataform-2' );
+	} );
+
+	it( 'waits, frame by frame, for a field in a card already open, and gives up once its frames run out', async () => {
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( callback: FrameRequestCallback ) => frames.push( callback )
+		);
+		const wheels = document.querySelector( '.wheels button' )!;
+		wheels.setAttribute( 'aria-expanded', 'true' );
+		let found: HTMLElement | null | undefined;
+		void reach( named( 'cbuild-spec-wheel-diameter' ), 2 ).then(
+			( one ) => {
+				found = one;
+			}
+		);
+		for ( let one = 0; one < 2; one++ ) {
+			expect( frames ).toHaveLength( 1 );
+			frames.splice( 0 ).forEach( ( callback ) => callback( 0 ) );
+		}
+		expect( frames ).toHaveLength( 0 );
+		await Promise.resolve();
+		expect( found ).toBeNull();
+		vi.unstubAllGlobals();
+	} );
+
+	it( 'waits for a field in no card, and gives up', async () => {
+		const loose = { ...description, cards: [] };
+		document.querySelector( 'script' )!.textContent =
+			JSON.stringify( loose );
+		document.querySelector( '.wheels' )!.remove();
+		expect(
+			await reach( named( 'cbuild-spec-wheel-diameter' ), 1 )
 		).toBeNull();
 	} );
 } );

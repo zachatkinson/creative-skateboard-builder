@@ -7,11 +7,15 @@ import { filterSortAndPaginate, type View } from '@wordpress/dataviews';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	counted,
+	describeTable,
 	fieldsOfTable,
 	mountTable,
 	send,
+	shownAs,
 	takes,
 	viewOf,
+	written,
+	type Record_,
 	type TableDescription,
 	type TableDraw,
 } from '../../assets/src/admin/form/table';
@@ -258,5 +262,164 @@ describe( 'the mount of a table', () => {
 		expect(
 			kit.querySelector< HTMLElement >( '.cbuild-table__server' )?.hidden
 		).toBe( false );
+	} );
+} );
+
+describe( 'a column and its values', () => {
+	const kind = table.columns[ 1 ]!;
+
+	it( "shows a value by its choice's label, or as it is where it has no choice for it", () => {
+		expect( shownAs( kind, 'kept' ) ).toBe( 'Kept out on purpose' );
+		expect( shownAs( kind, 'out' ) ).toBe( 'Keeps a part out' );
+		expect( shownAs( kind, 'other' ) ).toBe( 'other' );
+		expect( shownAs( table.columns[ 0 ]!, 'kept' ) ).toBe( 'kept' );
+	} );
+
+	it( 'sorts and shows every column, none hidden, and reads a value a row lacks as nothing', () => {
+		const fields = fieldsOfTable( table );
+		expect(
+			fields.map( ( field ) => [
+				field.enableHiding,
+				field.enableSorting,
+			] )
+		).toEqual( [
+			[ false, true ],
+			[ false, true ],
+			[ false, true ],
+		] );
+		const bare = { id: '9' } as Record_;
+		const getValue = ( at: number ) =>
+			(
+				fields[ at ]!.getValue as ( args: { item: Record_ } ) => unknown
+			 )( {
+				item: bare,
+			} );
+		expect( getValue( 0 ) ).toBe( '' );
+		expect( getValue( 1 ) ).toBe( '' );
+		expect(
+			( fields[ 1 ]!.getValue as ( args: { item: Record_ } ) => unknown )(
+				{
+					item: table.rows[ 1 ]!,
+				}
+			)
+		).toBe( 'kept' );
+		expect(
+			( fields[ 0 ]!.getValue as ( args: { item: Record_ } ) => unknown )(
+				{
+					item: table.rows[ 0 ]!,
+				}
+			)
+		).toBe( 'Katie (DK-1)' );
+	} );
+
+	it( "sorts a column of whole numbers as numbers, and shows each as the page's language writes it", () => {
+		document.documentElement.lang = 'en-CA';
+		const numbers: TableDescription = {
+			...table,
+			columns: [
+				{ id: 'parts', label: 'Parts', search: false, type: 'integer' },
+			],
+		};
+		const [ field ] = fieldsOfTable( numbers );
+		expect( field ).toMatchObject( {
+			id: 'parts',
+			label: 'Parts',
+			type: 'integer',
+			enableHiding: false,
+			enableSorting: true,
+			enableGlobalSearch: false,
+			filterBy: false,
+		} );
+		const value = field!.getValue as ( args: { item: Record_ } ) => unknown;
+		expect( value( { item: { id: '1', parts: '1200' } } ) ).toBe( 1200 );
+		expect( value( { item: { id: '1' } as Record_ } ) ).toBe( 0 );
+		const render = field!.render as ( args: { item: Record_ } ) => unknown;
+		expect( render( { item: { id: '1', parts: '1200' } } ) ).toBe(
+			'1,200'
+		);
+		expect( render( { item: { id: '1' } as Record_ } ) ).toBe( '0' );
+		const drawn = () => 'drawn';
+		expect( fieldsOfTable( numbers, () => drawn )[ 0 ]!.render ).toBe(
+			drawn
+		);
+		document.documentElement.lang = '';
+	} );
+
+	it( "writes a number in the browser's own way where the page names no language", () => {
+		expect( written( 1200, '' ) ).toBe( ( 1200 ).toLocaleString() );
+		expect( written( 1200, 'en-CA' ) ).toBe( '1,200' );
+	} );
+
+	it( 'takes a row lacking the column where the action takes an empty value', () => {
+		expect(
+			takes( { ...picked, values: [ '' ] }, { id: '9' } as Record_ )
+		).toBe( true );
+	} );
+} );
+
+describe( 'a table without its parts', () => {
+	afterEach( () => {
+		document.body.innerHTML = '';
+	} );
+
+	it( 'names no table where the mount names none, as it says it cannot read its description', () => {
+		document.body.innerHTML =
+			'<div class="cbuild-table"><script type="application/json" class="cbuild-table__description">{</script></div>';
+		expect( () =>
+			describeTable(
+				document.querySelector< HTMLElement >( '.cbuild-table' )!
+			)
+		).toThrow( /^The table  has no description the script can read\.$/ );
+	} );
+
+	it( 'refuses a mount with no server table', () => {
+		document.body.innerHTML = `<div class="cbuild-table"><script type="application/json" class="cbuild-table__description">${ JSON.stringify(
+			table
+		) }</script></div>`;
+		const draw = vi.fn();
+		expect( () =>
+			mountTable(
+				document.querySelector< HTMLElement >( '.cbuild-table' )!,
+				draw
+			)
+		).toThrow( /^The table cbuild-findings has no server table\.$/ );
+		expect( draw ).not.toHaveBeenCalled();
+	} );
+
+	it( 'sends nothing where neither the button nor the table is in a form', () => {
+		document.body.innerHTML =
+			'<div class="cbuild-table"></div><button type="submit" id="cbuild-offer">Offer</button>';
+		expect(
+			send(
+				document.querySelector< HTMLElement >( '.cbuild-table' )!,
+				picked,
+				[ '1' ]
+			)
+		).toBe( false );
+		expect( document.querySelectorAll( 'input' ) ).toHaveLength( 0 );
+	} );
+
+	it( "unticks the server's own boxes for the rows, keeps them, and puts the ids it posts as hidden inputs beside them", () => {
+		document.body.innerHTML = `<form><div class="cbuild-table"><div class="cbuild-table__server"><input type="checkbox" name="cbuild_parts[]" value="2" checked></div></div><button type="submit" id="cbuild-offer">Offer</button></form>`;
+		const form = document.querySelector( 'form' )!;
+		vi.spyOn( form, 'requestSubmit' ).mockImplementation( () => {} );
+		const kit = document.querySelector< HTMLElement >( '.cbuild-table' )!;
+		send( kit, picked, [ '7' ] );
+		const inputs = Array.from(
+			kit.querySelectorAll< HTMLInputElement >(
+				'.cbuild-table__server > input'
+			)
+		);
+		expect(
+			inputs.map( ( input ) => [
+				input.type,
+				input.value,
+				input.checked,
+			] )
+		).toEqual( [
+			[ 'checkbox', '2', false ],
+			[ 'hidden', '7', false ],
+		] );
+		vi.restoreAllMocks();
 	} );
 } );

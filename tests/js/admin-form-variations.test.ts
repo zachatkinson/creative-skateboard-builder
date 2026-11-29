@@ -153,3 +153,12 @@ describe( "the drawing's start", () => {
 		expect( () => watchVariations()() ).not.toThrow();
 	} );
 } );
+
+describe( 'stopping the watch', () => {
+	it( 'gives each kit back once, though it is stopped twice', () => {
+		const stop = watch( panel, mountOne );
+		stop();
+		stop();
+		expect( given ).toEqual( [ 'a' ] );
+	} );
+} );

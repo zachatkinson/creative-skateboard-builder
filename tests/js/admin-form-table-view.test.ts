@@ -1,0 +1,463 @@
+/**
+ * The admin kit's drawing of a table of records (table-view.ts, D-630): what it gives DataViews, its link and its two
+ * actions, the region and footnote around it, and the root it draws into and gives back. It runs in the editor's double
+ * (tests/js/support/editor.ts), whose elements are plain objects and whose roots keep what they drew; the browser tests
+ * draw the real DataViews (admin-kit.spec.ts).
+ */
+import { DataViews, type View } from '@wordpress/dataviews';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type {
+	Record_,
+	TableDescription,
+} from '../../assets/src/admin/form/table';
+import { drawTable, mountTables } from '../../assets/src/admin/form/table-view';
+import { mount, roots, type Element } from './support/editor';
+
+const picked = {
+	name: 'cbuild_parts[]',
+	submit: 'cbuild-offer',
+	column: 'kind',
+	values: [ 'kept' ],
+	words: {
+		label: 'Offer in the builder again',
+		lead: 'The parts picked go back into the builder.',
+		count: 'Parts picked: %s',
+		confirm: 'Offer them again',
+		cancel: 'Cancel',
+	},
+};
+
+const rows: Record_[] = [
+	{ id: '1', part: 'Katie (DK-1)', link: '/a', kind: 'out', says: 'A' },
+	{ id: '2', part: 'Indy (TR-2)', link: '/b', kind: 'kept', says: 'B' },
+	{ id: '3', part: 'Spitfire', link: '', kind: 'out', says: 'C' },
+];
+
+const table: TableDescription = {
+	id: 'cbuild-findings',
+	label: 'What the check found',
+	columns: [
+		{ id: 'part', label: 'Part', search: true, link: 'link' },
+		{
+			id: 'kind',
+			label: 'Kind',
+			search: false,
+			elements: [
+				{ value: 'out', label: 'Keeps a part out' },
+				{ value: 'kept', label: 'Kept out on purpose' },
+			],
+		},
+		{ id: 'says', label: 'What to fix', search: false },
+	],
+	rows,
+	perPage: 2,
+	search: 'Search by name or SKU',
+	opens: { column: 'part', label: 'Open the part' },
+	picked,
+};
+
+/**
+ * The table without one of its optional parts.
+ *
+ * @param key The part.
+ */
+function without( key: 'search' | 'opens' | 'picked' ): TableDescription {
+	const copy = { ...table };
+	delete copy[ key ];
+	return copy;
+}
+
+type Action = {
+	id: string;
+	label: string;
+	isPrimary?: boolean;
+	modalHeader?: string;
+	supportsBulk?: boolean;
+	isEligible: ( item: Record_ ) => boolean;
+	callback?: ( items: Record_[] ) => void;
+	RenderModal?: ( props: {
+		items: Record_[];
+		closeModal: () => void;
+	} ) => Element;
+};
+
+type TableProps = {
+	table: TableDescription;
+	fields: Array< {
+		id: string;
+		render?: ( props: { item: Record_ } ) => unknown;
+	} >;
+	actions: Action[];
+	start: View;
+	onView: ( view: View ) => void;
+};
+
+type ViewsProps = {
+	view: View;
+	onChangeView: ( view: View ) => void;
+	fields: unknown;
+	data: Record_[];
+	getItemId: ( item: Record_ ) => string;
+	actions: Action[];
+	search: boolean;
+	searchLabel?: string;
+	paginationInfo: { totalItems: number; totalPages: number };
+	defaultLayouts: unknown;
+	empty?: Element;
+};
+
+/**
+ * What a table is drawn with: its root's first drawing, the Table element.
+ *
+ * @param description The table.
+ * @param kept        The user's kept view.
+ */
+function drawn(
+	description: TableDescription,
+	kept: Parameters< typeof drawTable >[ 2 ] = null
+) {
+	const where = document.createElement( 'div' );
+	document.body.append( where );
+	const undraw = drawTable( where, description, kept );
+	const root = roots[ roots.length - 1 ]!;
+	const element = root.rendered[ 0 ] as Element;
+	return {
+		where,
+		root,
+		undraw,
+		props: element.props as unknown as TableProps,
+		type: element.type as ( props: TableProps ) => Element,
+	};
+}
+
+/**
+ * The Table component run with its props, as React would.
+ *
+ * @param description The table.
+ */
+function table_( description: TableDescription ) {
+	const { props, type } = drawn( description );
+	const run = mount( type, props );
+	let tree = run.render();
+	const views = () =>
+		( tree.children[ 0 ] as Element ).props as unknown as ViewsProps;
+	return {
+		props,
+		get tree() {
+			return tree;
+		},
+		render: () => {
+			tree = run.render();
+			return tree;
+		},
+		views,
+	};
+}
+
+beforeEach( () => {
+	roots.splice( 0 );
+	document.body.innerHTML = '';
+} );
+
+afterEach( () => {
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
+	document.body.innerHTML = '';
+} );
+
+describe( 'the table DataViews draws', () => {
+	it( 'is a region named by the table, holding DataViews with the rows on the first page', () => {
+		const shown = table_( table );
+		expect( shown.tree.type ).toBe( 'div' );
+		expect( shown.tree.props ).toEqual( {
+			role: 'region',
+			'aria-label': 'What the check found',
+		} );
+		const views = shown.tree.children[ 0 ] as Element;
+		expect( views.type ).toBe( DataViews );
+		const props = shown.views();
+		expect( props.data.map( ( row ) => row.id ) ).toEqual( [ '1', '2' ] );
+		expect( props.paginationInfo ).toEqual( {
+			totalItems: 3,
+			totalPages: 2,
+		} );
+		expect( props.getItemId( rows[ 2 ]! ) ).toBe( '3' );
+		expect( props.search ).toBe( true );
+		expect( props.searchLabel ).toBe( 'Search by name or SKU' );
+		expect( props.defaultLayouts ).toEqual( { table: {} } );
+		expect( props.empty ).toBeUndefined();
+		expect( props.fields ).toBe( shown.props.fields );
+		expect( props.actions ).toBe( shown.props.actions );
+		// No footnote.
+		expect( shown.tree.children[ 1 ] ).toBe( false );
+	} );
+
+	it( 'has no search where the server named none, and says what an empty table means where it says', () => {
+		const shown = table_( {
+			...without( 'search' ),
+			empty: 'Nothing found.',
+			footnote: 'Checked an hour ago.',
+		} );
+		expect( shown.views().search ).toBe( false );
+		const empty = shown.views().empty!;
+		expect( empty.type ).toBe( 'p' );
+		expect( empty.children ).toEqual( [ 'Nothing found.' ] );
+		const footnote = shown.tree.children[ 1 ] as Element;
+		expect( footnote.type ).toBe( 'p' );
+		expect( footnote.props.className ).toBe( 'cbuild-table__footnote' );
+		expect( footnote.children ).toEqual( [ 'Checked an hour ago.' ] );
+	} );
+
+	it( 'keeps the view the user chose, and hands it on to be kept', () => {
+		const shown = table_( table );
+		const onView = vi.fn();
+		shown.props.onView = onView;
+		shown.render();
+		const next = { ...shown.views().view, page: 2 } as View;
+		shown.views().onChangeView( next );
+		shown.render();
+		expect( shown.views().view ).toBe( next );
+		expect( onView ).toHaveBeenCalledWith( next );
+		expect( shown.views().data.map( ( row ) => row.id ) ).toEqual( [
+			'3',
+		] );
+	} );
+} );
+
+describe( 'drawing and giving back', () => {
+	it( 'draws into a root of the box and takes it away', () => {
+		const { where, root, undraw } = drawn( table );
+		expect( root.where ).toBe( where );
+		expect( root.rendered ).toHaveLength( 1 );
+		expect( root.unmounted ).toBe( false );
+		undraw();
+		expect( root.unmounted ).toBe( true );
+	} );
+
+	it( 'opens on the view the server gave, with no view kept', () => {
+		const { props } = drawn( table );
+		expect( props.table ).toBe( table );
+		expect( props.start ).toMatchObject( {
+			type: 'table',
+			fields: [ 'part', 'kind', 'says' ],
+			page: 1,
+			perPage: 2,
+		} );
+		expect( () => props.onView( props.start ) ).not.toThrow();
+	} );
+
+	it( "opens on the user's kept view, and keeps each they choose", () => {
+		const view = { type: 'table', fields: [ 'part' ], page: 1 } as View;
+		const save = vi.fn();
+		const { props } = drawn( table, { load: () => view, save } );
+		expect( props.start ).toBe( view );
+		props.onView( view );
+		expect( save ).toHaveBeenCalledWith( view );
+	} );
+
+	it( "opens on the server's view where the kept one has nothing", () => {
+		const { props } = drawn( table, {
+			load: () => undefined as unknown as View,
+			save: vi.fn(),
+		} );
+		expect( props.start ).toMatchObject( { perPage: 2 } );
+	} );
+
+	it( 'mounts every described table inside a part of the page, and gives each back', () => {
+		const kit = ( id: string ) =>
+			`<div class="cbuild-table" data-cbuild-table="${ id }"><script type="application/json" class="cbuild-table__description">${ JSON.stringify(
+				{ ...table, id }
+			) }</script><div class="cbuild-table__server"></div></div>`;
+		document.body.innerHTML = `<section id="one">${ kit(
+			'a'
+		) }${ kit( 'b' ) }</section>${ kit( 'c' ) }`;
+		const back = mountTables( document.getElementById( 'one' )! );
+		expect( back ).toHaveLength( 2 );
+		expect(
+			document.querySelectorAll( '.cbuild-table__app' )
+		).toHaveLength( 2 );
+		back.forEach( ( one ) => one() );
+		expect(
+			document.querySelectorAll( '.cbuild-table__app' )
+		).toHaveLength( 0 );
+		expect( roots.every( ( root ) => root.unmounted ) ).toBe( true );
+		const all = mountTables();
+		expect( all ).toHaveLength( 3 );
+		all.forEach( ( one ) => one() );
+	} );
+} );
+
+describe( 'a linked column', () => {
+	it( 'is a link where the row holds an address, and its words where it does not', () => {
+		const { props } = drawn( table );
+		const render = props.fields[ 0 ]!.render!;
+		const link = render( { item: rows[ 0 ]! } ) as Element;
+		expect( link.type ).toBe( 'a' );
+		expect( link.props ).toEqual( { href: '/a' } );
+		expect( link.children ).toEqual( [ 'Katie (DK-1)' ] );
+		expect( render( { item: rows[ 2 ]! } ) ).toBe( 'Spitfire' );
+		expect(
+			render( { item: { id: '4', part: 'Bones' } as Record_ } )
+		).toBe( 'Bones' );
+		expect( render( { item: { id: '5' } as Record_ } ) ).toBe( '' );
+	} );
+
+	it( "shows a choice's label in a linked column with choices", () => {
+		const { props } = drawn( {
+			...table,
+			columns: [
+				{
+					id: 'kind',
+					label: 'Kind',
+					search: false,
+					link: 'link',
+					elements: [ { value: 'out', label: 'Keeps a part out' } ],
+				},
+			],
+		} );
+		const link = props.fields[ 0 ]!.render!( {
+			item: rows[ 0 ]!,
+		} ) as Element;
+		expect( link.children ).toEqual( [ 'Keeps a part out' ] );
+	} );
+
+	it( 'draws a column with no link as its words', () => {
+		const { props } = drawn( table );
+		expect( props.fields[ 2 ] ).not.toHaveProperty( 'render' );
+	} );
+} );
+
+describe( "the action that opens a row's address", () => {
+	it( 'is first and primary, for a row with an address, and goes there', () => {
+		const assign = vi.fn();
+		vi.stubGlobal( 'location', { assign } );
+		const { props } = drawn( table );
+		const open = props.actions[ 0 ]!;
+		expect( open.id ).toBe( 'open' );
+		expect( open.label ).toBe( 'Open the part' );
+		expect( open.isPrimary ).toBe( true );
+		expect( rows.map( open.isEligible ) ).toEqual( [ true, true, false ] );
+		expect( open.isEligible( { id: '4' } as Record_ ) ).toBe( false );
+		open.callback!( [ rows[ 1 ]! ] );
+		expect( assign ).toHaveBeenCalledWith( '/b' );
+		open.callback!( [] );
+		expect( assign ).toHaveBeenLastCalledWith( '' );
+		open.callback!( [ { id: '4' } as Record_ ] );
+		expect( assign ).toHaveBeenLastCalledWith( '' );
+	} );
+
+	it( 'is not there where the table opens nothing, or opens a column with no link', () => {
+		expect(
+			drawn( without( 'opens' ) ).props.actions.map(
+				( action ) => action.id
+			)
+		).toEqual( [ 'picked' ] );
+		expect(
+			drawn( {
+				...table,
+				opens: { column: 'says', label: 'Open' },
+			} ).props.actions.map( ( action ) => action.id )
+		).toEqual( [ 'picked' ] );
+		expect(
+			drawn( {
+				...table,
+				opens: { column: 'none', label: 'Open' },
+			} ).props.actions.map( ( action ) => action.id )
+		).toEqual( [ 'picked' ] );
+	} );
+} );
+
+describe( 'the action on the rows picked', () => {
+	it( 'takes the rows it names, many at once, and asks first', () => {
+		const { props } = drawn( table );
+		const action = props.actions[ 1 ]!;
+		expect( action.id ).toBe( 'picked' );
+		expect( action.label ).toBe( 'Offer in the builder again' );
+		expect( action.modalHeader ).toBe( 'Offer in the builder again' );
+		expect( action.supportsBulk ).toBe( true );
+		expect( rows.map( action.isEligible ) ).toEqual( [
+			false,
+			true,
+			false,
+		] );
+	} );
+
+	it( "asks with how many, and posts their ids through the server's form, or goes back", () => {
+		document.body.innerHTML = `<form id="found" method="post"><div class="cbuild-table" data-cbuild-table="cbuild-findings"><div class="cbuild-table__server"><button type="submit" id="cbuild-offer">Offer</button></div></div></form>`;
+		const kit = document.querySelector< HTMLElement >( '.cbuild-table' )!;
+		const where = document.createElement( 'div' );
+		kit.append( where );
+		drawTable( where, table, null );
+		const { actions } = ( roots[ 0 ]!.rendered[ 0 ] as Element )
+			.props as unknown as TableProps;
+		const closeModal = vi.fn();
+		const ask = actions[ 1 ]!.RenderModal!( {
+			items: [ rows[ 1 ]!, rows[ 0 ]! ],
+			closeModal,
+		} );
+		expect( ask.type ).toBe( 'div' );
+		expect( ask.props.className ).toBe( 'cbuild-table__ask' );
+		const [ lead, count, buttons ] = ask.children as Element[];
+		expect( lead!.type ).toBe( 'p' );
+		expect( lead!.children ).toEqual( [
+			'The parts picked go back into the builder.',
+		] );
+		expect( count!.type ).toBe( 'p' );
+		expect( count!.children ).toEqual( [ 'Parts picked: 2' ] );
+		expect( buttons!.type ).toBe( 'div' );
+		expect( buttons!.props.className ).toBe( 'cbuild-form__list-buttons' );
+		const [ cancel, confirm ] = buttons!.children as Element[];
+		expect( cancel!.type ).toBe( 'Button' );
+		expect( cancel!.props.variant ).toBe( 'tertiary' );
+		expect( cancel!.props.onClick ).toBe( closeModal );
+		expect( cancel!.children ).toEqual( [ 'Cancel' ] );
+		expect( confirm!.props.variant ).toBe( 'primary' );
+		expect( confirm!.children ).toEqual( [ 'Offer them again' ] );
+		const form = document.querySelector( 'form' )!;
+		const submitted = vi
+			.spyOn( form, 'requestSubmit' )
+			.mockImplementation( () => {} );
+		( confirm!.props.onClick as () => void )();
+		expect( submitted ).toHaveBeenCalledWith(
+			document.getElementById( 'cbuild-offer' )
+		);
+		expect(
+			Array.from(
+				kit.querySelectorAll< HTMLInputElement >(
+					'.cbuild-table__server input'
+				)
+			).map( ( input ) => input.value )
+		).toEqual( [ '2', '1' ] );
+	} );
+
+	it( 'posts through the box itself where it is not inside a mount', () => {
+		document.body.innerHTML = `<form><div id="box"></div><button type="submit" id="cbuild-offer">Offer</button></form>`;
+		const where = document.getElementById( 'box' )!;
+		drawTable( where, table, null );
+		const { actions } = ( roots[ 0 ]!.rendered[ 0 ] as Element )
+			.props as unknown as TableProps;
+		const form = document.querySelector( 'form' )!;
+		vi.spyOn( form, 'requestSubmit' ).mockImplementation( () => {} );
+		const ask = actions[ 1 ]!.RenderModal!( {
+			items: [ rows[ 1 ]! ],
+			closeModal: vi.fn(),
+		} );
+		const confirm = (
+			( ask.children[ 2 ] as Element ).children[ 1 ] as Element
+		 ).props.onClick as () => void;
+		confirm();
+		expect(
+			Array.from( where.querySelectorAll( 'input' ) ).map(
+				( input ) => input.value
+			)
+		).toEqual( [ '2' ] );
+	} );
+
+	it( 'is not there where the table has none', () => {
+		expect(
+			drawn( without( 'picked' ) ).props.actions.map(
+				( action ) => action.id
+			)
+		).toEqual( [ 'open' ] );
+	} );
+} );

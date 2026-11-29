@@ -88,4 +88,13 @@ describe( 'a saved view', () => {
 		);
 		expect( view.load() ).toEqual( fallback );
 	} );
+
+	it( 'is the default as it is, its page too, where nothing was kept', () => {
+		const third = { ...fallback, page: 3 };
+		const data = {
+			select: () => ( { get: () => null } ),
+			dispatch: () => ( { set: () => {} } ),
+		};
+		expect( savedView( 'check', third, data ).load() ).toBe( third );
+	} );
 } );

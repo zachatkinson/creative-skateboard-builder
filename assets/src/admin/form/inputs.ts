@@ -79,9 +79,8 @@ export function write( root: HTMLElement, name: string, value: Value ): void {
 		if ( set( control, value ) ) {
 			// A control the server drew turned off sends nothing, as a closed group's on Part specs (issue #23): one
 			// the kit has written is sent (D-620).
-			if ( 'disabled' in control ) {
-				( control as HTMLInputElement ).disabled = false;
-			}
+			// Only an input, a select or a textarea is changed, and each can be turned off.
+			( control as HTMLInputElement ).disabled = false;
 			control.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 		}
 	}

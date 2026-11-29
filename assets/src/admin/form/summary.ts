@@ -19,6 +19,15 @@ function names( words: string, label: string, exact: boolean ): boolean {
 }
 
 /**
+ * An element's words, trimmed. An element's `textContent` is never null, only a document's or a doctype's is.
+ *
+ * @param element The element.
+ */
+function wordsOf( element: Element ): string {
+	return ( element.textContent as string ).trim();
+}
+
+/**
  * The control DataForm drew for a label: the one its label points to, a list's group (list.ts), or the first inside a
  * fieldset named by it. A label
  * of the same words is taken before one that only starts with them, so "Unit" never lands on "Unit price".
@@ -30,7 +39,7 @@ export function control( app: HTMLElement, label: string ): HTMLElement | null {
 	const labels = Array.from( app.querySelectorAll( 'label' ) );
 	for ( const exact of [ true, false ] ) {
 		const named = labels.find( ( one ) =>
-			names( one.textContent?.trim() ?? '', label, exact )
+			names( wordsOf( one ), label, exact )
 		);
 		if ( named ) {
 			const pointed = named.htmlFor
@@ -46,29 +55,25 @@ export function control( app: HTMLElement, label: string ): HTMLElement | null {
 			app.querySelectorAll< HTMLElement >(
 				'[role="group"][aria-labelledby]'
 			)
-		).find( ( one ) =>
-			names(
-				app.ownerDocument
-					.getElementById(
-						one.getAttribute( 'aria-labelledby' ) ?? ''
-					)
-					?.textContent?.trim() ?? '',
-				label,
-				exact
-			)
-		);
+		).find( ( one ) => {
+			const heading = app.ownerDocument.getElementById(
+				one.getAttribute( 'aria-labelledby' ) as string
+			);
+			return (
+				null !== heading && names( wordsOf( heading ), label, exact )
+			);
+		} );
 		if ( group ) {
 			return group;
 		}
 		const legend = Array.from( app.querySelectorAll( 'legend' ) ).find(
-			( one ) => names( one.textContent?.trim() ?? '', label, exact )
+			( one ) => names( wordsOf( one ), label, exact )
 		);
 		if ( legend ) {
+			// A legend found inside the box has a parent: its fieldset.
 			return (
-				legend.parentElement?.querySelector< HTMLElement >(
-					'input, select, textarea'
-				) ?? null
-			);
+				legend.parentElement as HTMLElement
+			 ).querySelector< HTMLElement >( 'input, select, textarea' );
 		}
 	}
 	return null;
@@ -94,9 +99,11 @@ export function summarise(
 		return () => {};
 	}
 	const onClick = ( event: MouseEvent ): void => {
-		const link = ( event.target as Element | null )?.closest< HTMLElement >(
+		// A click's target is an element of the summary: a click on its words is its element's.
+		const link = ( event.target as Element ).closest< HTMLElement >(
 			'a[data-cbuild-field]'
 		);
+		// Stryker disable next-line StringLiteral: a link that names no field finds no label by '', nor by any word that is not a field's id.
 		const label = labels.get( link?.dataset.cbuildField ?? '' );
 		const found = undefined === label ? null : control( app, label );
 		if ( null === found ) {
