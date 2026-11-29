@@ -82,7 +82,7 @@ Three groups follow Part specs:
 
 - **Builds.** The build discount (%), and the list that says where a fixed product discount coupon applies.
 - **Visitors.** Requests a minute from one address, and the trusted proxy header.
-- **New kits.** Whether assembly is chosen when a build starts, the fee, the lead time and the returns notice.
+- **New kits.** Whether assembly is chosen when a build starts, the fee, the lead time and the returns notice. To start a kit from another instead, use WooCommerce's **Copy to a new draft** on the kit's product page: the copy is a draft with every one of the original's slots, rules, ready builds, assembly, layout and Build tab settings. Its Builder page is the original's, which holds the original's block, so the copy's builder is on its own page until its Build tab chooses one (D-606).
 
 The discount and the fee are typed with the shop's decimal separator or a point, and shown with the shop's. A discount or a fee left empty is none. What the screen refuses:
 
@@ -184,6 +184,8 @@ On a product's Part specs tab, and on each variation's Part specs fields, kept a
 | Setting | Key | Choices | Default | What it does |
 | --- | --- | --- | --- | --- |
 | Not offered in the builder | `_cbuild_not_offered` (product meta) | ticked (`yes`), not ticked (no meta) | not ticked | Keeps the part out of every kit, exactly as `cbuild_part_available` returning `false` does, and the filter still answers last. On a variable product it keeps out every variation; on a variation, that variation alone. The part stays in the shop. The Catalogue check lists it under "Parts kept out of the builder", not as a fix. Saved by who may edit products, through WooCommerce's product save and its nonce. |
+
+**Sold-out parts.** The builder shows a part that is out of stock in its slot, after those in stock, whatever WooCommerce's **Hide out of stock items from the catalog** says (`woocommerce_hide_out_of_stock_items`), so a shopper can still reach a notify-me button for it (D-607). To hide sold-out parts from the builder, tick Not offered in the builder on each, or answer `cbuild_part_available` with `false` while a part is out of stock.
 
 ### Offer smart swaps (#135)
 

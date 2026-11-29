@@ -179,6 +179,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-603 · The 3D frame's corner follows --cbuild-radius, at half of it](#d-603--the-3d-frames-corner-follows---cbuild-radius-at-half-of-it--2026-11-28)
 - [D-604 · The build link's page is the shelf's 30; the route's options and hidden lists keep their 24](#d-604--the-build-links-page-is-the-shelfs-30-the-routes-options-and-hidden-lists-keep-their-24--2026-11-28)
 - [D-605 · The update test holds each kit's 3D view as the old release saved it](#d-605--the-update-test-holds-each-kits-3d-view-as-the-old-release-saved-it--2026-11-28)
+- [D-606 · A new kit from an existing one is WooCommerce's Duplicate, held by a test; the copy's builder starts on its own page](#d-606--a-new-kit-from-an-existing-one-is-woocommerces-duplicate-held-by-a-test-the-copys-builder-starts-on-its-own-page--2026-11-28)
+- [D-607 · The builder keeps showing sold-out parts whatever WooCommerce's hide box says, and SETTINGS.md says so](#d-607--the-builder-keeps-showing-sold-out-parts-whatever-woocommerces-hide-box-says-and-settingsmd-says-so--2026-11-28)
 
 ### Kits and their settings
 
@@ -8743,3 +8745,23 @@ D-244's line naming both constants was what the code was to do and did not. This
 **Decision.** The seed's `kits` step, run on the old release before the update, also counts the kits it reads with the 3D view on (`kits:6 3d:2`), and the check after the update asks for the same count. A release before 1.4.0 has no such setting and counts 0, so D-476's rule is the same check for it. A kit's 3D view is never turned on or off by an update.
 
 **Tests.** `npm run upgrade` from 1.4.0 on lane 2: "kits with 3D on 2" before and after, and the update passes. **Red run:** CI's, above, which the old check gives on this tree.
+
+### D-606 · A new kit from an existing one is WooCommerce's Duplicate, held by a test; the copy's builder starts on its own page · 2026-11-28
+
+**Context.** The options audit's A1 (`docs/research/options-audit-2026.md`), approved on 27 November: no "New kits start from" setting. WooCommerce's Duplicate ("Copy to a new draft") already copies every meta key a plugin does not exclude (`includes/admin/class-wc-admin-duplicate-product.php`, `product_duplicate()` from line 134, the `woocommerce_duplicate_product_exclude_meta` filter at line 149, the draft status at line 171, in WooCommerce 11.3.1), and the plugin excludes none. What was owed: a test that it stays so, a sentence in SETTINGS.md, and a call on the copy's Builder page.
+
+**Decision.**
+
+- **No code.** The copy is a draft kit with the original's six documents: slots, rules, presets, assembly, layout and settings.
+- **The copy's Builder page is left as copied.** It names the original's page, which holds the original's Builder block, not the copy's, so `BuilderPlace::opens()` refuses it and the copy's builder is on its own page (D-348). Once the shop puts the copy's block on a page and chooses it, that page is used. Clearing the key on Duplicate would need a hook on WooCommerce's copy for something the check each time already handles, and the Build tab shows the page as chosen, with the same fallback as one that loses its block.
+- **SETTINGS.md's New kits** says to use Copy to a new draft, and what the copy keeps.
+
+**Tests.** `KitDuplicateTest`: the copy is a draft `KitProduct` with each of the six documents equal to the original's; the original is built on its Builder page and the copy on its own. **Deliberate break:** with `_cbuild_settings` added to `woocommerce_duplicate_product_exclude_meta`, "the copy has the original's _cbuild_settings", "Failed asserting that null is identical to Array".
+
+### D-607 · The builder keeps showing sold-out parts whatever WooCommerce's hide box says, and SETTINGS.md says so · 2026-11-28
+
+**Context.** The options audit's B8, approved on 27 November: the shelf folds sold-out parts after those in stock and never reads WooCommerce's "Hide out of stock items from the catalog" (`woocommerce_hide_out_of_stock_items`, `class-wc-settings-products.php:355-360`). Following it would change a ticked shop's builder on update, and the spec keeps sold-out parts in their slot so Restock's Notify me can be reached (SPEC.md:90, :442).
+
+**Decision.** No code. SETTINGS.md says, beside Not offered in the builder, that the builder shows sold-out parts whatever that box says, and that a shop hides them with Not offered in the builder or by answering `cbuild_part_available` with `false`.
+
+**Tests.** None new: docs only. The fold is held by the shelf's own tests.
