@@ -8,13 +8,21 @@
  * hidden inputs for the rows as they stand: the list's name, the row's place, the column's name, as
  * `cbuild[guide][0][size]`. The server reads the same names either way.
  */
-import type { FieldDescription, ListDescription, Row } from './describe';
+import type { FormField } from '@wordpress/dataviews';
+import type {
+	FieldDescription,
+	ListDescription,
+	RangeDescription,
+	Row,
+	Value,
+} from './describe';
 
 export {
 	isList,
 	rowsOf,
 	type KitWords,
 	type ListDescription,
+	type RangeDescription,
 	type Row,
 } from './describe';
 
@@ -129,6 +137,102 @@ export function clashes(
 	);
 }
 
+/** A range's escapes, for the separator inside a pattern. */
+const SPECIAL = /[.*+?^${}()|[\]\\]/g;
+
+/**
+ * A plain number a column holds: a decimal in the shop's separator, a fraction such as 7/8, or a mixed number such as
+ * 8 1/4 or 8-1/4. Anything else, a unit's mark among them, is null, and left to the server, which reads more (D-640).
+ *
+ * @param value     The column's value.
+ * @param separator The decimal separator it is typed with.
+ */
+export function measured( value: Value, separator: string ): number | null {
+	if ( 'string' !== typeof value ) {
+		return null;
+	}
+	const text = value.trim();
+	const sep = separator.replace( SPECIAL, '\\$&' );
+	const decimal = new RegExp( `^(\\d+)(?:${ sep }(\\d+))?$` ).exec( text );
+	if ( null !== decimal ) {
+		return Number( `${ decimal[ 1 ] }.${ decimal[ 2 ] ?? '0' }` );
+	}
+	const fraction = /^(?:(\d+)[ -])?(\d+)\/(\d+)$/.exec( text );
+	if ( null === fraction || 0 === Number( fraction[ 3 ] ) ) {
+		return null;
+	}
+	return (
+		Number( fraction[ 1 ] ?? 0 ) +
+		Number( fraction[ 2 ] ) / Number( fraction[ 3 ] )
+	);
+}
+
+/**
+ * Whether a row's range runs backwards: its first end over its second, both read (D-640).
+ *
+ * @param row   The row.
+ * @param range The range.
+ */
+export function reversed( row: Row, range: RangeDescription ): boolean {
+	const from = measured( row[ range.from ] ?? '', range.separator );
+	const to = measured( row[ range.to ] ?? '', range.separator );
+	return null !== from && null !== to && from > to;
+}
+
+/**
+ * What the table says of a row's range: both ends, or the one there is, in the range's words.
+ *
+ * @param row   The row.
+ * @param range The range.
+ */
+export function spanned( row: Row, range: RangeDescription ): string {
+	const from = String( row[ range.from ] ?? '' ).trim();
+	const to = String( row[ range.to ] ?? '' ).trim();
+	if ( '' !== from && '' !== to ) {
+		return range.words.both.replace( '%1$s', from ).replace( '%2$s', to );
+	}
+	if ( '' === from && '' === to ) {
+		return '';
+	}
+	return '' === to
+		? range.words.from.replace( '%s', from )
+		: range.words.to.replace( '%s', to );
+}
+
+/**
+ * What a list shows: the table's columns, and the modal's fields, a range in each where its first column was and
+ * a carried column in neither (D-640).
+ *
+ * @param list The list.
+ */
+export function laidOut( list: ListDescription ): {
+	table: string[];
+	modal: Array< string | FormField >;
+} {
+	const carried = list.carried ?? [];
+	const { range } = list;
+	const table: string[] = [];
+	const modal: Array< string | FormField > = [];
+	for ( const { id } of list.columns ) {
+		if ( carried.includes( id ) || id === range?.to ) {
+			continue;
+		}
+		if ( id !== range?.from ) {
+			table.push( id );
+			modal.push( id );
+			continue;
+		}
+		table.push( range.id );
+		modal.push( {
+			id: range.id,
+			label: range.label,
+			layout: { type: 'row', alignment: 'start' },
+			children: [ range.from, range.to ],
+		} );
+	}
+	return { table, modal };
+}
+
 /**
  * The server's own controls for a list, and the inputs the kit posted for it.
  *
@@ -170,10 +274,18 @@ export function post(
 			control.dataset[ OFF ] = '';
 		}
 	}
+	const carried = list.carried ?? [];
 	const inputs = rows.flatMap( ( row, at ) =>
 		list.columns.flatMap( ( column ) => {
 			const value = row[ column.id ];
 			if ( 'boolean' === column.type && true !== value ) {
+				return [];
+			}
+			// A carried column posts only what it holds, so a long list sends no more inputs than it must (D-640).
+			if (
+				carried.includes( column.id ) &&
+				'' === String( value ?? '' )
+			) {
 				return [];
 			}
 			const input = server.ownerDocument.createElement( 'input' );

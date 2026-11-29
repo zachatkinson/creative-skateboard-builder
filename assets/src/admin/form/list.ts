@@ -19,6 +19,10 @@
  * - **A column shown by another** shows in the modal only while that column holds one of its values, and is emptied
  *   on Done once it does not. **Rows kept apart:** Done refuses a row whose kept-apart columns are another row's, and
  *   the modal says why, so the server's refusal of a duplicate is seldom reached (D-608).
+ * - **A range** (D-640) is one column of the table, saying both ends, and one field of the modal with the two side by
+ *   side. One whose first end is over its second holds its first control invalid with the range's message, so the
+ *   browser keeps the modal open, and Done refuses it as well. **A carried column** is in neither, and rides with its
+ *   row as it was given.
  */
 import { Button, Modal, Snackbar } from '@wordpress/components';
 import { DataForm, DataViews, type View } from '@wordpress/dataviews';
@@ -38,11 +42,14 @@ import {
 import {
 	added,
 	clashes,
+	laidOut,
 	moved,
 	removed,
 	replaced,
 	restored,
+	reversed,
 	shown,
+	spanned,
 } from './rows';
 
 /** A row as the table holds it: the row's values, and its key. */
@@ -90,8 +97,36 @@ export const listEdit: ListEdit = ( list, words ) => {
 		enableHiding: false,
 		filterBy: false as const,
 	} ) );
-	const ids = list.columns.map( ( column ) => column.id );
-	const form = { layout: { type: 'regular' as const }, fields: ids };
+	const { range } = list;
+	if ( undefined !== range ) {
+		columns.push( {
+			id: range.id,
+			label: range.label,
+			type: 'text',
+			getValue: ( { item }: { item: Row } ) => spanned( item, range ),
+			enableSorting: false,
+			enableHiding: false,
+			filterBy: false as const,
+		} as ( typeof columns )[ number ] );
+	}
+	const { table: ids, modal } = laidOut( list );
+	const form = { layout: { type: 'regular' as const }, fields: modal };
+	// The range's first control held invalid with its message while the range runs backwards (D-640).
+	const backwards = ( row: Row ) =>
+		undefined !== range && reversed( row, range )
+			? {
+					[ range.id ]: {
+						children: {
+							[ range.from ]: {
+								custom: {
+									type: 'invalid' as const,
+									message: range.message,
+								},
+							},
+						},
+					},
+				}
+			: undefined;
 	let made = 0;
 	const key = () => `${ list.id }-${ made++ }`;
 
@@ -109,7 +144,7 @@ export const listEdit: ListEdit = ( list, words ) => {
 			at: number | null;
 			row: Row;
 		} | null >( null );
-		const [ clash, setClash ] = useState( false );
+		const [ clash, setClash ] = useState< string | null >( null );
 		const [ undo, setUndo ] = useState< {
 			row: Row;
 			key: string;
@@ -205,10 +240,14 @@ export const listEdit: ListEdit = ( list, words ) => {
 			if (
 				clashes( rows, row, editing.at, list.distinct?.columns ?? [] )
 			) {
-				setClash( true );
+				setClash( list.distinct?.message ?? null );
 				return;
 			}
-			setClash( false );
+			if ( undefined !== range && reversed( row, range ) ) {
+				setClash( range.message );
+				return;
+			}
+			setClash( null );
 			if ( null === editing.at ) {
 				change(
 					added( rows, row, list.max ),
@@ -313,7 +352,7 @@ export const listEdit: ListEdit = ( list, words ) => {
 								? list.words.add
 								: list.words.edit,
 						onRequestClose: () => {
-							setClash( false );
+							setClash( null );
 							setEditing( null );
 						},
 					},
@@ -327,22 +366,23 @@ export const listEdit: ListEdit = ( list, words ) => {
 							data: editing.row,
 							fields: columns as never,
 							form,
+							validity: backwards( editing.row ) as never,
 							onChange: ( edits: Partial< Row > ) => {
-								setClash( false );
+								setClash( null );
 								setEditing( {
 									...editing,
 									row: { ...editing.row, ...edits } as Row,
 								} );
 							},
 						} ),
-						clash &&
+						null !== clash &&
 							createElement(
 								'p',
 								{
 									className: 'cbuild-form__list-clash',
 									role: 'alert',
 								},
-								list.distinct?.message
+								clash
 							),
 						createElement(
 							'div',
@@ -352,7 +392,7 @@ export const listEdit: ListEdit = ( list, words ) => {
 								{
 									variant: 'tertiary',
 									onClick: () => {
-										setClash( false );
+										setClash( null );
 										setEditing( null );
 									},
 								},

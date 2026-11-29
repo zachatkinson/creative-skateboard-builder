@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
 	added,
 	clashes,
+	laidOut,
+	measured,
 	moved,
 	post,
 	release,
@@ -15,7 +17,9 @@ import {
 	replaced,
 	restored,
 	rowsOf,
+	reversed,
 	shown,
+	spanned,
 	type ListDescription,
 } from '../../assets/src/admin/form/rows';
 
@@ -276,5 +280,166 @@ describe( "a row's columns shown by another, and rows kept apart (D-608)", () =>
 		expect(
 			clashes( rows, { attribute: 'pa_width', spec: 'width' }, null, [] )
 		).toBe( false );
+	} );
+} );
+
+describe( 'a range of two columns, and columns carried (D-640)', () => {
+	const chart: ListDescription = {
+		id: 'sizes',
+		name: 'cbuild_rows',
+		label: 'Sizes',
+		type: 'rows',
+		value: '',
+		max: 100,
+		ordered: false,
+		columns: [
+			{
+				id: 'size',
+				name: '[size]',
+				label: 'Size',
+				type: 'text',
+				value: '',
+			},
+			{
+				id: 'deck_min',
+				name: '[specs][deck_min]',
+				label: 'Narrowest deck',
+				type: 'text',
+				value: '',
+			},
+			{
+				id: 'deck_max',
+				name: '[specs][deck_max]',
+				label: 'Widest deck',
+				type: 'text',
+				value: '',
+			},
+			{
+				id: 'set_size',
+				name: '[specs][set_size]',
+				label: 'Set',
+				type: 'text',
+				value: '',
+			},
+		],
+		rows: [],
+		carried: [ 'set_size' ],
+		range: {
+			id: 'deck_range',
+			label: 'Deck range',
+			from: 'deck_min',
+			to: 'deck_max',
+			message: 'The narrowest deck is wider than the widest deck.',
+			words: { both: '%1$s to %2$s', from: 'From %s', to: 'Up to %s' },
+			separator: ',',
+		},
+		words: {
+			add: 'Add a size',
+			edit: 'Edit the size',
+			empty: '',
+			full: '',
+		},
+	};
+	const range = chart.range as NonNullable< ListDescription[ 'range' ] >;
+
+	it( "reads a decimal in the shop's separator, a fraction and a mixed number, and nothing else", () => {
+		expect( measured( '8,5', ',' ) ).toBe( 8.5 );
+		expect( measured( ' 8 ', ',' ) ).toBe( 8 );
+		expect( measured( '8 1/4', ',' ) ).toBe( 8.25 );
+		expect( measured( '8-3/8', ',' ) ).toBe( 8.375 );
+		expect( measured( '7/8', '.' ) ).toBe( 0.875 );
+		expect( measured( '8.5', '.' ) ).toBe( 8.5 );
+		for ( const unread of [
+			'8.5',
+			'',
+			'wide',
+			'8 1/0',
+			'216mm',
+			'-8',
+			'8,',
+			8,
+		] ) {
+			expect( measured( unread, ',' ) ).toBeNull();
+		}
+	} );
+
+	it( 'is reversed only where both ends read and the first is over the second', () => {
+		expect(
+			reversed( { deck_min: '8,6', deck_max: '8 3/8' }, range )
+		).toBe( true );
+		expect(
+			reversed( { deck_min: '8,375', deck_max: '8,375' }, range )
+		).toBe( false );
+		expect( reversed( { deck_min: '8', deck_max: '8,5' }, range ) ).toBe(
+			false
+		);
+		expect( reversed( { deck_min: '9', deck_max: '' }, range ) ).toBe(
+			false
+		);
+		// The server names what it cannot read.
+		expect( reversed( { deck_min: 'wide', deck_max: '8' }, range ) ).toBe(
+			false
+		);
+	} );
+
+	it( 'says both ends, or the one there is, in the words it was given', () => {
+		expect( spanned( { deck_min: '8', deck_max: '8,5' }, range ) ).toBe(
+			'8 to 8,5'
+		);
+		expect( spanned( { deck_min: '8', deck_max: '' }, range ) ).toBe(
+			'From 8'
+		);
+		expect( spanned( { deck_min: ' ', deck_max: '9' }, range ) ).toBe(
+			'Up to 9'
+		);
+		expect( spanned( { deck_min: '', deck_max: '' }, range ) ).toBe( '' );
+	} );
+
+	it( 'is one column of the table and one field of the modal where its first column was, and a carried column is in neither', () => {
+		expect( laidOut( chart ) ).toEqual( {
+			table: [ 'size', 'deck_range' ],
+			modal: [
+				'size',
+				{
+					id: 'deck_range',
+					label: 'Deck range',
+					layout: { type: 'row', alignment: 'start' },
+					children: [ 'deck_min', 'deck_max' ],
+				},
+			],
+		} );
+		const { carried, range: ends, ...plain } = chart;
+		void carried;
+		void ends;
+		expect( laidOut( plain ) ).toEqual( {
+			table: [ 'size', 'deck_min', 'deck_max', 'set_size' ],
+			modal: [ 'size', 'deck_min', 'deck_max', 'set_size' ],
+		} );
+	} );
+
+	it( 'posts a carried column with its row where it holds a value, and none where it holds none', () => {
+		document.body.innerHTML = '<div id="server"></div>';
+		const server = document.getElementById( 'server' ) as HTMLElement;
+		post(
+			server,
+			chart,
+			[
+				{ size: '149', deck_min: '8', deck_max: '8,5', set_size: '2' },
+				{ size: '159', deck_min: '', deck_max: '', set_size: '' },
+			],
+			false
+		);
+		const posted = Array.from(
+			server.querySelectorAll< HTMLInputElement >( 'input' )
+		).map( ( input ) => [ input.name, input.value ] );
+		expect( posted ).toEqual( [
+			[ 'cbuild_rows[0][size]', '149' ],
+			[ 'cbuild_rows[0][specs][deck_min]', '8' ],
+			[ 'cbuild_rows[0][specs][deck_max]', '8,5' ],
+			[ 'cbuild_rows[0][specs][set_size]', '2' ],
+			[ 'cbuild_rows[1][size]', '159' ],
+			[ 'cbuild_rows[1][specs][deck_min]', '' ],
+			[ 'cbuild_rows[1][specs][deck_max]', '' ],
+		] );
 	} );
 } );

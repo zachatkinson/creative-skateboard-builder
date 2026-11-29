@@ -254,7 +254,7 @@ final class FormTest extends TestCase {
 	public static function broken_lists(): iterable {
 		yield 'no columns' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', array(), 3 ), 'needs a column' );
 		yield 'a limit under one' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 0 ), 'at least one row' );
-		yield 'a limit over fifty' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 51 ), 'at most 50 rows' );
+		yield 'a limit over a hundred' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 101 ), 'at most 100 rows' );
 		yield 'a column named twice' => array(
 			static fn(): Field => Field::rows( 'g', 'g', 'G', array( Field::of( 'a', '[a]', 'A', 'text' ), Field::of( 'a', '[b]', 'B', 'text' ) ), 3 ),
 			'the column &quot;a&quot; twice',
@@ -292,6 +292,40 @@ final class FormTest extends TestCase {
 		yield 'rows on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->listed( array() ), 'not a list' );
 		yield 'words on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->words( 'a', 'b', 'c', 'd' ), 'not a list' );
 		yield 'order on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->ordered(), 'not a list' );
+		yield 'columns carried on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->carries( array( 'a' ) ), 'not a list' );
+		yield 'a column carried that the list has not' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->carries( array( 'colour' ) ),
+			'no column &quot;colour&quot;',
+		);
+		yield 'a range on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->range( 'r', 'R', 'a', 'b', 'Reversed.', self::spans() ), 'not a list' );
+		yield 'a range from a column the list has not' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'colour', 'to', 'Reversed.', self::spans() ),
+			'no column &quot;colour&quot;',
+		);
+		yield 'a range from a column to itself' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'to', 'to', 'Reversed.', self::spans() ),
+			'from one column to another',
+		);
+		yield 'a range named as a column' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'size', 'Widths', 'from', 'to', 'Reversed.', self::spans() ),
+			'the id of a column',
+		);
+		yield 'a range with an id that is no slug' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'Deck range', 'Widths', 'from', 'to', 'Reversed.', self::spans() ),
+			'is not',
+		);
+		yield 'a range of a column carried' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->carries( array( 'to' ) )->range( 'widths', 'Widths', 'from', 'to', 'Reversed.', self::spans() ),
+			'carried',
+		);
+		yield 'a column carried that a range shows' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'from', 'to', 'Reversed.', self::spans() )->carries( array( 'from' ) ),
+			'carried',
+		);
+		yield 'a range with words missing' => array(
+			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'from', 'to', 'Reversed.', array( 'both' => '%1$s to %2$s' ) ),
+			'both, from and to',
+		);
 	}
 
 	/**
@@ -380,6 +414,49 @@ final class FormTest extends TestCase {
 		$this->expectException( InvalidArgumentException::class );
 		$this->expectExceptionMessage( 'rules&quot; has help over 140 characters.' );
 		Card::of( 'rules', 'Rules', array( 'slots' ) )->help( str_repeat( 'a', 141 ) );
+	}
+
+	/**
+	 * A range's words: both ends, the first alone, the second alone.
+	 *
+	 * @return array{both: string, from: string, to: string}
+	 */
+	private static function spans(): array {
+		return array(
+			'both' => '%1$s to %2$s',
+			'from' => 'From %s',
+			'to'   => 'Up to %s',
+		);
+	}
+
+	public function test_a_list_holds_a_hundred_rows_carries_columns_it_does_not_show_and_shows_two_as_a_range(): void {
+		self::assertSame( 100, Field::rows( 'sizes', 's', 'Sizes', self::columns(), 100 )->toArray()['max'], "a maker's chart holds 100 sizes (D-640)" );
+
+		$list = Field::rows( 'guide', 'cbuild[guide]', 'Width guide', self::columns(), 12 );
+		self::assertArrayNotHasKey( 'carried', $list->toArray() );
+		self::assertArrayNotHasKey( 'range', $list->toArray() );
+
+		$carried = $list->carries( array( 'size' ) );
+		self::assertSame( array( 'size' ), $carried->toArray()['carried'], 'posted with its row, shown neither in the table nor the modal' );
+		self::assertSame( array(), $list->carries( array() )->toArray()['carried'], 'none carried is none' );
+
+		$range = $list->range( 'widths', 'Widths', 'from', 'to', 'The narrowest is over the widest.', self::spans(), ',' );
+		self::assertSame(
+			array(
+				'id'        => 'widths',
+				'label'     => 'Widths',
+				'from'      => 'from',
+				'to'        => 'to',
+				'message'   => 'The narrowest is over the widest.',
+				'words'     => self::spans(),
+				'separator' => ',',
+			),
+			$range->toArray()['range'],
+			'one column in the table, one field in the modal, refused there when the first is over the second'
+		);
+		self::assertSame( '.', $list->range( 'widths', 'Widths', 'from', 'to', 'Over.', self::spans() )->toArray()['range']['separator'], 'a point unless the shop says otherwise' );
+		self::assertArrayNotHasKey( 'range', $list->toArray(), 'the list it was called on is as it was' );
+		self::assertSame( array( 'size' ), $carried->range( 'widths', 'Widths', 'from', 'to', 'Over.', self::spans() )->toArray()['carried'], 'a range of columns not carried' );
 	}
 
 	public function test_a_list_of_rows_is_a_field_of_its_form(): void {

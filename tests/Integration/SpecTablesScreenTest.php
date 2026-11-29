@@ -39,7 +39,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 	}
 
 	private function screen(): SpecTablesScreen {
-		return new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) );
+		return new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecIndex::class ) );
 	}
 
 	private function as( string $role ): void {
@@ -160,7 +160,8 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<input type="hidden" name="cbuild_action" value="add" />', $list );
 		self::assertSame( 1, substr_count( $list, '<label for="cbuild-name">' ) );
 		self::assertSame( 1, substr_count( $list, 'id="cbuild-name"' ) );
-		self::assertSame( 1, substr_count( $list, 'name="_wpnonce"' ) );
+		self::assertSame( 2, substr_count( $list, 'name="_wpnonce"' ), "the add form's, and the delete form the list's script sends (D-641)" );
+		self::assertSame( 1, substr_count( $list, 'id="_wpnonce"' ) );
 		self::assertStringNotContainsString( 'aria-invalid', $list );
 
 		self::assertStringNotContainsString( 'notice-', self::drawn( $this->screen(), array( 'notice' => 'anything' ) ), 'a notice the page does not know says nothing' );
@@ -195,7 +196,8 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertNull( $stay );
 		self::assertCount( 1, $this->service( SpecTables::class )->all() );
 		$list = self::drawn( $screen );
-		self::assertStringContainsString( '<div class="notice notice-error"><p>Nothing was saved. Each problem is shown with the field it is about.</p></div>', $list );
+		self::assertStringContainsString( '1 field needs a change before the form can be saved.', $list, "one notice, the kit's summary, names the refusal (D-641)" );
+		self::assertStringNotContainsString( 'Nothing was saved.', $list );
 		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-name-problem"><p>Type the maker&#039;s name.</p></div>', $list );
 		self::assertMatchesRegularExpression( '/id="cbuild-name"[^>]*aria-invalid="true" aria-describedby="cbuild-name-problem"/s', $list );
 	}
@@ -326,7 +328,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertSame( 'Independent', get_post( $id )->post_title );
 
 		$page = self::drawn( $screen, array( 'table' => $id ) );
-		self::assertStringContainsString( '<div class="notice notice-error"><p>Nothing was saved.', $page );
+		self::assertStringContainsString( '2 fields need a change before the form can be saved.', $page, "one notice, the kit's summary, names the refusals (D-641)" );
 		self::assertStringNotContainsString( '<script>', $page );
 		self::assertMatchesRegularExpression( '/name="cbuild_rows\[0\]\[specs\]\[axle_width\]"\s+value="&quot;&gt;"/', $page, 'what was typed, escaped, in its field' );
 		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-chart-problem">', $page );

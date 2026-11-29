@@ -43,9 +43,9 @@ final class Field {
 	public const HELP_LIMIT = 140;
 
 	/**
-	 * The most rows a list may hold: the most of any of M15's lists, the mapping's 50.
+	 * The most rows a list may hold: the most of any of M15's lists, a maker's chart's 100 sizes (D-640).
 	 */
-	public const ROWS_LIMIT = 50;
+	public const ROWS_LIMIT = 100;
 
 	/**
 	 * A list's type: rows of columns, drawn as a table with a modal (docs/ADMIN-KIT.md), not one of DataForm's.
@@ -319,6 +319,96 @@ final class Field {
 	public function fixed(): self {
 		$this->listOnly( 'a fixed set' );
 		return $this->with( 'ordered', true )->with( 'fixed', true );
+	}
+
+	/**
+	 * Columns a row carries and posts as it was given them, shown neither in the table nor the modal: values the screen
+	 * keeps and does not edit, such as a figure a chart holds that none of its columns shows (D-640).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param list<string> $columns The columns' ids.
+	 *
+	 * @throws InvalidArgumentException A field that is not a list, a column it has not, or one its range shows.
+	 */
+	public function carries( array $columns ): self {
+		$this->listOnly( 'columns carried' );
+		$range = $this->extra['range'] ?? null;
+		$ends  = is_array( $range ) ? array( $range['from'] ?? '', $range['to'] ?? '' ) : array();
+		foreach ( $columns as $column ) {
+			$this->hasColumn( $column );
+			if ( in_array( $column, $ends, true ) ) {
+				throw new InvalidArgumentException( esc_html( sprintf( 'The column "%s" of the list "%s" is shown in its range, so it is not carried.', $column, $this->id ) ) );
+			}
+		}
+		return $this->with( 'carried', array_values( $columns ) );
+	}
+
+	/**
+	 * Two columns shown as one range: one column of the table, saying both ends in the words given, and one field of
+	 * the modal with the two side by side. The modal refuses a row whose first is over its second where both are plain
+	 * numbers or fractions, and says the message on the first (D-640). The server still refuses what it is sent.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string                $id        The range's id, as of() takes it: no column's.
+	 * @param string                $label     Its label, translated.
+	 * @param string                $from      The first column's id.
+	 * @param string                $to        The second column's id.
+	 * @param string                $message   What the modal says when the first is over the second, translated.
+	 * @param array<string, string> $words     The table's words, translated: `both` with %1$s and %2$s, `from` and `to`
+	 *                                         with %s, for the first or the second alone.
+	 * @param string                $separator The decimal separator the columns are typed with.
+	 *
+	 * @throws InvalidArgumentException A field that is not a list, or a range that cannot be drawn.
+	 */
+	public function range( string $id, string $label, string $from, string $to, string $message, array $words, string $separator = '.' ): self {
+		$this->listOnly( 'range' );
+		self::of( $id, $id, $label, 'text' );
+		if ( in_array( $id, $this->columns, true ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The range "%s" of the list "%s" has the id of a column.', $id, $this->id ) ) );
+		}
+		$this->hasColumn( $from );
+		$this->hasColumn( $to );
+		if ( $from === $to ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The range "%s" of the list "%s" goes from one column to another.', $id, $this->id ) ) );
+		}
+		$carried = $this->extra['carried'] ?? array();
+		if ( is_array( $carried ) && ( in_array( $from, $carried, true ) || in_array( $to, $carried, true ) ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The range "%s" of the list "%s" shows a column that is carried.', $id, $this->id ) ) );
+		}
+		if ( ! isset( $words['both'], $words['from'], $words['to'] ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The range "%s" of the list "%s" needs its words for both, from and to.', $id, $this->id ) ) );
+		}
+		return $this->with(
+			'range',
+			array(
+				'id'        => $id,
+				'label'     => $label,
+				'from'      => $from,
+				'to'        => $to,
+				'message'   => $message,
+				'words'     => array(
+					'both' => $words['both'],
+					'from' => $words['from'],
+					'to'   => $words['to'],
+				),
+				'separator' => $separator,
+			)
+		);
+	}
+
+	/**
+	 * Refuses a column a list has not.
+	 *
+	 * @param string $column The column's id.
+	 *
+	 * @throws InvalidArgumentException A column the list has not.
+	 */
+	private function hasColumn( string $column ): void {
+		if ( ! in_array( $column, $this->columns, true ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" has no column "%s".', $this->id, $column ) ) );
+		}
 	}
 
 	/**

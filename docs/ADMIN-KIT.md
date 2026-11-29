@@ -53,12 +53,14 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
   - `visibleWhen( field, values )` shows a field only while another holds one of the values;
   - `drawn( id, label, controlId )`: a part of the server's form shown in its card as the server drew it, with the listeners and state its own scripts gave it, for what DataForm can't draw yet, such as a list WooCommerce's own searches fill (D-609). Its controls post as they always did, and the kit writes nothing for it;
   - `says( id, label, words )`: a read-only field that only says something, for a closed card's summary.
-- **A list:** `Field::rows( id, name, label, columns, max )` for rows of columns, at most 50. Each column is a field whose name is what follows a row's place, such as `[size]`, so a row posts as `cbuild[guide][0][size]`. Then:
+- **A list:** `Field::rows( id, name, label, columns, max )` for rows of columns, at most 100 (a maker's chart's sizes, D-640). Each column is a field whose name is what follows a row's place, such as `[size]`, so a row posts as `cbuild[guide][0][size]`. Then:
   - `words( add, edit, empty, full )`: the Add button, the modal's title for a row, what it says with no rows (what a row is for, and the first step), and what it says once full;
   - `listed( rows )`: the rows, each a value by column id;
   - `ordered()`: Move up and Move down, where order matters;
   - `fixed()`: a set of rows that is only moved, with no Add, Edit or Remove, such as an order of sources;
   - `distinct( columns, message )`: the modal refuses a row whose values in those columns are another row's, and says the message.
+  - `carries( columns )`: columns a row posts as it was given them, shown neither in the table nor the modal, such as a figure a chart holds that none of its columns shows. A carried column posts only where it holds a value (D-640);
+  - `range( id, label, from, to, message, words, separator )`: two columns shown as one range, one column of the table in the words given (`both`, `from` and `to`, such as "%1$s to %2$s", "From %s" and "Up to %s") and one field of the modal with the two side by side (DataForm's `row` layout). The modal refuses a row whose first end is over its second where both are plain numbers or fractions in the separator given, and says the message on the first; the server still decides what it cannot read (D-640).
 - **A list shown by another field:** `visibleWhen()` on the list itself, as on any field.
 - **A column shown by another:** `visibleWhen()` on a column names another column of its row. The modal shows it only while that column holds one of the values, and Done empties it once it does not, so a row never posts what was hidden.
 - **Card:** `of( id, label, fields )`, then `closed( summaryFieldId )` to start it shut with a field's value in its header, and `help( sentence )` for a sentence under its heading that belongs to none of its fields, 140 characters at most.
@@ -88,6 +90,8 @@ The kit draws a list as a DataViews table with each column, and nothing else: no
 - **Each row's menu** holds Edit, which opens the same modal with the row, Move up and Move down where the list is ordered, and Remove.
 - **Remove** says "Row removed." with Undo, which puts the row back where it was. The Undo stays until it is closed or the list changes again, and focus goes to Add.
 - **The server's controls for the list** are its no-script form. While the kit is mounted they are turned off, and the kit posts the rows as they stand, under the same names. With no script, print the rows as inputs and a spare row for one more, and leave a blank row out when saving.
+- **A range** shows as one column. In the modal, while its first end is over its second, the first control holds the range's message as its validity, so the browser keeps the modal open, and Done refuses it as well, with the message under the form.
+- **A carried column** rides with its row through every edit and posts with it; nothing draws it.
 - **A refusal of the list** is shown under its table. The summary's link moves focus to the list, which the message describes.
 
 ## A table's saved view

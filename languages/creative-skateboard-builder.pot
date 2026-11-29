@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T06:45:11+00:00\n"
+"POT-Creation-Date: 2026-11-29T08:31:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -155,7 +155,7 @@ msgstr ""
 
 #: src/Admin/BuilderHooks.php:69
 #: src/Hooks/SpecTableHooks.php:69
-#: templates/admin/spec-tables.php:29
+#: templates/admin/spec-tables.php:31
 msgid "Spec tables"
 msgstr ""
 
@@ -174,7 +174,7 @@ msgstr ""
 #: templates/admin/builder-tabs.php:16
 #: templates/admin/check.php:34
 #: templates/admin/import.php:30
-#: templates/admin/spec-tables.php:24
+#: templates/admin/spec-tables.php:26
 msgid "Builder"
 msgstr ""
 
@@ -1148,7 +1148,7 @@ msgstr ""
 
 #. translators: %d: the row's number in the chart.
 #: src/Admin/BuildTab.php:1799
-#: templates/admin/spec-table.php:81
+#: templates/admin/spec-table.php:83
 #, php-format
 msgid "Row %d"
 msgstr ""
@@ -1363,6 +1363,7 @@ msgid "The kit's Build tab"
 msgstr ""
 
 #: src/Admin/Form/Mount.php:62
+#: src/Admin/SpecTablesScreen.php:325
 msgid "Edit"
 msgstr ""
 
@@ -1706,8 +1707,9 @@ msgid "Part specs"
 msgstr ""
 
 #: src/Admin/PartSpecsPanel.php:446
+#: src/Admin/SpecTablesScreen.php:417
 #: templates/admin/part-specs.php:86
-#: templates/admin/spec-table.php:134
+#: templates/admin/spec-table.php:136
 msgid "Not set"
 msgstr ""
 
@@ -2074,7 +2076,7 @@ msgid "The chart has no size \"%s\"."
 msgstr ""
 
 #: src/Admin/Sentences.php:180
-#: src/Admin/SpecTablesScreen.php:345
+#: src/Admin/SpecTablesScreen.php:607
 msgid "The size is too long. Use 40 characters or fewer."
 msgstr ""
 
@@ -2085,8 +2087,8 @@ msgid "The narrowest deck, %1$s, is wider than the widest deck, %2$s."
 msgstr ""
 
 #: src/Admin/Sentences.php:183
-#: src/Admin/SpecTablesScreen.php:328
-#: src/Admin/SpecTablesScreen.php:343
+#: src/Admin/SpecTablesScreen.php:590
+#: src/Admin/SpecTablesScreen.php:605
 msgid "That chart is no longer there."
 msgstr ""
 
@@ -2384,7 +2386,8 @@ msgid "Which source wins"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:264
-#: templates/admin/spec-table.php:143
+#: src/Admin/SpecTablesScreen.php:425
+#: templates/admin/spec-table.php:145
 msgid "Source"
 msgstr ""
 
@@ -2548,78 +2551,229 @@ msgstr ""
 msgid "The returns notice is too long. Use 1,000 characters or fewer."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:202
-msgid "Nothing was saved. Each problem is shown with the field it is about."
+#. translators: %s: a truck maker's name, such as Independent.
+#: src/Admin/SpecTablesScreen.php:304
+#: templates/admin/spec-table-delete.php:24
+#, php-format
+msgid "Delete the chart %s?"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:325
-msgid "The chart was added. Give it a row for each size."
+#: src/Admin/SpecTablesScreen.php:321
+#: templates/admin/spec-tables.php:47
+msgid "Maker"
 msgstr ""
 
+#: src/Admin/SpecTablesScreen.php:322
+#: src/Admin/SpecTablesScreen.php:456
+#: src/Admin/SpecTablesScreen.php:489
+#: templates/admin/spec-table.php:68
+#: templates/admin/spec-tables.php:48
+msgid "Sizes"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:323
+#: templates/admin/spec-tables.php:49
+msgid "Parts using it"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:324
+#: src/Admin/SpecTablesScreen.php:428
+#: templates/admin/spec-table.php:160
+#: templates/admin/spec-tables.php:50
+msgid "Read on"
+msgstr ""
+
+#. translators: %s: the saved build's name.
 #: src/Admin/SpecTablesScreen.php:326
-msgid "The chart was saved. Every part is being read again, in the background."
+#: templates/account/my-builds.php:108
+msgid "Delete"
 msgstr ""
 
 #: src/Admin/SpecTablesScreen.php:327
+msgid "A deleted chart cannot be brought back."
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:328
+#: templates/admin/spec-table-delete.php:34
+msgid "Delete the chart"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:329
+#: templates/admin/spec-table-delete.php:35
+msgid "Keep it"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:330
+msgid "A chart gives trucks their axle width and deck range by size, so they are checked against each deck."
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:331
+#: templates/admin/spec-tables.php:83
+msgid "Add a chart"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:343
+msgid "No part takes figures from this chart."
+msgstr ""
+
+#. translators: %s: how many parts take figures from a maker's chart.
+#: src/Admin/SpecTablesScreen.php:347
+#, php-format
+msgid "%s part takes figures from this chart and will lose them."
+msgid_plural "%s parts take figures from this chart and will lose them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/SpecTablesScreen.php:393
+#: templates/admin/spec-table.php:53
+#: templates/admin/spec-tables.php:92
+msgid "Maker's name"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:407
+#: src/Front/StateAnswer.php:873
+#: templates/admin/spec-table.php:98
+msgid "Size"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:409
+msgid "As the maker names it, such as 149 or 5.2."
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:427
+msgid "Where the figures were read, such as the maker's page."
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:458
+msgid "Add a size"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:459
+msgid "Edit the size"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:460
+msgid "This chart has no sizes yet. Add a size for each truck the maker lists, with its figures."
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:461
+msgid "A chart holds 100 sizes at most."
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:463
+msgid "Another row has this size. Give each size one row."
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:466
+msgid "Deck range"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:469
+msgid "The narrowest deck is wider than the widest deck."
+msgstr ""
+
+#. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
+#: src/Admin/SpecTablesScreen.php:472
+#: src/Front/WidthGuide.php:178
+#: src/Front/Words.php:757
+#, php-format
+msgid "%1$s to %2$s"
+msgstr ""
+
+#. translators: %s: the narrowest deck a truck fits, with no widest given.
+#: src/Admin/SpecTablesScreen.php:474
+#, php-format
+msgid "From %s"
+msgstr ""
+
+#. translators: %s: the widest deck a truck fits, with no narrowest given.
+#: src/Admin/SpecTablesScreen.php:476
+#, php-format
+msgid "Up to %s"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:488
+msgid "Chart"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:490
+msgid "A row a size, from the maker's chart. Leave a figure blank where the maker gives none."
+msgstr ""
+
+#. translators: 1: a row's number in a maker's chart. 2: what is wrong with it.
+#: src/Admin/SpecTablesScreen.php:510
+#, php-format
+msgid "Row %1$d: %2$s"
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:587
+msgid "The chart was added. Give it a row for each size."
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:588
+msgid "The chart was saved. Every part is being read again, in the background."
+msgstr ""
+
+#: src/Admin/SpecTablesScreen.php:589
 msgid "The chart was deleted."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:340
+#: src/Admin/SpecTablesScreen.php:602
 msgid "Type the maker's name."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:341
+#: src/Admin/SpecTablesScreen.php:603
 msgid "The maker's name is too long. Use 190 characters or fewer."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:342
+#: src/Admin/SpecTablesScreen.php:604
 msgid "Another chart has this name. Give this one a name of its own."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:344
+#: src/Admin/SpecTablesScreen.php:606
 msgid "Type the size this row is for, or clear the row."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:346
+#: src/Admin/SpecTablesScreen.php:608
 msgid "This size is on a row above. Clear one of the two."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:347
+#: src/Admin/SpecTablesScreen.php:609
 msgid "The source is too long. Use 200 characters or fewer."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:348
+#: src/Admin/SpecTablesScreen.php:610
 msgid "The day it was read is not a date. Choose one, or clear it."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:349
+#: src/Admin/SpecTablesScreen.php:611
 msgid "A chart holds 100 sizes at most. Clear some rows."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:363
+#: src/Admin/SpecTablesScreen.php:625
 msgid "The narrowest deck is wider than the widest deck. Check the two figures on this row."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/SpecTablesScreen.php:365
+#: src/Admin/SpecTablesScreen.php:627
 #, php-format
 msgid "%1$s: \"%2$s\" is not a measurement. Type a number, or a fraction such as 8 1/4."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/SpecTablesScreen.php:367
+#: src/Admin/SpecTablesScreen.php:629
 #, php-format
 msgid "%1$s: the fraction in \"%2$s\" divides by zero."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/SpecTablesScreen.php:369
+#: src/Admin/SpecTablesScreen.php:631
 #, php-format
 msgid "%1$s: \"%2$s\" is below zero."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/SpecTablesScreen.php:371
+#: src/Admin/SpecTablesScreen.php:633
 #, php-format
 msgid "%1$s: \"%2$s\" is not a value it takes."
 msgstr ""
@@ -3922,11 +4076,6 @@ msgstr ""
 msgid "Length"
 msgstr ""
 
-#: src/Front/StateAnswer.php:873
-#: templates/admin/spec-table.php:96
-msgid "Size"
-msgstr ""
-
 #. translators: %s: a US shoe size, such as 7.
 #: src/Front/WidthGuide.php:133
 #, php-format
@@ -3945,13 +4094,6 @@ msgstr ""
 #: src/Front/WidthGuide.php:165
 #, php-format
 msgid "%s and wider"
-msgstr ""
-
-#. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
-#: src/Front/WidthGuide.php:178
-#: src/Front/Words.php:757
-#, php-format
-msgid "%1$s to %2$s"
 msgstr ""
 
 #. translators: %s: a number of inches. The double prime is the inch sign; French writes "%s po", with a no-break space.
@@ -5217,6 +5359,7 @@ msgstr ""
 
 #: templates/account/my-builds.php:57
 #: templates/account/my-builds.php:81
+#: templates/admin/spec-tables.php:51
 msgid "Actions"
 msgstr ""
 
@@ -5252,11 +5395,6 @@ msgstr ""
 #: templates/account/my-builds.php:108
 #, php-format
 msgid "Delete %s"
-msgstr ""
-
-#. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:108
-msgid "Delete"
 msgstr ""
 
 #. translators: %s: the most builds compared at once, such as 3.
@@ -5600,83 +5738,53 @@ msgstr ""
 msgid "A part's spec can come from three places. Where two say different things, the one placed first here is used, and the Catalogue check lists the part."
 msgstr ""
 
-#. translators: %s: a truck maker's name, such as Independent.
-#: templates/admin/spec-table-delete.php:23
-#, php-format
-msgid "Delete the chart %s?"
-msgstr ""
-
-#: templates/admin/spec-table-delete.php:26
+#: templates/admin/spec-table-delete.php:28
 msgid "A part that names this chart keeps the name and loses the chart's figures, so the builder stops offering it until it has figures of its own. The Catalogue check lists each one. A deleted chart cannot be brought back."
 msgstr ""
 
-#: templates/admin/spec-table-delete.php:32
-msgid "Delete the chart"
-msgstr ""
-
-#: templates/admin/spec-table-delete.php:33
-msgid "Keep it"
-msgstr ""
-
 #. translators: %s: a truck maker's name, such as Independent.
-#: templates/admin/spec-table.php:32
+#: templates/admin/spec-table.php:33
 #, php-format
 msgid "Spec table: %s"
 msgstr ""
 
-#: templates/admin/spec-table.php:35
+#: templates/admin/spec-table.php:36
 msgid "All spec tables"
 msgstr ""
 
-#: templates/admin/spec-table.php:51
-#: templates/admin/spec-tables.php:60
-msgid "Maker's name"
-msgstr ""
-
-#: templates/admin/spec-table.php:66
-#: templates/admin/spec-tables.php:38
-msgid "Sizes"
-msgstr ""
-
-#: templates/admin/spec-table.php:67
+#: templates/admin/spec-table.php:69
 msgid "A group of fields per size. Leave a figure blank where the maker gives none. A measurement takes a decimal or a fraction. To remove a size, clear every field of its group. Save to add more groups."
 msgstr ""
 
 #. translators: 1: the row's number in the chart. 2: a size in a truck maker's chart, such as 149.
-#: templates/admin/spec-table.php:84
+#: templates/admin/spec-table.php:86
 #, php-format
 msgid "Row %1$d: size %2$s"
 msgstr ""
 
-#: templates/admin/spec-table.php:158
-msgid "Read on"
-msgstr ""
-
-#: templates/admin/spec-table.php:176
+#: templates/admin/spec-table.php:179
 msgid "Save chart"
 msgstr ""
 
-#: templates/admin/spec-table.php:178
+#: templates/admin/spec-table.php:181
 msgid "Delete this chart"
 msgstr ""
 
-#: templates/admin/spec-tables.php:30
+#: templates/admin/spec-tables.php:32
 msgid "A truck maker's size chart: for each size, the axle width, the decks it fits and the rest. A truck that names its size in a chart, on its Part specs, takes that row's figures."
 msgstr ""
 
-#: templates/admin/spec-tables.php:32
+#: templates/admin/spec-tables.php:42
 msgid "There are no charts yet."
 msgstr ""
 
-#: templates/admin/spec-tables.php:37
-msgid "Maker"
+#. translators: %s: a truck maker's name, such as Independent.
+#: templates/admin/spec-tables.php:65
+#, php-format
+msgid "Delete the chart %s"
 msgstr ""
 
-#: templates/admin/spec-tables.php:52
-msgid "Add a chart"
-msgstr ""
-
-#: templates/admin/spec-tables.php:73
+#: templates/admin/spec-tables.php:106
 msgid "Add chart"
 msgstr ""
 

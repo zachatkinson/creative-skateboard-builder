@@ -105,4 +105,14 @@ interface SpecIndex {
 	 * @return list<int> Part IDs, each once.
 	 */
 	public function partsAfter( int $after, int $limit ): array;
+
+	/**
+	 * How many parts take a figure from each maker's chart, by the chart's ID: each part once, however many of its
+	 * figures are the chart's, and none whose figures all come from elsewhere (D-641).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @return array<int, int> Parts, by spec table ID; a chart no part takes from is not there.
+	 */
+	public function partsByTable(): array;
 }

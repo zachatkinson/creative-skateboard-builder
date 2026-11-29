@@ -56,6 +56,21 @@ export type ListDescription = FieldDescription & {
 	/** From D-608: the columns no two rows share, and what the modal says. */
 	distinct?: { columns: string[]; message: string };
 	words: { add: string; edit: string; empty: string; full: string };
+	/** From D-640: the columns a row carries and posts, shown neither in the table nor the modal. */
+	carried?: string[];
+	/** From D-640: two columns shown as one range. */
+	range?: RangeDescription;
+};
+
+/** Two columns of a list shown as one range, as Field::range() describes it (D-640). */
+export type RangeDescription = {
+	id: string;
+	label: string;
+	from: string;
+	to: string;
+	message: string;
+	words: { both: string; from: string; to: string };
+	separator: string;
 };
 
 /** The kit's own words for a list, translated by src/Admin/Form/Mount.php. */

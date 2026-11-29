@@ -17,6 +17,7 @@
  * @var string                                                                                     $action   Where the form is sent.
  * @var string                                                                                     $delete   The page that asks before deleting.
  * @var string                                                                                     $back     The list of charts.
+ * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Form                                        $form     The chart's form, for the admin kit.
  */
 
 declare( strict_types=1 );
@@ -40,6 +41,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php wp_nonce_field( $nonce ); ?>
 		<input type="hidden" name="cbuild_action" value="save" />
 		<input type="hidden" name="cbuild_table" value="<?php echo esc_attr( (string) $id ); ?>" />
+		<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::open( $form ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Mount escapes the form's description and its summary. ?>
 		<?php if ( isset( $problems[0] ) ) : ?>
 			<div class="notice notice-error inline" id="cbuild-chart-problem">
 				<?php foreach ( $problems[0] as $cbuild_problem ) : ?>
@@ -173,6 +175,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php endforeach; ?>
 			</fieldset>
 		<?php endforeach; ?>
+		<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Two closing tags. ?>
 		<?php submit_button( __( 'Save chart', 'creative-skateboard-builder' ) ); ?>
 	</form>
 	<p><a class="button-link button-link-delete" href="<?php echo esc_url( $delete ); ?>"><?php esc_html_e( 'Delete this chart', 'creative-skateboard-builder' ); ?></a></p>
