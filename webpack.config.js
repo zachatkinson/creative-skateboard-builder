@@ -11,6 +11,8 @@ const [
 	scripts,
 	modules,
 ] = require( '@wordpress/scripts/config/webpack.config' );
+// DataViews' parts no screen draws as it loads, each loaded once it is drawn (D-680).
+const { Later } = require( './tools/admin-chunks.cjs' );
 
 const ADMIN = {
 	// The Cart and Checkout blocks' line filters and the carts' styles (milestone 5): a classic script too, since
@@ -65,6 +67,7 @@ module.exports = [
 				},
 			},
 		},
+		plugins: [ ...scripts.plugins, new Later() ],
 		entry: async () => ( {
 			...( blocks ? await scripts.entry() : {} ),
 			...ADMIN,

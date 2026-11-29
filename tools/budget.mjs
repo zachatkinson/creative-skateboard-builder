@@ -15,26 +15,34 @@
  * alone (D-609). Part specs' kit is an entry of its own, build/admin/part-specs-form.js, with the screens' line; its
  * script, which loads it once the panel is opened, keeps the 15 kB (D-621). DataViews' stylesheet, 8.5 kB, fits the
  * stylesheets' 10 kB.
+ *
+ * DataViews' parts that no screen draws as it loads are chunks of their own, loaded once drawn (tools/admin-chunks.cjs,
+ * D-680): the date controls, the layouts but the table, and a filter's search. Each is held to the screens' line on
+ * its own, as a part of the screen that loads it.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join, extname } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+
+const { LATER } = createRequire( import.meta.url )( './admin-chunks.cjs' );
 
 const BUDGETS = { '.js': 15 * 1024, '.css': 10 * 1024 };
 
 /** M15's admin screens, each with a Brotli budget of its own, by path. */
 const SCREENS = Object.fromEntries(
 	[
-		'settings',
-		'import',
-		'check',
-		'spec-tables',
-		'build-tab',
-		'part-specs-form',
-	].map( ( screen ) => [
-		join( 'build', 'admin', `${ screen }.js` ),
-		170 * 1024,
-	] )
+		...[
+			'settings',
+			'import',
+			'check',
+			'spec-tables',
+			'build-tab',
+			'part-specs-form',
+		].map( ( screen ) => `admin/${ screen }` ),
+		// The parts a screen loads once it draws them, each once (D-680).
+		...new Set( Object.values( LATER ) ),
+	].map( ( chunk ) => [ join( 'build', `${ chunk }.js` ), 170 * 1024 ] )
 );
 
 /** The chunks with a gzip budget of their own, by path. */

@@ -140,5 +140,6 @@ In the browser, `mountTables()` (`table-view.ts`) mounts each. Every row is on t
 ## Budgets and checks
 
 - **Budgets:** each screen's script is held to 170 kB with Brotli (`tools/budget.mjs`), and the kit's stylesheet to the stylesheets' 10 kB.
+- **Parts loaded once drawn:** DataViews' date controls, its layouts but the table, and a filter's search are chunks of their own (`build/admin/kit-dates.js`, `kit-layouts.js`, `kit-search.js`), loaded the first time a screen draws one (`tools/admin-chunks.cjs`, D-680). A screen needs nothing for it: they load from the screen's own script. A new part to defer is a line in `LATER`, and `tests/js/admin-chunks.test.ts` checks that DataViews still imports it where it is stood in.
 - **Private APIs:** `npm run private-apis` (in `npm run check`) fails if a bundled package reaches a private WordPress API beyond `@wordpress/ui`'s one fallback.
 - **The kit's own page:** `tests/e2e/admin-kit.spec.ts` runs the whole contract on a fixture page of its own.
