@@ -268,6 +268,65 @@ describe( 'open', () => {
 	} );
 } );
 
+describe( 'open, while the admin kit stands in front of the tab', () => {
+	// The tab inside the kit's mount (D-609): the server's controls hidden behind DataForm's, the slots moved into their
+	// card, and the kit's summary of what was refused, its links to the server's ids.
+	function kit() {
+		screen();
+		const panel = document.getElementById( 'cbuild_build' )!;
+		const slots = document.getElementById( 'cbuild-kit-slots' )!;
+		panel.innerHTML = `<div class="cbuild-form">
+			<div class="notice cbuild-form__summary"><ul>
+				<li><a href="#cbuild-kit-settings" data-cbuild-field="stage_side">Stage side: choose one.</a></li>
+				<li><a href="#cbuild-kit-settings-lead_days" data-cbuild-field="lead_days">Assembly time: type days.</a></li>
+			</ul></div>
+			<div class="cbuild-form__app"><div id="cbuild-kit-slots-card"></div></div>
+			<div class="cbuild-form__server" hidden>
+				<div id="cbuild-kit-settings"><input id="cbuild-kit-settings-lead_days"><input id="cbuild-kit-settings-motion"></div>
+			</div>
+		</div>`;
+		document.getElementById( 'cbuild-kit-slots-card' )!.append( slots );
+		const clicked: string[] = [];
+		panel.querySelectorAll( '.cbuild-form__summary a' ).forEach( ( link ) =>
+			link.addEventListener( 'click', ( event ) => {
+				event.preventDefault();
+				clicked.push( link.getAttribute( 'data-cbuild-field' )! );
+			} )
+		);
+		return clicked;
+	}
+
+	it( "leads a notice's link to the kit's own link for the field, which opens its card", () => {
+		const clicked = kit();
+		open( document, '#cbuild-kit-settings-lead_days' );
+		expect( clicked ).toEqual( [ 'lead_days' ] );
+		expect( focus()?.id ).not.toBe( 'cbuild-kit-settings-lead_days' );
+	} );
+
+	it( 'takes the link that names the most of the field, and none that names another', () => {
+		const clicked = kit();
+		open( document, '#cbuild-kit-settings-motion' );
+		expect( clicked, 'the section, which names it' ).toEqual( [
+			'stage_side',
+		] );
+	} );
+
+	it( 'moves to a field in a part the server drew, which the kit shows as it is', () => {
+		const clicked = kit();
+		open( document, '#cbuild-kit-slots-1-units' );
+		expect( clicked ).toEqual( [] );
+		expect( focus()?.id ).toBe( 'cbuild-kit-slots-1-units' );
+	} );
+
+	it( 'does nothing for a hidden field the kit has no link for', () => {
+		const clicked = kit();
+		document.querySelector( '.cbuild-form__summary' )!.remove();
+		open( document, '#cbuild-kit-settings-motion' );
+		expect( clicked ).toEqual( [] );
+		expect( focus() ).toBe( document.body );
+	} );
+} );
+
 describe( 'edges', () => {
 	it( 'switches off Move up on the first row and Move down on the last', () => {
 		const { list } = screen();
@@ -306,6 +365,17 @@ describe( 'move', () => {
 			'cbuild-kit-slots-0:up',
 			'cbuild-kit-slots-1:down',
 		] );
+	} );
+
+	it( 'says the move to the form, as a change, so the page warns before it is left', () => {
+		screen();
+		const changed = vi.fn();
+		document.querySelector( 'form' )!.addEventListener( 'change', changed );
+		move( press( 1, 'up' ) );
+		expect( changed ).toHaveBeenCalledTimes( 1 );
+		// The trucks' row, first now.
+		move( press( 1, 'up' ) );
+		expect( changed, 'not where nothing moved' ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'moves a row down one place', () => {

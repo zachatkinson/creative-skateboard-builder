@@ -167,7 +167,7 @@ From 1.3.0 the Build tab's **Layout** section gains a group, **Shown in the buil
 | Ready-build picks on cards | `picks` | `true`, `false` (a checkbox) | `true` (the key left out) | Whether a card whose part a ready build shown uses says which, such as "Picked for Street" (#137). Off, no card says it, and no card keeps a line for it. `cbuild_card_picks` answers last. |
 | Ratings on cards | `ratings` | `true`, `false` (a checkbox) | `true` (the key left out) | Whether a card whose part has reviews shows its star and score beside its price, and says its rating to a screen reader (#137). Off, no card shows or says it. On, none shows while WooCommerce's "Enable star rating on reviews" is off, as before. `cbuild_card_ratings` answers last. |
 | 3D view | `view_3d` | `true`, `false` (a checkbox) | `true` for a new kit; `false` for a kit saved before 1.4.0 (the key left out) | **From 1.4.0** (#139, D-474, D-476). Whether the builder offers "View in 3D" beside the board: the build drawn in three dimensions from its parts' sizes, its script loaded only when pressed. Off, the page draws no 3D button and the builder's view carries no scene. A new kit, one with none of its Build tab saved yet, opens with the box ticked, and its first save stores it on. A kit saved before 1.4.0 reads as off, whether or not it has settings stored, so an update changes no live page. |
-| Trick buttons | `tricks` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.4.0** (#139, D-474). Whether the 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. The box is shown only once the kit is saved with **3D view** ticked; a form without it keeps the kit's. It matters only with the 3D view on. |
+| Trick buttons | `tricks` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.4.0** (#139, D-474). Whether the 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. With a script, from 1.5.0, the switch shows the moment **3D view** is switched on, and goes as it is switched off (F53, #192, D-609); with none, it is shown once the kit is saved with **3D view** ticked. A form without it keeps the kit's. It matters only with the 3D view on. |
 
 ### Assembly time (#142)
 
@@ -204,6 +204,20 @@ On a product's Part specs tab, and on each variation's Part specs fields, in a g
 | Setting | Key | Choices | Default | What it does |
 | --- | --- | --- | --- | --- |
 | Rank in its slot | `_cbuild_rank` (product meta) | a whole number from 0 to 999999999, or empty | empty (none) | Where the builder offers a better part for a pick (smart swaps), it offers the next rank up among the parts that fit; where no part in the slot has a rank, the next price up. Higher is better. A variation left empty takes its product's. `cbuild_part_rank` answers last. Saved by who may edit products, through WooCommerce's product save and its nonce. |
+
+## The Build tab on the admin kit (1.5.0)
+
+No setting is added or moved: each is kept where the sections above say. From 1.5.0 a kit's Build tab is drawn on the admin kit, and only on a kit's product screen (D-609):
+
+- **A card a section.** **Slots** is open; **Rules**, **Presets**, **Assembly**, **Picture**, **Layout**, **Width guide** and **Wheel guide** are shut, each with what it holds in its header, such as "6 of 6 rules checked", "3D view off" or "The builder's rows". A card that holds a field the save refused opens, and the notice's link leads to the field.
+- **Slots and Presets** are shown in their cards as the tab draws them, with WooCommerce's own searches for what may fill a slot and a preset's parts, and the Move up and Move down buttons.
+- **A slot a preset names** can't be removed: in place of its Remove box, the slot says which preset names it, with a script or without.
+- **Rules** are named by what they check: Truck fits the deck's width, Mounting holes match, Wheels clear the trucks, Bolts are long enough, Bearings fit the wheels and Grip tape covers the deck. A rule's settings show while it is on. Quantities, always checked, and the wheelbase and deck length, which no rule checks, are a sentence under the card's heading.
+- **The picture's layers** are one list, from the bottom, each moved up or down from its row's menu, so no slot takes two places.
+- **The width guide's own rows** are a list shown while **Use the builder's rows** is off, started from the builder's rows.
+- **Trick buttons** show the moment **3D view** is switched on.
+
+Saved by the product's Update, as before, and the page warns before it is left with a change. With no script, the tab is the form the sections above describe, and Update saves it as it stands.
 
 ## Options beside the settings
 

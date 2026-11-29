@@ -41,6 +41,7 @@ final class Assets {
 		'import'      => 'build/admin/import',
 		'check'       => 'build/admin/check',
 		'spec-tables' => 'build/admin/spec-tables',
+		'build-tab'   => 'build/admin/build-tab',
 	);
 
 	/**
@@ -48,12 +49,14 @@ final class Assets {
 	 *
 	 * @since 1.5.0
 	 *
-	 * @param string $screen The screen's entry, as build/admin/<screen>.js: one of SCREENS' keys.
-	 * @param string $dir    The plugin's folder, with a trailing slash.
-	 * @param string $url    The plugin's URL, with a trailing slash.
+	 * @param string                 $screen The screen's entry, as build/admin/<screen>.js: one of SCREENS' keys.
+	 * @param string                 $dir    The plugin's folder, with a trailing slash.
+	 * @param string                 $url    The plugin's URL, with a trailing slash.
+	 * @param list<non-empty-string> $also Scripts of the page's own the screen's script runs after, such as WooCommerce's
+	 *                             product screen's (D-609).
 	 * @return bool Whether the screen's build was found.
 	 */
-	public static function enqueue( string $screen, string $dir, string $url ): bool {
+	public static function enqueue( string $screen, string $dir, string $url, array $also = array() ): bool {
 		$built = self::SCREENS[ $screen ] ?? null;
 		if ( null === $built ) {
 			return false;
@@ -65,7 +68,7 @@ final class Assets {
 		$asset_file   = require $asset; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable -- the build's own file: the plugin's folder and a screen named in SCREENS.
 		$dependencies = is_array( $asset_file ) && isset( $asset_file['dependencies'] ) && is_array( $asset_file['dependencies'] ) ? array_values( array_filter( $asset_file['dependencies'], static fn( mixed $handle ): bool => is_string( $handle ) && '' !== $handle ) ) : array();
 		// Core's preferences, with the persistence core gives them, which keep a table's view (views.ts, D-580).
-		$dependencies = array_values( array_unique( array_merge( $dependencies, array( 'wp-preferences' ) ) ) );
+		$dependencies = array_values( array_unique( array_merge( $dependencies, array( 'wp-preferences' ), $also ) ) );
 		$version      = is_array( $asset_file ) && isset( $asset_file['version'] ) && is_string( $asset_file['version'] ) ? $asset_file['version'] : false;
 		wp_enqueue_style( self::STYLE, $url . self::KIT_STYLE, array( 'wp-components' ), $version );
 		wp_style_add_data( self::STYLE, 'rtl', 'replace' );

@@ -40,6 +40,13 @@ final class Card {
 	public string $summary = '';
 
 	/**
+	 * A sentence under the card's heading, or '' for none.
+	 *
+	 * @var string
+	 */
+	private string $help = '';
+
+	/**
 	 * A card.
 	 *
 	 * @param string       $id     Its id.
@@ -85,6 +92,24 @@ final class Card {
 	}
 
 	/**
+	 * The card with a sentence under its heading, for what belongs to the card and to none of its fields (D-609).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $help The sentence, translated: Field::HELP_LIMIT characters at most.
+	 *
+	 * @throws InvalidArgumentException Help over the limit.
+	 */
+	public function help( string $help ): self {
+		if ( ( function_exists( 'mb_strlen' ) ? mb_strlen( $help, 'UTF-8' ) : (int) preg_match_all( '/./us', $help ) ) > Field::HELP_LIMIT ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The card "%s" has help over %d characters.', $this->id, Field::HELP_LIMIT ) ) );
+		}
+		$copy       = clone $this;
+		$copy->help = $help;
+		return $copy;
+	}
+
+	/**
 	 * The card, open.
 	 *
 	 * @since 1.5.0
@@ -111,6 +136,9 @@ final class Card {
 		);
 		if ( ! $this->open ) {
 			$card['summary'] = $this->summary;
+		}
+		if ( '' !== $this->help ) {
+			$card['description'] = $this->help;
 		}
 		return $card;
 	}

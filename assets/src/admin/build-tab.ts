@@ -9,8 +9,13 @@
  *   address, so this opens the Build tab, opens the group the field is in, and moves to the field. An address that
  *   names something inside a field, one ID in a list of them, leads to the field.
  *
+ * - From 1.5.0 the admin kit stands in front of the tab (D-609): a card a section, drawn by DataForm, with Slots and
+ *   Presets shown in theirs as the server drew them. A notice's link to a field the kit has hidden leads to the kit's
+ *   own link for it, which opens its card, and a slot moved counts as a change, so the page warns before it is left.
+ *
  * No data is read and no markup is built: every word comes from the page.
  */
+import { mountAll } from './form/draw';
 import { settle } from './settle';
 import { layers, type Media } from './media';
 
@@ -74,12 +79,18 @@ export function find( doc: Document, id: string ): HTMLElement | null {
 export function open( doc: Document, hash: string ): void {
 	const id = field( hash );
 	const found = id ? find( doc, id ) : null;
-	if ( ! found ) {
+	if ( ! found || ! id ) {
 		return;
 	}
 	doc.querySelector< HTMLElement >(
 		`ul.wc-tabs a[href="#${ PANEL }"]`
 	)?.click();
+	const hidden = found.closest< HTMLElement >( '.cbuild-form__server' );
+	if ( hidden?.hidden ) {
+		// Behind the admin kit: its own link for the field opens the card and moves to DataForm's control (summary.ts).
+		kitLink( hidden, id )?.click();
+		return;
+	}
 	// Every group the field is folded into, and no other.
 	doc.querySelectorAll( 'details' ).forEach( ( group ) => {
 		if ( group.contains( found ) ) {
@@ -141,6 +152,33 @@ export function edges( list: Element ): void {
  * @param pressed The button pressed.
  * @param speak   Says a sentence to a screen reader.
  */
+/**
+ * The admin kit's link in its summary for the field an ID names: the one whose ID is the field's or names the most of
+ * it, as a section's names each of its fields.
+ *
+ * @param server The server's form, hidden behind the kit.
+ * @param id     The ID.
+ */
+function kitLink( server: HTMLElement, id: string ): HTMLElement | null {
+	let best: HTMLElement | null = null;
+	let length = 0;
+	server.parentElement
+		?.querySelectorAll< HTMLAnchorElement >(
+			'.cbuild-form__summary a[data-cbuild-field]'
+		)
+		.forEach( ( link ) => {
+			const named = ( link.getAttribute( 'href' ) ?? '' ).slice( 1 );
+			if (
+				named.length > length &&
+				( id === named || id.startsWith( `${ named }-` ) )
+			) {
+				best = link;
+				length = named.length;
+			}
+		} );
+	return best;
+}
+
 export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
 	const row = pressed.closest( ROW );
 	const list = row?.parentElement;
@@ -156,6 +194,8 @@ export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
 	}
 	list.insertBefore( up ? row : other, up ? other : row );
 	edges( list );
+	// A change of the form, which the admin kit counts, so the page warns before it is left (D-609).
+	list.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 	// A button that is switched off cannot hold focus, so the row's other one takes it.
 	( pressed.disabled ? button( row, up ? 'down' : 'up' ) : pressed )?.focus();
 
@@ -390,4 +430,6 @@ export function start(
 	win.addEventListener( 'hashchange', now );
 }
 
+// The admin kit first, so the parts the server drew are in their cards before the address is followed.
+mountAll();
 start( window );

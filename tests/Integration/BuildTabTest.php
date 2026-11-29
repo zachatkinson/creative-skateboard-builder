@@ -241,8 +241,9 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/name="cbuild_kit\[rules\]\[r3\]\[risers\]\[1\]\[riser\]"\s+value="0\.5"/', $panel );
 		self::assertSame( 6, preg_match_all( '/<legend id="[^"]+">Preset /', $panel ), 'up to six presets' );
 		self::assertMatchesRegularExpression( '/<legend id="[^"]+">New slot<\/legend>/', $panel );
-		self::assertStringContainsString( 'R7. Quantities', $panel );
-		self::assertStringContainsString( 'R8. Wheelbase and deck length', $panel );
+		// Named by what they hold, not R7 and R8 (D-609).
+		self::assertStringContainsString( '>Quantities</legend>', $panel );
+		self::assertStringContainsString( '>Wheelbase and deck length</legend>', $panel );
 		self::assertStringNotContainsString( 'aria-invalid', $panel );
 
 		// Sent back as drawn, the kit is one the domain and the schemas take.
@@ -401,7 +402,8 @@ final class BuildTabTest extends IntegrationTestCase {
 				'<a href="#cbuild-kit-slots">The kit&#039;s slots were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
 				'<a href="#cbuild-kit-rules">The kit&#039;s rules were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
 				'<a href="#cbuild-kit-slots-2-units">The Wheels typed slot, Units per build: this is not a value the field takes.</a>',
-				'<a href="#cbuild-kit-rules-r3-limits-low">R3, Largest wheel on a low truck: type a number, such as 0.25.</a>',
+				// The rule named by what it checks, not R3 (D-609).
+				'<a href="#cbuild-kit-rules-r3-limits-low">Wheels clear the trucks, Largest wheel on a low truck: type a number, such as 0.25.</a>',
 			),
 			self::notices()
 		);
@@ -627,7 +629,8 @@ final class BuildTabTest extends IntegrationTestCase {
 		$this->as( 'shop_manager' );
 		$kit    = KitFactory::kit();
 		$before = self::stored( $kit->get_id() );
-		self::assertSame( 1, preg_match_all( '/<input type="hidden" name="cbuild_kit\[end\]" value="1" \/>\s*<\/div>\s*$/', $this->panel( $kit ) ), 'the last field of the panel' );
+		// Then the admin kit's mount closes, then the panel (D-609).
+		self::assertSame( 1, preg_match_all( '/<input type="hidden" name="cbuild_kit\[end\]" value="1" \/>\s*(<\/div>\s*)+$/', $this->panel( $kit ) ), 'the last field of the panel' );
 
 		// Cut after the second slot: five slots, every rule, the presets and assembly never arrived.
 		$sent          = self::form();
@@ -974,7 +977,9 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '#<legend id="cbuild-kit-layout-shown-legend">Shown in the builder</legend>.*?<input\s+type="hidden"\s+name="cbuild_kit\[settings\]\[view_3d\]"\s+value="0"\s*/>\s*<input\s+type="checkbox"[^>]*id="cbuild-kit-settings-view_3d"#s', $panel, 'in Shown in the builder, its unticked value before it' );
 		self::assertDoesNotMatchRegularExpression( '/id="cbuild-kit-settings-view_3d"[^>]*checked/', $panel, 'unticked on a kit saved before 1.4.0' );
 		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-view_3d">3D view</label>#', $panel );
-		self::assertStringNotContainsString( 'cbuild_kit[settings][tricks]', $panel, 'no trick buttons without the 3D view' );
+		// Drawn hidden, so the admin kit shows them as the 3D view is ticked (F53, #192, D-609); with no script, no trick
+		// buttons without the 3D view.
+		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel, 'no trick buttons shown without the 3D view' );
 		self::assertSame( array( false, true ), $on( $read() ) );
 
 		$sent                        = self::form();
@@ -1009,7 +1014,9 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '#id="cbuild-kit-settings-start_button"[^>]*aria-describedby="cbuild-kit-settings-start_button-note"#', $panel, 'and described' );
 		self::assertStringContainsString( 'lowest menu order', $panel, 'the note says which kit wins where several offer a part' );
 		// One switch, in the Layout section: a second, in Picture, sent `cbuild_kit[picture][start_button]` and did nothing (M12's walkthrough).
-		self::assertSame( 1, preg_match_all( '/\[start_button\]"/', $panel ), 'one Show on its parts\' pages' );
+		// Counted in the page with no script, not in the admin kit's description of it (D-609).
+		$drawn = (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel );
+		self::assertSame( 1, preg_match_all( '/\[start_button\]"/', $drawn ), 'one Show on its parts\' pages' );
 		self::assertSame( 1, substr_count( $panel, 'Where shoppers find it' ), 'one Where shoppers find it' );
 
 		$sent = self::form();

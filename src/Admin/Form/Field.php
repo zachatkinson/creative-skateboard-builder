@@ -124,6 +124,46 @@ final class Field {
 	}
 
 	/**
+	 * A part of the server's form shown in its card as the server drew it: the element of that id is moved into the
+	 * card, and back when the kit gives the page back, so its controls post as they always did. For what DataForm can't
+	 * draw yet, such as a list WooCommerce's own search fields fill (D-609). It posts nothing of the kit's.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $id      Its id, as of() takes it.
+	 * @param string $label   Its label, translated: what the summary of refusals names it.
+	 * @param string $control The id of the element the server drew.
+	 *
+	 * @throws InvalidArgumentException A description that cannot be drawn.
+	 */
+	public static function drawn( string $id, string $label, string $control ): self {
+		if ( '' === $control ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" needs the id of what the server drew.', $id ) ) );
+		}
+		$made          = new self( self::of( $id, $control, $label, 'text' )->id, '', $label, 'text' );
+		$made->control = $control;
+		return $made->with( 'control', 'drawn' )->with( 'drawn', $control );
+	}
+
+	/**
+	 * Words that are only read, such as what a closed card holds, for its summary (DataForm's card `summary` names a
+	 * field). It has no control and posts nothing (D-609).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $id    Its id, as of() takes it.
+	 * @param string $label Its label, translated.
+	 * @param string $words What it says, translated.
+	 *
+	 * @throws InvalidArgumentException A description that cannot be drawn.
+	 */
+	public static function says( string $id, string $label, string $words ): self {
+		$made        = new self( self::of( $id, $id, $label, 'text' )->id, '', $label, 'text' );
+		$made->value = $words;
+		return $made->with( 'readOnly', true );
+	}
+
+	/**
 	 * A list of rows, each a value for each column: a table the shop owner adds to, edits in a modal, removes from with
 	 * an Undo, and, once ordered(), reorders. Each row posts as the list's name with its place and the column's name
 	 * after it: `cbuild[guide][0][size]`.

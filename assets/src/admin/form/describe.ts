@@ -37,6 +37,8 @@ export type FieldDescription = {
 	readOnly?: boolean;
 	source?: string;
 	visibleWhen?: Record< string, string[] >;
+	/** From D-609: the id of what the server drew, for a field shown as it was drawn (`control: 'drawn'`). */
+	drawn?: string;
 };
 
 /** A row: each column's value, by column id. */
@@ -75,6 +77,8 @@ export type CardDescription = {
 	fields: string[];
 	open: boolean;
 	summary?: string;
+	/** From D-609: a sentence under the card's heading. */
+	description?: string;
 };
 
 /** A form, as src/Admin/Form/Form.php describes it. */
@@ -94,6 +98,9 @@ export type ListEdit = (
 	list: ListDescription,
 	words: KitWords
 ) => Field< Data >[ 'Edit' ];
+
+/** What draws a field shown as the server drew it (drawn.ts, D-609). */
+export type DrawnEdit = ( field: FieldDescription ) => Field< Data >[ 'Edit' ];
 
 /** The field types whose min and max DataForm applies: a text field's are left to the server. */
 const NUMERIC = new Set( [ 'integer', 'number' ] );
@@ -186,18 +193,50 @@ function rulesOf( field: FieldDescription ): Field< Data >[ 'isValid' ] {
 }
 
 /**
+ * The function DataForm asks whether to show a field: while the field it depends on holds one of its values.
+ *
+ * @param field The field.
+ */
+function visibility(
+	field: FieldDescription
+): ( ( item: Data ) => boolean ) | undefined {
+	const when = Object.entries( field.visibleWhen ?? {} )[ 0 ];
+	if ( undefined === when ) {
+		return undefined;
+	}
+	const [ other, values ] = when;
+	return ( item: Data ) => values.includes( String( item[ other ] ) );
+}
+
+/**
  * DataForm's fields.
  *
- * @param description The form's description.
- * @param listEdit    What draws a list, where the form has one.
+ * @param  description The form's description.
+ * @param  listEdit    What draws a list, where the form has one.
+ * @param  drawnEdit   What shows a part of the server's form as it was drawn, where the form has one (D-609).
+ * @throws {Error} A field shown as drawn, with nothing given to show it.
  */
 export function fieldsOf(
 	description: Description,
-	listEdit?: ListEdit
+	listEdit?: ListEdit,
+	drawnEdit?: DrawnEdit
 ): Field< Data >[] {
 	return description.fields.map( ( field ) => {
 		if ( isList( field ) ) {
 			return listField( field, description, listEdit );
+		}
+		if ( 'drawn' === field.control ) {
+			if ( undefined === drawnEdit ) {
+				throw new Error(
+					`The form ${ description.id } shows ${ field.id } as the server drew it, and nothing to show it with.`
+				);
+			}
+			return {
+				id: field.id,
+				label: field.label,
+				type: 'text',
+				Edit: drawnEdit( field ),
+			} as Field< Data >;
 		}
 		const made: Record< string, unknown > = {
 			id: field.id,
@@ -227,11 +266,9 @@ export function fieldsOf(
 		if ( undefined !== rules ) {
 			made.isValid = rules;
 		}
-		const when = Object.entries( field.visibleWhen ?? {} )[ 0 ];
-		if ( undefined !== when ) {
-			const [ other, values ] = when;
-			made.isVisible = ( item: Data ) =>
-				values.includes( String( item[ other ] ) );
+		const shown = visibility( field );
+		if ( undefined !== shown ) {
+			made.isVisible = shown;
 		}
 		return made as Field< Data >;
 	} );
@@ -263,6 +300,11 @@ function listField(
 	if ( undefined !== list.description ) {
 		made.description = list.description;
 	}
+	// From D-609: a list shown by another field, as the width guide's rows are while the shop's own are chosen.
+	const shown = visibility( list );
+	if ( undefined !== shown ) {
+		made.isVisible = shown;
+	}
 	return made as Field< Data >;
 }
 
@@ -283,6 +325,7 @@ export function formOf( description: Description ): Form {
 		fields: description.cards.map( ( card ) => ( {
 			id: card.id,
 			label: card.label,
+			...( card.description ? { description: card.description } : {} ),
 			layout: {
 				type: 'card' as const,
 				isOpened: card.open,

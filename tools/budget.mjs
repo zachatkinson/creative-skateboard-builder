@@ -11,8 +11,9 @@
  * From 1.5.0 M15's admin screens, each its own entry, have a line of their own (Zach approved it on 26 November,
  * D-553): 170 kB with Brotli at quality 11. A screen holds the admin kit with DataForm, about 104 kB, and DataViews'
  * table where it lists rows, 161.7 kB in the spike, rounded up. They load on the plugin's own admin screens only, never
- * on the shop's pages. The Build tab's and Part specs' scripts keep the 15 kB line until their screens are rebuilt on
- * the kit, and DataViews' stylesheet, 8.5 kB, fits the stylesheets' 10 kB.
+ * on the shop's pages. The Build tab, rebuilt on the kit in 1.5.0, takes the screens' line, on a kit's product screen
+ * alone (D-609); Part specs' script keeps the 15 kB line until its screen is rebuilt on the kit, and DataViews'
+ * stylesheet, 8.5 kB, fits the stylesheets' 10 kB.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -22,10 +23,9 @@ const BUDGETS = { '.js': 15 * 1024, '.css': 10 * 1024 };
 
 /** M15's admin screens, each with a Brotli budget of its own, by path. */
 const SCREENS = Object.fromEntries(
-	[ 'settings', 'import', 'check', 'spec-tables' ].map( ( screen ) => [
-		join( 'build', 'admin', `${ screen }.js` ),
-		170 * 1024,
-	] )
+	[ 'settings', 'import', 'check', 'spec-tables', 'build-tab' ].map(
+		( screen ) => [ join( 'build', 'admin', `${ screen }.js` ), 170 * 1024 ]
+	)
 );
 
 /** The chunks with a gzip budget of their own, by path. */

@@ -9,6 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
@@ -47,6 +53,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Only a kit's screen holds the fields. Any other product's form gets a sentence in their place, so the tab adds
  * nothing to a form that is already long (issue #23).
  *
+ * From 1.5.0 the tab's form is drawn inside the admin kit (docs/ADMIN-KIT.md, D-609), which DataForm stands in front
+ * of in a card per section: Slots open, the rest shut with a summary, and a card with a refusal opened. Slots and
+ * Presets are shown in their cards as the server draws them, with WooCommerce's own search fields. The form with no
+ * script is the page, as it was.
+ *
  * @since 0.4.0
  */
 final class BuildTab {
@@ -79,12 +90,16 @@ final class BuildTab {
 	private const IDS = 'cbuild-kit';
 
 	/**
-	 * The tab's script, built from assets/src/admin/build-tab.ts: it moves a slot's row and opens the field a
-	 * notice's link names. It builds no markup. jQuery UI's sortable, which WooCommerce's product screen already
-	 * loads, drags the rows.
+	 * The tab's script, built from assets/src/admin/build-tab.ts, runs after these of the product screen's: jQuery UI's
+	 * sortable drags a slot's row, WooCommerce's product screen shows the tabs, and the media library's modal chooses a
+	 * preset's photo (D-252). The admin kit loads it, on a kit's screen alone (D-609).
 	 */
-	private const SCRIPT = 'cbuild-build-tab';
-	private const BUILT  = 'build/admin/build-tab';
+	private const SCRIPT_AFTER = array( 'jquery', 'jquery-ui-sortable', 'wp-a11y', 'wc-admin-product-meta-boxes', 'media-views' );
+
+	/**
+	 * The form's id, which the admin kit's mount carries.
+	 */
+	private const FORM = 'cbuild-kit-build';
 
 	/**
 	 * The tab's style handle, the plugin's own (D-450).
@@ -120,7 +135,10 @@ final class BuildTab {
 		// the fields that saved by its border's weight as well as its colour (WCAG 1.4.1, 3.3.1; D-386). Focus keeps
 		// WordPress's own ring.
 		. '.cbuild-kit [aria-invalid="true"]:not(:focus){border-color:#d63638;box-shadow:0 0 0 1px #d63638}'
-		. '.cbuild-kit summary{padding:8px 12px;cursor:pointer;font-weight:600}';
+		. '.cbuild-kit summary{padding:8px 12px;cursor:pointer;font-weight:600}'
+		// A section the admin kit shows in its card as drawn (D-609): the card's heading names it, and the card is its box.
+		. '.cbuild-kit .cbuild-form__drawn>.options_group{border:0;padding:0}'
+		. '.cbuild-kit .cbuild-form__drawn>.options_group>h3{display:none}';
 
 	/**
 	 * How long a refused section is kept as typed, in seconds: until the screen is next shown, and an hour at most.
@@ -161,6 +179,21 @@ final class BuildTab {
 	 * @var array<string, string>
 	 */
 	private array $errors = array();
+
+	/**
+	 * The kit's documents as the tab shows them, by name, once sections() has read them.
+	 *
+	 * @var array<string, array<mixed>>
+	 */
+	private array $shown = array();
+
+	/**
+	 * What was not saved, as sections() read it: each problem's field, its sentence, and its sentence without the
+	 * field's name, for the admin kit's summary, which names the field itself (D-609).
+	 *
+	 * @var list<array{field: string, text: string, said: string}>
+	 */
+	private array $kept = array();
 
 	/**
 	 * Constructor.
@@ -204,14 +237,17 @@ final class BuildTab {
 		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
 		wp_add_inline_style( self::STYLE, self::STYLES );
 		wp_enqueue_style( self::STYLE );
-		// A checkout that was never built has no script; the tab saves without it, and the zip is checked for it.
-		$built = is_readable( CBUILD_PATH . self::BUILT . '.asset.php' ) ? require CBUILD_PATH . self::BUILT . '.asset.php' : null;
-		if ( ! is_array( $built ) || ! is_string( $built['version'] ?? null ) ) {
+		// The script and the admin kit, on a kit's screen alone: any other product's tab holds no field (D-609). A
+		// product saved as a kit for the first time is shown again, as one.
+		global $post;
+		$product = $post instanceof WP_Post ? wc_get_product( $post->ID ) : null;
+		if ( ! $product instanceof WC_Product || ! $product->is_type( Options::PRODUCT_TYPE_KIT ) ) {
 			return;
 		}
 		// A preset's Photo opens the media library's modal, whose scripts come before this one (D-252).
 		wp_enqueue_media();
-		wp_enqueue_script( self::SCRIPT, CBUILD_URL . self::BUILT . '.js', array( 'jquery', 'jquery-ui-sortable', 'wp-a11y', 'wc-admin-product-meta-boxes', 'media-views' ), $built['version'], array( 'in_footer' => true ) );
+		// A checkout that was never built has no script; the tab saves without it, and the zip is checked for it.
+		Assets::enqueue( 'build-tab', CBUILD_PATH, CBUILD_URL, self::SCRIPT_AFTER );
 	}
 
 	/**
@@ -248,6 +284,8 @@ final class BuildTab {
 		}
 		$marker   = self::FIELD . '[' . self::END . ']';
 		$sections = $product_object->is_type( Options::PRODUCT_TYPE_KIT ) ? $this->sections( $product_object ) : array();
+		// The admin kit stands in front of the sections, which are its form with no script (D-609).
+		$mount = array() === $sections ? array( '', '' ) : array( Mount::open( $this->form( $product_object->get_id() ) ), Mount::close() );
 		include CBUILD_PATH . 'templates/admin/build-tab.php';
 	}
 
@@ -273,6 +311,9 @@ final class BuildTab {
 		if ( is_array( $sent['slots'] ?? null ) ) {
 			// A row ticked to be removed is not sent on.
 			$sent['slots'] = array_filter( $sent['slots'], static fn( mixed $row ): bool => ! is_array( $row ) || '' === ( $row['remove'] ?? '' ) );
+		}
+		if ( is_array( $sent['picture'] ?? null ) ) {
+			$sent['picture']['layers'] = self::layers( $sent['picture']['layers'] ?? null );
 		}
 
 		$whole = '1' === ( $sent[ self::END ] ?? '' );
@@ -330,6 +371,7 @@ final class BuildTab {
 				'field'    => $field,
 				'error'    => self::IDS . '-error-' . $at,
 				'text'     => $text,
+				'said'     => self::said( $problem, $shown ),
 			);
 			self::notice( $field, $text );
 		}
@@ -399,9 +441,15 @@ final class BuildTab {
 		$problems = is_array( $kept ) && is_array( $kept['problems'] ?? null ) ? $kept['problems'] : array();
 
 		$this->errors = array();
+		$this->kept   = array();
 		$listed       = array();
 		foreach ( $problems as $problem ) {
 			if ( is_array( $problem ) && is_string( $problem['document'] ?? null ) && is_string( $problem['field'] ?? null ) && is_string( $problem['error'] ?? null ) && is_string( $problem['text'] ?? null ) ) {
+				$this->kept[]                        = array(
+					'field' => $problem['field'],
+					'text'  => $problem['text'],
+					'said'  => is_string( $problem['said'] ?? null ) ? $problem['said'] : $problem['text'],
+				);
 				$this->errors[ $problem['field'] ] ??= $problem['error'];
 				$listed[ $problem['document'] ][]    = array(
 					'error' => $problem['error'],
@@ -419,14 +467,15 @@ final class BuildTab {
 			$typed          = $refused[ $name ] ?? null;
 			$shown[ $name ] = is_array( $typed ) ? $typed : ( $stored[ $name ] ?? $this->fresh( $name, $unsaved ) );
 		}
-		$known = array_column( self::rows( $stored[ KitEditor::SLOTS ] ?? null, 'slots' ), 'key' );
+		$this->shown = $shown;
+		$known       = array_column( self::rows( $stored[ KitEditor::SLOTS ] ?? null, 'slots' ), 'key' );
 
 		$sections = array();
 		foreach ( array(
 			KitEditor::SLOTS    => array(
 				__( 'Slots', 'creative-skateboard-builder' ),
 				__( 'The parts a build is made of, in the order the builder asks for them. The deck comes first, since every other part is checked against it. What may fill a slot: a product in every category and brand named here that also has each attribute value named, and any product named itself. A slot\'s key is made when it is first saved and does not change, since builds and orders store it.', 'creative-skateboard-builder' ),
-				$this->slots( $shown[ KitEditor::SLOTS ], $known ),
+				$this->slots( $shown[ KitEditor::SLOTS ], $known, self::naming( $shown[ KitEditor::PRESETS ] ) ),
 			),
 			KitEditor::RULES    => array(
 				__( 'Rules', 'creative-skateboard-builder' ),
@@ -491,11 +540,12 @@ final class BuildTab {
 	/**
 	 * The slots' rows, and an empty one for a new slot while the kit has room.
 	 *
-	 * @param array<mixed> $document The slots document to show.
-	 * @param list<mixed>  $known    The keys the stored kit's slots have.
+	 * @param array<mixed>                $document The slots document to show.
+	 * @param list<mixed>                 $known    The keys the stored kit's slots have.
+	 * @param array<string, list<string>> $named    The names of the presets that name each slot, by its key.
 	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>}>
 	 */
-	private function slots( array $document, array $known ): array {
+	private function slots( array $document, array $known, array $named ): array {
 		$rows = self::rows( $document, 'slots' );
 		if ( count( $rows ) < Slots::MAX ) {
 			$rows[] = array( 'units' => 1 );
@@ -607,7 +657,32 @@ final class BuildTab {
 					),
 				)
 			);
-			if ( ! $new ) {
+			$presets  = $named[ $key ] ?? array();
+			if ( array() !== $presets ) {
+				// A slot a preset names is not removed: the preset must let it go first, and the tab says which (D-609).
+				$fields[] = $this->field(
+					$id . '-kept',
+					'',
+					'',
+					'static',
+					sprintf(
+						/* translators: %s: the names of the presets that name a slot, such as "Street" or "Street" and "Park". */
+						_n(
+							'The preset %s names this slot, so it cannot be removed. Take the slot out of that preset first.',
+							'The presets %s name this slot, so it cannot be removed. Take the slot out of those presets first.',
+							count( $presets ),
+							'creative-skateboard-builder'
+						),
+						Words::joined(
+							array_map(
+								/* translators: %s: a preset's name, quoted. */
+								static fn( string $name ): string => sprintf( __( '"%s"', 'creative-skateboard-builder' ), $name ),
+								$presets
+							)
+						)
+					)
+				);
+			} elseif ( ! $new ) {
 				$fields[] = $this->field(
 					$id . '-remove',
 					$name . '[remove]',
@@ -697,7 +772,7 @@ final class BuildTab {
 
 		$groups = array(
 			array(
-				__( 'R1. Deck width and truck size', 'creative-skateboard-builder' ),
+				self::ruleName( 'r1' ),
 				'r1',
 				array(
 					$switch( 'r1' ),
@@ -706,12 +781,12 @@ final class BuildTab {
 					$text( 'r1', 'axle_warn', __( 'With no range: the axle warns within (in)', 'creative-skateboard-builder' ), $r1['axle_warn'] ?? '', __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ),
 				),
 			),
-			array( __( 'R2. Mounting holes', 'creative-skateboard-builder' ), 'r2', array( $switch( 'r2' ) ) ),
-			array( __( 'R3. Wheels, truck height and risers', 'creative-skateboard-builder' ), 'r3', $third ),
-			array( __( 'R4. Bolts and risers', 'creative-skateboard-builder' ), 'r4', array( $switch( 'r4' ) ) ),
-			array( __( 'R5. Bearings', 'creative-skateboard-builder' ), 'r5', array( $switch( 'r5' ) ) ),
+			array( self::ruleName( 'r2' ), 'r2', array( $switch( 'r2' ) ) ),
+			array( self::ruleName( 'r3' ), 'r3', $third ),
+			array( self::ruleName( 'r4' ), 'r4', array( $switch( 'r4' ) ) ),
+			array( self::ruleName( 'r5' ), 'r5', array( $switch( 'r5' ) ) ),
 			array(
-				__( 'R6. Grip', 'creative-skateboard-builder' ),
+				self::ruleName( 'r6' ),
 				'r6',
 				array(
 					$switch( 'r6' ),
@@ -719,12 +794,12 @@ final class BuildTab {
 				),
 			),
 			array(
-				__( 'R7. Quantities', 'creative-skateboard-builder' ),
+				__( 'Quantities', 'creative-skateboard-builder' ),
 				'r7',
 				array( $this->field( $id . '-r7', '', '', 'static', __( 'Always checked. Each slot says how many units a build takes, and each part how many it holds in a set. Saving the kit says which parts have no set size.', 'creative-skateboard-builder' ) ) ),
 			),
 			array(
-				__( 'R8. Wheelbase and deck length', 'creative-skateboard-builder' ),
+				__( 'Wheelbase and deck length', 'creative-skateboard-builder' ),
 				'r8',
 				array( $this->field( $id . '-r8', '', '', 'static', __( 'No rule. These change how a board turns, not whether its parts fit. The builder shows them on a deck where they are known.', 'creative-skateboard-builder' ) ) ),
 			),
@@ -844,6 +919,498 @@ final class BuildTab {
 	}
 
 	/**
+	 * The tab's form, as the admin kit describes it (D-609; docs/research/admin-ux-2026.md, "2. The kit's Build tab"): a
+	 * card per section, in the tab's order, Slots open and the rest shut with what they hold, and a card with a refusal
+	 * opened. Slots and Presets are shown as the server draws them, since their fields are WooCommerce's own searches,
+	 * which DataForm can't draw yet; the rest is DataForm's, each field writing into the control the tab drew for it,
+	 * which keeps its id. It reads what sections() read.
+	 *
+	 * @param int $kit The kit's ID.
+	 */
+	private function form( int $kit ): Form {
+		$shown    = $this->shown;
+		$rules    = $shown[ KitEditor::RULES ] ?? array();
+		$assembly = $shown[ KitEditor::ASSEMBLY ] ?? array();
+		$layout   = $shown[ KitEditor::LAYOUT ] ?? array();
+		$settings = $shown[ KitEditor::SETTINGS ] ?? array();
+		$name     = static fn( string $path ): string => self::FIELD . '[' . str_replace( '.', '][', $path ) . ']';
+		$id       = static fn( string $path ): string => self::IDS . '-' . str_replace( '.', '-', $path );
+		$ticked   = static fn( mixed $value ): string => true === $value ? '1' : '';
+		$rule     = static fn( string $key ): array => is_array( $rules[ $key ] ?? null ) ? $rules[ $key ] : array();
+		$text     = static fn( string $field, string $path, string $label, mixed $value ): Field => Field::of( $field, $name( $path ), $label, 'text' )->value( self::measure( $value ) )->at( $id( $path ) );
+		$switch   = static fn( string $field, string $path, string $label, string $value ): Field => Field::of( $field, $name( $path ), $label, 'boolean' )->control( 'toggle' )->value( $value )->at( $id( $path ) );
+		$when     = static fn( Field $field, string $on ): Field => $field->visibleWhen( $on, array( 'true' ) );
+
+		$fields = array( Field::drawn( 'slots', __( 'Slots', 'creative-skateboard-builder' ), self::IDS . '-' . KitEditor::SLOTS ) );
+
+		// Rules: a switch each, by what it checks, its settings shown while it is on.
+		$on = 0;
+		foreach ( array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6' ) as $key ) {
+			$enabled  = true === ( $rule( $key )['enabled'] ?? false );
+			$on      += $enabled ? 1 : 0;
+			$fields[] = $switch( $key . '_on', 'rules.' . $key . '.enabled', self::ruleName( $key ), $enabled ? '1' : '' );
+			if ( 'r1' === $key ) {
+				$r1       = $rule( 'r1' );
+				$fields[] = $when( $text( 'r1_range', 'rules.r1.range_tolerance', __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ), $r1['range_tolerance'] ?? '' )->suffix( 'in' )->help( __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ), 'r1_on' );
+				$fields[] = $when( $text( 'r1_fit', 'rules.r1.axle_fit', __( 'With no range: the axle fits within', 'creative-skateboard-builder' ), $r1['axle_fit'] ?? '' )->suffix( 'in' )->help( __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ), 'r1_on' );
+				$fields[] = $when( $text( 'r1_warn', 'rules.r1.axle_warn', __( 'With no range: the axle warns within', 'creative-skateboard-builder' ), $r1['axle_warn'] ?? '' )->suffix( 'in' )->help( __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ), 'r1_on' );
+			}
+			if ( 'r3' === $key ) {
+				$limits   = is_array( $rule( 'r3' )['limits'] ?? null ) ? $rule( 'r3' )['limits'] : array();
+				$fields[] = $when( $text( 'r3_low', 'rules.r3.limits.low', __( 'Largest wheel on a low truck', 'creative-skateboard-builder' ), $limits['low'] ?? '' )->suffix( 'mm' )->help( __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ), 'r3_on' );
+				$fields[] = $when( $text( 'r3_mid', 'rules.r3.limits.mid', __( 'Largest wheel on a mid truck', 'creative-skateboard-builder' ), $limits['mid'] ?? '' )->suffix( 'mm' ), 'r3_on' );
+				$fields[] = $when( $text( 'r3_high', 'rules.r3.limits.high', __( 'Largest wheel on a high truck', 'creative-skateboard-builder' ), $limits['high'] ?? '' )->suffix( 'mm' ), 'r3_on' );
+				$risers   = array_map(
+					static fn( array $row ): array => array(
+						'over'  => self::measure( $row['over'] ?? '' ),
+						'riser' => self::measure( $row['riser'] ?? '' ),
+					),
+					array_values( array_filter( self::rows( $rule( 'r3' ), 'risers' ), static fn( array $row ): bool => '' !== self::text( $row, 'over' ) . self::text( $row, 'riser' ) ) )
+				);
+				$fields[] = $when(
+					Field::rows(
+						'r3_risers',
+						$name( 'rules.r3.risers' ),
+						__( 'Riser suggestions', 'creative-skateboard-builder' ),
+						array(
+							Field::of( 'over', '[over]', __( 'For a wheel over the limit by up to', 'creative-skateboard-builder' ), 'text' )->suffix( 'mm' )->rules( required: true ),
+							Field::of( 'riser', '[riser]', __( 'The riser to suggest', 'creative-skateboard-builder' ), 'text' )->suffix( 'in' )->rules( required: true ),
+						),
+						RuleSettings::MAX_RISER_STEPS
+					)
+						->help( __( 'For a wheel a little over the limit, the riser that lets it fit. Smallest first.', 'creative-skateboard-builder' ) )
+						->words(
+							__( 'Add a suggestion', 'creative-skateboard-builder' ),
+							__( 'Edit the suggestion', 'creative-skateboard-builder' ),
+							__( 'No riser is suggested yet. Add a suggestion to offer a riser for a wheel a little over the limit.', 'creative-skateboard-builder' ),
+							/* translators: %d: the most riser suggestions a kit takes, 6. */
+							sprintf( __( 'The rule holds %d suggestions at most.', 'creative-skateboard-builder' ), RuleSettings::MAX_RISER_STEPS )
+						)
+						->ordered()
+						->listed( $risers )
+						->at( $id( 'rules.r3.risers.0.over' ) ),
+					'r3_on'
+				);
+			}
+			if ( 'r6' === $key ) {
+				$fields[] = $when( $switch( 'r6_length', 'rules.r6.check_length', __( 'Check the sheet\'s length as well as its width', 'creative-skateboard-builder' ), $ticked( $rule( 'r6' )['check_length'] ?? false ) ), 'r6_on' );
+			}
+		}
+		$fields[] = Field::says(
+			'rules_said',
+			__( 'Rules', 'creative-skateboard-builder' ),
+			/* translators: 1: how many of the rules are checked. 2: how many rules there are, 6. */
+			sprintf( _n( '%1$d of %2$d rule checked', '%1$d of %2$d rules checked', 6, 'creative-skateboard-builder' ), $on, 6 )
+		);
+
+		$fields[] = Field::drawn( 'presets', __( 'Presets', 'creative-skateboard-builder' ), self::IDS . '-' . KitEditor::PRESETS );
+		$presets  = count( array_filter( self::rows( $shown[ KitEditor::PRESETS ] ?? null, 'presets' ), static fn( array $row ): bool => '' !== self::text( $row, 'name' ) ) );
+		$fields[] = Field::says(
+			'presets_said',
+			__( 'Presets', 'creative-skateboard-builder' ),
+			0 === $presets
+				? __( 'None yet', 'creative-skateboard-builder' )
+				/* translators: %d: how many presets the kit has, 1 to 6. */
+				: sprintf( _n( '%d preset', '%d presets', $presets, 'creative-skateboard-builder' ), $presets )
+		);
+
+		// Assembly, with the assembly time from the settings document (#142).
+		$symbol   = html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' );
+		$fee      = self::measure( $assembly['fee'] ?? '' );
+		$fields[] = $switch( 'default_on', 'assembly.default_on', __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ), $ticked( $assembly['default_on'] ?? false ) );
+		/* translators: %s: the shop's currency symbol. */
+		$fields[] = $text( 'fee', 'assembly.fee', sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), $symbol ), $assembly['fee'] ?? '' )->help( __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) );
+		$fields[] = $text( 'lead_time', 'assembly.lead_time', __( 'Lead time', 'creative-skateboard-builder' ), self::text( $assembly, 'lead_time' ) )
+			->rules( maxLength: Assembly::MAX_LEAD_TIME )
+			->help( __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ) );
+		$fields[] = Field::of( 'lead_days', $name( 'settings.lead_days' ), __( 'Assembly time in business days', 'creative-skateboard-builder' ), 'text' )
+			->value( self::text( $settings, 'lead_days' ) )
+			->help( __( 'Business days, such as 2 or 2-4, from 0 to 60, for a plugin that gives a delivery date. Shoppers do not see it.', 'creative-skateboard-builder' ) )
+			->at( self::IDS . '-' . self::DAYS );
+		$fields[] = Field::of( 'returns_notice', $name( 'assembly.returns_notice' ), __( 'Returns notice', 'creative-skateboard-builder' ), 'text' )
+			->control( 'textarea' )
+			->value( self::text( $assembly, 'returns_notice' ) )
+			->rules( maxLength: Assembly::MAX_RETURNS_NOTICE )
+			->help( __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ) )
+			->at( $id( 'assembly.returns_notice' ) );
+		$price    = is_numeric( str_replace( wc_get_price_decimal_separator(), '.', $fee ) ) ? html_entity_decode( wp_strip_all_tags( wc_price( (float) str_replace( wc_get_price_decimal_separator(), '.', $fee ) ) ), ENT_QUOTES, 'UTF-8' ) : $fee;
+		$fields[] = Field::says(
+			'assembly_said',
+			__( 'Assembly', 'creative-skateboard-builder' ),
+			true === ( $assembly['default_on'] ?? false )
+				/* translators: %s: the assembly fee, such as $15.00. */
+				? sprintf( __( 'Chosen at the start, %s fee', 'creative-skateboard-builder' ), $price )
+				/* translators: %s: the assembly fee, such as $15.00. */
+				: sprintf( __( '%s fee', 'creative-skateboard-builder' ), $price )
+		);
+
+		// Picture: the layers as one list, only moved, so no slot takes two places.
+		$drawn    = self::layerOrder( $shown[ KitEditor::PICTURE ] ?? array(), $shown[ KitEditor::SLOTS ] ?? array() );
+		$fields[] = Field::rows(
+			'layers',
+			$name( 'picture.layers' ),
+			__( 'Layers, from the bottom', 'creative-skateboard-builder' ),
+			array( Field::of( 'slot', '[slot]', __( 'Slot', 'creative-skateboard-builder' ), 'text' )->control( 'select' )->choices( $drawn['labels'] ) ),
+			max( 1, count( $drawn['order'] ) )
+		)
+			->help( __( 'The bottom layer is drawn first. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ) )
+			->words( '', '', __( 'No slot the picture draws yet. Add a deck, trucks, wheels or grip tape to the slots, and save.', 'creative-skateboard-builder' ), '' )
+			->fixed()
+			->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) )
+			->at( $id( 'picture.layers.' . ( $drawn['order'][0] ?? SlotKey::DECK ) ) );
+		$fields[] = $text( 'wheelbase', 'picture.wheelbase', __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ), is_string( $shown[ KitEditor::PICTURE ]['wheelbase'] ?? null ) ? $shown[ KitEditor::PICTURE ]['wheelbase'] : '' )
+			->suffix( 'in' )
+			->help( __( 'From 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) );
+		$fields[] = Field::says(
+			'picture_said',
+			__( 'Picture', 'creative-skateboard-builder' ),
+			array() === $drawn['order']
+				? __( 'None yet', 'creative-skateboard-builder' )
+				/* translators: %s: the slots the picture draws, bottom first, such as "Grip tape, Deck and Trucks". */
+				: sprintf( __( 'From the bottom: %s', 'creative-skateboard-builder' ), Words::joined( array_values( array_intersect_key( $drawn['labels'], array_flip( $drawn['order'] ) ) ) ) )
+		);
+
+		// Layout, where shoppers find it, and what the builder shows.
+		$chosen       = static fn( string $key, array $choices ): string => is_string( $layout[ $key ] ?? null ) ? $layout[ $key ] : $choices[0];
+		$fields[]     = Field::of( 'stage_side', $name( 'layout.stage_side' ), __( 'Stage side on a desktop', 'creative-skateboard-builder' ), 'text' )
+			->control( 'radio' )
+			->choices(
+				array(
+					'left'  => __( 'Left', 'creative-skateboard-builder' ),
+					'right' => __( 'Right', 'creative-skateboard-builder' ),
+				)
+			)
+			->value( $chosen( 'stage_side', KitLayout::SIDES ) )
+			->at( self::IDS . '-layout-stage-side' );
+		$fields[]     = Field::of( 'board_size', $name( 'layout.board_size' ), __( 'Board size on a desktop', 'creative-skateboard-builder' ), 'text' )
+			->control( 'radio' )
+			->choices(
+				array(
+					'large'    => __( 'Large, 60 % of the width', 'creative-skateboard-builder' ),
+					'balanced' => __( 'Balanced, 50 % of the width', 'creative-skateboard-builder' ),
+				)
+			)
+			->value( $chosen( 'board_size', KitLayout::SIZES ) )
+			->at( self::IDS . '-layout-board-size' );
+		$fields[]     = Field::of( 'search', $name( 'layout.search' ), __( 'Search in the steps', 'creative-skateboard-builder' ), 'text' )
+			->control( 'select' )
+			->choices(
+				array(
+					'creative_search' => __( 'Creative Search where it is active, the builder\'s own otherwise', 'creative-skateboard-builder' ),
+					'own'             => __( 'The builder\'s own always', 'creative-skateboard-builder' ),
+				)
+			)
+			->help( __( 'Creative Search corrects typing errors and ranks matches. The builder\'s own matches the words as typed.', 'creative-skateboard-builder' ) )
+			->value( $chosen( 'search', KitLayout::SEARCHES ) )
+			->at( self::IDS . '-layout-search' );
+		$fields[]     = Field::of( 'motion', $name( 'layout.motion' ), __( 'Motion', 'creative-skateboard-builder' ), 'text' )
+			->control( 'select' )
+			->choices(
+				array(
+					'playful' => __( 'Playful: parts move onto the board', 'creative-skateboard-builder' ),
+					'subtle'  => __( 'Subtle: parts fade in, for every shopper', 'creative-skateboard-builder' ),
+				)
+			)
+			->help( __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' ) )
+			->value( $chosen( 'motion', KitLayout::MOTIONS ) )
+			->at( self::IDS . '-layout-motion' );
+		$layoutFields = array( 'stage_side', 'board_size', 'search', 'motion' );
+		if ( null !== $this->place ) {
+			$page    = $this->builderPage( $settings, $kit );
+			$choices = array();
+			foreach ( is_array( $page['options'] ?? null ) ? $page['options'] : array() as $value => $title ) {
+				$choices[ (string) $value ] = is_string( $title ) ? $title : '';
+			}
+			$fields[]       = Field::of( 'builder_page', $name( 'settings.builder_page' ), __( 'Builder page', 'creative-skateboard-builder' ), 'text' )
+				->control( 'select' )
+				->choices( $choices )
+				->help( __( 'The page shoppers build on. It lists the published pages that hold this kit\'s Builder block.', 'creative-skateboard-builder' ) )
+				->value( is_scalar( $page['value'] ?? null ) ? (string) $page['value'] : '' )
+				->at( self::IDS . '-settings-builder_page' );
+			$layoutFields[] = 'builder_page';
+		}
+		$fields[]     = $switch( 'start_button', 'settings.start_button', __( 'Show "Build a complete with this deck" on its parts\' pages', 'creative-skateboard-builder' ), false !== ( $settings['start_button'] ?? true ) ? '1' : '' )
+			->help( __( 'On the page of each part the kit\'s first slot offers.', 'creative-skateboard-builder' ) );
+		$fields[]     = $switch( 'swaps', 'settings.swaps', __( 'Offer smart swaps', 'creative-skateboard-builder' ), false !== ( $settings['swaps'] ?? true ) ? '1' : '' )
+			->help( __( 'Offers the same board for less, and a part for less or a better one, each checked to fit the build.', 'creative-skateboard-builder' ) );
+		$layoutFields = array( ...$layoutFields, 'start_button', 'swaps' );
+		foreach ( array(
+			'guide'   => array( __( 'Help me choose', 'creative-skateboard-builder' ), __( 'A few optional questions at the builder\'s start that recommend ready builds.', 'creative-skateboard-builder' ) ),
+			'picks'   => array( __( 'Ready-build picks on cards', 'creative-skateboard-builder' ), __( 'A card whose part a ready build uses says which, such as "Picked for Street".', 'creative-skateboard-builder' ) ),
+			'ratings' => array( __( 'Ratings on cards', 'creative-skateboard-builder' ), __( 'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.', 'creative-skateboard-builder' ) ),
+			'view_3d' => array( __( '3D view', 'creative-skateboard-builder' ), __( 'Offers "View in 3D" beside the board: the build drawn from its parts\' sizes, loaded only when pressed.', 'creative-skateboard-builder' ) ),
+			'tricks'  => array( __( 'Trick buttons', 'creative-skateboard-builder' ), __( 'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.', 'creative-skateboard-builder' ) ),
+		) as $key => [ $label, $help ] ) {
+			$value   = $settings[ $key ] ?? 'view_3d' !== $key;
+			$switch_ = $switch( $key, 'settings.' . $key, $label, false === $value ? '' : '1' )->help( $help );
+			// F53 (#192): shown the moment the 3D view is ticked, not after a save.
+			$fields[]       = 'tricks' === $key ? $when( $switch_, 'view_3d' ) : $switch_;
+			$layoutFields[] = $key;
+		}
+		$fields[] = Field::says(
+			'layout_said',
+			__( 'Layout', 'creative-skateboard-builder' ),
+			true === ( $settings['view_3d'] ?? false ) ? __( '3D view on', 'creative-skateboard-builder' ) : __( '3D view off', 'creative-skateboard-builder' )
+		);
+
+		// Width guide: the shop's own rows shown while the builder's are not chosen.
+		$guide    = is_array( $settings['width_guide'] ?? null ) ? $settings['width_guide'] : array();
+		$plugins  = ! isset( $guide['rows'] );
+		$shownOn  = false !== ( $guide['shown'] ?? true );
+		$rows     = $plugins ? self::pluginRows() : self::rows( $guide, 'rows' );
+		$fields[] = $switch( 'guide_shown', 'settings.width_guide.shown', __( 'Show the width guide', 'creative-skateboard-builder' ), $shownOn ? '1' : '' )
+			->help( __( 'Off, the guide is left out of the page, and its rows are kept.', 'creative-skateboard-builder' ) );
+		$fields[] = $switch( 'guide_plugins', 'settings.width_guide.plugins', __( 'Use the builder\'s rows', 'creative-skateboard-builder' ), $plugins ? '1' : '' )
+			->help( __( 'By US shoe size, in the shopper\'s language. Turn it off to show and save rows of your own.', 'creative-skateboard-builder' ) );
+		$fields[] = Field::rows(
+			'guide_rows',
+			$name( 'settings.width_guide.rows' ),
+			__( 'Your rows', 'creative-skateboard-builder' ),
+			array(
+				Field::of( 'shoe', '[shoe]', __( 'Shoe size', 'creative-skateboard-builder' ), 'text' )->rules( required: true, maxLength: SizeGuide::MAX_SHOE ),
+				Field::of( 'from', '[from]', __( 'Deck width from', 'creative-skateboard-builder' ), 'text' )->suffix( 'in' )->rules( required: true ),
+				Field::of( 'to', '[to]', __( 'Deck width to', 'creative-skateboard-builder' ), 'text' )->suffix( 'in' )->help( __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) ),
+			),
+			SizeGuide::MAX_ROWS
+		)
+			->words(
+				__( 'Add a row', 'creative-skateboard-builder' ),
+				__( 'Edit the row', 'creative-skateboard-builder' ),
+				__( 'The guide has no rows of your own yet. Add a row for each shoe size, the smallest first.', 'creative-skateboard-builder' ),
+				/* translators: %d: the most rows the width guide takes, 12. */
+				sprintf( __( 'The guide holds %d rows at most.', 'creative-skateboard-builder' ), SizeGuide::MAX_ROWS )
+			)
+			->ordered()
+			->listed(
+				array_map(
+					static fn( array $row ): array => array(
+						'shoe' => self::text( $row, 'shoe' ),
+						'from' => self::measure( $row['from'] ?? '' ),
+						'to'   => self::measure( $row['to'] ?? '' ),
+					),
+					$rows
+				)
+			)
+			->visibleWhen( 'guide_plugins', array( 'false' ) )
+			->at( self::IDS . '-' . self::GUIDE . '-rows-0-shoe' );
+		$fields[] = Field::says(
+			'guide_said',
+			__( 'Width guide', 'creative-skateboard-builder' ),
+			match ( true ) {
+				! $shownOn => __( 'Hidden', 'creative-skateboard-builder' ),
+				$plugins   => __( 'The builder\'s rows', 'creative-skateboard-builder' ),
+				/* translators: %d: how many rows of its own the width guide has. */
+				default    => sprintf( _n( '%d row of your own', '%d rows of your own', count( $rows ), 'creative-skateboard-builder' ), count( $rows ) ),
+			}
+		);
+
+		// Wheel guide: a pair of sizes a riding style, the builder's as placeholders.
+		$wheels = array();
+		$styles = array();
+		$own    = 0;
+		$kept   = array();
+		foreach ( self::rows( is_array( $settings['wheel_guide'] ?? null ) ? $settings['wheel_guide'] : array(), 'rows' ) as $row ) {
+			$kept[ self::text( $row, 'style' ) ] = $row;
+		}
+		foreach ( RidingStyle::cases() as $style ) {
+			$row      = $kept[ $style->value ] ?? array();
+			$span     = WheelGuide::plugins()->span( $style );
+			$own     += array() === $row ? 0 : 1;
+			$label    = Words::style( $style );
+			$path     = 'settings.wheel_guide.' . $style->value;
+			$wheels[] = $text( 'wheels_' . $style->value . '_from', $path . '.from', sprintf( /* translators: %s: a riding style, such as Street. */ __( '%s, smallest wheel', 'creative-skateboard-builder' ), $label ), $row['from'] ?? '' )
+				->suffix( 'mm' )
+				->placeholder( Labels::typed( $span->from->decimal() ) );
+			$wheels[] = $text( 'wheels_' . $style->value . '_to', $path . '.to', sprintf( /* translators: %s: a riding style, such as Street. */ __( '%s, largest wheel', 'creative-skateboard-builder' ), $label ), $row['to'] ?? '' )
+				->suffix( 'mm' )
+				->placeholder( Labels::typed( ( $span->to ?? $span->from )->decimal() ) );
+			$styles[] = 'wheels_' . $style->value . '_from';
+			$styles[] = 'wheels_' . $style->value . '_to';
+		}
+		$fields   = array( ...$fields, ...$wheels );
+		$fields[] = Field::says(
+			'wheels_said',
+			__( 'Wheel guide', 'creative-skateboard-builder' ),
+			0 === $own
+				? __( 'The builder\'s sizes', 'creative-skateboard-builder' )
+				/* translators: %d: how many riding styles have wheel sizes of the kit's own. */
+				: sprintf( _n( 'Your own sizes for %d style', 'Your own sizes for %d styles', $own, 'creative-skateboard-builder' ), $own )
+		);
+
+		$rulesFields = array( 'r1_on', 'r1_range', 'r1_fit', 'r1_warn', 'r2_on', 'r3_on', 'r3_low', 'r3_mid', 'r3_high', 'r3_risers', 'r4_on', 'r5_on', 'r6_on', 'r6_length' );
+		$form        = Form::of(
+			self::FORM,
+			$fields,
+			array(
+				Card::of( 'slots_card', __( 'Slots', 'creative-skateboard-builder' ), array( 'slots' ) ),
+				Card::of( 'rules_card', __( 'Rules', 'creative-skateboard-builder' ), $rulesFields )
+					->help( __( 'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.', 'creative-skateboard-builder' ) )
+					->closed( 'rules_said' ),
+				Card::of( 'presets_card', __( 'Presets', 'creative-skateboard-builder' ), array( 'presets' ) )->closed( 'presets_said' ),
+				Card::of( 'assembly_card', __( 'Assembly', 'creative-skateboard-builder' ), array( 'default_on', 'fee', 'lead_time', 'lead_days', 'returns_notice' ) )->closed( 'assembly_said' ),
+				Card::of( 'picture_card', __( 'Picture', 'creative-skateboard-builder' ), array( 'layers', 'wheelbase' ) )->closed( 'picture_said' ),
+				Card::of( 'layout_card', __( 'Layout', 'creative-skateboard-builder' ), $layoutFields )->closed( 'layout_said' ),
+				Card::of( 'guide_card', __( 'Width guide', 'creative-skateboard-builder' ), array( 'guide_shown', 'guide_plugins', 'guide_rows' ) )->closed( 'guide_said' ),
+				Card::of( 'wheels_card', __( 'Wheel guide', 'creative-skateboard-builder' ), $styles )
+					->help( __( 'Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ) )
+					->closed( 'wheels_said' ),
+			)
+		);
+		return $form->failed( $this->refusals( $form ) );
+	}
+
+	/**
+	 * What was not saved, each on the field of the form that holds it: the field whose control it names, or the list
+	 * or the part the server drew that the control is in, or for a whole section the section's first field. The field's
+	 * own control is named by its sentence without the field's name, which the summary says itself; anything deeper,
+	 * such as a row of a list, keeps its whole sentence (D-609).
+	 *
+	 * @param Form $form The form, as yet with none.
+	 */
+	private function refusals( Form $form ): Errors {
+		$homes = array();
+		foreach ( $form->ids() as $field ) {
+			$control = $form->control( $field );
+			if ( null !== $control ) {
+				$homes[ $control ] = $field;
+			}
+		}
+		// The lists and the sections, by the start their controls share.
+		$homes += array(
+			self::IDS . '-rules-r3-risers'          => 'r3_risers',
+			self::IDS . '-picture-layers'           => 'layers',
+			self::IDS . '-' . self::GUIDE . '-rows' => 'guide_rows',
+			self::IDS . '-' . self::GUIDE           => 'guide_shown',
+			self::IDS . '-' . self::WHEELS          => 'wheels_' . RidingStyle::Street->value . '_from',
+			self::IDS . '-' . KitEditor::RULES      => 'r1_on',
+			self::IDS . '-' . KitEditor::ASSEMBLY   => 'default_on',
+			self::IDS . '-' . KitEditor::PICTURE    => 'layers',
+			self::IDS . '-' . KitEditor::LAYOUT     => 'stage_side',
+			self::IDS . '-' . KitEditor::SETTINGS   => 'stage_side',
+		);
+		$errors = Errors::none();
+		foreach ( $this->kept as $problem ) {
+			$best = '';
+			foreach ( array_keys( $homes ) as $control ) {
+				if ( ( $problem['field'] === $control || str_starts_with( $problem['field'], $control . '-' ) ) && strlen( $control ) > strlen( $best ) ) {
+					$best = $control;
+				}
+			}
+			if ( '' !== $best ) {
+				$errors = $errors->with( $homes[ $best ], $problem['field'] === $best ? $problem['said'] : $problem['text'] );
+			}
+		}
+		return $errors;
+	}
+
+	/**
+	 * A problem's sentence without the field's name it starts with, for the admin kit's summary, which says the field's
+	 * label before it (D-609). Every sentence of a kit's problems starts with the field's name and a colon, or names no
+	 * field.
+	 *
+	 * @param array{document: string, code: string, path: string, values: array<string, string>} $problem The problem.
+	 * @param array<string, array<mixed>|null>                                                   $shown   The kit's documents as the tab will show them.
+	 */
+	private static function said( array $problem, array $shown ): string {
+		$named = self::named( $problem['document'], $problem['path'], $shown );
+		$text  = self::problem( $problem, $shown );
+		if ( ! str_starts_with( $text, $named ) ) {
+			return $text;
+		}
+		// The colon, after a no-break space in French.
+		return (string) preg_replace( '/\A[\s\x{00A0}]*:\s*/u', '', substr( $text, strlen( $named ) ) );
+	}
+
+	/**
+	 * A rule's plain name, by what it checks, in place of its number (D-609).
+	 *
+	 * @param string $key The rule's key, r1 to r6.
+	 */
+	private static function ruleName( string $key ): string {
+		return match ( $key ) {
+			'r1'    => __( 'Truck fits the deck\'s width', 'creative-skateboard-builder' ),
+			'r2'    => __( 'Mounting holes match', 'creative-skateboard-builder' ),
+			'r3'    => __( 'Wheels clear the trucks', 'creative-skateboard-builder' ),
+			'r4'    => __( 'Bolts are long enough', 'creative-skateboard-builder' ),
+			'r5'    => __( 'Bearings fit the wheels', 'creative-skateboard-builder' ),
+			default => __( 'Grip tape covers the deck', 'creative-skateboard-builder' ),
+		};
+	}
+
+	/**
+	 * The names of the presets that name each slot, by the slot's key (D-609).
+	 *
+	 * @param mixed $document The presets document to show.
+	 * @return array<string, list<string>>
+	 */
+	private static function naming( mixed $document ): array {
+		$named = array();
+		foreach ( self::rows( $document, 'presets' ) as $at => $preset ) {
+			$picks = is_array( $preset['picks'] ?? null ) ? $preset['picks'] : array();
+			/* translators: %d: a preset's number, 1 to 6. */
+			$name = '' === self::text( $preset, 'name' ) ? sprintf( __( 'Preset %d', 'creative-skateboard-builder' ), $at + 1 ) : self::text( $preset, 'name' );
+			foreach ( $picks as $slot => $part ) {
+				if ( is_string( $slot ) && ( is_int( $part ) ? $part > 0 : '' !== $part && null !== $part ) ) {
+					$named[ $slot ][] = $name;
+				}
+			}
+		}
+		return $named;
+	}
+
+	/**
+	 * The layers as the editor reads them, a number by slot: the admin kit's list posts each slot in its place (D-609),
+	 * and the tab with no script a number by slot, which is kept as sent. A slot that comes twice keeps its first place;
+	 * a row that names no slot is no layer.
+	 *
+	 * @param mixed $sent The layers sent.
+	 * @return mixed
+	 */
+	private static function layers( mixed $sent ): mixed {
+		if ( ! is_array( $sent ) || array() === $sent || ! array_is_list( $sent ) ) {
+			return $sent;
+		}
+		$layers = array();
+		foreach ( $sent as $at => $row ) {
+			$slot = is_array( $row ) ? ( $row['slot'] ?? null ) : null;
+			if ( is_string( $slot ) && '' !== $slot && ! isset( $layers[ $slot ] ) ) {
+				$layers[ $slot ] = (string) ( $at + 1 );
+			}
+		}
+		return $layers;
+	}
+
+	/**
+	 * The slots the picture draws, in the order in force, with their labels: the document's order, then the slots it
+	 * leaves out in the usual order.
+	 *
+	 * @param array<mixed> $document The picture document to show.
+	 * @param array<mixed> $slots    The slots document to show.
+	 * @return array{order: list<string>, labels: array<string, string>}
+	 */
+	private static function layerOrder( array $document, array $slots ): array {
+		$drawn  = array();
+		$labels = array();
+		foreach ( self::rows( $slots, 'slots' ) as $row ) {
+			$key = self::text( $row, 'key' );
+			if ( in_array( $key, Layout::DRAWN, true ) ) {
+				$drawn[]        = $key;
+				$labels[ $key ] = '' === self::text( $row, 'label' ) ? $key : self::text( $row, 'label' );
+			}
+		}
+		$order = is_array( $document['order'] ?? null ) ? array_values( array_intersect( array_filter( $document['order'], 'is_string' ), $drawn ) ) : array();
+		foreach ( Layout::DRAWN as $key ) {
+			if ( in_array( $key, $drawn, true ) && ! in_array( $key, $order, true ) ) {
+				$order[] = $key;
+			}
+		}
+		return array(
+			'order'  => $order,
+			'labels' => $labels,
+		);
+	}
+
+	/**
 	 * The section a settings field is shown in, by its control's ID: Width guide, Wheel guide, Assembly or Layout.
 	 *
 	 * @param string $field The control's ID.
@@ -916,24 +1483,11 @@ final class BuildTab {
 	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>}>
 	 */
 	private function picture( array $document, array $slots ): array {
-		$id     = self::IDS . '-picture';
-		$name   = self::FIELD . '[picture]';
-		$drawn  = array();
-		$labels = array();
-		foreach ( self::rows( $slots, 'slots' ) as $row ) {
-			$key = self::text( $row, 'key' );
-			if ( in_array( $key, Layout::DRAWN, true ) ) {
-				$drawn[]        = $key;
-				$labels[ $key ] = '' === self::text( $row, 'label' ) ? $key : self::text( $row, 'label' );
-			}
-		}
-		// The order in force: the document's, then the slots it leaves out in the usual order.
-		$order = is_array( $document['order'] ?? null ) ? array_values( array_intersect( array_filter( $document['order'], 'is_string' ), $drawn ) ) : array();
-		foreach ( Layout::DRAWN as $key ) {
-			if ( in_array( $key, $drawn, true ) && ! in_array( $key, $order, true ) ) {
-				$order[] = $key;
-			}
-		}
+		$id      = self::IDS . '-picture';
+		$name    = self::FIELD . '[picture]';
+		$layers  = self::layerOrder( $document, $slots );
+		$order   = $layers['order'];
+		$labels  = $layers['labels'];
 		$numbers = array();
 		foreach ( range( 1, max( 1, count( $order ) ) ) as $number ) {
 			$numbers[ (string) $number ] = 1 === $number ? __( '1, the bottom', 'creative-skateboard-builder' ) : number_format_i18n( $number );
@@ -1099,7 +1653,8 @@ final class BuildTab {
 	 * the cards the ready builds that pick a part and its rating, kept in the settings document. Each is ticked for a
 	 * kit that has none, as one saved before 1.3.0, and its box sends 0 unticked, so a form that sends none keeps the
 	 * kit's. From 1.4.0 the 3D view, unticked for a kit that has none, and its trick buttons, ticked for one that has
-	 * none and shown only once the kit's 3D view is saved on (#139, D-474).
+	 * none and shown only once the kit's 3D view is saved on (#139, D-474); from 1.5.0 drawn hidden till then, so the
+	 * admin kit shows them as the 3D view is ticked (F53, D-609).
 	 *
 	 * @param array<mixed> $settings The settings document to show.
 	 * @return list<array<string, mixed>>
@@ -1128,10 +1683,6 @@ final class BuildTab {
 				__( 'The 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. None plays until it is pressed.', 'creative-skateboard-builder' ),
 			),
 		) as $key => [ $label, $note ] ) {
-			if ( 'tricks' === $key && true !== ( $settings['view_3d'] ?? false ) ) {
-				// Shown with the 3D view alone; a form that sends no box keeps the kit's (D-474).
-				continue;
-			}
 			// The 3D view is off where the kit says nothing, so an update changes no builder; the rest are on.
 			$on       = $settings[ $key ] ?? 'view_3d' !== $key;
 			$fields[] = $this->field(
@@ -1143,6 +1694,9 @@ final class BuildTab {
 				array(
 					'note'     => $note,
 					'unticked' => '0',
+					// Drawn always, so the admin kit shows it the moment the 3D view is ticked (F53, #192, D-609); with no
+					// script it is hidden until the 3D view is saved on, and posts what the kit has (D-474).
+					'hidden'   => 'tricks' === $key && true !== ( $settings['view_3d'] ?? false ),
 				)
 			);
 		}
@@ -1595,8 +2149,8 @@ final class BuildTab {
 		}
 		if ( 1 === preg_match( '/\A(r[1-6])\.(.+)\z/', $path, $found ) ) {
 			$field = (string) preg_replace( '/\Arisers\[\d+\]\./', '', $found[2] );
-			/* translators: 1: a rule's number, such as R1. 2: a setting's label. */
-			return sprintf( __( '%1$s, %2$s', 'creative-skateboard-builder' ), strtoupper( $found[1] ), $labels[ $field ] ?? $found[2] );
+			/* translators: 1: a rule's name, such as Wheels clear the trucks. 2: a setting's label. */
+			return sprintf( __( '%1$s, %2$s', 'creative-skateboard-builder' ), self::ruleName( $found[1] ), $labels[ $field ] ?? $found[2] );
 		}
 		return $labels[ $path ] ?? self::title( $document );
 	}

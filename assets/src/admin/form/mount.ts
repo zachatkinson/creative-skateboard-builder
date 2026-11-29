@@ -21,6 +21,7 @@ import {
 	type Row,
 	type Value,
 } from './describe';
+import { drawnEdit } from './drawn';
 import { post, release } from './rows';
 import { takeOver, write } from './inputs';
 import { guard } from './leaving';
@@ -86,7 +87,15 @@ export function mount(
 	const names = new Map(
 		description.fields.map( ( field ) => [ field.id, field.name ] )
 	);
-	const fields = fieldsOf( description, listEdit );
+	// A change inside a part the server drew is a change too, though the kit's data holds nothing of it (D-609).
+	let touched = false;
+	const fields = fieldsOf(
+		description,
+		listEdit,
+		drawnEdit( server, () => {
+			touched = true;
+		} )
+	);
 	const lists = new Map(
 		description.fields
 			.filter( isList )
@@ -102,7 +111,7 @@ export function mount(
 	const unguard =
 		false === description.leave
 			? () => {}
-			: guard( host, () => JSON.stringify( data ) !== loaded );
+			: guard( host, () => touched || JSON.stringify( data ) !== loaded );
 	const app = document.createElement( 'div' );
 	app.className = 'cbuild-form__app';
 	kit.insertBefore( app, server );

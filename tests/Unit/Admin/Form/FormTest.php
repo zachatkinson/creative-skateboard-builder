@@ -342,6 +342,46 @@ final class FormTest extends TestCase {
 		self::assertArrayNotHasKey( 'at', $form->toArray()['fields'][0], 'the script finds a control by its name' );
 	}
 
+	public function test_a_part_the_server_draws_shows_in_its_card_a_summary_only_says_and_a_card_and_a_list_carry_more(): void {
+		$drawn = Field::drawn( 'slots', 'Slots', 'cbuild-kit-slots' );
+		self::assertSame(
+			array(
+				'id'      => 'slots',
+				'name'    => '',
+				'label'   => 'Slots',
+				'type'    => 'text',
+				'value'   => '',
+				'control' => 'drawn',
+				'drawn'   => 'cbuild-kit-slots',
+			),
+			$drawn->toArray(),
+			"the server's own markup, moved into its card as it was drawn, and posting nothing of the kit's (D-609)"
+		);
+		$says = Field::says( 'rules_on', 'Rules checked', '5 of 6 checked' );
+		self::assertSame(
+			array(
+				'id'       => 'rules_on',
+				'name'     => '',
+				'label'    => 'Rules checked',
+				'type'     => 'text',
+				'value'    => '5 of 6 checked',
+				'readOnly' => true,
+			),
+			$says->toArray(),
+			"a closed card's summary: words, read-only, with no control to write to"
+		);
+		$guide = Field::rows( 'guide', 'cbuild[guide]', 'Width guide', self::columns(), 12 )->visibleWhen( 'plugins', array( 'false' ) );
+		$card  = Card::of( 'rules', 'Rules', array( 'slots' ) )->help( 'Quantities are always checked.' )->closed( 'rules_on' );
+		$form  = Form::of( 'f', array( $drawn, $says, Field::of( 'plugins', 'p', 'Use the rows', 'boolean' ), $guide ), array( $card ) );
+
+		self::assertSame( 'cbuild-kit-slots', Mount::controlId( $form, 'slots' ), "the summary's link goes to the part the server drew" );
+		self::assertSame( 'Quantities are always checked.', $form->toArray()['cards'][0]['description'] );
+		self::assertSame( array( 'plugins' => array( 'false' ) ), $form->toArray()['fields'][3]['visibleWhen'], 'a list shown by another field' );
+		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( 'rules&quot; has help over 140 characters.' );
+		Card::of( 'rules', 'Rules', array( 'slots' ) )->help( str_repeat( 'a', 141 ) );
+	}
+
 	public function test_a_list_of_rows_is_a_field_of_its_form(): void {
 		$form = Form::of( 'f', array( Field::rows( 'guide', 'cbuild[guide]', 'Width guide', self::columns(), 3 ) ), array( Card::of( 'c', 'C', array( 'guide' ) ) ) );
 		self::assertSame( 'rows', $form->toArray()['fields'][0]['type'] );
