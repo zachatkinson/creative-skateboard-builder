@@ -659,6 +659,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-660 · Where the 3D view opens: a kit choice of the build, the graphic or the top, beside the trick buttons](#d-660--where-the-3d-view-opens-a-kit-choice-of-the-build-the-graphic-or-the-top-beside-the-trick-buttons--2026-11-29)
 - [D-661 · The Recommended order: best-selling first or the shop's own menu order, the step's recommendation first in both](#d-661--the-recommended-order-best-selling-first-or-the-shops-own-menu-order-the-steps-recommendation-first-in-both--2026-11-29)
 - [D-654 · A chart's Parts using it counts the parts that name it in their own meta, and Delete says they name it](#d-654--a-charts-parts-using-it-counts-the-parts-that-name-it-in-their-own-meta-and-delete-says-they-name-it--2026-11-29)
+- [D-670 · StrykerJS mutates the admin kit's scripts with the builder's, every mutant killed but those no test can tell apart](#d-670--strykerjs-mutates-the-admin-kits-scripts-with-the-builders-every-mutant-killed-but-those-no-test-can-tell-apart--2026-11-29)
 - [D-680 · DataViews' date controls, its other layouts and a filter's search load once drawn, not with each admin screen](#d-680--dataviews-date-controls-its-other-layouts-and-a-filters-search-load-once-drawn-not-with-each-admin-screen--2026-11-29)
 - [D-681 · The admin screens share one script, build/admin/kit.js, and the screens' line holds what a page loads: it and the screen's own](#d-681--the-admin-screens-share-one-script-buildadminkitjs-and-the-screens-line-holds-what-a-page-loads-it-and-the-screens-own--2026-11-29)
 
@@ -9074,6 +9075,21 @@ Left as it was: "Read every part again" stays a section of its own below the fin
 **Tests.** `SpecTablesFormTest::test_the_parts_that_name_a_chart_are_counted_from_their_meta` (a simple truck, a variable truck and its variation that names the chart counted, the variation that inherits not, the trash and a size with no chart left out, another chart's apart), and the list's and Delete's tests with the new words, with and without a script (`spec-tables-list.test.ts`, `spec-tables.spec.ts`). **Red run:** it failed with "Unknown service CreativeBranding\SkateboardBuilder\Port\ChartNames." at `src/Container.php:721`, and the list's tests at `tests/Integration/SpecTablesFormTest.php:41`.
 
 **Status:** Accepted. Replaces D-641's count and its flag.
+
+### D-670 · StrykerJS mutates the admin kit's scripts with the builder's, every mutant killed but those no test can tell apart · 2026-11-29
+
+**Context.** #176: CI's StrykerJS run on #173 stood at 95.93 % against the 95 % floor, with 140 mutants that survived and 25 with no coverage. On this milestone's branch (1d9442f) the whole run stood at 85.46 %, under its break, so CI's mutation job would fail: the admin kit's new scripts (#156) were mostly unmutated by any test. `stryker.config.mjs` has mutated `assets/src/**/*.ts` since milestone 1, the admin's script with it (D-086), and M15's plan names "StrykerJS at 95 % on the admin too" as the mitigation for the admin's TypeScript (`docs/reviews/M15.md`). No decision leaves the admin's drawing code out: D-571 and D-630 keep its logic apart from React so it can be tested. Zach, 29 November: kill every mutant that can be killed, in the builder's store and the admin kit's scripts alike, and mark only a mutant no test can tell apart.
+
+**Decision.**
+
+- **The admin kit stays in StrykerJS's scope,** and its scripts are tested. React's drawing is tested through the editor's double, `tests/js/support/editor.ts`, which now keeps each root it made and what it drew (`createRoot`), and has `useRef`, a lazy `useState` start, and `Button`, `Modal` and `Snackbar`. `@testing-library/react` is not in `node_modules`, and no tool is added.
+- **Code a test showed could not matter is taken out,** as #174 did: a guard every caller already makes, a `?.` on what is always there, a fallback for a value always set. Among them: list.ts's "no modal" guard, part-specs.ts's "no loader" guard, the stage's closed guards in `fail()` and the lighting's run, the extra update and frame after a camera step (OrbitControls' own steps update it, and its `change` event asks for the frame), and the view's 3D scene callback, which closes a view already closed as it does an open one.
+- **A mutant no test can tell apart is marked** with Stryker's disable comment, its mutator named and the reason on the line, never a whole file: 28 comments, over 37 mutants. They fall in four kinds. A value set before it is ever read (the stage's first place and touch, the swap press's first values, the chips' first `''`). A boundary where both sides give the same (`ease()` at 0.5, a kick's start and its bend, a typed array's last place). A fallback of an empty list whose one word finds nothing either (`?? []` in the rail, the stage's layers and the deck swap). And an argument the call never reads (a calm outline's frames and fade, a face's "bottom", a timer already spent).
+- **The whole run stands at 100 %:** 5,908 mutants killed or timed out, none survived or uncovered, and 39 ignored (these 37, and the two marked before in `media.ts` and `tricks.ts`). The floor stays at 95 %.
+
+**Tests.** The new and extended Vitest files under `tests/js/`, among them `admin-form-list.test.ts`, `admin-form-table-view.test.ts`, `admin-form-draw.test.ts`, `admin-screens.test.ts`, `part-specs-start.test.ts`, `store-start.test.ts` (the store's script run afresh, for its first values) and `three-load.test.ts` (the 3D chunk's failed import). **Red run:** StrykerJS on 1d9442f, 85.46 % over 6,047 mutants, each file's survivors and uncovered mutants in its commit's message.
+
+**Status:** Accepted.
 
 ### D-680 · DataViews' date controls, its other layouts and a filter's search load once drawn, not with each admin screen · 2026-11-29
 
