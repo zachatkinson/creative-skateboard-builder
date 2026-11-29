@@ -44,4 +44,16 @@ interface PartsKeptOut {
 	 * @return array<int, string> OWN or PRODUCT, by part, for the parts kept out.
 	 */
 	public function keptOut( int ...$parts ): array;
+
+	/**
+	 * Offers these parts in the builder again: the box that keeps each out, its own or its product's, is unticked, each
+	 * product changed is saved and `cbuild_parts_changed` says so, as the Part specs panel does (the Catalogue check's
+	 * "Offer in the builder again", D-633). A part not kept out is left as it is.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param int ...$parts Product or variation IDs.
+	 * @return list<int> The parts that are offered now and were not before.
+	 */
+	public function offer( int ...$parts ): array;
 }

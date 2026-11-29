@@ -88,6 +88,13 @@ final class Sentences {
 				/* translators: 1: a spec's name. 2: a slot's key. */
 				return sprintf( __( '%1$s is missing, so the part is not offered in the slot "%2$s".', 'creative-skateboard-builder' ), $spec, $finding->slot );
 			case CatalogueCheck::ASSUMED:
+				// One part's sizes together, the screen's one row for it (F52, D-633): two or more said as a list in the
+				// plugin's own words (D-460), one as before.
+				$names = array_map( static fn( string $name ): string => null === SpecKey::tryFrom( $name ) ? $name : Labels::spec( SpecKey::from( $name ) ), array_values( array_filter( explode( ',', $values['specs'] ?? '' ), static fn( string $name ): bool => '' !== $name ) ) );
+				if ( CatalogueCheck::SCENE_ASSUMED === ( $values['note'] ?? '' ) && count( $names ) > 1 ) {
+					/* translators: %s: two or more specs' names, such as Nose length, Tail length and Concave depth. */
+					return sprintf( __( '%s are not filled in, so the 3D view draws the usual ones. The part is still offered.', 'creative-skateboard-builder' ), Words::joined( $names ) );
+				}
 				if ( CatalogueCheck::SCENE_ASSUMED === ( $values['note'] ?? '' ) ) {
 					/* translators: %s: a spec's name, such as Nose length. */
 					return sprintf( __( '%s is not filled in, so the 3D view draws the usual one. The part is still offered.', 'creative-skateboard-builder' ), $spec );

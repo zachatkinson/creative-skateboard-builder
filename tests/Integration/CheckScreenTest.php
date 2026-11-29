@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\PartCatalogue;
+use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
@@ -31,6 +32,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -44,7 +46,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 final class CheckScreenTest extends IntegrationTestCase {
 
 	public function tear_down(): void {
-		unset( $_POST['cbuild_action'], $_REQUEST['_wpnonce'], $_GET['tab'] );
+		unset( $_POST['cbuild_action'], $_POST['cbuild_parts'], $_REQUEST['_wpnonce'], $_GET['tab'] );
 		delete_option( Options::REINDEX );
 		delete_option( Options::IMPORT );
 		parent::tear_down();
@@ -62,7 +64,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 	private function screen( ?Kits $kits = null ): CheckScreen {
 		$kits ??= $this->service( Kits::class );
 		$check  = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withLayers( $this->service( LayerImages::class ) );
-		return new CheckScreen( $check, $kits, $this->service( Reindex::class ) );
+		return new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() );
 	}
 
 	/**
@@ -81,10 +83,30 @@ final class CheckScreenTest extends IntegrationTestCase {
 		return self::drawn( $screen );
 	}
 
+	/**
+	 * The kit's table the last page drawn described for the script, or null (D-633).
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private static ?array $described = null;
+
+	/**
+	 * The page as the server draws it. The kit's table description is set aside in $described, so what is counted on
+	 * the page is the server's own lists, as with no script.
+	 *
+	 * @param CheckScreen $screen The screen.
+	 */
 	private static function drawn( CheckScreen $screen ): string {
 		ob_start();
 		$screen->render();
-		return (string) ob_get_clean();
+		$page            = (string) ob_get_clean();
+		self::$described = null;
+		$pattern         = '#<script type="application/json" class="cbuild-table__description">(.*?)</script>#s';
+		if ( 1 === preg_match( $pattern, $page, $found ) ) {
+			$json            = json_decode( $found[1], true );
+			self::$described = is_array( $json ) ? $json : null;
+		}
+		return (string) preg_replace( $pattern, '', $page );
 	}
 
 	public function test_the_check_is_the_pages_third_tab_and_runs_only_when_asked(): void {
@@ -302,7 +324,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withLooks( $looks );
 
 		$this->as( 'shop_manager' );
-		$page = self::checked( new CheckScreen( $check, $kits, $this->service( Reindex::class ) ) );
+		$page = self::checked( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) );
 		self::assertStringContainsString( '<h3 id="cbuild-shared">Variations that share a card</h3>', $page );
 		self::assertStringContainsString( 'Its variations 11 and 12 share a photo, so the builder shows them as one card in the slot &quot;deck&quot; and asks for the rest after the pick.', $page );
 		self::assertStringNotContainsString( 'thing to fix', $page, 'not counted among the things to fix' );
@@ -325,10 +347,10 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$variation->set_regular_price( '30' );
 		$variation->save();
 		$kits  = new InMemoryKits();
-		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withKeptOut( $this->service( \CreativeBranding\SkateboardBuilder\Port\PartsKeptOut::class ) );
+		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
 
 		$this->as( 'shop_manager' );
-		$page = self::checked( new CheckScreen( $check, $kits, $this->service( Reindex::class ) ) );
+		$page = self::checked( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) );
 		self::assertStringContainsString( '<h3 id="cbuild-kept">Parts kept out of the builder</h3>', $page );
 		self::assertStringContainsString( 'The check found nothing to fix.', $page );
 		self::assertDoesNotMatchRegularExpression( '/found \d+ things? to fix/', $page, 'not counted among the things to fix' );
@@ -354,12 +376,13 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) );
 
 		$this->as( 'shop_manager' );
-		$page = self::checked( new CheckScreen( $check, $kits, $this->service( Reindex::class ) ) );
+		$page = self::checked( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) );
 		self::assertStringContainsString( 'The check found 1 thing to fix.', $page, 'the hole pattern, and not the 3D view\'s four sizes' );
 		self::assertSame( 1, Health::catalogue( $check->run() )['findings'], 'Site Health counts the same' );
 		self::assertStringContainsString( '<h3 id="cbuild-scene">Sizes the 3D view assumes</h3>', $page );
 		self::assertStringContainsString( 'These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is.', $page );
-		self::assertSame( 4, substr_count( $page, 'so the 3D view draws the usual one. The part is still offered.' ) );
+		// Cowork's 1.4.0 review, F52 (#191): the deck's four sizes are one row that names them (D-633).
+		self::assertSame( 1, substr_count( $page, 'are not filled in, so the 3D view draws the usual ones. The part is still offered.' ) );
 		self::assertSame( 0, substr_count( substr( $page, 0, (int) strpos( $page, 'id="cbuild-scene"' ) ), 'The part is still offered.' ), 'none of them among what it found to fix' );
 	}
 
@@ -399,10 +422,10 @@ final class CheckScreenTest extends IntegrationTestCase {
 			11 => new LookFact( 10, 1, 0, 'Board', array(), array(), false, 0, 0 ),
 			12 => new LookFact( 10, 1, 0, 'Board', array(), array(), false, 0, 0 ),
 		);
-		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withLooks( $looks )->withKeptOut( $this->service( \CreativeBranding\SkateboardBuilder\Port\PartsKeptOut::class ) );
+		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withLooks( $looks )->withKeptOut( $this->service( PartsKeptOut::class ) );
 
 		$this->as( 'shop_manager' );
-		$page = self::checked( new CheckScreen( $check, $kits, $this->service( Reindex::class ) ) );
+		$page = self::checked( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) );
 		self::assertStringContainsString( '<h3 id="cbuild-shared">Variations that share a card</h3>', $page );
 		self::assertStringContainsString( '<h3 id="cbuild-kept">Parts kept out of the builder</h3>', $page );
 		self::assertStringNotContainsString( 'The check found nothing to fix.', $page );
@@ -548,5 +571,234 @@ final class CheckScreenTest extends IntegrationTestCase {
 			return $wpdb->num_queries - $before;
 		};
 		self::assertSame( $queries( array_slice( $parts, 0, 2 ) ), $queries( $parts ) );
+	}
+
+	/**
+	 * The kit's table the page drawn last described, or null (D-633).
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function table(): ?array {
+		return self::$described;
+	}
+
+	/**
+	 * A kit of the deck alone, its 3D view on or off.
+	 *
+	 * @param bool $view Whether the kit offers the 3D view.
+	 */
+	private static function deckKit( bool $view ): Kit {
+		$deck = array(
+			'schema_version' => 1,
+			'slots'          => array( array_values( KitDocuments::slots()['slots'] )[0] ),
+		);
+		return Kit::fromDocuments( $deck, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => $view ) );
+	}
+
+	/**
+	 * A product kept out of the builder by its own box.
+	 *
+	 * @param string $name Its name.
+	 */
+	private static function keptPart( string $name ): \WC_Product_Simple {
+		$product = new \WC_Product_Simple();
+		$product->set_name( $name );
+		$product->set_regular_price( '50' );
+		$product->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
+		$product->save();
+		return $product;
+	}
+
+	public function test_every_finding_is_one_table_of_the_kit_that_opens_on_the_things_to_fix(): void {
+		$kept = self::keptPart( 'Kept deck' );
+		$kits = new InMemoryKits();
+		// The first deck gives none of the 3D view's sizes; the second gives them all, and no hole pattern.
+		$kits->add( 5, self::deckKit( true ), array( 'deck' => array( Builds::deck( '8.0', 11 ), Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32', 'set_size' => 1, 'nose_length' => '7', 'tail_length' => '6.5', 'concave_depth' => '0.5', 'kick_angle' => 20 ), 12 ) ) ), 'Complete & co' );
+		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
+		$this->as( 'shop_manager' );
+		$screen = new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock( 1795946520 ) );
+		self::drawn( $screen );
+		self::assertNull( self::table(), 'nothing to list before a run' );
+
+		$page  = self::checked( $screen );
+		$table = self::table() ?? array();
+		self::assertSame( 'cbuild-findings', $table['id'] ?? null );
+		self::assertSame( 'What it found', $table['label'] ?? null );
+		$columns = array_column( is_array( $table['columns'] ?? null ) ? $table['columns'] : array(), null, 'id' );
+		self::assertSame( array( 'part', 'kit', 'slot', 'kind', 'says' ), array_keys( $columns ) );
+		self::assertSame( array( 'out', 'disagree' ), $columns['kind']['shown'] ?? null, 'opens on the things to fix, as the notice counts them' );
+		self::assertSame( array_keys( CheckScreen::kinds() ), array_column( $columns['kind']['elements'] ?? array(), 'value' ) );
+		self::assertSame( array( 'Complete & co' ), array_column( $columns['kit']['elements'] ?? array(), 'value' ) );
+		self::assertSame( array( 'Deck' ), array_column( $columns['slot']['elements'] ?? array(), 'value' ), 'the slot by its label' );
+		self::assertTrue( $columns['part']['search'] ?? null );
+		self::assertSame( 'Search by name or SKU', $table['search'] ?? null );
+		self::assertSame( array( 'column' => 'part', 'label' => 'Fix' ), $table['opens'] ?? null );
+		self::assertSame( 'check', $table['kept'] ?? null );
+		self::assertSame( 'cbuild-offer', $table['picked']['submit'] ?? null );
+		self::assertSame( 'cbuild_parts[]', $table['picked']['name'] ?? null );
+		self::assertSame( array( 'kept' ), $table['picked']['values'] ?? null );
+		self::assertSame( 'Parts picked: %s', $table['picked']['words']['count'] ?? null );
+		$rows = array_column( is_array( $table['rows'] ?? null ) ? $table['rows'] : array(), null, 'kind' );
+		self::assertSame( array( 'out', 'scene', 'kept' ), array_keys( $rows ), 'the hole pattern, the 3D view\'s sizes and the part kept out, each a kind' );
+		self::assertSame( (string) $kept->get_id(), $rows['kept']['id'] ?? null, 'a part kept out is posted by its ID' );
+		self::assertSame( 'Kept deck', $rows['kept']['part'] ?? null );
+		self::assertStringEndsWith( '#cbuild-spec-not-offered', (string) ( $rows['kept']['link'] ?? '' ) );
+		self::assertSame( 'Complete & co', $rows['out']['kit'] ?? null );
+		self::assertSame( 'Deck', $rows['out']['slot'] ?? null );
+		// The table and the server's lists sit in one form, with the nonce and the button the action presses.
+		self::assertMatchesRegularExpression( '#<form method="post" action="[^"]*">\s*<input type="hidden" name="_wpnonce" value="[0-9a-f]+" />\s*<div class="cbuild-table" data-cbuild-table="cbuild-findings"><div class="cbuild-table__server">#', $page );
+		self::assertStringContainsString( '<button type="submit" class="button" id="cbuild-offer" name="cbuild_action" value="offer">Offer in the builder again</button>', $page );
+		// When it ran, as the site writes dates and times.
+		update_option( 'timezone_string', 'America/Toronto' );
+		$page = self::checked( $screen );
+		delete_option( 'timezone_string' );
+		self::assertStringContainsString( '<p>Last run on 2026-11-29 at 05:02</p>', $page, 'in the site\'s time zone' );
+	}
+
+	// Cowork's 1.4.0 review, F52 (#191): a part's sizes the 3D view assumes are one row, naming them all.
+	public function test_a_parts_sizes_the_3d_view_assumes_are_one_row_that_names_them_all(): void {
+		$kits = new InMemoryKits();
+		$kits->add( 5, self::deckKit( true ), array( 'deck' => array( Builds::deck( '8.0', 11 ), Builds::deck( '8.25', 12 ) ) ) );
+		$this->as( 'shop_manager' );
+		$page    = self::checked( $this->screen( $kits ) );
+		$section = substr( $page, (int) strpos( $page, 'id="cbuild-scene"' ) );
+		self::assertSame( 2, substr_count( $section, 'are not filled in, so the 3D view draws the usual ones. The part is still offered.' ), 'a row a deck' );
+		self::assertSame( 0, substr_count( $page, 'is not filled in, so the 3D view draws the usual one.' ) );
+		foreach ( array( 'Nose length', 'Tail length', 'Concave depth', 'Kick angle' ) as $size ) {
+			self::assertSame( 2, substr_count( $section, $size ), $size );
+		}
+		$rows = array_values( array_filter( self::table()['rows'] ?? array(), static fn( array $row ): bool => 'scene' === $row['kind'] ) );
+		self::assertCount( 2, $rows, 'the kit\'s table has a row a deck too' );
+	}
+
+	// Cowork's 1.4.0 review, F54 (#193; D-592): the check says when the 3D view's images are on another host.
+	public function test_the_check_says_when_the_3d_views_images_are_on_another_host(): void {
+		$said = 'The 3D view&#039;s images are on another host, cdn.example.com.';
+		$kits = new InMemoryKits();
+		$kits->add( 5, self::deckKit( true ), array( 'deck' => array() ) );
+		$this->as( 'shop_manager' );
+		self::assertStringNotContainsString( 'another host', self::drawn( $this->screen( $kits ) ), 'the shop\'s own host' );
+		$cdn = static function ( array $uploads ): array {
+			$uploads['baseurl'] = 'https://cdn.example.com/wp-content/uploads';
+			return $uploads;
+		};
+		add_filter( 'upload_dir', $cdn );
+		try {
+			self::assertStringContainsString( $said, self::drawn( $this->screen( $kits ) ) );
+			$off = new InMemoryKits();
+			$off->add( 5, self::deckKit( false ), array( 'deck' => array() ) );
+			self::assertStringNotContainsString( 'another host', self::drawn( $this->screen( $off ) ), 'no kit offers the 3D view' );
+		} finally {
+			remove_filter( 'upload_dir', $cdn );
+		}
+	}
+
+	// "Offer in the builder again" (Zach, 26 November): a box each with no script, the kit's action with one.
+	public function test_parts_kept_out_are_offered_again_by_their_boxes_and_only_they_are_saved(): void {
+		$own    = self::keptPart( 'Kept deck' );
+		$parent = new \WC_Product_Variable();
+		$parent->set_name( 'Kept trucks' );
+		$parent->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
+		$parent->save();
+		$size = new \WC_Product_Variation();
+		$size->set_parent_id( $parent->get_id() );
+		$size->set_regular_price( '30' );
+		$size->save();
+		$other = self::keptPart( 'Left kept' );
+		$free  = new \WC_Product_Simple();
+		$free->set_name( 'Offered' );
+		$free->save();
+		$kits  = new InMemoryKits();
+		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
+		$screen = fn(): CheckScreen => new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() );
+
+		$this->as( 'shop_manager' );
+		$page = self::checked( $screen() );
+		self::assertMatchesRegularExpression( '#<input type="checkbox" name="cbuild_parts\[\]" value="' . $own->get_id() . '" id="cbuild-pick-' . $own->get_id() . '" />\s*<label for="cbuild-pick-' . $own->get_id() . '" class="screen-reader-text">Kept deck</label>#', $page );
+		self::assertStringContainsString( '<th scope="col">Pick</th>', $page );
+		self::assertSame( 1, substr_count( $page, '<th scope="col">Pick</th>' ), 'only the parts kept out are picked' );
+
+		// What the offer saves, it says it changed, so the builder's caches of those parts are emptied.
+		$told = array();
+		$tell = static function ( array $parts ) use ( &$told ): void {
+			$told = array_merge( $told, $parts );
+		};
+		add_action( 'cbuild_parts_changed', $tell );
+		$page   = self::offered( $screen(), array( (string) $own->get_id(), (string) $size->get_id(), (string) $free->get_id(), (string) $own->get_id() ) );
+		self::assertStringContainsString( '<div class="notice notice-success inline" role="status"><p>2 parts are offered in the builder again.</p></div>', $page );
+		self::assertStringContainsString( '<h3 id="cbuild-kept">Parts kept out of the builder</h3>', $page, 'the check ran again' );
+		self::assertStringContainsString( 'Left kept', $page );
+		self::assertStringNotContainsString( '>Kept deck</a>', $page );
+		self::assertSame( '', (string) get_post_meta( $own->get_id(), Options::META_NOT_OFFERED, true ) );
+		self::assertSame( '', (string) get_post_meta( $parent->get_id(), Options::META_NOT_OFFERED, true ), 'the variation\'s product\'s box' );
+		self::assertSame( 'yes', get_post_meta( $other->get_id(), Options::META_NOT_OFFERED, true ), 'a part not picked keeps its box' );
+		remove_action( 'cbuild_parts_changed', $tell );
+		self::assertSame( array( $own->get_id(), $parent->get_id() ), $told, 'the part and the variation\'s product, and nothing that was not kept out' );
+
+		// Pressed again, nothing picked is kept out.
+		$page = self::offered( $screen(), array( (string) $own->get_id() ) );
+		self::assertStringContainsString( 'None of the parts picked was kept out, so nothing changed.', $page );
+	}
+
+	/**
+	 * Offer these parts again from the check's form, and draw the page.
+	 *
+	 * @param CheckScreen $screen The screen.
+	 * @param mixed       $parts  What the form sends as the parts.
+	 * @param bool        $nonce  Whether the form's nonce is sent.
+	 */
+	private static function offered( CheckScreen $screen, mixed $parts, bool $nonce = true ): string {
+		$_POST['cbuild_action'] = 'offer';
+		$_POST['cbuild_parts']  = $parts;
+		unset( $_REQUEST['_wpnonce'] );
+		if ( $nonce ) {
+			$_REQUEST['_wpnonce'] = wp_create_nonce( CheckScreen::NONCE );
+		}
+		$screen->handle();
+		return self::drawn( $screen );
+	}
+
+	// Audit, Security: what the form sends is not trusted. The nonce, the capability, the shape and each part are checked.
+	public function test_a_hostile_offer_changes_nothing_it_may_not(): void {
+		$kept   = self::keptPart( 'Kept deck' );
+		$theirs = self::keptPart( 'Not theirs' );
+		$kits   = new InMemoryKits();
+		$check  = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
+		$screen = fn(): CheckScreen => new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() );
+		$still  = static fn( \WC_Product $part ): string => (string) get_post_meta( $part->get_id(), Options::META_NOT_OFFERED, true );
+
+		$this->as( 'customer' );
+		self::assertSame( '', self::offered( $screen(), array( (string) $kept->get_id() ) ) );
+		self::assertSame( 'yes', $still( $kept ), 'not for who cannot manage the shop' );
+
+		$this->as( 'shop_manager' );
+		try {
+			self::offered( $screen(), array( (string) $kept->get_id() ), false );
+			self::fail( 'The parts were offered without the nonce.' );
+		} catch ( \WPDieException $stopped ) {
+			self::assertSame( 'yes', $still( $kept ) );
+		}
+		$post = self::factory()->post->create();
+		update_post_meta( $post, Options::META_NOT_OFFERED, 'yes' );
+		foreach ( array( (string) $kept->get_id(), array( array( (string) $kept->get_id() ) ), array( '-' . $kept->get_id(), $kept->get_id() . 'x', '0x' . dechex( $kept->get_id() ), ' ' . $kept->get_id(), '' ), array( (string) $post, '999999999' ) ) as $sent ) {
+			$page = self::offered( $screen(), $sent );
+			self::assertStringContainsString( 'None of the parts picked was kept out, so nothing changed.', $page, (string) wp_json_encode( $sent ) );
+			self::assertSame( 'yes', $still( $kept ), (string) wp_json_encode( $sent ) );
+		}
+		self::assertSame( 'yes', get_post_meta( $post, Options::META_NOT_OFFERED, true ), 'a post that is not a product is left alone' );
+
+		// A manager who may not edit this product leaves it as it is.
+		$deny = static function ( array $caps, string $cap, int $user, array $args ) use ( $theirs ): array {
+			return in_array( $cap, array( 'edit_post', 'edit_product' ), true ) && ( $args[0] ?? 0 ) === $theirs->get_id() ? array( 'do_not_allow' ) : $caps;
+		};
+		add_filter( 'map_meta_cap', $deny, 10, 4 );
+		try {
+			$page = self::offered( $screen(), array( (string) $theirs->get_id(), (string) $kept->get_id() ) );
+		} finally {
+			remove_filter( 'map_meta_cap', $deny );
+		}
+		self::assertStringContainsString( '1 part is offered in the builder again.', $page );
+		self::assertSame( 'yes', $still( $theirs ) );
+		self::assertSame( '', $still( $kept ) );
 	}
 }

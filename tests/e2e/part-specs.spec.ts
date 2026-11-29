@@ -1,6 +1,7 @@
 import { test, expect, Page, inLocale } from './support/test';
 import { axe } from './support/axe';
 import { login } from './support/login';
+import { forgetView } from './support/views';
 
 /**
  * The Part specs panel (milestone 3): a tab on a product and a group of fields in each variation. Filled in by
@@ -197,14 +198,20 @@ test.describe( 'The Part specs panel', () => {
 		await expect( box ).toBeChecked();
 
 		await page.goto( '/wp-admin/admin.php?page=cbuild&tab=check' );
+		await forgetView( page, 'check' );
 		await page.getByRole( 'button', { name: 'Run the check' } ).click();
-		const kept = page.getByRole( 'region', {
-			name: 'Parts kept out of the builder',
-		} );
-		await expect( kept ).toBeVisible();
-		const row = kept
+		// The kit's table of every finding, in front of the server's lists (D-633): a part kept out is its own kind,
+		// a filter away from the things to fix it opens on.
+		const found = page.getByRole( 'region', { name: 'What it found' } );
+		await found.getByRole( 'button', { name: 'Filter' } ).click();
+		await found.getByRole( 'button', { name: 'Remove' } ).click();
+		await found
+			.getByRole( 'searchbox', { name: 'Search by name or SKU' } )
+			.fill( 'smoke-test-deck' );
+		const row = found
 			.getByRole( 'row' )
 			.filter( { hasText: 'Smoke test deck' } );
+		await expect( row ).toContainText( 'Kept out on purpose' );
 		await expect( row ).toContainText(
 			'Not offered in the builder is ticked on its Part specs, so no kit offers it.'
 		);

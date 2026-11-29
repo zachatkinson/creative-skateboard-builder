@@ -2,6 +2,7 @@ import { test, expect, Page } from './support/test';
 import { axe } from './support/axe';
 import { wp } from './support/cli';
 import { login } from './support/login';
+import { forgetView } from './support/views';
 
 /**
  * WooCommerce > Builder, Catalogue check (milestone 3): the check runs when asked, lists a part that names a chart
@@ -99,5 +100,112 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		await expect(
 			page.getByRole( 'button', { name: 'Run the check again' } )
 		).toBeVisible();
+	} );
+	test( 'every finding is one table, filtered by kind, and parts kept out are offered again', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		wp(
+			`post meta update ${ deck } _cbuild_spec_table '{"table":999999,"size":"1"}' --format=json`
+		);
+		const kept = wp(
+			`wc product create --name="Kept for the check" --regular_price=40 --status=publish --meta_data='[{"key":"_cbuild_not_offered","value":"yes"}]' --porcelain --user=1`
+		);
+		try {
+			await login( page );
+			await page.goto( TAB );
+			if ( javaScriptEnabled ) {
+				await forgetView( page, 'check' );
+			}
+			await run( page, 'Run the check' );
+			await expect( page.getByText( /^Last run on / ) ).toBeVisible();
+			const found = page.getByRole( 'region', { name: 'What it found' } );
+			if ( javaScriptEnabled ) {
+				// The kit's table opens on the things to fix; the part kept out is a kind of its own.
+				await expect( found.getByText( FOUND ) ).toBeVisible();
+				await expect(
+					found.getByText( 'Kept for the check' )
+				).toHaveCount( 0 );
+				await found
+					.getByRole( 'searchbox', { name: 'Search by name or SKU' } )
+					.fill( 'no such part' );
+				await expect(
+					found.getByText( 'No finding matches.', { exact: false } )
+				).toBeVisible();
+				await found
+					.getByRole( 'searchbox', { name: 'Search by name or SKU' } )
+					.fill( '' );
+				// Every kind: the filter that opens on the things to fix is removed.
+				await found.getByRole( 'button', { name: 'Filter' } ).click();
+				await expect(
+					found.getByRole( 'button', {
+						name: 'Kind includes: Keeps a part out, Sources disagree',
+					} )
+				).toBeVisible();
+				await found.getByRole( 'button', { name: 'Remove' } ).click();
+				await found
+					.getByRole( 'searchbox', { name: 'Search by name or SKU' } )
+					.fill( 'kept for the' );
+				const row = found
+					.getByRole( 'row' )
+					.filter( { hasText: 'Kept for the check' } );
+				await expect( row ).toHaveCount( 1 );
+				await axe( page, 'the Catalogue check’s table', REGION );
+				await row.getByRole( 'checkbox' ).check();
+				await expect(
+					found.getByText( '1 item selected' )
+				).toBeVisible();
+				// At a phone's width DataViews keeps the action in its Actions menu; wider, it is a button of its own.
+				// The bulk bar's menu, by its words: each row's own menu is named Actions too.
+				const menu = found
+					.getByRole( 'button', {
+						name: 'Actions',
+					} )
+					.filter( { hasText: 'Actions' } );
+				if ( await menu.isVisible() ) {
+					await menu.click();
+					await page
+						.getByRole( 'menuitem', {
+							name: 'Offer in the builder again',
+						} )
+						.click();
+				} else {
+					await found
+						.getByRole( 'button', {
+							name: 'Offer in the builder again',
+						} )
+						.filter( { visible: true } )
+						.click();
+				}
+				const ask = page.getByRole( 'dialog' );
+				await expect( ask ).toContainText( 'Parts picked: 1' );
+				await ask
+					.getByRole( 'button', { name: 'Offer them again' } )
+					.click();
+			} else {
+				await page
+					.getByRole( 'checkbox', { name: 'Kept for the check' } )
+					.check();
+				await page
+					.getByRole( 'button', {
+						name: 'Offer in the builder again',
+					} )
+					.click();
+			}
+			await expect( page.getByRole( 'status' ).first() ).toContainText(
+				'1 part is offered in the builder again.'
+			);
+			expect(
+				wp(
+					`post meta list ${ kept } --keys=_cbuild_not_offered --format=count`
+				)
+			).toBe( '0' );
+		} finally {
+			wp( `post delete ${ kept } --force` );
+			forget( deck );
+			if ( javaScriptEnabled && ! page.isClosed() ) {
+				await forgetView( page, 'check' );
+			}
+		}
 	} );
 } );

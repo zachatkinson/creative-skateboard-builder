@@ -436,6 +436,10 @@ final class CatalogueCheckTest extends TestCase {
 					array_flip( $parts )
 				);
 			}
+
+			public function offer( int ...$parts ): array {
+				return array();
+			}
 		};
 		$check = $this->check->withKeptOut( $kept );
 		self::assertSame( array( 'part_not_offered part=7 kit=0 from=part', 'part_not_offered part=9 kit=0 from=product' ), self::lines( $check->run() ) );
