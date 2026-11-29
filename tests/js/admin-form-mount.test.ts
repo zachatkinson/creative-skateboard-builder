@@ -123,6 +123,17 @@ describe( 'mounting a described form', () => {
 		expect( last().data ).toEqual( { lead_days: 5, assembly: true } );
 	} );
 
+	// DataForm's number control gives undefined for a field emptied (validated-number.mjs:53), as a rank taken off.
+	it( "empties the server's control for a number field emptied, which DataForm gives as undefined", () => {
+		mounted( kit() );
+		last().onChange( { lead_days: undefined } as never );
+		expect(
+			server().querySelector< HTMLInputElement >( '[type=text]' )!.value
+		).toBe( '' );
+		expect( last().data.lead_days ).toBe( '' );
+		expect( last().validity ).toBeUndefined();
+	} );
+
 	it( 'gives the page back as it was when unmounted', () => {
 		const unmount = mounted( kit() );
 		unmount();

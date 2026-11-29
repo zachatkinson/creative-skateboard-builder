@@ -250,7 +250,13 @@ export function fieldsOf(
 		const control =
 			field.control ??
 			( 'boolean' === field.type ? 'checkbox' : undefined );
-		if ( undefined !== control ) {
+		if ( undefined !== field.suffix ) {
+			// A control with its unit after it is DataForm's configured control (dataform-controls/index.mjs).
+			made.Edit = {
+				control: control ?? field.type,
+				suffix: field.suffix,
+			};
+		} else if ( undefined !== control ) {
 			made.Edit = control;
 		}
 		if ( undefined !== field.elements ) {
@@ -260,7 +266,10 @@ export function fieldsOf(
 			made.placeholder = field.placeholder;
 		}
 		if ( field.readOnly ) {
-			made.readOnly = true;
+			// DataForm's own readOnly draws the value alone in the regular layout, with no description
+			// (dataform-layouts/regular/index.mjs:67), so where the value comes from would be lost. The control is
+			// drawn turned off instead, with it as its description (D-620).
+			made.isDisabled = true;
 		}
 		const rules = rulesOf( field );
 		if ( undefined !== rules ) {

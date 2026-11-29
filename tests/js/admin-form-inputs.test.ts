@@ -87,6 +87,22 @@ describe( 'writing a value into the server form', () => {
 		);
 	} );
 
+	// Issue #23: a closed group's controls are drawn turned off, so a part with no specs sends none. One the kit writes
+	// is turned on, so what was typed is sent, and no other is (D-620).
+	it( 'turns on a control the server drew turned off once it writes a new value into it, and no other', () => {
+		const days = control< HTMLInputElement >(
+			'[name="cbuild[lead_days]"]'
+		);
+		const note = control< HTMLTextAreaElement >( 'textarea' );
+		days.disabled = true;
+		note.disabled = true;
+		write( server(), 'cbuild[lead_days]', 3 );
+		expect( days.disabled, 'the same value is no change' ).toBe( true );
+		write( server(), 'cbuild[lead_days]', 4 );
+		expect( days.disabled ).toBe( false );
+		expect( note.disabled ).toBe( true );
+	} );
+
 	it( 'fires nothing when the value is what the control holds', () => {
 		write( server(), 'cbuild[lead_days]', '3' );
 		write( server(), 'kind', 'deck' );

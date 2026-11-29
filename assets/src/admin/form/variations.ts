@@ -7,15 +7,18 @@
  */
 
 /**
- * Watches a panel.
+ * Watches a panel. A kit is mounted once it is ready, as a variation's is once its row is opened (D-620), and stays
+ * mounted until the panel loses it.
  *
  * @param panel    The panel: `.woocommerce_variations`.
  * @param mountOne What mounts one kit, and gives back what gives it back.
+ * @param ready    Whether a kit is to be mounted now; every kit is, where none is given.
  * @return What gives every kit back and stops watching.
  */
 export function watch(
 	panel: HTMLElement,
-	mountOne: ( kit: HTMLElement ) => () => void
+	mountOne: ( kit: HTMLElement ) => () => void,
+	ready: ( kit: HTMLElement ) => boolean = () => true
 ): () => void {
 	const mounted = new Map< HTMLElement, () => void >();
 	const look = () => {
@@ -28,7 +31,7 @@ export function watch(
 		for ( const kit of Array.from(
 			panel.querySelectorAll< HTMLElement >( '.cbuild-form' )
 		) ) {
-			if ( mounted.has( kit ) ) {
+			if ( mounted.has( kit ) || ! ready( kit ) ) {
 				continue;
 			}
 			try {
@@ -39,7 +42,13 @@ export function watch(
 		}
 	};
 	const observer = new MutationObserver( look );
-	observer.observe( panel, { childList: true, subtree: true } );
+	// A row opens by a class (WooCommerce's meta-boxes.js:104), so classes are watched too.
+	observer.observe( panel, {
+		childList: true,
+		subtree: true,
+		attributes: true,
+		attributeFilter: [ 'class' ],
+	} );
 	look();
 	return () => {
 		observer.disconnect();

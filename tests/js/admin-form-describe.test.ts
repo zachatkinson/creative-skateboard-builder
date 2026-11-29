@@ -186,11 +186,45 @@ describe( 'the fields', () => {
 		expect( field( 'unit' ).isVisible ).toBeUndefined();
 	} );
 
-	it( 'shows a read-only field as text that cannot be edited, with where it comes from', () => {
-		expect( field( 'width' ).readOnly ).toBe( true );
+	// DataForm 22 draws a readOnly field in the regular layout as its value alone, with no description
+	// (dataform-layouts/regular/index.mjs:67), so where it comes from would be lost (D-620).
+	it( 'shows a read-only field as its control turned off, with where it comes from as its description', () => {
+		expect( field( 'width' ).readOnly ).toBeUndefined();
+		expect( field( 'width' ).isDisabled ).toBe( true );
 		expect( field( 'width' ).description ).toBe(
 			'From the attribute Width'
 		);
+		expect( field( 'unit' ).isDisabled ).toBeUndefined();
+	} );
+
+	it( "draws a field's unit after its control, in the field's own control or its type's", () => {
+		expect( field( 'lead_days' ).Edit ).toEqual( {
+			control: 'integer',
+			suffix: 'days',
+		} );
+		const [ select, check ] = fieldsOf( {
+			...description,
+			fields: [
+				{ ...at( 1 ), suffix: 'in' },
+				{ ...at( 2 ), suffix: 'on' },
+			],
+			cards: [],
+			errors: {},
+		} );
+		expect( select?.Edit ).toEqual( { control: 'select', suffix: 'in' } );
+		expect( check?.Edit ).toEqual( { control: 'checkbox', suffix: 'on' } );
+		expect( field( 'note' ).Edit, 'none without a suffix' ).toBeUndefined();
+	} );
+
+	it( "gives DataForm a field's placeholder, such as the value a variation takes from its parent", () => {
+		const [ text ] = fieldsOf( {
+			...description,
+			fields: [ { ...at( 3 ), placeholder: '8.25' } ],
+			cards: [],
+			errors: {},
+		} );
+		expect( text?.placeholder ).toBe( '8.25' );
+		expect( field( 'note' ).placeholder ).toBeUndefined();
 	} );
 } );
 

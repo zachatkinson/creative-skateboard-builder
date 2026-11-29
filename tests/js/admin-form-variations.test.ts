@@ -74,6 +74,52 @@ describe( 'watching a panel', () => {
 	} );
 } );
 
+describe( 'watching a panel for kits that are ready', () => {
+	// A variation's kit mounts when its row is opened, not when WooCommerce loads it (D-620).
+	const opened = ( one: HTMLElement ) =>
+		! one
+			.closest( '.woocommerce_variation' )
+			?.classList.contains( 'closed' );
+
+	it( 'mounts a kit only once it is ready, as its row opens, and keeps it mounted after', async () => {
+		panel
+			.querySelector( '.woocommerce_variation' )!
+			.classList.add( 'closed' );
+		const stop = watch( panel, mountOne, opened );
+		expect( mounted ).toEqual( [] );
+		panel
+			.querySelector( '.woocommerce_variation' )!
+			.classList.remove( 'closed' );
+		await settled();
+		expect( mounted ).toEqual( [ 'a' ] );
+		panel
+			.querySelector( '.woocommerce_variation' )!
+			.classList.add( 'closed' );
+		await settled();
+		expect( given ).toEqual( [] );
+		expect( mounted ).toEqual( [ 'a' ] );
+		stop();
+		expect( given ).toEqual( [ 'a' ] );
+	} );
+
+	it( 'gives back a kit it loses, mounted or not, and mounts none twice', async () => {
+		panel.insertAdjacentHTML(
+			'beforeend',
+			kit( 'b' ).replace(
+				'woocommerce_variation',
+				'woocommerce_variation closed'
+			)
+		);
+		const stop = watch( panel, mountOne, opened );
+		expect( mounted ).toEqual( [ 'a' ] );
+		panel.replaceChildren();
+		await settled();
+		expect( given ).toEqual( [ 'a' ] );
+		stop();
+		expect( given ).toEqual( [ 'a' ] );
+	} );
+} );
+
 describe( "the drawing's start", () => {
 	it( "leaves the variations' kits to the watcher, so none is mounted twice", () => {
 		// A description the mount would refuse: mounting it would throw.

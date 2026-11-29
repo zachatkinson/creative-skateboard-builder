@@ -26,7 +26,7 @@ function names( words: string, label: string, exact: boolean ): boolean {
  * @param app   DataForm's box.
  * @param label The field's label.
  */
-function control( app: HTMLElement, label: string ): HTMLElement | null {
+export function control( app: HTMLElement, label: string ): HTMLElement | null {
 	const labels = Array.from( app.querySelectorAll( 'label' ) );
 	for ( const exact of [ true, false ] ) {
 		const named = labels.find( ( one ) =>

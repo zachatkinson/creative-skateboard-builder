@@ -96,15 +96,19 @@ export function mountAll( within: ParentNode = document ): Array< () => void > {
 const VARIATIONS = '.woocommerce_variations';
 
 /**
- * Mounts each kit in the product's variations as WooCommerce loads them, and gives each back as it empties them
- * (variations.ts).
+ * Mounts each kit in the product's variations as WooCommerce loads them, or once each is ready, and gives each back as
+ * it empties them (variations.ts).
  *
  * @param within Where to look for the variations' panel.
+ * @param ready  Whether a kit is to be mounted now, such as once its variation's row is opened.
  * @return What stops watching and gives every kit back, or nothing where the page has no variations.
  */
-export function watchVariations( within: ParentNode = document ): () => void {
+export function watchVariations(
+	within: ParentNode = document,
+	ready?: ( kit: HTMLElement ) => boolean
+): () => void {
 	const panel = within.querySelector< HTMLElement >( VARIATIONS );
 	return null === panel
 		? () => {}
-		: watch( panel, ( kit ) => mount( kit, draw, listEdit ) );
+		: watch( panel, ( kit ) => mount( kit, draw, listEdit ), ready );
 }

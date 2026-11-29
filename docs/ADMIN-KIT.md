@@ -45,8 +45,9 @@ On the screen's own `admin_enqueue_scripts`, `Assets::enqueue( '<screen>', CBUIL
   - `of( id, name, label, type )` takes DataForm's types;
   - `help()` is at most 140 characters;
   - `control()` names one of DataForm's controls;
-  - `choices()`, `rules()`, `suffix()`, `placeholder()`;
-  - `readOnly( source )` for a value set elsewhere, with where;
+  - `choices()`, `rules()`, `placeholder()`;
+  - `suffix()`, a unit or a word drawn after the control (DataForm's configured control, `{ control, suffix }`);
+  - `readOnly( source )` for a value set elsewhere, with where: drawn as its control turned off, with the source as its description, since DataForm's own `readOnly` draws the value alone with no description in the regular layout;
   - `visibleWhen( field, values )` shows a field only while another holds one of the values;
   - `drawn( id, label, controlId )`: a part of the server's form shown in its card as the server drew it, with the listeners and state its own scripts gave it, for what DataForm can't draw yet, such as a list WooCommerce's own searches fill (D-609). Its controls post as they always did, and the kit writes nothing for it;
   - `says( id, label, words )`: a read-only field that only says something, for a closed card's summary.
@@ -69,6 +70,10 @@ A part the server drew (`Field::drawn()`) is moved into its card as the kit moun
 
 A list announces its change from the server's own control for it, which still dispatches while turned off: WooCommerce's settings bind their listener to each input the page loaded with, so an input the kit adds is never heard, and the Save button would stay off.
 
+`watchVariations( within, ready )` takes a test of whether a kit is to be mounted yet: the product page's Part specs mount a variation's kits once its row is opened, not when WooCommerce loads it, and keep them mounted until the row is emptied.
+
+A page whose links name the server's controls by their ids (`Field::at()`), as the Catalogue check's do, moves to DataForm's control for the same field with `reach( control )` (`reach.ts`): it finds the control by the field's label, opens a shut card or a folded `details` that holds it, waits a few frames for a card's fields to be drawn, and moves focus there.
+
 Several kits may share one form, as the variations do. The form's own checks stay off until the last gives it back. A list posts its rows as it mounts without a `change`, so a variation loaded is not a variation changed, and after an edit it fires one from an input, which is what WooCommerce listens for.
 
 The kit, in `assets/src/admin/form/`, imports only its own modules and WordPress's packages. ESLint refuses anything else, so the agency's other plugins can copy it.
@@ -89,6 +94,8 @@ The kit draws a list as a DataViews table with each column, and nothing else: no
 
 ## What DataForm does that a screen should know
 
+- **A number field emptied gives undefined.** The kit writes it as an empty value, so a rank or a limit can be taken off.
+- **A control the server drew turned off is turned on once the kit writes into it.** A screen may draw a control disabled so it sends nothing until it is used, as Part specs' closed groups are (issue #23); one the kit changes is sent, and no other is.
 - **Number fields clamp to their limits.** A field that says 30 at most posts 30 when 99 is typed. A rule only the server knows, such as one field against another, still comes back as a refusal.
 - **Validity nests under cards.** `validityOf()` handles it. A screen passes errors by field id.
 - **A message shows once a field is left.** The kit shows the server's refusals as the page loads (`reveal()`); the summary names them too, and takes focus.

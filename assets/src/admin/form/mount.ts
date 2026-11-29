@@ -51,7 +51,7 @@ export type Draw = ( where: HTMLElement, props: Drawn ) => Drawing;
  * @param  kit The mount.
  * @throws {Error} A description that can't be read: the server form is left as it is.
  */
-function describe( kit: HTMLElement ): Description {
+export function describe( kit: HTMLElement ): Description {
 	const json = kit.querySelector( ':scope > .cbuild-form__description' );
 	try {
 		return JSON.parse( json?.textContent ?? '' ) as Description;
@@ -128,11 +128,15 @@ export function mount(
 		onChange,
 	} );
 	function onChange( edits: Partial< Data > ): void {
-		for ( const [ id, value ] of Object.entries( edits ) ) {
+		const taken: Partial< Data > = { ...edits };
+		for ( const [ id, given ] of Object.entries( edits ) ) {
 			const name = names.get( id );
-			if ( undefined === name || undefined === value ) {
+			if ( undefined === name ) {
 				continue;
 			}
+			// DataForm's number control gives undefined for a field emptied (validated-number.mjs:53).
+			const value = given ?? '';
+			taken[ id ] = value;
 			const list = lists.get( id );
 			if ( undefined !== list ) {
 				post( server as HTMLElement, list, value as Row[] );
@@ -141,7 +145,7 @@ export function mount(
 			}
 			edited.add( id );
 		}
-		data = { ...data, ...edits } as Data;
+		data = { ...data, ...taken } as Data;
 		drawing.update( props() );
 	}
 	const drawing = draw( app, props() );
