@@ -1136,29 +1136,34 @@ final class BuildTab {
 			->help( __( 'Offers the same board for less, and a part for less or a better one, each checked to fit the build.', 'creative-skateboard-builder' ) );
 		$layoutFields = array( ...$layoutFields, 'start_button', 'swaps' );
 		foreach ( array(
-			'guide'   => array( __( 'Help me choose', 'creative-skateboard-builder' ), __( 'A few optional questions at the builder\'s start that recommend ready builds.', 'creative-skateboard-builder' ) ),
-			'picks'   => array( __( 'Ready-build picks on cards', 'creative-skateboard-builder' ), __( 'A card whose part a ready build uses says which, such as "Picked for Street".', 'creative-skateboard-builder' ) ),
-			'ratings' => array( __( 'Ratings on cards', 'creative-skateboard-builder' ), __( 'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.', 'creative-skateboard-builder' ) ),
-			'view_3d' => array( __( '3D view', 'creative-skateboard-builder' ), __( 'Offers "View in 3D" beside the board: the build drawn from its parts\' sizes, loaded only when pressed.', 'creative-skateboard-builder' ) ),
-			'tricks'  => array( __( 'Trick buttons', 'creative-skateboard-builder' ), __( 'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.', 'creative-skateboard-builder' ) ),
+			'guide'      => array( __( 'Help me choose', 'creative-skateboard-builder' ), __( 'A few optional questions at the builder\'s start that recommend ready builds.', 'creative-skateboard-builder' ) ),
+			'picks'      => array( __( 'Ready-build picks on cards', 'creative-skateboard-builder' ), __( 'A card whose part a ready build uses says which, such as "Picked for Street".', 'creative-skateboard-builder' ) ),
+			'ratings'    => array( __( 'Ratings on cards', 'creative-skateboard-builder' ), __( 'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.', 'creative-skateboard-builder' ) ),
+			'view_3d'    => array( __( '3D view', 'creative-skateboard-builder' ), __( 'Offers "View in 3D" beside the board: the build drawn from its parts\' sizes, loaded only when pressed.', 'creative-skateboard-builder' ) ),
+			'tricks'     => array( __( 'Trick buttons', 'creative-skateboard-builder' ), __( 'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.', 'creative-skateboard-builder' ) ),
+			// From 1.5.0, the review's Save build and the build's link (the options audit's S1 and S2, D-650).
+			'save_build' => array( __( 'Save build', 'creative-skateboard-builder' ), __( 'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.', 'creative-skateboard-builder' ) ),
+			'build_link' => array( __( 'Link to this build', 'creative-skateboard-builder' ), __( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens.', 'creative-skateboard-builder' ) ),
 		) as $key => [ $label, $help ] ) {
 			$value   = $settings[ $key ] ?? 'view_3d' !== $key;
 			$switch_ = $switch( $key, 'settings.' . $key, $label, false === $value ? '' : '1' )->help( $help );
 			// F53 (#192): shown the moment the 3D view is ticked, not after a save.
 			$fields[]       = 'tricks' === $key ? $when( $switch_, 'view_3d' ) : $switch_;
 			$layoutFields[] = $key;
+			if ( 'tricks' === $key ) {
+				// Where the 3D view opens (the options audit's T2, D-660): beside the trick buttons, shown as the 3D view is ticked.
+				$fields[]       = $when(
+					Field::of( 'view_3d_opens', $name( 'settings.view_3d_opens' ), __( 'The 3D view opens on', 'creative-skateboard-builder' ), 'text' )
+					->control( 'select' )
+					->choices( self::opens() )
+					->help( __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ) )
+					->value( self::opening( $settings ) )
+					->at( self::IDS . '-settings-view_3d_opens' ),
+					'view_3d'
+				);
+				$layoutFields[] = 'view_3d_opens';
+			}
 		}
-		// Where the 3D view opens (the options audit's T2, D-660): beside the trick buttons, shown as the 3D view is ticked.
-		$fields[]       = $when(
-			Field::of( 'view_3d_opens', $name( 'settings.view_3d_opens' ), __( 'The 3D view opens on', 'creative-skateboard-builder' ), 'text' )
-				->control( 'select' )
-				->choices( self::opens() )
-				->help( __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ) )
-				->value( self::opening( $settings ) )
-				->at( self::IDS . '-settings-view_3d_opens' ),
-			'view_3d'
-		);
-		$layoutFields[] = 'view_3d_opens';
 
 		$fields[] = Field::says(
 			'layout_said',
@@ -1667,7 +1672,8 @@ final class BuildTab {
 	 * kit that has none, as one saved before 1.3.0, and its box sends 0 unticked, so a form that sends none keeps the
 	 * kit's. From 1.4.0 the 3D view, unticked for a kit that has none, and its trick buttons, ticked for one that has
 	 * none and shown only once the kit's 3D view is saved on (#139, D-474); from 1.5.0 drawn hidden till then, so the
-	 * admin kit shows them as the 3D view is ticked (F53, D-609).
+	 * admin kit shows them as the 3D view is ticked (F53, D-609). From 1.5.0 the review's Save build and the build's
+	 * link, each ticked for a kit that has none (S1, S2, D-650).
 	 *
 	 * @param array<mixed> $settings The settings document to show.
 	 * @return list<array<string, mixed>>
@@ -1675,25 +1681,33 @@ final class BuildTab {
 	private function switches( array $settings ): array {
 		$fields = array();
 		foreach ( array(
-			'guide'   => array(
+			'guide'      => array(
 				__( 'Help me choose', 'creative-skateboard-builder' ),
 				__( 'At the builder\'s start, offers a few optional questions that recommend ready builds. Off, the builder starts at its first step with no questions.', 'creative-skateboard-builder' ),
 			),
-			'picks'   => array(
+			'picks'      => array(
 				__( 'Ready-build picks on cards', 'creative-skateboard-builder' ),
 				__( 'A card whose part a ready build uses says which, such as "Picked for Street". Off, no card says it.', 'creative-skateboard-builder' ),
 			),
-			'ratings' => array(
+			'ratings'    => array(
 				__( 'Ratings on cards', 'creative-skateboard-builder' ),
 				__( 'A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce\'s star ratings are off.', 'creative-skateboard-builder' ),
 			),
-			'view_3d' => array(
+			'view_3d'    => array(
 				__( '3D view', 'creative-skateboard-builder' ),
 				__( 'Offers "View in 3D" beside the board: the build drawn in 3D from its parts\' sizes, loaded only when pressed. Sizes are true to scale and shapes simplified. Save with it ticked to choose its trick buttons.', 'creative-skateboard-builder' ),
 			),
-			'tricks'  => array(
+			'tricks'     => array(
 				__( 'Trick buttons', 'creative-skateboard-builder' ),
 				__( 'The 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. None plays until it is pressed.', 'creative-skateboard-builder' ),
+			),
+			'save_build' => array(
+				__( 'Save build', 'creative-skateboard-builder' ),
+				__( 'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.', 'creative-skateboard-builder' ),
+			),
+			'build_link' => array(
+				__( 'Link to this build', 'creative-skateboard-builder' ),
+				__( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens.', 'creative-skateboard-builder' ),
 			),
 		) as $key => [ $label, $note ] ) {
 			// The 3D view is off where the kit says nothing, so an update changes no builder; the rest are on.
@@ -1712,20 +1726,22 @@ final class BuildTab {
 					'hidden'   => 'tricks' === $key && true !== ( $settings['view_3d'] ?? false ),
 				)
 			);
+			if ( 'tricks' === $key ) {
+				// Where the 3D view opens (the options audit's T2, D-660), hidden as the trick buttons are.
+				$fields[] = $this->field(
+					self::IDS . '-settings-view_3d_opens',
+					self::FIELD . '[settings][view_3d_opens]',
+					__( 'The 3D view opens on', 'creative-skateboard-builder' ),
+					'select',
+					self::opening( $settings ),
+					array(
+						'options' => self::opens(),
+						'note'    => __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ),
+						'hidden'  => true !== ( $settings['view_3d'] ?? false ),
+					)
+				);
+			}
 		}
-		// Where the 3D view opens (the options audit's T2, D-660), hidden as the trick buttons are.
-		$fields[] = $this->field(
-			self::IDS . '-settings-view_3d_opens',
-			self::FIELD . '[settings][view_3d_opens]',
-			__( 'The 3D view opens on', 'creative-skateboard-builder' ),
-			'select',
-			self::opening( $settings ),
-			array(
-				'options' => self::opens(),
-				'note'    => __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ),
-				'hidden'  => true !== ( $settings['view_3d'] ?? false ),
-			)
-		);
 		return $fields;
 	}
 
@@ -2146,6 +2162,8 @@ final class BuildTab {
 			'ratings'            => __( 'Ratings on cards', 'creative-skateboard-builder' ),
 			'view_3d'            => __( '3D view', 'creative-skateboard-builder' ),
 			'tricks'             => __( 'Trick buttons', 'creative-skateboard-builder' ),
+			'save_build'         => __( 'Save build', 'creative-skateboard-builder' ),
+			'build_link'         => __( 'Link to this build', 'creative-skateboard-builder' ),
 		);
 		$found  = array();
 		if ( 1 === preg_match( '/\Awheel_guide\.([a-z]+)\.(from|to)\z/', $path, $found ) && null !== RidingStyle::tryFrom( $found[1] ) ) {

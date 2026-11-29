@@ -660,6 +660,41 @@ test.describe( 'The Build tab', () => {
 		await expect( opens ).toHaveCount( 0 );
 	} );
 
+	// The options audit's S1 and S2 (D-650): Save build and Link to this build, in Layout with the builder's other
+	// switches, on for a kit that has neither, and each kept as saved.
+	test( 'Save build and Link to this build are switched on, and each is kept as saved', async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		const save = kit( page ).getByLabel( 'Save build', { exact: true } );
+		const share = kit( page ).getByLabel( 'Link to this build', {
+			exact: true,
+		} );
+		await expect( save ).toBeChecked();
+		await expect( share ).toBeChecked();
+		await expect( save ).toHaveAccessibleDescription(
+			/My builds, or offers a way to sign in/
+		);
+		await expect( share ).toHaveAccessibleDescription(
+			/a link shared before still opens/
+		);
+		await save.click();
+		await update( page );
+		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( save ).not.toBeChecked();
+		await expect( share ).toBeChecked();
+		await save.click();
+		await update( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( save ).toBeChecked();
+	} );
+
 	// #142 in French: the field's label, and its error, in the plugin's French.
 	test( 'the assembly time and its error are said in French', async ( {
 		page,

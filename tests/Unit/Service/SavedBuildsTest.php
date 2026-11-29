@@ -9,11 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -157,6 +159,19 @@ final class SavedBuildsTest extends TestCase {
 		self::assertSame( SavedBuilds::NOT_READY, $this->builds->save( self::ANA, 404, self::COMPLETE, true, '' )['code'] );
 		self::assertSame( SavedBuilds::SIGNED_OUT, $this->builds->save( 0, self::KIT, self::COMPLETE, true, '' )['code'] );
 		self::assertSame( array(), $this->store->rows );
+	}
+
+	// The options audit's S1 (D-650): a kit whose Save build is off takes no save, whatever a form sends, not even of a
+	// build saved before it was turned off; that build stays in My builds.
+	public function test_a_kit_whose_save_build_is_off_keeps_no_build_and_keeps_those_saved_before(): void {
+		$before = $this->builds->save( self::ANA, self::KIT, self::COMPLETE, true, 'Before' );
+		self::assertSame( SavedBuilds::SAVED, $before['code'] );
+		$off = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), array( 'schema_version' => 1, 'presets' => array() ), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'save_build' => false ) );
+		$this->kits->add( self::KIT, $off, Shop::parts() );
+		self::assertSame( array( SavedBuilds::NOT_OFFERED, '' ), array_values( $this->builds->save( self::ANA, self::KIT, self::COMPLETE, true, 'After' ) ) );
+		self::assertSame( SavedBuilds::NOT_OFFERED, $this->builds->save( self::ANA, self::KIT, self::COMPLETE, false, '', $before['uuid'] )['code'], 'nor saved again' );
+		self::assertSame( array( 'Before' ), array_map( static fn( $build ): string => $build->name, $this->builds->of( self::ANA ) ), 'the build saved before is kept as it was' );
+		self::assertTrue( $this->builds->find( self::ANA, $before['uuid'] )?->assembly );
 	}
 
 	public function test_a_name_is_cut_to_a_hundred_characters(): void {

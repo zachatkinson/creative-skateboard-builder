@@ -2712,11 +2712,15 @@ final class BuilderView {
 			// The build's link needs no account to open (P12, D-156). It is BuildLink::shared(): the parts, the step
 			// and assembly, and nothing of the shopper's cart or the builder's own keys (spec: Share links; D-157).
 			'link'       => $url( $link->shared()->at( State::REVIEW ) ),
+			// From 1.5.0 a kit may offer neither the link nor Copy link (the options audit's S2, D-650); a link already
+			// shared still opens, since the page itself works through it.
+			'shares'     => $state->kit->settings->shares,
 			'share'      => __( 'Link to this build', 'creative-skateboard-builder' ),
 			'copy'       => __( 'Copy link', 'creative-skateboard-builder' ),
 			'copied'     => __( 'Link copied.', 'creative-skateboard-builder' ),
 			// Save build (D-217): for a signed-in customer, a form to My builds; for anyone else, the way to sign in
-			// that brings them back to this build.
+			// that brings them back to this build. From 1.5.0 a kit may offer neither (S1, D-650).
+			'saves'      => $state->kit->settings->saves,
 			'save'       => __( 'Save build', 'creative-skateboard-builder' ),
 			'saveName'   => __( 'Name it (optional)', 'creative-skateboard-builder' ),
 			'signIn'     => wp_login_url( $url( $link->shared()->at( State::REVIEW ) ) ),

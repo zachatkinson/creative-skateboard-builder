@@ -1041,6 +1041,45 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( 'top', $stored() );
 	}
 
+
+	// The options audit's S1 and S2 (D-650): Save build and Link to this build, in Shown in the builder, each ticked on a
+	// kit saved before 1.5.0 and sending 0 unticked, so a form without it keeps the kit's.
+	public function test_save_build_and_the_build_link_are_ticked_on_a_kit_saved_before_and_stored_as_sent(): void {
+		$this->as( 'shop_manager' );
+		$kit   = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
+		$panel = $this->panel( $kit );
+		$read  = fn(): array => array(
+			$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->saves,
+			$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->shares,
+		);
+		foreach ( array(
+			'save_build' => 'Save build',
+			'build_link' => 'Link to this build',
+		) as $key => $label ) {
+			self::assertMatchesRegularExpression( '#<legend id="cbuild-kit-layout-shown-legend">Shown in the builder</legend>.*?<input\s+type="hidden"\s+name="cbuild_kit\[settings\]\[' . $key . '\]"\s+value="0"\s*/>\s*<input\s+type="checkbox"[^>]*id="cbuild-kit-settings-' . $key . '"[^>]*checked#s', $panel, $key . ': in Shown in the builder, ticked, its unticked value before it' );
+			self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-' . $key . '">' . $label . '</label>#', $panel );
+		}
+		self::assertSame( array( true, true ), $read() );
+
+		$sent                           = self::form();
+		$sent['settings']['save_build'] = '0';
+		$sent['settings']['build_link'] = '0';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices() );
+		self::assertSame( array( false, false ), array( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['save_build'], self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['build_link'] ), 'unticked, stored as false' );
+		self::assertSame( array( false, false ), $read() );
+		$panel = $this->panel( $kit );
+		self::assertDoesNotMatchRegularExpression( '/id="cbuild-kit-settings-save_build"[^>]*checked/', $panel );
+		self::assertDoesNotMatchRegularExpression( '/id="cbuild-kit-settings-build_link"[^>]*checked/', $panel );
+
+		unset( $sent['settings']['save_build'], $sent['settings']['build_link'] );
+		$this->send( $kit, $sent );
+		self::assertSame( array( false, false ), $read(), 'a form without the fields keeps them' );
+		$sent['settings']['build_link'] = '1';
+		$this->send( $kit, $sent );
+		self::assertSame( array( false, true ), $read() );
+	}
+
 	// #115: Show on its parts' pages, in the Layout section and kept in `_cbuild_settings` (D-354). Ticked on a kit
 	// saved before 1.2.0; unticked, the kit places no "Build a complete with this deck". Saved by who may manage the
 	// shop alone, through WooCommerce's product save, from wp-admin with no WP-CLI.

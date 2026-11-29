@@ -9005,6 +9005,95 @@ test.describe( 'Saved builds', () => {
 // columns and rows are headed; on a phone a build a column, the table scrolling sideways in its own region and never
 // the page. The rows that differ and the gap between the totals are said in words. With JavaScript and without, at
 // each width, in French on the fr-ca project.
+/**
+ * The options audit's S1 and S2 (D-650): a kit may leave Save build, and with it "Sign in to save this build", and the
+ * build's link with Copy link out of the review. Off, they are not shown, on the page the server draws or on the
+ * review the store draws from the state route; a build link, shared or not, still opens the build.
+ */
+test.describe( "The review's Save build and link, each switched off (S1, S2)", () => {
+	test.describe.configure( { mode: 'serial' } );
+	test.afterAll( () => reviewSwitches( null, null ) );
+	const full = () =>
+		linkTo( {
+			deck: id( 'builder-test-deck-8-0' ),
+			trucks: id( 'builder-test-trucks-139' ),
+			wheels: id( 'builder-test-wheels-54' ),
+			bearings: id( 'builder-test-bearings' ),
+			hardware: id( 'builder-test-bolts-1-25' ),
+			grip: id( 'builder-test-grip' ),
+			step: 'review',
+		} );
+	// The review by a build link, then, with the script, as the store draws it after a press.
+	const reviews = async (
+		page: Page,
+		javaScriptEnabled: boolean,
+		check: () => Promise< void >
+	): Promise< void > => {
+		await page.goto( full() );
+		await expect( heading( page ) ).toHaveText( /: Check your build$/ );
+		await check();
+		if ( javaScriptEnabled ) {
+			await page.goto( fixture().page );
+			await page
+				.locator( '.cbuild-presets' )
+				.getByRole( 'button', { name: 'Start from Street' } )
+				.click();
+			await expect( heading( page ) ).toHaveText( /: Check your build$/ );
+			await check();
+		}
+	};
+
+	test( 'Save build off: neither Save build nor the way to sign in, and the link stays', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		reviewSwitches( false, null );
+		const review = page.locator( '.cbuild-review' );
+		await reviews( page, javaScriptEnabled, async () => {
+			await expect(
+				review.getByRole( 'link', {
+					name: 'Sign in to save this build',
+				} )
+			).toBeHidden();
+			await expect(
+				review.getByRole( 'button', { name: 'Save build' } )
+			).toBeHidden();
+			await expect(
+				review.getByLabel( 'Link to this build' )
+			).toBeVisible();
+		} );
+	} );
+
+	test( 'Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		reviewSwitches( null, false );
+		const review = page.locator( '.cbuild-review' );
+		await reviews( page, javaScriptEnabled, async () => {
+			await expect(
+				review.getByLabel( 'Link to this build' )
+			).toBeHidden();
+			await expect(
+				review.getByRole( 'button', { name: 'Copy link' } )
+			).toBeHidden();
+			await expect(
+				review.getByRole( 'link', {
+					name: 'Sign in to save this build',
+				} )
+			).toBeVisible();
+		} );
+		// A link shared before the switch went off opens the build, for anyone.
+		const other = await page.context().browser()!.newPage();
+		await other.goto( full() );
+		await expect( other.locator( '.cbuild-review' ) ).toBeVisible();
+		await expect(
+			other.locator( '.cbuild-review__items > li' )
+		).toHaveCount( 6 );
+		await other.close();
+	} );
+} );
+
 test.describe( 'Compare saved builds (#136)', () => {
 	const names = [ 'Street setup', 'Park setup', 'Bowl setup' ];
 
@@ -9454,6 +9543,29 @@ function cardSwitches( picks: boolean | null, ratings: boolean | null ): void {
 		) } ${ set(
 			'ratings',
 			ratings
+		) } $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+	);
+}
+
+/**
+ * The kit's Save build and Link to this build (the options audit's S1 and S2, D-650), each set as said, or its key
+ * taken out with null, as a kit saved before 1.5.0 has it. The kit's other settings are kept.
+ *
+ * @param save Whether the review offers Save build.
+ * @param link Whether the review offers the build's link.
+ */
+function reviewSwitches( save: boolean | null, link: boolean | null ): void {
+	const set = ( key: string, on: boolean | null ): string =>
+		null === on ? `unset( $d['${ key }'] );` : `$d['${ key }'] = ${ on };`;
+	runPhp(
+		`$k = wc_get_product( ${
+			fixture().kit
+		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${ set(
+			'save_build',
+			save
+		) } ${ set(
+			'build_link',
+			link
 		) } $k->setDocument( '_cbuild_settings', $d ); $k->save();`
 	);
 }

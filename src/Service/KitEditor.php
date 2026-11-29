@@ -830,7 +830,8 @@ final class KitEditor {
 	 * where it is empty, and kept as the kit has it where a form does not send it; what is not business days is kept
 	 * as typed, for the domain to refuse. Offer smart swaps (#135) is stored where it was sent, its box sending 0 when
 	 * unticked, and kept as the kit has it where it was not; so are Help me choose and the cards' picks and ratings
-	 * (1.3.0, D-409). Where the 3D view opens (1.5.0, D-660) is kept where it is a place the view offers.
+	 * (1.3.0, D-409), the 3D view and its tricks (1.4.0, D-474), and Save build and the build's link (1.5.0, D-650).
+	 * Where the 3D view opens (1.5.0, D-660) is kept where it is a place the view offers.
 	 *
 	 * @param array<mixed>              $sent      The fields.
 	 * @param array<string, mixed>|null $stored    The settings as stored.
@@ -856,10 +857,10 @@ final class KitEditor {
 		} elseif ( null !== $swaps ) {
 			$document['swaps'] = '' !== $swaps && '0' !== $swaps;
 		}
-		// Help me choose, the cards' picks and ratings, and from 1.4.0 the 3D view and its tricks: each box sends 0
-		// unticked, so a form without the field keeps the kit's, and one with none stored leaves it out, at its default
-		// (D-409, D-474).
-		foreach ( array( 'guide', 'picks', 'ratings', 'view_3d', 'tricks' ) as $key ) {
+		// Help me choose, the cards' picks and ratings, from 1.4.0 the 3D view and its tricks, and from 1.5.0 Save build
+		// and the build's link: each box sends 0 unticked, so a form without the field keeps the kit's, and one with none
+		// stored leaves it out, at its default (D-409, D-474, D-650).
+		foreach ( array( 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'save_build', 'build_link' ) as $key ) {
 			$box = array_key_exists( $key, $sent ) ? self::text( $sent, $key ) : null;
 			if ( null === $box && isset( $stored[ $key ] ) ) {
 				$document[ $key ] = $stored[ $key ];

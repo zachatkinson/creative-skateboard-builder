@@ -29,6 +29,14 @@ export interface CbuildSettings {
 	 */
 	ratings?: boolean;
 	/**
+	 * Whether the builder's review offers Save build, from 1.5.0 (the options audit's S1): to a signed-in customer the form to My builds, and to anyone else "Sign in to save this build". Off, the review shows neither and the save is refused for the kit; the builds already in My builds are kept. The default is true.
+	 */
+	save_build?: boolean;
+	/**
+	 * Whether the builder's review offers "Link to this build" and Copy link, from 1.5.0 (the options audit's S2). Off, the review shows neither; a build link already shared still opens, since the page itself works through it. The default is true.
+	 */
+	build_link?: boolean;
+	/**
 	 * Whether the kit places "Build a complete with this deck" on the pages of the parts its first slot offers. Off, the kit is passed over, and another kit that offers the part may place it. The default is true.
 	 */
 	start_button?: boolean;

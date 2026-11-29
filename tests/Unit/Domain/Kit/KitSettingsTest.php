@@ -100,6 +100,29 @@ final class KitSettingsTest extends TestCase {
 		self::assertTrue( $kit->settings->view3d );
 	}
 
+	// The options audit's S1 and S2 (D-650): the review's Save build and its build link, each on unless the kit turns it
+	// off. A kit saved before 1.5.0 has neither key, and offers both as it did.
+	public function test_save_build_and_the_build_link_are_offered_unless_the_kit_turns_each_off(): void {
+		foreach ( array(
+			'a kit with no settings'      => null,
+			'settings saved before 1.5.0' => array( 'schema_version' => 1, 'view_3d' => true, 'tricks' => false ),
+			'each said on'                => array( 'schema_version' => 1, 'save_build' => true, 'build_link' => true ),
+		) as $case => $document ) {
+			$settings = KitSettings::fromDocument( $document );
+			self::assertSame( array( true, true ), array( $settings->saves, $settings->shares ), $case );
+		}
+		foreach ( array(
+			'save_build' => array( false, true ),
+			'build_link' => array( true, false ),
+		) as $key => $expected ) {
+			$off = KitSettings::fromDocument( array( 'schema_version' => 1, $key => false ) );
+			self::assertSame( $expected, array( $off->saves, $off->shares ), $key . ' off, and the other not' );
+			self::assertSame( array( true, true, true, true, true ), array( $off->startButton, $off->swaps, $off->guided, $off->cardPicks, $off->tricks ), $key . ' off, and nothing else changes' );
+		}
+		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'build_link' => false ) );
+		self::assertFalse( $kit->settings->shares );
+	}
+
 	// #113: the Builder page, a page's ID, or none for the kit's own page. A kit saved before 1.2.0 has none.
 	public function test_smart_swaps_are_offered_unless_the_kit_turns_them_off(): void {
 		self::assertTrue( KitSettings::fromDocument( null )->swaps, 'a kit with no settings, as before 1.2.0' );
@@ -251,6 +274,8 @@ final class KitSettingsTest extends TestCase {
 		yield 'the cards\' ratings as text' => array( array( 'schema_version' => 1, 'ratings' => '' ), 'document_wrong_type' );
 		yield 'the 3D view as text' => array( array( 'schema_version' => 1, 'view_3d' => 'on' ), 'document_wrong_type' );
 		yield 'the tricks as a number' => array( array( 'schema_version' => 1, 'tricks' => 1 ), 'document_wrong_type' );
+		yield 'Save build as text' => array( array( 'schema_version' => 1, 'save_build' => 'off' ), 'document_wrong_type' );
+		yield 'the build link as a number' => array( array( 'schema_version' => 1, 'build_link' => 0 ), 'document_wrong_type' );
 		yield 'a builder page of none' => array( array( 'schema_version' => 1, 'builder_page' => 0 ), 'document_out_of_range' );
 		yield 'a builder page below none' => array( array( 'schema_version' => 1, 'builder_page' => -3 ), 'document_out_of_range' );
 		yield 'a builder page as text' => array( array( 'schema_version' => 1, 'builder_page' => '42' ), 'document_wrong_type' );

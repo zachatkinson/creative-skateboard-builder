@@ -1667,6 +1667,23 @@ final class BuilderTest extends TestCase {
 		self::assertSame( 'Save changes', $replaced );
 	}
 
+	// The options audit's S1 and S2 (D-650): the review offers Save build and the build's link unless the kit turns
+	// each off; a kit saved before 1.5.0 offers both. The link itself is still the view's, so a shared one opens.
+	public function test_the_review_offers_save_build_and_the_link_unless_the_kit_turns_each_off(): void {
+		$review = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view']['review'];
+		self::assertSame( array( true, true ), array( $review['saves'], $review['shares'] ), 'a kit saved before 1.5.0' );
+		$link = $review['link'];
+		foreach ( array(
+			'save_build' => array( false, true ),
+			'build_link' => array( true, false ),
+		) as $key => $expected ) {
+			$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), array( 'schema_version' => 1, 'presets' => array() ), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, $key => false ) ), Shop::parts() );
+			$review = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view']['review'];
+			self::assertSame( $expected, array( $review['saves'], $review['shares'] ), $key . ' off' );
+			self::assertSame( $link, $review['link'], $key . ' off: the view still has its link' );
+		}
+	}
+
 	public function test_the_review_names_every_step_and_posts_the_build_to_the_carts_own_handler(): void {
 		$view = $this->show( new BuildLink( self::STREET, null, State::REVIEW ), 'https://shop.test/?page_id=5&lang=fr' )['view'];
 

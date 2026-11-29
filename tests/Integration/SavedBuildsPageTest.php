@@ -176,6 +176,30 @@ final class SavedBuildsPageTest extends CartTestCase {
 		$_REQUEST = array();
 	}
 
+	// The options audit's S1 (D-650): with the kit's Save build off, the review draws neither the form nor the way to
+	// sign in, a save sent all the same is refused with its notice, and the build saved before stays in My builds.
+	public function test_a_kit_whose_save_build_is_off_draws_no_save_and_refuses_one_sent_and_my_builds_keeps_its_builds(): void {
+		wp_set_current_user( $this->ana );
+		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Before' ) );
+		self::assertCount( 1, $this->service( SavedBuilds::class )->of( $this->ana ) );
+		$product = wc_get_product( $this->kit );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
+		$product->setDocument( \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'save_build' => false ) );
+		$product->save();
+
+		$link = BuildLink::read( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ) );
+		foreach ( array( 'signed in' => $this->ana, 'signed out' => 0 ) as $case => $user ) {
+			wp_set_current_user( $user );
+			$html = $this->builder()->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+			self::assertMatchesRegularExpression( '#<div hidden data-wp-bind--hidden="!state.view.review.saves">\s*<form\b[^>]*class="cbuild-save"#', $html, $case . ': the form and the way to sign in, hidden' );
+		}
+
+		wp_set_current_user( $this->ana );
+		self::assertSame( SavedBuildHooks::url(), $this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'After' ) ) );
+		self::assertSame( array( 'Builds of this kit are not saved.' ), self::notices( 'error' ) );
+		self::assertSame( array( 'Before' ), array_map( static fn( $build ): string => $build->name, $this->service( SavedBuilds::class )->of( $this->ana ) ), 'My builds keeps the build saved before' );
+	}
+
 	public function test_a_form_without_its_nonce_or_from_no_one_changes_nothing(): void {
 		wp_set_current_user( $this->ana );
 		self::assertSame( SavedBuildHooks::url(), $this->post( $this->saveFields( 'stale' ) ) );

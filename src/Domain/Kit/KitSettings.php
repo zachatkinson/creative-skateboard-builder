@@ -16,7 +16,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
  * its parts' pages show "Build a complete with this deck" (#115, D-349), the width guide (#114, D-350) and the
  * assembly time in business days (#142, D-375); from 1.3.0 the wheel guide the guided start reads (#134), and whether
  * the builder shows "Help me choose", the cards' ready-build picks and their ratings (D-409); from 1.4.0 whether it
- * offers the 3D view and, with it, the trick buttons (#139, D-474); from 1.5.0 where the 3D view opens (D-660). From the
+ * offers the 3D view and, with it, the trick buttons (#139, D-474); from 1.5.0 where the 3D view opens (D-660), and
+ * whether its review offers Save build and the build's link (the options audit's S1 and S2, D-650). From the
  * `_cbuild_settings` document (`schema/kit-settings.json`), which the release before never reads, so a rollback leaves
  * the kit readable; a kit with none has the defaults. A setting this release does not know is passed over, so a
  * later release can add one here.
@@ -24,7 +25,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
  * @since 1.2.0
  * @since 1.3.0 The wheel guide, and the switches for Help me choose and the cards' picks and ratings.
  * @since 1.4.0 The 3D view and its trick buttons.
- * @since 1.5.0 Where the 3D view opens.
+ * @since 1.5.0 Where the 3D view opens, Save build and the build's link.
  */
 final readonly class KitSettings {
 
@@ -63,8 +64,12 @@ final readonly class KitSettings {
 	 *                                   default; it matters only with the 3D view on.
 	 * @param string        $view3dOpens Where the 3D view opens, one of `OPENS` (1.5.0, `view_3d_opens`, D-660). The
 	 *                                   build by default; it matters only with the 3D view on.
+	 * @param bool          $saves       Whether the review offers Save build (1.5.0, `save_build`, S1, D-650). Off, it
+	 *                                   offers neither the form nor the way to sign in, and a save is refused.
+	 * @param bool          $shares      Whether the review offers the build's link and Copy link (1.5.0, `build_link`,
+	 *                                   S2, D-650). Off, a link already shared still opens.
 	 */
-	private function __construct( public bool $startButton, public ?int $builderPage, public SizeGuide $guide, public ?LeadDays $leadDays, public WheelGuide $wheels, public bool $swaps, public bool $guided, public bool $cardPicks, public bool $cardRatings, public bool $view3d, public bool $tricks, public string $view3dOpens ) {}
+	private function __construct( public bool $startButton, public ?int $builderPage, public SizeGuide $guide, public ?LeadDays $leadDays, public WheelGuide $wheels, public bool $swaps, public bool $guided, public bool $cardPicks, public bool $cardRatings, public bool $view3d, public bool $tricks, public string $view3dOpens, public bool $saves, public bool $shares ) {}
 
 	/**
 	 * From the decoded document, or the defaults where there is none.
@@ -77,7 +82,7 @@ final readonly class KitSettings {
 	 */
 	public static function fromDocument( mixed $document ): self {
 		if ( null === $document ) {
-			return new self( true, null, SizeGuide::plugins(), null, WheelGuide::plugins(), true, true, true, true, false, true, self::OPENS[0] );
+			return new self( true, null, SizeGuide::plugins(), null, WheelGuide::plugins(), true, true, true, true, false, true, self::OPENS[0], true, true );
 		}
 		$root = Fields::document( $document );
 		// A kit with no start_button shows the button on its parts' pages, as one saved before 1.2.0 did.
@@ -102,7 +107,8 @@ final readonly class KitSettings {
 		} catch ( InvalidDocument ) {
 			$opens = self::OPENS[0];
 		}
-		// One with no builder_page has its builder on the kit's own page.
-		return new self( $starts, $root->idOrNull( 'builder_page' ), $guide, $days, $wheels, $swaps, $shows( 'guide' ), $shows( 'picks' ), $shows( 'ratings' ), $view3d, $shows( 'tricks' ), $opens );
+		// One with no builder_page has its builder on the kit's own page; one with no save_build or build_link, as every kit
+		// saved before 1.5.0, offers both (D-650).
+		return new self( $starts, $root->idOrNull( 'builder_page' ), $guide, $days, $wheels, $swaps, $shows( 'guide' ), $shows( 'picks' ), $shows( 'ratings' ), $view3d, $shows( 'tricks' ), $opens, $shows( 'save_build' ), $shows( 'build_link' ) );
 	}
 }
