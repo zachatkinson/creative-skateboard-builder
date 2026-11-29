@@ -401,8 +401,11 @@ let adding = false;
  * A smart swap's press (#135, D-397): the swap control pressed, by its ID, and whether the press was its Undo. After a
  * swap focus goes to the notice that says it, which holds Undo; after Undo, back to the control that made the swap.
  */
+// Stryker disable next-line ObjectLiteral: a press not yet made is no swap's, as a false one is.
 const swapPress: { from: string; undo: boolean; pressed: boolean } = {
+	// Stryker disable next-line StringLiteral: set by a swap's press, and read only after an Undo's, which follows one.
 	from: '',
+	// Stryker disable next-line BooleanLiteral: set with the press, before it is read.
 	undo: false,
 	pressed: false,
 };
@@ -627,6 +630,7 @@ export const browser = {
 function railPlace( view: Shown ): number {
 	const rail = ( view as { progress?: Array< { current?: boolean } > } )
 		.progress;
+	// Stryker disable next-line ArrayDeclaration: a word is no step, so a list of one finds none, as an empty one.
 	return ( rail ?? [] ).findIndex( ( step ) => true === step.current );
 }
 
@@ -701,9 +705,7 @@ function turnTo( toTop: boolean ): void {
  * @param after  The view now.
  */
 function removes( before: Shown, after: Shown ): boolean {
-	const now = new Set(
-		( after.picture?.items ?? [] ).map( ( item ) => item.key )
-	);
+	const now = new Set( after.picture?.items?.map( ( item ) => item.key ) );
 	return ( before.picture?.items ?? [] ).some(
 		( item ) => ! now.has( item.key )
 	);
@@ -726,10 +728,10 @@ function moments(
 	// The side shown alone: the top has a deck and wheels of its own, keyed as the underside's are.
 	const upper = true === after.picture?.turned;
 	const side = upper ? 'top' : 'board';
-	const then =
-		before.picture?.turned === after.picture?.turned
-			? ( before.picture?.[ side ]?.layers ?? [] )
-			: ( after.picture?.[ side ]?.layers ?? [] );
+	const from =
+		before.picture?.turned === after.picture?.turned ? before : after;
+	// Stryker disable next-line ArrayDeclaration: a word is no layer, so a list of one cues nothing, as an empty one.
+	const then = from.picture?.[ side ]?.layers ?? [];
 	const now = after.picture?.[ side ]?.layers ?? [];
 	build( board( upper ), then, now, quiet );
 	// The part picked, outlined on the board for the eye (#138, D-413).
@@ -738,7 +740,7 @@ function moments(
 		close( was, quiet );
 	}
 	if ( state.turning ) {
-		turnOver( true === after.picture?.turned );
+		turnOver( upper );
 	}
 }
 
@@ -924,8 +926,8 @@ const laid = new WeakMap< Element, string >();
  *
  * @param group The chips' group.
  */
-function marked( group: Chipped[ 'group' ] ): string {
-	return ( group?.inputs ?? [] )
+function marked( group: NonNullable< Chipped[ 'group' ] > ): string {
+	return ( group.inputs ?? [] )
 		.map( ( chip ) => [ chip.value, chip.count, chip.checked ].join( ':' ) )
 		.join( ' ' );
 }
@@ -947,8 +949,9 @@ function lay( options: HTMLElement, least = 0, passes = ROW_PASSES ): void {
 	window.cancelAnimationFrame( frame );
 	frame = window.requestAnimationFrame( () => {
 		const found = shut( options, least );
+		// The row's marks, which row() notes before it lays the row out.
 		if ( found.values.join( '\n' ) === state.shut.join( '\n' ) ) {
-			state.laid = laid.get( options ) ?? '';
+			state.laid = laid.get( options ) as string;
 			return;
 		}
 		state.shut = found.values;
@@ -956,7 +959,7 @@ function lay( options: HTMLElement, least = 0, passes = ROW_PASSES ): void {
 			lay( options, found.button, passes - 1 );
 			return;
 		}
-		state.laid = laid.get( options ) ?? '';
+		state.laid = laid.get( options ) as string;
 	} );
 }
 
@@ -964,7 +967,8 @@ function lay( options: HTMLElement, least = 0, passes = ROW_PASSES ): void {
  * Whether the shopper opened the rest of the step's chips.
  */
 function opened(): boolean {
-	return '' !== state.opened && state.opened === state.view.step.slot;
+	// No step's slot is empty, so the rest of none is opened.
+	return state.opened === state.view.step.slot;
 }
 
 /**
@@ -1208,7 +1212,9 @@ function onward(
 	return () => {
 		const more = step.more;
 		const counted = more?.count ?? '';
-		const was = ahead ? { url: ahead.url, label: ahead.label } : null;
+		const was = ahead
+			? { back: ahead, url: ahead.url, label: ahead.label }
+			: null;
 		// A press the rate limit or the store's limit stops leaves the step as it was (D-364).
 		unfold = () => {
 			if ( width ) {
@@ -1217,10 +1223,10 @@ function onward(
 					more.count = counted;
 				}
 			}
-			if ( ahead && was ) {
-				ahead.shown = false;
-				ahead.url = was.url;
-				ahead.label = was.label;
+			if ( was ) {
+				was.back.shown = false;
+				was.back.url = was.url;
+				was.back.label = was.label;
 			}
 		};
 		if ( width ) {
@@ -1266,6 +1272,7 @@ function swap( view: Shown, value: string ): void {
 	const preload = options.find(
 		( option ) => String( option?.id ) === value
 	)?.preload;
+	// Stryker disable next-line ArrayDeclaration: a word is no deck, so a list of one finds none, as an empty one.
 	const layers = view.picture?.board?.layers ?? [];
 	const deck = layers.find( ( layer ) => 'deck-1' === layer.key );
 	if (
@@ -1377,12 +1384,14 @@ function fetchBoard( preload: Preload | undefined ): HTMLImageElement | null {
 	if ( ! preload?.shown || '' === preload.src ) {
 		return null;
 	}
-	const drawn =
-		( root ?? document ).querySelector< HTMLImageElement >(
-			'.cbuild-picture .cbuild-board:not(.cbuild-board--top) .cbuild-board__image'
-		)?.currentSrc ?? '';
-	const srcset =
-		( drawn.endsWith( '.avif' ) && preload.avif ) || preload.webp;
+	const avif =
+		true ===
+		( root ?? document )
+			.querySelector< HTMLImageElement >(
+				'.cbuild-picture .cbuild-board:not(.cbuild-board--top) .cbuild-board__image'
+			)
+			?.currentSrc.endsWith( '.avif' );
+	const srcset = ( avif && preload.avif ) || preload.webp;
 	const key = srcset || preload.src;
 	let image = boards.get( key );
 	if ( undefined === image ) {
@@ -1427,7 +1436,8 @@ function ready( view: View ): Promise< void > | null {
 	const now = state.view.picture?.board?.layers.find(
 		( layer ) => 'deck-1' === layer.key
 	);
-	if ( undefined === deck?.src || '' === deck.src || deck.src === now?.src ) {
+	// A deck with no image fetches none: fetchBoard() gives back none for it.
+	if ( undefined === deck?.src || deck.src === now?.src ) {
 		return null;
 	}
 	const of = ( type: string ): string =>
@@ -1605,8 +1615,9 @@ function fell( state: State, reason: Fall, why: unknown ): void {
 		view3d?.contains( view3d.ownerDocument.activeElement ) ?? false;
 	flatten( state );
 	state.three.failed = true;
-	state.status =
-		root?.querySelector( '.cbuild-3d__failed' )?.textContent?.trim() ?? '';
+	const said = root?.querySelector( '.cbuild-3d__failed' );
+	// An element's words are never null.
+	state.status = ( said?.textContent ?? '' ).trim();
 	// eslint-disable-next-line no-console
 	console.warn( `The 3D view stopped (${ reason }).`, why );
 	root?.dispatchEvent(
@@ -1799,8 +1810,8 @@ function clear( target: EventTarget | null ): void {
 	if ( ! ( target instanceof HTMLElement ) || ! root?.contains( target ) ) {
 		return;
 	}
-	const bar = root?.querySelector< HTMLElement >( '.cbuild-bar' );
-	const shown = root?.querySelector< HTMLElement >( '.cbuild__stage' );
+	const bar = root.querySelector< HTMLElement >( '.cbuild-bar' );
+	const shown = root.querySelector< HTMLElement >( '.cbuild__stage' );
 	const place = target.getBoundingClientRect();
 	// A browser that scrolls a focused control only when it leaves the screen (Firefox, WebKit) leaves it under
 	// the bar at the foot, or the stage that sticks on top; scrolling it into view honours the page's scroll
@@ -1928,17 +1939,13 @@ const { state } = store(
 			scene(): void {
 				// A view with no scene, a deck sold out or a step back to before one, closes the view: the board is
 				// shown again, and View in 3D, hidden with the scene, is not left pressed (F6, D-482).
-				if (
-					null === scened( state.view ) &&
-					( state.three.open || state.three.loading )
-				) {
+				// Closing a view already closed gives back nothing, as there is nothing to give.
+				const shown = scened( state.view );
+				if ( null === shown ) {
 					flatten( state );
 					return;
 				}
-				renderer.show(
-					scened( state.view ),
-					true === state.view.picture?.turned
-				);
+				renderer.show( shown, true === state.view.picture?.turned );
 			},
 			/**
 			 * Say on the builder whether an answer is awaited: its root is no region, so no directive binds it (D-296).
@@ -2001,7 +2008,13 @@ const { state } = store(
 					event.submitter?.hasAttribute( 'aria-disabled' ) &&
 					state.dimmed
 				) {
-					const missing = state.view.bar?.next.missing ?? '';
+					// Dimmed, the view has its bar; a bar from before 1.1.0 says nothing of what is missing.
+					const missing =
+						(
+							state.view.bar as NonNullable<
+								typeof state.view.bar
+							>
+						 ).next.missing ?? '';
 					state.missing = missing;
 					// Heard once, in the builder's one status region; the words beside Next are its description. A second
 					// press would set the words the region already holds, which a polite region does not say again: it is

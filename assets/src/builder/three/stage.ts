@@ -303,11 +303,10 @@ export function stage( needs: Needs ): Renderer & {
 		| undefined;
 	let given = 0;
 	let queue: Promise< unknown > = Promise.resolve();
-	// Where the camera was last sent, and whether the shopper has moved it since: each set by the first view's move,
-	// before anything reads them.
-	// Stryker disable next-line StringLiteral
+	// Where the camera was last sent, and whether the shopper has moved it since.
+	// Stryker disable next-line StringLiteral: the first view's move sets it before anything reads it.
 	let sentTo: Place = 'reset';
-	// Stryker disable next-line BooleanLiteral
+	// Stryker disable next-line BooleanLiteral: the first view's move sets it before anything reads it.
 	let touched = false;
 	// A camera button pressed while a trick plays, which goes once the board lands.
 	let held: Place | undefined;

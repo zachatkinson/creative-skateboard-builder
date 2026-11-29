@@ -500,4 +500,57 @@ describe( 'the brand chips in one row', () => {
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
 		expect( options.isConnected ).toBe( true );
 	} );
+
+	// #176: the row's marks, to the letter.
+	it( 'lays out nothing for a group with "N more" and no chips before it is measured', () => {
+		setContext( { group: { more: BRAND.more } } );
+		expect( state.laying ).toBe( false );
+	} );
+
+	it( 'lays the row out again for a view whose chips read the same run together, and not apart', () => {
+		const { options } = rendered( [ 100, 100, 100, 100 ], 400 );
+		setElement( options );
+		const group = {
+			...BRAND,
+			inputs: [
+				{ value: 'zero', count: '1', checked: false },
+				{ value: 'bones', count: '2', checked: false },
+			],
+		};
+		setContext( { group } );
+		callbacks.row();
+		for ( let frame = 0; frame < 4; frame++ ) {
+			vi.advanceTimersToNextFrame();
+		}
+		expect( state.shut ).toEqual( [ 'mob' ] );
+		state.shut = [];
+		group.inputs = [
+			{ value: 'zero:1:falsebones', count: '2', checked: false },
+		];
+		callbacks.row();
+		vi.advanceTimersToNextFrame();
+		expect( state.shut ).toEqual( [ 'mob' ] );
+	} );
+
+	it( 'measures once a frame, however often the row’s size changes in it', () => {
+		const watched: ( () => void )[] = [];
+		vi.stubGlobal(
+			'ResizeObserver',
+			class {
+				constructor( private readonly callback: () => void ) {
+					watched.push( callback );
+				}
+				observe(): void {}
+			}
+		);
+		const { options } = rendered( [ 100, 100, 100, 100 ], 400 );
+		setElement( options );
+		setContext( { group: BRAND } );
+		callbacks.row();
+		const waiting = vi.getTimerCount();
+		watched[ 0 ]!();
+		watched[ 0 ]!();
+		expect( vi.getTimerCount() ).toBe( waiting );
+		vi.unstubAllGlobals();
+	} );
 } );

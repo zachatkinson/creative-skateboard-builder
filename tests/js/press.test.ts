@@ -376,6 +376,19 @@ describe( 'a press that went down before the script ran', () => {
 		expect( clicks ).toBe( 0 );
 	} );
 
+	it( 'clicks nothing where the press comes up over another control', async () => {
+		const other = document.createElement( 'button' );
+		other.type = 'button';
+		button.parentElement!.append( other );
+		let elsewhere = 0;
+		other.addEventListener( 'click', () => elsewhere++ );
+		await start( button );
+		over = other;
+		up();
+		expect( clicks ).toBe( 0 );
+		expect( elsewhere ).toBe( 0 );
+	} );
+
 	it( "clicks nothing for a finger's tap, which the browser never drops", async () => {
 		await start( button );
 		up( 'touch' );
