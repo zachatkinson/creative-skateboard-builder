@@ -668,6 +668,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-710 · The spec tables screen keeps 1.4.0's constructor and takes the chart counts through withNames(), and a copy without them asks before a delete with no count](#d-710--the-spec-tables-screen-keeps-140s-constructor-and-takes-the-chart-counts-through-withnames-and-a-copy-without-them-asks-before-a-delete-with-no-count--2026-11-29)
 - [D-720 · The board view's help is 140 characters in French, and the integration suite draws the Build tab in French](#d-720--the-board-views-help-is-140-characters-in-french-and-the-integration-suite-draws-the-build-tab-in-french--2026-11-29)
 - [D-721 · A browser test that changes the builder kit's settings keeps and puts back the one key it sets](#d-721--a-browser-test-that-changes-the-builder-kits-settings-keeps-and-puts-back-the-one-key-it-sets--2026-11-29)
+- [D-722 · The admin kit's browser tests name DataViews' and DataForm's own words as the page says them](#d-722--the-admin-kits-browser-tests-name-dataviews-and-dataforms-own-words-as-the-page-says-them--2026-11-29)
 - [D-730 · StrykerJS's floor is 98 %, once every killable mutant was killed](#d-730--strykerjss-floor-is-98--once-every-killable-mutant-was-killed--2026-11-29)
 
 ## The decisions
@@ -9229,6 +9230,20 @@ Each page has 41,062 to 44,487 B of the line left, where it had 3,607 to 5,057 B
 The no-js run's two failures and fr-ca's eight were this leak, not M15's code: nothing in M15 reads or writes `guide` differently, and the guide draws on every project when the kit's settings hold no `guide: false`.
 
 **Tests.** Red, the two tests' PHP run in the order the no-js log shows, by `wp eval-file` on lane 2: the old keep and put back left `guide` false ("old: guide false, width_guide unset"); the new left it unset, on ("new: guide unset (on), width_guide unset"), and the kit's settings were `{"schema_version":1}` before and after. After: on chromium-desktop the width guide's test and the swaps' passed (4), on no-js "A hostile theme", the width guide's and the swaps' (19 passed, 3 skipped), `guide.spec.ts` on fr-ca 12 of 12 and on no-js 8 (4 skipped), and the kit's settings were `{"schema_version":1}` after each.
+
+**Status:** Accepted.
+
+### D-722 · The admin kit's browser tests name DataViews' and DataForm's own words as the page says them · 2026-11-29
+
+**Context.** The fr-ca run at a9555f3 failed `check.spec.ts:104`, `part-specs.spec.ts:162` and `spec-tables.spec.ts:175`, and each failed alone on lane 2 the same way: a click or fill waited for "Filter" or "Size (Required)" until the test's minute ran out. The fr-ca project keeps the plugin's strings in English (D-234), but the admin kit's DataViews and DataForm ask for theirs in WordPress's domain, and D-582 gives them core's French: the filter's button is "Filtrer" and a required field "Size (Obligatoire)" there. These tests are new in M15, with the admin kit, and had not run on fr-ca before. `admin-kit.spec.ts` already holds that the table's words are core's French on that project.
+
+`part-specs.spec.ts:162` then left its part ticked Not offered: it ticks the box, saves, and unticks it at its end, so a run stopped at the Filter left the Smoke test deck kept out. The rtl and firefox-desktop runs after it (and firefox-phone's) failed at the test's first check, "expect(locator).not.toBeChecked() failed … Received: checked" (`part-specs.spec.ts:174`), for the state fr-ca left, not for anything in their own run.
+
+**Decision.** `core( page, text, how )` in `tests/e2e/support/test.ts` reads core's words from the page's own `wp.i18n`, where DataViews reads them, with `_x()`'s context, `_n()`'s plural and count, a format's arguments filled in, and DataViews' `<Name>` and `<Value>` tags taken out, as the accessible name has none. The three tests name "Filter" (`_x`, "verb"), DataViews' "includes" filter, "Remove", "%s item selected", "Actions" and DataForm's "Required" through it, and the plugin's own words as before. `part-specs.spec.ts:162` reads them once the check's page has drawn its table: the page before the run holds none of core's words for it. The same test now unticks its part in a `finally`, by `delete_post_meta()`, which the index hears (`IndexHooks`, `deleted_post_meta`), so a run stopped anywhere leaves the part offered.
+
+No assertion is loosened: each test names what a person on that site sees, in English on the other projects and in core's French on fr-ca.
+
+**Tests.** Red, on fr-ca alone: `check.spec.ts:104`, "locator.click: Test timeout of 60000ms exceeded … waiting for getByRole('region', { name: 'What it found' }).getByRole('button', { name: 'Filter' })", `check.spec.ts:139`; `spec-tables.spec.ts:175`, "waiting for getByRole('dialog', { name: 'Add a size' }).getByLabel('Size (Required)')", `spec-tables.spec.ts:231`; `part-specs.spec.ts:162`, the same wait for Filter, `part-specs.spec.ts:206`. After, alone: check.spec 2 of 2 on fr-ca; spec-tables 1 passed, 1 skipped on fr-ca and on chromium-desktop; the Not offered test passed on fr-ca, chromium-desktop, rtl and firefox-desktop, with check.spec on the last two (3 passed each). **Deliberate break:** a first version read core's words before the check's page had loaded; on chromium-desktop it threw after the box was ticked ("Cannot destructure property 'i18n' of 'window.wp'"), and the next run, on fr-ca, found the box unticked by the `finally` and passed its first check.
 
 **Status:** Accepted.
 

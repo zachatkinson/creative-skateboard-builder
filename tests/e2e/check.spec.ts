@@ -1,4 +1,4 @@
-import { test, expect, Page } from './support/test';
+import { test, expect, Page, core } from './support/test';
 import { axe } from './support/axe';
 import { wp } from './support/cli';
 import { login } from './support/login';
@@ -135,14 +135,32 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 				await found
 					.getByRole( 'searchbox', { name: 'Search by name or SKU' } )
 					.fill( '' );
-				// Every kind: the filter that opens on the things to fix is removed.
-				await found.getByRole( 'button', { name: 'Filter' } ).click();
+				// Every kind: the filter that opens on the things to fix is removed. DataViews' own words are core's, in
+				// the site's language (D-582).
+				await found
+					.getByRole( 'button', {
+						name: await core( page, 'Filter', { context: 'verb' } ),
+					} )
+					.click();
 				await expect(
 					found.getByRole( 'button', {
-						name: 'Kind includes: Keeps a part out, Sources disagree',
+						name: await core(
+							page,
+							'<Name>%1$s includes: </Name><Value>%2$s</Value>',
+							{
+								fill: [
+									'Kind',
+									'Keeps a part out, Sources disagree',
+								],
+							}
+						),
 					} )
 				).toBeVisible();
-				await found.getByRole( 'button', { name: 'Remove' } ).click();
+				await found
+					.getByRole( 'button', {
+						name: await core( page, 'Remove' ),
+					} )
+					.click();
 				await found
 					.getByRole( 'searchbox', { name: 'Search by name or SKU' } )
 					.fill( 'kept for the' );
@@ -153,15 +171,22 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 				await axe( page, 'the Catalogue check’s table', REGION );
 				await row.getByRole( 'checkbox' ).check();
 				await expect(
-					found.getByText( '1 item selected' )
+					found.getByText(
+						await core( page, '%s item selected', {
+							plural: '%s items selected',
+							count: 1,
+							fill: [ '1' ],
+						} )
+					)
 				).toBeVisible();
 				// At a phone's width DataViews keeps the action in its Actions menu; wider, it is a button of its own.
 				// The bulk bar's menu, by its words: each row's own menu is named Actions too.
+				const actions = await core( page, 'Actions' );
 				const menu = found
 					.getByRole( 'button', {
-						name: 'Actions',
+						name: actions,
 					} )
-					.filter( { hasText: 'Actions' } );
+					.filter( { hasText: actions } );
 				if ( await menu.isVisible() ) {
 					await menu.click();
 					await page

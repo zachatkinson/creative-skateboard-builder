@@ -1,4 +1,4 @@
-import { test, expect, Page, answered } from './support/test';
+import { test, expect, Page, answered, core } from './support/test';
 import { axe } from './support/axe';
 import { login } from './support/login';
 
@@ -35,7 +35,10 @@ async function act(
 	row: ReturnType< Page[ 'locator' ] >,
 	action: string
 ) {
-	await row.getByRole( 'button', { name: 'Actions' } ).click();
+	// The row's menu is DataViews', named in core's words (D-582); the actions in it are the plugin's.
+	await row
+		.getByRole( 'button', { name: await core( page, 'Actions' ) } )
+		.click();
 	await page.getByRole( 'menuitem', { name: action } ).click();
 }
 
@@ -225,10 +228,12 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		).toBeVisible();
 		await axe( page, 'a chart with no sizes on the kit', REGION );
 
+		// DataForm marks a required field with core's word for it, in the site's language (D-582).
+		const sizeLabel = `Size (${ await core( page, 'Required' ) })`;
 		const add = kit.getByRole( 'button', { name: 'Add a size' } );
 		const modal = page.getByRole( 'dialog', { name: 'Add a size' } );
 		await add.click();
-		await modal.getByLabel( 'Size (Required)' ).fill( '149' );
+		await modal.getByLabel( sizeLabel ).fill( '149' );
 		await modal.getByLabel( 'Axle width (in)' ).fill( '8 1/2' );
 		await expect(
 			modal.getByRole( 'heading', { name: 'Deck range' } )
@@ -262,12 +267,12 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 
 		// The same size again is refused in the modal, which says why and stays open.
 		await add.click();
-		await modal.getByLabel( 'Size (Required)' ).fill( '149' );
+		await modal.getByLabel( sizeLabel ).fill( '149' );
 		await modal.getByRole( 'button', { name: 'Done' } ).click();
 		await expect( modal.getByRole( 'alert' ) ).toHaveText(
 			'Another row has this size. Give each size one row.'
 		);
-		await modal.getByLabel( 'Size (Required)' ).fill( '159' );
+		await modal.getByLabel( sizeLabel ).fill( '159' );
 		await modal.getByLabel( 'Axle width (in)' ).fill( '8.75' );
 		await modal.getByRole( 'button', { name: 'Done' } ).click();
 		await expect( modal ).toHaveCount( 0 );

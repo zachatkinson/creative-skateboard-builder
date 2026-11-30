@@ -1,5 +1,6 @@
-import { test, expect, Page, inLocale } from './support/test';
+import { test, expect, Page, inLocale, core } from './support/test';
 import { axe } from './support/axe';
+import { wp } from './support/cli';
 import { login } from './support/login';
 import { forgetView } from './support/views';
 
@@ -166,70 +167,94 @@ test.describe( 'The Part specs panel', () => {
 		const box = kit( page, PANEL ).getByRole( 'checkbox', {
 			name: 'Not offered in the builder',
 		} );
-		await login( page );
-		await edit( page, 'smoke-test-deck', 'Smoke test deck' );
-		await tab( page, PANEL );
-		// Last, in a card of its own that is shut while neither of its fields is set.
-		await open( page, PANEL, 'In the builder' );
-		await expect( box ).not.toBeChecked();
-		// A pointer reaches the box: its label, after it, once lay over it (M12's walkthrough).
-		await box.click( { trial: true, timeout: 5000 } );
-		await expect( box ).toHaveAccessibleName(
-			'Not offered in the builder'
-		);
-		await expect( box ).toHaveAccessibleDescription(
-			/no kit offers this part/
-		);
-		await box.focus();
-		await page.keyboard.press( 'Space' );
-		await expect(
-			page.locator( '#cbuild-spec-not-offered' )
-		).toBeChecked();
-		await axe( page, 'the Part specs tab, Not offered ticked', PANEL );
-		await update( page );
-		await tab( page, PANEL );
-		// Open now, as the part is kept out.
-		await expect(
-			kit( page, PANEL ).getByRole( 'button', {
-				name: 'In the builder',
-				exact: true,
-			} )
-		).toHaveAttribute( 'aria-expanded', 'true' );
-		await expect( box ).toBeChecked();
+		try {
+			await login( page );
+			await edit( page, 'smoke-test-deck', 'Smoke test deck' );
+			await tab( page, PANEL );
+			// Last, in a card of its own that is shut while neither of its fields is set.
+			await open( page, PANEL, 'In the builder' );
+			await expect( box ).not.toBeChecked();
+			// A pointer reaches the box: its label, after it, once lay over it (M12's walkthrough).
+			await box.click( { trial: true, timeout: 5000 } );
+			await expect( box ).toHaveAccessibleName(
+				'Not offered in the builder'
+			);
+			await expect( box ).toHaveAccessibleDescription(
+				/no kit offers this part/
+			);
+			await box.focus();
+			await page.keyboard.press( 'Space' );
+			await expect(
+				page.locator( '#cbuild-spec-not-offered' )
+			).toBeChecked();
+			await axe( page, 'the Part specs tab, Not offered ticked', PANEL );
+			await update( page );
+			await tab( page, PANEL );
+			// Open now, as the part is kept out.
+			await expect(
+				kit( page, PANEL ).getByRole( 'button', {
+					name: 'In the builder',
+					exact: true,
+				} )
+			).toHaveAttribute( 'aria-expanded', 'true' );
+			await expect( box ).toBeChecked();
 
-		await page.goto( '/wp-admin/admin.php?page=cbuild&tab=check' );
-		await forgetView( page, 'check' );
-		await page.getByRole( 'button', { name: 'Run the check' } ).click();
-		// The kit's table of every finding, in front of the server's lists (D-633): a part kept out is its own kind,
-		// a filter away from the things to fix it opens on.
-		const found = page.getByRole( 'region', { name: 'What it found' } );
-		await found.getByRole( 'button', { name: 'Filter' } ).click();
-		await found.getByRole( 'button', { name: 'Remove' } ).click();
-		await found
-			.getByRole( 'searchbox', { name: 'Search by name or SKU' } )
-			.fill( 'smoke-test-deck' );
-		const row = found
-			.getByRole( 'row' )
-			.filter( { hasText: 'Smoke test deck' } );
-		await expect( row ).toContainText( 'Kept out on purpose' );
-		await expect( row ).toContainText(
-			'Not offered in the builder is ticked on its Part specs, so no kit offers it.'
-		);
-		await axe(
-			page,
-			'the Catalogue check, with a part kept out',
-			'#wpbody-content .wrap'
-		);
-		await row.getByRole( 'link' ).click();
-		await expect( page.locator( PANEL ) ).toBeVisible();
-		await expect( box ).toBeFocused();
+			await page.goto( '/wp-admin/admin.php?page=cbuild&tab=check' );
+			await forgetView( page, 'check' );
+			await page.getByRole( 'button', { name: 'Run the check' } ).click();
+			// The kit's table of every finding, in front of the server's lists (D-633): a part kept out is its own kind,
+			// a filter away from the things to fix it opens on.
+			const found = page.getByRole( 'region', { name: 'What it found' } );
+			// DataViews' own words are core's, in the site's language (D-582), read once the page that shows them has its
+			// table: the click sends the form, and the page before it holds no table and none of core's words for it.
+			await expect(
+				found.getByRole( 'searchbox', {
+					name: 'Search by name or SKU',
+				} )
+			).toBeVisible();
+			await found
+				.getByRole( 'button', {
+					name: await core( page, 'Filter', { context: 'verb' } ),
+				} )
+				.click();
+			await found
+				.getByRole( 'button', { name: await core( page, 'Remove' ) } )
+				.click();
+			await found
+				.getByRole( 'searchbox', { name: 'Search by name or SKU' } )
+				.fill( 'smoke-test-deck' );
+			const row = found
+				.getByRole( 'row' )
+				.filter( { hasText: 'Smoke test deck' } );
+			await expect( row ).toContainText( 'Kept out on purpose' );
+			await expect( row ).toContainText(
+				'Not offered in the builder is ticked on its Part specs, so no kit offers it.'
+			);
+			await axe(
+				page,
+				'the Catalogue check, with a part kept out',
+				'#wpbody-content .wrap'
+			);
+			await row.getByRole( 'link' ).click();
+			await expect( page.locator( PANEL ) ).toBeVisible();
+			await expect( box ).toBeFocused();
 
-		// Unticked, as the fixture left it: the card is shut again, as neither of its fields is set.
-		await page.keyboard.press( 'Space' );
-		await update( page );
-		await tab( page, PANEL );
-		await open( page, PANEL, 'In the builder' );
-		await expect( box ).not.toBeChecked();
+			// Unticked, as the fixture left it: the card is shut again, as neither of its fields is set.
+			await page.keyboard.press( 'Space' );
+			await update( page );
+			await tab( page, PANEL );
+			await open( page, PANEL, 'In the builder' );
+			await expect( box ).not.toBeChecked();
+		} finally {
+			// Offered again whatever happened above: a run stopped with the box ticked kept the part out of every
+			// project after it (the rtl and Firefox runs on a9555f3, after fr-ca's stopped at the check, D-722).
+			const deck = wp(
+				'wc product list --sku=smoke-test-deck --field=id --user=1'
+			);
+			wp(
+				`eval "delete_post_meta( ${ deck }, '_cbuild_not_offered' );"`
+			);
+		}
 	} );
 
 	test( "a variation names its size in a maker's chart, and each figure says where it comes from", async ( {
