@@ -699,6 +699,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-830 · The markup rule covers the shopper's pages, and the admin's React is drawn from one PHP field description over the server's form](#d-830--the-markup-rule-covers-the-shoppers-pages-and-the-admins-react-is-drawn-from-one-php-field-description-over-the-servers-form--2026-11-30)
 - [D-831 · #166 is settled by D-527, and Settings' lists need no .wc-settings-prevent-change-event](#d-831--166-is-settled-by-d-527-and-settings-lists-need-no-wc-settings-prevent-change-event--2026-11-30)
 - [D-860 · The tables test measures an inline heading by its cell, since Firefox gives an inline box a scroll width](#d-860--the-tables-test-measures-an-inline-heading-by-its-cell-since-firefox-gives-an-inline-box-a-scroll-width--2026-11-30)
+- [D-890 · A draft pull request runs the oldest pair too, in its lighter form](#d-890--a-draft-pull-request-runs-the-oldest-pair-too-in-its-lighter-form--2026-11-30)
 
 ## The decisions
 
@@ -9623,3 +9624,9 @@ A variation's finding still goes to its row. A field the part does not have, suc
 **Decision.** The CSS stays as it is. Where a heading's words are an inline box, which cannot clip, the test measures its cell (a table cell, which has a client width) instead. A deliberate break, the actions cell squeezed to 20 pixels with `overflow: hidden`, gives the cell a scroll width over its client width in both engines (Firefox 67 over 64, Chromium 91 over 64), so the measure still catches a cut Actions. The buttons of the other headings are `inline-flex` and are measured as before.
 
 **Status:** Accepted.
+
+### D-890 · A draft pull request runs the oldest pair too, in its lighter form · 2026-11-30
+
+M15's pull request stayed a draft until the audit, and a draft ran only the newest pair (D-041, D-085), so no CI run tested WordPress 7.0 with WooCommerce 11.2.0 while the admin kit was built. The kit's radio groups did not render on 7.0, and only the audit's local oldest leg found it.
+
+A draft now also runs the oldest pair's integration suite, about three minutes, and its Chromium desktop project, in a job of its own beside the newest leg, so it adds no time to the run. The full oldest leg (Chromium desktop and WebKit phone) and the variants still wait for the pull request to be marked ready. Zach approved moving the oldest leg earlier on 30 Nov 2026, as the first of seven pipeline changes; the other six are M16's first item.

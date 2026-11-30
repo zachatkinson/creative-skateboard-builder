@@ -107,6 +107,14 @@ jobs:
               "$(leg 'Integration (variants: MySQL 8.4, MariaDB 10.11, HPOS off)' variants databases tests)"
               "$(leg 'Integration (variants: HPOS syncing, object cache, Yoast, multisite)' variants the-rest tests)"
             )
+          elif [ "${DRAFT}" = true ]; then
+            # A draft runs the oldest pair too, in its lighter form: the integration suite (about three minutes) and
+            # Chromium's desktop project. M15's draft never ran it, and the admin kit's radios, blank on WordPress
+            # 7.0, waited for the audit to be found (D-890).
+            legs+=(
+              "$(leg 'Integration (oldest)' oldest integration tests)"
+              "$(leg 'Browser (oldest, draft)' oldest browser browser '--project=chromium-desktop' chromium)"
+            )
           fi
           {
             echo "legs=$(printf '%s\n' "${legs[@]}" | jq -sc .)"
