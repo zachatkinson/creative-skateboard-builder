@@ -250,18 +250,9 @@ final class KitEditor {
 
 		$problems = array();
 		$inForce  = array();
-		$saving   = null;
-		foreach ( array( self::SLOTS, self::RULES, self::ASSEMBLY, self::PICTURE, self::LAYOUT, self::SETTINGS ) as $key ) {
+		foreach ( array( self::SLOTS, self::RULES, self::ASSEMBLY, self::PICTURE, self::LAYOUT ) as $key ) {
 			$inForce[ $key ] = $stored[ $key ] ?? null;
 			if ( ! isset( $built[ $key ] ) ) {
-				continue;
-			}
-			if ( self::SETTINGS === $key ) {
-				[ $saving, $found ] = $this->settled( $built[ $key ], $stored[ $key ] ?? null, $pages );
-				if ( null !== $saving ) {
-					$inForce[ $key ] = $saving;
-				}
-				$problems = array( ...$problems, ...$found );
 				continue;
 			}
 			$found = $this->held( $key, $built[ $key ], self::read( $key, $built[ $key ] ) );
@@ -269,6 +260,12 @@ final class KitEditor {
 				$inForce[ $key ] = $built[ $key ];
 			}
 			$problems = array( ...$problems, ...$found );
+		}
+		// The settings are checked field by field, and nothing else of the kit is read beside them.
+		$saving = null;
+		if ( isset( $built[ self::SETTINGS ] ) ) {
+			[ $saving, $found ] = $this->settled( $built[ self::SETTINGS ], $stored[ self::SETTINGS ] ?? null, $pages );
+			$problems           = array( ...$problems, ...$found );
 		}
 
 		$parts     = array();
@@ -361,7 +358,8 @@ final class KitEditor {
 			if ( in_array( $field, $back, true ) ) {
 				return array( null, $problems );
 			}
-			$problems = array( ...$problems, ...$found );
+			// The domain names one problem at a time, and the schema's refusal is one.
+			$problems[] = $found[0];
 			if ( ! in_array( $field, self::OWN_FIELDS, true ) ) {
 				return array( null, $problems );
 			}
@@ -911,10 +909,12 @@ final class KitEditor {
 		// read from view_3d.
 		$board = array_key_exists( 'board_view', $sent ) ? self::text( $sent, 'board_view' ) : null;
 		$kept  = $stored['board_view'] ?? null;
+		// Whether the kit's view offers the 3D view: only the 2D picture does not.
+		$solid = BoardView::Flat->value !== $kept;
 		if ( null !== $board && null !== BoardView::tryFrom( $board ) ) {
 			$document['board_view'] = $board;
 			$document['view_3d']    = BoardView::from( $board )->offers3d();
-		} elseif ( is_string( $kept ) && ( ! isset( $document['view_3d'] ) || ( BoardView::Flat->value !== $kept ) === $document['view_3d'] ) ) {
+		} elseif ( is_string( $kept ) && ( ! isset( $document['view_3d'] ) || $solid === $document['view_3d'] ) ) {
 			$document['board_view'] = $kept;
 		}
 		// Where the 3D view opens (1.5.0, the options audit's T2, D-660): only a place it offers is stored. A form without
