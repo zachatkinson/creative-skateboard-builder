@@ -702,6 +702,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-870 · The admin kit gives WordPress 7.0's radio groups the radiogroup role, which 7.1's components draw](#d-870--the-admin-kit-gives-wordpress-70s-radio-groups-the-radiogroup-role-which-71s-components-draw--2026-11-30)
 - [D-880 · The Catalogue check keeps a constructor 1.4.0 can build and takes its last run through withRuns(), and the unit suite asks 1.4.0's container for every service](#d-880--the-catalogue-check-keeps-a-constructor-140-can-build-and-takes-its-last-run-through-withruns-and-the-unit-suite-asks-140s-container-for-every-service--2026-11-30)
 - [D-890 · A draft pull request runs the oldest pair too, in its lighter form](#d-890--a-draft-pull-request-runs-the-oldest-pair-too-in-its-lighter-form--2026-11-30)
+- [D-895 · BuildTab.php's size is a should-fix, deferred to M16 with a size gate](#d-895--buildtabphps-size-is-a-should-fix-deferred-to-m16-with-a-size-gate--2026-11-30)
 
 ## The decisions
 
@@ -9667,3 +9668,11 @@ The deliberate break (the role not given) failed `settings.spec.ts:181` on 7.0 w
 M15's pull request stayed a draft until the audit, and a draft ran only the newest pair (D-041, D-085), so no CI run tested WordPress 7.0 with WooCommerce 11.2.0 while the admin kit was built. The kit's radio groups did not render on 7.0, and only the audit's local oldest leg found it.
 
 A draft now also runs the oldest pair's integration suite, about three minutes, and its Chromium desktop project, in a job of its own beside the newest leg, so it adds no time to the run. The full oldest leg (Chromium desktop and WebKit phone) and the variants still wait for the pull request to be marked ready. Zach approved moving the oldest leg earlier on 30 Nov 2026, as the first of seven pipeline changes; the other six are M16's first item.
+
+### D-895 · BuildTab.php's size is a should-fix, deferred to M16 with a size gate · 2026-11-30
+
+The audit graded `src/Admin/BuildTab.php`, 2,622 lines, a minor (A10), and the review first passed DRY and SOLID with notes. Zach called the grade lenient on 30 Nov 2026: one class draws the Build tab, holds its refusal wording (some 250 lines) and handles its saves, which is not a single responsibility whatever its tests say. It is regraded a should-fix, and DRY and SOLID fails for 1.5.0.
+
+Splitting it the day before the release would rework the tab's save and notice paths, the kind of change that broke the update from 1.4.0 twice in M15 (D-710, D-880), so with Zach's leave it is deferred to M16. M16 splits it first, behind `BuildTabFormTest`, `BuildTabNoticesTest` and the browser tests: the refusal wording in a class of its own, each section as its own field description, the save path apart from the drawing.
+
+Nothing measured size, so nothing stopped it. M16's pipeline item adds a gate to `tools/gates.sh`, a ceiling for each class in `src/` (about 600 lines) and each method (about 60), with an allow-list whose entries cite a decision, as gate 22's do (D-800). Its first run lists every class over the line, not only this one.
