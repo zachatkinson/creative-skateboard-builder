@@ -38,7 +38,8 @@ final class Field {
 	public const CONTROLS = array( 'adaptiveSelect', 'array', 'checkbox', 'color', 'combobox', 'datetime', 'date', 'email', 'telephone', 'url', 'integer', 'number', 'password', 'radio', 'select', 'text', 'toggle', 'textarea', 'toggleGroup' );
 
 	/**
-	 * The longest help a field may carry (M15's principle 4).
+	 * The longest help a field or card may carry (M15's principle 4). Held in CI over the plugin's own words and its
+	 * shipped translations (`HelpLengthTest`), not at run time: a translation from elsewhere is drawn whole (D-740).
 	 */
 	public const HELP_LIMIT = 140;
 
@@ -442,14 +443,11 @@ final class Field {
 	 *
 	 * @since 1.5.0
 	 *
-	 * @param string $help The help, translated: HELP_LIMIT characters at most.
-	 *
-	 * @throws InvalidArgumentException Help over the limit.
+	 * @param string $help The help, translated. Its words in English are HELP_LIMIT characters at most, with a translators'
+	 *                     comment that says so, and CI holds them and the shipped translations to it; a longer
+	 *                     translation from elsewhere is drawn whole, and the browser wraps it (D-740).
 	 */
 	public function help( string $help ): self {
-		if ( self::length( $help ) > self::HELP_LIMIT ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" has help over %d characters.', $this->id, self::HELP_LIMIT ) ) );
-		}
 		return $this->with( 'description', $help );
 	}
 
@@ -623,14 +621,5 @@ final class Field {
 		$copy                = clone $this;
 		$copy->extra[ $key ] = $value;
 		return $copy;
-	}
-
-	/**
-	 * A string's length in characters, with no mbstring needed (#72).
-	 *
-	 * @param string $text The string.
-	 */
-	private static function length( string $text ): int {
-		return function_exists( 'mb_strlen' ) ? mb_strlen( $text, 'UTF-8' ) : (int) preg_match_all( '/./us', $text );
 	}
 }

@@ -198,6 +198,32 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		}
 	}
 
+	// A translation the plugin does not ship (translate.wordpress.org, a shop's own .po or a gettext filter) can make a
+	// help longer than the kit's 140 characters. The tab is drawn with it whole: a translator's length never stops a
+	// shop's product editor (D-740). The plugin's own helps are held to the limit in CI (HelpLengthTest).
+	public function test_a_translation_over_the_help_limit_is_drawn_whole_and_the_tab_still_opens(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$kit    = KitFactory::kit();
+		$long   = mb_substr( str_repeat( 'Une aide traduite bien plus longue que la limite de la trousse. ', 6 ), 0, 300 );
+		$helps  = array(
+			'The 3D view is drawn from the parts\' sizes, true to scale with shapes simplified. Where a browser can\'t show it, the 2D picture stays.',
+			'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.',
+		);
+		$filter = static fn( string $translation, string $text, string $domain ): string => 'creative-skateboard-builder' === $domain && in_array( $text, $helps, true ) ? $long : $translation;
+		add_filter( 'gettext', $filter, 10, 3 );
+		try {
+			$panel = $this->panel( $kit );
+		} finally {
+			remove_filter( 'gettext', $filter, 10 );
+		}
+
+		self::assertSame( 300, mb_strlen( $long ) );
+		$described = self::described( $panel );
+		self::assertSame( $long, self::field( $described, 'board_view' )['description'], "a field's help, whole" );
+		self::assertSame( $long, self::card( $described, 'rules_card' )['description'], "a card's help, whole" );
+		self::assertStringContainsString( 'name="' . self::field( $described, 'board_view' )['name'] . '"', $panel, 'and the tab drew its form' );
+	}
+
 	public function test_the_rules_are_named_by_what_they_check_and_their_settings_show_while_they_are_on(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$panel     = $this->panel( KitFactory::kit() );

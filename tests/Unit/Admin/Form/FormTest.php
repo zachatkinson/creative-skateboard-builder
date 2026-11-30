@@ -99,7 +99,6 @@ final class FormTest extends TestCase {
 		yield 'an empty label' => array( static fn() => Field::of( 'x', 'x', ' ', 'text' ), 'label' );
 		yield 'a type DataForm has not' => array( static fn() => Field::of( 'x', 'x', 'X', 'colour' ), 'type' );
 		yield 'a control DataForm has not' => array( static fn() => Field::of( 'x', 'x', 'X', 'text' )->control( 'slider' ), 'control' );
-		yield 'help over 140 characters' => array( static fn() => Field::of( 'x', 'x', 'X', 'text' )->help( str_repeat( 'a', 141 ) ), '140' );
 		yield 'a minimum over the maximum' => array( static fn() => Field::of( 'x', 'x', 'X', 'integer' )->rules( min: 5, max: 4 ), 'min' );
 		yield 'a card with no fields' => array( static fn() => Card::of( 'c', 'C', array() ), 'field' );
 		yield 'a card naming a field the form has not' => array(
@@ -419,9 +418,14 @@ final class FormTest extends TestCase {
 		self::assertSame( 'cbuild-kit-slots', Mount::controlId( $form, 'slots' ), "the summary's link goes to the part the server drew" );
 		self::assertSame( 'Quantities are always checked.', $form->toArray()['cards'][0]['description'] );
 		self::assertSame( array( 'plugins' => array( 'false' ) ), $form->toArray()['fields'][3]['visibleWhen'], 'a list shown by another field' );
-		$this->expectException( InvalidArgumentException::class );
-		$this->expectExceptionMessage( 'rules&quot; has help over 140 characters.' );
-		Card::of( 'rules', 'Rules', array( 'slots' ) )->help( str_repeat( 'a', 141 ) );
+	}
+
+	// A translation from elsewhere can be longer than the kit's limit: it is drawn whole, never refused on a shop's
+	// screen. CI holds the plugin's own words and shipped translations to the limit (HelpLengthTest, D-740).
+	public function test_a_help_over_the_limit_is_kept_whole_on_a_field_and_a_card(): void {
+		$long = str_repeat( 'é', Field::HELP_LIMIT + 160 );
+		self::assertSame( $long, Field::of( 'x', 'x', 'X', 'text' )->help( $long )->toArray()['description'] );
+		self::assertSame( $long, Card::of( 'rules', 'Rules', array( 'slots' ) )->help( $long )->toArray()['description'] );
 	}
 
 	/**

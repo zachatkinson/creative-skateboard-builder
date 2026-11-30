@@ -96,14 +96,10 @@ final class Card {
 	 *
 	 * @since 1.5.0
 	 *
-	 * @param string $help The sentence, translated: Field::HELP_LIMIT characters at most.
-	 *
-	 * @throws InvalidArgumentException Help over the limit.
+	 * @param string $help The sentence, translated, held as a field's help is (Field::HELP_LIMIT, D-740): a longer
+	 *                     translation from elsewhere is drawn whole.
 	 */
 	public function help( string $help ): self {
-		if ( ( function_exists( 'mb_strlen' ) ? mb_strlen( $help, 'UTF-8' ) : (int) preg_match_all( '/./us', $help ) ) > Field::HELP_LIMIT ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The card "%s" has help over %d characters.', $this->id, Field::HELP_LIMIT ) ) );
-		}
 		$copy       = clone $this;
 		$copy->help = $help;
 		return $copy;

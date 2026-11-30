@@ -429,7 +429,7 @@ final class SpecTablesScreen {
 		$columns = array(
 			Field::of( 'size', '[size]', __( 'Size', 'creative-skateboard-builder' ), 'text' )
 				->rules( required: true, maxLength: TableRow::MAX_SIZE )
-				->help( __( 'As the maker names it, such as 149 or 5.2.', 'creative-skateboard-builder' ) ),
+				->help( /* translators: A field's help, 140 characters at most. */ __( 'As the maker names it, such as 149 or 5.2.', 'creative-skateboard-builder' ) ),
 		);
 		$shown   = array();
 		foreach ( self::columns() as $key ) {
@@ -447,7 +447,7 @@ final class SpecTablesScreen {
 		}
 		$columns[] = Field::of( 'source', '[source]', __( 'Source', 'creative-skateboard-builder' ), 'text' )
 			->rules( maxLength: TableRow::MAX_SOURCE )
-			->help( __( 'Where the figures were read, such as the maker\'s page.', 'creative-skateboard-builder' ) );
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'Where the figures were read, such as the maker\'s page.', 'creative-skateboard-builder' ) );
 		$columns[] = Field::of( 'read_on', '[read_on]', __( 'Read on', 'creative-skateboard-builder' ), 'date' );
 
 		// A figure a row holds that no column shows, as an import may give, rides with its row (D-640).
@@ -510,7 +510,7 @@ final class SpecTablesScreen {
 			array(
 				Card::of( 'chart', __( 'Chart', 'creative-skateboard-builder' ), array( 'name' ) ),
 				Card::of( 'sizes', __( 'Sizes', 'creative-skateboard-builder' ), array( 'sizes' ) )
-					->help( __( 'A row a size, from the maker\'s chart. Leave a figure blank where the maker gives none.', 'creative-skateboard-builder' ) ),
+					->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'A row a size, from the maker\'s chart. Leave a figure blank where the maker gives none.', 'creative-skateboard-builder' ) ),
 			)
 		)->failed( $this->errors( $sent ) );
 	}

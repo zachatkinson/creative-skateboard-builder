@@ -494,8 +494,8 @@ final class PartSpecsPanel {
 				->rules( min: 0, max: 999999999 )
 				->help(
 					$variation
-						? __( 'A whole number, higher being better. Left empty, the variation takes its product\'s rank.', 'creative-skateboard-builder' )
-						: __( 'A whole number, higher being better. A better part is the next rank up, or the next price up where no part has a rank.', 'creative-skateboard-builder' )
+						? /* translators: A field's help, 140 characters at most. */ __( 'A whole number, higher being better. Left empty, the variation takes its product\'s rank.', 'creative-skateboard-builder' )
+						: /* translators: A field's help, 140 characters at most. */ __( 'A whole number, higher being better. A better part is the next rank up, or the next price up where no part has a rank.', 'creative-skateboard-builder' )
 				)
 				->at( $rank['id'] );
 			$whole     = $variation ? wc_get_product( $product->get_parent_id() ) : null;

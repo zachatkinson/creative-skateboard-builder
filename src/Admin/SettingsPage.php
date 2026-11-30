@@ -235,7 +235,7 @@ final class SettingsPage extends WC_Settings_Page {
 				array(
 					Field::of( 'attribute', '[attribute]', __( 'Attribute', 'creative-skateboard-builder' ), 'text' )
 						->rules( required: true, maxLength: AttributeMap::MAX_NAME )
-						->help( __( 'One of the shop\'s attributes, such as pa_width, or the name of an attribute a product has of its own.', 'creative-skateboard-builder' ) ),
+						->help( /* translators: A field's help, 140 characters at most. */ __( 'One of the shop\'s attributes, such as pa_width, or the name of an attribute a product has of its own.', 'creative-skateboard-builder' ) ),
 					Field::of( 'spec', '[spec]', __( 'Spec', 'creative-skateboard-builder' ), 'text' )
 						->control( 'select' )
 						->choices( $specs )
@@ -243,12 +243,12 @@ final class SettingsPage extends WC_Settings_Page {
 					Field::of( 'unit', '[unit]', __( 'Unit', 'creative-skateboard-builder' ), 'text' )
 						->control( 'select' )
 						->choices( $units )
-						->help( __( 'What a value with no unit of its own is in.', 'creative-skateboard-builder' ) )
+						->help( /* translators: A field's help, 140 characters at most. */ __( 'What a value with no unit of its own is in.', 'creative-skateboard-builder' ) )
 						->visibleWhen( 'spec', $lengths ),
 				),
 				SettingsEditor::MAX_LINES
 			)
-				->help( __( 'Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent\'s.', 'creative-skateboard-builder' ) )
+				->help( /* translators: A field's help, 140 characters at most. */ __( 'Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent\'s.', 'creative-skateboard-builder' ) )
 				->words(
 					__( 'Add a mapping', 'creative-skateboard-builder' ),
 					__( 'Edit the mapping', 'creative-skateboard-builder' ),
@@ -265,31 +265,31 @@ final class SettingsPage extends WC_Settings_Page {
 				array( Field::of( 'source', '[source]', __( 'Source', 'creative-skateboard-builder' ), 'text' )->control( 'select' )->choices( $sources ) ),
 				count( $sources )
 			)
-				->help( __( 'Where two sources say different things, the one placed first is used, and the Catalogue check lists the part.', 'creative-skateboard-builder' ) )
+				->help( /* translators: A field's help, 140 characters at most. */ __( 'Where two sources say different things, the one placed first is used, and the Catalogue check lists the part.', 'creative-skateboard-builder' ) )
 				->words( '', '', '', '' )
 				->fixed()
 				->listed( array_map( static fn( string $name ): array => array( 'source' => $name ), $order ) )
 				->at( 'cbuild-order-0' ),
-			$term( 'discount', 'text', __( 'Taken off each part of a build. 0 for none.', 'creative-skateboard-builder' ) )
+			$term( 'discount', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Taken off each part of a build. 0 for none.', 'creative-skateboard-builder' ) )
 				->suffix( '%' )
 				->rules( maxLength: 5 ),
-			$term( 'coupons', 'text', __( 'Where a coupon that takes a fixed amount off a product comes off, when the kit is one of its products.', 'creative-skateboard-builder' ) )
+			$term( 'coupons', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Where a coupon that takes a fixed amount off a product comes off, when the kit is one of its products.', 'creative-skateboard-builder' ) )
 				->control( 'radio' )
 				->choices( self::coupons() ),
-			$term( 'recommended', 'text', __( 'How a step lists its parts until a shopper sorts them. The step\'s recommended part comes first either way.', 'creative-skateboard-builder' ) )
+			$term( 'recommended', 'text', /* translators: A field's help, 140 characters at most. */ __( 'How a step lists its parts until a shopper sorts them. The step\'s recommended part comes first either way.', 'creative-skateboard-builder' ) )
 				->control( 'radio' )
 				->choices( self::orders() ),
 			$term( 'default_on', 'boolean', '' ),
-			$term( 'fee', 'text', __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) )
+			$term( 'fee', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) )
 				->rules( maxLength: 14 ),
-			$term( 'lead_time', 'text', __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ) )
+			$term( 'lead_time', 'text', /* translators: A field's help, 140 characters at most. */ __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ) )
 				->rules( maxLength: Assembly::MAX_LEAD_TIME ),
-			$term( 'returns_notice', 'text', __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ) )
+			$term( 'returns_notice', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ) )
 				->control( 'textarea' )
 				->rules( maxLength: Assembly::MAX_RETURNS_NOTICE ),
-			$term( 'rate', 'integer', __( 'An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ) )
+			$term( 'rate', 'integer', /* translators: A field's help, 140 characters at most. */ __( 'An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ) )
 				->rules( required: true, min: 10, max: 6000 ),
-			$term( 'header', 'text', __( 'Only behind a proxy that names the visitor\'s address, such as X-Forwarded-For. A visitor who can send it can get past the limit.', 'creative-skateboard-builder' ) )
+			$term( 'header', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Only behind a proxy that names the visitor\'s address, such as X-Forwarded-For. A visitor who can send it can get past the limit.', 'creative-skateboard-builder' ) )
 				->rules( maxLength: 64 ),
 		);
 

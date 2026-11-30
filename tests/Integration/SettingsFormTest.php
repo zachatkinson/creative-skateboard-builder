@@ -199,6 +199,29 @@ final class SettingsFormTest extends IntegrationTestCase {
 		self::assertSame( 'mm', self::field( $page, 'mapping' )['rows'][1]['unit'] );
 	}
 
+	// A translation the plugin does not ship can make a help longer than the kit's 140 characters: the tab is drawn with
+	// it whole, not stopped (D-740).
+	public function test_a_translation_over_the_help_limit_is_drawn_whole_and_the_tab_still_opens(): void {
+		$long   = mb_substr( str_repeat( 'Une aide traduite bien plus longue que la limite de la trousse. ', 6 ), 0, 300 );
+		$help   = 'Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent\'s.';
+		$filter = static fn( string $translation, string $text, string $domain ): string => 'creative-skateboard-builder' === $domain && $help === $text ? $long : $translation;
+		add_filter( 'gettext', $filter, 10, 3 );
+		try {
+			$page = $this->page();
+			ob_start();
+			$page->output();
+			$html = (string) ob_get_clean();
+			$field = self::field( $page, 'mapping' );
+		} finally {
+			remove_filter( 'gettext', $filter, 10 );
+		}
+
+		self::assertSame( 300, mb_strlen( $long ) );
+		self::assertSame( $long, $field['description'], 'the help, whole' );
+		self::assertStringStartsWith( '<div class="cbuild-form" data-cbuild-form="cbuild-settings">', ltrim( $html ), 'and the tab drew its form' );
+		self::assertStringContainsString( 'name="cbuild_order[0]"', $html );
+	}
+
 	public function test_the_tab_draws_its_server_form_inside_the_kit_with_a_summary_that_links_to_each_control(): void {
 		$_POST['cbuild_terms'] = wp_slash( array( 'discount' => '150', 'coupons' => 'kit', 'rate' => '60', 'header' => '', 'default_on' => '', 'fee' => '0', 'lead_time' => '', 'returns_notice' => '' ) );
 		$page = $this->send( array(), array( 'table', 'field', 'attribute' ) );

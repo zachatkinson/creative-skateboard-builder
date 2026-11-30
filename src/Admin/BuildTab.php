@@ -971,13 +971,13 @@ final class BuildTab {
 			$fields[] = $switch( $key . '_on', 'rules.' . $key . '.enabled', self::ruleName( $key ), $enabled ? '1' : '' );
 			if ( 'r1' === $key ) {
 				$r1       = $rule( 'r1' );
-				$fields[] = $when( $text( 'r1_range', 'rules.r1.range_tolerance', __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ), $r1['range_tolerance'] ?? '' )->suffix( 'in' )->help( __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ), 'r1_on' );
-				$fields[] = $when( $text( 'r1_fit', 'rules.r1.axle_fit', __( 'With no range: the axle fits within', 'creative-skateboard-builder' ), $r1['axle_fit'] ?? '' )->suffix( 'in' )->help( __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ), 'r1_on' );
-				$fields[] = $when( $text( 'r1_warn', 'rules.r1.axle_warn', __( 'With no range: the axle warns within', 'creative-skateboard-builder' ), $r1['axle_warn'] ?? '' )->suffix( 'in' )->help( __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ), 'r1_on' );
+				$fields[] = $when( $text( 'r1_range', 'rules.r1.range_tolerance', __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ), $r1['range_tolerance'] ?? '' )->suffix( 'in' )->help( /* translators: A field's help, 140 characters at most. */ __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ), 'r1_on' );
+				$fields[] = $when( $text( 'r1_fit', 'rules.r1.axle_fit', __( 'With no range: the axle fits within', 'creative-skateboard-builder' ), $r1['axle_fit'] ?? '' )->suffix( 'in' )->help( /* translators: A field's help, 140 characters at most. */ __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ), 'r1_on' );
+				$fields[] = $when( $text( 'r1_warn', 'rules.r1.axle_warn', __( 'With no range: the axle warns within', 'creative-skateboard-builder' ), $r1['axle_warn'] ?? '' )->suffix( 'in' )->help( /* translators: A field's help, 140 characters at most. */ __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ), 'r1_on' );
 			}
 			if ( 'r3' === $key ) {
 				$limits   = is_array( $rule( 'r3' )['limits'] ?? null ) ? $rule( 'r3' )['limits'] : array();
-				$fields[] = $when( $text( 'r3_low', 'rules.r3.limits.low', __( 'Largest wheel on a low truck', 'creative-skateboard-builder' ), $limits['low'] ?? '' )->suffix( 'mm' )->help( __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ), 'r3_on' );
+				$fields[] = $when( $text( 'r3_low', 'rules.r3.limits.low', __( 'Largest wheel on a low truck', 'creative-skateboard-builder' ), $limits['low'] ?? '' )->suffix( 'mm' )->help( /* translators: A field's help, 140 characters at most. */ __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ), 'r3_on' );
 				$fields[] = $when( $text( 'r3_mid', 'rules.r3.limits.mid', __( 'Largest wheel on a mid truck', 'creative-skateboard-builder' ), $limits['mid'] ?? '' )->suffix( 'mm' ), 'r3_on' );
 				$fields[] = $when( $text( 'r3_high', 'rules.r3.limits.high', __( 'Largest wheel on a high truck', 'creative-skateboard-builder' ), $limits['high'] ?? '' )->suffix( 'mm' ), 'r3_on' );
 				$risers   = array_map(
@@ -998,7 +998,7 @@ final class BuildTab {
 						),
 						RuleSettings::MAX_RISER_STEPS
 					)
-						->help( __( 'For a wheel a little over the limit, the riser that lets it fit. Smallest first.', 'creative-skateboard-builder' ) )
+						->help( /* translators: A field's help, 140 characters at most. */ __( 'For a wheel a little over the limit, the riser that lets it fit. Smallest first.', 'creative-skateboard-builder' ) )
 						->words(
 							__( 'Add a suggestion', 'creative-skateboard-builder' ),
 							__( 'Edit the suggestion', 'creative-skateboard-builder' ),
@@ -1042,24 +1042,24 @@ final class BuildTab {
 		$fields[] = Field::of( 'assembly', $name( 'settings.assembly' ), __( 'Who chooses assembly', 'creative-skateboard-builder' ), 'text' )
 			->control( 'radio' )
 			->choices( self::deciders() )
-			->help( __( 'Always adds the fee to every build. Never leaves out assembly, its fee, the lead time and the returns notice.', 'creative-skateboard-builder' ) )
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'Always adds the fee to every build. Never leaves out assembly, its fee, the lead time and the returns notice.', 'creative-skateboard-builder' ) )
 			->value( $decides )
 			->at( self::IDS . '-settings-assembly' );
 		$fields[] = $switch( 'default_on', 'assembly.default_on', __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ), $ticked( $assembly['default_on'] ?? false ) )->visibleWhen( 'assembly', array( 'shopper' ) );
 		/* translators: %s: the shop's currency symbol. */
-		$fields[] = $text( 'fee', 'assembly.fee', sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), $symbol ), $assembly['fee'] ?? '' )->help( __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) );
+		$fields[] = $text( 'fee', 'assembly.fee', sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), $symbol ), $assembly['fee'] ?? '' )->help( /* translators: A field's help, 140 characters at most. */ __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) );
 		$fields[] = $text( 'lead_time', 'assembly.lead_time', __( 'Lead time', 'creative-skateboard-builder' ), self::text( $assembly, 'lead_time' ) )
 			->rules( maxLength: Assembly::MAX_LEAD_TIME )
-			->help( __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ) );
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ) );
 		$fields[] = Field::of( 'lead_days', $name( 'settings.lead_days' ), __( 'Assembly time in business days', 'creative-skateboard-builder' ), 'text' )
 			->value( self::text( $settings, 'lead_days' ) )
-			->help( __( 'Business days, such as 2 or 2-4, from 0 to 60, for a plugin that gives a delivery date. Shoppers do not see it.', 'creative-skateboard-builder' ) )
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'Business days, such as 2 or 2-4, from 0 to 60, for a plugin that gives a delivery date. Shoppers do not see it.', 'creative-skateboard-builder' ) )
 			->at( self::IDS . '-' . self::DAYS );
 		$fields[] = Field::of( 'returns_notice', $name( 'assembly.returns_notice' ), __( 'Returns notice', 'creative-skateboard-builder' ), 'text' )
 			->control( 'textarea' )
 			->value( self::text( $assembly, 'returns_notice' ) )
 			->rules( maxLength: Assembly::MAX_RETURNS_NOTICE )
-			->help( __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ) )
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ) )
 			->at( $id( 'assembly.returns_notice' ) );
 		$price    = is_numeric( str_replace( wc_get_price_decimal_separator(), '.', $fee ) ) ? html_entity_decode( wp_strip_all_tags( wc_price( (float) str_replace( wc_get_price_decimal_separator(), '.', $fee ) ) ), ENT_QUOTES, 'UTF-8' ) : $fee;
 		$fields[] = Field::says(
@@ -1085,14 +1085,14 @@ final class BuildTab {
 			array( Field::of( 'slot', '[slot]', __( 'Slot', 'creative-skateboard-builder' ), 'text' )->control( 'select' )->choices( $drawn['labels'] ) ),
 			max( 1, count( $drawn['order'] ) )
 		)
-			->help( __( 'The bottom layer is drawn first. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ) )
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'The bottom layer is drawn first. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ) )
 			->words( '', '', __( 'No slot the picture draws yet. Add a deck, trucks, wheels or grip tape to the slots, and save.', 'creative-skateboard-builder' ), '' )
 			->fixed()
 			->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) )
 			->at( $id( 'picture.layers.' . ( $drawn['order'][0] ?? SlotKey::DECK ) ) );
 		$fields[] = $text( 'wheelbase', 'picture.wheelbase', __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ), is_string( $shown[ KitEditor::PICTURE ]['wheelbase'] ?? null ) ? $shown[ KitEditor::PICTURE ]['wheelbase'] : '' )
 			->suffix( 'in' )
-			->help( __( 'From 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) );
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'From 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) );
 		$fields[] = Field::says(
 			'picture_said',
 			__( 'Picture', 'creative-skateboard-builder' ),
@@ -1132,7 +1132,7 @@ final class BuildTab {
 					'own'             => __( 'The builder\'s own always', 'creative-skateboard-builder' ),
 				)
 			)
-			->help( __( 'Creative Search corrects typing errors and ranks matches. The builder\'s own matches the words as typed.', 'creative-skateboard-builder' ) )
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'Creative Search corrects typing errors and ranks matches. The builder\'s own matches the words as typed.', 'creative-skateboard-builder' ) )
 			->value( $chosen( 'search', KitLayout::SEARCHES ) )
 			->at( self::IDS . '-layout-search' );
 		$fields[]     = Field::of( 'motion', $name( 'layout.motion' ), __( 'Motion', 'creative-skateboard-builder' ), 'text' )
@@ -1143,7 +1143,7 @@ final class BuildTab {
 					'subtle'  => __( 'Subtle: parts fade in, for every shopper', 'creative-skateboard-builder' ),
 				)
 			)
-			->help( __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' ) )
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' ) )
 			->value( $chosen( 'motion', KitLayout::MOTIONS ) )
 			->at( self::IDS . '-layout-motion' );
 		$layoutFields = array( 'stage_side', 'board_size', 'search', 'motion' );
@@ -1156,25 +1156,25 @@ final class BuildTab {
 			$fields[]       = Field::of( 'builder_page', $name( 'settings.builder_page' ), __( 'Builder page', 'creative-skateboard-builder' ), 'text' )
 				->control( 'select' )
 				->choices( $choices )
-				->help( __( 'The page shoppers build on. It lists the published pages that hold this kit\'s Builder block.', 'creative-skateboard-builder' ) )
+				->help( /* translators: A field's help, 140 characters at most. */ __( 'The page shoppers build on. It lists the published pages that hold this kit\'s Builder block.', 'creative-skateboard-builder' ) )
 				->value( is_scalar( $page['value'] ?? null ) ? (string) $page['value'] : '' )
 				->at( self::IDS . '-settings-builder_page' );
 			$layoutFields[] = 'builder_page';
 		}
 		$fields[]     = $switch( 'start_button', 'settings.start_button', __( 'Show "Build a complete with this deck" on its parts\' pages', 'creative-skateboard-builder' ), false !== ( $settings['start_button'] ?? true ) ? '1' : '' )
-			->help( __( 'On the page of each part the kit\'s first slot offers.', 'creative-skateboard-builder' ) );
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'On the page of each part the kit\'s first slot offers.', 'creative-skateboard-builder' ) );
 		$fields[]     = $switch( 'swaps', 'settings.swaps', __( 'Offer smart swaps', 'creative-skateboard-builder' ), false !== ( $settings['swaps'] ?? true ) ? '1' : '' )
-			->help( __( 'Offers the same board for less, and a part for less or a better one, each checked to fit the build.', 'creative-skateboard-builder' ) );
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'Offers the same board for less, and a part for less or a better one, each checked to fit the build.', 'creative-skateboard-builder' ) );
 		$layoutFields = array( ...$layoutFields, 'start_button', 'swaps' );
 		foreach ( array(
-			'guide'      => array( __( 'Help me choose', 'creative-skateboard-builder' ), __( 'A few optional questions at the builder\'s start that recommend ready builds.', 'creative-skateboard-builder' ) ),
-			'picks'      => array( __( 'Ready-build picks on cards', 'creative-skateboard-builder' ), __( 'A card whose part a ready build uses says which, such as "Picked for Street".', 'creative-skateboard-builder' ) ),
-			'ratings'    => array( __( 'Ratings on cards', 'creative-skateboard-builder' ), __( 'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.', 'creative-skateboard-builder' ) ),
+			'guide'      => array( __( 'Help me choose', 'creative-skateboard-builder' ), /* translators: A field's help, 140 characters at most. */ __( 'A few optional questions at the builder\'s start that recommend ready builds.', 'creative-skateboard-builder' ) ),
+			'picks'      => array( __( 'Ready-build picks on cards', 'creative-skateboard-builder' ), /* translators: A field's help, 140 characters at most. */ __( 'A card whose part a ready build uses says which, such as "Picked for Street".', 'creative-skateboard-builder' ) ),
+			'ratings'    => array( __( 'Ratings on cards', 'creative-skateboard-builder' ), /* translators: A field's help, 140 characters at most. */ __( 'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.', 'creative-skateboard-builder' ) ),
 			'board_view' => array( '', '' ),
-			'tricks'     => array( __( 'Trick buttons', 'creative-skateboard-builder' ), __( 'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.', 'creative-skateboard-builder' ) ),
+			'tricks'     => array( __( 'Trick buttons', 'creative-skateboard-builder' ), /* translators: A field's help, 140 characters at most. */ __( 'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.', 'creative-skateboard-builder' ) ),
 			// From 1.5.0, the review's Save build and the build's link (the options audit's S1 and S2, D-650).
-			'save_build' => array( __( 'Save build', 'creative-skateboard-builder' ), __( 'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.', 'creative-skateboard-builder' ) ),
-			'build_link' => array( __( 'Link to this build', 'creative-skateboard-builder' ), __( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens.', 'creative-skateboard-builder' ) ),
+			'save_build' => array( __( 'Save build', 'creative-skateboard-builder' ), /* translators: A field's help, 140 characters at most. */ __( 'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.', 'creative-skateboard-builder' ) ),
+			'build_link' => array( __( 'Link to this build', 'creative-skateboard-builder' ), /* translators: A field's help, 140 characters at most. */ __( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens.', 'creative-skateboard-builder' ) ),
 		) as $key => [ $label, $help ] ) {
 			$layoutFields[] = $key;
 			if ( 'board_view' === $key ) {
@@ -1197,7 +1197,7 @@ final class BuildTab {
 				$fields[]       = Field::of( 'view_3d_opens', $name( 'settings.view_3d_opens' ), __( 'The 3D view opens on', 'creative-skateboard-builder' ), 'text' )
 					->control( 'select' )
 					->choices( self::opens() )
-					->help( __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ) )
+					->help( /* translators: A field's help, 140 characters at most. */ __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ) )
 					->value( self::opening( $settings ) )
 					->at( self::IDS . '-settings-view_3d_opens' )
 					->visibleWhen( 'board_view', self::SOLID );
@@ -1221,9 +1221,9 @@ final class BuildTab {
 		$shownOn  = false !== ( $guide['shown'] ?? true );
 		$rows     = $plugins ? self::pluginRows() : self::rows( $guide, 'rows' );
 		$fields[] = $switch( 'guide_shown', 'settings.width_guide.shown', __( 'Show the width guide', 'creative-skateboard-builder' ), $shownOn ? '1' : '' )
-			->help( __( 'Off, the guide is left out of the page, and its rows are kept.', 'creative-skateboard-builder' ) );
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'Off, the guide is left out of the page, and its rows are kept.', 'creative-skateboard-builder' ) );
 		$fields[] = $switch( 'guide_plugins', 'settings.width_guide.plugins', __( 'Use the builder\'s rows', 'creative-skateboard-builder' ), $plugins ? '1' : '' )
-			->help( __( 'By US shoe size, in the shopper\'s language. Turn it off to show and save rows of your own.', 'creative-skateboard-builder' ) );
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'By US shoe size, in the shopper\'s language. Turn it off to show and save rows of your own.', 'creative-skateboard-builder' ) );
 		$fields[] = Field::rows(
 			'guide_rows',
 			$name( 'settings.width_guide.rows' ),
@@ -1231,7 +1231,7 @@ final class BuildTab {
 			array(
 				Field::of( 'shoe', '[shoe]', __( 'Shoe size', 'creative-skateboard-builder' ), 'text' )->rules( required: true, maxLength: SizeGuide::MAX_SHOE ),
 				Field::of( 'from', '[from]', __( 'Deck width from', 'creative-skateboard-builder' ), 'text' )->suffix( 'in' )->rules( required: true ),
-				Field::of( 'to', '[to]', __( 'Deck width to', 'creative-skateboard-builder' ), 'text' )->suffix( 'in' )->help( __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) ),
+				Field::of( 'to', '[to]', __( 'Deck width to', 'creative-skateboard-builder' ), 'text' )->suffix( 'in' )->help( /* translators: A field's help, 140 characters at most. */ __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) ),
 			),
 			SizeGuide::MAX_ROWS
 		)
@@ -1306,7 +1306,7 @@ final class BuildTab {
 			array(
 				Card::of( 'slots_card', __( 'Slots', 'creative-skateboard-builder' ), array( 'slots' ) ),
 				Card::of( 'rules_card', __( 'Rules', 'creative-skateboard-builder' ), $rulesFields )
-					->help( __( 'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.', 'creative-skateboard-builder' ) )
+					->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.', 'creative-skateboard-builder' ) )
 					->closed( 'rules_said' ),
 				Card::of( 'presets_card', __( 'Presets', 'creative-skateboard-builder' ), array( 'presets' ) )->closed( 'presets_said' ),
 				Card::of( 'assembly_card', __( 'Assembly', 'creative-skateboard-builder' ), array( 'assembly', 'default_on', 'fee', 'lead_time', 'lead_days', 'returns_notice' ) )->closed( 'assembly_said' ),
@@ -1314,7 +1314,7 @@ final class BuildTab {
 				Card::of( 'layout_card', __( 'Layout', 'creative-skateboard-builder' ), $layoutFields )->closed( 'layout_said' ),
 				Card::of( 'guide_card', __( 'Width guide', 'creative-skateboard-builder' ), array( 'guide_shown', 'guide_plugins', 'guide_rows' ) )->closed( 'guide_said' ),
 				Card::of( 'wheels_card', __( 'Wheel guide', 'creative-skateboard-builder' ), $styles )
-					->help( __( 'Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ) )
+					->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ) )
 					->closed( 'wheels_said' ),
 			)
 		);
@@ -1871,7 +1871,7 @@ final class BuildTab {
 	 * Board view's help (1.5.0, D-690).
 	 */
 	private static function boardHelp(): string {
-		return __( 'The 3D view is drawn from the parts\' sizes, true to scale with shapes simplified. Where a browser can\'t show it, the 2D picture stays.', 'creative-skateboard-builder' );
+		return /* translators: A field's help, 140 characters at most. */ __( 'The 3D view is drawn from the parts\' sizes, true to scale with shapes simplified. Where a browser can\'t show it, the 2D picture stays.', 'creative-skateboard-builder' );
 	}
 
 	/**

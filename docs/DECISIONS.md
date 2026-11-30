@@ -672,6 +672,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-723 · Where the board opens in 3D, the stacked stage's room is chosen by two :has() tests, so WebKit gives it back when the view fails](#d-723--where-the-board-opens-in-3d-the-stacked-stages-room-is-chosen-by-two-has-tests-so-webkit-gives-it-back-when-the-view-fails--2026-11-29)
 - [D-724 · Two board tests measure the open 3D view as a shopper sees it on a phone](#d-724--two-board-tests-measure-the-open-3d-view-as-a-shopper-sees-it-on-a-phone--2026-11-29)
 - [D-730 · StrykerJS's floor is 98 %, once every killable mutant was killed](#d-730--strykerjss-floor-is-98--once-every-killable-mutant-was-killed--2026-11-29)
+- [D-740 · A help over 140 characters is drawn whole, and CI holds the plugin's own words and shipped translations to the limit](#d-740--a-help-over-140-characters-is-drawn-whole-and-ci-holds-the-plugins-own-words-and-shipped-translations-to-the-limit--2026-11-29)
 
 ## The decisions
 
@@ -9283,5 +9284,23 @@ D-670 killed every StrykerJS mutant a test can kill (#176): the whole `npm run m
 - **Not changed.** Infection's 95 % outside the domain and 100 % inside it, and the rule that an agent kills every killable mutant, not only enough to pass the floor.
 
 **Why:** the score reached 100 %, and Zach approved the raise.
+
+**Status:** Accepted.
+
+### D-740 · A help over 140 characters is drawn whole, and CI holds the plugin's own words and shipped translations to the limit · 2026-11-29
+
+**Context.** D-720 left one thing for the owner: `Field::help()` and `Card::help()` threw an `InvalidArgumentException` on help over `Field::HELP_LIMIT` (140), and they checked the text after translation. The French board view's help (156 characters) stopped a kit's product editor with a critical error at the Build tab (`BuildTab.php:1186`). The plugin's own French was shortened, but a translation it does not control, from translate.wordpress.org, a shop's own `.po` or a `gettext` filter, could stop a shop's product editor, Settings tab, import or spec tables the same way. The limit is M15's principle 4, "help of 140 characters at most" (`docs/reviews/M15.md`): a rule for the words the plugin writes, so help stays a short line under a control. It was never meant to stop a screen, and a translator's length must never break one.
+
+**Decision.** The rule is held where the plugin controls the words, in CI, and not at run time:
+
+- **At run time** `Field::help()` and `Card::help()` take the text as given and never throw. A longer help is drawn whole: DataForm's description and the card's sentence are text that wraps. `PartSpecsPanel::helped()` still leaves off a note made from a shop's own attribute or chart name where it is over the limit, as before.
+- **Each help's words are marked** with a translators' comment that gives the limit, `/* translators: A field's help, 140 characters at most. */` or `/* translators: A card's help, under its heading, 140 characters at most. */`, at the `__()` call itself, wherever it is written: inside `->help( … )`, in the Settings tab's `$term()` calls, in the Build tab's array of switches and in `boardHelp()`. 48 calls are marked. make-pot carries the comment into the POT and `update-po` into `languages/*.po`, so a translator on translate.wordpress.org sees the limit on each string.
+- **`tests/Unit/Admin/Form/HelpLengthTest`** (the unit suite, no WordPress, so `composer test:unit`, /verify and CI run it) tokenizes `src/`. It fails where any translation call inside a `->help(` lacks the mark, where a marked msgid is over the limit in English, and where a shipped translation's msgstr for a marked msgid (with its context) is over it in `languages/*.po`. Lengths are counted in characters. Each failure names the file and line.
+
+**Why not keep the throw for the English source.** Checking the msgid at run time would need `help()` to take the untranslated words and translate them itself, so make-pot would no longer find the string. Checking only in an English locale would still stop a shop on `en_GB` or `en_CA`, whose translations come from translate.wordpress.org. The unit test reaches a developer's mistake at the same time /verify does, before any commit, and it reads the shipped French too, which the throw only reached on a screen that was drawn.
+
+**Not covered.** A help passed in a variable whose words are not marked goes unchecked by the unit test: the test can't follow a variable. The integration suite still holds every drawn help to the limit in English (`BuildTabFormTest`, `SettingsFormTest`, `SpecTablesFormTest`, `ImportScreenTest`) and the Build tab's in French (D-720). `docs/ADMIN-KIT.md` says to mark the words where they are written.
+
+**Tests.** Red, before the fix: `BuildTabFormTest::test_a_translation_over_the_help_limit_is_drawn_whole_and_the_tab_still_opens`, "InvalidArgumentException: The field &quot;board_view&quot; has help over 140 characters.", `Field.php:451` from `BuildTab.php:1186`; `SettingsFormTest::test_a_translation_over_the_help_limit_is_drawn_whole_and_the_tab_still_opens`, the same for "mapping", from `SettingsPage.php:251`. Each uses a `gettext` filter that turns a field's help, and on the Build tab a card's help, into 300 characters. After the fix, both draw the screen with the help whole. `FormTest`'s two refusals of help over 140 became `test_a_help_over_the_limit_is_kept_whole_on_a_field_and_a_card`. **Deliberate breaks** of `HelpLengthTest`: the French board view's msgstr lengthened to 158 characters failed `test_every_help_is_within_the_limit_in_each_shipped_translation`, naming `BuildTab.php:1874` and the length. The mark taken off one Settings column's help failed `test_every_help_the_code_writes_carries_the_limit_for_translators` (`SettingsPage.php:246`). One English help lengthened past 140 failed `test_every_help_is_within_the_limit_in_english` (`SettingsPage.php:273`). Each was put back. `composer i18n:check`: 1244 strings, the POT current.
 
 **Status:** Accepted.

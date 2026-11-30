@@ -45,7 +45,7 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
 
 - **Field:**
   - `of( id, name, label, type )` takes DataForm's types;
-  - `help()` is at most 140 characters;
+  - `help()`, at most 140 characters in English and in each shipped translation. Its words carry a translators' comment that gives the limit, `/* translators: A field's help, 140 characters at most. */`, before `__()` and wherever the words are written, as in an array the help is later taken from. `HelpLengthTest` finds the helps by that comment and fails CI on one over the limit or a `->help(` whose words lack it. At run time a longer help, from a translation the plugin does not ship, is drawn whole and wraps (D-740);
   - `control()` names one of DataForm's controls;
   - `choices()`, `rules()`, `placeholder()`;
   - `suffix()`, a unit or a word drawn after the control (DataForm's configured control, `{ control, suffix }`);
@@ -63,7 +63,7 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
   - `range( id, label, from, to, message, words, separator )`: two columns shown as one range, one column of the table in the words given (`both`, `from` and `to`, such as "%1$s to %2$s", "From %s" and "Up to %s") and one field of the modal with the two side by side (DataForm's `row` layout). The modal refuses a row whose first end is over its second where both are plain numbers or fractions in the separator given, and says the message on the first; the server still decides what it cannot read (D-640).
 - **A list shown by another field:** `visibleWhen()` on the list itself, as on any field.
 - **A column shown by another:** `visibleWhen()` on a column names another column of its row. The modal shows it only while that column holds one of the values, and Done empties it once it does not, so a row never posts what was hidden.
-- **Card:** `of( id, label, fields )`, then `closed( summaryFieldId )` to start it shut with a field's value in its header, and `help( sentence )` for a sentence under its heading that belongs to none of its fields, 140 characters at most.
+- **Card:** `of( id, label, fields )`, then `closed( summaryFieldId )` to start it shut with a field's value in its header, and `help( sentence )` for a sentence under its heading that belongs to none of its fields, held to 140 characters as a field's help is, with the comment `/* translators: A card's help, under its heading, 140 characters at most. */`.
 - **Form:** refuses a duplicate id, and a condition, card or summary that names an unknown field. `failed( $errors )` opens the cards that hold an error. `leftToHost()` is for a page that warns before it is left by itself, as WooCommerce's Settings do: the kit adds no second warning.
 
 ## A screen, in the browser
