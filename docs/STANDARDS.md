@@ -301,7 +301,7 @@ The reference docs take the shape `README.md` sets (issue #126). The auditor and
 
 - Plain words, sentence case, active voice. Say what happened and what to do next ("These trucks are too narrow for an 8.5″ deck. Pick a pair from 8.5″ up.").
 - **Never:** em dashes, superlatives, exclamation marks, or templated constructions ("Not just X, but Y", "Whether you're X or Y"). Never pressure ("Hurry up!").
-- Numbers as numerals with their unit, written the way skaters write them: 8.25″ decks, 1¼″ bolts, 54 mm wheels. Units go through the translatable patterns.
+- Numbers as numerals with their unit, written the way skaters write them: 8.25″ decks, 1¼″ bolts, 54 mm wheels. Units go through the translatable patterns. A percentage is written against its number in English, 60%; French puts a space before the sign, which its translation keeps (D-774).
 - Button names say exactly what they do and to what ("Choose Independent 149 trucks", "Next: Wheels", "Add the build to the cart").
 - English strings are Canadian English, as the shop is ("catalogue", "colour"). French is reviewed by a person before release.
 - The grep gate fails on an em dash or a word from the banned list (in `tools/copy-words.txt`) in the POT file. The review reads the rest.

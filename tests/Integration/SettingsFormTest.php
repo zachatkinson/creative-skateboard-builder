@@ -83,14 +83,31 @@ final class SettingsFormTest extends IntegrationTestCase {
 			array(
 				array( 'specs', array( 'mapping', 'order' ), null ),
 				array( 'builds', array( 'discount', 'coupons', 'recommended' ), null ),
-				array( 'kits', array( 'default_on', 'fee', 'lead_time', 'returns_notice' ), 'fee' ),
-				array( 'requests', array( 'rate', 'header' ), 'rate' ),
+				array( 'kits', array( 'default_on', 'fee', 'lead_time', 'returns_notice' ), 'kits_said' ),
+				array( 'requests', array( 'rate', 'header' ), 'requests_said' ),
 			),
 			$cards
 		);
 		foreach ( $form['fields'] as $field ) {
 			self::assertLessThanOrEqual( 140, mb_strlen( (string) ( $field['description'] ?? '' ) ), "{$field['id']}'s help is 140 characters at most" );
 		}
+	}
+
+	// The walkthrough of M15, finding 10: the shut cards said "0" and "120", the bare values of their first fields.
+	public function test_the_shut_cards_say_what_they_hold_in_words_with_their_units(): void {
+		self::assertSame( '$0.00 fee', self::field( $this->page(), 'kits_said' )['value'] );
+		self::assertSame( '120 requests a minute from one address', self::field( $this->page(), 'requests_said' )['value'] );
+
+		$_POST['cbuild_terms'] = wp_slash( array( 'default_on' => '1', 'fee' => '15', 'rate' => '60' ) + array_fill_keys( array( 'discount', 'coupons', 'recommended', 'lead_time', 'returns_notice', 'header' ), '' ) );
+		$page                  = $this->send( array(), array( 'chart', 'field', 'attribute' ) );
+		self::assertSame( 'Chosen at the start, $15.00 fee', self::field( $page, 'kits_said' )['value'] );
+	}
+
+	// The walkthrough of M15, finding 13: the page with no script named and ordered its sections apart from the cards.
+	public function test_the_page_with_no_script_names_and_orders_its_sections_as_the_cards(): void {
+		$titles = array_column( array_filter( $this->page()->get_settings_for_section( '' ), static fn( array $one ): bool => 'title' === $one['type'] ), 'title' );
+		$cards  = array_column( $this->page()->form()->toArray()['cards'], 'label' );
+		self::assertSame( $cards, array_values( $titles ) );
 	}
 
 	public function test_the_mapping_is_a_list_whose_unit_shows_for_a_length_and_whose_lines_are_kept_apart(): void {

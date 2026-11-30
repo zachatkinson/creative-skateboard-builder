@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
+use CreativeBranding\SkateboardBuilder\Admin\PartlySaved;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
@@ -41,6 +42,8 @@ final class BuildTabTest extends IntegrationTestCase {
 
 	public function tear_down(): void {
 		unset( $_POST[ BuildTab::FIELD ], $GLOBALS['product_object'] );
+		remove_all_filters( 'redirect_post_location' );
+		remove_all_filters( 'post_updated_messages' );
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		delete_option( 'woocommerce_price_decimal_sep' );
 		parent::tear_down();
@@ -241,7 +244,10 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/name="cbuild_kit\[rules\]\[r1\]\[axle_fit\]"\s+value="0\.25"/', $panel );
 		self::assertMatchesRegularExpression( '/name="cbuild_kit\[rules\]\[r3\]\[risers\]\[1\]\[riser\]"\s+value="0\.5"/', $panel );
 		self::assertSame( 6, preg_match_all( '/<legend id="[^"]+">Preset /', $panel ), 'up to six presets' );
-		self::assertMatchesRegularExpression( '/<legend id="[^"]+">New slot<\/legend>/', $panel );
+		// The walkthrough of M15, finding 15: the empty row is the way to add a slot, not a slot waiting to be saved, so it
+		// says so and has no Move buttons: it stays last, and the slots' count and moves leave it out (D-774).
+		self::assertMatchesRegularExpression( '/<fieldset id="cbuild-kit-slots-7" class="cbuild-kit-group">\s*<legend id="[^"]+">Add a slot<\/legend>/', $panel );
+		self::assertStringNotContainsString( 'id="cbuild-kit-slots-7-up"', $panel );
 		// Named by what they hold, not R7 and R8 (D-609).
 		self::assertStringContainsString( '>Quantities</legend>', $panel );
 		self::assertStringContainsString( '>Wheelbase and deck length</legend>', $panel );
@@ -383,6 +389,42 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( '99', self::stored( $kit->get_id() )[ Options::META_KIT_ASSEMBLY ]['fee'] );
 	}
 
+	// The walkthrough of M15, finding 7: a fee of "abc". The section's sentence led to its hidden server section, so its
+	// link did nothing; the refusal was listed twice, in WooCommerce's notice and in the kit's summary under another
+	// label; and WordPress's "Product updated." said the save had all gone through (D-772).
+	public function test_a_refused_fee_is_named_once_its_sections_link_leads_to_it_and_the_update_is_said_to_be_partial(): void {
+		$this->as( 'shop_manager' );
+		$this->hooks()->register();
+		$kit = KitFactory::kit();
+		$this->send( $kit, self::form( array( 'assembly' => array( 'fee' => 'abc' ) ) ) );
+
+		self::assertSame(
+			array(
+				'<a href="#cbuild-kit-assembly-fee">The kit&#039;s assembly settings were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
+				'<a href="#cbuild-kit-assembly-fee">Fee: type a number, such as 0.25.</a>',
+			),
+			self::notices()
+		);
+		// The kit's summary is kept for its links, which lead the notice's to DataForm's control, and not shown.
+		self::assertMatchesRegularExpression( '/<div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1" hidden>/', $this->panel( $kit ) );
+		// WordPress's message after the redirect says the product was updated in part.
+		$location = (string) apply_filters( 'redirect_post_location', 'post.php?post=' . $kit->get_id() . '&action=edit&message=1', $kit->get_id() );
+		self::assertStringContainsString( 'message=' . PartlySaved::MESSAGE, $location );
+		$messages = apply_filters( 'post_updated_messages', array( 'product' => array( 1 => 'Product updated.' ) ) );
+		self::assertSame( 'Product updated, apart from what the notice above says was not saved.', $messages['product'][ PartlySaved::MESSAGE ] );
+		self::assertSame( 'Product updated.', $messages['product'][1], "WooCommerce's own are left" );
+	}
+
+	public function test_a_save_with_nothing_refused_leaves_wordpress_message_as_it_is(): void {
+		$this->as( 'shop_manager' );
+		$this->hooks()->register();
+		$kit = KitFactory::kit();
+		$this->send( $kit, self::form( array( 'assembly' => array( 'fee' => '12' ) ) ) );
+		self::assertSame( array(), self::notices() );
+		self::assertSame( 'post.php?post=7&action=edit&message=1', apply_filters( 'redirect_post_location', 'post.php?post=7&action=edit&message=1', 7 ) );
+		self::assertStringNotContainsString( 'cbuild-form__summary', $this->panel( $kit ) );
+	}
+
 	public function test_a_section_that_fails_is_not_saved_the_rest_is_and_each_problem_links_to_its_field(): void {
 		$this->as( 'shop_manager' );
 		$kit    = KitFactory::kit();
@@ -400,8 +442,8 @@ final class BuildTabTest extends IntegrationTestCase {
 
 		self::assertSame(
 			array(
-				'<a href="#cbuild-kit-slots">The kit&#039;s slots were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
-				'<a href="#cbuild-kit-rules">The kit&#039;s rules were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
+				'<a href="#cbuild-kit-slots-2-units">The kit&#039;s slots were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
+				'<a href="#cbuild-kit-rules-r3-limits-low">The kit&#039;s rules were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
 				'<a href="#cbuild-kit-slots-2-units">The Wheels typed slot, Units per build: this is not a value the field takes.</a>',
 				// The rule named by what it checks, not R3 (D-609).
 				'<a href="#cbuild-kit-rules-r3-limits-low">Wheels clear the trucks, Largest wheel on a low truck: type a number, such as 0.25.</a>',
@@ -479,7 +521,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertCount( 1, self::stored( $kit->get_id() )[ Options::META_KIT_SLOTS ]['slots'], 'the slots are' );
 		self::assertSame(
 			array(
-				'<a href="#cbuild-kit-presets">The kit&#039;s presets were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
+				'<a href="#cbuild-kit-presets-1-picks-deck">The kit&#039;s presets were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
 				'<a href="#cbuild-kit-presets-1-picks-deck">Preset 2, Deck: choose a part. A build must have one.</a>',
 			),
 			self::notices()
@@ -1165,7 +1207,8 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'value=""', $field[0], 'a kit saved before 1.5.0 has none' );
 		self::assertLessThan( strpos( $panel, 'id="cbuild-kit-slots-0-help"' ), strpos( $panel, 'id="cbuild-kit-slots-0-question"' ), 'before the help text' );
 		self::assertGreaterThan( strpos( $panel, 'id="cbuild-kit-slots-0-label"' ), strpos( $panel, 'id="cbuild-kit-slots-0-question"' ), 'after the label' );
-		self::assertStringContainsString( 'Left empty, the builder asks in its own words, such as &quot;Choose your deck&quot;.', $panel );
+		// The walkthrough of M15, finding 18: the field stops at 80 characters, and now says so (D-774).
+		self::assertStringContainsString( 'The heading of the slot&#039;s step, 80 characters at most. Left empty, the builder asks in its own words, such as &quot;Choose your deck&quot;.', $panel );
 
 		$sent                             = self::form();
 		$sent['slots'][0]['question']     = 'Which deck do you ride?';
@@ -1716,7 +1759,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		$this->send( $kit, $sent );
 		self::assertSame(
 			array(
-				'<a href="#cbuild-kit-picture">The kit&#039;s picture settings were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
+				'<a href="#cbuild-kit-picture-wheelbase">The kit&#039;s picture settings were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
 				'<a href="#cbuild-kit-picture-wheelbase">Wheelbase where a deck gives none: type a wheelbase from 10 to 20 in, or leave it empty.</a>',
 			),
 			self::notices()

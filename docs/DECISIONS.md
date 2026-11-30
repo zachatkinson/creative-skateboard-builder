@@ -676,6 +676,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-750 · Infection's floor outside the domain is 98 %, as StrykerJS's is](#d-750--infections-floor-outside-the-domain-is-98--as-strykerjss-is--2026-11-29)
 - [D-760 · A tap test waits for the step's heading to take focus before it measures the control it taps](#d-760--a-tap-test-waits-for-the-steps-heading-to-take-focus-before-it-measures-the-control-it-taps--2026-11-30)
 - [D-770 · The kit's fields inside a WooCommerce options panel keep DataForm's layout, and a browser test holds every label inside its card](#d-770--the-kits-fields-inside-a-woocommerce-options-panel-keep-dataforms-layout-and-a-browser-test-holds-every-label-inside-its-card--2026-11-30)
+- [D-771 · The Picture card's summary names the layers in the order they are drawn](#d-771--the-picture-cards-summary-names-the-layers-in-the-order-they-are-drawn--2026-11-30)
+- [D-772 · A product screen lists what it did not save once, each section's link leads to its first field, and WordPress's message says the update was partial](#d-772--a-product-screen-lists-what-it-did-not-save-once-each-sections-link-leads-to-its-first-field-and-wordpresss-message-says-the-update-was-partial--2026-11-30)
+- [D-773 · Settings' shut cards say what they hold, and the page with no script names and orders its sections as the cards](#d-773--settings-shut-cards-say-what-they-hold-and-the-page-with-no-script-names-and-orders-its-sections-as-the-cards--2026-11-30)
+- [D-774 · The Build tab's add row, View in 3D's focus, the question's limit and a percentage's sign](#d-774--the-build-tabs-add-row-view-in-3ds-focus-the-questions-limit-and-a-percentages-sign--2026-11-30)
 
 ## The decisions
 
@@ -9353,5 +9357,61 @@ D-670 killed every StrykerJS mutant a test can kill (#176): the whole `npm run m
 **Why the suites missed it.** Every browser test finds a control by its label (`getByLabel`, `getByRole` with a name), and a label floated 150 pixels to the left is still the control's label: each found its field and passed. axe checks names, contrast and target sizes, not where a label is drawn against its control. The phone projects run under 500 pixels, where WooCommerce drops the rule. And no visual baseline covers the admin: `tests/e2e/__snapshots__/visual.spec.ts/visual/` holds only the shopper's builder, on three themes.
 
 **Tests.** A new `tests/e2e/admin-layout.spec.ts`, on chromium-desktop at 1440 by 900: on every kit screen with a form (Settings, a kit's Build tab, a part's Part specs, Spec tables and the import), each card opened, every label and legend drawn (not one hidden for a screen reader, or in a shut `details`) lies inside its card, or the kit's box where it is in none, and over none of its controls; at least one is checked on each screen. **Red run**, before the fix: "on a kit's Build tab, each label lies inside its card and over none of its controls", `expect(received).toEqual(expected)`, 78 received, the first "Truck fits the deck's width: outside its card" and "Truck fits the deck's width: over its control" (admin-layout.spec.ts). Settings, Part specs, Spec tables and the import passed before and after. A visual baseline of the admin is not added here: the visual project's baselines are made in the Linux container on purpose, and the geometric check holds the rule on every screen and in every language the run uses.
+
+**Status:** Accepted.
+
+### D-771 · The Picture card's summary names the layers in the order they are drawn · 2026-11-30
+
+**Context.** The M15 walkthrough, finding 2 (a should-fix): the Picture card's closed summary named the layers in the slots' order, "From the bottom: Deck, Trucks, Wheels and Grip tape", where the card's table and the builder draw Deck, Grip tape, Trucks, Wheels. `BuildTab` took the labels with `array_intersect_key( $drawn['labels'], array_flip( $drawn['order'] ) )`, which keeps the first array's order: the slots'.
+
+**Decision.** The summary maps the drawn order to the slots' labels, `array_map( fn( $slot ) => $drawn['labels'][ $slot ], $drawn['order'] )`, so it reads as the table does, bottom first, and follows a reorder once saved.
+
+**Tests.** `BuildTabFormTest::test_the_layers_are_a_list_only_moved_saved_in_the_order_it_posts` now holds the summary before and after the layers are moved. **Red run**, before the fix: "Failed asserting that two strings are identical. -'From the bottom: Deck, Grip, Trucks and Wheels' +'From the bottom: Deck, Trucks, Wheels and Grip'" (BuildTabFormTest.php:401).
+
+**Status:** Accepted.
+
+### D-772 · A product screen lists what it did not save once, each section's link leads to its first field, and WordPress's message says the update was partial · 2026-11-30
+
+**Context.** The M15 walkthrough, finding 7 (a should-fix), with a Build tab fee of "abc": the red "The kit's assembly settings were not saved…" sat above WordPress's green "Product updated."; the refusal was listed twice, as "Fee:" in WooCommerce's notice and as "Fee ($):" in the kit's own summary inside the tab; and the notice's first link pointed at `#cbuild-kit-assembly`, the server's section hidden behind the kit, so it did nothing and left focus on the page's body. Finding 11 (minor): Part specs' kit summary said its label twice, "Deck width: Deck width was not saved: …", which D-621 had left for the walkthrough.
+
+**Decision.**
+
+- **One list of what was not saved on a product's screen.** WooCommerce prints the product form's notices at the top of the page, where they are seen as it loads, while the Build tab and Part specs are shut. So that notice stays the list, a link for each refusal, and the kit's summary in the tab is printed `hidden` there: `Form::listedByHost()`, used by the Build tab and the product's Part specs. Its links stay in the page, since the tab's script follows a notice's link to the kit's link for the same field to reach DataForm's control (D-609). Settings, Spec tables and the import keep the summary, which is their only list.
+- **A section's sentence leads to its first refused field,** not to the section: `#cbuild-kit-assembly-fee`, `#cbuild-kit-slots-2-units`. With a script the tab opens and focus lands on DataForm's control or the server's field; with none the address goes to the field. A section with no field named still leads to the section.
+- **WordPress's message says the update was partial.** WooCommerce's order actions name a message of their own on `redirect_post_location` (`includes/admin/meta-boxes/class-wc-meta-box-order-actions.php:197`) and WooCommerce words the product's on `post_updated_messages` (`includes/admin/class-wc-admin-post-types.php:130`); WordPress applies the first at `wp-admin/includes/post.php:2242`. `Admin\PartlySaved` does the same: where the Build tab or Part specs refused anything, or the tab arrived cut short, the redirect names message 71, past WooCommerce's 1 to 11, which says "Product updated, apart from what the notice above says was not saved." A save with nothing refused keeps WordPress's.
+- **A summary's message that starts with its label is listed as it is.** `Mount` lists "Deck length was not saved: …" and not "Deck length: Deck length was not saved: …", wherever a summary is shown.
+
+**Not changed: Settings' two notices (finding 11's first half).** WooCommerce adds "Your settings have been saved." after every save of its settings (`includes/admin/class-wc-admin-settings.php:98`) and prints it unless an error was added, so the tab's "The settings were not saved. Each problem is shown beside its field." is what keeps the page from saying the opposite; the kit's summary below it is the list with links. Folding the two would mean redirecting after a refused save, with the refusal kept for the user as the Build tab keeps its own (D-108), and leaving WooCommerce's save before the other plugins' `woocommerce_update_options` run, or reaching into WooCommerce's private list of messages. Neither is cheap or safe in this pass; it is left for the owner.
+
+**Tests.** `BuildTabTest::test_a_refused_fee_is_named_once_its_sections_link_leads_to_it_and_the_update_is_said_to_be_partial` and `test_a_save_with_nothing_refused_leaves_wordpress_message_as_it_is`; the section links in `BuildTabTest`'s other refusals; `PartSpecsFormTest`'s summary, once and hidden; and the browser's "a refused fee is named once, its section's link leads to it, and the update is said to be partial" (build-tab.spec.ts), which presses the section's link and lands on DataForm's Fee. **Red runs**, before the fixes: the new BuildTabTest case, "Failed asserting that two arrays are identical.", expected `<a href="#cbuild-kit-assembly-fee">The kit's assembly settings were not saved…`, given `<a href="#cbuild-kit-assembly">…`; `PartSpecsFormTest::test_a_refusal_is_shown_on_its_field_when_the_panel_is_next_drawn_for_who_sent_it_once`, "Failed asserting that '…' contains" `<a href="#cbuild-spec-deck-length" data-cbuild-field="deck_length">Deck length was not saved`.
+
+**Status:** Accepted.
+
+### D-773 · Settings' shut cards say what they hold, and the page with no script names and orders its sections as the cards · 2026-11-30
+
+**Context.** The M15 walkthrough on Settings. Finding 10: the shut cards' summaries were their first fields' bare values, "New kits: 0" and "Advanced: visitor requests: 120". Finding 13: with a script the cards are Where specs come from, Builds, New kits and Advanced: visitor requests; with none the sections were Part specs, Builds, Visitors and New kits.
+
+**Decision.**
+
+- **A shut card says what it holds, in words with units.** New kits: "$0.00 fee", or "Chosen at the start, $15.00 fee" where assembly is chosen as a build starts, the fee through `wc_price()` and the Build tab's Assembly words (the same strings). Advanced: visitor requests: "120 requests a minute from one address", with `_n()` and `number_format_i18n()`; a value that is no whole number, as typed and refused, is shown as typed. Each is a `Field::says()`, as the Build tab's are.
+- **One set of names, in one order.** The page with no script takes the cards' names and order: Where specs come from, Builds, New kits, Advanced: visitor requests. The cards' names and order are the ones D-608 chose, the rarely changed section last, under "Advanced"; the page with no script had kept the 0.4.0 headings. Each section keeps its description.
+
+**Tests.** `SettingsFormTest::test_the_shut_cards_say_what_they_hold_in_words_with_their_units`, `test_the_page_with_no_script_names_and_orders_its_sections_as_the_cards`, and the cards' summaries in `test_the_tab_is_described_in_four_cards_most_used_first_the_rare_ones_shut`. **Red runs**, before the fix: "No field kits_said." in the first; "-0 => 'Where specs come from' +0 => 'Part specs'" and "+2 => 'Visitors'" in the second; "-2 => 'kits_said' +2 => 'fee'" in the third.
+
+**Status:** Accepted.
+
+### D-774 · The Build tab's add row, View in 3D's focus, the question's limit and a percentage's sign · 2026-11-30
+
+**Context.** The M15 walkthrough's minor findings on the Build tab and the builder. 15: the Slots card always showed an empty "New slot" box with an active Move up, which looked like a slot waiting to be saved. 17: in "Both" mode, after View in 3D opens the view, the button keeps its words and moves some 300 pixels down, under the view's controls; once, focus fell to the page's body after a mouse press. 18: a slot's question stops at 80 characters, mid-word on a paste, with nothing saying so. 22: "Large, 60 % of the width" had a space before the sign. 14: SETTINGS.md still said the 3D fields show "the moment 3D view is switched on", the 1.4.0 checkbox D-690 replaced.
+
+**Decision.**
+
+- **15. The empty row is the way to add a slot.** Its legend says "Add a slot", and it has no Move buttons: it stays last, the moves and their "is now slot 2 of 7" leave it out, and its Label's note already says a label adds it. With no script the row is the same. Showing it only on an Add button would need the script to hide a row the page with no script needs, and the moves to skip hidden rows; the words and the missing buttons say the same at no such cost.
+- **17. Focus stays on View in 3D.** `actions.three` moves focus back to the button it was pressed from, opened or closed: Safari gives a button no focus on a mouse press, and the view drawn above it moves it down the page, so `focus()` also brings it back into view. Its name and place are D-483's and D-495's: one toggle named "View in 3D" whose pressed state says it is open (WAI-ARIA's toggle button keeps its name), in the row under the picture, so it follows the canvas it opens. Both match, so neither moves.
+- **18. The question's limit is shown.** Its note now says "80 characters at most" from `KitSettings::MAX_QUESTION`. The field's `maxlength` already refuses a 81st character as it is typed; a paste over the limit is cut by the browser, as the label's and the help's are. Refusing a longer question on the server instead would undo D-652's cut, give `KitEditor` a refusal and a sentence for it, and lead its notice to a row's field, which was more than this pass.
+- **22. A percentage is written against its number in English,** "Large, 60% of the width", as Canadian English writes it; the French keeps its no-break space before the sign. `docs/STANDARDS.md` says so, and the copy gate (`tools/gates.sh`, gate 8) fails a POT string with a number, a space and a per cent sign.
+- **14.** SETTINGS.md says the fields show the moment **Board view** is set to the 3D view or both, and gives "The 2D picture" as the Layout card's summary.
+
+**Tests.** `BuildTabTest::test_a_new_kit_starts_from_the_seven_parts_of_a_complete_and_the_seeded_rules` (the row's legend and no Move up), `test_a_slots_question_is_typed_in_its_row_and_kept_in_the_settings` (the note), the browser's "keeps focus on View in 3D after a press that gave it none, opened and closed" (3d.spec.ts) and the store's "keeps focus on View in 3D, opened and closed" (three-store.test.ts), and gate 8. **Red runs**, before the fixes: the new-kit test, "Failed asserting that '…' matches PCRE pattern", the row's legend "Add a slot"; the question test, "Failed asserting that '…' contains" the note's "80 characters at most"; the browser's, "expect(locator).toBeFocused() failed, Received: inactive" (3d.spec.ts:618); gate 8, "Large, 60 % of the width", "Balanced, 50 % of the width", "Gate 8: a space between a number and its per cent sign in the POT."
 
 **Status:** Accepted.

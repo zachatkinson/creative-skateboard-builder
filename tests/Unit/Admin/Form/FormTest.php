@@ -194,6 +194,16 @@ final class FormTest extends TestCase {
 		self::assertFalse( $host->failed( Errors::none()->with( 'a', 'No.' ) )->toArray()['leave'], 'kept with the refusals' );
 	}
 
+	// The walkthrough of M15, finding 7 (D-772): a form lists its own refusals unless its page's notice lists them.
+	public function test_a_form_lists_its_refusals_unless_its_page_lists_them(): void {
+		$form = Form::of( 'f', array( Field::of( 'a', 'a', 'A', 'text' ) ), array() );
+		self::assertFalse( $form->listed, 'the form lists them' );
+		$host = $form->listedByHost();
+		self::assertTrue( $host->listed, 'the page lists them' );
+		self::assertFalse( $form->listed, 'the form it was called on is as it was' );
+		self::assertTrue( $host->leftToHost()->failed( Errors::none()->with( 'a', 'No.' ) )->listed, 'kept with the refusals' );
+	}
+
 	/**
 	 * The width guide's columns: a shoe size and the board widths it takes.
 	 *

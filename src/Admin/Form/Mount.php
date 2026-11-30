@@ -86,7 +86,9 @@ final class Mount {
 	/**
 	 * One notice naming every refusal, a link to each field (M15's research, recommendation 13): inline, so core's
 	 * common.js leaves it in the form, and focusable, so the script can move focus to it as the page loads. None where
-	 * nothing was refused.
+	 * nothing was refused. A message that starts with its field's label, as Part specs' "Deck width was not saved: …"
+	 * does, is listed as it is, not after the label again; and where the page's own notice lists each refusal, the
+	 * summary is printed hidden, its links kept for the notice's (D-772).
 	 *
 	 * @param Form $form The form.
 	 */
@@ -103,7 +105,7 @@ final class Mount {
 				esc_attr( $one['id'] ),
 				esc_html(
 					/* translators: 1: a field's label, 2: why the server refused its value. */
-					sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $one['label'], $one['message'] )
+					str_starts_with( $one['message'], $one['label'] . ' ' ) ? $one['message'] : sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $one['label'], $one['message'] )
 				)
 			);
 		}
@@ -118,7 +120,8 @@ final class Mount {
 			array(
 				'type'               => 'error',
 				'additional_classes' => array( 'inline', 'cbuild-form__summary' ),
-				'attributes'         => array( 'tabindex' => '-1' ),
+				// A bare attribute is a value under a number (wp-includes/functions.php, wp_get_admin_notice()).
+				'attributes'         => array( 'tabindex' => '-1' ) + ( $form->listed ? array( 'hidden' ) : array() ),
 				'paragraph_wrap'     => false,
 			)
 		);

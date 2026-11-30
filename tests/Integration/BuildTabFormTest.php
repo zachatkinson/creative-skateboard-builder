@@ -397,6 +397,8 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertTrue( $layers['fixed'] ?? false, 'only moved: no slot is added or taken out' );
 		self::assertSame( 'cbuild_kit[picture][layers]', $layers['name'] );
 		self::assertSame( array( 'deck', 'grip', 'trucks', 'wheels' ), array_column( $layers['rows'], 'slot' ) );
+		// The walkthrough of M15, finding 2: the closed card's summary names the layers in the order they are drawn.
+		self::assertSame( 'From the bottom: Deck, Grip, Trucks and Wheels', self::field( self::described( $this->panel( $kit ) ), 'picture_said' )['value'] );
 
 		$this->send(
 			$kit,
@@ -409,6 +411,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		);
 		self::assertSame( array(), array_values( \WC_Admin_Meta_Boxes::$meta_box_errors ) );
 		self::assertSame( array( 'grip', 'deck', 'wheels', 'trucks' ), self::picture( $kit->get_id() )['order'] );
+		self::assertSame( 'From the bottom: Grip, Deck, Wheels and Trucks', self::field( self::described( $this->panel( $kit ) ), 'picture_said' )['value'] );
 	}
 
 	/**

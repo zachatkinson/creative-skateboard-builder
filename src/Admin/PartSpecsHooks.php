@@ -47,6 +47,8 @@ final class PartSpecsHooks implements Hookable {
 		add_action( 'woocommerce_product_data_panels', array( $this, 'product' ), 10, 0 );
 		add_action( 'woocommerce_product_after_variable_attributes', array( $this, 'variation' ), 10, 3 );
 		add_action( 'woocommerce_admin_process_product_object', array( $this, 'saveProduct' ), 10, 1 );
+		// After WooCommerce's own, at 10, which sets the products' (D-772).
+		add_filter( 'post_updated_messages', array( PartlySaved::class, 'messages' ), 20, 1 );
 		add_action( 'woocommerce_admin_process_variation_object', array( $this, 'saveVariation' ), 10, 2 );
 	}
 

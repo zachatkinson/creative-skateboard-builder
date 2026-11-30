@@ -32,6 +32,7 @@ final class Form {
 	 * @param list<Card>  $cards  Its cards.
 	 * @param Errors      $errors What the server refused.
 	 * @param bool        $leave  Whether the kit warns before the page is left with a change.
+	 * @param bool        $listed Whether the page's own notice names each refusal with a link to its field.
 	 */
 	private function __construct(
 		public readonly string $id,
@@ -39,6 +40,7 @@ final class Form {
 		private readonly array $cards,
 		private readonly Errors $errors,
 		private readonly bool $leave,
+		public readonly bool $listed,
 	) {}
 
 	/**
@@ -76,7 +78,7 @@ final class Form {
 				}
 			}
 		}
-		return new self( $id, $fields, $cards, Errors::none(), true );
+		return new self( $id, $fields, $cards, Errors::none(), true, false );
 	}
 
 	/**
@@ -93,7 +95,7 @@ final class Form {
 			static fn( Card $card ): Card => array() === array_intersect( $card->fields, array_keys( $messages ) ) ? $card : $card->opened(),
 			$this->cards
 		);
-		return new self( $this->id, $this->fields, $cards, $errors, $this->leave );
+		return new self( $this->id, $this->fields, $cards, $errors, $this->leave, $this->listed );
 	}
 
 	/**
@@ -103,7 +105,18 @@ final class Form {
 	 * @since 1.5.0
 	 */
 	public function leftToHost(): self {
-		return new self( $this->id, $this->fields, $this->cards, $this->errors, false );
+		return new self( $this->id, $this->fields, $this->cards, $this->errors, false, $this->listed );
+	}
+
+	/**
+	 * The form on a page whose own notice names each refusal with a link to its field, as WooCommerce's product screen
+	 * does for its tabs (D-772): the kit's summary is printed hidden, so the page says each refusal once, and its links
+	 * still lead the notice's to DataForm's controls.
+	 *
+	 * @since 1.5.0
+	 */
+	public function listedByHost(): self {
+		return new self( $this->id, $this->fields, $this->cards, $this->errors, $this->leave, true );
 	}
 
 	/**

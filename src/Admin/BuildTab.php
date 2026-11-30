@@ -342,6 +342,7 @@ final class BuildTab {
 				);
 			}
 			self::notice( self::PANEL, $text );
+			PartlySaved::mark();
 			set_transient(
 				self::kept( $product->get_id() ),
 				array(
@@ -368,7 +369,7 @@ final class BuildTab {
 				}
 				continue;
 			}
-			self::notice( self::section( $name, $draft->problems ), self::refused( $name ) );
+			self::notice( self::first( $name, $draft->problems ), self::refused( $name ) );
 		}
 		foreach ( $draft->problems as $at => $problem ) {
 			$field      = self::id( $problem['document'], $problem['path'] );
@@ -381,6 +382,9 @@ final class BuildTab {
 				'said'     => self::said( $problem, $shown ),
 			);
 			self::notice( $field, $text );
+		}
+		if ( array() !== $draft->refused || array() !== $draft->problems ) {
+			PartlySaved::mark();
 		}
 		if ( self::typedOver( $sent ) ) {
 			self::notice(
@@ -601,7 +605,8 @@ final class BuildTab {
 				$asked[ $key ] ?? '',
 				array(
 					'max'  => KitSettings::MAX_QUESTION,
-					'note' => __( 'The heading of the slot\'s step. Left empty, the builder asks in its own words, such as "Choose your deck".', 'creative-skateboard-builder' ),
+					/* translators: %d: the most characters a slot's question takes, 80. */
+					'note' => sprintf( __( 'The heading of the slot\'s step, %d characters at most. Left empty, the builder asks in its own words, such as "Choose your deck".', 'creative-skateboard-builder' ), KitSettings::MAX_QUESTION ),
 				)
 			);
 			$fields[] = $this->field( $id . '-help', $name . '[help]', __( 'Help text', 'creative-skateboard-builder' ), 'textarea', self::text( $row, 'help' ), array( 'max' => Slot::MAX_HELP ) );
@@ -744,9 +749,11 @@ final class BuildTab {
 
 			$groups[] = array(
 				'id'     => $id,
+				// The empty row is the way to add a slot, so it says so, and stays last with no Move buttons (the walkthrough
+				// of M15, finding 15; D-774).
 				/* translators: %s: a slot's label, such as Trucks. */
-				'legend' => $new ? __( 'New slot', 'creative-skateboard-builder' ) : sprintf( __( 'Slot: %s', 'creative-skateboard-builder' ), '' === $label ? $key : $label ),
-				'moves'  => true,
+				'legend' => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : sprintf( __( 'Slot: %s', 'creative-skateboard-builder' ), '' === $label ? $key : $label ),
+				'moves'  => ! $new,
 				'fold'   => __( 'Settings', 'creative-skateboard-builder' ),
 				'open'   => self::wrong( array( ...$fields, ...$more ) ),
 				'fields' => $fields,
@@ -1099,7 +1106,7 @@ final class BuildTab {
 			array() === $drawn['order']
 				? __( 'None yet', 'creative-skateboard-builder' )
 				/* translators: %s: the slots the picture draws, bottom first, such as "Grip tape, Deck and Trucks". */
-				: sprintf( __( 'From the bottom: %s', 'creative-skateboard-builder' ), Words::joined( array_values( array_intersect_key( $drawn['labels'], array_flip( $drawn['order'] ) ) ) ) )
+				: sprintf( __( 'From the bottom: %s', 'creative-skateboard-builder' ), Words::joined( array_map( static fn( string $slot ): string => $drawn['labels'][ $slot ], $drawn['order'] ) ) )
 		);
 
 		// Layout, where shoppers find it, and what the builder shows.
@@ -1118,8 +1125,8 @@ final class BuildTab {
 			->control( 'radio' )
 			->choices(
 				array(
-					'large'    => __( 'Large, 60 % of the width', 'creative-skateboard-builder' ),
-					'balanced' => __( 'Balanced, 50 % of the width', 'creative-skateboard-builder' ),
+					'large'    => __( 'Large, 60% of the width', 'creative-skateboard-builder' ),
+					'balanced' => __( 'Balanced, 50% of the width', 'creative-skateboard-builder' ),
 				)
 			)
 			->value( $chosen( 'board_size', KitLayout::SIZES ) )
@@ -1318,7 +1325,7 @@ final class BuildTab {
 					->closed( 'wheels_said' ),
 			)
 		);
-		return $form->failed( $this->refusals( $form ) );
+		return $form->failed( $this->refusals( $form ) )->listedByHost();
 	}
 
 	/**
@@ -1659,8 +1666,8 @@ final class BuildTab {
 				$chosen( 'board_size', KitLayout::SIZES ),
 				array(
 					'options' => array(
-						'large'    => __( 'Large, 60 % of the width', 'creative-skateboard-builder' ),
-						'balanced' => __( 'Balanced, 50 % of the width', 'creative-skateboard-builder' ),
+						'large'    => __( 'Large, 60% of the width', 'creative-skateboard-builder' ),
+						'balanced' => __( 'Balanced, 50% of the width', 'creative-skateboard-builder' ),
 					),
 				)
 			),
@@ -2467,6 +2474,23 @@ final class BuildTab {
 		$paths = array_column( array_filter( $problems, static fn( array $problem ): bool => KitEditor::SETTINGS === $problem['document'] ), 'path' );
 		$homes = array_unique( array_map( static fn( string $path ): string => self::home( self::id( KitEditor::SETTINGS, $path ) ), $paths ) );
 		return self::IDS . '-' . ( 1 === count( $homes ) ? $homes[ array_key_first( $homes ) ] : KitEditor::LAYOUT );
+	}
+
+	/**
+	 * Where a section's notice leads: its first refused field, which the tab shows as typed (the walkthrough of M15,
+	 * finding 7; D-772), or the section where none is named. The section itself is the server's, behind the admin kit,
+	 * and a link to it led nowhere.
+	 *
+	 * @param string                                                                                   $document The document's name.
+	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
+	 */
+	private static function first( string $document, array $problems ): string {
+		foreach ( $problems as $problem ) {
+			if ( $document === $problem['document'] ) {
+				return self::id( $document, $problem['path'] );
+			}
+		}
+		return self::section( $document, $problems );
 	}
 
 	/**

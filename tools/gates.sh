@@ -7,7 +7,8 @@
 #   5. An outbound request anywhere but Updates\HttpManifestSource (and the package download in Updates\Updater).
 #   6. WordPress or WooCommerce in src/Domain.
 #   7. Anything from WooCommerce's Internal namespace.
-#   8. An em dash, an exclamation mark or a word from tools/copy-words.txt in the POT file (docs/STANDARDS.md: Copy).
+#   8. An em dash, an exclamation mark, a space before a per cent sign or a word from tools/copy-words.txt in the POT file
+#      (docs/STANDARDS.md: Copy).
 #   9. A job of release.yml that holds a secret and runs anything but gh and a few shell built-ins (D-043, D-048).
 #  10. release.yml running the release dry run without installing Composer's and npm's packages first (D-048).
 #  11. A string literal with words in it in src/Domain: the domain answers in codes (D-062).
@@ -142,7 +143,7 @@ if [ -n "$hits" ]; then
 	echo "Gate 7: WooCommerce's Internal namespace:"; echo "$hits"; status=1
 fi
 
-# 8. The copy gate on the POT: no em dash, no banned word ($tools/copy-words.txt), no exclamation mark in a string.
+# 8. The copy gate on the POT: no em dash, no banned word ($tools/copy-words.txt), no exclamation mark, no "60 %" in a string.
 pot=languages/creative-skateboard-builder.pot
 if [ -f "$pot" ]; then
 	# Each string whole: a long one is wrapped over lines that each start with a quote.
@@ -152,6 +153,10 @@ if [ -f "$pot" ]; then
 	fi
 	if printf '%s\n' "$strings" | grep -nE '!' ; then
 		echo "Gate 8: an exclamation mark in the POT."; status=1
+	fi
+	# English writes a percentage against its number, "60%", where French puts a space before the sign (D-774).
+	if printf '%s\n' "$strings" | grep -nE '[0-9] %([^a-z0-9$]|$)' ; then
+		echo "Gate 8: a space between a number and its per cent sign in the POT."; status=1
 	fi
 	if [ -f "$tools/copy-words.txt" ]; then
 		while IFS= read -r word; do

@@ -424,7 +424,7 @@ final class PartSpecsPanel {
 			$card    = Card::of( 'group_' . $ids[0], $group['label'], $ids );
 			$cards[] = $group['open'] ? $card : $card->closed( '' );
 		}
-		return Form::of( $id, $fields, $cards )->failed( $errors )->leftToHost();
+		return Form::of( $id, $fields, $cards )->failed( $errors )->leftToHost()->listedByHost();
 	}
 
 	/**
@@ -674,6 +674,7 @@ final class PartSpecsPanel {
 			delete_transient( self::kept( $product->get_id() ) );
 		} else {
 			set_transient( self::kept( $product->get_id() ), $refused, self::KEPT );
+			PartlySaved::mark();
 		}
 	}
 
@@ -749,6 +750,7 @@ final class PartSpecsPanel {
 				$words = sprintf( __( 'Variation #%1$d: %2$s', 'creative-skateboard-builder' ), $product->get_id(), $words );
 			}
 			$field = $product->is_type( 'variation' ) ? 'cbuild_variation_' . $product->get_id() : self::field( self::FIELDS, 'layer' );
+			PartlySaved::mark();
 			WC_Admin_Meta_Boxes::add_error( sprintf( '<a href="#%s">%s</a>', esc_attr( $field ), esc_html( $words ) ) );
 		}
 	}

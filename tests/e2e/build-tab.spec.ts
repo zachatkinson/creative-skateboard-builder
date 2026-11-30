@@ -241,6 +241,42 @@ test.describe( 'The Build tab', () => {
 		);
 	} );
 
+	// The walkthrough of M15, finding 7 (D-772): a fee of "abc". The section's link led to the server's section behind
+	// the kit and left focus on the page; the refusal was listed again under the tab's own summary; and WordPress's
+	// "Product updated." said nothing of what was not saved.
+	test( "a refused fee is named once, its section's link leads to it, and the update is said to be partial", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Assembly' );
+		const fee = kit( page ).getByLabel( /^Fee/ );
+		const was = await fee.inputValue();
+		await type( page, fee, 'abc' );
+		await update( page );
+
+		await expect( page.locator( '#message.updated' ) ).toContainText(
+			'Product updated, apart from what the notice above says was not saved.'
+		);
+		const notices = page.locator( '#woocommerce_errors' );
+		await expect( notices.getByRole( 'link' ) ).toHaveText( [
+			"The kit's assembly settings were not saved. The Build tab shows them as you typed them, with what to put right.",
+			'Fee: type a number, such as 0.25.',
+		] );
+		await notices.getByRole( 'link' ).first().focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( fee ).toBeFocused();
+		await expect( fee ).toHaveValue( 'abc' );
+		await expect(
+			page.locator( `${ PANEL } .cbuild-form__summary` )
+		).toBeHidden();
+
+		await type( page, fee, was );
+		await update( page );
+		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
+	} );
+
 	test( "a slot's row moves by its buttons from the keyboard, and the kit keeps the order", async ( {
 		page,
 	} ) => {
@@ -271,11 +307,9 @@ test.describe( 'The Build tab', () => {
 		moved.splice( last - 1, 0, ...moved.splice( last, 1 ) );
 		expect( await slots( page ) ).toEqual( moved );
 		await expect( up ).toBeFocused();
-		// A screen reader hears where it went.
+		// A screen reader hears where it went, of the slots the kit has: the row that adds one is not counted (D-774).
 		await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
-			`${ before[ last ] } is now slot ${ last } of ${
-				before.length + 1
-			}.`
+			`${ before[ last ] } is now slot ${ last } of ${ before.length }.`
 		);
 		// The deck's row has nowhere to go up to.
 		await expect(
@@ -296,7 +330,10 @@ test.describe( 'The Build tab', () => {
 		await again.focus();
 		await page.keyboard.press( 'Space' );
 		expect( await slots( page ) ).toEqual( before );
-		await expect( again ).toBeFocused();
+		// Last again, with nowhere to go down to: the row that adds a slot is not one it can pass (D-774), so focus goes
+		// to its other button.
+		await expect( again ).toBeDisabled();
+		await expect( up ).toBeFocused();
 		await update( page );
 		await tab( page );
 		expect( await slots( page ) ).toEqual( before );

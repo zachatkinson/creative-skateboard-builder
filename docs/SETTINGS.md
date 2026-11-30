@@ -79,13 +79,13 @@ Five more keys of `cbuild_settings`, on the same screen and saved with the rest:
 
 ### The screen
 
-From 1.5.0 the tab is drawn on the admin kit (D-608): four cards, **Where specs come from** and **Builds** open, **New kits** and **Advanced: visitor requests** shut with the fee and the rate as their summaries. The mapping is a table: **Add a mapping** opens a modal, where Unit shows only for a spec that is a length and the same attribute for the same spec is refused. **Which source wins** is the three sources, each moved up or down. With no script, the form below is the page, as before.
+From 1.5.0 the tab is drawn on the admin kit (D-608): four cards, **Where specs come from** and **Builds** open, **New kits** and **Advanced: visitor requests** shut, each saying what it holds, such as "Chosen at the start, $15.00 fee" and "120 requests a minute from one address" (D-773). The mapping is a table: **Add a mapping** opens a modal, where Unit shows only for a spec that is a length and the same attribute for the same spec is refused. **Which source wins** is the three sources, each moved up or down. With no script, the form below is the page, as before.
 
-Three groups follow Part specs:
+Three groups follow **Where specs come from**, named and ordered as the cards are, with a script or without (D-773):
 
 - **Builds.** The build discount (%), and the list that says where a fixed product discount coupon applies.
-- **Visitors.** Requests a minute from one address, and the trusted proxy header.
 - **New kits.** Whether assembly is chosen when a build starts, the fee, the lead time and the returns notice. To start a kit from another instead, use WooCommerce's **Copy to a new draft** on the kit's product page: the copy is a draft with every one of the original's slots, rules, ready builds, assembly, layout and Build tab settings. Its Builder page is the original's, which holds the original's block, so the copy's builder is on its own page until its Build tab chooses one (D-606).
+- **Advanced: visitor requests.** Requests a minute from one address, and the trusted proxy header.
 
 The discount and the fee are typed with the shop's decimal separator or a point, and shown with the shop's. A discount or a fee left empty is none. What the screen refuses:
 
@@ -117,7 +117,7 @@ A kit's Build tab gains a **Layout** section, kept in the kit's `_cbuild_layout`
 | Setting | Key | Choices | Default | What it does |
 | --- | --- | --- | --- | --- |
 | Stage side on a desktop | `stage_side` | `left`, `right` | `left` | The side of the screen the board takes from 64rem wide. A phone always shows the board above the step. |
-| Board size on a desktop | `board_size` | `large` (60 % of the width), `balanced` (50 %) | `large` | How much of the width the board takes there. |
+| Board size on a desktop | `board_size` | `large` (60% of the width), `balanced` (50%) | `large` | How much of the width the board takes there. |
 | Search in the steps | `search` | `creative_search` (Creative Search where it is active, the builder's own otherwise), `own` (the builder's own always) | `creative_search` | Whether a step's search asks Creative Search to rank and correct it (D-248). |
 
 ## Milestone 11 (1.1.0)
@@ -194,7 +194,7 @@ From 1.5.0 the Build tab's **Assembly** section starts with who decides whether 
 
 ### A slot's question (1.5.0)
 
-From 1.5.0 each row of the Build tab's **Slots** has a **Question** beside its Label and Help text (the options audit's C1, D-652): the heading of the slot's step in the builder. It is kept in `_cbuild_settings` as `slot_questions`, by the slot's key, not in `_cbuild_slots`, so a rollback to 1.4.0 still reads the kit's slots (D-354). A kit saved before 1.5.0 has none, and every step asks in the builder's words. It is saved with the slots, by who may manage the shop, through WooCommerce's product save and its nonce.
+From 1.5.0 each row of the Build tab's **Slots** has a **Question** beside its Label and Help text (the options audit's C1, D-652): the heading of the slot's step in the builder, 80 characters at most, as its note says (D-774). It is kept in `_cbuild_settings` as `slot_questions`, by the slot's key, not in `_cbuild_slots`, so a rollback to 1.4.0 still reads the kit's slots (D-354). A kit saved before 1.5.0 has none, and every step asks in the builder's words. It is saved with the slots, by who may manage the shop, through WooCommerce's product save and its nonce.
 
 | Setting | Key | Values | Default | What it does |
 | --- | --- | --- | --- | --- |
@@ -230,13 +230,13 @@ On a product's Part specs tab, and on each variation's Part specs fields, in a g
 
 No setting is added or moved: each is kept where the sections above say. From 1.5.0 a kit's Build tab is drawn on the admin kit, and only on a kit's product screen (D-609):
 
-- **A card a section.** **Slots** is open; **Rules**, **Presets**, **Assembly**, **Picture**, **Layout**, **Width guide** and **Wheel guide** are shut, each with what it holds in its header, such as "6 of 6 rules checked", "3D view off" or "The builder's rows". A card that holds a field the save refused opens, and the notice's link leads to the field.
+- **A card a section.** **Slots** is open; **Rules**, **Presets**, **Assembly**, **Picture**, **Layout**, **Width guide** and **Wheel guide** are shut, each with what it holds in its header, such as "6 of 6 rules checked", "The 2D picture" or "The builder's rows". A card that holds a field the save refused opens, and the notice's link leads to the field.
 - **Slots and Presets** are shown in their cards as the tab draws them, with WooCommerce's own searches for what may fill a slot and a preset's parts, and the Move up and Move down buttons.
 - **A slot a preset names** can't be removed: in place of its Remove box, the slot says which preset names it, with a script or without.
 - **Rules** are named by what they check: Truck fits the deck's width, Mounting holes match, Wheels clear the trucks, Bolts are long enough, Bearings fit the wheels and Grip tape covers the deck. A rule's settings show while it is on. Quantities, always checked, and the wheelbase and deck length, which no rule checks, are a sentence under the card's heading.
 - **The picture's layers** are one list, from the bottom, each moved up or down from its row's menu, so no slot takes two places.
 - **The width guide's own rows** are a list shown while **Use the builder's rows** is off, started from the builder's rows.
-- **Trick buttons** and **The 3D view opens on** show the moment **3D view** is switched on.
+- **Trick buttons** and **The 3D view opens on** show the moment **Board view** is set to the 3D view or both, and go once it is set back to the 2D picture (D-690).
 
 Saved by the product's Update, as before, and the page warns before it is left with a change. With no script, the tab is the form the sections above describe, and Update saves it as it stands.
 

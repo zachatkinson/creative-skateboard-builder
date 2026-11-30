@@ -103,7 +103,7 @@ final class SettingsPage extends WC_Settings_Page {
 		unset( $section_id );
 		return array(
 			array(
-				'title' => __( 'Part specs', 'creative-skateboard-builder' ),
+				'title' => __( 'Where specs come from', 'creative-skateboard-builder' ),
 				'type'  => 'title',
 				'desc'  => __( 'Where the builder reads each part\'s specs. Saving a change here reads every part again, in the background.', 'creative-skateboard-builder' ),
 				'id'    => 'cbuild_specs_settings',
@@ -136,21 +136,6 @@ final class SettingsPage extends WC_Settings_Page {
 				'id'   => 'cbuild_pricing_settings',
 			),
 			array(
-				'title' => __( 'Visitors', 'creative-skateboard-builder' ),
-				'type'  => 'title',
-				'desc'  => __( 'The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in.', 'creative-skateboard-builder' ),
-				'id'    => 'cbuild_requests_settings',
-			),
-			array(
-				'type'  => 'cbuild_terms',
-				'id'    => 'cbuild_terms_requests',
-				'group' => 'requests',
-			),
-			array(
-				'type' => 'sectionend',
-				'id'   => 'cbuild_requests_settings',
-			),
-			array(
 				'title' => __( 'New kits', 'creative-skateboard-builder' ),
 				'type'  => 'title',
 				'desc'  => __( 'What the assembly settings of a new kit start from. A kit that is already set up keeps its own.', 'creative-skateboard-builder' ),
@@ -164,6 +149,21 @@ final class SettingsPage extends WC_Settings_Page {
 			array(
 				'type' => 'sectionend',
 				'id'   => 'cbuild_kits_settings',
+			),
+			array(
+				'title' => __( 'Advanced: visitor requests', 'creative-skateboard-builder' ),
+				'type'  => 'title',
+				'desc'  => __( 'The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in.', 'creative-skateboard-builder' ),
+				'id'    => 'cbuild_requests_settings',
+			),
+			array(
+				'type'  => 'cbuild_terms',
+				'id'    => 'cbuild_terms_requests',
+				'group' => 'requests',
+			),
+			array(
+				'type' => 'sectionend',
+				'id'   => 'cbuild_requests_settings',
 			),
 		);
 	}
@@ -291,6 +291,9 @@ final class SettingsPage extends WC_Settings_Page {
 				->rules( required: true, min: 10, max: 6000 ),
 			$term( 'header', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Only behind a proxy that names the visitor\'s address, such as X-Forwarded-For. A visitor who can send it can get past the limit.', 'creative-skateboard-builder' ) )
 				->rules( maxLength: 64 ),
+			// What a shut card says it holds, in words with their units (the walkthrough of M15, finding 10).
+			Field::says( 'kits_said', __( 'New kits', 'creative-skateboard-builder' ), self::kits( $rows ) ),
+			Field::says( 'requests_said', __( 'Advanced: visitor requests', 'creative-skateboard-builder' ), self::requests( Cast::str( $rows['rate']['value'] ) ) ),
 		);
 
 		return Form::of(
@@ -299,10 +302,42 @@ final class SettingsPage extends WC_Settings_Page {
 			array(
 				Card::of( 'specs', __( 'Where specs come from', 'creative-skateboard-builder' ), array( 'mapping', 'order' ) ),
 				Card::of( 'builds', __( 'Builds', 'creative-skateboard-builder' ), array( 'discount', 'coupons', 'recommended' ) ),
-				Card::of( 'kits', __( 'New kits', 'creative-skateboard-builder' ), array( 'default_on', 'fee', 'lead_time', 'returns_notice' ) )->closed( 'fee' ),
-				Card::of( 'requests', __( 'Advanced: visitor requests', 'creative-skateboard-builder' ), array( 'rate', 'header' ) )->closed( 'rate' ),
+				Card::of( 'kits', __( 'New kits', 'creative-skateboard-builder' ), array( 'default_on', 'fee', 'lead_time', 'returns_notice' ) )->closed( 'kits_said' ),
+				Card::of( 'requests', __( 'Advanced: visitor requests', 'creative-skateboard-builder' ), array( 'rate', 'header' ) )->closed( 'requests_said' ),
 			)
 		)->failed( $this->errors() )->leftToHost();
+	}
+
+	/**
+	 * What New kits holds, as its shut card says it: the fee, and whether assembly is chosen at the start.
+	 *
+	 * @param array<string, array<string, mixed>> $rows The terms' rows, as shown.
+	 */
+	private static function kits( array $rows ): string {
+		$fee   = Cast::str( $rows['fee']['value'] );
+		$plain = str_replace( wc_get_price_decimal_separator(), '.', $fee );
+		$price = is_numeric( $plain ) ? html_entity_decode( wp_strip_all_tags( wc_price( (float) $plain ) ), ENT_QUOTES, 'UTF-8' ) : $fee;
+		return '1' === Cast::str( $rows['default_on']['value'] )
+			/* translators: %s: the assembly fee, such as $15.00. */
+			? sprintf( __( 'Chosen at the start, %s fee', 'creative-skateboard-builder' ), $price )
+			/* translators: %s: the assembly fee, such as $15.00. */
+			: sprintf( __( '%s fee', 'creative-skateboard-builder' ), $price );
+	}
+
+	/**
+	 * What Advanced: visitor requests holds, as its shut card says it: the limit, with its unit.
+	 *
+	 * @param string $rate The limit, as shown.
+	 */
+	private static function requests( string $rate ): string {
+		if ( 1 !== preg_match( '/\A\d{1,9}\z/', $rate ) ) {
+			return $rate;
+		}
+		return sprintf(
+			/* translators: %s: how many requests one address may make in a minute, such as 120. */
+			_n( '%s request a minute from one address', '%s requests a minute from one address', (int) $rate, 'creative-skateboard-builder' ),
+			number_format_i18n( (int) $rate )
+		);
 	}
 
 	/**

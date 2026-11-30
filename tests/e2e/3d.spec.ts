@@ -599,6 +599,29 @@ test.describe( '3D view (milestone 14)', () => {
 		expect( r! ).toBeGreaterThan( b! );
 	} );
 
+	// The walkthrough of M15, finding 17: a mouse press that leaves focus where it was, as Safari's does on a button,
+	// and once Chromium's, left focus on the page's body as the view opened below. Focus stays on View in 3D, opened
+	// and closed (D-774).
+	test( 'keeps focus on View in 3D after a press that gave it none, opened and closed', async ( {
+		page,
+	} ) => {
+		await page.goto( build( fixture().three.page ) );
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here; the fallback tests cover it.'
+		);
+		const button = page.getByRole( 'button', { name: 'View in 3D' } );
+		await expect( button ).toBeVisible();
+		await button.dispatchEvent( 'click' );
+		await expect( button ).toHaveAttribute( 'aria-pressed', 'true' );
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		await expect( button ).toBeFocused();
+		await button.blur();
+		await button.dispatchEvent( 'click' );
+		await expect( button ).toHaveAttribute( 'aria-pressed', 'false' );
+		await expect( button ).toBeFocused();
+	} );
+
 	test( 'closing gives back every geometry and texture', async ( {
 		page,
 	} ) => {

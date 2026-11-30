@@ -134,6 +134,29 @@ describe( 'View in 3D', () => {
 		expect( drawn.show ).toHaveBeenCalledWith( state.view.scene, false );
 	} );
 
+	// The walkthrough of M15, finding 17 (D-774): a mouse press that gives the button no focus, as Safari's, leaves
+	// focus on it once the view opens, and once it closes.
+	it( 'keeps focus on View in 3D, opened and closed', async () => {
+		page();
+		const button =
+			document.querySelector< HTMLElement >( '.cbuild-3d__open' )!;
+		setElement( button );
+		await actions.three();
+		expect( state.three.open ).toBe( true );
+		expect( button.ownerDocument.activeElement ).toBe( button );
+		button.blur();
+		await actions.three();
+		expect( state.three.open ).toBe( false );
+		expect( button.ownerDocument.activeElement ).toBe( button );
+	} );
+
+	it( 'opens the view when no element is pressed, as a call from the store itself', async () => {
+		page();
+		setElement( null );
+		await actions.three();
+		expect( state.three.open ).toBe( true );
+	} );
+
 	// The options audit's T2 (D-660): the place the kit's view opens on, as the server sends it; the build's where the
 	// view says none.
 	it( 'opens the view on the place the kit names, and on the build where it names none', async () => {
