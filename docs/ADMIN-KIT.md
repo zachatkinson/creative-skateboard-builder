@@ -2,6 +2,19 @@
 
 M15's screens are built on one kit: a server form, described once in PHP, that DataForm 22 stands in front of in the browser. This page is how a screen uses it. The reasons are in D-553 (the pin) and D-571 (the mount), and the research in `docs/research/admin-handbooks-2026.md`.
 
+## Contents
+
+- [The contract](#the-contract)
+- [A screen, in PHP](#a-screen-in-php)
+- [A screen, in the browser](#a-screen-in-the-browser)
+- [A list, in the browser](#a-list-in-the-browser)
+- [A table of records](#a-table-of-records)
+- [A table's saved view](#a-tables-saved-view)
+- [What DataForm does that a screen should know](#what-dataform-does-that-a-screen-should-know)
+- [Budgets and checks](#budgets-and-checks)
+
+<!-- Each section added to this page gets its line above, as "Tests to copy" will. -->
+
 ## The contract
 
 1. **The server's form is the page.** A screen prints its controls, nonce and Save button as it would with no script. With no script, that is what the shop owner uses, and it must work alone.

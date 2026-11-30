@@ -15,6 +15,8 @@ Everything a shop owner can set, with its default and its range. A setting is ad
 - [Milestone 12 (1.2.0)](#milestone-12-120)
   - [Width guide (#114)](#width-guide-114)
   - [Not offered in the builder (#116)](#not-offered-in-the-builder-116)
+- [The Build tab on the admin kit (1.5.0)](#the-build-tab-on-the-admin-kit-150)
+  - [The Part specs panel on the admin kit (1.5.0)](#the-part-specs-panel-on-the-admin-kit-150)
 - [The Recommended order (1.5.0)](#the-recommended-order-150)
 - [Options beside the settings](#options-beside-the-settings)
 
@@ -206,7 +208,7 @@ On a product's Part specs tab, and on each variation's Part specs fields, kept a
 
 | Setting | Key | Choices | Default | What it does |
 | --- | --- | --- | --- | --- |
-| Not offered in the builder | `_cbuild_not_offered` (product meta) | ticked (`yes`), not ticked (no meta) | not ticked | Keeps the part out of every kit, exactly as `cbuild_part_available` returning `false` does, and the filter still answers last. On a variable product it keeps out every variation; on a variation, that variation alone. The part stays in the shop. The Catalogue check lists it under "Parts kept out of the builder", not as a fix. Saved by who may edit products, through WooCommerce's product save and its nonce. |
+| Not offered in the builder | `_cbuild_not_offered` (product meta) | ticked (`yes`), not ticked (no meta) | not ticked | Keeps the part out of every kit, exactly as `cbuild_part_available` returning `false` does, and the filter still answers last. On a variable product it keeps out every variation; on a variation, that variation alone. The part stays in the shop. The Catalogue check lists it under "Parts kept out of the builder", not as a fix. Saved by who may edit products, through WooCommerce's product save and its nonce. From 1.5.0 the Catalogue check's **Offer in the builder again** clears it too, on the parts picked there, or on a variation's product where the box is there (D-633): it needs `manage_woocommerce` for the screen, `edit_post` on each part, a variation by its product, and the check's nonce (`cbuild_check`); a part the user may not edit is passed over. The check then runs again, and says how many parts were offered. |
 
 **Sold-out parts.** The builder shows a part that is out of stock in its slot, after those in stock, whatever WooCommerce's **Hide out of stock items from the catalog** says (`woocommerce_hide_out_of_stock_items`), so a shopper can still reach a notify-me button for it (D-607). To hide sold-out parts from the builder, tick Not offered in the builder on each, or answer `cbuild_part_available` with `false` while a part is out of stock.
 
