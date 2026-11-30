@@ -133,6 +133,7 @@ In the browser, `mountTables()` (`table-view.ts`) mounts each. Every row is on t
 - **A number field emptied gives undefined.** The kit writes it as an empty value, so a rank or a limit can be taken off.
 - **A control the server drew turned off is turned on once the kit writes into it.** A screen may draw a control disabled so it sends nothing until it is used, as Part specs' closed groups are (issue #23); one the kit changes is sent, and no other is.
 - **Number fields clamp to their limits.** A field that says 30 at most posts 30 when 99 is typed. A rule only the server knows, such as one field against another, still comes back as a refusal.
+- **WooCommerce's options panels float labels.** From 500 pixels up, `.woocommerce_options_panel` floats a label 150 pixels to the left of its field. The kit's stylesheet puts DataForm's layout back inside any options panel, leaving a part the server drew to its screen (D-770); a kit elsewhere in WooCommerce's screens needs a reset of its own, as Part specs' variations have (D-621). `tests/e2e/admin-layout.spec.ts` holds every screen's labels inside their cards on a desktop.
 - **Validity nests under cards.** `validityOf()` handles it. A screen passes errors by field id.
 - **A message shows once a field is left.** The kit shows the server's refusals as the page loads (`reveal()`); the summary names them too, and takes focus.
 - **A required field's label gains "(Required)",** translated. The summary's links find a control by its label, the same words first, then the label and more after a space.
