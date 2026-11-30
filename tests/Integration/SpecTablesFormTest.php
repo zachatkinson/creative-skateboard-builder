@@ -196,10 +196,11 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( '', $byId[ $thunder ]['read_on'], 'a chart no size of which was read says no day' );
 		self::assertStringNotContainsString( '</script><b>', $page, "a maker's name cannot end the description early" );
 		self::assertSame(
-			array( 'maker', 'sizes', 'parts', 'readOn', 'edit', 'delete', 'gone', 'confirm', 'keep', 'empty', 'add' ),
+			array( 'maker', 'sizes', 'parts', 'readOn', 'edit', 'actions', 'delete', 'gone', 'confirm', 'keep', 'empty', 'add' ),
 			array_keys( $list['words'] )
 		);
 		self::assertSame( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $list['words']['empty'] );
+		self::assertSame( 'Actions for %s', $list['words']['actions'], "each row's menu, named by its chart (D-801)" );
 
 		// With no script the server's table is the list, with the same columns and a way to delete each chart.
 		self::assertStringContainsString( '<th scope="col">Parts using it</th>', $page );

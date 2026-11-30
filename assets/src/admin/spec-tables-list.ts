@@ -11,7 +11,7 @@ import { Button } from '@wordpress/components';
 import { DataViews, type View } from '@wordpress/dataviews';
 import { createElement, createRoot, useState } from '@wordpress/element';
 import { reach } from './form/reach';
-import { keptView, shownView } from './form/table';
+import { keepMenusNamed, keptView, shownView } from './form/table';
 import { useNarrow } from './form/table-view';
 
 /** A chart, as the server describes it. */
@@ -42,6 +42,8 @@ export type Charts = {
 		parts: string;
 		readOn: string;
 		edit: string;
+		/** From D-801: the words that name each row's menu, with `%s` for the chart's maker. */
+		actions: string;
 		delete: string;
 		gone: string;
 		confirm: string;
@@ -240,9 +242,12 @@ export function mountCharts( list: HTMLElement ): () => void {
 	app.className = 'cbuild-charts__app';
 	list.insertBefore( app, server );
 	server.hidden = true;
+	// Each row's menu named by its chart, "Actions for Independent" (D-801).
+	const unname = keepMenusNamed( app, words.actions );
 	const root = createRoot( app );
 	root.render( createElement( List ) );
 	return () => {
+		unname();
 		root.unmount();
 		app.remove();
 		server.hidden = false;

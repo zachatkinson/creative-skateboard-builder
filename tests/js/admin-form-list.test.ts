@@ -16,6 +16,7 @@ import { listEdit } from '../../assets/src/admin/form/list';
 import { mount, type Element } from './support/editor';
 
 const words: KitWords = {
+	actions: 'Actions for %s',
 	edit: 'Edit',
 	remove: 'Remove',
 	moveUp: 'Move up',

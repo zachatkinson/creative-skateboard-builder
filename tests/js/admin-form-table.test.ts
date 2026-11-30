@@ -12,7 +12,9 @@ import {
 	isNarrow,
 	keptView,
 	mountTable,
+	keepMenusNamed,
 	nameButtons,
+	nameMenus,
 	NARROW,
 	send,
 	shownAs,
@@ -565,5 +567,77 @@ describe( "each row's button that opens it", () => {
 				...named.querySelectorAll( 'button' ),
 			].map( ( button ) => button.getAttribute( 'aria-label' ) )
 		).toEqual( [ null, null, null, null, null, null ] );
+	} );
+} );
+
+// M15's audit (D-801): DataViews names every row's menu "Actions"; each is named by its row's first cell.
+describe( "each row's menu", () => {
+	const menu =
+		'<button class="dataviews-all-actions-button" aria-label="Actions"></button>';
+	function rowsOf( html: string ): HTMLElement {
+		const box = document.createElement( 'div' );
+		box.innerHTML = `<table><thead><tr><th>Size</th><th>${ menu }</th></tr></thead><tbody>${ html }</tbody></table>`;
+		return box;
+	}
+	const names = ( box: ParentNode ) =>
+		Array.from(
+			box.querySelectorAll( '.dataviews-all-actions-button' )
+		).map( ( button ) => button.getAttribute( 'aria-label' ) );
+
+	it( "is named by the row's first cell, past the box that picks it", () => {
+		const box = rowsOf(
+			`<tr><td class="dataviews-view-table__checkbox-column"><input type="checkbox"> Pick</td><td> 8 </td><td>Wide</td><td class="dataviews-view-table__actions-column">${ menu }</td></tr>` +
+				`<tr><td><a href="/b">Independent</a></td><td class="dataviews-view-table__actions-column">${ menu }</td></tr>`
+		);
+		nameMenus( box, 'Actions for %s' );
+		expect( names( box ) ).toEqual( [
+			'Actions',
+			'Actions for 8',
+			'Actions for Independent',
+		] );
+	} );
+
+	it( "keeps DataViews' name in a row whose first cell is empty, or whose only cell holds the menu", () => {
+		const box = rowsOf(
+			`<tr><td> </td><td>${ menu }</td></tr>` +
+				`<tr><td class="dataviews-view-table__actions-column">${ menu }</td></tr>` +
+				'<tr><td>8</td><td>No menu</td></tr>'
+		);
+		nameMenus( box, 'Actions for %s' );
+		expect( names( box ) ).toEqual( [ 'Actions', 'Actions', 'Actions' ] );
+	} );
+
+	it( 'stays named as rows are drawn and their words change, until it is stopped', async () => {
+		const box = rowsOf( `<tr><td>8</td><td>${ menu }</td></tr>` );
+		document.body.append( box );
+		const stop = keepMenusNamed( box, 'Actions for %s' );
+		expect( names( box ) ).toEqual( [ 'Actions', 'Actions for 8' ] );
+		box.querySelector( 'tbody' )!.insertAdjacentHTML(
+			'beforeend',
+			`<tr><td>10</td><td>${ menu }</td></tr>`
+		);
+		await Promise.resolve();
+		expect( names( box ) ).toEqual( [
+			'Actions',
+			'Actions for 8',
+			'Actions for 10',
+		] );
+		box.querySelector( 'tbody td' )!.firstChild!.nodeValue = '9';
+		await Promise.resolve();
+		expect( names( box )[ 1 ] ).toBe( 'Actions for 9' );
+		stop();
+		box.querySelector( 'tbody td' )!.firstChild!.nodeValue = '7';
+		box.querySelector( 'tbody' )!.insertAdjacentHTML(
+			'beforeend',
+			`<tr><td>12</td><td>${ menu }</td></tr>`
+		);
+		await Promise.resolve();
+		expect( names( box ) ).toEqual( [
+			'Actions',
+			'Actions for 9',
+			'Actions for 10',
+			'Actions',
+		] );
+		box.remove();
 	} );
 } );

@@ -112,6 +112,7 @@ const words = {
 	parts: 'Parts using it',
 	readOn: 'Read on',
 	edit: 'Edit',
+	actions: 'Actions for %s',
 	delete: 'Delete',
 	gone: 'It cannot be brought back.',
 	confirm: 'Delete the chart',
@@ -196,6 +197,27 @@ describe( "the list's table", () => {
 		expect( shown.root.unmounted ).toBe( true );
 		expect( shown.kit.querySelector( '.cbuild-charts__app' ) ).toBeNull();
 		expect( server.hidden ).toBe( false );
+	} );
+
+	// M15's audit (D-801): each row's menu is named by its chart, as DataViews draws the rows, until the page is given back.
+	it( "names each row's menu by its chart until it gives the page back", async () => {
+		const shown = mounted( [ chart ] );
+		const app = shown.kit.querySelector< HTMLElement >(
+			'.cbuild-charts__app'
+		)!;
+		const row = ( name: string ) =>
+			`<table><tbody><tr><td>${ name }</td><td><button class="dataviews-all-actions-button" aria-label="Actions"></button></td></tr></tbody></table>`;
+		app.innerHTML = row( 'Independent' );
+		await Promise.resolve();
+		expect(
+			app.querySelector( 'button' )?.getAttribute( 'aria-label' )
+		).toBe( 'Actions for Independent' );
+		shown.giveBack();
+		app.innerHTML = row( 'Thunder' );
+		await Promise.resolve();
+		expect(
+			app.querySelector( 'button' )?.getAttribute( 'aria-label' )
+		).toBe( 'Actions' );
 	} );
 
 	it( 'refuses a list with no table or delete form of its own', () => {

@@ -1,8 +1,9 @@
-import { test, expect, Page, inLocale, core } from './support/test';
+import { test, expect, Page, inLocale } from './support/test';
+import { core } from './support/admin-kit/core-words';
 import { axe } from './support/axe';
 import { wp } from './support/cli';
 import { login } from './support/login';
-import { forgetView } from './support/views';
+import { forgetView } from './support/admin-kit/views';
 
 /**
  * The Part specs panel (milestone 3): a tab on a product and a group of fields in each variation. Filled in by

@@ -1,8 +1,9 @@
-import { test, expect, Page, core } from './support/test';
+import { test, expect, Page } from './support/test';
+import { core } from './support/admin-kit/core-words';
 import { axe } from './support/axe';
 import { wp } from './support/cli';
 import { login } from './support/login';
-import { forgetView } from './support/views';
+import { forgetView } from './support/admin-kit/views';
 
 /**
  * WooCommerce > Builder, Catalogue check (milestone 3): the check runs when asked, lists a part that names a chart
@@ -187,7 +188,7 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 					)
 				).toBeVisible();
 				// At a phone's width DataViews keeps the action in its Actions menu; wider, it is a button of its own.
-				// The bulk bar's menu, by its words: each row's own menu is named Actions too.
+				// The bulk bar's menu, by its words: each row's own menu is "Actions for" its part (D-801), and has no words.
 				const actions = await core( page, 'Actions' );
 				const menu = found
 					.getByRole( 'button', {

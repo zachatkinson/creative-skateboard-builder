@@ -593,4 +593,33 @@ describe( "each row's button", () => {
 			where.querySelector( 'button' )?.getAttribute( 'aria-label' )
 		).toBeNull();
 	} );
+
+	// M15's audit (D-801): each row's menu, named by the row's first cell where the server gives the words.
+	const menu = ( words: string ) =>
+		`<table><tbody><tr><td>${ words }</td><td><button class="dataviews-all-actions-button" aria-label="Actions"></button></td></tr></tbody></table>`;
+
+	it( 'menu is named by its row where the server gives the words, until the table is given back', async () => {
+		const { where, undraw } = drawn( { ...table, menu: 'Actions for %s' } );
+		where.innerHTML = menu( 'Katie (DK-1)' );
+		await Promise.resolve();
+		expect(
+			where.querySelector( 'button' )?.getAttribute( 'aria-label' )
+		).toBe( 'Actions for Katie (DK-1)' );
+		undraw();
+		where.innerHTML = menu( 'Indy' );
+		await Promise.resolve();
+		expect(
+			where.querySelector( 'button' )?.getAttribute( 'aria-label' )
+		).toBe( 'Actions' );
+	} );
+
+	it( "menu keeps DataViews' name where the server gives no words", async () => {
+		const { where, undraw } = drawn( table );
+		where.innerHTML = menu( 'Katie (DK-1)' );
+		await Promise.resolve();
+		expect(
+			where.querySelector( 'button' )?.getAttribute( 'aria-label' )
+		).toBe( 'Actions' );
+		undraw();
+	} );
 } );

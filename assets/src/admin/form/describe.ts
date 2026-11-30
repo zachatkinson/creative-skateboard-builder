@@ -78,6 +78,8 @@ export type RangeDescription = {
 
 /** The kit's own words for a list, translated by src/Admin/Form/Mount.php. */
 export type KitWords = {
+	/** From D-801: the words that name each row's menu, with `%s` for the row's first cell. */
+	actions: string;
 	edit: string;
 	remove: string;
 	moveUp: string;

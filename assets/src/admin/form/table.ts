@@ -50,6 +50,8 @@ export type TableDescription = {
 	perPage: number;
 	search?: string;
 	opens?: { column: string; label: string; named?: string };
+	/** From D-801: the words that name each row's menu, with `%s` for the row's first cell. */
+	menu?: string;
 	/** From D-792: what a phone's width shows, as Table::narrow() describes it. */
 	narrow?: Narrow;
 	picked?: Picked;
@@ -212,6 +214,48 @@ export function nameButtons(
 			}
 		} );
 	} );
+}
+
+/**
+ * Names each row's menu of actions for a screen reader by the row's first cell, such as "Actions for Independent":
+ * DataViews names every row's menu "Actions", so a list of them read the same word over and over (M15's audit, D-801).
+ * The menu's icon and tooltip stay as DataViews draws them. A row whose first cell is empty keeps DataViews' name.
+ *
+ * @param box   What holds the table.
+ * @param named The words that name a menu, with `%s` for the row's first cell.
+ */
+export function nameMenus( box: ParentNode, named: string ): void {
+	box.querySelectorAll( 'tbody tr' ).forEach( ( row ) => {
+		const menu = row.querySelector( '.dataviews-all-actions-button' );
+		// The first cell of the row's own: not the box that picks it, nor the one that holds its actions.
+		const cell = row.querySelector(
+			'td:not(.dataviews-view-table__checkbox-column):not(.dataviews-view-table__actions-column)'
+		);
+		// Stryker disable next-line StringLiteral: an element's text is never null, only a document's.
+		const words = null === cell ? '' : ( cell.textContent ?? '' ).trim();
+		if ( null !== menu && '' !== words ) {
+			menu.setAttribute( 'aria-label', named.replace( '%s', words ) );
+		}
+	} );
+}
+
+/**
+ * Keeps each row's menu named by its row (nameMenus()) as DataViews draws its rows, and again as it draws them anew:
+ * after a move, an edit or a removal, and when a phone turns.
+ *
+ * @param box   What holds the table.
+ * @param named The words that name a menu, with `%s` for the row's first cell.
+ * @return What stops it.
+ */
+export function keepMenusNamed( box: HTMLElement, named: string ): () => void {
+	nameMenus( box, named );
+	const names = new MutationObserver( () => nameMenus( box, named ) );
+	names.observe( box, {
+		childList: true,
+		subtree: true,
+		characterData: true,
+	} );
+	return () => names.disconnect();
 }
 
 /**

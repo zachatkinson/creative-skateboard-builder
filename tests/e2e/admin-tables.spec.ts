@@ -1,4 +1,5 @@
-import { test, expect, Page, answered, core } from './support/test';
+import { test, expect, Page, answered } from './support/test';
+import { core } from './support/admin-kit/core-words';
 import { wp } from './support/cli';
 import { login } from './support/login';
 

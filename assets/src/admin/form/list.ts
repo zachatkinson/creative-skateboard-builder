@@ -15,6 +15,8 @@
  * - **A removal** speaks "Row removed." in a snackbar with Undo, which puts the row back where it was. It stays until it
  *   is closed or the list changes again, since a list waits for its Save: no timer takes the Undo away (WCAG 2.2.1).
  *   Focus goes to the Add button, which is always there.
+ * - **Each row's menu is named by its row,** "Actions for 8", where DataViews names every one "Actions": the mount
+ *   names them as DataViews draws the rows (mount.ts, D-801).
  * - **A fixed set** (D-608) is only moved: its menu holds Move up and Move down, and it has no Add.
  * - **A column shown by another** shows in the modal only while that column holds one of its values, and is emptied
  *   on Done once it does not. **Rows kept apart:** Done refuses a row whose kept-apart columns are another row's, and

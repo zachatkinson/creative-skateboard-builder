@@ -689,8 +689,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-796 · The builder's total before any part is picked stays the build's total, the assembly fee with it](#d-796--the-builders-total-before-any-part-is-picked-stays-the-builds-total-the-assembly-fee-with-it--2026-11-30)
 - [D-797 · A chart's deck range names its unit, and the spec table's form without a script speaks of rows](#d-797--a-charts-deck-range-names-its-unit-and-the-spec-tables-form-without-a-script-speaks-of-rows--2026-11-30)
 - [D-800 · A chart's Parts using it is counted through WP_Query, and a gate keeps repositories off core's tables](#d-800--a-charts-parts-using-it-is-counted-through-wp_query-and-a-gate-keeps-repositories-off-cores-tables--2026-11-30)
+- [D-801 · Each row's menu in the admin kit's lists and tables is named by the row](#d-801--each-rows-menu-in-the-admin-kits-lists-and-tables-is-named-by-the-row--2026-11-30)
 - [D-802 · A unit after a field is the shop's language's, from Labels::sign()](#d-802--a-unit-after-a-field-is-the-shops-languages-from-labelssign--2026-11-30)
 - [D-803 · One press of Offer in the builder again offers 100 parts at most, and says how many were left](#d-803--one-press-of-offer-in-the-builder-again-offers-100-parts-at-most-and-says-how-many-were-left--2026-11-30)
+- [D-804 · The admin kit's test helpers are kept in folders of their own, for a sibling to copy](#d-804--the-admin-kits-test-helpers-are-kept-in-folders-of-their-own-for-a-sibling-to-copy--2026-11-30)
 - [D-830 · The markup rule covers the shopper's pages, and the admin's React is drawn from one PHP field description over the server's form](#d-830--the-markup-rule-covers-the-shoppers-pages-and-the-admins-react-is-drawn-from-one-php-field-description-over-the-servers-form--2026-11-30)
 - [D-831 · #166 is settled by D-527, and Settings' lists need no .wc-settings-prevent-change-event](#d-831--166-is-settled-by-d-527-and-settings-lists-need-no-wc-settings-prevent-change-event--2026-11-30)
 - [D-860 · The tables test measures an inline heading by its cell, since Firefox gives an inline box a scroll width](#d-860--the-tables-test-measures-an-inline-heading-by-its-cell-since-firefox-gives-an-inline-box-a-scroll-width--2026-11-30)
@@ -9526,6 +9528,16 @@ A variation's finding still goes to its row. A field the part does not have, suc
 
 **Status:** Accepted.
 
+### D-801 · Each row's menu in the admin kit's lists and tables is named by the row · 2026-11-30
+
+**Context.** M15's audit, should-fix 3: DataViews 22 names every row's menu button "Actions" (`dataviews-item-actions/index.mjs`, `label: __("Actions")`), so a screen reader's list of buttons read "Actions" once a row, in every list of the kit, the spec tables' list and the kit's tables.
+
+**Decision.** Each row's menu (`.dataviews-all-actions-button` in a `tbody` row) is named "Actions for %s", the row's first cell past the box that picks it and the cell of actions, as D-792 named each Fix. `table.ts`' `nameMenus()` names them and `keepMenusNamed()` keeps them named with a `MutationObserver`, as DataViews draws rows after a move, an edit, a removal or a phone turning. The form's mount names its lists' rows (the kit's words gain `actions`, from `Mount::menu()`), each table names its rows where its description has `menu` (`Table::toArray()` always sends it), and the spec tables' list names its charts. A row whose first cell is empty keeps DataViews' name. The icon and its tooltip stay as DataViews draws them. French: "Actions pour %s"; core's own "Actions" still names the bulk bar's menu, in core's French.
+
+**Tests.** `admin-form-table.test.ts` ("each row's menu"), `admin-form-table-view.test.ts`, `admin-form-mount.test.ts` and `spec-tables-list.test.ts`; `admin-kit.spec.ts` asserts each row's menu has a name of its own, and the specs that opened a menu by "Actions" open it by its row's name. **Red runs:** "TypeError: nameMenus is not a function", "expected 'Actions' to be 'Actions for 8'", "expected 'Actions' to be 'Actions for Independent'", "expected 'Actions' to be 'Actions for Katie (DK-1)'".
+
+**Status:** Accepted.
+
 ### D-802 · A unit after a field is the shop's language's, from Labels::sign() · 2026-11-30
 
 **Context.** M15's audit, should-fix 4: the Build tab gave its measures' fields `->suffix( 'in' )` and `->suffix( 'mm' )` as literals, so a French shop read "in" where its labels say "po".
@@ -9543,6 +9555,14 @@ A variation's finding still goes to its row. A field the part does not have, suc
 **Decision.** A press offers the first 100 parts picked, and the notice says how many more were picked and left for the next press: "2 more parts picked were left for the next press: one press offers 100 at most." The parts left stay in the table and the list, by name, to pick again. **A cap, not Action Scheduler,** as the simpler fit for D-633: the press's answer is the check run again on the same page, which a queued job would leave to a later visit, and a shop keeps few parts out on purpose. 100 saves stay within a request on a cheap host, as the import's batch of 100 does.
 
 **Tests.** `CheckScreenTest::test_one_press_offers_a_hundred_parts_and_says_how_many_were_left`: 102 picked, the first 100 saved, the last two still kept out, named in the list, and the notice. **Red run:** "Failed asserting that 5000 is identical to 100." (`CheckScreenTest.php:886`, `CheckScreen::OFFER_LIMIT`); a deliberate break that offered every part picked, "Failed asserting that actual size 0 matches expected size 2." (`:889`).
+
+**Status:** Accepted.
+
+### D-804 · The admin kit's test helpers are kept in folders of their own, for a sibling to copy · 2026-11-30
+
+**Context.** The spec review (ROADMAP :565, `docs/reviews/M15.md`:97): the kit's test helpers were mixed with the builder's, so a sibling plugin could not take them whole.
+
+**Decision.** Playwright's kit helpers are in `tests/e2e/support/admin-kit/`: `core()` (`core-words.ts`, D-722) and `forgetView()` (`views.ts`). The fixture page is `tests/e2e/mu-plugins/admin-kit/fixture-page.php`, loaded by `tests/e2e/mu-plugins/cbuild-e2e-admin-kit.php`, as WordPress loads a must-use plugin only at the folder's top; `.wp-env.json` maps the folder as before, and CI's PHP 7.4 parse step lints the subfolder too. The kit has no PHP test helper of its own, so there is no `tests/Support/AdminKit/`. `tools/focused.sh` maps a support file by its path, so a change in the kit's folder runs the specs that import it. `docs/ADMIN-KIT.md` says what to copy under "Tests to copy".
 
 **Status:** Accepted.
 

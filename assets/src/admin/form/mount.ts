@@ -26,6 +26,7 @@ import { post, release } from './rows';
 import { takeOver, write } from './inputs';
 import { guard } from './leaving';
 import { summarise } from './summary';
+import { keepMenusNamed } from './table';
 
 /** What DataForm is drawn with. */
 export type Drawn = {
@@ -149,6 +150,11 @@ export function mount(
 		drawing.update( props() );
 	}
 	const drawing = draw( app, props() );
+	// Each list row's menu named by its row, "Actions for 8", where DataViews names every one "Actions" (D-801).
+	const unname =
+		undefined === description.kit
+			? () => {}
+			: keepMenusNamed( app, description.kit.actions );
 	const unsummarise = summarise(
 		kit,
 		app,
@@ -158,6 +164,7 @@ export function mount(
 	);
 
 	return () => {
+		unname();
 		drawing.unmount();
 		app.remove();
 		for ( const list of lists.values() ) {

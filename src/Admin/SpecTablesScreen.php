@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
@@ -347,6 +348,7 @@ final class SpecTablesScreen {
 				'parts'   => __( 'Parts using it', 'creative-skateboard-builder' ),
 				'readOn'  => __( 'Read on', 'creative-skateboard-builder' ),
 				'edit'    => __( 'Edit', 'creative-skateboard-builder' ),
+				'actions' => Mount::menu(),
 				'delete'  => __( 'Delete', 'creative-skateboard-builder' ),
 				'gone'    => __( 'A deleted chart cannot be brought back.', 'creative-skateboard-builder' ),
 				'confirm' => __( 'Delete the chart', 'creative-skateboard-builder' ),

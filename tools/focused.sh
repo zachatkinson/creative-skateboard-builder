@@ -317,11 +317,12 @@ map_schema() {
 	[ "$found" -eq 1 ] || pick int-all '' "nothing in src/ or tests/Integration/ names $file"
 }
 
-# The specs that import an e2e support file, by its name.
+# The specs that import an e2e support file, by its path under tests/e2e/support/, the admin kit's folder in it too.
 map_support() {
 	local file="$1" name specs spec
-	name="$(basename "$file" .ts)"
-	specs="$(grep -lE "from '\./support/${name}'" tests/e2e/*.spec.ts 2> /dev/null || true)"
+	name="${file#tests/e2e/support/}"
+	name="${name%.ts}"
+	specs="$(grep -lF "from './support/${name}'" tests/e2e/*.spec.ts 2> /dev/null || true)"
 	for spec in $specs; do
 		pick e2e "$spec" "imports $file"
 	done

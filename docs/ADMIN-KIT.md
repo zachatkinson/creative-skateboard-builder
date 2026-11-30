@@ -12,8 +12,9 @@ M15's screens are built on one kit: a server form, described once in PHP, that D
 - [A table's saved view](#a-tables-saved-view)
 - [What DataForm does that a screen should know](#what-dataform-does-that-a-screen-should-know)
 - [Budgets and checks](#budgets-and-checks)
+- [Tests to copy](#tests-to-copy)
 
-<!-- Each section added to this page gets its line above, as "Tests to copy" will. -->
+<!-- Each section added to this page gets its line above. -->
 
 ## The contract
 
@@ -163,3 +164,15 @@ Every table the kit draws, a list's among them, wraps its cells, titles and head
 - **Parts loaded once drawn:** DataViews' date controls, its layouts but the table, and a filter's search are chunks of their own (`build/admin/kit-dates.js`, `kit-layouts.js`, `kit-search.js`), loaded the first time a screen draws one (`tools/admin-chunks.cjs`, D-680). A screen needs nothing for it: they load from the screen's own script. A new part to defer is a line in `LATER`, and `tests/js/admin-chunks.test.ts` checks that DataViews still imports it where it is stood in.
 - **Private APIs:** `npm run private-apis` (in `npm run check`) fails if a bundled package reaches a private WordPress API beyond `@wordpress/ui`'s one fallback.
 - **The kit's own page:** `tests/e2e/admin-kit.spec.ts` runs the whole contract on a fixture page of its own.
+
+## Tests to copy
+
+A sibling plugin that takes the kit copies its tests' helpers with it, each kept apart in a folder of its own (D-804):
+
+- **`tests/e2e/support/admin-kit/`**, Playwright's helpers: `core()` (`core-words.ts`) names what DataViews and DataForm say in core's words, in the site's language (D-582, D-722), and `forgetView()` (`views.ts`) forgets a table's saved view so it opens as the server asks (D-630).
+- **`tests/e2e/mu-plugins/admin-kit/fixture-page.php`**, the kit's fixture page under Tools, which `tests/e2e/admin-kit.spec.ts` runs the whole contract on. WordPress loads a must-use plugin only at the folder's top, so `tests/e2e/mu-plugins/cbuild-e2e-admin-kit.php` loads it; copy both, and map the folder as `.wp-env.json` does.
+- **`tests/e2e/admin-kit.spec.ts`**, the contract on that page, and **`tests/js/admin-form-*.test.ts`**, the kit's logic without React.
+
+The kit has no PHP test helper of its own: its integration tests read what `Mount` and `Table` print with PHP's DOM alone.
+
+Each row's menu in a list or a table is named by its row's first cell, "Actions for 8", where DataViews names every one "Actions" (D-801): find it by that name.

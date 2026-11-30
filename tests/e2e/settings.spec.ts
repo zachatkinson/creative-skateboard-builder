@@ -42,7 +42,7 @@ async function act( page: Page, list: string, first: string, action: string ) {
 		.filter( {
 			has: page.getByRole( 'cell', { name: first, exact: true } ),
 		} )
-		.getByRole( 'button', { name: 'Actions' } )
+		.getByRole( 'button', { name: `Actions for ${ first }`, exact: true } )
 		.click();
 	await page.getByRole( 'menuitem', { name: action } ).click();
 	await expect(

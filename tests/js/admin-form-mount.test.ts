@@ -317,6 +317,7 @@ describe( 'the summary of the refusals', () => {
 
 describe( 'a list in the form', () => {
 	const words = {
+		actions: 'Actions for %s',
 		edit: 'Edit',
 		remove: 'Remove',
 		moveUp: 'Move up',
@@ -421,6 +422,25 @@ describe( 'a list in the form', () => {
 		document.removeEventListener( 'change', count );
 		expect( changes ).toBe( 0 );
 		expect( posted() ).toEqual( [ [ 'cbuild[guide][0][size]', '8' ] ] );
+	} );
+
+	// M15's audit (D-801): each row's menu is named by its row as DataViews draws the rows, until the kit unmounts.
+	it( "names each row's menu by its row's first cell, until it is unmounted", async () => {
+		const unmount = listed();
+		const app = kit().querySelector< HTMLElement >( '.cbuild-form__app' )!;
+		const row = ( size: string ) =>
+			`<table><tbody><tr><td>${ size }</td><td><button class="dataviews-all-actions-button" aria-label="Actions"></button></td></tr></tbody></table>`;
+		app.innerHTML = row( '8' );
+		await Promise.resolve();
+		expect(
+			app.querySelector( 'button' )?.getAttribute( 'aria-label' )
+		).toBe( 'Actions for 8' );
+		unmount();
+		app.innerHTML = row( '10' );
+		await Promise.resolve();
+		expect(
+			app.querySelector( 'button' )?.getAttribute( 'aria-label' )
+		).toBe( 'Actions' );
 	} );
 
 	it( 'refuses a list with no control to draw it, where none was given', () => {

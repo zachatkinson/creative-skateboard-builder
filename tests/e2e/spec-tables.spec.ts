@@ -1,4 +1,5 @@
-import { test, expect, Page, answered, core } from './support/test';
+import { test, expect, Page, answered } from './support/test';
+import { core } from './support/admin-kit/core-words';
 import { axe } from './support/axe';
 import { login } from './support/login';
 
@@ -29,15 +30,15 @@ function size( page: Page, name: string ) {
 		.filter( { has: page.getByRole( 'cell', { name, exact: true } ) } );
 }
 
-// A row's action, from its menu.
+// A row's action, from its menu, which is named by the row's first cell (D-801); the actions in it are the plugin's.
 async function act(
 	page: Page,
 	row: ReturnType< Page[ 'locator' ] >,
+	first: string,
 	action: string
 ) {
-	// The row's menu is DataViews', named in core's words (D-582); the actions in it are the plugin's.
 	await row
-		.getByRole( 'button', { name: await core( page, 'Actions' ) } )
+		.getByRole( 'button', { name: `Actions for ${ first }`, exact: true } )
 		.click();
 	await page.getByRole( 'menuitem', { name: action } ).click();
 }
@@ -280,7 +281,7 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await modal.getByLabel( 'Axle width (in)' ).fill( '8.75' );
 		await modal.getByRole( 'button', { name: 'Done' } ).click();
 		await expect( modal ).toHaveCount( 0 );
-		await act( page, size( page, '159' ), 'Remove' );
+		await act( page, size( page, '159' ), '159', 'Remove' );
 		await expect( size( page, '159' ) ).toHaveCount( 0 );
 		await page.getByRole( 'button', { name: 'Undo' } ).click();
 		await expect( size( page, '159' ) ).toHaveCount( 1 );
@@ -294,7 +295,7 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await axe( page, 'a chart with sizes on the kit', REGION );
 
 		// Edit opens the row in the modal.
-		await act( page, size( page, '159' ), 'Edit' );
+		await act( page, size( page, '159' ), '159', 'Edit' );
 		const edit = page.getByRole( 'dialog', { name: 'Edit the size' } );
 		await expect( edit.getByLabel( 'Axle width (in)' ) ).toHaveValue(
 			'8.75'
@@ -309,7 +310,7 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		const row = charts.getByRole( 'row' ).filter( {
 			has: page.getByRole( 'link', { name: NAME, exact: true } ),
 		} );
-		await act( page, row, 'Delete…' );
+		await act( page, row, NAME, 'Delete…' );
 		const ask = page.getByRole( 'dialog', {
 			name: `Delete the chart ${ NAME }?`,
 		} );
@@ -319,7 +320,7 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await axe( page, 'Delete, asking once', '[role="dialog"]' );
 		await ask.getByRole( 'button', { name: 'Keep it' } ).click();
 		await expect( ask ).toHaveCount( 0 );
-		await act( page, row, 'Delete…' );
+		await act( page, row, NAME, 'Delete…' );
 		await answered( page, () =>
 			ask.getByRole( 'button', { name: 'Delete the chart' } ).click()
 		);

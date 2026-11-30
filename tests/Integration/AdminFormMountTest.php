@@ -176,10 +176,11 @@ final class AdminFormMountTest extends IntegrationTestCase {
 		$json    = json_decode( (string) self::read( Mount::open( $listed ) . Mount::close() )->query( '//script' )?->item( 0 )?->textContent, true );
 		self::assertIsArray( $json );
 		self::assertSame(
-			array( 'edit', 'remove', 'moveUp', 'moveDown', 'removed', 'undo', 'cancel', 'done' ),
+			array( 'actions', 'edit', 'remove', 'moveUp', 'moveDown', 'removed', 'undo', 'cancel', 'done' ),
 			array_keys( $json['kit'] ),
 			'the words of a list\'s actions, its snackbar and its modal'
 		);
+		self::assertSame( 'Actions for %s', $json['kit']['actions'], "each row's menu, named by its row (D-801)" );
 		self::assertSame( 'Remove', $json['kit']['remove'] );
 		self::assertSame( 'Row removed.', $json['kit']['removed'] );
 		self::assertSame( $listed->toArray(), array_diff_key( $json, array( 'kit' => true ) ), 'the description as it was, beside them' );
@@ -202,6 +203,8 @@ final class AdminFormMountTest extends IntegrationTestCase {
 		}
 		self::assertIsArray( $french );
 		self::assertSame( 'Retirer', $french['kit']['remove'] );
+		// Core's French names the menu "Actions"; the plugin's reads on from it around the row's words (D-801).
+		self::assertSame( 'Actions pour %s', $french['kit']['actions'] );
 	}
 
 	public function test_a_screen_loads_its_script_as_the_build_wrote_it_and_the_kits_styles(): void {

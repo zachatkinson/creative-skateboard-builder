@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T12:40:42+00:00\n"
+"POT-Creation-Date: 2026-11-30T13:36:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -1308,7 +1308,7 @@ msgid "Deck width to (in)"
 msgstr ""
 
 #: src/Admin/BuildTab.php:2027
-#: src/Admin/Form/Mount.php:63
+#: src/Admin/Form/Mount.php:64
 msgid "Remove"
 msgstr ""
 
@@ -1574,7 +1574,7 @@ msgid "Offer them again"
 msgstr ""
 
 #: src/Admin/CheckScreen.php:492
-#: src/Admin/Form/Mount.php:68
+#: src/Admin/Form/Mount.php:69
 msgid "Cancel"
 msgstr ""
 
@@ -1637,34 +1637,40 @@ msgstr ""
 msgid "The kit's Build tab"
 msgstr ""
 
-#: src/Admin/Form/Mount.php:62
-#: src/Admin/SpecTablesScreen.php:349
+#: src/Admin/Form/Mount.php:63
+#: src/Admin/SpecTablesScreen.php:350
 msgid "Edit"
 msgstr ""
 
-#: src/Admin/Form/Mount.php:64
+#: src/Admin/Form/Mount.php:65
 #: templates/admin/build-tab.php:71
 msgid "Move up"
 msgstr ""
 
-#: src/Admin/Form/Mount.php:65
+#: src/Admin/Form/Mount.php:66
 #: templates/admin/build-tab.php:72
 msgid "Move down"
 msgstr ""
 
-#: src/Admin/Form/Mount.php:66
+#: src/Admin/Form/Mount.php:67
 msgid "Row removed."
 msgstr ""
 
 #. translators: %s: the deleted build's name.
-#: src/Admin/Form/Mount.php:67
+#: src/Admin/Form/Mount.php:68
 #: src/Front/BuilderView.php:2266
 #: templates/account/my-builds.php:43
 msgid "Undo"
 msgstr ""
 
-#: src/Admin/Form/Mount.php:69
+#: src/Admin/Form/Mount.php:70
 msgid "Done"
+msgstr ""
+
+#. translators: %s: the words in a row's first column, such as a size or a maker's name. Names the row's menu of actions.
+#: src/Admin/Form/Mount.php:82
+#, php-format
+msgid "Actions for %s"
 msgstr ""
 
 #. translators: 1: a field's label, 2: why the server refused its value.
@@ -1673,7 +1679,7 @@ msgstr ""
 #. translators: 1: a slot's label, such as Wheels. 2: a brand's name, or a size such as 54 mm.
 #. translators: 1: a slot's label, such as Deck. 2: the part's name.
 #. translators: 1: a spec's name, such as Deck width; 2: its value, such as 8.5″.
-#: src/Admin/Form/Mount.php:108
+#: src/Admin/Form/Mount.php:120
 #: src/Cart/ShowHooks.php:539
 #: src/Front/BuilderView.php:2208
 #: src/Front/Words.php:545
@@ -1687,7 +1693,7 @@ msgid "%1$s: %2$s"
 msgstr ""
 
 #. translators: %d: how many fields were refused.
-#: src/Admin/Form/Mount.php:115
+#: src/Admin/Form/Mount.php:127
 #, php-format
 msgid "%d field needs a change before the form can be saved."
 msgid_plural "%d fields need a change before the form can be saved."
@@ -1986,7 +1992,7 @@ msgstr ""
 
 #. translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm.
 #: src/Admin/Labels.php:131
-#: src/Admin/SpecTablesScreen.php:491
+#: src/Admin/SpecTablesScreen.php:493
 #, php-format
 msgctxt "the label of a field, with its unit"
 msgid "%1$s (%2$s)"
@@ -2078,7 +2084,7 @@ msgid "Part specs"
 msgstr ""
 
 #: src/Admin/PartSpecsPanel.php:446
-#: src/Admin/SpecTablesScreen.php:441
+#: src/Admin/SpecTablesScreen.php:443
 #: templates/admin/part-specs.php:86
 #: templates/admin/spec-table.php:136
 msgid "Not set"
@@ -2455,7 +2461,7 @@ msgid "The chart has no size \"%s\"."
 msgstr ""
 
 #: src/Admin/Sentences.php:197
-#: src/Admin/SpecTablesScreen.php:634
+#: src/Admin/SpecTablesScreen.php:636
 msgid "The size is too long. Use 40 characters or fewer."
 msgstr ""
 
@@ -2466,8 +2472,8 @@ msgid "The narrowest deck, %1$s, is wider than the widest deck, %2$s."
 msgstr ""
 
 #: src/Admin/Sentences.php:200
-#: src/Admin/SpecTablesScreen.php:617
-#: src/Admin/SpecTablesScreen.php:632
+#: src/Admin/SpecTablesScreen.php:619
+#: src/Admin/SpecTablesScreen.php:634
 msgid "That chart is no longer there."
 msgstr ""
 
@@ -2770,7 +2776,7 @@ msgid "Which source wins"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:265
-#: src/Admin/SpecTablesScreen.php:449
+#: src/Admin/SpecTablesScreen.php:451
 #: templates/admin/spec-table.php:145
 msgid "Source"
 msgstr ""
@@ -2966,132 +2972,132 @@ msgid "The returns notice is too long. Use 1,000 characters or fewer."
 msgstr ""
 
 #. translators: %s: a truck maker's name, such as Independent.
-#: src/Admin/SpecTablesScreen.php:328
+#: src/Admin/SpecTablesScreen.php:329
 #: templates/admin/spec-table-delete.php:25
 #, php-format
 msgid "Delete the chart %s?"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:345
+#: src/Admin/SpecTablesScreen.php:346
 #: templates/admin/spec-tables.php:47
 msgid "Maker"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:346
-#: src/Admin/SpecTablesScreen.php:480
-#: src/Admin/SpecTablesScreen.php:516
+#: src/Admin/SpecTablesScreen.php:347
+#: src/Admin/SpecTablesScreen.php:482
+#: src/Admin/SpecTablesScreen.php:518
 #: templates/admin/spec-table.php:68
 #: templates/admin/spec-tables.php:48
 msgid "Sizes"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:347
+#: src/Admin/SpecTablesScreen.php:348
 #: templates/admin/spec-tables.php:49
 msgid "Parts using it"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/SpecTablesScreen.php:348
-#: src/Admin/SpecTablesScreen.php:452
+#: src/Admin/SpecTablesScreen.php:349
+#: src/Admin/SpecTablesScreen.php:454
 #: templates/admin/spec-table.php:160
 #: templates/admin/spec-tables.php:50
 msgid "Read on"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: src/Admin/SpecTablesScreen.php:350
+#: src/Admin/SpecTablesScreen.php:352
 #: templates/account/my-builds.php:108
 msgid "Delete"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:351
+#: src/Admin/SpecTablesScreen.php:353
 msgid "A deleted chart cannot be brought back."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:352
+#: src/Admin/SpecTablesScreen.php:354
 #: templates/admin/spec-table-delete.php:37
 msgid "Delete the chart"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:353
+#: src/Admin/SpecTablesScreen.php:355
 #: templates/admin/spec-table-delete.php:38
 msgid "Keep it"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:354
+#: src/Admin/SpecTablesScreen.php:356
 msgid "A chart gives trucks their axle width and deck range by size, so they are checked against each deck."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:355
+#: src/Admin/SpecTablesScreen.php:357
 #: templates/admin/spec-tables.php:83
 msgid "Add a chart"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:367
+#: src/Admin/SpecTablesScreen.php:369
 msgid "No part names this chart."
 msgstr ""
 
 #. translators: %s: how many parts name a maker's chart in their Part specs.
-#: src/Admin/SpecTablesScreen.php:371
+#: src/Admin/SpecTablesScreen.php:373
 #, php-format
 msgid "%s part names this chart and will lose its figures."
 msgid_plural "%s parts name this chart and will lose its figures."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SpecTablesScreen.php:417
+#: src/Admin/SpecTablesScreen.php:419
 #: templates/admin/spec-table.php:53
 #: templates/admin/spec-tables.php:92
 msgid "Maker's name"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:431
+#: src/Admin/SpecTablesScreen.php:433
 #: src/Front/StateAnswer.php:873
 #: templates/admin/spec-table.php:98
 msgid "Size"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/SpecTablesScreen.php:433
+#: src/Admin/SpecTablesScreen.php:435
 msgid "As the maker names it, such as 149 or 5.2."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/SpecTablesScreen.php:451
+#: src/Admin/SpecTablesScreen.php:453
 msgid "Where the figures were read, such as the maker's page."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:482
+#: src/Admin/SpecTablesScreen.php:484
 msgid "Add a size"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:483
+#: src/Admin/SpecTablesScreen.php:485
 msgid "Edit the size"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:484
+#: src/Admin/SpecTablesScreen.php:486
 msgid "This chart has no sizes yet. Add a size for each truck the maker lists, with its figures."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:485
+#: src/Admin/SpecTablesScreen.php:487
 msgid "A chart holds 100 sizes at most."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:487
+#: src/Admin/SpecTablesScreen.php:489
 msgid "Another row has this size. Give each size one row."
 msgstr ""
 
 #. translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm.
-#: src/Admin/SpecTablesScreen.php:491
+#: src/Admin/SpecTablesScreen.php:493
 msgid "Deck range"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:494
+#: src/Admin/SpecTablesScreen.php:496
 msgid "The narrowest deck is wider than the widest deck."
 msgstr ""
 
 #. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
-#: src/Admin/SpecTablesScreen.php:497
+#: src/Admin/SpecTablesScreen.php:499
 #: src/Front/WidthGuide.php:178
 #: src/Front/Words.php:757
 #, php-format
@@ -3099,100 +3105,100 @@ msgid "%1$s to %2$s"
 msgstr ""
 
 #. translators: %s: the narrowest deck a truck fits, with no widest given.
-#: src/Admin/SpecTablesScreen.php:499
+#: src/Admin/SpecTablesScreen.php:501
 #, php-format
 msgid "From %s"
 msgstr ""
 
 #. translators: %s: the widest deck a truck fits, with no narrowest given.
-#: src/Admin/SpecTablesScreen.php:501
+#: src/Admin/SpecTablesScreen.php:503
 #, php-format
 msgid "Up to %s"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:515
+#: src/Admin/SpecTablesScreen.php:517
 msgid "Chart"
 msgstr ""
 
 #. translators: A card's help, under its heading, 140 characters at most.
-#: src/Admin/SpecTablesScreen.php:517
+#: src/Admin/SpecTablesScreen.php:519
 msgid "A row a size, from the maker's chart. Leave a figure blank where the maker gives none."
 msgstr ""
 
 #. translators: 1: a row's number in a maker's chart. 2: what is wrong with it.
-#: src/Admin/SpecTablesScreen.php:537
+#: src/Admin/SpecTablesScreen.php:539
 #, php-format
 msgid "Row %1$d: %2$s"
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:614
+#: src/Admin/SpecTablesScreen.php:616
 msgid "The chart was added. Give it a row for each size."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:615
+#: src/Admin/SpecTablesScreen.php:617
 msgid "The chart was saved. Every part is being read again, in the background."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:616
+#: src/Admin/SpecTablesScreen.php:618
 msgid "The chart was deleted."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:629
+#: src/Admin/SpecTablesScreen.php:631
 msgid "Type the maker's name."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:630
+#: src/Admin/SpecTablesScreen.php:632
 msgid "The maker's name is too long. Use 190 characters or fewer."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:631
+#: src/Admin/SpecTablesScreen.php:633
 msgid "Another chart has this name. Give this one a name of its own."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:633
+#: src/Admin/SpecTablesScreen.php:635
 msgid "Type the size this row is for, or clear the row."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:635
+#: src/Admin/SpecTablesScreen.php:637
 msgid "This size is on a row above. Clear one of the two."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:636
+#: src/Admin/SpecTablesScreen.php:638
 msgid "The source is too long. Use 200 characters or fewer."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:637
+#: src/Admin/SpecTablesScreen.php:639
 msgid "The day it was read is not a date. Choose one, or clear it."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:638
+#: src/Admin/SpecTablesScreen.php:640
 msgid "A chart holds 100 sizes at most. Clear some rows."
 msgstr ""
 
-#: src/Admin/SpecTablesScreen.php:652
-msgid "The narrowest deck is wider than the widest deck. Check the two figures on this row."
-msgstr ""
-
-#. translators: 1: a spec's name. 2: what was typed.
 #: src/Admin/SpecTablesScreen.php:654
-#, php-format
-msgid "%1$s: \"%2$s\" is not a measurement. Type a number, or a fraction such as 8 1/4."
+msgid "The narrowest deck is wider than the widest deck. Check the two figures on this row."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
 #: src/Admin/SpecTablesScreen.php:656
 #, php-format
-msgid "%1$s: the fraction in \"%2$s\" divides by zero."
+msgid "%1$s: \"%2$s\" is not a measurement. Type a number, or a fraction such as 8 1/4."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
 #: src/Admin/SpecTablesScreen.php:658
 #, php-format
-msgid "%1$s: \"%2$s\" is below zero."
+msgid "%1$s: the fraction in \"%2$s\" divides by zero."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: what was typed.
 #: src/Admin/SpecTablesScreen.php:660
+#, php-format
+msgid "%1$s: \"%2$s\" is below zero."
+msgstr ""
+
+#. translators: 1: a spec's name. 2: what was typed.
+#: src/Admin/SpecTablesScreen.php:662
 #, php-format
 msgid "%1$s: \"%2$s\" is not a value it takes."
 msgstr ""

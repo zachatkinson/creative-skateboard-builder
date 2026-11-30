@@ -413,6 +413,7 @@ final class Table {
 				'columns' => array_values( $this->columns ),
 				'rows'    => $this->rows,
 				'perPage' => self::PER_PAGE,
+				'menu'    => Mount::menu(),
 			),
 			$this->extra
 		);

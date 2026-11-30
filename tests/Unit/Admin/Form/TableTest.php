@@ -116,6 +116,7 @@ final class TableTest extends TestCase {
 					),
 				),
 				'perPage' => 50,
+				'menu'    => 'Actions for %s',
 				'search'  => 'Search by name or SKU',
 				'opens'   => array(
 					'column' => 'part',
@@ -214,6 +215,7 @@ final class TableTest extends TestCase {
 				),
 				'rows'    => array(),
 				'perPage' => 20,
+				'menu'    => 'Actions for %s',
 			),
 			$bare->toArray()
 		);

@@ -4,4 +4,5 @@
 
 ### Fixed
 
+- **Each row's menu in the admin's lists and tables is named by its row,** "Actions for Independent", so a screen reader tells them apart (D-801).
 - **The units after the Build tab's fields are in the shop's language,** "po" for inches in French (D-802).

@@ -55,10 +55,11 @@ final class Mount {
 	 *
 	 * @since 1.5.0
 	 *
-	 * @return array{edit: string, remove: string, moveUp: string, moveDown: string, removed: string, undo: string, cancel: string, done: string}
+	 * @return array{actions: string, edit: string, remove: string, moveUp: string, moveDown: string, removed: string, undo: string, cancel: string, done: string}
 	 */
 	public static function words(): array {
 		return array(
+			'actions'  => self::menu(),
 			'edit'     => __( 'Edit', 'creative-skateboard-builder' ),
 			'remove'   => __( 'Remove', 'creative-skateboard-builder' ),
 			'moveUp'   => __( 'Move up', 'creative-skateboard-builder' ),
@@ -68,6 +69,17 @@ final class Mount {
 			'cancel'   => __( 'Cancel', 'creative-skateboard-builder' ),
 			'done'     => __( 'Done', 'creative-skateboard-builder' ),
 		);
+	}
+
+	/**
+	 * The words that name each row's menu of actions in the kit's lists and tables, by the row's first cell: DataViews
+	 * names every one "Actions" (D-801).
+	 *
+	 * @since 1.5.0
+	 */
+	public static function menu(): string {
+		/* translators: %s: the words in a row's first column, such as a size or a maker's name. Names the row's menu of actions. */
+		return __( 'Actions for %s', 'creative-skateboard-builder' );
 	}
 
 	/**

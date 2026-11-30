@@ -156,7 +156,7 @@ test.describe( 'The admin kit', () => {
 				.filter( {
 					has: page.getByRole( 'cell', { name: size, exact: true } ),
 				} )
-				.getByRole( 'button', { name: 'Actions' } )
+				.getByRole( 'button', { name: `Actions for ${ size }` } )
 				.click();
 			await page.getByRole( 'menuitem', { name: action } ).click();
 			// The menu closes with a transition, as a shopper waits for it to: on WebKit a phone's next press could open
@@ -191,6 +191,17 @@ test.describe( 'The admin kit', () => {
 		await modal.getByLabel( 'To', { exact: true } ).press( 'Enter' );
 		await expect( modal ).toHaveCount( 0 );
 		await expect( sizes() ).toHaveText( [ '8', '10' ] );
+		// Each row's menu is named by its row, so a screen reader's list of buttons tells them apart (M15's audit).
+		const menus = list.locator( 'tbody tr .dataviews-all-actions-button' );
+		await expect( menus ).toHaveCount( 2 );
+		const names = await menus.evaluateAll( ( buttons ) =>
+			buttons.map( ( button ) => button.getAttribute( 'aria-label' ) )
+		);
+		expect( names, "each row's menu has a name of its own" ).toEqual( [
+			'Actions for 8',
+			'Actions for 10',
+		] );
+		expect( new Set( names ).size ).toBe( names.length );
 
 		await act( '10', 'Move up' );
 		await expect( sizes() ).toHaveText( [ '10', '8' ] );

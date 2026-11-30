@@ -25,6 +25,7 @@ import {
 	keptView,
 	mountTable,
 	nameButtons,
+	nameMenus,
 	NARROW,
 	send,
 	shownAs,
@@ -220,9 +221,12 @@ export const drawTable: TableDraw = ( where, table, kept ) => {
 	const root = createRoot( where );
 	const kit = where.closest< HTMLElement >( '.cbuild-table' ) ?? where;
 	// Each row's button is named by its row as DataViews draws it, and again as it draws other rows (D-792).
-	const names = new MutationObserver( () =>
-		nameButtons( where, table.opens )
-	);
+	const names = new MutationObserver( () => {
+		nameButtons( where, table.opens );
+		if ( undefined !== table.menu ) {
+			nameMenus( where, table.menu );
+		}
+	} );
 	names.observe( where, { childList: true, subtree: true } );
 	const start = kept?.load();
 	root.render(
