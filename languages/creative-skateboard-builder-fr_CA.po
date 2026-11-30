@@ -771,7 +771,7 @@ msgid "Layers, from the bottom"
 msgstr "Calques, à partir du bas"
 
 #: src/Admin/BuildTab.php:1092
-#: src/Admin/CheckScreen.php:378
+#: src/Admin/CheckScreen.php:450
 #: templates/admin/order-build.php:45
 #: templates/admin/tickets.php:95
 msgid "Slot"
@@ -1750,7 +1750,7 @@ msgstr "Tableau du fabricant"
 msgid "Size in the chart"
 msgstr "Taille dans le tableau"
 
-#: src/Admin/ImportScreen.php:428
+#: src/Admin/ImportScreen.php:435
 #: src/Admin/PartSpecsPanel.php:840
 #: templates/admin/part-specs.php:114
 msgid "Layer image"
