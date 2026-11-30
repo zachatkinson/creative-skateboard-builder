@@ -69,6 +69,9 @@ final class LabelsTest extends TestCase {
 		self::assertSame( 'mm', Labels::short( SpecKey::TruckHeight ) );
 		self::assertSame( '°', Labels::short( SpecKey::KickAngle ), 'the one count with a unit' );
 		self::assertNull( Labels::short( SpecKey::HolePattern ) );
+		// The Build tab's fields take a unit's sign alone, translated (D-802).
+		self::assertSame( 'in', Labels::sign( Unit::Inch ) );
+		self::assertSame( 'mm', Labels::sign( Unit::Millimetre ) );
 	}
 
 	public function test_units_sources_and_choices_have_names_and_an_unknown_choice_is_shown_as_it_is(): void {

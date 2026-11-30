@@ -871,6 +871,31 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'None of the parts picked was kept out, so nothing changed.', $page );
 	}
 
+	// M15's audit: one press offers 100 parts at most, so a request never saves the kit's 5,000; the page says how many
+	// picked were left for the next press, and the parts left are still listed, by name, to pick again (D-803).
+	public function test_one_press_offers_a_hundred_parts_and_says_how_many_were_left(): void {
+		$parts = array();
+		for ( $n = 1; $n <= CheckScreen::OFFER_LIMIT + 2; $n++ ) {
+			$parts[] = self::keptPart( sprintf( 'Kept part %03d', $n ) );
+		}
+		$kits   = new InMemoryKits();
+		$check  = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
+		$screen = fn(): CheckScreen => new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock(), $this->service( CheckRuns::class ) );
+		$this->as( 'shop_manager' );
+
+		self::assertSame( 100, CheckScreen::OFFER_LIMIT );
+		$page  = self::offered( $screen(), array_map( static fn( \WC_Product $part ): string => (string) $part->get_id(), $parts ) );
+		$still = array_values( array_filter( $parts, static fn( \WC_Product $part ): bool => 'yes' === get_post_meta( $part->get_id(), Options::META_NOT_OFFERED, true ) ) );
+		self::assertCount( 2, $still, 'the first hundred picked saved, the rest left as they were' );
+		self::assertSame( array( $parts[100]->get_id(), $parts[101]->get_id() ), array_map( static fn( \WC_Product $part ): int => $part->get_id(), $still ) );
+		self::assertStringContainsString( '<div class="notice notice-success inline" role="status"><p>100 parts are offered in the builder again. 2 more parts picked were left for the next press: one press offers 100 at most.</p></div>', $page );
+		self::assertStringContainsString( '>Kept part 101</a>', $page, 'a part left is named, to pick again' );
+		self::assertStringContainsString( '>Kept part 102</a>', $page );
+
+		$page = self::offered( $screen(), array( (string) $parts[100]->get_id() ) );
+		self::assertStringContainsString( '<p>1 part is offered in the builder again.</p>', $page, 'nothing left, nothing said of it' );
+	}
+
 	/**
 	 * Offer these parts again from the check's form, and draw the page.
 	 *

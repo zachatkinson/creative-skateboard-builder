@@ -19,6 +19,9 @@
 #  19. .gitattributes' export-ignore lines and .distignore listing different paths, or a tracked dotfile on neither.
 #  20. A merge's conflict marker left in a file.
 #  21. readme.txt's Features naming no feature of the release's minor version (M14's audit, F11).
+#  22. SQL on WordPress's or WooCommerce's own tables (posts, users, their meta, the orders) in src/Repository/ or
+#      src/Install/, but in a file tools/core-tables-allowed.txt names with its decision (M15's audit).
+#  23. A word written into a field's suffix: a unit after a field is translated, as "in" is "po" in French (M15's audit).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -263,6 +266,38 @@ if [ -f readme.txt ]; then
 	elif ! grep -qE "^\* .*from ${stable//./\\.}\.0" <<<"$features"; then
 		echo "Gate 21: readme.txt's Features name nothing from ${stable}.0, the Stable tag's minor release."; status=1
 	fi
+fi
+
+# 22. Core's tables. Products and orders are read through WooCommerce's CRUD, users through WordPress's (CLAUDE.md: Data
+# access; docs/AUDIT.md §2): a repository's SQL is on the plugin's own tables. A file that must read core's in one
+# statement is named in tools/core-tables-allowed.txt with the decision that says why, and each entry there must cite
+# one. M15's audit found a count on posts and postmeta that matched serialized meta (D-800).
+allowed="$tools/core-tables-allowed.txt"
+core='\$wpdb->(posts|postmeta|users|usermeta)([^a-z_]|$)|(wc_orders|wc_orders_meta|wc_order_addresses|wc_order_operational_data|woocommerce_order_items|woocommerce_order_itemmeta)([^a-z_]|$)'
+hits=""
+if [ -d src/Repository ] || [ -d src/Install ]; then
+	hits="$(grep -rnE "$core" src/Repository src/Install --include='*.php' 2> /dev/null | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+fi
+unlisted=""
+while IFS= read -r hit; do
+	[ -n "$hit" ] || continue
+	file="${hit%%:*}"
+	if ! grep -qE "^${file//./\\.} D-[0-9]+ " "$allowed"; then unlisted+="$hit"$'\n'; fi
+done <<<"$hits"
+if [ -n "$unlisted" ]; then
+	echo "Gate 22: SQL on core's tables in a repository; use WordPress's or WooCommerce's API, or list the file with its decision in tools/core-tables-allowed.txt:"; printf '%s' "$unlisted"; status=1
+fi
+uncited="$(grep -vE '^(#|$)' "$allowed" | grep -vE '^src/(Repository|Install)/[A-Za-z0-9/]+\.php D-[0-9]+ .+' || true)"
+if [ -n "$uncited" ]; then
+	echo "Gate 22: an entry in tools/core-tables-allowed.txt names no file under src/Repository/ or src/Install/ with its decision:"; echo "$uncited"; status=1
+fi
+
+# 23. A field's suffix with a letter in it, written as a literal: the unit after a field is the shop's language's, from
+# Admin\Labels::sign() or a translated string, as fr_CA writes "po" for inches. A sign with no letter, such as %, is
+# the same in every language (M15's audit, D-802).
+hits="$(grep -rnE "suffix\(\s*['\"][^'\"]*[A-Za-z]" "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+if [ -n "$hits" ]; then
+	echo "Gate 23: a word written into a field's suffix; use Labels::sign() or a translated string:"; echo "$hits"; status=1
 fi
 
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi

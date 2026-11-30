@@ -66,9 +66,11 @@ final class CheckScreen {
 	public const OFFER = 'cbuild-offer';
 
 	/**
-	 * The most parts one press offers again: the most rows the kit's table carries.
+	 * The most parts one press offers again. Each is checked, saved through WooCommerce's CRUD and said changed, then
+	 * the check runs again, all in the request; the rest picked are left for the next press, and the page says how
+	 * many (M15's audit, D-803).
 	 */
-	public const OFFER_LIMIT = Table::ROWS_LIMIT;
+	public const OFFER_LIMIT = 100;
 
 	/**
 	 * What the check found, null when it has not been run in this request.
@@ -90,6 +92,13 @@ final class CheckScreen {
 	 * @var int|null
 	 */
 	private ?int $offered = null;
+
+	/**
+	 * How many parts picked this request left for the next press, past the most one press offers (D-803).
+	 *
+	 * @var int
+	 */
+	private int $left = 0;
 
 	/**
 	 * When the check ran in this request, or its last run, or null.
@@ -169,7 +178,9 @@ final class CheckScreen {
 		} elseif ( 'offer' === $_POST['cbuild_action'] ) {
 			// "Offer in the builder again" (Zach, 26 November): the parts picked lose the box that keeps them out, then
 			// the check runs again, so the page shows what is left.
-			$this->offered = count( $this->kept->offer( ...self::mayEdit( self::picked() ) ) );
+			$picked        = self::picked();
+			$this->left    = max( 0, count( $picked ) - self::OFFER_LIMIT );
+			$this->offered = count( $this->kept->offer( ...self::mayEdit( array_slice( $picked, 0, self::OFFER_LIMIT ) ) ) );
 			$this->run();
 		}
 		return null;
@@ -243,7 +254,7 @@ final class CheckScreen {
 	}
 
 	/**
-	 * The parts the form picked: whole numbers above zero, each once, as many as one press offers.
+	 * The parts the form picked: whole numbers above zero, each once.
 	 *
 	 * @return list<int>
 	 */
@@ -257,7 +268,7 @@ final class CheckScreen {
 				$ids[ $id ] = $id;
 			}
 		}
-		return array_slice( array_values( $ids ), 0, self::OFFER_LIMIT );
+		return array_values( $ids );
 	}
 
 	/**
@@ -340,6 +351,8 @@ final class CheckScreen {
 		// The table's rows its Kind filter leaves out as it opens: every finding but the things to fix (the walkthrough's #19).
 		$others    = count( $layers ) + count( $scenes ) + count( $looks ) + count( $out );
 		$offered   = $this->offered;
+		$left      = $this->left;
+		$most      = self::OFFER_LIMIT;
 		$elsewhere = self::elsewhere( $kits );
 		$offer     = self::OFFER;
 		include CBUILD_PATH . 'templates/admin/check.php';

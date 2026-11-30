@@ -10,20 +10,18 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Repository;
 
 use CreativeBranding\SkateboardBuilder\Port\ChartNames;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use WP_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A repository: SQL lives here (docs/STANDARDS.md). A count for one admin screen, asked once a page.
-
 /**
  * A part names a chart in `_cbuild_spec_table`, which WooCommerce's CRUD stores as a serialized array whose `table`
- * is an integer (`s:5:"table";i:7;`, StoredSpecs::kept()). One prepared query counts, by chart, the products and
- * variations whose meta names one, leaving out the trash and drafts never saved (D-654). Reading each product through
- * the CRUD would load every part of the shop to count them.
+ * is an integer (`s:5:"table";i:7;`, StoredSpecs::kept()). For each chart asked, one WP_Query counts the products and
+ * variations whose meta names it, leaving out the trash and drafts never saved (D-654), with no SQL of the plugin's on
+ * WordPress's tables (D-800). Reading each product through the CRUD would load every part of the shop to count them.
  *
  * @since 1.5.0
  */
@@ -35,30 +33,42 @@ final class ChartNamesRepository implements ChartNames {
 	private const TABLE_KEY = 's:5:"table";i:';
 
 	/**
-	 * The count, named so a test can read the statement that runs.
-	 */
-	public const BY_CHART = 'SELECT CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(m.meta_value, %s, -1), %s, 1) AS UNSIGNED) AS spec_table, COUNT(DISTINCT m.post_id) AS parts FROM %i AS m INNER JOIN %i AS p ON p.ID = m.post_id WHERE m.meta_key = %s AND m.meta_value LIKE %s AND p.post_type IN (%s, %s) AND p.post_status NOT IN (%s, %s) GROUP BY spec_table';
-
-	/**
-	 * How many parts name each chart, by the chart's ID.
+	 * How many parts name each chart asked for, by the chart's ID.
 	 *
 	 * @since 1.5.0
 	 *
+	 * @param int ...$charts Spec table IDs.
 	 * @return array<int, int>
 	 */
-	public function partsByChart(): array {
-		global $wpdb;
-		$found = $wpdb->get_results(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is the constant above, a literal with placeholders.
-			$wpdb->prepare( self::BY_CHART, self::TABLE_KEY, ';', $wpdb->postmeta, $wpdb->posts, Options::META_SPEC_TABLE, '%' . $wpdb->esc_like( self::TABLE_KEY ) . '%', 'product', 'product_variation', 'trash', 'auto-draft' ),
-			ARRAY_A
-		);
+	public function partsByChart( int ...$charts ): array {
 		$counts = array();
-		foreach ( is_array( $found ) ? $found : array() as $row ) {
-			$row   = Cast::map( $row );
-			$table = Cast::int( $row['spec_table'] ?? null );
-			if ( $table > 0 ) {
-				$counts[ $table ] = Cast::int( $row['parts'] ?? null );
+		foreach ( array_unique( $charts ) as $chart ) {
+			if ( $chart < 1 ) {
+				continue;
+			}
+			$query = new WP_Query(
+				array(
+					'post_type'              => array( 'product', 'product_variation' ),
+					// Every status but the trash and an auto-draft, which WordPress leaves out of "any".
+					'post_status'            => 'any',
+					'fields'                 => 'ids',
+					'posts_per_page'         => 1,
+					'ignore_sticky_posts'    => true,
+					'update_post_meta_cache' => false,
+					'update_post_term_cache' => false,
+					'cache_results'          => false,
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- One count a chart, on one admin screen (D-654). The ID ends at its semicolon, so 7 is not 70.
+					'meta_query'             => array(
+						array(
+							'key'     => Options::META_SPEC_TABLE,
+							'value'   => self::TABLE_KEY . $chart . ';',
+							'compare' => 'LIKE',
+						),
+					),
+				)
+			);
+			if ( $query->found_posts > 0 ) {
+				$counts[ $chart ] = $query->found_posts;
 			}
 		}
 		return $counts;

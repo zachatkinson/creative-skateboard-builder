@@ -193,6 +193,12 @@ final class BuildTabFormTest extends IntegrationTestCase {
 			restore_previous_locale();
 		}
 		self::assertStringStartsWith( 'La vue 3D', (string) self::field( $described, 'board_view' )['description'], 'in the plugin\'s French' );
+		// M15's audit: each unit after a field in the plugin's French, "po" for inches, never English's "in".
+		self::assertSame( 'po', self::field( $described, 'wheelbase' )['suffix'] ?? null, 'the wheelbase, in inches' );
+		self::assertSame( 'po', self::field( $described, 'r1_range' )['suffix'] ?? null, 'the deck range tolerance, in inches' );
+		self::assertSame( 'mm', self::field( $described, 'r3_low' )['suffix'] ?? null, 'a wheel limit, in millimetres' );
+		$columns = array_column( self::field( $described, 'guide_rows' )['columns'] ?? array(), 'suffix', 'id' );
+		self::assertSame( array( 'from' => 'po', 'to' => 'po' ), $columns, "the width guide's columns" );
 		foreach ( array_merge( $described['fields'], $described['cards'] ) as $part ) {
 			self::assertLessThanOrEqual( 140, mb_strlen( (string) ( $part['description'] ?? '' ) ), "{$part['id']}'s help is 140 characters at most" );
 		}

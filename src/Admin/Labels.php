@@ -148,6 +148,18 @@ final class Labels {
 		if ( null === $unit ) {
 			return null;
 		}
+		return self::sign( $unit );
+	}
+
+	/**
+	 * A unit's sign, as a field's label names it and the admin kit draws it after a field: "in" in English, "po" in
+	 * French (M15's audit, D-802).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param Unit $unit The unit.
+	 */
+	public static function sign( Unit $unit ): string {
 		return Unit::Inch === $unit
 			? _x( 'in', 'inches, in the label of a field', 'creative-skateboard-builder' )
 			: _x( 'mm', 'millimetres, in the label of a field', 'creative-skateboard-builder' );

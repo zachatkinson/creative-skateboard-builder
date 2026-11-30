@@ -1,0 +1,7 @@
+### Changed
+
+- **Offer in the builder again offers 100 parts a press.** Where more are picked, the first 100 are offered and the page says how many were left for the next press, so one request never saves thousands of products. `cbuild_parts[]` takes 100 at most (D-803).
+
+### Fixed
+
+- **The units after the Build tab's fields are in the shop's language,** "po" for inches in French (D-802).

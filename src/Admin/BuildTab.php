@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use CreativeBranding\SkateboardBuilder\Front\Words;
@@ -967,6 +968,9 @@ final class BuildTab {
 		$text     = static fn( string $field, string $path, string $label, mixed $value ): Field => Field::of( $field, $name( $path ), $label, 'text' )->value( self::measure( $value ) )->at( $id( $path ) );
 		$switch   = static fn( string $field, string $path, string $label, string $value ): Field => Field::of( $field, $name( $path ), $label, 'boolean' )->control( 'toggle' )->value( $value )->at( $id( $path ) );
 		$when     = static fn( Field $field, string $on ): Field => $field->visibleWhen( $on, array( 'true' ) );
+		// The units after the fields, in the shop's language: "po" for inches in French (D-802).
+		$inches      = Labels::sign( Unit::Inch );
+		$millimetres = Labels::sign( Unit::Millimetre );
 
 		$fields = array( Field::drawn( 'slots', __( 'Slots', 'creative-skateboard-builder' ), self::IDS . '-' . KitEditor::SLOTS ) );
 
@@ -978,15 +982,15 @@ final class BuildTab {
 			$fields[] = $switch( $key . '_on', 'rules.' . $key . '.enabled', self::ruleName( $key ), $enabled ? '1' : '' );
 			if ( 'r1' === $key ) {
 				$r1       = $rule( 'r1' );
-				$fields[] = $when( $text( 'r1_range', 'rules.r1.range_tolerance', __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ), $r1['range_tolerance'] ?? '' )->suffix( 'in' )->help( /* translators: A field's help, 140 characters at most. */ __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ), 'r1_on' );
-				$fields[] = $when( $text( 'r1_fit', 'rules.r1.axle_fit', __( 'With no range: the axle fits within', 'creative-skateboard-builder' ), $r1['axle_fit'] ?? '' )->suffix( 'in' )->help( /* translators: A field's help, 140 characters at most. */ __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ), 'r1_on' );
-				$fields[] = $when( $text( 'r1_warn', 'rules.r1.axle_warn', __( 'With no range: the axle warns within', 'creative-skateboard-builder' ), $r1['axle_warn'] ?? '' )->suffix( 'in' )->help( /* translators: A field's help, 140 characters at most. */ __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ), 'r1_on' );
+				$fields[] = $when( $text( 'r1_range', 'rules.r1.range_tolerance', __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ), $r1['range_tolerance'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ), 'r1_on' );
+				$fields[] = $when( $text( 'r1_fit', 'rules.r1.axle_fit', __( 'With no range: the axle fits within', 'creative-skateboard-builder' ), $r1['axle_fit'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ), 'r1_on' );
+				$fields[] = $when( $text( 'r1_warn', 'rules.r1.axle_warn', __( 'With no range: the axle warns within', 'creative-skateboard-builder' ), $r1['axle_warn'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ), 'r1_on' );
 			}
 			if ( 'r3' === $key ) {
 				$limits   = is_array( $rule( 'r3' )['limits'] ?? null ) ? $rule( 'r3' )['limits'] : array();
-				$fields[] = $when( $text( 'r3_low', 'rules.r3.limits.low', __( 'Largest wheel on a low truck', 'creative-skateboard-builder' ), $limits['low'] ?? '' )->suffix( 'mm' )->help( /* translators: A field's help, 140 characters at most. */ __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ), 'r3_on' );
-				$fields[] = $when( $text( 'r3_mid', 'rules.r3.limits.mid', __( 'Largest wheel on a mid truck', 'creative-skateboard-builder' ), $limits['mid'] ?? '' )->suffix( 'mm' ), 'r3_on' );
-				$fields[] = $when( $text( 'r3_high', 'rules.r3.limits.high', __( 'Largest wheel on a high truck', 'creative-skateboard-builder' ), $limits['high'] ?? '' )->suffix( 'mm' ), 'r3_on' );
+				$fields[] = $when( $text( 'r3_low', 'rules.r3.limits.low', __( 'Largest wheel on a low truck', 'creative-skateboard-builder' ), $limits['low'] ?? '' )->suffix( $millimetres )->help( /* translators: A field's help, 140 characters at most. */ __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ), 'r3_on' );
+				$fields[] = $when( $text( 'r3_mid', 'rules.r3.limits.mid', __( 'Largest wheel on a mid truck', 'creative-skateboard-builder' ), $limits['mid'] ?? '' )->suffix( $millimetres ), 'r3_on' );
+				$fields[] = $when( $text( 'r3_high', 'rules.r3.limits.high', __( 'Largest wheel on a high truck', 'creative-skateboard-builder' ), $limits['high'] ?? '' )->suffix( $millimetres ), 'r3_on' );
 				$risers   = array_map(
 					static fn( array $row ): array => array(
 						'over'  => self::measure( $row['over'] ?? '' ),
@@ -1000,8 +1004,8 @@ final class BuildTab {
 						$name( 'rules.r3.risers' ),
 						__( 'Riser suggestions', 'creative-skateboard-builder' ),
 						array(
-							Field::of( 'over', '[over]', __( 'For a wheel over the limit by up to', 'creative-skateboard-builder' ), 'text' )->suffix( 'mm' )->rules( required: true ),
-							Field::of( 'riser', '[riser]', __( 'The riser to suggest', 'creative-skateboard-builder' ), 'text' )->suffix( 'in' )->rules( required: true ),
+							Field::of( 'over', '[over]', __( 'For a wheel over the limit by up to', 'creative-skateboard-builder' ), 'text' )->suffix( $millimetres )->rules( required: true ),
+							Field::of( 'riser', '[riser]', __( 'The riser to suggest', 'creative-skateboard-builder' ), 'text' )->suffix( $inches )->rules( required: true ),
 						),
 						RuleSettings::MAX_RISER_STEPS
 					)
@@ -1098,7 +1102,7 @@ final class BuildTab {
 			->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) )
 			->at( $id( 'picture.layers.' . ( $drawn['order'][0] ?? SlotKey::DECK ) ) );
 		$fields[] = $text( 'wheelbase', 'picture.wheelbase', __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ), is_string( $shown[ KitEditor::PICTURE ]['wheelbase'] ?? null ) ? $shown[ KitEditor::PICTURE ]['wheelbase'] : '' )
-			->suffix( 'in' )
+			->suffix( $inches )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'From 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) );
 		$fields[] = Field::says(
 			'picture_said',
@@ -1237,8 +1241,8 @@ final class BuildTab {
 			__( 'Your rows', 'creative-skateboard-builder' ),
 			array(
 				Field::of( 'shoe', '[shoe]', __( 'Shoe size', 'creative-skateboard-builder' ), 'text' )->rules( required: true, maxLength: SizeGuide::MAX_SHOE ),
-				Field::of( 'from', '[from]', __( 'Deck width from', 'creative-skateboard-builder' ), 'text' )->suffix( 'in' )->rules( required: true ),
-				Field::of( 'to', '[to]', __( 'Deck width to', 'creative-skateboard-builder' ), 'text' )->suffix( 'in' )->help( /* translators: A field's help, 140 characters at most. */ __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) ),
+				Field::of( 'from', '[from]', __( 'Deck width from', 'creative-skateboard-builder' ), 'text' )->suffix( $inches )->rules( required: true ),
+				Field::of( 'to', '[to]', __( 'Deck width to', 'creative-skateboard-builder' ), 'text' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) ),
 			),
 			SizeGuide::MAX_ROWS
 		)
@@ -1288,10 +1292,10 @@ final class BuildTab {
 			$label    = Words::style( $style );
 			$path     = 'settings.wheel_guide.' . $style->value;
 			$wheels[] = $text( 'wheels_' . $style->value . '_from', $path . '.from', sprintf( /* translators: %s: a riding style, such as Street. */ __( '%s, smallest wheel', 'creative-skateboard-builder' ), $label ), $row['from'] ?? '' )
-				->suffix( 'mm' )
+				->suffix( $millimetres )
 				->placeholder( Labels::typed( $span->from->decimal() ) );
 			$wheels[] = $text( 'wheels_' . $style->value . '_to', $path . '.to', sprintf( /* translators: %s: a riding style, such as Street. */ __( '%s, largest wheel', 'creative-skateboard-builder' ), $label ), $row['to'] ?? '' )
-				->suffix( 'mm' )
+				->suffix( $millimetres )
 				->placeholder( Labels::typed( ( $span->to ?? $span->from )->decimal() ) );
 			$styles[] = 'wheels_' . $style->value . '_from';
 			$styles[] = 'wheels_' . $style->value . '_to';

@@ -303,6 +303,13 @@ final class UninstallTest extends IntegrationTestCase {
 		);
 		update_user_meta( $owner, $key, array( Options::PREFERENCES_SCOPE . '/import' => array( 'view' => array() ) ) );
 		update_user_meta( $elsewhere, $key, 'not an array' );
+		// More users than one page of 200 (M15's audit): each one's meta goes, which takes it out of the query, so a
+		// query paged while the meta changed would skip the users after the first page.
+		$many = array();
+		for ( $n = 4; $n <= 205; $n++ ) {
+			$many[ $n ] = self::factory()->user->create( array( 'user_email' => 'shopper+' . $n . '@example.com' ) );
+			update_user_meta( $many[ $n ], $key, array( Options::PREFERENCES_SCOPE . '/check' => array( 'view' => array() ) ) );
+		}
 
 		$this->withRealTables( static fn() => Uninstaller::site() );
 
@@ -317,5 +324,7 @@ final class UninstallTest extends IntegrationTestCase {
 		);
 		self::assertSame( '', get_user_meta( $owner, $key, true ), 'none left: the meta goes' );
 		self::assertSame( 'not an array', get_user_meta( $elsewhere, $key, true ), 'a value the plugin did not write, left alone' );
+		$left = array_keys( array_filter( $many, static fn( int $user ): bool => '' !== get_user_meta( $user, $key, true ) ) );
+		self::assertSame( array(), $left, 'every user\'s saved views out, past the first page of 200' );
 	}
 }

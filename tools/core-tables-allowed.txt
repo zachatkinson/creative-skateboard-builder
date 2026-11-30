@@ -1,0 +1,4 @@
+# The files under src/Repository/ and src/Install/ whose SQL may read WordPress's or WooCommerce's own tables (gate 22
+# in tools/gates.sh). One a line: the path, the decision that says why, and the reason in a few words. A new file that
+# reads core's tables fails the gate until it uses WordPress's or WooCommerce's API, or is decided and listed here.
+src/Repository/ProductMetaRepository.php D-202 primes WooCommerce's own meta cache with the rows WC_Data_Store_WP::read_meta() reads, for several products at once

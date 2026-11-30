@@ -258,7 +258,7 @@ final class SpecTablesScreen {
 
 		$name = $this->refused['name'] ?? $tables[ $id ]['name'];
 		if ( $asking ) {
-			$lose = null === $this->names ? '' : self::losing( $this->names->partsByChart()[ $id ] ?? 0 );
+			$lose = null === $this->names ? '' : self::losing( $this->names->partsByChart( $id )[ $id ] ?? 0 );
 			include CBUILD_PATH . 'templates/admin/spec-table-delete.php';
 			return;
 		}
@@ -305,9 +305,10 @@ final class SpecTablesScreen {
 	 * @return list<array{id: int, name: string, sizes: int, parts: int, read_on: string, url: string, delete: string, question: string, lose: string}>
 	 */
 	public function charts(): array {
-		$parts  = $this->names?->partsByChart();
+		$all    = $this->tables->all();
+		$parts  = $this->names?->partsByChart( ...array_keys( $all ) );
 		$charts = array();
-		foreach ( $this->tables->all() as $id => $chart ) {
+		foreach ( $all as $id => $chart ) {
 			$days = array_filter( array_map( static fn( TableRow $row ): string => $row->readOn, $chart['table']->rows ), static fn( string $day ): bool => '' !== $day );
 			rsort( $days );
 			$charts[] = array(

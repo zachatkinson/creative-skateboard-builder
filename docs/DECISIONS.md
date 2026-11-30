@@ -688,6 +688,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-795 · An import's check shows only its own step: no second file form, Discard the file, and each unreadable row names its part](#d-795--an-imports-check-shows-only-its-own-step-no-second-file-form-discard-the-file-and-each-unreadable-row-names-its-part--2026-11-30)
 - [D-796 · The builder's total before any part is picked stays the build's total, the assembly fee with it](#d-796--the-builders-total-before-any-part-is-picked-stays-the-builds-total-the-assembly-fee-with-it--2026-11-30)
 - [D-797 · A chart's deck range names its unit, and the spec table's form without a script speaks of rows](#d-797--a-charts-deck-range-names-its-unit-and-the-spec-tables-form-without-a-script-speaks-of-rows--2026-11-30)
+- [D-800 · A chart's Parts using it is counted through WP_Query, and a gate keeps repositories off core's tables](#d-800--a-charts-parts-using-it-is-counted-through-wp_query-and-a-gate-keeps-repositories-off-cores-tables--2026-11-30)
+- [D-802 · A unit after a field is the shop's language's, from Labels::sign()](#d-802--a-unit-after-a-field-is-the-shops-languages-from-labelssign--2026-11-30)
+- [D-803 · One press of Offer in the builder again offers 100 parts at most, and says how many were left](#d-803--one-press-of-offer-in-the-builder-again-offers-100-parts-at-most-and-says-how-many-were-left--2026-11-30)
 - [D-830 · The markup rule covers the shopper's pages, and the admin's React is drawn from one PHP field description over the server's form](#d-830--the-markup-rule-covers-the-shoppers-pages-and-the-admins-react-is-drawn-from-one-php-field-description-over-the-servers-form--2026-11-30)
 - [D-831 · #166 is settled by D-527, and Settings' lists need no .wc-settings-prevent-change-event](#d-831--166-is-settled-by-d-527-and-settings-lists-need-no-wc-settings-prevent-change-event--2026-11-30)
 - [D-860 · The tables test measures an inline heading by its cell, since Firefox gives an inline box a scroll width](#d-860--the-tables-test-measures-an-inline-heading-by-its-cell-since-firefox-gives-an-inline-box-a-scroll-width--2026-11-30)
@@ -9508,6 +9511,40 @@ A variation's finding still goes to its row. A field the part does not have, suc
 **Context.** The M15 walkthrough's #22: a chart's sizes said "9 to 9.5" under Deck range with no unit, where every other measure's column names its own, "Axle width (in)"; and the form without a script said "A group of fields per size … Save to add more groups." over groups headed "Row 1", "Row 2". #21: the Settings coupon field said "code promo" in French and its help "coupon".
 
 **Decision.** The range's column and its modal field are "Deck range (in)", by the same translatable pattern as each measure's label, with the narrowest deck's unit. The help says "A row of fields per size … clear every field of its row. Save to add more rows." The French help says "code promo", as WooCommerce's French does. The "Last run on" date in French follows the site's own date and time formats, as every date the plugin shows in the admin does (D-653): WordPress gives a French site "j F Y" when it is installed in French, and a site installed in English keeps "F j, Y" until its owner changes it under Settings > General, where core's own screens follow it too.
+
+### D-800 · A chart's Parts using it is counted through WP_Query, and a gate keeps repositories off core's tables · 2026-11-30
+
+**Context.** M15's audit, should-fix 1: `ChartNamesRepository` (D-654) counted the parts that name a chart with raw SQL on `posts` joined to `postmeta`, matching `_cbuild_spec_table`'s serialized form with `LIKE` and `SUBSTRING_INDEX`. CLAUDE.md reads products only through WooCommerce's CRUD, and AUDIT §2 counts SQL on core's tables as an anti-pattern.
+
+**Decision.**
+
+- **Not from data the plugin writes (the audit's first choice), for two reasons.** The specs index (`cbuild_specs`) keeps a chart's ID in `source_ref` only for the figures that win, so it misses a part that names the chart and takes every figure from elsewhere, which D-654 counts. A second meta key with the chart's ID, written where Part specs saves, would drift: WooCommerce's REST API, its CSV importer and any code that writes `_cbuild_spec_table` itself skip the plugin's save, and keeping it true would need a backfill over every product on update (D-208). The source meta is the one place that is always right.
+- **Through WordPress's query API.** `ChartNames::partsByChart( int ...$charts )` runs one `WP_Query` a chart: products and variations, `post_status` `any` (WordPress leaves out the trash and auto-drafts, as D-654 does), IDs only, one row, no meta or term cache, and `found_posts` as the count. Its `meta_query` matches `s:5:"table";i:<id>;` with `LIKE`, which `WP_Meta_Query` escapes; the semicolon ends the ID, so chart 7 is not 70. WordPress groups the rows by post, so each part counts once. A shop's list of charts is short, and the screen asks once a page; the Delete question asks for its one chart.
+- **Gate 22** (`tools/gates.sh`) fails on `$wpdb->posts`, `postmeta`, `users`, `usermeta` and the order tables (`wc_orders`, `wc_orders_meta`, `wc_order_addresses`, `wc_order_operational_data`, `woocommerce_order_items`, `woocommerce_order_itemmeta`) in `src/Repository/` and `src/Install/`, but in a file `tools/core-tables-allowed.txt` names with the decision that says why; an entry with no decision fails too. Two fixtures in `tests/Fixtures/gates/` prove it fails. **What it found besides:** `ProductMetaRepository` (D-202), which primes WooCommerce's own meta cache with the rows `WC_Data_Store_WP::read_meta()` reads, for many products in one query. It is listed with D-202 and **flagged for Zach**: it reads `postmeta` by design, and the alternative is one query a product.
+
+**Tests.** Gate 22's red run on 128956d3: "Gate 22: SQL on core's tables in a repository … src/Repository/ChartNamesRepository.php:53". `SpecTablesFormTest::test_the_parts_that_name_a_chart_are_counted_from_their_meta` keeps D-654's meaning (a product, a variable product, a variation that names the chart itself counted; the trash, one that inherits and another chart's left out).
+
+**Status:** Accepted.
+
+### D-802 · A unit after a field is the shop's language's, from Labels::sign() · 2026-11-30
+
+**Context.** M15's audit, should-fix 4: the Build tab gave its measures' fields `->suffix( 'in' )` and `->suffix( 'mm' )` as literals, so a French shop read "in" where its labels say "po".
+
+**Decision.** `Labels::sign( Unit )` gives a unit's sign in the words `Labels::short()` already translated ("in", "mm", in the context "… in the label of a field"), and `short()` uses it. The Build tab's form takes its two signs from it once. **Gate 23** fails on a field's suffix written as a literal with a letter in it; a sign with none, as Settings' `%`, is the same in every language.
+
+**Tests.** `BuildTabFormTest::test_the_tab_draws_in_french_with_every_help_140_characters_at_most` asserts "po" on the wheelbase, the deck range's tolerance and the width guide's columns, and "mm" on a wheel limit. Gate 23's red run listed the thirteen suffixes in `src/Admin/BuildTab.php`.
+
+**Status:** Accepted.
+
+### D-803 · One press of Offer in the builder again offers 100 parts at most, and says how many were left · 2026-11-30
+
+**Context.** M15's audit, should-fix 5: `CheckScreen::OFFER_LIMIT` was the kit table's 5,000 rows, so one press could check, save through WooCommerce's CRUD and announce as changed 5,000 products, then run the whole check, in one request (D-633).
+
+**Decision.** A press offers the first 100 parts picked, and the notice says how many more were picked and left for the next press: "2 more parts picked were left for the next press: one press offers 100 at most." The parts left stay in the table and the list, by name, to pick again. **A cap, not Action Scheduler,** as the simpler fit for D-633: the press's answer is the check run again on the same page, which a queued job would leave to a later visit, and a shop keeps few parts out on purpose. 100 saves stay within a request on a cheap host, as the import's batch of 100 does.
+
+**Tests.** `CheckScreenTest::test_one_press_offers_a_hundred_parts_and_says_how_many_were_left`: 102 picked, the first 100 saved, the last two still kept out, named in the list, and the notice. **Red run:** "Failed asserting that 5000 is identical to 100." (`CheckScreenTest.php:886`, `CheckScreen::OFFER_LIMIT`); a deliberate break that offered every part picked, "Failed asserting that actual size 0 matches expected size 2." (`:889`).
+
+**Status:** Accepted.
 
 ### D-830 · The markup rule covers the shopper's pages, and the admin's React is drawn from one PHP field description over the server's form · 2026-11-30
 
