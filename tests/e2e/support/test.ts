@@ -328,6 +328,10 @@ export async function core(
 		fill?: string[];
 	} = {}
 ): Promise< string > {
+	// Core's words are read once the page has its translations: a page still loading has no wp yet.
+	await page.waitForFunction(
+		() => undefined !== ( window as { wp?: { i18n?: unknown } } ).wp?.i18n
+	);
 	const said = await page.evaluate(
 		( [ words, { context, plural, count } ] ) => {
 			const { i18n } = (
@@ -360,11 +364,16 @@ export async function core(
 		[ text, how ] as const
 	);
 	let next = 0;
-	return said
-		.replace( /%(?:(\d+)\$)?s/g, ( _, at: string | undefined ) =>
-			String( how.fill?.[ at ? Number( at ) - 1 : next++ ] ?? '' )
-		)
-		.replace( /<\/?[A-Za-z]+>/g, '' );
+	let read = said.replace( /%(?:(\d+)\$)?s/g, ( _, at: string | undefined ) =>
+		String( how.fill?.[ at ? Number( at ) - 1 : next++ ] ?? '' )
+	);
+	// The words' tags come off until none is left, so a tag that taking another off would make is not kept (CodeQL,
+	// js/incomplete-multi-character-sanitization).
+	for ( let was = ''; was !== read; ) {
+		was = read;
+		read = read.replace( /<\/?[A-Za-z]+>/g, '' );
+	}
+	return read;
 }
 
 /**

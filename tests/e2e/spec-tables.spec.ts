@@ -296,7 +296,10 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await edit.getByRole( 'button', { name: 'Cancel' } ).click();
 
 		// Delete asks once, from the list, saying how many parts name the chart.
-		await page.getByRole( 'link', { name: 'All spec tables' } ).click();
+		// The link loads the list: its page, with core's words, is the one read next (CI, 30 Nov 2026).
+		await answered( page, () =>
+			page.getByRole( 'link', { name: 'All spec tables' } ).click()
+		);
 		const row = charts.getByRole( 'row' ).filter( {
 			has: page.getByRole( 'link', { name: NAME, exact: true } ),
 		} );

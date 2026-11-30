@@ -26,6 +26,7 @@ const chunks = createRequire( import.meta.url )(
 	LATER: Record< string, string >;
 	DATAVIEWS: string;
 	standIn: ( request: string, context: string ) => string | null;
+	literal: ( value: string ) => string;
 };
 const { SCREENS, KIT, kitScripts, LATER, DATAVIEWS, standIn } = chunks;
 
@@ -83,6 +84,15 @@ describe( 'the parts the admin kit loads later', () => {
 		}
 	} );
 
+	it( 'quote what they write so no value can close the comment or the source it sits in', () => {
+		const written = chunks.literal( 'a*/</script>\u2028b' );
+		expect( written ).toBe(
+			'"a*\\u002f\\u003c\\u002fscript\\u003e\\u2028b"'
+		);
+		// Read back as JavaScript, as webpack reads a magic comment, it is the value again.
+		expect( JSON.parse( written ) ).toBe( 'a*/</script>\u2028b' );
+	} );
+
 	it( 'are stood in for by a component that loads the part’s chunk once drawn, and draws nothing until then', () => {
 		const controls = join( DATAVIEWS, 'components/dataform-controls' );
 		const drawn = source( standIn( './date.mjs', controls )! );
@@ -90,7 +100,7 @@ describe( 'the parts the admin kit loads later', () => {
 			"import { createElement, lazy, Suspense } from '@wordpress/element';"
 		);
 		expect( drawn ).toContain(
-			`lazy( () => import( /* webpackChunkName: "admin/kit-dates" */ ${ JSON.stringify(
+			`lazy( () => import( /* webpackChunkName: "admin\\u002fkit-dates" */ ${ chunks.literal(
 				join( controls, 'date.mjs' )
 			) } ) )`
 		);
@@ -104,7 +114,7 @@ describe( 'the parts the admin kit loads later', () => {
 					join( DATAVIEWS, 'components/dataviews-filters' )
 				)!
 			)
-		).toContain( 'webpackChunkName: "admin/kit-search"' );
+		).toContain( 'webpackChunkName: "admin\\u002fkit-search"' );
 		expect(
 			source(
 				standIn(
@@ -112,7 +122,7 @@ describe( 'the parts the admin kit loads later', () => {
 					join( DATAVIEWS, 'components/dataviews-layouts' )
 				)!
 			)
-		).toContain( 'webpackChunkName: "admin/kit-layouts"' );
+		).toContain( 'webpackChunkName: "admin\\u002fkit-layouts"' );
 	} );
 
 	it( 'leave the rest where it is: the table, a date field’s type, the stand-in’s own import and anything outside DataViews', () => {

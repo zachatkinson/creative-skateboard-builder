@@ -70,6 +70,21 @@ const DATAVIEWS = path.join(
 );
 
 /**
+ * A value written into the stand-in's source as a JavaScript string: JSON's quoting, with `<`, `>`, `/` and the two
+ * line separators escaped as well, so no value can close the comment it sits in or the source around it (CodeQL,
+ * js/bad-code-sanitization). Webpack reads a magic comment's value as JavaScript, so the escapes are undone there too.
+ *
+ * @param {string} value The value.
+ * @return {string} The quoted value.
+ */
+function literal( value ) {
+	return JSON.stringify( value ).replace(
+		/[<>/\u2028\u2029]/g,
+		( c ) => '\\u' + c.charCodeAt( 0 ).toString( 16 ).padStart( 4, '0' )
+	);
+}
+
+/**
  * What stands in for one of LATER's modules where DataViews imports it: a component that loads the module's chunk
  * the first time it is drawn, and draws nothing until it has. It is a module of its own written out here, as a data:
  * address webpack reads as JavaScript, so it needs no file per module. Its import names the module's file in full,
@@ -82,9 +97,7 @@ const DATAVIEWS = path.join(
 function later( file, chunk ) {
 	const source = [
 		"import { createElement, lazy, Suspense } from '@wordpress/element';",
-		`const Drawn = lazy( () => import( /* webpackChunkName: ${ JSON.stringify(
-			chunk
-		) } */ ${ JSON.stringify( file ) } ) );`,
+		`const Drawn = lazy( () => import( /* webpackChunkName: ${ literal( chunk ) } */ ${ literal( file ) } ) );`,
 		'export default function Later( props ) {',
 		'\treturn createElement( Suspense, { fallback: null }, createElement( Drawn, props ) );',
 		'}',
@@ -129,4 +142,13 @@ class Later {
 	}
 }
 
-module.exports = { SCREENS, KIT, kitScripts, LATER, DATAVIEWS, Later, standIn };
+module.exports = {
+	SCREENS,
+	KIT,
+	kitScripts,
+	LATER,
+	DATAVIEWS,
+	Later,
+	standIn,
+	literal,
+};
