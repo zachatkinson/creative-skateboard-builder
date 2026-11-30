@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mutation testing (composer infection): 95 % outside the domain (infection.json5), 100 % inside it
+# Mutation testing (composer infection): 98 % outside the domain (infection.json5), 100 % inside it
 # (infection-domain.json5). The domain's run fails when the domain has no file, and when static analysis alone caught a
 # mutant that tools/infection-static-allowed.txt does not list.
 # CBUILD_INFECTION and CBUILD_INFECTION_REPORT stand in for Infection and the domain's report in tools/gates-selftest.sh.

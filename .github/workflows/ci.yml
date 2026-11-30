@@ -259,7 +259,7 @@ jobs:
           coverage: pcov
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
-      # The same two configurations and floors either way (95 % outside the domain, 100 % inside it); a pull request
+      # The same two configurations and floors either way (98 % outside the domain, 100 % inside it); a pull request
       # applies them to its changed lines, and passes when it changed none they mutate. Main runs everything.
       - name: Infection (a pull request's changed lines; everything on main)
         env:

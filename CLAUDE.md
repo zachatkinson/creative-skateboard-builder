@@ -53,7 +53,7 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
 - `composer hooks`: registers the merge drivers that join `docs/DECISIONS.md` and the `.po` files by entry (D-462, D-463), and turns on `.githooks/pre-commit` (phpcbf and PHPCS on staged PHP in the lint's scope, Prettier on staged files in the format's scope, markdownlint-cli2 on staged Markdown, re-staged; a file staged in part is checked, not rewritten; D-313)
 - `composer test:benchmark`: the server budgets
 - `composer test:benchmark:integration`: `tests/Benchmark` in the integration site with Xdebug off: 2,000 parts indexed, exported, checked and dry-run, each inside a request
-- `composer infection`: 100 % MSI on `src/Domain`, 95 % elsewhere. In the domain, a mutant only static analysis catches must be in `tools/infection-static-allowed.txt` (D-063)
+- `composer infection`: 100 % MSI on `src/Domain`, 98 % elsewhere (D-750). In the domain, a mutant only static analysis catches must be in `tools/infection-static-allowed.txt` (D-063)
 - `composer infection:diff`: CI's pull request run, on the lines changed since `CBUILD_DIFF_BASE` (default `origin/main`). A lane runs it against the milestone branch before landing (D-465)
 - `composer api:check`: the public API against `docs/HOOKS.md`, `tests/Fixtures/api-surface.json` and the changelog's entry for each item's version. `composer api:snapshot` rewrites the snapshot; do it, `HOOKS.md` and the changelog in the same commit as the change
 - `composer check`: lint, analyse, arch, gates, unit tests and api:check

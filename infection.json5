@@ -1,5 +1,5 @@
 {
-	// The plugin outside the domain, at 95 % (D-061; docs/AUDIT.md: Mutation testing). src/Domain has its own 100 % run in
+	// The plugin outside the domain, at 98 % (D-061, D-750; docs/AUDIT.md: Mutation testing). src/Domain has its own 100 % run in
 	// infection-domain.json5. Everything in src/ is mutated but the list below, which phpunit.xml.dist's <source> matches.
 	"$schema": "vendor/infection/infection/resources/schema.json",
 	"source": {
@@ -121,8 +121,15 @@
 	"testFramework": "phpunit",
 	"testFrameworkOptions": "--testsuite=unit --exclude-group=benchmark",
 	"mutators": {
-		"@default": true
+		"@default": true,
+		"CastInt": {
+			"ignore": [
+				// Equivalent (D-750): the cast is of a string of at most 20 digits, added to 0 or 1. PHP adds a string of
+				// digits as the number it is, and one past PHP_INT_MAX as a float, which is over MOST_BUDGET either way.
+				"CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers::amount"
+			]
+		}
 	},
-	"minMsi": 95,
-	"minCoveredMsi": 95
+	"minMsi": 98,
+	"minCoveredMsi": 98
 }
