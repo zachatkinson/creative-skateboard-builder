@@ -335,6 +335,38 @@ describe( 'the list as DataViews draws it', () => {
 		expect( list.views().view ).toBe( view );
 	} );
 
+	// The M15 walkthrough's #3 (D-792): a chart's nine columns at 390 pixels.
+	it( "shows the columns the list names at a phone's width, and keeps a change with every column", () => {
+		const listeners: Array< () => void > = [];
+		const query = {
+			matches: true,
+			addEventListener: ( _: string, listener: () => void ) =>
+				listeners.push( listener ),
+			removeEventListener: vi.fn(),
+		};
+		vi.stubGlobal(
+			'matchMedia',
+			vi.fn( () => query )
+		);
+		const wide = control( rule, two ).views().view.fields;
+		const list = control(
+			{ ...rule, narrow: { title: wide[ 0 ]!, columns: [] } },
+			two
+		);
+		expect( list.views().view ).toMatchObject( {
+			titleField: wide[ 0 ],
+			fields: [],
+		} );
+		list.views().onChangeView( { ...list.views().view, page: 2 } );
+		query.matches = false;
+		listeners.forEach( ( listener ) => listener() );
+		list.render();
+		expect( list.views().view ).toEqual(
+			expect.objectContaining( { page: 2, fields: wide } )
+		);
+		expect( list.views().view ).not.toHaveProperty( 'titleField' );
+	} );
+
 	it( 'gives each row a key of its own, which follows it', () => {
 		const list = control( rule, two );
 		const keys = list.items().map( list.views().getItemId );

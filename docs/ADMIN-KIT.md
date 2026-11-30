@@ -60,7 +60,9 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
   - `fixed()`: a set of rows that is only moved, with no Add, Edit or Remove, such as an order of sources;
   - `distinct( columns, message )`: the modal refuses a row whose values in those columns are another row's, and says the message.
   - `carries( columns )`: columns a row posts as it was given them, shown neither in the table nor the modal, such as a figure a chart holds that none of its columns shows. A carried column posts only where it holds a value (D-640);
+  - `narrow( title, columns )`: what the table shows at a phone's width, 782 pixels and under: the title column, as DataViews' primary column, and the columns beside it. A row's Edit shows the rest. Without it, every column is shown (D-792);
   - `range( id, label, from, to, message, words, separator )`: two columns shown as one range, one column of the table in the words given (`both`, `from` and `to`, such as "%1$s to %2$s", "From %s" and "Up to %s") and one field of the modal with the two side by side (DataForm's `row` layout). The modal refuses a row whose first end is over its second where both are plain numbers or fractions in the separator given, and says the message on the first; the server still decides what it cannot read (D-640).
+- **A date** (`'date'` with no control of its own) is the browser's own date field, as the server's form draws it with no script, kept as YYYY-MM-DD (`date.ts`). DataForm's own date control is a range's calendar, always open under its presets, and it widened a list's modal as it loaded; a control named for the field, such as `datetime`, is still DataForm's (D-793).
 - **A list shown by another field:** `visibleWhen()` on the list itself, as on any field.
 - **A column shown by another:** `visibleWhen()` on a column names another column of its row. The modal shows it only while that column holds one of the values, and Done empties it once it does not, so a row never posts what was hidden.
 - **Card:** `of( id, label, fields )`, then `closed( summaryFieldId )` to start it shut with a field's value in its header, and `help( sentence )` for a sentence under its heading that belongs to none of its fields, held to 140 characters as a field's help is, with the comment `/* translators: A card's help, under its heading, 140 characters at most. */`.
@@ -118,11 +120,14 @@ echo Table::close();
 - `numbered( column )`: whole numbers, sorted as numbers and written as the page's language writes them.
 - `searched( columns, label )`: the search field, matching those columns alone.
 - `filtered( column, choices, shown )`: a filter of the column's values, each shown by its label; `shown` is the values it opens filtered to.
-- `linked( column, link )` draws a column as a link to the row's address under `link`; `opens( column, label )` adds the row action that goes there, such as Fix.
+- `linked( column, link )` draws a column as a link to the row's address under `link`; `opens( column, label, named )` adds the row action that goes there, such as Fix. `named`, with one `%s` for the row's link, such as "Fix %s", names each row's button for a screen reader, since DataViews gives a button its label alone, and a list of them read the same word over and over; the words shown stay the label (D-792).
+- `narrow( title, description, columns )`: what a phone's width, 782 pixels and under, shows: the title column, as DataViews' primary column, with the description column under it in the same cell, and the columns beside them. The view a user keeps is the wider one: a change made at a phone's width keeps the wider view's columns (D-792).
 - `picked( name, submit, column, values, words )`: an action on the rows picked whose column holds one of the values. It asks once, with how many as a label and a number (`words['count']`, one `%s`, so no plural is built in the browser), then posts their ids under `name` by the server's button `submit`, its boxes for them cleared first. With no script, the server's table gives each such row a checkbox of that name.
 - `kept( screen )`: the view kept for each user (below). `paged( rows )`: 5 to 100 a page, 20 unless said. `empty( words )`: what it says where no row is left to show.
 
 In the browser, `mountTables()` (`table-view.ts`) mounts each. Every row is on the page, so the search, filters, sort and pages run in the browser (`filterSortAndPaginate`). The logic is in `table.ts`, tested without React.
+
+Every table the kit draws, a list's among them, wraps its cells, titles and headings at a space or a hyphen, where DataViews 22 keeps each on one line: a sentence in a cell made the Catalogue check's table 1,621 pixels wide in a 1,238-pixel box (D-792). `tests/e2e/admin-tables.spec.ts` holds each screen's tables to their box at 1,440 and 390 pixels.
 
 ## A table's saved view
 

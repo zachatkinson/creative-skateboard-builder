@@ -143,13 +143,9 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 				await found
 					.getByRole( 'searchbox', { name: 'Search by name or SKU' } )
 					.fill( '' );
-				// Every kind: the filter that opens on the things to fix is removed. DataViews' own words are core's, in
-				// the site's language (D-582).
-				await found
-					.getByRole( 'button', {
-						name: await core( page, 'Filter', { context: 'verb' } ),
-					} )
-					.click();
+				// Every kind: the filter that opens on the things to fix is on show, not a count on a button, and Reset
+				// clears it (the M15 walkthrough's #19, D-792). DataViews' own words are core's, in the site's language
+				// (D-582).
 				await expect(
 					found.getByRole( 'button', {
 						name: await core(
@@ -164,10 +160,13 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 						),
 					} )
 				).toBeVisible();
+				// The filter's own Reset, before the bar's, which clears the search and every filter.
 				await found
 					.getByRole( 'button', {
-						name: await core( page, 'Remove' ),
+						name: await core( page, 'Reset' ),
+						exact: true,
 					} )
+					.first()
 					.click();
 				await found
 					.getByRole( 'searchbox', { name: 'Search by name or SKU' } )

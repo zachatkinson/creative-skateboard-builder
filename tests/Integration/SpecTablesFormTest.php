@@ -347,11 +347,13 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( 'date', $sizes['columns'][8]['type'] );
 		self::assertSame( array( 'maxLength' => 200 ), $sizes['columns'][7]['rules'] );
 		self::assertSame( array( 'size' ), $sizes['distinct']['columns'], 'a size twice is refused in the modal' );
+		self::assertSame( array( 'title' => 'size', 'columns' => array( 'axle_width' ) ), $sizes['narrow'], 'a phone shows the size and its axle width (D-792)' );
 		self::assertSame( 'Another row has this size. Give each size one row.', $sizes['distinct']['message'] );
 		self::assertSame(
 			array(
 				'id'        => 'deck_range',
-				'label'     => 'Deck range',
+				// With its unit, as each measure's column is named (the M15 walkthrough's #22).
+				'label'     => 'Deck range (in)',
 				'from'      => 'deck_min',
 				'to'        => 'deck_max',
 				'message'   => 'The narrowest deck is wider than the widest deck.',

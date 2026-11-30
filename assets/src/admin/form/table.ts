@@ -38,6 +38,9 @@ export type Picked = {
 	};
 };
 
+/** What a table shows at a phone's width: its title column, the column under it, and the columns beside them. */
+export type Narrow = { title: string; description?: string; columns: string[] };
+
 /** A table, as src/Admin/Form/Table.php describes it. */
 export type TableDescription = {
 	id: string;
@@ -46,7 +49,9 @@ export type TableDescription = {
 	rows: Record_[];
 	perPage: number;
 	search?: string;
-	opens?: { column: string; label: string };
+	opens?: { column: string; label: string; named?: string };
+	/** From D-792: what a phone's width shows, as Table::narrow() describes it. */
+	narrow?: Narrow;
 	picked?: Picked;
 	kept?: string;
 	empty?: string;
@@ -98,6 +103,115 @@ export function viewOf( table: TableDescription ): View {
 			} ) ),
 		layout: {},
 	};
+}
+
+/** The width at and under which WordPress lays its admin out for a phone, as its own stylesheets take it. */
+export const NARROW = '(max-width: 782px)';
+
+/**
+ * Whether the screen is a phone's width now.
+ *
+ * @param view The window.
+ */
+export function isNarrow( view: Window = window ): boolean {
+	return view.matchMedia?.( NARROW ).matches ?? false;
+}
+
+/**
+ * The view a table shows: the one kept, or, at a phone's width where the table says what a phone shows, that view
+ * with the phone's columns: its title column, with its description under it, and the columns beside them, so none is
+ * cut or needs a sideways scroll (the M15 walkthrough's #3, D-792).
+ *
+ * @param phone  What the table shows at a phone's width, where it says.
+ * @param view   The view kept.
+ * @param narrow Whether the screen is a phone's width.
+ */
+export function shownView(
+	phone: Narrow | undefined,
+	view: View,
+	narrow: boolean
+): View {
+	if ( ! narrow || undefined === phone ) {
+		return view;
+	}
+	return {
+		...view,
+		fields: phone.columns,
+		titleField: phone.title,
+		...( undefined === phone.description
+			? {}
+			: { descriptionField: phone.description } ),
+	};
+}
+
+/**
+ * The view to keep after a change made at a phone's width: the change, with the columns of the view kept before it,
+ * so a phone's columns are never kept for a wider screen (D-792).
+ *
+ * @param phone  What the table shows at a phone's width, where it says.
+ * @param kept   The view kept before the change.
+ * @param next   The view the change gives.
+ * @param narrow Whether the screen is a phone's width.
+ */
+export function keptView(
+	phone: Narrow | undefined,
+	kept: View,
+	next: View,
+	narrow: boolean
+): View {
+	if ( ! narrow || undefined === phone ) {
+		return next;
+	}
+	const back: View = { ...next };
+	delete back.fields;
+	if ( undefined !== kept.fields ) {
+		back.fields = kept.fields;
+	}
+	delete back.titleField;
+	delete back.descriptionField;
+	return {
+		...back,
+		...( undefined === kept.titleField
+			? {}
+			: { titleField: kept.titleField } ),
+		...( undefined === kept.descriptionField
+			? {}
+			: { descriptionField: kept.descriptionField } ),
+	};
+}
+
+/**
+ * Names each row's button that opens it for a screen reader by the row's link, such as "Fix Katie (DK-1)": DataViews
+ * gives an action's button its label alone, so a list of them read "Fix" over and over (the M15 walkthrough's #19,
+ * D-792). The words shown stay the label.
+ *
+ * @param box   What holds the table.
+ * @param opens The table's action that opens a row.
+ */
+export function nameButtons(
+	box: ParentNode,
+	opens: TableDescription[ 'opens' ]
+): void {
+	if ( undefined === opens?.named ) {
+		return;
+	}
+	const { named, label } = opens;
+	box.querySelectorAll( 'tbody tr' ).forEach( ( row ) => {
+		// Stryker disable next-line OptionalChaining: an element's text is never null, only a document's.
+		const words = row.querySelector( 'a[href]' )?.textContent?.trim() ?? '';
+		if ( '' === words ) {
+			return;
+		}
+		row.querySelectorAll( 'button' ).forEach( ( button ) => {
+			// Stryker disable next-line OptionalChaining: an element's text is never null, only a document's.
+			if ( button.textContent?.trim() === label ) {
+				button.setAttribute(
+					'aria-label',
+					named.replace( '%s', words )
+				);
+			}
+		} );
+	} );
 }
 
 /**
@@ -153,7 +267,14 @@ export function fieldsOfTable(
 				? { filterBy: false as const }
 				: {
 						elements: column.elements,
-						filterBy: { operators: [ 'isAny' as const ] },
+						// A filter the table opens with is always on show, with its values, not a count on a button
+						// (the M15 walkthrough's #19, D-792): DataViews' primary filter, which Reset clears.
+						filterBy: {
+							operators: [ 'isAny' as const ],
+							...( ( column.shown ?? [] ).length > 0
+								? { isPrimary: true }
+								: {} ),
+						},
 						// DataViews filters on the field's value, so a column with choices is filtered by its own.
 						getValue: ( { item }: { item: Record_ } ) =>
 							item[ column.id ] ?? '',

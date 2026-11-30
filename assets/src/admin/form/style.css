@@ -136,3 +136,44 @@
 	[class~="components-checkbox-control"]:not(.cbuild-form__drawn *) {
 	padding-block: 4px;
 }
+
+/*
+ * A table of the kit fits its box (the M15 walkthrough's #3, D-792). DataViews 22 keeps each cell, a title and a
+ * column's heading on one line, so a sentence such as what a finding says to fix made the Catalogue check's table
+ * 1,621 pixels wide in a 1,238-pixel box, its Actions out of sight. Here they wrap, at a space or a hyphen where one
+ * is, and a phone's width shows the columns each table names for it (table.ts). A cell's wrapper is a flex box, so
+ * it is also let shrink below its text's width, or a phone's table stays as wide as its longest line. DataViews'
+ * classes are its own, so they are matched as words of the class.
+ */
+:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+	[class~="dataviews-view-table"]
+	tbody
+	[class~="dataviews-view-table__cell-content-wrapper"],
+:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+	[class~="dataviews-view-table"]
+	[class~="dataviews-title-field"],
+:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+	[class~="dataviews-view-table"]
+	[class~="dataviews-title-field"]
+	a {
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: break-word;
+}
+
+/* DataViews gives the first column 15 characters at least, which a phone's 358 pixels cannot spare beside two more. */
+@media (max-width: 782px) {
+	:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+		[class~="dataviews-view-table__primary-column-content"] {
+		min-width: 0;
+	}
+}
+
+:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+	[class~="dataviews-view-table"]
+	thead
+	[class~="dataviews-view-table-header-button"] {
+	height: auto;
+	white-space: normal;
+	text-align: start;
+}

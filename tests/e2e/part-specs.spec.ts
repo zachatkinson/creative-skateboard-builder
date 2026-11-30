@@ -212,13 +212,13 @@ test.describe( 'The Part specs panel', () => {
 					name: 'Search by name or SKU',
 				} )
 			).toBeVisible();
+			// The filter it opens on is on show, and its own Reset, before the bar's, clears it (D-792).
 			await found
 				.getByRole( 'button', {
-					name: await core( page, 'Filter', { context: 'verb' } ),
+					name: await core( page, 'Reset' ),
+					exact: true,
 				} )
-				.click();
-			await found
-				.getByRole( 'button', { name: await core( page, 'Remove' ) } )
+				.first()
 				.click();
 			await found
 				.getByRole( 'searchbox', { name: 'Search by name or SKU' } )

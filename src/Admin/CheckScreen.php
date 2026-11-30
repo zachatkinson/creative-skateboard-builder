@@ -459,6 +459,8 @@ final class CheckScreen {
 				/* translators: %s: what a finding is about, such as a part's name. Read by a screen reader as a button's name. */
 				__( 'Fix %s', 'creative-skateboard-builder' )
 			)
+			// A phone shows the part, what to fix under it, and the kind (D-792).
+			->narrow( 'part', 'says', array( 'kind' ) )
 			->searched( array( 'part' ), __( 'Search by name or SKU', 'creative-skateboard-builder' ) )
 			->filtered( 'kind', self::kinds(), array( self::KIND_OUT, self::KIND_DISAGREE ) )
 			->filtered( 'kit', $named )

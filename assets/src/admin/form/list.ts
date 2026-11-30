@@ -51,6 +51,8 @@ import {
 	shown,
 	spanned,
 } from './rows';
+import { keptView, shownView } from './table';
+import { useNarrow } from './table-view';
 
 /** A row as the table holds it: the row's values, and its key. */
 type Item = Row & { [ KEY ]: string };
@@ -141,6 +143,8 @@ export const listEdit: ListEdit = ( list, words ) => {
 			perPage: list.max,
 			layout: {},
 		} );
+		// At a phone's width, the columns the list names for it; a row's Edit shows the rest (D-792).
+		const narrow = useNarrow();
 		const [ editing, setEditing ] = useState< {
 			at: number | null;
 			row: Row;
@@ -293,8 +297,9 @@ export const listEdit: ListEdit = ( list, words ) => {
 			createElement(
 				DataViews< Item >,
 				{
-					view,
-					onChangeView: setView,
+					view: shownView( list.narrow, view, narrow ),
+					onChangeView: ( next: View ) =>
+						setView( keptView( list.narrow, view, next, narrow ) ),
 					fields: columns as never,
 					data: items,
 					getItemId: ( item: Item ) => item[ KEY ],

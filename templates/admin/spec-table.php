@@ -66,7 +66,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</p>
 
 		<h2><?php esc_html_e( 'Sizes', 'creative-skateboard-builder' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'A group of fields per size. Leave a figure blank where the maker gives none. A measurement takes a decimal or a fraction. To remove a size, clear every field of its group. Save to add more groups.', 'creative-skateboard-builder' ); ?></p>
+		<p class="description"><?php esc_html_e( 'A row of fields per size. Leave a figure blank where the maker gives none. A measurement takes a decimal or a fraction. To remove a size, clear every field of its row. Save to add more rows.', 'creative-skateboard-builder' ); ?></p>
 		<?php foreach ( $rows as $cbuild_index => $cbuild_row ) : ?>
 			<?php
 			$cbuild_number = $cbuild_index + 1;

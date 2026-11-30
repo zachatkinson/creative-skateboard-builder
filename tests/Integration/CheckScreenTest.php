@@ -641,6 +641,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertTrue( $columns['part']['search'] ?? null );
 		self::assertSame( 'Search by name or SKU', $table['search'] ?? null );
 		self::assertSame( array( 'column' => 'part', 'label' => 'Fix', 'named' => 'Fix %s' ), $table['opens'] ?? null );
+		self::assertSame( array( 'title' => 'part', 'description' => 'says', 'columns' => array( 'kind' ) ), $table['narrow'] ?? null, 'a phone shows the part, what to fix under it, and the kind (D-792)' );
 		self::assertSame( 'check', $table['kept'] ?? null );
 		self::assertSame( 'cbuild-offer', $table['picked']['submit'] ?? null );
 		self::assertSame( 'cbuild_parts[]', $table['picked']['name'] ?? null );

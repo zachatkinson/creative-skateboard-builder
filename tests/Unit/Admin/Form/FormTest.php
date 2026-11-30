@@ -344,6 +344,12 @@ final class FormTest extends TestCase {
 			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'from', 'to', 'Reversed.', array( 'both' => '%1$s to %2$s' ) ),
 			'both, from and to',
 		);
+		yield 'phone columns on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->narrow( 'a' ), 'not a list' );
+		yield 'a phone column the list has not' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->narrow( 'colour' ), 'no column &quot;colour&quot;' );
+		yield 'a phone column it carries' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->carries( array( 'to' ) )->narrow( 'size', array( 'to' ) ), 'no column &quot;to&quot;' );
+		yield 'a phone column shown in a range' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'from', 'to', 'Over.', self::spans() )->narrow( 'from' ), 'no column &quot;from&quot;' );
+		yield 'a phone column at a range\'s other end' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'from', 'to', 'Over.', self::spans() )->narrow( 'size', array( 'to' ) ), 'no column &quot;to&quot;' );
+		yield 'a phone column named twice' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->narrow( 'size', array( 'size' ) ), 'twice' );
 	}
 
 	/**
@@ -561,6 +567,22 @@ final class FormTest extends TestCase {
 		self::assertSame( '.', $list->range( 'widths', 'Widths', 'from', 'to', 'Over.', self::spans() )->toArray()['range']['separator'], 'a point unless the shop says otherwise' );
 		self::assertArrayNotHasKey( 'range', $list->toArray(), 'the list it was called on is as it was' );
 		self::assertSame( array( 'size' ), $carried->range( 'widths', 'Widths', 'from', 'to', 'Over.', self::spans() )->toArray()['carried'], 'a range of columns not carried' );
+	}
+
+	// The M15 walkthrough's #3 (D-792): a chart's nine columns at 390 pixels.
+	public function test_a_list_names_what_its_table_shows_at_a_phones_width(): void {
+		$list = Field::rows( 'guide', 'cbuild[guide]', 'Width guide', self::columns(), 12 );
+		self::assertArrayNotHasKey( 'narrow', $list->toArray(), 'every column, unless the screen says' );
+		self::assertSame(
+			array(
+				'title'   => 'size',
+				'columns' => array( 'widths' ),
+			),
+			$list->range( 'widths', 'Widths', 'from', 'to', 'Over.', self::spans() )->narrow( 'size', array( 3 => 'widths' ) )->toArray()['narrow'],
+			'a range shown by its id, the columns as a list'
+		);
+		self::assertSame( array( 'title' => 'from', 'columns' => array() ), $list->carries( array( 'to' ) )->narrow( 'from' )->toArray()['narrow'] );
+		self::assertArrayNotHasKey( 'narrow', $list->toArray(), 'the list it was called on is as it was' );
 	}
 
 	public function test_a_list_of_rows_is_a_field_of_its_form(): void {

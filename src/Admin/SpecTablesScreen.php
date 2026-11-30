@@ -486,7 +486,8 @@ final class SpecTablesScreen {
 			->distinct( array( 'size' ), __( 'Another row has this size. Give each size one row.', 'creative-skateboard-builder' ) )
 			->range(
 				'deck_range',
-				__( 'Deck range', 'creative-skateboard-builder' ),
+				// With its unit, as each measure's column is named (the M15 walkthrough's #22).
+				sprintf( /* translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm. */ _x( '%1$s (%2$s)', 'the label of a field, with its unit', 'creative-skateboard-builder' ), __( 'Deck range', 'creative-skateboard-builder' ), Labels::short( SpecKey::DeckMin ) ?? '' ),
 				SpecKey::DeckMin->value,
 				SpecKey::DeckMax->value,
 				__( 'The narrowest deck is wider than the widest deck.', 'creative-skateboard-builder' ),
@@ -501,6 +502,8 @@ final class SpecTablesScreen {
 				wc_get_price_decimal_separator()
 			)
 			->carries( array_keys( $carried ) )
+			// A phone shows the size and its axle width; a row's Edit shows the rest (D-792).
+			->narrow( 'size', array( SpecKey::AxleWidth->value ) )
 			->listed( $listed )
 			->at( 'cbuild-row-1-size' );
 

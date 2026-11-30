@@ -313,6 +313,34 @@ final class Table {
 	}
 
 	/**
+	 * What the table shows at a phone's width, 782 pixels and under, so no column is cut or needs a sideways scroll
+	 * (the M15 walkthrough's #3, D-792): a column as DataViews' title, a column under it in the same cell, and the
+	 * columns beside them. The view a user keeps stays the wider one.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string       $title       The title column's id.
+	 * @param string       $description The column shown under it, or '' for none.
+	 * @param list<string> $columns     The columns beside them.
+	 *
+	 * @throws InvalidArgumentException A column the table has not, or one named twice.
+	 */
+	public function narrow( string $title, string $description = '', array $columns = array() ): self {
+		$under = '' === $description ? array() : array( $description );
+		$named = array( $title, ...$under, ...$columns );
+		foreach ( $named as $column ) {
+			$this->known( $column );
+		}
+		if ( count( $named ) !== count( array_unique( $named ) ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" names a column twice for a phone.', $this->id ) ) );
+		}
+		return $this->with(
+			'narrow',
+			array( 'title' => $title ) + ( '' === $description ? array() : array( 'description' => $description ) ) + array( 'columns' => array_values( $columns ) )
+		);
+	}
+
+	/**
 	 * The table's view kept for each user, in core's preferences under the screen's scope (views.ts, D-580).
 	 *
 	 * @since 1.5.0

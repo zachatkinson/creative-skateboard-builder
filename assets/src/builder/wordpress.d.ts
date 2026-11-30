@@ -19,6 +19,15 @@ declare module '@wordpress/interactivity' {
 		options?: { lock?: boolean | string }
 	): T;
 	/**
+	 * Marks a store action that reads its event at once, as `event.preventDefault()` must be read, so WordPress hands it
+	 * the browser's event: an action not so marked is handed one that warns, and from WordPress 7.0 stops working.
+	 *
+	 * @param callback The action.
+	 */
+	export function withSyncEvent< T extends ( ...args: never[] ) => unknown >(
+		callback: T
+	): T;
+	/**
 	 * What the server gave a store through `wp_interactivity_config()`.
 	 *
 	 * @param namespace The store's name.
@@ -100,6 +109,8 @@ declare module '@wordpress/components' {
 	export const Button: unknown;
 	export const Modal: unknown;
 	export const Snackbar: unknown;
+	/* The admin kit's date (assets/src/admin/form/date.ts, D-793). */
+	export const TextControl: unknown;
 }
 declare module '@wordpress/server-side-render' {
 	const ServerSideRender: unknown;

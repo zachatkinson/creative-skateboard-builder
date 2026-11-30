@@ -346,6 +346,48 @@ final class Field {
 	}
 
 	/**
+	 * What the list's table shows at a phone's width, 782 pixels and under, so no column is cut or needs a sideways
+	 * scroll (the M15 walkthrough's #3, D-792): a column as DataViews' title and the columns beside it. A row's Edit
+	 * shows the rest.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string       $title   The title column's id, or the range's.
+	 * @param list<string> $columns The columns beside it.
+	 *
+	 * @throws InvalidArgumentException A field that is not a list, a column its table does not show, or one named twice.
+	 */
+	public function narrow( string $title, array $columns = array() ): self {
+		$this->listOnly( 'phone columns' );
+		// The table shows each column but those carried and a range's two ends, and shows the range in their place.
+		$range  = $this->extra['range'] ?? null;
+		$hidden = array_merge(
+			(array) ( $this->extra['carried'] ?? array() ),
+			is_array( $range ) ? array( $range['from'] ?? '', $range['to'] ?? '' ) : array()
+		);
+		$shown  = array_filter( $this->columns, static fn( string $column ): bool => ! in_array( $column, $hidden, true ) );
+		if ( is_array( $range ) ) {
+			$shown[] = $range['id'] ?? '';
+		}
+		$named = array( $title, ...$columns );
+		foreach ( $named as $column ) {
+			if ( ! in_array( $column, $shown, true ) ) {
+				throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" shows no column "%s" in its table.', $this->id, $column ) ) );
+			}
+		}
+		if ( count( $named ) !== count( array_unique( $named ) ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" names a column twice for a phone.', $this->id ) ) );
+		}
+		return $this->with(
+			'narrow',
+			array(
+				'title'   => $title,
+				'columns' => array_values( $columns ),
+			)
+		);
+	}
+
+	/**
 	 * Two columns shown as one range: one column of the table, saying both ends in the words given, and one field of
 	 * the modal with the two side by side. The modal refuses a row whose first is over its second where both are plain
 	 * numbers or fractions, and says the message on the first (D-640). The server still refuses what it is sent.

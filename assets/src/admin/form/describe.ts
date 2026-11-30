@@ -8,6 +8,7 @@
  * (M15's principles 1 to 3, D-553).
  */
 import type { Field, Form, FormValidity } from '@wordpress/dataviews';
+import { PlainDate } from './date';
 
 /** A value as DataForm's data holds it. */
 export type Value = string | number | boolean;
@@ -58,6 +59,8 @@ export type ListDescription = FieldDescription & {
 	words: { add: string; edit: string; empty: string; full: string };
 	/** From D-640: the columns a row carries and posts, shown neither in the table nor the modal. */
 	carried?: string[];
+	/** From D-792: what a phone's width shows of the table, as Field::narrow() describes it. */
+	narrow?: { title: string; description?: string; columns: string[] };
 	/** From D-640: two columns shown as one range. */
 	range?: RangeDescription;
 };
@@ -273,6 +276,9 @@ export function fieldsOf(
 			};
 		} else if ( undefined !== control ) {
 			made.Edit = control;
+		} else if ( 'date' === field.type ) {
+			// One day, in the browser's own field: DataForm's own is a range's calendar, always open (D-793).
+			made.Edit = PlainDate;
 		}
 		if ( undefined !== field.elements ) {
 			made.elements = field.elements;

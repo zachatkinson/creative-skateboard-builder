@@ -10,7 +10,7 @@
  * @var list<string>                                                                       $problems Why the file sent was not read.
  * @var string                                                                             $status   The import in hand: waiting, running, done, failed, or '' for none.
  * @var array{rows: int, done: int, changed: int, same: int, refused: int}                 $counts   Its rows, and what they do or did.
- * @var list<array{row: int, column: string, problem: string}>                             $wrong    The rows that cannot be read.
+ * @var list<array{row: int, part: string, column: string, problem: string}>               $wrong    The rows that cannot be read, each with its part.
  * @var list<array{row: int, part: string, column: string, from: string, to: string}>      $changes  What a waiting import would change.
  * @var array{wrong: int, changes: int}                                                    $more     How many of each are not listed.
  * @var string                                                                             $token    The waiting import's token.
@@ -69,7 +69,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</li>
 		</ul>
 		<?php if ( ! $mine ) : ?>
-			<p><?php esc_html_e( 'Another person sent this file, and only they can confirm it. You can put it away and choose a file of your own.', 'creative-skateboard-builder' ); ?></p>
+			<p><?php esc_html_e( 'Another person sent this file, and only they can confirm it. You can discard it and choose a file of your own.', 'creative-skateboard-builder' ); ?></p>
 		<?php endif; ?>
 		<form method="post" action="<?php echo esc_url( $back ); ?>">
 			<?php wp_nonce_field( $nonce ); ?>
@@ -80,7 +80,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<?php // An import has no undo: the shop's specs as they are now, before it runs (D-631). ?>
 					<button type="submit" class="button" name="cbuild_action" value="export"><?php esc_html_e( 'Download the specs as they are now', 'creative-skateboard-builder' ); ?></button>
 				<?php endif; ?>
-				<button type="submit" class="button" name="cbuild_action" value="discard"><?php esc_html_e( 'Put the file away', 'creative-skateboard-builder' ); ?></button>
+				<button type="submit" class="button" name="cbuild_action" value="discard"><?php esc_html_e( 'Discard the file', 'creative-skateboard-builder' ); ?></button>
 			</p>
 		</form>
 	<?php elseif ( 'running' === $status ) : ?>
@@ -125,6 +125,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<thead>
 					<tr>
 						<th scope="col"><?php esc_html_e( 'Row', 'creative-skateboard-builder' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Part', 'creative-skateboard-builder' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Column', 'creative-skateboard-builder' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'What is wrong', 'creative-skateboard-builder' ); ?></th>
 					</tr>
@@ -133,6 +134,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<?php foreach ( $wrong as $cbuild_problem ) : ?>
 						<tr>
 							<td><?php echo esc_html( number_format_i18n( $cbuild_problem['row'] ) ); ?></td>
+							<td><?php echo esc_html( $cbuild_problem['part'] ); ?></td>
 							<td><?php echo esc_html( $cbuild_problem['column'] ); ?></td>
 							<td><?php echo esc_html( $cbuild_problem['problem'] ); ?></td>
 						</tr>
@@ -197,7 +199,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php endforeach; ?>
 		</div>
 	<?php endif; ?>
-	<?php if ( 'running' !== $status ) : ?>
+	<?php // While a file waits, the page is its check alone: the file's form comes back once it is discarded or imported (D-795). ?>
+	<?php if ( 'running' !== $status && 'waiting' !== $status ) : ?>
 		<h2><?php esc_html_e( 'Import', 'creative-skateboard-builder' ); ?></h2>
 		<p><?php esc_html_e( 'Choose a CSV file with a row for each product or variation, and a column for each spec to set. A column the file leaves out is left as it is, and an empty cell removes the value. The file is checked first and shown here; nothing changes until you confirm.', 'creative-skateboard-builder' ); ?></p>
 		<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( $back ); ?>">

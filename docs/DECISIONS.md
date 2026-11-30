@@ -682,6 +682,12 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-774 · The Build tab's add row, View in 3D's focus, the question's limit and a percentage's sign](#d-774--the-build-tabs-add-row-view-in-3ds-focus-the-questions-limit-and-a-percentages-sign--2026-11-30)
 - [D-790 · The Catalogue check keeps its last run until the next, and says when the catalogue changed since](#d-790--the-catalogue-check-keeps-its-last-run-until-the-next-and-says-when-the-catalogue-changed-since--2026-11-30)
 - [D-791 · Each Catalogue check finding's Fix goes where it is put right, and a slot is named by its label](#d-791--each-catalogue-check-findings-fix-goes-where-it-is-put-right-and-a-slot-is-named-by-its-label--2026-11-30)
+- [D-792 · The kit's tables wrap their cells, a phone's width shows the columns each names for it, and each Fix is named by its row](#d-792--the-kits-tables-wrap-their-cells-a-phones-width-shows-the-columns-each-names-for-it-and-each-fix-is-named-by-its-row--2026-11-30)
+- [D-793 · A date in the admin kit is the browser's own date field, not DataForm's calendar](#d-793--a-date-in-the-admin-kit-is-the-browsers-own-date-field-not-dataforms-calendar--2026-11-30)
+- [D-794 · The builder's store marks the three actions that read their event at once with withSyncEvent()](#d-794--the-builders-store-marks-the-three-actions-that-read-their-event-at-once-with-withsyncevent--2026-11-30)
+- [D-795 · An import's check shows only its own step: no second file form, Discard the file, and each unreadable row names its part](#d-795--an-imports-check-shows-only-its-own-step-no-second-file-form-discard-the-file-and-each-unreadable-row-names-its-part--2026-11-30)
+- [D-796 · The builder's total before any part is picked stays the build's total, the assembly fee with it](#d-796--the-builders-total-before-any-part-is-picked-stays-the-builds-total-the-assembly-fee-with-it--2026-11-30)
+- [D-797 · A chart's deck range names its unit, and the spec table's form without a script speaks of rows](#d-797--a-charts-deck-range-names-its-unit-and-the-spec-tables-form-without-a-script-speaks-of-rows--2026-11-30)
 
 ## The decisions
 
@@ -9454,3 +9460,48 @@ A variation's finding still goes to its row. A field the part does not have, suc
 **Tests.** `CheckScreenTest::test_each_findings_fix_goes_where_it_is_fixed`, and in `part-specs.test.ts` "the part's stock" and "that the screen does not have opens the panel". **Red runs** (deliberate breaks): `tests/Integration/CheckScreenTest.php:771`, "Failed asserting that null is identical to Array"; `part-specs.test.ts:200` "expected [] to deeply equal [ '#cbuild_part_specs' ]" and `:234` "expected [] to deeply equal [ '#inventory_product_data' ]".
 
 **Status:** Accepted.
+
+### D-792 · The kit's tables wrap their cells, a phone's width shows the columns each names for it, and each Fix is named by its row · 2026-11-30
+
+**Context.** The M15 walkthrough's #3 and #19. DataViews 22 keeps every table cell, title and heading on one line (`.dataviews-view-table tbody .dataviews-view-table__cell-content-wrapper { white-space: nowrap }`, `build-style/style.css`), so the Catalogue check's table, whose What to fix is a sentence, was 1,621 pixels wide in its 1,238-pixel box at 1,440, its Actions out of sight; at 390 only Part showed; an import's Now and After were past the edge on a phone; the spec tables' list cut Sizes to "SIZ"; and a chart's sizes needed a sideways scroll to reach Read on at 1,440. Each Fix button was named "Fix", 43 of them in a row for a screen reader, since DataViews gives an action's button its label alone (`dataviews-item-actions/index.mjs`, `ButtonTrigger`), and an action's label is a string it trims (`utils/get-action-label.mjs`).
+
+**Decision.**
+
+- **Every kit table wraps** its cells, titles and headings at a space or a hyphen (`overflow-wrap: break-word`, so a word is broken only where it can't fit), in the kit's stylesheet, matched as words of DataViews' classes.
+- **A phone's width,** 782 pixels and under, WordPress's own, shows what the table names for it with DataViews' own primary column: `Table::narrow( title, description, columns )` and, for a list, `Field::narrow( title, columns )`. The title is the primary column's, the description is under it in the same cell, and the columns are beside it. The Catalogue check shows the part with what to fix under it, and the kind; an import's check shows the part with the spec under it, and Now and After; the rows that cannot be read show the part with what is wrong under it, and the column; the spec tables' list shows the maker, and its sizes and parts; a chart's sizes show the size and its axle width, and a row's Edit shows the rest. The view a user keeps stays the wider one: a change made at a phone's width keeps the wider view's columns (`keptView()`).
+- **Each row's Fix** is named for a screen reader by its row's link, "Fix Builder test wheels 56 (builder-test-wheels-56)", from `Table::opens()`' third argument, with one `%s`; the words shown stay "Fix". The kit sets the name as DataViews draws the rows, by watching the table's box.
+- **The check's filter is said, not only a badge:** under the run, the notice counts the notes it does not open on, such as parts with no layer image, so the 31 behind the filter are named.
+
+**Rejected.** DataViews' list layout on a phone: it is a chunk loaded once drawn (D-680), single-select only, and hides each field's label, so Now and After would be two values with nothing to tell them apart. Widths per column (`layout.styles`) alone: a fixed width cuts a longer translation, and the primary column takes none.
+
+`tests/e2e/admin-tables.spec.ts` holds each screen's tables to their box at 1,440 and 390 pixels.
+
+### D-793 · A date in the admin kit is the browser's own date field, not DataForm's calendar · 2026-11-30
+
+**Context.** The M15 walkthrough's #8. A chart's size modal has Read on, one day the shop read the figures off the maker's page. DataForm 22 draws a field of type `date` with its date control (`dataform-controls/date.mjs`), a range's presets (Today, Yesterday, Past week and the rest) over a calendar that is always open, and the modal grew from 417 to 540 pixels as that control's chunk loaded (D-680).
+
+**Decision.** A field of type `date` with no control of its own is drawn with `PlainDate` (`assets/src/admin/form/date.ts`): `TextControl` from `@wordpress/components`, which every screen of the kit already loads, with `type="date"`, the browser's own field, as the server's form draws it with no script, kept as YYYY-MM-DD. A field that names a control, such as `datetime`, still gets DataForm's. The modal keeps its width, and the date chunk is no longer loaded by any screen; it stays in the build for a field that asks for DataForm's control.
+
+### D-794 · The builder's store marks the three actions that read their event at once with withSyncEvent() · 2026-11-30
+
+**Context.** The M15 walkthrough's #9: the guide's Show builds logged "Using the synchronous event.preventDefault() function in a store action without wrapping it in withSyncEvent() is deprecated and will stop working in WordPress 7.0." WordPress 7.1.5's Interactivity API hands an action not so marked an event wrapped in a proxy that warns on `preventDefault`, `stopPropagation`, `stopImmediatePropagation` and `currentTarget` (`wp-includes/js/dist/script-modules/interactivity/index.js`, `wrapEventAsync()`, line 2526), and `withSyncEvent()` sets `sync` on the action (line 1442), which the directive reads (line 2623). WordPress 7.0, the floor, has it too: it came in 6.8.
+
+**Decision.** `submit`, `add` and `follow`, the store's only actions that call `event.preventDefault()`, are wrapped in `withSyncEvent()`. A unit test reads every action's source and holds each that touches the event at once to be marked, so a new one can't be left out. The script stays under its 15 kB.
+
+### D-795 · An import's check shows only its own step: no second file form, Discard the file, and each unreadable row names its part · 2026-11-30
+
+**Context.** The M15 walkthrough's #16. At step 2, Check what changes, the page also drew all of step 1 under the check, the Import heading, its sentence, the file's card and a second Check the file, beside Import these changes; "Put the file away" did not say what it did; and the rows that cannot be read gave a row and a column but not the part, so the file had to be opened to see which.
+
+**Decision.** While a file waits, the page shows the check alone: its counts, its two tables, Import these changes, Download the specs as they are now, and **Discard the file**, which says "The file was discarded. Nothing has changed." The file's form comes back once the file is discarded or imported. A row that cannot be read names its part, by its name in the shop or else its SKU, in its own column, kept with the import's state so the last import's list names it too; a state saved before 1.5.0 has none, and the column is empty.
+
+### D-796 · The builder's total before any part is picked stays the build's total, the assembly fee with it · 2026-11-30
+
+**Context.** The M15 walkthrough's #20: before a deck is picked, the bar said "Total $15.00", the kit's assembly fee, beside "Pick a deck to start".
+
+**Decision.** Kept as it is. The bar's total is what the build costs as it stands, and where the kit adds assembly by default, assembly is part of the price of every build, so a total without it would be lower than any build the shopper can make; Show the parts, beside it, lists it as "Assembly: $15.00", and a kit that leaves assembly to the shopper offers Remove assembly there. Hiding the amount until a pick, or showing $0.00, would hide a cost the shopper meets at the first pick, which the price patterns are against (docs/UX-RESEARCH.md, P9, no surprise at the end), and would move the bar, held to its height from the first paint (D-356, D-374), and the visual baselines.
+
+### D-797 · A chart's deck range names its unit, and the spec table's form without a script speaks of rows · 2026-11-30
+
+**Context.** The M15 walkthrough's #22: a chart's sizes said "9 to 9.5" under Deck range with no unit, where every other measure's column names its own, "Axle width (in)"; and the form without a script said "A group of fields per size … Save to add more groups." over groups headed "Row 1", "Row 2". #21: the Settings coupon field said "code promo" in French and its help "coupon".
+
+**Decision.** The range's column and its modal field are "Deck range (in)", by the same translatable pattern as each measure's label, with the narrowest deck's unit. The help says "A row of fields per size … clear every field of its row. Save to add more rows." The French help says "code promo", as WooCommerce's French does. The "Last run on" date in French follows the site's own date and time formats, as every date the plugin shows in the admin does (D-653): WordPress gives a French site "j F Y" when it is installed in French, and a site installed in English keeps "F j, Y" until its owner changes it under Settings > General, where core's own screens follow it too.

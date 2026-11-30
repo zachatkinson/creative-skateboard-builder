@@ -10,7 +10,11 @@ import type {
 	Record_,
 	TableDescription,
 } from '../../assets/src/admin/form/table';
-import { drawTable, mountTables } from '../../assets/src/admin/form/table-view';
+import {
+	drawTable,
+	mountTables,
+	useNarrow,
+} from '../../assets/src/admin/form/table-view';
 import { mount, roots, type Element } from './support/editor';
 
 const picked = {
@@ -459,5 +463,134 @@ describe( 'the action on the rows picked', () => {
 				( action ) => action.id
 			)
 		).toEqual( [ 'open' ] );
+	} );
+} );
+
+// The M15 walkthrough's #3 (D-792): at a phone's width the table shows the columns it names for one.
+describe( "at a phone's width", () => {
+	const phone = { title: 'part', description: 'says', columns: [ 'kind' ] };
+
+	/**
+	 * A window whose width is a phone's, or not, until it changes.
+	 *
+	 * @param matches Whether it is a phone's width.
+	 */
+	function screenOf( matches: boolean ) {
+		const listeners: Array< () => void > = [];
+		const query = {
+			matches,
+			addEventListener: vi.fn( ( _: string, listener: () => void ) =>
+				listeners.push( listener )
+			),
+			removeEventListener: vi.fn(),
+		};
+		const matchMedia = vi.fn( () => query );
+		vi.stubGlobal( 'matchMedia', matchMedia );
+		return {
+			query,
+			matchMedia,
+			change: ( next: boolean ) => {
+				query.matches = next;
+				listeners.forEach( ( listener ) => listener() );
+			},
+		};
+	}
+
+	it( 'shows the columns the table names for it, and keeps a change with the wider columns', () => {
+		screenOf( true );
+		const shown = table_( { ...table, narrow: phone } );
+		const onView = vi.fn();
+		shown.props.onView = onView;
+		shown.render();
+		expect( shown.views().view ).toMatchObject( {
+			fields: [ 'kind' ],
+			titleField: 'part',
+			descriptionField: 'says',
+		} );
+		shown.views().onChangeView( { ...shown.views().view, page: 2 } );
+		shown.render();
+		const kept = onView.mock.calls[ 0 ]![ 0 ] as View;
+		expect( kept.fields ).toEqual( [ 'part', 'kind', 'says' ] );
+		expect( kept.page ).toBe( 2 );
+		expect( kept ).not.toHaveProperty( 'titleField' );
+		expect( shown.views().view ).toMatchObject( {
+			page: 2,
+			fields: [ 'kind' ],
+			titleField: 'part',
+		} );
+	} );
+
+	it( 'follows the width as it changes, and stops listening once gone', () => {
+		const screen = screenOf( false );
+		let narrow = true;
+		const run = mount( () => {
+			narrow = useNarrow();
+			return null;
+		}, {} );
+		run.render();
+		expect( narrow ).toBe( false );
+		expect( screen.matchMedia ).toHaveBeenCalledWith(
+			'(max-width: 782px)'
+		);
+		screen.change( true );
+		run.render();
+		expect( narrow ).toBe( true );
+		const [ type, listener ] = screen.query.addEventListener.mock
+			.calls[ 0 ] as unknown as [ string, () => void ];
+		expect( type ).toBe( 'change' );
+		run.unmount();
+		expect( screen.query.removeEventListener ).toHaveBeenCalledWith(
+			'change',
+			listener
+		);
+	} );
+
+	it( 'is never a phone where the window cannot say', () => {
+		vi.stubGlobal( 'matchMedia', undefined );
+		let narrow = true;
+		const run = mount( () => {
+			narrow = useNarrow();
+			return null;
+		}, {} );
+		run.render();
+		expect( narrow ).toBe( false );
+		expect( () => run.unmount() ).not.toThrow();
+	} );
+} );
+
+// The M15 walkthrough's #19 (D-792): each Fix is named by its row as DataViews draws the rows.
+describe( "each row's button", () => {
+	const row = ( words: string ) =>
+		`<table><tbody><tr><td><a href="/a">${ words }</a></td><td><button>Open the part</button></td></tr></tbody></table>`;
+
+	it( 'is named by its row as the rows are drawn, until the table is given back', async () => {
+		const { where, undraw } = drawn( {
+			...table,
+			opens: { ...table.opens!, named: 'Open %s' },
+		} );
+		where.innerHTML = row( 'Katie (DK-1)' );
+		await Promise.resolve();
+		expect(
+			where.querySelector( 'button' )?.getAttribute( 'aria-label' )
+		).toBe( 'Open Katie (DK-1)' );
+		// A row DataViews adds deep in the table, as a page turns, is named too.
+		where
+			.querySelector( 'tbody' )!
+			.insertAdjacentHTML(
+				'beforeend',
+				'<tr><td><a href="/b">Indy</a></td><td><button>Open the part</button></td></tr>'
+			);
+		await Promise.resolve();
+		expect(
+			where
+				.querySelectorAll( 'button' )[ 1 ]
+				?.getAttribute( 'aria-label' )
+		).toBe( 'Open Indy' );
+		undraw();
+		where.innerHTML = row( 'Indy' );
+		await Promise.resolve();
+		expect(
+			where.querySelector( 'button' )?.getAttribute( 'aria-label' )
+		).toBeNull();
 	} );
 } );

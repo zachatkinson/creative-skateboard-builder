@@ -37,6 +37,7 @@ import {
 	getContext,
 	getElement,
 	store,
+	withSyncEvent,
 } from '@wordpress/interactivity';
 import { fit, size, stage } from './bar';
 import { shut } from './row';
@@ -2043,7 +2044,7 @@ const { state } = store(
 			},
 		},
 		actions: {
-			submit( event: SubmitEvent ): void {
+			submit: withSyncEvent( ( event: SubmitEvent ): void => {
 				const form = getElement().ref;
 				if ( leaving || ! ( form instanceof HTMLFormElement ) ) {
 					return;
@@ -2098,7 +2099,7 @@ const { state } = store(
 					move.press = 'show';
 				}
 				nav( state ).go( move );
-			},
+			} ),
 			narrow( event: Event ): void {
 				const control = event.target;
 				if (
@@ -2199,58 +2200,61 @@ const { state } = store(
 					byPress
 				);
 			},
-			async add( event: SubmitEvent ): Promise< void > {
-				const form = getElement().ref;
-				if ( leaving || ! ( form instanceof HTMLFormElement ) ) {
-					return;
-				}
-				event.preventDefault();
-				if ( adding ) {
-					return;
-				}
-				adding = true;
-				state.status = '';
-				const sent = fields( form, event.submitter );
-				const config = getConfig( NAME ) as Partial< Config >;
-				state.pending = true;
-				const added = await add(
-					{
-						cart: String( config.cart ?? '' ),
-						fetch: ( input, init ) => window.fetch( input, init ),
-					},
-					sent
-				);
-				state.pending = false;
-				adding = false;
-				if ( ! added ) {
-					send( form, event.submitter );
-					return;
-				}
-				const item = body( sent );
-				// The Mini-Cart listens on the document, as for any product added (D-155).
-				form.ownerDocument.body.dispatchEvent(
-					new CustomEvent( 'wc-blocks_added_to_cart', {
-						bubbles: true,
-						cancelable: true,
-					} )
-				);
-				root?.dispatchEvent(
-					new CustomEvent( 'cbuild:added', {
-						bubbles: true,
-						detail: {
-							kit: item.id,
-							picks: item.cbuild.picks,
-							assembly: item.cbuild.assembly ?? false,
+			add: withSyncEvent(
+				async ( event: SubmitEvent ): Promise< void > => {
+					const form = getElement().ref;
+					if ( leaving || ! ( form instanceof HTMLFormElement ) ) {
+						return;
+					}
+					event.preventDefault();
+					if ( adding ) {
+						return;
+					}
+					adding = true;
+					state.status = '';
+					const sent = fields( form, event.submitter );
+					const config = getConfig( NAME ) as Partial< Config >;
+					state.pending = true;
+					const added = await add(
+						{
+							cart: String( config.cart ?? '' ),
+							fetch: ( input, init ) =>
+								window.fetch( input, init ),
 						},
-					} )
-				);
-				state.added = true;
-				told( state, form.ownerDocument );
-				carted(
-					board( true === state.view.picture?.turned ),
-					calm( root )
-				);
-			},
+						sent
+					);
+					state.pending = false;
+					adding = false;
+					if ( ! added ) {
+						send( form, event.submitter );
+						return;
+					}
+					const item = body( sent );
+					// The Mini-Cart listens on the document, as for any product added (D-155).
+					form.ownerDocument.body.dispatchEvent(
+						new CustomEvent( 'wc-blocks_added_to_cart', {
+							bubbles: true,
+							cancelable: true,
+						} )
+					);
+					root?.dispatchEvent(
+						new CustomEvent( 'cbuild:added', {
+							bubbles: true,
+							detail: {
+								kit: item.id,
+								picks: item.cbuild.picks,
+								assembly: item.cbuild.assembly ?? false,
+							},
+						} )
+					);
+					state.added = true;
+					told( state, form.ownerDocument );
+					carted(
+						board( true === state.view.picture?.turned ),
+						calm( root )
+					);
+				}
+			),
 			/**
 			 * Open or fold the phone's filters behind their button.
 			 */
@@ -2370,7 +2374,7 @@ const { state } = store(
 					link?.select();
 				}
 			},
-			follow( event: MouseEvent ): void {
+			follow: withSyncEvent( ( event: MouseEvent ): void => {
 				const link = getElement().ref;
 				if (
 					! ( link instanceof HTMLAnchorElement ) ||
@@ -2406,7 +2410,7 @@ const { state } = store(
 						? { press: 'skip' as const }
 						: {} ),
 				} );
-			},
+			} ),
 			back(): void {
 				narrowing = false;
 				nav( state ).go( {

@@ -40,7 +40,7 @@ The option `cbuild_settings` arrives with its first two keys, set at WooCommerce
 
 ### The screen
 
-WooCommerce > Settings > Builder, for a user with `manage_woocommerce`. It works with scripts off, apart from WooCommerce's own Save button, which WooCommerce keeps disabled until a script sees a change.
+WooCommerce > Settings > Builder, for a user with `manage_woocommerce`. With scripts off it is shown, but it can't be saved: WooCommerce draws its Save changes button disabled, on every settings tab, and only its script turns it on once a field changes (`includes/admin/views/html-admin-settings.php`, line 181, in WooCommerce 11.3.1).
 
 - **Attribute mapping.** One group of three controls per line: the attribute (type a name, or choose one of the shop's attribute taxonomies from the list the field offers), the spec and the unit.
   - The saved lines are shown with three blank ones after them; saving adds three more.
@@ -238,11 +238,11 @@ No setting is added or moved: each is kept where the sections above say. From 1.
 - **The width guide's own rows** are a list shown while **Use the builder's rows** is off, started from the builder's rows.
 - **Trick buttons** and **The 3D view opens on** show the moment **Board view** is set to the 3D view or both, and go once it is set back to the 2D picture (D-690).
 
-Saved by the product's Update, as before, and the page warns before it is left with a change. With no script, the tab is the form the sections above describe, and Update saves it as it stands.
+Saved by the product's Update, as before, and the page warns before it is left with a change. The tab needs a script, as WooCommerce's own product tabs do: WooCommerce draws each tab's panel hidden and opens it by its script (`includes/admin/meta-boxes/views/html-product-data-inventory.php`, line 12, in WooCommerce 11.3.1), so with scripts off no product tab can be opened. Where scripts run but the kit's own does not load, the tab is the form the sections above describe, and Update saves it as it stands.
 
 ### The Part specs panel on the admin kit (1.5.0)
 
-From 1.5.0 a product's Part specs tab, and each variation's Part specs fields, are drawn on the admin kit (D-621), with the same keys as before. A part a kit's slot takes shows only that slot's groups, each a card; a part no slot takes yet shows every group, shut where it holds nothing. A measure is typed as before, with its unit after the field. A value the part takes from a maker's chart, where the chart comes before its own fields in **Which source wins**, is shown in its field, which can't be typed in, with where it comes from beneath; a value from further down the order, or a variation's from its product, is shown inside the empty field. **Not offered in the builder** and **Rank in its slot** come last, in a card of their own, "In the builder", shut unless one is set. The Layer image keeps its button and preview, between them. What a save refuses is still named in WooCommerce's notice, and is shown on its field the next time the panel is drawn for who sent it. The kit is loaded the first time the tab or a variation is opened; with no script the server's form is the panel, as before, with Not offered beside the rank.
+From 1.5.0 a product's Part specs tab, and each variation's Part specs fields, are drawn on the admin kit (D-621), with the same keys as before. A part a kit's slot takes shows only that slot's groups, each a card; a part no slot takes yet shows every group, shut where it holds nothing. A measure is typed as before, with its unit after the field. A value the part takes from a maker's chart, where the chart comes before its own fields in **Which source wins**, is shown in its field, which can't be typed in, with where it comes from beneath; a value from further down the order, or a variation's from its product, is shown inside the empty field. **Not offered in the builder** and **Rank in its slot** come last, in a card of their own, "In the builder", shut unless one is set. The Layer image keeps its button and preview, between them. What a save refuses is still named in WooCommerce's notice, and is shown on its field the next time the panel is drawn for who sent it. The kit is loaded the first time the tab or a variation is opened. Like the Build tab, and WooCommerce's own tabs, the panel opens only by WooCommerce's script; where scripts run but the kit's does not load, the server's form is the panel, as before, with Not offered beside the rank.
 
 ## The Recommended order (1.5.0)
 

@@ -343,12 +343,16 @@ final class ImportScreenTest extends IntegrationTestCase {
 			array(
 				'id'      => '0',
 				'row'     => '3',
+				'part'    => '',
 				'column'  => 'ID',
 				'problem' => 'No product is "999999".',
 			),
 			$wrong['rows'][0] ?? null
 		);
 		self::assertArrayNotHasKey( 'footnote', $wrong );
+		// What a phone shows of each (D-792).
+		self::assertSame( array( 'title' => 'part', 'description' => 'problem', 'columns' => array( 'column' ) ), $wrong['narrow'] ?? null );
+		self::assertSame( array( 'title' => 'part', 'description' => 'spec', 'columns' => array( 'from', 'to' ) ), $changes['narrow'] ?? null );
 	}
 
 	public function test_a_hostile_post_from_the_kits_form_reads_no_more_than_the_servers_form_sends(): void {
@@ -456,11 +460,15 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '2 rows cannot be read, and would be left out.', $page );
 		self::assertMatchesRegularExpression( '#<td>2</td>\s*<td>Katie 7\.75</td>\s*<td>Deck width</td>\s*<td>7\.75 in</td>\s*<td>8\.25 in</td>#', $page );
 		self::assertMatchesRegularExpression( '#<td>2</td>\s*<td>Katie 7\.75</td>\s*<td>Wheelbase</td>\s*<td>Nothing</td>\s*<td>14\.25 in</td>#', $page );
-		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td>Deck width</td>\s*<td>&quot;wide&quot; is not a measurement\. Use a number, or a fraction such as 8 1/4\.</td>#', $page );
-		self::assertMatchesRegularExpression( '#<td>4</td>\s*<td>ID</td>\s*<td>No product is &quot;999999&quot;\.</td>#', $page );
+		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td>Indy &amp; &quot;Co&quot; &lt;b&gt;</td>\s*<td>Deck width</td>\s*<td>&quot;wide&quot; is not a measurement\. Use a number, or a fraction such as 8 1/4\.</td>#', $page );
+		self::assertMatchesRegularExpression( '#<td>4</td>\s*<td></td>\s*<td>ID</td>\s*<td>No product is &quot;999999&quot;\.</td>#', $page );
 		self::assertStringContainsString( 'role="region" aria-labelledby="cbuild-wrong" tabindex="0"', $page );
 		self::assertStringContainsString( 'role="region" aria-labelledby="cbuild-changes" tabindex="0"', $page );
-		self::assertSame( 3, substr_count( $page, 'name="_wpnonce"' ) );
+		// The check alone, with no second file form under it (the M15 walkthrough's #16, D-795): its own form and the export's.
+		self::assertSame( 2, substr_count( $page, 'name="_wpnonce"' ) );
+		self::assertStringNotContainsString( 'Check the file', $page );
+		self::assertStringNotContainsString( 'name="cbuild_file"', $page );
+		self::assertStringContainsString( 'value="discard">Discard the file</button>', $page );
 		$state = $this->service( SpecImport::class )->state();
 		self::assertNotNull( $state );
 		self::assertStringContainsString( 'name="cbuild_token" value="' . $state->token . '"', $page );
@@ -535,7 +543,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		$page       = self::drawn( $screen );
 		self::assertMatchesRegularExpression( '#<td>Maker&\#039;s chart</td>\s*<td>Nothing</td>\s*<td>Independent</td>#', $page );
 		self::assertMatchesRegularExpression( '#<td>Size in the chart</td>\s*<td>Nothing</td>\s*<td>149</td>#', $page );
-		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td>SKU</td>\s*<td>No product is &quot;TR-000&quot;\.</td>#', $page );
+		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td></td>\s*<td>SKU</td>\s*<td>No product is &quot;TR-000&quot;\.</td>#', $page );
 
 		$import = $this->service( SpecImport::class );
 		self::assertTrue( $import->confirm( (string) $import->state()?->token, get_current_user_id() ) );
@@ -636,7 +644,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::post( array( 'cbuild_action' => 'discard' ) );
 		self::assertSame( ImportScreen::url( array( 'notice' => 'discarded' ) ), $this->screen()->handle() );
 		self::assertNull( $this->service( ImportStore::class )->load() );
-		self::assertStringContainsString( 'The import was put away. Nothing was changed.', self::drawn( $this->screen(), 'discarded' ) );
+		self::assertStringContainsString( 'The file was discarded. Nothing was changed.', self::drawn( $this->screen(), 'discarded' ) );
 		self::assertSame( '', self::stored( $part->get_id() ) );
 
 		$this->read( "id,wheelbase\n{$part->get_id()},14\n" );

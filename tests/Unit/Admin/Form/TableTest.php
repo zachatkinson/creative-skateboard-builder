@@ -127,6 +127,24 @@ final class TableTest extends TestCase {
 			$table->toArray()
 		);
 		self::assertSame( 0, $table->beyond() );
+		// What a phone's width shows (the M15 walkthrough's #3, D-792).
+		self::assertArrayNotHasKey( 'narrow', $table->toArray(), 'every column, unless the screen says' );
+		self::assertSame(
+			array(
+				'title'       => 'part',
+				'description' => 'says',
+				'columns'     => array( 'kind' ),
+			),
+			$table->narrow( 'part', 'says', array( 2 => 'kind' ) )->toArray()['narrow']
+		);
+		self::assertSame(
+			array(
+				'title'   => 'part',
+				'columns' => array(),
+			),
+			$table->narrow( 'part' )->toArray()['narrow'],
+			'nothing under the title unless the screen says'
+		);
 		// Each button named for a screen reader by its row, where the screen gives the words (the M15 walkthrough's #19).
 		self::assertSame(
 			array(
@@ -304,6 +322,10 @@ final class TableTest extends TestCase {
 			'an action opening a column it has not' => array( static fn() => $one()->opens( 'b', 'Fix' ), 'no column "b"' ),
 			'rows picked by a column it has not' => array( static fn() => $one()->picked( 'ids[]', 'go', 'b', array( 'x' ), self::words( 'Picked: %s' ) ), 'no column "b"' ),
 			'an action opening an unlinked column' => array( static fn() => $one()->opens( 'a', 'Fix' ), 'links nowhere' ),
+			'a phone title it has not'         => array( static fn() => $one()->narrow( 'b' ), 'no column "b"' ),
+			'a phone column under it it has not' => array( static fn() => $one()->narrow( 'a', 'b' ), 'no column "b"' ),
+			'a phone column beside it it has not' => array( static fn() => $one()->narrow( 'a', '', array( 'b' ) ), 'no column "b"' ),
+			'a phone column named twice'       => array( static fn() => $one()->narrow( 'a', 'a' ), 'twice' ),
 			'buttons named with no %s'         => array( static fn() => $one()->linked( 'a', 'href' )->opens( 'a', 'Fix', 'Fix it' ), 'one %s' ),
 			'buttons named with two %s'        => array( static fn() => $one()->linked( 'a', 'href' )->opens( 'a', 'Fix', 'Fix %s %s' ), 'one %s' ),
 			'rows picked with no button'       => array( static fn() => $one()->picked( 'ids[]', '', 'a', array( 'x' ), self::words( 'Picked: %s' ) ), 'button' ),

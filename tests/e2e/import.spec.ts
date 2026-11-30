@@ -59,11 +59,11 @@ async function finish( page: Page ) {
 // Sets the deck's wheelbase, confirming the import, and puts away whatever an earlier run left waiting.
 async function reset( page: Page, wheelbase: string ) {
 	await page.goto( TAB );
-	const waiting = page.getByRole( 'button', { name: 'Put the file away' } );
+	const waiting = page.getByRole( 'button', { name: 'Discard the file' } );
 	if ( ( await waiting.count() ) > 0 ) {
-		await submit( page, 'Put the file away' );
+		await submit( page, 'Discard the file' );
 		await expect(
-			page.getByText( 'The import was put away.' )
+			page.getByText( 'The file was discarded.' )
 		).toBeVisible();
 	}
 	await check(
@@ -85,9 +85,9 @@ async function reset( page: Page, wheelbase: string ) {
 		).toBeVisible();
 		await finish( page );
 	} else {
-		await submit( page, 'Put the file away' );
+		await submit( page, 'Discard the file' );
 		await expect(
-			page.getByText( 'The import was put away.' )
+			page.getByText( 'The file was discarded.' )
 		).toBeVisible();
 	}
 }
@@ -196,11 +196,17 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		const changes = page.getByRole( 'region', {
 			name: 'What would change',
 		} );
+		// A phone's width shows the part, what changes or is wrong under it, and the rest beside (D-792); the
+		// row's number and a part with none are left out there.
+		const phone =
+			javaScriptEnabled && ( page.viewportSize()?.width ?? 1440 ) <= 782;
 		await expect(
 			changes.getByRole( 'row', {
 				name: inLocale(
 					testInfo.project.name,
-					'2 Smoke test deck Wheelbase Nothing 14.25 in'
+					phone
+						? 'Smoke test deck Wheelbase Nothing 14.25 in'
+						: '2 Smoke test deck Wheelbase Nothing 14.25 in'
 				),
 			} )
 		).toBeVisible();
@@ -208,7 +214,9 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 			page
 				.getByRole( 'region', { name: 'Rows that cannot be read' } )
 				.getByRole( 'row', {
-					name: '3 SKU No product is "no-such-part".',
+					name: phone
+						? 'No product is "no-such-part". SKU'
+						: '3 SKU No product is "no-such-part".',
 				} )
 		).toBeVisible();
 		await expect( steps.locator( '[aria-current="step"]' ) ).toHaveText(
@@ -286,9 +294,9 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		await expect(
 			page.getByRole( 'button', { name: 'Import these changes' } )
 		).toHaveCount( 0 );
-		await submit( page, 'Put the file away' );
+		await submit( page, 'Discard the file' );
 		await expect(
-			page.getByText( 'The import was put away.' )
+			page.getByText( 'The file was discarded.' )
 		).toBeVisible();
 
 		await reset( page, '' );

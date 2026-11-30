@@ -12,13 +12,23 @@ import {
 	type Field,
 	type View,
 } from '@wordpress/dataviews';
-import { createElement, createRoot, useState } from '@wordpress/element';
+import {
+	createElement,
+	createRoot,
+	useEffect,
+	useState,
+} from '@wordpress/element';
 import {
 	counted,
 	fieldsOfTable,
+	isNarrow,
+	keptView,
 	mountTable,
+	nameButtons,
+	NARROW,
 	send,
 	shownAs,
+	shownView,
 	takes,
 	viewOf,
 	type Record_,
@@ -118,6 +128,25 @@ function actionsOf(
 }
 
 /**
+ * Whether the screen is a phone's width, kept as it changes, as a phone turns or a window is resized (D-792).
+ */
+export function useNarrow(): boolean {
+	const [ narrow, setNarrow ] = useState< boolean >( () => isNarrow() );
+	// Stryker disable ArrayDeclaration: a list that never changes, of whatever it holds, runs the effect once, as an empty one does.
+	useEffect( () => {
+		const query = window.matchMedia?.( NARROW );
+		if ( undefined === query ) {
+			return undefined;
+		}
+		const change = () => setNarrow( query.matches );
+		query.addEventListener( 'change', change );
+		return () => query.removeEventListener( 'change', change );
+	}, [] );
+	// Stryker restore ArrayDeclaration
+	return narrow;
+}
+
+/**
  * The table.
  *
  * @param props         What it is drawn with.
@@ -141,19 +170,22 @@ function Table( {
 	onView: ( view: View ) => void;
 } ) {
 	const [ view, setView ] = useState< View >( start );
+	const narrow = useNarrow();
+	const shown = shownView( table.narrow, view, narrow );
 	const { data, paginationInfo } = filterSortAndPaginate(
 		table.rows,
-		view,
+		shown,
 		fields
 	);
 	return createElement(
 		'div',
 		{ role: 'region', 'aria-label': table.label },
 		createElement( DataViews< Record_ >, {
-			view,
+			view: shown,
 			onChangeView: ( next: View ) => {
-				setView( next );
-				onView( next );
+				const kept = keptView( table.narrow, view, next, narrow );
+				setView( kept );
+				onView( kept );
 			},
 			fields,
 			data,
@@ -187,6 +219,11 @@ function Table( {
 export const drawTable: TableDraw = ( where, table, kept ) => {
 	const root = createRoot( where );
 	const kit = where.closest< HTMLElement >( '.cbuild-table' ) ?? where;
+	// Each row's button is named by its row as DataViews draws it, and again as it draws other rows (D-792).
+	const names = new MutationObserver( () =>
+		nameButtons( where, table.opens )
+	);
+	names.observe( where, { childList: true, subtree: true } );
 	const start = kept?.load();
 	root.render(
 		createElement( Table, {
@@ -197,7 +234,10 @@ export const drawTable: TableDraw = ( where, table, kept ) => {
 			onView: ( view: View ) => kept?.save( view ),
 		} )
 	);
-	return () => root.unmount();
+	return () => {
+		names.disconnect();
+		root.unmount();
+	};
 };
 
 /**

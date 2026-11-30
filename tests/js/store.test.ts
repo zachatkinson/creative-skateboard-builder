@@ -166,6 +166,28 @@ afterEach( () => {
 } );
 
 describe( 'the store', () => {
+	// The guide's Show builds warned in the console (the M15 walkthrough's #9): WordPress hands an action not marked
+	// with withSyncEvent() an event whose preventDefault() warns, and from WordPress 7.0 does nothing.
+	it( 'marks every action that reads its event at once, as preventDefault() must be, with withSyncEvent()', () => {
+		const all = actions as unknown as Record<
+			string,
+			( ( ...args: never[] ) => unknown ) & { sync?: boolean }
+		>;
+		const reads = Object.keys( all ).filter( ( name ) =>
+			/event\.(?:preventDefault|stopPropagation|stopImmediatePropagation|currentTarget)\b/.test(
+				String( all[ name ] )
+			)
+		);
+		expect( reads.sort() ).toEqual( [ 'add', 'follow', 'submit' ] );
+		expect( reads.map( ( name ) => [ name, all[ name ]?.sync ] ) ).toEqual(
+			[
+				[ 'add', true ],
+				[ 'follow', true ],
+				[ 'submit', true ],
+			]
+		);
+	} );
+
 	// Spec (configurator): Phone, "The filters sit behind a Filters button, so the cards come first."
 	it( 'folds the filters behind the Filters button once the script runs, and the button opens and closes them', () => {
 		state.folded = false;

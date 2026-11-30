@@ -20,6 +20,18 @@ export function store< T extends object >(
 	return definition;
 }
 
+/**
+ * As WordPress's own: marks an action as one that reads its event at once, so the event it is given is the browser's,
+ * not the proxy that warns when `preventDefault()` is called on it.
+ *
+ * @param callback The action.
+ */
+export function withSyncEvent< T extends ( ...args: never[] ) => unknown >(
+	callback: T
+): T & { sync: true } {
+	return Object.assign( callback, { sync: true as const } );
+}
+
 export function getConfig( namespace = '' ): Record< string, unknown > {
 	return configs.get( namespace ) ?? {};
 }

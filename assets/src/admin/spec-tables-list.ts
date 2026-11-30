@@ -11,6 +11,8 @@ import { Button } from '@wordpress/components';
 import { DataViews, type View } from '@wordpress/dataviews';
 import { createElement, createRoot, useState } from '@wordpress/element';
 import { reach } from './form/reach';
+import { keptView, shownView } from './form/table';
+import { useNarrow } from './form/table-view';
 
 /** A chart, as the server describes it. */
 export type Chart = {
@@ -24,6 +26,12 @@ export type Chart = {
 	question: string;
 	lose: string;
 };
+
+/**
+ * What a phone's width shows: the maker, with how many sizes and parts beside it; the chart's own page has its date
+ * (the M15 walkthrough's #3, D-792).
+ */
+const PHONE = { title: 'maker', columns: [ 'sizes', 'parts' ] };
 
 /** The list, as the server describes it. */
 export type Charts = {
@@ -199,11 +207,13 @@ export function mountCharts( list: HTMLElement ): () => void {
 			perPage: Math.max( 1, charts.length ),
 			layout: {},
 		} );
+		const narrow = useNarrow();
 		return createElement(
 			DataViews< Chart >,
 			{
-				view,
-				onChangeView: setView,
+				view: shownView( PHONE, view, narrow ),
+				onChangeView: ( next: View ) =>
+					setView( keptView( PHONE, view, next, narrow ) ),
 				fields: fields as never,
 				data: charts,
 				getItemId: ( chart: Chart ) => String( chart.id ),

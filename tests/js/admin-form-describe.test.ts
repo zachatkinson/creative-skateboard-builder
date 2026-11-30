@@ -14,6 +14,7 @@ import {
 	type FieldDescription,
 	type ListDescription,
 } from '../../assets/src/admin/form/describe';
+import { PlainDate } from '../../assets/src/admin/form/date';
 
 const description: Description = {
 	id: 'cbuild-settings',
@@ -217,6 +218,30 @@ describe( 'the fields', () => {
 		expect( select?.Edit ).toEqual( { control: 'select', suffix: 'in' } );
 		expect( check?.Edit ).toEqual( { control: 'checkbox', suffix: 'on' } );
 		expect( field( 'note' ).Edit, 'none without a suffix' ).toBeUndefined();
+	} );
+
+	// The M15 walkthrough's #8: DataForm's own date is a range's calendar, always open, that widened the modal (D-793).
+	it( "draws a date in the browser's own date field, and a date with a control of its own in that control", () => {
+		const read = {
+			id: 'read_on',
+			name: '[read_on]',
+			label: 'Read on',
+			type: 'date',
+			value: '',
+		};
+		const [ plain, chosen, dated ] = fieldsOf( {
+			...description,
+			fields: [
+				read,
+				{ ...read, id: 'chosen', control: 'datetime' },
+				{ ...read, id: 'dated', suffix: 'UTC' },
+			],
+			cards: [],
+			errors: {},
+		} );
+		expect( plain?.Edit ).toBe( PlainDate );
+		expect( chosen?.Edit ).toBe( 'datetime' );
+		expect( dated?.Edit ).toEqual( { control: 'date', suffix: 'UTC' } );
 	} );
 
 	it( "gives DataForm a field's placeholder, such as the value a variation takes from its parent", () => {

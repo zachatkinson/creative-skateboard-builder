@@ -269,6 +269,42 @@ describe( "the list's table", () => {
 		expect( shown.props().view ).toBe( view );
 	} );
 
+	// The M15 walkthrough's #3 (D-792): at 390 pixels the four columns cut the headings, "SIZ".
+	it( "shows the maker with its sizes and parts at a phone's width, and keeps a change with every column", () => {
+		const listeners: Array< () => void > = [];
+		const query = {
+			matches: true,
+			addEventListener: ( _: string, listener: () => void ) =>
+				listeners.push( listener ),
+			removeEventListener: vi.fn(),
+		};
+		vi.stubGlobal(
+			'matchMedia',
+			vi.fn( () => query )
+		);
+		const shown = mounted( [ chart ] );
+		expect( shown.props().view ).toMatchObject( {
+			titleField: 'maker',
+			fields: [ 'sizes', 'parts' ],
+		} );
+		expect( shown.props().view ).not.toHaveProperty( 'descriptionField' );
+		shown.props().onChangeView( { ...shown.props().view, page: 2 } );
+		shown.render();
+		expect( shown.props().view ).toMatchObject( {
+			page: 2,
+			titleField: 'maker',
+			fields: [ 'sizes', 'parts' ],
+		} );
+		// Turned to a wider screen: every column, at the page the change kept.
+		query.matches = false;
+		listeners.forEach( ( listener ) => listener() );
+		shown.render();
+		expect( shown.props().view ).toMatchObject( {
+			page: 2,
+			fields: [ 'maker', 'sizes', 'parts', 'read_on' ],
+		} );
+	} );
+
 	it( 'says what a chart is for with none, and moves to the name on Add a chart', async () => {
 		const shown = mounted( [] );
 		expect( shown.props().view.perPage ).toBe( 1 );

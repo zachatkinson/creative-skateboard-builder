@@ -1443,125 +1443,127 @@ msgid "The slots' questions were not saved. The Build tab shows them as you type
 msgstr "Les questions des emplacements n’ont pas été enregistrées. L’onglet Montage les affiche telles que vous les avez saisies."
 
 #. translators: 1: a date, as the site writes dates, such as November 29, 2026. 2: a time, as the site writes times, such as 2:02 pm.
-#: src/Admin/CheckScreen.php:333
+#: src/Admin/CheckScreen.php:335
 #, php-format
 msgid "Last run on %1$s at %2$s"
 msgstr "Dernière vérification le %1$s à %2$s"
 
-#: src/Admin/CheckScreen.php:444
+#: src/Admin/CheckScreen.php:446
 #: templates/admin/check.php:105
 msgid "What it found"
 msgstr "Ce qu’elle a trouvé"
 
-#: src/Admin/CheckScreen.php:446
-#: src/Admin/ImportScreen.php:364
+#: src/Admin/CheckScreen.php:448
+#: src/Admin/ImportScreen.php:365
+#: src/Admin/ImportScreen.php:406
 #: templates/account/compare.php:25
-#: templates/admin/import.php:162
+#: templates/admin/import.php:128
+#: templates/admin/import.php:164
 #: templates/admin/order-build.php:46
 #: templates/admin/tickets.php:96
 msgid "Part"
 msgstr "Pièce"
 
-#: src/Admin/CheckScreen.php:447
+#: src/Admin/CheckScreen.php:449
 #: src/Privacy/PrivacyHooks.php:136
 #: templates/admin/check.php:170
 #: build/builder/index.js:1
 msgid "Kit"
 msgstr "Ensemble"
 
-#: src/Admin/CheckScreen.php:449
+#: src/Admin/CheckScreen.php:451
 msgid "Kind"
 msgstr "Type"
 
-#: src/Admin/CheckScreen.php:450
+#: src/Admin/CheckScreen.php:452
 #: templates/admin/check.php:103
 msgid "What to fix"
 msgstr "Quoi corriger"
 
-#: src/Admin/CheckScreen.php:456
+#: src/Admin/CheckScreen.php:458
 msgid "Fix"
 msgstr "Corriger"
 
-#: src/Admin/CheckScreen.php:460
+#: src/Admin/CheckScreen.php:464
 msgid "Search by name or SKU"
 msgstr "Chercher par nom ou UGS"
 
-#: src/Admin/CheckScreen.php:470
+#: src/Admin/CheckScreen.php:474
 #: templates/admin/check.php:209
 msgid "Offer in the builder again"
 msgstr "Offrir de nouveau dans le configurateur"
 
-#: src/Admin/CheckScreen.php:471
+#: src/Admin/CheckScreen.php:475
 msgid "Not offered in the builder is unticked on the parts picked, or on their product, and each kit whose slots take them offers them again."
 msgstr "Non proposé dans le configurateur est décoché sur les pièces choisies, ou sur leur produit, et chaque ensemble dont les emplacements les acceptent les offre de nouveau."
 
 #. translators: %s: how many parts are picked.
-#: src/Admin/CheckScreen.php:473
+#: src/Admin/CheckScreen.php:477
 #, php-format
 msgid "Parts picked: %s"
 msgstr "Pièces choisies : %s"
 
-#: src/Admin/CheckScreen.php:474
+#: src/Admin/CheckScreen.php:478
 msgid "Offer them again"
 msgstr "Les offrir de nouveau"
 
-#: src/Admin/CheckScreen.php:475
+#: src/Admin/CheckScreen.php:479
 #: src/Admin/Form/Mount.php:68
 msgid "Cancel"
 msgstr "Annuler"
 
-#: src/Admin/CheckScreen.php:480
+#: src/Admin/CheckScreen.php:484
 msgid "No finding matches. Change the filters to see the others."
 msgstr "Aucun résultat ne correspond. Changez les filtres pour voir les autres."
 
 #. translators: %s: how many more rows a list has than it shows.
-#: src/Admin/CheckScreen.php:484
-#: src/Admin/ImportScreen.php:267
+#: src/Admin/CheckScreen.php:488
+#: src/Admin/ImportScreen.php:268
 #: templates/admin/check.php:204
-#: templates/admin/import.php:147
-#: templates/admin/import.php:185
+#: templates/admin/import.php:149
+#: templates/admin/import.php:187
 #, php-format
 msgid "And %s more."
 msgid_plural "And %s more."
 msgstr[0] "Et %s de plus."
 msgstr[1] "Et %s de plus."
 
-#: src/Admin/CheckScreen.php:497
+#: src/Admin/CheckScreen.php:501
 msgid "Keeps a part out"
 msgstr "Écarte une pièce"
 
-#: src/Admin/CheckScreen.php:498
+#: src/Admin/CheckScreen.php:502
 msgid "Sources disagree"
 msgstr "Les sources ne concordent pas"
 
-#: src/Admin/CheckScreen.php:499
+#: src/Admin/CheckScreen.php:503
 msgid "No layer image"
 msgstr "Sans image de calque"
 
-#: src/Admin/CheckScreen.php:500
+#: src/Admin/CheckScreen.php:504
 #: templates/admin/check.php:117
 msgid "Sizes the 3D view assumes"
 msgstr "Tailles que la vue 3D suppose"
 
-#: src/Admin/CheckScreen.php:501
+#: src/Admin/CheckScreen.php:505
 msgid "Shares a card"
 msgstr "Partage une carte"
 
-#: src/Admin/CheckScreen.php:502
+#: src/Admin/CheckScreen.php:506
 msgid "Kept out on purpose"
 msgstr "Écartée volontairement"
 
 #. translators: %s: a product's ID.
-#: src/Admin/CheckScreen.php:600
+#: src/Admin/CheckScreen.php:604
 #, php-format
 msgid "Product %s"
 msgstr "Produit %s"
 
-#: src/Admin/CheckScreen.php:602
+#: src/Admin/CheckScreen.php:606
 msgid "Background work"
 msgstr "Tâches en arrière-plan"
 
-#: src/Admin/CheckScreen.php:622
+#: src/Admin/CheckScreen.php:626
 msgid "The kit's Build tab"
 msgstr "L’onglet Montage de l’ensemble"
 
@@ -1634,117 +1636,117 @@ msgstr "L’importation s’est arrêtée : un lot a échoué quatre fois. Les 
 msgid "The file was not read. Nothing has changed."
 msgstr "Le fichier n’a pas été lu. Rien n’a changé."
 
-#: src/Admin/ImportScreen.php:305
-#: src/Admin/ImportScreen.php:334
+#: src/Admin/ImportScreen.php:306
+#: src/Admin/ImportScreen.php:335
 msgid "Choose the file"
 msgstr "Choisir le fichier"
 
-#: src/Admin/ImportScreen.php:306
+#: src/Admin/ImportScreen.php:307
 msgid "Check what changes"
 msgstr "Vérifier ce qui change"
 
-#: src/Admin/ImportScreen.php:307
-#: templates/admin/import.php:201
+#: src/Admin/ImportScreen.php:308
+#: templates/admin/import.php:204
 msgid "Import"
 msgstr "Importation"
 
-#: src/Admin/ImportScreen.php:321
-#: templates/admin/import.php:209
+#: src/Admin/ImportScreen.php:322
+#: templates/admin/import.php:212
 msgid "CSV file, 2 MB and 5,000 rows at most"
 msgstr "Fichier CSV, 2 Mo et 5 000 lignes au plus"
 
-#: src/Admin/ImportScreen.php:322
-#: templates/admin/import.php:229
+#: src/Admin/ImportScreen.php:323
+#: templates/admin/import.php:232
 msgid "Match parts by"
 msgstr "Associer les pièces par"
 
-#: src/Admin/ImportScreen.php:326
-#: templates/admin/import.php:231
+#: src/Admin/ImportScreen.php:327
+#: templates/admin/import.php:234
 msgid "Product ID, the id column"
 msgstr "ID du produit, la colonne id"
 
-#: src/Admin/ImportScreen.php:327
-#: templates/admin/import.php:232
+#: src/Admin/ImportScreen.php:328
+#: templates/admin/import.php:235
 msgid "SKU, the sku column"
 msgstr "UGS, la colonne sku"
 
 #. translators: A card's help, under its heading, 140 characters at most.
-#: src/Admin/ImportScreen.php:335
+#: src/Admin/ImportScreen.php:336
 msgid "A row for each part and a column for each spec. Start from the export, which has a row for every part."
 msgstr "Une ligne par pièce et une colonne par caractéristique. Partez de l’exportation, qui a une ligne pour chaque pièce."
 
-#: src/Admin/ImportScreen.php:361
-#: templates/admin/import.php:155
+#: src/Admin/ImportScreen.php:362
+#: templates/admin/import.php:157
 msgid "What would change"
 msgstr "Ce qui changerait"
 
-#: src/Admin/ImportScreen.php:363
-#: src/Admin/ImportScreen.php:401
+#: src/Admin/ImportScreen.php:364
+#: src/Admin/ImportScreen.php:405
 #: templates/admin/import.php:127
-#: templates/admin/import.php:161
+#: templates/admin/import.php:163
 msgid "Row"
 msgstr "Ligne"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/ImportScreen.php:365
+#: src/Admin/ImportScreen.php:366
 #: src/Admin/SettingsPage.php:239
-#: templates/admin/import.php:163
+#: templates/admin/import.php:165
 #: templates/admin/settings-mapping.php:77
 msgid "Spec"
 msgstr "Caractéristique"
 
-#: src/Admin/ImportScreen.php:366
-#: templates/admin/import.php:164
+#: src/Admin/ImportScreen.php:367
+#: templates/admin/import.php:166
 msgid "Now"
 msgstr "Maintenant"
 
-#: src/Admin/ImportScreen.php:367
-#: templates/admin/import.php:165
+#: src/Admin/ImportScreen.php:368
+#: templates/admin/import.php:167
 msgid "After"
 msgstr "Après"
 
-#: src/Admin/ImportScreen.php:371
+#: src/Admin/ImportScreen.php:374
 msgid "Search by part"
 msgstr "Chercher par pièce"
 
-#: src/Admin/ImportScreen.php:374
+#: src/Admin/ImportScreen.php:377
 msgid "No change matches."
 msgstr "Aucune modification ne correspond."
 
-#: src/Admin/ImportScreen.php:399
+#: src/Admin/ImportScreen.php:403
 #: templates/admin/import.php:121
 msgid "Rows that cannot be read"
 msgstr "Lignes illisibles"
 
-#: src/Admin/ImportScreen.php:402
-#: templates/admin/import.php:128
+#: src/Admin/ImportScreen.php:407
+#: templates/admin/import.php:129
 msgid "Column"
 msgstr "Colonne"
 
-#: src/Admin/ImportScreen.php:403
-#: templates/admin/import.php:129
+#: src/Admin/ImportScreen.php:408
+#: templates/admin/import.php:130
 msgid "What is wrong"
 msgstr "Le problème"
 
-#: src/Admin/ImportScreen.php:409
+#: src/Admin/ImportScreen.php:416
 msgid "No row matches."
 msgstr "Aucune ligne ne correspond."
 
-#: src/Admin/ImportScreen.php:424
+#: src/Admin/ImportScreen.php:431
 msgid "ID"
 msgstr "ID"
 
-#: src/Admin/ImportScreen.php:425
+#: src/Admin/ImportScreen.php:432
 #: templates/admin/order-build.php:47
 #: templates/admin/tickets.php:97
 msgid "SKU"
 msgstr "UGS"
 
-#: src/Admin/ImportScreen.php:426
+#: src/Admin/ImportScreen.php:433
 msgid "Maker's chart"
 msgstr "Tableau du fabricant"
 
-#: src/Admin/ImportScreen.php:427
+#: src/Admin/ImportScreen.php:434
 msgid "Size in the chart"
 msgstr "Taille dans le tableau"
 
@@ -1754,19 +1756,15 @@ msgstr "Taille dans le tableau"
 msgid "Layer image"
 msgstr "Image de calque"
 
-#: src/Admin/ImportScreen.php:441
+#: src/Admin/ImportScreen.php:448
 msgid "Nothing"
 msgstr "Rien"
 
-#: src/Admin/ImportScreen.php:454
+#: src/Admin/ImportScreen.php:461
 msgid "The import has started. It runs in the background, 100 rows at a time."
 msgstr "L’importation a commencé. Elle s’exécute en arrière-plan, 100 lignes à la fois."
 
-#: src/Admin/ImportScreen.php:455
-msgid "The import was put away. Nothing was changed."
-msgstr "L’importation a été écartée. Rien n’a été modifié."
-
-#: src/Admin/ImportScreen.php:456
+#: src/Admin/ImportScreen.php:463
 msgid "That import is no longer waiting. Choose the file again."
 msgstr "Cette importation n’est plus en attente. Choisissez le fichier de nouveau."
 
@@ -1914,6 +1912,7 @@ msgstr "Non reconstruit : arrêté après ses échecs"
 
 #. translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm.
 #: src/Admin/Labels.php:131
+#: src/Admin/SpecTablesScreen.php:490
 #, php-format
 msgctxt "the label of a field, with its unit"
 msgid "%1$s (%2$s)"
@@ -2378,7 +2377,7 @@ msgid "The chart has no size \"%s\"."
 msgstr "Le tableau n’a pas de taille « %s »."
 
 #: src/Admin/Sentences.php:197
-#: src/Admin/SpecTablesScreen.php:630
+#: src/Admin/SpecTablesScreen.php:633
 msgid "The size is too long. Use 40 characters or fewer."
 msgstr "La taille est trop longue. Utilisez 40 caractères ou moins."
 
@@ -2389,8 +2388,8 @@ msgid "The narrowest deck, %1$s, is wider than the widest deck, %2$s."
 msgstr "La planche la plus étroite, %1$s, est plus large que la planche la plus large, %2$s."
 
 #: src/Admin/Sentences.php:200
-#: src/Admin/SpecTablesScreen.php:613
-#: src/Admin/SpecTablesScreen.php:628
+#: src/Admin/SpecTablesScreen.php:616
+#: src/Admin/SpecTablesScreen.php:631
 msgid "That chart is no longer there."
 msgstr "Ce tableau n’existe plus."
 
@@ -2700,7 +2699,7 @@ msgstr "Retiré de chaque pièce d’un montage. 0 pour aucun."
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/SettingsPage.php:276
 msgid "Where a coupon that takes a fixed amount off a product comes off, when the kit is one of its products."
-msgstr "Où s’applique un coupon qui retire un montant fixe d’un produit, quand l’ensemble est un de ses produits."
+msgstr "Où s’applique un code promo qui retire un montant fixe d’un produit, quand l’ensemble est un de ses produits."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/SettingsPage.php:279
@@ -2890,7 +2889,7 @@ msgstr "Fabricant"
 
 #: src/Admin/SpecTablesScreen.php:345
 #: src/Admin/SpecTablesScreen.php:479
-#: src/Admin/SpecTablesScreen.php:512
+#: src/Admin/SpecTablesScreen.php:515
 #: templates/admin/spec-table.php:68
 #: templates/admin/spec-tables.php:48
 msgid "Sizes"
@@ -2980,16 +2979,17 @@ msgstr "Un tableau contient au plus 100 tailles."
 msgid "Another row has this size. Give each size one row."
 msgstr "Une autre ligne a cette taille. Donnez une ligne à chaque taille."
 
-#: src/Admin/SpecTablesScreen.php:489
+#. translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm.
+#: src/Admin/SpecTablesScreen.php:490
 msgid "Deck range"
 msgstr "Planches acceptées"
 
-#: src/Admin/SpecTablesScreen.php:492
+#: src/Admin/SpecTablesScreen.php:493
 msgid "The narrowest deck is wider than the widest deck."
 msgstr "La planche la plus étroite est plus large que la planche la plus large."
 
 #. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
-#: src/Admin/SpecTablesScreen.php:495
+#: src/Admin/SpecTablesScreen.php:496
 #: src/Front/WidthGuide.php:178
 #: src/Front/Words.php:757
 #, php-format
@@ -2997,100 +2997,100 @@ msgid "%1$s to %2$s"
 msgstr "%1$s à %2$s"
 
 #. translators: %s: the narrowest deck a truck fits, with no widest given.
-#: src/Admin/SpecTablesScreen.php:497
+#: src/Admin/SpecTablesScreen.php:498
 #, php-format
 msgid "From %s"
 msgstr "À partir de %s"
 
 #. translators: %s: the widest deck a truck fits, with no narrowest given.
-#: src/Admin/SpecTablesScreen.php:499
+#: src/Admin/SpecTablesScreen.php:500
 #, php-format
 msgid "Up to %s"
 msgstr "Jusqu’à %s"
 
-#: src/Admin/SpecTablesScreen.php:511
+#: src/Admin/SpecTablesScreen.php:514
 msgid "Chart"
 msgstr "Tableau"
 
 #. translators: A card's help, under its heading, 140 characters at most.
-#: src/Admin/SpecTablesScreen.php:513
+#: src/Admin/SpecTablesScreen.php:516
 msgid "A row a size, from the maker's chart. Leave a figure blank where the maker gives none."
 msgstr "Une ligne par taille, d’après le tableau du fabricant. Laissez vide une valeur que le fabricant ne donne pas."
 
 #. translators: 1: a row's number in a maker's chart. 2: what is wrong with it.
-#: src/Admin/SpecTablesScreen.php:533
+#: src/Admin/SpecTablesScreen.php:536
 #, php-format
 msgid "Row %1$d: %2$s"
 msgstr "Ligne %1$d : %2$s"
 
-#: src/Admin/SpecTablesScreen.php:610
+#: src/Admin/SpecTablesScreen.php:613
 msgid "The chart was added. Give it a row for each size."
 msgstr "Le tableau a été ajouté. Donnez-lui une ligne pour chaque taille."
 
-#: src/Admin/SpecTablesScreen.php:611
+#: src/Admin/SpecTablesScreen.php:614
 msgid "The chart was saved. Every part is being read again, in the background."
 msgstr "Le tableau a été enregistré. Toutes les pièces sont relues, en arrière-plan."
 
-#: src/Admin/SpecTablesScreen.php:612
+#: src/Admin/SpecTablesScreen.php:615
 msgid "The chart was deleted."
 msgstr "Le tableau a été supprimé."
 
-#: src/Admin/SpecTablesScreen.php:625
+#: src/Admin/SpecTablesScreen.php:628
 msgid "Type the maker's name."
 msgstr "Tapez le nom du fabricant."
 
-#: src/Admin/SpecTablesScreen.php:626
+#: src/Admin/SpecTablesScreen.php:629
 msgid "The maker's name is too long. Use 190 characters or fewer."
 msgstr "Le nom du fabricant est trop long. Utilisez 190 caractères ou moins."
 
-#: src/Admin/SpecTablesScreen.php:627
+#: src/Admin/SpecTablesScreen.php:630
 msgid "Another chart has this name. Give this one a name of its own."
 msgstr "Un autre tableau porte ce nom. Donnez à celui-ci un nom qui lui est propre."
 
-#: src/Admin/SpecTablesScreen.php:629
+#: src/Admin/SpecTablesScreen.php:632
 msgid "Type the size this row is for, or clear the row."
 msgstr "Tapez la taille de cette ligne, ou effacez la ligne."
 
-#: src/Admin/SpecTablesScreen.php:631
+#: src/Admin/SpecTablesScreen.php:634
 msgid "This size is on a row above. Clear one of the two."
 msgstr "Cette taille figure sur une ligne plus haut. Effacez l’une des deux."
 
-#: src/Admin/SpecTablesScreen.php:632
+#: src/Admin/SpecTablesScreen.php:635
 msgid "The source is too long. Use 200 characters or fewer."
 msgstr "La source est trop longue. Utilisez 200 caractères ou moins."
 
-#: src/Admin/SpecTablesScreen.php:633
+#: src/Admin/SpecTablesScreen.php:636
 msgid "The day it was read is not a date. Choose one, or clear it."
 msgstr "Le jour de la lecture n’est pas une date. Choisissez-en une, ou effacez le champ."
 
-#: src/Admin/SpecTablesScreen.php:634
+#: src/Admin/SpecTablesScreen.php:637
 msgid "A chart holds 100 sizes at most. Clear some rows."
 msgstr "Un tableau contient 100 tailles au plus. Effacez des lignes."
 
-#: src/Admin/SpecTablesScreen.php:648
+#: src/Admin/SpecTablesScreen.php:651
 msgid "The narrowest deck is wider than the widest deck. Check the two figures on this row."
 msgstr "La planche la plus étroite est plus large que la planche la plus large. Vérifiez les deux chiffres de cette ligne."
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/SpecTablesScreen.php:650
+#: src/Admin/SpecTablesScreen.php:653
 #, php-format
 msgid "%1$s: \"%2$s\" is not a measurement. Type a number, or a fraction such as 8 1/4."
 msgstr "%1$s : « %2$s » n’est pas une mesure. Tapez un nombre, ou une fraction comme 8 1/4."
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/SpecTablesScreen.php:652
+#: src/Admin/SpecTablesScreen.php:655
 #, php-format
 msgid "%1$s: the fraction in \"%2$s\" divides by zero."
 msgstr "%1$s : la fraction dans « %2$s » divise par zéro."
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/SpecTablesScreen.php:654
+#: src/Admin/SpecTablesScreen.php:657
 #, php-format
 msgid "%1$s: \"%2$s\" is below zero."
 msgstr "%1$s : « %2$s » est inférieur à zéro."
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/SpecTablesScreen.php:656
+#: src/Admin/SpecTablesScreen.php:659
 #, php-format
 msgid "%1$s: \"%2$s\" is not a value it takes."
 msgstr "%1$s : « %2$s » n’est pas une valeur acceptée."
@@ -5858,10 +5858,6 @@ msgid_plural "%s rows cannot be read, and would be left out."
 msgstr[0] "%s ligne est illisible, et serait laissée de côté."
 msgstr[1] "%s lignes sont illisibles, et seraient laissées de côté."
 
-#: templates/admin/import.php:72
-msgid "Another person sent this file, and only they can confirm it. You can put it away and choose a file of your own."
-msgstr "Une autre personne a envoyé ce fichier, et elle seule peut le confirmer. Vous pouvez le mettre de côté et choisir votre propre fichier."
-
 #: templates/admin/import.php:79
 msgid "Import these changes"
 msgstr "Importer ces modifications"
@@ -5869,10 +5865,6 @@ msgstr "Importer ces modifications"
 #: templates/admin/import.php:81
 msgid "Download the specs as they are now"
 msgstr "Télécharger les caractéristiques telles qu’elles sont"
-
-#: templates/admin/import.php:83
-msgid "Put the file away"
-msgstr "Mettre le fichier de côté"
 
 #: templates/admin/import.php:87
 msgid "The import is running"
@@ -5918,23 +5910,23 @@ msgid_plural "%s rows could not be read, and were left out."
 msgstr[0] "%s ligne était illisible, et a été laissée de côté."
 msgstr[1] "%s lignes étaient illisibles, et ont été laissées de côté."
 
-#: templates/admin/import.php:202
+#: templates/admin/import.php:205
 msgid "Choose a CSV file with a row for each product or variation, and a column for each spec to set. A column the file leaves out is left as it is, and an empty cell removes the value. The file is checked first and shown here; nothing changes until you confirm."
 msgstr "Choisissez un fichier CSV avec une ligne pour chaque produit ou variation, et une colonne pour chaque caractéristique à définir. Une colonne absente du fichier reste telle quelle, et une cellule vide retire la valeur. Le fichier est d’abord vérifié et affiché ici ; rien ne change tant que vous n’avez pas confirmé."
 
-#: templates/admin/import.php:236
+#: templates/admin/import.php:239
 msgid "Check the file"
 msgstr "Vérifier le fichier"
 
-#: templates/admin/import.php:242
+#: templates/admin/import.php:245
 msgid "Export"
 msgstr "Exportation"
 
-#: templates/admin/import.php:243
+#: templates/admin/import.php:246
 msgid "A CSV file with a row for every product and variation and what each holds itself. Fill it in with a spreadsheet and import it here."
 msgstr "Un fichier CSV avec une ligne pour chaque produit et chaque variation et les valeurs que chacun contient lui-même. Remplissez-le dans un tableur et importez-le ici."
 
-#: templates/admin/import.php:247
+#: templates/admin/import.php:250
 msgid "Download the CSV file"
 msgstr "Télécharger le fichier CSV"
 
@@ -6010,10 +6002,6 @@ msgstr "Tableau de caractéristiques : %s"
 #: templates/admin/spec-table.php:36
 msgid "All spec tables"
 msgstr "Tous les tableaux de caractéristiques"
-
-#: templates/admin/spec-table.php:69
-msgid "A group of fields per size. Leave a figure blank where the maker gives none. A measurement takes a decimal or a fraction. To remove a size, clear every field of its group. Save to add more groups."
-msgstr "Un groupe de champs par taille. Laissez une valeur vide lorsque le fabricant n’en donne pas. Une mesure accepte un nombre décimal ou une fraction. Pour retirer une taille, videz tous les champs de son groupe. Enregistrez pour ajouter d’autres groupes."
 
 #. translators: 1: the row's number in the chart. 2: a size in a truck maker's chart, such as 149.
 #: templates/admin/spec-table.php:86
@@ -6348,12 +6336,12 @@ msgstr[0] "%s demande par minute d’une même adresse"
 msgstr[1] "%s demandes par minute d’une même adresse"
 
 #. translators: %s: what a finding is about, such as a part's name. Read by a screen reader as a button's name.
-#: src/Admin/CheckScreen.php:458
+#: src/Admin/CheckScreen.php:460
 #, php-format
 msgid "Fix %s"
 msgstr "Corriger %s"
 
-#: src/Admin/CheckScreen.php:610
+#: src/Admin/CheckScreen.php:614
 msgid "The kit's slots"
 msgstr "Les emplacements de l’ensemble"
 
@@ -6368,3 +6356,19 @@ msgid "It also found %s note that keeps no part out, such as a part with no laye
 msgid_plural "It also found %s notes that keep no part out, such as parts with no layer image."
 msgstr[0] "Elle a aussi trouvé %s remarque qui ne tient aucune pièce à l’écart, comme une pièce sans image de calque."
 msgstr[1] "Elle a aussi trouvé %s remarques qui ne tiennent aucune pièce à l’écart, comme des pièces sans image de calque."
+
+#: src/Admin/ImportScreen.php:462
+msgid "The file was discarded. Nothing was changed."
+msgstr "Le fichier a été abandonné. Rien n’a été modifié."
+
+#: templates/admin/import.php:72
+msgid "Another person sent this file, and only they can confirm it. You can discard it and choose a file of your own."
+msgstr "Une autre personne a envoyé ce fichier, et elle seule peut le confirmer. Vous pouvez l’abandonner et choisir votre propre fichier."
+
+#: templates/admin/import.php:83
+msgid "Discard the file"
+msgstr "Abandonner le fichier"
+
+#: templates/admin/spec-table.php:69
+msgid "A row of fields per size. Leave a figure blank where the maker gives none. A measurement takes a decimal or a fraction. To remove a size, clear every field of its row. Save to add more rows."
+msgstr "Une ligne de champs par taille. Laissez un chiffre vide là où le fabricant n’en donne pas. Une mesure accepte un nombre décimal ou une fraction. Pour retirer une taille, videz tous les champs de sa ligne. Enregistrez pour ajouter d’autres lignes."

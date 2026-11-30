@@ -263,7 +263,11 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await modal.getByLabel( 'Widest deck (in)' ).fill( '8.75' );
 		await modal.getByRole( 'button', { name: 'Done' } ).click();
 		await expect( modal ).toHaveCount( 0 );
-		await expect( size( page, '149' ) ).toContainText( '8 1/4 to 8.75' );
+		// A phone's width shows a size and its axle width alone; Edit shows the rest (D-792).
+		const wide = ( page.viewportSize()?.width ?? 1440 ) > 782;
+		await expect( size( page, '149' ) ).toContainText(
+			wide ? '8 1/4 to 8.75' : '149'
+		);
 
 		// The same size again is refused in the modal, which says why and stays open.
 		await add.click();
@@ -283,7 +287,9 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 
 		await submit( page, 'Save chart' );
 		await expect( page.getByText( 'The chart was saved.' ) ).toBeVisible();
-		await expect( size( page, '149' ) ).toContainText( '8.25 to 8.75' );
+		await expect( size( page, '149' ) ).toContainText(
+			wide ? '8.25 to 8.75' : '149'
+		);
 		await expect( size( page, '159' ) ).toHaveCount( 1 );
 		await axe( page, 'a chart with sizes on the kit', REGION );
 

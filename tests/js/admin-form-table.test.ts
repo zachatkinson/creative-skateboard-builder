@@ -9,9 +9,14 @@ import {
 	counted,
 	describeTable,
 	fieldsOfTable,
+	isNarrow,
+	keptView,
 	mountTable,
+	nameButtons,
+	NARROW,
 	send,
 	shownAs,
+	shownView,
 	takes,
 	viewOf,
 	written,
@@ -94,11 +99,24 @@ describe( 'the view and fields of a table', () => {
 		expect(
 			ids( { ...viewOf( table ), filters: [], search: 'Kept out' } )
 		).toEqual( [] );
+		// The filter it opens with is on show, not a count on a button (the M15 walkthrough's #19, D-792).
 		expect( fields.map( ( field ) => field.filterBy ) ).toEqual( [
 			false,
-			{ operators: [ 'isAny' ] },
+			{ operators: [ 'isAny' ], isPrimary: true },
 			false,
 		] );
+		const kind = table.columns[ 1 ]!;
+		for ( const shown of [ undefined, [] ] ) {
+			const column = { ...kind };
+			delete column.shown;
+			const [ field ] = fieldsOfTable( {
+				...table,
+				columns: [
+					undefined === shown ? column : { ...column, shown },
+				],
+			} );
+			expect( field?.filterBy ).toEqual( { operators: [ 'isAny' ] } );
+		}
 	} );
 
 	it( 'pages the rows the server gave, and counts them all', () => {
@@ -421,5 +439,131 @@ describe( 'a table without its parts', () => {
 			[ 'hidden', '7', false ],
 		] );
 		vi.restoreAllMocks();
+	} );
+} );
+
+// The M15 walkthrough's #3 (D-792): at a phone's width a table shows the columns it names for one, and a change made
+// there is kept with the wider view's columns.
+describe( "a phone's width", () => {
+	const phone = {
+		title: 'part',
+		description: 'says',
+		columns: [ 'kind' ],
+	};
+	const wide: View = {
+		type: 'table',
+		fields: [ 'part', 'kit', 'kind', 'says' ],
+		page: 1,
+		perPage: 20,
+		layout: {},
+	};
+
+	it( "is WordPress's own, asked of the window, and never where the window cannot say", () => {
+		const matchMedia = vi.fn( () => ( { matches: true } ) );
+		expect( NARROW ).toBe( '(max-width: 782px)' );
+		expect( isNarrow( { matchMedia } as unknown as Window ) ).toBe( true );
+		expect( matchMedia ).toHaveBeenCalledWith( NARROW );
+		expect(
+			isNarrow( {
+				matchMedia: () => ( { matches: false } ),
+			} as unknown as Window )
+		).toBe( false );
+		expect( isNarrow( {} as Window ) ).toBe( false );
+		expect( isNarrow() ).toBe( false );
+	} );
+
+	it( 'shows the title, the column under it and the columns beside it, and leaves a wider screen as it is', () => {
+		expect( shownView( phone, wide, true ) ).toEqual( {
+			...wide,
+			fields: [ 'kind' ],
+			titleField: 'part',
+			descriptionField: 'says',
+		} );
+		expect(
+			shownView( { title: 'maker', columns: [] }, wide, true )
+		).toEqual( { ...wide, fields: [], titleField: 'maker' } );
+		expect( shownView( phone, wide, false ) ).toBe( wide );
+		expect( shownView( undefined, wide, true ) ).toBe( wide );
+	} );
+
+	it( "keeps a change made there with the wider view's columns, and a wider screen's change as it is", () => {
+		const next = { ...shownView( phone, wide, true ), page: 2 };
+		expect( keptView( phone, wide, next, true ) ).toStrictEqual( {
+			...wide,
+			page: 2,
+		} );
+		const titled: View = {
+			...wide,
+			titleField: 'kit',
+			descriptionField: 'slot',
+		};
+		expect( keptView( phone, titled, next, true ) ).toStrictEqual( {
+			...titled,
+			page: 2,
+		} );
+		const none = { ...wide } as View;
+		delete none.fields;
+		// No column left undefined where none was kept: DataViews would read it as no columns.
+		expect( keptView( phone, none, next, true ) ).toStrictEqual( {
+			type: 'table',
+			page: 2,
+			perPage: 20,
+			layout: {},
+		} );
+		expect( keptView( phone, wide, next, false ) ).toBe( next );
+		expect( keptView( undefined, wide, next, true ) ).toBe( next );
+	} );
+} );
+
+// The M15 walkthrough's #19 (D-792): 43 buttons named "Fix", read one after another.
+describe( "each row's button that opens it", () => {
+	const opens = { column: 'part', label: 'Fix', named: 'Fix %s' };
+
+	function rowsOf( html: string ): HTMLElement {
+		const box = document.createElement( 'div' );
+		box.innerHTML = `<table><thead><tr><th><button>Fix</button></th></tr></thead><tbody>${ html }</tbody></table>`;
+		return box;
+	}
+
+	it( "is named by the row's link, and keeps the label as its words", () => {
+		const box = rowsOf(
+			'<tr><td><a href="/a"> Katie (DK-1) </a></td><td><button>Fix</button><button>More</button></td></tr>' +
+				'<tr><td><a href="/b">Indy</a></td><td><button> Fix </button></td></tr>'
+		);
+		nameButtons( box, opens );
+		const buttons = Array.from( box.querySelectorAll( 'tbody button' ) );
+		expect(
+			buttons.map( ( button ) => [
+				button.textContent,
+				button.getAttribute( 'aria-label' ),
+			] )
+		).toEqual( [
+			[ 'Fix', 'Fix Katie (DK-1)' ],
+			[ 'More', null ],
+			[ ' Fix ', 'Fix Indy' ],
+		] );
+		expect(
+			box.querySelector( 'thead button' )?.getAttribute( 'aria-label' )
+		).toBeNull();
+	} );
+
+	it( 'is left as it is in a row with no link, or no words in it, or where the table names none', () => {
+		const html =
+			'<tr><td>Spitfire</td><td><button>Fix</button></td></tr>' +
+			'<tr><td><a href="/c"> </a></td><td><button>Fix</button></td></tr>' +
+			'<tr><td><a>Bones</a></td><td><button>Fix</button></td></tr>';
+		const box = rowsOf( html );
+		nameButtons( box, opens );
+		const named = rowsOf(
+			'<tr><td><a href="/a">Katie</a></td><td><button>Fix</button></td></tr>'
+		);
+		nameButtons( named, { column: 'part', label: 'Fix' } );
+		nameButtons( named, undefined );
+		expect(
+			[
+				...box.querySelectorAll( 'button' ),
+				...named.querySelectorAll( 'button' ),
+			].map( ( button ) => button.getAttribute( 'aria-label' ) )
+		).toEqual( [ null, null, null, null, null, null ] );
 	} );
 } );

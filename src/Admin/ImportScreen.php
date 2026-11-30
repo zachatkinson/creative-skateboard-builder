@@ -256,6 +256,7 @@ final class ImportScreen {
 		foreach ( array_slice( $wrong, 0, self::SHOWN ) as $entry ) {
 			$listed[] = array(
 				'row'     => $entry['row'],
+				'part'    => $entry['part'],
 				'column'  => self::column( $entry['key'] ),
 				'problem' => Sentences::rowProblem( $entry['code'], $entry['text'] ),
 			);
@@ -368,6 +369,8 @@ final class ImportScreen {
 			)
 		)
 			->numbered( 'row' )
+			// A phone shows the part, the spec under it, and Now and After (D-792).
+			->narrow( 'part', 'spec', array( 'from', 'to' ) )
 			->searched( array( 'part' ), __( 'Search by part', 'creative-skateboard-builder' ) )
 			->filtered( 'spec', array_combine( $specs, $specs ) )
 			->paged( 50 )
@@ -378,7 +381,7 @@ final class ImportScreen {
 	/**
 	 * The rows that cannot be read, as the kit's table: filtered by column (D-631).
 	 *
-	 * @param list<array{row: int, key: string, code: string, text: string}> $wrong The problems.
+	 * @param list<array{row: int, part: string, key: string, code: string, text: string}> $wrong The problems.
 	 */
 	private static function wrongTable( array $wrong ): Table {
 		$rows    = array();
@@ -389,6 +392,7 @@ final class ImportScreen {
 			$rows[]             = array(
 				'id'      => (string) $at,
 				'row'     => (string) $entry['row'],
+				'part'    => $entry['part'],
 				'column'  => $column,
 				'problem' => Sentences::rowProblem( $entry['code'], $entry['text'] ),
 			);
@@ -399,11 +403,14 @@ final class ImportScreen {
 			__( 'Rows that cannot be read', 'creative-skateboard-builder' ),
 			array(
 				'row'     => __( 'Row', 'creative-skateboard-builder' ),
+				'part'    => __( 'Part', 'creative-skateboard-builder' ),
 				'column'  => __( 'Column', 'creative-skateboard-builder' ),
 				'problem' => __( 'What is wrong', 'creative-skateboard-builder' ),
 			)
 		)
 			->numbered( 'row' )
+			// A phone shows the part, what is wrong under it, and the column (D-792).
+			->narrow( 'part', 'problem', array( 'column' ) )
 			->filtered( 'column', $columns )
 			->paged( 50 )
 			->empty( __( 'No row matches.', 'creative-skateboard-builder' ) )
@@ -452,7 +459,7 @@ final class ImportScreen {
 	private static function notice( string $code ): string {
 		$notices = array(
 			'started'   => __( 'The import has started. It runs in the background, 100 rows at a time.', 'creative-skateboard-builder' ),
-			'discarded' => __( 'The import was put away. Nothing was changed.', 'creative-skateboard-builder' ),
+			'discarded' => __( 'The file was discarded. Nothing was changed.', 'creative-skateboard-builder' ),
 			'stale'     => __( 'That import is no longer waiting. Choose the file again.', 'creative-skateboard-builder' ),
 		);
 		return $notices[ $code ] ?? '';
