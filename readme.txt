@@ -49,6 +49,20 @@ The plugin needs WooCommerce 11.2 or newer, WordPress 7.0 or newer and PHP 8.5 o
 
 The 3D view uses three.js 0.187.0 (https://threejs.org), copyright 2010 to 2026 the three.js authors, under the MIT License, which is compatible with the GPL. Its license is in `licenses/three.js.txt`.
 
+The admin screens, from 1.5.0, bundle these packages:
+
+* `@wordpress/dataviews` 22.0.0, `@wordpress/ui` 0.26.0, `@wordpress/icons` 20.0.0, `@wordpress/react-inert-value` 2.2.0 and `@wordpress/kebab-case` 2.2.0, copyright 2016 to 2026 their contributors, under the GPL version 2 or later, as the plugin is.
+* `@ariakit/components` 0.1.16, `@ariakit/react-components` 0.7.3, `@ariakit/react-store` 0.1.14, `@ariakit/react-utils` 0.2.9, `@ariakit/store` 0.1.12 and `@ariakit/utils` 0.2.3, copyright 2025 Ariakit FZ-LLC, under the MIT License.
+* `@base-ui/react` 1.9.0 and `@base-ui/utils` 0.5.0, copyright 2019 Material-UI SAS, under the MIT License.
+* `@floating-ui/core` 1.8.0, `@floating-ui/dom` 1.8.0, `@floating-ui/react-dom` 2.1.9 and `@floating-ui/utils` 0.2.12, copyright 2021 the Floating UI contributors, under the MIT License.
+* `date-fns` 4.4.0, copyright 2021 Sasha Koss and Lesha Koss, and `@date-fns/tz` 1.5.0, copyright 2024 Sasha Koss, under the MIT License.
+* `react-day-picker` 10.0.2, copyright 2014 to 2026 Giampaolo Bellavite and contributors, under the MIT License.
+* `use-sync-external-store` 1.7.0, copyright Meta Platforms, Inc. and affiliates, under the MIT License.
+* `clsx` 2.1.1, copyright Luke Edwards; `colord` 2.11.0, copyright 2020 Vlad Shilov; `deepmerge` 4.3.1, copyright 2012 James Halliday, Josh Duff and other contributors; `fast-deep-equal` 3.1.3, copyright 2017 Evgeny Poberezkin; `remove-accents` 0.5.0, copyright 2015 Marin Atanasov; and `dot-case` 3.0.4, `lower-case` 2.0.2, `no-case` 3.0.4 and `param-case` 3.0.4, copyright 2014 Blake Embrey; each under the MIT License.
+* `tslib` 2.8.1, copyright Microsoft Corporation, under the BSD Zero Clause License.
+
+The MIT and BSD Zero Clause licenses are compatible with the GPL. Each package's license is in `licenses/`, in a file named after the package, such as `licenses/base-ui-react.txt`. The source of every bundled script, before it was built, is in the plugin's public repository, https://github.com/zachatkinson/creative-skateboard-builder, which pins each package's version in `package-lock.json`.
+
 == Installation ==
 
 1. Make sure WooCommerce 11.2 or newer is active.
