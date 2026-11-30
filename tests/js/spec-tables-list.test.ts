@@ -95,6 +95,19 @@ describe( 'the list of charts', () => {
 		);
 	} );
 
+	// D-1021: with the header's button stood in front of the form, the form is hidden, and Add a chart opens its modal.
+	it( "opens the header's modal where its button stands in front of the form", async () => {
+		document.body.innerHTML =
+			'<div class="cbuild-header"><span class="cbuild-header__add"><button type="button">Add chart</button></span></div><input id="cbuild-name" name="cbuild_name">';
+		const button = document.querySelector( 'button' )!;
+		const click = vi.spyOn( button, 'click' );
+		await toName();
+		expect( click ).toHaveBeenCalledTimes( 1 );
+		expect( button.ownerDocument.activeElement?.id ).not.toBe(
+			'cbuild-name'
+		);
+	} );
+
 	it( "moves to the maker's name, the server's own where the kit is not mounted", async () => {
 		document.body.innerHTML =
 			'<button>Add a chart</button><input id="cbuild-name" name="cbuild_name">';

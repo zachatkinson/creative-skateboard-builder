@@ -195,6 +195,7 @@
     "admin_styles": [
         "cbuild-admin-kit",
         "cbuild-build-tab",
+        "cbuild-builder",
         "cbuild-check",
         "cbuild-import",
         "cbuild-part-specs",

@@ -46,6 +46,31 @@ final class BuilderHooks implements Hookable {
 	public const TAB_CHECK = 'check';
 
 	/**
+	 * The header's style handle, the plugin's own, printed inline with no file (D-450, D-1020).
+	 *
+	 * @since 1.5.0
+	 */
+	public const STYLE = 'cbuild-builder';
+
+	/**
+	 * The header and its tabs, in core 7.x's look (docs/research/admin-styling-2026.md, Must 2; D-1020): a white band
+	 * across the content, the title at 15 pixels and 600, the sentence in grey, the action at the end; the tabs under
+	 * it as text with a 2-pixel line under the current one, on one line that scrolls sideways where the screen is
+	 * narrow. Each colour, size and space is core's design token where WordPress has its `wp-theme` stylesheet, 7.1 on,
+	 * and the same value where it has not, as on 7.0. Logical properties, so a right-to-left page is mirrored.
+	 */
+	private const STYLES = '.cbuild-header{margin-block:-10px 16px;margin-inline:-22px -20px;background:var(--wpds-color-background-surface-neutral-strong,#fff);border-bottom:1px solid var(--wpds-color-stroke-surface-neutral,#dcdcde)}'
+		. '.cbuild-header__bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 24px}'
+		. '.cbuild-header__titles{flex:1 1 16rem}'
+		. '.cbuild-header__heading,.cbuild-header ol,.cbuild-header li{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0}'
+		. '.wrap .cbuild-header__title{padding:0;font-size:var(--wpds-typography-font-size-lg,15px);font-weight:600;line-height:20px}'
+		. '.cbuild-header__subtitle{margin:4px 0 0;color:var(--wpds-color-foreground-content-neutral-weak,#707070)}'
+		. '.cbuild-tabs{display:flex;gap:16px;overflow-x:auto;white-space:nowrap;padding:0 24px}'
+		. '.cbuild-tabs a{padding:8px 0 10px;color:var(--wpds-color-foreground-content-neutral,#1e1e1e);font-weight:500;text-decoration:none;border-bottom:2px solid transparent}'
+		. '.cbuild-tabs [aria-current]{border-color:var(--wp-admin-theme-color)}'
+		. '@media (max-width:782px){.cbuild-header{margin-inline:-10px -12px}.cbuild-header__bar,.cbuild-tabs{padding-inline:16px}}';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -137,6 +162,7 @@ final class BuilderHooks implements Hookable {
 	 */
 	public function load(): void {
 		$screen = $this->screen();
+		self::styles();
 		$screen->styles();
 		$file = $screen instanceof ImportScreen ? $screen->download() : null;
 		if ( null !== $file ) {
@@ -153,6 +179,20 @@ final class BuilderHooks implements Hookable {
 			wp_safe_redirect( $next );
 			exit;
 		}
+	}
+
+	/**
+	 * Load the header's styles, after core's design tokens where WordPress registers them (D-1020). WordPress 7.0 has
+	 * no `wp-theme` stylesheet, and a handle that depends on one it lacks is not printed, so the dependency is named
+	 * only where it is registered; the rules carry core's values for 7.0.
+	 *
+	 * @since 1.5.0
+	 */
+	public static function styles(): void {
+		$tokens = wp_style_is( 'wp-theme', 'registered' ) ? array( 'wp-theme' ) : array();
+		wp_register_style( self::STYLE, false, $tokens, CBUILD_VERSION );
+		wp_add_inline_style( self::STYLE, self::STYLES );
+		wp_enqueue_style( self::STYLE );
 	}
 
 	/**

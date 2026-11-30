@@ -32,8 +32,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div class="wrap">
-	<h1><?php esc_html_e( 'Builder', 'creative-skateboard-builder' ); ?></h1>
-	<?php require __DIR__ . '/builder-tabs.php'; ?>
+	<?php
+	$cbuild_header = array(
+		'title'    => __( 'Builder', 'creative-skateboard-builder' ),
+		'sentence' => __( 'Set the specs of many parts at once from a CSV file, or download every part\'s specs to fill in.', 'creative-skateboard-builder' ),
+		'crumbs'   => array(),
+		'tabs'     => $tabs,
+		'action'   => null,
+	);
+	require __DIR__ . '/builder-header.php';
+	?>
 	<?php if ( '' !== $notice ) : ?>
 		<div class="notice <?php echo $failed ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>
 	<?php endif; ?>

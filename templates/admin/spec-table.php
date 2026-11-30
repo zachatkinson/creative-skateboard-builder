@@ -27,13 +27,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div class="wrap">
-	<h1>
-		<?php
-		/* translators: %s: a truck maker's name, such as Independent. */
-		echo esc_html( sprintf( __( 'Spec table: %s', 'creative-skateboard-builder' ), $name ) );
-		?>
-	</h1>
-	<p><a href="<?php echo esc_url( $back ); ?>"><?php esc_html_e( 'All spec tables', 'creative-skateboard-builder' ); ?></a></p>
+	<?php
+	// Breadcrumbs back to the list, and the maker's name as the page's h1 (D-1020); a name refused as empty is no heading.
+	$cbuild_header = array(
+		'title'    => '' !== $name ? $name : __( 'Spec table', 'creative-skateboard-builder' ),
+		'sentence' => '',
+		'crumbs'   => array(
+			array(
+				'label' => __( 'Spec tables', 'creative-skateboard-builder' ),
+				'url'   => $back,
+			),
+		),
+		'tabs'     => array(),
+		'action'   => null,
+	);
+	require __DIR__ . '/builder-header.php';
+	?>
 	<?php if ( '' !== $notice ) : ?>
 		<div class="notice <?php echo $failed ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>
 	<?php endif; ?>

@@ -67,10 +67,30 @@ const SCREENS: Array< {
 				'#cbuild_part_specs'
 			),
 	},
+	// Spec tables' own form, Add a chart, is in the header's modal with a script (D-1021): its one field, in the
+	// modal's box. A chart's page holds the screen's cards.
 	{
-		name: 'Spec tables',
+		name: "Spec tables' Add chart",
+		region: '[role="dialog"]',
+		open: async ( page ) => {
+			await page.goto( '/wp-admin/admin.php?page=cbuild' );
+			await page
+				.locator( '.cbuild-header' )
+				.getByRole( 'button', { name: 'Add chart', exact: true } )
+				.click();
+		},
+	},
+	{
+		name: "a maker's chart",
 		region: '#wpbody-content',
-		open: ( page ) => page.goto( '/wp-admin/admin.php?page=cbuild' ),
+		open: async ( page ) => {
+			await page.goto( '/wp-admin/admin.php?page=cbuild' );
+			await page
+				.locator( '#wpbody-content' )
+				.getByRole( 'link', { name: 'Independent', exact: true } )
+				.first()
+				.click();
+		},
 	},
 	{
 		name: 'the import',

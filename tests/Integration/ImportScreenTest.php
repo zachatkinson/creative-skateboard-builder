@@ -178,16 +178,19 @@ final class ImportScreenTest extends IntegrationTestCase {
 		ob_start();
 		$hooks->render();
 		$charts = (string) ob_get_clean();
-		self::assertStringContainsString( '<nav class="nav-tab-wrapper" aria-label="Builder">', $charts );
-		self::assertMatchesRegularExpression( '#<a\s+class="nav-tab nav-tab-active"\s+href="[^"]*admin\.php\?page=cbuild"\s+aria-current="page"\s*>Spec tables</a>#', $charts );
-		self::assertMatchesRegularExpression( '#<a\s+class="nav-tab"\s+href="[^"]*admin\.php\?page=cbuild&\#038;tab=import"\s*>Import and export</a>#', $charts );
+		self::assertStringContainsString( '<nav class="cbuild-tabs" aria-label="Builder">', $charts );
+		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*admin\.php\?page=cbuild"\s+aria-current="page"\s*>Spec tables</a>#', $charts );
+		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*admin\.php\?page=cbuild&\#038;tab=import"\s*>Import and export</a>#', $charts );
 		self::assertStringContainsString( 'Add a chart', $charts );
 
 		$_GET['tab'] = 'import';
 		ob_start();
 		$hooks->render();
 		$import = (string) ob_get_clean();
-		self::assertMatchesRegularExpression( '#<a\s+class="nav-tab nav-tab-active"\s+href="[^"]*tab=import"\s+aria-current="page"\s*>Import and export</a>#', $import );
+		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*tab=import"\s+aria-current="page"\s*>Import and export</a>#', $import );
+		// The tab's sentence, and no main action (D-1020).
+		self::assertStringContainsString( '<p class="cbuild-header__subtitle">Set the specs of many parts at once from a CSV file, or download every part&#039;s specs to fill in.</p>', $import );
+		self::assertStringNotContainsString( 'cbuild-header__actions', $import );
 		self::assertStringNotContainsString( 'Add a chart', $import );
 		self::assertStringContainsString( '<h2>Export</h2>', $import );
 		self::assertSame( 1, substr_count( $import, 'aria-current="page"' ) );

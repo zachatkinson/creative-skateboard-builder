@@ -1094,6 +1094,7 @@ Each admin screen loads its script and styles under handles of the plugin's own,
 | `cbuild-admin-spec-tables` | 1.5.0 | WooCommerce > Builder's Spec tables script, the makers' charts (D-641). |
 | `cbuild-admin-build-tab` | 1.5.0 | The Build tab's script, on a kit's product screen alone (D-609). It replaces 1.4.0's `cbuild-build-tab` script handle; the tab's style handle keeps that name. |
 | `cbuild-part-specs` (script and style) | 1.5.0 | The Part specs panel's script and style, on the product screens, a name it had before 1.5.0 and public from 1.5.0. The script loads the admin kit's form once the panel or a variation is opened (D-621), so a product screen that never opens it loads none of DataForm. |
+| `cbuild-builder` | 1.5.0 | WooCommerce > Builder's header and tabs, on its three tabs and a chart's page, printed inline with no file (D-450), after core's design tokens, `wp-theme`, where WordPress registers them (7.1 on), and alone where it does not (7.0, D-1020). |
 | `cbuild-build-tab` (style) | 1.5.0 | The Build tab's style rules, printed inline with no file (D-450). |
 | `cbuild-check` | 1.5.0 | The Catalogue check's style rules, printed inline with no file (D-450). |
 | `cbuild-import` | 1.5.0 | Import and export's style rules, printed inline with no file (D-450). |

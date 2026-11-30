@@ -1,7 +1,7 @@
 /**
  * Each admin screen's script (M15): what it starts as the page loads. The Settings screen mounts the kit's forms, the
  * Catalogue check and the import its tables too, the import follows its progress, and the spec tables mount their
- * chart lists. What each start does is tested in its own file; here, only that each screen starts it.
+ * chart lists and the header's Add chart. What each start does is tested in its own file; here, only that each screen starts it.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,6 +18,9 @@ vi.mock( '../../assets/src/admin/progress', () => ( {
 } ) );
 vi.mock( '../../assets/src/admin/spec-tables-list', () => ( {
 	mountChartLists: () => started.push( 'chart lists' ),
+} ) );
+vi.mock( '../../assets/src/admin/spec-tables-add', () => ( {
+	mountAdding: () => started.push( 'adding' ),
 } ) );
 
 beforeEach( () => {
@@ -41,8 +44,8 @@ describe( "each screen's script", () => {
 		expect( started ).toEqual( [ 'forms', 'tables', 'progress' ] );
 	} );
 
-	it( 'mounts the forms and the chart lists on the spec tables', async () => {
+	it( "mounts the forms, the chart lists and the header's Add chart on the spec tables", async () => {
 		await import( '../../assets/src/admin/spec-tables' );
-		expect( started ).toEqual( [ 'forms', 'chart lists' ] );
+		expect( started ).toEqual( [ 'forms', 'chart lists', 'adding' ] );
 	} );
 } );

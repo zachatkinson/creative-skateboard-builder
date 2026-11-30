@@ -78,8 +78,8 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 
 		await page.goto( PAGE );
 		await expect(
-			page.getByRole( 'heading', { name: 'Spec tables' } )
-		).toBeVisible();
+			page.getByRole( 'link', { name: 'Spec tables' } )
+		).toHaveAttribute( 'aria-current', 'page' );
 		await expect(
 			page.getByRole( 'link', { name: 'Independent', exact: true } )
 		).toBeVisible();
@@ -106,7 +106,7 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		] );
 		await expect( page.getByText( 'The chart was added.' ) ).toBeVisible();
 		await expect(
-			page.getByRole( 'heading', { name: `Spec table: ${ NAME }` } )
+			page.getByRole( 'heading', { level: 1, name: NAME } )
 		).toBeVisible();
 		await clean( 'a chart with no sizes' );
 
@@ -198,19 +198,19 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		).toBeVisible();
 		await axe( page, 'the list of charts on the kit', REGION );
 
-		// The maker's name on the kit, refused beside it, then added.
-		const adding = page.locator(
-			'[data-cbuild-form="cbuild-chart-add"] .cbuild-form__app'
-		);
+		// The maker's name in the header's modal, which sends the form under the list (D-1021).
 		await expect(
-			page.locator(
-				'[data-cbuild-form="cbuild-chart-add"] .cbuild-form__server'
-			)
+			page.locator( '[data-cbuild-form="cbuild-chart-add"]' )
 		).toBeHidden();
-		await adding.getByLabel( "Maker's name" ).fill( NAME );
+		await page
+			.locator( '.cbuild-header' )
+			.getByRole( 'button', { name: 'Add chart', exact: true } )
+			.click();
+		const adding = page.getByRole( 'dialog', { name: 'Add a chart' } );
+		await adding.getByLabel( "Maker's name", { exact: true } ).fill( NAME );
 		await Promise.all( [
 			page.waitForURL( /table=\d+/ ),
-			page
+			adding
 				.getByRole( 'button', { name: 'Add chart', exact: true } )
 				.click(),
 		] );
@@ -305,7 +305,10 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		// Delete asks once, from the list, saying how many parts name the chart.
 		// The link loads the list: its page, with core's words, is the one read next (CI, 30 Nov 2026).
 		await answered( page, () =>
-			page.getByRole( 'link', { name: 'All spec tables' } ).click()
+			page
+				.getByRole( 'navigation', { name: 'Breadcrumbs' } )
+				.getByRole( 'link', { name: 'Spec tables' } )
+				.click()
 		);
 		const row = charts.getByRole( 'row' ).filter( {
 			has: page.getByRole( 'link', { name: NAME, exact: true } ),

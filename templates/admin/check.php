@@ -40,21 +40,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div class="wrap">
-	<h1><?php esc_html_e( 'Builder', 'creative-skateboard-builder' ); ?></h1>
-	<?php require __DIR__ . '/builder-tabs.php'; ?>
-	<h2><?php esc_html_e( 'Catalogue check', 'creative-skateboard-builder' ); ?></h2>
-	<p><?php esc_html_e( 'Finds what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, and background work that failed. It reads every part and changes nothing. It also lists, apart, the parts the picture draws that have no layer image.', 'creative-skateboard-builder' ); ?></p>
+	<?php
+	// The check runs from the header's button, a form posted with its nonce: the page's first form, which holds the
+	// nonce field's id (D-1020).
+	$cbuild_header = array(
+		'title'    => __( 'Builder', 'creative-skateboard-builder' ),
+		'sentence' => __( 'Finds what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, and background work that failed. It reads every part and changes nothing. It also lists, apart, the parts the picture draws that have no layer image.', 'creative-skateboard-builder' ),
+		'crumbs'   => array(),
+		'tabs'     => $tabs,
+		'action'   => array(
+			'label' => $ran ? __( 'Run the check again', 'creative-skateboard-builder' ) : __( 'Run the check', 'creative-skateboard-builder' ),
+			'post'  => $back,
+			'nonce' => $nonce,
+			'do'    => 'check',
+		),
+	);
+	require __DIR__ . '/builder-header.php';
+	?>
 	<?php if ( $none ) : ?>
 		<p><?php esc_html_e( 'The shop has no kit yet. Once it has one, the check also lists each kit\'s parts that lack a spec, presets that no longer fit and slots with nothing in stock.', 'creative-skateboard-builder' ); ?></p>
 	<?php endif; ?>
-	<form method="post" action="<?php echo esc_url( $back ); ?>" class="cbuild-check__run">
-		<?php wp_nonce_field( $nonce ); ?>
-		<input type="hidden" name="cbuild_action" value="check" />
-		<?php submit_button( $ran ? __( 'Run the check again', 'creative-skateboard-builder' ) : __( 'Run the check', 'creative-skateboard-builder' ), 'primary', 'submit', true ); ?>
-		<?php if ( '' !== $when ) : ?>
-			<p><?php echo esc_html( $when ); ?></p>
-		<?php endif; ?>
-	</form>
+	<?php if ( '' !== $when ) : ?>
+		<p><?php echo esc_html( $when ); ?></p>
+	<?php endif; ?>
 	<?php if ( $stale ) : ?>
 		<div class="notice notice-info inline"><p><?php esc_html_e( 'The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now.', 'creative-skateboard-builder' ); ?></p></div>
 	<?php endif; ?>

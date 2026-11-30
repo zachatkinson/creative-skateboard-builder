@@ -93,12 +93,20 @@ export function remove(
 }
 
 /**
- * Moves to the maker's name in the form that adds a chart: DataForm's control where the kit is mounted, the server's
- * own where it is not.
+ * Moves to the maker's name in the form that adds a chart: the header's Add chart, which opens it in a modal, where
+ * the script stands in front of the form (D-1021); DataForm's control where only the kit is mounted, the server's own
+ * where it is not.
  *
  * @param page The page.
  */
 export async function toName( page: Document = document ): Promise< void > {
+	const modal = page.querySelector< HTMLElement >(
+		'.cbuild-header__add button'
+	);
+	if ( null !== modal ) {
+		modal.click();
+		return;
+	}
 	const server = page.getElementById( 'cbuild-name' );
 	if ( null === server ) {
 		return;

@@ -118,10 +118,13 @@ final class CheckScreenTest extends IntegrationTestCase {
 		ob_start();
 		$this->service( BuilderHooks::class )->render();
 		$page = (string) ob_get_clean();
-		self::assertMatchesRegularExpression( '#<a\s+class="nav-tab nav-tab-active"\s+href="[^"]*tab=check"\s+aria-current="page"\s*>Catalogue check</a>#', $page );
-		self::assertSame( 3, substr_count( $page, 'class="nav-tab' ) - 1 );
-		self::assertStringContainsString( '<h2>Catalogue check</h2>', $page );
-		self::assertStringContainsString( 'value="Run the check"', $page );
+		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*tab=check"\s+aria-current="page"\s*>Catalogue check</a>#', $page );
+		self::assertSame( 3, substr_count( $page, 'class="cbuild-tabs__tab"' ) );
+		// The header's own button runs the check (D-1020): a form of its own, the page's first, with the nonce.
+		self::assertStringNotContainsString( '<h2>Catalogue check</h2>', $page );
+		self::assertSame( 1, substr_count( $page, '<h1' ) );
+		self::assertMatchesRegularExpression( '#<div class="cbuild-header__actions">\s*<form method="post" action="[^"]*tab=check" class="cbuild-header__form">\s*<input type="hidden" id="_wpnonce" name="_wpnonce" value="[0-9a-f]+" />.*?<input type="hidden" name="cbuild_action" value="check" />\s*<input type="submit" name="submit" id="submit" class="button button-primary cbuild-header__action" value="Run the check"  />\s*</form>#s', $page );
+		self::assertLessThan( strpos( $page, 'cbuild-tabs' ), strpos( $page, 'value="Run the check"' ) );
 		self::assertStringContainsString( 'The shop has no kit yet.', $page );
 		self::assertStringNotContainsString( 'role="status"', $page );
 		self::assertSame( add_query_arg( array( 'page' => 'cbuild', 'tab' => 'check' ), admin_url( 'admin.php' ) ), CheckScreen::url() );

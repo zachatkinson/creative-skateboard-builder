@@ -54,7 +54,7 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		await login( page );
 		await page.goto( TAB );
 		await expect(
-			page.getByRole( 'heading', { name: 'Catalogue check', level: 2 } )
+			page.getByRole( 'heading', { name: 'Builder', level: 1 } )
 		).toBeVisible();
 		await expect(
 			page.getByRole( 'link', { name: 'Catalogue check' } )

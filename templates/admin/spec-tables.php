@@ -23,13 +23,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div class="wrap">
-	<h1><?php esc_html_e( 'Builder', 'creative-skateboard-builder' ); ?></h1>
-	<?php require __DIR__ . '/builder-tabs.php'; ?>
+	<?php
+	// The header's Add chart goes to the form under the list, which a script opens in a modal (D-1021).
+	$cbuild_header = array(
+		'title'    => __( 'Builder', 'creative-skateboard-builder' ),
+		'sentence' => __( 'A truck maker\'s size chart: for each size, the axle width, the decks it fits and the rest. A truck that names its size in a chart, on its Part specs, takes that row\'s figures.', 'creative-skateboard-builder' ),
+		'crumbs'   => array(),
+		'tabs'     => $tabs,
+		'action'   => array(
+			'label' => __( 'Add chart', 'creative-skateboard-builder' ),
+			'link'  => '#cbuild-add',
+		),
+	);
+	require __DIR__ . '/builder-header.php';
+	?>
 	<?php if ( '' !== $notice ) : ?>
 		<div class="notice <?php echo $failed ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>
 	<?php endif; ?>
-	<h2><?php esc_html_e( 'Spec tables', 'creative-skateboard-builder' ); ?></h2>
-	<p><?php esc_html_e( 'A truck maker\'s size chart: for each size, the axle width, the decks it fits and the rest. A truck that names its size in a chart, on its Part specs, takes that row\'s figures.', 'creative-skateboard-builder' ); ?></p>
 	<?php
 	// The list's description, for its script to draw the table from (D-641). JSON_HEX_TAG writes < and > as \u003C and
 	// \u003E, so no maker's name can end the script early.
@@ -80,6 +90,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</form>
 	</div>
 
+	<div id="cbuild-add" class="cbuild-add" data-cbuild-cancel="<?php esc_attr_e( 'Cancel', 'creative-skateboard-builder' ); ?>">
 	<h2><?php esc_html_e( 'Add a chart', 'creative-skateboard-builder' ); ?></h2>
 	<form method="post" action="<?php echo esc_url( $back ); ?>">
 		<?php wp_nonce_field( $nonce ); ?>
@@ -105,4 +116,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Two closing tags. ?>
 		<?php submit_button( __( 'Add chart', 'creative-skateboard-builder' ), 'secondary', 'submit', true ); ?>
 	</form>
+	</div>
 </div>
