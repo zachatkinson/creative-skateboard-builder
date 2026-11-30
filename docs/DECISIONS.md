@@ -667,6 +667,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-700 · The browser site lets the state route take 6000 requests a minute, as one worker asked it more than the default 120](#d-700--the-browser-site-lets-the-state-route-take-6000-requests-a-minute-as-one-worker-asked-it-more-than-the-default-120--2026-11-29)
 - [D-710 · The spec tables screen keeps 1.4.0's constructor and takes the chart counts through withNames(), and a copy without them asks before a delete with no count](#d-710--the-spec-tables-screen-keeps-140s-constructor-and-takes-the-chart-counts-through-withnames-and-a-copy-without-them-asks-before-a-delete-with-no-count--2026-11-29)
 - [D-720 · The board view's help is 140 characters in French, and the integration suite draws the Build tab in French](#d-720--the-board-views-help-is-140-characters-in-french-and-the-integration-suite-draws-the-build-tab-in-french--2026-11-29)
+- [D-721 · A browser test that changes the builder kit's settings keeps and puts back the one key it sets](#d-721--a-browser-test-that-changes-the-builder-kits-settings-keeps-and-puts-back-the-one-key-it-sets--2026-11-29)
 - [D-730 · StrykerJS's floor is 98 %, once every killable mutant was killed](#d-730--strykerjss-floor-is-98--once-every-killable-mutant-was-killed--2026-11-29)
 
 ## The decisions
@@ -9216,6 +9217,18 @@ Each page has 41,062 to 44,487 B of the line left, where it had 3,607 to 5,057 B
 **Not done, for Zach:** `Field::help()` and `Card::help()` still throw on help over the limit. That holds the plugin's own strings, which the tests above read in English and French, but a translation from elsewhere (translate.wordpress.org, a shop's own `.po`) can be longer, and would stop the product editor the same way. Cutting the help to the limit, or logging it and drawing it whole, would keep the screen open; it changes a 1.5.0 class's contract, so it is left to the owner.
 
 **Tests.** Red: `BuildTabFormTest::test_the_tab_draws_in_french_with_every_help_140_characters_at_most`, "InvalidArgumentException: The field &quot;board_view&quot; has help over 140 characters.", `Field.php:451` from `BuildTabFormTest.php:190`. After: `BuildTabFormTest` 16 tests, 399 assertions; `build-tab.spec.ts:846` on fr-ca passed alone. `composer i18n:check`: 1244 strings, the POT current.
+
+**Status:** Accepted.
+
+### D-721 · A browser test that changes the builder kit's settings keeps and puts back the one key it sets · 2026-11-29
+
+**Context.** The no-js project's run on lane 3 at a9555f3, at two workers, failed both of "A hostile theme"'s cases with Help me choose (`builder.spec.ts:13626`): the guide was not on the page. The fr-ca run after it failed every `guide.spec.ts` test that draws the guide (eight), with "Help me choose turned off" failing at its first step, the guide on by default. Each passed alone on lane 2 (12 of 12 on fr-ca). The order in the no-js log gives the cause: `guide.spec.ts`'s "Help me choose turned off" (started 153rd) turns the kit's `guide` off for part of its test, and `builder.spec.ts`'s "A kit's own width guide" (162nd, in the other worker) kept the kit's whole `_cbuild_settings` under an option, replaced them, and put the kept copy back in its `afterAll`. It kept them while the guide was off, guide.spec's `afterAll` unset `guide`, and the width guide's `afterAll` then wrote `guide: false` back. It stayed off until fr-ca's own run of "Help me choose turned off" unset it, which is why rtl passed. "Smart swaps (#135)" kept and put back the whole settings the same way.
+
+**Decision.** Both set one key on the settings as they stand and put back that key alone: `settingKept( option, key, value )` notes, the first time in a run, whether the key was there and what it held, and `settingPutBack( option, key )` restores or unsets it and leaves every other key as it finds it (`builder.spec.ts`, beside `runPhp()`). The width guide's test sets `width_guide`, the swaps' tests `swaps`. Replacing the whole settings also undid another worker's change for the length of the test; setting the key alone does not. The other writes of the kit's settings in the suite (`guide.spec.ts`'s `helpMeChoose()`, `builder.spec.ts`'s switches, builder page and slot questions) already set and unset their own keys.
+
+The no-js run's two failures and fr-ca's eight were this leak, not M15's code: nothing in M15 reads or writes `guide` differently, and the guide draws on every project when the kit's settings hold no `guide: false`.
+
+**Tests.** Red, the two tests' PHP run in the order the no-js log shows, by `wp eval-file` on lane 2: the old keep and put back left `guide` false ("old: guide false, width_guide unset"); the new left it unset, on ("new: guide unset (on), width_guide unset"), and the kit's settings were `{"schema_version":1}` before and after. After: on chromium-desktop the width guide's test and the swaps' passed (4), on no-js "A hostile theme", the width guide's and the swaps' (19 passed, 3 skipped), `guide.spec.ts` on fr-ca 12 of 12 and on no-js 8 (4 skipped), and the kit's settings were `{"schema_version":1}` after each.
 
 **Status:** Accepted.
 

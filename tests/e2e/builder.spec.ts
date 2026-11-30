@@ -3199,21 +3199,16 @@ test( 'the width question opens a guide by shoe size', async ( {
 } );
 
 // #114: a kit's own width guide, edited in its Build tab: the shop's rows in place of the plugin's, and a guide hidden
-// is gone from the page, not hidden by a style alone. The kit's settings are put back after.
+// is gone from the page, not hidden by a style alone. The kit's width guide is put back after, and nothing else: the
+// whole settings once kept and put back wrote another worker's Help me choose, off for a moment, back for good (D-721).
 test.describe( "A kit's own width guide", () => {
 	const layout = ( guide: string ) =>
-		runPhp(
-			`$k = wc_get_product( ${
-				fixture().kit
-			} ); if ( false === get_option( 'cbuild_e2e_layout' ) ) { update_option( 'cbuild_e2e_layout', array( 'had' => $k->documents()['_cbuild_settings'] ) ); } $k->setDocument( '_cbuild_settings', array( 'schema_version' => 1, 'width_guide' => json_decode( '${ guide }', true ) ) ); $k->save();`
+		settingKept(
+			'cbuild_e2e_layout',
+			'width_guide',
+			`json_decode( '${ guide }', true )`
 		);
-	test.afterAll( () => {
-		runPhp(
-			`$k = wc_get_product( ${
-				fixture().kit
-			} ); $had = get_option( 'cbuild_e2e_layout' )['had'] ?? ''; if ( is_array( $had ) ) { $k->setDocument( '_cbuild_settings', $had ); } else { $k->delete_meta_data( '_cbuild_settings' ); } $k->save(); delete_option( 'cbuild_e2e_layout' );`
-		);
-	} );
+	test.afterAll( () => settingPutBack( 'cbuild_e2e_layout', 'width_guide' ) );
 
 	test( "the guide shows the shop's rows, and a hidden one is not on the page", async ( {
 		page,
@@ -9649,6 +9644,38 @@ function runPhp( code: string ): void {
 }
 
 /**
+ * Sets one key of the builder kit's settings and keeps the rest, and the first time in a run, notes what the key held
+ * under an option, so `settingPutBack()` puts that key alone back. A test that kept and put back the whole settings
+ * wrote back whatever another worker had set for a moment in between: guide.spec's Help me choose, off, stayed off
+ * for every project after (the no-js and fr-ca runs on a9555f3, D-721).
+ *
+ * @param option The option that notes what the key held.
+ * @param key    The key, in `_cbuild_settings`.
+ * @param value  Its value, as PHP.
+ */
+function settingKept( option: string, key: string, value: string ): void {
+	runPhp(
+		`$k = wc_get_product( ${
+			fixture().kit
+		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( false === get_option( '${ option }' ) ) { update_option( '${ option }', array( 'had' => array_key_exists( '${ key }', $d ), 'value' => $d['${ key }'] ?? null ) ); } $d['${ key }'] = ${ value }; $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+	);
+}
+
+/**
+ * Puts back the one key of the builder kit's settings that `settingKept()` noted, and nothing else.
+ *
+ * @param option The option that noted what the key held.
+ * @param key    The key, in `_cbuild_settings`.
+ */
+function settingPutBack( option: string, key: string ): void {
+	runPhp(
+		`$k = wc_get_product( ${
+			fixture().kit
+		} ); $o = get_option( '${ option }' ); if ( is_array( $o ) ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( true === ( $o['had'] ?? false ) ) { $d['${ key }'] = $o['value']; } else { unset( $d['${ key }'] ); } $k->setDocument( '_cbuild_settings', $d ); $k->save(); } delete_option( '${ option }' );`
+	);
+}
+
+/**
  * The kit's Ready-build picks on cards and Ratings on cards (D-409), each set as said, or its key taken out with null,
  * as a kit saved before 1.3.0 has it. The kit's other settings are kept.
  *
@@ -12783,19 +12810,10 @@ test.describe( 'Smart swaps (#135)', () => {
 		page.locator( '.cbuild-review__items > li' ).filter( {
 			has: page.locator( '.cbuild-review__slot', { hasText: slot } ),
 		} );
-	const settings = ( document: string ) =>
-		runPhp(
-			`$k = wc_get_product( ${
-				fixture().kit
-			} ); if ( false === get_option( 'cbuild_e2e_swaps' ) ) { update_option( 'cbuild_e2e_swaps', array( 'had' => $k->documents()['_cbuild_settings'] ) ); } $k->setDocument( '_cbuild_settings', ${ document } ); $k->save();`
-		);
-	test.afterAll( () => {
-		runPhp(
-			`$k = wc_get_product( ${
-				fixture().kit
-			} ); $o = get_option( 'cbuild_e2e_swaps' ); if ( false !== $o ) { $had = $o['had'] ?? ''; if ( is_array( $had ) ) { $k->setDocument( '_cbuild_settings', $had ); } else { $k->delete_meta_data( '_cbuild_settings' ); } $k->save(); delete_option( 'cbuild_e2e_swaps' ); }`
-		);
-	} );
+	// The kit's Offer smart swaps alone, put back after, as the width guide's is (D-721).
+	const offerSwaps = ( on: boolean ) =>
+		settingKept( 'cbuild_e2e_swaps', 'swaps', on ? 'true' : 'false' );
+	test.afterAll( () => settingPutBack( 'cbuild_e2e_swaps', 'swaps' ) );
 
 	test( 'the same board for less swaps the build, the total falls by what it said, and Undo puts it back', async ( {
 		page,
@@ -12933,14 +12951,14 @@ test.describe( 'Smart swaps (#135)', () => {
 	} ) => {
 		// The 58s' card, a plain card, on the wheels step with the 54s picked and their swap on offer. Measured here, so
 		// the test holds when it runs alone (D-430).
-		settings( "array( 'schema_version' => 1, 'swaps' => true )" );
+		offerSwaps( true );
 		await page.goto( linkTo( { ...picks, step: 'wheels' } ) );
 		await expect(
 			page.locator( '.cbuild-card--chosen .cbuild-swap' )
 		).toHaveCount( 1 );
 		const plainBeside = await height( page, 'wheels 58' );
 
-		settings( "array( 'schema_version' => 1, 'swaps' => false )" );
+		offerSwaps( false );
 		await page.goto( linkTo( { ...picks, step: 'review' } ) );
 		await expect( page.locator( '.cbuild-review__total' ) ).toBeVisible();
 		await expect( page.locator( '.cbuild-swap:visible' ) ).toHaveCount( 0 );
