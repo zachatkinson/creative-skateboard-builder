@@ -63,6 +63,14 @@ final class LabelsTest extends TestCase {
 		}
 	}
 
+	// The part's specs panel draws a spec's unit after its field from this (D-621), outside this suite.
+	public function test_a_specs_unit_is_named_short_for_the_admin_kit_and_a_spec_with_none_names_none(): void {
+		self::assertSame( 'in', Labels::short( SpecKey::DeckWidth ) );
+		self::assertSame( 'mm', Labels::short( SpecKey::TruckHeight ) );
+		self::assertSame( '°', Labels::short( SpecKey::KickAngle ), 'the one count with a unit' );
+		self::assertNull( Labels::short( SpecKey::HolePattern ) );
+	}
+
 	public function test_units_sources_and_choices_have_names_and_an_unknown_choice_is_shown_as_it_is(): void {
 		self::assertSame( 'Inches (in)', Labels::unit( Unit::Inch ) );
 		self::assertSame( 'Millimetres (mm)', Labels::unit( Unit::Millimetre ) );
