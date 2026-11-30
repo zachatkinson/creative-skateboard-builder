@@ -666,6 +666,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-691 · Where the board opens in 3D, the picture is laid out for the 3D view from the first paint, and the view opens itself once the page is idle](#d-691--where-the-board-opens-in-3d-the-picture-is-laid-out-for-the-3d-view-from-the-first-paint-and-the-view-opens-itself-once-the-page-is-idle--2026-11-29)
 - [D-700 · The browser site lets the state route take 6000 requests a minute, as one worker asked it more than the default 120](#d-700--the-browser-site-lets-the-state-route-take-6000-requests-a-minute-as-one-worker-asked-it-more-than-the-default-120--2026-11-29)
 - [D-710 · The spec tables screen keeps 1.4.0's constructor and takes the chart counts through withNames(), and a copy without them asks before a delete with no count](#d-710--the-spec-tables-screen-keeps-140s-constructor-and-takes-the-chart-counts-through-withnames-and-a-copy-without-them-asks-before-a-delete-with-no-count--2026-11-29)
+- [D-730 · StrykerJS's floor is 98 %, once every killable mutant was killed](#d-730--strykerjss-floor-is-98--once-every-killable-mutant-was-killed--2026-11-29)
 
 ## The decisions
 
@@ -9202,5 +9203,17 @@ Each page has 41,062 to 44,487 B of the line left, where it had 3,607 to 5,057 B
 **The other constructors M15 changed** (`git diff v1.4.0 -- src`, each class outside the domain compared with 1.4.0's): `Admin\CheckScreen` adds `PartsKeptOut` and `Clock`, both bound in 1.4.0's container (`Container.php` at v1.4.0, lines 36 and 66), so 1.4.0 builds it; `Port\LookFact` adds `$menuOrder` with a default, and is a value, not a service. The domain's changed constructors (`Shelf`, `Shelved`, the settings values) are values built by their own code. `tools/upgrade-releases.sh` sets no support floor, so 1.4.0 is the one release a shop updates from.
 
 **Tests.** Red: `SpecTablesFormTest::test_a_copy_built_with_the_constructor_of_1_4_0_asks_before_delete_without_a_count`, "ArgumentCountError: Too few arguments to function ...SpecTablesScreen::__construct(), 2 passed ... and exactly 3 expected", SpecTablesFormTest.php:236. Break: the `additions()` line taken out, and the same test failed on the container's screen, "Failed asserting that 0 is identical to 12", SpecTablesFormTest.php:253. After: `npm run upgrade` from 1.4.0 passed, its container fitting 1.5.0's files in the admin, cron and cli requests (235 services each), and the update read 1.4.0's two kits with 3D on as both, none opening in 3D.
+
+**Status:** Accepted.
+
+### D-730 · StrykerJS's floor is 98 %, once every killable mutant was killed · 2026-11-29
+
+D-670 killed every StrykerJS mutant a test can kill (#176): the whole `npm run mutate:js` scored 100.00 % on 01b7959, and again on a9555f3 with board view (5,947 killed, 10 timed out, 0 survived, none uncovered), with 39 mutants marked equivalent, each with its reason. Zach, 29 Nov 2026, on raising the floor: "sure, we can if thats best pracitce".
+
+- **The change.** `thresholds.break` and `low` go from 95 to 98, and `high` from 98 to 100, in `stryker.config.mjs`. CLAUDE.md, AUDIT.md, STANDARDS.md, README.md's Quality table, `tools/mutate-js.sh` and CI's step name say 98 %, and name the admin's scripts beside the builder's, which the run has mutated since D-086.
+- **Why a ratchet, and why 98.** A floor set just under the score a project has reached holds the gain: the score can stay or rise, and a slip shows in CI the day it happens. Two points under 100 is about 120 mutants of nearly 6,000, room for a later equivalent mutant before it is marked, so a release is not held up by one. A floor of 100 would turn every new equivalent mutant into a red run before its comment is written.
+- **Not changed.** Infection's 95 % outside the domain and 100 % inside it, and the rule that an agent kills every killable mutant, not only enough to pass the floor.
+
+**Why:** the score reached 100 %, and Zach approved the raise.
 
 **Status:** Accepted.
