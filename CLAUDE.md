@@ -82,7 +82,7 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
 - **One engine.** Hooks call services and hold no logic. There is one fit engine, in `src/Domain`, and the browser never decides fit or price.
 - **Data access.** SQL only in `src/Repository/` and `src/Install/`, always prepared. Products and orders only through WooCommerce's CRUD.
 - **Trust.** Nothing from the browser is trusted. Picks are IDs, re-validated on every use, and prices are the server's.
-- **Markup.** One template per piece of the builder, rendered by the server and re-rendered by the store. No markup is built in JavaScript, and the store is private.
+- **Markup.** One template per piece of the builder, rendered by the server and re-rendered by the store. On the shopper's pages no markup is built in JavaScript, and the store is private. The admin's React (DataForm and DataViews) is drawn from one PHP field description, over the server's form, whose controls it writes back to, and the server decides (D-830).
 - **Strings.**
   - Every string goes through the text domain, and the domain returns codes, not English.
   - No concatenated sentences; `_n()` for counts.

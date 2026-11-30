@@ -688,6 +688,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-795 · An import's check shows only its own step: no second file form, Discard the file, and each unreadable row names its part](#d-795--an-imports-check-shows-only-its-own-step-no-second-file-form-discard-the-file-and-each-unreadable-row-names-its-part--2026-11-30)
 - [D-796 · The builder's total before any part is picked stays the build's total, the assembly fee with it](#d-796--the-builders-total-before-any-part-is-picked-stays-the-builds-total-the-assembly-fee-with-it--2026-11-30)
 - [D-797 · A chart's deck range names its unit, and the spec table's form without a script speaks of rows](#d-797--a-charts-deck-range-names-its-unit-and-the-spec-tables-form-without-a-script-speaks-of-rows--2026-11-30)
+- [D-830 · The markup rule covers the shopper's pages, and the admin's React is drawn from one PHP field description over the server's form](#d-830--the-markup-rule-covers-the-shoppers-pages-and-the-admins-react-is-drawn-from-one-php-field-description-over-the-servers-form--2026-11-30)
+- [D-831 · #166 is settled by D-527, and Settings' lists need no .wc-settings-prevent-change-event](#d-831--166-is-settled-by-d-527-and-settings-lists-need-no-wc-settings-prevent-change-event--2026-11-30)
 
 ## The decisions
 
@@ -9505,3 +9507,22 @@ A variation's finding still goes to its row. A field the part does not have, suc
 **Context.** The M15 walkthrough's #22: a chart's sizes said "9 to 9.5" under Deck range with no unit, where every other measure's column names its own, "Axle width (in)"; and the form without a script said "A group of fields per size … Save to add more groups." over groups headed "Row 1", "Row 2". #21: the Settings coupon field said "code promo" in French and its help "coupon".
 
 **Decision.** The range's column and its modal field are "Deck range (in)", by the same translatable pattern as each measure's label, with the narrowest deck's unit. The help says "A row of fields per size … clear every field of its row. Save to add more rows." The French help says "code promo", as WooCommerce's French does. The "Last run on" date in French follows the site's own date and time formats, as every date the plugin shows in the admin does (D-653): WordPress gives a French site "j F Y" when it is installed in French, and a site installed in English keeps "F j, Y" until its owner changes it under Settings > General, where core's own screens follow it too.
+
+### D-830 · The markup rule covers the shopper's pages, and the admin's React is drawn from one PHP field description over the server's form · 2026-11-30
+
+**Context.** CLAUDE.md's Markup rule says "No markup is built in JavaScript". It was written for the builder, whose store re-renders the server's templates. M15 draws the admin screens with DataForm and DataViews, which are React, and the UX research asked for the rule's scope to be decided (`docs/research/admin-ux-2026.md`, risk 5). Zach approved the earlier draft's recommendation on 26 November ("yes please", `docs/reviews/M15.md`, "Zach approved, on 26 November"), and the plan listed it as D-552, which was never written; M15's audit found no decision recording it.
+
+**Decision.** "No markup is built in JavaScript" covers the shopper's pages. The admin's React is drawn from one PHP field description, over the server's form, and the server decides (Zach, 26 November). In the code, each screen prints its form's controls as before, with the description beside them in `Mount::open()` (`src/Admin/Form/Mount.php`); the admin kit reads the description, draws DataForm or DataViews, hides the server's controls and writes each value back into them, so the page posts the same names with or without the script, and the server validates and saves what is posted (`docs/ADMIN-KIT.md`). CLAUDE.md's Markup rule and `docs/STANDARDS.md`'s Interactivity API section say so.
+
+**Status:** Accepted. It is the decision M15's plan numbered D-552.
+
+### D-831 · #166 is settled by D-527, and Settings' lists need no .wc-settings-prevent-change-event · 2026-11-30
+
+**Context.** Two points from M15's plan were left without a record. #166, axe's target-size on "Not sure of your width?" under the bar on firefox-tablet, was to be settled one way or the other (the plan's D-563). And the plan expected DataViews' search and selection on WooCommerce's Settings to sit inside `.wc-settings-prevent-change-event` (`docs/reviews/M15.md`, "On WooCommerce's Settings"), since WooCommerce's `settings.js` enables Save on any `change` or `input` in the form outside that class (`docs/research/admin-handbooks-2026.md`, finding 2 and recommendation 6).
+
+**Decision.**
+
+- **#166 is closed as settled by D-527.** D-527 (0d09a01, 27 November) brings any control cut by the stacked bar or stage into view before each state's axe check, and still fails on one that stays cut. The issue was closed on 28 November with no sighting since across CI's Firefox desktop and tablet runs on the m14 and m15 branches, so the bar's height did not become `scroll-padding-block-end`.
+- **The class is not used.** Settings draws its lists with the admin kit's list (D-578, `assets/src/admin/form/list.ts`), whose table has no search (`search: false`), no filters and no action that supports bulk, so it shows no search field and no row checkboxes. Checked again on 30 November: no admin script or template uses the class, and the only tables with search and selection, `assets/src/admin/form/table.ts` and `table-view.ts`, are drawn by the Catalogue check and Import, not on WooCommerce's Settings. If a Settings list ever gains search, filters or selection, those controls go inside the class.
+
+**Status:** Accepted.

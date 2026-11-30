@@ -203,6 +203,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 - One store, `creative-skateboard-builder`, private (`lock: true`). Other code listens to the builder's DOM events instead.
 - State starts on the server with `wp_interactivity_state()`.
 - The markup is one template with directives. The server renders it, and the client re-renders the same template from the state route's answer: `data-wp-each` for option lists, `data-wp-bind` and `data-wp-text` for the rest. Nothing builds markup in JavaScript.
+- That rule covers the shopper's pages. The admin screens' React, DataForm and DataViews, is drawn from one PHP field description over the server's form: the server prints the controls, the admin kit draws over them and writes each value back, and the server validates what is posted (D-830, `docs/ADMIN-KIT.md`).
 - Requests to the state route are debounced 150 ms. They carry a sequence number and an `AbortController`, so a stale answer is dropped. A failure hands over to the form's own submit.
 - Steps push the same URL the no-JavaScript form makes. Back and Forward re-render from the URL.
 - Focus and announcements follow the spec.
