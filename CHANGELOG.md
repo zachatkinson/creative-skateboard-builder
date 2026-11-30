@@ -74,6 +74,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- **Development:** `npm run upgrade` leaves the browser site's shop as the browser tests set it. Its first step uninstalls the plugin, which takes every kit's documents and every part's specs, and the run now keeps the plugin's data as it finds it, sets the browser tests' shop again as it ends, puts the rest back, and fails if any of it is missing or fewer kits read (D-1022).
 - **Each row's menu in the admin's lists and tables is named by its row,** "Actions for Independent", so a screen reader tells them apart (D-801).
 - **The units after the Build tab's fields are in the shop's language,** "po" for inches in French (D-802).
 - **The admin's radio groups are radio groups on WordPress 7.0 too.** Board view, Who chooses assembly and the Recommended order were drawn on 7.0 as a plain group, which a screen reader called a group; they now carry the radio group role, as WordPress 7.1 draws them (D-870).

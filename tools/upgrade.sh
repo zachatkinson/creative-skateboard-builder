@@ -69,6 +69,11 @@ wp() { npx wp-env run cli -- wp "$@" 2> >(tr -d '\r' | quiet | noted > /dev/null
 # WP-CLI's own error lines matter here, so stderr is kept, less wp-env's progress and a WP-CLI deprecation of its own.
 wp_said() { npx wp-env run cli -- wp "$@" 2>&1 | tr -d '\r' | quiet | noted | grep -v '^ℹ\|^✔\|^✖\|^Command failed\|^\s*$' || true; }
 fail() { echo "upgrade: $1" >&2; exit 1; }
+# The plugin's data on the site as the run finds it, kept in a file and checked as the run ends (D-1022): step 1's
+# uninstall deletes every kit's documents, every part's specs and the plugin's options, the browser tests' among them.
+kept="$here/tmp/upgrade-kept.txt"
+keep() { wp eval-file "$here/tools/upgrade/keep.php" "$@" | tail -n 1; }
+found=''
 restore() {
 	# What the seed made goes with the run, so a browser run after it meets the site as it was (audit of 1.0.0, M8).
 	wp eval-file "$here/tools/upgrade/seed.php" clean >/dev/null
@@ -76,6 +81,19 @@ restore() {
 	wp plugin uninstall "$copy" --skip-delete >/dev/null
 	npx wp-env run cli -- bash -c "rm -rf wp-content/plugins/$copy" >/dev/null 2>&1 || true
 	wp plugin activate "$slug" >/dev/null
+	# Step 1's uninstall took every kit's documents, every part's specs and the plugin's options, the browser tests' among
+	# them. The browser fixture makes its own again, and what the run kept puts back the rest, such as what a browser test
+	# saved, so a browser run, a walkthrough or a look at the Catalogue check after this one meets the site it left (D-1022).
+	[ -n "$found" ] || return 0
+	local said left
+	said="$(bash tools/e2e-site.sh 2>&1)" || { echo "$said" >&2; echo "upgrade: the browser tests' shop could not be set again (tools/e2e-site.sh)" >&2; exit 1; }
+	keep put "$kept" >/dev/null
+	left="$(npx wp-env run cli -- wp eval-file "$here/tools/upgrade/keep.php" check "$kept" 2>&1 | tr -d '\r' | quiet | grep -v '^ℹ\|^✔' || true)"
+	if [ "$(tail -n 1 <<< "$left")" != "0 $found" ]; then
+		sed '$d' <<< "$left" >&2
+		echo "upgrade: the site was not left as the run found it: $(tail -n 1 <<< "$left" | sed 's/ / of the plugin'"'"'s data missing, kits that read: /') (before: $found)" >&2
+		exit 1
+	fi
 }
 trap restore EXIT
 
@@ -117,6 +135,9 @@ jobs() {
 	done
 }
 
+mkdir -p tmp
+counted="$(keep save "$kept")"
+case "$counted" in [0-9]*) found="$counted" ;; *) fail "the plugin's data on the site could not be kept: '$counted'" ;; esac
 echo "1. The site without the plugin's data, and $from from the releases repository."
 # A runner the run before this one left working ends first, so each release's run starts from a still queue (D-427).
 settle

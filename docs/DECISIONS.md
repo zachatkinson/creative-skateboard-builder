@@ -703,6 +703,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-880 · The Catalogue check keeps a constructor 1.4.0 can build and takes its last run through withRuns(), and the unit suite asks 1.4.0's container for every service](#d-880--the-catalogue-check-keeps-a-constructor-140-can-build-and-takes-its-last-run-through-withruns-and-the-unit-suite-asks-140s-container-for-every-service--2026-11-30)
 - [D-890 · A draft pull request runs the oldest pair too, in its lighter form](#d-890--a-draft-pull-request-runs-the-oldest-pair-too-in-its-lighter-form--2026-11-30)
 - [D-895 · BuildTab.php's size is a should-fix, deferred to M16 with a size gate](#d-895--buildtabphps-size-is-a-should-fix-deferred-to-m16-with-a-size-gate--2026-11-30)
+- [D-1022 · npm run upgrade leaves the browser site as the browser tests set it](#d-1022--npm-run-upgrade-leaves-the-browser-site-as-the-browser-tests-set-it--2026-11-30)
 
 ## The decisions
 
@@ -9676,3 +9677,21 @@ The audit graded `src/Admin/BuildTab.php`, 2,622 lines, a minor (A10), and the r
 Splitting it the day before the release would rework the tab's save and notice paths, the kind of change that broke the update from 1.4.0 twice in M15 (D-710, D-880), so with Zach's leave it is deferred to M16. M16 splits it first, behind `BuildTabFormTest`, `BuildTabNoticesTest` and the browser tests: the refusal wording in a class of its own, each section as its own field description, the save path apart from the drawing.
 
 Nothing measured size, so nothing stopped it. M16's pipeline item adds a gate to `tools/gates.sh`, a ceiling for each class in `src/` (about 600 lines) and each method (about 60), with an allow-list whose entries cite a decision, as gate 22's do (D-800). Its first run lists every class over the line, not only this one.
+
+### D-1022 · npm run upgrade leaves the browser site as the browser tests set it · 2026-11-30
+
+`npm run upgrade` (`tools/upgrade.sh`) runs on the lane's browser site, and from D-880 at the end of `verify.sh --full`. Its first step uninstalls the plugin (`wp plugin uninstall --skip-delete`), so the old release starts on a site with none of the plugin's data (D-208, D-232), and its `restore()` uninstalls the temporary copy. The uninstaller deletes every kit's documents, every part's specs, the makers' charts and the plugin's options (`Uninstaller`), the browser tests' among them. The "audit of 1.0.0, M8" cleanup removed only what the seed made, so the site was left with the fixture's products and none of their slots or specs: a walkthrough, a look at the Catalogue check ("The shop has no kit yet") or a browser run that skips the global setup met an empty shop. Measured on lane 3: 9 kits with slots and 119 parts with specs before a run, 0 and 0 after.
+
+**Decision.** The run keeps the plugin's data as it finds it and leaves the site with it (`tools/upgrade/keep.php`):
+
+- **Before step 1,** every `_cbuild` post meta of every post and every `cbuild_` option is saved to `tmp/upgrade-kept.txt`, and the kits that read are counted through the plugin's own `Kits`.
+- **In `restore()`,** once the plugin is active again, `tools/e2e-site.sh` sets the browser tests' shop as before every browser run (the charts, kits, parts and layer images it makes), and what was kept is put back wherever the post is still there and holds none of it, and each option the site no longer has. The fixture's own values win: a part's layer image is the new one the fixture made, not the one the uninstall deleted.
+- **The check:** every kept meta key of every post still there, and every kept option, is there again, and as many kits read as before. Otherwise the run names what is missing and fails.
+
+Re-running the fixture alone was the first fix, and it was not enough: it puts back what it makes, not what a browser test wrote, such as the documents the Build tab saves on its test kit, without which that kit does not read and its part shows "No kit takes this product" (admin-layout's and part-specs' tests failed on lane 3 for it), nor the options the Catalogue check and the import keep. Removing the copy without its uninstall would not do: step 1 has already uninstalled the plugin's own copy, which is what empties the shop, and D-232's clean start needs that.
+
+Not done: each run leaves the fixture's earlier layer images as attachments (11 more a run); they cost disk on a test site alone. The site lane 3 was left with by the runs before this fix (the Build tab test kit's rules, presets and assembly gone) is the Build tab test's to set again.
+
+**Tests.** The check is the test. Red, with the fixture alone in `restore()`: "upgrade: the browser tests' shop was not left as the run found it: 9 119 before, 0 0 after (kits with slots, parts with specs)", exit 1, after the update itself passed. Red again with the kept data checked and not put back: "missing: the option cbuild_check_fresh", "… cbuild_check_run", "… cbuild_import_state", "upgrade: the site was not left as the run found it: 3 of the plugin's data missing, kits that read: 8 (before: 8)", exit 1. With both, the run passes.
+
+**Status:** Accepted.
