@@ -1,4 +1,0 @@
-### Added
-
-- **The admin screens' script and style handles are public API,** in docs/HOOKS.md and the API snapshot (M15's audit): the scripts `cbuild-admin-kit`, `cbuild-admin-settings`, `cbuild-admin-import`, `cbuild-admin-check`, `cbuild-admin-spec-tables`, `cbuild-admin-build-tab` and `cbuild-part-specs`, and the styles `cbuild-admin-kit`, `cbuild-build-tab`, `cbuild-check`, `cbuild-import`, `cbuild-part-specs` and `cbuild-spec-tables`. The Build tab's script was `cbuild-build-tab` in 1.4.0.
-- **The Catalogue check's Offer in the builder again is public API** (D-633): the button `cbuild-offer`, the post `cbuild_action=offer`, the parts picked as `cbuild_parts[]` and the nonce action `cbuild_check`, for users with `manage_woocommerce`, each part offered only where the user has `edit_post` on it.
