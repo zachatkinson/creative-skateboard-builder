@@ -690,6 +690,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-797 · A chart's deck range names its unit, and the spec table's form without a script speaks of rows](#d-797--a-charts-deck-range-names-its-unit-and-the-spec-tables-form-without-a-script-speaks-of-rows--2026-11-30)
 - [D-830 · The markup rule covers the shopper's pages, and the admin's React is drawn from one PHP field description over the server's form](#d-830--the-markup-rule-covers-the-shoppers-pages-and-the-admins-react-is-drawn-from-one-php-field-description-over-the-servers-form--2026-11-30)
 - [D-831 · #166 is settled by D-527, and Settings' lists need no .wc-settings-prevent-change-event](#d-831--166-is-settled-by-d-527-and-settings-lists-need-no-wc-settings-prevent-change-event--2026-11-30)
+- [D-860 · The tables test measures an inline heading by its cell, since Firefox gives an inline box a scroll width](#d-860--the-tables-test-measures-an-inline-heading-by-its-cell-since-firefox-gives-an-inline-box-a-scroll-width--2026-11-30)
 
 ## The decisions
 
@@ -9524,5 +9525,13 @@ A variation's finding still goes to its row. A field the part does not have, suc
 
 - **#166 is closed as settled by D-527.** D-527 (0d09a01, 27 November) brings any control cut by the stacked bar or stage into view before each state's axe check, and still fails on one that stays cut. The issue was closed on 28 November with no sighting since across CI's Firefox desktop and tablet runs on the m14 and m15 branches, so the bar's height did not become `scroll-padding-block-end`.
 - **The class is not used.** Settings draws its lists with the admin kit's list (D-578, `assets/src/admin/form/list.ts`), whose table has no search (`search: false`), no filters and no action that supports bulk, so it shows no search field and no row checkboxes. Checked again on 30 November: no admin script or template uses the class, and the only tables with search and selection, `assets/src/admin/form/table.ts` and `table-view.ts`, are drawn by the Catalogue check and Import, not on WooCommerce's Settings. If a Settings list ever gains search, filters or selection, those controls go inside the class.
+
+**Status:** Accepted.
+
+### D-860 · The tables test measures an inline heading by its cell, since Firefox gives an inline box a scroll width · 2026-11-30
+
+**Context.** The M15 audit's runs failed "The admin kit's tables fit their box" on firefox-desktop and firefox-phone: the Catalogue check's table reported its Actions heading cut, with nothing over the box and no sideways scroll. The test (D-792) counts a heading cut when the words inside its cell have a scroll width over their client width. DataViews draws Actions as `<span class="dataviews-view-table-header">` with `display: inline` inside the sticky actions cell. CSSOM View gives an inline box a client width of 0. Firefox gives the span its text's scroll width (55 beside 0); Chromium gives 0 for both, so the check passed there without measuring anything. The heading was not cut: the span is 54.5 pixels wide in a cell whose content box is 54.5 pixels.
+
+**Decision.** The CSS stays as it is. Where a heading's words are an inline box, which cannot clip, the test measures its cell (a table cell, which has a client width) instead. A deliberate break, the actions cell squeezed to 20 pixels with `overflow: hidden`, gives the cell a scroll width over its client width in both engines (Firefox 67 over 64, Chromium 91 over 64), so the measure still catches a cut Actions. The buttons of the other headings are `inline-flex` and are measured as before.
 
 **Status:** Accepted.

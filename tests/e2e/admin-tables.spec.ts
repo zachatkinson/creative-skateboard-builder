@@ -63,8 +63,14 @@ function misfits(
 			)
 				.filter( ( th ) => {
 					const edge = th.getBoundingClientRect();
-					const words =
+					const inner =
 						th.querySelector< HTMLElement >( 'button, span' ) ?? th;
+					// An inline box has no client width and cannot clip, so its cell is measured: Firefox gives an
+					// inline span its text's scroll width beside a client width of 0, Chromium 0 for both (D-860).
+					const words =
+						'inline' === getComputedStyle( inner ).display
+							? th
+							: inner;
 					return (
 						edge.right > box.right + 1 ||
 						edge.left < box.left - 1 ||

@@ -66,8 +66,12 @@ final class OptionsTest extends TestCase {
 	// snapshot is made from; api:check holds the other way.
 	public function test_every_class_hooks_md_lists_in_a_table_is_in_the_api_surface(): void {
 		$hooks = (string) file_get_contents( dirname( __DIR__, 3 ) . '/docs/HOOKS.md' );
-		preg_match_all( '/^\| `(cbuild-[a-z0-9_-]+)` \| \d+\.\d+\.\d+ \|/m', $hooks, $rows );
+		// The tables headed Class alone: the admin screens' handles and Offer's id are named the same way, and are no
+		// classes (M15's audit added their tables).
+		preg_match_all( '/^\| Class \|.*\n\|[- |]+\|\n((?:\|.*\n)+)/m', $hooks, $tables );
+		preg_match_all( '/^\| `(cbuild-[a-z0-9_-]+)` \| \d+\.\d+\.\d+ \|/m', implode( '', $tables[1] ), $rows );
 		self::assertNotSame( array(), $rows[1] );
+		self::assertContains( 'cbuild-board__layer', $rows[1], 'the classes are read from their tables' );
 		self::assertSame( array(), array_values( array_diff( $rows[1], Options::cssClasses() ) ) );
 		self::assertContains( 'cbuild-board__layer', Options::cssClasses(), 'the board\'s layers, which cbuild_part_classes reaches' );
 		self::assertContains( 'cbuild-cart-picture', Options::cssClasses() );
