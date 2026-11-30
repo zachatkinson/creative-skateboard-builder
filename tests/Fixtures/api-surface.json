@@ -183,6 +183,29 @@
     "privacy_tools": [
         "creative-skateboard-builder"
     ],
+    "admin_scripts": [
+        "cbuild-admin-build-tab",
+        "cbuild-admin-check",
+        "cbuild-admin-import",
+        "cbuild-admin-kit",
+        "cbuild-admin-settings",
+        "cbuild-admin-spec-tables",
+        "cbuild-part-specs"
+    ],
+    "admin_styles": [
+        "cbuild-admin-kit",
+        "cbuild-build-tab",
+        "cbuild-check",
+        "cbuild-import",
+        "cbuild-part-specs",
+        "cbuild-spec-tables"
+    ],
+    "admin_fields": [
+        "cbuild-offer",
+        "cbuild_action=offer",
+        "cbuild_check",
+        "cbuild_parts[]"
+    ],
     "css_classes": [
         "cbuild-3d",
         "cbuild-3d__canvas",

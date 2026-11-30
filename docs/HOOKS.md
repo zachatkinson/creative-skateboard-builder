@@ -65,7 +65,11 @@ Everything another plugin, a theme or a shop's own code may rely on, added as it
   - [Styling the board's top](#styling-the-boards-top)
   - [Styling the 3D view](#styling-the-3d-view)
   - [The workshop: the Build box, the assembly ticket and the orders list](#the-workshop-the-build-box-the-assembly-ticket-and-the-orders-list)
+  - [The order emails](#the-order-emails)
   - [Privacy tools and orders](#privacy-tools-and-orders)
+- [Milestone 15: the admin (1.5.0)](#milestone-15-the-admin-150)
+  - [The admin screens' scripts and styles](#the-admin-screens-scripts-and-styles)
+  - [Offer in the builder again](#offer-in-the-builder-again)
 
 ## Stability from 1.0.0
 
@@ -1073,3 +1077,37 @@ The names another plugin may meet on the order screens:
 | --- | --- | --- |
 | Exporter and eraser `creative-skateboard-builder` | 0.8.0 | "Saved builds" in Tools > Export Personal Data and Erase Personal Data: each of the account's saved builds, found by its email address. One page each (D-220). |
 | The build under a kit's order line | 0.8.0 | On `woocommerce_order_item_meta_end`: the build's picture, `.cbuild-email-picture`, with a short alt text from 0.9.0, "The build, as drawn", since the parts are listed under it, on the order's page and in HTML emails; the build in words in plain text. Each part's row has the class `cbuild-order-part` (D-221). The markup is the plugin's own and may change in any release. |
+
+## Milestone 15: the admin (1.5.0)
+
+### The admin screens' scripts and styles
+
+Each admin screen loads its script and styles under handles of the plugin's own, only on that screen, from `admin_enqueue_scripts`. Another plugin may load a script after one (as a dependency) or take one off a screen; the screen still works without its script, as the server draws it. Each name is public from 1.5.0; what the scripts draw is the plugin's own and may change in any release.
+
+| Handle | Since | What it is |
+| --- | --- | --- |
+| `cbuild-admin-kit` (script) | 1.5.0 | The admin kit, with DataForm and DataViews, `build/admin/kit.js`: one script every screen below shares and depends on, so a browser keeps it from one screen to the next (D-681). It depends on WordPress's own React and `wp-components`, not a copy of them (D-553). |
+| `cbuild-admin-kit` (style) | 1.5.0 | The admin kit's stylesheet, `build/admin/kit.css`, shared by every screen below, after `wp-components`, with its right-to-left copy (`rtl` `replace`). |
+| `cbuild-admin-settings` | 1.5.0 | WooCommerce > Settings > Builder's script (D-608), on that tab alone. |
+| `cbuild-admin-import` | 1.5.0 | WooCommerce > Builder's Import and export script. |
+| `cbuild-admin-check` | 1.5.0 | WooCommerce > Builder's Catalogue check script (D-633). |
+| `cbuild-admin-spec-tables` | 1.5.0 | WooCommerce > Builder's Spec tables script, the makers' charts (D-641). |
+| `cbuild-admin-build-tab` | 1.5.0 | The Build tab's script, on a kit's product screen alone (D-609). It replaces 1.4.0's `cbuild-build-tab` script handle; the tab's style handle keeps that name. |
+| `cbuild-part-specs` (script and style) | 1.5.0 | The Part specs panel's script and style, on the product screens, a name it had before 1.5.0 and public from 1.5.0. The script loads the admin kit's form once the panel or a variation is opened (D-621), so a product screen that never opens it loads none of DataForm. |
+| `cbuild-build-tab` (style) | 1.5.0 | The Build tab's style rules, printed inline with no file (D-450). |
+| `cbuild-check` | 1.5.0 | The Catalogue check's style rules, printed inline with no file (D-450). |
+| `cbuild-import` | 1.5.0 | Import and export's style rules, printed inline with no file (D-450). |
+| `cbuild-spec-tables` | 1.5.0 | Spec tables' style rules, printed inline with no file (D-450). |
+
+### Offer in the builder again
+
+The Catalogue check's bulk action on the parts "Kept out on purpose" (Zach, 26 November; D-633). It is a form post on WooCommerce > Builder's Catalogue check (`admin.php?page=cbuild&tab=check`), and works the same with or without the script, whose table presses the server's button.
+
+| Item | Since | What it is |
+| --- | --- | --- |
+| `cbuild-offer` | 1.5.0 | The id of the form's Offer in the builder again button, which the admin kit's table action presses. |
+| `cbuild_action=offer` | 1.5.0 | What the button posts. The parts picked lose "Not offered in the builder" (`_cbuild_not_offered`), on a variation's product where the box is there, each kit whose slots take them offers them again, the plugin does `cbuild_parts_changed` with each product it changed, so only those are read again, and the check runs again, so the page says how many parts were offered and shows what is left. |
+| `cbuild_parts[]` | 1.5.0 | The parts picked, by ID, a checkbox a row: whole numbers above zero, each once, the first 5,000. |
+| `cbuild_check` | 1.5.0 | The form's nonce action (`wp_nonce_field()`'s `_wpnonce`), checked with `check_admin_referer()`. The post is refused without it. |
+
+**Who may.** The screen and the post need `manage_woocommerce`; a user without it is not answered. Each part is then offered only where the user has `edit_post` on it, a variation by its product, which maps to the product type's own capability; a part the user may not edit is passed over and not counted.
