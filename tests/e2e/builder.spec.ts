@@ -13775,6 +13775,10 @@ test.describe( 'A tap while a step crosses over (#178)', () => {
 			.click();
 		await expect( heading( page ) ).toHaveText( /^Step 2 of 7:/ );
 		await expect( page.locator( 'html.cbuild-crossing' ) ).toHaveCount( 1 );
+		// The heading is drawn as the transition calls its update, before the new picture is taken: focus comes to it
+		// on the frame that takes it, and scrolls the page there. Measured before then, a control is where the scroll
+		// moves it from, and the tap misses it (D-760).
+		await expect( heading( page ) ).toBeFocused();
 	} );
 
 	/**

@@ -674,6 +674,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-730 · StrykerJS's floor is 98 %, once every killable mutant was killed](#d-730--strykerjss-floor-is-98--once-every-killable-mutant-was-killed--2026-11-29)
 - [D-740 · A help over 140 characters is drawn whole, and CI holds the plugin's own words and shipped translations to the limit](#d-740--a-help-over-140-characters-is-drawn-whole-and-ci-holds-the-plugins-own-words-and-shipped-translations-to-the-limit--2026-11-29)
 - [D-750 · Infection's floor outside the domain is 98 %, as StrykerJS's is](#d-750--infections-floor-outside-the-domain-is-98--as-strykerjss-is--2026-11-29)
+- [D-760 · A tap test waits for the step's heading to take focus before it measures the control it taps](#d-760--a-tap-test-waits-for-the-steps-heading-to-take-focus-before-it-measures-the-control-it-taps--2026-11-30)
 
 ## The decisions
 
@@ -9323,5 +9324,17 @@ D-670 killed every StrykerJS mutant a test can kill (#176): the whole `npm run m
 **Why 98.** As D-730 says for StrykerJS: a floor just under the score reached holds the gain, and a slip shows in CI the day it happens. Two points under 100 is about 150 mutants of 7,600, room for a later equivalent mutant before it is marked. A floor of 100 would turn every new equivalent mutant, and a pull request's diff run with one survivor among a few dozen mutants, into a red run before its reason is written. The scores do not argue for another number: the run is at 99.99 %, and 99 would leave a diff of 50 mutants no room for one.
 
 **Not changed.** The domain's 100 %, and the rule that an agent kills every killable mutant, not only enough to pass the floor.
+
+**Status:** Accepted.
+
+### D-760 · A tap test waits for the step's heading to take focus before it measures the control it taps · 2026-11-30
+
+**Context.** Issue #172: with D-700's fixture in, "A tap while a step crosses over (#178) › takes Back" still kept Step 2 about once in each full /verify, on chromium-desktop or chromium-phone, and passed alone. Its traces held no refused request: no request at all followed the tap, so the store's `follow` never ran. The screencasts showed why. Before Next, the deck step is scrolled down the page; on the frame after the tap the page is at the step's heading, and Back is about 100 px (phone) to 375 px (desktop) lower than where the test tapped. The store draws the new step in the transition's update callback and moves focus to its heading in a `requestAnimationFrame` (`say()` in `view.ts`), which scrolls the page to it. That frame is the one that takes the transition's new picture, so a shopper sees Back where it is. The test waited for the heading's text and the `cbuild-crossing` mark, which both come with the update callback, a frame or more earlier; under load it measured Back in that gap, before the scroll. The press then ended the crossing, the held frame ran, the page scrolled, and the release came up over the trucks' card, not Back. So Back was neither lost nor late: the test tapped before the crossing it means to tap during had taken its picture, at a place the page was leaving.
+
+**Decision.** The describe's `beforeEach` waits for the heading to take focus (`toBeFocused()`) after the mark, before either test measures what it taps. Focus is the store's own sign that the step's first frame has run and the page is where the crossing shows it. The tap still checks that the crossing is on, and lands inside its 3 s.
+
+**Not a code change.** A shopper sees the old picture until that frame, and the new one, with Back in its place, from it; the gap is under a frame on a quiet device. A press inside it lands where the old picture showed a control, and the page then scrolls under it, as any press during a scroll the shopper did not see would. #178's handling (`pressEarly`, `releaseEarly`) takes the control the press comes up over, which is right once the picture is the page's.
+
+**Tests.** Red, a deliberate break that stretches the gap: an init script that runs a timer of no delay 400 ms late, so the update callback's promise and the frame after it wait. With the old sync, the describe on chromium-desktop and chromium-phone, `--repeat-each=3`: 9 of 12 failed, `builder.spec.ts:13807` "Expected pattern: /^Step 1 of 7:/ Received string: \"Step 2 of 7: Choose your trucks\"" (phone, 3 of 3) and "takes a card's pick" "Received: unchecked" (6 of 6). With the wait, the same break: 12 of 12 passed. Rates beside two build loops, six workers, the describe on chromium-desktop and chromium-phone: before, 1 of 400 failed at a load of about 17 ("takes Back", chromium-phone, as in /verify); after, 0 of 1,000 at a load of 21 to 33. With the wait, webkit, firefox, rtl and fr-ca pass the describe too (12 of 12). No retry, no longer timeout and no looser assertion.
 
 **Status:** Accepted.
