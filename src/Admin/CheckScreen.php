@@ -115,6 +115,13 @@ final class CheckScreen {
 	private bool $stale = false;
 
 	/**
+	 * Where the last run is kept, or null in a copy an earlier release's container built (D-880).
+	 *
+	 * @var CheckRuns|null
+	 */
+	private ?CheckRuns $runs = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -124,9 +131,23 @@ final class CheckScreen {
 	 * @param Reindex        $reindex Asks for every part to be read again.
 	 * @param PartsKeptOut   $kept    Offers parts kept out in the builder again (1.5.0, D-633).
 	 * @param Clock          $clock   When the check ran (1.5.0, D-633).
-	 * @param CheckRuns      $runs    The last run, kept until the next (1.5.0, D-790).
 	 */
-	public function __construct( private CatalogueCheck $check, private Kits $kits, private Reindex $reindex, private PartsKeptOut $kept, private Clock $clock, private CheckRuns $runs ) {}
+	public function __construct( private CatalogueCheck $check, private Kits $kits, private Reindex $reindex, private PartsKeptOut $kept, private Clock $clock ) {}
+
+	/**
+	 * The same screen, keeping its last run until the next (D-790). Only 1.5.0's container calls it: a copy built by
+	 * 1.4.0's, in the request that replaces the files, keeps the constructor that container can build, recalls no run
+	 * and keeps none, and shows a run's findings in its own request alone, as before (D-208, D-880).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param CheckRuns $runs The last run, kept until the next.
+	 */
+	public function withRuns( CheckRuns $runs ): self {
+		$screen       = clone $this;
+		$screen->runs = $runs;
+		return $screen;
+	}
 
 	/**
 	 * The tab's address.
@@ -192,7 +213,7 @@ final class CheckScreen {
 	private function run(): void {
 		$this->found = $this->check->run();
 		$this->ran   = $this->clock->now();
-		$this->runs->keep( $this->ran->getTimestamp(), array_map( self::stored( ... ), $this->found ) );
+		$this->runs?->keep( $this->ran->getTimestamp(), array_map( self::stored( ... ), $this->found ) );
 	}
 
 	/**
@@ -200,7 +221,7 @@ final class CheckScreen {
 	 * changed since (the M15 walkthrough's #4, D-790).
 	 */
 	private function recall(): void {
-		$last = null === $this->found ? $this->runs->last() : null;
+		$last = null === $this->found ? $this->runs?->last() : null;
 		if ( null === $last ) {
 			return;
 		}

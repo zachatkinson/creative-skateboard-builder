@@ -139,6 +139,11 @@ wp plugin install "$here/tmp/upgrade/old.zip" --force >/dev/null
 said="$(wp_said --skip-plugins="$copy" eval-file "$here/tools/upgrade/graph.php" services "wp-content/plugins/$copy" "$here/tmp/upgrade/services.json")"
 echo "$said" | grep . | sed 's/^/   /'
 case "$said" in *Success:*) ;; *) fail "the services were not listed" ;; esac
+# The unit suite asks the same of the newest release's container, with no site (tests/Unit/PreviousContainerTest.php,
+# D-880): its copy of that container and of this list must be this release's, so it is checked when no zip is given.
+if [ -z "${1:-}" ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && cmp -s tmp/upgrade/services.json tests/Fixtures/previous-release/services.json; }; then
+	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt and tmp/upgrade/services.json to its services.json, and run the unit suite (D-880)"
+fi
 for kind in admin cron cli; do
 	wp plugin install "$here/tmp/upgrade/old.zip" --force >/dev/null
 	said="$(wp_said --skip-plugins="$copy" eval-file "$here/tools/upgrade/graph.php" check "wp-content/plugins/$copy" "$here/tmp/upgrade/services.json" "$here/tmp/upgrade/new/$copy" "$kind")"

@@ -514,6 +514,8 @@ final class Container {
 			Front\SavedBuildHooks::class    => static fn( object $hooks, Container $c ): object => $hooks instanceof Front\SavedBuildHooks ? $hooks->withCompare( self::compare( $c ) ) : $hooks,
 			// 1.5.0: how many parts name each chart, said before one is deleted (D-654, D-710).
 			Admin\SpecTablesScreen::class   => static fn( object $screen, Container $c ): object => $screen instanceof Admin\SpecTablesScreen ? $screen->withNames( $c->get( Port\ChartNames::class ) ) : $screen,
+			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).
+			Admin\CheckScreen::class        => static fn( object $screen, Container $c ): object => $screen instanceof Admin\CheckScreen ? $screen->withRuns( $c->get( Port\CheckRuns::class ) ) : $screen,
 		);
 	}
 

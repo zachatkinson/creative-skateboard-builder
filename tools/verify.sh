@@ -13,6 +13,10 @@
 # tests' support files or Playwright's config, or anything focused.sh can't map. Every push runs --full first, and CI
 # runs every project, so nothing reaches main unchecked by the whole browser suite.
 #
+# --full ends with the update from the previous release (`npm run upgrade`) on this lane's browser site, after the
+# browser step (D-880): a class that release's container builds from these files is checked by the unit suite with no
+# site (tests/Unit/PreviousContainerTest.php), and the update itself before every push, not first in CI.
+#
 # --split (D-570) halves a push's browser step: the other lane's checkout, which must be clean, is moved to this
 # commit (a worktree of the same repository), installs and builds as this run does, and runs chromium-phone on its own
 # sites, while this run takes the other steps and chromium-desktop. The run passes only if both halves do. This tree
@@ -191,12 +195,14 @@ if [ -n "$other" ]; then
 		echo "FAILED: chromium-phone in ${split_dir} (tmp/split-${split_lane}.log)"
 		exit 1
 	fi
+	step npm run -s upgrade
 	echo "VERIFIED (full, split with lane ${split_lane})"
 	exit 0
 fi
 changed="$( { git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)"
 if [ "$full" -eq 1 ]; then
 	step "${whole[@]}"
+	step npm run -s upgrade
 	echo "VERIFIED (full)"
 	exit 0
 fi
