@@ -700,6 +700,29 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-831 · #166 is settled by D-527, and Settings' lists need no .wc-settings-prevent-change-event](#d-831--166-is-settled-by-d-527-and-settings-lists-need-no-wc-settings-prevent-change-event--2026-11-30)
 - [D-860 · The tables test measures an inline heading by its cell, since Firefox gives an inline box a scroll width](#d-860--the-tables-test-measures-an-inline-heading-by-its-cell-since-firefox-gives-an-inline-box-a-scroll-width--2026-11-30)
 - [D-890 · A draft pull request runs the oldest pair too, in its lighter form](#d-890--a-draft-pull-request-runs-the-oldest-pair-too-in-its-lighter-form--2026-11-30)
+- [D-900 · AR is made from the 3D view's own scene: a USDZ on the device for Apple, WebXR on Android, and no new dependency](#d-900--ar-is-made-from-the-3d-views-own-scene-a-usdz-on-the-device-for-apple-webxr-on-android-and-no-new-dependency--2026-11-30)
+- [D-901 · The three.js view stays the inline view in every browser, and the model element is a later option](#d-901--the-threejs-view-stays-the-inline-view-in-every-browser-and-the-model-element-is-a-later-option--2026-11-30)
+- [D-902 · Quick Look opens through a hidden ar anchor holding one img, on every Apple system the feature test admits](#d-902--quick-look-opens-through-a-hidden-ar-anchor-holding-one-img-on-every-apple-system-the-feature-test-admits--2026-11-30)
+- [D-903 · The AR button shows only where a feature test says AR works, WebXR's asked first](#d-903--the-ar-button-shows-only-where-a-feature-test-says-ar-works-webxrs-asked-first--2026-11-30)
+- [D-904 · One export root: the board at rest, in metres, standing on its lowest point](#d-904--one-export-root-the-board-at-rest-in-metres-standing-on-its-lowest-point--2026-11-30)
+- [D-905 · The USDZ is made ahead when the view settles, with 2048-pixel textures, the ply stripes replaced and a plain deck for an unreadable graphic](#d-905--the-usdz-is-made-ahead-when-the-view-settles-with-2048-pixel-textures-the-ply-stripes-replaced-and-a-plain-deck-for-an-unreadable-graphic--2026-11-30)
+- [D-906 · The WebXR session asks for hit-test and the DOM overlay, anchors where offered, and never the camera's images or light](#d-906--the-webxr-session-asks-for-hit-test-and-the-dom-overlay-anchors-where-offered-and-never-the-cameras-images-or-light--2026-11-30)
+- [D-907 · In WebXR the board is placed at once and turned by Turn left and Turn right beside the drag, with no pinch to scale](#d-907--in-webxr-the-board-is-placed-at-once-and-turned-by-turn-left-and-turn-right-beside-the-drag-with-no-pinch-to-scale--2026-11-30)
+- [D-908 · AR's code is a chunk of its own, loaded once a test says yes, and held with the 3D chunk to its 200 kB](#d-908--ars-code-is-a-chunk-of-its-own-loaded-once-a-test-says-yes-and-held-with-the-3d-chunk-to-its-200-kb--2026-11-30)
+- [D-909 · The kit's switch, See it at real size, is on by default and for kits saved before 1.6.0, and shown with the 3D view's settings](#d-909--the-kits-switch-see-it-at-real-size-is-on-by-default-and-for-kits-saved-before-160-and-shown-with-the-3d-views-settings--2026-11-30)
+- [D-910 · The state route says whether AR is offered in view.three.ar](#d-910--the-state-route-says-whether-ar-is-offered-in-viewthreear--2026-11-30)
+- [D-911 · cbuild:ar is sent on open and on failure with the kit, the mode and which of the two](#d-911--cbuildar-is-sent-on-open-and-on-failure-with-the-kit-the-mode-and-which-of-the-two--2026-11-30)
+- [D-912 · The button carries words, not Apple's AR glyph, and says when usual sizes or a plain deck are shown](#d-912--the-button-carries-words-not-apples-ar-glyph-and-says-when-usual-sizes-or-a-plain-deck-are-shown--2026-11-30)
+- [D-913 · The privacy text says the camera's picture stays on the phone](#d-913--the-privacy-text-says-the-cameras-picture-stays-on-the-phone--2026-11-30)
+- [D-914 · The browser tests drive a hand-written navigator.xr stub, not IWER](#d-914--the-browser-tests-drive-a-hand-written-navigatorxr-stub-not-iwer--2026-11-30)
+- [D-915 · Phones reach the dev site over HTTPS from mkcert and a local proxy, never a public tunnel](#d-915--phones-reach-the-dev-site-over-https-from-mkcert-and-a-local-proxy-never-a-public-tunnel--2026-11-30)
+- [D-916 · The ruler check holds each device to 1 %, with screenshots kept](#d-916--the-ruler-check-holds-each-device-to-1--with-screenshots-kept--2026-11-30)
+- [D-917 · The options audit of AR's fixed values comes after the proof, as #170's did](#d-917--the-options-audit-of-ars-fixed-values-comes-after-the-proof-as-170s-did--2026-11-30)
+- [D-918 · A lane holds a lock while a command runs in it, so a second command waits or is refused](#d-918--a-lane-holds-a-lock-while-a-command-runs-in-it-so-a-second-command-waits-or-is-refused--2026-11-30)
+- [D-919 · The focused run picks the browser projects a change needs: every engine for a stylesheet, fr-ca and rtl for words](#d-919--the-focused-run-picks-the-browser-projects-a-change-needs-every-engine-for-a-stylesheet-fr-ca-and-rtl-for-words--2026-11-30)
+- [D-920 · A script sorts a run's failures into load and real by rerunning each alone five times, and only reports](#d-920--a-script-sorts-a-runs-failures-into-load-and-real-by-rerunning-each-alone-five-times-and-only-reports--2026-11-30)
+- [D-921 · A commit that touches a doc a test reads runs that test before it is made](#d-921--a-commit-that-touches-a-doc-a-test-reads-runs-that-test-before-it-is-made--2026-11-30)
+- [D-922 · Lanes commit only the .po, and one script makes the POT, .mo, .l10n.php and JSON again when commits land](#d-922--lanes-commit-only-the-po-and-one-script-makes-the-pot-mo-l10nphp-and-json-again-when-commits-land--2026-11-30)
 
 ## The decisions
 
@@ -9630,3 +9653,300 @@ A variation's finding still goes to its row. A field the part does not have, suc
 M15's pull request stayed a draft until the audit, and a draft ran only the newest pair (D-041, D-085), so no CI run tested WordPress 7.0 with WooCommerce 11.2.0 while the admin kit was built. The kit's radio groups did not render on 7.0, and only the audit's local oldest leg found it.
 
 A draft now also runs the oldest pair's integration suite, about three minutes, and its Chromium desktop project, in a job of its own beside the newest leg, so it adds no time to the run. The full oldest leg (Chromium desktop and WebKit phone) and the variants still wait for the pull request to be marked ready. Zach approved moving the oldest leg earlier on 30 Nov 2026, as the first of seven pipeline changes; the other six are M16's first item.
+
+### D-900 · AR is made from the 3D view's own scene: a USDZ on the device for Apple, WebXR on Android, and no new dependency · 2026-11-30
+
+**Context.** #140 asks to see the build at its real size in the shopper's room, with no model file hosted and nothing leaving the device (`docs/research/ar-2026.md`, sections 1, 6 and 7). Zach decided the routes on 29 and 30 November.
+
+**Decision.**
+
+- **Apple:** AR Quick Look, opening a USDZ made in the page by three's `USDZExporter`, which ships in the approved `three` 0.187.0 (D-447), as a `Blob`.
+- **Android:** WebXR's `immersive-ar` on the 3D view's own three.js renderer and scene.
+- **Not used:**
+  - model-viewer (a run-time dependency of 144 kB gzipped without three, a user-agent regex, and its own markup);
+  - Scene Viewer, which needs a hosted file and can't read a `blob:`;
+  - `GLTFExporter`, whose only consumer would be Scene Viewer;
+  - three's `ARButton`, which builds its button and overlay in JavaScript.
+- No new run-time dependency is added.
+
+**Status:** Accepted (Zach, 29 and 30 November).
+
+### D-901 · The three.js view stays the inline view in every browser, and the model element is a later option · 2026-11-30
+
+**Context.** Safari 27 (14 September 2026) brings the HTML `<model>` element to iOS, iPadOS and macOS (WebKit, 17 September). It could draw the board inline in Safari in place of WebGL (`ar-2026.md`, section 3).
+
+**Decision.** The 3D view stays the inline view everywhere, Safari 27 included, and AR is a step out of it. An inline `<model>` would be a second renderer to keep in step, with its own lighting and materials and split visual baselines. It would lose the trick buttons, the named camera places (D-660), the reduced-motion handling and the written description, and the W3C draft has no accessibility mapping yet. It is a later option, looked at again if Chrome or Firefox ship `<model>` or the draft gains an accessibility mapping and camera control. A gate holds `<model` out of the templates and `assets/src`.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-902 · Quick Look opens through a hidden ar anchor holding one img, on every Apple system the feature test admits · 2026-11-30
+
+**Context.** Safari 27 adds a second Quick Look entry, `<a rel="ar">` around a `<model>`, which shows the AR badge on a visible model and enters "without extra steps" (release notes, 176410897). The documented entry since 2018 is `<a rel="ar">` whose one child is an `img` (WebKit).
+
+**Decision.**
+
+- **The `<img>` form on every version,** with no switch by `'HTMLModelElement' in window`. It is the only one that works on iOS 26 and earlier, and it costs nothing on 27. The `<model>` form's gains are for a visible model, which D-901 rules out. A hidden `<model>` would load the board a second time, and its behaviour is undocumented.
+- **The markup:** the server renders `<a rel="ar" hidden>` with one `<img alt="">` beside the visible `<button>`, and the button clicks the anchor. Its `href` is `blob:…#allowsContentScaling=0&canonicalWebPageURL=<link>`, so the board can't be pinched off its size. The link is the build's where the kit offers Link to this build (D-650), and the builder page's otherwise.
+- **The proof decides it on evidence.** Device pass 1 tries both forms on iOS 27. Only if the `<img>` form fails there and the `<model>` form works does the feature test pick the `<model>` form on 27 alone, recorded here.
+
+**Status:** Accepted, pending device pass 1 (`docs/reviews/M16.md`).
+
+### D-903 · The AR button shows only where a feature test says AR works, WebXR's asked first · 2026-11-30
+
+**Context.** The project's rule forbids reading the user agent, and both platforms document a feature test (`ar-2026.md`, section 9). Zach's route list (30 November) names iOS, iPadOS and macOS Safari and visionOS for Quick Look.
+
+**Decision.**
+
+- **The order:** `navigator.xr?.isSessionSupported('immersive-ar')`, then `document.createElement('a').relList.supports('ar')`. A rejection, such as `SecurityError` under a Permissions Policy without `xr-spatial-tracking`, reads as no. Where neither says yes, the button keeps its place hidden (D-495).
+- **Who gets it:** every system and browser the tests admit. That covers iOS and iPadOS from 15.5 (earlier ignores the fragment on a `blob:`, WebKit 226265, under 1 % of iPhones), visionOS's Safari (whose WebXR says no to `immersive-ar` and whose Quick Look says yes), and macOS Safari if Safari 27 answers yes there. iOS 27 and 26 are proved on Zach's phones; the rest is shown on the evidence of model-viewer's shipped path.
+- **The known false answers, accepted:**
+  - Chrome on iOS says no to `ar` where Quick Look would open (Chromium 40884087);
+  - some in-app browsers say yes and can't open a USDZ (WebKit 239135);
+  - a headset may say yes to `immersive-ar` and refuse the DOM overlay D-906 requires, which then fails with its line.
+
+  Device pass 1 records each, and SETTINGS.md states them.
+
+**Status:** Accepted.
+
+### D-904 · One export root: the board at rest, in metres, standing on its lowest point · 2026-11-30
+
+**Context.** The scene is in millimetres, z up, with its origin on the deck's top face (`stage.ts`, `shapes.ts`). USD's stage from three says `metersPerUnit = 1` and `upAxis = "Y"` (`USDZExporter.js:456`), and every WebXR reference space is in metres.
+
+**Decision.** One function in the AR chunk, `exportRoot()`, takes the stage's board at rest: no trick pose, and the shopper's camera place left as it is. It wraps the board in a group scaled 0.001, in three's y up, lifted by the board's lowest point (the wheels' bottom, or the deck's with no wheels) so that point is the floor. Quick Look and WebXR both take it. A Vitest case reads it back from the USDZ: the board within 0.5 mm of the scene's sizes, and its floor at 0. The research's probe measured an error of 1.5 × 10⁻⁶ %.
+
+**Status:** Accepted.
+
+### D-905 · The USDZ is made ahead when the view settles, with 2048-pixel textures, the ply stripes replaced and a plain deck for an unreadable graphic · 2026-11-30
+
+**Context.** Quick Look must open from the shopper's tap, and an export awaited inside it may outlast Safari's user activation on an old iPhone. The exporter can't run in a Worker, since it makes its canvases with `document.createElement` (`USDZExporter.js:407`), and it throws on a `DataTexture` (`imageToCanvas()`). A deck graphic from a host without CORS is never drawn on a material (D-592).
+
+**Decision.**
+
+- **When:** the USDZ is made each time the open view settles after a change, only where the Quick Look test said yes, on the main thread, after the chunk has loaded. The previous `blob:` is revoked when the next is made and when the view closes. The button shows once the first is ready.
+- **The exporter's options:** `quickLookCompatible: true`, `maxTextureSize: 2048` (the deck's rendition, about 419 by 1,626 pixels, D-475, stays whole), and the anchoring left at `plane` and `horizontal`.
+- **The ply stripes** take the maple colour for the export. A texture still loading is left out, as in the 3D view.
+- **Another host's graphic:** the deck is plain, and the line "The graphic isn't shown at real size, as its image is on another site." shows beside the button (Zach, 29 November). The Catalogue check's sentence about another host (D-633) gains "and at real size". The alternative, no button at all, is not taken.
+- **Its long task** is measured on each iPhone in device pass 1. Over 50 ms, the textures are made one per task in idle time.
+
+**Status:** Accepted.
+
+### D-906 · The WebXR session asks for hit-test and the DOM overlay, anchors where offered, and never the camera's images or light · 2026-11-30
+
+**Context.** The WebXR Device API (CRD, 9 November 2026) grants an immersive session only with transient activation. The research's draft had `dom-overlay` optional. Zach's route list (30 November) names hit-test, anchors as optional, and the DOM overlay with the Turn buttons. The overlay holds every control WCAG asks for (D-907), and the AR Module keeps the camera's images from the page unless asked.
+
+**Decision.**
+
+- **The session:** `requestSession('immersive-ar', { requiredFeatures: ['hit-test', 'dom-overlay'], optionalFeatures: ['anchors'], domOverlay: { root } })`, called in the press handler with nothing awaited before it. The root is the server's overlay template.
+- **Never asked for:** `camera-access` or `light-estimation`. The board is lit by the scene's own lights.
+- **The lifecycle:**
+  - the stage's on-demand loop is paused and frames come from `renderer.setAnimationLoop()`;
+  - while `visibilityState` isn't `visible`, the controls do nothing and placement waits;
+  - `end`, from Exit, the system's Back or the browser, gives the loop back to the stage, closes the overlay and returns focus to the button;
+  - `webglcontextlost` ends the session and leaves the 3D view's own fallback (D-494).
+- **A device that grants no overlay** (headsets, as far as is documented) refuses the session, which says the failure line and sends `cbuild:ar` `failed` (D-911). A session without its controls would fail WCAG 2.5.7 and 4.1.3.
+
+**Status:** Accepted.
+
+### D-907 · In WebXR the board is placed at once and turned by Turn left and Turn right beside the drag, with no pinch to scale · 2026-11-30
+
+**Context.** WCAG 2.2's 2.5.7 asks that anything done by dragging can be done with a single pointer without dragging. Apple's HIG asks that a placed object appear at once and be refined as surfaces improve. The point of the feature is the real size.
+
+**Decision.** A reticle shows where the floor is hit. A tap places the board at once, and an anchor holds it where the device offers one. A drag turns it, and so do **Turn left** and **Turn right** in the overlay, each by 15°, at 44 px on a phone. There is no pinch to scale and nothing moves by itself. The overlay shows the instruction, the Turn buttons and Exit, and a live region says "Point your phone at the floor", "Placed" and the failure line (4.1.3). Quick Look keeps Apple's own gestures, with scaling off by the fragment (D-902).
+
+**Status:** Accepted.
+
+### D-908 · AR's code is a chunk of its own, loaded once a test says yes, and held with the 3D chunk to its 200 kB · 2026-11-30
+
+**Context.** The exporter adds about 9.9 kB gzipped and the session code about 1 kB (`ar-2026.md`, "Measured sizes"). The 3D chunk is 143.6 kB of its 200 kB line. Most desktops and every browser without AR would download it for nothing. WebXR's `requestSession()` must run inside the press, so the code can't be fetched then.
+
+**Decision.** The AR code is `build/builder/ar.js`, imported from inside the 3D chunk (`webpackChunkName: "builder/ar"`), so three's modules stay in the parent chunk. It is loaded as soon as the open view's feature test says yes, before any press, and the button shows only once it has loaded. `tools/budget.mjs` holds `three.js` and `ar.js` together to the 3D line's 200 kB gzipped, as the admin's line adds the shared script and a screen's. No line is moved. A chunk that fails to load hides the button and sends `cbuild:ar` `failed`.
+
+**Status:** Accepted.
+
+### D-909 · The kit's switch, See it at real size, is on by default and for kits saved before 1.6.0, and shown with the 3D view's settings · 2026-11-30
+
+**Context.** Every optional shopper feature is a Build tab checkbox, on by default (`feature-switches-per-kit`). D-476 turned the 3D view off for kits saved before 1.4.0, so that no update changes a live page by itself.
+
+**Decision.**
+
+- **The key:** `ar` in `_cbuild_settings`, a boolean. Left out, it is true, for a new kit and for a kit saved before 1.6.0 (Zach, 29 November). This departs from D-476's pattern on purpose: AR shows nothing until the 3D view is open, which a kit must already have chosen (D-476, D-690). On a kit that chose 3D, the update adds a button on devices that can use it and no request.
+- **The Build tab:** "See it at real size" in the Layout card, after **The 3D view opens on**, with `visibleWhen( 'board_view', self::SOLID )`. The help: "On phones that can, a button in the 3D view shows the board in the room at its real size." Without a script, it is drawn hidden until the kit is saved with 3D, as Trick buttons is (D-609, D-690). The server decides every save: only a boolean is stored, and a form without the field keeps the kit's.
+- **The options audit** (D-917) may add settings beside it, each on the admin kit and its no-script form.
+
+**Status:** Accepted (Zach, 29 November).
+
+### D-910 · The state route says whether AR is offered in view.three.ar · 2026-11-30
+
+**Context.** `view.three` is public from 1.4.0 (D-487), and the store reads the kit's 3D settings from it.
+
+**Decision.** `view.three.ar` is a required boolean in `schema/state.json`. It is true only where the kit's `ar` is on and its board view includes 3D, and false otherwise. It says the kit offers AR, not that the device can use it, which the browser's test decides. It is an addition: nothing in `view.three` is renamed, and `npm run types` regenerates the types.
+
+**Status:** Accepted.
+
+### D-911 · cbuild:ar is sent on open and on failure with the kit, the mode and which of the two · 2026-11-30
+
+**Context.** Zach, 30 November: a DOM CustomEvent on open and on fail, carrying the kit and the mode only, no personal data, and the plugin sends nothing out. With only the kit and the mode, a listener couldn't tell an open from a failure.
+
+**Decision.** `cbuild:ar` is sent on `.cbuild` and bubbles, as `cbuild:3d-failed` does. Its `detail` is `{ kit: number, mode: 'quick-look' | 'webxr', outcome: 'opened' | 'failed' }`, and nothing else: no reason, no pose and no device. It is sent once when Quick Look's anchor is clicked or the session starts, and once when the AR chunk, the export or the session fails. A failure of the 3D view itself stays `cbuild:3d-failed`. `outcome` is the one field beyond Zach's two, since without it the event can't say which it is; it names no one. If two event names were meant, `cbuild:ar` and `cbuild:ar-failed`, the change is made before 1.6.0 is tagged.
+
+**Status:** Accepted; `outcome` flagged to Zach.
+
+### D-912 · The button carries words, not Apple's AR glyph, and says when usual sizes or a plain deck are shown · 2026-11-30
+
+**Context.** Apple's HIG reserves the AR glyph and badges for ARKit experiences. The same button opens ARCore on Android.
+
+**Decision.**
+
+- **The button:** "See it at real size", in words.
+- **Its note:** "Opens your camera to place the board in the room. Nothing leaves your device." Where the scene assumed a size (`scene.assumed`), the note adds the usual-sizes sentence, as the 3D view's note does. The other-host line comes from D-905.
+- **The failure line:** "The board can't be shown at real size on this device."
+- **The overlay:** its instruction, its live region's words, Turn left, Turn right and Exit.
+- **Rules:** every word goes through the text domain, in whole sentences, with no unit attached, in English and French. The options audit may move the button's words into `cbuild_kit_text` (D-917).
+
+**Status:** Accepted.
+
+### D-913 · The privacy text says the camera's picture stays on the phone · 2026-11-30
+
+**Context.** The AR Module says the page gets no camera images or real-world geometry unless it asks, and D-906 never asks. Quick Look runs outside the page altogether. GDPR Articles 4(2) and 25 and PIPEDA Principles 4 and 8 ask that a site say what it does and collect only what it needs.
+
+**Decision.** `docs/PRIVACY.md` gains a paragraph:
+
+- the USDZ is a `Blob` in the page's memory, never sent or stored, and revoked as D-905 says;
+- the session's poses last for the session alone;
+- `cbuild:ar` carries the kit and the mode;
+- no request is added.
+
+The suggested policy text (`wp_add_privacy_policy_content()`) gains one sentence, in English and French: "When you use See it at real size, your phone shows the board through its camera. The camera's picture stays on your phone: this site doesn't receive, keep or send it."
+
+**Status:** Accepted.
+
+### D-914 · The browser tests drive a hand-written navigator.xr stub, not IWER · 2026-11-30
+
+**Context.** No CI runner has a camera or ARCore. Meta's Immersive Web Emulation Runtime (`iwer` 2.8.0, MIT) could drive a fuller session, but it is a dev tool these docs don't name. The WebXR Test API exists only in the browsers' own test builds.
+
+**Decision.** The tests use a hand-written stub, added with `page.addInitScript()` in `tests/e2e/support/xr.ts`. Its `isSessionSupported` answers true, false or rejects. Its `requestSession` grants, refuses or refuses the overlay. Its session fires `visibilitychange` and `end` on command, gives a fixed hit pose, and records the features asked for. `relList.supports` is stubbed the same way, and the anchor's click is caught, not followed. The stub holds detection, presence and absence, focus, the live region, the Turn buttons under axe, the loop's hand-back and the event. What it can't hold (Quick Look opening, a real floor, the scale in the room) is the device passes'. IWER stays the recorded alternative if the stub proves thin, and adding it would need Zach (Zach, 30 November).
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-915 · Phones reach the dev site over HTTPS from mkcert and a local proxy, never a public tunnel · 2026-11-30
+
+**Context.** WebXR and `<model>` need a secure context, and a phone reaches the Mac's wp-env site by its LAN address, which isn't one. Zach approved mkcert on 30 November and ruled out a public tunnel.
+
+**Decision.**
+
+- **`tools/phone.sh`** checks mkcert is installed and its root is trusted. It makes a certificate for the Mac's `.local` name and LAN address in `tmp/phone/`, which is git-ignored. Then it starts an HTTPS proxy written with Node's own `https` and `http` modules, so no package is added. The proxy listens on the LAN at 8920, outside every lane's ports, and forwards to the lane's browser site. It also serves `tests/ar-proof/`.
+- **The address:** `tests/e2e/mu-plugins/cbuild-e2e-phone.php` gives WordPress the proxy's origin as home and site address, only for requests carrying the proxy's header from the loopback address, so Playwright's runs are unchanged.
+- **Mobile setup:** the root certificate goes to each device by hand, as mkcert's README says, and comes off after the milestone.
+- **Never:** the demo, a tunnel or any public address.
+- **Not in CI:** neither file runs there, and `.distignore` leaves both out of the zip.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-916 · The ruler check holds each device to 1 %, with screenshots kept · 2026-11-30
+
+**Context.** Zach, 30 November: the AR board is measured against a real deck or a printed ruler, within 1 % (about 8 mm on a 32-inch deck), on each device, with screenshots kept. Published studies put a phone's own distance error at 0.9 % to 9 % (`ar-2026.md`, section 16).
+
+**Decision.**
+
+- **The limit:** on the iOS 27 iPhone and the Android phone, three placements each beside a real deck or a checked printed ruler. Every reading is within 1 % of the deck's length and width: 8.1 mm on 812.8 mm, and 2.1 mm on 209.55 mm.
+- **The control:** the phone's own Measure reading of the real deck is recorded beside each, as information. It doesn't widen the limit.
+- **The evidence:** the screenshots go in `docs/reviews/M16/devices/`, shrunk by `tools/review-images.sh`.
+- **A miss:** one miss is recorded with its control. A miss on both phones is a defect fixed before the audit. The file's own scale is held to 0.5 mm by the unit test (D-904).
+
+The protocol is in `docs/reviews/M16.md`.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-917 · The options audit of AR's fixed values comes after the proof, as #170's did · 2026-11-30
+
+**Context.** Zach asked for M16's own options audit of AR's fixed values, as #170 was for M15. The research lists the candidates and a first guess for each (`ar-2026.md`, section 14). Some guesses depend on what the proof finds, such as the texture size against the export's long task, and whether a Mac's Quick Look window suits the button's words.
+
+**Decision.**
+
+- **Order:** it runs after device pass 1 and before the switch and the words are built.
+- **Method:** inventory, benchmark against 2026's configurators and AR viewers (with the date each source was read), and the sort by `docs/research/options-audit-2026.md`'s three-part test. It is written in `docs/research/ar-options-audit-2026.md`.
+- **Outcomes:** each item is decided on researched practice, recorded with a decision of its own where it changes something, and flagged to Zach (`trust-researched-best-practice`). A new key or hook is public API with its HOOKS.md entry, on by default where it is a switch, and on the admin kit with its no-script form.
+
+**Status:** Accepted.
+
+### D-918 · A lane holds a lock while a command runs in it, so a second command waits or is refused · 2026-11-30
+
+**Context.** In M15 an agent edited lane 2's tree while that lane's gates ran, and four integration variants failed falsely. `tools/lane.sh` set the ports and nothing else, so nothing stopped two runs sharing a lane's sites and tree. Zach approved a lock on 30 November, the first of five pipeline changes for M16.
+
+**Decision.**
+
+- **The lock:** `tools/lane.sh` takes its lane's lock before the command and frees it when the command exits, on any exit or signal.
+- **Its form:** a directory, `tmp/lanes/<n>.lock`, made with `mkdir`, holding the pid and the command. macOS has no `flock`.
+- **A second command** waits by default and says whose lock it waits on. With `--no-wait` it refuses at once, naming the holder.
+- **A stale lock** is one whose pid is gone, and only that is taken over: never on age, as the browser tests' lock (D-550).
+- **Scope:** lanes don't block each other.
+
+**Check.** `tools/lane-selftest.sh`, red before the lock: a slow holder and a second command, with and without `--no-wait`; a dead holder's lock taken over; a live one's kept; lanes 2 and 3 apart.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-919 · The focused run picks the browser projects a change needs: every engine for a stylesheet, fr-ca and rtl for words · 2026-11-30
+
+**Context.** `tools/focused.sh` picks the tests that cover a change (D-324), but always on the default projects. In M15 the tables' measure that failed only in Firefox (D-860) was found at the audit. Zach approved this on 30 November.
+
+**Decision.**
+
+- **A stylesheet:** a change to an admin or builder stylesheet adds `firefox-desktop`, `firefox-phone`, `webkit-desktop` and `webkit-phone`.
+- **Words:** a change to a template, a translatable string (a new or changed `__()`, `_n()`, `_x()` or `esc_html__()` family call in PHP or TypeScript) or a `.po` file adds `fr-ca` and `rtl`.
+- **Reasons:** each project added prints its reason, as each test does. Browser runs still keep to two lanes at most, with WebKit and Firefox apart (D-551).
+
+**Check.** Cases in `tools/focused-selftest.sh` for each kind of change, red first. A `--dry-run` against D-860's commit lists `firefox-desktop`.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-920 · A script sorts a run's failures into load and real by rerunning each alone five times, and only reports · 2026-11-30
+
+**Context.** In M15, 9 of the audit's 10 failures were load, each sorted by hand with a quiet rerun. Zach approved a script on 30 November, with one condition: it reports and never passes a test.
+
+**Decision.**
+
+- **The script:** `tools/sort-failures.sh <report>` reads a Playwright JSON report or a PHPUnit JUnit file. It reruns each failed test alone, with one worker, five times, and labels it **load** if all five pass, or **real** otherwise.
+- **The output:** a table with the test, its first failure line, the label and the five results. Its exit code is non-zero whenever the report held a failure.
+- **What it never does:** retry a test into passing, quarantine it or change the run it read. The original failure stands.
+- **What a load label means:** the next step is a quiet rerun of the whole set (`full-project-set-before-push`), never a pass.
+
+**Check.** `tools/sort-failures-selftest.sh` with a fixture report: one always-failing test (real), one failing only beside a busy loop (load), one failing one time in five (real), and the exit code.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-921 · A commit that touches a doc a test reads runs that test before it is made · 2026-11-30
+
+**Context.** In M15, d49f4179, a docs-only commit, broke `OptionsTest`, which reads `docs/HOOKS.md` (`tests/Unit/Support/OptionsTest.php:68`). A docs-only commit skips /verify. The readers found on 30 November:
+
+- `docs/HOOKS.md`: `OptionsTest` and `tools/api-surface.php:520`;
+- `CHANGELOG.md`: `api-surface.php:535` and `composer changelog:check`;
+- `readme.txt`: `api-surface.php:545` and `tools/release-manifest.php:25`;
+- `changelog.d/`: `changelog:check`;
+- `docs/DECISIONS.md` and `languages/*.po`: the merge drivers' self-test.
+
+No test reads `docs/SETTINGS.md`.
+
+**Decision.**
+
+- **The hook:** `.githooks/pre-commit` finds each staged doc's readers by searching `tests/` and `tools/` for its path in code lines, leaving out comments, and runs those tests and checks before the commit. The map stays current by itself.
+- **What runs:** a PHPUnit test runs by its file through `composer test:unit -- <file>`, and a tool by its composer script.
+- **When:** a doc no test reads runs nothing. /verify's rule for docs-only commits is otherwise unchanged (D-567).
+
+**Check.** A hook self-test in a scratch repository: d49f4179's break staged is refused with `OptionsTest`'s failure; a doc no test reads commits with nothing run.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-922 · Lanes commit only the .po, and one script makes the POT, .mo, .l10n.php and JSON again when commits land · 2026-11-30
+
+**Context.** In M15 every cherry-pick of a lane's commits conflicted on the generated translation files: the POT, `.mo`, `.l10n.php` and script JSON. Only the `.po` has a merge driver (D-463). Zach approved this on 30 November.
+
+**Decision.**
+
+- **Lanes:** a lane commits `languages/*.po` alone.
+- **The script:** `tools/land-i18n.sh` runs on the landing tree once the lanes' commits are in. It runs `composer i18n:pot`, `i18n:po`, `i18n:compile` and `i18n:check`, in the integration site's container as those scripts do, and commits the generated files alone as "i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes".
+- **The gate:** `composer gates` fails a commit that changes the POT, a `.mo`, a `.l10n.php` or `languages/*.json` unless its subject starts `i18n:`.
+- **CLAUDE.md:** its Commands list the script, and its "How each milestone runs" says it runs at each landing.
+
+**Check.** A `tools/landing-selftest.sh` case: two lane commits that each changed the `.po` land with no conflict, and the script's files match a fresh `i18n:compile`. The gate's self-test refuses a lane commit carrying a `.mo`.
+
+**Status:** Accepted (Zach, 30 November).
