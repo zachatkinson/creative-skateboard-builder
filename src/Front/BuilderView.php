@@ -412,7 +412,7 @@ final class BuilderView {
 			// Whether the build has a part: only then can an answer bring an estimate, so only then does the bar keep the
 			// estimate's line while there is none. A blank build keeps no line, and the first pick keeps it at its press
 			// (F20 and F24; D-356, D-374).
-			'started'     => ! Cast::bool( $summary['empty'] ?? true ),
+			'started'     => ! Cast::bool( $summary['empty'] ?? null ),
 			/* translators: %s: an amount of money, such as $184.00. Short: it sits under the total in the phone's bar. */
 			'estimate'    => sprintf( __( 'Complete from about %s', 'creative-skateboard-builder' ), Cast::str( $summary['estimateAmount'] ?? null ) ),
 			'parts'       => __( 'Show the parts', 'creative-skateboard-builder' ),
@@ -714,7 +714,7 @@ final class BuilderView {
 	 * @param bool                      $drawn       Whether its picture is the deck's layer image, not a photo.
 	 * @return array<string, mixed>
 	 */
-	private static function tile( State $state, BuildLink $start, mixed $image, string $name, string $description, string $total, array $notes, bool $drawn = false ): array {
+	private static function tile( State $state, BuildLink $start, mixed $image, string $name, string $description, string $total, array $notes, bool $drawn ): array {
 		$photo = $drawn ? array( Options::CLASS_PRESET_PHOTO, Options::CLASS_PRESET_DRAWN ) : array( Options::CLASS_PRESET_PHOTO );
 		foreach ( $start->picks as $slot => $part ) {
 			$photo = array_merge( $photo, explode( ' ', self::flagged( array(), $state->id, $slot, $part ) ) );
@@ -1100,6 +1100,7 @@ final class BuilderView {
 	 * @return array<string, mixed>
 	 */
 	private static function none( int $kit ): array {
+		$options = array();
 		return array(
 			'slot'      => '',
 			'legend'    => '',
@@ -1111,10 +1112,10 @@ final class BuilderView {
 			'before'    => array(),
 			'after'     => array(),
 			'tail'      => array(),
-			'options'   => array(),
+			'options'   => $options,
 			'hidden'    => self::hidden( array(), array() ),
 			'filters'   => self::filters( array(), '' ),
-			'more'      => self::more( array(), 0 ),
+			'more'      => self::more( array(), count( $options ) ),
 			'shelf'     => self::shelf( array(), '', array(), $kit ),
 			'empty'     => false,
 			'emptyText' => '',

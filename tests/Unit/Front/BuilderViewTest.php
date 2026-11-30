@@ -1303,5 +1303,22 @@ final class BuilderViewTest extends TestCase {
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part, string $slot ): array => 102 === $part && SlotKey::DECK === $slot ? array( 'is-flagged' ) : $classes;
 		self::assertSame( 'cbuild-3d__canvas is-flagged', $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 102 ), null, SlotKey::TRUCKS ) )['canvas'] );
 		self::assertSame( 'cbuild-3d__canvas', $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::TRUCKS ) )['canvas'] );
+		// Each part the canvas draws gives its classes, the deck's first, the grip's and the wheels' after (D-584).
+		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part ): array => array( 102 => array( 'is-flagged' ), 701 => array( 'is-grip' ), 301 => array( 'is-wheel' ) )[ $part ] ?? $classes;
+		self::assertSame(
+			'cbuild-3d__canvas is-flagged is-grip is-wheel',
+			$three(
+				array( 'view_3d' => true ),
+				new BuildLink(
+					array(
+						SlotKey::DECK   => 102,
+						SlotKey::WHEELS => 301,
+						SlotKey::GRIP   => 701,
+					),
+					null,
+					SlotKey::TRUCKS
+				)
+			)['canvas']
+		);
 	}
 }
