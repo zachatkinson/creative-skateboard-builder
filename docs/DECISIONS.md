@@ -699,6 +699,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-830 · The markup rule covers the shopper's pages, and the admin's React is drawn from one PHP field description over the server's form](#d-830--the-markup-rule-covers-the-shoppers-pages-and-the-admins-react-is-drawn-from-one-php-field-description-over-the-servers-form--2026-11-30)
 - [D-831 · #166 is settled by D-527, and Settings' lists need no .wc-settings-prevent-change-event](#d-831--166-is-settled-by-d-527-and-settings-lists-need-no-wc-settings-prevent-change-event--2026-11-30)
 - [D-860 · The tables test measures an inline heading by its cell, since Firefox gives an inline box a scroll width](#d-860--the-tables-test-measures-an-inline-heading-by-its-cell-since-firefox-gives-an-inline-box-a-scroll-width--2026-11-30)
+- [D-870 · The admin kit gives WordPress 7.0's radio groups the radiogroup role, which 7.1's components draw](#d-870--the-admin-kit-gives-wordpress-70s-radio-groups-the-radiogroup-role-which-71s-components-draw--2026-11-30)
 - [D-880 · The Catalogue check keeps a constructor 1.4.0 can build and takes its last run through withRuns(), and the unit suite asks 1.4.0's container for every service](#d-880--the-catalogue-check-keeps-a-constructor-140-can-build-and-takes-its-last-run-through-withruns-and-the-unit-suite-asks-140s-container-for-every-service--2026-11-30)
 - [D-890 · A draft pull request runs the oldest pair too, in its lighter form](#d-890--a-draft-pull-request-runs-the-oldest-pair-too-in-its-lighter-form--2026-11-30)
 
@@ -9623,6 +9624,24 @@ A variation's finding still goes to its row. A field the part does not have, suc
 **Context.** The M15 audit's runs failed "The admin kit's tables fit their box" on firefox-desktop and firefox-phone: the Catalogue check's table reported its Actions heading cut, with nothing over the box and no sideways scroll. The test (D-792) counts a heading cut when the words inside its cell have a scroll width over their client width. DataViews draws Actions as `<span class="dataviews-view-table-header">` with `display: inline` inside the sticky actions cell. CSSOM View gives an inline box a client width of 0. Firefox gives the span its text's scroll width (55 beside 0); Chromium gives 0 for both, so the check passed there without measuring anything. The heading was not cut: the span is 54.5 pixels wide in a cell whose content box is 54.5 pixels.
 
 **Decision.** The CSS stays as it is. Where a heading's words are an inline box, which cannot clip, the test measures its cell (a table cell, which has a client width) instead. A deliberate break, the actions cell squeezed to 20 pixels with `overflow: hidden`, gives the cell a scroll width over its client width in both engines (Firefox 67 over 64, Chromium 91 over 64), so the measure still catches a cut Actions. The buttons of the other headings are `inline-flex` and are measured as before.
+
+**Status:** Accepted.
+
+### D-870 · The admin kit gives WordPress 7.0's radio groups the radiogroup role, which 7.1's components draw · 2026-11-30
+
+**Context.** On the oldest leg (WordPress 7.0 with WooCommerce 11.2.0, D-548), three browser tests failed on chromium-desktop and chromium-phone: `build-tab.spec.ts:666` (Board view), `:776` (Who chooses assembly) and `settings.spec.ts:181` (Recommended order) found no radio group of their name. The page drew every radio, with no console error; the accessibility tree held `group "Recommended order"` where 7.1.5 holds `radiogroup "Recommended order"`. DataForm's radio control (`@wordpress/dataviews` 22.0.0, `dataform-controls/radio.mjs` through `validated-form-controls/radio-control.mjs`) is WordPress's own `RadioControl`, which the kit takes from `wp-components` (D-553). The two releases draw it differently, read from each package's `build-module/radio-control/index.mjs`:
+
+- 7.0's components 32.2.1 draw a `fieldset` named by its `legend`, with no role, so it is a group;
+- 7.1's components 37.0.0 add `role: "radiogroup"` to the same `fieldset`, and pass `disabled` to it.
+
+So on 7.0 a screen reader heard "Board view, group" over the kit's radios, and on 7.1 "Board view, radio group". The server's form with no script draws each of these fields as a `select`, on both legs, and is unchanged.
+
+**Decision.** The kit gives the role itself (`assets/src/admin/form/radios.ts`): as the mount draws DataForm, and as DataForm draws more (a card opened, a field shown), each `fieldset.components-radio-control` in its box with no role is given `role="radiogroup"`, through a `MutationObserver` on the box that the mount disconnects when it gives the page back. React never sets the role on 7.0's fieldset, so it never takes it away; 7.1's has it already and is left alone.
+
+- **Not chosen: a radio control of the kit's own** in DataForm's `Edit`, as the date's (D-793). It would have to rebuild DataForm's validated wrapper, `ControlWithError` from `@wordpress/ui`, which only DataViews brings in, and draw markup the components already draw.
+- **Not chosen: the tests asking for a group.** A radio group is what the control is, and what 7.1 and later tell a screen reader; the tests hold the newer semantics on both legs.
+
+The deliberate break (the role not given) failed `settings.spec.ts:181` on 7.0 with "element(s) not found" and two of the four tests in `tests/js/admin-form-radios.test.ts`.
 
 **Status:** Accepted.
 

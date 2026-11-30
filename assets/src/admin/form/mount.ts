@@ -25,6 +25,7 @@ import { drawnEdit } from './drawn';
 import { post, release } from './rows';
 import { takeOver, write } from './inputs';
 import { guard } from './leaving';
+import { grouped } from './radios';
 import { summarise } from './summary';
 import { keepMenusNamed } from './table';
 
@@ -155,6 +156,8 @@ export function mount(
 		undefined === description.kit
 			? () => {}
 			: keepMenusNamed( app, description.kit.actions );
+	// WordPress 7.0's radio groups named as 7.1's are (D-870).
+	const ungroup = grouped( app );
 	const unsummarise = summarise(
 		kit,
 		app,
@@ -165,6 +168,7 @@ export function mount(
 
 	return () => {
 		unname();
+		ungroup();
 		drawing.unmount();
 		app.remove();
 		for ( const list of lists.values() ) {

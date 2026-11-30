@@ -145,6 +145,27 @@ describe( 'mounting a described form', () => {
 		).toBe( false );
 	} );
 
+	// D-870: WordPress 7.0's components draw DataForm's radio control as a fieldset with no role.
+	it( "names WordPress 7.0's radio groups radio groups as DataForm draws them, and stops once given back", async () => {
+		const radios =
+			'<fieldset class="components-radio-control"><legend>Assembly</legend><input type="radio" name="r" value="1"></fieldset>';
+		const unmount = mount( kit(), ( where ) => {
+			where.innerHTML = radios;
+			return { update: () => {}, unmount: () => {} };
+		} );
+		live.push( unmount );
+		const app = kit().querySelector< HTMLElement >( '.cbuild-form__app' )!;
+		expect( app.querySelector( 'fieldset' )?.getAttribute( 'role' ) ).toBe(
+			'radiogroup'
+		);
+		unmount();
+		app.innerHTML = radios;
+		await Promise.resolve();
+		expect( app.querySelector( 'fieldset' )?.hasAttribute( 'role' ) ).toBe(
+			false
+		);
+	} );
+
 	it( 'leaves the server form alone where the description cannot be read', () => {
 		kit().querySelector( 'script' )!.textContent = '{not json';
 		expect( () => mounted( kit() ) ).toThrow( 'cbuild-settings' );
