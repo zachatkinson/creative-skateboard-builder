@@ -470,6 +470,45 @@ final class FormTest extends TestCase {
 		self::assertSame( array( 'size', 'to' ), $list->distinct( array( 1 => 'size', 4 => 'to' ), 'Twice.' )->toArray()['distinct']['columns'] );
 	}
 
+	public function test_a_card_is_closed_helped_and_opened_on_a_copy(): void {
+		$card   = Card::of( 'rules', 'Rules', array( 'slots' ) );
+		$closed = $card->closed( 'rules_on' );
+		self::assertFalse( $closed->toArray()['open'] );
+		self::assertTrue( $card->toArray()['open'], 'the card it was called on stays open' );
+		self::assertSame( '', $card->summary, 'and is summed up by nothing' );
+		self::assertTrue( $closed->opened()->toArray()['open'] );
+		self::assertFalse( $closed->toArray()['open'], 'the closed card it was opened from stays closed' );
+		self::assertSame( 'Checked always.', $card->help( 'Checked always.' )->toArray()['description'] );
+		self::assertArrayNotHasKey( 'description', $card->toArray(), 'and says nothing under its heading' );
+	}
+
+	public function test_only_a_closed_card_holding_a_refused_field_opens_and_each_refusal_names_its_field(): void {
+		$form   = Form::of(
+			'f',
+			array( Field::of( 'a', 'a', 'A', 'integer' ), Field::of( 'b', 'b', 'B', 'text' ), Field::of( 'c', 'c', 'C', 'text' ) ),
+			array( Card::of( 'one', 'One', array( 'a', 'b' ) )->closed( 'a' ), Card::of( 'two', 'Two', array( 'c' ) )->closed( 'c' ) )
+		);
+		$failed = $form->failed( Errors::none()->with( 'b', 'Use letters only.' )->with( 'a', 'A whole number.' ) );
+		self::assertSame( array( true, false ), array_column( $failed->toArray()['cards'], 'open' ), 'the card with no refused field stays closed' );
+		self::assertSame( array( false, false ), array_column( $form->failed( Errors::none() )->toArray()['cards'], 'open' ), 'no refusal opens none' );
+		self::assertSame(
+			array(
+				array(
+					'id'      => 'a',
+					'label'   => 'A',
+					'message' => 'A whole number.',
+				),
+				array(
+					'id'      => 'b',
+					'label'   => 'B',
+					'message' => 'Use letters only.',
+				),
+			),
+			$failed->refusals(),
+			"each refused field, in the form's order"
+		);
+	}
+
 	/**
 	 * A range's words: both ends, the first alone, the second alone.
 	 *

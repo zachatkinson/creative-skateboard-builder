@@ -58,7 +58,7 @@ final class Form {
 			if ( isset( $ids[ $field->id ] ) ) {
 				throw new InvalidArgumentException( esc_html( sprintf( 'The form "%s" has two fields "%s".', $id, $field->id ) ) );
 			}
-			$ids[ $field->id ] = true;
+			$ids[ $field->id ] = $field;
 		}
 		foreach ( $fields as $field ) {
 			$condition = $field->condition();
