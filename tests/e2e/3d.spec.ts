@@ -832,11 +832,12 @@ test.describe( '3D view (milestone 14)', () => {
 			.getByRole( 'button', { name: 'Graphic close-up', exact: true } )
 			.click();
 		const close = await drawn();
+		// The nose is at the foot and on the left (F43, D-583): the close-up looks from the other side since then, so the
+		// picture is turned half round and the tail, cut on purpose, runs out at the top right (D-724).
 		expect(
-			close.above,
-			'the close-up: the nose clear of the top'
+			close.below,
+			'the close-up: the nose clear of the foot'
 		).toBeGreaterThan( 0 );
-		// The nose is on the left (F43, D-583).
 		expect(
 			close.before,
 			'the close-up: the nose clear of the side'

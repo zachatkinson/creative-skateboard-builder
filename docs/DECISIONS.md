@@ -670,6 +670,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-721 · A browser test that changes the builder kit's settings keeps and puts back the one key it sets](#d-721--a-browser-test-that-changes-the-builder-kits-settings-keeps-and-puts-back-the-one-key-it-sets--2026-11-29)
 - [D-722 · The admin kit's browser tests name DataViews' and DataForm's own words as the page says them](#d-722--the-admin-kits-browser-tests-name-dataviews-and-dataforms-own-words-as-the-page-says-them--2026-11-29)
 - [D-723 · Where the board opens in 3D, the stacked stage's room is chosen by two :has() tests, so WebKit gives it back when the view fails](#d-723--where-the-board-opens-in-3d-the-stacked-stages-room-is-chosen-by-two-has-tests-so-webkit-gives-it-back-when-the-view-fails--2026-11-29)
+- [D-724 · Two board tests measure the open 3D view as a shopper sees it on a phone](#d-724--two-board-tests-measure-the-open-3d-view-as-a-shopper-sees-it-on-a-phone--2026-11-29)
 - [D-730 · StrykerJS's floor is 98 %, once every killable mutant was killed](#d-730--strykerjss-floor-is-98--once-every-killable-mutant-was-killed--2026-11-29)
 
 ## The decisions
@@ -9257,6 +9258,19 @@ No assertion is loosened: each test names what a person on that site sees, in En
 **Not done:** `:root:has(.cbuild .cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden]))` (the bar's scroll padding, 1.3.0) has the same shape, with a changing compound before the last. No test has failed on it; it is noted for M16.
 
 **Tests.** Red: `board-view.spec.ts:186` on webkit-phone, alone on lane 3 at a9555f3, "expect(locator).toBeVisible() failed … locator('.cbuild__stage .cbuild-board').first() … Received: hidden", `board-view.spec.ts:216`. After, on lane 2: board-view.spec on webkit-phone 4 passed, 3 skipped (no WebGL 2 there, and the no-JavaScript cases).
+
+**Status:** Accepted.
+
+### D-724 · Two board tests measure the open 3D view as a shopper sees it on a phone · 2026-11-29
+
+**Context.** The firefox-phone run at a9555f3 failed two 3D tests, and each failed alone on lane 2.
+
+- `board-view.spec.ts:129`, new in M15 and never run on Firefox before: axe's target-size on Turn left, "partially obscured" by the bar fixed to the foot of the screen (`.cbuild-bar__total`). The test checks that nothing scrolls as the view opens, so the page is at its top, and on a phone the open view is taller than the screen: its last row lay under the bar. 3d.spec's open-view checks scroll that row into view first, where the page's scroll padding keeps it clear of the bar (D-288, D-380); this one did not. On Chromium's phone the row fell just clear of the bar.
+- `3d.spec.ts:748`, "the close-up: the nose clear of the top", `above` 0. F43 (42572e06, D-583) turned every place to keep the nose on the left, so the close-up looks from the other side and its picture is turned half round: the nose is at the foot on the left, and the tail, cut on purpose, runs out at the top right. F43 moved the side check from `after` to `before` and left the top one, which since then reads the tail's pixels. Measured: on chromium-phone the topmost drawn pixel was 2 device pixels (at a ratio of 2.625) from the top, on firefox-phone 0, while the nose was 168 and 65 pixels clear of the foot.
+
+**Decision.** board-view's test scrolls the view's last row into view before axe, as 3d.spec does, after its check that nothing scrolled. The close-up's check reads the nose's edge, the foot: `close.below > 0`, with `close.before > 0` for its side as before. Neither loosens a check: axe runs on the same region with the same rules, and the close-up still has to hold the whole nose, now measured where the nose is.
+
+**Tests.** Red, firefox-phone alone on lane 2: `board-view.spec.ts:129`, "the board opened in 3D: [ target-size … button[value=\"left\"] ]", `support/axe.ts:81` from `board-view.spec.ts:183`; `3d.spec.ts:748`, "the close-up: the nose clear of the top … Received: 0", `3d.spec.ts:838`. After: board-view.spec and `3d.spec.ts:748` on firefox-phone, chromium-phone and chromium-desktop, 5 passed and 3 skipped each.
 
 **Status:** Accepted.
 

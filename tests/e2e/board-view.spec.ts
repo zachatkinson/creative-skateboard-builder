@@ -180,6 +180,14 @@ test.describe( 'Board view (1.5.0)', () => {
 		expect( shifts.filter( ( shift ) => shift.at >= at ) ).toEqual( [] );
 		// Nothing scrolled as it opened.
 		expect( await page.evaluate( () => window.scrollY ) ).toBe( 0 );
+		// As 3d.spec's open view is checked: on a phone the open view is taller than the screen, so its controls are
+		// measured where a shopper sees them, the last row, the turn and zoom, brought clear of the bar fixed to the foot
+		// of the screen by the page's scroll padding (D-288, D-380), not under it at the top of the page (D-724).
+		await page
+			.locator( '.cbuild-3d__moves' )
+			.evaluate( ( shown ) =>
+				shown.scrollIntoView( { block: 'nearest' } )
+			);
 		await axe( page, 'the board opened in 3D', '.cbuild' );
 	} );
 
