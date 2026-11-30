@@ -251,19 +251,28 @@ final class Table {
 	 *
 	 * @param string $column The linked column's id.
 	 * @param string $label  The action's label, translated.
+	 * @param string $named  Each row's button's name for a screen reader, translated, with one `%s` for the row's
+	 *                       value in the column, such as "Fix %s", so a list of buttons is not one word over and
+	 *                       over; none for the label alone.
 	 *
-	 * @throws InvalidArgumentException A column that is not linked.
+	 * @throws InvalidArgumentException A column that is not linked, or a name with no `%s` or more than one.
 	 */
-	public function opens( string $column, string $label ): self {
+	public function opens( string $column, string $label, string $named = '' ): self {
 		$this->known( $column );
 		if ( ! isset( $this->columns[ $column ]['link'] ) ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" opens by its column "%s", which links nowhere.', $this->id, $column ) ) );
 		}
+		if ( '' !== $named && 1 !== substr_count( $named, '%s' ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" names its buttons with one %%s.', $this->id ) ) );
+		}
 		return $this->with(
 			'opens',
-			array(
-				'column' => $column,
-				'label'  => $label,
+			array_merge(
+				array(
+					'column' => $column,
+					'label'  => $label,
+				),
+				'' === $named ? array() : array( 'named' => $named )
 			)
 		);
 	}

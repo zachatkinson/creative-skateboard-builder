@@ -47,9 +47,13 @@ final class Sentences {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param CheckFinding $finding The finding.
+	 * @param CheckFinding $finding   The finding.
+	 * @param string       $slotLabel The label of the slot it names, where known (1.5.0); its key is said otherwise.
 	 */
-	public static function finding( CheckFinding $finding ): string {
+	public static function finding( CheckFinding $finding, string $slotLabel = '' ): string {
+		// A slot is named by its label where the caller knows it, as the kit's Slots card shows it, and by its key
+		// where not (the M15 walkthrough's #6).
+		$slot   = '' === $slotLabel ? $finding->slot : $slotLabel;
 		$key    = SpecKey::tryFrom( $finding->spec );
 		$spec   = null === $key ? $finding->spec : Labels::spec( $key );
 		$values = $finding->values;
@@ -79,14 +83,14 @@ final class Sentences {
 			case CatalogueCheck::KIT_UNREAD:
 				return __( 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.', 'creative-skateboard-builder' );
 			case CatalogueCheck::SLOT_EMPTY:
-				/* translators: %s: a slot's key, such as trucks. */
-				return sprintf( __( 'The slot "%s" has no parts.', 'creative-skateboard-builder' ), $finding->slot );
+				/* translators: %s: a slot's label, such as Trucks. */
+				return sprintf( __( 'The slot "%s" has no parts.', 'creative-skateboard-builder' ), $slot );
 			case CatalogueCheck::SLOT_NO_STOCK:
-				/* translators: %s: a slot's key, such as trucks. */
-				return sprintf( __( 'The slot "%s" has nothing in stock.', 'creative-skateboard-builder' ), $finding->slot );
+				/* translators: %s: a slot's label, such as Trucks. */
+				return sprintf( __( 'The slot "%s" has nothing in stock.', 'creative-skateboard-builder' ), $slot );
 			case CatalogueCheck::SPEC_MISSING:
-				/* translators: 1: a spec's name. 2: a slot's key. */
-				return sprintf( __( '%1$s is missing, so the part is not offered in the slot "%2$s".', 'creative-skateboard-builder' ), $spec, $finding->slot );
+				/* translators: 1: a spec's name. 2: a slot's label. */
+				return sprintf( __( '%1$s is missing, so the part is not offered in the slot "%2$s".', 'creative-skateboard-builder' ), $spec, $slot );
 			case CatalogueCheck::ASSUMED:
 				// One part's sizes together, the screen's one row for it (F52, D-633): two or more said as a list in the
 				// plugin's own words (D-460), one as before.
@@ -108,24 +112,24 @@ final class Sentences {
 				/* translators: %s: a spec's name. */
 				return sprintf( __( '%s is not filled in, so the builder assumes the usual one.', 'creative-skateboard-builder' ), $spec );
 			case CatalogueCheck::LAYER_MISSING:
-				/* translators: %s: a slot's key, such as trucks. */
-				return sprintf( __( 'It has no layer image, so the picture shows its labelled photo in the slot "%s". Add one on its Part specs, under Picture.', 'creative-skateboard-builder' ), $finding->slot );
+				/* translators: %s: a slot's label, such as Trucks. */
+				return sprintf( __( 'It has no layer image, so the picture shows its labelled photo in the slot "%s". Add one on its Part specs, under Picture.', 'creative-skateboard-builder' ), $slot );
 			case CatalogueCheck::LOOK_SHARED:
-				/* translators: 1: a list of variations' IDs, such as 11, 12. 2: a slot's key, such as deck. */
-				return sprintf( __( 'Its variations %1$s share a photo, so the builder shows them as one card in the slot "%2$s" and asks for the rest after the pick.', 'creative-skateboard-builder' ), self::ids( $finding->values['parts'] ?? '' ), $finding->slot );
+				/* translators: 1: a list of variations' IDs, such as 11, 12. 2: a slot's label, such as Deck. */
+				return sprintf( __( 'Its variations %1$s share a photo, so the builder shows them as one card in the slot "%2$s" and asks for the rest after the pick.', 'creative-skateboard-builder' ), self::ids( $finding->values['parts'] ?? '' ), $slot );
 			case CatalogueCheck::NOT_OFFERED:
 				return PartsKeptOut::PRODUCT === ( $values['from'] ?? '' )
 					? __( 'Not offered in the builder is ticked on its product\'s Part specs, so no kit offers it or the product\'s other variations.', 'creative-skateboard-builder' )
 					: __( 'Not offered in the builder is ticked on its Part specs, so no kit offers it.', 'creative-skateboard-builder' );
 			case CatalogueCheck::PRESET:
 				$problems = array(
-					/* translators: 1: a preset's name. 2: a slot's key. */
+					/* translators: 1: a preset's name. 2: a slot's label. */
 					'part_not_in_slot' => __( 'The preset "%1$s" names it for the slot "%2$s", and it is not one of that slot\'s parts now.', 'creative-skateboard-builder' ),
-					/* translators: 1: a preset's name. 2: a slot's key. */
+					/* translators: 1: a preset's name. 2: a slot's label. */
 					'part_sold_out'    => __( 'The preset "%1$s" names it for the slot "%2$s", and it is sold out.', 'creative-skateboard-builder' ),
 				);
-				/* translators: 1: a preset's name. 2: a slot's key. */
-				return sprintf( $problems[ $values['problem'] ?? '' ] ?? __( 'The preset "%1$s" names it for the slot "%2$s", and it no longer fits the preset\'s other parts.', 'creative-skateboard-builder' ), $values['preset'] ?? '', $finding->slot );
+				/* translators: 1: a preset's name. 2: a slot's label. */
+				return sprintf( $problems[ $values['problem'] ?? '' ] ?? __( 'The preset "%1$s" names it for the slot "%2$s", and it no longer fits the preset\'s other parts.', 'creative-skateboard-builder' ), $values['preset'] ?? '', $slot );
 		}
 		return $finding->code;
 	}

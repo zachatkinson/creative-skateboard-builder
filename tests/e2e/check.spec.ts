@@ -36,6 +36,13 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		forget( deck );
 	} );
 
+	// The last run is kept until the next (D-790): each test starts from a check never run.
+	test.beforeEach( () => {
+		wp(
+			`eval "delete_option( 'cbuild_check_run' ); delete_option( 'cbuild_check_fresh' );"`
+		);
+	} );
+
 	test( 'the check lists a part that names a missing chart, with a link to its fields', async ( {
 		page,
 		javaScriptEnabled,
@@ -67,7 +74,8 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		await expect( row ).toHaveCount( 1 );
 		await expect( row.getByRole( 'link' ) ).toHaveAttribute(
 			'href',
-			new RegExp( `post=${ deck }&action=edit#cbuild_part_specs$` )
+			// The chart's own field, where the finding is fixed (D-791).
+			new RegExp( `post=${ deck }&action=edit#cbuild-spec-chart$` )
 		);
 		await expect(
 			page.getByRole( 'region', { name: 'What it found' } )
@@ -93,7 +101,7 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		// Fixed, the part is no longer listed.
 		forget( deck );
 		await page.goto( TAB );
-		await run( page, 'Run the check' );
+		await run( page, 'Run the check again' );
 		await expect(
 			page.getByRole( 'row' ).filter( { hasText: FOUND } )
 		).toHaveCount( 0 );

@@ -22,7 +22,9 @@
  * @var string                                                               $nonce The form's nonce action.
  * @var string                                                               $back  The tab's own address.
  * @var bool                                                                 $asked Whether a reindex was asked for in this request.
- * @var string                                                               $when  When the check ran in this request, as a sentence, or ''.
+ * @var string                                                               $when  When the findings shown were made, as a sentence, or ''.
+ * @var bool                                                                 $stale Whether they are the last run's and the catalogue changed since (D-790).
+ * @var int                                                                  $others How many of the table's rows its Kind filter leaves out as it opens.
  * @var int|null                                                             $offered How many parts this request offered again, or null.
  * @var string                                                               $elsewhere The other host the 3D view's images are on, or ''.
  * @var string                                                               $offer The id of the button that offers the parts picked again.
@@ -51,6 +53,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<p><?php echo esc_html( $when ); ?></p>
 		<?php endif; ?>
 	</form>
+	<?php if ( $stale ) : ?>
+		<div class="notice notice-info inline"><p><?php esc_html_e( 'The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now.', 'creative-skateboard-builder' ); ?></p></div>
+	<?php endif; ?>
 
 	<?php if ( '' !== $elsewhere ) : ?>
 		<div class="notice notice-info inline">
@@ -85,6 +90,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php
 				/* translators: %s: a number of findings. */
 				echo esc_html( sprintf( _n( 'The check found %s thing to fix.', 'The check found %s things to fix.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) ) );
+				if ( $others > 0 ) {
+					echo ' ';
+					/* translators: %s: a number of findings. */
+					echo esc_html( sprintf( _n( 'It also found %s note that keeps no part out, such as a part with no layer image.', 'It also found %s notes that keep no part out, such as parts with no layer image.', $others, 'creative-skateboard-builder' ), number_format_i18n( $others ) ) );
+				}
 				?>
 			</p>
 		</div>

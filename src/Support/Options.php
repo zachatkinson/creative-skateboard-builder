@@ -476,6 +476,20 @@ final class Options {
 	public const IMPORT_ROWS = 'cbuild_import_rows';
 
 	/**
+	 * The Catalogue check's last run: when it ran and its findings, kept until the next run (D-790). Not autoloaded.
+	 *
+	 * @since 1.5.0
+	 */
+	public const CHECK_RUN = 'cbuild_check_run';
+
+	/**
+	 * `1` while nothing in the catalogue changed since the Catalogue check's last run, `0` after (D-790). Autoloaded.
+	 *
+	 * @since 1.5.0
+	 */
+	public const CHECK_FRESH = 'cbuild_check_fresh';
+
+	/**
 	 * Every fixed-name option, per site.
 	 *
 	 * @since 0.1.0
@@ -483,7 +497,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function names(): array {
-		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS );
+		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH );
 	}
 
 	/**

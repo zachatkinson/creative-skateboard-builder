@@ -680,6 +680,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-772 · A product screen lists what it did not save once, each section's link leads to its first field, and WordPress's message says the update was partial](#d-772--a-product-screen-lists-what-it-did-not-save-once-each-sections-link-leads-to-its-first-field-and-wordpresss-message-says-the-update-was-partial--2026-11-30)
 - [D-773 · Settings' shut cards say what they hold, and the page with no script names and orders its sections as the cards](#d-773--settings-shut-cards-say-what-they-hold-and-the-page-with-no-script-names-and-orders-its-sections-as-the-cards--2026-11-30)
 - [D-774 · The Build tab's add row, View in 3D's focus, the question's limit and a percentage's sign](#d-774--the-build-tabs-add-row-view-in-3ds-focus-the-questions-limit-and-a-percentages-sign--2026-11-30)
+- [D-790 · The Catalogue check keeps its last run until the next, and says when the catalogue changed since](#d-790--the-catalogue-check-keeps-its-last-run-until-the-next-and-says-when-the-catalogue-changed-since--2026-11-30)
+- [D-791 · Each Catalogue check finding's Fix goes where it is put right, and a slot is named by its label](#d-791--each-catalogue-check-findings-fix-goes-where-it-is-put-right-and-a-slot-is-named-by-its-label--2026-11-30)
 
 ## The decisions
 
@@ -9413,5 +9415,42 @@ D-670 killed every StrykerJS mutant a test can kill (#176): the whole `npm run m
 - **14.** SETTINGS.md says the fields show the moment **Board view** is set to the 3D view or both, and gives "The 2D picture" as the Layout card's summary.
 
 **Tests.** `BuildTabTest::test_a_new_kit_starts_from_the_seven_parts_of_a_complete_and_the_seeded_rules` (the row's legend and no Move up), `test_a_slots_question_is_typed_in_its_row_and_kept_in_the_settings` (the note), the browser's "keeps focus on View in 3D after a press that gave it none, opened and closed" (3d.spec.ts) and the store's "keeps focus on View in 3D, opened and closed" (three-store.test.ts), and gate 8. **Red runs**, before the fixes: the new-kit test, "Failed asserting that '…' matches PCRE pattern", the row's legend "Add a slot"; the question test, "Failed asserting that '…' contains" the note's "80 characters at most"; the browser's, "expect(locator).toBeFocused() failed, Received: inactive" (3d.spec.ts:618); gate 8, "Large, 60 % of the width", "Balanced, 50 % of the width", "Gate 8: a space between a number and its per cent sign in the POT."
+
+**Status:** Accepted.
+
+### D-790 · The Catalogue check keeps its last run until the next, and says when the catalogue changed since · 2026-11-30
+
+**Context.** The M15 walkthrough's #4: the check drew what it found only in the request that ran it, so after Fix and then Back, or on any later visit, the page showed only "Run the check" (`12d-back.png`, `12a-check-revisit.png`). The plan's design for the screen (docs/research/admin-ux-2026.md, "5. The Catalogue check") has "Last run" beside the button, which means a run that is still there.
+
+**Decision.** Each run is kept until the next, in an option, never a table: `cbuild_check_run`, not autoloaded, holds when it ran (UTC seconds) and each finding as its code, its part's, kit's and slot's IDs or keys, its spec key and its values, never words, so it is said in the reader's language when shown and a part renamed since shows its new name. A visit with no run shows the kept run with "Last run on…" and "Run the check again". The offer of parts kept out and the reindex both leave it there; the offer runs the check, so its run replaces it.
+
+- **Out of date, not refreshed.** `cbuild_check_fresh` is `1` after a run and `0` once anything a finding reads may have moved: every hook `Hooks\CardHooks` already listens to (a product or a variation saved, made, deleted or moved in status, its stock or its sale, its terms, a term edited, the index written for a part, `cbuild_parts_changed`). A kit is a product, and a chart or the settings saved reindex the parts, so those count too. While it is `0` the page says, over the findings: "The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now." Running the check on a visit was the other way; it reads every part, which on a large catalogue is seconds the shop did not ask for, and the check says it "changes nothing" and runs when asked (spec: Admin, Catalogue check).
+- **Cheap on every change.** The mark is autoloaded, so a stock change on an order reads it with the other options and writes it only the first time after a run; `OptionCheckRuns::changed()` reads `wp_load_alloptions()`, so a site that never ran the check makes no query for it.
+- **Public.** Both options are in HOOKS.md and the API snapshot, read-only for others, and in PRIVACY.md: product and kit IDs and spec values, nothing about a person. Uninstall deletes both (`Options::names()`).
+
+**Tests.** `CheckScreenTest::test_the_last_runs_findings_stay_until_the_next_run_and_say_when_the_catalogue_changed`. **Red run** (a deliberate break that kept nothing): it failed at `tests/Integration/CheckScreenTest.php:690`, "Failed asserting that false is of type \"array\"".
+
+**Status:** Accepted.
+
+### D-791 · Each Catalogue check finding's Fix goes where it is put right, and a slot is named by its label · 2026-11-30
+
+**Context.** The M15 walkthrough's #5 and #6. Fix on a part a preset names sold out went to Part specs, with the first field (Wheel diameter) focused, where nothing fixes stock or a preset (`12d-fix-target.png`). Every finding about a part went to the top of Part specs. A slot was named by its key, "The slot \"grip\" has no parts." (« grip » in French), beside a Slot column that says "Grip tape", and the rows about a slot had no Fix (`12c-check-top.png`, `22-check-fr.png`).
+
+**Decision.** Each kind is linked to where it is fixed (`CheckScreen::fixedAt()`), checked one by one:
+
+| Finding | Fix goes to |
+| --- | --- |
+| Sources disagree, a value that cannot be read, a spec missing or assumed | That spec's field on Part specs (`#cbuild-spec-<key>`); a missing chart or size, the chart's field |
+| No layer image; kept out on purpose | The Layer image field; the Not offered box (as before) |
+| A preset names a part sold out | The part's stock: the Inventory tab, at the quantity where stock is managed and the status where not (`#cbuild_stock`, new in `part-specs.ts`) |
+| A preset names a part no longer in its slot, or that no longer fits | The kit's Presets card (`#cbuild-kit-presets`) |
+| A slot with no parts, or none in stock | The kit's Slots card (`#cbuild-kit-slots`), with "The kit's slots" in the Part column |
+| Variations that share a card | The first of them on the Variations tab, where its photo is set |
+| A kit that cannot be read | Its Build tab (as before) |
+| Reading every part again stopped; the import stopped; jobs failed | This page's "Read every part again"; the Import tab; the failed jobs (as before) |
+
+A variation's finding still goes to its row. A field the part does not have, such as a spec of a chart it no longer names, opens Part specs rather than nothing (`part-specs.ts`). A slot is named by the kit's label for it in every sentence the screen shows (`Sentences::finding()` takes it); the command line and the ability, which have no kit's labels to hand, keep the key. A preset sold out could also be fixed by changing the preset; the sentence names the preset, and the part's stock is what the finding says is wrong.
+
+**Tests.** `CheckScreenTest::test_each_findings_fix_goes_where_it_is_fixed`, and in `part-specs.test.ts` "the part's stock" and "that the screen does not have opens the panel". **Red runs** (deliberate breaks): `tests/Integration/CheckScreenTest.php:771`, "Failed asserting that null is identical to Array"; `part-specs.test.ts:200` "expected [] to deeply equal [ '#cbuild_part_specs' ]" and `:234` "expected [] to deeply equal [ '#inventory_product_data' ]".
 
 **Status:** Accepted.

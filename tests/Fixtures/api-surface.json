@@ -40,6 +40,8 @@
         "CBUILD_VERSION"
     ],
     "options": [
+        "cbuild_check_fresh",
+        "cbuild_check_run",
         "cbuild_db_version",
         "cbuild_endpoints",
         "cbuild_import_rows",

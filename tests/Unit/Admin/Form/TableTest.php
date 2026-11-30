@@ -127,6 +127,15 @@ final class TableTest extends TestCase {
 			$table->toArray()
 		);
 		self::assertSame( 0, $table->beyond() );
+		// Each button named for a screen reader by its row, where the screen gives the words (the M15 walkthrough's #19).
+		self::assertSame(
+			array(
+				'column' => 'part',
+				'label'  => 'Fix',
+				'named'  => 'Fix %s',
+			),
+			$table->opens( 'part', 'Fix', 'Fix %s' )->toArray()['opens']
+		);
 		self::assertSame( 20, Table::of( 'cbuild-x', 'X', array( 'a' => 'A' ) )->toArray()['perPage'], 'twenty a page, unless the screen says' );
 	}
 
@@ -295,6 +304,8 @@ final class TableTest extends TestCase {
 			'an action opening a column it has not' => array( static fn() => $one()->opens( 'b', 'Fix' ), 'no column "b"' ),
 			'rows picked by a column it has not' => array( static fn() => $one()->picked( 'ids[]', 'go', 'b', array( 'x' ), self::words( 'Picked: %s' ) ), 'no column "b"' ),
 			'an action opening an unlinked column' => array( static fn() => $one()->opens( 'a', 'Fix' ), 'links nowhere' ),
+			'buttons named with no %s'         => array( static fn() => $one()->linked( 'a', 'href' )->opens( 'a', 'Fix', 'Fix it' ), 'one %s' ),
+			'buttons named with two %s'        => array( static fn() => $one()->linked( 'a', 'href' )->opens( 'a', 'Fix', 'Fix %s %s' ), 'one %s' ),
 			'rows picked with no button'       => array( static fn() => $one()->picked( 'ids[]', '', 'a', array( 'x' ), self::words( 'Picked: %s' ) ), 'button' ),
 			'rows picked with no values'       => array( static fn() => $one()->picked( 'ids[]', 'go', 'a', array(), self::words( 'Picked: %s' ) ), 'values' ),
 			'rows picked counted with no %s'   => array( static fn() => $one()->picked( 'ids[]', 'go', 'a', array( 'x' ), self::words( 'Picked' ) ), '%s' ),

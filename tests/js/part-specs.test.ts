@@ -190,13 +190,91 @@ describe( 'a field of the panel', () => {
 		);
 	} );
 
-	it( 'that the screen does not have opens nothing', () => {
+	// The M15 walkthrough's #5 (D-791): the Catalogue check links a spec the part's kind may not have; the link still
+	// lands on the part's specs.
+	it( 'that the screen does not have opens the panel', () => {
 		screen();
 		const seen = clicks();
-		const { $ } = jQuery();
+		const { $, heard } = jQuery();
 		open( document, '#cbuild-spec-wheelbase', $ );
-		expect( seen ).toEqual( [] );
-		expect( scrolled ).toEqual( [] );
+		expect( seen ).toEqual( [ '#cbuild_part_specs' ] );
+		expect( scrolled ).toEqual( [
+			[
+				document.getElementById( 'cbuild_part_specs' ),
+				{ block: 'start' },
+			],
+		] );
+		expect( focus()?.id ).toBe( 'panel-first' );
+		expect( heard ).toEqual( [] );
+	} );
+} );
+
+// The M15 walkthrough's #5 (D-791): a part a preset names sold out is put right on its stock.
+describe( "the part's stock", () => {
+	function inventory( fields: string ) {
+		screen();
+		document
+			.querySelector( 'ul.wc-tabs' )
+			?.insertAdjacentHTML(
+				'beforeend',
+				'<li><a href="#inventory_product_data">Inventory</a></li>'
+			);
+		document
+			.getElementById( 'woocommerce-product-data' )
+			?.insertAdjacentHTML(
+				'beforeend',
+				`<div id="inventory_product_data"><input id="_sku">${ fields }</div>`
+			);
+	}
+
+	it( 'opens the Inventory tab and moves to the quantity where the stock is managed', () => {
+		inventory(
+			'<input type="checkbox" id="_manage_stock"><div class="stock_fields"><input id="_stock"></div><p><input type="radio" name="_stock_status" id="_stock_status_instock"></p>'
+		);
+		const seen = clicks();
+		const { $, heard } = jQuery();
+		open( document, '#cbuild_stock', $ );
+		expect( seen ).toEqual( [ '#inventory_product_data' ] );
+		expect( focus()?.id ).toBe( '_stock' );
+		expect( scrolled ).toEqual( [
+			[ document.getElementById( '_stock' ), { block: 'center' } ],
+		] );
+		expect( heard ).toEqual( [] );
+	} );
+
+	it( 'moves to the status where the quantity is hidden, by its wrapper or itself', () => {
+		inventory(
+			'<input type="checkbox" id="_manage_stock"><div class="stock_fields" style="display: none"><input id="_stock"></div><p><input type="radio" name="_stock_status" id="_stock_status_instock"></p>'
+		);
+		const { $ } = jQuery();
+		open( document, '#cbuild_stock', $ );
+		expect( focus()?.id ).toBe( '_stock_status_instock' );
+		inventory(
+			'<input type="checkbox" id="_manage_stock"><input id="_stock" hidden><select name="_stock_status" id="_stock_status"></select>'
+		);
+		open( document, '#cbuild_stock', $ );
+		expect( focus()?.id ).toBe( '_stock_status' );
+	} );
+
+	it( 'moves to whether it is managed where neither shows, and to the tab where nothing does', () => {
+		inventory(
+			'<input type="checkbox" id="_manage_stock"><p style="display: none"><input name="_stock_status" id="_stock_status"></p>'
+		);
+		const { $ } = jQuery();
+		open( document, '#cbuild_stock', $ );
+		expect( focus()?.id ).toBe( '_manage_stock' );
+		inventory( '' );
+		const panel = document.getElementById(
+			'inventory_product_data'
+		) as HTMLElement;
+		panel.tabIndex = -1;
+		open( document, '#cbuild_stock', $ );
+		expect( focus() ).toBe( panel );
+	} );
+
+	it( 'is not a field of the panel, a variation or the panel', () => {
+		expect( field( '#cbuild_stock' ) ).toBeNull();
+		expect( named( '#cbuild_stock' ) ).toBeNull();
 	} );
 } );
 

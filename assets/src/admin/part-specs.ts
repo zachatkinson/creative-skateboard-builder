@@ -8,6 +8,9 @@
  *   notice for a value that was not saved does.
  * - `#cbuild_variation_<id>` opens the Variations tab, then the variation once WooCommerce has loaded it, and
  *   scrolls to its fields. A variation on a later page is left to WooCommerce's own paging.
+ * - `#cbuild_stock` opens the Inventory tab and moves to the part's stock: its quantity where it is managed, its
+ *   status where not, as the Catalogue check's link for a part a preset names sold out does (D-791). A field of the
+ *   panel the part does not have, such as a spec its kind lacks, opens the panel.
  *
  * WooCommerce's tabs and rows open on a click (assets/js/admin/meta-boxes.js:149), which a native click reaches.
  * Two things are jQuery's alone: the Variations tab announces its rows with a jQuery event
@@ -49,6 +52,10 @@ export { settle };
 
 const PANEL = 'cbuild_part_specs';
 const VARIATIONS = 'variable_product_options';
+const STOCK = 'cbuild_stock';
+const INVENTORY = 'inventory_product_data';
+/** The part's stock, in the order it is set: its quantity where managed, its status, whether it is managed. */
+const STOCKS = [ '#_stock', '[name="_stock_status"]', '#_manage_stock' ];
 // A group of fields opens from its summary, so that comes first where the fields are grouped.
 const CONTROLS = 'summary, input:not([type="hidden"]), select, textarea';
 
@@ -206,6 +213,25 @@ export function field( hash: string ): string | null {
 }
 
 /**
+ * Whether WooCommerce shows a control: it hides what a product's type or settings leave out with jQuery's `hide()`,
+ * which writes `display: none` on the field's wrapper.
+ *
+ * @param control The control.
+ */
+function shown( control: HTMLElement ): boolean {
+	for (
+		let at: HTMLElement | null = control;
+		null !== at;
+		at = at.parentElement
+	) {
+		if ( at.hidden || 'none' === at.style.display ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
  * Opens a field of the server's form and moves to it: its group opened, and its fields enabled before focus moves to
  * one, since a closed group's are disabled (issue #23).
  *
@@ -280,6 +306,23 @@ export function open(
 	if ( own ) {
 		tab( PANEL );
 		reachServer( doc, own );
+		return;
+	}
+	if ( hash === `#${ STOCK }` ) {
+		tab( INVENTORY );
+		reachServer(
+			doc,
+			STOCKS.map( ( one ) =>
+				doc.querySelector< HTMLElement >( `#${ INVENTORY } ${ one }` )
+			).find( ( one ) => null !== one && shown( one ) ) ??
+				( doc.getElementById( INVENTORY ) as HTMLElement )
+		);
+		return;
+	}
+	if ( field( hash ) ) {
+		// A field the part does not have: the panel, so the link still lands on the part's specs.
+		tab( PANEL );
+		show( doc.getElementById( PANEL ) );
 		return;
 	}
 	const part = named( hash );

@@ -41,6 +41,7 @@ final class Container {
 			Port\ShopSettings::class    => Adapter\OptionShopSettings::class,
 			Port\PartCatalogue::class   => Adapter\WooPartCatalogue::class,
 			Port\ReindexStore::class    => Adapter\OptionReindexStore::class,
+			Port\CheckRuns::class       => Adapter\OptionCheckRuns::class,
 			Port\SpecTables::class      => Adapter\PostSpecTables::class,
 			Port\PartSpecs::class       => Adapter\WooPartSpecs::class,
 			Port\ImportStore::class     => Adapter\OptionImportStore::class,
@@ -411,6 +412,9 @@ final class Container {
 					},
 					static function () use ( $c ): Port\Kits {
 						return $c->get( Port\Kits::class );
+					},
+					static function () use ( $c ): Port\CheckRuns {
+						return $c->get( Port\CheckRuns::class );
 					}
 				);
 			},

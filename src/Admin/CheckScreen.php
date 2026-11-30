@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Admin;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
+use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
@@ -90,11 +92,18 @@ final class CheckScreen {
 	private ?int $offered = null;
 
 	/**
-	 * When the check ran in this request, or null.
+	 * When the check ran in this request, or its last run, or null.
 	 *
 	 * @var \DateTimeImmutable|null
 	 */
 	private ?\DateTimeImmutable $ran = null;
+
+	/**
+	 * Whether the findings shown are the last run's and the catalogue changed since (D-790).
+	 *
+	 * @var bool
+	 */
+	private bool $stale = false;
 
 	/**
 	 * Constructor.
@@ -106,8 +115,9 @@ final class CheckScreen {
 	 * @param Reindex        $reindex Asks for every part to be read again.
 	 * @param PartsKeptOut   $kept    Offers parts kept out in the builder again (1.5.0, D-633).
 	 * @param Clock          $clock   When the check ran (1.5.0, D-633).
+	 * @param CheckRuns      $runs    The last run, kept until the next (1.5.0, D-790).
 	 */
-	public function __construct( private CatalogueCheck $check, private Kits $kits, private Reindex $reindex, private PartsKeptOut $kept, private Clock $clock ) {}
+	public function __construct( private CatalogueCheck $check, private Kits $kits, private Reindex $reindex, private PartsKeptOut $kept, private Clock $clock, private CheckRuns $runs ) {}
 
 	/**
 	 * The tab's address.
@@ -171,6 +181,65 @@ final class CheckScreen {
 	private function run(): void {
 		$this->found = $this->check->run();
 		$this->ran   = $this->clock->now();
+		$this->runs->keep( $this->ran->getTimestamp(), array_map( self::stored( ... ), $this->found ) );
+	}
+
+	/**
+	 * The last run, where the check did not run in this request: its findings and when, and whether the catalogue
+	 * changed since (the M15 walkthrough's #4, D-790).
+	 */
+	private function recall(): void {
+		$last = null === $this->found ? $this->runs->last() : null;
+		if ( null === $last ) {
+			return;
+		}
+		$this->found = array_values( array_filter( array_map( self::recalled( ... ), $last['findings'] ) ) );
+		// The moment kept, read back from its seconds: a moment the Clock gave, not a reading of the time (gate 3).
+		$at          = \DateTimeImmutable::createFromFormat( 'U', (string) $last['ran'] );
+		$this->ran   = false === $at ? null : $at;
+		$this->stale = ! $last['fresh'];
+	}
+
+	/**
+	 * A finding as it is kept: its code and IDs, never words, so it is said in the reader's language when shown.
+	 *
+	 * @param CheckFinding $finding The finding.
+	 * @return array<string, mixed>
+	 */
+	private static function stored( CheckFinding $finding ): array {
+		return array(
+			'code'   => $finding->code,
+			'part'   => $finding->part,
+			'kit'    => $finding->kit,
+			'slot'   => $finding->slot,
+			'spec'   => $finding->spec,
+			'values' => $finding->values,
+		);
+	}
+
+	/**
+	 * A kept finding, or null where it can't be read.
+	 *
+	 * @param array<mixed> $kept The finding as kept.
+	 */
+	private static function recalled( array $kept ): ?CheckFinding {
+		$values = array();
+		foreach ( is_array( $kept['values'] ?? null ) ? $kept['values'] : array() as $name => $value ) {
+			if ( is_string( $name ) && is_string( $value ) ) {
+				$values[ $name ] = $value;
+			}
+		}
+		if ( ! is_string( $kept['code'] ?? null ) || '' === $kept['code'] ) {
+			return null;
+		}
+		return new CheckFinding(
+			$kept['code'],
+			is_int( $kept['part'] ?? null ) ? $kept['part'] : 0,
+			is_int( $kept['kit'] ?? null ) ? $kept['kit'] : 0,
+			is_string( $kept['slot'] ?? null ) ? $kept['slot'] : '',
+			is_string( $kept['spec'] ?? null ) ? $kept['spec'] : '',
+			$values
+		);
 	}
 
 	/**
@@ -223,6 +292,7 @@ final class CheckScreen {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
+		$this->recall();
 		$ran   = null !== $this->found;
 		$found = $this->found ?? array();
 		$kits  = $this->kits->all();
@@ -266,6 +336,9 @@ final class CheckScreen {
 			$said[0],
 			$said[1]
 		);
+		$stale = $this->stale;
+		// The table's rows its Kind filter leaves out as it opens: every finding but the things to fix (the walkthrough's #19).
+		$others    = count( $layers ) + count( $scenes ) + count( $looks ) + count( $out );
 		$offered   = $this->offered;
 		$elsewhere = self::elsewhere( $kits );
 		$offer     = self::OFFER;
@@ -348,8 +421,7 @@ final class CheckScreen {
 			$row  = $listed[ $at ];
 			$slot = '';
 			if ( '' !== $finding->slot ) {
-				$label          = isset( $kits[ $finding->kit ] ) ? $kits[ $finding->kit ]['kit']->slots->get( $finding->slot )?->label : null;
-				$slot           = null === $label || '' === $label ? $finding->slot : $label;
+				$slot           = self::slotLabel( $finding, $kits );
 				$slots[ $slot ] = $slot;
 			}
 			if ( '' !== $row['kit'] ) {
@@ -381,7 +453,12 @@ final class CheckScreen {
 			)
 		)
 			->linked( 'part', 'link' )
-			->opens( 'part', __( 'Fix', 'creative-skateboard-builder' ) )
+			->opens(
+				'part',
+				__( 'Fix', 'creative-skateboard-builder' ),
+				/* translators: %s: what a finding is about, such as a part's name. Read by a screen reader as a button's name. */
+				__( 'Fix %s', 'creative-skateboard-builder' )
+			)
 			->searched( array( 'part' ), __( 'Search by name or SKU', 'creative-skateboard-builder' ) )
 			->filtered( 'kind', self::kinds(), array( self::KIND_OUT, self::KIND_DISAGREE ) )
 			->filtered( 'kit', $named )
@@ -446,6 +523,50 @@ final class CheckScreen {
 	}
 
 	/**
+	 * Where a finding about a part is put right: the field of its Part specs that fixes it, its stock, or the variation
+	 * that holds them (the M15 walkthrough's #5, D-791). A variation is reached by its row; one kept out by its
+	 * product's box, on the product's.
+	 *
+	 * @param CheckFinding $finding The finding.
+	 * @param \WC_Product  $product The part.
+	 */
+	private static function fixedAt( CheckFinding $finding, \WC_Product $product ): string {
+		$owner = 0 === $product->get_parent_id() ? $product->get_id() : $product->get_parent_id();
+		$edit  = (string) get_edit_post_link( $owner, 'raw' );
+		if ( CatalogueCheck::LOOK_SHARED === $finding->code ) {
+			// The variations' own photos tell them apart: the first of them, on the Variations tab.
+			$first = (int) strtok( $finding->values['parts'] ?? '', ', ' );
+			return $edit . ( $first > 0 ? '#cbuild_variation_' . $first : '#cbuild_part_specs' );
+		}
+		if ( $owner !== $product->get_id() && PartsKeptOut::PRODUCT !== ( $finding->values['from'] ?? '' ) ) {
+			return $edit . '#cbuild_variation_' . $product->get_id();
+		}
+		$reason = $finding->values['reason'] ?? '';
+		return $edit . match ( true ) {
+			CatalogueCheck::PRESET === $finding->code => '#cbuild_stock',
+			CatalogueCheck::LAYER_MISSING === $finding->code => '#cbuild-spec-layer',
+			CatalogueCheck::NOT_OFFERED === $finding->code => '#cbuild-spec-not-offered',
+			in_array( $reason, array( StoredSpecs::TABLE_MISSING, StoredSpecs::SIZE_MISSING ), true ) => '#cbuild-spec-chart',
+			'' !== $finding->spec => '#cbuild-spec-' . str_replace( '_', '-', $finding->spec ),
+			default => '#cbuild_part_specs',
+		};
+	}
+
+	/**
+	 * The label of the slot a finding names, as the kit's Slots card shows it, or its key where the kit has none.
+	 *
+	 * @param CheckFinding                              $finding The finding.
+	 * @param array<int, array{name: string, kit: Kit}> $kits    The kits that read, by ID.
+	 */
+	private static function slotLabel( CheckFinding $finding, array $kits ): string {
+		if ( '' === $finding->slot ) {
+			return '';
+		}
+		$label = isset( $kits[ $finding->kit ] ) ? $kits[ $finding->kit ]['kit']->slots->get( $finding->slot )?->label : null;
+		return null === $label || '' === $label ? $finding->slot : $label;
+	}
+
+	/**
 	 * Findings as the table's rows.
 	 *
 	 * @param list<CheckFinding>                        $found The findings.
@@ -472,36 +593,42 @@ final class CheckScreen {
 			$product = 0 === $finding->part ? null : wc_get_product( $finding->part );
 			$about   = '';
 			$link    = '';
+			$build   = 0 === $finding->kit ? '' : (string) get_edit_post_link( $finding->kit, 'raw' );
 			if ( $product instanceof \WC_Product ) {
-				$owner = 0 === $product->get_parent_id() ? $product->get_id() : $product->get_parent_id();
 				$about = '' === $product->get_sku() ? $product->get_name() : $product->get_name() . ' (' . $product->get_sku() . ')';
-				// The product's screen opens the tab, or the variation, the address names (PartSpecsPanel).
-				$field = array(
-					CatalogueCheck::LAYER_MISSING => '#cbuild-spec-layer',
-					CatalogueCheck::NOT_OFFERED   => '#cbuild-spec-not-offered',
-				)[ $finding->code ] ?? '#cbuild_part_specs';
-				// A variation kept out by its product's box is put right on the product's.
-				$there = $owner === $product->get_id() || PartsKeptOut::PRODUCT === ( $finding->values['from'] ?? '' );
-				$link  = (string) get_edit_post_link( $owner, 'raw' ) . ( $there ? $field : '#cbuild_variation_' . $product->get_id() );
+				$link  = self::fixedAt( $finding, $product );
 			} elseif ( 0 !== $finding->part ) {
 				/* translators: %s: a product's ID. */
 				$about = sprintf( __( 'Product %s', 'creative-skateboard-builder' ), (string) $finding->part );
 			} elseif ( 0 === $finding->kit ) {
 				$about = __( 'Background work', 'creative-skateboard-builder' );
-				$link  = admin_url( 'admin.php?page=wc-status&tab=action-scheduler&status=failed' );
+				$link  = array(
+					// Started again from this page, by its own button.
+					CatalogueCheck::REINDEX_FAILED => self::url() . '#cbuild-reindex',
+					CatalogueCheck::IMPORT_FAILED  => ImportScreen::url(),
+				)[ $finding->code ] ?? admin_url( 'admin.php?page=wc-status&tab=action-scheduler&status=failed' );
+			} else {
+				// A slot with no parts, or none in stock: what fills it is chosen on the kit's Slots card (the walkthrough's #6).
+				$about = __( 'The kit\'s slots', 'creative-skateboard-builder' );
+				$link  = $build . '#cbuild-kit-slots';
+			}
+			// A preset that names a part no longer in its slot, or that no longer fits, is put right on the kit's
+			// Presets card; one that names a part sold out, on the part's stock (#5).
+			if ( CatalogueCheck::PRESET === $finding->code && 'part_sold_out' !== ( $finding->values['problem'] ?? '' ) && '' !== $build ) {
+				$link = $build . '#cbuild-kit-presets';
 			}
 			$kit = 0 === $finding->kit ? '' : ( $kits[ $finding->kit ]['name'] ?? '' );
 			if ( 0 !== $finding->kit && '' === $kit ) {
 				// A kit that does not read has no name among those that do: its product's, and a link to its Build tab.
 				$kit   = get_the_title( $finding->kit );
 				$about = __( 'The kit\'s Build tab', 'creative-skateboard-builder' );
-				$link  = (string) get_edit_post_link( $finding->kit, 'raw' ) . '#cbuild_build';
+				$link  = $build . '#cbuild_build';
 			}
 			$rows[] = array(
 				'kit'   => $kit,
 				'about' => $about,
 				'link'  => $link,
-				'says'  => Sentences::finding( $finding ),
+				'says'  => Sentences::finding( $finding, self::slotLabel( $finding, $kits ) ),
 				'part'  => $finding->part,
 			);
 		}
