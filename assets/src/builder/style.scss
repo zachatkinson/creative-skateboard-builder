@@ -3401,13 +3401,15 @@
 		padding-block-end: 0;
 	}
 
-	/* Stacked, the stage takes the 3D view's room from the first paint, as the open view does. */
+	/* Stacked, the stage takes the 3D view's room from the first paint, as the open view does. Two :has() tests, each
+	   ending on what changes: WebKit does not look again at a :has() whose changed part is not its last, so with the
+	   flat class inside one test the stage kept the view's room once the view failed, and the board, sized from its
+	   row, was drawn at no size on a phone (webkit-phone at a9555f3, D-723). The stage holds one picture. */
 	@container cbuild (max-width: 63.99rem) {
 		.cbuild
 			.cbuild__stage:has(
 				.cbuild-picture--first:not(.cbuild-picture--flat)
-					.cbuild-3d:not([hidden])
-			) {
+			):has(.cbuild-3d:not([hidden])) {
 			position: relative;
 			inset-block-start: auto;
 			block-size: auto;

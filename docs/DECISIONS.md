@@ -669,6 +669,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-720 · The board view's help is 140 characters in French, and the integration suite draws the Build tab in French](#d-720--the-board-views-help-is-140-characters-in-french-and-the-integration-suite-draws-the-build-tab-in-french--2026-11-29)
 - [D-721 · A browser test that changes the builder kit's settings keeps and puts back the one key it sets](#d-721--a-browser-test-that-changes-the-builder-kits-settings-keeps-and-puts-back-the-one-key-it-sets--2026-11-29)
 - [D-722 · The admin kit's browser tests name DataViews' and DataForm's own words as the page says them](#d-722--the-admin-kits-browser-tests-name-dataviews-and-dataforms-own-words-as-the-page-says-them--2026-11-29)
+- [D-723 · Where the board opens in 3D, the stacked stage's room is chosen by two :has() tests, so WebKit gives it back when the view fails](#d-723--where-the-board-opens-in-3d-the-stacked-stages-room-is-chosen-by-two-has-tests-so-webkit-gives-it-back-when-the-view-fails--2026-11-29)
 - [D-730 · StrykerJS's floor is 98 %, once every killable mutant was killed](#d-730--strykerjss-floor-is-98--once-every-killable-mutant-was-killed--2026-11-29)
 
 ## The decisions
@@ -9244,6 +9245,18 @@ The no-js run's two failures and fr-ca's eight were this leak, not M15's code: n
 No assertion is loosened: each test names what a person on that site sees, in English on the other projects and in core's French on fr-ca.
 
 **Tests.** Red, on fr-ca alone: `check.spec.ts:104`, "locator.click: Test timeout of 60000ms exceeded … waiting for getByRole('region', { name: 'What it found' }).getByRole('button', { name: 'Filter' })", `check.spec.ts:139`; `spec-tables.spec.ts:175`, "waiting for getByRole('dialog', { name: 'Add a size' }).getByLabel('Size (Required)')", `spec-tables.spec.ts:231`; `part-specs.spec.ts:162`, the same wait for Filter, `part-specs.spec.ts:206`. After, alone: check.spec 2 of 2 on fr-ca; spec-tables 1 passed, 1 skipped on fr-ca and on chromium-desktop; the Not offered test passed on fr-ca, chromium-desktop, rtl and firefox-desktop, with check.spec on the last two (3 passed each). **Deliberate break:** a first version read core's words before the check's page had loaded; on chromium-desktop it threw after the box was ticked ("Cannot destructure property 'i18n' of 'window.wp'"), and the next run, on fr-ca, found the box unticked by the `finally` and passed its first check.
+
+**Status:** Accepted.
+
+### D-723 · Where the board opens in 3D, the stacked stage's room is chosen by two :has() tests, so WebKit gives it back when the view fails · 2026-11-29
+
+**Context.** The webkit-phone run on lane 3 at a9555f3 failed `board-view.spec.ts:186`, "the 3D view without WebGL: the 2D picture stays …": `.cbuild__stage .cbuild-board` was hidden, and it failed again alone. Probed in WebKit at the phone's width with WebGL refused, the picture had its flat class, but the stage was still `position: relative` with `block-size: auto`, 143 px high, as D-691's rule gives the 3D view's room; the board's row was 0 px, and the board, sized from its row (`calc(100% / ratio)`), was 0 px high. Chromium gave the stage back its sticky 285 px. After a forced style recalculation WebKit did too (224 px, as a kit with the 2D picture has it). The rule was `.cbuild__stage:has(.cbuild-picture--first:not(.cbuild-picture--flat) .cbuild-3d:not([hidden]))`. A page of four divs showed the cause: WebKit does not look again at a `:has()` when the class that changes is on a compound before its last, so adding `--flat` left the stage matched; with the changing compound last in its test, it does.
+
+**Decision.** The stage's test is two `:has()`, each ending on what changes: `.cbuild__stage:has(.cbuild-picture--first:not(.cbuild-picture--flat)):has(.cbuild-3d:not([hidden]))`. The stage holds one picture, so it matches what the one test matched; on the four-div page it follows the flat class and the hidden attribute both ways in WebKit. This was M15's code (D-691), and a Safari shopper whose browser could not draw the 3D view saw a board laid out at no size.
+
+**Not done:** `:root:has(.cbuild .cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden]))` (the bar's scroll padding, 1.3.0) has the same shape, with a changing compound before the last. No test has failed on it; it is noted for M16.
+
+**Tests.** Red: `board-view.spec.ts:186` on webkit-phone, alone on lane 3 at a9555f3, "expect(locator).toBeVisible() failed … locator('.cbuild__stage .cbuild-board').first() … Received: hidden", `board-view.spec.ts:216`. After, on lane 2: board-view.spec on webkit-phone 4 passed, 3 skipped (no WebGL 2 there, and the no-JavaScript cases).
 
 **Status:** Accepted.
 
