@@ -85,6 +85,8 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'scene', \CreativeBranding\SkateboardBuilder\Front\SceneView::class ),
 				// 1.5.0's: the wheels' faces.
 				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'faces', \CreativeBranding\SkateboardBuilder\Port\WheelFaces::class ),
+				// 1.5.0's: the charts' counts before a delete (D-710).
+				array( \CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen::class, 'names', \CreativeBranding\SkateboardBuilder\Port\ChartNames::class ),
 			) as [ $id, $property, $type ]
 		) {
 			$service = $container->get( $id );
@@ -122,6 +124,7 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'scene', static fn( object $earlier ): object => $earlier->withScene( $container->get( \CreativeBranding\SkateboardBuilder\Front\SceneView::class ) ) ),
 				// 1.5.0's: the wheels' faces.
 				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'faces', static fn( object $earlier ): object => $earlier->withFaces( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelFaces::class ) ) ),
+				array( \CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen::class, 'names', static fn( object $earlier ): object => $earlier->withNames( $container->get( \CreativeBranding\SkateboardBuilder\Port\ChartNames::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::class, 'compare', static fn( object $earlier ): object => $earlier->withCompare( static fn(): object => $container->get( \CreativeBranding\SkateboardBuilder\Front\CompareView::class ) ) ),
 			) as [ $class, $property, $with ]
 		) {

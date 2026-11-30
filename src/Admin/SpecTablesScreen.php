@@ -70,15 +70,37 @@ final class SpecTablesScreen {
 	private ?array $refused = null;
 
 	/**
+	 * How many parts name each chart, which lose its figures when it is deleted (D-654); none in a copy an earlier
+	 * release's container built (D-710).
+	 *
+	 * @var ChartNames|null
+	 */
+	private ?ChartNames $names = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
 	 *
 	 * @param SpecTables      $tables The charts.
 	 * @param SpecTableEditor $editor Checks and saves them.
-	 * @param ChartNames      $names  How many parts name each chart, which lose its figures when it is deleted (D-654).
 	 */
-	public function __construct( private SpecTables $tables, private SpecTableEditor $editor, private ChartNames $names ) {}
+	public function __construct( private SpecTables $tables, private SpecTableEditor $editor ) {}
+
+	/**
+	 * The same screen, counting the parts that name each chart (D-654). Only 1.5.0's container calls it: a copy built
+	 * by an earlier release's, in the request that replaces the files, keeps that release's constructor, counts nothing
+	 * and asks before a delete without a count (D-208, D-710).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param ChartNames $names How many parts name each chart.
+	 */
+	public function withNames( ChartNames $names ): self {
+		$screen        = clone $this;
+		$screen->names = $names;
+		return $screen;
+	}
 
 	/**
 	 * The figures a row shows, in the order the spec names them.
@@ -236,7 +258,7 @@ final class SpecTablesScreen {
 
 		$name = $this->refused['name'] ?? $tables[ $id ]['name'];
 		if ( $asking ) {
-			$lose = self::losing( $this->names->partsByChart()[ $id ] ?? 0 );
+			$lose = null === $this->names ? '' : self::losing( $this->names->partsByChart()[ $id ] ?? 0 );
 			include CBUILD_PATH . 'templates/admin/spec-table-delete.php';
 			return;
 		}
@@ -275,14 +297,15 @@ final class SpecTablesScreen {
 
 	/**
 	 * The charts as the list shows them, by name: each one's sizes, how many parts name it, the last day
-	 * a size was read, and what Delete asks (D-641).
+	 * a size was read, and what Delete asks (D-641): in a copy an earlier release's container built, no part counted and
+	 * no count said (D-710).
 	 *
 	 * @since 1.5.0
 	 *
 	 * @return list<array{id: int, name: string, sizes: int, parts: int, read_on: string, url: string, delete: string, question: string, lose: string}>
 	 */
 	public function charts(): array {
-		$parts  = $this->names->partsByChart();
+		$parts  = $this->names?->partsByChart();
 		$charts = array();
 		foreach ( $this->tables->all() as $id => $chart ) {
 			$days = array_filter( array_map( static fn( TableRow $row ): string => $row->readOn, $chart['table']->rows ), static fn( string $day ): bool => '' !== $day );
@@ -302,7 +325,7 @@ final class SpecTablesScreen {
 				),
 				/* translators: %s: a truck maker's name, such as Independent. */
 				'question' => sprintf( __( 'Delete the chart %s?', 'creative-skateboard-builder' ), $chart['name'] ),
-				'lose'     => self::losing( $parts[ $id ] ?? 0 ),
+				'lose'     => null === $parts ? '' : self::losing( $parts[ $id ] ?? 0 ),
 			);
 		}
 		return $charts;

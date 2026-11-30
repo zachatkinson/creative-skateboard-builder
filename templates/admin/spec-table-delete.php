@@ -8,7 +8,8 @@
  * @var string $name  The maker's name.
  * @var string $nonce The forms' nonce action.
  * @var string $back  The page's own address.
- * @var string $lose  What deleting it does to the parts that take figures from it.
+ * @var string $lose  What deleting it does to the parts that take figures from it, or nothing where they were not
+ *                    counted (D-710).
  */
 
 declare( strict_types=1 );
@@ -24,7 +25,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 		echo esc_html( sprintf( __( 'Delete the chart %s?', 'creative-skateboard-builder' ), $name ) );
 		?>
 	</h1>
-	<p><?php echo esc_html( $lose ); ?></p>
+	<?php if ( '' !== $lose ) : ?>
+		<p><?php echo esc_html( $lose ); ?></p>
+	<?php endif; ?>
 	<p><?php esc_html_e( 'A part that names this chart keeps the name and loses the chart\'s figures, so the builder stops offering it until it has figures of its own. The Catalogue check lists each one. A deleted chart cannot be brought back.', 'creative-skateboard-builder' ); ?></p>
 	<form method="post" action="<?php echo esc_url( $back ); ?>">
 		<?php wp_nonce_field( $nonce ); ?>

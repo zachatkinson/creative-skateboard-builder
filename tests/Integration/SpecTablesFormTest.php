@@ -38,7 +38,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	private function screen(): SpecTablesScreen {
-		return new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ), $this->service( ChartNames::class ) );
+		return ( new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) ) )->withNames( $this->service( ChartNames::class ) );
 	}
 
 	private function as( string $role ): void {
@@ -223,6 +223,34 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		$ask = self::drawn( $this->screen(), array( 'table' => $id, 'delete' => 1 ) );
 		self::assertStringContainsString( '<p>12 parts name this chart and will lose its figures.</p>', $ask, 'the page that asks with no script says it too' );
 		self::assertStringContainsString( 'A deleted chart cannot be brought back.', $ask );
+	}
+
+	// D-710: in the request that replaces 1.4.0's files with these, 1.4.0's container builds the screen from these
+	// files with 1.4.0's constructor, which has no ChartNames, and only this release's container gives it one
+	// (D-208). Such a copy is built, counts nothing and claims no count: Delete asks without saying how many parts
+	// name the chart, and still says what deleting does.
+	public function test_a_copy_built_with_the_constructor_of_1_4_0_asks_before_delete_without_a_count(): void {
+		$this->as( 'shop_manager' );
+		$id = $this->independent();
+		$this->naming( $id, 12 );
+		$before = new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) );
+
+		$charts = $before->charts();
+		self::assertSame( array( $id ), array_column( $charts, 'id' ) );
+		self::assertSame( 0, $charts[0]['parts'] );
+		self::assertSame( '', $charts[0]['lose'], 'no count it did not make, and no "No part names this chart."' );
+		$ask = self::drawn( $before, array( 'table' => $id, 'delete' => 1 ) );
+		self::assertStringContainsString( 'Delete the chart Independent?', $ask );
+		self::assertStringNotContainsString( 'name this chart and will lose', $ask );
+		self::assertStringNotContainsString( 'No part names this chart.', $ask );
+		self::assertStringContainsString( 'A deleted chart cannot be brought back.', $ask );
+
+		$counted = $before->withNames( $this->service( ChartNames::class ) );
+		self::assertNotSame( $before, $counted, 'a copy, the one built before untouched' );
+		self::assertSame( '', $before->charts()[0]['lose'] );
+		self::assertSame( 12, $counted->charts()[0]['parts'] );
+		self::assertSame( '12 parts name this chart and will lose its figures.', $counted->charts()[0]['lose'] );
+		self::assertSame( 12, $this->service( SpecTablesScreen::class )->charts()[0]['parts'], "this release's container gives it the count" );
 	}
 
 	// Zach, 29 November (D-654): "Parts using it" counts every part that names the chart in its own Part specs, from
