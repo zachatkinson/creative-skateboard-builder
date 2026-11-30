@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T14:30:21+00:00\n"
+"POT-Creation-Date: 2026-11-30T18:56:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -153,28 +153,27 @@ msgstr ""
 msgid "The board with each recommendation in it, priced as the total is, or null when no recommendation fills a slot or the board cannot be finished."
 msgstr ""
 
-#: src/Admin/BuilderHooks.php:69
+#: src/Admin/BuilderHooks.php:94
 #: src/Hooks/SpecTableHooks.php:69
-#: templates/admin/spec-tables.php:31
+#: templates/admin/spec-table.php:37
 msgid "Spec tables"
 msgstr ""
 
-#: src/Admin/BuilderHooks.php:70
+#: src/Admin/BuilderHooks.php:95
 msgid "Import and export"
 msgstr ""
 
-#: src/Admin/BuilderHooks.php:71
-#: templates/admin/check.php:45
+#: src/Admin/BuilderHooks.php:96
 msgid "Catalogue check"
 msgstr ""
 
-#: src/Admin/BuilderHooks.php:122
-#: src/Admin/BuilderHooks.php:123
+#: src/Admin/BuilderHooks.php:147
+#: src/Admin/BuilderHooks.php:148
 #: src/Admin/SettingsPage.php:86
-#: templates/admin/builder-tabs.php:16
-#: templates/admin/check.php:43
-#: templates/admin/import.php:35
-#: templates/admin/spec-tables.php:26
+#: templates/admin/builder-header.php:56
+#: templates/admin/check.php:47
+#: templates/admin/import.php:37
+#: templates/admin/spec-tables.php:29
 msgid "Builder"
 msgstr ""
 
@@ -783,7 +782,7 @@ msgid "Layers, from the bottom"
 msgstr ""
 
 #: src/Admin/BuildTab.php:1096
-#: src/Admin/CheckScreen.php:463
+#: src/Admin/CheckScreen.php:484
 #: templates/admin/order-build.php:45
 #: templates/admin/tickets.php:95
 msgid "Slot"
@@ -1294,7 +1293,7 @@ msgstr ""
 
 #. translators: %d: the row's number in the chart.
 #: src/Admin/BuildTab.php:2006
-#: templates/admin/spec-table.php:83
+#: templates/admin/spec-table.php:92
 #, php-format
 msgid "Row %d"
 msgstr ""
@@ -1503,137 +1502,138 @@ msgid "The slots' questions were not saved. The Build tab shows them as you type
 msgstr ""
 
 #. translators: 1: a date, as the site writes dates, such as November 29, 2026. 2: a time, as the site writes times, such as 2:02 pm.
-#: src/Admin/CheckScreen.php:346
+#: src/Admin/CheckScreen.php:367
 #, php-format
 msgid "Last run on %1$s at %2$s"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:459
-#: templates/admin/check.php:115
+#: src/Admin/CheckScreen.php:480
+#: templates/admin/check.php:123
 msgid "What it found"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:461
+#: src/Admin/CheckScreen.php:482
 #: src/Admin/ImportScreen.php:365
 #: src/Admin/ImportScreen.php:406
 #: templates/account/compare.php:25
-#: templates/admin/import.php:128
-#: templates/admin/import.php:164
+#: templates/admin/import.php:136
+#: templates/admin/import.php:172
 #: templates/admin/order-build.php:46
 #: templates/admin/tickets.php:96
 msgid "Part"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:462
+#: src/Admin/CheckScreen.php:483
 #: src/Privacy/PrivacyHooks.php:136
-#: templates/admin/check.php:180
+#: templates/admin/check.php:188
 #: build/builder/index.js:1
 msgid "Kit"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:464
+#: src/Admin/CheckScreen.php:485
 msgid "Kind"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:465
-#: templates/admin/check.php:113
+#: src/Admin/CheckScreen.php:486
+#: templates/admin/check.php:121
 msgid "What to fix"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:471
+#: src/Admin/CheckScreen.php:492
 msgid "Fix"
 msgstr ""
 
 #. translators: %s: what a finding is about, such as a part's name. Read by a screen reader as a button's name.
-#: src/Admin/CheckScreen.php:473
+#: src/Admin/CheckScreen.php:494
 #, php-format
 msgid "Fix %s"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:477
+#: src/Admin/CheckScreen.php:498
 msgid "Search by name or SKU"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:487
-#: templates/admin/check.php:219
+#: src/Admin/CheckScreen.php:508
+#: templates/admin/check.php:227
 msgid "Offer in the builder again"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:488
+#: src/Admin/CheckScreen.php:509
 msgid "Not offered in the builder is unticked on the parts picked, or on their product, and each kit whose slots take them offers them again."
 msgstr ""
 
 #. translators: %s: how many parts are picked.
-#: src/Admin/CheckScreen.php:490
+#: src/Admin/CheckScreen.php:511
 #, php-format
 msgid "Parts picked: %s"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:491
+#: src/Admin/CheckScreen.php:512
 msgid "Offer them again"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:492
+#: src/Admin/CheckScreen.php:513
 #: src/Admin/Form/Mount.php:69
+#: templates/admin/spec-tables.php:93
 msgid "Cancel"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:497
+#: src/Admin/CheckScreen.php:518
 msgid "No finding matches. Change the filters to see the others."
 msgstr ""
 
 #. translators: %s: how many more rows a list has than it shows.
-#: src/Admin/CheckScreen.php:501
+#: src/Admin/CheckScreen.php:522
 #: src/Admin/ImportScreen.php:268
-#: templates/admin/check.php:214
-#: templates/admin/import.php:149
-#: templates/admin/import.php:187
+#: templates/admin/check.php:222
+#: templates/admin/import.php:157
+#: templates/admin/import.php:195
 #, php-format
 msgid "And %s more."
 msgid_plural "And %s more."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/CheckScreen.php:514
+#: src/Admin/CheckScreen.php:535
 msgid "Keeps a part out"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:515
+#: src/Admin/CheckScreen.php:536
 msgid "Sources disagree"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:516
+#: src/Admin/CheckScreen.php:537
 msgid "No layer image"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:517
-#: templates/admin/check.php:127
+#: src/Admin/CheckScreen.php:538
+#: templates/admin/check.php:135
 msgid "Sizes the 3D view assumes"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:518
+#: src/Admin/CheckScreen.php:539
 msgid "Shares a card"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:519
+#: src/Admin/CheckScreen.php:540
 msgid "Kept out on purpose"
 msgstr ""
 
 #. translators: %s: a product's ID.
-#: src/Admin/CheckScreen.php:617
+#: src/Admin/CheckScreen.php:638
 #, php-format
 msgid "Product %s"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:619
+#: src/Admin/CheckScreen.php:640
 msgid "Background work"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:627
+#: src/Admin/CheckScreen.php:648
 msgid "The kit's slots"
 msgstr ""
 
-#: src/Admin/CheckScreen.php:639
+#: src/Admin/CheckScreen.php:660
 msgid "The kit's Build tab"
 msgstr ""
 
@@ -1722,27 +1722,27 @@ msgid "Check what changes"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:308
-#: templates/admin/import.php:204
+#: templates/admin/import.php:212
 msgid "Import"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:322
-#: templates/admin/import.php:212
+#: templates/admin/import.php:220
 msgid "CSV file, 2 MB and 5,000 rows at most"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:323
-#: templates/admin/import.php:232
+#: templates/admin/import.php:240
 msgid "Match parts by"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:327
-#: templates/admin/import.php:234
+#: templates/admin/import.php:242
 msgid "Product ID, the id column"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:328
-#: templates/admin/import.php:235
+#: templates/admin/import.php:243
 msgid "SKU, the sku column"
 msgstr ""
 
@@ -1752,32 +1752,32 @@ msgid "A row for each part and a column for each spec. Start from the export, wh
 msgstr ""
 
 #: src/Admin/ImportScreen.php:362
-#: templates/admin/import.php:157
+#: templates/admin/import.php:165
 msgid "What would change"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:364
 #: src/Admin/ImportScreen.php:405
-#: templates/admin/import.php:127
-#: templates/admin/import.php:163
+#: templates/admin/import.php:135
+#: templates/admin/import.php:171
 msgid "Row"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/ImportScreen.php:366
 #: src/Admin/SettingsPage.php:239
-#: templates/admin/import.php:165
+#: templates/admin/import.php:173
 #: templates/admin/settings-mapping.php:77
 msgid "Spec"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:367
-#: templates/admin/import.php:166
+#: templates/admin/import.php:174
 msgid "Now"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:368
-#: templates/admin/import.php:167
+#: templates/admin/import.php:175
 msgid "After"
 msgstr ""
 
@@ -1790,17 +1790,17 @@ msgid "No change matches."
 msgstr ""
 
 #: src/Admin/ImportScreen.php:403
-#: templates/admin/import.php:121
+#: templates/admin/import.php:129
 msgid "Rows that cannot be read"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:407
-#: templates/admin/import.php:129
+#: templates/admin/import.php:137
 msgid "Column"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:408
-#: templates/admin/import.php:130
+#: templates/admin/import.php:138
 msgid "What is wrong"
 msgstr ""
 
@@ -2086,7 +2086,7 @@ msgstr ""
 #: src/Admin/PartSpecsPanel.php:446
 #: src/Admin/SpecTablesScreen.php:443
 #: templates/admin/part-specs.php:86
-#: templates/admin/spec-table.php:136
+#: templates/admin/spec-table.php:145
 msgid "Not set"
 msgstr ""
 
@@ -2777,7 +2777,7 @@ msgstr ""
 
 #: src/Admin/SettingsPage.php:265
 #: src/Admin/SpecTablesScreen.php:451
-#: templates/admin/spec-table.php:145
+#: templates/admin/spec-table.php:154
 msgid "Source"
 msgstr ""
 
@@ -2979,28 +2979,28 @@ msgid "Delete the chart %s?"
 msgstr ""
 
 #: src/Admin/SpecTablesScreen.php:346
-#: templates/admin/spec-tables.php:47
+#: templates/admin/spec-tables.php:57
 msgid "Maker"
 msgstr ""
 
 #: src/Admin/SpecTablesScreen.php:347
 #: src/Admin/SpecTablesScreen.php:482
 #: src/Admin/SpecTablesScreen.php:518
-#: templates/admin/spec-table.php:68
-#: templates/admin/spec-tables.php:48
+#: templates/admin/spec-table.php:77
+#: templates/admin/spec-tables.php:58
 msgid "Sizes"
 msgstr ""
 
 #: src/Admin/SpecTablesScreen.php:348
-#: templates/admin/spec-tables.php:49
+#: templates/admin/spec-tables.php:59
 msgid "Parts using it"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/SpecTablesScreen.php:349
 #: src/Admin/SpecTablesScreen.php:454
-#: templates/admin/spec-table.php:160
-#: templates/admin/spec-tables.php:50
+#: templates/admin/spec-table.php:169
+#: templates/admin/spec-tables.php:60
 msgid "Read on"
 msgstr ""
 
@@ -3029,7 +3029,7 @@ msgid "A chart gives trucks their axle width and deck range by size, so they are
 msgstr ""
 
 #: src/Admin/SpecTablesScreen.php:357
-#: templates/admin/spec-tables.php:83
+#: templates/admin/spec-tables.php:94
 msgid "Add a chart"
 msgstr ""
 
@@ -3046,14 +3046,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Admin/SpecTablesScreen.php:419
-#: templates/admin/spec-table.php:53
-#: templates/admin/spec-tables.php:92
+#: templates/admin/spec-table.php:62
+#: templates/admin/spec-tables.php:103
 msgid "Maker's name"
 msgstr ""
 
 #: src/Admin/SpecTablesScreen.php:433
 #: src/Front/StateAnswer.php:873
-#: templates/admin/spec-table.php:98
+#: templates/admin/spec-table.php:107
 msgid "Size"
 msgstr ""
 
@@ -3287,13 +3287,13 @@ msgid "For a part, what the cart says when its build is removed."
 msgstr ""
 
 #: src/Cli/CheckCommand.php:87
-#: templates/admin/check.php:94
+#: templates/admin/check.php:102
 msgid "The check found nothing to fix."
 msgstr ""
 
 #. translators: %s: a number of findings.
 #: src/Cli/CheckCommand.php:95
-#: templates/admin/check.php:102
+#: templates/admin/check.php:110
 #, php-format
 msgid "The check found %s thing to fix."
 msgid_plural "The check found %s things to fix."
@@ -5350,7 +5350,7 @@ msgstr[1] ""
 
 #. translators: %s: a number of parts.
 #: src/Health/SiteHealth.php:325
-#: templates/admin/check.php:120
+#: templates/admin/check.php:128
 #, php-format
 msgid "%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
 msgid_plural "%s parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
@@ -5427,6 +5427,7 @@ msgid "Builder kit"
 msgstr ""
 
 #: src/Hooks/SpecTableHooks.php:70
+#: templates/admin/spec-table.php:33
 msgid "Spec table"
 msgstr ""
 
@@ -5767,7 +5768,7 @@ msgstr ""
 
 #: templates/account/my-builds.php:57
 #: templates/account/my-builds.php:81
-#: templates/admin/spec-tables.php:51
+#: templates/admin/spec-tables.php:61
 msgid "Actions"
 msgstr ""
 
@@ -5841,38 +5842,42 @@ msgstr ""
 msgid "\"Use the builder's rows\" is now unticked, so the rows you type are saved."
 msgstr ""
 
-#: templates/admin/check.php:46
-msgid "Finds what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, and background work that failed. It reads every part and changes nothing. It also lists, apart, the parts the picture draws that have no layer image."
+#: templates/admin/builder-header.php:27
+msgid "Breadcrumbs"
 msgstr ""
 
 #: templates/admin/check.php:48
-msgid "The shop has no kit yet. Once it has one, the check also lists each kit's parts that lack a spec, presets that no longer fit and slots with nothing in stock."
+msgid "Finds what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, and background work that failed. It reads every part and changes nothing. It also lists, apart, the parts the picture draws that have no layer image."
 msgstr ""
 
-#: templates/admin/check.php:53
+#: templates/admin/check.php:52
 msgid "Run the check again"
 msgstr ""
 
-#: templates/admin/check.php:53
+#: templates/admin/check.php:52
 msgid "Run the check"
 msgstr ""
 
-#: templates/admin/check.php:59
+#: templates/admin/check.php:61
+msgid "The shop has no kit yet. Once it has one, the check also lists each kit's parts that lack a spec, presets that no longer fit and slots with nothing in stock."
+msgstr ""
+
+#: templates/admin/check.php:67
 msgid "The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now."
 msgstr ""
 
 #. translators: %s: a host name, such as cdn.example.com.
-#: templates/admin/check.php:67
+#: templates/admin/check.php:75
 #, php-format
 msgid "The 3D view's images are on another host, %s. The view draws them only where that host allows this shop to, and draws each part in its colour where it does not."
 msgstr ""
 
-#: templates/admin/check.php:75
+#: templates/admin/check.php:83
 msgid "None of the parts picked was kept out, so nothing changed."
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: templates/admin/check.php:77
+#: templates/admin/check.php:85
 #, php-format
 msgid "%s part is offered in the builder again."
 msgid_plural "%s parts are offered in the builder again."
@@ -5880,90 +5885,94 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: a number of parts, 2: the most parts one press offers, such as 100.
-#: templates/admin/check.php:81
+#: templates/admin/check.php:89
 #, php-format
 msgid "%1$s more part picked was left for the next press: one press offers %2$s at most."
 msgid_plural "%1$s more parts picked were left for the next press: one press offers %2$s at most."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/check.php:91
+#: templates/admin/check.php:99
 msgid "Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is."
 msgstr ""
 
-#: templates/admin/check.php:96
+#: templates/admin/check.php:104
 msgid "Nothing the check found keeps a part out of the builder."
 msgstr ""
 
 #. translators: %s: a number of findings.
-#: templates/admin/check.php:106
+#: templates/admin/check.php:114
 #, php-format
 msgid "It also found %s note that keeps no part out, such as a part with no layer image."
 msgid_plural "It also found %s notes that keep no part out, such as parts with no layer image."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/check.php:118
+#: templates/admin/check.php:126
 msgid "Parts with no layer image"
 msgstr ""
 
-#: templates/admin/check.php:128
+#: templates/admin/check.php:136
 msgid "These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is."
 msgstr ""
 
-#: templates/admin/check.php:131
 #: templates/admin/check.php:139
 #: templates/admin/check.php:147
+#: templates/admin/check.php:155
 msgid "What it says"
 msgstr ""
 
-#: templates/admin/check.php:135
+#: templates/admin/check.php:143
 msgid "Variations that share a card"
 msgstr ""
 
-#: templates/admin/check.php:136
+#: templates/admin/check.php:144
 msgid "The builder shows a product's variations that share a photo and a layer image as one card, and asks for what tells them apart after the pick. Give a variation a photo of its own to give it a card of its own."
 msgstr ""
 
-#: templates/admin/check.php:143
+#: templates/admin/check.php:151
 msgid "Parts kept out of the builder"
 msgstr ""
 
-#: templates/admin/check.php:144
+#: templates/admin/check.php:152
 msgid "Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part's Part specs to offer it again."
 msgstr ""
 
-#: templates/admin/check.php:176
+#: templates/admin/check.php:184
 msgid "Pick"
 msgstr ""
 
-#: templates/admin/check.php:178
+#: templates/admin/check.php:186
 msgid "Where"
 msgstr ""
 
-#: templates/admin/check.php:226
-#: templates/admin/check.php:232
+#: templates/admin/check.php:234
+#: templates/admin/check.php:240
 msgid "Read every part again"
 msgstr ""
 
-#: templates/admin/check.php:227
+#: templates/admin/check.php:235
 msgid "The builder keeps an index of each part's specs and updates a part whenever it is saved. Use this when the index was not rebuilt, or stopped part way. It runs in the background, and parts keep what they held until they are reached."
 msgstr ""
 
-#: templates/admin/import.php:40
+#: templates/admin/import.php:38
+msgid "Set the specs of many parts at once from a CSV file, or download every part's specs to fill in."
+msgstr ""
+
+#: templates/admin/import.php:48
 msgid "Steps of an import"
 msgstr ""
 
-#: templates/admin/import.php:49
+#: templates/admin/import.php:57
 msgid "Check the import"
 msgstr ""
 
-#: templates/admin/import.php:50
+#: templates/admin/import.php:58
 msgid "Nothing has been changed yet. This is what the file would do."
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: templates/admin/import.php:55
+#: templates/admin/import.php:63
 #, php-format
 msgid "%s part would change."
 msgid_plural "%s parts would change."
@@ -5971,7 +5980,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:61
+#: templates/admin/import.php:69
 #, php-format
 msgid "%s row is the same as the shop has now."
 msgid_plural "%s rows are the same as the shop has now."
@@ -5979,51 +5988,51 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:67
+#: templates/admin/import.php:75
 #, php-format
 msgid "%s row cannot be read, and would be left out."
 msgid_plural "%s rows cannot be read, and would be left out."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/import.php:72
+#: templates/admin/import.php:80
 msgid "Another person sent this file, and only they can confirm it. You can discard it and choose a file of your own."
 msgstr ""
 
-#: templates/admin/import.php:79
+#: templates/admin/import.php:87
 msgid "Import these changes"
 msgstr ""
 
-#: templates/admin/import.php:81
+#: templates/admin/import.php:89
 msgid "Download the specs as they are now"
 msgstr ""
 
-#: templates/admin/import.php:83
+#: templates/admin/import.php:91
 msgid "Discard the file"
 msgstr ""
 
-#: templates/admin/import.php:87
+#: templates/admin/import.php:95
 msgid "The import is running"
 msgstr ""
 
 #. translators: 1: rows done. 2: rows in the file.
-#: templates/admin/import.php:92
+#: templates/admin/import.php:100
 #, php-format
 msgid "%1$s of %2$s row done. It runs in the background, so this page can be left."
 msgid_plural "%1$s of %2$s rows done. It runs in the background, so this page can be left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/import.php:95
+#: templates/admin/import.php:103
 msgid "Check again"
 msgstr ""
 
-#: templates/admin/import.php:97
+#: templates/admin/import.php:105
 msgid "The last import"
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: templates/admin/import.php:102
+#: templates/admin/import.php:110
 #, php-format
 msgid "%s part was changed."
 msgid_plural "%s parts were changed."
@@ -6031,7 +6040,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:108
+#: templates/admin/import.php:116
 #, php-format
 msgid "%s row was the same as the shop had."
 msgid_plural "%s rows were the same as the shop had."
@@ -6039,30 +6048,30 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:114
+#: templates/admin/import.php:122
 #, php-format
 msgid "%s row could not be read, and was left out."
 msgid_plural "%s rows could not be read, and were left out."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/import.php:205
+#: templates/admin/import.php:213
 msgid "Choose a CSV file with a row for each product or variation, and a column for each spec to set. A column the file leaves out is left as it is, and an empty cell removes the value. The file is checked first and shown here; nothing changes until you confirm."
 msgstr ""
 
-#: templates/admin/import.php:239
+#: templates/admin/import.php:247
 msgid "Check the file"
 msgstr ""
 
-#: templates/admin/import.php:245
+#: templates/admin/import.php:253
 msgid "Export"
 msgstr ""
 
-#: templates/admin/import.php:246
+#: templates/admin/import.php:254
 msgid "A CSV file with a row for every product and variation and what each holds itself. Fill it in with a spreadsheet and import it here."
 msgstr ""
 
-#: templates/admin/import.php:250
+#: templates/admin/import.php:258
 msgid "Download the CSV file"
 msgstr ""
 
@@ -6129,50 +6138,41 @@ msgstr ""
 msgid "A part that names this chart keeps the name and loses the chart's figures, so the builder stops offering it until it has figures of its own. The Catalogue check lists each one. A deleted chart cannot be brought back."
 msgstr ""
 
-#. translators: %s: a truck maker's name, such as Independent.
-#: templates/admin/spec-table.php:33
-#, php-format
-msgid "Spec table: %s"
-msgstr ""
-
-#: templates/admin/spec-table.php:36
-msgid "All spec tables"
-msgstr ""
-
-#: templates/admin/spec-table.php:69
+#: templates/admin/spec-table.php:78
 msgid "A row of fields per size. Leave a figure blank where the maker gives none. A measurement takes a decimal or a fraction. To remove a size, clear every field of its row. Save to add more rows."
 msgstr ""
 
 #. translators: 1: the row's number in the chart. 2: a size in a truck maker's chart, such as 149.
-#: templates/admin/spec-table.php:86
+#: templates/admin/spec-table.php:95
 #, php-format
 msgid "Row %1$d: size %2$s"
 msgstr ""
 
-#: templates/admin/spec-table.php:179
+#: templates/admin/spec-table.php:188
 msgid "Save chart"
 msgstr ""
 
-#: templates/admin/spec-table.php:181
+#: templates/admin/spec-table.php:190
 msgid "Delete this chart"
 msgstr ""
 
-#: templates/admin/spec-tables.php:32
+#: templates/admin/spec-tables.php:30
 msgid "A truck maker's size chart: for each size, the axle width, the decks it fits and the rest. A truck that names its size in a chart, on its Part specs, takes that row's figures."
 msgstr ""
 
-#: templates/admin/spec-tables.php:42
+#: templates/admin/spec-tables.php:34
+#: templates/admin/spec-tables.php:117
+msgid "Add chart"
+msgstr ""
+
+#: templates/admin/spec-tables.php:52
 msgid "There are no charts yet."
 msgstr ""
 
 #. translators: %s: a truck maker's name, such as Independent.
-#: templates/admin/spec-tables.php:65
+#: templates/admin/spec-tables.php:75
 #, php-format
 msgid "Delete the chart %s"
-msgstr ""
-
-#: templates/admin/spec-tables.php:106
-msgid "Add chart"
 msgstr ""
 
 #: templates/admin/tickets.php:29
