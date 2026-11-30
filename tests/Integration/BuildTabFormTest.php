@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use WP_Locale_Switcher;
 
 /**
  * M15's Build tab (#156, D-609; docs/research/admin-ux-2026.md, "2. The kit's Build tab"): the tab's server form, drawn
@@ -172,6 +173,28 @@ final class BuildTabFormTest extends IntegrationTestCase {
 			// Each field writes into a control the tab drew for it, by its name, so the page with no script posts the same.
 			$named = 'rows' === $field['type'] ? 'name="' . $field['name'] . '[' : 'name="' . $field['name'] . '"';
 			self::assertStringContainsString( $named, $panel, "{$field['id']}'s control is on the page" );
+		}
+	}
+
+	// The fr-ca project's run on a9555f3: the board view's help was 156 characters in French, so Field::help() threw and
+	// the product editor stopped at the Build tab with a critical error (D-720). Every help, in the plugin's French.
+	public function test_the_tab_draws_in_french_with_every_help_140_characters_at_most(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$kit = KitFactory::kit();
+		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+		self::assertTrue( switch_to_locale( 'fr_CA' ) );
+		self::assertTrue( load_textdomain( 'creative-skateboard-builder', CBUILD_PATH . 'languages/creative-skateboard-builder-fr_CA.mo', 'fr_CA' ) );
+		try {
+			$described = self::described( $this->panel( $kit ) );
+		} finally {
+			unload_textdomain( 'creative-skateboard-builder' );
+			restore_previous_locale();
+		}
+		self::assertStringStartsWith( 'La vue 3D', (string) self::field( $described, 'board_view' )['description'], 'in the plugin\'s French' );
+		foreach ( array_merge( $described['fields'], $described['cards'] ) as $part ) {
+			self::assertLessThanOrEqual( 140, mb_strlen( (string) ( $part['description'] ?? '' ) ), "{$part['id']}'s help is 140 characters at most" );
 		}
 	}
 

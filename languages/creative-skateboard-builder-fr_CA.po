@@ -6260,7 +6260,7 @@ msgstr "Vue de la planche"
 
 #: src/Admin/BuildTab.php:1874
 msgid "The 3D view is drawn from the parts' sizes, true to scale with shapes simplified. Where a browser can't show it, the 2D picture stays."
-msgstr "La vue 3D est dessinée à partir des tailles des pièces, à l’échelle et aux formes simplifiées. Là où un navigateur ne peut pas l’afficher, l’image 2D reste."
+msgstr "La vue 3D suit les tailles des pièces, à l’échelle et aux formes simplifiées. Si un navigateur ne peut pas l’afficher, l’image 2D reste."
 
 #: src/Admin/BuildTab.php:1884
 msgid "2D picture"
