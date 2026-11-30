@@ -95,6 +95,7 @@ final class FormTest extends TestCase {
 	 */
 	public static function refused(): iterable {
 		yield 'an id that is no slug' => array( static fn() => Field::of( 'Lead days', 'x', 'X', 'text' ), 'id' );
+		yield 'an id that starts as a slug and goes on as none' => array( static fn() => Field::of( 'lead-days', 'x', 'X', 'text' ), 'lead-days' );
 		yield 'an empty input name' => array( static fn() => Field::of( 'x', '', 'X', 'text' ), 'name' );
 		yield 'an empty label' => array( static fn() => Field::of( 'x', 'x', ' ', 'text' ), 'label' );
 		yield 'a type DataForm has not' => array( static fn() => Field::of( 'x', 'x', 'X', 'colour' ), 'type' );
@@ -426,6 +427,47 @@ final class FormTest extends TestCase {
 		$long = str_repeat( 'é', Field::HELP_LIMIT + 160 );
 		self::assertSame( $long, Field::of( 'x', 'x', 'X', 'text' )->help( $long )->toArray()['description'] );
 		self::assertSame( $long, Card::of( 'rules', 'Rules', array( 'slots' ) )->help( $long )->toArray()['description'] );
+	}
+
+	public function test_a_fields_value_and_its_control_are_set_on_a_copy(): void {
+		$bare = Field::of( 'name', 'name', 'Name', 'text' );
+		self::assertSame( 'Ada', $bare->value( 'Ada' )->toArray()['value'] );
+		self::assertSame( '', $bare->toArray()['value'], 'the field it was called on keeps its value' );
+		self::assertSame( 'cbuild-name', $bare->at( 'cbuild-name' )->controlId() );
+		self::assertNull( $bare->controlId(), 'and names no control' );
+	}
+
+	public function test_a_fields_rules_say_only_what_they_are_given_and_refuse_only_a_least_over_the_greatest(): void {
+		$field = Field::of( 'rate', 'rate', 'Rate', 'integer' );
+		self::assertSame( array( 'min' => 1 ), $field->rules( min: 1 )->toArray()['rules'], 'not required unless it is asked to be' );
+		self::assertSame( array( 'min' => 5 ), $field->rules( min: 5 )->toArray()['rules'], 'a least value with no greatest' );
+		self::assertSame( array( 'max' => -5 ), $field->rules( max: -5 )->toArray()['rules'], 'a greatest value with no least' );
+		self::assertSame(
+			array(
+				'min' => 3,
+				'max' => 3,
+			),
+			$field->rules( min: 3, max: 3 )->toArray()['rules'],
+			'a least value that is the greatest'
+		);
+	}
+
+	public function test_a_choice_and_a_condition_named_by_digits_stay_strings_for_the_script(): void {
+		$field = Field::of( 'grade', 'grade', 'Grade', 'text' )->choices( array( '1' => 'One', '2' => 'Two' ) );
+		self::assertSame(
+			array(
+				array( 'value' => '1', 'label' => 'One' ),
+				array( 'value' => '2', 'label' => 'Two' ),
+			),
+			$field->toArray()['elements'],
+			"PHP keeps a key of digits as a number; DataForm compares a choice's value with the input's string"
+		);
+		self::assertSame( '7', $field->visibleWhen( '7', array( 'on' ) )->condition() );
+	}
+
+	public function test_a_lists_rows_are_kept_apart_by_a_list_of_columns_whatever_keys_it_was_given(): void {
+		$list = Field::rows( 'guide', 'cbuild[guide]', 'Width guide', self::columns(), 12 );
+		self::assertSame( array( 'size', 'to' ), $list->distinct( array( 1 => 'size', 4 => 'to' ), 'Twice.' )->toArray()['distinct']['columns'] );
 	}
 
 	/**
