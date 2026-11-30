@@ -693,6 +693,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-802 · A unit after a field is the shop's language's, from Labels::sign()](#d-802--a-unit-after-a-field-is-the-shops-languages-from-labelssign--2026-11-30)
 - [D-803 · One press of Offer in the builder again offers 100 parts at most, and says how many were left](#d-803--one-press-of-offer-in-the-builder-again-offers-100-parts-at-most-and-says-how-many-were-left--2026-11-30)
 - [D-804 · The admin kit's test helpers are kept in folders of their own, for a sibling to copy](#d-804--the-admin-kits-test-helpers-are-kept-in-folders-of-their-own-for-a-sibling-to-copy--2026-11-30)
+- [D-805 · The Build tab's script loads on a kit's screen alone, not when a new product's type is switched to Kit](#d-805--the-build-tabs-script-loads-on-a-kits-screen-alone-not-when-a-new-products-type-is-switched-to-kit--2026-11-30)
+- [D-806 · A wheel texture cbuild_scene gives is drawn in place of the photo's face](#d-806--a-wheel-texture-cbuild_scene-gives-is-drawn-in-place-of-the-photos-face--2026-11-30)
+- [D-807 · A wheel photo over 4,096 by 4,096 pixels is not decoded, and a photo refused is logged once](#d-807--a-wheel-photo-over-4096-by-4096-pixels-is-not-decoded-and-a-photo-refused-is-logged-once--2026-11-30)
 - [D-830 · The markup rule covers the shopper's pages, and the admin's React is drawn from one PHP field description over the server's form](#d-830--the-markup-rule-covers-the-shoppers-pages-and-the-admins-react-is-drawn-from-one-php-field-description-over-the-servers-form--2026-11-30)
 - [D-831 · #166 is settled by D-527, and Settings' lists need no .wc-settings-prevent-change-event](#d-831--166-is-settled-by-d-527-and-settings-lists-need-no-wc-settings-prevent-change-event--2026-11-30)
 - [D-860 · The tables test measures an inline heading by its cell, since Firefox gives an inline box a scroll width](#d-860--the-tables-test-measures-an-inline-heading-by-its-cell-since-firefox-gives-an-inline-box-a-scroll-width--2026-11-30)
@@ -9563,6 +9566,34 @@ A variation's finding still goes to its row. A field the part does not have, suc
 **Context.** The spec review (ROADMAP :565, `docs/reviews/M15.md`:97): the kit's test helpers were mixed with the builder's, so a sibling plugin could not take them whole.
 
 **Decision.** Playwright's kit helpers are in `tests/e2e/support/admin-kit/`: `core()` (`core-words.ts`, D-722) and `forgetView()` (`views.ts`). The fixture page is `tests/e2e/mu-plugins/admin-kit/fixture-page.php`, loaded by `tests/e2e/mu-plugins/cbuild-e2e-admin-kit.php`, as WordPress loads a must-use plugin only at the folder's top; `.wp-env.json` maps the folder as before, and CI's PHP 7.4 parse step lints the subfolder too. The kit has no PHP test helper of its own, so there is no `tests/Support/AdminKit/`. `tools/focused.sh` maps a support file by its path, so a change in the kit's folder runs the specs that import it. `docs/ADMIN-KIT.md` says what to copy under "Tests to copy".
+
+**Status:** Accepted.
+
+### D-805 · The Build tab's script loads on a kit's screen alone, not when a new product's type is switched to Kit · 2026-11-30
+
+**Context.** M15's audit, a minor: the Build tab's script does not load when a new product's type is switched to Kit (`BuildTab::styles()`).
+
+**Decision.** Left as it is. The tab draws its sections, the form the script stands in front of, only for a product saved as a kit (`BuildTab::panel()`); before that the panel says "Save the product as a Builder kit, and its slots, rules, presets and assembly settings appear here." Loading the script on WooCommerce's `#product-type` change would load it with nothing to mount, and the save that makes the product a kit reloads the page, which loads it.
+
+**Status:** Accepted.
+
+### D-806 · A wheel texture cbuild_scene gives is drawn in place of the photo's face · 2026-11-30
+
+**Context.** M15's audit, a minor: where the server sent `wheels.face`, the 3D view drew the photo on the outer face and passed over `wheels.texture`, so a `cbuild_scene` filter's texture for the wheels was ignored without a word (`assets/src/builder/three/parts.ts`).
+
+**Decision.** `SceneView` prefers the filter's texture: where an answer changes the wheels' `texture` and leaves `face` as the domain read it, `face` is set to null, and the view draws the texture on the whole wheel. A face the filter sets itself is kept, as is the face where the texture is left as it was. HOOKS.md's `cbuild_scene` says so.
+
+**Tests.** `SceneViewTest::test_a_wheel_texture_a_plugin_gives_is_drawn_over_the_photos_face`. **Red run:** "Failed asserting that an array is null." (`SceneViewTest.php:255`).
+
+**Status:** Accepted.
+
+### D-807 · A wheel photo over 4,096 by 4,096 pixels is not decoded, and a photo refused is logged once · 2026-11-30
+
+**Context.** M15's audit, a minor: where WordPress made no `medium` size, `WpWheelFaces` decoded the whole photo inside the shopper's request, with no cap on its pixels, and a photo it could not read was refused without a word.
+
+**Decision.** Before decoding, `wp_getimagesize()` gives the file's size; over `WpWheelFaces::MOST_PIXELS` (4,096 by 4,096, some 64 MB in GD) the file is refused as `too_large`. A file refused as too large or `unreadable` is logged at warning through the plugin's logger, with its attachment and pixels. The answer is kept for the file a month, as every answer is, so each file is logged once.
+
+**Tests.** `WheelFacesTest::test_a_photo_over_the_pixel_cap_is_not_decoded_and_each_refusal_is_logged_once`.
 
 **Status:** Accepted.
 

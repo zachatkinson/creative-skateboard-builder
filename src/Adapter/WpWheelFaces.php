@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Scene\WheelFace;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use GdImage;
@@ -24,7 +25,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * A wheel's photo is its product's featured image. It is read at WordPress's `medium` size where that was made, else
  * whole, into a grid of 64 by 64 samples: by GD, from the file's own bytes, or by Imagick where GD cannot read it. The
  * domain decides from the grid (WheelFace). The answer, a face or a refusal, is kept in a transient named by the file
- * and its time, so a new photo is read again and the old answer is let lapse.
+ * and its time, so a new photo is read again and the old answer is let lapse. A file over `MOST_PIXELS` is not decoded,
+ * as it would be inside a shopper's request, and a file refused as too large or unreadable is logged once, with the
+ * answer kept for it (M15's audit, D-807).
  *
  * The face is drawn from the photo at `medium_large`, 768 pixels across, where it was made: the box is in
  * ten-thousandths of the photo, so it holds at every size WordPress makes of it.
@@ -39,16 +42,33 @@ final class WpWheelFaces implements WheelFaces {
 	public const SIDE = 64;
 
 	/**
+	 * The most pixels a file read may hold: 4,096 by 4,096, some 64 MB once GD decodes it.
+	 */
+	public const MOST_PIXELS = 4096 * 4096;
+
+	/**
+	 * Why a file was not decoded: it holds more than the most pixels.
+	 */
+	public const TOO_LARGE = 'too_large';
+
+	/**
+	 * Why a file gave no grid: no library could read it.
+	 */
+	public const UNREADABLE = 'unreadable';
+
+	/**
 	 * How long an answer is kept: a month, past which it is read again.
 	 */
 	private const KEEP = 30 * 86400;
 
 	/**
-	 * The libraries, in the order tried.
+	 * The libraries, in the order tried, and where a file refused is logged.
 	 *
 	 * @param list<string> $libraries `gd`, `imagick`: the tests pass one to read with it alone.
+	 * @param Logger|null  $logger    Where a file too large or unreadable is logged, once.
+	 * @param int          $most      The most pixels a file read may hold: the tests pass a smaller cap.
 	 */
-	public function __construct( private array $libraries = array( 'gd', 'imagick' ) ) {}
+	public function __construct( private array $libraries = array( 'gd', 'imagick' ), private ?Logger $logger = null, private int $most = self::MOST_PIXELS ) {}
 
 	/**
 	 * {@inheritDoc}
@@ -94,12 +114,17 @@ final class WpWheelFaces implements WheelFaces {
 		$meta   = wp_get_attachment_metadata( $attachment );
 		$width  = is_array( $meta ) && isset( $meta['width'] ) && is_int( $meta['width'] ) ? $meta['width'] : 0;
 		$height = is_array( $meta ) && isset( $meta['height'] ) && is_int( $meta['height'] ) ? $meta['height'] : 0;
-		$grid   = null;
+		$size   = wp_getimagesize( $file );
+		$pixels = is_array( $size ) ? (int) $size[0] * (int) $size[1] : 0;
+		if ( $pixels > $this->most ) {
+			return $this->refused( self::TOO_LARGE, $attachment, $pixels );
+		}
+		$grid = null;
 		foreach ( $this->libraries as $library ) {
 			$grid ??= 'gd' === $library ? self::gd( $file ) : self::imagick( $file );
 		}
 		if ( null === $grid ) {
-			return array( 'refused' => 'unreadable' );
+			return $this->refused( self::UNREADABLE, $attachment, $pixels );
 		}
 		$face = WheelFace::read( $width, $height, $grid );
 		if ( null !== $face->refused || null === $face->tread ) {
@@ -111,6 +136,27 @@ final class WpWheelFaces implements WheelFaces {
 			'size'  => $face->size,
 			'tread' => $face->tread,
 		);
+	}
+
+	/**
+	 * A file refused before the domain reads it, logged: the answer is kept for the file, so it is logged once.
+	 *
+	 * @param string $why        Why: TOO_LARGE or UNREADABLE.
+	 * @param int    $attachment The photo's attachment ID.
+	 * @param int    $pixels     The pixels the file holds, or 0 where its size could not be read.
+	 * @return array{refused: string}
+	 */
+	private function refused( string $why, int $attachment, int $pixels ): array {
+		$this->logger?->log(
+			Logger::WARNING,
+			self::TOO_LARGE === $why ? 'A wheel photo was not read for the 3D view: it holds more pixels than the cap.' : 'A wheel photo could not be read for the 3D view.',
+			array(
+				'refused'    => $why,
+				'attachment' => $attachment,
+				'pixels'     => $pixels,
+			)
+		);
+		return array( 'refused' => $why );
 	}
 
 	/**

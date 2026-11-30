@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelFaces;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use Imagick;
 use WC_Product_Simple;
@@ -95,6 +97,41 @@ final class WheelFacesTest extends IntegrationTestCase {
 		$unread = self::wheel();
 		self::assertNull( ( new WpWheelFaces( array() ) )->of( $unread ), 'a photo nothing can read gives none' );
 		self::assertNull( ( new WpWheelFaces() )->of( $unread ), 'and that answer is kept for the file too' );
+	}
+
+	// M15's audit: with no medium size the whole photo would be decoded in the shopper's request. A photo over the
+	// pixel cap is not decoded, and a photo that can't be read, or is too large, is logged once for its file (D-807).
+	public function test_a_photo_over_the_pixel_cap_is_not_decoded_and_each_refusal_is_logged_once(): void {
+		$part  = self::wheel();
+		$photo = (int) get_post_thumbnail_id( $part );
+		$meta  = wp_get_attachment_metadata( $photo );
+		self::assertIsArray( $meta );
+		unset( $meta['sizes']['medium'] );
+		wp_update_attachment_metadata( $photo, $meta );
+		$log = new FakeLogger();
+
+		self::assertSame( 4096 * 4096, WpWheelFaces::MOST_PIXELS );
+		self::assertNull( ( new WpWheelFaces( array( 'gd' ), $log, 800 * 800 - 1 ) )->of( $part ), 'the whole photo, 800 by 800, over a cap one pixel under it' );
+		self::assertNull( ( new WpWheelFaces( array( 'gd' ), $log, 800 * 800 - 1 ) )->of( $part ), 'the answer kept' );
+		self::assertCount( 1, $log->lines, 'logged once for the file' );
+		self::assertSame( Logger::WARNING, $log->lines[0]['level'] );
+		self::assertSame( 'too_large', $log->lines[0]['context']['refused'] ?? null );
+		self::assertSame( $photo, $log->lines[0]['context']['attachment'] ?? null );
+		self::assertSame( 800 * 800, $log->lines[0]['context']['pixels'] ?? null );
+
+		$under = self::wheel();
+		$meta  = wp_get_attachment_metadata( (int) get_post_thumbnail_id( $under ) );
+		self::assertIsArray( $meta );
+		unset( $meta['sizes']['medium'] );
+		wp_update_attachment_metadata( (int) get_post_thumbnail_id( $under ), $meta );
+		self::assertRedWheel( ( new WpWheelFaces( array( 'gd' ), $log, 800 * 800 ) )->of( $under ) );
+		self::assertCount( 1, $log->lines, 'a photo at the cap is read, and nothing logged' );
+
+		$unread = self::wheel();
+		self::assertNull( ( new WpWheelFaces( array(), $log ) )->of( $unread ) );
+		self::assertNull( ( new WpWheelFaces( array(), $log ) )->of( $unread ) );
+		self::assertCount( 2, $log->lines, 'a photo nothing can read, logged once' );
+		self::assertSame( 'unreadable', $log->lines[1]['context']['refused'] ?? null );
 	}
 
 	public function test_imagick_reads_it_where_gd_does_not(): void {

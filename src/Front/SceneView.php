@@ -143,7 +143,25 @@ final class SceneView {
 		 * @param array<string, int>   $parts The parts it was measured from, slot key to part ID.
 		 */
 		$said = apply_filters( 'cbuild_scene', $scene, $state->id, array_map( static fn( $part ): int => $part->id, $counted ) );
-		return is_array( $said ) && is_array( $said['deck'] ?? null ) ? $said : $scene;
+		return is_array( $said ) && is_array( $said['deck'] ?? null ) ? self::theirTexture( $scene, $said ) : $scene;
+	}
+
+	/**
+	 * The scene a plugin answered, with no photo's face over a wheel texture of the plugin's own: where it changed the
+	 * wheels' texture and left the face as the domain read it, the texture is drawn (M15's audit, D-806).
+	 *
+	 * @param array<string, mixed> $ours   The scene before the filter.
+	 * @param array<mixed>         $theirs The scene it answered.
+	 * @return array<mixed>
+	 */
+	private static function theirTexture( array $ours, array $theirs ): array {
+		$before = is_array( $ours['wheels'] ?? null ) ? $ours['wheels'] : array();
+		$after  = $theirs['wheels'] ?? null;
+		if ( is_array( $after ) && ( $after['face'] ?? null ) === ( $before['face'] ?? null ) && ( $after['texture'] ?? null ) !== ( $before['texture'] ?? null ) ) {
+			$after['face']    = null;
+			$theirs['wheels'] = $after;
+		}
+		return $theirs;
 	}
 
 	/**

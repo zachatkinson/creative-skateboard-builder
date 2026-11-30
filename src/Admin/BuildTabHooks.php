@@ -46,7 +46,7 @@ final class BuildTabHooks implements Hookable {
 		add_filter( 'woocommerce_product_data_tabs', array( $this, 'tab' ), 10, 1 );
 		add_action( 'woocommerce_product_data_panels', array( $this, 'panel' ), 10, 0 );
 		add_action( 'woocommerce_admin_process_product_object', array( $this, 'save' ), 10, 1 );
-		// After WooCommerce's own, at 10, which sets the products' (D-772).
+		// After WooCommerce's own, at 10, which sets the products' (D-772): here alone, for the Build tab and Part specs.
 		add_filter( 'post_updated_messages', array( PartlySaved::class, 'messages' ), 20, 1 );
 	}
 
