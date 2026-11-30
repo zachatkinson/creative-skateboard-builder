@@ -27,6 +27,7 @@ One run a lane: a second run on the same sites refuses. Stopped with Ctrl-C or a
        - with `--full`, every test;
        - before a commit, every test when a change is in `assets/src/builder/`, `templates/`, a stylesheet, `tests/e2e/support/` or `playwright.config.ts`, or `focused.sh` can't map a change;
        - otherwise only the tests that cover the change (`focused.sh --browser-only`).
+    5. With `--full`, `npm run upgrade`: the update from the newest published release, on the lane's browser site (D-880).
 
 The run ends with `VERIFIED (full)`, `VERIFIED (focused browser step…)`, or `VERIFIED, but wp-env is down…` naming what it skipped. Only report "verified" when it says so, and say which.
 
