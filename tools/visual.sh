@@ -48,7 +48,13 @@ for _ in $(seq 30); do
 done
 if [ "$composed" -ne 1 ]; then
 	echo "The ready builds' pictures were not made: the visual snapshots would take their decks' pictures instead (D-1028). The job's actions:" >&2
-	npx wp-env run cli -- wp action-scheduler action list --hook=cbuild_compose_picture --fields=id,status,last_attempt_gmt,log_entries --format=yaml >&2 2> /dev/null || true
+	npx wp-env run cli -- wp action-scheduler action list --hook=cbuild_compose_picture --fields=id,status,log_entries --format=yaml >&2 2> /dev/null || true
+	# A job that can't draw still completes, and says why in the plugin's log (ComposedPictures::compose()): the
+	# folder, a layer it can't read, the image library, the draw or the move. The web server's user and the folders'
+	# owners say whether it could write there.
+	echo "The plugin's log, and who the web server is against who owns the uploads:" >&2
+	npx wp-env run cli -- sh -c 'tail -n 20 wp-content/uploads/wc-logs/creative-skateboard-builder-*.log' >&2 2> /dev/null || true
+	npx wp-env run wordpress -- sh -c 'id; ls -la wp-content/uploads wp-content/uploads/creative-skateboard-builder wp-content/uploads/creative-skateboard-builder/pictures 2>&1 | head -30' >&2 2> /dev/null || true
 	exit 1
 fi
 
