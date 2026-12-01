@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+	REACH,
 	enable,
 	field,
 	groups,
+	kit,
 	layers,
 	named,
 	open,
+	opens,
 	settle,
 	start,
 } from '../../assets/src/admin/part-specs';
@@ -187,13 +190,91 @@ describe( 'a field of the panel', () => {
 		);
 	} );
 
-	it( 'that the screen does not have opens nothing', () => {
+	// The M15 walkthrough's #5 (D-791): the Catalogue check links a spec the part's kind may not have; the link still
+	// lands on the part's specs.
+	it( 'that the screen does not have opens the panel', () => {
 		screen();
 		const seen = clicks();
-		const { $ } = jQuery();
+		const { $, heard } = jQuery();
 		open( document, '#cbuild-spec-wheelbase', $ );
-		expect( seen ).toEqual( [] );
-		expect( scrolled ).toEqual( [] );
+		expect( seen ).toEqual( [ '#cbuild_part_specs' ] );
+		expect( scrolled ).toEqual( [
+			[
+				document.getElementById( 'cbuild_part_specs' ),
+				{ block: 'start' },
+			],
+		] );
+		expect( focus()?.id ).toBe( 'panel-first' );
+		expect( heard ).toEqual( [] );
+	} );
+} );
+
+// The M15 walkthrough's #5 (D-791): a part a preset names sold out is put right on its stock.
+describe( "the part's stock", () => {
+	function inventory( fields: string ) {
+		screen();
+		document
+			.querySelector( 'ul.wc-tabs' )
+			?.insertAdjacentHTML(
+				'beforeend',
+				'<li><a href="#inventory_product_data">Inventory</a></li>'
+			);
+		document
+			.getElementById( 'woocommerce-product-data' )
+			?.insertAdjacentHTML(
+				'beforeend',
+				`<div id="inventory_product_data"><input id="_sku">${ fields }</div>`
+			);
+	}
+
+	it( 'opens the Inventory tab and moves to the quantity where the stock is managed', () => {
+		inventory(
+			'<input type="checkbox" id="_manage_stock"><div class="stock_fields"><input id="_stock"></div><p><input type="radio" name="_stock_status" id="_stock_status_instock"></p>'
+		);
+		const seen = clicks();
+		const { $, heard } = jQuery();
+		open( document, '#cbuild_stock', $ );
+		expect( seen ).toEqual( [ '#inventory_product_data' ] );
+		expect( focus()?.id ).toBe( '_stock' );
+		expect( scrolled ).toEqual( [
+			[ document.getElementById( '_stock' ), { block: 'center' } ],
+		] );
+		expect( heard ).toEqual( [] );
+	} );
+
+	it( 'moves to the status where the quantity is hidden, by its wrapper or itself', () => {
+		inventory(
+			'<input type="checkbox" id="_manage_stock"><div class="stock_fields" style="display: none"><input id="_stock"></div><p><input type="radio" name="_stock_status" id="_stock_status_instock"></p>'
+		);
+		const { $ } = jQuery();
+		open( document, '#cbuild_stock', $ );
+		expect( focus()?.id ).toBe( '_stock_status_instock' );
+		inventory(
+			'<input type="checkbox" id="_manage_stock"><input id="_stock" hidden><select name="_stock_status" id="_stock_status"></select>'
+		);
+		open( document, '#cbuild_stock', $ );
+		expect( focus()?.id ).toBe( '_stock_status' );
+	} );
+
+	it( 'moves to whether it is managed where neither shows, and to the tab where nothing does', () => {
+		inventory(
+			'<input type="checkbox" id="_manage_stock"><p style="display: none"><input name="_stock_status" id="_stock_status"></p>'
+		);
+		const { $ } = jQuery();
+		open( document, '#cbuild_stock', $ );
+		expect( focus()?.id ).toBe( '_manage_stock' );
+		inventory( '' );
+		const panel = document.getElementById(
+			'inventory_product_data'
+		) as HTMLElement;
+		panel.tabIndex = -1;
+		open( document, '#cbuild_stock', $ );
+		expect( focus() ).toBe( panel );
+	} );
+
+	it( 'is not a field of the panel, a variation or the panel', () => {
+		expect( field( '#cbuild_stock' ) ).toBeNull();
+		expect( named( '#cbuild_stock' ) ).toBeNull();
 	} );
 } );
 
@@ -850,5 +931,298 @@ describe( 'the Layer image field', () => {
 			[ { title: '', multiple: false, library: { type: [] } } ],
 		] );
 		expect( opened ).toHaveBeenCalledOnce();
+	} );
+} );
+
+// D-621: the admin kit for the panel is an entry of its own, loaded the first time the panel or a variation is opened.
+describe( 'the admin kit', () => {
+	// A window of its own, whose document is a copy of the page, with frames run at once: each loads the kit once.
+	function host(): Window {
+		const page = document.implementation.createHTMLDocument( '' );
+		page.body.innerHTML = document.body.innerHTML;
+		return {
+			document: page,
+			requestAnimationFrame: ( run: FrameRequestCallback ) => {
+				run( 0 );
+				return 0;
+			},
+		} as unknown as Window;
+	}
+
+	// The scripts a page was given, by their address.
+	function scripts( page: Document = document ): string[] {
+		return Array.from(
+			page.head.querySelectorAll< HTMLScriptElement >( 'script' )
+		).map( ( script ) => script.getAttribute( 'src' ) ?? '' );
+	}
+
+	// The panel as the server draws it with the kit: the address, and a control the kit stands in front of.
+	function drawn( address = 'https://shop.example/kit.js?ver=1' ) {
+		screen();
+		const panel = document.getElementById( 'cbuild_part_specs' );
+		panel?.setAttribute( 'data-cbuild-kit', address );
+		panel?.insertAdjacentHTML(
+			'beforeend',
+			'<div class="cbuild-form"><div class="cbuild-form__server"><input id="cbuild-spec-deck-length"></div></div>'
+		);
+	}
+
+	beforeEach( () => {
+		document.head.innerHTML = '';
+	} );
+
+	it( 'is loaded once however often it is asked for, and says so once it has loaded', async () => {
+		drawn();
+		const win = host();
+		const first = kit( win );
+		const second = kit( win );
+		expect( scripts( win.document ) ).toEqual( [
+			'https://shop.example/kit.js?ver=1',
+		] );
+		win.document.head
+			.querySelector( 'script' )
+			?.dispatchEvent( new Event( 'load' ) );
+		await expect( first ).resolves.toBe( true );
+		await expect( second ).resolves.toBe( true );
+		expect( scripts( win.document ) ).toHaveLength( 1 );
+	} );
+
+	// D-681: the script the screens share comes first, then the panel's own, each its own address.
+	it( 'is each script the panel names, in order, and loaded once all of them have', async () => {
+		drawn(
+			'https://shop.example/kit.js?ver=1 https://shop.example/part-specs-form.js?ver=2'
+		);
+		const win = host();
+		let loaded = false;
+		const loading = kit( win ).then( ( done ) => {
+			loaded = done;
+			return done;
+		} );
+		expect( scripts( win.document ) ).toEqual( [
+			'https://shop.example/kit.js?ver=1',
+			'https://shop.example/part-specs-form.js?ver=2',
+		] );
+		const [ first, second ] = Array.from(
+			win.document.head.querySelectorAll( 'script' )
+		);
+		// Run in the order given, as the page's own scripts are, though each is fetched at once.
+		expect( [ first?.async, second?.async ] ).toEqual( [ false, false ] );
+		first?.dispatchEvent( new Event( 'load' ) );
+		await Promise.resolve();
+		expect( loaded ).toBe( false );
+		second?.dispatchEvent( new Event( 'load' ) );
+		await expect( loading ).resolves.toBe( true );
+		expect( kit( win ) ).toBe( kit( win ) );
+		expect( scripts( win.document ) ).toHaveLength( 2 );
+	} );
+
+	it( 'is not loaded where any of its scripts fails', async () => {
+		drawn(
+			'https://shop.example/kit.js?ver=1 https://shop.example/part-specs-form.js?ver=2'
+		);
+		const win = host();
+		const loading = kit( win );
+		const [ first, second ] = Array.from(
+			win.document.head.querySelectorAll( 'script' )
+		);
+		second?.dispatchEvent( new Event( 'load' ) );
+		first?.dispatchEvent( new Event( 'error' ) );
+		await expect( loading ).resolves.toBe( false );
+	} );
+
+	it( "that fails to load says so, and the server's form stays the panel", async () => {
+		drawn();
+		const win = host();
+		const loading = kit( win );
+		win.document.head
+			.querySelector( 'script' )
+			?.dispatchEvent( new Event( 'error' ) );
+		await expect( loading ).resolves.toBe( false );
+	} );
+
+	it( 'is not loaded where the panel carries no address', async () => {
+		screen();
+		const none = host();
+		await expect( kit( none ) ).resolves.toBe( false );
+		drawn( '' );
+		const empty = host();
+		await expect( kit( empty ) ).resolves.toBe( false );
+		expect( [
+			...scripts( none.document ),
+			...scripts( empty.document ),
+		] ).toEqual( [] );
+	} );
+
+	it( "is loaded by a press on the tab, a variation's heading or Expand, and by nothing else", () => {
+		drawn();
+		document
+			.getElementById( 'variable_product_options' )
+			?.insertAdjacentHTML(
+				'beforeend',
+				'<a class="expand_all" href="#">Expand</a>' +
+					variation( 3, true )
+			);
+		for ( const [ selector, loads ] of [
+			[ 'a[href="#general_product_data"]', false ],
+			[ '#row-3 .wc-metabox-content input', false ],
+			[ 'a[href="#cbuild_part_specs"]', true ],
+			[ '#row-3 > h3', true ],
+			[ '.expand_all', true ],
+		] as const ) {
+			const win = host();
+			opens( win );
+			win.document.querySelector< HTMLElement >( selector )?.click();
+			expect( [ selector, scripts( win.document ).length ] ).toEqual( [
+				selector,
+				loads ? 1 : 0,
+			] );
+		}
+	} );
+
+	it( 'is handed a field the address names that it stands in front of, once drawn', async () => {
+		drawn();
+		const seen = clicks();
+		const handed: Element[] = [];
+		document.addEventListener( REACH, ( event ) =>
+			handed.push( event.target as Element )
+		);
+		const { $ } = jQuery();
+		open( document, '#cbuild-spec-deck-length', $, () =>
+			Promise.resolve( true )
+		);
+		expect( seen ).toEqual( [ '#cbuild_part_specs' ] );
+		expect( handed ).toEqual( [] );
+		await vi.waitFor( () => expect( handed ).toHaveLength( 1 ) );
+		expect( handed[ 0 ]?.id ).toBe( 'cbuild-spec-deck-length' );
+	} );
+
+	it( "that did not load leaves the field to the server's control, as before", async () => {
+		drawn();
+		const { $ } = jQuery();
+		const handed: Element[] = [];
+		document.addEventListener( REACH, ( event ) =>
+			handed.push( event.target as Element )
+		);
+		open( document, '#cbuild-spec-deck-length', $, () =>
+			Promise.resolve( false )
+		);
+		await vi.waitFor( () =>
+			expect( focus()?.id ).toBe( 'cbuild-spec-deck-length' )
+		);
+		expect( handed ).toEqual( [] );
+		// A field outside the kit's server form is the server's either way.
+		open( document, '#cbuild-spec-deck-width', $, () =>
+			Promise.resolve( true )
+		);
+		expect( focus()?.id ).toBe( 'cbuild-spec-deck-width' );
+	} );
+
+	it( 'is waited for before focus moves into the panel, past what it hides', async () => {
+		drawn();
+		const panel = document.getElementById( 'cbuild_part_specs' );
+		panel?.insertAdjacentHTML(
+			'afterbegin',
+			'<div hidden><input id="hidden-first"></div>'
+		);
+		const { $ } = jQuery();
+		let loaded: ( done: boolean ) => void = () => undefined;
+		open(
+			document,
+			'#cbuild_part_specs',
+			$,
+			() =>
+				new Promise( ( done ) => {
+					loaded = done;
+				} )
+		);
+		expect( focus()?.id ).not.toBe( 'panel-first' );
+		loaded( true );
+		await vi.waitFor( () => expect( focus()?.id ).toBe( 'panel-first' ) );
+	} );
+
+	it( 'is asked for by the script where the panel carries its address, and not where it does not', () => {
+		drawn();
+		const { $, ready } = jQuery();
+		start( {
+			jQuery: $,
+			document,
+			location: { hash: '#cbuild-spec-deck-length' },
+			addEventListener: () => undefined,
+		} as unknown as Window & { jQuery?: Query } );
+		ready[ 0 ]?.();
+		expect( scripts() ).toEqual( [ 'https://shop.example/kit.js?ver=1' ] );
+	} );
+
+	it( 'is named by the event the kit listens for', () => {
+		expect( REACH ).toBe( 'cbuild-reach' );
+	} );
+
+	it( 'is not loaded on a page with no panel', async () => {
+		const bare = {
+			document: document.implementation.createHTMLDocument( '' ),
+		} as unknown as Window;
+		await expect( kit( bare ) ).resolves.toBe( false );
+	} );
+
+	it( "is loaded on the press's way down, before a handler on what was pressed can stop it", () => {
+		drawn();
+		const win = host();
+		opens( win );
+		const tabLink = win.document.querySelector< HTMLElement >(
+			'a[href="#cbuild_part_specs"]'
+		)!;
+		tabLink.addEventListener( 'click', ( event ) =>
+			event.stopPropagation()
+		);
+		tabLink.click();
+		expect( scripts( win.document ) ).toHaveLength( 1 );
+	} );
+
+	it( 'is loaded by a press once the script has started', () => {
+		drawn();
+		const win = host();
+		start( win as Window & { jQuery?: Query } );
+		win.document
+			.querySelector< HTMLElement >( 'a[href="#cbuild_part_specs"]' )!
+			.click();
+		expect( scripts( win.document ) ).toHaveLength( 1 );
+	} );
+
+	it( 'is handed the field two frames after it loads, once React has drawn DataForm', async () => {
+		drawn();
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal( 'requestAnimationFrame', ( run: FrameRequestCallback ) =>
+			frames.push( run )
+		);
+		const handed: Element[] = [];
+		document.addEventListener( REACH, ( event ) =>
+			handed.push( event.target as Element )
+		);
+		const { $ } = jQuery();
+		open( document, '#cbuild-spec-deck-length', $, () =>
+			Promise.resolve( true )
+		);
+		await vi.waitFor( () => expect( frames ).toHaveLength( 1 ) );
+		frames.splice( 0 ).forEach( ( run ) => run( 0 ) );
+		expect( handed ).toEqual( [] );
+		expect( frames ).toHaveLength( 1 );
+		frames.splice( 0 ).forEach( ( run ) => run( 0 ) );
+		await vi.waitFor( () => expect( handed ).toHaveLength( 1 ) );
+		vi.unstubAllGlobals();
+	} );
+
+	it( 'is handed the field at once on a page with no window to draw in', async () => {
+		drawn();
+		const page = document.implementation.createHTMLDocument( '' );
+		page.body.innerHTML = document.body.innerHTML;
+		const handed: Element[] = [];
+		page.addEventListener( REACH, ( event ) =>
+			handed.push( event.target as Element )
+		);
+		const { $ } = jQuery();
+		open( page, '#cbuild-spec-deck-length', $, () =>
+			Promise.resolve( true )
+		);
+		await vi.waitFor( () => expect( handed ).toHaveLength( 1 ) );
 	} );
 } );

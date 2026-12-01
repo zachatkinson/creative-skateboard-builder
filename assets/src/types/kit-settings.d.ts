@@ -9,6 +9,14 @@ export interface CbuildSettings {
 	 */
 	schema_version: 1;
 	/**
+	 * Who decides assembly, from 1.5.0 (the options audit's B6, D-651): shopper, the shopper adds or removes it, starting from the assembly document's default_on, as every kit before 1.5.0; always, every build is assembled with the fee, and the builder offers no toggle; never, no build is, and the builder says nothing of assembly, its fee, its lead time or the returns notice. The server decides with it whatever a request or a link sends. Left out, shopper.
+	 */
+	assembly?: 'shopper' | 'always' | 'never';
+	/**
+	 * How the builder shows the board, from 1.5.0 (#156, D-690): 2d, the 2D picture alone; 3d, the board opens in 3D in the picture's place once the page is idle, with no View in 3D, the 2D picture drawn first and kept where there is no script or no WebGL; both, the 2D picture with View in 3D. Chosen in the Build tab's Layout. Left out, as in every kit saved before 1.5.0, it is read from view_3d: true is both, false or left out 2d, so an update changes no page. A save writes view_3d with it, false only for 2d, so a rollback to 1.4.0 reads the kit; where the two disagree, as once 1.4.0 has turned the 3D view off or on, view_3d is read. Any other string, such as a view a later release adds, is read from view_3d too; it has no enum for that reason.
+	 */
+	board_view?: string;
+	/**
 	 * The page the kit's builder is on, by its ID: a published page that holds the kit's Builder block, chosen in the Build tab. Left out, the kit's own page. A page that is no longer published, or no longer holds the block, is not used, and the kit's own page is.
 	 */
 	builder_page?: number;
@@ -29,6 +37,24 @@ export interface CbuildSettings {
 	 */
 	ratings?: boolean;
 	/**
+	 * Each slot's own question, from 1.5.0 (the options audit's C1, D-652): the heading of the slot's step, such as "Which deck do you ride?", by the slot's key, typed beside its label and help text in the Build tab's Slots. A slot left out asks in the builder's words, "Choose your deck" in the shopper's language. cbuild_kit_text answers it as slot_question. Kept here, not in the slots document, so a rollback to 1.4.0 still reads the kit's slots.
+	 */
+	slot_questions?: {
+		/**
+		 * This interface was referenced by `undefined`'s JSON-Schema definition
+		 * via the `patternProperty` "^[a-z][a-z0-9_]{0,31}$".
+		 */
+		[k: string]: string;
+	};
+	/**
+	 * Whether the builder's review offers Save build, from 1.5.0 (the options audit's S1): to a signed-in customer the form to My builds, and to anyone else "Sign in to save this build". Off, the review shows neither and the save is refused for the kit; the builds already in My builds are kept. The default is true.
+	 */
+	save_build?: boolean;
+	/**
+	 * Whether the builder's review offers "Link to this build" and Copy link, from 1.5.0 (the options audit's S2). Off, the review shows neither; a build link already shared still opens, since the page itself works through it. The default is true.
+	 */
+	build_link?: boolean;
+	/**
 	 * Whether the kit places "Build a complete with this deck" on the pages of the parts its first slot offers. Off, the kit is passed over, and another kit that offers the part may place it. The default is true.
 	 */
 	start_button?: boolean;
@@ -37,11 +63,15 @@ export interface CbuildSettings {
 	 */
 	swaps?: boolean;
 	/**
-	 * Whether the 3D view offers its trick buttons, from 1.4.0 (#139, D-474): ollie, kickflip, heelflip, pop shove-it and 360 flip. It matters only where view_3d is on, and the Build tab shows it only then. The default is true.
+	 * Whether the 3D view offers its trick buttons, from 1.4.0 (#139, D-474): ollie, kickflip, heelflip, pop shove-it and 360 flip. It matters only where view_3d is on, and the Build tab shows it only where Board view is the 3D view or both. The default is true.
 	 */
 	tricks?: boolean;
 	/**
-	 * Whether the builder offers "View in 3D", from 1.4.0 (#139, D-474): a 3D view of the build drawn from its parts' sizes, loaded only when pressed. Off, the page draws no 3D button and the builder's view has no scene. Left out, as in every kit saved before 1.4.0, it is false, so an update changes no builder; a new kit's first Build tab save stores it true (D-476).
+	 * Where the 3D view opens, from 1.5.0 (the options audit's T2, D-660): build, three-quarters from the step's side, as Reset view shows it; graphic, as Graphic close-up shows it; or top, as Top shows it. It matters only where view_3d is on, and the Build tab shows it only where Board view is the 3D view or both. The default is build. Any other string, such as a place a later release adds, is read as build, so a rollback still reads the kit; it has no enum for that reason (D-660).
+	 */
+	view_3d_opens?: string;
+	/**
+	 * Whether the builder offers the 3D view, from 1.4.0 (#139, D-474): a 3D view of the build drawn from its parts' sizes. Off, the page draws no 3D button and the builder's view has no scene. Left out, as in every kit saved before 1.4.0, it is false, so an update changes no builder; a new kit's first Build tab save stores it true (D-476). From 1.5.0 board_view says how (D-690), and a save writes this beside it, false only for 2d, so a rollback to 1.4.0 reads the kit; it is kept, not removed.
 	 */
 	view_3d?: boolean;
 	/**

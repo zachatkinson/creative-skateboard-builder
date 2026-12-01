@@ -73,6 +73,44 @@ final class CartAddTest extends CartTestCase {
 		self::assertNotSame( array(), wc_get_notices( 'success' ), "WooCommerce's own message that it was added" );
 	}
 
+	// The options audit's B6 (D-651), a hostile post: a kit that says always or never is followed by the Store API and by
+	// the form whatever is sent, the kit's line charging the fee only for a build it assembles.
+	public function test_a_kit_that_decides_assembly_is_followed_by_both_routes_whatever_is_posted(): void {
+		$product = wc_get_product( $this->kit );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
+		foreach ( array(
+			'always' => array( true, '15.00' ),
+			'never'  => array( false, '0.00' ),
+		) as $choice => [ $assembled, $price ] ) {
+			$product->setDocument( \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => $choice ) );
+			$product->save();
+			foreach ( array( true, false, 'yes', '0' ) as $sent ) {
+				WC()->cart->empty_cart();
+				$response = $this->store(
+					array(
+						'id'     => $this->kit,
+						'cbuild' => array(
+							'picks'    => $this->picks(),
+							'assembly' => $sent,
+						),
+					)
+				);
+				self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+				self::assertSame( array( $assembled, $price ), array( self::builds()[0]['build']->assembly, self::builds()[0]['price'] ), $choice . ', the Store API, sent ' . var_export( $sent, true ) );
+
+				WC()->cart->empty_cart();
+				$this->form(
+					array(
+						'picks'    => array_map( 'strval', $this->picks() ),
+						'assembly' => is_bool( $sent ) ? ( $sent ? '1' : '0' ) : $sent,
+					)
+				);
+				self::assertSame( array(), self::errors() );
+				self::assertSame( array( $assembled, $price ), array( self::builds()[0]['build']->assembly, self::builds()[0]['price'] ), $choice . ', the form, sent ' . var_export( $sent, true ) );
+			}
+		}
+	}
+
 	public function test_two_builds_alike_are_two_lines_each_with_parts_of_its_own(): void {
 		$body = array(
 			'id'     => $this->kit,

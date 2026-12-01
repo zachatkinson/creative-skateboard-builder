@@ -37,6 +37,7 @@ import {
 	getContext,
 	getElement,
 	store,
+	withSyncEvent,
 } from '@wordpress/interactivity';
 import { fit, size, stage } from './bar';
 import { shut } from './row';
@@ -48,6 +49,7 @@ import {
 	close,
 	count,
 	cross,
+	crossingOver,
 	cut,
 	measured,
 	outline,
@@ -57,6 +59,7 @@ import {
 import { add, body } from './cart';
 import {
 	flat,
+	nudgeOf,
 	placeOf,
 	trickOf,
 	type Renderer,
@@ -92,7 +95,7 @@ interface State {
 	added: boolean;
 	canCopy: boolean;
 	canTurn: boolean;
-	/** Whether the turn's two buttons show: once the store runs, and not while the 3D view is open, whose own Top and Underside move its camera (D-522). */
+	/** Whether the turn's two buttons show: once the store runs, and not while the 3D view is open, whose own Top and Underside move its camera (D-522), nor where the board opens in 3D until the view falls back to the board (D-690). */
 	readonly turns: boolean;
 	live: boolean;
 	turning: boolean;
@@ -219,8 +222,17 @@ function release(): void {
  * A mouse press on one of the builder's controls, noted from the moment the script runs, and whether a click reached
  * it (#80). Hydration takes a pressed control out of the page and puts it back, and a browser drops the click of a press
  * whose element left the page between down and up, so a press held while the regions hydrate would come to nothing.
+ *
+ * A press that goes down while a step crosses over lands on no control (#178): for the view transition's life the
+ * browser hit-tests its pictures, so the press is on the page's root or the builder's box, and its click goes to the
+ * ancestor the press and its release share. The press ends the crossing, its control is the one it comes up over, and
+ * it is a finger's too, for a browser that hit-tests a tap where it began.
  */
-let early: { control: HTMLElement; clicked: boolean } | null = null;
+let early: {
+	control: HTMLElement | null;
+	clicked: boolean;
+	crossed: boolean;
+} | null = null;
 
 /**
  * The builder's controls a press can land on.
@@ -234,14 +246,19 @@ const CONTROLS =
  * @param event The pointer going down.
  */
 function pressEarly( event: PointerEvent ): void {
+	const crossed = crossingOver();
 	// No control waits on a moment: a press ends every one at once (spec: Milestone 11).
 	cut();
 	// A mouse's main button alone: the pointer's up says whether it was a mouse's.
+	const main = 0 === event.button;
 	const control =
-		0 === event.button && event.target instanceof Element
+		main && event.target instanceof Element
 			? event.target.closest< HTMLElement >( CONTROLS )
 			: null;
-	early = control ? { control, clicked: false } : null;
+	early =
+		control || ( main && crossed )
+			? { control, clicked: false, crossed }
+			: null;
 }
 
 /**
@@ -251,7 +268,7 @@ function pressEarly( event: PointerEvent ): void {
  */
 function clickEarly( event: MouseEvent ): void {
 	if (
-		early &&
+		early?.control &&
 		event.target instanceof Node &&
 		early.control.contains( event.target )
 	) {
@@ -268,20 +285,24 @@ function clickEarly( event: MouseEvent ): void {
 function releaseEarly( event: PointerEvent ): void {
 	const pressed = early;
 	// A press taken up as the script started may have been a finger's, whose tap the browser never drops.
-	if ( ! pressed || 'mouse' !== event.pointerType ) {
+	if ( ! pressed || ( ! pressed.crossed && 'mouse' !== event.pointerType ) ) {
 		early = null;
 		return;
 	}
 	const over = document.elementFromPoint( event.clientX, event.clientY );
+	// Over a crossing the press had no control: it is the one it comes up over, set before the click is looked for.
+	pressed.control ??= over?.closest< HTMLElement >( CONTROLS ) ?? null;
+	const control = pressed.control;
 	window.setTimeout( () => {
 		early = null;
 		if (
+			control &&
 			! pressed.clicked &&
-			pressed.control.isConnected &&
+			control.isConnected &&
 			// Over nothing, `contains()` is false.
-			pressed.control.contains( over )
+			control.contains( over )
 		) {
-			pressed.control.click();
+			control.click();
 		}
 	} );
 }
@@ -295,7 +316,7 @@ document.addEventListener( 'pointerup', releaseEarly, true );
  * after (#120, D-363): while the button is down, the control and the elements around it are `:active`.
  */
 const already = document.querySelector< HTMLElement >( CONTROLS + ':active' );
-early = already ? { control: already, clicked: false } : null;
+early = already ? { control: already, clicked: false, crossed: false } : null;
 
 /**
  * Each panel the shopper scrolled before its builder was ready, and where they left it (#94). Hydrating a region takes
@@ -381,8 +402,11 @@ let adding = false;
  * A smart swap's press (#135, D-397): the swap control pressed, by its ID, and whether the press was its Undo. After a
  * swap focus goes to the notice that says it, which holds Undo; after Undo, back to the control that made the swap.
  */
+// Stryker disable next-line ObjectLiteral: a press not yet made is no swap's, as a false one is.
 const swapPress: { from: string; undo: boolean; pressed: boolean } = {
+	// Stryker disable next-line StringLiteral: set by a swap's press, and read only after an Undo's, which follows one.
 	from: '',
+	// Stryker disable next-line BooleanLiteral: set with the press, before it is read.
 	undo: false,
 	pressed: false,
 };
@@ -607,6 +631,7 @@ export const browser = {
 function railPlace( view: Shown ): number {
 	const rail = ( view as { progress?: Array< { current?: boolean } > } )
 		.progress;
+	// Stryker disable next-line ArrayDeclaration: a word is no step, so a list of one finds none, as an empty one.
 	return ( rail ?? [] ).findIndex( ( step ) => true === step.current );
 }
 
@@ -681,9 +706,7 @@ function turnTo( toTop: boolean ): void {
  * @param after  The view now.
  */
 function removes( before: Shown, after: Shown ): boolean {
-	const now = new Set(
-		( after.picture?.items ?? [] ).map( ( item ) => item.key )
-	);
+	const now = new Set( after.picture?.items?.map( ( item ) => item.key ) );
 	return ( before.picture?.items ?? [] ).some(
 		( item ) => ! now.has( item.key )
 	);
@@ -706,10 +729,10 @@ function moments(
 	// The side shown alone: the top has a deck and wheels of its own, keyed as the underside's are.
 	const upper = true === after.picture?.turned;
 	const side = upper ? 'top' : 'board';
-	const then =
-		before.picture?.turned === after.picture?.turned
-			? ( before.picture?.[ side ]?.layers ?? [] )
-			: ( after.picture?.[ side ]?.layers ?? [] );
+	const from =
+		before.picture?.turned === after.picture?.turned ? before : after;
+	// Stryker disable next-line ArrayDeclaration: a word is no layer, so a list of one cues nothing, as an empty one.
+	const then = from.picture?.[ side ]?.layers ?? [];
 	const now = after.picture?.[ side ]?.layers ?? [];
 	build( board( upper ), then, now, quiet );
 	// The part picked, outlined on the board for the eye (#138, D-413).
@@ -718,7 +741,7 @@ function moments(
 		close( was, quiet );
 	}
 	if ( state.turning ) {
-		turnOver( true === after.picture?.turned );
+		turnOver( upper );
 	}
 }
 
@@ -904,8 +927,8 @@ const laid = new WeakMap< Element, string >();
  *
  * @param group The chips' group.
  */
-function marked( group: Chipped[ 'group' ] ): string {
-	return ( group?.inputs ?? [] )
+function marked( group: NonNullable< Chipped[ 'group' ] > ): string {
+	return ( group.inputs ?? [] )
 		.map( ( chip ) => [ chip.value, chip.count, chip.checked ].join( ':' ) )
 		.join( ' ' );
 }
@@ -927,8 +950,9 @@ function lay( options: HTMLElement, least = 0, passes = ROW_PASSES ): void {
 	window.cancelAnimationFrame( frame );
 	frame = window.requestAnimationFrame( () => {
 		const found = shut( options, least );
+		// The row's marks, which row() notes before it lays the row out.
 		if ( found.values.join( '\n' ) === state.shut.join( '\n' ) ) {
-			state.laid = laid.get( options ) ?? '';
+			state.laid = laid.get( options ) as string;
 			return;
 		}
 		state.shut = found.values;
@@ -936,7 +960,7 @@ function lay( options: HTMLElement, least = 0, passes = ROW_PASSES ): void {
 			lay( options, found.button, passes - 1 );
 			return;
 		}
-		state.laid = laid.get( options ) ?? '';
+		state.laid = laid.get( options ) as string;
 	} );
 }
 
@@ -944,7 +968,8 @@ function lay( options: HTMLElement, least = 0, passes = ROW_PASSES ): void {
  * Whether the shopper opened the rest of the step's chips.
  */
 function opened(): boolean {
-	return '' !== state.opened && state.opened === state.view.step.slot;
+	// No step's slot is empty, so the rest of none is opened.
+	return state.opened === state.view.step.slot;
 }
 
 /**
@@ -1188,7 +1213,9 @@ function onward(
 	return () => {
 		const more = step.more;
 		const counted = more?.count ?? '';
-		const was = ahead ? { url: ahead.url, label: ahead.label } : null;
+		const was = ahead
+			? { back: ahead, url: ahead.url, label: ahead.label }
+			: null;
 		// A press the rate limit or the store's limit stops leaves the step as it was (D-364).
 		unfold = () => {
 			if ( width ) {
@@ -1197,10 +1224,10 @@ function onward(
 					more.count = counted;
 				}
 			}
-			if ( ahead && was ) {
-				ahead.shown = false;
-				ahead.url = was.url;
-				ahead.label = was.label;
+			if ( was ) {
+				was.back.shown = false;
+				was.back.url = was.url;
+				was.back.label = was.label;
 			}
 		};
 		if ( width ) {
@@ -1246,6 +1273,7 @@ function swap( view: Shown, value: string ): void {
 	const preload = options.find(
 		( option ) => String( option?.id ) === value
 	)?.preload;
+	// Stryker disable next-line ArrayDeclaration: a word is no deck, so a list of one finds none, as an empty one.
 	const layers = view.picture?.board?.layers ?? [];
 	const deck = layers.find( ( layer ) => 'deck-1' === layer.key );
 	if (
@@ -1357,12 +1385,14 @@ function fetchBoard( preload: Preload | undefined ): HTMLImageElement | null {
 	if ( ! preload?.shown || '' === preload.src ) {
 		return null;
 	}
-	const drawn =
-		( root ?? document ).querySelector< HTMLImageElement >(
-			'.cbuild-picture .cbuild-board:not(.cbuild-board--top) .cbuild-board__image'
-		)?.currentSrc ?? '';
-	const srcset =
-		( drawn.endsWith( '.avif' ) && preload.avif ) || preload.webp;
+	const avif =
+		true ===
+		( root ?? document )
+			.querySelector< HTMLImageElement >(
+				'.cbuild-picture .cbuild-board:not(.cbuild-board--top) .cbuild-board__image'
+			)
+			?.currentSrc.endsWith( '.avif' );
+	const srcset = ( avif && preload.avif ) || preload.webp;
 	const key = srcset || preload.src;
 	let image = boards.get( key );
 	if ( undefined === image ) {
@@ -1407,7 +1437,8 @@ function ready( view: View ): Promise< void > | null {
 	const now = state.view.picture?.board?.layers.find(
 		( layer ) => 'deck-1' === layer.key
 	);
-	if ( undefined === deck?.src || '' === deck.src || deck.src === now?.src ) {
+	// A deck with no image fetches none: fetchBoard() gives back none for it.
+	if ( undefined === deck?.src || deck.src === now?.src ) {
 		return null;
 	}
 	const of = ( type: string ): string =>
@@ -1585,8 +1616,9 @@ function fell( state: State, reason: Fall, why: unknown ): void {
 		view3d?.contains( view3d.ownerDocument.activeElement ) ?? false;
 	flatten( state );
 	state.three.failed = true;
-	state.status =
-		root?.querySelector( '.cbuild-3d__failed' )?.textContent?.trim() ?? '';
+	const said = root?.querySelector( '.cbuild-3d__failed' );
+	// An element's words are never null.
+	state.status = ( said?.textContent ?? '' ).trim();
 	// eslint-disable-next-line no-console
 	console.warn( `The 3D view stopped (${ reason }).`, why );
 	root?.dispatchEvent(
@@ -1597,8 +1629,44 @@ function fell( state: State, reason: Fall, why: unknown ): void {
 	);
 	if ( within ) {
 		window.requestAnimationFrame( () => {
-			root?.querySelector< HTMLElement >( '.cbuild-3d__open' )?.focus();
+			// Where the board opens in 3D there is no View in 3D: the picture takes it (D-690).
+			(
+				root?.querySelector< HTMLElement >( '.cbuild-3d__open' ) ??
+				root?.querySelector< HTMLElement >( '.cbuild-picture' )
+			)?.focus();
 		} );
+	}
+}
+
+/**
+ * Whether the board opens in 3D, the kit's Board view the 3D view (1.5.0, #156, D-690).
+ *
+ * @param state The store's state.
+ */
+function solid( state: State ): boolean {
+	return true === state.view.three?.first;
+}
+
+/**
+ * Open the 3D view once the page is idle, where the board opens in 3D (D-690): after the page's first paint and its
+ * script's own work, and within two seconds. It opens only while the view has a scene and is neither open, on its way
+ * nor fallen back to the board, which stays where the view can't be shown.
+ *
+ * @param state The store's state.
+ */
+function soon( state: State ): void {
+	const go = (): void => {
+		if (
+			null !== scened( state.view ) &&
+			! ( state.three.open || state.three.loading || state.three.failed )
+		) {
+			void rise( state, false );
+		}
+	};
+	if ( 'function' === typeof window.requestIdleCallback ) {
+		window.requestIdleCallback( go, { timeout: 2000 } );
+	} else {
+		window.setTimeout( go, 1 );
 	}
 }
 
@@ -1607,8 +1675,9 @@ function fell( state: State, reason: Fall, why: unknown ): void {
  * rendered. No WebGL 2, a lost context or anything thrown goes back to the board.
  *
  * @param state The store's state.
+ * @param asked Whether View in 3D was pressed, not the view opening itself where the board opens in 3D (D-690).
  */
-async function rise( state: State ): Promise< void > {
+async function rise( state: State, asked = true ): Promise< void > {
 	const canvas =
 		root?.querySelector< HTMLCanvasElement >( '.cbuild-3d__canvas' );
 	if ( ! canvas ) {
@@ -1635,6 +1704,7 @@ async function rise( state: State ): Promise< void > {
 		renderer = chunk.open( {
 			canvas,
 			reduced: () => calm( root ),
+			opens: state.view.three?.opens ?? 'reset',
 			failed: ( why ) =>
 				fell(
 					state,
@@ -1661,9 +1731,10 @@ async function rise( state: State ): Promise< void > {
 	// The stage stops sticking as the view opens and grows by the view's height, above the cards: on a phone the
 	// browser's scroll anchoring then kept the cards where they were and left the canvas above the screen (M14's
 	// walkthrough, D-523). Once the open view is laid out, its canvas comes on to the screen by the least scroll, its
-	// top first where it is above, and nothing moves where it is already shown.
+	// top first where it is above, and nothing moves where it is already shown. A view that opens itself, in the
+	// picture's own place, scrolls nothing (D-690).
 	window.requestAnimationFrame( () => {
-		if ( ticket === opening ) {
+		if ( asked && ticket === opening ) {
 			canvas.scrollIntoView( { block: 'nearest' } );
 		}
 	} );
@@ -1778,8 +1849,8 @@ function clear( target: EventTarget | null ): void {
 	if ( ! ( target instanceof HTMLElement ) || ! root?.contains( target ) ) {
 		return;
 	}
-	const bar = root?.querySelector< HTMLElement >( '.cbuild-bar' );
-	const shown = root?.querySelector< HTMLElement >( '.cbuild__stage' );
+	const bar = root.querySelector< HTMLElement >( '.cbuild-bar' );
+	const shown = root.querySelector< HTMLElement >( '.cbuild__stage' );
 	const place = target.getBoundingClientRect();
 	// A browser that scrolls a focused control only when it leaves the screen (Firefox, WebKit) leaves it under
 	// the bar at the foot, or the stage that sticks on top; scrolling it into view honours the page's scroll
@@ -1821,7 +1892,12 @@ const { state } = store(
 			},
 			missing: '',
 			get turns(): boolean {
-				return state.canTurn && ! state.three.open;
+				// Where the board opens in 3D the turn shows only once the view has fallen back to the board (D-690).
+				return (
+					state.canTurn &&
+					! state.three.open &&
+					( state.three.failed || ! solid( state ) )
+				);
 			},
 			get dimmed(): boolean {
 				return state.live && false === state.view.bar?.next.ready;
@@ -1907,17 +1983,17 @@ const { state } = store(
 			scene(): void {
 				// A view with no scene, a deck sold out or a step back to before one, closes the view: the board is
 				// shown again, and View in 3D, hidden with the scene, is not left pressed (F6, D-482).
-				if (
-					null === scened( state.view ) &&
-					( state.three.open || state.three.loading )
-				) {
+				// Closing a view already closed gives back nothing, as there is nothing to give.
+				const shown = scened( state.view );
+				if ( null === shown ) {
 					flatten( state );
 					return;
 				}
-				renderer.show(
-					scened( state.view ),
-					true === state.view.picture?.turned
-				);
+				// Where the board opens in 3D, a view with a scene opens it once the page is idle (D-690).
+				if ( solid( state ) ) {
+					soon( state );
+				}
+				renderer.show( shown, true === state.view.picture?.turned );
 			},
 			/**
 			 * Say on the builder whether an answer is awaited: its root is no region, so no directive binds it (D-296).
@@ -1968,7 +2044,7 @@ const { state } = store(
 			},
 		},
 		actions: {
-			submit( event: SubmitEvent ): void {
+			submit: withSyncEvent( ( event: SubmitEvent ): void => {
 				const form = getElement().ref;
 				if ( leaving || ! ( form instanceof HTMLFormElement ) ) {
 					return;
@@ -1980,7 +2056,13 @@ const { state } = store(
 					event.submitter?.hasAttribute( 'aria-disabled' ) &&
 					state.dimmed
 				) {
-					const missing = state.view.bar?.next.missing ?? '';
+					// Dimmed, the view has its bar; a bar from before 1.1.0 says nothing of what is missing.
+					const missing =
+						(
+							state.view.bar as NonNullable<
+								typeof state.view.bar
+							>
+						 ).next.missing ?? '';
 					state.missing = missing;
 					// Heard once, in the builder's one status region; the words beside Next are its description. A second
 					// press would set the words the region already holds, which a polite region does not say again: it is
@@ -2017,7 +2099,7 @@ const { state } = store(
 					move.press = 'show';
 				}
 				nav( state ).go( move );
-			},
+			} ),
 			narrow( event: Event ): void {
 				const control = event.target;
 				if (
@@ -2118,58 +2200,61 @@ const { state } = store(
 					byPress
 				);
 			},
-			async add( event: SubmitEvent ): Promise< void > {
-				const form = getElement().ref;
-				if ( leaving || ! ( form instanceof HTMLFormElement ) ) {
-					return;
-				}
-				event.preventDefault();
-				if ( adding ) {
-					return;
-				}
-				adding = true;
-				state.status = '';
-				const sent = fields( form, event.submitter );
-				const config = getConfig( NAME ) as Partial< Config >;
-				state.pending = true;
-				const added = await add(
-					{
-						cart: String( config.cart ?? '' ),
-						fetch: ( input, init ) => window.fetch( input, init ),
-					},
-					sent
-				);
-				state.pending = false;
-				adding = false;
-				if ( ! added ) {
-					send( form, event.submitter );
-					return;
-				}
-				const item = body( sent );
-				// The Mini-Cart listens on the document, as for any product added (D-155).
-				form.ownerDocument.body.dispatchEvent(
-					new CustomEvent( 'wc-blocks_added_to_cart', {
-						bubbles: true,
-						cancelable: true,
-					} )
-				);
-				root?.dispatchEvent(
-					new CustomEvent( 'cbuild:added', {
-						bubbles: true,
-						detail: {
-							kit: item.id,
-							picks: item.cbuild.picks,
-							assembly: item.cbuild.assembly ?? false,
+			add: withSyncEvent(
+				async ( event: SubmitEvent ): Promise< void > => {
+					const form = getElement().ref;
+					if ( leaving || ! ( form instanceof HTMLFormElement ) ) {
+						return;
+					}
+					event.preventDefault();
+					if ( adding ) {
+						return;
+					}
+					adding = true;
+					state.status = '';
+					const sent = fields( form, event.submitter );
+					const config = getConfig( NAME ) as Partial< Config >;
+					state.pending = true;
+					const added = await add(
+						{
+							cart: String( config.cart ?? '' ),
+							fetch: ( input, init ) =>
+								window.fetch( input, init ),
 						},
-					} )
-				);
-				state.added = true;
-				told( state, form.ownerDocument );
-				carted(
-					board( true === state.view.picture?.turned ),
-					calm( root )
-				);
-			},
+						sent
+					);
+					state.pending = false;
+					adding = false;
+					if ( ! added ) {
+						send( form, event.submitter );
+						return;
+					}
+					const item = body( sent );
+					// The Mini-Cart listens on the document, as for any product added (D-155).
+					form.ownerDocument.body.dispatchEvent(
+						new CustomEvent( 'wc-blocks_added_to_cart', {
+							bubbles: true,
+							cancelable: true,
+						} )
+					);
+					root?.dispatchEvent(
+						new CustomEvent( 'cbuild:added', {
+							bubbles: true,
+							detail: {
+								kit: item.id,
+								picks: item.cbuild.picks,
+								assembly: item.cbuild.assembly ?? false,
+							},
+						} )
+					);
+					state.added = true;
+					told( state, form.ownerDocument );
+					carted(
+						board( true === state.view.picture?.turned ),
+						calm( root )
+					);
+				}
+			),
 			/**
 			 * Open or fold the phone's filters behind their button.
 			 */
@@ -2207,14 +2292,18 @@ const { state } = store(
 			},
 			/**
 			 * View in 3D (1.4.0, #139): open the 3D view, or close it and show the board again. A press while its
-			 * script is on its way closes it as well.
+			 * script is on its way closes it as well. Focus stays on the button, which keeps its name and says it is
+			 * pressed: a mouse press in Safari gives a button no focus, and the view drawn above moves it down the
+			 * page (the walkthrough of M15, finding 17; D-774).
 			 */
 			async three(): Promise< void > {
+				const button = getElement().ref as HTMLElement | null;
 				if ( state.three.open || state.three.loading ) {
 					flatten( state );
-					return;
+				} else {
+					await rise( state );
 				}
-				await rise( state );
+				button?.focus();
 			},
 			/**
 			 * One of the 3D view's camera buttons: the button's value names where it sends the camera.
@@ -2225,6 +2314,17 @@ const { state } = store(
 				);
 				if ( where ) {
 					renderer.look( where );
+				}
+			},
+			/**
+			 * One of the 3D view's turn and zoom buttons (F49, D-589): the button's value names the camera's step.
+			 */
+			nudge(): void {
+				const which = nudgeOf(
+					( getElement().ref as HTMLButtonElement | null )?.value
+				);
+				if ( which ) {
+					renderer.nudge( which );
 				}
 			},
 			/**
@@ -2274,7 +2374,7 @@ const { state } = store(
 					link?.select();
 				}
 			},
-			follow( event: MouseEvent ): void {
+			follow: withSyncEvent( ( event: MouseEvent ): void => {
 				const link = getElement().ref;
 				if (
 					! ( link instanceof HTMLAnchorElement ) ||
@@ -2310,7 +2410,7 @@ const { state } = store(
 						? { press: 'skip' as const }
 						: {} ),
 				} );
-			},
+			} ),
 			back(): void {
 				narrowing = false;
 				nav( state ).go( {

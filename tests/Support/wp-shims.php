@@ -118,3 +118,28 @@ if ( ! function_exists( 'wp_login_url' ) ) {
 		return 'https://shop.test/wp-login.php' . ( '' === $redirect ? '' : '?redirect_to=' . rawurlencode( $redirect ) );
 	}
 }
+
+// Styles, for Admin\BuilderHooks::styles() (D-1020): a unit test names the handles WordPress registers in
+// $GLOBALS['cbuild_test_styles'] and reads back each call in $GLOBALS['cbuild_test_style_calls'].
+if ( ! function_exists( 'wp_style_is' ) ) {
+	function wp_style_is( string $handle, string $status = 'enqueued' ): bool {
+		return 'registered' === $status && in_array( $handle, $GLOBALS['cbuild_test_styles'] ?? array(), true );
+	}
+}
+if ( ! function_exists( 'wp_register_style' ) ) {
+	function wp_register_style( string $handle, $src, array $deps = array(), $ver = false, string $media = 'all' ): bool {
+		$GLOBALS['cbuild_test_style_calls'][] = array( 'register', $handle, $src, $deps, $ver, $media );
+		return true;
+	}
+}
+if ( ! function_exists( 'wp_add_inline_style' ) ) {
+	function wp_add_inline_style( string $handle, string $data ): bool {
+		$GLOBALS['cbuild_test_style_calls'][] = array( 'inline', $handle, $data );
+		return true;
+	}
+}
+if ( ! function_exists( 'wp_enqueue_style' ) ) {
+	function wp_enqueue_style( string $handle ): void {
+		$GLOBALS['cbuild_test_style_calls'][] = array( 'enqueue', $handle );
+	}
+}

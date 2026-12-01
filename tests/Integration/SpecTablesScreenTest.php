@@ -39,7 +39,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 	}
 
 	private function screen(): SpecTablesScreen {
-		return new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) );
+		return ( new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) ) )->withNames( $this->service( \CreativeBranding\SkateboardBuilder\Port\ChartNames::class ) );
 	}
 
 	private function as( string $role ): void {
@@ -153,20 +153,28 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 
 		$id   = $this->chart( 'Thunder & "Co"' );
 		$list = self::drawn( $this->screen(), array( 'notice' => 'deleted' ) );
-		self::assertStringContainsString( '<h1>Builder</h1>', $list );
+		// One header (D-1020): the page's h1, the tab's sentence, Add chart as a link to the form under the list, which
+		// the script opens in a modal with the form's own words (D-1021), and no h2 repeating the tab.
+		self::assertMatchesRegularExpression( '#<h1 class="cbuild-header__title">Builder</h1>\s*</div>\s*<p class="cbuild-header__subtitle">A truck maker&\#039;s size chart: #', $list );
+		self::assertSame( 1, substr_count( $list, '<h1' ) );
+		self::assertStringNotContainsString( '<h2>Spec tables</h2>', $list );
+		self::assertStringContainsString( '<a class="button button-primary cbuild-header__action" href="#cbuild-add">Add chart</a>', $list );
+		self::assertStringContainsString( '<div id="cbuild-add" class="cbuild-add" data-cbuild-cancel="Cancel">', $list );
+		self::assertStringContainsString( '<hr class="wp-header-end" />', $list );
 		self::assertStringContainsString( '<a href="' . esc_url( admin_url( 'admin.php?page=cbuild&table=' . $id ) ) . '">Thunder &amp; &quot;Co&quot;</a>', $list );
 		self::assertStringContainsString( '<td>1</td>', $list );
 		self::assertStringContainsString( '<div class="notice notice-success"><p>The chart was deleted.</p></div>', $list );
 		self::assertStringContainsString( '<input type="hidden" name="cbuild_action" value="add" />', $list );
 		self::assertSame( 1, substr_count( $list, '<label for="cbuild-name">' ) );
 		self::assertSame( 1, substr_count( $list, 'id="cbuild-name"' ) );
-		self::assertSame( 1, substr_count( $list, 'name="_wpnonce"' ) );
+		self::assertSame( 2, substr_count( $list, 'name="_wpnonce"' ), "the add form's, and the delete form the list's script sends (D-641)" );
+		self::assertSame( 1, substr_count( $list, 'id="_wpnonce"' ) );
 		self::assertStringNotContainsString( 'aria-invalid', $list );
 
 		self::assertStringNotContainsString( 'notice-', self::drawn( $this->screen(), array( 'notice' => 'anything' ) ), 'a notice the page does not know says nothing' );
 		$gone = self::drawn( $this->screen(), array( 'table' => $id + 999 ) );
 		self::assertStringContainsString( '<div class="notice notice-error"><p>That chart is no longer there.</p></div>', $gone );
-		self::assertStringContainsString( '<h1>Builder</h1>', $gone, 'the list, not a chart' );
+		self::assertStringContainsString( '<h1 class="cbuild-header__title">Builder</h1>', $gone, 'the list, not a chart' );
 
 		$this->as( 'subscriber' );
 		self::assertSame( '', self::drawn( $this->screen() ) );
@@ -195,7 +203,8 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertNull( $stay );
 		self::assertCount( 1, $this->service( SpecTables::class )->all() );
 		$list = self::drawn( $screen );
-		self::assertStringContainsString( '<div class="notice notice-error"><p>Nothing was saved. Each problem is shown with the field it is about.</p></div>', $list );
+		self::assertStringContainsString( '1 field needs a change before the form can be saved.', $list, "one notice, the kit's summary, names the refusal (D-641)" );
+		self::assertStringNotContainsString( 'Nothing was saved.', $list );
 		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-name-problem"><p>Type the maker&#039;s name.</p></div>', $list );
 		self::assertMatchesRegularExpression( '/id="cbuild-name"[^>]*aria-invalid="true" aria-describedby="cbuild-name-problem"/s', $list );
 	}
@@ -206,7 +215,11 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		$id   = $this->chart();
 		$page = self::drawn( $this->screen(), array( 'table' => $id, 'notice' => 'saved' ) );
 
-		self::assertMatchesRegularExpression( '/<h1>\s*Spec table: Independent\s*<\/h1>/', $page );
+		// Breadcrumbs back to the list, and the maker as the page's one h1 (D-1020).
+		self::assertMatchesRegularExpression( '#<nav class="cbuild-header__crumbs" aria-label="Breadcrumbs">\s*<ol>\s*<li><a href="' . preg_quote( esc_url( admin_url( 'admin.php?page=cbuild' ) ), '#' ) . '">Spec tables</a><span aria-hidden="true">/</span></li>\s*</ol>\s*</nav>\s*<h1 class="cbuild-header__title">Independent</h1>#', $page );
+		self::assertSame( 1, substr_count( $page, '<h1' ) );
+		self::assertStringNotContainsString( 'cbuild-tabs', $page );
+		self::assertStringNotContainsString( 'All spec tables', $page );
 		self::assertStringContainsString( 'The chart was saved. Every part is being read again, in the background.', $page );
 		self::assertStringContainsString( '<form method="post" action="' . esc_url( admin_url( 'admin.php?page=cbuild&table=' . $id ) ) . '">', $page );
 		self::assertStringContainsString( '<input type="hidden" name="cbuild_table" value="' . $id . '" />', $page );
@@ -326,8 +339,9 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertSame( 'Independent', get_post( $id )->post_title );
 
 		$page = self::drawn( $screen, array( 'table' => $id ) );
-		self::assertStringContainsString( '<div class="notice notice-error"><p>Nothing was saved.', $page );
+		self::assertStringContainsString( '2 fields need a change before the form can be saved.', $page, "one notice, the kit's summary, names the refusals (D-641)" );
 		self::assertStringNotContainsString( '<script>', $page );
+		self::assertStringContainsString( '<h1 class="cbuild-header__title">Spec table</h1>', $page, 'a name refused as empty is no heading (D-1020)' );
 		self::assertMatchesRegularExpression( '/name="cbuild_rows\[0\]\[specs\]\[axle_width\]"\s+value="&quot;&gt;"/', $page, 'what was typed, escaped, in its field' );
 		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-chart-problem">', $page );
 		self::assertStringContainsString( '<p>Type the maker&#039;s name.</p>', $page );
@@ -490,6 +504,49 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertSame( 'A post', get_post( $post )->post_title );
 		$this->service( SpecTables::class )->delete( $post );
 		self::assertNotNull( get_post( $post ) );
+	}
+
+	// D-1020: the header's rules print after core's design tokens where WordPress registers them, 7.1 on, and alone
+	// where it does not, as on 7.0, whose page would otherwise print no rule of them.
+	public function test_the_header_is_styled_after_cores_tokens_where_wordpress_has_them(): void {
+		// 7.1 registers its tokens (wp-includes/css/dist/theme/design-tokens.css); 7.0 has none, so a stand-in is
+		// registered there for the first branch, and each pair runs both.
+		global $wp_version;
+		$tokens = wp_styles()->registered['wp-theme'] ?? null;
+		self::assertSame( version_compare( $wp_version, '7.1-alpha', '>=' ), null !== $tokens, 'WordPress 7.1 registers its tokens, 7.0 does not' );
+		if ( null === $tokens ) {
+			wp_register_style( 'wp-theme', false, array(), '1' );
+		}
+		try {
+			BuilderHooks::styles();
+			self::assertTrue( wp_style_is( BuilderHooks::STYLE, 'enqueued' ) );
+			self::assertSame( array( 'wp-theme' ), wp_styles()->registered[ BuilderHooks::STYLE ]->deps );
+			$rules = implode( '', (array) wp_styles()->get_data( BuilderHooks::STYLE, 'after' ) );
+			self::assertStringContainsString( '.cbuild-tabs{display:flex;gap:16px;overflow-x:auto;white-space:nowrap;', $rules );
+			self::assertStringContainsString( 'background:var(--wpds-color-background-surface-neutral-strong,#fff)', $rules );
+			self::assertLessThan( 1200, strlen( $rules ) );
+			ob_start();
+			wp_styles()->do_items( array( BuilderHooks::STYLE ) );
+			$printed = (string) ob_get_clean();
+			if ( null !== $tokens ) {
+				self::assertStringContainsString( 'design-tokens', $printed, "core's tokens first" );
+			}
+			self::assertStringContainsString( '.cbuild-header{', $printed );
+
+			wp_deregister_style( BuilderHooks::STYLE );
+			wp_deregister_style( 'wp-theme' );
+			BuilderHooks::styles();
+			self::assertSame( array(), wp_styles()->registered[ BuilderHooks::STYLE ]->deps, "7.0's page: the rules alone" );
+			ob_start();
+			wp_styles()->do_item( BuilderHooks::STYLE );
+			self::assertStringContainsString( '.cbuild-header{', (string) ob_get_clean() );
+		} finally {
+			wp_deregister_style( 'wp-theme' );
+			if ( null !== $tokens ) {
+				wp_styles()->registered['wp-theme'] = $tokens;
+			}
+			wp_deregister_style( BuilderHooks::STYLE );
+		}
 	}
 
 	public function test_the_rows_fields_are_styled_on_the_page(): void {

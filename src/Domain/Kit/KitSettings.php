@@ -16,7 +16,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
  * its parts' pages show "Build a complete with this deck" (#115, D-349), the width guide (#114, D-350) and the
  * assembly time in business days (#142, D-375); from 1.3.0 the wheel guide the guided start reads (#134), and whether
  * the builder shows "Help me choose", the cards' ready-build picks and their ratings (D-409); from 1.4.0 whether it
- * offers the 3D view and, with it, the trick buttons (#139, D-474). From the
+ * offers the 3D view and, with it, the trick buttons (#139, D-474); from 1.5.0 where the 3D view opens (D-660),
+ * whether its review offers Save build and the build's link (the options audit's S1 and S2, D-650), who decides
+ * assembly (B6, D-651), each slot's own question (C1, D-652) and the board's view, 2D, 3D or both (#156, D-690). From the
  * `_cbuild_settings` document (`schema/kit-settings.json`), which the release before never reads, so a rollback leaves
  * the kit readable; a kit with none has the defaults. A setting this release does not know is passed over, so a
  * later release can add one here.
@@ -24,6 +26,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
  * @since 1.2.0
  * @since 1.3.0 The wheel guide, and the switches for Help me choose and the cards' picks and ratings.
  * @since 1.4.0 The 3D view and its trick buttons.
+ * @since 1.5.0 Where the 3D view opens, Save build, the build's link, who decides assembly, each slot's question and
+ *              the board's view.
  */
 final readonly class KitSettings {
 
@@ -33,27 +37,77 @@ final readonly class KitSettings {
 	private const int TYPED = Assembly::MAX_LEAD_TIME;
 
 	/**
+	 * Where the 3D view may open (1.5.0, `view_3d_opens`, the options audit's T2, D-660): on the build, three-quarters
+	 * from its step's side, as before; on the graphic, close; or on the top. The first is the default.
+	 *
+	 * @since 1.5.0
+	 */
+	public const array OPENS = array( 'build', 'graphic', 'top' );
+
+	/**
+	 * The most characters a slot's question may have, as many as its label (`slot_questions`, D-652).
+	 *
+	 * @since 1.5.0
+	 */
+	public const int MAX_QUESTION = Slot::MAX_LABEL;
+
+	/**
+	 * Whether the builder offers the 3D view at all (1.4.0, `view_3d`, #139, D-474): from 1.5.0, where its board view is
+	 * the 3D view or both (D-690). Off by default, so an update changes no builder.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @var bool
+	 */
+	public bool $view3d;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param bool          $startButton Whether the kit may place "Build a complete with this deck" on its parts'
-	 *                                   pages. Off, another kit that offers the part may still place it.
-	 * @param int|null      $builderPage The page the kit's builder is on, by its ID, or null for the kit's own page.
-	 *                                   Whether the page may be used is asked each time it is.
-	 * @param SizeGuide     $guide       The width guide under the deck step's width question.
-	 * @param LeadDays|null $leadDays    How many business days putting a build together takes, or null where the kit
-	 *                                   says none (#142).
-	 * @param WheelGuide    $wheels      The wheel sizes the guided start recommends for each riding style (1.3.0, #134).
-	 * @param bool          $swaps       Whether the builder offers smart swaps (from 1.3.0, #135, D-397). Off, the
-	 *                                   state route offers none and the builder shows no swap control.
-	 * @param bool          $guided      Whether the builder offers "Help me choose" at its start (1.3.0, `guide`, D-409).
-	 * @param bool          $cardPicks   Whether a card says the ready builds that pick its part (1.3.0, `picks`, D-409).
-	 * @param bool          $cardRatings Whether a card shows its part's rating (1.3.0, `ratings`, D-409).
-	 * @param bool          $view3d      Whether the builder offers "View in 3D" (1.4.0, `view_3d`, #139, D-474). Off by
-	 *                                   default, so an update changes no builder.
-	 * @param bool          $tricks      Whether the 3D view offers its trick buttons (1.4.0, `tricks`, D-474). On by
-	 *                                   default; it matters only with the 3D view on.
+	 * @param bool                  $startButton Whether the kit may place "Build a complete with this deck" on its parts'
+	 *                                           pages. Off, another kit that offers the part may still place it.
+	 * @param int|null              $builderPage The page the kit's builder is on, by its ID, or null for the kit's own page.
+	 *                                           Whether the page may be used is asked each time it is.
+	 * @param SizeGuide             $guide       The width guide under the deck step's width question.
+	 * @param LeadDays|null         $leadDays    How many business days putting a build together takes, or null where the kit
+	 *                                           says none (#142).
+	 * @param WheelGuide            $wheels      The wheel sizes the guided start recommends for each riding style (1.3.0, #134).
+	 * @param bool                  $swaps       Whether the builder offers smart swaps (from 1.3.0, #135, D-397). Off, the
+	 *                                           state route offers none and the builder shows no swap control.
+	 * @param bool                  $guided      Whether the builder offers "Help me choose" at its start (1.3.0, `guide`, D-409).
+	 * @param bool                  $cardPicks   Whether a card says the ready builds that pick its part (1.3.0, `picks`, D-409).
+	 * @param bool                  $cardRatings Whether a card shows its part's rating (1.3.0, `ratings`, D-409).
+	 * @param BoardView             $board       How the builder shows the board: the 2D picture, the 3D view or both (1.5.0,
+	 *                                           `board_view`, #156, D-690). The 2D picture by default, so an update changes
+	 *                                           no builder.
+	 * @param bool                  $tricks      Whether the 3D view offers its trick buttons (1.4.0, `tricks`, D-474). On by
+	 *                                           default; it matters only with the 3D view on.
+	 * @param string                $view3dOpens Where the 3D view opens, one of `OPENS` (1.5.0, `view_3d_opens`, D-660). The
+	 *                                   build by default; it matters only with the 3D view on.
+	 * @param bool                  $saves       Whether the review offers Save build (1.5.0, `save_build`, S1, D-650). Off, it
+	 *                                           offers neither the form nor the way to sign in, and a save is refused.
+	 * @param bool                  $shares      Whether the review offers the build's link and Copy link (1.5.0, `build_link`,
+	 *                                           S2, D-650). Off, a link already shared still opens.
+	 * @param AssemblyChoice        $assembly   Who decides assembly: the shopper, as before 1.5.0, or the kit, always or never
+	 *                                          (1.5.0, `assembly`, B6, D-651).
+	 * @param array<string, string> $questions Each slot's question as its step's heading asks it, by the slot's key, for
+	 *                                   the slots the owner gave one (1.5.0, `slot_questions`, C1, D-652).
 	 */
-	private function __construct( public bool $startButton, public ?int $builderPage, public SizeGuide $guide, public ?LeadDays $leadDays, public WheelGuide $wheels, public bool $swaps, public bool $guided, public bool $cardPicks, public bool $cardRatings, public bool $view3d, public bool $tricks ) {}
+	private function __construct( public bool $startButton, public ?int $builderPage, public SizeGuide $guide, public ?LeadDays $leadDays, public WheelGuide $wheels, public bool $swaps, public bool $guided, public bool $cardPicks, public bool $cardRatings, public BoardView $board, public bool $tricks, public string $view3dOpens, public bool $saves, public bool $shares, public AssemblyChoice $assembly, private array $questions ) {
+		$this->view3d = $board->offers3d();
+	}
+
+	/**
+	 * The question a slot's step asks in its heading, as the owner typed it, or empty where they typed none and the
+	 * builder asks in its own words (C1, D-652).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $slot The slot's key.
+	 */
+	public function question( string $slot ): string {
+		return $this->questions[ $slot ] ?? '';
+	}
 
 	/**
 	 * From the decoded document, or the defaults where there is none.
@@ -66,7 +120,7 @@ final readonly class KitSettings {
 	 */
 	public static function fromDocument( mixed $document ): self {
 		if ( null === $document ) {
-			return new self( true, null, SizeGuide::plugins(), null, WheelGuide::plugins(), true, true, true, true, false, true );
+			return new self( true, null, SizeGuide::plugins(), null, WheelGuide::plugins(), true, true, true, true, BoardView::Flat, true, self::OPENS[0], true, true, AssemblyChoice::Shopper, array() );
 		}
 		$root = Fields::document( $document );
 		// A kit with no start_button shows the button on its parts' pages, as one saved before 1.2.0 did.
@@ -84,7 +138,46 @@ final readonly class KitSettings {
 		// One with no view_3d, as every kit saved before 1.4.0, offers no 3D view; one with no tricks offers them with it
 		// (D-474).
 		$view3d = $root->has( 'view_3d' ) && $root->flag( 'view_3d' );
-		// One with no builder_page has its builder on the kit's own page.
-		return new self( $starts, $root->idOrNull( 'builder_page' ), $guide, $days, $wheels, $swaps, $shows( 'guide' ), $shows( 'picks' ), $shows( 'ratings' ), $view3d, $shows( 'tricks' ) );
+		// From 1.5.0 the board's view (D-690): one with no board_view reads from view_3d, on as both, off as the 2D
+		// picture. A save writes both, so a rollback to 1.4.0 reads view_3d; where they disagree, as once 1.4.0 has
+		// turned the 3D view off or on, or where board_view names a view this release does not know, view_3d wins.
+		$board = BoardView::read( self::board( $root ), $root->has( 'view_3d' ) ? $view3d : null );
+		// One with no view_3d_opens, as every kit saved before 1.5.0, opens it on the build; so does one that names a
+		// place this release does not know, as a later one might add, so the kit stays readable after a rollback (D-660).
+		try {
+			$opens = $root->choice( 'view_3d_opens', self::OPENS );
+		} catch ( InvalidDocument ) {
+			$opens = self::OPENS[0];
+		}
+		// One with no assembly, as every kit saved before 1.5.0, leaves it to the shopper (D-651).
+		$chooses = AssemblyChoice::from( $root->choice( 'assembly', array( AssemblyChoice::Shopper->value, AssemblyChoice::Always->value, AssemblyChoice::Never->value ) ) );
+		// One with no slot_questions, as every kit saved before 1.5.0, asks each step in the builder's words (D-652).
+		$asked     = $root->objectOrEmpty( 'slot_questions' );
+		$questions = array();
+		foreach ( $asked->names() as $slot ) {
+			if ( ! Fields::isKey( $slot ) ) {
+				$refused = InvalidDocument::because( DocumentError::BadKey, $asked->path( $slot ) );
+				throw $refused;
+			}
+			$questions[ $slot ] = $asked->text( $slot, self::MAX_QUESTION );
+		}
+		// One with no builder_page has its builder on the kit's own page; one with no save_build or build_link, as every kit
+		// saved before 1.5.0, offers both (D-650).
+		return new self( $starts, $root->idOrNull( 'builder_page' ), $guide, $days, $wheels, $swaps, $shows( 'guide' ), $shows( 'picks' ), $shows( 'ratings' ), $board, $shows( 'tricks' ), $opens, $shows( 'save_build' ), $shows( 'build_link' ), $chooses, $questions );
+	}
+
+	/**
+	 * The board's view the document names, the 2D picture where it names none, or null where it names one this release
+	 * does not know (D-690). One left out reads as the 2D picture, which BoardView::read() takes only where view_3d, if
+	 * there is one, agrees, as it does for a kit saved before 1.4.0, which has neither.
+	 *
+	 * @param Fields $root The document.
+	 */
+	private static function board( Fields $root ): ?BoardView {
+		try {
+			return BoardView::from( $root->choice( 'board_view', array( BoardView::Flat->value, BoardView::Solid->value, BoardView::Both->value ) ) );
+		} catch ( InvalidDocument ) {
+			return null;
+		}
 	}
 }

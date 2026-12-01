@@ -4,7 +4,7 @@ Tags: woocommerce, skateboard, product builder, configurator, bundle
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.5
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Creative Skateboard Builder lets a shopper put a complete skateboard together fr
 
 = Features =
 
-This is version 1.4.0.
+This is version 1.5.0.
 
 * **The builder page.** A kit's page is the builder: the board on one side, the steps on the other, and the total at the foot. The Builder block puts it on any other page.
 * **One step a slot.** The shopper goes one step a slot, picks a deck by the width they ride, and sees one card a look with only the parts that fit what they picked.
@@ -33,6 +33,9 @@ This is version 1.4.0.
 * **Compare, from 1.3.0.** Under My builds, a customer can see up to three saved builds side by side at today's prices, with what differs said in words.
 * **Help me choose, from 1.3.0.** At the builder's start, a shopper can answer a shoe size, where they skate and a budget, each optional, and see up to three ready builds from parts in stock that fit, with why.
 * **The 3D view, from 1.4.0.** Where a kit turns it on, the shopper can turn and zoom the build in 3D, drawn to scale from the parts' sizes, and see it from the top, the underside or close to the graphic. Where the browser can't draw it, the board is drawn flat as before.
+* **The admin, from 1.5.0.** The builder's settings, a kit's Build tab, Part specs, the makers' charts, the specs import and the Catalogue check are drawn as WordPress's own cards and tables: rare settings wait in shut cards, lists are edited in a modal, a change that can't be saved is named on its field, and long tables filter, search and keep each user's view. Where the admin's own script doesn't load, each screen is the server's form, as before.
+* **More kit choices, from 1.5.0.** A kit's Build tab can show the board as the 2D picture, in 3D from the start, or both, give each step its own question, decide who chooses assembly, turn off Save build or Link to this build, and choose where the 3D view opens. A shop can list each step's parts in its own menu order.
+* **Order emails, from 1.5.0.** The shop's own new-order email keeps the build's lead time and leaves out the returns notice, which is said to the shopper. A shop can leave the build's picture out of any order email.
 
 = Accessibility and languages =
 
@@ -45,6 +48,20 @@ The plugin needs WooCommerce 11.2 or newer, WordPress 7.0 or newer and PHP 8.5 o
 = Third-party code =
 
 The 3D view uses three.js 0.187.0 (https://threejs.org), copyright 2010 to 2026 the three.js authors, under the MIT License, which is compatible with the GPL. Its license is in `licenses/three.js.txt`.
+
+The admin screens, from 1.5.0, bundle these packages:
+
+* `@wordpress/dataviews` 22.0.0, `@wordpress/ui` 0.26.0, `@wordpress/icons` 20.0.0, `@wordpress/react-inert-value` 2.2.0 and `@wordpress/kebab-case` 2.2.0, copyright 2016 to 2026 their contributors, under the GPL version 2 or later, as the plugin is.
+* `@ariakit/components` 0.1.16, `@ariakit/react-components` 0.7.3, `@ariakit/react-store` 0.1.14, `@ariakit/react-utils` 0.2.9, `@ariakit/store` 0.1.12 and `@ariakit/utils` 0.2.3, copyright 2025 Ariakit FZ-LLC, under the MIT License.
+* `@base-ui/react` 1.9.0 and `@base-ui/utils` 0.5.0, copyright 2019 Material-UI SAS, under the MIT License.
+* `@floating-ui/core` 1.8.0, `@floating-ui/dom` 1.8.0, `@floating-ui/react-dom` 2.1.9 and `@floating-ui/utils` 0.2.12, copyright 2021 the Floating UI contributors, under the MIT License.
+* `date-fns` 4.4.0, copyright 2021 Sasha Koss and Lesha Koss, and `@date-fns/tz` 1.5.0, copyright 2024 Sasha Koss, under the MIT License.
+* `react-day-picker` 10.0.2, copyright 2014 to 2026 Giampaolo Bellavite and contributors, under the MIT License.
+* `use-sync-external-store` 1.7.0, copyright Meta Platforms, Inc. and affiliates, under the MIT License.
+* `clsx` 2.1.1, copyright Luke Edwards; `colord` 2.11.0, copyright 2020 Vlad Shilov; `deepmerge` 4.3.1, copyright 2012 James Halliday, Josh Duff and other contributors; `fast-deep-equal` 3.1.3, copyright 2017 Evgeny Poberezkin; `remove-accents` 0.5.0, copyright 2015 Marin Atanasov; and `dot-case` 3.0.4, `lower-case` 2.0.2, `no-case` 3.0.4 and `param-case` 3.0.4, copyright 2014 Blake Embrey; each under the MIT License.
+* `tslib` 2.8.1, copyright Microsoft Corporation, under the BSD Zero Clause License.
+
+The MIT and BSD Zero Clause licenses are compatible with the GPL. Each package's license is in `licenses/`, in a file named after the package, such as `licenses/base-ui-react.txt`. The source of every bundled script, before it was built, is in the plugin's public repository, https://github.com/zachatkinson/creative-skateboard-builder, which pins each package's version in `package-lock.json`.
 
 == Installation ==
 
@@ -108,6 +125,15 @@ Kadence can't pick products by type, so add each new kit the same way, or give y
 Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed with the version each arrived in. From 1.0.0 they follow Semantic Versioning: no minor or patch release removes or renames one, and a deprecation comes first.
 
 == Changelog ==
+
+= 1.5.0 =
+* The admin is rebuilt on WordPress's own cards and tables: Settings > Builder, a kit's Build tab, Part specs, the makers' charts, the specs import and the Catalogue check. Where the admin's own script doesn't load, each is the server's form, as before.
+* Board view: a kit shows the board as the 2D picture, opens it in 3D, or offers both, as a kit with the 3D view on did in 1.4.0. A kit of 1.4.0 keeps what it showed.
+* A kit can give each step its own question, decide who chooses assembly, turn off Save build or Link to this build, and choose where the 3D view opens.
+* A shop can list each step's parts in its own menu order in place of the most sold first.
+* The Catalogue check can offer parts kept out back in the builder, several at once.
+* The 3D view draws a wheel's outer face from its photo, where the photo shows one wheel face-on.
+* The shop's own new-order email leaves out the returns notice and keeps the build's lead time.
 
 = 1.4.0 =
 * View in 3D: where a kit turns it on, the shopper turns and zooms the build in 3D, drawn to scale from the parts' sizes. Where the browser can't show it, the board is drawn flat as before.
@@ -271,6 +297,9 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 * Foundation: the plugin skeleton, the two tables, the upgrade steps, uninstall, the update check, the test harness and the CI gates. Nothing a shopper or shop owner sees yet.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+Update from the updater or by uploading the zip; no step is needed.
 
 = 1.4.0 =
 Update from the updater or by uploading the zip; no step is needed.

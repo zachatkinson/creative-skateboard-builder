@@ -65,7 +65,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class StateAnswer {
 
 	/**
-	 * How many options a step lists.
+	 * How many options, and hidden parts, the route's answer lists for a step: 24 of each, as `schema/state.json` and
+	 * HOOKS.md have said since 0.4.0, so a plugin that reads them is not handed more. The builder's own cards are the
+	 * shelf's, 30 a page (D-244); the two differ on purpose (the options audit's M1, D-604).
 	 *
 	 * @since 0.4.0
 	 */
@@ -1126,15 +1128,20 @@ final class StateAnswer {
 	public static function text( string $text, string $field, int $kit, string $of = '' ): string {
 		/**
 		 * Filter one of a kit's texts as a shopper reads it: a slot's help, a preset's description, the lead time or
-		 * the returns notice.
+		 * the returns notice, and from 1.5.0 the deck step's lead, the review's Add to cart and a step's question.
 		 *
 		 * @since 0.4.0
+		 * @since 1.5.0 `step_lead`, the line that opens the deck step until a width is chosen, `add_to_cart`, the
+		 *              review's and the bar's button (not Save changes, which replaces a build in the cart), and
+		 *              `slot_question`, a step's heading: the slot's own question, or the plugin's "Choose your deck".
 		 *
-		 * @param string $text  The text the owner typed.
-		 * @param string $field Which text: `slot_help`, `preset_description`, `lead_time` or `returns_notice`.
+		 * @param string $text  The text the owner typed, or for `step_lead` and `add_to_cart` the plugin's own words,
+		 *                      and for `slot_question` the slot's question or, where it has none, the plugin's.
+		 * @param string $field Which text: `slot_help`, `preset_description`, `lead_time`, `returns_notice`,
+		 *                      `step_lead`, `add_to_cart` or `slot_question`.
 		 * @param int    $kit   The kit product's ID.
-		 * @param string $of    A slot's key for `slot_help`, a preset's position from 0 for `preset_description`, and
-		 *                      an empty string otherwise.
+		 * @param string $of    A slot's key for `slot_help`, `step_lead` and `slot_question`, a preset's position
+		 *                      from 0 for `preset_description`, and an empty string otherwise.
 		 */
 		$said = apply_filters( 'cbuild_kit_text', $text, $field, $kit, $of );
 		return is_string( $said ) ? $said : $text;

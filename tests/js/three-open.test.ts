@@ -14,7 +14,9 @@ const made = vi.hoisted( () => ( {
 		fromScene: ReturnType< typeof vi.fn >;
 		dispose: ReturnType< typeof vi.fn >;
 	}[],
-	loads: [] as [ string, () => void ][],
+	loads: [] as [ string, ( image?: HTMLImageElement ) => void ][],
+	crossOrigins: [] as string[],
+	parallel: false,
 	textures: [] as Texture[],
 	ratios: [] as number[],
 	rooms: 0,
@@ -26,6 +28,12 @@ vi.mock( 'three', async ( original ) => {
 		domElement: HTMLCanvasElement;
 		outputColorSpace = '';
 		toneMapping = 0;
+		// F48 (D-593): whether this browser compiles shaders in parallel, as a test sets it.
+		extensions = {
+			has: ( name: string ) =>
+				'KHR_parallel_shader_compile' === name && made.parallel,
+		};
+		compileAsync = vi.fn( () => Promise.resolve() );
 		info = {
 			render: { frame: 0 },
 			memory: { geometries: 0, textures: 0 },
@@ -57,15 +65,35 @@ vi.mock( 'three', async ( original ) => {
 			made.generators.push( this );
 		}
 	}
-	class TextureLoader {
-		load( url: string, done: () => void ) {
-			made.loads.push( [ url, done ] );
-			const texture = new three.Texture();
-			made.textures.push( texture as unknown as Texture );
-			return texture;
+	// The view loads each image itself and draws it over its part's colour (F46, D-588); a load is kept with the
+	// call that hands it an image, and each texture the view makes is kept.
+	class ImageLoader {
+		crossOrigin = 'anonymous';
+		setCrossOrigin( value: string ) {
+			this.crossOrigin = value;
+			return this;
+		}
+		load( url: string, done: ( image: HTMLImageElement ) => void ) {
+			made.crossOrigins.push( this.crossOrigin );
+			made.loads.push( [
+				url,
+				( image = document.createElement( 'img' ) ) => done( image ),
+			] );
 		}
 	}
-	return { ...three, WebGLRenderer, PMREMGenerator, TextureLoader };
+	class Kept extends three.Texture {
+		constructor() {
+			super();
+			made.textures.push( this as unknown as Texture );
+		}
+	}
+	return {
+		...three,
+		WebGLRenderer,
+		PMREMGenerator,
+		ImageLoader,
+		Texture: Kept,
+	};
 } );
 
 vi.mock( 'three/addons/environments/RoomEnvironment.js', async () => {
@@ -90,6 +118,8 @@ beforeEach( () => {
 	made.renderers.length = 0;
 	made.generators.length = 0;
 	made.loads.length = 0;
+	made.crossOrigins.length = 0;
+	made.parallel = false;
 	made.textures.length = 0;
 	made.ratios.length = 0;
 	made.rooms = 0;
@@ -160,7 +190,7 @@ describe( 'open', () => {
 		expect( generator!.target.dispose ).toHaveBeenCalled();
 	} );
 
-	it( 'loads the shop’s own textures in sRGB, and draws once each arrives', () => {
+	it( 'loads the shop’s textures, another host’s anonymously, and draws once each arrives', () => {
 		const { view } = opened();
 		const textured = scene();
 		textured.deck.texture = {
@@ -169,8 +199,11 @@ describe( 'open', () => {
 		};
 		view.show( textured, false );
 		expect( made.loads.map( ( [ url ] ) => url ) ).toEqual( [
+			'https://cdn.example/top.png',
 			window.location.origin + '/graphic.png',
 		] );
+		// F54 (D-592): another host's as a CORS request with no credentials, the shop's own as an image of the page.
+		expect( made.crossOrigins ).toEqual( [ 'anonymous', '' ] );
 		vi.advanceTimersToNextFrame();
 		const [ renderer ] = made.renderers as unknown as {
 			info: { render: { frame: number } };
@@ -191,6 +224,29 @@ describe( 'open', () => {
 		expect( texture!.anisotropy ).toBe( 4 );
 	} );
 
+	// F48 (D-593): the first frame waits for three's compileAsync only where shaders compile in parallel.
+	it( 'compiles the shaders off the main thread only where the browser can', async () => {
+		const textured = scene();
+		opened().view.show( textured, false );
+		const [ serial ] = made.renderers as unknown as {
+			compileAsync: ReturnType< typeof vi.fn >;
+			info: { render: { frame: number } };
+		}[];
+		vi.advanceTimersToNextFrame();
+		expect( serial!.compileAsync ).not.toHaveBeenCalled();
+		expect( serial!.info.render.frame ).toBe( 1 );
+		made.parallel = true;
+		opened().view.show( textured, false );
+		const parallel = made.renderers.at( -1 ) as unknown as {
+			compileAsync: ReturnType< typeof vi.fn >;
+			info: { render: { frame: number } };
+		};
+		expect( parallel.compileAsync ).toHaveBeenCalledTimes( 1 );
+		await Promise.resolve();
+		vi.advanceTimersToNextFrame();
+		expect( parallel.info.render.frame ).toBe( 1 );
+	} );
+
 	it( 'caps the pixel ratio on a device with little memory', () => {
 		Object.defineProperty( window, 'devicePixelRatio', {
 			configurable: true,
@@ -208,6 +264,30 @@ describe( 'open', () => {
 			configurable: true,
 			value: 1,
 		} );
+	} );
+
+	// The options audit's T2 (D-660): the place the store names is the stage's first.
+	it( 'opens the stage on the place the store names, and on the build’s where it names none', () => {
+		document.documentElement.setAttribute( 'data-cbuild-probe', '' );
+		const camera = ( opens?: 'top' ) => {
+			const canvas = document.createElement( 'canvas' );
+			document.body.append( canvas );
+			const view = open( {
+				canvas,
+				reduced: () => false,
+				failed: vi.fn(),
+				...( opens ? { opens } : {} ),
+			} ) as ReturnType< typeof open > & {
+				probe: () => { camera: number[] };
+			};
+			view.show( scene(), false );
+			return view.probe().camera;
+		};
+		const [ x, y, z, tx, ty, tz ] = camera( 'top' );
+		expect( Math.abs( x! - tx! ) ).toBeLessThan( 1 );
+		expect( Math.abs( z! - tz! ) ).toBeLessThan( 1 );
+		expect( y! ).toBeGreaterThan( ty! );
+		expect( camera()[ 1 ]! ).toBeLessThan( 0 );
 	} );
 
 	it( 'sets the probe only where a browser test turns it on', () => {
@@ -230,5 +310,162 @@ describe( 'open', () => {
 				}
 			 ).tricks
 		).toBe( TRICKS );
+	} );
+} );
+
+describe( 'open, to the letter', () => {
+	afterEach( () => {
+		vi.restoreAllMocks();
+	} );
+
+	/**
+	 * A canvas's 2D pen, as jsdom has none: what it was asked to draw, and the colours it says back.
+	 */
+	function pens() {
+		const drawn: unknown[][] = [];
+		vi.spyOn(
+			HTMLCanvasElement.prototype,
+			'getContext'
+		).mockImplementation( function (
+			this: HTMLCanvasElement,
+			kind: string
+		) {
+			if ( '2d' !== kind ) {
+				return null;
+			}
+			let held = '#000000';
+			return {
+				get fillStyle() {
+					return held;
+				},
+				set fillStyle( said: string ) {
+					held = /^#[0-9a-f]{6}$/.test( said ) ? said : held;
+					drawn.push( [ 'fillStyle', said ] );
+				},
+				fillRect: ( ...args: unknown[] ) =>
+					drawn.push( [ 'fillRect', ...args ] ),
+				drawImage: ( ...args: unknown[] ) =>
+					drawn.push( [ 'drawImage', ...args ] ),
+			} as unknown as CanvasRenderingContext2D;
+		} as never );
+		return drawn;
+	}
+
+	it( "draws each image that arrives over its part's colour, on a sheet of the image's own size", () => {
+		const drawn = pens();
+		const { view } = opened();
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		const [ texture ] = made.textures;
+		const before = texture!.version;
+		const image = document.createElement( 'img' );
+		Object.defineProperty( image, 'naturalWidth', { value: 128 } );
+		Object.defineProperty( image, 'naturalHeight', { value: 64 } );
+		image.width = 12;
+		image.height = 6;
+		drawn.length = 0;
+		made.loads[ 0 ]![ 1 ]( image );
+		const sheet = texture!.image as HTMLCanvasElement;
+		expect( sheet ).toBeInstanceOf( HTMLCanvasElement );
+		expect( [ sheet.width, sheet.height ] ).toEqual( [ 128, 64 ] );
+		expect( drawn.slice( 1 ) ).toEqual( [
+			[ 'fillRect', 0, 0, 128, 64 ],
+			[ 'drawImage', image, 0, 0, 128, 64 ],
+		] );
+		expect( drawn[ 0 ]![ 0 ] ).toBe( 'fillStyle' );
+		expect( texture!.version ).toBeGreaterThan( before );
+	} );
+
+	it( "sizes the sheet by an image's own width and height where it has no natural size", () => {
+		pens();
+		const { view } = opened();
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		const image = document.createElement( 'img' );
+		image.width = 12;
+		image.height = 6;
+		made.loads[ 0 ]![ 1 ]( image );
+		const sheet = made.textures[ 0 ]!.image as HTMLCanvasElement;
+		expect( [ sheet.width, sheet.height ] ).toEqual( [ 12, 6 ] );
+	} );
+
+	it( 'puts the image itself on its part where no sheet can be drawn', () => {
+		const { view } = opened();
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		const image = document.createElement( 'img' );
+		made.loads[ 0 ]![ 1 ]( image );
+		expect( made.textures[ 0 ]!.image ).toBe( image );
+	} );
+
+	it( 'draws again once an image arrives', () => {
+		const { view } = opened();
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		const [ renderer ] = made.renderers as unknown as {
+			info: { render: { frame: number } };
+		}[];
+		// The first frame, then the room's lighting and the frame it asks for: then the stage is at rest.
+		for ( let one = 0; one < 5; one++ ) {
+			vi.advanceTimersToNextFrame();
+			vi.advanceTimersByTime( 50 );
+		}
+		const frames = renderer!.info.render.frame;
+		vi.advanceTimersToNextFrame();
+		expect( renderer!.info.render.frame ).toBe( frames );
+		made.loads[ 0 ]![ 1 ]();
+		vi.advanceTimersToNextFrame();
+		expect( renderer!.info.render.frame ).toBe( frames + 1 );
+	} );
+
+	it( 'loads nothing for an address that is not http or https', () => {
+		const { view, failed } = opened();
+		const textured = scene();
+		textured.deck.texture = {
+			top: 'data:image/png;base64,AA==',
+			bottom: null,
+		};
+		expect( () => view.show( textured, false ) ).not.toThrow();
+		expect( made.loads ).toEqual( [] );
+		expect( failed ).not.toHaveBeenCalled();
+	} );
+
+	it( "reads the shop's maple from the canvas's --cbuild-maple, and the usual where it sets none", () => {
+		pens();
+		document.documentElement.setAttribute( 'data-cbuild-probe', '' );
+		const probed = () => {
+			const canvas = document.createElement( 'canvas' );
+			document.body.append( canvas );
+			return { canvas };
+		};
+		const one = probed();
+		one.canvas.style.setProperty( '--cbuild-maple', '#102030' );
+		const view = open( {
+			canvas: one.canvas,
+			reduced: () => false,
+			failed: vi.fn(),
+		} ) as ReturnType< typeof open > & { probe: () => { maple: string } };
+		view.show( scene(), false );
+		expect( view.probe().maple ).toBe( '#102030' );
+		const plain = open( {
+			canvas: probed().canvas,
+			reduced: () => false,
+			failed: vi.fn(),
+		} ) as ReturnType< typeof open > & { probe: () => { maple: string } };
+		plain.show( scene(), false );
+		expect( plain.probe().maple ).not.toBe( '#102030' );
+	} );
+
+	it( "opens on a canvas of a page with no window of its own, in the page's window", () => {
+		const page = document.implementation.createHTMLDocument( '' );
+		const canvas = page.createElement( 'canvas' );
+		page.body.append( canvas );
+		expect( () =>
+			open( { canvas, reduced: () => false, failed: vi.fn() } )
+		).not.toThrow();
 	} );
 } );

@@ -75,11 +75,48 @@ final class RollbackTest extends IntegrationTestCase {
 		return html_entity_decode( $name[1], ENT_QUOTES );
 	}
 
+	/**
+	 * The slots' fields as the panel draws them, with their values, as a browser would send them: a box only ticked,
+	 * a select's chosen options.
+	 *
+	 * @param string $panel The panel's markup.
+	 * @return array<string, string|list<string>>
+	 */
+	private static function slotFields( string $panel ): array {
+		$fields = array();
+		preg_match_all( '#<(input|textarea|select)\b([^>]*\bname="(cbuild_kit\[slots\][^"]*)"[^>]*)>(?:(.*?)</\1>)?#s', $panel, $found, PREG_SET_ORDER );
+		foreach ( $found as $control ) {
+			$name = html_entity_decode( $control[3], ENT_QUOTES );
+			if ( 'select' === $control[1] ) {
+				preg_match_all( '#<option\b[^>]*value="([^"]*)"[^>]*\bselected#', $control[4] ?? '', $chosen );
+				foreach ( $chosen[1] as $value ) {
+					if ( str_ends_with( $name, '[]' ) ) {
+						$fields[ substr( $name, 0, -2 ) ][] = html_entity_decode( $value, ENT_QUOTES );
+					} else {
+						$fields[ $name ] = html_entity_decode( $value, ENT_QUOTES );
+					}
+				}
+				continue;
+			}
+			if ( 'textarea' === $control[1] ) {
+				$fields[ $name ] = html_entity_decode( $control[4] ?? '', ENT_QUOTES );
+				continue;
+			}
+			if ( str_contains( $control[2], 'type="checkbox"' ) && ! preg_match( '#\bchecked\b#', $control[2] ) ) {
+				continue;
+			}
+			preg_match( '#\bvalue="([^"]*)"#', $control[2], $value );
+			$fields[ $name ] = html_entity_decode( $value[1] ?? '', ENT_QUOTES );
+		}
+		return $fields;
+	}
+
 	// The release blocker of milestone 12's audit: 1.2.0 wrote its new settings into `_cbuild_layout`, whose schema in
 	// 1.1.0 has additionalProperties false, so 1.1.0 read no kit saved on 1.2.0. Every setting of 1.2.0 and of 1.3.0 is
 	// set here, as the Build tab sends them, and every kit document 1.2.0 reads must still pass 1.2.0's schema (the
 	// auditor's 1.3.0 should-fix 6). From 1.4.0 the release before is 1.3.0, and 1.4.0's settings, the 3D view and its
-	// trick buttons, are sent too.
+	// trick buttons, are sent too; from 1.5.0 the release before is 1.4.0, and Save build, the build's link, who
+	// chooses assembly and a slot's question are sent too.
 	public function test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit  = KitFactory::kit();
@@ -97,10 +134,10 @@ final class RollbackTest extends IntegrationTestCase {
 		$this->hooks()->panel();
 		$panel = (string) ob_get_clean();
 
-		// 1.4.0's: the tab shows the trick buttons only once the 3D view is saved on (D-474), so the 3D view is ticked
-		// and saved first, as a shop manager would, and the panel drawn again.
+		// 1.4.0's: the tab shows the trick buttons only once the 3D view is saved on (D-474), so the 3D view is chosen
+		// and saved first, as a shop manager would, and the panel drawn again; from 1.5.0 by Board view (D-690).
 		$first = array(
-			self::named( $panel, '3D view' )            => '1',
+			self::named( $panel, 'Board view' )         => 'both',
 			BuildTab::FIELD . '[' . BuildTab::END . ']' => '1',
 		);
 		parse_str( http_build_query( $first ), $sent );
@@ -136,11 +173,18 @@ final class RollbackTest extends IntegrationTestCase {
 			self::named( $panel, 'Help me choose' )           => '0',
 			self::named( $panel, 'Ready-build picks on cards' ) => '0',
 			self::named( $panel, 'Ratings on cards' )         => '0',
-			// 1.4.0's: the 3D view on, and its trick buttons unticked, sending their 0 (#139, D-474).
-			self::named( $panel, '3D view' )                  => '1',
+			// 1.4.0's: the 3D view on, from 1.5.0 as Board view's 3D view (D-690), and its trick buttons unticked, sending
+			// their 0 (#139, D-474).
+			self::named( $panel, 'Board view' )               => '3d',
 			self::named( $panel, 'Trick buttons' )            => '0',
+			// 1.5.0's: Save build and the build's link unticked, and who chooses assembly (S1, S2, B6, D-650, D-651).
+			self::named( $panel, 'Save build' )               => '0',
+			self::named( $panel, 'Link to this build' )       => '0',
+			self::named( $panel, 'Who chooses assembly' )     => 'always',
 			BuildTab::FIELD . '[' . BuildTab::END . ']'       => '1',
 		);
+		// 1.5.0's question for the deck's slot (C1, D-652), sent with every slot's row as the panel draws it.
+		$fields = array_merge( self::slotFields( $panel ), array( self::named( $panel, 'Question' ) => 'Which deck do you ride?' ), $fields );
 		parse_str( http_build_query( $fields ), $sent );
 		$_POST[ BuildTab::FIELD ] = wp_slash( $sent[ BuildTab::FIELD ] );
 		$this->hooks()->save( $kit );
@@ -176,6 +220,12 @@ final class RollbackTest extends IntegrationTestCase {
 		self::assertSame( array( true, false ), array( $read?->settings->view3d, $read?->settings->tricks ), 'the 3D view on, its trick buttons off' );
 		$document = json_decode( (string) get_post_meta( $kit->get_id(), '_cbuild_settings', true ), true );
 		self::assertIsArray( $document );
-		self::assertSame( array( true, false ), array( $document['view_3d'] ?? null, $document['tricks'] ?? null ), '1.4.0\'s keys, stored in _cbuild_settings' );
+		self::assertSame( array( true, false ), array( $document['view_3d'] ?? null, $document['tricks'] ?? null ), '1.4.0\'s keys, stored in _cbuild_settings, view_3d beside board_view' );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView::Solid, $read?->settings->board, 'the board opens in 3D' );
+		self::assertSame( '3d', $document['board_view'] ?? null, '1.5.0\'s board_view' );
+		self::assertSame( array( false, false, \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Always ), array( $read?->settings->saves, $read?->settings->shares, $read?->settings->assembly ), '1.5.0\'s settings' );
+		self::assertSame( array( false, false, 'always' ), array( $document['save_build'] ?? null, $document['build_link'] ?? null, $document['assembly'] ?? null ), '1.5.0\'s keys, stored in _cbuild_settings' );
+		self::assertSame( 'Which deck do you ride?', $read?->settings->question( 'deck' ), 'the deck\'s question' );
+		self::assertSame( array( 'deck' => 'Which deck do you ride?' ), $document['slot_questions'] ?? null, 'stored in _cbuild_settings, not the slots' );
 	}
 }

@@ -467,7 +467,7 @@ final class SpecImport {
 	 * @since 0.4.0
 	 *
 	 * @param list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}> $plan Rows, as `plan()` gives them.
-	 * @return array{changed: list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>, same: int, refused: list<array{row: int, key: string, code: string, text: string}>, rows: int}
+	 * @return array{changed: list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
 	 *         `rows` is how many rows the problems are about.
 	 */
 	public static function summary( array $plan ): array {
@@ -479,7 +479,11 @@ final class SpecImport {
 			if ( array() !== $row['problems'] ) {
 				++$rows;
 				foreach ( $row['problems'] as $problem ) {
-					$refused[] = array( 'row' => $row['row'] ) + $problem;
+					// The part as the shop names it, or its SKU, so the screen says which (D-795).
+					$refused[] = array(
+						'row'  => $row['row'],
+						'part' => '' === $row['name'] ? $row['sku'] : $row['name'],
+					) + $problem;
 				}
 			} elseif ( array() === $row['changes'] ) {
 				++$same;

@@ -62,8 +62,8 @@ final class AdminStylesTest extends IntegrationTestCase {
 			$GLOBALS['wp_styles'] = $kept; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored.
 			wp_dequeue_script( 'cbuild-part-specs' );
 			wp_deregister_script( 'cbuild-part-specs' );
-			wp_dequeue_script( 'cbuild-build-tab' );
-			wp_deregister_script( 'cbuild-build-tab' );
+			wp_dequeue_script( 'cbuild-admin-build-tab' );
+			wp_deregister_script( 'cbuild-admin-build-tab' );
 		}
 	}
 }

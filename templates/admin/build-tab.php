@@ -5,6 +5,8 @@
  * @package CreativeBranding\SkateboardBuilder
  *
  * @var string $marker The name of the panel's last field.
+ * @var array{string, string} $mount The admin kit's mount around the sections, its start and its end; empty on a product
+ *                                   that is not a kit (D-609).
  * @var list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string}>, add: string}> $sections The tab's sections. None on a product that is not a kit.
  */
 
@@ -15,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div id="cbuild_build" class="panel woocommerce_options_panel hidden cbuild-kit">
+	<?php echo $mount[0]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Mount escapes the form's description and its summary. ?>
 	<?php if ( array() === $sections ) : ?>
 		<div class="options_group">
 			<p class="form-field"><?php esc_html_e( 'Save the product as a Builder kit, and its slots, rules, presets and assembly settings appear here.', 'creative-skateboard-builder' ); ?></p>
@@ -110,7 +113,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 									continue;
 								endif;
 								?>
-								<p class="form-field">
+								<?php // A line hidden until a choice is saved, which the admin kit shows as it is made (D-609). ?>
+								<p class="form-field"<?php echo ( $cbuild_field['hidden'] ?? false ) ? ' hidden' : ''; ?>>
 									<?php if ( 'checkbox' !== $cbuild_field['type'] ) : ?>
 										<label for="<?php echo esc_attr( $cbuild_field['id'] ); ?>"><?php echo esc_html( $cbuild_field['label'] ); ?></label>
 									<?php endif; ?>
@@ -240,4 +244,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php // The last field of the panel: a post that arrives without it was cut short, and is not saved. ?>
 		<input type="hidden" name="<?php echo esc_attr( $marker ); ?>" value="1" />
 	<?php endif; ?>
+	<?php echo $mount[1]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Two closing tags. ?>
 </div>

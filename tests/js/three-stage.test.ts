@@ -7,6 +7,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	BoxGeometry,
+	DirectionalLight,
+	EventDispatcher,
+	HemisphereLight,
+	PerspectiveCamera,
 	Group,
 	Mesh,
 	MeshStandardMaterial,
@@ -30,6 +34,7 @@ import {
 	type Drawing,
 	type Needs,
 } from '../../assets/src/builder/three/stage';
+import { COLOURS } from '../../assets/src/builder/three/parts';
 import { scene } from './support/scene';
 
 type Seen = ( entries: { isIntersecting: boolean }[] ) => void;
@@ -229,17 +234,17 @@ describe( 'ease', () => {
 describe( 'aim', () => {
 	it( 'looks down on the top, up at the underside, and close at the graphic', () => {
 		expect( aim( 'top', false ) ).toEqual( {
-			from: [ 0, 1, 0.0001 ],
+			from: [ 0, 1, -0.0001 ],
 			at: 0,
 			near: 1,
 		} );
 		expect( aim( 'under', true ) ).toEqual( {
-			from: [ 0, -1, 0.0001 ],
+			from: [ 0, -1, -0.0001 ],
 			at: 0,
 			near: 1,
 		} );
 		expect( aim( 'graphic', true ) ).toEqual( {
-			from: [ 0.25, -1, 0.35 ],
+			from: [ -0.25, -1, -0.35 ],
 			at: 0.45,
 			near: 0.5,
 		} );
@@ -248,16 +253,38 @@ describe( 'aim', () => {
 	it( 'looks at the side level with the deck’s edge, turned a little toward the nose (#171)', () => {
 		for ( const top of [ true, false ] ) {
 			expect( aim( 'side', top ) ).toEqual( {
-				from: [ 0.3, 0, 1 ],
+				from: [ -0.3, 0, -1 ],
 				at: 0,
 				near: 1,
 			} );
 		}
 	} );
 
+	// F43 (D-583): from the -x and -z side, with three's y up, the screen's right is -x, so the nose (+x) is on the left.
+	it( 'puts the nose on the screen’s left at every place, as the flat board on a phone has it', () => {
+		for ( const place of [
+			'top',
+			'under',
+			'side',
+			'graphic',
+			'reset',
+		] as const ) {
+			for ( const top of [ true, false ] ) {
+				const [ x, y, z ] = aim( place, top ).from;
+				// The camera's right, up × back, with up y: ( z, 0, -x ). Its x is the nose's place across the screen.
+				const right = [ z, 0, -x ];
+				expect(
+					right[ 0 ],
+					`${ place }: the nose to the left`
+				).toBeLessThan( 0 );
+				expect( Math.abs( y ) ).toBeLessThanOrEqual( 1 );
+			}
+		}
+	} );
+
 	it( 'resets to three-quarters above for a top’s step, below for the rest', () => {
-		expect( aim( 'reset', true ).from ).toEqual( [ 0.55, 0.6, 0.75 ] );
-		expect( aim( 'reset', false ).from ).toEqual( [ 0.55, -0.6, 0.75 ] );
+		expect( aim( 'reset', true ).from ).toEqual( [ -0.55, 0.6, -0.75 ] );
+		expect( aim( 'reset', false ).from ).toEqual( [ -0.55, -0.6, -0.75 ] );
 		expect( aim( 'reset', false ).at ).toBe( 0 );
 		expect( aim( 'reset', false ).near ).toBe( 1 );
 	} );
@@ -561,7 +588,8 @@ describe( 'stage', () => {
 		shown.show( scene(), false );
 		frame();
 		expect( camera().y ).toBeLessThan( 0 );
-		expect( camera().x ).toBeGreaterThan( 0 );
+		// From the -x side, so the nose (+x) is on the screen's left (F43, D-583).
+		expect( camera().x ).toBeLessThan( 0 );
 		shown.show( scene(), true );
 		frame();
 		const first = camera();
@@ -576,6 +604,36 @@ describe( 'stage', () => {
 		const done = frames();
 		frame();
 		expect( frames() ).toBe( done );
+	} );
+
+	// The options audit's T2 (D-660): the view opens on the place the kit names, at once, where the buttons send it; a
+	// step that turns the board sends it to the build's place, as before.
+	it( 'opens on the place the kit names, at once, and turns to the build’s place with the step', () => {
+		for ( const place of [ 'graphic', 'top' ] as const ) {
+			const { shown, camera, frames } = open( { opens: place } );
+			const named = open();
+			named.reduce( true );
+			named.shown.show( scene(), false );
+			frame();
+			named.shown.look( place );
+			frame();
+			shown.show( scene(), false );
+			frame();
+			expect( frames() ).toBe( 1 );
+			expect( camera().distanceTo( named.camera() ) ).toBeLessThan(
+				1e-6
+			);
+			shown.show( scene(), true );
+			vi.advanceTimersByTime( MOVE * 2 );
+			frame();
+			frame();
+			const reset = open();
+			reset.shown.show( scene(), true );
+			frame();
+			expect( camera().distanceTo( reset.camera() ) ).toBeLessThan(
+				1e-6
+			);
+		}
 	} );
 
 	it( 'turns at once under reduced motion', () => {
@@ -624,7 +682,7 @@ describe( 'stage', () => {
 		expect( [ x, y, z ] ).toEqual( camera().toArray() );
 		expect( [ tx, ty, tz ] ).toEqual( [ 0, -20, 0 ] );
 		expect( y ).toBeCloseTo( -20, 6 );
-		expect( z ).toBeGreaterThan( 1000 );
+		expect( z ).toBeLessThan( -1000 );
 		expect( x! / z! ).toBeCloseTo( 0.3, 6 );
 	} );
 
@@ -689,6 +747,63 @@ describe( 'stage', () => {
 		expect( frames() ).toBe( drawn );
 	} );
 
+	// F49 (D-589): the turn and zoom buttons make the keys' own steps, and none while a trick plays or once closed.
+	it( 'moves a step from the turn and zoom buttons, as the keys do', () => {
+		const { shown, camera, frames } = open();
+		shown.show( scene(), false );
+		frame();
+		const centre = new Vector3( 0, -20, 0 );
+		const away = () => camera().distanceTo( centre );
+		const start = camera();
+		const far = away();
+		shown.nudge( 'left' );
+		frame();
+		expect( camera().distanceTo( start ) ).toBeGreaterThan( 1 );
+		expect( away() ).toBeCloseTo( far, 3 );
+		shown.nudge( 'right' );
+		frame();
+		expect( camera().distanceTo( start ) ).toBeLessThan( 1e-3 );
+		shown.nudge( 'in' );
+		frame();
+		expect( away() ).toBeCloseTo( far / KEYS.zoom, 3 );
+		shown.nudge( 'out' );
+		frame();
+		expect( away() ).toBeCloseTo( far, 3 );
+		const drawn = frames();
+		shown.close();
+		shown.nudge( 'in' );
+		frame();
+		expect( frames() ).toBe( drawn );
+	} );
+
+	// F51 (D-589): the wheel reaches the controls only once the canvas has focus, or with Ctrl or ⌘ held.
+	it( 'keeps the wheel from the controls until the canvas has focus', () => {
+		const { shown, renderer } = open();
+		shown.show( scene(), false );
+		frame();
+		const canvas = renderer.domElement;
+		const heard = vi.fn();
+		canvas.addEventListener( 'wheel', heard );
+		const roll = ( more: WheelEventInit = {} ) =>
+			canvas.dispatchEvent(
+				new WheelEvent( 'wheel', { deltaY: 100, ...more } )
+			);
+		roll();
+		expect( heard ).not.toHaveBeenCalled();
+		roll( { ctrlKey: true } );
+		roll( { metaKey: true } );
+		expect( heard ).toHaveBeenCalledTimes( 2 );
+		canvas.tabIndex = 0;
+		document.body.append( canvas );
+		canvas.focus();
+		roll();
+		expect( heard ).toHaveBeenCalledTimes( 3 );
+		shown.close();
+		canvas.blur();
+		roll();
+		expect( heard ).toHaveBeenCalledTimes( 4 );
+	} );
+
 	it( 'turns by the keys’ angles', () => {
 		const { shown, camera, renderer, reduce } = open();
 		reduce( true );
@@ -731,6 +846,117 @@ describe( 'stage', () => {
 		shown.close();
 		expect( given ).toHaveBeenCalled();
 		expect( texture ).toHaveBeenCalled();
+	} );
+
+	// F48 (#187, Cowork's review of 1.4.0; D-593): where the browser compiles shaders in parallel, the first frame
+	// waits for the board's shaders to compile off the main thread, and the lighting's are compiled before it is on.
+	it( 'draws its first frame once its shaders have compiled, where they compile in parallel', async () => {
+		let compiled: () => void = () => undefined;
+		const compile = vi.fn(
+			() =>
+				new Promise< void >( ( done ) => {
+					compiled = done;
+				} )
+		);
+		const { shown, frames, renderer } = open( { compile } );
+		shown.show( scene(), false );
+		frame();
+		expect( compile ).toHaveBeenCalledTimes( 1 );
+		const [ world ] = compile.mock.calls[ 0 ] as unknown as [ Object3D ];
+		expect( world.getObjectByName( 'board' ) ).toBeDefined();
+		expect( frames(), 'no frame while the shaders compile' ).toBe( 0 );
+		compiled();
+		await Promise.resolve();
+		frame();
+		expect( frames() ).toBe( 1 );
+		// A later view's parts are drawn at once; only the first frame waits.
+		shown.look( 'top' );
+		frame();
+		expect( frames() ).toBeGreaterThan( 1 );
+		expect( compile ).toHaveBeenCalledTimes( 1 );
+		expect( renderer.disposed ).toBe( 0 );
+	} );
+
+	it( 'draws its first frame anyway where the compile fails', async () => {
+		const { shown, frames, failed } = open( {
+			compile: () => Promise.reject( new Error( 'lost' ) ),
+		} );
+		shown.show( scene(), false );
+		await Promise.resolve();
+		await Promise.resolve();
+		frame();
+		expect( frames() ).toBe( 1 );
+		expect( failed ).not.toHaveBeenCalled();
+	} );
+
+	it( 'compiles the lighting’s shaders before the lighting is on', async () => {
+		const lit = new Texture();
+		let compiled: () => void = () => undefined;
+		const environments: unknown[] = [];
+		const compile = vi.fn( ( world: Object3D ) => {
+			environments.push(
+				( world as unknown as { environment: unknown } ).environment
+			);
+			return new Promise< void >( ( done ) => {
+				compiled = done;
+			} );
+		} );
+		const { shown, renderer } = open( {
+			compile,
+			environment: () => ( { texture: lit, dispose: vi.fn() } ),
+		} );
+		const world = () =>
+			renderer.last!.world as unknown as { environment: unknown };
+		shown.show( scene(), false );
+		compiled();
+		await Promise.resolve();
+		frame();
+		vi.advanceTimersByTime( 1 );
+		// Compiled as it will be drawn, with the lighting, and drawn without it until then.
+		expect( environments ).toEqual( [ null, lit ] );
+		shown.look( 'top' );
+		frame();
+		expect( world().environment ).toBeNull();
+		compiled();
+		await Promise.resolve();
+		frame();
+		expect( world().environment ).toBe( lit );
+	} );
+
+	it( 'lights the room in an idle moment where the browser has one', () => {
+		const idle: ( () => void )[] = [];
+		const options: unknown[] = [];
+		const cancelled: number[] = [];
+		const was = {
+			request: window.requestIdleCallback,
+			cancel: window.cancelIdleCallback,
+		};
+		window.requestIdleCallback = ( ( run: () => void, given: unknown ) => {
+			idle.push( run );
+			options.push( given );
+			return 7;
+		} ) as typeof window.requestIdleCallback;
+		window.cancelIdleCallback = ( ( id: number ) =>
+			cancelled.push( id ) ) as typeof window.cancelIdleCallback;
+		try {
+			const environment = vi.fn( () => null );
+			const { shown } = open( { environment } );
+			shown.show( scene(), false );
+			frame();
+			vi.advanceTimersByTime( 1 );
+			expect( environment ).not.toHaveBeenCalled();
+			expect( options ).toEqual( [ { timeout: 1000 } ] );
+			idle[ 0 ]!();
+			expect( environment ).toHaveBeenCalledTimes( 1 );
+			const other = open( { environment } );
+			other.shown.show( scene(), false );
+			frame();
+			other.shown.close();
+			expect( cancelled ).toEqual( [ 7 ] );
+		} finally {
+			window.requestIdleCallback = was.request;
+			window.cancelIdleCallback = was.cancel;
+		}
 	} );
 
 	it( 'lights nothing once closed, and takes no lighting', () => {
@@ -929,6 +1155,18 @@ describe( 'stage', () => {
 		expect( frames() ).toBe( 1 );
 	} );
 
+	it( 'draws the deck in the maple it was given, and the usual where none (D-601)', () => {
+		const given = open( { maple: '#102030' } );
+		given.shown.show( scene(), false );
+		frame();
+		const top = (
+			given.board().getObjectByName( 'deck' )!.children[ 0 ] as Mesh
+		 ).material as MeshStandardMaterial;
+		expect( top.color.getHexString() ).toBe( '102030' );
+		expect( given.shown.probe().maple ).toBe( '#102030' );
+		expect( open().shown.probe().maple ).toBe( COLOURS.maple );
+	} );
+
 	it( 'reads the probe’s frames and memory from the renderer', () => {
 		const { shown, renderer } = open();
 		renderer.info.memory.geometries = 7;
@@ -939,6 +1177,7 @@ describe( 'stage', () => {
 			textures: 3,
 			groups: {},
 			closed: false,
+			maple: COLOURS.maple,
 			playing: false,
 			board: [ 0, 0, 0, 0, 0, 0 ],
 			camera: [ 0, 0, 0, 0, 0, 0 ],
@@ -1343,7 +1582,72 @@ describe( 'play', () => {
 		vi.advanceTimersByTime( MOVE );
 		frame();
 		expect( camera().distanceTo( held ) ).toBeLessThan( 1e-6 );
-		expect( camera().y ).toBeLessThan( 1000 );
+		expect( camera().y ).toBeLessThan( 1000 ); // The drag is still held: closed, so its controls leave the page alone for the tests after.
+		shown.close();
+	} );
+
+	// CI's webkit-phone (D-602): with the turn and zoom row, a trick's button could sit where the canvas is out of
+	// sight, and a trick asked there landed at once, unseen.
+	it( 'brings the canvas into view for a trick asked off the screen, and plays it once it shows', async () => {
+		const { shown, renderer, board } = open();
+		const scrolled = vi.fn();
+		renderer.domElement.scrollIntoView = scrolled;
+		shown.show( scene(), false );
+		frame();
+		seen!( [ { isIntersecting: false } ] );
+		const played = shown.play( trick().trick );
+		await Promise.resolve();
+		await Promise.resolve();
+		expect( scrolled ).toHaveBeenCalledWith( {
+			block: 'nearest',
+			behavior: 'smooth',
+		} );
+		expect( shown.probe().playing ).toBe( true );
+		vi.advanceTimersByTime( 400 );
+		seen!( [ { isIntersecting: true } ] );
+		frame();
+		vi.advanceTimersByTime( 450 );
+		frame();
+		expect(
+			board().position.z,
+			'from its start, once seen'
+		).toBeGreaterThan( 0 );
+		expect( board().position.z ).toBeLessThan( 100 );
+		vi.advanceTimersByTime( 900 );
+		frame();
+		await expect( played ).resolves.toBe( true );
+	} );
+
+	it( 'lands a trick asked off the screen that never comes into view', async () => {
+		const { shown, renderer, board } = open();
+		renderer.domElement.scrollIntoView = vi.fn();
+		shown.show( scene(), false );
+		frame();
+		seen!( [ { isIntersecting: false } ] );
+		const played = shown.play( trick().trick );
+		await Promise.resolve();
+		await Promise.resolve();
+		vi.advanceTimersByTime( 2000 );
+		await expect( played ).resolves.toBe( true );
+		expect( shown.probe().playing ).toBe( false );
+		expect( board().position.toArray() ).toEqual( [ 0, 0, 0 ] );
+	} );
+
+	it( 'leaves the page where it is for a turn or zoom off the screen, which waits to be seen', () => {
+		const { shown, renderer, frames } = open();
+		const scrolled = vi.fn();
+		renderer.domElement.scrollIntoView = scrolled;
+		shown.show( scene(), false );
+		frame();
+		seen!( [ { isIntersecting: false } ] );
+		const drawn = frames();
+		shown.nudge( 'in' );
+		frame();
+		expect( scrolled ).not.toHaveBeenCalled();
+		expect( frames() ).toBe( drawn );
+		seen!( [ { isIntersecting: true } ] );
+		frame();
+		expect( frames() ).toBe( drawn + 1 );
 	} );
 
 	it( 'lands a trick at rest once the canvas leaves the screen, and draws no more', async () => {
@@ -1450,5 +1754,416 @@ describe( 'play', () => {
 		shown.close();
 		shown.hold( ollie, 0.25 );
 		expect( poses ).toEqual( [ 0.5 ] );
+	} );
+} );
+
+describe( 'stage, to the letter', () => {
+	const long = ( duration = 3000 ) => ( {
+		duration,
+		pose: ( board: Object3D, progress: number ) => {
+			board.position.set( 0, 0, 100 * progress );
+		},
+	} );
+	const settle = async () => {
+		for ( let one = 0; one < 4; one++ ) {
+			await Promise.resolve();
+		}
+	};
+	const sized = (
+		canvas: HTMLCanvasElement,
+		width: number,
+		height: number
+	) => {
+		Object.defineProperty( canvas, 'clientWidth', {
+			configurable: true,
+			value: width,
+		} );
+		Object.defineProperty( canvas, 'clientHeight', {
+			configurable: true,
+			value: height,
+		} );
+	};
+
+	it( 'lights the board with a key light that follows the camera, and the room from above and below', () => {
+		const { shown, renderer } = open();
+		shown.show( scene(), false );
+		frame();
+		const { world, camera } = renderer.last! as unknown as {
+			world: World;
+			camera: PerspectiveCamera;
+		};
+		const key = camera.children.find(
+			( one ) => one instanceof DirectionalLight
+		) as DirectionalLight;
+		expect( key.color.getHex() ).toBe( 0xffffff );
+		expect( key.intensity ).toBe( 1.1 );
+		expect( key.position.toArray() ).toEqual( [ 0.4, 1, 0.6 ] );
+		const room = world.children.find(
+			( one ) => one instanceof HemisphereLight
+		) as HemisphereLight;
+		expect( room.color.getHex() ).toBe( 0xffffff );
+		expect( room.groundColor.getHex() ).toBe( 0x8a8780 );
+		expect( room.intensity ).toBe( 0.7 );
+		expect( world.children ).toContain( camera );
+	} );
+
+	it( 'stands the board in three’s axes, z up turned to y up', () => {
+		const { shown, board } = open();
+		shown.show( scene(), false );
+		frame();
+		expect( board().parent!.rotation.x ).toBeCloseTo( -Math.PI / 2, 10 );
+	} );
+
+	it( 'pans nothing under a right-button drag', () => {
+		const { shown, renderer } = open();
+		shown.show( scene(), false );
+		frame();
+		const before = shown.probe().camera;
+		const canvas = renderer.domElement;
+		canvas.setPointerCapture = () => {};
+		canvas.releasePointerCapture = () => {};
+		sized( canvas, 600, 600 );
+		resized!();
+		frame();
+		const press = ( type: string, x: number ) =>
+			new PointerEvent( type, {
+				pointerId: 1,
+				button: 2,
+				clientX: x,
+				clientY: 100,
+				pointerType: 'mouse',
+				bubbles: true,
+			} );
+		canvas.dispatchEvent( press( 'pointerdown', 100 ) );
+		canvas.dispatchEvent( press( 'pointermove', 160 ) );
+		canvas.dispatchEvent( press( 'pointerup', 160 ) );
+		frame();
+		expect( shown.probe().camera.slice( 3 ) ).toEqual( before.slice( 3 ) );
+	} );
+
+	it( 'opens on a canvas of a page with no window of its own, in the page’s window', () => {
+		const page = document.implementation.createHTMLDocument( '' );
+		const renderer = drawing();
+		const canvas = page.createElement( 'canvas' );
+		page.body.append( canvas );
+		Object.assign( renderer, { domElement: canvas } );
+		const shown = stage( {
+			renderer,
+			texture: () => null,
+			reduced: () => false,
+			failed: vi.fn(),
+		} );
+		expect( observed ).toContain( canvas );
+		shown.close();
+	} );
+
+	it( 'takes back the frame it asked for, the lighting it waits on and the trick’s timer on close', async () => {
+		const asked = open();
+		asked.shown.show( scene(), false );
+		expect( vi.getTimerCount(), 'the first frame' ).toBe( 1 );
+		asked.shown.close();
+		expect( vi.getTimerCount() ).toBe( 0 );
+		const environment = vi.fn( () => null );
+		const lighting = open( { environment } );
+		lighting.shown.show( scene(), false );
+		frame();
+		expect( vi.getTimerCount(), 'the lighting' ).toBe( 1 );
+		lighting.shown.close();
+		expect( vi.getTimerCount() ).toBe( 0 );
+		const waiting = open();
+		waiting.renderer.domElement.scrollIntoView = vi.fn();
+		waiting.shown.show( scene(), false );
+		frame();
+		vi.runOnlyPendingTimers();
+		seen!( [ { isIntersecting: false } ] );
+		const played = waiting.shown.play( long() );
+		await settle();
+		expect( vi.getTimerCount(), 'the trick’s' ).toBe( 1 );
+		waiting.shown.close();
+		expect( vi.getTimerCount() ).toBe( 0 );
+		await expect( played ).resolves.toBe( false );
+	} );
+
+	it( 'keeps a trick waiting off the screen while the view changes or is seen to leave again', async () => {
+		const { shown, renderer } = open();
+		renderer.domElement.scrollIntoView = vi.fn();
+		shown.show( scene(), false );
+		frame();
+		seen!( [ { isIntersecting: false } ] );
+		shown.play( long() );
+		await settle();
+		const other = scene();
+		other.wheels!.part = 304;
+		shown.show( other, false );
+		expect( shown.probe().playing ).toBe( true );
+		seen!( [ { isIntersecting: false } ] );
+		expect( shown.probe().playing ).toBe( true );
+	} );
+
+	it( 'brings the canvas into view where the browser has no scrolling for it', async () => {
+		const { shown, renderer } = open();
+		Reflect.deleteProperty( renderer.domElement, 'scrollIntoView' );
+		const scrolling = Element.prototype.scrollIntoView;
+		Reflect.deleteProperty( Element.prototype, 'scrollIntoView' );
+		try {
+			shown.show( scene(), false );
+			frame();
+			seen!( [ { isIntersecting: false } ] );
+			const played = shown.play( long( 100 ) );
+			await settle();
+			expect( shown.probe().playing ).toBe( true );
+			vi.advanceTimersByTime( 2000 );
+			await expect( played ).resolves.toBe( true );
+		} finally {
+			if ( scrolling ) {
+				Element.prototype.scrollIntoView = scrolling;
+			}
+		}
+	} );
+
+	it( 'starts a trick asked off the screen from the moment it shows, however late, and lets it run past the wait', async () => {
+		const { shown, renderer, board } = open();
+		renderer.domElement.scrollIntoView = vi.fn();
+		shown.show( scene(), false );
+		frame();
+		vi.advanceTimersByTime( 10000 );
+		seen!( [ { isIntersecting: false } ] );
+		const played = shown.play( long() );
+		await settle();
+		vi.advanceTimersByTime( 400 );
+		seen!( [ { isIntersecting: true } ] );
+		frame();
+		vi.advanceTimersByTime( 1200 );
+		frame();
+		expect( shown.probe().playing, 'past the wait for it to show' ).toBe(
+			true
+		);
+		expect( board().position.z ).toBeGreaterThan( 30 );
+		expect( board().position.z ).toBeLessThan( 70 );
+		vi.advanceTimersByTime( 2000 );
+		frame();
+		await expect( played ).resolves.toBe( true );
+	} );
+
+	it( 'eases the camera and the point it turns about over the move, however late it starts', () => {
+		const { shown, renderer } = open();
+		shown.show( scene(), false );
+		frame();
+		vi.advanceTimersByTime( 10000 );
+		const before = shown.probe().camera;
+		shown.look( 'graphic' );
+		frame();
+		vi.advanceTimersByTime( MOVE / 2 );
+		frame();
+		const midway = shown.probe().camera;
+		const camera = renderer.last!.camera as unknown as PerspectiveCamera;
+		const looking = camera.clone();
+		looking.lookAt( midway[ 3 ]!, midway[ 4 ]!, midway[ 5 ]! );
+		expect( camera.quaternion.angleTo( looking.quaternion ) ).toBeLessThan(
+			1e-6
+		);
+		vi.advanceTimersByTime( MOVE );
+		frame();
+		frame();
+		const after = shown.probe().camera;
+		expect( midway[ 3 ] ).toBeGreaterThan(
+			Math.min( before[ 3 ]!, after[ 3 ]! )
+		);
+		expect( midway[ 3 ] ).toBeLessThan(
+			Math.max( before[ 3 ]!, after[ 3 ]! )
+		);
+		expect( midway[ 0 ] ).not.toBeCloseTo( after[ 0 ]!, 3 );
+	} );
+
+	it( 'turns about the deck’s middle for the graphic, nearer the nose by its share of half the length', () => {
+		const { shown } = open();
+		shown.show( scene(), false );
+		frame();
+		shown.look( 'reset' );
+		vi.advanceTimersByTime( MOVE * 2 );
+		frame();
+		frame();
+		const middle = shown.probe().camera[ 3 ]!;
+		shown.look( 'graphic' );
+		vi.advanceTimersByTime( MOVE * 2 );
+		frame();
+		frame();
+		// The fixture's deck is 32″ long: the graphic's point is 0.45 of half of it along.
+		expect( shown.probe().camera[ 3 ]! - middle ).toBeCloseTo(
+			( 812.8 / 2 ) * 0.45,
+			0
+		);
+	} );
+
+	it( 'fits the lens to a new shape, and draws it even where the shopper has moved the camera', () => {
+		const { shown, renderer, frames } = open();
+		shown.show( scene(), false );
+		frame();
+		renderer.domElement.dispatchEvent(
+			new KeyboardEvent( 'keydown', { key: 'ArrowLeft' } )
+		);
+		frame();
+		const drawn = frames();
+		sized( renderer.domElement, 300, 600 );
+		resized!();
+		frame();
+		expect( frames() ).toBe( drawn + 1 );
+		const camera = renderer.last!.camera as unknown as PerspectiveCamera;
+		const fresh = new PerspectiveCamera(
+			camera.fov,
+			0.5,
+			camera.near,
+			camera.far
+		);
+		expect( camera.projectionMatrix.elements ).toEqual(
+			fresh.projectionMatrix.elements
+		);
+	} );
+
+	it( 'turns the camera at once for a key, and draws it', () => {
+		const { shown, renderer, frames, camera } = open();
+		shown.show( scene(), false );
+		frame();
+		const before = camera();
+		const drawn = frames();
+		renderer.domElement.dispatchEvent(
+			new KeyboardEvent( 'keydown', { key: 'ArrowLeft' } )
+		);
+		frame();
+		expect( frames() ).toBe( drawn + 1 );
+		expect( camera().distanceTo( before ) ).toBeGreaterThan( 1 );
+	} );
+
+	it( 'draws the shopper’s drag, and fits no new shape over it', () => {
+		const { shown, renderer, frames, camera } = open();
+		shown.show( scene(), false );
+		frame();
+		const canvas = renderer.domElement;
+		canvas.setPointerCapture = () => {};
+		canvas.releasePointerCapture = () => {};
+		sized( canvas, 600, 600 );
+		resized!();
+		frame();
+		const drawn = frames();
+		canvas.dispatchEvent( pointer( 'pointerdown', 3, 100, 100, 'mouse' ) );
+		canvas.dispatchEvent( pointer( 'pointermove', 3, 140, 100, 'mouse' ) );
+		canvas.dispatchEvent( pointer( 'pointerup', 3, 140, 100, 'mouse' ) );
+		frame();
+		expect( frames() ).toBeGreaterThan( drawn );
+		const dragged = camera();
+		sized( canvas, 300, 600 );
+		resized!();
+		frame();
+		expect( camera().distanceTo( dragged ) ).toBeLessThan( 1e-6 );
+	} );
+
+	it( 'takes its listeners off the page and the controls on close', () => {
+		const { shown } = open();
+		shown.show( scene(), false );
+		frame();
+		const page = vi.spyOn( document, 'removeEventListener' );
+		const controls = vi.spyOn(
+			EventDispatcher.prototype,
+			'removeEventListener'
+		);
+		shown.close();
+		expect( page ).toHaveBeenCalledWith(
+			'visibilitychange',
+			expect.any( Function )
+		);
+		const off = controls.mock.calls.map( ( [ type ] ) => type );
+		expect( off ).toContain( 'start' );
+		expect( off ).toContain( 'change' );
+		page.mockRestore();
+		controls.mockRestore();
+	} );
+
+	it( 'keeps no part once closed, an empty slot among them, and draws none after', () => {
+		const { shown, failed } = open();
+		const empty = { ...scene(), wheels: null };
+		shown.show( empty, false );
+		frame();
+		expect( () => shown.close() ).not.toThrow();
+		expect( shown.probe().groups ).toEqual( {} );
+		shown.show( scene(), false );
+		expect( shown.probe().groups ).toEqual( {} );
+		expect( failed ).not.toHaveBeenCalled();
+	} );
+
+	it( 'takes no view of nothing as a failure', () => {
+		const { shown, failed } = open();
+		shown.show( null, false );
+		expect( failed ).not.toHaveBeenCalled();
+		expect( shown.probe().groups ).toEqual( {} );
+	} );
+
+	it( 'puts no lighting on a view closed while its shaders compile', async () => {
+		let compiled: () => void = () => {};
+		const compile = vi.fn(
+			() =>
+				new Promise< void >( ( done ) => {
+					compiled = done;
+				} )
+		);
+		const texture = new Texture();
+		const { shown, renderer } = open( {
+			compile,
+			environment: () => ( { texture, dispose: () => {} } ),
+		} );
+		shown.show( scene(), false );
+		compiled();
+		await settle();
+		frame();
+		vi.advanceTimersByTime( 1 );
+		expect( compile ).toHaveBeenCalledTimes( 2 );
+		const { world } = renderer.last! as unknown as { world: World };
+		shown.close();
+		compiled();
+		await settle();
+		expect( world.environment ).toBeNull();
+	} );
+
+	it( 'answers at once under reduced motion, without waiting for the trick before it', async () => {
+		const { shown, reduce } = open();
+		shown.show( scene(), false );
+		frame();
+		const first = shown.play( long() );
+		await settle();
+		frame();
+		reduce( true );
+		let answer: boolean | undefined;
+		shown.play( long() ).then( ( played ) => {
+			answer = played;
+		} );
+		await settle();
+		expect( shown.probe().playing ).toBe( true );
+		expect( answer ).toBe( false );
+		reduce( false );
+		vi.advanceTimersByTime( 4000 );
+		frame();
+		await expect( first ).resolves.toBe( true );
+	} );
+
+	it( 'ends a move to where the camera already is, so a new shape fits it again', () => {
+		const { shown, renderer, camera } = open();
+		shown.show( scene(), false );
+		frame();
+		shown.look( 'reset' );
+		for ( let one = 0; one < 4; one++ ) {
+			vi.advanceTimersByTime( MOVE / 2 );
+			frame();
+		}
+		const square = camera().length();
+		sized( renderer.domElement, 300, 600 );
+		resized!();
+		frame();
+		expect( camera().length() ).toBeGreaterThan( square * 1.5 );
+	} );
+
+	it( 'adds nothing to the board for a slot left empty', () => {
+		const said = vi.spyOn( console, 'error' );
+		const { shown } = open();
+		shown.show( { ...scene(), wheels: null }, false );
+		expect( said ).not.toHaveBeenCalled();
 	} );
 } );

@@ -9,6 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
@@ -50,9 +55,30 @@ final class ImportScreen {
 	private const STYLE = 'cbuild-import';
 
 	/**
-	 * The screen's only style: a wide table scrolls inside its own box, not the page.
+	 * The screen's styles: a wide table scrolls inside its own box, not the page; the steps are a row of named places,
+	 * the current one bold; and the export is a card beside the steps where the screen is wide enough (D-631).
 	 */
-	private const STYLES = '.cbuild-scroll{overflow-x:auto;margin:0 0 16px}';
+	private const STYLES = '.cbuild-scroll{overflow-x:auto;margin:0 0 16px}'
+		. '.cbuild-steps{display:flex;flex-wrap:wrap;gap:8px 24px;margin:16px 0;padding:0;list-style:none;counter-reset:cbuild-step}'
+		. '.cbuild-steps li{margin:0;counter-increment:cbuild-step;color:#50575e}'
+		. '.cbuild-steps li::before{content:counter(cbuild-step) ". "}'
+		. '.cbuild-steps [aria-current]{font-weight:600;color:#1e1e1e}'
+		. '.cbuild-import{display:grid;gap:0 32px;grid-template-columns:minmax(0,1fr)}'
+		. '.cbuild-import__export.card{max-width:none;margin-top:16px;box-sizing:border-box}'
+		. '.cbuild-import progress{display:block;width:100%;max-width:40rem;height:1.25rem}'
+		. '@media (min-width:1100px){.cbuild-import{grid-template-columns:minmax(0,1fr) 20rem}.cbuild-import__export.card{align-self:start;grid-column:2;grid-row:1}}';
+
+	/**
+	 * The step a waiting import is at, and a running one's, and every other's (D-631).
+	 */
+	public const STEP_CHOOSE = 'choose';
+	public const STEP_CHECK  = 'check';
+	public const STEP_IMPORT = 'import';
+
+	/**
+	 * The file field's own part of the form, which the kit shows as the server drew it.
+	 */
+	private const FILE_PART = 'cbuild-file-field';
 
 	/**
 	 * Why the file sent with this request was not read.
@@ -103,6 +129,8 @@ final class ImportScreen {
 		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
 		wp_add_inline_style( self::STYLE, self::STYLES );
 		wp_enqueue_style( self::STYLE );
+		// The admin kit draws the file's form and the import's tables in front of the server's (D-631).
+		Assets::enqueue( 'import', CBUILD_PATH, CBUILD_URL );
 	}
 
 	/**
@@ -228,10 +256,22 @@ final class ImportScreen {
 		foreach ( array_slice( $wrong, 0, self::SHOWN ) as $entry ) {
 			$listed[] = array(
 				'row'     => $entry['row'],
+				'part'    => $entry['part'],
 				'column'  => self::column( $entry['key'] ),
 				'problem' => Sentences::rowProblem( $entry['code'], $entry['text'] ),
 			);
 		}
+		// The kit's tables carry every row the page has, up to their limit, and page them (D-631).
+		$tables  = array_map(
+			static fn( Table $table ): Table => $table->beyond() > 0
+				/* translators: %s: how many more rows a list has than it shows. */
+				? $table->footnote( sprintf( _n( 'And %s more.', 'And %s more.', $table->beyond(), 'creative-skateboard-builder' ), number_format_i18n( $table->beyond() ) ) )
+				: $table,
+			array(
+				'changes' => self::changesTable( $changes ),
+				'wrong'   => self::wrongTable( $wrong ),
+			)
+		);
 		$more    = array(
 			'wrong'   => count( $wrong ) - count( $listed ),
 			'changes' => max( 0, count( $changes ) - self::SHOWN ),
@@ -244,7 +284,141 @@ final class ImportScreen {
 		$nonce   = self::NONCE;
 		$file    = self::FILE;
 		$back    = self::url();
+		$step    = array(
+			ImportState::WAITING => self::STEP_CHECK,
+			ImportState::RUNNING => self::STEP_IMPORT,
+		)[ $status ] ?? self::STEP_CHOOSE;
+		$steps   = self::steps();
+		$choose  = self::form();
+		$part    = self::FILE_PART;
 		include CBUILD_PATH . 'templates/admin/import.php';
+	}
+
+	/**
+	 * The three steps, named, in order (D-631).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @return array<string, string> Each step's name, by step.
+	 */
+	public static function steps(): array {
+		return array(
+			self::STEP_CHOOSE => __( 'Choose the file', 'creative-skateboard-builder' ),
+			self::STEP_CHECK  => __( 'Check what changes', 'creative-skateboard-builder' ),
+			self::STEP_IMPORT => __( 'Import', 'creative-skateboard-builder' ),
+		);
+	}
+
+	/**
+	 * The file's form, as the admin kit draws it: the file field as the server drew it, and what parts are matched by
+	 * as two choices, in one card (D-631).
+	 *
+	 * @since 1.5.0
+	 */
+	public static function form(): Form {
+		return Form::of(
+			'cbuild-import',
+			array(
+				Field::drawn( 'file', __( 'CSV file, 2 MB and 5,000 rows at most', 'creative-skateboard-builder' ), self::FILE_PART ),
+				Field::of( 'key', 'cbuild_key', __( 'Match parts by', 'creative-skateboard-builder' ), 'text' )
+					->control( 'radio' )
+					->choices(
+						array(
+							'id'  => __( 'Product ID, the id column', 'creative-skateboard-builder' ),
+							'sku' => __( 'SKU, the sku column', 'creative-skateboard-builder' ),
+						)
+					)
+					->value( 'id' )
+					->at( 'cbuild-key' ),
+			),
+			array(
+				Card::of( 'choose', __( 'Choose the file', 'creative-skateboard-builder' ), array( 'file', 'key' ) )
+					->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'A row for each part and a column for each spec. Start from the export, which has a row for every part.', 'creative-skateboard-builder' ) ),
+			)
+		);
+	}
+
+	/**
+	 * What a waiting import would change, as the kit's table: filtered by spec and searched by part (D-631).
+	 *
+	 * @param list<array{row: int, part: string, column: string, from: string, to: string}> $changes The changes.
+	 */
+	private static function changesTable( array $changes ): Table {
+		$specs = array_values( array_unique( array_column( $changes, 'column' ) ) );
+		sort( $specs );
+		$rows = array();
+		foreach ( $changes as $at => $change ) {
+			$rows[] = array(
+				'id'   => (string) $at,
+				'row'  => (string) $change['row'],
+				'part' => $change['part'],
+				'spec' => $change['column'],
+				'from' => $change['from'],
+				'to'   => $change['to'],
+			);
+		}
+		return Table::of(
+			'cbuild-changes',
+			__( 'What would change', 'creative-skateboard-builder' ),
+			array(
+				'row'  => __( 'Row', 'creative-skateboard-builder' ),
+				'part' => __( 'Part', 'creative-skateboard-builder' ),
+				'spec' => __( 'Spec', 'creative-skateboard-builder' ),
+				'from' => __( 'Now', 'creative-skateboard-builder' ),
+				'to'   => __( 'After', 'creative-skateboard-builder' ),
+			)
+		)
+			->numbered( 'row' )
+			// The part as the title at every width, as core's tables have one (D-1000).
+			->titled( 'part' )
+			// A phone shows the part, the spec under it, and Now and After (D-792).
+			->narrow( 'part', 'spec', array( 'from', 'to' ) )
+			->searched( array( 'part' ), __( 'Search by part', 'creative-skateboard-builder' ) )
+			->filtered( 'spec', array_combine( $specs, $specs ) )
+			->paged( 50 )
+			->empty( __( 'No change matches.', 'creative-skateboard-builder' ) )
+			->listed( $rows );
+	}
+
+	/**
+	 * The rows that cannot be read, as the kit's table: filtered by column (D-631).
+	 *
+	 * @param list<array{row: int, part: string, key: string, code: string, text: string}> $wrong The problems.
+	 */
+	private static function wrongTable( array $wrong ): Table {
+		$rows    = array();
+		$columns = array();
+		foreach ( $wrong as $at => $entry ) {
+			$column             = self::column( $entry['key'] );
+			$columns[ $column ] = $column;
+			$rows[]             = array(
+				'id'      => (string) $at,
+				'row'     => (string) $entry['row'],
+				'part'    => $entry['part'],
+				'column'  => $column,
+				'problem' => Sentences::rowProblem( $entry['code'], $entry['text'] ),
+			);
+		}
+		ksort( $columns );
+		return Table::of(
+			'cbuild-wrong',
+			__( 'Rows that cannot be read', 'creative-skateboard-builder' ),
+			array(
+				'row'     => __( 'Row', 'creative-skateboard-builder' ),
+				'part'    => __( 'Part', 'creative-skateboard-builder' ),
+				'column'  => __( 'Column', 'creative-skateboard-builder' ),
+				'problem' => __( 'What is wrong', 'creative-skateboard-builder' ),
+			)
+		)
+			->numbered( 'row' )
+			->titled( 'part' )
+			->sized( 'problem', '16rem', '24rem' )
+			// A phone shows the part, what is wrong under it, and the column (D-792).
+			->narrow( 'part', 'problem', array( 'column' ) )
+			->filtered( 'column', $columns )
+			->paged( 50 )
+			->empty( __( 'No row matches.', 'creative-skateboard-builder' ) )
+			->listed( $rows );
 	}
 
 	/**
@@ -289,7 +463,7 @@ final class ImportScreen {
 	private static function notice( string $code ): string {
 		$notices = array(
 			'started'   => __( 'The import has started. It runs in the background, 100 rows at a time.', 'creative-skateboard-builder' ),
-			'discarded' => __( 'The import was put away. Nothing was changed.', 'creative-skateboard-builder' ),
+			'discarded' => __( 'The file was discarded. Nothing was changed.', 'creative-skateboard-builder' ),
 			'stale'     => __( 'That import is no longer waiting. Choose the file again.', 'creative-skateboard-builder' ),
 		);
 		return $notices[ $code ] ?? '';

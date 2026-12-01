@@ -14,6 +14,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
@@ -237,7 +239,7 @@ final class BuilderView {
 			'clean'     => $base,
 			'action'    => $action,
 			'carry'     => $carry,
-			'heading'   => $review ? __( 'Check your build', 'creative-skateboard-builder' ) : self::question( $state->step, $name ),
+			'heading'   => $review ? __( 'Check your build', 'creative-skateboard-builder' ) : self::asked( $state, $name ),
 			'count'     => $count,
 			/* translators: %s: the page's heading, such as "Step 2 of 7: Trucks". */
 			'title'     => array() === $errors ? $heading : sprintf( __( 'Error: %s', 'creative-skateboard-builder' ), $heading ),
@@ -410,7 +412,7 @@ final class BuilderView {
 			// Whether the build has a part: only then can an answer bring an estimate, so only then does the bar keep the
 			// estimate's line while there is none. A blank build keeps no line, and the first pick keeps it at its press
 			// (F20 and F24; D-356, D-374).
-			'started'     => ! Cast::bool( $summary['empty'] ?? true ),
+			'started'     => ! Cast::bool( $summary['empty'] ?? null ),
 			/* translators: %s: an amount of money, such as $184.00. Short: it sits under the total in the phone's bar. */
 			'estimate'    => sprintf( __( 'Complete from about %s', 'creative-skateboard-builder' ), Cast::str( $summary['estimateAmount'] ?? null ) ),
 			'parts'       => __( 'Show the parts', 'creative-skateboard-builder' ),
@@ -712,7 +714,7 @@ final class BuilderView {
 	 * @param bool                      $drawn       Whether its picture is the deck's layer image, not a photo.
 	 * @return array<string, mixed>
 	 */
-	private static function tile( State $state, BuildLink $start, mixed $image, string $name, string $description, string $total, array $notes, bool $drawn = false ): array {
+	private static function tile( State $state, BuildLink $start, mixed $image, string $name, string $description, string $total, array $notes, bool $drawn ): array {
 		$photo = $drawn ? array( Options::CLASS_PRESET_PHOTO, Options::CLASS_PRESET_DRAWN ) : array( Options::CLASS_PRESET_PHOTO );
 		foreach ( $start->picks as $slot => $part ) {
 			$photo = array_merge( $photo, explode( ' ', self::flagged( array(), $state->id, $slot, $part ) ) );
@@ -1098,6 +1100,7 @@ final class BuilderView {
 	 * @return array<string, mixed>
 	 */
 	private static function none( int $kit ): array {
+		$options = array();
 		return array(
 			'slot'      => '',
 			'legend'    => '',
@@ -1109,10 +1112,10 @@ final class BuilderView {
 			'before'    => array(),
 			'after'     => array(),
 			'tail'      => array(),
-			'options'   => array(),
+			'options'   => $options,
 			'hidden'    => self::hidden( array(), array() ),
 			'filters'   => self::filters( array(), '' ),
-			'more'      => self::more( array(), 0 ),
+			'more'      => self::more( array(), count( $options ) ),
 			'shelf'     => self::shelf( array(), '', array(), $kit ),
 			'empty'     => false,
 			'emptyText' => '',
@@ -1512,6 +1515,21 @@ final class BuilderView {
 			? __( 'Nothing the shop has fits the parts before this step.', 'creative-skateboard-builder' )
 			/* translators: %s: a deck width, such as 8.25″. */
 			: sprintf( __( 'No %s deck is in stock right now.', 'creative-skateboard-builder' ), $width );
+	}
+
+	/**
+	 * A step's heading (D-269): from 1.5.0 its slot's own question where the kit gives one, and the builder's words
+	 * otherwise, as `cbuild_kit_text` answers it with `slot_question`. An empty answer keeps the question asked
+	 * (the options audit's C1, D-652).
+	 *
+	 * @param State  $state The build.
+	 * @param string $name  The step's name, as the kit gives it.
+	 */
+	private static function asked( State $state, string $name ): string {
+		$own      = $state->kit->settings->question( $state->step );
+		$question = '' !== $own ? $own : self::question( $state->step, $name );
+		$said     = StateAnswer::text( $question, 'slot_question', $state->id, $state->step );
+		return '' !== trim( $said ) ? $said : $question;
 	}
 
 	/**
@@ -1924,7 +1942,8 @@ final class BuilderView {
 			'legend'    => Cast::str( $step['label'] ?? $slot ),
 			'help'      => Cast::str( $step['help'] ?? null ),
 			'hasHelp'   => '' !== Cast::str( $step['help'] ?? null ),
-			'lead'      => '' !== $lead ? $lead : __( 'Start with a width. Every later step offers only what fits the deck you choose.', 'creative-skateboard-builder' ),
+			// From 1.5.0 a plugin words the deck step's lead through `cbuild_kit_text`'s `step_lead` (options audit C3, D-597).
+			'lead'      => '' !== $lead ? $lead : StateAnswer::text( __( 'Start with a width. Every later step offers only what fits the deck you choose.', 'creative-skateboard-builder' ), 'step_lead', $state->id, $slot ),
 			// The deck step's lead until a width is chosen: then the width says it, and its line goes to the cards (#122).
 			'hasLead'   => '' !== $lead || ( SlotKey::DECK === $slot && ! isset( $counted[ $slot ] ) && '' === self::shown( $shelf ?? array() ) ),
 			'name'      => BuildLink::PARAM . '[' . $slot . ']',
@@ -2061,19 +2080,31 @@ final class BuilderView {
 
 	/**
 	 * The 3D view's part of the view (1.4.0, #139): whether the kit offers it, whether it offers the trick buttons, and
-	 * the canvas's classes, the deck's `cbuild_part_classes` after its own.
+	 * the canvas's classes: its own, then the `cbuild_part_classes` of each part whose image it draws (the deck, the
+	 * grip and the wheels; D-584). From 1.5.0 the place it opens on, as its buttons name it: the build's is `reset`
+	 * (the options audit's T2, D-660), and whether the board opens in 3D, the kit's Board view the 3D view (#156, D-690).
 	 *
 	 * @param State              $state   The build's state.
 	 * @param array<string, int> $counted The parts the total counts, by slot.
-	 * @return array{shown: bool, tricks: bool, canvas: string}
+	 * @return array{shown: bool, first: bool, tricks: bool, canvas: string, opens: string}
 	 */
 	private static function three( State $state, array $counted ): array {
 		$settings = $state->kit->settings;
-		$own      = array( Options::CLASS_THREE_CANVAS );
+		// The canvas draws the deck's graphic, the grip's sheet on its top and the wheels' images, so it takes each of
+		// those parts' classes, as their pictures on the flat board do (F45, D-584). The other parts are drawn in a
+		// colour, from no image a plugin could flag.
+		$added = array();
+		foreach ( array( SlotKey::DECK, SlotKey::GRIP, SlotKey::WHEELS ) as $slot ) {
+			if ( isset( $counted[ $slot ] ) ) {
+				$added = array_merge( $added, self::added( $state->id, $slot, $counted[ $slot ] ) );
+			}
+		}
 		return array(
 			'shown'  => $settings->view3d,
+			'first'  => BoardView::Solid === $settings->board,
 			'tricks' => $settings->view3d && $settings->tricks,
-			'canvas' => isset( $counted[ SlotKey::DECK ] ) ? self::flagged( $own, $state->id, SlotKey::DECK, $counted[ SlotKey::DECK ] ) : implode( ' ', $own ),
+			'canvas' => self::joined( array( Options::CLASS_THREE_CANVAS ), $added ),
+			'opens'  => 'build' === $settings->view3dOpens ? 'reset' : $settings->view3dOpens,
 		);
 	}
 
@@ -2526,8 +2557,10 @@ final class BuilderView {
 			'empty'          => array() === $rows,
 			'emptyText'      => __( 'Nothing is chosen yet.', 'creative-skateboard-builder' ),
 			'assembly'       => $assembly,
-			// A button in a GET form, not a link (spec: SEO and sharing): a crawler never enters a state.
+			// A button in a GET form, not a link (spec: SEO and sharing): a crawler never enters a state. From 1.5.0 shown
+			// only while the shopper decides assembly; a kit that says always or never offers none (B6, D-651).
 			'toggle'         => array(
+				'shown'  => $state->kit->settings->assembly->shopperChooses(),
 				'fields' => self::flat( $link->assembled( ! $on )->query( $state->kit->slots ) ),
 				'text'   => $on ? __( 'Remove assembly', 'creative-skateboard-builder' ) : __( 'Add assembly', 'creative-skateboard-builder' ),
 			),
@@ -2632,8 +2665,10 @@ final class BuilderView {
 		$on    = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
 		$lead  = $on ? Cast::str( $texts['lead_time'] ?? null ) : '';
 		/* translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days. */
-		$lead   = '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
-		$notice = Cast::str( $texts['returns_notice'] ?? null );
+		$lead = '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
+		// A kit that never assembles says nothing of assembly at the review: no line, no fee, no notice (B6, D-651).
+		$never  = AssemblyChoice::Never === $state->kit->settings->assembly;
+		$notice = $never ? '' : Cast::str( $texts['returns_notice'] ?? null );
 		$fields = array(
 			array(
 				'name'  => 'add-to-cart',
@@ -2666,47 +2701,54 @@ final class BuilderView {
 			);
 		}
 		return array(
-			'heading'    => __( 'Check your build', 'creative-skateboard-builder' ),
-			'items'      => $items,
+			'heading'     => __( 'Check your build', 'creative-skateboard-builder' ),
+			'items'       => $items,
 			// Under the parts, for a rider who wants risers when nothing asks for them (spec: The review, D-246).
-			'addRisers'  => array(
+			'addRisers'   => array(
 				'shown' => in_array( SlotKey::RISERS, $state->kit->slots->keys(), true ) && ! in_array( SlotKey::RISERS, $steps, true ),
 				'text'  => __( 'Add risers', 'creative-skateboard-builder' ),
 				'url'   => $url( $link->at( SlotKey::RISERS ) ),
 			),
 			// All before Add to cart (spec: Review and add to cart), in the summary's own words.
-			'assembly'   => Cast::str( $summary['assembly'] ?? null ),
-			'hasArrival' => Cast::bool( $summary['hasArrival'] ?? null ),
-			'arrival'    => Cast::str( $summary['arrival'] ?? null ),
+			'assembly'    => Cast::str( $summary['assembly'] ?? null ),
+			'hasAssembly' => ! $never,
+			'hasArrival'  => Cast::bool( $summary['hasArrival'] ?? null ),
+			'arrival'     => Cast::str( $summary['arrival'] ?? null ),
 			/* translators: %s: the build's total, such as $184.00. */
-			'total'      => sprintf( __( 'Total: %s', 'creative-skateboard-builder' ), Cast::str( $summary['total'] ?? null ) ),
-			'hasLead'    => '' !== $lead,
-			'lead'       => $lead,
-			'hasNotice'  => '' !== $notice,
-			'notice'     => $notice,
-			'ready'      => Cast::bool( $answer['ready'] ?? null ),
-			'action'     => $url( $link ),
-			'fields'     => $fields,
-			'saveFields' => $saving,
+			'total'       => sprintf( __( 'Total: %s', 'creative-skateboard-builder' ), Cast::str( $summary['total'] ?? null ) ),
+			'hasLead'     => '' !== $lead,
+			'lead'        => $lead,
+			'hasNotice'   => '' !== $notice,
+			'notice'      => $notice,
+			'ready'       => Cast::bool( $answer['ready'] ?? null ),
+			'action'      => $url( $link ),
+			'fields'      => $fields,
+			'saveFields'  => $saving,
 			// From Edit build the add takes the place of the build in the cart, and says so (spec: Review and add to
 			// cart, "Saving there replaces the build"; Cowork's review, should-fix 7).
-			'add'        => $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : __( 'Add to cart', 'creative-skateboard-builder' ),
-			'replacing'  => $replacing,
-			'replaces'   => __( 'Saving replaces the build in your cart.', 'creative-skateboard-builder' ),
+			// From 1.5.0 a plugin words Add to cart through `cbuild_kit_text`'s `add_to_cart`; Save changes keeps its words,
+			// which say the cart's build is replaced (options audit C2, D-599).
+			'add'         => $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id ),
+			'replacing'   => $replacing,
+			'replaces'    => __( 'Saving replaces the build in your cart.', 'creative-skateboard-builder' ),
 			// Said, and focused, once an add without a page load is done (D-155).
-			'added'      => $replacing ? __( 'Your cart has the changed build.', 'creative-skateboard-builder' ) : __( 'The build is in your cart.', 'creative-skateboard-builder' ),
+			'added'       => $replacing ? __( 'Your cart has the changed build.', 'creative-skateboard-builder' ) : __( 'The build is in your cart.', 'creative-skateboard-builder' ),
 			// The build's link needs no account to open (P12, D-156). It is BuildLink::shared(): the parts, the step
 			// and assembly, and nothing of the shopper's cart or the builder's own keys (spec: Share links; D-157).
-			'link'       => $url( $link->shared()->at( State::REVIEW ) ),
-			'share'      => __( 'Link to this build', 'creative-skateboard-builder' ),
-			'copy'       => __( 'Copy link', 'creative-skateboard-builder' ),
-			'copied'     => __( 'Link copied.', 'creative-skateboard-builder' ),
+			'link'        => $url( $link->shared()->at( State::REVIEW ) ),
+			// From 1.5.0 a kit may offer neither the link nor Copy link (the options audit's S2, D-650); a link already
+			// shared still opens, since the page itself works through it.
+			'shares'      => $state->kit->settings->shares,
+			'share'       => __( 'Link to this build', 'creative-skateboard-builder' ),
+			'copy'        => __( 'Copy link', 'creative-skateboard-builder' ),
+			'copied'      => __( 'Link copied.', 'creative-skateboard-builder' ),
 			// Save build (D-217): for a signed-in customer, a form to My builds; for anyone else, the way to sign in
-			// that brings them back to this build.
-			'save'       => __( 'Save build', 'creative-skateboard-builder' ),
-			'saveName'   => __( 'Name it (optional)', 'creative-skateboard-builder' ),
-			'signIn'     => wp_login_url( $url( $link->shared()->at( State::REVIEW ) ) ),
-			'signInText' => __( 'Sign in to save this build', 'creative-skateboard-builder' ),
+			// that brings them back to this build. From 1.5.0 a kit may offer neither (S1, D-650).
+			'saves'       => $state->kit->settings->saves,
+			'save'        => __( 'Save build', 'creative-skateboard-builder' ),
+			'saveName'    => __( 'Name it (optional)', 'creative-skateboard-builder' ),
+			'signIn'      => wp_login_url( $url( $link->shared()->at( State::REVIEW ) ) ),
+			'signInText'  => __( 'Sign in to save this build', 'creative-skateboard-builder' ),
 		);
 	}
 }

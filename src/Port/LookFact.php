@@ -36,6 +36,8 @@ final readonly class LookFact {
 	 * @param bool                                 $featured   Whether the shop stars the product.
 	 * @param int                                  $sales      The product's sales count.
 	 * @param int                                  $created    When the product was made, a UTC timestamp.
+	 * @param int                                  $menuOrder  The product's menu order, which the Products screen's Sorting
+	 *                                                         sets (1.5.0, D-661).
 	 */
 	public function __construct(
 		public int $product,
@@ -46,6 +48,7 @@ final readonly class LookFact {
 		public array $labels,
 		public bool $featured,
 		public int $sales,
-		public int $created
+		public int $created,
+		public int $menuOrder = 0
 	) {}
 }

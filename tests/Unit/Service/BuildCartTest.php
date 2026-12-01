@@ -12,10 +12,12 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryCart;
@@ -143,6 +145,38 @@ final class BuildCartTest extends TestCase {
 		$this->kits->add( 80, Shop::kit( array(), true ), Shop::parts() );
 		self::assertTrue( $this->builds->consider( 80, array( 'picks' => self::PICKS ), 1 )->build?->assembly, 'the kit assembles by default' );
 		self::assertFalse( $this->builds->consider( 80, array( 'picks' => self::PICKS, 'assembly' => '0' ), 1 )->build?->assembly );
+	}
+
+	// The options audit's B6 (D-651): a kit that says always or never decides, whatever a hostile request sends; the
+	// fee follows the build the cart takes.
+	public function test_a_kit_that_decides_assembly_is_followed_whatever_the_request_says(): void {
+		$decided = static fn( string $choice, bool $on ): Kit => Kit::fromDocuments(
+			KitDocuments::slots(),
+			KitDocuments::rules(),
+			array( 'schema_version' => 1, 'presets' => array() ),
+			array( 'schema_version' => 1, 'default_on' => $on, 'fee' => '15', 'lead_time' => '', 'returns_notice' => '' ),
+			null,
+			null,
+			array( 'schema_version' => 1, 'assembly' => $choice )
+		);
+		foreach ( array(
+			'always' => true,
+			'never'  => false,
+		) as $choice => $assembled ) {
+			foreach ( array( true, false ) as $on ) {
+				$this->kits->add( 81, $decided( $choice, $on ), Shop::parts() );
+				foreach ( array( true, '1', false, '0', 'yes', array( 'on' ) ) as $sent ) {
+					$build = $this->builds->consider( 81, array( 'picks' => self::PICKS, 'assembly' => $sent ), 1 )->build;
+					self::assertNotNull( $build );
+					self::assertSame( $assembled, $build->assembly, $choice . ', default ' . var_export( $on, true ) . ', sent ' . var_export( $sent, true ) );
+					self::assertSame( $assembled ? 1500 : 0, $this->builds->fee( $build ), $choice . ': its fee' );
+				}
+				self::assertSame( $assembled, $this->builds->consider( 81, array( 'picks' => self::PICKS ), 1 )->build?->assembly, $choice . ', nothing sent' );
+			}
+		}
+		$this->kits->add( 81, $decided( 'shopper', false ), Shop::parts() );
+		self::assertTrue( $this->builds->consider( 81, array( 'picks' => self::PICKS, 'assembly' => '1' ), 1 )->build?->assembly, 'the shopper decides, as before' );
+		self::assertFalse( $this->builds->consider( 81, array( 'picks' => self::PICKS ), 1 )->build?->assembly );
 	}
 
 	public function test_a_pick_is_an_id_as_a_number_or_as_a_form_sends_it_and_anything_else_is_no_part(): void {

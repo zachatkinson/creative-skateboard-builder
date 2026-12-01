@@ -11,6 +11,9 @@ const [
 	scripts,
 	modules,
 ] = require( '@wordpress/scripts/config/webpack.config' );
+// The admin kit's script every screen shares (D-681), and DataViews' parts no screen draws as it loads, each loaded
+// once it is drawn (D-680).
+const { KIT, kitScripts, Later } = require( './tools/admin-chunks.cjs' );
 
 const ADMIN = {
 	// The Cart and Checkout blocks' line filters and the carts' styles (milestone 5): a classic script too, since
@@ -20,9 +23,22 @@ const ADMIN = {
 		__dirname,
 		'assets/src/admin/part-specs.ts'
 	),
+	// Part specs on the admin kit (M15, D-621): loaded by admin/part-specs once the panel is opened.
+	'admin/part-specs-form': path.resolve(
+		__dirname,
+		'assets/src/admin/part-specs-form.ts'
+	),
 	'admin/build-tab': path.resolve(
 		__dirname,
 		'assets/src/admin/build-tab.ts'
+	),
+	// M15's screens, one entry each, so no screen's lane edits this file.
+	'admin/settings': path.resolve( __dirname, 'assets/src/admin/settings.ts' ),
+	'admin/import': path.resolve( __dirname, 'assets/src/admin/import.ts' ),
+	'admin/check': path.resolve( __dirname, 'assets/src/admin/check.ts' ),
+	'admin/spec-tables': path.resolve(
+		__dirname,
+		'assets/src/admin/spec-tables.ts'
 	),
 };
 
@@ -33,6 +49,32 @@ const blocks =
 module.exports = [
 	{
 		...scripts,
+		optimization: {
+			...scripts.optimization,
+			splitChunks: {
+				...scripts.optimization.splitChunks,
+				// A module is one module wherever it is used: each screen is a runtime of its own, and a module whose
+				// screens use different exports of it would otherwise be split as one per screen, and stay in each
+				// screen's own script, not in the script they share (D-681).
+				usedExports: false,
+				cacheGroups: {
+					...scripts.optimization.splitChunks.cacheGroups,
+					// The admin kit's styles (M15): one stylesheet every screen shares, build/admin/kit.css, with its
+					// right-to-left copy, rather than one named after whichever screen came first.
+					kit: {
+						type: 'css/mini-extract',
+						test: /[\\/]admin[\\/]form[\\/]style\.css$/,
+						chunks: 'all',
+						enforce: true,
+						priority: 10,
+						name: KIT,
+					},
+					// The script the screens share, build/admin/kit.js, beside its styles (D-681).
+					kitScripts: kitScripts(),
+				},
+			},
+		},
+		plugins: [ ...scripts.plugins, new Later() ],
 		entry: async () => ( {
 			...( blocks ? await scripts.entry() : {} ),
 			...ADMIN,

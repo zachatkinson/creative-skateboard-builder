@@ -5,6 +5,7 @@
 A WooCommerce plugin that sells complete skateboards built from the parts a shop already stocks.
 
 [![CI](https://github.com/zachatkinson/creative-skateboard-builder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zachatkinson/creative-skateboard-builder/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/zachatkinson/creative-skateboard-builder/badge)](https://scorecard.dev/viewer/?uri=github.com/zachatkinson/creative-skateboard-builder)
 [![Version](https://img.shields.io/github/v/tag/zachatkinson/creative-skateboard-builder?sort=semver&label=version)](CHANGELOG.md)
 [![Licence: GPL-2.0-or-later](https://img.shields.io/badge/licence-GPL--2.0--or--later-blue)](LICENSE)
 ![PHP 8.5+](https://img.shields.io/badge/PHP-8.5%2B-777bb4)
@@ -134,7 +135,7 @@ Each release is held to twelve dimensions, written down in [docs/AUDIT.md](docs/
 | --- | --- |
 | Unit tests | 100 % of lines and branches in the fit engine |
 | Unit and integration tests together | 95 % of all lines |
-| Mutation testing | A mutation score of 100 % in the fit engine and 95 % elsewhere ([Infection](https://infection.github.io)), and 95 % in the store ([StrykerJS](https://stryker-mutator.io)) |
+| Mutation testing | A mutation score of 100 % in the fit engine and 98 % elsewhere ([Infection](https://infection.github.io)), and 98 % in the builder's and the admin's scripts ([StrykerJS](https://stryker-mutator.io)) |
 | Static analysis | PHPStan level 9, and 10 on the fit engine; PHPCS with WordPress-Extra and WordPress VIP |
 | Browsers | Playwright with axe on Chromium, WebKit and Firefox, at phone, tablet and desktop widths, without JavaScript, in French and right to left |
 | Accessibility | WCAG 2.2 AA ([docs/A11Y.md](docs/A11Y.md)) |

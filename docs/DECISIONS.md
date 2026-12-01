@@ -130,6 +130,60 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-541 · The mutation job gets 40 minutes, and the tablet's picture-shift test is quarantined](#d-541--the-mutation-job-gets-40-minutes-and-the-tablets-picture-shift-test-is-quarantined--2026-11-27)
 - [D-542 · The visual tests' pick waits for its answer](#d-542--the-visual-tests-pick-waits-for-its-answer--2026-11-27)
 - [D-543 · The focus test waits out the pick's crossing, and #178 asks whether a tap in a crossing is lost](#d-543--the-focus-test-waits-out-the-picks-crossing-and-178-asks-whether-a-tap-in-a-crossing-is-lost--2026-11-27)
+- [D-544 · The integration and browser legs get 80 minutes](#d-544--the-integration-and-browser-legs-get-80-minutes--2026-11-27)
+- [D-545 · The supply chain: the SBOMs and CodeQL were already in place, and the Scorecard is added](#d-545--the-supply-chain-the-sboms-and-codeql-were-already-in-place-and-the-scorecard-is-added--2026-11-27)
+- [D-548 · Every start checks its site's WordPress and WooCommerce against the pins, and env:oldest can start both sites](#d-548--every-start-checks-its-sites-wordpress-and-woocommerce-against-the-pins-and-envoldest-can-start-both-sites--2026-11-27)
+- [D-549 · The upgrade runs follow a support floor: unset, the previous release alone](#d-549--the-upgrade-runs-follow-a-support-floor-unset-the-previous-release-alone--2026-11-27)
+- [D-550 · The browser tests' lock is taken only from a dead holder, and cleared in place under a clearer's lock](#d-550--the-browser-tests-lock-is-taken-only-from-a-dead-holder-and-cleared-in-place-under-a-clearers-lock--2026-11-27)
+- [D-551 · The lane practices, in one place](#d-551--the-lane-practices-in-one-place--2026-11-27)
+- [D-553 · The admin pins @wordpress/dataviews 22.0.0, which calls no private API, and takes wp-components from WordPress](#d-553--the-admin-pins-wordpressdataviews-2200-which-calls-no-private-api-and-takes-wp-components-from-wordpress--2026-11-27)
+- [D-564 · The ten milestone 13 branches all landed, and their archives are deleted](#d-564--the-ten-milestone-13-branches-all-landed-and-their-archives-are-deleted--2026-11-27)
+- [D-565 · CI tries a wp-env start again when a download fails, and caches nothing](#d-565--ci-tries-a-wp-env-start-again-when-a-download-fails-and-caches-nothing--2026-11-27)
+- [D-566 · A press while a step crosses over is taken: it ends the crossing, and its control is the one it comes up over](#d-566--a-press-while-a-step-crosses-over-is-taken-it-ends-the-crossing-and-its-control-is-the-one-it-comes-up-over--2026-11-27)
+- [D-567 · /verify is a script in the repository, one run a lane, with a focused browser step before a commit](#d-567--verify-is-a-script-in-the-repository-one-run-a-lane-with-a-focused-browser-step-before-a-commit--2026-11-27)
+- [D-568 · The 3D deck's graphic and grip read the right way round](#d-568--the-3d-decks-graphic-and-grip-read-the-right-way-round--2026-11-27)
+- [D-569 · The ARM runner trial: CI's static and JavaScript checks again on ubuntu-26.04-arm, blocking nothing](#d-569--the-arm-runner-trial-cis-static-and-javascript-checks-again-on-ubuntu-2604-arm-blocking-nothing--2026-11-27)
+- [D-570 · A push's full browser step splits across two lanes: chromium-phone in the other lane's checkout](#d-570--a-pushs-full-browser-step-splits-across-two-lanes-chromium-phone-in-the-other-lanes-checkout--2026-11-27)
+- [D-571 · The admin kit's mount: the server's form stays the page, and DataForm stands in front of it](#d-571--the-admin-kits-mount-the-servers-form-stays-the-page-and-dataform-stands-in-front-of-it--2026-11-27)
+- [D-572 · The 3D wheels' outer faces from their featured photos, read by the domain and kept a month a photo](#d-572--the-3d-wheels-outer-faces-from-their-featured-photos-read-by-the-domain-and-kept-a-month-a-photo--2026-11-27)
+- [D-573 · /verify's types step compares the types before and after regenerating them, not against the commit](#d-573--verifys-types-step-compares-the-types-before-and-after-regenerating-them-not-against-the-commit--2026-11-27)
+- [D-574 · Three CI failures on M15's first push: the wheel face's boundary tests leave the path-coverage pass, the kit's test imports DataForm with its file, and the e2e fixtures parse on PHP 7.4](#d-574--three-ci-failures-on-m15s-first-push-the-wheel-faces-boundary-tests-leave-the-path-coverage-pass-the-kits-test-imports-dataform-with-its-file-and-the-e2e-fixtures-parse-on-php-74--2026-11-28)
+- [D-575 · The browser tests' commands are tried again when wp-env loses its connection to wordpress.org before running them](#d-575--the-browser-tests-commands-are-tried-again-when-wp-env-loses-its-connection-to-wordpressorg-before-running-them--2026-11-28)
+- [D-576 · The admin kit's leaving warning: the browser's own prompt, only while something differs from what the page loaded with](#d-576--the-admin-kits-leaving-warning-the-browsers-own-prompt-only-while-something-differs-from-what-the-page-loaded-with--2026-11-28)
+- [D-577 · The admin kit sums up the server's refusals in one inline notice that takes focus, its links landing on DataForm's controls](#d-577--the-admin-kit-sums-up-the-servers-refusals-in-one-inline-notice-that-takes-focus-its-links-landing-on-dataforms-controls--2026-11-28)
+- [D-578 · The admin kit's list: a DataViews table with a modal, moves in each row's menu, Remove with an Undo, and the rows posted under the server form's names](#d-578--the-admin-kits-list-a-dataviews-table-with-a-modal-moves-in-each-rows-menu-remove-with-an-undo-and-the-rows-posted-under-the-server-forms-names--2026-11-28)
+- [D-579 · The admin kit in the product's variations: the panel is watched, not WooCommerce's events, and the kits share the page's form](#d-579--the-admin-kit-in-the-products-variations-the-panel-is-watched-not-woocommerces-events-and-the-kits-share-the-pages-form--2026-11-28)
+- [D-580 · A table's saved view lives in core's preferences, in the plugin's own scope, with the persistence core already gives them](#d-580--a-tables-saved-view-lives-in-cores-preferences-in-the-plugins-own-scope-with-the-persistence-core-already-gives-them--2026-11-28)
+- [D-581 · focused.sh keeps going when a changed module has no importer yet](#d-581--focusedsh-keeps-going-when-a-changed-module-has-no-importer-yet--2026-11-28)
+- [D-582 · The bundled DataViews gets core's translations of its words, from the file core keeps for wp-media-utils](#d-582--the-bundled-dataviews-gets-cores-translations-of-its-words-from-the-file-core-keeps-for-wp-media-utils--2026-11-28)
+- [D-583 · The 3D view keeps the flat board's ends, its nose on the left, and a browser test reads the graphic's way round from the pixels](#d-583--the-3d-view-keeps-the-flat-boards-ends-its-nose-on-the-left-and-a-browser-test-reads-the-graphics-way-round-from-the-pixels--2026-11-28)
+- [D-584 · The 3D canvas carries the classes of every part whose image it draws: the deck, the grip and the wheels](#d-584--the-3d-canvas-carries-the-classes-of-every-part-whose-image-it-draws-the-deck-the-grip-and-the-wheels--2026-11-28)
+- [D-585 · The kit page's redirect reads what a page cache took out of $_GET from the query string](#d-585--the-kit-pages-redirect-reads-what-a-page-cache-took-out-of-_get-from-the-query-string--2026-11-28)
+- [D-586 · view.scene is null before a deck where the kit's 3D view is on, as its docs say](#d-586--viewscene-is-null-before-a-deck-where-the-kits-3d-view-is-on-as-its-docs-say--2026-11-28)
+- [D-587 · With the 3D view open, the caption leaves out the side it is seen from](#d-587--with-the-3d-view-open-the-caption-leaves-out-the-side-it-is-seen-from--2026-11-28)
+- [D-588 · Each 3D texture is drawn over its part's colour, so a transparent ground shows the part](#d-588--each-3d-texture-is-drawn-over-its-parts-colour-so-a-transparent-ground-shows-the-part--2026-11-28)
+- [D-589 · The 3D view gains turn and zoom buttons and a phone's own hint, and the wheel zooms only once the view has focus](#d-589--the-3d-view-gains-turn-and-zoom-buttons-and-a-phones-own-hint-and-the-wheel-zooms-only-once-the-view-has-focus--2026-11-28)
+- [D-590 · The 3D screenshots are held exact, as the pinned container draws them the same on every run](#d-590--the-3d-screenshots-are-held-exact-as-the-pinned-container-draws-them-the-same-on-every-run--2026-11-28)
+- [D-591 · The review's thumbnail test holds the row to its card's markup, not to the browser's choice of file](#d-591--the-reviews-thumbnail-test-holds-the-row-to-its-cards-markup-not-to-the-browsers-choice-of-file--2026-11-28)
+- [D-592 · A texture on another host loads as a CORS request, drawn where the host allows it](#d-592--a-texture-on-another-host-loads-as-a-cors-request-drawn-where-the-host-allows-it--2026-11-28)
+- [D-593 · The 3D view compiles its shaders off the main thread where the browser can, and lights the room in an idle moment](#d-593--the-3d-view-compiles-its-shaders-off-the-main-thread-where-the-browser-can-and-lights-the-room-in-an-idle-moment--2026-11-28)
+- [D-594 · The admin kit's list test waits for a row's menu to close before the next press](#d-594--the-admin-kits-list-test-waits-for-a-rows-menu-to-close-before-the-next-press--2026-11-28)
+- [D-595 · My builds in French fits its column at a tablet's width and at 1024 px, and the test says so](#d-595--my-builds-in-french-fits-its-column-at-a-tablets-width-and-at-1024-px-and-the-test-says-so--2026-11-28)
+- [D-596 · The shop's own order emails keep the lead time and leave out the returns notice](#d-596--the-shops-own-order-emails-keep-the-lead-time-and-leave-out-the-returns-notice--2026-11-28)
+- [D-597 · The deck step's lead is worded through cbuild_kit_text's step_lead](#d-597--the-deck-steps-lead-is-worded-through-cbuild_kit_texts-step_lead--2026-11-28)
+- [D-598 · #177's quarantined test measures on chromium-tablet and says what moved before it skips](#d-598--177s-quarantined-test-measures-on-chromium-tablet-and-says-what-moved-before-it-skips--2026-11-28)
+- [D-599 · Add to cart is worded through cbuild_kit_text's add_to_cart, and Save changes is not](#d-599--add-to-cart-is-worded-through-cbuild_kit_texts-add_to_cart-and-save-changes-is-not--2026-11-28)
+- [D-600 · cbuild_email_picture leaves the build's picture out of an order email](#d-600--cbuild_email_picture-leaves-the-builds-picture-out-of-an-order-email--2026-11-28)
+- [D-601 · --cbuild-maple colours the deck's maple, flat and in 3D](#d-601----cbuild-maple-colours-the-decks-maple-flat-and-in-3d--2026-11-28)
+- [D-602 · On a phone a trick brings the board into view, and the tricks sit next to the places](#d-602--on-a-phone-a-trick-brings-the-board-into-view-and-the-tricks-sit-next-to-the-places--2026-11-28)
+- [D-603 · The 3D frame's corner follows --cbuild-radius, at half of it](#d-603--the-3d-frames-corner-follows---cbuild-radius-at-half-of-it--2026-11-28)
+- [D-604 · The build link's page is the shelf's 30; the route's options and hidden lists keep their 24](#d-604--the-build-links-page-is-the-shelfs-30-the-routes-options-and-hidden-lists-keep-their-24--2026-11-28)
+- [D-605 · The update test holds each kit's 3D view as the old release saved it](#d-605--the-update-test-holds-each-kits-3d-view-as-the-old-release-saved-it--2026-11-28)
+- [D-606 · A new kit from an existing one is WooCommerce's Duplicate, held by a test; the copy's builder starts on its own page](#d-606--a-new-kit-from-an-existing-one-is-woocommerces-duplicate-held-by-a-test-the-copys-builder-starts-on-its-own-page--2026-11-28)
+- [D-607 · The builder keeps showing sold-out parts whatever WooCommerce's hide box says, and SETTINGS.md says so](#d-607--the-builder-keeps-showing-sold-out-parts-whatever-woocommerces-hide-box-says-and-settingsmd-says-so--2026-11-28)
+- [D-608 · Settings on the admin kit: four cards, a fixed list for the sources, a column shown by another, rows kept apart](#d-608--settings-on-the-admin-kit-four-cards-a-fixed-list-for-the-sources-a-column-shown-by-another-rows-kept-apart--2026-11-28)
+- [D-609 · The Build tab on the admin kit: Slots and Presets as the server draws them, the rest DataForm's, plain rule names, tricks shown as the 3D view is ticked](#d-609--the-build-tab-on-the-admin-kit-slots-and-presets-as-the-server-draws-them-the-rest-dataforms-plain-rule-names-tricks-shown-as-the-3d-view-is-ticked--2026-11-29)
+- [D-620 · The admin kit draws a unit after a field, a read-only field with its source, and a kit once it is ready](#d-620--the-admin-kit-draws-a-unit-after-a-field-a-read-only-field-with-its-source-and-a-kit-once-it-is-ready--2026-11-29)
 
 ### Kits and their settings
 
@@ -591,6 +645,76 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-293 · The repository's front page and its community files](#d-293--the-repositorys-front-page-and-its-community-files--2026-11-20)
 - [D-299 · The workflows are linted by actionlint and zizmor, and each release's zip gets signed build provenance](#d-299--the-workflows-are-linted-by-actionlint-and-zizmor-and-each-releases-zip-gets-signed-build-provenance--2026-11-20)
 - [D-346 · A .gitattributes for line endings, binaries and the source archive, kept equal to .distignore by gate 19](#d-346--a-gitattributes-for-line-endings-binaries-and-the-source-archive-kept-equal-to-distignore-by-gate-19--2026-11-24)
+- [D-621 · Part specs on the admin kit: the part's kind's cards, a source that wins shown turned off, and the kit loaded once the panel opens](#d-621--part-specs-on-the-admin-kit-the-parts-kinds-cards-a-source-that-wins-shown-turned-off-and-the-kit-loaded-once-the-panel-opens--2026-11-29)
+- [D-630 · The admin kit gains a table of records: searched, filtered and paged by DataViews in front of the server's table, with an action on the rows picked](#d-630--the-admin-kit-gains-a-table-of-records-searched-filtered-and-paged-by-dataviews-in-front-of-the-servers-table-with-an-action-on-the-rows-picked--2026-11-29)
+- [D-631 · The import on the admin kit: three named steps, the file's form a card, the changes and the unreadable rows tables, a backup and a progress bar](#d-631--the-import-on-the-admin-kit-three-named-steps-the-files-form-a-card-the-changes-and-the-unreadable-rows-tables-a-backup-and-a-progress-bar--2026-11-29)
+- [D-632 · The kit's cards open at once, so a field just opened is not under the next card's heading](#d-632--the-kits-cards-open-at-once-so-a-field-just-opened-is-not-under-the-next-cards-heading--2026-11-29)
+- [D-633 · The Catalogue check on the kit: one table of every finding, Offer in the builder again, each part's 3D sizes in one row, and another host's images said](#d-633--the-catalogue-check-on-the-kit-one-table-of-every-finding-offer-in-the-builder-again-each-parts-3d-sizes-in-one-row-and-another-hosts-images-said--2026-11-29)
+- [D-640 · The admin kit's lists hold 100 rows, carry columns they do not show, and show two columns as one range](#d-640--the-admin-kits-lists-hold-100-rows-carry-columns-they-do-not-show-and-show-two-columns-as-one-range--2026-11-29)
+- [D-641 · The spec tables on the admin kit: the list a table whose Delete counts the parts that lose figures, a chart a card and a table of sizes](#d-641--the-spec-tables-on-the-admin-kit-the-list-a-table-whose-delete-counts-the-parts-that-lose-figures-a-chart-a-card-and-a-table-of-sizes--2026-11-29)
+- [D-650 · Save build and the build's link are kit switches, on by default, and a save for a kit with it off is refused](#d-650--save-build-and-the-builds-link-are-kit-switches-on-by-default-and-a-save-for-a-kit-with-it-off-is-refused--2026-11-29)
+- [D-651 · Who chooses assembly is a kit setting, and the kit's choice decides the cart, a saved build and the order whatever is sent](#d-651--who-chooses-assembly-is-a-kit-setting-and-the-kits-choice-decides-the-cart-a-saved-build-and-the-order-whatever-is-sent--2026-11-29)
+- [D-652 · A slot's question is kept in the kit's settings by its key, not in the slots document](#d-652--a-slots-question-is-kept-in-the-kits-settings-by-its-key-not-in-the-slots-document--2026-11-29)
+- [D-653 · The Catalogue check's Last run is written in the site's date and time formats, through one helper allowed wp_date()](#d-653--the-catalogue-checks-last-run-is-written-in-the-sites-date-and-time-formats-through-one-helper-allowed-wp_date--2026-11-29)
+- [D-660 · Where the 3D view opens: a kit choice of the build, the graphic or the top, beside the trick buttons](#d-660--where-the-3d-view-opens-a-kit-choice-of-the-build-the-graphic-or-the-top-beside-the-trick-buttons--2026-11-29)
+- [D-661 · The Recommended order: best-selling first or the shop's own menu order, the step's recommendation first in both](#d-661--the-recommended-order-best-selling-first-or-the-shops-own-menu-order-the-steps-recommendation-first-in-both--2026-11-29)
+- [D-654 · A chart's Parts using it counts the parts that name it in their own meta, and Delete says they name it](#d-654--a-charts-parts-using-it-counts-the-parts-that-name-it-in-their-own-meta-and-delete-says-they-name-it--2026-11-29)
+- [D-670 · StrykerJS mutates the admin kit's scripts with the builder's, every mutant killed but those no test can tell apart](#d-670--strykerjs-mutates-the-admin-kits-scripts-with-the-builders-every-mutant-killed-but-those-no-test-can-tell-apart--2026-11-29)
+- [D-680 · DataViews' date controls, its other layouts and a filter's search load once drawn, not with each admin screen](#d-680--dataviews-date-controls-its-other-layouts-and-a-filters-search-load-once-drawn-not-with-each-admin-screen--2026-11-29)
+- [D-681 · The admin screens share one script, build/admin/kit.js, and the screens' line holds what a page loads: it and the screen's own](#d-681--the-admin-screens-share-one-script-buildadminkitjs-and-the-screens-line-holds-what-a-page-loads-it-and-the-screens-own--2026-11-29)
+- [D-690 · Board view: the 2D picture, the 3D view or both, stored as board_view beside view_3d, which a save still writes](#d-690--board-view-the-2d-picture-the-3d-view-or-both-stored-as-board_view-beside-view_3d-which-a-save-still-writes--2026-11-29)
+- [D-691 · Where the board opens in 3D, the picture is laid out for the 3D view from the first paint, and the view opens itself once the page is idle](#d-691--where-the-board-opens-in-3d-the-picture-is-laid-out-for-the-3d-view-from-the-first-paint-and-the-view-opens-itself-once-the-page-is-idle--2026-11-29)
+- [D-700 · The browser site lets the state route take 6000 requests a minute, as one worker asked it more than the default 120](#d-700--the-browser-site-lets-the-state-route-take-6000-requests-a-minute-as-one-worker-asked-it-more-than-the-default-120--2026-11-29)
+- [D-710 · The spec tables screen keeps 1.4.0's constructor and takes the chart counts through withNames(), and a copy without them asks before a delete with no count](#d-710--the-spec-tables-screen-keeps-140s-constructor-and-takes-the-chart-counts-through-withnames-and-a-copy-without-them-asks-before-a-delete-with-no-count--2026-11-29)
+- [D-720 · The board view's help is 140 characters in French, and the integration suite draws the Build tab in French](#d-720--the-board-views-help-is-140-characters-in-french-and-the-integration-suite-draws-the-build-tab-in-french--2026-11-29)
+- [D-721 · A browser test that changes the builder kit's settings keeps and puts back the one key it sets](#d-721--a-browser-test-that-changes-the-builder-kits-settings-keeps-and-puts-back-the-one-key-it-sets--2026-11-29)
+- [D-722 · The admin kit's browser tests name DataViews' and DataForm's own words as the page says them](#d-722--the-admin-kits-browser-tests-name-dataviews-and-dataforms-own-words-as-the-page-says-them--2026-11-29)
+- [D-723 · Where the board opens in 3D, the stacked stage's room is chosen by two :has() tests, so WebKit gives it back when the view fails](#d-723--where-the-board-opens-in-3d-the-stacked-stages-room-is-chosen-by-two-has-tests-so-webkit-gives-it-back-when-the-view-fails--2026-11-29)
+- [D-724 · Two board tests measure the open 3D view as a shopper sees it on a phone](#d-724--two-board-tests-measure-the-open-3d-view-as-a-shopper-sees-it-on-a-phone--2026-11-29)
+- [D-730 · StrykerJS's floor is 98 %, once every killable mutant was killed](#d-730--strykerjss-floor-is-98--once-every-killable-mutant-was-killed--2026-11-29)
+- [D-740 · A help over 140 characters is drawn whole, and CI holds the plugin's own words and shipped translations to the limit](#d-740--a-help-over-140-characters-is-drawn-whole-and-ci-holds-the-plugins-own-words-and-shipped-translations-to-the-limit--2026-11-29)
+- [D-750 · Infection's floor outside the domain is 98 %, as StrykerJS's is](#d-750--infections-floor-outside-the-domain-is-98--as-strykerjss-is--2026-11-29)
+- [D-760 · A tap test waits for the step's heading to take focus before it measures the control it taps](#d-760--a-tap-test-waits-for-the-steps-heading-to-take-focus-before-it-measures-the-control-it-taps--2026-11-30)
+- [D-770 · The kit's fields inside a WooCommerce options panel keep DataForm's layout, and a browser test holds every label inside its card](#d-770--the-kits-fields-inside-a-woocommerce-options-panel-keep-dataforms-layout-and-a-browser-test-holds-every-label-inside-its-card--2026-11-30)
+- [D-771 · The Picture card's summary names the layers in the order they are drawn](#d-771--the-picture-cards-summary-names-the-layers-in-the-order-they-are-drawn--2026-11-30)
+- [D-772 · A product screen lists what it did not save once, each section's link leads to its first field, and WordPress's message says the update was partial](#d-772--a-product-screen-lists-what-it-did-not-save-once-each-sections-link-leads-to-its-first-field-and-wordpresss-message-says-the-update-was-partial--2026-11-30)
+- [D-773 · Settings' shut cards say what they hold, and the page with no script names and orders its sections as the cards](#d-773--settings-shut-cards-say-what-they-hold-and-the-page-with-no-script-names-and-orders-its-sections-as-the-cards--2026-11-30)
+- [D-774 · The Build tab's add row, View in 3D's focus, the question's limit and a percentage's sign](#d-774--the-build-tabs-add-row-view-in-3ds-focus-the-questions-limit-and-a-percentages-sign--2026-11-30)
+- [D-790 · The Catalogue check keeps its last run until the next, and says when the catalogue changed since](#d-790--the-catalogue-check-keeps-its-last-run-until-the-next-and-says-when-the-catalogue-changed-since--2026-11-30)
+- [D-791 · Each Catalogue check finding's Fix goes where it is put right, and a slot is named by its label](#d-791--each-catalogue-check-findings-fix-goes-where-it-is-put-right-and-a-slot-is-named-by-its-label--2026-11-30)
+- [D-792 · The kit's tables wrap their cells, a phone's width shows the columns each names for it, and each Fix is named by its row](#d-792--the-kits-tables-wrap-their-cells-a-phones-width-shows-the-columns-each-names-for-it-and-each-fix-is-named-by-its-row--2026-11-30)
+- [D-793 · A date in the admin kit is the browser's own date field, not DataForm's calendar](#d-793--a-date-in-the-admin-kit-is-the-browsers-own-date-field-not-dataforms-calendar--2026-11-30)
+- [D-794 · The builder's store marks the three actions that read their event at once with withSyncEvent()](#d-794--the-builders-store-marks-the-three-actions-that-read-their-event-at-once-with-withsyncevent--2026-11-30)
+- [D-795 · An import's check shows only its own step: no second file form, Discard the file, and each unreadable row names its part](#d-795--an-imports-check-shows-only-its-own-step-no-second-file-form-discard-the-file-and-each-unreadable-row-names-its-part--2026-11-30)
+- [D-796 · The builder's total before any part is picked stays the build's total, the assembly fee with it](#d-796--the-builders-total-before-any-part-is-picked-stays-the-builds-total-the-assembly-fee-with-it--2026-11-30)
+- [D-797 · A chart's deck range names its unit, and the spec table's form without a script speaks of rows](#d-797--a-charts-deck-range-names-its-unit-and-the-spec-tables-form-without-a-script-speaks-of-rows--2026-11-30)
+- [D-800 · A chart's Parts using it is counted through WP_Query, and a gate keeps repositories off core's tables](#d-800--a-charts-parts-using-it-is-counted-through-wp_query-and-a-gate-keeps-repositories-off-cores-tables--2026-11-30)
+- [D-801 · Each row's menu in the admin kit's lists and tables is named by the row](#d-801--each-rows-menu-in-the-admin-kits-lists-and-tables-is-named-by-the-row--2026-11-30)
+- [D-802 · A unit after a field is the shop's language's, from Labels::sign()](#d-802--a-unit-after-a-field-is-the-shops-languages-from-labelssign--2026-11-30)
+- [D-803 · One press of Offer in the builder again offers 100 parts at most, and says how many were left](#d-803--one-press-of-offer-in-the-builder-again-offers-100-parts-at-most-and-says-how-many-were-left--2026-11-30)
+- [D-804 · The admin kit's test helpers are kept in folders of their own, for a sibling to copy](#d-804--the-admin-kits-test-helpers-are-kept-in-folders-of-their-own-for-a-sibling-to-copy--2026-11-30)
+- [D-805 · The Build tab's script loads on a kit's screen alone, not when a new product's type is switched to Kit](#d-805--the-build-tabs-script-loads-on-a-kits-screen-alone-not-when-a-new-products-type-is-switched-to-kit--2026-11-30)
+- [D-806 · A wheel texture cbuild_scene gives is drawn in place of the photo's face](#d-806--a-wheel-texture-cbuild_scene-gives-is-drawn-in-place-of-the-photos-face--2026-11-30)
+- [D-807 · A wheel photo over 4,096 by 4,096 pixels is not decoded, and a photo refused is logged once](#d-807--a-wheel-photo-over-4096-by-4096-pixels-is-not-decoded-and-a-photo-refused-is-logged-once--2026-11-30)
+- [D-830 · The markup rule covers the shopper's pages, and the admin's React is drawn from one PHP field description over the server's form](#d-830--the-markup-rule-covers-the-shoppers-pages-and-the-admins-react-is-drawn-from-one-php-field-description-over-the-servers-form--2026-11-30)
+- [D-831 · #166 is settled by D-527, and Settings' lists need no .wc-settings-prevent-change-event](#d-831--166-is-settled-by-d-527-and-settings-lists-need-no-wc-settings-prevent-change-event--2026-11-30)
+- [D-860 · The tables test measures an inline heading by its cell, since Firefox gives an inline box a scroll width](#d-860--the-tables-test-measures-an-inline-heading-by-its-cell-since-firefox-gives-an-inline-box-a-scroll-width--2026-11-30)
+- [D-870 · The admin kit gives WordPress 7.0's radio groups the radiogroup role, which 7.1's components draw](#d-870--the-admin-kit-gives-wordpress-70s-radio-groups-the-radiogroup-role-which-71s-components-draw--2026-11-30)
+- [D-880 · The Catalogue check keeps a constructor 1.4.0 can build and takes its last run through withRuns(), and the unit suite asks 1.4.0's container for every service](#d-880--the-catalogue-check-keeps-a-constructor-140-can-build-and-takes-its-last-run-through-withruns-and-the-unit-suite-asks-140s-container-for-every-service--2026-11-30)
+- [D-890 · A draft pull request runs the oldest pair too, in its lighter form](#d-890--a-draft-pull-request-runs-the-oldest-pair-too-in-its-lighter-form--2026-11-30)
+- [D-895 · BuildTab.php's size is a should-fix, deferred to M16 with a size gate](#d-895--buildtabphps-size-is-a-should-fix-deferred-to-m16-with-a-size-gate--2026-11-30)
+- [D-1000 · The admin kit's tables put the title column first at every width, with core's alignment, links and headings](#d-1000--the-admin-kits-tables-put-the-title-column-first-at-every-width-with-cores-alignment-links-and-headings--2026-11-30)
+- [D-1020 · WooCommerce > Builder has one header in core 7.x's style, with its tabs as underlined links](#d-1020--woocommerce--builder-has-one-header-in-core-7xs-style-with-its-tabs-as-underlined-links--2026-11-30)
+- [D-1021 · Spec tables' Add chart opens a modal that sends the server's own form](#d-1021--spec-tables-add-chart-opens-a-modal-that-sends-the-servers-own-form--2026-11-30)
+- [D-1022 · npm run upgrade leaves the browser site as the browser tests set it](#d-1022--npm-run-upgrade-leaves-the-browser-site-as-the-browser-tests-set-it--2026-11-30)
+- [D-1023 · npm run upgrade asks for no kit lost, not the same count, and checks the previous release's fixture on the newest pair alone](#d-1023--npm-run-upgrade-asks-for-no-kit-lost-not-the-same-count-and-checks-the-previous-releases-fixture-on-the-newest-pair-alone--2026-11-30)
+- [D-1024 · Two browser tests that passed only on a lane's old site: the fixture's stray kit block, and Part specs on a kit no test had saved](#d-1024--two-browser-tests-that-passed-only-on-a-lanes-old-site-the-fixtures-stray-kit-block-and-part-specs-on-a-kit-no-test-had-saved--2026-11-30)
+- [D-1025 · The mutation job's limit is 90 minutes](#d-1025--the-mutation-jobs-limit-is-90-minutes--2026-11-30)
+- [D-1026 · The saved view's test waits for core's write and the store's load, and readme.txt's 1.5.0 entry holds no code](#d-1026--the-saved-views-test-waits-for-cores-write-and-the-stores-load-and-readmetxts-150-entry-holds-no-code--2026-11-30)
+- [D-1027 · The saved view's test gives the administrator a kept preferences record first](#d-1027--the-saved-views-test-gives-the-administrator-a-kept-preferences-record-first--2026-12-01)
+- [D-1028 · The visual run makes the ready builds' pictures before it takes any](#d-1028--the-visual-run-makes-the-ready-builds-pictures-before-it-takes-any--2026-12-01)
+- [D-1029 · The mutation job's limit is 150 minutes until StrykerJS runs on the changed files](#d-1029--the-mutation-jobs-limit-is-150-minutes-until-strykerjs-runs-on-the-changed-files--2026-12-01)
+- [D-1032 · The browser legs' limit is 100 minutes](#d-1032--the-browser-legs-limit-is-100-minutes--2026-12-01)
 
 ## The decisions
 
@@ -6914,6 +7038,8 @@ The cost is that the CSS blur covers the whole view, trucks and wheels too, not 
 
 **Tests:** a browser test adds `is-flagged` through `cbuild_part_classes` and a veil to `.cbuild-3d__frame`, then checks the class on the canvas and the veil after a part change and a reopen (lane 2).
 
+**Since (D-584):** the canvas also carries the grip's and the wheels' classes, since the view draws their images too.
+
 **Status:** Accepted.
 
 ### D-466 · My builds, the deck page's start button and the bar run their key browser tests on Kadence and Storefront too · 2026-11-26
@@ -7081,7 +7207,7 @@ A browser test reads the frames and the memory through a probe the page exposes 
 
 **Decision:** a scene's texture address on another origin is not loaded, and its part draws its colour, as a part with no texture does. The scene's textures are the plugin's renditions, on the shop's origin, and a cross-origin image would need CORS to be drawn at all. Colours go out in sRGB with Khronos's neutral tone mapping, which keeps a graphic's colours as printed where a filmic curve shifts them.
 
-**Status:** Accepted.
+**Status:** Accepted; its first sentence is replaced by D-592, which loads another origin's texture as a CORS request.
 
 ### D-497 · `view.three` says whether the view is offered, and the scene stays lane 1's · 2026-11-26
 
@@ -7861,5 +7987,1867 @@ CI run 46056908960, firefox-phone: "puts focus on each new step's heading, says 
 - **#178 settles the product question in milestone 15:** prove it with the crossing slowed, in every engine. If a tap is lost, fix the product with a failing test first and take the waits out. A first probe on 27 Nov could not get past `ride()` with every crossing slowed, so it proved nothing either way.
 
 The same run's other firefox-phone failure was #93's ready mark, its third sighting, with the same diagnostic as the second; the evidence is on #93.
+
+**Status:** Accepted.
+
+### D-544 · The integration and browser legs get 80 minutes · 2026-11-27
+
+CI run 46063991563 on #173: "Plugin Check, the zip, browser (oldest)" was cancelled at its 60-minute limit, with 704 of its 804 browser tests run and none failed. The same job took 44 and 55 minutes on the two runs before it. Milestone 14's 3D tests made the chromium-desktop and webkit-phone leg longer, and a slow runner took it past the limit. This is D-107 and D-188 again.
+
+**Decision:** the `integration` matrix's legs get 80 minutes. That is their longest time so far plus room for a slow runner. The limit stops a hung job, and no floor moves. The legs' length is for #179's caching and M15's pipeline work to bring down.
+
+**Status:** Accepted.
+
+### D-545 · The supply chain: the SBOMs and CodeQL were already in place, and the Scorecard is added · 2026-11-27
+
+Issue #169 (approved by Zach on 26 November) asked for three things. Each was checked against what runs now:
+
+- **The SBOM:** already done. `release.yml` writes CycloneDX SBOMs for Composer and npm, of what the zip ships (D-003, D-030), and attaches them to each release, 1.4.0's included. CI's release dry run makes them on every pull request.
+- **CodeQL:** already on, through code scanning's default setup (configured 26 November). It covers `actions` and `javascript-typescript`, with the default query suite, on each push and pull request to `main` and weekly; 1.4.0's analyses on 27 November found 0 alerts. Default setup is GitHub's own recommendation where no custom queries or build are needed, so no workflow file is added. CodeQL has no PHP; PHPStan at levels 9 and 10, the gates and Plugin Check cover it.
+- **The Scorecard:** `.github/workflows/scorecard.yml`, from the OpenSSF's template. It runs weekly (Mondays, 06:17 UTC), on each push to `main` and when the branch's protection changes. It publishes its result for the README's badge and uploads its SARIF to code scanning.
+  - Its permissions are the job's alone, each with its reason; the workflow's own are `{}`.
+  - Its actions are pinned to commit SHAs: `ossf/scorecard-action` v2.6.0 (19 November) and `github/codeql-action/upload-sarif` v4.39.4 (20 November). v4.39.5 was three days old, short of D-040's week.
+  - actionlint and zizmor (`tools/workflow-lint.sh`) report nothing.
+
+**Allowed by Zach:** the repository allows GitHub's own actions and named others (Settings > Actions > General). That list is a security setting, so it was his to change. He added `ossf/scorecard-action@*` on 27 November, checked through the API beside `gitleaks/gitleaks-action@*`, `ramsey/composer-install@*` and `shivammathur/setup-php@*`.
+
+Gate 9 is unchanged: the new workflow holds no secret, and `release.yml` is untouched.
+
+Generic-pattern secret scanning stays off. GitHub offers it only on organisation repositories with Secret Protection, and gitleaks in CI already scans every push and pull request for generic secrets.
+
+**Status:** Accepted.
+
+### D-548 · Every start checks its site's WordPress and WooCommerce against the pins, and env:oldest can start both sites · 2026-11-27
+
+In milestone 14's full set, a run straight after `npm run env:oldest` tested WordPress 7.1.5. The override files were written but the running sites were not restarted on them, so the oldest pair's tests ran on the newest. Nothing said so.
+
+**Decision:**
+
+- **The check.** After every successful `start`, `tools/wp-env.sh` asks the site for `wp core version` and `wp plugin get woocommerce --field=version`, through `wp-env run cli` with the site's own `--config`. Both must equal the pins in force. A pin comes from the site's override file where `env:oldest` wrote one (`.wp-env.override.json` or `.wp-env.tests.override.json`), and otherwise from `.wp-env.json` or `.wp-env.tests.json`. Either version off its pin fails the start, with a line naming the version found and the pin. That covers `npm run env:start`, a lane's start, and CI's three starts, the oldest leg's included, since D-565 put them through the wrapper.
+- **One command for the oldest leg.** `npm run env:oldest -- --start` writes the overrides and starts both sites on them, each start checked. Without `--start` it writes the overrides as before.
+
+The check takes the two WP-CLI calls' time, a few seconds per start.
+
+**Tests:** `tools/wp-env-retry-selftest.sh` (in `composer gates`) runs a copy of the wrapper and its configs in a scratch tree, with a stand-in for wp-env, so no override is written into the checkout. Five new cases:
+
+- a start on the pins passes;
+- WordPress off its pin fails, naming both versions;
+- WooCommerce off its pin fails the integration site's start;
+- after `env:oldest`, a site still on the newest pair fails, as M14's run should have;
+- after `env:oldest`, the oldest pair passes, and `--start` starts both sites and checks each.
+
+With the check made to pass always, the three mismatch cases went red; restored, all 12 cases pass.
+
+**Status:** Accepted.
+
+### D-549 · The upgrade runs follow a support floor: unset, the previous release alone · 2026-11-27
+
+Zach, 27 November ("lets do it"): the upgrade paths are the ones a shop could take, not every release ever published. Today only the demo runs the plugin (`no-outside-shops-yet`), and it updates from the previous release each milestone.
+
+Before this, `npm run upgrade:all` ran every published release below the build (D-232), and CI's updates job a sample of them (D-414): every release from 1.0.0 on, with 0.1.0 and 0.9.0. Each release took about a minute, and the sample grew with every release.
+
+**Decision:** `tools/upgrade-releases.sh` holds one named value, `support_floor`: the oldest release a shop still runs. It is unset today, to be set when a shop other than the demo runs the plugin.
+
+- **No floor:** the previous release alone, the demo's path. This is CI's updates job and the routine local run.
+- **A floor:** every release of this build's major from the floor on, and the last release of each earlier major from the floor on. A shop on an older major is offered its last release first.
+- **`--every`:** every release below the build, whatever the floor. It runs before a major release, and when a migration changes.
+
+`--sample` is gone; D-414's sample is replaced. `npm run upgrade` (the previous release, through the upload screen, with no data) is unchanged. Every migration test stays: the integration suite still runs each migration from its own fixture.
+
+**Tests:** `tools/upgrade-releases-selftest.sh`, in `composer gates`. It has 17 cases; the floor is given through `CBUILD_SUPPORT_FLOOR`.
+
+- **No floor:** the previous release, in version order, never this one or a later one.
+- **`--every`:** every release, in order, the floor ignored.
+- **A floor of 1.5.0:** at 1.7.0 the run is 1.5.0, 1.5.1 and 1.6.0; at 2.1.0 it is 1.6.0 and 2.0.0; at 1.5.1 it is 1.5.0 alone. A floor of 2.0.0 at 2.1.0 gives 2.0.0 alone.
+- **Refused:** no release below the build (with or without `--every`), no release from the floor, a floor that is no version, and an unknown option (`--sample`).
+
+All were red against the old script but the cases it already met.
+
+**The time saved:** CI's updates job ran six releases at 1.4.0. It now runs one. The job's time on this milestone's first CI run is to be added here.
+
+**Status:** Accepted.
+
+### D-550 · The browser tests' lock is taken only from a dead holder, and cleared in place under a clearer's lock · 2026-11-27
+
+Issue #172, part 1: under three lanes' load, "keeps every key when ten processes rewrite one file at once" lost a key once, so two writers had held the lock together. The issue's guess was age: a slow live holder judged stale. Reading `tests/e2e/support/lock.ts` (D-422, D-511) found a second way in, in `clear()`. A lock judged abandoned was renamed aside, checked, and put back if it was not the one judged. Suppose two waiters judged a dead holder's lock at once. The first cleared it and a third process took it. The second's rename then took the live lock, and while it was put back the directory was missing, so a fourth process could `mkdir` it. Twenty processes on one dead holder's lock, five rounds, did not show it in three runs: the window is microseconds. So the fix is shown by deterministic tests, not by waiting for the race.
+
+**Decision:**
+
+- **Staleness.** A lock whose holder's process still runs is never taken, however old. A dead holder's is taken at once. Age counts only for a lock with no holder written, a maker that died between its `mkdir` and its write, against `staleAfter` (300 s by default). A waiter still gives up at twice `staleAfter`, with an error naming the holder, rather than overlap it.
+- **Clearing.** `clear()` first takes a lock of its own, `<dir>.breaking`. Under it nothing but the lock's holder can change the lock: acquirers can't `mkdir` a lock that exists, and other clearers wait. It judges the lock again, age included, since a fresh lock between its `mkdir` and its write has no holder either. If the lock is still the one judged, `clear()` removes it in place, and otherwise leaves it. Nothing is renamed away and back. A clearer that finds another at work leaves it to them, and takes over a clearer's lock older than 10 s, from one that died at it.
+
+**Tests** (`tests/js/e2e-lock.test.ts`), each but the race's red against the old lock:
+
+- a live holder's lock older than its limit is left, and the wait gives up naming it (red: it was taken);
+- a lock another took after it was judged stays where it was, its inode and ctime unchanged (red: it was moved and put back);
+- another clearer at work is left to it (red);
+- a dead clearer's lock is taken over (red);
+- a fresh lock with no holder written is left, though one with none was judged (made red by comparing holders alone);
+- a dead holder's lock is cleared, and a lock with no holder written is taken once older than its limit;
+- a live holder that keeps the lock past the limit is waited for, then the lock is taken once it lets go;
+- twenty processes find a dead holder's lock at once, and every key is kept, five rounds;
+- #155's millisecond crossing, now on a lock with no holder written, where age still counts.
+
+The old test "takes a lock older than its limit from a holder still running" asserted the behaviour this removes, so it is replaced by the first case above, by the issue's own ask.
+
+Part 2 of #172, the three timing tests that fail only under load, stays open on the issue.
+
+**Status:** Accepted.
+
+### D-551 · The lane practices, in one place · 2026-11-27
+
+Milestones 11 to 14 learned how three lanes (D-311, `tools/lane.sh`) work on one Mac, each lesson recorded where it was learned. Here they are once, for M15's screens and after:
+
+- **The PHP and JavaScript steps run on three lanes at once.** Three lanes take about 7.6 minutes a tree, against 18 at one (measured in M12). Stagger the lanes at the JavaScript step, the heaviest.
+- **Browser runs: at most two lanes when nobody is watching,** and never WebKit on two lanes at once. On 27 November three lanes of WebKit crashed the Mac's login session overnight, and 1.4.0 lost a day. WebKit and Firefox run on separate lanes. A lane's work is committed before a long run.
+- **Long runs are started in the background, never inside a watcher with a time limit.** A Monitor's expiry (30 minutes) kills its whole process group, the run with it.
+- **A walkthrough per lane before it lands, and one of the whole milestone before the reviews.** M11's last-step walkthrough found four defects the suites missed.
+- **The full project set before a release push,** on the lanes: every engine and width, tablets included, plus no-js, fr-ca, rtl, visual and the upgrade. A failure that shows only under load is rerun alone before it is counted.
+- **CI's diff-lines Infection** (`composer infection:diff`) on each lane against the milestone branch before it lands (D-465), and the tablet projects before a release push, since CI runs both and local runs had not.
+- **A lane's checkout is told by its sites.** A start in a lane a checkout's sites don't run in is refused (`tools/wp-env.sh`), and every start checks the pins (D-548).
+
+**Status:** Accepted.
+
+### D-553 · The admin pins @wordpress/dataviews 22.0.0, which calls no private API, and takes wp-components from WordPress · 2026-11-27
+
+Zach approved the dependency on 26 November (#156). M15's plan asked for a spike to pin a release and run it on both legs before any screen is built.
+
+**What each release ships.** Read from wordpress-develop's `package.json` at each tag, then Gutenberg's packages at that commit:
+
+| WordPress | `@wordpress/components` | `@wordpress/dataviews` alongside |
+| --- | --- | --- |
+| 7.0.8 | 32.2.1 | 12.0.1 |
+| 7.1.5 | 37.0.0 | 17.2.0 |
+| 7.2 (RC3; due 8 December 2026) | 44.0.0 | 22.0.0 |
+
+No release registers DataViews as a script, so the plugin bundles it.
+
+**First pick, dropped: 12.0.1**, the release built against 7.0's components. It passed a first spike on 7.0.8 and 7.1.5, at 63.3 kB compressed. The handbook research (`docs/research/admin-handbooks-2026.md`) then found that it takes `Menu` and `kebabCase` through `unlock( componentsPrivateApis )`:
+
+- `dataviews-item-actions/index.mjs`, `dataviews-view-config/index.mjs` and `dataviews-filters/add-filter.mjs` in 12.0.1's `build-module`;
+- components 39 and 40 removed most of those private APIs, and 44.0.0, which 7.2 ships, removed the rest.
+
+On 7.2, 12.0.1's controls and every row action with a modal would throw. Core's dev note of 16 November asks plugins that bundle DataViews to move to 22.0.0 or later before 7.2.
+
+**Decision.** `@wordpress/dataviews` is pinned exactly at **22.0.0** (published 4 November, so past D-040's week), with wp-scripts' plain build.
+
+- **Private APIs:** `grep -r "unlock(" build-module` finds none.
+- **What it takes from WordPress:**
+  - `wp-components`, `wp-element`, `wp-data`, `wp-compose`, `wp-date`, `wp-i18n`, `wp-a11y`, `wp-keycodes`, `wp-deprecated`, `wp-warning`, `wp-primitives`, `wp-private-apis` and `wp-theme`;
+  - each is registered by 7.0.2 and 7.1.4 (`wp-includes/assets/script-loader-packages.php`).
+- **What it bundles:** `@wordpress/ui`, `@wordpress/kebab-case` and `@wordpress/react-inert-value`, which are in wp-scripts' `BUNDLED_PACKAGES`.
+- **Sizes,** with Brotli at quality 11:
+  - a screen's entry with DataForm and DataViews is 1,002 kB raw and **161.7 kB** compressed;
+  - DataViews' stylesheet is 92 kB raw and 8.5 kB compressed.
+- **Under the plan's limit:** both are under the plan's 250 kB. The admin's budget lines are set at the foundation from the first screen's measured entry, and the builder's lines are untouched.
+
+**The spike.** A throwaway admin page held a DataForm and a DataViews table.
+
+- **What its spec did:**
+  - filled a text field, picked from a combobox, chose a radio and typed an integer;
+  - opened a `details` group and cleared a checkbox to show a field hidden by `isVisible`;
+  - checked the form's data, then ran a bulk action on two rows;
+  - opened a row action's modal, where 12.0.1 called the private `kebabCase`.
+- **Where it ran:** chromium-desktop on lane 3, on 7.1.5 with WooCommerce 11.3.1, 7.0.8 with 11.2.0, and 7.2 RC3 with 11.3.1, the last after `wp core update-db`.
+- **The result:** it passed on all three, with no console error.
+
+**Not used: `@wordpress/views` 3.1.0,** which saves a table's view per user.
+
+- **Why it fails on 7.0:** it opts into private APIs as `@wordpress/views`, a name `wp-private-apis`' allowlist holds in 7.1.5 but not in 7.0.2. On WordPress 7.0, the floor, it throws when it loads, and it reads `getViewConfig`, a private `core-data` selector that 7.0.2 lacks.
+- **A correction:** a first check grepped the allowlist for single quotes, but the built file uses double quotes, so it said 7.1.5 refused the name too. Corrected on 27 November.
+- **Instead:** Zach had said to use it if needed (27 November). Saved views use the public `@wordpress/preferences` store with `@wordpress/preferences-persistence` (`create()`, `setPersistenceLayer`), both on 7.0 and 7.1, persisted to user meta. PRIVACY.md and the uninstaller cover the key.
+
+**`@wordpress/ui`'s one private reach.** `@wordpress/ui`, which 22.0.0 bundles, opts in as `@wordpress/ui`, a name on the allowlist in 7.0.2 and 7.1.5 (`wp-includes/js/dist/private-apis.js`).
+
+- **What it reaches:** it unlocks `wp-theme`'s private `ThemeProvider` only where `wp-theme` exports none publicly (`utils/theme-provider.mjs`). That is WordPress 7.0, whose code no longer changes.
+- **From 7.1:** `wp-theme` exports `ThemeProvider` (`wp-includes/js/dist/theme.js:73` in 7.1.5), and the private one warns.
+- **The second opt-in:** the opt-in refuses only a name off the list or a wrong consent, not a second opt-in under one name, so another copy on the same page is no conflict.
+- **The gate:** `tools/private-apis.mjs` (in `npm run check`, with its test) allows exactly that fallback, and fails on any other `unlock(` or opt-in in `@wordpress/dataviews` or `@wordpress/ui`. Run against 12.0.1, it found 25.
+
+**Watched:**
+
+- `tools/private-apis.mjs` fails if a bundled package reaches a private API beyond `@wordpress/ui`'s `ThemeProvider` fallback.
+- CI's oldest leg runs every admin test on 7.0.8.
+- The pins move to 7.2 a week after its release (D-040, D-145), and the newest leg with them.
+- A screen that uses a control the spike didn't, such as `datetime`, `array` or `color`, gets its own check on every leg.
+
+**Status:** Accepted. The research's other findings go into the foundation; M15's review lists them.
+
+### D-564 · The ten milestone 13 branches all landed, and their archives are deleted · 2026-11-27
+
+Issue #175: ten milestone 13 branches (`m13-cards`, `m13-cowork-start`, `m13-cowork-theme`, `m13-early`, `m13-guided`, `m13-land`, `m13-pins`, `m13-tooling`, `m13-upgrade`, `m13-walk2`) had 47 commits that `git cherry` matched to nothing on `main`, since they landed through merges of rebuilt lane branches, not by patch. Kept on `origin` as `archive/m13-*` on 27 November.
+
+**Checked by content,** against `main` at c375d1f: for each commit, the share of the lines it added, translations left out, that `main` holds in the same file, or anywhere in the tree if the file moved. 44 commits are at 90 % or more, and the other three at 50 to 88 %. Every line short of 100 % was rewritten by later work, each looked at:
+
+- version strings, 1.3.0 now 1.4.0;
+- the browser tests' lock, rewritten in 1.4.0;
+- French wording changed in 1.4.0 (« remplacement » for « échange »);
+- the builder page's list of regions and the swap words' tests, extended or reworded since with the same assertions.
+
+The per-commit table is in `docs/reviews/M15.md`.
+
+**Decision:** nothing is landed again. The ten `archive/m13-*` branches were deleted from `origin` on Zach's word (27 November: "if its safe to remove them and cleans things up go ahead"). The local branches were deleted on 27 November.
+
+**Status:** Accepted.
+
+### D-565 · CI tries a wp-env start again when a download fails, and caches nothing · 2026-11-27
+
+Issue #179: twice on 27 November a CI job failed before any test ran because wp-env's first start could not download from wordpress.org. One was a timeout at TLS connect (run 46049772113) and one a `429 Too Many Requests` 16 ms after the request (run 46063991563). Some twenty jobs start at once, from GitHub's shared addresses.
+
+The issue offered two fixes: cache wp-env's downloads with `actions/cache`, or try the start again.
+
+- **Not the cache.** wp-env's folder (`~/.wp-env/<hash>/`) holds the downloads and also each site's own files, which a run writes: `wp-config.php`, uploads and `debug.log`. A cache saved after a run would bring one run's state into the next, and a test passing on another run's leftovers costs more than a rerun.
+- **The retry.** Under CI (`CI` set), `tools/wp-env.sh start` runs wp-env, keeps its output, and on a failure whose output names a download error tries again: `RequestError`, `HTTPError` 429 or 5xx, `ETIMEDOUT`, `ECONNRESET` or `EAI_AGAIN`. It makes three tries in all, 20 then 60 seconds apart. Any other failure, our own included, fails at once, and outside CI nothing is tried again.
+
+CI's three direct `npx wp-env start` calls now go through the wrapper, as `npm run env:start` and the canary already did.
+
+**Tests:** `tools/wp-env-retry-selftest.sh`, in `composer gates`, runs the wrapper with a stand-in for wp-env. A 429 then a success passes on the second try, and two timeouts on the third. Three download failures fail with no fourth try, a failure of our own gets no second try, and outside CI there is none. Each break was tried: a fourth try allowed, then every failure retried; each turned its case red.
+
+**Status:** Accepted (Zach approved #179's fix with the plan on 27 November).
+
+### D-566 · A press while a step crosses over is taken: it ends the crossing, and its control is the one it comes up over · 2026-11-27
+
+Issue #178 asked whether a press during a step's view transition is lost. Two CI runs for #173 stayed on a step after a Next pressed straight after a pick, and D-529, D-540 and D-543 made the tests wait the crossing out.
+
+**Proved, before any change:** a throwaway spec slowed one crossing to 3 s (`--cbuild-duration` on the root) and pressed Back at its own place mid-crossing. It recorded the element at that point and each pointer event's target:
+
+| Engine | Element hit, and the press's target | The click's target | Step after |
+| --- | --- | --- | --- |
+| Chromium, desktop and phone | `html` | `html` | 2, the press lost |
+| WebKit, desktop and phone | `html` | `html` | 2, the press lost |
+| Firefox, desktop and phone | `div.cbuild__layout` or `div.cbuild` | the same | 2, the press lost |
+
+So a mouse press on any of the builder's controls during a crossing came to nothing, in every engine. A finger's tap with touch emulated was taken in Chromium and WebKit, which hit-test a tap where it ends.
+
+**Tried, and not the fix:**
+
+- `:root.cbuild-crossing::view-transition { pointer-events: none }`, as the issue proposed. It changed nothing in any engine: for the transition's life the browser sends every hit to the document (or, in Firefox, the builder's box), whatever the pseudo-element's `pointer-events`.
+- Skipping the transition at the press. The store already does this: `pressEarly()` calls `cut()` on every press, which skips the crossing (spec: Milestone 11). The release then lands on the control (`a.cbuild-button` in every engine), but the browser sends the click to the ancestor the press and its release share, the root.
+
+**Decision:** `pressEarly()` asks `crossingOver()`, new in `motion.ts`, before it cuts. If a step was crossing over and the press is the main button's, the press is noted even with no control under it. At the release, `releaseEarly()` takes the builder control the pointer comes up over (`elementFromPoint()`, the same `CONTROLS`) as the press's own. If the browser's click didn't reach it, the store gives it the click, as #80 does for a press held across hydration. It covers a finger and a pen as well as a mouse, since a browser that hit-tests a tap where it began would lose those too. A control outside the builder is never clicked, and with no crossing on nothing changes.
+
+**Why not cut the crossing short some other way:** D-306's moment stays. What is lost is the press, not the motion, and the press already ends the motion.
+
+**Tests:**
+
+- `builder.spec.ts`, "A tap while a step crosses over (#178)": Back and a card's pick, tapped at their own place during a 3 s crossing. A finger is used where the project has touch. Before the fix 8 of 12 failed: every mouse press, in Chromium, WebKit and Firefox, at desktop and phone widths. After it, 12 of 12 pass.
+- `press.test.ts`, "a press while a step crosses over": five cases. With `view.ts` as it was, three were red (`press.test.ts:253`, `:261` and `:292`, "expected +0 to be 1").
+- StrykerJS on the changed lines of `view.ts`: 52 mutants, every one killed or timed out, so 100 %.
+
+**The tests' waits come out:** `moveTo()` (D-540), the focus test before Next: Trucks (D-543), and `settled()` in `3d.spec.ts` (D-529) no longer wait for `html.cbuild-crossing` to go. Each still waits for its answer. Two checks of the mark stay, since they test something else: that a calm move starts no crossing, and the visual tests' still frame.
+
+**Status:** Accepted.
+
+### D-567 · /verify is a script in the repository, one run a lane, with a focused browser step before a commit · 2026-11-27
+
+**Context.** /verify was a list in the skill, run through a script kept outside the repository. On 27 November, a run stopped mid-way left its PHPUnit running inside the integration site's container: the `docker exec` that started it died, the process did not. The next run's coverage step shared the test database with it and failed on "Table definition has changed" and "already exists", which cost about 25 minutes. The browser step, chromium-desktop and chromium-phone whole, was 33 of the run's 45 minutes. It ran before every commit, though every push and the pull request's CI run the browser suite anyway.
+
+**Decision** (Zach, 27 November: "leets fuckgin go", after the trade-off below):
+
+- `tools/verify.sh` runs the skill's steps in order and stops at the first failure. It ends with `VERIFIED` or a `FAILED:` line, so no run depends on a script outside the repository.
+- **One run a lane:** a lock per browser port in `$TMPDIR`. A second run on the same sites refuses while the first's process lives, and a lock whose process is gone is taken.
+- **A stopped run cleans up:** on INT or TERM it stops its own child processes, then `pkill -f "[t]ools/integration/vendor/bin/phpunit"` inside the integration site's cli container. The bracket keeps the pattern from matching a wrapper's own command line: without it, `sh -c 'pkill -f …'` killed its own shell (exit 143). The orphan was reproduced on lane 3 (a `php` process left running after its `wp-env run` was killed) and cleared by the same call.
+- **The browser step before a commit is focused:** `tools/focused.sh --browser-only` runs the browser tests that cover the change since HEAD, with no rebuild and no integration tests, since the run has done both whole. It exits 3 where a change can't be mapped, and the whole step then runs.
+- **The whole browser step still runs before a commit** for a change to `assets/src/builder/`, `templates/`, a stylesheet, `tests/e2e/support/` or `playwright.config.ts`, where picking tests is least sure.
+- `bash tools/verify.sh --full` runs the whole browser step, and runs before every push. The full project set still runs before a release push, and CI's every project before a merge.
+
+**The trade-off,** as put to Zach: between pushes, a commit is proven green only on the browser tests that cover it. A failure in the pre-push run is then among that push's few commits, found by bisecting. Its fix is a commit of its own with the red run in its message (D-065). Nothing reaches `main` unchecked by the whole suite. A typical commit's run falls from about 45 minutes to about 15.
+
+**Tests.** `tools/verify-selftest.sh`, in `composer gates`, 14 cases:
+
+- the browser step's choice for six whole-run paths and four focused ones;
+- a second run on a held lane refusing, leaving the first's lock and running no gate;
+- `focused.sh --browser-only` exiting 3 for a change to `composer.json`.
+
+`tools/focused-selftest.sh`'s 25 cases still pass.
+
+**Status:** Accepted. Supersedes the skill's own list of commands as the way /verify is run; the steps are the same.
+
+### D-568 · The 3D deck's graphic and grip read the right way round · 2026-11-27
+
+Zach, on the demo, 27 November: in the 3D view a deck's graphic read backwards from under. Its words were mirrored ("GNARLY" as its reflection). The 2D board was right.
+
+**Cause:** `face()` in `assets/src/builder/three/shapes.ts` gives each face's texture u across the deck's width. It wrote the top's as `u` and the bottom's as `1 - u`, "mirrored so the graphic reads the right way round" from under. But the stage turns the scene's axes, z up, into three's, y up (`axes.rotation.x = -π/2` in `stage.ts`), which sends the scene's +y to three's -z. With the nose up, the camera's right is `forward × up`:
+
+- from under, `(0, 1, 0) × (1, 0, 0) = (0, 0, -1)`, the scene's +y, so the bottom read the right way with plain `u`;
+- from above, `(0, -1, 0) × (1, 0, 0) = (0, 0, 1)`, the scene's -y, so the top needs `1 - u`.
+
+The two were the wrong way round. The bottom's graphic was mirrored from under, and so was a grip's printed sheet on the top from above. Mirroring is about handedness, not the camera's roll, so every place showed it. `TextureLoader` keeps `flipY`, so v (tail 0, nose 1) runs up the image as it should; only u was wrong.
+
+**Decision:** the top's u is `1 - u` and the bottom's `u`. Nothing else changes: the edge's stripes are the same both ways, and no other part has an image.
+
+**Tests:** `three-shapes.test.ts`, "reads the bottom's graphic the right way round from under, and the top's grip from above". It puts a face's points in three's axes as the stage does, and projects them through a camera at each of the stage's places (`aim()`): the underside, the graphic close-up and the reset for the bottom, and the top and the reset for the top. On screen, the turn from the image's u direction to its v direction must be the image's own, counter-clockwise. Before the fix it failed at the underside (`-0.00044`, "expected … to be greater than 0"). The top test's pinned u values, which held the old direction, now give 1 at the -y edge and 0 at the +y edge. The 3D visual baselines showing the underside were remade on purpose, in `tools/visual.sh`'s container.
+
+**Why no test caught it:** the shape tests checked only that the bottom was the top's mirror, and the visual baselines were made from the mirrored drawing. The fixture's art is not words, so it looked right. The new test checks the reading direction itself.
+
+**Status:** Accepted.
+
+### D-569 · The ARM runner trial: CI's static and JavaScript checks again on ubuntu-26.04-arm, blocking nothing · 2026-11-27
+
+**Context.** Zach approved trying GitHub's ARM runners on 27 November (M15's order of work). They are free for public repositories, as the x64 runners are, and are often quicker for work that is pure CPU. Moving a job unmeasured could slow it, or break a tool with no ARM build.
+
+**Decision.** A job, `arm-trial`, runs the static job's lint, analysis, architecture, gates and unit coverage, and the js job's check and build, on `ubuntu-26.04-arm`, with the same pinned actions. `continue-on-error: true` and its absence from the required checks mean it fails no run. After M15's first CI runs, its steps' times are set beside the x64 jobs' here.
+
+- Faster, with every step passing: the static and js jobs move to ARM, and the next trial is one integration shard, which needs wp-env's images and Playwright on arm64.
+- Otherwise: the job goes, with the numbers recorded.
+
+The browser jobs stay on x64 until a trial says otherwise, since the visual baselines are made in Playwright's x64 Linux container.
+
+**The first run** (CI run 46092126026, M15's draft pull request #180): every step passed on ARM. On the steps both ran:
+
+| Step | x64 | ARM |
+| --- | --- | --- |
+| `composer lint` | 46 s | 36 s |
+| `composer analyse` | 20 s | 19 s |
+| `composer arch` | 2 s | 3 s |
+| `composer gates` | 13 s | 16 s |
+| `composer test:coverage` | 206 s | 192 s |
+| `npm ci` | 22 s | 26 s |
+| `npm run check` | 46 s | 40 s |
+| `npm run build` | 9 s | 7 s |
+| **In all** | **364 s** | **339 s** |
+
+About 7 % faster in all, and slower at the gates and `npm ci`. One run is one sample of a shared runner, so the second push's run is set beside it before the jobs move.
+
+**The second run** (CI run 46109090237, 06ddb0e) can't be compared: the x64 static job ran out of its 15 minutes in a path-coverage pass the wheel face's tests made slow, which D-574 fixed. ARM passed it, in 1,131 seconds. **The third** (CI run 46120019654, 6624061) is the second sample: every step passed on ARM again.
+
+| Step | x64 | ARM |
+| --- | --- | --- |
+| `composer lint` | 50 s | 40 s |
+| `composer analyse` | 29 s | 22 s |
+| `composer arch` | 2 s | 3 s |
+| `composer gates` | 15 s | 17 s |
+| `composer test:coverage` | 259 s | 244 s |
+| `npm ci` | 21 s | 23 s |
+| `npm run check` | 41 s | 43 s |
+| `npm run build` | 15 s | 14 s |
+| **In all** | **432 s** | **406 s** |
+
+About 6 % faster in all, again slower at the gates and `npm ci`, and every step passing in both samples: the rule above holds, so the static and js jobs run on `ubuntu-26.04-arm` from 28 November, and the `arm-trial` job is gone. The static job's other steps (the API snapshot, the audits, the benchmarks and the PHP 7.4 parse) were not in the trial; the first run on ARM is their trial, and a benchmark budget that fails there only on ARM is recorded here before anything else changes. The next trial is one integration shard, which needs wp-env's images and Playwright on arm64.
+
+**Status:** Accepted: the static and js jobs moved to ARM (28 November), and kept by Zach the same day ("keep it"), after both passed on ARM on the two pushes since: the static job in 321 s and 325 s, the js job in 112 s and 103 s.
+
+### D-570 · A push's full browser step splits across two lanes: chromium-phone in the other lane's checkout · 2026-11-27
+
+**Context.** D-567 left a push's `tools/verify.sh --full` running chromium-desktop and chromium-phone whole, one after the other, on one lane: 33 of its 45 minutes. Zach asked for the split to land before M15's screen work, so the milestone's pushes gain from it.
+
+A lane serves its own checkout's code (wp-env names a site by its config's path, D-311), so one lane's tests can't run against another lane's site. A push carries only commits, though, and every lane's checkout is a worktree of one repository, so the other checkout can stand on the same commit.
+
+**Decision.** `bash tools/verify.sh --full --split <lane> <checkout>`:
+
+- **It refuses, before any gate,** a tree with changes, since the other checkout can only stand on a commit, and a partner checkout with changes of its own, which it will not overwrite.
+- **The other checkout** is moved to this commit with `git checkout --detach`. In the background it runs `tools/verify.sh --half chromium-phone` in its lane: packages when its lock files changed, the build, and chromium-phone. It holds its own lane's lock and trap, and logs to `tmp/split-<lane>.log`.
+- **This run** takes every other step, then chromium-desktop alone, then waits for the other half. It passes only if both halves do, printing the other's last lines either way.
+- **A failure or a stop** on either side ends the other: this run's trap sends TERM to the other half, whose own trap cleans up its sites.
+- **D-567's other rules stand.** Two lanes of browsers is the most (`browser-runs-two-lanes-max`); a split uses two, so no third browser run starts beside it.
+
+**Tests.** `tools/verify-selftest.sh` gains three cases, with no gate run:
+
+- the refusal of a partner checkout with changes;
+- the refusal of a tree with changes;
+- a usage error for `--split` without its lane and checkout.
+
+The halves themselves are checked by their first real run, before M15's next push. Its times are added here.
+
+**First run, 27 November.** M15's push of the admin kit and the wheel faces (9859763), from csb-g on lane 3 split with csb-d on lane 2: 34 minutes in all, against D-567's 45. Before its browser step it ran every other step in about 17 minutes. Then chromium-desktop took 16.9 minutes here (380 passed), and chromium-phone took 15.9 minutes in the other lane (360 passed), at the same time. Both halves passed. One lesson: a split runs from a checkout whose lane has its own sites up. Run from the main checkout on lane 1, whose sites belong to another checkout, the integration step stopped at once with "The integration site was not found".
+
+**Status:** Accepted.
+
+### D-571 · The admin kit's mount: the server's form stays the page, and DataForm stands in front of it · 2026-11-27
+
+**Context.** M15's principle 1: every screen works with no script, and posts what it always did, through the same nonce and the same checks. The admin kit is what each of the six screens is built on (docs/ADMIN-KIT.md), so its contract is set once, here, and tested on a page of its own before any screen uses it.
+
+**Decision.** A screen prints its server form between `Mount::open( $form )` and `Mount::close()`. The form's description rides beside the controls as JSON (`JSON_HEX_TAG`, so no field's words end the script early). The script:
+
+- draws DataForm 22 in a box of its own before the server's controls, and hides them; they still post;
+- writes each edit into the server's control of the field's input name, with a bubbling `change` (WooCommerce's Settings and variations listen for one);
+- turns off the browser's own validation while it is mounted, so the server decides;
+- gives each refused field the server's message until that field is edited.
+
+What DataForm 22 does, found while building it (`node_modules/@wordpress/dataviews` 22.0.0):
+
+- **Validity nests under cards.** A field in a card is read as `validity[card].children[field]` (`build-module/components/dataform-layouts/card/index.mjs:56`, `data-form-layout.mjs:36`), not by the field's id. `validityOf()` nests it.
+- **A message waits for a touch.** `@wordpress/ui`'s `ControlWithError` shows a message once the field is left, or on an `invalid` event (`form/primitives/control-with-error/control-with-error.mjs:52-58`). A refusal that comes with the page would wait unseen, so `reveal()` sends each refused control an `invalid` of the script's own once DataForm has set its message, as DataForm's own `useRevealValidity` does (`hooks/use-reveal-validity.mjs`). An event the script makes moves no focus.
+- **A number field clamps to its limits.** Typing 99 into a field whose hint says 30 at most posts 30. The limits are the server's too, so the value posted is one the server takes; a rule only the server knows (one field's value against another's) still comes back as a refusal.
+
+The kit's stylesheet is one file every screen shares, `build/admin/kit.css`, with its right-to-left copy. It is imported through `assets/src/admin/form/style.css`, since the package declares no side effects and webpack drops an import of its own stylesheet, and named by a cache group of its own (`webpack.config.js`). Each screen has an entry from the start, so no screen's lane edits that file. ESLint keeps the kit from importing anything of the builder's or the screens'.
+
+Each screen's script is about 490 kB before compression, DataViews in it, and WP-CLI's JavaScript parser ran out of its 128 MB on them in `composer i18n:check`. They will hold the plugin's strings, so they are not left out as `build/builder/three.js` is (D-490). `i18n:pot` and `i18n:check` run `wp i18n make-pot` with PHP's memory limit at 1 GB instead (`php -d memory_limit=1G /usr/local/bin/wp`, the wp-env CLI's phar), in about six seconds. DataViews' own strings are WordPress's, in its `default` domain, and stay out of the plugin's POT.
+
+**Tests.**
+
+- `tests/Unit/Admin/Form/FormTest.php` covers the description.
+- `tests/Integration/AdminFormMountTest.php` covers the markup, a `</script>` in a help text included.
+- `tests/js/admin-form-*.test.ts` cover the reading, the writing and the mount.
+- `tests/e2e/admin-kit.spec.ts` runs on a fixture page (`tests/e2e/mu-plugins/cbuild-e2e-admin-kit.php`): an edit saved through the kit, the server's refusal named on its field until it is edited, a field shown only while its condition holds, and the server form alone with no script, axe-clean.
+
+A deliberate break, the reveal taken out, failed the refusal's test at "Offering assembly needs at least one day." not found.
+
+**Status:** Accepted.
+
+### D-572 · The 3D wheels' outer faces from their featured photos, read by the domain and kept a month a photo · 2026-11-27
+
+**Context.** Zach asked on 27 November for the 3D view's wheels to show their own faces, textured from each wheel part's featured photo: single wheels, face-on, on white, trimmed on the server, and refused where the photo is not face-on. Until now a wheel was a lathe in one colour, or the wheels' layer image wrapped round it.
+
+**Decision.**
+
+- **The domain reads the photo** (`Domain\Scene\WheelFace`): a square grid of samples over the whole photo, each red, green, blue and opacity. It refuses, with a code, a photo that is not square (3 %), whose corners are not white or clear (90 % of them), whose wheel fills less than half of it, is wider than tall or taller than wide (8 %, an angled shot), is off centre (8 %), or is not one round wheel (a quarter of the box's corners covered: a set, a box, a pack). Otherwise it gives the face's box in ten-thousandths of the photo and the tread's colour, the mean of the wheel's samples between 86 % and 96 % of its radius. Every test is on whole numbers, so Infection holds it at 100 % with no mutant left to static analysis (257 mutants).
+- **The adapter** (`Adapter\WpWheelFaces`, behind `Port\WheelFaces`) reads the featured image's `medium` file, or the whole one, into a 64-sample grid with GD or Imagick, and keeps the reading, or the refusal, in a transient `cbuild_wheel_face_<md5>` for 30 days. The key is the attachment, its file and the file's modified time, so a replaced photo is read again and a request never reads one twice. The page gets the `medium_large` rendition's address.
+- **The scene** (`Front\SceneView::withFaces()`, given by the container as each release's additions are, D-208) sets `wheels.face` to `{url, x, y, size}` and `wheels.color` to the tread, before `cbuild_scene`. The face is held back with the wheels' layer where `cbuild_composed_layer` answers other than `as_is` for `3d`, since the photo is the wheel's picture too.
+- **The 3D view** draws each wheel as two lathes of its profile: the outer half, the face and its shoulder out to the contact band, with its texture coordinates projected along the axle into the face's box (`photoUv()`), and the rest in the tread's colour. A wheel on the far side is turned half round about the vertical, so its photo faces out and reads the right way round from that side. Without a face, the wheels are drawn as before, the layer image included.
+
+**Why the domain and not the browser.** The browser never decides what a part looks like from its data (CLAUDE.md, One engine), and a photo read once on the server, then kept, costs a page nothing. Reading on the server also lets a refused photo fall back to the plain wheel before the page is drawn, with no flash of a wrong texture.
+
+**Why these thresholds.** A shop's wheel photos are product shots: centred on white, with a few per cent of crop error. The thresholds take those and refuse the shots that would texture a wheel wrongly: an angled shot stretches the face, a set or a pack puts several wheels on one, a coloured ground rings the face with it.
+
+**Tests.** `WheelFaceTest` (43 cases, the codes' boundaries on grids of 25, 40, 56 and 100), `WheelFacesTest` (the adapter with GD and with Imagick, the transient and its key), `SceneViewTest` (the face, the tread, and none where the layer is held back), `ContainerTest` (the copy), `three-shapes` and `three-parts` (the projection, the split and the far side's turn), and the visual baseline `3d-wheel-faces.png` at the Side place from `tests/e2e/fixtures/layers/wheel-face.jpg`.
+
+### D-573 · /verify's types step compares the types before and after regenerating them, not against the commit · 2026-11-27
+
+**Context.** D-567's `tools/verify.sh` failed its types step whenever `assets/src/types` differed from the commit, so a schema change, with its types made, could never pass /verify before the commit that holds it. It stopped M15's wheel faces (D-572): `M assets/src/types/state.d.ts`, "FAILED: the generated types differ from the committed ones".
+
+**Decision.** The step takes a digest of `assets/src/types` before `npm run types` and after, and fails only if regenerating changed it, with the files and "run npm run types". That is what the step is for, that the committed types are what the schemas make. In CI, on a clean checkout, it is the same test as against the commit. Tried by hand both ways on 27 November: fresh types, not yet committed, pass, and a stale `state.d.ts` fails.
+
+### D-574 · Three CI failures on M15's first push: the wheel face's boundary tests leave the path-coverage pass, the kit's test imports DataForm with its file, and the e2e fixtures parse on PHP 7.4 · 2026-11-28
+
+**Context.** CI's run 46109090237 on PR #180 (06ddb0e, the admin kit and the wheel faces) failed three jobs that /verify on this Mac had passed.
+
+**1. The static job ran out of its 15 minutes** in `composer test:coverage`'s second pass, the domain's path coverage. `WheelFaceTest` alone took 5 minutes 28 seconds under it here: its boundary tests read photos of up to 100 samples a side many times over, and Xdebug's path coverage runs that code slowly. Eight tests took 302 of the 328 seconds, the box's corners at each grid size (107), the ties (42), the tread's rounding (34) and band (31), the centring (30), the corners exactly (17), the width against the height (17) and the box's rounding (15).
+
+- **They go in a group of their own, `exhaustive`, which `tools/coverage.sh` leaves out of that pass only,** as D-295 did for the 500-look cap test. The plain unit pass, `composer test:unit` and Infection still run them; Infection's 100 % on `WheelFace` rests on them. Without them the floors hold: 2,117 of 2,117 lines and 2,103 of 2,103 branches in `src/Domain`. The step takes 1 minute 59 seconds here with four shards, as CI's runners have, against more than 6.
+- **What was tried, and reverted:** `read()` holds 3,385 of the class's paths, so it was split into five steps. That took 8 minutes, not 5. Moving each sample's test into a closure took more than 10. Splitting the test file into four, so the shards share it, still took 6 minutes 15 seconds, since the shards balance by file size and two of the four landed together. As D-295 found, it is the work the tests do, not the paths.
+
+**2. The kit's Vitest test timed out** at 5 seconds: `counting the refusals to show` imported `draw.ts`, which brings DataForm, inside the test, and its first transform on a cold runner took longer. It is imported with the file now, which no test's time limit counts.
+
+**3. The zip lifecycle stopped at its PHP 7.4 step** with WP-CLI's exit 255. The e2e must-use plugins load on every request to the test sites, WP-CLI's on PHP 7.4 too, and M15's `cbuild-e2e-admin-kit.php` called `Field::rules()` with named arguments: "Parse error: syntax error, unexpected ':', expecting ')' in cbuild-e2e-admin-kit.php on line 90", from `php -l` in `php:7.4-cli`. The call takes its arguments in order now. CI's PHP 7.4 parse step, in the static job, lints `tests/e2e/mu-plugins/*.php` too, so a fixture that would stop the lifecycle fails there first, a few minutes in. All 11 parse on 7.4.
+
+**The ARM trial** (D-569) passed in that run, in 1,131 seconds. Its time carried the same slow pass, and the x64 job it is measured against was cancelled, so the run decides nothing; the next push's run does.
+
+### D-575 · The browser tests' commands are tried again when wp-env loses its connection to wordpress.org before running them · 2026-11-28
+
+**Context.** CI run 46120019654 (6624061) lost one browser test of 718, `builder.spec.ts:9562`, to its fixture's `wp-env run cli -- wp eval-file …`, which failed with "Error [ERR_SOCKET_CLOSED_BEFORE_CONNECTION]: Socket closed before the connection was established" from a TLS socket. Every `wp-env run` loads wp-env's config, and loading it asks `https://api.wordpress.org/core/stable-check/1.0/` for the latest WordPress version, pinned versions or not (`@wordpress/env` 12, `lib/wordpress.js`, `getLatestWordPressVersion()`, called from `lib/commands/run.js`'s `loadConfig()`). A browser run calls `wp-env run` thousands of times, so a connection wordpress.org drops now and then fails whichever test made that call, before its command runs. D-565 tries a start again on a failed download; this is the same kind of failure.
+
+**Decision.** `tests/e2e/support/cli.ts`'s `retried()`, under the helpers' lock, tries a command again, twice, 2 then 5 seconds apart, where it failed with a lost connection (`ERR_SOCKET_CLOSED_BEFORE_CONNECTION`, `ECONNRESET`, `ETIMEDOUT`, `EAI_AGAIN`, "socket hang up") and printed nothing on stdout, so it never ran. Any other failure, or one that printed anything, throws at once, as before; a command that gave up says after how many tries.
+
+**Not the tests' retries.** Playwright's retries would run the whole test again and hide a test that fails on its own; this tries only the one call wp-env never made.
+
+**Tests.** `tests/js/e2e-cli.test.ts`: a lost connection tried again and the output of the try that worked, three tries at most and then the last words, any other failure tried once, a command that printed anything tried once, and the other codes. Deliberate break: without the stdout check, "tries once a command that printed anything, since it ran" failed.
+
+### D-576 · The admin kit's leaving warning: the browser's own prompt, only while something differs from what the page loaded with · 2026-11-28
+
+**Context.** M15's plan puts "a leaving warning only after a change" on every screen, and the kit's own warning off on WooCommerce's Settings, which prompt by themselves once a control's `change` bubbles, as the kit's writes do (`docs/research/admin-handbooks-2026.md`).
+
+**Decision.** `assets/src/admin/form/leaving.ts`'s `guard()`, set by the mount:
+
+- **It warns while the form's data differs from what the page loaded with,** compared as a whole, so a value changed and changed back asks nothing; an edited-field set would have warned there.
+- **The Save leaves without it.** The form's last `submit` is read when the page is about to leave, after every listener has run, so a Save that a listener stopped, and the page stayed, still warns.
+- **It is the browser's own prompt**: `preventDefault()`, and `returnValue` set for Safari and Chrome before 119, with no text of ours, since no browser shows a page's words there.
+- **`Form::leftToHost()`** describes a form whose page warns by itself, as `leave: false`, and the kit sets no guard. The WooCommerce Settings screens use it.
+- **Giving the page back** takes the guard away with the rest.
+
+**Tests.** `admin-form-mount.test.ts`: a change warns, a change undone doesn't, a Save doesn't, a stopped Save does, `leave: false` doesn't, an unmounted kit doesn't. The tests give back every mount after each, since each listens on the window. `FormTest`: `leave` true by default, false from `leftToHost()`, kept through `failed()`, and the form it was called on unchanged. `admin-kit.spec.ts` in all six engine and width projects: looked at and closed, no prompt; changed and closed, the prompt and the page stays; then saved, no prompt. In Firefox and WebKit a page may prompt only after trusted input, so the test clicks and types as a person would; with `fill()` neither prompted, while Chromium did. Deliberate break: with no guard set, the browser test failed (`prompts` was `[]`).
+
+### D-577 · The admin kit sums up the server's refusals in one inline notice that takes focus, its links landing on DataForm's controls · 2026-11-28
+
+**Context.** M15's plan sends the server's errors back to their fields, "with one notice at the top that links to each". The handbook research adds that the summary must carry `inline`, or core's `common.js` moves it under the page heading (`wp-admin/js/common.js:1090`, recommendation 13), and that its links must land on the real input (finding 4.2). A refusal arrives on a fresh page load, so nothing moves focus by itself.
+
+**Decision.**
+
+- **`Mount::open()` prints the summary first in the mount** wherever the form was refused: `wp_get_admin_notice()` (`functions.php:9196`, which passes the message through as markup, so the kit escapes each part) of type `error`, with the classes `inline` and `cbuild-form__summary` and `tabindex="-1"`. It says how many fields need a change (`_n()`), then lists each, in the fields' order, as a link: the field's label and its message, through a translatable `%1$s: %2$s`. `Form::refusals()` gives the list. A screen prints no other notice for refusals.
+- **With a script, the summary takes focus as the page loads,** as GOV.UK's error summary does after a submit ([GOV.UK Design System, Error summary](https://design-system.service.gov.uk/components/error-summary/)), so a keyboard or screen reader user starts from what went wrong. Each link moves focus to DataForm's control for its field. DataForm gives its controls ids of its own, so the control is found through its label: the same words first, then the label followed by a space, since DataForm writes a required field's label as "Assembly time (Required)", translated. A link to a field DataForm isn't showing is left to the page.
+- **With no script, each link goes to the server's control** by `Mount::controlId( $form, $field )`, `cbuild-form-<form>-<field>`, which a screen gives the control.
+- **Copy:** "1 field needs a change before the form can be saved." and its plural, in fr_CA too.
+
+**Tests.** `AdminFormMountTest`: the summary first in the mount, inline and focusable, the count, each link's address, field and words, escaped, in the fields' order; the singular; no summary without refusals. `admin-form-mount.test.ts`: focus on mount, a link to DataForm's control (its label with "(Required)"), a hidden field's link left alone, focus untouched with no refusals. `admin-kit.spec.ts` in chromium, firefox and webkit at both widths, fr-ca and rtl: the summary focused, the link landing on Assembly time; with no script, the link going to the server's control. Red: the browser test first failed in all three engines with focus "inactive" on the control, since a real DataForm label reads "Assembly time (Required)", and the unit test then reproduced it with the stand-in's label. Deliberate break: with the summary's script left out, the browser test failed at the summary's focus.
+
+### D-578 · The admin kit's list: a DataViews table with a modal, moves in each row's menu, Remove with an Undo, and the rows posted under the server form's names · 2026-11-28
+
+**Context.** Six of M15's screens hold lists of rows: the mapping, which source wins, slots, presets, the width guide and the layer order. The UX research's pattern 5 makes each a DataViews table with Add, Edit in a DataForm modal, Remove with Undo before saving, and Move up and Move down where order matters (`docs/research/admin-ux-2026.md`). DataForm has no repeating group and DataViews no row reorder (finding 3), so the kit composes them.
+
+**Decision.**
+
+- **PHP:** `Field::rows( id, name, label, columns, max )`, with `words()`, `listed()` and `ordered()`.
+  - A column is a field whose name is what follows a row's place, so a row posts as `cbuild[guide][0][size]`, the names today's no-script tables use (`templates/admin/settings-mapping.php:66`).
+  - Refused where written: no columns, a limit outside 1 to 50 (the mapping's 50 is the most of any list), a column named twice, a column not starting with `[`, a list inside a list, a column with a condition, which a table can't show, and a row with a column the list hasn't.
+  - The kit's own words (Edit, Remove, Move up, Move down, "Row removed.", Undo, Cancel, Done) are translated by `Mount::words()` and printed with a form that has a list.
+- **What it posts:** while the kit is mounted, the server's own controls for the list are turned off, since a fixed set of controls can't follow an Add or a Remove, and the kit posts hidden inputs for the rows as they stand, with a bubbling `change`. Unmounting gives the controls back. With no script, a screen prints the rows as inputs with a spare, and leaves a blank row out when saving.
+- **The table:** each column, with no search, filters, sorting, hiding or view settings, since a list is short and its order is the shop's. Each row keeps a key of its own through moves and removals, so its markup, and the focus on its menu, move with it.
+- **Row actions** are in each row's menu: Edit, Move up and Move down where ordered, each offered only where it can move, and Remove. DataViews has no drag for rows; the buttons are the keyboard's way anyway (WCAG 2.5.7).
+- **The modal** holds DataForm for one row, in a form of its own, outside the page's, so the browser holds a required column and Enter is Done. The page's form keeps its own checks off (D-571).
+- **Remove** shows wp-components' `Snackbar`, which speaks it, with Undo, which puts the row back where it was. It has no timer (`explicitDismiss`): the list waits for its Save, and an Undo that vanished would be a time limit (WCAG 2.2.1). The next change to the list closes it. Focus goes to Add, two frames on, once the row's menu has closed and handed focus back to its own button, which the removal took away.
+- **Full:** Add stays focusable but off, described by the list's own sentence, such as "The guide holds 3 rows at most."
+- **A refusal of the list** shows under its table. The list is a group named by its label, focusable, and described by the message, so the summary's link (D-577) lands on it.
+
+**A Chromium finding: a group, not a fieldset.** The list was first a `fieldset` with a `legend`. After a removal, Chromium left DataViews' table unrendered: in the DOM with `display: flex`, but `checkVisibility()` false and 0 by 0, and so out of the accessibility tree. DataViews' wrapper is a size container (`container-type: inline-size`). With a `div` of role `group`, named by `aria-labelledby`, the same steps render. Recorded so no one turns it back into a fieldset.
+
+**Tests.**
+
+- `FormTest`: the description (columns, every column in every row, the limit, `ordered`, the words), the 11 refusals, and a list as a field of its form.
+- `AdminFormMountTest`: the kit's words with a list, none without, in fr_CA.
+- `admin-form-rows.test.ts`: rows typed by their columns, moves, removal and restore, Add up to the limit, what is posted, a second post in place of the first, and the controls given back.
+- `admin-form-mount.test.ts`: the rows and the list's control given to DataForm, posting from the start and after a change, the page given back, a list with nothing to draw it refused, and the summary's link to a list.
+- `admin-kit.spec.ts`, in chromium, firefox and webkit at both widths, fr-ca and rtl: a required column holds the modal, Enter is Done, Move up, Remove with the snackbar and focus on Add, Undo, Edit, full at 3, Save in order, the server's refusal in the summary and under the table, and its link landing on the list. With no script: the spare row saves, and a blank row is left out. axe on the list and its modal.
+
+**Red runs:** the unit, integration and Vitest tests failed before the code. In the browser test, Remove first failed in Chromium with no rows found (the fieldset), then on focus (Add not focused, before the two frames). fr-ca first failed because "(Obligatoire)" holds "to", so the test matches From and To exactly. Deliberate break: with a list's change not posted, the browser test failed at the saved order.
+
+### D-579 · The admin kit in the product's variations: the panel is watched, not WooCommerce's events, and the kits share the page's form · 2026-11-28
+
+**Context.** M15's plan puts the kit in each variation of a kit product, and the research found that a variation is saved only once a `change` inside it has marked it (`docs/research/admin-handbooks-2026.md`). Confirmed in WooCommerce 11.3.1's `assets/js/admin/meta-boxes-product-variation.js`:
+
+- **Loading:** a page of variations is fetched by Ajax, the panel is emptied and filled (`.empty().append( response )`, line 798), and only then is `woocommerce_variations_loaded` fired (line 803). A new variation is prepended, then `woocommerce_variations_added` fires (lines 1027 to 1039). No event comes before the panel is emptied.
+- **Marking:** `document.body` listens for `change input` on `#variable_product_options .woocommerce_variations :input` (line 657), which adds `variation-needs-update` and turns on Save changes (`input_changed`, lines 1205 to 1221). A change from anything but an input isn't heard.
+
+**Decision.**
+
+- **The panel is watched, not WooCommerce's events.** `watch()` (`assets/src/admin/form/variations.ts`) mounts each kit the panel holds, then each it gains, through a MutationObserver. It gives back each kit it loses, so no React root or window listener outlives its markup when WooCommerce empties the panel. A kit that can't be mounted stays as the server drew it, and the others mount. `watchVariations()` in `draw.ts` watches `.woocommerce_variations`, and `mountAll()` leaves the kits inside it to the watcher.
+- **The kits share the page's form.** `takeOver()` counts the kits holding a form, and the browser's checks come back as they were once the last gives it back, in any order. Each giving back counts once.
+- **A list's change comes from an input:** its last posted row, or with none, the server's own control, which still dispatches while turned off. As the kit mounts, a list posts without a change, so loading a variation doesn't mark it.
+- **Where it is checked in a browser:** the Build tab's lane, which puts the kit in a variation. Its browser test opens a variable kit, loads a second page of variations and saves, and checks that only the edited variation is marked and saved.
+
+**Tests.** `admin-form-variations.test.ts`: the kits a panel holds and gains, each mounted once; one lost as the panel is emptied, given back; all given back once stopped; one that can't mount leaves the rest; `mountAll()` leaving the variations' kits; nothing watched without variations. `admin-form-inputs.test.ts`: two kits in one form, given back in either order, each once. `admin-form-rows.test.ts`: no change as the kit mounts, then each from an input of the list. All failed before the code. Deliberate break: with `mountAll()` taking the variations' kits too, the test failed on the refused description.
+
+### D-580 · A table's saved view lives in core's preferences, in the plugin's own scope, with the persistence core already gives them · 2026-11-28
+
+**Context.** D-553 found `@wordpress/views` unusable on WordPress 7.0 and chose `@wordpress/preferences` with `@wordpress/preferences-persistence`, persisted to user meta, for the Catalogue check's saved view. Neither package is installed here, and adding one needs Zach.
+
+**Finding.** Core already gives the `core/preferences` store its persistence layer on every page that loads `wp-preferences`: `wp_default_packages_inline_scripts()` adds `__unstableCreatePersistenceLayer( serverData, userId )` and `setPersistenceLayer()` after the handle (`wp-includes/script-loader.php:381` to `:398` in WordPress 7.1.5), with the user's `{prefix}persisted_preferences` meta preloaded. Core registers that meta on `init` (`wp-includes/user.php:5227`) and saves it through `/wp/v2/users/me`.
+
+**Decision.**
+
+- **No package and no storage of the plugin's own.** `savedView()` (`assets/src/admin/form/views.ts`) reads and writes `core/preferences` by name through `@wordpress/data`, which WordPress provides at run time and the build marks external. `@wordpress/data` joins ESLint's `import/core-modules`, beside `@wordpress/components` and `@wordpress/element`: not a dependency in `package.json`, and nothing bundled.
+- **Each screen's script depends on `wp-preferences`** (`Assets::enqueue()`), so the store and core's layer are there first.
+- **The plugin's scope** is `creative-skateboard-builder/<screen>` (`Options::PREFERENCES_SCOPE`), name `view`.
+- **What is kept:** the user's choices, not where they were. The page and the search are dropped on save, and `load()` opens at page 1. A value of another shape gives the screen's default.
+- **Uninstall** takes the plugin's scopes out of each user's meta on each site (`Uninstaller::deletePreferences()`), leaves every other scope, deletes the meta where only `_modified` is left, and leaves a value it didn't write alone. PRIVACY.md lists it.
+
+**Tests.** `admin-form-views.test.ts`: the default until changed, through `core/preferences`; the user's choices in the screen's scope, without the page or the search; a value of another shape. `UninstallTest`: the plugin's scopes out, the editor's and a look-alike scope kept, the meta gone where nothing is left, a value not an array left alone, single site and network. `AdminFormMountTest`: `wp-preferences` among the script's dependencies, once. `admin-kit.spec.ts` in chromium, firefox and webkit: a view set in the plugin's scope is saved through the REST API and comes back after a reload.
+
+**Red runs:** `UninstallTest`, "Undefined constant ...Options::PREFERENCES_SCOPE"; `admin-form-views.test.ts`, "Failed to resolve import"; `AdminFormMountTest`, "Failed asserting that an array contains 'wp-preferences'." **The browser test can't show the dependency:** with it taken out, the test still passed, since something else on the fixture page loads `wp-preferences`. The integration test holds the dependency; the browser test shows the persistence.
+
+### D-581 · focused.sh keeps going when a changed module has no importer yet · 2026-11-28
+
+**What happened.** /verify on D-580 stopped at "FAILED: the focused browser tests" with no test run and nothing else said. `tools/focused.sh` maps a changed script to the specs of the files that import it, by `grep -rlE`. `assets/src/admin/form/views.ts` has no importer yet, since its first user is a screen still to come, so grep found nothing and exited 1. Under `set -euo pipefail` that ended the run inside the command substitution, before any line was printed.
+
+**Fix.** The search is `{ grep … || true; }`, as the script's other searches already were. A module nobody imports then falls through to the existing rule: no spec is named after it, so every browser test runs.
+
+**Test.** `tools/focused-selftest.sh`, part of `composer gates`, gains the case: a new admin module nothing imports prints `npm run build` and the whole browser step. Red before the fix: it printed nothing ("did not print '+ npm run build'").
+
+### D-582 · The bundled DataViews gets core's translations of its words, from the file core keeps for wp-media-utils · 2026-11-28
+
+**Context.** The research's finding 1.12 and recommendation 9 (`docs/research/admin-handbooks-2026.md`): DataViews 22.0.0, bundled, asks for its 144 words in WordPress's `default` domain. `wp_set_script_translations()` for our handle loads only our domain, and no release registers DataViews as a script, so most of its words stayed English on a French site. Core's copies sit in the translation file of `wp-media-utils`, a script that bundles DataViews, which core registers on every admin page: 124 of the 144 for fr_CA.
+
+**Decision.** `Assets::enqueue()` reads `load_script_textdomain( 'wp-media-utils', 'default' )` and, where the site has a translation, adds before the screen's script the same merge core makes for a script's own translations: `wp.i18n.setLocaleData( data, 'default' )`. `setLocaleData` merges, so what other scripts gave the domain stays. No file of ours and no string in our POT. A word core's file lacks stays English. The gap closes when core registers DataViews as a script of its own, and this goes then.
+
+**Measured on the fixture page in fr_CA, without the change:** 79 of the file's 184 messages were still English in the page's `wp.i18n`, among them "Hide column", "Sort by", "Items per page", "No results" and "Search items". Others, such as "Move left", were already French from another script on the page.
+
+**Tests.** `AdminFormMountTest`: with a translation for `wp-media-utils`, the screen's script has a `before` script that sets `default` with core's words; with none, nothing. `admin-kit.spec.ts` in fr-ca: the page's `wp.i18n` gives "Masquer la colonne" for "Hide column". **Red runs:** the integration test, "Failed asserting that false is of type "array"." before the code. A first browser test checked "Move left" in the column menu and passed with the change taken out, since another script translates it. The test was rewritten on a word only this change translates. Deliberate break, with the change taken out: "Expected: "Masquer la colonne" Received: "Hide column"".
+
+### D-583 · The 3D view keeps the flat board's ends, its nose on the left, and a browser test reads the graphic's way round from the pixels · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F43 (#182): the 3D view mirrored every deck graphic and grip, and no gate caught it. D-568 had already fixed the mirror on 27 November, after the tag, with a unit test that projects a face through the stage's cameras. But that test rebuilds the stage's turn of the axes itself, and Cowork asked for one that reads the drawing. "While in there," it added: on a phone the flat board is the image turned a quarter to the left (`rotate: -90deg`, `style.scss`), its nose on the left, and every 3D place put the nose on the right, so the board changed ends as the view opened.
+
+**Decision.**
+
+- **Every place looks from the -x and -z side** (`aim()`, `three/stage.ts`): the camera's direction at each place is turned half a turn about the vertical. With three's y up, the screen's right is then -x, so the nose (+x) is on the left at Top, Underside, Side, the close-up and the reset. The flat board and the 3D view agree on a phone, and the board keeps its ends from place to place. The close-up's point is a share toward the nose, so it still frames the nose. A turn in the screen's plane can't mirror, so D-568's handedness test stands unchanged.
+- **On a desktop** the flat board stands nose up, and the wide canvas lies the board across, so one end has to be chosen. The left is chosen, the same as the phone.
+
+**Tests.**
+
+- `3d.spec.ts`, "shows the graphic and the grip the right way round, with the nose where the flat board has it (F43)". The deck's and the grip's layer images are served as one asymmetric picture: a red bar down its left edge and a blue band across its top, the nose. At Top and Underside it reads the canvas's pixels. The band must lie left of the board's middle, and the bar below it, as a quarter turn left puts them and a mirror can't.
+  - **Red run before the change:** "Top: the nose on the left, as on the flat board", "Expected: < 0 Received: 114.66624685138538".
+  - **Deliberate break,** with the old `u` of 1.4.0 put back in `face()`: "Top: the grip's left edge at the foot, not mirrored to the top", "Expected: > 0 Received: -28.333805955033426".
+- `three-stage.test.ts`: `aim()`'s pinned directions move to the new side, with a case that the nose is on the screen's left at every place for both steps' sides. The stage's opening and Side cases now expect the camera on the -x and -z side.
+- `3d.spec.ts`'s Side (#171) and D-530 tests: the camera is on the -z side, and the close-up's nose is clear of the left edge.
+- **The 3D visual baselines,** all nine, are remade on purpose in Playwright's Linux container (`tools/visual.sh --update-snapshots=all`), since every place now looks from the other side.
+
+**What the baselines missed.** A plain `--update-snapshots` rewrote only five of the nine. `3d-top.png` still matched within its 1 % tolerance, though its grip's star had moved from the upper left to the upper right: the star is under 1 % of the frame. The star's place also shows that `3d-top.png` had held the mirrored drawing since 1.4.0. D-568 un-mirrored the top and remade only `3d-close-up.png` ("no other baseline changed"), for the same reason. The new baseline puts the star where a quarter turn left of the grip sheet puts it (`fixtures/layers/grip-sheet-printed.png`: right edge, toward the tail). The pixel test above guards the orientation, since a picture's tolerance can't. Whether the 3D baselines' tolerance should be tighter is for Zach, as it is a floor.
+
+### D-584 · The 3D canvas carries the classes of every part whose image it draws: the deck, the grip and the wheels · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F45 (#184). D-468 put the deck's `cbuild_part_classes` on `.cbuild-3d__canvas`, so a plugin can blur the view by class and lift the blur on a reveal. But the view also draws the grip's sheet on the deck's top and the wheels' images (D-475, D-572). A flagged grip's or wheel's classes were only on the board's layers, which are hidden while the view is open. So a plugin following HOOKS.md drew a flagged grip sharp in the 3D view while the flat board blurred it.
+
+**Decision.**
+
+- **The canvas carries the classes of the deck, the grip and the wheels:** the builder's own class, then what `cbuild_part_classes` gives each of those parts in the build, each class once (`BuilderView::three()`). These are the parts whose images the view draws. The others are drawn in a colour, from no image a plugin could flag, so their classes would blur the view for nothing.
+- **One list on the canvas, not one attribute per slot,** since there is one canvas to blur. A plugin's CSS stays as D-468 has it: `.cbuild-3d__canvas.<its class>`. A per-slot attribute would make a plugin learn which slots the view draws, which changes as the view grows.
+- **HOOKS.md** says so in the `cbuild-3d__canvas` row and the `cbuild_composed_layer` row, and D-468 points here.
+
+**Tests.** `3d.spec.ts`, "a plugin's class for the grip or the wheels reaches the canvas, as the deck's does": the veil fixture flags the grip, then the wheels, and the canvas carries `is-flagged` each time. **Red run:** "the grip's class on the canvas", "Expected pattern: /(^| )is-flagged( |$)/ Received string: "cbuild-3d__canvas"". D-468's test, the deck's class and the veil through every change, passes as before.
+
+### D-585 · The kit page's redirect reads what a page cache took out of $_GET from the query string · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F44 (#183). On the demo the kit page's redirect carried `foo=bar`, so D-477 works, but it dropped `utm_*`, `gclid`, `fbclid`, `ref`, `mc_cid` and `srsltid`, the arguments F38 was for. The demo runs WP Super Cache 3.1.5 with Tracking Parameters on.
+
+**Checked in WP Super Cache 3.1.5's source** (tag `3.1.5`, `wp-cache-phase2.php:68` to `:104`, called from `wp-cache-phase1.php:103` before WordPress loads). `wpsc_remove_tracking_params_from_uri()` unsets each tracking key from `$_GET`. Where `$_GET` is then empty, it also cuts the query from `$_SERVER['REQUEST_URI']`. It never touches `$_SERVER['QUERY_STRING']`. The list's default is in `wp-cache.php`, `wpsc_edit_tracking_parameters()`.
+
+**Decision.** `PageHooks::requested()` gives CarriedArgs `$_GET`, then the keys `$_GET` lacks from the server's query string, parsed with `parse_str()` after `wp_unslash()`, as `wp_magic_quotes()` slashes `$_SERVER` too. Where both have a key, `$_GET`'s value is kept, since it is what WordPress and every other plugin see. CarriedArgs judges each value the same way whichever it came from, and leaves out the kit page's own query variables as before. The redirect is never cached by the page cache, which caches only a page's 200.
+
+**Tests.** `BuilderAddressTest::test_the_kits_page_carries_the_arguments_a_page_cache_took_out_of_get`. The request arrives as the cache leaves it: tracking keys unset from `$_GET`, the slashed query string intact, and, where `$_GET` is left empty, the request's address cut. The tracking arguments are carried after `foo`, `$_GET`'s value wins where both have one, and a value with markup and a quote is judged as from `$_GET`.
+
+- **Red run:** "Failed asserting that two strings are identical.", expected `…?page_id=14&foo=bar&utm_source=newsletter&utm_medium=email&gclid=Cj0KCQ`, got `…?page_id=14&foo=bar`.
+- **Deliberate break,** with the query string's part dropped: the same failure.
+
+### D-586 · view.scene is null before a deck where the kit's 3D view is on, as its docs say · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F47 (#186). HOOKS.md and `schema/state.json` say `view.scene` is "null before a deck with a width is picked", a public item since 1.4.0 (D-487). `Builder::show()` left the key out instead, so a plugin testing `view.scene === null` took the missing key for a scene. HOOKS.md's `cbuild_scene` row also said "a deck is picked", where the domain needs a deck with a width.
+
+**Decision.** The code follows the docs, since they are the promise. Where the kit's 3D view is on, `view.scene` is always sent: the scene, or null before a deck with a width. Where the view is off the key is left out, as before and as both texts say, and so it is from a builder given no scene, as an earlier release's container built it (D-208, `BuilderTest`). The builder's own store reads a missing scene and a null one alike (`?? null`, `view.ts`), so the page doesn't change. The `cbuild_scene` row now says "a deck with a width".
+
+**Tests.** `StateRouteTest::test_the_scene_is_null_before_a_deck_where_the_kits_3d_view_is_on`: with the view on and no deck, the key is there and null; with it off, left out. **Red run:** "Failed asserting that an array has the key 'scene'." The scene's other route and view tests pass as before (72 tests).
+
+### D-587 · With the 3D view open, the caption leaves out the side it is seen from · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F50 (#189). D-484 hides the side line above the board while the 3D view is open, since the view's camera keeps no side. The figure's caption kept its side sentence, "Seen from underneath." or "Seen from the top.", and a screen reader read it with the figure: sent to Top, the view showed the top while the caption said underneath.
+
+**Decision.** The caption's side sentence is `.cbuild-picture__seen`, and the stylesheet takes it out with `display: none` while the picture is `cbuild-picture--3d`, which also takes it out of the accessibility tree. The side line keeps `visibility: hidden`, since its row holds the canvas's place. The caption's own text moves nothing. Closing the view brings the sentence back.
+
+**Tests.** `3d.spec.ts`, "the caption leaves out the side it is seen from while the view is open": the caption's rendered text has the step's side sentence closed, loses it open, and has it back closed again, at both widths. **Red run:** "open: no side", "Expected substring: not "Seen from underneath."", the caption's text still ending "Seen from underneath.".
+
+### D-588 · Each 3D texture is drawn over its part's colour, so a transparent ground shows the part · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F46 (#185): near the nose of HZRD (2527), the 3D view drew thin dark lines just inside the deck's edge, and a dash at the tip. A layer image has a transparent ground around the deck's outline, and three.js draws a map's colour whatever its alpha: where the image's outline is narrower than the generated one, its transparent pixels showed the colour they store, near black.
+
+**Decision.** `open()` loads each image itself (`ImageLoader`) and draws it on a canvas filled with the part's colour, which becomes the texture. A transparent pixel then shows the maple, the grip's colour or the wheel's, as the part does where it has no texture. Each part passes its colour with the image's address (`Textures.load( url, use, under )`, `parts.ts`), the stage passes it on, and a failed image still leaves the part in its colour (F1). No transparency is turned on in the material, so nothing changes in the draw order or the depth.
+
+**Tests.**
+
+- `3d.spec.ts`, "a texture's transparent pixels show the part's colour beneath them": the deck's graphic is served as a wholly transparent image, whose pixels store black, and the middle of the underside must read as maple. **Red run:** "not the stored black", "Expected: > 330 Received: 93". **Deliberate break,** the fill taken out: the same.
+- `three-parts.test.ts`: each part's load is asked with its own colour (maple for the deck, the grip's, the wheel's, the tread's).
+- `three-open.test.ts`: the loader mock is three's `ImageLoader`, and each texture the view makes is kept, so its colour space and angle are still checked.
+- **The 3D baselines** were remade and compared by eye: the fixture's graphic fills its outline, so nothing changed, and they are kept as they were.
+
+### D-589 · The 3D view gains turn and zoom buttons and a phone's own hint, and the wheel zooms only once the view has focus · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0:
+
+- **F49 (#188).** A turn by a step and a zoom were a drag, a pinch, the wheel or the canvas's arrow keys and + and −. VoiceOver on an iPhone keeps a swipe for itself, and a canvas that is an image gets no keys from it, so a screen reader's or a switch's user could reach the five places and no step between. The hint named the arrow keys on a phone, which has none.
+- **F51 (#190).** The wheel over the canvas zoomed the board wherever the pointer passed, and the page could not be scrolled there: on a laptop the view is most of a screen's width.
+
+**Decision.**
+
+- **Four buttons, Turn left, Turn right, Zoom in and Zoom out,** in a group named "Turn and zoom" (`.cbuild-3d__moves`) after the places. Each makes the arrow key's or + and −'s own step (`KEYS`), through `Renderer.nudge()` and the store's `actions.nudge`, so a button and its key never differ. A step does nothing while a trick plays, as a key does. Tilting stays with the keys and a drag: Top and Underside are its two ends, and two more buttons would lengthen the row on a phone for little.
+- **The hint has two wordings,** of which the stylesheet shows one: "Swipe sideways to turn the board, and pinch to zoom." where the pointer is coarse, and the keys' where it is fine. The canvas's description reads the one shown.
+- **The wheel zooms once the canvas has focus, or with Ctrl or ⌘ held,** as an embedded map does (Google Maps' and Mapbox's cooperative gestures). Otherwise a listener on the canvas in the capture phase stops the event before OrbitControls' own listener, and the page scrolls. A pinch is touch, not the wheel, and a trackpad's pinch arrives as a wheel with Ctrl held, so both still zoom.
+- **On a phone the open view is taller than the screen,** so the two axe checks of it bring the last row, the turn and zoom, into view, which the page's scroll padding keeps clear of the bar, as D-288 and D-380 do for other states. Every target is still checked.
+
+**Tests.**
+
+- `3d.spec.ts`, "turns and zooms from its own buttons, and the hint names the gestures the device has": the four buttons, each moving the camera as its key does, axe on the row, and one wording shown for the device. **Red run:** "expect(locator).toHaveText(expected) failed", no group.
+- `3d.spec.ts`, "the wheel scrolls the page over the view until the view has focus" (not on a phone): **red run** "unfocused: the page scrolls", "Expected: > 379 Received: 379".
+- `three-stage.test.ts`: `nudge()` steps as the keys do and does nothing once closed; the wheel reaches the controls only with focus, Ctrl or ⌘. `three-store.test.ts`: `actions.nudge`, `nudgeOf` and the flat renderer's `nudge`.
+- **The 3D baselines were remade on purpose** (`--update-snapshots=all`). On a desktop the stage is as high as the screen, so the new row takes its height from the frame, and the camera's fit draws the board a little smaller at every place. Each was compared by eye with the last: the same poses, the nose on the left at Top (D-583).
+- **French:** « Tourner et zoomer », « Tourner à gauche », « Tourner à droite », « Zoom avant », « Zoom arrière », and « Balayez de côté pour tourner la planche, et pincez pour zoomer. »
+
+### D-590 · The 3D screenshots are held exact, as the pinned container draws them the same on every run · 2026-11-28
+
+**Context.** The nine 3D baselines were held to 1 % of their pixels. In 1.4.0 that let Top's mirrored drawing through (F43): a board is nearly symmetric, so a mirror changes few pixels. Zach asked for the tolerance to best practice on 28 Nov.
+
+**Measured.** In Playwright's Linux container (`tools/visual.sh`), where Chromium draws WebGL in SwiftShader, the six tests run five times each with no tolerance at all (`maxDiffPixels: 0`, `threshold: 0`) gave the same pixel counts on every run. Against baselines remade at the same commit, 30 of 30 runs matched exactly. The noise is nil, so any tolerance only hides changes. The first run also found one: F46's textures, drawn through a canvas since D-588, differ from the old baselines by 118 to 514 pixels in faint colour, invisible by eye, inside the 1 %.
+
+**Decision.** Each screenshot is held exact, `EXACT = { maxDiffPixels: 0 }`, by Playwright's default colour threshold (0.2). That follows Playwright's own advice: a pinned environment, and the least tolerance that keeps runs stable. A change of Playwright's image, which brings another SwiftShader, remakes the baselines on purpose and says so. The pixel checks in `3d.spec.ts` stay, which read a meaning from the picture (the nose's end, the graphic's way round, F43) that no tolerance can.
+
+**Tests.** The baselines were remade at this commit, with F46 in, and compared by eye with the last. Remade again on top of F49 (D-589), whose row makes the board smaller; three more runs matched exactly (18 of 18). **Deliberate break:** F46's colour fill taken out, and "the 3D view at its fixed places" failed, "33 pixels (ratio 0.01 of all image pixels) are different", which the 1 % passed.
+
+### D-591 · The review's thumbnail test holds the row to its card's markup, not to the browser's choice of file · 2026-11-28
+
+**Context.** Issue #181: `builder.spec.ts`, "Thumbnails in the review (#132)", failed once under load on chromium-phone. The row's `currentSrc` was the card's 102 by 401 rendition where the card's had been 204 by 801. The test compared `currentSrc`, the candidate the browser chose from the `srcset`, which the HTML standard's image source selection leaves to the browser, and which Chromium chose smaller once.
+
+**Decision.** Zach asked for the best practice on 28 Nov. The test holds what the plugin controls, as D-403 promises it: the row's image has the card's `src`, `srcset` and `sizes`, and the file the row shows is one of the card's own (its `src` or a `srcset` candidate), so it is a rendition the card already offered. The integration test still holds the server's markup to the card's (`BuilderPageTest`).
+
+**Tests.** Twelve of 12 runs (chromium-desktop, chromium-phone, webkit-phone and firefox-desktop, three each). **Deliberate break:** the row given `sizes="3rem"` of its own, and the test failed, "the Deck' card's picture, its renditions and sizes", `"sizes": "29px"` against `"auto, 3rem"`.
+
+### D-592 · A texture on another host loads as a CORS request, drawn where the host allows it · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F54 (#193): an image CDN plugin can put the uploads' address, and so the renditions' (`WpLayerRenditions`, built on `wp_upload_dir()['baseurl']`), on its own host. D-496 refused any texture off the page's origin, so on such a shop every part drew in its plain colour, with no word to anyone, while the flat picture, plain `img` elements, showed the artwork.
+
+**Decision.**
+
+- **Another origin's texture is asked for as a CORS request with no credentials** (`crossOrigin = 'anonymous'`, `source()` in `three/index.ts`). Where the host allows the page's origin, which image CDNs offer for exactly this use, it is drawn. Where it does not, the image fails to load and the part keeps its colour, as any failed image does (F1): WebGL never reads an image a host has not allowed, so nothing is tainted and nothing throws. The shop's own images load as before.
+- **Only `http:` and `https:` addresses load.** A `data:`, `blob:` or `javascript:` address in the scene is refused, as a broken one is.
+- **No filter of trusted hosts.** CORS is the host's own answer to whether another site may draw its images, so a list kept by the shop would add a setting and decide nothing CORS does not.
+- **Telling the owner** that the renditions are on another host, Cowork's second ask, goes with the Catalogue check's screen in this milestone, with F52, where the check's notes are being reworked; this entry is where it starts.
+
+**Tests.**
+
+- `3d.spec.ts`, "a texture on another host is drawn where the host allows it" and "… in its colour where the host refuses it", on chromium, firefox and webkit: the deck's graphic on another host by the scene fixture's `cdn` cookie. Allowed, a route answers it with `Access-Control-Allow-Origin` and the underside reads its blue. Refused, the lane's integration site, another origin, serves a file with no CORS header, since Playwright adds the header to any CORS request a route fulfils; the underside reads maple, no error is thrown and the view stays open. Each checks the request was a CORS request, with the page's `Origin`. **Red run:** "the texture is asked for", "Expected: > 0 Received: 0", on both. **Deliberate break,** no `crossOrigin`: "a CORS request", "Expected: `http://localhost:8900` Received: null".
+- `three-chunk.test.ts`: `source()` takes the page's origin as its own and another scheme, host or port as foreign, and refuses no address, a broken one and other schemes. `three-open.test.ts`: another host's texture loads with `anonymous`, the shop's with the page's own setting.
+
+### D-593 · The 3D view compiles its shaders off the main thread where the browser can, and lights the room in an idle moment · 2026-11-28
+
+**Context.** Cowork's review of 1.4.0, F48 (#187): the first View in 3D in a browser that had not opened it before ran long tasks of 341, 607 and 471 ms on an M1 Max, and 1,667 ms on an emulated iPhone in cloud Chromium (2,156 ms with a 4x slower CPU). A drag or a tap in that second waits.
+
+**Measured here.**
+
+- **Chromium as the tests run it** (SwiftShader, no `KHR_parallel_shader_compile`): long tasks of about 340, 1,600 and 180 ms on three runs. Chrome's profiler puts the 1.6 s in native code under three's `getProgramInfoLog`, the browser waiting for the shaders to compile; the first `render()` call itself took 26 ms and the room's lighting 46 ms.
+- **This Mac's GPU** (Metal, with `KHR_parallel_shader_compile`): 158, 274, 512 and 438 ms on the first run ever, then no long task at all, even with Chromium's shader caches off and every shader made unique to the run. The driver's own cache or speed answers, so the gain cannot be measured on this machine.
+
+**Decision.** three.js's documented path, with no change to what is drawn:
+
+- **Where the browser compiles shaders in parallel,** the first frame waits for the board's shaders, compiled by `renderer.compileAsync()` off the main thread (`Needs.compile`, given by `open()` only where `KHR_parallel_shader_compile` is offered). Without it compileAsync would compile on the main thread all the same, so the view draws as before. A compile that fails lets the frame draw, and it compiles there.
+- **The lit scene's shaders are compiled before the lighting goes on:** the scene is lit for the compile's call alone, which reads it as it is called, so no frame stops to compile them.
+- **The room's lighting is made in an idle moment** (`requestIdleCallback`, at most a second late), or on a task of its own where the browser has no idle callback (Safari), as D-492 did. Close cancels either.
+- **Not done:** a smaller or prefiltered environment map, Cowork's other suggestion. The lighting took 46 ms here, and a map in the bundle would add bytes to every open.
+
+**Tests.** `three-stage.test.ts`: no frame until the compile ends, then one, and later views draw at once; a failed compile still draws; the lighting is compiled lit and drawn unlit until it is; the lighting waits for an idle moment, `{ timeout: 1000 }`, and close cancels it. `three-open.test.ts`: compileAsync is used only where the extension is offered. **Red runs:** "expected "vi.fn()" to be called 1 times, but got 0 times", "expected [] to deeply equal [ null, …(1) ]", and "expected "vi.fn()" to not be called at all". **Deliberate break,** the frame's wait taken out: "no frame while the shaders compile: expected 1 to be +0". On the Mac's GPU, where the new path runs, the view opened lit with no error and no fallback; the 3D spec and the exact 3D screenshots pass on SwiftShader's path.
+
+### D-594 · The admin kit's list test waits for a row's menu to close before the next press · 2026-11-28
+
+**Context.** CI run 46163520657 (m15-admin at 3b13f20), "Plugin Check, the zip, browser (newest)": `admin-kit.spec.ts` "a list adds in a modal, edits, moves, removes with an Undo, and saves in its order" failed on webkit-phone, "strict mode violation: getByRole('menuitem', { name: 'Remove' }) resolved to 2 elements": the menu of the row just moved up and the menu of the row pressed next. 723 others passed.
+
+**Reading.** A row's menu closes with a transition once an item is chosen. The test's next press opened the next row's menu while the last one still stood, which WebKit's slower phone run made likely. Each menu does close: waited for, none is left after any action, so the kit is right and the test was early. A shopper waits for a menu to go before pressing the next.
+
+**Decision.** The test's `act()` waits, after each action, until no row's menu is left (no item named Edit, which only the rows' menus hold; WordPress's admin bar has menus of its own). Nothing in the kit changes.
+
+**Tests.** 20 of 20 runs (webkit-phone, webkit-desktop, chromium-desktop and firefox-phone, five each). **Red run:** CI's. A wait on the chosen item's name alone passed at once after Move up, whose re-drawn menu no longer offers it, and the next press then met two menus on every run, 5 of 5, which shows the race.
+
+### D-595 · My builds in French fits its column at a tablet's width and at 1024 px, and the test says so · 2026-11-28
+
+**Context.** Owed since 1.4.0's note to Cowork: My builds' stacked table in French at a tablet's width was unread, and its longer words might need a column wider than D-528's 32rem, which was measured in English.
+
+**Read.** "My builds stays in its column beside the theme's sidebar" ran in French (the fr-ca project) and English, on Twenty Twenty-Five, Storefront and Kadence, at 768 px, where Storefront and Kadence stack the rows, and at 1024 px, where Storefront keeps its four columns in a 531 px column. Every control stayed in the column and took its own press, and no table or cell ran past its edge. 32rem holds in French, so nothing in the plugin changes.
+
+**Decision.** The test runs at both widths, and checks the words as well as the controls: the frame's table is no wider than the frame, and no header or cell's words run past its own edge. It runs in French on the fr-ca project, as the rest of the file does.
+
+**Tests.** 12 of 12 (three themes, two widths, fr-ca and chromium-desktop). **Deliberate break:** the stacking rule's 32rem made 1rem, so Storefront never stacks at 768 px: "the table in its frame", "Expected: <= 388 Received: 456".
+
+### D-596 · The shop's own order emails keep the lead time and leave out the returns notice · 2026-11-28
+
+**Context.** The options audit's E2 (`docs/research/options-audit-2026.md`), approved with the other recommendations on 27 November: every email of an assembled build's order, the shop's own new-order email included, ended with the kit's lead time and its returns notice (`EmailHooks::notes()` dropped its `$admin` argument). The returns notice tells the shopper what they agreed to; the shop wrote it and needs no copy. The lead time is the promise the workshop keeps, which the person packing the order reads.
+
+**Decision.** Where WooCommerce says an email goes to the shop (`woocommerce_email_after_order_table`'s `$sent_to_admin`), the returns notice is left out and the lead time kept, in HTML and plain text. To tell them apart, an ordered build's notes are kept by their snapshot keys (`lead_time`, `returns_notice`) in `OrderedBuild::$notes`, which no public API exposes. The shopper's emails are unchanged.
+
+**Tests.** `OrderEmailTest`, "the shop's own email keeps the lead time and leaves out the returns notice": the new-order email in both forms, and the shopper's processing email still with both. **Red run:** "html: no returns notice", "Failed asserting that '<!DOCTYPE html>…' does not contain". `OrderReadingTest` holds the notes by their keys.
+
+### D-597 · The deck step's lead is worded through cbuild_kit_text's step_lead · 2026-11-28
+
+**Context.** The options audit's C3, settled by Zach on 27 November (M15's plan, owner call 4): the line that opens the deck step until a width is chosen, "Start with a width. Every later step offers only what fits the deck you choose.", is the plugin's own and was fixed in code (`BuilderView.php`). The draft's way, the deck slot's Help in its place, would change every live kit whose deck slot has Help, since that Help already shows under the step.
+
+**Decision.** The line is asked of `cbuild_kit_text` with the field `step_lead`, `$of` the slot's key and `$text` the plugin's own line in the request's language. A kit's settings and its Help are untouched, and a shop that wants other words answers the filter, as it does for the kit's other texts. A riser's lead, which says something about the build, is not filtered: it is a fact, not a welcome. `HOOKS.md` and the filter's docblock carry `@since 1.5.0`; the hook's arguments are unchanged, so the API snapshot is too.
+
+**Tests.** `BuilderTest`, "a new build opens on the deck": a plugin's answer is the lead, asked with the kit, the deck's key and the line it replaces. **Red run:** "Failed asserting that two strings are identical", expected 'Pick the width you ride.', actual 'Start with a width. Every later step offers only what fits the deck you choose.'
+
+### D-598 · #177's quarantined test measures on chromium-tablet and says what moved before it skips · 2026-11-28
+
+**Context.** "Moves nothing as the pictures load" was quarantined on chromium-tablet on 27 November (#177): CI's job "Browser (rtl, chromium tablet)" measured a shift of 0.0000049 twice, to every digit. Off CI it has not been seen: on the Mac, in Playwright's ARM Linux image, in that image as x86 (OrbStack's Rosetta), or in CI's job whole (`--project=rtl --project=chromium-tablet`, the same order, one site). What is left is CI's runner itself. A draft pull request's lighter run has no tablet job (D-041), and CI keeps no Playwright report, only the job's log.
+
+**Decision.** On chromium-tablet the test no longer skips at the start. It measures as on every other project, prints the shift and what moved on one line of the job's log (`#177 layout shift {…}`), attaches the same, and then skips, so the quarantine still holds and no run fails on it. The next full CI run of the milestone's pull request names the element and its boxes, which a fix needs; the quarantine comes off with that fix.
+
+**Tests.** The test passes on chromium-desktop and skips on chromium-tablet with `#177 layout shift {"shifted":0,"moved":[]}` in its output, here.
+
+### D-599 · Add to cart is worded through cbuild_kit_text's add_to_cart, and Save changes is not · 2026-11-28
+
+**Context.** The options audit's C2 (`docs/research/options-audit-2026.md`), approved on 27 November: the builder's "Add to cart" was fixed in code, while WooCommerce's own button is worded through a filter (`woocommerce_product_single_add_to_cart_text`), which is how a shop expects to change it.
+
+**Decision.** The review's button, and the bar's Next on the review, which is the same words, are asked of `cbuild_kit_text` with the field `add_to_cart`, `$of` empty and `$text` the plugin's own words in the request's language. "Save changes", shown when the build replaces one already in the cart, is not asked: its words say what saving does, and a shop's "Add to cart" in their place would hide that the cart's build is replaced (Cowork's review, should-fix 7: the spec's "Saving there replaces the build", in the words). As C3 (D-597), the hook's arguments are unchanged, so the API snapshot is too.
+
+**Tests.** `BuilderTest`, "Edit build's review sends the build it replaces": a plugin's words are the review's and the bar's button, asked with the kit and the words they replace, and Save changes keeps its own. **Red run:** "Failed asserting that two arrays are identical" (the review's and the bar's 'Add to cart' against 'Add the board to the cart').
+
+### D-600 · cbuild_email_picture leaves the build's picture out of an order email · 2026-11-28
+
+**Context.** The options audit's E1 (`docs/research/options-audit-2026.md`), approved on 27 November: the build's picture is drawn under the kit's line in every HTML order email, and the audit found few shops would turn it off, so a filter rather than a setting, with the order and the email's ID. WooCommerce's `woocommerce_order_item_meta_end`, where the picture is drawn, does not say which email it is in (`templates/emails/email-order-items.php:148` and `:210`, WooCommerce 11.3.1).
+
+**Decision.** `EmailHooks` notes the email on `woocommerce_email_before_order_table`, which passes it (`templates/emails/email-order-details.php:49`), and forgets it on `woocommerce_email_after_order_table` (`:225`) at the last priority. Between them, before drawing or asking for a picture, it asks `cbuild_email_picture` (`true`, the order, the email's ID). Anything but true leaves the picture out, and the picture is not asked for either. The order's own page is not an email and is not asked; a plain-text email's words are not a picture and stay; the parts are listed under the kit either way. `HOOKS.md` has its entry under "The order emails", and the API snapshot has the filter.
+
+**Tests.** `OrderEmailTest`, "both HTML layouts show the picture": a filter refusing `customer_processing_order` leaves that email without the picture and with its parts, the shop's `new_order` keeps it, and each was asked with `true`, the order's ID and its email's ID. **Red run:** "the shopper's email, refused", "Failed asserting that '<!DOCTYPE html>…' does not contain "alt=\"The build, as drawn\""".
+
+### D-601 · --cbuild-maple colours the deck's maple, flat and in 3D · 2026-11-28
+
+**Context.** The options audit's L3 (`docs/research/options-audit-2026.md`), approved on 27 November: the deck's maple, `#dcbf8f`, was fixed twice, in the flat board's top (`style.scss`) and in the 3D view's colours (`three/parts.ts`). A shop selling stained or black-ply decks had no way to change it, and could not keep the two pictures agreeing.
+
+**Decision.** One CSS custom property, `--cbuild-maple`, default `#dcbf8f`.
+
+- **The flat board's top** reads it: `var(--cbuild-maple, #dcbf8f)`.
+- **The 3D view** reads it once as it opens, from the canvas's computed style, and draws the deck's top without a grip and the ground under its graphic in it. three.js parses fewer CSS colours than a browser does, so the chunk asks a 2D canvas's pen to say the colour back. It asks over two grounds, since a pen keeps its last colour for one it can't read, and takes the answer only as `#rrggbb`, so a colour that is not opaque, or that no canvas reads, draws the usual maple. A wood is opaque.
+- **A deck's edge** stays in its plies' stripes.
+- **The cost** is the audit's: a `getComputedStyle` and a 1-pixel canvas's context on each open, nothing on a frame.
+
+`HOOKS.md` lists the property with `@since 1.5.0`, and the browser tests' probe reports the maple drawn.
+
+**Tests.**
+
+- **Vitest:** `deck()` and `part()` draw the top and underside in a given maple and the edge in its plies; the stage draws the deck in the maple it is given, and the usual where none; `colour()` takes `#rrggbb` and `rgb()`, and gives nothing for none, a translucent colour, one no pen reads, or no pen.
+- **Browser:** "a shop's maple colours the flat board's top and the 3D deck alike".
+
+**Deliberate breaks:**
+
+- The deck's top back to `COLOURS.maple`: "expected 'dcbf8f' to be '102030'".
+- `colour()` without its second ground: "expected '#000000' to be undefined".
+- The flat rule back to `#dcbf8f`: "the flat board's top", Expected "rgb(10, 20, 30)", Received "rgb(220, 191, 143)".
+
+### D-602 · On a phone a trick brings the board into view, and the tricks sit next to the places · 2026-11-28
+
+**Context.** CI run 46191127663 on cb76cdc failed one test of 739 in "Browser (newest)": on webkit-phone, "a trick is played from the keyboard" pressed Ollie and the button never said it was disabled. Here it failed every time on webkit-phone, and passed at the commit before F49 (dabca74^). F49's turn and zoom row (D-589) made the view's controls taller than a phone's screen. On a 390 by 664 phone, with Ollie in the middle of the screen, the canvas was out of sight, its bottom edge 44 px above the top. A trick asked there landed at once, since the stage lands a trick it can't see (M14). The press did nothing a shopper could see. The canvas, the hint, the places, the turn and zoom row and the tricks were 632 px from top to bottom, and the phone leaves 543 px above the builder's bar.
+
+**Decision.**
+
+- **A trick asked while the canvas is out of sight** brings it into view (`scrollIntoView`, `block: 'nearest'`, smooth, or instant with reduced motion, though a trick is offered then only by a test) and starts on the first frame drawn once it shows, so it is seen whole. If the canvas never shows within 1.5 seconds, the trick lands unplayed, as before. A trick under way that leaves the screen still lands.
+- **A turn or a zoom off the screen** leaves the page where it is. It stays where it left the board, so it is seen once the shopper scrolls back, and scrolling for it could put the pressed button under the bar.
+- **The tricks sit next to the places,** before the turn and zoom row, so the canvas and the trick buttons fit a phone's screen together. The turn and zoom buttons' order among themselves is unchanged. The 3D screenshots don't change, since they show the canvas alone.
+
+**Tests.**
+
+- **Vitest:** "brings the canvas into view for a trick asked off the screen, and plays it once it shows"; "lands a trick asked off the screen that never comes into view"; "leaves the page where it is for a turn or zoom off the screen, which waits to be seen".
+- **Browser:** "a trick is played from the keyboard" now also asks that the canvas and the pressed button are in the viewport as it plays. It passes on webkit-phone, chromium-phone and webkit-desktop, twice each, and the 3D file passes whole on both phones (84).
+- **Red runs:** CI's "Expected: \"true\" Received: \"false\"" at `3d.spec.ts:1203`, reproduced here; and, with the out-of-sight branch taken out, "expected \"vi.fn()\" to be called with arguments: [ { block: 'nearest', …(1) } ]".
+
+### D-603 · The 3D frame's corner follows --cbuild-radius, at half of it · 2026-11-28
+
+**Context.** The options audit's L6 (`docs/research/options-audit-2026.md`), approved on 27 November: the 3D view's frame and canvas were rounded at a fixed `0.25rem`, the one corner in the builder not drawn from `--cbuild-radius`, so a theme that set the radius left the 3D view's corners as they were.
+
+**Decision.** Both are rounded at `calc(var(--cbuild-radius) / 2)`, as the stylesheet's other inner corners are. At the default radius, `0.5rem`, that is the `0.25rem` they had, so no shop sees a change until its theme sets the radius. No property is added.
+
+**Tests.** `3d.spec.ts`, "the frame and canvas round their corners at half the builder's radius": 4 px at the default, and 16 px with `--cbuild-radius: 2rem`. **Red run:** "a theme's radius", the frame and canvas still at 4 px against the 16 px expected.
+
+### D-604 · The build link's page is the shelf's 30; the route's options and hidden lists keep their 24 · 2026-11-28
+
+**Context.** The options audit's M1 (`docs/research/options-audit-2026.md`), approved on 27 November: the shelf shows 30 looks a page (`Shelf::SHOWN`, D-244), and the state route's lists and the build link still paged at 24 (`StateAnswer::SHOWN`, `BuildLink::PAGE`). D-244 said both grew to 30, but the code kept 24. The audit asked for one constant, or a recorded reason.
+
+**Decision.**
+
+- **`BuildLink::PAGE` is `Shelf::SHOWN`.** It is the threshold under which a link leaves `_shown` out, since the count says no more than the page the step lists anyway. At 24, a link with `_shown` from 25 to 30 kept it, though the builder's page was already 30. It is not public API.
+- **`StateAnswer::SHOWN` keeps 24, on purpose.** It caps the route's `options` and `hidden`, which `schema/state.json` describes as "the first 24" (lines 317, 324, 357) and HOOKS.md as "24 of each at most", since 0.4.0. From 1.0.0 the schema says they "stay as they were, for whoever reads them" (line 723): the builder's cards come from the shelf. Raising them would hand a plugin that reads the route more than it was promised, for nothing the builder shows. The constant's docblock says why.
+
+D-244's line naming both constants was what the code was to do and did not. This decision is what it does.
+
+**Tests.** `BuildLinkTest`: `_shown` of 30 is left out, and 31 is kept. **Red run:** "as many shown as a step shows with data (['30'], [])", "Failed asserting that two arrays are identical". The route's 24 stays held by `StateAnswerTest`'s own cases. The unit suite passes, 2,502 tests.
+
+### D-605 · The update test holds each kit's 3D view as the old release saved it · 2026-11-28
+
+**Context.** CI run 46207050437 on caca00b: every browser test passed, and "The update from the previous release, through the upload screen" failed with "after the update, a kit 1.4.0 saved has the 3D view on … kits with 3D on 2". `tools/upgrade.sh` asked that no kit have the 3D view on after the update, D-476's rule for a kit saved before 1.4.0. Since E1 (D-600) moved the plugin to 1.5.0, the previous release is 1.4.0, whose own browser fixture turns the view on for two kits. The update kept them as the shop left them, which is right; the check was wrong for a release that has the setting.
+
+**Decision.** The seed's `kits` step, run on the old release before the update, also counts the kits it reads with the 3D view on (`kits:6 3d:2`), and the check after the update asks for the same count. A release before 1.4.0 has no such setting and counts 0, so D-476's rule is the same check for it. A kit's 3D view is never turned on or off by an update.
+
+**Tests.** `npm run upgrade` from 1.4.0 on lane 2: "kits with 3D on 2" before and after, and the update passes. **Red run:** CI's, above, which the old check gives on this tree.
+
+### D-606 · A new kit from an existing one is WooCommerce's Duplicate, held by a test; the copy's builder starts on its own page · 2026-11-28
+
+**Context.** The options audit's A1 (`docs/research/options-audit-2026.md`), approved on 27 November: no "New kits start from" setting. WooCommerce's Duplicate ("Copy to a new draft") already copies every meta key a plugin does not exclude (`includes/admin/class-wc-admin-duplicate-product.php`, `product_duplicate()` from line 134, the `woocommerce_duplicate_product_exclude_meta` filter at line 149, the draft status at line 171, in WooCommerce 11.3.1), and the plugin excludes none. What was owed: a test that it stays so, a sentence in SETTINGS.md, and a call on the copy's Builder page.
+
+**Decision.**
+
+- **No code.** The copy is a draft kit with the original's six documents: slots, rules, presets, assembly, layout and settings.
+- **The copy's Builder page is left as copied.** It names the original's page, which holds the original's Builder block, not the copy's, so `BuilderPlace::opens()` refuses it and the copy's builder is on its own page (D-348). Once the shop puts the copy's block on a page and chooses it, that page is used. Clearing the key on Duplicate would need a hook on WooCommerce's copy for something the check each time already handles, and the Build tab shows the page as chosen, with the same fallback as one that loses its block.
+- **SETTINGS.md's New kits** says to use Copy to a new draft, and what the copy keeps.
+
+**Tests.** `KitDuplicateTest`: the copy is a draft `KitProduct` with each of the six documents equal to the original's; the original is built on its Builder page and the copy on its own. **Deliberate break:** with `_cbuild_settings` added to `woocommerce_duplicate_product_exclude_meta`, "the copy has the original's _cbuild_settings", "Failed asserting that null is identical to Array".
+
+### D-607 · The builder keeps showing sold-out parts whatever WooCommerce's hide box says, and SETTINGS.md says so · 2026-11-28
+
+**Context.** The options audit's B8, approved on 27 November: the shelf folds sold-out parts after those in stock and never reads WooCommerce's "Hide out of stock items from the catalog" (`woocommerce_hide_out_of_stock_items`, `class-wc-settings-products.php:355-360`). Following it would change a ticked shop's builder on update, and the spec keeps sold-out parts in their slot so Restock's Notify me can be reached (SPEC.md:90, :442).
+
+**Decision.** No code. SETTINGS.md says, beside Not offered in the builder, that the builder shows sold-out parts whatever that box says, and that a shop hides them with Not offered in the builder or by answering `cbuild_part_available` with `false`.
+
+**Tests.** None new: docs only. The fold is held by the shelf's own tests.
+
+### D-608 · Settings on the admin kit: four cards, a fixed list for the sources, a column shown by another, rows kept apart · 2026-11-28
+
+**Context.** M15's first screen (#156; the plan's "1. Settings"; `docs/research/admin-ux-2026.md`, "1. Settings"). The tab's server form stays the page with no script. The research asks for the mapping as a table whose Unit shows only for a length and whose modal refuses a duplicate, and for which source wins as one list moved up and down, so a source can't be named twice. The kit had no list that is only moved, no condition on a column (refused, since a table can't show one) and no check across rows.
+
+**Decision.**
+
+- **The tab draws its form inside the kit** (`SettingsPage::output()` wraps WooCommerce's `output()` in `Mount`), and `SettingsHooks` loads the kit's script on the Builder tab alone. Four cards: Where specs come from (mapping, order) and Builds (discount, coupons) open; New kits (assembly, fee, lead time, returns notice) shut with the fee, and Advanced: visitor requests (rate, header) shut with the rate. The form is `leftToHost()`: WooCommerce warns before its settings are left. Each help is 140 characters at most; the no-script template keeps its longer notes.
+- **The kit gains four things, none public API:**
+  - `Field::fixed()`: rows that are only moved, with no Add, Edit or Remove.
+  - `Field::distinct( columns, message )`: the modal refuses a row whose values in those columns are another's, with the message, and stays open. The server still refuses a duplicate it is sent.
+  - **A column's `visibleWhen()`** may name another column of its row: the modal shows it while that holds, and Done empties it once it does not, so a hidden unit never reaches the server's "not a length" refusal.
+  - `Field::at( id )`: a field names its server control's id, which `Mount::controlId()` gives back, so the tab's controls keep their ids (`cbuild-terms-discount`, used by five test files) and the summary's links still land on them with no script.
+- **A list announces its change from the server's own control** for it. WooCommerce's `settings.js` binds `change input` to each input the page loaded with (`$( 'input, textarea, select, checkbox' ).on( 'change input', … )`, `assets/js/admin/settings.js:110` in 11.3.1), not to the form, so a hidden input the kit adds is never heard and the Save button stayed off.
+- **The order posts as the kit's rows** (`cbuild_order[0][source]`) or as the selects with no script (`cbuild_order[0]`); `save()` reads both. A row inside a row, one with no source, a source twice or one that is none is refused as before.
+- **WooCommerce's error line stays** beside the kit's summary: `WC_Admin_Settings::save()` adds "Your settings have been saved." after every tab's save (`class-wc-admin-settings.php:98`), and `show_messages()` prints it unless a tab added an error (:157). The summary lists the fields; the line says nothing was saved.
+- **The attribute is a text field** with a 190-character limit and help naming `pa_width`, not a combobox: DataForm's combobox chooses only from its list, and an attribute a product has of its own is typed.
+
+**Tests.**
+
+- `FormTest`: a column shown by another, rows kept apart and a fixed set, and the lists that are refused (a column shown by itself or by none, rows kept apart by no column or by one the list has not); a field's own control id. **Red run:** "test_a_list_shows_a_column_by_another_keeps_its_rows_apart_and_can_be_a_fixed_set", "Error: Call to undefined method Field::distinct()" and six refusals not thrown.
+- `admin-form-rows.test.ts`: `shown()` and `clashes()`; the change heard by a listener bound to a control the page loaded with. **Red run** (the old announcing line): "announces it from a control the page loaded with, as WooCommerce's settings bind theirs (D-608)", "expected +0 to be 1".
+- `SettingsFormTest`: the four cards and their order, each help within 140, the mapping's list, the fixed order, the kit's rows saved as the selects are, five hostile orders refused whole, a refusal by line and its card opened, and the tab drawn inside the kit with the summary's link to `#cbuild-terms-discount`. **Red run:** "test_the_tab_is_described_in_four_cards_most_used_first_the_rare_ones_shut", "Error: Call to undefined method SettingsPage::form()".
+- `settings.spec.ts`, rewritten for the kit: the mapping's modal (Unit for a length only, a duplicate refused), the sources moved and saved; the shut cards, a refused header with the summary focused and its link landing, nothing saved; the builds and new kits saved by keyboard. The old spec drove the server's controls, which the kit hides. 3 passed on chromium-desktop.
+
+### D-609 · The Build tab on the admin kit: Slots and Presets as the server draws them, the rest DataForm's, plain rule names, tricks shown as the 3D view is ticked · 2026-11-29
+
+**Context.** M15's second screen (#156; `docs/research/admin-ux-2026.md`, "2. The kit's Build tab") and F53 (#192): the trick buttons showed only after the kit was saved with the 3D view on. The research asks for DataForm with a card a section, Slots open and the rest shut with a summary, Slots and Presets as tables with modals whose comboboxes search WooCommerce, plain rule names and the layer order moved up and down. DataForm 22.0.0's `getElements` is `() => Promise<Option[]>`, with no search term, so it can't search a shop's products as they are typed, and a slot may take from thousands.
+
+**Decision.**
+
+- **The tab draws its sections inside the kit's mount** (`Mount::open()` and `close()` around them in `templates/admin/build-tab.php`), and `BuildTab::styles()` loads the kit, after jQuery UI's sortable, `wp-a11y`, `wc-admin-product-meta-boxes` and `media-views`, on a kit's product screen alone. The script's handle is now `cbuild-admin-build-tab`, and it takes the screens' 170 kB budget line (D-553). Eight cards, in the tab's order: Slots open; Rules, Presets, Assembly, Picture, Layout, Width guide and Wheel guide shut, each with a read-only summary ("6 of 6 rules checked", "3D view off", "The builder's rows"). A card that holds a refusal opens (`Form::failed()`).
+- **Slots and Presets are shown as the server draws them**, with WooCommerce's selectWoo searches, the Move buttons and the media modal: a new kit field, `Field::drawn( id, label, controlId )`, moves the server's element into its card as the kit mounts and back as it unmounts, the same element, so its scripts keep working. A change inside it counts as a change of the form for the leaving warning, and the tab's Move buttons dispatch a bubbling `change`. The tables and modals wait for a DataForm combobox that searches.
+- **The rest are DataForm's fields**, each writing into the tab's control by its name and keeping its id with `Field::at()`. A problem is put on the field whose control is the one it names or holds it (a list's row, a drawn part, a section's first field); on the field's own control it is said without the field's name, which the summary says. A WooCommerce notice's link to a control the kit hides follows the kit's own link for it, which opens the card (`build-tab.ts`'s `open()`).
+- **The kit gains three things, none public API:** `Field::says()`, a read-only field for a summary; `Card::help()`, a sentence under a card's heading, 140 characters at most; and `visibleWhen()` on a list. `Assets::enqueue()` takes the page's own handles to load after.
+- **Rules are named by what they check**, on the page with no script too, and in the notices: "Wheels clear the trucks, Largest wheel on a low truck: …" in place of "R3, …". Quantities and Wheelbase and deck length are the Rules card's help. The presets' fit sentences keep "rule R3": they come from the domain's codes shared with the Catalogue check, and are left for its screen.
+- **A slot a preset names can't be removed:** its Remove box is replaced by a sentence that names the preset or presets, with a script or without. The save's refusal (`KitEditor::LEAVE_PRESETS`) stays for a post that removes it anyway.
+- **The layers are a fixed list**, posted as rows (`cbuild_kit[picture][layers][0][slot]`); `save()` turns them into the number by slot the editor reads, a slot sent twice keeping its first place and anything that is not a row with a slot left out. The page with no script posts the numbers by slot as before.
+- **F53:** the trick buttons' box is always drawn, inside a `hidden` line while the 3D view is off, so the page with no script looks as it did, and the kit's switch shows while **3D view** is on. The Layout card's summary says "3D view on" or "3D view off", which tells an updated shop the view is there.
+- **Left out of the research, and why:**
+  - the Slots and Presets tables and modals, for the search above;
+  - Stage side and Board size are radios, not `toggleGroup`: DataViews 22's toggle group draws a radio input with no label (`dataviews-validated-control__error-delegate`) that axe refuses;
+  - the fee's currency is in its label, as before: a field has a suffix and no prefix;
+  - Assembly time takes no `pattern`, and the wheelbase no `min` and `max`: the server's sentences say what to type in the shop's language and decimal separator, and a browser's own check would say it a second way, in its words;
+  - "Use the builder's rows" stays a switch, not a button that asks once: the rows it puts back are the builder's and nothing typed is lost until Update;
+  - the wheel guide's four styles are eight fields in one card, labelled by style, with the builder's sizes as placeholders, not four `row` layouts.
+
+**Tests.**
+
+- `FormTest`: a drawn part, a summary that only says, a list shown by another field and a card's help, and its help over 140 refused. **Red run:** "test_a_part_the_server_draws_shows_in_its_card_a_summary_only_says_and_a_card_and_a_list_carry_more", "Error: Call to undefined method Field::drawn()" (FormTest.php:346).
+- `admin-form-drawn.test.ts`: the part moved in with its state and back, the drawn control in DataForm, the description refused with nothing to show it, a card's sentence, a list's `isVisible`, and the leaving warning after a change inside a drawn part. **Red run:** "is drawn by its own control in DataForm, which moves it in as it mounts and back as it unmounts", "TypeError: component is not a function".
+- `BuildTabFormTest`, new: the eight cards and their summaries, each field's control on the page by name and its help within 140; the rules' plain names and their settings shown while on; a refusal opening its card, on its field without its name; a problem inside the slots on the drawn part with its whole sentence; a slot a preset names; the trick buttons drawn hidden and shown by the 3D view; the layers' list saved in its order and five hostile posts read as no more than they say; the kit on a kit's screen alone. **Red run** (the tab as it was): "test_the_tab_is_a_card_a_section_slots_open_the_rest_shut_with_what_they_hold", "Failed asserting that 0 is identical to 1." (BuildTabFormTest.php:67, no description on the page).
+- `BuildTabTest`, changed on purpose: R7 and R8 by name, the R3 notice by the rule's name, the panel's last field before the mount's end, the trick buttons drawn hidden, and the start button counted outside the kit's description.
+- `build-tab.test.ts`: a notice's link to a hidden control follows the kit's link that names the most of it; a field in a drawn part is moved to as before; a slot moved is a change. **Red run:** "leads a notice's link to the kit's own link for the field, which opens its card", "AssertionError: expected [] to deeply equal [ 'lead_days' ]"; "says the move to the form, as a change, so the page warns before it is left", "expected \"vi.fn()\" to be called 1 times, but got 0 times".
+- `build-tab.spec.ts`, rewritten for the kit: the cards, a refused slot's units and the fee saved, the slots moved, the width guide's own rows, the lists' widths, the assembly time refused past 60 with its card opened, the rules switched, the layers moved and saved, the trick buttons shown as the 3D view is ticked, in French, and with no script the tab's form saved as it stands. On chromium-desktop, chromium-phone, no-js and fr-ca.
+
+### D-620 · The admin kit draws a unit after a field, a read-only field with its source, and a kit once it is ready · 2026-11-29
+
+**Context.** M15's third screen, Part specs (#156; the plan's "3. Part specs"; `docs/research/admin-ux-2026.md`, "3. Part specs"), needs four things of the admin kit that the Settings screen did not: a unit after a measure's field, a value set elsewhere shown with where it comes from, a field emptied that DataForm gives as nothing, and a variation's form mounted only once its row is opened. It also needs a closed group's controls to stay off until used (issue #23, D-104), and the Catalogue check's links (`#cbuild-spec-<key>`) to land on DataForm's control for the field they name.
+
+**Decision.** The kit, in `assets/src/admin/form/`, none of it public API:
+
+- **`suffix()` is drawn.** The description carried it, and `fieldsOf()` dropped it, so Settings' Discount had no "%". A field with one is DataForm's configured control, `{ control, suffix }` (`dataform-controls/index.mjs`, `createConfiguredControl()`), with the field's own control or its type's.
+- **A read-only field is its control turned off** (`isDisabled`), with its source as its description. DataForm 22's `readOnly` draws the value alone in the regular layout and drops the description (`dataform-layouts/regular/index.mjs:67`), so where the value comes from would be lost. A card's summary still draws the field's value, by its `render`.
+- **A field emptied is written as empty.** DataForm's number control gives `undefined` for an emptied field (`dataform-controls/utils/validated-number.mjs:53`), and the mount skipped it, so a rank could not be taken off. It writes `''`.
+- **A write turns on a control the server drew turned off.** A closed group's controls are disabled, so a part with no specs sends none (D-104). One the kit writes a new value into is sent; no other is turned on, so the kit never sends more than the server's form would.
+- **`watch( panel, mountOne, ready )`** mounts a kit only once `ready( kit )` holds, and hears classes as well as children, since a variation's row opens by a class (WooCommerce 11.3.1, `assets/js/admin/meta-boxes.js:104`). A kit stays mounted once mounted, until the panel loses it.
+- **`reach( control )`** finds DataForm's control for the field a server's control is posted for, by the field's label as the summary's links do (`control()`, now exported from `summary.ts`). It opens a `details` that holds it, clicks a shut card's toggle and waits up to 60 frames for the card's fields, then moves focus there.
+
+**Tests.** `admin-form-describe.test.ts` (the suffix, the field turned off), `admin-form-inputs.test.ts` (a control turned on by a write alone), `admin-form-mount.test.ts` (an emptied number), `admin-form-variations.test.ts` (a kit mounted once ready, kept, given back) and `admin-form-reach.test.ts`. **Red runs:** "shows a read-only field as its control turned off, with where it comes from as its description", "expected true to be undefined"; "draws a field's unit after its control, in the field's own control or its type's", "expected undefined to deeply equal { control: 'integer', suffix: 'days' }"; "turns on a control the server drew turned off once it writes a new value into it, and no other", "expected true to be false"; "empties the server's control for a number field emptied, which DataForm gives as undefined", "expected '3' to be ''"; "mounts a kit only once it is ready, as its row opens, and keeps it mounted after", "expected [ 'a' ] to deeply equal []"; and `admin-form-reach.test.ts`, "Failed to resolve import ../../assets/src/admin/form/reach".
+
+**Status:** Accepted.
+
+### D-621 · Part specs on the admin kit: the part's kind's cards, a source that wins shown turned off, and the kit loaded once the panel opens · 2026-11-29
+
+**Context.** M15's third screen (#156; the plan's "3. Part specs"; `docs/research/admin-ux-2026.md`, "3. Part specs") puts a part's Part specs tab and each variation's Part specs fields on the admin kit: DataForm `regular`, the part's kind's fields only, a measure as text with its unit after it, a value from an attribute or a chart read-only with its source, a variation's empty field showing its parent's value, Rank and Not offered last in "In the builder", the Layer image with its picker, refusals at the field, a variation's form mounted when its row opens, and the server form the page with no script. What the panel sends must stay within what it sends today (issue #23, D-104).
+
+**Decision.**
+
+- **The part's kind is the groups a kit's slot opens for it.** The panel already opens the group a slot takes the part for (issue #16), and Sold in sets where a slot takes more than one (issue #61). Where a slot takes the part, the form describes those groups alone, each a card, open. A part no slot takes yet, as a shop's before its first kit, has no kind, and every group is a card, shut where it holds nothing, as the page's groups are. The server's form keeps every group, so nothing a part holds is lost from the page.
+- **Read-only only where the source outranks the part's own field.** The research says a value from an attribute or a chart is read-only. Under the standard order (chart, field, attribute; D-086) a part's own field beats an attribute, so typing there changes the value in use. A field is turned off, with its value and the "In use: …" sentence as its description, only where the source in use comes before the part's own field in **Which source wins**. Anything else, a variation's parent's value among them, is the empty field's placeholder, and the sentence is its help. A choice has no placeholder, so only the sentence says it. The "In use: …" sentences are kept, translated as they are, not reworded as the research's "From the Width attribute".
+- **"In the builder" is a card, not DataForm's `details` layout.** DataForm 22's `details` layout always starts shut (`useState( false )`), which would hide a ticked Not offered. The card is open where Not offered is ticked or the part has a rank, shut otherwise, and is a form of its own after the Layer image, so it comes last.
+- **Two mounts a panel, with the Layer image between them as the server draws it.** DataForm has no media control, and the picker already works by the media modal, with its preview (0.7.0). It stays the server's, outside the kit; a Layer image refused is named in WooCommerce's notice, as before. With no script, Not offered now sits after the Layer image, beside the rank, as both are in the builder's own card.
+- **Refusals on their fields, and in WooCommerce's notice as before.** The kit shows a refusal on its field from the next draw: the panel keeps what a save refused for who sent it in the transient `cbuild_part_refused_<product>_<user>`, an hour at most, and lets it go once drawn, as the Build tab's draft does (D-108). The notices stay, since the panel is shut as the page loads and a notice is what is seen; their links now land on DataForm's control for the field.
+- **The kit is loaded once the panel is opened.** A product screen that never opens Part specs or a variation loads none of DataForm. Its entry is its own, `build/admin/part-specs-form.js`, with the admin screens' 170 kB line; webpack's own dynamic import split the kit into an unnamed vendor chunk and put its dependencies on the light script, so it was not used. `Assets::later()` makes the kit's dependencies the light script's own, with `wp-i18n` for core's words, and loads the kit's styles, and the tab's panel carries the entry's address as `data-cbuild-kit` (no inline script carrying data, docs/STANDARDS.md). The light script, still under its 15 kB, adds the entry the first time the tab, a variation's heading or Expand is pressed, or the address names the panel. A variation's forms mount once its row is opened or shown by Expand, so the watcher hears styles as well as classes.
+- **Never more sent than today.** DataForm draws nothing that is sent; it writes into the server's controls, and turns on only one it writes into (D-620). A card opened sends nothing; a value typed sends that field alone. A group the server draws open sends its fields, as before. So a chart can now be sent without its group's fields, which the save skipped: a part's or a variation's chart sent alone is saved, and its fields are left as they were.
+- **WooCommerce's panel styles are put back for the kit.** WooCommerce floats an options panel's labels 150 pixels out to the left and pads its paragraphs, which DataForm's labels and help are. The panel's own inline styles undo that inside `.cbuild-form__app`, and hold a box first in its card 4 pixels off the heading, which axe's target-size found 16 pixels from it. A read-only field's text and unit are drawn at #757575, 4.6:1, in the kit's stylesheet: DataForm greys a turned-off control to #8d8d8d, 3.3:1, and here its value is the value in use.
+- **Left as it is.** A refusal on its field reads as WooCommerce's notice does, "Deck length was not saved: …", so the kit's summary says the label twice ("Deck length: Deck length was not saved: …"). Field-level sentences without the name would be nine new strings for one screen; the notice's sentences are kept and the repetition is flagged for the walkthrough.
+
+**Tests.** `PartSpecsFormTest` (the forms' description; the read-only and placeholder rules; the refusal kept once, for who sent it; a hostile post; the kit naming only the server's controls, which send what they sent before), `AdminFormMountTest` (`later()` and `address()`), `part-specs.test.ts` and `part-specs-form.test.ts` (the loading, the hand-off, the readiness), `admin-form-variations.test.ts` (a kit shown by a style), and `tests/e2e/part-specs.spec.ts` with and without a script. **Red runs:** `test_a_part_of_a_kind_is_described_by_its_kinds_groups_each_a_card_and_in_the_builder_last`, "the specs, then In the builder. Failed asserting that two arrays are identical."; the other four of `PartSpecsFormTest`'s new forms tests, `Undefined array key "cbuild-part-specs"`; `test_a_screen_loaded_later_gives_its_needs_to_the_script_that_loads_it_and_its_address`, "Call to undefined method …\Admin\Form\Assets::later()"; `test_a_chart_sent_without_its_groups_fields_is_saved_for_a_part_and_a_variation`, "Failed asserting that '' is identical to Array ( 'table' => 13, 'size' => '149' )"; `part-specs.test.ts`, "TypeError: kit is not a function"; `part-specs-form.test.ts`, "Failed to resolve import ../../assets/src/admin/part-specs-form"; "mounts a kit once a style shows it, as Expand does", "expected [] to deeply equal [ 'a' ]"; the browser spec's axe, target-size on Not offered's box ("Target has insufficient size (16px by 16px …)") and color-contrast on a read-only field ("insufficient color contrast of 3.31"). The issue #23 test, `test_the_kit_names_only_the_servers_controls_and_adds_none_so_the_form_sends_no_more`, passed before and after, as it should: the kit adds no control.
+
+**Status:** Accepted.
+
+### D-630 · The admin kit gains a table of records: searched, filtered and paged by DataViews in front of the server's table, with an action on the rows picked · 2026-11-29
+
+**Context.** M15's import and Catalogue check (#156; `docs/research/admin-ux-2026.md`, "4. The import" and "5. The Catalogue check") list rows nobody edits in place: an import's changes, the rows it cannot read, every finding of the check. The research asks for each as a DataViews table, searched, filtered and paged, with a view kept for each user and, on the check, an action on the rows picked. The kit's list (D-578) is rows the shop owner edits, with no search, filters or pages, and a screen's own table was the server's alone.
+
+**Decision.** The kit gains a table of records, none of it public API:
+
+- **`Admin\Form\Table`** describes the columns, the rows (each an `id`), the search's columns and label, a filter of a column's values with the values it opens filtered to, a column drawn as a link with the row action that opens it, a column of whole numbers, the page size, what it says with no row left, a footnote, the view kept for each user (`views.ts`, D-580) and an action on the rows picked. A description that can't be drawn is refused where it is written. `open()` and `close()` print the mount, the description as JSON written with `JSON_HEX_TAG` beside the server's own table, which is the page with no script.
+- **The browser** (`table.ts`, `table-view.ts`) draws DataViews in front of the server's table and hides it. Every row is on the page, so the search, filters, sort and pages run in the browser through DataViews' own `filterSortAndPaginate`. At most 5,000 rows go to the script (`Table::ROWS_LIMIT`); the rest are counted for the footnote.
+- **The rows picked are posted through the server's form.** The action asks once, then clears the server's boxes of that name, adds an input for each id and sends the form by the server's own button (`requestSubmit`), so the request is the one the page makes with no script, where each such row has a checkbox. The question says how many as a label and a number ("Parts picked: 3"), with the count written as the page's language writes numbers: the browser has no plural rules of the plugin's (the kit has no words of its own, and no script carries translations), and a label with a number needs none.
+- **The logic is apart from the drawing,** so it is tested without React, as the mount is (D-571).
+
+**Tests.** `TableTest` (the description, the action on the rows picked, the limit, immutability, 19 refusals), `AdminFormMountTest` (the mount around the server's table, a closing script tag kept as text) and `admin-form-table.test.ts` (the view, the search on the named columns only, a filter by a column's own values, pages, the count in the page's language, the post by the server's button with each id once and the server's boxes cleared, a button of another form refused, the mount and its hand-back, no view kept where none was asked). **Red runs:** `test_a_table_describes_its_columns_rows_search_filters_links_and_view_for_the_script`, "Error: Class "CreativeBranding\SkateboardBuilder\Admin\Form\Table" not found" (TableTest.php:27); `admin-form-table.test.ts`, "Failed to resolve import "../../assets/src/admin/form/table"".
+
+**Status:** Accepted.
+
+### D-631 · The import on the admin kit: three named steps, the file's form a card, the changes and the unreadable rows tables, a backup and a progress bar · 2026-11-29
+
+**Context.** M15's fourth screen (#156; the plan's "4. The import"; `docs/research/admin-ux-2026.md`, "4. The import"): three named steps, the file chosen in DataForm with Match parts by as a radio, the check a table of changes filterable by spec and searchable by part, a view of the rows that can't be read, a backup download, a progress bar, and the export a card beside the steps. With no script, today's form.
+
+**Decision.**
+
+- **The steps are the server's,** a list named "Steps of an import" whose current step carries `aria-current="step"`: Choose the file, Check what changes (a file waits), Import (it runs). They are drawn with and without a script, since they are words, not controls. Once an import is done or failed, the next file is the step again.
+- **The file's form is on the kit,** one card, "Choose the file", with a sentence that starts the shop owner from the export. The file field is shown as the server drew it (`Field::drawn()`, D-609): DataForm has no file control, and a native file input keeps its file when moved. Match parts by is DataForm's radio, written into the server's select, which keeps its id (`Field::at( 'cbuild-key' )`). The action, the nonce and Check the file sit outside the mount, so they stay shown.
+- **A file refused is said beside the field,** inside the part the kit moves, with the field's `aria-describedby` as before, and in the page's notice. The kit's summary of refusals is not used: it says "before the form can be saved", and reading a file saves nothing. A file sent while an import runs, which has no field to be said beside, keeps a notice of its own.
+- **The changes and the unreadable rows are the kit's tables** (D-630): Row as a number, Part searched, Spec a filter of the specs the file changes; Row, Column as a filter and What is wrong. 50 a page. The server's tables keep their cut of 200 and their "And N more." inside the mount, so they are hidden with it.
+- **"Download the specs as they are now"** is a button of the waiting import's form, posting `cbuild_action=export` with that form's nonce: the export as it stands, since an import has no undo. It is shown where Import these changes is. The import waits as it was.
+- **A progress bar** (`<progress>`, named by its sentence) while an import runs. The script reads the page again every 5 seconds and puts the server's value and sentence in place, and loads the page once the bar is gone (`progress.ts`); with no script, Check again does it.
+- **The export is a card** (core's `.card`) beside the steps from 1,100 pixels, under them below.
+- **Left as it is:** the intro under Import keeps its longer words, and the card's sentence is the kit's 140 characters.
+
+**Tests.** `ImportScreenTest`: the steps in each state, the backup button, the bar; the form's description, the drawn file, the radio and the server's controls inside the mount; a refusal inside the file's part; every change and unreadable row given to the tables, past the cut of 200; a hostile post (a key that is neither choice, a key sent as an array, the backup from a waiting import leaving it waiting). `import-progress.test.ts`. `import.spec.ts`, with the kit: the steps, the radio, the search, the backup download and the bar, on chromium-desktop, chromium-phone, no-js and fr-ca. **Red runs:** `test_the_import_is_three_named_steps_with_the_export_a_card_beside_them`, "Failed asserting that '<div class="wrap">…' matches PCRE pattern" (ImportScreenTest.php:228); `test_the_file_form_is_drawn_in_a_card_of_the_kit_with_the_file_as_the_server_drew_it`, "Call to undefined method …\Admin\ImportScreen::form()" (:255); `test_a_waiting_import_gives_the_kits_tables_every_change_and_every_row_it_cannot_read`, "Failed asserting that null is identical to 'What would change'." (:296); `import-progress.test.ts`, "Failed to resolve import "../../assets/src/admin/progress"". The hostile post's test passed before the change, as it should: the kit posts the same names, and the server reads them as it did.
+
+**Status:** Accepted.
+
+### D-632 · The kit's cards open at once, so a field just opened is not under the next card's heading · 2026-11-29
+
+CI's run 46237272964 on 93646fa failed one test, `[webkit-phone] part-specs.spec.ts › a part is filled in by keyboard, and a wrong value is named while the rest saves`: axe's `target-size` (serious) on five of the Deck card's text fields, "partially obscured (smallest space is 234.6px by 3px)" and up to 18 px, and `target-offset` on the next card's closed heading. The fields are 38 px high and the heading 72 px when measured at rest, so the size was not the cause. DataForm 22's collapsible card (`@wordpress/ui`, `collapsible-card/content`) grows its content from 0 to `--collapsible-panel-height` over 0.15 s (`transition: all .15s ease-out`, unless the user asks for reduced motion) with `overflow: hidden`. For that time the open card's fields are clipped, and the next card's heading sits over their lower part. A tap on a field just opened lands on the heading and closes it, and a slower runner ran axe inside that window.
+
+Decision: the kit's cards open at once. `assets/src/admin/form/style.css` turns off the content's transition inside `.cbuild-form__app` (`[class~="dataforms-layouts-card__field"] [class*="__content"]`, by attribute since DataForm's class names are hashed and the kit's lint wants `cbuild-` classes). Every screen on the kit shares it. The arrow's turn still moves. A test checks that, the moment a card is open, no field in the window is covered at its middle or lower edge (`clipped()` in part-specs.spec.ts). It failed without the change on WebKit phone, "Received: ['base-ui-:ra:']" at line 105, and passed four runs in four with it, and the whole spec after.
+
+Why not wait in the test for the animation to end: that would pass the check without changing what a shopper's tap meets. Why not keep the motion and leave the overflow visible: the content would then spill over the next card while it grows, which covers that card's heading instead.
+
+### D-633 · The Catalogue check on the kit: one table of every finding, Offer in the builder again, each part's 3D sizes in one row, and another host's images said · 2026-11-29
+
+The Catalogue check moves onto the admin kit (#156). With a script, every finding is one table of the kit (D-630) in front of the server's lists, which stay as they were for a page with no script.
+
+- **One table, a kind a filter.** Each row has its part (linked to the field that fixes it, with Fix as the row's action), its kit, its slot (by the kit's label), its kind and what to fix. The kinds are the lists' own: Keeps a part out, Sources disagree, No layer image, Sizes the 3D view assumes, Shares a card, Kept out on purpose. The table opens on the first two, the things to fix, so what it shows first is what the notice counts and Site Health counts (D-532); the rest are a filter away. Kit and slot are filters too, the part's name and SKU are searched, fifty rows a page, and each user's view is kept in core's preferences under `creative-skateboard-builder/check`. The table carries every finding up to the kit's 5,000 rows, past the lists' cut at `CheckScreen::SHOWN`.
+- **Offer in the builder again.** The parts kept out on purpose can be picked, in the table with one question and a count, or with no script as a box each beside the list, and offered again by one button (`id="cbuild-offer"`, `cbuild_action=offer`) in the same form as the lists. `handle()` checks the nonce and `manage_woocommerce` as for the other actions, keeps only whole numbers above zero, each once and 5,000 at most, and only the parts the user may edit (`edit_post` on the product, or the variation's product, as WooCommerce's screen asks). `PartsKeptOut::offer()` (1.5.0) unticks Not offered in the builder through WooCommerce's CRUD, on the part or, where its product keeps it out, on the product, saves it and says `cbuild_parts_changed`, as the Part specs panel does. Not offered is not a source of the spec index, so no index job follows. The check then runs again and says how many parts are offered now.
+- **F52 (#191).** A part's sizes the 3D view assumes are one row for each part in each kit's slot, naming them in a list in the plugin's own words (`Words::joined()`, D-460; `wp_sprintf()` is a banned call for that reason), in the server's list and the table alike. A part with one such size keeps the sentence it had. Site Health's count is unchanged, as these were never counted.
+- **F54 (#193).** Where a kit offers the 3D view and the uploads' address has another scheme, host or port than the site's, the check says the view's images are on that host and drawn only where the host allows it (D-592). It is said on the tab before a run, as it needs no check.
+- **When it ran.** "Last run on 2026-11-29 at 14:02", from the Clock in the site's time zone, written as numbers. `wp_date()` is a disallowed call in phpstan.neon, so the time is formatted from the Clock's moment rather than loosening that rule; numbers leave no month name in English on a French site. **From D-653** the site's own date and time formats are used, through `Admin\SiteTime`, the one place `wp_date()` is allowed.
+
+Left as it was: "Read every part again" stays a section of its own below the findings, not an item of a menu, since it is the one thing on the page that changes the index. The lists with no script keep their cut at `CheckScreen::SHOWN` with "And N more.", as the table carries the rest.
+
+### D-640 · The admin kit's lists hold 100 rows, carry columns they do not show, and show two columns as one range · 2026-11-29
+
+**Context.** M15's sixth screen (#156; the plan's "6. The spec tables"; `docs/research/admin-ux-2026.md`, "6. The spec tables") asks for a chart's sizes as a table with a modal, the Deck range one combined field (DataForm's `children` in a `row` layout) with a `custom` rule that the narrowest is never wider, and a 100-size limit. The kit's lists held 50 rows at most, drew every column, and had no rule across two columns. A chart's row may also hold a figure none of the screen's columns shows, such as a set size an import gave, which the server's form carries in a hidden input.
+
+**Decision.**
+
+- **`Field::ROWS_LIMIT` is 100,** a maker's chart's sizes (`SpecTableEditor::MAX_ROWS`). No list before this one needed more than the mapping's 50, which keeps its own `max`.
+- **`carries( columns )`:** columns a row posts as it was given them and nothing draws, neither in the table nor in the modal. They ride with the row through each edit. A carried column posts only where it holds a value, so a long list sends no more inputs than it must: PHP's `max_input_vars` is 1,000 by default, and a 100-row chart's nine columns already post 900.
+- **`range( id, label, from, to, message, words, separator )`:** two columns shown as one. The table has one column in their place, saying both ends in the server's words (`%1$s to %2$s`, `From %s`, `Up to %s`), and the modal one field with the two side by side in DataForm's `row` layout, whose heading is the range's label. DataForm's `custom` rule runs only where the form's `validity` is given (`get-custom-validity.mjs` in `@wordpress/dataviews` 22.0.0), so the modal gives the first control the range's message as its validity while the range runs backwards: the control is then invalid, the browser keeps the modal's own form from being sent, and its message shows. Done refuses it too and says the message under the form, as a duplicate's.
+- **The browser reads only plain numbers.** A decimal in the shop's separator, a fraction (`7/8`) or a mixed number (`8 1/4`, `8-1/4`) is compared; anything else, a unit's mark or `¼` among them, is left to the server's `MeasureParser`, which reads more and decides. The rule is a hint, as every limit of the kit's is (D-571).
+
+**Tests.** `FormTest` (the limit, `carries()`, `range()` and each description refused), `admin-form-rows.test.ts` (`measured()`, `reversed()`, `spanned()`, `laidOut()`, and a carried column posted only with a value), and the spec tables' browser test, where the modal refuses a backwards range and stays open. **Red runs:** `test_a_list_holds_a_hundred_rows_carries_columns_it_does_not_show_and_shows_two_as_a_range`, "InvalidArgumentException: The list &quot;sizes&quot; holds at least one row and at most 50 rows."; the list cases refused where written, "Call to undefined method …\Admin\Form\Field::range()" and "…::carries()"; `admin-form-rows.test.ts`, "TypeError: measured is not a function", and "posts a carried column with its row where it holds a value", "expected [ …(8) ] to deeply equal [ …(7) ]".
+
+**Status:** Accepted.
+
+### D-641 · The spec tables on the admin kit: the list a table whose Delete counts the parts that lose figures, a chart a card and a table of sizes · 2026-11-29
+
+**Context.** The research's design for WooCommerce > Builder, Spec tables: the list as a DataViews table of Maker, Sizes, Parts using it and Read on, with Edit and a Delete that asks once and says "12 parts name this chart and will lose its figures."; an empty state that says what a chart is for, with Add a chart; a chart as a card for its name and a table of its sizes (Size, Axle width, Deck range, Height, Largest wheel, Baseplate holes, Source, Read on), each added and edited in a modal, with duplicate sizes and the 100-size limit refused there; one Save chart. Without a script, today's screens.
+
+**Decision.**
+
+- **The forms with no script are the page.** The chart's server form, its fieldsets and their ids (`cbuild-name`, `cbuild-row-<n>-<field>`), is drawn inside the kit's mount, and the list's table and the add form inside theirs; Save chart and Add chart stay the server's buttons. The kit posts the same names, so `SpecTableEditor` reads the same post either way.
+- **The list is the screen's own table, not a kit list.** A kit list is rows the form posts; the charts are records each with its own page. `spec-tables-list.ts` draws DataViews from a description the server prints beside its table, as `Mount` does (D-571), and hides the server's table. The maker is a link to the chart; each row's menu holds Edit and Delete. No search, filters, sorting or saved view: a shop has a handful of charts.
+- **Delete asks once, in DataViews' modal,** with the chart's name as its heading, how many parts take figures from it, "A deleted chart cannot be brought back.", Keep it and Delete the chart. Delete the chart sends a delete form the server printed beside the table, with its own nonce, so the post and its checks are those of the page that asks with no script. That page now says the count too, and the server's table gains Parts using it, Read on and a Delete link a row.
+- **"Parts using it" is how many parts take a figure from the chart, from the index.** `SpecIndex::partsByTable()` counts, in one query, the distinct parts whose indexed figures came from the chart (`source` `table`, `source_ref` the chart's ID before the colon). It counts a variation that takes its product's chart, which the product meta alone would miss, and leaves out a part that names a size the chart lacks, or whose figures all win from elsewhere, since deleting the chart takes nothing from it. So the sentence is "12 parts take figures from this chart and will lose them." rather than the research's "name this chart", and "No part takes figures from this chart." for none. The count is as fresh as the index, which every chart save asks to rebuild. **Flagged for Zach:** counting the parts that name the chart in `_cbuild_spec_table` instead is a query on serialized meta, and would count parts that lose nothing. **Zach chose that count (29 November): see D-654,** which counts the parts that name the chart in their meta and says the research's words.
+- **"Read on" is the latest day any of the chart's sizes was read,** as stored (`2026-11-10`), formatted by DataViews' date field in the site's format; blank where no size says.
+- **A chart is two cards, Chart and Sizes.** The sizes are a kit list of 100 rows at most, Add a size and Edit the size in a modal, a size twice refused there ("Another row has this size. Give each size one row."), and the Deck range a range (D-640) whose narrowest is never wider. The columns are the server form's, with their labels and units as Part specs names them (Axle width (in), Truck height (mm), Largest wheel without risers (mm), Baseplate hole pattern), not the research's shorter names. A figure the chart holds that no column shows is carried with its row. Size is required, at most 40 characters; Source at most 200; Read on is a date.
+- **One notice for a refusal.** The kit's summary names each field refused, the sizes' problems each with its row's place in the table ("Row 2: …"), and links with no script to the name or the first row's size. The page's own "Nothing was saved. Each problem is shown with the field it is about." is no longer printed: the summary says it (docs/ADMIN-KIT.md). The problems inside the server's rows stay for the page with no script.
+- **The add form is the maker's name alone, with no card,** under the page's own heading, Add a chart. With no charts, the table says "A chart gives trucks their axle width and deck range by size, so they are checked against each deck." with Add a chart, which moves to the name.
+- **Left as they are.** The table of sizes scrolls sideways at a phone's width, as every DataViews table does, with each row's menu kept in view; DataViews' list layout is not one the kit's lists offer yet. The screen's script is 169,580 bytes with Brotli, under its 174,080.
+
+**Tests.** `SpecTablesFormTest` (the list's description and counts, the question with no script, the add form, the chart's form, what the kit posts saved as the form with no script, refusals named once, a hostile post), `SpecTablesScreenTest` (the server's forms, with the summary in place of the page's notice), `SpecIndexCases` on the repository and the in-memory index, `spec-tables-list.test.ts`, and `tests/e2e/spec-tables.spec.ts` with and without a script on `chromium-desktop`, `chromium-phone` and `no-js`. **Red runs:** `test_the_list_names_each_chart_with_its_sizes_the_parts_that_take_its_figures_and_the_last_day_it_was_read`, "Failed asserting that 0 is identical to 1." (no description beside the table); `test_delete_asks_once_saying_how_many_parts_take_figures_from_the_chart`, "Call to undefined method …\Admin\SpecTablesScreen::charts()"; `test_the_add_form_is_the_makers_name_with_its_refusal_on_the_field`, "…::adding()"; `test_a_chart_is_a_card_for_its_name_and_a_table_of_its_sizes_with_the_deck_range_one_field` and `test_a_refused_chart_names_each_problem_on_its_field_in_one_summary`, "…::form()"; `test_how_many_parts_take_a_figure_from_each_chart_each_part_once`, "Call to undefined method …\InMemorySpecIndex::partsByTable()". `test_what_the_kit_posts_saves_as_the_form_with_no_script_does` and `test_a_hostile_post_saves_nothing_and_echoes_nothing_unescaped` passed before and after, as they should: the server reads the same names, and refused what they send already.
+
+**Status:** Accepted.
+
+### D-650 · Save build and the build's link are kit switches, on by default, and a save for a kit with it off is refused · 2026-11-29
+
+**Context.** The options audit's S1 and S2, approved by Zach on 27 November: the review always offered Save build, with "Sign in to save this build" for a visitor, and the build's link with Copy link (`BuilderView.php`, `templates/builder/review.php`). The project's rule is that every optional shopper feature gets a Build tab checkbox, on by default (Zach, 25 Nov).
+
+**Decision.**
+
+- Two keys in `_cbuild_settings`, `save_build` and `build_link`, read as on where left out, so every kit saved before 1.5.0 is as it was and a rollback to 1.4.0 reads the kit (the document lets unknown keys through). They sit in the Layout card's Shown in the builder with the other switches, on the admin kit and on the page with no script, each sending `0` unticked so a form without it keeps the kit's.
+- The view's review gains `saves` and `shares`. The template hides the build's link and Copy link with `shares`, and wraps the save form and the sign-in link in one element hidden with `saves`, so neither shows, signed in or not, with or without the script. Both are template fields, not read by the store, so the state route's schema and its types are unchanged.
+- The server decides: `SavedBuilds::save()` returns the new `NOT_OFFERED` for a kit whose Save build is off, before anything is written, whatever the form sends, and Save build's handler says "Builds of this kit are not saved." A build saved before is kept and opens from My builds as before; saving it again from the review is refused too, as the review offers no Save build.
+- The build's link stays in the view and keeps working: the page without the script works through it, and a link shared before still opens.
+
+**Tests.** `KitSettingsTest` (on unless turned off, the wrong types refused), `KitEditorTest` (stored as sent, kept where not sent), `BuilderTest` (the review's `saves` and `shares`, its link kept), `SavedBuildsTest` and `SavedBuildsPageTest` (a save refused, the review drawn without the form or the sign-in link, My builds keeping its build), `BuildTabTest`, the builder's browser test on `chromium-desktop`, `chromium-phone` and `no-js`, and the Build tab's. **Red runs:** `KitSettingsTest::test_save_build_and_the_build_link_are_offered_unless_the_kit_turns_each_off`, "Failed asserting that two arrays are identical." (KitSettingsTest.php:112); `SavedBuildsTest::test_a_kit_whose_save_build_is_off_keeps_no_build_and_keeps_those_saved_before`, "Undefined constant …\Service\SavedBuilds::NOT_OFFERED"; `BuilderTest::test_the_review_offers_save_build_and_the_link_unless_the_kit_turns_each_off`, "Failed asserting that two arrays are identical." (BuilderTest.php:1674).
+
+### D-651 · Who chooses assembly is a kit setting, and the kit's choice decides the cart, a saved build and the order whatever is sent · 2026-11-29
+
+**Context.** The options audit's B6, approved by Zach on 27 November: the shopper could always add or remove assembly (`BuilderView.php`, the review's toggle). A kit choice, "Assembly: the shopper chooses (today), always assembled, or never assembled": always hides the toggle and keeps the fee on; never hides it, the fee, the lead time and the returns notice. The spec's shops (SPEC.md, the table of shops) include ones that sell only assembled completes.
+
+**Decision.**
+
+- One key in `_cbuild_settings`, `assembly`, one of `shopper`, `always` and `never`, read as `shopper` where left out, so every kit saved before 1.5.0 is as it was and a rollback to 1.4.0 reads the kit. Not a key of `_cbuild_assembly`, whose 1.4.0 schema refuses keys it does not know (`additionalProperties` false), which would leave 1.4.0 unable to read the kit (the M12 release blocker, `RollbackTest`).
+- The domain decides: `AssemblyChoice::decides()` and `Kit::assembled( ?bool $asked )`. Every place that read `$asked ?? defaultOn` asks the kit: `BuildState` (the build, its estimate and each preset's total), `GuidedBuilds`' totals, `BuildCart::consider()` for the Store API and the form, and `SavedBuilds::save()`, which keeps the build as the kit decides it. A hostile request's `assembly` is passed over where the kit decides.
+- The view: the summary's toggle carries `shown`, true only while the shopper chooses, and the review's `hasAssembly`, false for never, hides its assembly line with the toggle. For never the returns notice is left out; the lead time already is for a build not assembled. Both are template fields, so the state route's schema is unchanged.
+- The Build tab: on the admin kit, three radio buttons first in the Assembly card, with **Assembly is chosen when a build starts** shown only for the shopper; with no script, a select, first in the section. The card's summary says "Always assembled, $15.00 fee" or "Never assembled". The editor stores one of the three choices; anything else, or a form without the field, keeps the kit's, so a hostile post cannot refuse the rest of the settings.
+- **Left as it is:** a build already in a cart, or a saved build, when the choice changes keeps the assembly it had until it is added again; each add is decided afresh. Recomputing a cart line's fee from the kit's new choice would leave its order line's Assembly meta saying otherwise.
+
+**Tests.** `AssemblyChoiceTest` (the decision for each choice, the default, a value it does not know refused), `BuildCartTest` (a hostile request followed by the kit, the fee with it), `SavedBuildsTest`, `BuilderTest` (the toggle, the line, the lead time and the notice for each choice and each link), `KitEditorTest`, `CartAddTest` (a hostile post by the Store API and by the form), `BuildTabTest`, `RollbackTest` (every 1.5.0 setting passes 1.4.0's schemas), the builder's browser test on `chromium-desktop`, `chromium-phone` and `no-js`, and the Build tab's. **Red runs:** `BuilderTest::test_the_review_follows_who_decides_assembly_whatever_the_link_asks`, "Failed asserting that two arrays are identical." (BuilderTest.php:1715); `BuildCartTest::test_a_kit_that_decides_assembly_is_followed_whatever_the_request_says`, "Failed asserting that false is identical to true." (BuildCartTest.php:171); `SavedBuildsTest::test_a_build_is_saved_assembled_as_a_kit_that_decides_it_says`, "Failed asserting that false is identical to true." (SavedBuildsTest.php:182); `KitEditorTest::test_who_decides_assembly_is_stored_as_a_choice_and_anything_else_keeps_the_kits`, "Failed asserting that null is identical to 'shopper'." (KitEditorTest.php:593).
+
+### D-652 · A slot's question is kept in the kit's settings by its key, not in the slots document · 2026-11-29
+
+**Context.** The options audit's C1, approved by Zach on 27 November: a step's heading was always the plugin's question for its kind of slot, "Choose your deck" and the rest, and a slot the plugin does not name asked with its label (`BuilderView::question()`, D-269). The owner could word the label and the help, but not the question. The obvious home, a `question` beside `label` and `help` in each row of `_cbuild_slots`, would break a rollback: 1.4.0's `schema/kit-slots.json` holds each row to its keys (`additionalProperties` false), and `WooKits::read` refuses a kit whose document fails its schema, so every kit saved with a question would stop opening on 1.4.0, the release blocker of M12 again.
+
+**Decision.**
+
+- The questions are kept in `_cbuild_settings`, which lets through a key it does not know (D-354), as `slot_questions`: an object by slot key, each plain text of 1 to 80 characters (a label's length). A slot left out asks in the plugin's words, so every kit saved before 1.5.0 is as it was. `KitSettings::question( $slot )` gives a slot's question, or empty.
+- The Build tab shows **Question** in each slot's row, after the Label and before the Help text, with the note "The heading of the slot's step. Left empty, the builder asks in its own words, such as "Choose your deck"." It is sent with the row, and `KitEditor` collects each row's question by the key the row is saved with, so a new slot's question lands under the key made for it. A question is trimmed and cut to 80 characters, which the field's `maxlength` already holds a browser to: only a request made by hand is cut, and nothing else is lost for it.
+- Slots sent beside settings that were not are saved with the kit's settings as stored and the questions in place of its own; with nothing else to change and no question, no settings are written. Slots refused keep the kit's questions, since the keys of new rows exist only once the slots are saved; the Build tab then shows the kit's questions with the slots as typed, so a question typed in a refused save is to be typed again. `slot_questions` is one of the settings refused alone (D-385), with its own sentence, though the editor makes none the domain refuses.
+- The view asks the kit's question, or the plugin's where there is none, of `cbuild_kit_text` as `slot_question` with the slot's key, and an empty answer keeps the question asked, so a translation plugin can word every heading. The count ("Step 1 of 7:") and the page's title keep the slot's label (D-269).
+
+**Tests.** `KitSettingsTest` (none before 1.5.0, a question by key, at 80 characters, each malformed question refused at its path), `KitEditorTest` (kept by key with and without the settings sent, cleared, kept when the slots are not sent, cut at 80, the slots document unchanged, slots refused keep the kit's), `BuilderTest` (the heading, the plugin's words for a slot with none, the filter's answer and an empty one), `BuildTabNoticesTest` (its own sentence), `BuildTabTest` and `RollbackTest` (a question saved through the product form is read by 1.4.0's schemas), and `build-tab.spec.ts` and `builder.spec.ts` (the field and the heading, with a script and without).
+
+**Status:** Accepted. Flagged for Zach: the questions are not in the slots document, for the rollback.
+
+### D-653 · The Catalogue check's Last run is written in the site's date and time formats, through one helper allowed wp_date() · 2026-11-29
+
+**Context.** The Catalogue check said when it ran as "Last run on 2026-11-29 at 14:02" (D-633): `wp_date()` is a disallowed call in `phpstan.neon` and in the grep gates (gate 3), so the moment was formatted from the Clock in numbers. Zach asked on 29 November for the site's own date and time format (Settings > General).
+
+**Decision.**
+
+- **One helper, `Admin\SiteTime::said()`,** writes a moment the Clock gave as its date and its time, each through `wp_date( get_option( 'date_format' | 'time_format' ), $timestamp )`, so the site's format, time zone and month names are used. A site with no format, or an empty one, gets the numbers it had (`Y-m-d`, `H:i`).
+- **`wp_date()` stays disallowed everywhere else.** `phpstan.neon` allows it in `src/Admin/SiteTime.php` alone (`allowIn`, with the reason beside it), and gate 3 lets through only that file's one line, `$said = wp_date( $format, $at->getTimestamp() );`, which always passes the Clock's timestamp, so it never reads the time. The Clock is still the only clock, in UTC.
+- The sentence and its French are unchanged; its translators' comment now says the date and time are the site's.
+
+**Tests.** `CheckScreenTest::test_every_finding_is_one_table_of_the_kit_that_opens_on_the_things_to_fix`: "Last run on November 29, 2026 at 5:02 am" for `F j, Y` and `g:i a` in Toronto, "29/11/2026 at 05h02" for another site's formats, and the numbers for none. **Red run:** it failed at `tests/Integration/CheckScreenTest.php:662`, the page saying "Last run on 2026-11-29 at 05:02".
+
+**Status:** Accepted. D-633's numbers are replaced.
+
+### D-660 · Where the 3D view opens: a kit choice of the build, the graphic or the top, beside the trick buttons · 2026-11-29
+
+**Context.** The options audit's T2 (#170, `docs/research/options-audit-2026.md`, "Kit settings"), approved by Zach on 27 November: the 3D view always opened on its reset place, three-quarters from the step's side (`stage.ts`, `aim()`), and STG, ZAK and 3DV each let a shop choose the first view. The audit's choice: the build (as before), the graphic or the top, reusing the places the view's buttons already name and test, with no change of lens.
+
+**Decision.**
+
+- **A kit setting, `view_3d_opens`,** in `_cbuild_settings` with `view_3d` and `tricks`: `build`, `graphic` or `top` (`KitSettings::OPENS`, the build first and the default). Left out, as in every kit saved before 1.5.0, it is the build, so the update changes no builder.
+- **A place this release does not know reads as the build, and is not refused.** A later release may add a place (Side, say); a rollback to this one then still reads the kit, as `_cbuild_settings` already lets an unknown key through (D-354). So `KitSettings` catches `Fields::choice()`'s refusal for this key alone, and `schema/kit-settings.json` gives the key `type: string` and no `enum`: the kit's documents are checked against their schemas as they are read, and an enum refused the whole kit for a place it did not list (`ThreeViewTest.php:85` in /verify's full run). A value that is not a string is refused by the schema, as any other key's wrong type is.
+- **Only a place it offers is stored.** `KitEditor` stores the field where it is one of the three; anything else a POST sends is left out, so the kit opens on the build and nothing unknown reaches the document. A form without the field keeps the kit's, as the switches do (D-409, D-474).
+- **The store is sent only a known place,** in the state's `view.three.opens`, named as the buttons name it: `reset` for the build, `graphic` or `top`. `opens` is required in `schema/state.json`, so the generated type has it.
+- **The view opens there at once,** as it opens on the reset place today; a step that turns the board then sends the camera to the build's place, as before, so the first place is a starting point, not a mode. Reset view still goes to the build's place. The stage gains `Needs.opens` and the chunk's `Opening.opens`; the builder's own script grows by a few bytes (10,125 B with Brotli of its 15,360 B).
+- **On the Layout card, not the Picture card.** The brief named the Picture card, but the 3D view's switch and Trick buttons are on Layout, in "Shown in the builder" (D-474, D-609), and the Picture card holds the 2D picture's layers and wheelbase. The choice sits after Trick buttons, a select (three places, so a radio would be as good; a select matches Search and Motion beside it), shown as the 3D view is ticked on the admin kit and, with no script, once it is saved on, as Trick buttons is.
+- **The words:** "The 3D view opens on" with "The build, as Reset view shows it", "The graphic, as Graphic close-up shows it" and "The top, as Top shows it", so each names the button the shopper sees; the help, "Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button." (110 characters).
+- **The fixtures:** a new kit and page, "3D test kit opening on the graphic", and the kit without tricks opens on the top, so the two settings away from their defaults share one kit and the shop gains one product, not two.
+
+**Tests.** `KitSettingsThreeTest::test_the_3d_view_opens_on_the_build_unless_the_kit_names_a_place_it_knows`, `ThreeViewTest::test_the_view_opens_on_the_place_the_kit_names_and_on_the_build_for_any_other`, `BuildTabTest::test_where_the_3d_view_opens_is_the_build_for_a_kit_saved_before_and_stores_only_a_place_it_offers` (hostile values among them), `BuildTabFormTest::test_where_the_3d_view_opens_is_a_choice_shown_as_the_3d_view_is_ticked`, `KitEditorTest::test_where_the_3d_view_opens_is_stored_only_as_a_place_it_offers_and_kept_where_not_sent` (which kills the six mutants of `KitEditor::settings()` the diff's Infection run found escaping the integration tests alone), Vitest's stage, chunk and store cases, the 3D view's browser test opening on each place (chromium-desktop and chromium-phone), and the Build tab's, with and without a script. **Red runs:** the unit test, "Undefined property: …KitSettings::$view3dOpens" (`KitSettingsThreeTest.php:44`); `ThreeViewTest`, "Undefined array key \"opens\"" (`ThreeViewTest.php:137`); `BuildTabFormTest`, "No field view_3d_opens." (`BuildTabFormTest.php:86`); `BuildTabTest`, the panel did not match the hidden select (`BuildTabTest.php:1013`); the stage's, "expected 1295.8 to be less than 0.000001" (`three-stage.test.ts:619`); the store's, "expected undefined to be 'graphic'" (`three-store.test.ts:146`); the chunk's, with its pass-through taken out, "expected 904.4 to be less than 1" (`three-open.test.ts:287`); the browser test, with the stage opening on the reset place, "opens on the top" failed with "Expected: > 0, Received: -971.2" (`3d.spec.ts:1124`) and "opens on the graphic" at `3d.spec.ts:1143`. `stryker.config.mjs` now copies `tests/e2e/support/cli.ts` into StrykerJS's sandbox: `tests/js/e2e-cli.test.ts` imports it (D-575), and without it the initial test run stopped with "Cannot find module '../e2e/support/cli'", so `npm run mutate:js` ran nothing.
+
+**Status:** Accepted.
+
+### D-661 · The Recommended order: best-selling first or the shop's own menu order, the step's recommendation first in both · 2026-11-29
+
+**Context.** The options audit's B1 (#170, `docs/research/options-audit-2026.md`, "Shop settings"), approved by Zach on 27 November: a step's default order was the step's recommendation, then featured, then best-selling, then by name, and the menu order the Products screen's Sorting sets was ignored (`Shelf.php`, `order()`). WooCommerce's own catalogue defaults to the menu order, and Composite Products' users are given a snippet for it (the audit's [WC1], [CPG] and [CPS]). The audit made it a shop setting, not a kit's: merchandising is the shop's, and the menu order is already per product.
+
+**Decision.**
+
+- **A shop setting, `recommended_order`,** in `cbuild_settings`: `best_selling` ("Featured, then the most sold", the default, as before 1.5.0) or `menu_order` (The shop's own order). It is read through `BuildTerms`, which already reads every shop-wide term so that whatever is stored is a valid setting, and saved through `SettingsEditor` and `ShopSettings::save()` with the other terms, so no port or interface changes. `BuildTerms::ORDERS` holds the two, the default first; `orderFrom()` reads one.
+- **The step's recommendation stays first in the shop's order.** The audit says "the menu order" in place of "best-selling first", which is what featured and sales are: merchandising. The recommendation is not: it is the fit engine's part for this build, the card the step's lead and the guided start point at, and putting the shop's first product above it would list a part that fits less well before the one the step says to take. So the shop's order is the recommendation, then the menu order, lowest first, then by name, then the parts as before (D-340); featured and the sales count count for nothing there. A query Creative Search ranks, and price and newest, are as they were.
+- **The menu order is the product's,** a variation's parent's, since Sorting orders products; a variation's own menu order orders its product's variations and is not read.
+- **It is read from the post each time, not kept with the look.** WooCommerce's Sorting writes `menu_order` straight to the posts table with no product save, so `post_modified_gmt`, the look's stamp, does not move and nothing tells the cards' hooks; it does clean each moved post's cache (`ProductsOrderingMoveService::apply()`, `woocommerce/src/Internal/Products/ProductsOrderingMoveService.php:100-104`, and `WC_AJAX::product_ordering()`, `includes/class-wc-ajax.php:2832` and `:2856`, in the 11.3.1 wp-env installs). `WooPartLooks::looks()` already loads every part's post and its parent's, so the menu order is read from them as the facts are handed back, at no query more. A move shows on the next step listed.
+- **No cache to key.** The shelf keeps no listing between requests: the looks are cached, the order is worked out on each listing, and the setting is read on each (`StepShelf::of()`). The build link's `_shown` and the state route's paging (D-604) count looks, not places, so a change of order between two pages shows the new order from the first look again, as a change of sort does.
+- **The first choice's words** are "Featured, then the most sold", what it does, since the copy gate refuses "best" (`tools/copy-words.txt`); the key stays `best_selling`, the audit's name. **From 29 November (Zach)** the words are "Featured, then by popularity", WooCommerce's own name for its sales sort ("Sort by popularity"); the key is unchanged.
+- **On the Builds card,** after the coupon's choice, as radios like it: the card is what every build is sold on, and the no-script section's description says it also holds the order each step lists its parts in. Help, 105 characters: "How a step lists its parts until a shopper sorts them. The step's recommended part comes first either way." Anything else sent is refused, nothing saved, with "Choose the Recommended order from the list."; a form that sends none keeps the shop's.
+- **No enum in `schema/settings.json`:** a string, so an order a later release adds, saved by that release, does not make this one's next save of the mapping throw (`OptionShopSettings::save()` checks the whole option against the schema). Read, anything else is best-selling first.
+
+**Tests.** `BuildTermsTest::test_the_recommended_order_is_best_selling_first_or_the_shops_own` and the read and written-back cases; `ShelfTest::test_in_the_shops_own_order_the_recommendation_comes_first_then_the_menu_order_then_name`; `StepShelfTest::test_the_shops_recommended_order_lists_by_the_menu_order_of_each_part_s_product`; `SettingsEditorTest::test_the_recommended_order_is_saved_kept_where_none_is_sent_and_refused_where_it_is_no_choice`; `WooPartLooksTest::test_the_menu_order_is_the_products_and_follows_the_products_screens_sorting_at_once`; `SettingsPageTest::test_the_recommended_order_is_best_selling_for_a_shop_saved_before_and_only_a_choice_is_saved`, with the schema's and the terms' tests and `SettingsFormTest`'s cards; the Settings browser test. **Red runs:** the domain's, "Undefined constant …BuildTerms::ORDERS" (`BuildTermsTest.php:144`); the shelf's, "the menu order, then a tie by name and then the parts", the arrays not identical, best-selling's order given (`ShelfTest.php:197`); with `StepShelf` building its shelf without the setting, "the shop's own: the recommendation, then Black's menu order of 2 before the star's 7" (`StepShelfTest.php:163`); with `SettingsEditor`'s refusal taken out, the arrays not identical (`SettingsEditorTest.php:234`); `WooPartLooksTest`, with the menu order read from the kept look, "a variation has its parent's" (`WooPartLooksTest.php:215`); `SettingsPageTest`, with the field taken off the Builds card, the row not drawn (`SettingsPageTest.php:415`).
+
+**Status:** Accepted.
+
+### D-654 · A chart's Parts using it counts the parts that name it in their own meta, and Delete says they name it · 2026-11-29
+
+**Context.** D-641 counted, for a chart's "Parts using it" and its Delete question, the parts whose indexed figures came from the chart (`SpecIndex::partsByTable()`), and worded it "12 parts take figures from this chart and will lose them.", flagging the research's "name this chart" count for Zach. On 29 November Zach chose to count every part that names the chart in its product meta, and the research's words, "12 parts name this chart and will lose its figures." (docs/research/admin-ux-2026.md, "### 6. The spec tables").
+
+**Decision.**
+
+- **A new port, `ChartNames::partsByChart()`, and its repository, `ChartNamesRepository`,** count by chart, in one prepared query on `postmeta` joined to `posts`, the products and variations whose `_cbuild_spec_table` names it. WooCommerce stores that meta as a serialized array whose `table` is an integer (`s:5:"table";i:7;`, `StoredSpecs::kept()`); the query takes the ID after that key, with the key and the `LIKE` pattern passed as placeholders. Each part counts once. Reading every part through the CRUD to count them would load the whole shop for one screen.
+- **What counts.** A product, and a variation that names the chart itself with its own size, each count: deleting the chart takes the figures from each. A variation that names no chart and takes its product's is not counted again: it is its product, one part on the shelf. A part in the trash, or an auto-draft never saved, is left out. A part that names the chart whether or not the index takes a figure from it counts, as Zach chose.
+- **The words**, through `_n()`: "%s part names this chart and will lose its figures." and "%s parts name this chart and will lose its figures."; "No part names this chart." for none. They are the same in DataViews' modal and on the page that asks with no script.
+- `SpecIndex::partsByTable()`, unreleased and now used by nothing, is removed with its fake and its case.
+
+**Tests.** `SpecTablesFormTest::test_the_parts_that_name_a_chart_are_counted_from_their_meta` (a simple truck, a variable truck and its variation that names the chart counted, the variation that inherits not, the trash and a size with no chart left out, another chart's apart), and the list's and Delete's tests with the new words, with and without a script (`spec-tables-list.test.ts`, `spec-tables.spec.ts`). **Red run:** it failed with "Unknown service CreativeBranding\SkateboardBuilder\Port\ChartNames." at `src/Container.php:721`, and the list's tests at `tests/Integration/SpecTablesFormTest.php:41`.
+
+**Status:** Accepted. Replaces D-641's count and its flag.
+
+### D-670 · StrykerJS mutates the admin kit's scripts with the builder's, every mutant killed but those no test can tell apart · 2026-11-29
+
+**Context.** #176: CI's StrykerJS run on #173 stood at 95.93 % against the 95 % floor, with 140 mutants that survived and 25 with no coverage. On this milestone's branch (1d9442f) the whole run stood at 85.46 %, under its break, so CI's mutation job would fail: the admin kit's new scripts (#156) were mostly unmutated by any test. `stryker.config.mjs` has mutated `assets/src/**/*.ts` since milestone 1, the admin's script with it (D-086), and M15's plan names "StrykerJS at 95 % on the admin too" as the mitigation for the admin's TypeScript (`docs/reviews/M15.md`). No decision leaves the admin's drawing code out: D-571 and D-630 keep its logic apart from React so it can be tested. Zach, 29 November: kill every mutant that can be killed, in the builder's store and the admin kit's scripts alike, and mark only a mutant no test can tell apart.
+
+**Decision.**
+
+- **The admin kit stays in StrykerJS's scope,** and its scripts are tested. React's drawing is tested through the editor's double, `tests/js/support/editor.ts`, which now keeps each root it made and what it drew (`createRoot`), and has `useRef`, a lazy `useState` start, and `Button`, `Modal` and `Snackbar`. `@testing-library/react` is not in `node_modules`, and no tool is added.
+- **Code a test showed could not matter is taken out,** as #174 did: a guard every caller already makes, a `?.` on what is always there, a fallback for a value always set. Among them: list.ts's "no modal" guard, part-specs.ts's "no loader" guard, the stage's closed guards in `fail()` and the lighting's run, the extra update and frame after a camera step (OrbitControls' own steps update it, and its `change` event asks for the frame), and the view's 3D scene callback, which closes a view already closed as it does an open one.
+- **A mutant no test can tell apart is marked** with Stryker's disable comment, its mutator named and the reason on the line, never a whole file: 28 comments, over 37 mutants. They fall in four kinds. A value set before it is ever read (the stage's first place and touch, the swap press's first values, the chips' first `''`). A boundary where both sides give the same (`ease()` at 0.5, a kick's start and its bend, a typed array's last place). A fallback of an empty list whose one word finds nothing either (`?? []` in the rail, the stage's layers and the deck swap). And an argument the call never reads (a calm outline's frames and fade, a face's "bottom", a timer already spent).
+- **The whole run stands at 100 %:** 5,908 mutants killed or timed out, none survived or uncovered, and 39 ignored (these 37, and the two marked before in `media.ts` and `tricks.ts`). The floor stays at 95 %.
+
+**Tests.** The new and extended Vitest files under `tests/js/`, among them `admin-form-list.test.ts`, `admin-form-table-view.test.ts`, `admin-form-draw.test.ts`, `admin-screens.test.ts`, `part-specs-start.test.ts`, `store-start.test.ts` (the store's script run afresh, for its first values) and `three-load.test.ts` (the 3D chunk's failed import). **Red run:** StrykerJS on 1d9442f, 85.46 % over 6,047 mutants, each file's survivors and uncovered mutants in its commit's message.
+
+**Status:** Accepted.
+
+### D-680 · DataViews' date controls, its other layouts and a filter's search load once drawn, not with each admin screen · 2026-11-29
+
+**Context.** The six admin screens' scripts were 169,023 to 170,473 B with Brotli against the screens' 174,080 B line (D-553), with no room for a screen to grow, and Zach asked for room without moving the line. Each bundles the admin kit, and so `@wordpress/dataviews` 22.0.0, whose DataForm names every control it has in one table (`components/dataform-controls/index.mjs`) and whose DataViews names every layout (`components/dataviews-layouts/index.mjs`), so the build keeps them all whatever a screen draws. Measured from the build's source maps, each part's cost being the screen's Brotli size less its size without that part: the date and date-time controls with the calendar and react-day-picker, about 15 kB of `check.js`; a filter's search, `dataviews-filters/search-widget.mjs`, with the copy of Ariakit only it imports, about 22.6 kB; the layouts but the table (grid, list, activity and the three pickers), about 5.4 kB. No screen draws any of them as it loads: only Spec tables' list has a date column, drawn in a row's modal; a filter's search shows once a filter with choices is opened, on the Catalogue check and Import; and every table the kit draws is a table (`defaultLayouts: { table: {} }`).
+
+**Decision.**
+
+- **Each is loaded the first time it is drawn.** `tools/admin-chunks.cjs` lists them by their path in DataViews' build-module, each with its chunk: `admin/kit-dates` (both date controls), `admin/kit-layouts` and `admin/kit-search`. Its webpack plugin, `Later`, stands each in where DataViews' own code imports it, before the request resolves, with a component that is `lazy()` of the module's file inside a `Suspense` that draws nothing, from `@wordpress/element`. The stand-in is a `data:` module written in the plugin, so nothing is copied from DataViews and no file is kept per part; it imports the part by its full path, which is no request of DataViews', so it is not stood in again. Only a relative request from inside DataViews' build-module is looked at: the date field's type (`field-types/date.mjs`), which every field list needs, and the table layout stay where they are.
+- **Nothing is taken out.** Every control and layout DataViews has still works, a moment later the first time: a screen that uses a date field, or a layout but the table, gets it as before. A chunk's address carries its hash (`?ver=`), and webpack finds it from the screen's own script, so Part specs' kit, loaded by another script (D-621), finds it the same way. Its WordPress dependencies are already the screen's: DependencyExtractionWebpackPlugin adds an entry's async chunks' externals to the entry's own (`lib/index.js`, 7.2.0).
+- **Each chunk takes the screens' line on its own** in `tools/budget.mjs`, which reads the list from `tools/admin-chunks.cjs`: 25,552 B for the dates, 8,435 B for the layouts and 28,296 B for the search. Each is downloaded once, the first time a screen draws it.
+- **Not cut:** Ariakit's copy is DataViews' own (WordPress's `wp-components` bundles another and exposes neither), base-ui's menus, selects and tooltips are drawn by every screen's DataViews, and the date field's formatting needs date-fns. The screens' own `@wordpress/ui` is 441 kB minified, most of it the style runtime and the styles each module carries, which Brotli takes as repeats: removing it all would save 23.8 kB, and it is drawn.
+
+**Before and after,** with Brotli at quality 11: Settings 169,023 to 128,984 B; Import 170,473 to 131,770 B; the Catalogue check 170,271 to 131,419 B; Spec tables 169,580 to 129,492 B; the Build tab 170,344 to 130,203 B; Part specs' kit 169,340 to 129,381 B.
+
+**Tests.** `tests/js/admin-chunks.test.ts`: each part is a module of the pinned DataViews that DataViews imports, and stood in for there, so an update that moves one fails rather than putting it back in every screen; the stand-in loads the part's chunk once drawn and draws nothing until then; the table, the date field's type, the stand-in's own import and anything outside DataViews are left alone. **Red run:** before `tools/admin-chunks.cjs`, the file failed with "Cannot find module '../../tools/admin-chunks.cjs'" (`admin-chunks.test.ts:11`). The admin browser specs draw the dates' chunk in Spec tables' Add a size and Edit the size modals, which hold the Read on column, and open the Catalogue check's filters.
+
+**Status:** Accepted.
+
+### D-681 · The admin screens share one script, build/admin/kit.js, and the screens' line holds what a page loads: it and the screen's own · 2026-11-29
+
+**Context.** After D-680 each of the six screens' scripts was still 128,984 to 131,770 B with Brotli, and about 97 % of each was the same code: the admin kit with DataForm and DataViews, `@wordpress/ui` and base-ui under them, bundled in every screen because WordPress registers no public DataViews script (D-553). A shop owner going from Settings to the Catalogue check fetched it again, and a screen's own growth had only the line's few kB left.
+
+**Decision.**
+
+- **One script the screens share,** `build/admin/kit.js`, in the same chunk as the kit's stylesheet, `admin/kit`. `tools/admin-chunks.cjs` names the six screens' entries and gives webpack the cache group: each module all six hold (`minChunks` of six), and nothing of any other entry, so the builder's, the carts' and Part specs' own script keep their 15 kB and are untouched. A module only some screens hold, such as the table of records the Catalogue check and Import draw, stays in each of theirs: measured, putting every module two screens share in the kit made four of the six pages about 2.7 to 2.9 kB larger than all six, since Settings, for one, would load the tables it never draws, and Import's and the check's no smaller. Externals stay in each screen's script, so `kit.asset.php` names no dependency, and each screen's asset file names what its page needs.
+- **One module however its screens use it:** `optimization.splitChunks.usedExports` is off in the classic scripts' build. Each screen is a runtime of its own, and with it on webpack split a module by the exports each runtime uses, so the kit's mount, draw and summary, whose exports the screens use differently, stayed in all six scripts, about 1 kB each with Brotli. It decides only how modules are grouped; unused exports are still left out (`optimization.usedExports`), and no other entry of that build shares a module.
+- **Registered once,** as `cbuild-admin-kit`, a script handle beside the stylesheet's, with its own version from `kit.asset.php`, which also versions `kit.css`: `Assets::enqueue()` registers it and gives it as the first of the screen's dependencies, so WordPress prints it once, before the screen's, and a browser keeps it across the six screens. Each screen's script holds webpack's runtime, which runs the shared code, as before; core's words for DataViews are still given before the screen's script (D-582), which is what runs the code that asks for them. A build without `kit.asset.php` loads no screen's script, as a build without the screen's own does, and the server's form is the page.
+- **Part specs fetches it with its own, once its panel is opened (D-621).** `Assets::addresses()`, in place of `address()` (both 1.5.0, released in neither), gives the shared script's address and then the screen's, each with its version; the panel carries them separated by spaces in `data-cbuild-kit`, and `kit()` in `part-specs.ts` adds both, `async = false` so they run in that order, and says the kit loaded once both have, and not where either fails. `Assets::later()` gives the loader the shared script's dependencies with the screen's. A product screen whose panel is never opened still loads none of it.
+- **The line holds what a page loads (D-553's meaning).** `tools/budget.mjs` adds the shared script's Brotli size to each screen's, as the server sends each file, and holds the sum to 174,080 B; each script, and each part D-680 loads later, is held to the line on its own as well. It prints each page with every part it can load later added, measured and not held: each loads only once a screen draws it, and the layouts never do, so holding the sum would count code no page downloads.
+- **The zip:** `build/` ships whole and `.distignore` leaves none of it out; `tools/build-zip.sh` checks every `build/` path `src/` names in full, so `Assets::KIT` brings `kit.js` and `kit.asset.php` into its check.
+
+**Before and after,** with Brotli at quality 11 (the screen's own script; the page as it loads, with the shared script's 127,744 B; before, the screen's one script):
+
+| Screen | Before | Own script | Page |
+| --- | --- | --- | --- |
+| Settings | 169,023 | 1,849 | 129,593 |
+| Import | 170,473 | 5,274 | 133,018 |
+| Catalogue check | 170,271 | 5,039 | 132,783 |
+| Spec tables | 169,580 | 2,986 | 130,730 |
+| Build tab | 170,344 | 3,455 | 131,199 |
+| Part specs' kit | 169,340 | 2,544 | 130,288 |
+
+Each page has 41,062 to 44,487 B of the line left, where it had 3,607 to 5,057 B. A second screen fetches its own script alone, 1,849 to 5,274 B, while the browser keeps the shared one. With every part it can load later, a page would be 191,848 to 195,273 B; that is not a page anyone loads, but it is over the line, and whether it should be held is Zach's to say.
+
+**Tests.** `tests/js/admin-chunks.test.ts`: the shared script is the code every screen holds, from the six entries and no other (Part specs' own script, the carts', the builder's, a later part), and one chunk with the kit's styles; `webpack.config.js` splits the classic scripts with it, one module however its screens use it, and stands the later parts in. `tests/js/part-specs.test.ts`: the panel's scripts are each loaded, in order, and the kit has loaded once all have; not where either fails. `AdminFormMountTest`: a screen's script takes the shared one first, registered with the build's dependencies and version, which the stylesheet takes too; every screen's script takes the same one, printed once; a build without it loads nothing; Part specs' loader gets the shared script's needs and not the script, and its addresses are the shared script's and then its own. `PartSpecsPanelTest`: the panel carries both addresses. The no-script Part specs browser test asks for neither script nor a later part. **Red runs:** before `kitScripts()`, "TypeError: kitScripts is not a function" (`admin-chunks.test.ts:137`); with `usedExports` on, "expected true to be false" (`admin-chunks.test.ts:197`); before `kit()` read a list, "expected [ Array(1) ] to deeply equal [ …(2) ]" (`part-specs.test.ts:923`), and with `every` made `some`, the failing script's case failed at `part-specs.test.ts:952`. The integration tests need a WordPress site, and both lanes were busy: their runs are left to `composer test:integration` in a lane.
+
+**Status:** Accepted.
+
+### D-690 · Board view: the 2D picture, the 3D view or both, stored as board_view beside view_3d, which a save still writes · 2026-11-29
+
+**Context.** Zach, 27 November: "admins and store owners should have an option in the backend to enable 2d, 3d, or both". The plan (`docs/reviews/M15.md`, "Board view: 2D, 3D or both") puts a radio group of three on the kit's Build tab in place of 1.4.0's **3D view** checkbox, `view_3d` (D-474), and asks that no live page change on update and that a rollback to 1.4.0 still read the kit.
+
+**Decision.**
+
+- **The domain:** `Domain\Kit\BoardView`, an enum of `2d` (Flat), `3d` (Solid) and `both`, and `KitSettings::$board`. `KitSettings::$view3d` stays, now `$board->offers3d()`, so every caller that asks whether the 3D view is offered (the scene, the Catalogue check, the state route) is unchanged.
+- **Reading (`BoardView::read()`):** the kit's `board_view` where it names one of the three and its `view_3d`, if it has one, agrees; otherwise the view `view_3d` stands for, `both` where true and `2d` where false or left out. So a kit of 1.4.0 reads as it was, both with the 3D view on and the 2D picture with it off, and none opens in 3D on update. **Where the two disagree, `view_3d` wins:** a save of 1.5.0 writes both, so they disagree only once 1.4.0, which writes `view_3d` alone, has turned the 3D view off or on after a rollback, and that is what the owner said last. 1.4.0's save builds the document from the keys it knows and so drops `board_view`; a copy of the document that kept it is read the same way. A `board_view` this release does not know, as a later release might add, or one that is not a string, reads from `view_3d` too, so `schema/kit-settings.json` gives it no enum, as `view_3d_opens` has none (D-660).
+- **Saving (`KitEditor`):** one of the three sent is stored with `view_3d` beside it, false only for `2d`, whatever a form sent for `view_3d`. Anything else, or a form without it, keeps the kit's, unless `view_3d`, as a form of 1.4.0's or another plugin's still sends it, now disagrees: then `board_view` is left out and read from `view_3d`. `view_3d` is never removed: the plan says so, and 1.4.0 reads nothing else.
+- **The Build tab:** with the script, a radio group, **Board view**, where **3D view** was in Layout, its choices **2D picture**, **3D view: the board opens in 3D** and **Both: the 2D picture with View in 3D**, and **Trick buttons** and **The 3D view opens on** right after it, each shown while the value is `3d` or `both` (`visibleWhen`, F53, D-609). Without it, a select in Shown in the builder, as Who chooses assembly is a select there and radios in the admin kit (D-651); the trick buttons and where the view opens are drawn hidden until the kit is saved with 3D. The Layout card's summary says **The 2D picture**, **Opens in 3D** or **The 2D picture and View in 3D**. A new kit, which had the 3D view ticked (D-476), has **Both**, the plan's default.
+- **The state route:** `view.three.first`, true where the view is the 3D view (public, as `view.three` is, D-487); `shown` and `tricks` are as before.
+
+**Tests.** `KitSettingsThreeTest`: each of 16 documents, with and without `view_3d`, agreeing, disagreeing, unknown and not a string, and `BoardView::read()` for every view and switch. `KitEditorTest`: each view stored with `view_3d` beside it whatever `view_3d` was sent; kept when not sent or not known; left out where `view_3d` sent by an older form disagrees. `BuildTabTest`: the select, its selection for a kit of 1.3.0, of 1.4.0 and a new kit, each view saved with `view_3d`, the trick buttons shown with no script once the view has 3D, a form without the field keeping the kit's, and the rollback read four ways. `BuildTabFormTest`: the radio group, its choices in order, the fields after it, and `visibleWhen`. `BuilderViewTest` and `ThreeViewTest`: `first` for each view. `tools/upgrade.sh` reads, after the update, as many kits with both as had the 3D view on, and none opening in 3D. **Red runs:** "a kit with no settings / Failed asserting that null is identical to an object of class BoardView" (`KitSettingsThreeTest.php:82`); "2d / Failed asserting that null is identical to '2d'" (`KitEditorTest.php:599`); on 1.4.0's Build tab, "No field board_view." (`BuildTabFormTest.php:292`) and "a new kit: both" (`BuildTabTest.php`); "Undefined array key \"first\"" (`ThreeViewTest.php:178`).
+
+**Status:** Accepted.
+
+### D-691 · Where the board opens in 3D, the picture is laid out for the 3D view from the first paint, and the view opens itself once the page is idle · 2026-11-29
+
+**Context.** The plan: in 3D view mode the server still draws the 2D picture, for a page without JavaScript or WebGL, for search engines and as the page's largest paint, and the store opens the 3D view in the picture's own box once the page is idle, with no layout shift and no View in 2D button; no WebGL, or a failure, leaves the 2D picture with the existing notice. In both mode the view opens on a press, and on a phone the stage then stops sticking and grows to the view's 4 by 3 frame and its camera's rows (D-523): a shift that follows a press does not count, but one the page makes on its own does (Layout Instability, "hadRecentInput"; web.dev/articles/cls).
+
+**Decision.**
+
+- **The picture is laid out for the 3D view from the server's first paint, wherever the script runs.** The picture gets `cbuild-picture--first`. Under `@media (scripting: enabled)` (Media Queries 5; Chrome 120, Safari 17, Firefox 113) the stage's pieces join the picture's grid (`display: contents`): the frame in the board's row, with the board, the outline before a deck and a deck's photo placed in the same cell, and the note, the hint and the camera's, trick and turn-and-zoom rows under it, laid out and unseen (`visibility: hidden`) until the view opens. Opening then changes what is painted, not where anything is: measured in Chromium at 1280 by 800, 390 by 844 and 844 by 390, every box of the stage, the picture's rows, the panel and the bar is the same before and after, and no layout shift is reported from the open. The parts' labelled photos and the board's turn are out of the picture as in the open view; on a tablet or phone the stage takes the view's room from the first paint, as the open view does, rather than its sticky strip.
+- **Without the script** (`@media (scripting: none)`) the stage is not drawn, and the page is the 2D picture as a kit with the 2D picture has it.
+- **Opening:** the view's `scene` watch, run as the store hydrates and on each view, asks for `requestIdleCallback` with a two-second timeout (a browser without it, a millisecond's timer), and the view opens then if it has a scene and is neither open, on its way nor fallen back. A step back before a deck closes it as before, and a deck picked again opens it. It scrolls nothing, unlike a press (D-523), since it opens in the picture's place.
+- **No View in 3D and no way back to the 2D picture,** as the plan says: `three-open.php` draws nothing. The board's turn shows only once the view has fallen back (`state.turns`).
+- **Falling back:** no WebGL, a script that does not load, a lost context or an error flattens the view as before, and the picture gets `cbuild-picture--flat`, which ends every rule above: the 2D picture's own layout, the message under it, and its turn. That move is a layout shift, the only one, on a page that can't draw the view; holding the 3D layout around a flat board would leave the camera's empty rows on every such page, so the shift is taken. Focus that was in the view goes to the picture, there being no View in 3D. The view does not try again by itself.
+- **Sizes:** the builder's script 10,227 B with Brotli (15 kB), its styles 8,162 B (10 kB), the 3D chunk unchanged.
+
+**Tests.** `tests/js/three-first.test.ts`: the view opens on the idle callback with its timeout, not before; a millisecond's timer without one; nothing opens without a scene or while open, loading or fallen back, nor for both or no view; it opens again after a step back; it scrolls nothing; the turn shows only once fallen back; a failure keeps the board, says the message once and opens nothing more; focus goes to the picture, or to View in 3D where there is one. `tests/e2e/board-view.spec.ts`: with the idle callback held, the page before it runs and after, every box the same and no layout shift after the release; the canvas shown, the board hidden, the camera's and trick buttons shown, no View in 3D and no board turn, nothing scrolled, axe clean; without WebGL the board, the message and the turn, the stage the 2D kit's height, and Next goes on; both opens nothing by itself; the 2D picture draws no 3D view; without JavaScript, each view is the 2D picture with no camera and the stage the 2D kit's height. **Red runs:** "AssertionError: expected \"vi.fn()\" to be called 1 times, but got 0 times" (`three-first.test.ts`, the idle callback); on 1.4.0's server, "expect(locator).toHaveCount(expected) failed, Expected: 0, Received: 1" (View in 3D, `board-view.spec.ts:129`); while the layout was written, the frame 567 px wide before the view opened and 708 after, the board having taken a column of its own beside it, which the box comparison caught and its placement in the frame's cell fixed.
+
+**Status:** Accepted.
+
+### D-700 · The browser site lets the state route take 6000 requests a minute, as one worker asked it more than the default 120 · 2026-11-29
+
+**Context.** Issue #172, part 2, and the sighting added to it on 28 Nov: "A tap while a step crosses over (#178) › takes Back" kept Step 2 once in a full /verify under load. Run on lane 3 with two build loops beside it (load about 16), the describe failed 11 of 80 at four workers and 2 of 80 at one, /verify's own count. Every failing trace held a 429 from the state route: the tap's Back was taken and asked for Step 1, and the server refused it, so the heading stayed on Step 2 (or, earlier in a test, the deck step never came). The site's log showed why: one worker running these short tests one after another asked the route 120 times in a minute and was refused from the 121st. The route's limit (`Service\RateLimit`, the `rate_limit` setting in `docs/SETTINGS.md`) counts by address, and every browser test asks from the one address of wp-env's network, at the shipped 120 a minute. So a test that fails this way is refused for the pace of the tests before it in the same minute, not for anything it does, and which test it lands on is chance. Load is not what triggers it; a fast run of short tests is.
+
+**Decision.** The browser site allows the route the setting's most, 6000 a minute, wherever the shop has set no rate of its own: `tests/e2e/mu-plugins/cbuild-e2e-rate.php` adds it to `cbuild_settings` as read on the state route's requests alone. Nothing else changes:
+
+- The tests of the limit answer their own 429 by a route (`builder.spec.ts`, "asks the width question again … when a width press hits the rate limit" and D-364's axe case; `shelf.spec.ts`), as before. The limit's counting is held by the unit tests' `RateLimitTest` and by `StateRouteTest` in the integration site, which the fixture never reaches.
+- The settings tests delete `cbuild_settings` around each test, set a rate of 60 and read it back: the fixture leaves any rate the shop set as it is, and the settings screen is not the state route, so it sees the option as stored.
+- No test is retried, no wait is longer and no assertion is changed.
+
+**Not done:** raising the limit in the fixture's shop (`fixtures/shop.php`). The settings tests delete the option around each test, so the raise would last until the first of them.
+
+**The three timing tests the issue names** (`shelf.spec.ts`, "A width pressed, its answer a second late (F30)"; `builder.spec.ts`, "Motion › Next pressed with its answer a second late …"; `3d.spec.ts`, "a part changed swaps that part's group alone") and the 28 Nov sighting of "The panel's own scroll while the builder hydrates (#94)" did not fail here: on chromium-desktop and chromium-phone, eight runs each beside two build loops, 72 of 72 passed with the fixture out (8 skipped where a test runs on one width), and with it in, six runs each with eight more processes spinning, at a load of 70 to 98, 42 of 42 passed (the F30, Motion and #94 tests). With the minute's 120 used up by another client, the F30 and Motion tests fail as a refused width or Next does: the step never changes. A partly used minute that refuses only one answer of a test's two or three would land on the layout those tests measure, but the logs of 26 to 28 Nov are gone, so whether the 429 was their cause too is not known. They stay on #172 if they recur with the fixture in.
+
+**Tests.** Red, before: `builder.spec.ts`, "A tap while a step crosses over (#178) › takes Back", chromium-phone, `--repeat-each=20 --workers=1` beside two build loops: `builder.spec.ts:13789`, "Expected pattern: /^Step 1 of 7:/ Received string: \"Step 2 of 7: Choose your trucks\"", with the 429 in its trace; 2 of 80 failed, and 11 of 80 at four workers. After: 80 of 80 at one worker (140 and 146 requests in its two busiest minutes, each past the old limit) and 80 of 80 at four. **Deliberate break:** 150 requests in a minute from the host's shell, the fixture in: 150 answered 200; the fixture out: 120 answered 200 and 30 answered 429.
+
+**Status:** Accepted.
+
+### D-710 · The spec tables screen keeps 1.4.0's constructor and takes the chart counts through withNames(), and a copy without them asks before a delete with no count · 2026-11-29
+
+**Context.** `npm run upgrade` from 1.4.0 stopped at its container check in an admin request: "`Admin\SpecTablesScreen` is not built: Service `Port\ChartNames` is not instantiable and has no binding." D-654 (5c454b7e) had added the port to the screen's constructor. In the request that replaces the files, 1.4.0's container builds its services from 1.5.0's files and binds no `ChartNames` (D-208).
+
+**Decision.** As `ComposedPictures::withLayers()` did for 1.1.0 (D-208, "Added before the 1.1.0 merge" under D-309), the screen keeps 1.4.0's constructor, `( SpecTables, SpecTableEditor )`, and the count comes through `withNames()`, which only 1.5.0's container calls (`Container::additions()`). A copy built without it counts nothing and claims no count: the list's `lose` is empty and Parts using it reads 0, and the page that asks before a delete leaves out the sentence with the count (`templates/admin/spec-table-delete.php` draws it only when there is one) and keeps the paragraph that says what deleting does, "A deleted chart cannot be brought back." among it. No new words: "No part names this chart." would be false there. Such a copy lives only in the update's request, which draws no Builder screen.
+
+**The other constructors M15 changed** (`git diff v1.4.0 -- src`, each class outside the domain compared with 1.4.0's): `Admin\CheckScreen` adds `PartsKeptOut` and `Clock`, both bound in 1.4.0's container (`Container.php` at v1.4.0, lines 36 and 66), so 1.4.0 builds it; `Port\LookFact` adds `$menuOrder` with a default, and is a value, not a service. The domain's changed constructors (`Shelf`, `Shelved`, the settings values) are values built by their own code. `tools/upgrade-releases.sh` sets no support floor, so 1.4.0 is the one release a shop updates from.
+
+**Tests.** Red: `SpecTablesFormTest::test_a_copy_built_with_the_constructor_of_1_4_0_asks_before_delete_without_a_count`, "ArgumentCountError: Too few arguments to function ...SpecTablesScreen::__construct(), 2 passed ... and exactly 3 expected", SpecTablesFormTest.php:236. Break: the `additions()` line taken out, and the same test failed on the container's screen, "Failed asserting that 0 is identical to 12", SpecTablesFormTest.php:253. After: `npm run upgrade` from 1.4.0 passed, its container fitting 1.5.0's files in the admin, cron and cli requests (235 services each), and the update read 1.4.0's two kits with 3D on as both, none opening in 3D.
+
+**Status:** Accepted.
+
+### D-720 · The board view's help is 140 characters in French, and the integration suite draws the Build tab in French · 2026-11-29
+
+**Context.** The fr-ca project's run on lane 3 at a9555f3 failed `build-tab.spec.ts`, "the assembly time and its error are said in French": `#cbuild_build` was never visible. The test asks for the plugin's French (`x-cbuild-e2e-translated`), and the product editor stopped inside the product data box with WordPress's critical error. The site's log: "Uncaught InvalidArgumentException: The field \"board_view\" has help over 140 characters", `Admin/Form/Field.php:451`, from `BuildTab::form()` (`BuildTab.php:1186`). The board view's help (D-690) is 134 characters in English and was 156 in `languages/creative-skateboard-builder-fr_CA.po`, and `Field::help()` refuses help over `Field::HELP_LIMIT`. So a shop in French could not open a kit's product screen at all. The integration suite checks every help's length in English alone (`BuildTabFormTest`, `SettingsFormTest`, `SpecTablesFormTest`, `ImportScreenTest`), so nothing read the French.
+
+**Decision.** The French is shortened to 136 characters, with the same sense: "La vue 3D suit les tailles des pièces, à l’échelle et aux formes simplifiées. Si un navigateur ne peut pas l’afficher, l’image 2D reste." `BuildTabFormTest::test_the_tab_draws_in_french_with_every_help_140_characters_at_most` draws the tab with the plugin's French loaded, as `AdminFormMountTest` and `ListWordsTest` switch, and holds every field's and card's help to 140 characters. Every other French string over 140 characters whose English is within it was read against the calls of `Field::help()` and `Card::help()`: none of them is a help (they are notices, notes of the server's form and refusals), so this was the one.
+
+**Not done, for Zach:** `Field::help()` and `Card::help()` still throw on help over the limit. That holds the plugin's own strings, which the tests above read in English and French, but a translation from elsewhere (translate.wordpress.org, a shop's own `.po`) can be longer, and would stop the product editor the same way. Cutting the help to the limit, or logging it and drawing it whole, would keep the screen open; it changes a 1.5.0 class's contract, so it is left to the owner.
+
+**Tests.** Red: `BuildTabFormTest::test_the_tab_draws_in_french_with_every_help_140_characters_at_most`, "InvalidArgumentException: The field &quot;board_view&quot; has help over 140 characters.", `Field.php:451` from `BuildTabFormTest.php:190`. After: `BuildTabFormTest` 16 tests, 399 assertions; `build-tab.spec.ts:846` on fr-ca passed alone. `composer i18n:check`: 1244 strings, the POT current.
+
+**Status:** Accepted.
+
+### D-721 · A browser test that changes the builder kit's settings keeps and puts back the one key it sets · 2026-11-29
+
+**Context.** The no-js project's run on lane 3 at a9555f3, at two workers, failed both of "A hostile theme"'s cases with Help me choose (`builder.spec.ts:13626`): the guide was not on the page. The fr-ca run after it failed every `guide.spec.ts` test that draws the guide (eight), with "Help me choose turned off" failing at its first step, the guide on by default. Each passed alone on lane 2 (12 of 12 on fr-ca). The order in the no-js log gives the cause: `guide.spec.ts`'s "Help me choose turned off" (started 153rd) turns the kit's `guide` off for part of its test, and `builder.spec.ts`'s "A kit's own width guide" (162nd, in the other worker) kept the kit's whole `_cbuild_settings` under an option, replaced them, and put the kept copy back in its `afterAll`. It kept them while the guide was off, guide.spec's `afterAll` unset `guide`, and the width guide's `afterAll` then wrote `guide: false` back. It stayed off until fr-ca's own run of "Help me choose turned off" unset it, which is why rtl passed. "Smart swaps (#135)" kept and put back the whole settings the same way.
+
+**Decision.** Both set one key on the settings as they stand and put back that key alone: `settingKept( option, key, value )` notes, the first time in a run, whether the key was there and what it held, and `settingPutBack( option, key )` restores or unsets it and leaves every other key as it finds it (`builder.spec.ts`, beside `runPhp()`). The width guide's test sets `width_guide`, the swaps' tests `swaps`. Replacing the whole settings also undid another worker's change for the length of the test; setting the key alone does not. The other writes of the kit's settings in the suite (`guide.spec.ts`'s `helpMeChoose()`, `builder.spec.ts`'s switches, builder page and slot questions) already set and unset their own keys.
+
+The no-js run's two failures and fr-ca's eight were this leak, not M15's code: nothing in M15 reads or writes `guide` differently, and the guide draws on every project when the kit's settings hold no `guide: false`.
+
+**Tests.** Red, the two tests' PHP run in the order the no-js log shows, by `wp eval-file` on lane 2: the old keep and put back left `guide` false ("old: guide false, width_guide unset"); the new left it unset, on ("new: guide unset (on), width_guide unset"), and the kit's settings were `{"schema_version":1}` before and after. After: on chromium-desktop the width guide's test and the swaps' passed (4), on no-js "A hostile theme", the width guide's and the swaps' (19 passed, 3 skipped), `guide.spec.ts` on fr-ca 12 of 12 and on no-js 8 (4 skipped), and the kit's settings were `{"schema_version":1}` after each.
+
+**Status:** Accepted.
+
+### D-722 · The admin kit's browser tests name DataViews' and DataForm's own words as the page says them · 2026-11-29
+
+**Context.** The fr-ca run at a9555f3 failed `check.spec.ts:104`, `part-specs.spec.ts:162` and `spec-tables.spec.ts:175`, and each failed alone on lane 2 the same way: a click or fill waited for "Filter" or "Size (Required)" until the test's minute ran out. The fr-ca project keeps the plugin's strings in English (D-234), but the admin kit's DataViews and DataForm ask for theirs in WordPress's domain, and D-582 gives them core's French: the filter's button is "Filtrer" and a required field "Size (Obligatoire)" there. These tests are new in M15, with the admin kit, and had not run on fr-ca before. `admin-kit.spec.ts` already holds that the table's words are core's French on that project.
+
+`part-specs.spec.ts:162` then left its part ticked Not offered: it ticks the box, saves, and unticks it at its end, so a run stopped at the Filter left the Smoke test deck kept out. The rtl and firefox-desktop runs after it (and firefox-phone's) failed at the test's first check, "expect(locator).not.toBeChecked() failed … Received: checked" (`part-specs.spec.ts:174`), for the state fr-ca left, not for anything in their own run.
+
+**Decision.** `core( page, text, how )` in `tests/e2e/support/test.ts` reads core's words from the page's own `wp.i18n`, where DataViews reads them, with `_x()`'s context, `_n()`'s plural and count, a format's arguments filled in, and DataViews' `<Name>` and `<Value>` tags taken out, as the accessible name has none. The three tests name "Filter" (`_x`, "verb"), DataViews' "includes" filter, "Remove", "%s item selected", "Actions" and DataForm's "Required" through it, and the plugin's own words as before. `part-specs.spec.ts:162` reads them once the check's page has drawn its table: the page before the run holds none of core's words for it. The same test now unticks its part in a `finally`, by `delete_post_meta()`, which the index hears (`IndexHooks`, `deleted_post_meta`), so a run stopped anywhere leaves the part offered.
+
+No assertion is loosened: each test names what a person on that site sees, in English on the other projects and in core's French on fr-ca.
+
+**Tests.** Red, on fr-ca alone: `check.spec.ts:104`, "locator.click: Test timeout of 60000ms exceeded … waiting for getByRole('region', { name: 'What it found' }).getByRole('button', { name: 'Filter' })", `check.spec.ts:139`; `spec-tables.spec.ts:175`, "waiting for getByRole('dialog', { name: 'Add a size' }).getByLabel('Size (Required)')", `spec-tables.spec.ts:231`; `part-specs.spec.ts:162`, the same wait for Filter, `part-specs.spec.ts:206`. After, alone: check.spec 2 of 2 on fr-ca; spec-tables 1 passed, 1 skipped on fr-ca and on chromium-desktop; the Not offered test passed on fr-ca, chromium-desktop, rtl and firefox-desktop, with check.spec on the last two (3 passed each). **Deliberate break:** a first version read core's words before the check's page had loaded; on chromium-desktop it threw after the box was ticked ("Cannot destructure property 'i18n' of 'window.wp'"), and the next run, on fr-ca, found the box unticked by the `finally` and passed its first check.
+
+**Status:** Accepted.
+
+### D-723 · Where the board opens in 3D, the stacked stage's room is chosen by two :has() tests, so WebKit gives it back when the view fails · 2026-11-29
+
+**Context.** The webkit-phone run on lane 3 at a9555f3 failed `board-view.spec.ts:186`, "the 3D view without WebGL: the 2D picture stays …": `.cbuild__stage .cbuild-board` was hidden, and it failed again alone. Probed in WebKit at the phone's width with WebGL refused, the picture had its flat class, but the stage was still `position: relative` with `block-size: auto`, 143 px high, as D-691's rule gives the 3D view's room; the board's row was 0 px, and the board, sized from its row (`calc(100% / ratio)`), was 0 px high. Chromium gave the stage back its sticky 285 px. After a forced style recalculation WebKit did too (224 px, as a kit with the 2D picture has it). The rule was `.cbuild__stage:has(.cbuild-picture--first:not(.cbuild-picture--flat) .cbuild-3d:not([hidden]))`. A page of four divs showed the cause: WebKit does not look again at a `:has()` when the class that changes is on a compound before its last, so adding `--flat` left the stage matched; with the changing compound last in its test, it does.
+
+**Decision.** The stage's test is two `:has()`, each ending on what changes: `.cbuild__stage:has(.cbuild-picture--first:not(.cbuild-picture--flat)):has(.cbuild-3d:not([hidden]))`. The stage holds one picture, so it matches what the one test matched; on the four-div page it follows the flat class and the hidden attribute both ways in WebKit. This was M15's code (D-691), and a Safari shopper whose browser could not draw the 3D view saw a board laid out at no size.
+
+**Not done:** `:root:has(.cbuild .cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden]))` (the bar's scroll padding, 1.3.0) has the same shape, with a changing compound before the last. No test has failed on it; it is noted for M16.
+
+**Tests.** Red: `board-view.spec.ts:186` on webkit-phone, alone on lane 3 at a9555f3, "expect(locator).toBeVisible() failed … locator('.cbuild__stage .cbuild-board').first() … Received: hidden", `board-view.spec.ts:216`. After, on lane 2: board-view.spec on webkit-phone 4 passed, 3 skipped (no WebGL 2 there, and the no-JavaScript cases).
+
+**Status:** Accepted.
+
+### D-724 · Two board tests measure the open 3D view as a shopper sees it on a phone · 2026-11-29
+
+**Context.** The firefox-phone run at a9555f3 failed two 3D tests, and each failed alone on lane 2.
+
+- `board-view.spec.ts:129`, new in M15 and never run on Firefox before: axe's target-size on Turn left, "partially obscured" by the bar fixed to the foot of the screen (`.cbuild-bar__total`). The test checks that nothing scrolls as the view opens, so the page is at its top, and on a phone the open view is taller than the screen: its last row lay under the bar. 3d.spec's open-view checks scroll that row into view first, where the page's scroll padding keeps it clear of the bar (D-288, D-380); this one did not. On Chromium's phone the row fell just clear of the bar.
+- `3d.spec.ts:748`, "the close-up: the nose clear of the top", `above` 0. F43 (42572e06, D-583) turned every place to keep the nose on the left, so the close-up looks from the other side and its picture is turned half round: the nose is at the foot on the left, and the tail, cut on purpose, runs out at the top right. F43 moved the side check from `after` to `before` and left the top one, which since then reads the tail's pixels. Measured: on chromium-phone the topmost drawn pixel was 2 device pixels (at a ratio of 2.625) from the top, on firefox-phone 0, while the nose was 168 and 65 pixels clear of the foot.
+
+**Decision.** board-view's test scrolls the view's last row into view before axe, as 3d.spec does, after its check that nothing scrolled. The close-up's check reads the nose's edge, the foot: `close.below > 0`, with `close.before > 0` for its side as before. Neither loosens a check: axe runs on the same region with the same rules, and the close-up still has to hold the whole nose, now measured where the nose is.
+
+**Tests.** Red, firefox-phone alone on lane 2: `board-view.spec.ts:129`, "the board opened in 3D: [ target-size … button[value=\"left\"] ]", `support/axe.ts:81` from `board-view.spec.ts:183`; `3d.spec.ts:748`, "the close-up: the nose clear of the top … Received: 0", `3d.spec.ts:838`. After: board-view.spec and `3d.spec.ts:748` on firefox-phone, chromium-phone and chromium-desktop, 5 passed and 3 skipped each.
+
+**Status:** Accepted.
+
+### D-730 · StrykerJS's floor is 98 %, once every killable mutant was killed · 2026-11-29
+
+D-670 killed every StrykerJS mutant a test can kill (#176): the whole `npm run mutate:js` scored 100.00 % on 01b7959, and again on a9555f3 with board view (5,947 killed, 10 timed out, 0 survived, none uncovered), with 39 mutants marked equivalent, each with its reason. Zach, 29 Nov 2026, on raising the floor: "sure, we can if thats best pracitce".
+
+- **The change.** `thresholds.break` and `low` go from 95 to 98, and `high` from 98 to 100, in `stryker.config.mjs`. CLAUDE.md, AUDIT.md, STANDARDS.md, README.md's Quality table, `tools/mutate-js.sh` and CI's step name say 98 %, and name the admin's scripts beside the builder's, which the run has mutated since D-086.
+- **Why a ratchet, and why 98.** A floor set just under the score a project has reached holds the gain: the score can stay or rise, and a slip shows in CI the day it happens. Two points under 100 is about 120 mutants of nearly 6,000, room for a later equivalent mutant before it is marked, so a release is not held up by one. A floor of 100 would turn every new equivalent mutant into a red run before its comment is written.
+- **Not changed.** Infection's 95 % outside the domain and 100 % inside it, and the rule that an agent kills every killable mutant, not only enough to pass the floor.
+
+**Why:** the score reached 100 %, and Zach approved the raise.
+
+**Status:** Accepted.
+
+### D-740 · A help over 140 characters is drawn whole, and CI holds the plugin's own words and shipped translations to the limit · 2026-11-29
+
+**Context.** D-720 left one thing for the owner: `Field::help()` and `Card::help()` threw an `InvalidArgumentException` on help over `Field::HELP_LIMIT` (140), and they checked the text after translation. The French board view's help (156 characters) stopped a kit's product editor with a critical error at the Build tab (`BuildTab.php:1186`). The plugin's own French was shortened, but a translation it does not control, from translate.wordpress.org, a shop's own `.po` or a `gettext` filter, could stop a shop's product editor, Settings tab, import or spec tables the same way. The limit is M15's principle 4, "help of 140 characters at most" (`docs/reviews/M15.md`): a rule for the words the plugin writes, so help stays a short line under a control. It was never meant to stop a screen, and a translator's length must never break one.
+
+**Decision.** The rule is held where the plugin controls the words, in CI, and not at run time:
+
+- **At run time** `Field::help()` and `Card::help()` take the text as given and never throw. A longer help is drawn whole: DataForm's description and the card's sentence are text that wraps. `PartSpecsPanel::helped()` still leaves off a note made from a shop's own attribute or chart name where it is over the limit, as before.
+- **Each help's words are marked** with a translators' comment that gives the limit, `/* translators: A field's help, 140 characters at most. */` or `/* translators: A card's help, under its heading, 140 characters at most. */`, at the `__()` call itself, wherever it is written: inside `->help( … )`, in the Settings tab's `$term()` calls, in the Build tab's array of switches and in `boardHelp()`. 48 calls are marked. make-pot carries the comment into the POT and `update-po` into `languages/*.po`, so a translator on translate.wordpress.org sees the limit on each string.
+- **`tests/Unit/Admin/Form/HelpLengthTest`** (the unit suite, no WordPress, so `composer test:unit`, /verify and CI run it) tokenizes `src/`. It fails where any translation call inside a `->help(` lacks the mark, where a marked msgid is over the limit in English, and where a shipped translation's msgstr for a marked msgid (with its context) is over it in `languages/*.po`. Lengths are counted in characters. Each failure names the file and line.
+
+**Why not keep the throw for the English source.** Checking the msgid at run time would need `help()` to take the untranslated words and translate them itself, so make-pot would no longer find the string. Checking only in an English locale would still stop a shop on `en_GB` or `en_CA`, whose translations come from translate.wordpress.org. The unit test reaches a developer's mistake at the same time /verify does, before any commit, and it reads the shipped French too, which the throw only reached on a screen that was drawn.
+
+**Not covered.** A help passed in a variable whose words are not marked goes unchecked by the unit test: the test can't follow a variable. The integration suite still holds every drawn help to the limit in English (`BuildTabFormTest`, `SettingsFormTest`, `SpecTablesFormTest`, `ImportScreenTest`) and the Build tab's in French (D-720). `docs/ADMIN-KIT.md` says to mark the words where they are written.
+
+**Tests.** Red, before the fix: `BuildTabFormTest::test_a_translation_over_the_help_limit_is_drawn_whole_and_the_tab_still_opens`, "InvalidArgumentException: The field &quot;board_view&quot; has help over 140 characters.", `Field.php:451` from `BuildTab.php:1186`; `SettingsFormTest::test_a_translation_over_the_help_limit_is_drawn_whole_and_the_tab_still_opens`, the same for "mapping", from `SettingsPage.php:251`. Each uses a `gettext` filter that turns a field's help, and on the Build tab a card's help, into 300 characters. After the fix, both draw the screen with the help whole. `FormTest`'s two refusals of help over 140 became `test_a_help_over_the_limit_is_kept_whole_on_a_field_and_a_card`. **Deliberate breaks** of `HelpLengthTest`: the French board view's msgstr lengthened to 158 characters failed `test_every_help_is_within_the_limit_in_each_shipped_translation`, naming `BuildTab.php:1874` and the length. The mark taken off one Settings column's help failed `test_every_help_the_code_writes_carries_the_limit_for_translators` (`SettingsPage.php:246`). One English help lengthened past 140 failed `test_every_help_is_within_the_limit_in_english` (`SettingsPage.php:273`). Each was put back. `composer i18n:check`: 1244 strings, the POT current.
+
+**Status:** Accepted.
+
+### D-750 · Infection's floor outside the domain is 98 %, as StrykerJS's is · 2026-11-29
+
+**Context.** D-730 raised StrykerJS's floor to 98 % once its score reached 100 %, and left Infection's 95 % outside the domain as it was. Zach, 29 Nov 2026, on raising the StrykerJS floor: "sure, we can if thats best pracitce"; then "is the php floor also needing raising or not". The full `composer infection` on a42208e scored 99.53 % covered MSI outside the domain (7,658 mutants: 36 escaped, 21 timed out, 2 errored). On a02641a, after D-740 took the help's length check out of `Field` and `Card`, it scored 99.62 % (7,646 mutants: 29 escaped, 21 timed out, 2 errored). The domain's run was at 100 % on both.
+
+**Decision.** Every killable mutant outside the domain is killed, and then `minMsi` and `minCoveredMsi` in `infection.json5` go from 95 to 98. CLAUDE.md, AUDIT.md, STANDARDS.md, README.md's Quality table, `tools/infection.sh` and the comment over CI's Infection step say 98 %. CI's pull request run (`--git-diff-lines`) passes no `--min-msi` of its own, so it holds a pull request's changed lines to the same 98 %.
+
+- **Killed by a test.** `Field`'s ten (a slug id, its copies, its rules' defaults and its choices and condition as strings), `Card`'s three copies, `Form`'s five (only a card holding a refused field opens, and what each refusal says), `Labels::short()` as a public method, and the 3D canvas that takes each drawn part's classes (`BuilderView:2098`).
+- **Made unable to exist** (as D-670 did), where no test could tell the mutant apart: `Form::of()` kept `true` for each id only for `isset()`, and now keeps the field; `BuilderView`'s `$summary['empty'] ?? true`, a default no summary reaches, is `?? null`; `tile()`'s `$drawn = false`, which both callers pass, is gone; `none()`'s Show more is asked with the count of the options it lists, not 0, which nothing said; `KitEditor` checks the settings after its loop over the other documents, since none read them from `$inForce`, and takes the one problem `held()` gives the settings instead of spreading it. Its board view's comparison is hoisted into `$solid`: Infection printed its two mutants as `A !== B === C`, which does not parse, so they errored; both now run and are killed.
+- **Marked equivalent**, in `infection.json5`'s `mutators`, with the reason on the line: the `CastInt` of `GuideAnswers::amount()`. The cast is of a string of at most 20 digits, added to 0 or 1: PHP adds a string of digits as the number it is, and one past `PHP_INT_MAX` as a float, which is over `MOST_BUDGET` either way, so the answer is the same.
+- **The timeouts** (21) were each read: every one is a loop whose end its mutant removes (an import, a reindex, a catalogue check or an export that never stops, a migration's lock, a slot's key that never changes). A test that hangs has told the mutant apart, so none hides a survivor.
+- **Left for Zach.** `Adapter/WpWheelFaces.php:51` ArrayItemRemoval: the constructor's default libraries, `gd` then `imagick`, as `imagick` alone. The unit suite only builds the adapter (`ContainerTest`); reading a photo needs WordPress's attachments and transients, so only `WheelFacesTest` in wp-env reaches it, and there, with both libraries installed, Imagick alone reads the same photos. Every other adapter on WordPress's posts and uploads is left out of this run in `infection.json5`'s `excludes`, with its reason; leaving this one out too is the consistent answer, but it changes what the run mutates, so it waits for the owner.
+
+**After.** 99.99 % covered MSI outside the domain: 7,632 mutants, 7,610 killed, 21 timed out, 1 escaped (the one above), none errored. The domain's run: 3,015 mutants, 100 %, 12 caught by static analysis alone, each on the list.
+
+**Why 98.** As D-730 says for StrykerJS: a floor just under the score reached holds the gain, and a slip shows in CI the day it happens. Two points under 100 is about 150 mutants of 7,600, room for a later equivalent mutant before it is marked. A floor of 100 would turn every new equivalent mutant, and a pull request's diff run with one survivor among a few dozen mutants, into a red run before its reason is written. The scores do not argue for another number: the run is at 99.99 %, and 99 would leave a diff of 50 mutants no room for one.
+
+**Not changed.** The domain's 100 %, and the rule that an agent kills every killable mutant, not only enough to pass the floor.
+
+**Status:** Accepted.
+
+### D-760 · A tap test waits for the step's heading to take focus before it measures the control it taps · 2026-11-30
+
+**Context.** Issue #172: with D-700's fixture in, "A tap while a step crosses over (#178) › takes Back" still kept Step 2 about once in each full /verify, on chromium-desktop or chromium-phone, and passed alone. Its traces held no refused request: no request at all followed the tap, so the store's `follow` never ran. The screencasts showed why. Before Next, the deck step is scrolled down the page; on the frame after the tap the page is at the step's heading, and Back is about 100 px (phone) to 375 px (desktop) lower than where the test tapped. The store draws the new step in the transition's update callback and moves focus to its heading in a `requestAnimationFrame` (`say()` in `view.ts`), which scrolls the page to it. That frame is the one that takes the transition's new picture, so a shopper sees Back where it is. The test waited for the heading's text and the `cbuild-crossing` mark, which both come with the update callback, a frame or more earlier; under load it measured Back in that gap, before the scroll. The press then ended the crossing, the held frame ran, the page scrolled, and the release came up over the trucks' card, not Back. So Back was neither lost nor late: the test tapped before the crossing it means to tap during had taken its picture, at a place the page was leaving.
+
+**Decision.** The describe's `beforeEach` waits for the heading to take focus (`toBeFocused()`) after the mark, before either test measures what it taps. Focus is the store's own sign that the step's first frame has run and the page is where the crossing shows it. The tap still checks that the crossing is on, and lands inside its 3 s.
+
+**Not a code change.** A shopper sees the old picture until that frame, and the new one, with Back in its place, from it; the gap is under a frame on a quiet device. A press inside it lands where the old picture showed a control, and the page then scrolls under it, as any press during a scroll the shopper did not see would. #178's handling (`pressEarly`, `releaseEarly`) takes the control the press comes up over, which is right once the picture is the page's.
+
+**Tests.** Red, a deliberate break that stretches the gap: an init script that runs a timer of no delay 400 ms late, so the update callback's promise and the frame after it wait. With the old sync, the describe on chromium-desktop and chromium-phone, `--repeat-each=3`: 9 of 12 failed, `builder.spec.ts:13807` "Expected pattern: /^Step 1 of 7:/ Received string: \"Step 2 of 7: Choose your trucks\"" (phone, 3 of 3) and "takes a card's pick" "Received: unchecked" (6 of 6). With the wait, the same break: 12 of 12 passed. Rates beside two build loops, six workers, the describe on chromium-desktop and chromium-phone: before, 1 of 400 failed at a load of about 17 ("takes Back", chromium-phone, as in /verify); after, 0 of 1,000 at a load of 21 to 33. With the wait, webkit, firefox, rtl and fr-ca pass the describe too (12 of 12). No retry, no longer timeout and no looser assertion.
+
+**Status:** Accepted.
+
+### D-770 · The kit's fields inside a WooCommerce options panel keep DataForm's layout, and a browser test holds every label inside its card · 2026-11-30
+
+**Context.** The M15 walkthrough (30 Nov, finding 1, a blocker) found most labels of a kit's Build tab off the card's left edge on a desktop, in every language: radio, switch, select and text labels sat in a column to the left of their controls, half of it outside the card, and a radio's or a switch's label over its control. WooCommerce's `assets/css/admin.css` (11.3.1) floats an options panel's labels and legends, `.woocommerce_options_panel label, .woocommerce_options_panel legend{float:left;width:150px;padding:0;margin:0 0 0 -150px}`, pads and clears its paragraphs, and floats its fields at half the width. The Build tab's panel is `div.panel.woocommerce_options_panel.cbuild-kit`, so the rules reached DataForm's fields in it. WooCommerce drops the float under 500 pixels, so phones were right. Part specs was right because D-621 gave its panel its own reset, scoped to `.cbuild-part-specs .cbuild-form__app`, when it moved onto the kit; the Build tab moved onto the kit in D-609 with none, and its own `.cbuild-kit legend` rule (a server group's legend) also reached DataForm's legends.
+
+**Decision.**
+
+- **The kit's stylesheet puts DataForm's layout back inside any options panel.** `assets/src/admin/form/style.css` sets labels and legends unfloated, at their own width and with no margin or padding; paragraphs (DataForm's help) unpadded at 12 px; fields unfloated and inputs and lists at the full width, scoped to `.woocommerce_options_panel .cbuild-form__app` and leaving out a part the server drew (`:not(.cbuild-form__drawn *)`), which keeps its screen's own styles. Each selector outranks WooCommerce's. A box first in its card keeps D-621's 4 pixels off the heading. So a screen that puts the kit in a panel needs nothing of its own, and the labels lie as on Settings.
+- **The Build tab's legend rule is its groups' alone,** `.cbuild-kit .cbuild-kit-group>legend`, so it no longer indents and bolds DataForm's.
+- **Part specs keeps its own reset.** A variation's Part specs sits in `#variable_product_options`, which is no options panel, so the shared rule does not reach it, and D-621's rules stay.
+
+**Why the suites missed it.** Every browser test finds a control by its label (`getByLabel`, `getByRole` with a name), and a label floated 150 pixels to the left is still the control's label: each found its field and passed. axe checks names, contrast and target sizes, not where a label is drawn against its control. The phone projects run under 500 pixels, where WooCommerce drops the rule. And no visual baseline covers the admin: `tests/e2e/__snapshots__/visual.spec.ts/visual/` holds only the shopper's builder, on three themes.
+
+**Tests.** A new `tests/e2e/admin-layout.spec.ts`, on chromium-desktop at 1440 by 900: on every kit screen with a form (Settings, a kit's Build tab, a part's Part specs, Spec tables and the import), each card opened, every label and legend drawn (not one hidden for a screen reader, or in a shut `details`) lies inside its card, or the kit's box where it is in none, and over none of its controls; at least one is checked on each screen. **Red run**, before the fix: "on a kit's Build tab, each label lies inside its card and over none of its controls", `expect(received).toEqual(expected)`, 78 received, the first "Truck fits the deck's width: outside its card" and "Truck fits the deck's width: over its control" (admin-layout.spec.ts). Settings, Part specs, Spec tables and the import passed before and after. A visual baseline of the admin is not added here: the visual project's baselines are made in the Linux container on purpose, and the geometric check holds the rule on every screen and in every language the run uses.
+
+**Status:** Accepted.
+
+### D-771 · The Picture card's summary names the layers in the order they are drawn · 2026-11-30
+
+**Context.** The M15 walkthrough, finding 2 (a should-fix): the Picture card's closed summary named the layers in the slots' order, "From the bottom: Deck, Trucks, Wheels and Grip tape", where the card's table and the builder draw Deck, Grip tape, Trucks, Wheels. `BuildTab` took the labels with `array_intersect_key( $drawn['labels'], array_flip( $drawn['order'] ) )`, which keeps the first array's order: the slots'.
+
+**Decision.** The summary maps the drawn order to the slots' labels, `array_map( fn( $slot ) => $drawn['labels'][ $slot ], $drawn['order'] )`, so it reads as the table does, bottom first, and follows a reorder once saved.
+
+**Tests.** `BuildTabFormTest::test_the_layers_are_a_list_only_moved_saved_in_the_order_it_posts` now holds the summary before and after the layers are moved. **Red run**, before the fix: "Failed asserting that two strings are identical. -'From the bottom: Deck, Grip, Trucks and Wheels' +'From the bottom: Deck, Trucks, Wheels and Grip'" (BuildTabFormTest.php:401).
+
+**Status:** Accepted.
+
+### D-772 · A product screen lists what it did not save once, each section's link leads to its first field, and WordPress's message says the update was partial · 2026-11-30
+
+**Context.** The M15 walkthrough, finding 7 (a should-fix), with a Build tab fee of "abc": the red "The kit's assembly settings were not saved…" sat above WordPress's green "Product updated."; the refusal was listed twice, as "Fee:" in WooCommerce's notice and as "Fee ($):" in the kit's own summary inside the tab; and the notice's first link pointed at `#cbuild-kit-assembly`, the server's section hidden behind the kit, so it did nothing and left focus on the page's body. Finding 11 (minor): Part specs' kit summary said its label twice, "Deck width: Deck width was not saved: …", which D-621 had left for the walkthrough.
+
+**Decision.**
+
+- **One list of what was not saved on a product's screen.** WooCommerce prints the product form's notices at the top of the page, where they are seen as it loads, while the Build tab and Part specs are shut. So that notice stays the list, a link for each refusal, and the kit's summary in the tab is printed `hidden` there: `Form::listedByHost()`, used by the Build tab and the product's Part specs. Its links stay in the page, since the tab's script follows a notice's link to the kit's link for the same field to reach DataForm's control (D-609). Settings, Spec tables and the import keep the summary, which is their only list.
+- **A section's sentence leads to its first refused field,** not to the section: `#cbuild-kit-assembly-fee`, `#cbuild-kit-slots-2-units`. With a script the tab opens and focus lands on DataForm's control or the server's field; with none the address goes to the field. A section with no field named still leads to the section.
+- **WordPress's message says the update was partial.** WooCommerce's order actions name a message of their own on `redirect_post_location` (`includes/admin/meta-boxes/class-wc-meta-box-order-actions.php:197`) and WooCommerce words the product's on `post_updated_messages` (`includes/admin/class-wc-admin-post-types.php:130`); WordPress applies the first at `wp-admin/includes/post.php:2242`. `Admin\PartlySaved` does the same: where the Build tab or Part specs refused anything, or the tab arrived cut short, the redirect names message 71, past WooCommerce's 1 to 11, which says "Product updated, apart from what the notice above says was not saved." A save with nothing refused keeps WordPress's.
+- **A summary's message that starts with its label is listed as it is.** `Mount` lists "Deck length was not saved: …" and not "Deck length: Deck length was not saved: …", wherever a summary is shown.
+
+**Not changed: Settings' two notices (finding 11's first half).** WooCommerce adds "Your settings have been saved." after every save of its settings (`includes/admin/class-wc-admin-settings.php:98`) and prints it unless an error was added, so the tab's "The settings were not saved. Each problem is shown beside its field." is what keeps the page from saying the opposite; the kit's summary below it is the list with links. Folding the two would mean redirecting after a refused save, with the refusal kept for the user as the Build tab keeps its own (D-108), and leaving WooCommerce's save before the other plugins' `woocommerce_update_options` run, or reaching into WooCommerce's private list of messages. Neither is cheap or safe in this pass; it is left for the owner.
+
+**Tests.** `BuildTabTest::test_a_refused_fee_is_named_once_its_sections_link_leads_to_it_and_the_update_is_said_to_be_partial` and `test_a_save_with_nothing_refused_leaves_wordpress_message_as_it_is`; the section links in `BuildTabTest`'s other refusals; `PartSpecsFormTest`'s summary, once and hidden; and the browser's "a refused fee is named once, its section's link leads to it, and the update is said to be partial" (build-tab.spec.ts), which presses the section's link and lands on DataForm's Fee. **Red runs**, before the fixes: the new BuildTabTest case, "Failed asserting that two arrays are identical.", expected `<a href="#cbuild-kit-assembly-fee">The kit's assembly settings were not saved…`, given `<a href="#cbuild-kit-assembly">…`; `PartSpecsFormTest::test_a_refusal_is_shown_on_its_field_when_the_panel_is_next_drawn_for_who_sent_it_once`, "Failed asserting that '…' contains" `<a href="#cbuild-spec-deck-length" data-cbuild-field="deck_length">Deck length was not saved`.
+
+**Status:** Accepted.
+
+### D-773 · Settings' shut cards say what they hold, and the page with no script names and orders its sections as the cards · 2026-11-30
+
+**Context.** The M15 walkthrough on Settings. Finding 10: the shut cards' summaries were their first fields' bare values, "New kits: 0" and "Advanced: visitor requests: 120". Finding 13: with a script the cards are Where specs come from, Builds, New kits and Advanced: visitor requests; with none the sections were Part specs, Builds, Visitors and New kits.
+
+**Decision.**
+
+- **A shut card says what it holds, in words with units.** New kits: "$0.00 fee", or "Chosen at the start, $15.00 fee" where assembly is chosen as a build starts, the fee through `wc_price()` and the Build tab's Assembly words (the same strings). Advanced: visitor requests: "120 requests a minute from one address", with `_n()` and `number_format_i18n()`; a value that is no whole number, as typed and refused, is shown as typed. Each is a `Field::says()`, as the Build tab's are.
+- **One set of names, in one order.** The page with no script takes the cards' names and order: Where specs come from, Builds, New kits, Advanced: visitor requests. The cards' names and order are the ones D-608 chose, the rarely changed section last, under "Advanced"; the page with no script had kept the 0.4.0 headings. Each section keeps its description.
+
+**Tests.** `SettingsFormTest::test_the_shut_cards_say_what_they_hold_in_words_with_their_units`, `test_the_page_with_no_script_names_and_orders_its_sections_as_the_cards`, and the cards' summaries in `test_the_tab_is_described_in_four_cards_most_used_first_the_rare_ones_shut`. **Red runs**, before the fix: "No field kits_said." in the first; "-0 => 'Where specs come from' +0 => 'Part specs'" and "+2 => 'Visitors'" in the second; "-2 => 'kits_said' +2 => 'fee'" in the third.
+
+**Status:** Accepted.
+
+### D-774 · The Build tab's add row, View in 3D's focus, the question's limit and a percentage's sign · 2026-11-30
+
+**Context.** The M15 walkthrough's minor findings on the Build tab and the builder. 15: the Slots card always showed an empty "New slot" box with an active Move up, which looked like a slot waiting to be saved. 17: in "Both" mode, after View in 3D opens the view, the button keeps its words and moves some 300 pixels down, under the view's controls; once, focus fell to the page's body after a mouse press. 18: a slot's question stops at 80 characters, mid-word on a paste, with nothing saying so. 22: "Large, 60 % of the width" had a space before the sign. 14: SETTINGS.md still said the 3D fields show "the moment 3D view is switched on", the 1.4.0 checkbox D-690 replaced.
+
+**Decision.**
+
+- **15. The empty row is the way to add a slot.** Its legend says "Add a slot", and it has no Move buttons: it stays last, the moves and their "is now slot 2 of 7" leave it out, and its Label's note already says a label adds it. With no script the row is the same. Showing it only on an Add button would need the script to hide a row the page with no script needs, and the moves to skip hidden rows; the words and the missing buttons say the same at no such cost.
+- **17. Focus stays on View in 3D.** `actions.three` moves focus back to the button it was pressed from, opened or closed: Safari gives a button no focus on a mouse press, and the view drawn above it moves it down the page, so `focus()` also brings it back into view. Its name and place are D-483's and D-495's: one toggle named "View in 3D" whose pressed state says it is open (WAI-ARIA's toggle button keeps its name), in the row under the picture, so it follows the canvas it opens. Both match, so neither moves.
+- **18. The question's limit is shown.** Its note now says "80 characters at most" from `KitSettings::MAX_QUESTION`. The field's `maxlength` already refuses a 81st character as it is typed; a paste over the limit is cut by the browser, as the label's and the help's are. Refusing a longer question on the server instead would undo D-652's cut, give `KitEditor` a refusal and a sentence for it, and lead its notice to a row's field, which was more than this pass.
+- **22. A percentage is written against its number in English,** "Large, 60% of the width", as Canadian English writes it; the French keeps its no-break space before the sign. `docs/STANDARDS.md` says so, and the copy gate (`tools/gates.sh`, gate 8) fails a POT string with a number, a space and a per cent sign.
+- **14.** SETTINGS.md says the fields show the moment **Board view** is set to the 3D view or both, and gives "The 2D picture" as the Layout card's summary.
+
+**Tests.** `BuildTabTest::test_a_new_kit_starts_from_the_seven_parts_of_a_complete_and_the_seeded_rules` (the row's legend and no Move up), `test_a_slots_question_is_typed_in_its_row_and_kept_in_the_settings` (the note), the browser's "keeps focus on View in 3D after a press that gave it none, opened and closed" (3d.spec.ts) and the store's "keeps focus on View in 3D, opened and closed" (three-store.test.ts), and gate 8. **Red runs**, before the fixes: the new-kit test, "Failed asserting that '…' matches PCRE pattern", the row's legend "Add a slot"; the question test, "Failed asserting that '…' contains" the note's "80 characters at most"; the browser's, "expect(locator).toBeFocused() failed, Received: inactive" (3d.spec.ts:618); gate 8, "Large, 60 % of the width", "Balanced, 50 % of the width", "Gate 8: a space between a number and its per cent sign in the POT."
+
+**Status:** Accepted.
+
+### D-790 · The Catalogue check keeps its last run until the next, and says when the catalogue changed since · 2026-11-30
+
+**Context.** The M15 walkthrough's #4: the check drew what it found only in the request that ran it, so after Fix and then Back, or on any later visit, the page showed only "Run the check" (`12d-back.png`, `12a-check-revisit.png`). The plan's design for the screen (docs/research/admin-ux-2026.md, "5. The Catalogue check") has "Last run" beside the button, which means a run that is still there.
+
+**Decision.** Each run is kept until the next, in an option, never a table: `cbuild_check_run`, not autoloaded, holds when it ran (UTC seconds) and each finding as its code, its part's, kit's and slot's IDs or keys, its spec key and its values, never words, so it is said in the reader's language when shown and a part renamed since shows its new name. A visit with no run shows the kept run with "Last run on…" and "Run the check again". The offer of parts kept out and the reindex both leave it there; the offer runs the check, so its run replaces it.
+
+- **Out of date, not refreshed.** `cbuild_check_fresh` is `1` after a run and `0` once anything a finding reads may have moved: every hook `Hooks\CardHooks` already listens to (a product or a variation saved, made, deleted or moved in status, its stock or its sale, its terms, a term edited, the index written for a part, `cbuild_parts_changed`). A kit is a product, and a chart or the settings saved reindex the parts, so those count too. While it is `0` the page says, over the findings: "The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now." Running the check on a visit was the other way; it reads every part, which on a large catalogue is seconds the shop did not ask for, and the check says it "changes nothing" and runs when asked (spec: Admin, Catalogue check).
+- **Cheap on every change.** The mark is autoloaded, so a stock change on an order reads it with the other options and writes it only the first time after a run; `OptionCheckRuns::changed()` reads `wp_load_alloptions()`, so a site that never ran the check makes no query for it.
+- **Public.** Both options are in HOOKS.md and the API snapshot, read-only for others, and in PRIVACY.md: product and kit IDs and spec values, nothing about a person. Uninstall deletes both (`Options::names()`).
+
+**Tests.** `CheckScreenTest::test_the_last_runs_findings_stay_until_the_next_run_and_say_when_the_catalogue_changed`. **Red run** (a deliberate break that kept nothing): it failed at `tests/Integration/CheckScreenTest.php:690`, "Failed asserting that false is of type \"array\"".
+
+**Status:** Accepted.
+
+### D-791 · Each Catalogue check finding's Fix goes where it is put right, and a slot is named by its label · 2026-11-30
+
+**Context.** The M15 walkthrough's #5 and #6. Fix on a part a preset names sold out went to Part specs, with the first field (Wheel diameter) focused, where nothing fixes stock or a preset (`12d-fix-target.png`). Every finding about a part went to the top of Part specs. A slot was named by its key, "The slot \"grip\" has no parts." (« grip » in French), beside a Slot column that says "Grip tape", and the rows about a slot had no Fix (`12c-check-top.png`, `22-check-fr.png`).
+
+**Decision.** Each kind is linked to where it is fixed (`CheckScreen::fixedAt()`), checked one by one:
+
+| Finding | Fix goes to |
+| --- | --- |
+| Sources disagree, a value that cannot be read, a spec missing or assumed | That spec's field on Part specs (`#cbuild-spec-<key>`); a missing chart or size, the chart's field |
+| No layer image; kept out on purpose | The Layer image field; the Not offered box (as before) |
+| A preset names a part sold out | The part's stock: the Inventory tab, at the quantity where stock is managed and the status where not (`#cbuild_stock`, new in `part-specs.ts`) |
+| A preset names a part no longer in its slot, or that no longer fits | The kit's Presets card (`#cbuild-kit-presets`) |
+| A slot with no parts, or none in stock | The kit's Slots card (`#cbuild-kit-slots`), with "The kit's slots" in the Part column |
+| Variations that share a card | The first of them on the Variations tab, where its photo is set |
+| A kit that cannot be read | Its Build tab (as before) |
+| Reading every part again stopped; the import stopped; jobs failed | This page's "Read every part again"; the Import tab; the failed jobs (as before) |
+
+A variation's finding still goes to its row. A field the part does not have, such as a spec of a chart it no longer names, opens Part specs rather than nothing (`part-specs.ts`). A slot is named by the kit's label for it in every sentence the screen shows (`Sentences::finding()` takes it); the command line and the ability, which have no kit's labels to hand, keep the key. A preset sold out could also be fixed by changing the preset; the sentence names the preset, and the part's stock is what the finding says is wrong.
+
+**Tests.** `CheckScreenTest::test_each_findings_fix_goes_where_it_is_fixed`, and in `part-specs.test.ts` "the part's stock" and "that the screen does not have opens the panel". **Red runs** (deliberate breaks): `tests/Integration/CheckScreenTest.php:771`, "Failed asserting that null is identical to Array"; `part-specs.test.ts:200` "expected [] to deeply equal [ '#cbuild_part_specs' ]" and `:234` "expected [] to deeply equal [ '#inventory_product_data' ]".
+
+**Status:** Accepted.
+
+### D-792 · The kit's tables wrap their cells, a phone's width shows the columns each names for it, and each Fix is named by its row · 2026-11-30
+
+**Context.** The M15 walkthrough's #3 and #19. DataViews 22 keeps every table cell, title and heading on one line (`.dataviews-view-table tbody .dataviews-view-table__cell-content-wrapper { white-space: nowrap }`, `build-style/style.css`), so the Catalogue check's table, whose What to fix is a sentence, was 1,621 pixels wide in its 1,238-pixel box at 1,440, its Actions out of sight; at 390 only Part showed; an import's Now and After were past the edge on a phone; the spec tables' list cut Sizes to "SIZ"; and a chart's sizes needed a sideways scroll to reach Read on at 1,440. Each Fix button was named "Fix", 43 of them in a row for a screen reader, since DataViews gives an action's button its label alone (`dataviews-item-actions/index.mjs`, `ButtonTrigger`), and an action's label is a string it trims (`utils/get-action-label.mjs`).
+
+**Decision.**
+
+- **Every kit table wraps** its cells, titles and headings at a space or a hyphen (`overflow-wrap: break-word`, so a word is broken only where it can't fit), in the kit's stylesheet, matched as words of DataViews' classes.
+- **A phone's width,** 782 pixels and under, WordPress's own, shows what the table names for it with DataViews' own primary column: `Table::narrow( title, description, columns )` and, for a list, `Field::narrow( title, columns )`. The title is the primary column's, the description is under it in the same cell, and the columns are beside it. The Catalogue check shows the part with what to fix under it, and the kind; an import's check shows the part with the spec under it, and Now and After; the rows that cannot be read show the part with what is wrong under it, and the column; the spec tables' list shows the maker, and its sizes and parts; a chart's sizes show the size and its axle width, and a row's Edit shows the rest. The view a user keeps stays the wider one: a change made at a phone's width keeps the wider view's columns (`keptView()`).
+- **Each row's Fix** is named for a screen reader by its row's link, "Fix Builder test wheels 56 (builder-test-wheels-56)", from `Table::opens()`' third argument, with one `%s`; the words shown stay "Fix". The kit sets the name as DataViews draws the rows, by watching the table's box.
+- **The check's filter is said, not only a badge:** under the run, the notice counts the notes it does not open on, such as parts with no layer image, so the 31 behind the filter are named.
+
+**Rejected.** DataViews' list layout on a phone: it is a chunk loaded once drawn (D-680), single-select only, and hides each field's label, so Now and After would be two values with nothing to tell them apart. Widths per column (`layout.styles`) alone: a fixed width cuts a longer translation, and the primary column takes none.
+
+`tests/e2e/admin-tables.spec.ts` holds each screen's tables to their box at 1,440 and 390 pixels.
+
+### D-793 · A date in the admin kit is the browser's own date field, not DataForm's calendar · 2026-11-30
+
+**Context.** The M15 walkthrough's #8. A chart's size modal has Read on, one day the shop read the figures off the maker's page. DataForm 22 draws a field of type `date` with its date control (`dataform-controls/date.mjs`), a range's presets (Today, Yesterday, Past week and the rest) over a calendar that is always open, and the modal grew from 417 to 540 pixels as that control's chunk loaded (D-680).
+
+**Decision.** A field of type `date` with no control of its own is drawn with `PlainDate` (`assets/src/admin/form/date.ts`): `TextControl` from `@wordpress/components`, which every screen of the kit already loads, with `type="date"`, the browser's own field, as the server's form draws it with no script, kept as YYYY-MM-DD. A field that names a control, such as `datetime`, still gets DataForm's. The modal keeps its width, and the date chunk is no longer loaded by any screen; it stays in the build for a field that asks for DataForm's control.
+
+### D-794 · The builder's store marks the three actions that read their event at once with withSyncEvent() · 2026-11-30
+
+**Context.** The M15 walkthrough's #9: the guide's Show builds logged "Using the synchronous event.preventDefault() function in a store action without wrapping it in withSyncEvent() is deprecated and will stop working in WordPress 7.0." WordPress 7.1.5's Interactivity API hands an action not so marked an event wrapped in a proxy that warns on `preventDefault`, `stopPropagation`, `stopImmediatePropagation` and `currentTarget` (`wp-includes/js/dist/script-modules/interactivity/index.js`, `wrapEventAsync()`, line 2526), and `withSyncEvent()` sets `sync` on the action (line 1442), which the directive reads (line 2623). WordPress 7.0, the floor, has it too: it came in 6.8.
+
+**Decision.** `submit`, `add` and `follow`, the store's only actions that call `event.preventDefault()`, are wrapped in `withSyncEvent()`. A unit test reads every action's source and holds each that touches the event at once to be marked, so a new one can't be left out. The script stays under its 15 kB.
+
+### D-795 · An import's check shows only its own step: no second file form, Discard the file, and each unreadable row names its part · 2026-11-30
+
+**Context.** The M15 walkthrough's #16. At step 2, Check what changes, the page also drew all of step 1 under the check, the Import heading, its sentence, the file's card and a second Check the file, beside Import these changes; "Put the file away" did not say what it did; and the rows that cannot be read gave a row and a column but not the part, so the file had to be opened to see which.
+
+**Decision.** While a file waits, the page shows the check alone: its counts, its two tables, Import these changes, Download the specs as they are now, and **Discard the file**, which says "The file was discarded. Nothing has changed." The file's form comes back once the file is discarded or imported. A row that cannot be read names its part, by its name in the shop or else its SKU, in its own column, kept with the import's state so the last import's list names it too; a state saved before 1.5.0 has none, and the column is empty.
+
+### D-796 · The builder's total before any part is picked stays the build's total, the assembly fee with it · 2026-11-30
+
+**Context.** The M15 walkthrough's #20: before a deck is picked, the bar said "Total $15.00", the kit's assembly fee, beside "Pick a deck to start".
+
+**Decision.** Kept as it is. The bar's total is what the build costs as it stands, and where the kit adds assembly by default, assembly is part of the price of every build, so a total without it would be lower than any build the shopper can make; Show the parts, beside it, lists it as "Assembly: $15.00", and a kit that leaves assembly to the shopper offers Remove assembly there. Hiding the amount until a pick, or showing $0.00, would hide a cost the shopper meets at the first pick, which the price patterns are against (docs/UX-RESEARCH.md, P9, no surprise at the end), and would move the bar, held to its height from the first paint (D-356, D-374), and the visual baselines.
+
+### D-797 · A chart's deck range names its unit, and the spec table's form without a script speaks of rows · 2026-11-30
+
+**Context.** The M15 walkthrough's #22: a chart's sizes said "9 to 9.5" under Deck range with no unit, where every other measure's column names its own, "Axle width (in)"; and the form without a script said "A group of fields per size … Save to add more groups." over groups headed "Row 1", "Row 2". #21: the Settings coupon field said "code promo" in French and its help "coupon".
+
+**Decision.** The range's column and its modal field are "Deck range (in)", by the same translatable pattern as each measure's label, with the narrowest deck's unit. The help says "A row of fields per size … clear every field of its row. Save to add more rows." The French help says "code promo", as WooCommerce's French does. The "Last run on" date in French follows the site's own date and time formats, as every date the plugin shows in the admin does (D-653): WordPress gives a French site "j F Y" when it is installed in French, and a site installed in English keeps "F j, Y" until its owner changes it under Settings > General, where core's own screens follow it too.
+
+### D-800 · A chart's Parts using it is counted through WP_Query, and a gate keeps repositories off core's tables · 2026-11-30
+
+**Context.** M15's audit, should-fix 1: `ChartNamesRepository` (D-654) counted the parts that name a chart with raw SQL on `posts` joined to `postmeta`, matching `_cbuild_spec_table`'s serialized form with `LIKE` and `SUBSTRING_INDEX`. CLAUDE.md reads products only through WooCommerce's CRUD, and AUDIT §2 counts SQL on core's tables as an anti-pattern.
+
+**Decision.**
+
+- **Not from data the plugin writes (the audit's first choice), for two reasons.** The specs index (`cbuild_specs`) keeps a chart's ID in `source_ref` only for the figures that win, so it misses a part that names the chart and takes every figure from elsewhere, which D-654 counts. A second meta key with the chart's ID, written where Part specs saves, would drift: WooCommerce's REST API, its CSV importer and any code that writes `_cbuild_spec_table` itself skip the plugin's save, and keeping it true would need a backfill over every product on update (D-208). The source meta is the one place that is always right.
+- **Through WordPress's query API.** `ChartNames::partsByChart( int ...$charts )` runs one `WP_Query` a chart: products and variations, `post_status` `any` (WordPress leaves out the trash and auto-drafts, as D-654 does), IDs only, one row, no meta or term cache, and `found_posts` as the count. Its `meta_query` matches `s:5:"table";i:<id>;` with `LIKE`, which `WP_Meta_Query` escapes; the semicolon ends the ID, so chart 7 is not 70. WordPress groups the rows by post, so each part counts once. A shop's list of charts is short, and the screen asks once a page; the Delete question asks for its one chart.
+- **Gate 22** (`tools/gates.sh`) fails on `$wpdb->posts`, `postmeta`, `users`, `usermeta` and the order tables (`wc_orders`, `wc_orders_meta`, `wc_order_addresses`, `wc_order_operational_data`, `woocommerce_order_items`, `woocommerce_order_itemmeta`) in `src/Repository/` and `src/Install/`, but in a file `tools/core-tables-allowed.txt` names with the decision that says why; an entry with no decision fails too. Two fixtures in `tests/Fixtures/gates/` prove it fails. **What it found besides:** `ProductMetaRepository` (D-202), which primes WooCommerce's own meta cache with the rows `WC_Data_Store_WP::read_meta()` reads, for many products in one query. It is listed with D-202 and **flagged for Zach**: it reads `postmeta` by design, and the alternative is one query a product.
+
+**Tests.** Gate 22's red run on 128956d3: "Gate 22: SQL on core's tables in a repository … src/Repository/ChartNamesRepository.php:53". `SpecTablesFormTest::test_the_parts_that_name_a_chart_are_counted_from_their_meta` keeps D-654's meaning (a product, a variable product, a variation that names the chart itself counted; the trash, one that inherits and another chart's left out).
+
+**Status:** Accepted.
+
+### D-801 · Each row's menu in the admin kit's lists and tables is named by the row · 2026-11-30
+
+**Context.** M15's audit, should-fix 3: DataViews 22 names every row's menu button "Actions" (`dataviews-item-actions/index.mjs`, `label: __("Actions")`), so a screen reader's list of buttons read "Actions" once a row, in every list of the kit, the spec tables' list and the kit's tables.
+
+**Decision.** Each row's menu (`.dataviews-all-actions-button` in a `tbody` row) is named "Actions for %s", the row's first cell past the box that picks it and the cell of actions, as D-792 named each Fix. `table.ts`' `nameMenus()` names them and `keepMenusNamed()` keeps them named with a `MutationObserver`, as DataViews draws rows after a move, an edit, a removal or a phone turning. The form's mount names its lists' rows (the kit's words gain `actions`, from `Mount::menu()`), each table names its rows where its description has `menu` (`Table::toArray()` always sends it), and the spec tables' list names its charts. A row whose first cell is empty keeps DataViews' name. The icon and its tooltip stay as DataViews draws them. French: "Actions pour %s"; core's own "Actions" still names the bulk bar's menu, in core's French.
+
+**Tests.** `admin-form-table.test.ts` ("each row's menu"), `admin-form-table-view.test.ts`, `admin-form-mount.test.ts` and `spec-tables-list.test.ts`; `admin-kit.spec.ts` asserts each row's menu has a name of its own, and the specs that opened a menu by "Actions" open it by its row's name. **Red runs:** "TypeError: nameMenus is not a function", "expected 'Actions' to be 'Actions for 8'", "expected 'Actions' to be 'Actions for Independent'", "expected 'Actions' to be 'Actions for Katie (DK-1)'".
+
+**Status:** Accepted.
+
+### D-802 · A unit after a field is the shop's language's, from Labels::sign() · 2026-11-30
+
+**Context.** M15's audit, should-fix 4: the Build tab gave its measures' fields `->suffix( 'in' )` and `->suffix( 'mm' )` as literals, so a French shop read "in" where its labels say "po".
+
+**Decision.** `Labels::sign( Unit )` gives a unit's sign in the words `Labels::short()` already translated ("in", "mm", in the context "… in the label of a field"), and `short()` uses it. The Build tab's form takes its two signs from it once. **Gate 23** fails on a field's suffix written as a literal with a letter in it; a sign with none, as Settings' `%`, is the same in every language.
+
+**Tests.** `BuildTabFormTest::test_the_tab_draws_in_french_with_every_help_140_characters_at_most` asserts "po" on the wheelbase, the deck range's tolerance and the width guide's columns, and "mm" on a wheel limit. Gate 23's red run listed the thirteen suffixes in `src/Admin/BuildTab.php`.
+
+**Status:** Accepted.
+
+### D-803 · One press of Offer in the builder again offers 100 parts at most, and says how many were left · 2026-11-30
+
+**Context.** M15's audit, should-fix 5: `CheckScreen::OFFER_LIMIT` was the kit table's 5,000 rows, so one press could check, save through WooCommerce's CRUD and announce as changed 5,000 products, then run the whole check, in one request (D-633).
+
+**Decision.** A press offers the first 100 parts picked, and the notice says how many more were picked and left for the next press: "2 more parts picked were left for the next press: one press offers 100 at most." The parts left stay in the table and the list, by name, to pick again. **A cap, not Action Scheduler,** as the simpler fit for D-633: the press's answer is the check run again on the same page, which a queued job would leave to a later visit, and a shop keeps few parts out on purpose. 100 saves stay within a request on a cheap host, as the import's batch of 100 does.
+
+**Tests.** `CheckScreenTest::test_one_press_offers_a_hundred_parts_and_says_how_many_were_left`: 102 picked, the first 100 saved, the last two still kept out, named in the list, and the notice. **Red run:** "Failed asserting that 5000 is identical to 100." (`CheckScreenTest.php:886`, `CheckScreen::OFFER_LIMIT`); a deliberate break that offered every part picked, "Failed asserting that actual size 0 matches expected size 2." (`:889`).
+
+**Status:** Accepted.
+
+### D-804 · The admin kit's test helpers are kept in folders of their own, for a sibling to copy · 2026-11-30
+
+**Context.** The spec review (ROADMAP :565, `docs/reviews/M15.md`:97): the kit's test helpers were mixed with the builder's, so a sibling plugin could not take them whole.
+
+**Decision.** Playwright's kit helpers are in `tests/e2e/support/admin-kit/`: `core()` (`core-words.ts`, D-722) and `forgetView()` (`views.ts`). The fixture page is `tests/e2e/mu-plugins/admin-kit/fixture-page.php`, loaded by `tests/e2e/mu-plugins/cbuild-e2e-admin-kit.php`, as WordPress loads a must-use plugin only at the folder's top; `.wp-env.json` maps the folder as before, and CI's PHP 7.4 parse step lints the subfolder too. The kit has no PHP test helper of its own, so there is no `tests/Support/AdminKit/`. `tools/focused.sh` maps a support file by its path, so a change in the kit's folder runs the specs that import it. `docs/ADMIN-KIT.md` says what to copy under "Tests to copy".
+
+**Status:** Accepted.
+
+### D-805 · The Build tab's script loads on a kit's screen alone, not when a new product's type is switched to Kit · 2026-11-30
+
+**Context.** M15's audit, a minor: the Build tab's script does not load when a new product's type is switched to Kit (`BuildTab::styles()`).
+
+**Decision.** Left as it is. The tab draws its sections, the form the script stands in front of, only for a product saved as a kit (`BuildTab::panel()`); before that the panel says "Save the product as a Builder kit, and its slots, rules, presets and assembly settings appear here." Loading the script on WooCommerce's `#product-type` change would load it with nothing to mount, and the save that makes the product a kit reloads the page, which loads it.
+
+**Status:** Accepted.
+
+### D-806 · A wheel texture cbuild_scene gives is drawn in place of the photo's face · 2026-11-30
+
+**Context.** M15's audit, a minor: where the server sent `wheels.face`, the 3D view drew the photo on the outer face and passed over `wheels.texture`, so a `cbuild_scene` filter's texture for the wheels was ignored without a word (`assets/src/builder/three/parts.ts`).
+
+**Decision.** `SceneView` prefers the filter's texture: where an answer changes the wheels' `texture` and leaves `face` as the domain read it, `face` is set to null, and the view draws the texture on the whole wheel. A face the filter sets itself is kept, as is the face where the texture is left as it was. HOOKS.md's `cbuild_scene` says so.
+
+**Tests.** `SceneViewTest::test_a_wheel_texture_a_plugin_gives_is_drawn_over_the_photos_face`. **Red run:** "Failed asserting that an array is null." (`SceneViewTest.php:255`).
+
+**Status:** Accepted.
+
+### D-807 · A wheel photo over 4,096 by 4,096 pixels is not decoded, and a photo refused is logged once · 2026-11-30
+
+**Context.** M15's audit, a minor: where WordPress made no `medium` size, `WpWheelFaces` decoded the whole photo inside the shopper's request, with no cap on its pixels, and a photo it could not read was refused without a word.
+
+**Decision.** Before decoding, `wp_getimagesize()` gives the file's size; over `WpWheelFaces::MOST_PIXELS` (4,096 by 4,096, some 64 MB in GD) the file is refused as `too_large`. A file refused as too large or `unreadable` is logged at warning through the plugin's logger, with its attachment and pixels. The answer is kept for the file a month, as every answer is, so each file is logged once.
+
+**Tests.** `WheelFacesTest::test_a_photo_over_the_pixel_cap_is_not_decoded_and_each_refusal_is_logged_once`.
+
+**Status:** Accepted.
+
+### D-830 · The markup rule covers the shopper's pages, and the admin's React is drawn from one PHP field description over the server's form · 2026-11-30
+
+**Context.** CLAUDE.md's Markup rule says "No markup is built in JavaScript". It was written for the builder, whose store re-renders the server's templates. M15 draws the admin screens with DataForm and DataViews, which are React, and the UX research asked for the rule's scope to be decided (`docs/research/admin-ux-2026.md`, risk 5). Zach approved the earlier draft's recommendation on 26 November ("yes please", `docs/reviews/M15.md`, "Zach approved, on 26 November"), and the plan listed it as D-552, which was never written; M15's audit found no decision recording it.
+
+**Decision.** "No markup is built in JavaScript" covers the shopper's pages. The admin's React is drawn from one PHP field description, over the server's form, and the server decides (Zach, 26 November). In the code, each screen prints its form's controls as before, with the description beside them in `Mount::open()` (`src/Admin/Form/Mount.php`); the admin kit reads the description, draws DataForm or DataViews, hides the server's controls and writes each value back into them, so the page posts the same names with or without the script, and the server validates and saves what is posted (`docs/ADMIN-KIT.md`). CLAUDE.md's Markup rule and `docs/STANDARDS.md`'s Interactivity API section say so.
+
+**Status:** Accepted. It is the decision M15's plan numbered D-552.
+
+### D-831 · #166 is settled by D-527, and Settings' lists need no .wc-settings-prevent-change-event · 2026-11-30
+
+**Context.** Two points from M15's plan were left without a record. #166, axe's target-size on "Not sure of your width?" under the bar on firefox-tablet, was to be settled one way or the other (the plan's D-563). And the plan expected DataViews' search and selection on WooCommerce's Settings to sit inside `.wc-settings-prevent-change-event` (`docs/reviews/M15.md`, "On WooCommerce's Settings"), since WooCommerce's `settings.js` enables Save on any `change` or `input` in the form outside that class (`docs/research/admin-handbooks-2026.md`, finding 2 and recommendation 6).
+
+**Decision.**
+
+- **#166 is closed as settled by D-527.** D-527 (0d09a01, 27 November) brings any control cut by the stacked bar or stage into view before each state's axe check, and still fails on one that stays cut. The issue was closed on 28 November with no sighting since across CI's Firefox desktop and tablet runs on the m14 and m15 branches, so the bar's height did not become `scroll-padding-block-end`.
+- **The class is not used.** Settings draws its lists with the admin kit's list (D-578, `assets/src/admin/form/list.ts`), whose table has no search (`search: false`), no filters and no action that supports bulk, so it shows no search field and no row checkboxes. Checked again on 30 November: no admin script or template uses the class, and the only tables with search and selection, `assets/src/admin/form/table.ts` and `table-view.ts`, are drawn by the Catalogue check and Import, not on WooCommerce's Settings. If a Settings list ever gains search, filters or selection, those controls go inside the class.
+
+**Status:** Accepted.
+
+### D-860 · The tables test measures an inline heading by its cell, since Firefox gives an inline box a scroll width · 2026-11-30
+
+**Context.** The M15 audit's runs failed "The admin kit's tables fit their box" on firefox-desktop and firefox-phone: the Catalogue check's table reported its Actions heading cut, with nothing over the box and no sideways scroll. The test (D-792) counts a heading cut when the words inside its cell have a scroll width over their client width. DataViews draws Actions as `<span class="dataviews-view-table-header">` with `display: inline` inside the sticky actions cell. CSSOM View gives an inline box a client width of 0. Firefox gives the span its text's scroll width (55 beside 0); Chromium gives 0 for both, so the check passed there without measuring anything. The heading was not cut: the span is 54.5 pixels wide in a cell whose content box is 54.5 pixels.
+
+**Decision.** The CSS stays as it is. Where a heading's words are an inline box, which cannot clip, the test measures its cell (a table cell, which has a client width) instead. A deliberate break, the actions cell squeezed to 20 pixels with `overflow: hidden`, gives the cell a scroll width over its client width in both engines (Firefox 67 over 64, Chromium 91 over 64), so the measure still catches a cut Actions. The buttons of the other headings are `inline-flex` and are measured as before.
+
+**Status:** Accepted.
+
+### D-870 · The admin kit gives WordPress 7.0's radio groups the radiogroup role, which 7.1's components draw · 2026-11-30
+
+**Context.** On the oldest leg (WordPress 7.0 with WooCommerce 11.2.0, D-548), three browser tests failed on chromium-desktop and chromium-phone: `build-tab.spec.ts:666` (Board view), `:776` (Who chooses assembly) and `settings.spec.ts:181` (Recommended order) found no radio group of their name. The page drew every radio, with no console error; the accessibility tree held `group "Recommended order"` where 7.1.5 holds `radiogroup "Recommended order"`. DataForm's radio control (`@wordpress/dataviews` 22.0.0, `dataform-controls/radio.mjs` through `validated-form-controls/radio-control.mjs`) is WordPress's own `RadioControl`, which the kit takes from `wp-components` (D-553). The two releases draw it differently, read from each package's `build-module/radio-control/index.mjs`:
+
+- 7.0's components 32.2.1 draw a `fieldset` named by its `legend`, with no role, so it is a group;
+- 7.1's components 37.0.0 add `role: "radiogroup"` to the same `fieldset`, and pass `disabled` to it.
+
+So on 7.0 a screen reader heard "Board view, group" over the kit's radios, and on 7.1 "Board view, radio group". The server's form with no script draws each of these fields as a `select`, on both legs, and is unchanged.
+
+**Decision.** The kit gives the role itself (`assets/src/admin/form/radios.ts`): as the mount draws DataForm, and as DataForm draws more (a card opened, a field shown), each `fieldset.components-radio-control` in its box with no role is given `role="radiogroup"`, through a `MutationObserver` on the box that the mount disconnects when it gives the page back. React never sets the role on 7.0's fieldset, so it never takes it away; 7.1's has it already and is left alone.
+
+- **Not chosen: a radio control of the kit's own** in DataForm's `Edit`, as the date's (D-793). It would have to rebuild DataForm's validated wrapper, `ControlWithError` from `@wordpress/ui`, which only DataViews brings in, and draw markup the components already draw.
+- **Not chosen: the tests asking for a group.** A radio group is what the control is, and what 7.1 and later tell a screen reader; the tests hold the newer semantics on both legs.
+
+The deliberate break (the role not given) failed `settings.spec.ts:181` on 7.0 with "element(s) not found" and two of the four tests in `tests/js/admin-form-radios.test.ts`.
+
+**Status:** Accepted.
+
+### D-880 · The Catalogue check keeps a constructor 1.4.0 can build and takes its last run through withRuns(), and the unit suite asks 1.4.0's container for every service · 2026-11-30
+
+**Context.** CI's `npm run upgrade` from 1.4.0 stopped at its container check in an admin request: "`Admin\CheckScreen` is not built: Service `Port\CheckRuns` is not instantiable and has no binding." D-790 (82b908b8) had added the port to the screen's constructor. In the request that replaces the files, 1.4.0's container builds its services from 1.5.0's files and binds no `CheckRuns` (D-208). It is D-710's break again, made after D-710 checked every constructor: nothing short of the upgrade run, which /verify did not run, could see it.
+
+**Decision.**
+
+- **The screen.** As D-710 did for `SpecTablesScreen::withNames()`, `CheckScreen`'s constructor is `( CatalogueCheck, Kits, Reindex, PartsKeptOut, Clock )`, each bound in 1.4.0's container (`Container.php` at v1.4.0, lines 36, 48, 60 and 66), and the last run comes through `withRuns()`, which only 1.5.0's container calls (`Container::additions()`). A copy built without it recalls no run and keeps none: it draws as 1.5.0 did before the walkthrough's #4, the findings of a run in its own request alone. Such a copy lives only in the update's request, which draws no Builder screen.
+- **The other constructors** changed since v1.4.0 were checked by the new test below, which asks 1.4.0's container for all 235 of its services and every key of its bindings, factories and hookables: only `CheckScreen` failed. The three classes that extend WooCommerce's (`Adapter\KitProduct`, `Admin\SettingsPage`, `Cart\LinesIntegration`) cannot load without it; their constructors have not changed since 1.4.0 (`git diff v1.4.0`). `CardHooks` takes its new `$runs` with a default, and the domain's changed constructors (`Shelf`, `BuildTerms`, `KitSettings`) are values built by their own code.
+- **A check with no site.** `tests/Unit/PreviousContainerTest.php` loads the previous release's `src/Container.php`, kept as `tests/Fixtures/previous-release/Container.php.txt`, under another name in the plugin's namespace, and asks it for every service graph.php's `services` pass listed (`services.json` there, `tmp/upgrade/services.json` as written). Its bindings, factories and additions then resolve to this release's classes, as in the update's request, so a constructor that needs what it does not bind, or a public method its callers can no longer call, fails `composer test:unit` and with it /verify. The fixtures must be the release the update starts from: `npm run upgrade`, given no zip, compares them with the release it downloaded and fails, saying what to copy, when they differ. So the first upgrade run after a release asks for them to be refreshed.
+- **The update in /verify.** With Zach's approval, relayed on 30 November, `tools/verify.sh --full` ends with `npm run upgrade` on the lane's browser site, after the browser step, in the split run too, so the update itself runs before every push and not first in CI.
+
+**Not done, for Zach:** CLAUDE.md's `bash tools/verify.sh` line and the verify skill's list of steps do not yet name the upgrade step; an agent's message is not leave to change either, so the wording is left to the owner.
+
+**Tests.** Red: `CheckScreenTest::test_a_copy_built_with_the_constructor_of_1_4_0_keeps_and_shows_no_last_run`, "ArgumentCountError: Too few arguments to function ...CheckScreen::__construct(), 5 passed ... and exactly 6 expected", CheckScreen.php:129 from CheckScreenTest.php:729; `PreviousContainerTest::test_the_previous_releases_container_builds_each_of_its_services_from_these_classes`, "CheckScreen is not built: Service ...Port\CheckRuns is not instantiable and has no binding.", PreviousContainerTest.php:114. Breaks: `SpecTablesScreen`'s constructor given a `ChartNames` again, and the unit test failed, "SpecTablesScreen is not built: Service ...Port\ChartNames is not instantiable and has no binding."; the `additions()` line taken out, and the integration test failed on the container's screen, "Failed asserting that null is not null.", CheckScreenTest.php:745.
+
+**Status:** Accepted.
+
+### D-890 · A draft pull request runs the oldest pair too, in its lighter form · 2026-11-30
+
+M15's pull request stayed a draft until the audit, and a draft ran only the newest pair (D-041, D-085), so no CI run tested WordPress 7.0 with WooCommerce 11.2.0 while the admin kit was built. The kit's radio groups did not render on 7.0, and only the audit's local oldest leg found it.
+
+A draft now also runs the oldest pair's integration suite, about three minutes, and its Chromium desktop project, in a job of its own beside the newest leg, so it adds no time to the run. The full oldest leg (Chromium desktop and WebKit phone) and the variants still wait for the pull request to be marked ready. Zach approved moving the oldest leg earlier on 30 Nov 2026, as the first of seven pipeline changes; the other six are M16's first item.
+
+### D-895 · BuildTab.php's size is a should-fix, deferred to M16 with a size gate · 2026-11-30
+
+The audit graded `src/Admin/BuildTab.php`, 2,622 lines, a minor (A10), and the review first passed DRY and SOLID with notes. Zach called the grade lenient on 30 Nov 2026: one class draws the Build tab, holds its refusal wording (some 250 lines) and handles its saves, which is not a single responsibility whatever its tests say. It is regraded a should-fix, and DRY and SOLID fails for 1.5.0.
+
+Splitting it the day before the release would rework the tab's save and notice paths, the kind of change that broke the update from 1.4.0 twice in M15 (D-710, D-880), so with Zach's leave it is deferred to M16. M16 splits it first, behind `BuildTabFormTest`, `BuildTabNoticesTest` and the browser tests: the refusal wording in a class of its own, each section as its own field description, the save path apart from the drawing.
+
+Nothing measured size, so nothing stopped it. M16's pipeline item adds a gate to `tools/gates.sh`, a ceiling for each class in `src/` (about 600 lines) and each method (about 60), with an allow-list whose entries cite a decision, as gate 22's do (D-800). Its first run lists every class over the line, not only this one.
+
+### D-1000 · The admin kit's tables put the title column first at every width, with core's alignment, links and headings · 2026-11-30
+
+**Context.** `docs/research/admin-styling-2026.md`'s Must list measured the kit's tables against core's Posts and Plugins lists and the four most popular plugins' screens. The Catalogue check's part name carried its SKU in brackets, drew as a blue underlined link, took no more width than the other columns, and showed What to fix in a column as wide as its longest sentence. Numbers sat at the start of their cells. The spec tables list's Parts using it heading wrapped over a column of one figure. A chart's Sizes table used the field labels, such as "Largest wheel without risers (mm)", as headings, wrapping each over three lines, and showed each source's whole address. The M15 walkthrough's should-fix 1, should-fix 2 and minor 9 were in the same tables.
+
+**Decision.**
+
+- **The title column.** `Table::titled( $title, $description = '' )` and `Field::titled()` name a column DataViews draws as its title field at every width, not only a phone's (D-792's `narrow` stays for what a phone shows beside it). DataViews 22 gives the title column the spare width through its colgroup and every other column `width: 1%`. Its link goes through DataViews' own `renderItemLink` and `isItemClickable`, drawn bold and not underlined, as core's row titles are; a row with no link is the title alone. The Catalogue check's title is the part's name, with its SKU under it in grey (a column of its own, searched with the name). The import's two tables take the part as their title; the spec tables list, the maker; a chart's sizes, the size.
+- **Sentences between two widths.** `Table::sized( $column, $min, $max )` holds a column between two widths in rem, where it wraps: What to fix and an import's What is wrong between 16 and 24 rem. A desktop table otherwise keeps each cell to one line, as core's do; a phone's (782 pixels and less) wraps every cell as before.
+- **Fix.** The open action has a pencil icon from `@wordpress/icons`, kept in the kit as two paths, not a dependency. The icon was not why Fix looked missing: DataViews 22 draws a primary action as a text button and never reads `action.icon` (`node_modules/@wordpress/dataviews/build-module/components/dataviews-item-actions/index.mjs`), and its style shows the button only when the row is hovered (`opacity: 0`). The kit's style shows it always, so a keyboard or touch user sees what each row offers.
+- **Numbers at their end.** A column of numbers is aligned to its end, heading and cells, through DataViews' `layout.styles[column].align` (`Field::figures()` for a list; a table's `integer` columns already were).
+- **Short headings.** `Field::headed()` gives a list's columns a short heading, such as "Axle (in)", "Height (mm)" and "Wheel (mm)", through DataViews' field `header`. The full label stays the field's name in the modal, the heading's `title`, and the words a screen reader reads, in a `screen-reader-text` span with the short words hidden from it. The spec tables list heads Parts using it as Parts the same way.
+- **Sources as links.** `Field::linking()` draws each address in a column as a link named by its site, "independenttrucks.com", the address in its `title`, held between 10 and 16 rem. An address the browser's URL parser cannot read stays words.
+- **Compact rows.** `Field::compact()` sets DataViews' compact density for a list of figures such as a chart's sizes.
+- **Phone menus (should-fix 1).** A row's menu is named "Actions for" and the title field's words alone; it read the whole first cell, the description under the title too.
+- **Phone title (minor 9).** With the title field at every width, a phone's first column is the same link a desktop's is.
+- **The image button (should-fix 2).** Part specs' "Choose an image for …" button wraps inside the panel on a phone, as WordPress's own buttons do not by default (`white-space: nowrap`).
+
+The new methods are `@since 1.5.0`, before the release; they add to the field description and rename nothing.
+
+**Tests.** Red, before any change: `admin-tables.spec.ts` "The admin kit's tables look as core's do", on chromium-desktop and chromium-phone: "…: Part | Kit | Slot | Kind | What to fix | Actions: no title column", Expected > 0, Received 0 (admin-tables.spec.ts:452); Fix "element(s) not found" (:619); the menus, Expected "Actions for The kit's Build tab", Received "Actions for The kit's Build tabThe builder cannot read this kit's settings…" (:671); the image button, "the button's right edge is past the panel's", Expected <= 369.98, Received 381.72 (:736). Breaks: the style's `opacity: 1` taken out, and Fix's test failed at 1,440 pixels, "Expected: 1, Received: 0" (admin-tables.spec.ts:655); Part specs' button rule taken out, and the image test failed on a desktop's phone width and a phone's, "Expected: <= 369.98, Received: 381.72" (:758); `nameMenus` given no title field to read, and `admin-form-table.test.ts` failed, "Actions for Smoke test deck It names a chart that is gone."; `titledView()` returning the view as it came, and five unit tests failed.
+
+**Status:** Accepted.
+
+### D-1020 · WooCommerce > Builder has one header in core 7.x's style, with its tabs as underlined links · 2026-11-30
+
+Zach held 1.5.0 for the admin's header and tabs (docs/research/admin-styling-2026.md, Must 2). WooCommerce > Builder drew core's classic 23-pixel `h1` "Builder", grey `nav-tab` boxes under it, and an `h2` repeating the tab's name; on a phone the boxes wrapped to two rows. Core 7.x's new screens (Fonts, Connectors) and WooCommerce 11.3's settings draw one white header band and underlined tabs.
+
+**Decision.** One template, `templates/admin/builder-header.php`, draws the header for the three tabs and for a chart's page, from an array each template fills (`$cbuild_header`): the title, the tab's sentence, breadcrumbs, the tabs, and the main action, a link or a form posted with its nonce. `builder-tabs.php` is folded into it.
+
+- **The band:** the page's one `h1` at 15 px and 600, the sentence under it in `#707070` (4.95:1 on white), the action at the end, padded 16 by 24 (16 on a phone), a white ground and a 1 px line under it, across the content area: negative margins undo `.wrap`'s and `#wpcontent`'s (10 20 0 2 and 20 at the start on a desktop; 12 and 10 under 782 px), in logical properties, so a right-to-left page is mirrored. On 7.0 the band reads the same: each token falls back to 7.1's value. An `hr.wp-header-end` follows it, where core's `common.js` puts other plugins' notices (`wp-admin/js/common.js:1084` in 7.1.5), not inside the band.
+- **The tabs:** a `nav` named Builder of links, the current one `aria-current="page"`, drawn by the server, so they need no script and are not ARIA tabs (the tabs are pages). 13 px, weight 500, a 2 px line in `--wp-admin-theme-color` under the current one, no box; `display:flex`, `overflow-x:auto` and `white-space:nowrap`, so a phone keeps them on one line and scrolls them, as WooCommerce's do.
+- **No `h2` repeats the tab.** The tab's sentence moves into the header: Spec tables' and the Catalogue check's own, and a new one for Import and export, "Set the specs of many parts at once from a CSV file, or download every part's specs to fill in."
+- **The main action:** Spec tables' Add chart, a link to the form under the list (D-1021); the Catalogue check's Run the check, its form moved into the header whole, still the page's first form, so it keeps the nonce field's id. Import and export has none: its two actions are the import's steps and the export's card. `CheckScreen`'s inline rules for `.cbuild-check__run` now style nothing; they are left for lane 2's work on that file, which owns it.
+- **A chart's page:** breadcrumbs, "Spec tables /", a link to the list in a `nav` named Breadcrumbs, then the maker's name as the `h1`, in place of "Spec table: Independent" and an All spec tables link. A name refused as empty draws "Spec table", so the page never has an empty heading.
+
+**The styles, and `wp-theme`.** The rules are inline under a handle of the plugin's own, `cbuild-builder`, with no file (D-450), loaded by `BuilderHooks::load()` for every tab. The research proposed depending on core's `wp-theme` stylesheet for its tokens. It is registered on 7.1.5 (`/wp-includes/css/dist/theme/design-tokens.css`, `wp_styles()->registered['wp-theme']`, no dependencies) and not on 7.0: on 7.0.8 with WooCommerce 11.2.0 (`npm run env:oldest`), `wp_style_is( 'wp-theme', 'registered' )` is false, `wp-includes/css/dist/theme/` does not exist and `script-loader.php` names no such style; only a `wp-theme` script is registered. A style whose dependency is not registered is not printed, so the handle names `wp-theme` only where `wp_style_is( 'wp-theme', 'registered' )`, and each token is read as `var(--wpds-…, <core's value>)`: the colours, the background, the line and the title's size. Sizes and spaces that never vary are plain values, to keep the rules small: 1,165 bytes, 141 bytes over the 1 kB hoped for, which the token fallbacks take; about 400 with Brotli, inline, on three admin pages. `BuilderHooksTest` (unit) and `SpecTablesScreenTest::test_the_header_is_styled_after_cores_tokens_where_wordpress_has_them` hold both branches, the second on either pair: on 7.1 it takes core's tokens away, on 7.0 it stands one in. The header's browser tests pass on 7.0.8 as on 7.1.5.
+
+**Tests.** `tests/e2e/admin-header.spec.ts`: each tab has one `h1`, Builder, in the header, the tab's sentence, no heading with the tab's name, a `nav` of three links with one `aria-current="page"`, underlined with no box, the main action filled and inside the screen at the band's end, the tabs on one line with `overflow-x: auto`, no sideways scroll of the page, and axe; no-js's Add chart reaches the form; a chart's breadcrumbs. Red on 620f7872: 15 failed on chromium-desktop, chromium-phone and no-js, the first "locator('.cbuild-header').getByRole('heading', { name: 'Builder', level: 1 }) … element(s) not found" at admin-header.spec.ts:88, and no-js's "locator.click: Test timeout" on the header's Add chart at :186. Break: the tabs' `overflow-x:auto;white-space:nowrap` replaced by `flex-wrap:wrap`, and the three tab tests failed on both widths with `Received: "visible"` at :163.
+
+**Status:** Accepted.
+
+### D-1021 · Spec tables' Add chart opens a modal that sends the server's own form · 2026-11-30
+
+Must 3 of docs/research/admin-styling-2026.md: core creates in a small modal from the header's filled button (Add Page, Add Template), with one field and Cancel; Spec tables put Add a chart under the list, an `h2`, a full-width field and an outlined button.
+
+**Decision.** The header's Add chart is a link to the form under the list, `#cbuild-add`, which stays the page with no script. With one, `assets/src/admin/spec-tables-add.ts` replaces the link with the header's filled `Button`, hides the form's section, and the button opens `Modal` from `@wordpress/components`, core's `wp-components` handle, already a dependency of the screen's script, so the budget does not move. In it: DataForm with the maker's name as the server described it for the admin kit (`fieldsOf()` of the form's description, required, 100 characters at most), Cancel, and Add chart. The words are the page's: the section's heading as the title, the form's own button's value, and Cancel from the section's `data-cbuild-cancel`.
+
+- **Add chart sends the server's own form.** The name is written into the server's `cbuild_name`, and `requestSubmit()` sends the form by its own button: the same handler, nonce and checks as with no script. The browser holds an empty name (DataForm draws the field `required`); the server decides the rest, such as a name another chart has.
+- **Focus:** `focusOnMount: 'firstContentElement'` takes focus to the name, not the modal's close button; Escape and Cancel close it, and the Modal's own focus return gives focus back to the header's button. Confirmed in core's `wp-includes/js/dist/components.js` on 7.0.2 (line 38720) and 7.1.5 (line 38899).
+- **Cancel keeps focus where it is when pressed** (`onMouseDown` prevents the default): left empty, the name is checked as it loses focus, and the check's message pushed Cancel down from under the pointer, so the press missed it. Found by the browser test on Firefox at phone width on WordPress 7.0.8, three runs of three failing at "expect(locator).toBeHidden() failed … Received: visible", admin-header.spec.ts:224, and the unit test's new assertion before the fix; after it, nine of nine on Firefox and Chromium.
+- **A refused name:** the page comes back with the form shown and the kit's summary of what to change, which takes focus; the header keeps its link to it, and the modal is not drawn.
+- **The empty list's Add a chart** clicks the header's button where it stands, so it opens the modal (`toName()` in `spec-tables-list.ts`); where it does not, it moves to the name, as before.
+
+**Tests.** `tests/js/spec-tables-add.test.ts` and the list's test; StrykerJS kills all 92 mutants of `spec-tables-add.ts` and 133 of `spec-tables-list.ts`. In the browser: the modal opens named Add a chart, its name focused and required, axe-clean; Escape and Cancel close it and the header's button has focus again; Add chart opens the new chart. The modal's form carries the kit's `cbuild-form__app`, so the kit's rules for DataForm hold in it, and `admin-layout.spec.ts` checks its labels there, and a chart's page for the screen's cards, in place of Spec tables' list page, whose form a script now hides. Red on 620f7872: the form's `h2` Add a chart still visible, "expect(locator).toBeHidden() failed", admin-header.spec.ts:206. Break: `focusOnMount` taken out, and "getByLabel('Maker's name', { exact: true }) … Received: inactive", admin-header.spec.ts:215, on both widths.
+
+**Status:** Accepted.
+
+### D-1022 · npm run upgrade leaves the browser site as the browser tests set it · 2026-11-30
+
+`npm run upgrade` (`tools/upgrade.sh`) runs on the lane's browser site, and from D-880 at the end of `verify.sh --full`. Its first step uninstalls the plugin (`wp plugin uninstall --skip-delete`), so the old release starts on a site with none of the plugin's data (D-208, D-232), and its `restore()` uninstalls the temporary copy. The uninstaller deletes every kit's documents, every part's specs, the makers' charts and the plugin's options (`Uninstaller`), the browser tests' among them. The "audit of 1.0.0, M8" cleanup removed only what the seed made, so the site was left with the fixture's products and none of their slots or specs: a walkthrough, a look at the Catalogue check ("The shop has no kit yet") or a browser run that skips the global setup met an empty shop. Measured on lane 3: 9 kits with slots and 119 parts with specs before a run, 0 and 0 after.
+
+**Decision.** The run keeps the plugin's data as it finds it and leaves the site with it (`tools/upgrade/keep.php`):
+
+- **Before step 1,** every `_cbuild` post meta of every post and every `cbuild_` option is saved to `tmp/upgrade-kept.txt`, and the kits that read are counted through the plugin's own `Kits`.
+- **In `restore()`,** once the plugin is active again, `tools/e2e-site.sh` sets the browser tests' shop as before every browser run (the charts, kits, parts and layer images it makes), and what was kept is put back wherever the post is still there and holds none of it, and each option the site no longer has. The fixture's own values win: a part's layer image is the new one the fixture made, not the one the uninstall deleted.
+- **The check:** every kept meta key of every post still there, and every kept option, is there again, and as many kits read as before. Otherwise the run names what is missing and fails.
+
+Re-running the fixture alone was the first fix, and it was not enough: it puts back what it makes, not what a browser test wrote, such as the documents the Build tab saves on its test kit, without which that kit does not read and its part shows "No kit takes this product" (admin-layout's and part-specs' tests failed on lane 3 for it), nor the options the Catalogue check and the import keep. Removing the copy without its uninstall would not do: step 1 has already uninstalled the plugin's own copy, which is what empties the shop, and D-232's clean start needs that.
+
+Not done: each run leaves the fixture's earlier layer images as attachments (11 more a run); they cost disk on a test site alone. The site lane 3 was left with by the runs before this fix (the Build tab test kit's rules, presets and assembly gone) is the Build tab test's to set again.
+
+**Tests.** The check is the test. Red, with the fixture alone in `restore()`: "upgrade: the browser tests' shop was not left as the run found it: 9 119 before, 0 0 after (kits with slots, parts with specs)", exit 1, after the update itself passed. Red again with the kept data checked and not put back: "missing: the option cbuild_check_fresh", "… cbuild_check_run", "… cbuild_import_state", "upgrade: the site was not left as the run found it: 3 of the plugin's data missing, kits that read: 8 (before: 8)", exit 1. With both, the run passes.
+
+**Status:** Accepted.
+
+### D-1023 · npm run upgrade asks for no kit lost, not the same count, and checks the previous release's fixture on the newest pair alone · 2026-11-30
+
+**Context.** D-1022's check failed CI's Browser (updates) job on pull request #180 (run 46553101342) after the update itself passed: "upgrade: the site was not left as the run found it: 0 of the plugin's data missing, kits that read: 8 (before: 0)". That job's site has no browser shop when the run starts, so no kit reads; `restore()` then sets the browser tests' shop with `tools/e2e-site.sh`, and eight do. The check asked for the same count, so a site that gained kits failed as if it had lost them. Every local run started on a lane whose browser shop was already set, so none met it.
+
+The same run's oldest leg, the first to run the update on the oldest pair (D-890), also stopped at step 2: "tests/Fixtures/previous-release/ is not 1.4.0's". Lane 3 on WordPress 7.0.8 and WooCommerce 11.2.0 gave the same, and the lists differ only by WooCommerce 11.3's `get_customs_*` and `set_customs_*` product methods: the list `tools/upgrade/graph.php` writes names the WooCommerce methods the old release calls, as they are on the site. The fixture is the unit suite's (D-880), made on the newest pair.
+
+**Decision.** `tools/upgrade.sh` fails when anything kept is missing, or when fewer kits read than before, or when the check's line cannot be read. More kits than before passes: what D-1022 guards against is a site left with less. It compares the services list with `tests/Fixtures/previous-release/` only when the site runs the newest pair, with no `.wp-env.override.json`; the oldest leg still lists the services and builds each.
+
+**Tests.** The check is the test, and CI's run above is its red. The rule was run on each case by hand: "0 8" before 0 and "0 8" before 8 pass; "0 7" before 8, "1 8" before 8, an empty line and a line that is not two numbers fail. The old rule failed "0 8" before 0. The fixture: red on lane 3's oldest pair as in CI, green on it after, and still checked on lane 1's newest pair. ShellCheck 0.11.0 is clean.
+
+**Status:** Accepted.
+
+### D-1024 · Two browser tests that passed only on a lane's old site: the fixture's stray kit block, and Part specs on a kit no test had saved · 2026-11-30
+
+**Context.** CI's release runs on pull request #180 (b53c3afb, 84c36bf7) build each site fresh, and two tests failed there that passed on every lane, whose sites keep the kits of earlier runs.
+
+- `builder.spec.ts:10702`, "A kit's Builder page", in every browser job that ran it: a deck's "Build a complete with this deck" went to `three-graphic-kit`, not the Builder test kit's page. A part's page starts the first kit by menu order, then ID (`Front\StartButton::start()`). 3c185d49 (D-660) left a second copy of the graphic kit's block in `tests/e2e/fixtures/shop.php`, before `builder-test-kit` is made, so on a fresh site the graphic kit took the lower ID. On a lane the kit was already there, with a higher one.
+- `admin-layout.spec.ts:185`, "on a part's Part specs" (D-770): it opened the smoke test deck, which only the Build tab test kit takes. The fixture writes that kit's slots alone, so it reads only once a Build tab test has saved it; on a fresh site this test ran first and found no Part specs panel.
+
+**Decision.** The stray block is deleted; the graphic kit is made once, after the Builder test kit, where D-660 put it. The labels test opens Part specs on Builder test deck 8.25, which the Builder test kit takes as the fixture makes it. No test, and nothing in `src/`, is otherwise changed.
+
+**Tests.** Red, on lane 1 with every kit deleted and the fixture run again, as on a fresh site: the kits came back as build-tab 5010, cart 5011, three-graphic 5012, builder 5014, and `builder.spec.ts:10702` failed with CI's own message, Received "…/product/three-graphic-kit/?cbuild%5Bdeck%5D=492". With the block deleted, the same run made builder 5029 before three-graphic 5040, and it passed. Red, on lane 3 cleaned and started through its own script: `admin-header`, `admin-kit` and `admin-layout` in file order, `admin-layout.spec.ts:196`, "element(s) not found" for `#cbuild_part_specs .cbuild-form__app`. With the deck changed, the same 17 passed. The breaks are the red runs: each fix taken out is the run that failed.
+
+**Status:** Accepted.
+
+### D-1025 · The mutation job's limit is 90 minutes · 2026-11-30
+
+**Context.** On #180's first full run (84c36bf7) the mutation job was cancelled at its 40-minute limit (D-541) with nothing failing: Infection on the changed lines took 2 minutes, and StrykerJS was still running at 37, now that it mutates the admin's TypeScript as well as the builder's (D-670). Draft runs skip the job, so M15 had not met it. On `main` the job runs Infection over everything first (11 to 14 minutes), and `release.yml` publishes only once CI has passed on the merge commit, so the 40 would hold the release.
+
+**Decision.** 90 minutes. As in D-107 and D-541, the limit guards against a hung job, and no floor moves. Running StrykerJS on a pull request's changed files alone, as Infection does, is for M16's pipeline item.
+
+**Tests.** None; a CI setting. `composer gates` (actionlint and the workflow checks) passes.
+
+**Status:** Accepted.
+
+### D-1026 · The saved view's test waits for core's write and the store's load, and readme.txt's 1.5.0 entry holds no code · 2026-11-30
+
+**Context.** #180's run on d83b1faa failed twice more, apart from the Motion flake on #196.
+
+- `admin-kit.spec.ts:271`, a table's view kept in core's preferences, on firefox-desktop, after firefox-phone on 84c36bf7: "Expected: {\"perPage\": 50, \"type\": \"table\"}, Received: undefined" straight after the reload. WordPress 7.1.5's `wp-includes/js/dist/preferences.js:230` takes what was kept only once `setPersistenceLayer()` has awaited the layer's `get()`, after the page's load; and `preferences-persistence.js:96` holds the write back 2.5 s (`requestDebounceMS`), while the test's wait took any response from `users/me`, a `GET` of `users/me?context=edit` among them. Two reads that could each come too early.
+- The release dry run, on its first run for a ready M15 pull request: "readme.txt's changelog is the shop owner's: no decision numbers, code or paths. Found: For developers: `cbuild_kit_text` …" (`tools/release-manifest.php:51`).
+
+**Decision.** The test waits for a write to `users/me`, any method but `GET`, since `api-fetch` may send the `PUT` as a `POST` with `X-HTTP-Method-Override`; and after the reload it polls the store for up to 10 s. readme.txt's 1.5.0 entry leaves out the developers' line: the two hooks are in CHANGELOG.md and HOOKS.md.
+
+**Tests.** The test's red is CI's, twice, on Firefox; it passed 3 of 3 on lane 2 before, so the race was not caught locally. A first fix that waited for a `PUT` alone failed on chromium-desktop 3 of 3 with "Test timeout of 60000ms exceeded", which showed the method override. After: 12 of 12 on firefox-desktop, firefox-phone, chromium-desktop and webkit-desktop, three times each. The readme: CI's dry run is the red; `bash tools/release-dry-run.sh` passes after, "Manifest: 1.5.0, 7 changelog line(s), accepted by Updates\Manifest", and `composer api:check` passes.
+
+**Status:** Accepted.
+
+### D-1027 · The saved view's test gives the administrator a kept preferences record first · 2026-12-01
+
+**Context.** #180's run on e335a4b5 failed `admin-kit.spec.ts:271` once more, on firefox-phone: "page.waitForResponse: Test timeout of 60000ms exceeded". Its trace holds one request to `users/me`, a `GET` of `users/me?context=edit`, and no write. WordPress 7.1.5's `wp-includes/script-loader.php:384` preloads the user's `{prefix}persisted_preferences` meta into the persistence layer; CI's fresh site has none for the administrator, so `get_user_meta()` gives `''`, and `wp-includes/js/dist/preferences-persistence.js:99` finds no cache and fetches the record instead. A view set before that `GET` returns is replaced by what it brings, and nothing is written. Lanes pass because their administrator kept a record from earlier runs (D-1024's lesson again: a used site hides it).
+
+**Decision.** The test gives the administrator a kept record, `{"_modified": …}`, when there is none, before it opens the page, as any user who has opened the editor has. The plugin is unchanged: a person changes a table's view long after that `GET` has returned.
+
+**Tests.** Red: with the administrator's meta deleted before each run on lane 1, the committed test failed 1 of 3 on firefox-phone with the same timeout. After: 6 of 6, the meta deleted before each.
+
+**Status:** Accepted.
+
+### D-1028 · The visual run makes the ready builds' pictures before it takes any · 2026-12-01
+
+**Context.** #180's run on e335a4b5 failed `visual.spec.ts:300`, the deck step with a width picked on Kadence, on desktop and phone (3,566 and 4,316 pixels). The only difference was the "Start from a ready build" tile: the baseline holds Street's composed picture, CI took its deck's layer image. A tile shows its build's composed picture once the `cbuild_compose_picture` job has run, and its first part's picture until then (`src/Front/StateAnswer.php:829`, D-252). The start's pictures mask the tile for this reason (PR #71); the deck step's test, added for F11 later, never did. CI's fresh site took the picture before the job ran.
+
+**Decision.** `tools/visual.sh` makes the pictures before the container starts: it views the builder's page, which asks for them (`ComposedPictures::offered()`), calls WP-Cron over HTTP so the job runs in the web server as a shop's does, and reads the page until its tiles show a composed picture, for up to a minute, or stops, lists the job's actions and says why. Every picture is then taken with them, and the baselines stay as they are. A mask was tried first and dropped: the tile runs beneath the sticky bar, and the mask painted over the bar's total too. The first form of the fix ran the job through WP-CLI, in the cli container: it passed on lanes and gave up in CI's first run on 8564cfb6 ("The ready builds' pictures were not made"), and an action that fails is not tried again. Through WP-Cron it gave up in CI twice more, each time with the job complete and its pictures in the folder; the third run's diagnostics showed the page holding the picture one second after the give-up. The check itself was wrong: `curl … | grep -q` under `pipefail` fails when grep stops at its match while curl is still writing, a broken pipe, so a page that streams slower than a lane's never matched. The page is now read whole before it is searched. That passed on 880e9d73; on f5ed63e8 the job started 68 s after it was asked for, after the wait of about a minute had ended, as Action Scheduler's queue runs from WP-Cron about once a minute. So each round also runs the job through WP-CLI, whose first failure was the broken pipe too (every folder is the one user's), and the wait is three minutes by the clock, not a count of rounds. With the page slowed to 50 kB/s on lane 1, the old check found the picture 0 times in 20 and the new one 20 in 20. The script prints the actions, the plugin's log, the folders' owners and the page's picture addresses if it still gives up.
+
+**Tests.** Red: on a fresh lane 1 site, after `tools/e2e-site.sh` and a view of the page, Street's tile was `builder-test-deck-8-0-layer-6-76x300.png`, the picture CI's failures show; after the job, `pictures/45cefeb7….webp`. Once the job was run, `action-scheduler run` reported "0 scheduled tasks completed", so the queue's own runner can take it first, at a time no test controls. After: `bash tools/visual.sh` on a fresh site, 38 of 38 against the old baselines.
+
+**Status:** Accepted.
+
+### D-1029 · The mutation job's limit is 150 minutes until StrykerJS runs on the changed files · 2026-12-01
+
+**Context.** #180's run on 880e9d73 cancelled the job "Mutation testing (Infection and StrykerJS), and the release dry run" at its 90-minute limit (D-1025): Infection took 3 minutes, and StrykerJS ran from 07:10:13 to 08:36:42 without finishing. On the run before D-1025 it passed in 66 minutes. CI runs the whole of the plugin's TypeScript each time, without `--incremental` (`stryker.config.mjs:14` keeps that file for `tools/mutate-js.sh` alone), so its time is the runner's speed, which varied by a third between two runs of the same code.
+
+**Decision.** The job's limit is 150 minutes. Nothing about the check changes: StrykerJS still runs every mutant to the 98 % floor (D-730), and the release dry run still follows it. M16's pipeline item runs StrykerJS on a pull request's changed files alone, as Infection does (D-465), and the limit comes back down then. Zach's authority for 1.5.0's release fixes, 1 December, covers it.
+
+**Tests.** Red: the run on 880e9d73, cancelled at 08:36:42. After: the next run's mutation job.
+
+**Status:** Accepted.
+
+### D-1032 · The browser legs' limit is 100 minutes · 2026-12-01
+
+**Context.** #180's run on b9fc79c4 cancelled "Plugin Check, the zip, browser (oldest)" at its 80-minute limit (D-544), from 08:47:23 to 10:07:37, with 931 of its 942 browser tests done and none failed; the last ran on webkit-phone. The same job took 66 minutes on 880e9d73. As with D-1029, its time is the runner's speed, which varies by a fifth or more between runs of the same code.
+
+**Decision.** The `integration` job's limit, which holds the oldest leg's browser projects, is 100 minutes. No test, project or retry changes. Splitting the oldest leg's browser projects across two jobs would bring it back under an hour, and is in M16's pipeline item with the manual run of one job. Zach's authority for 1.5.0's release fixes, 1 December, covers it.
+
+**Tests.** Red: the run on b9fc79c4, cancelled at 10:07:37. After: the next run's oldest leg.
 
 **Status:** Accepted.

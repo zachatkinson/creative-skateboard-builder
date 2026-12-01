@@ -556,6 +556,7 @@ final class SavedBuildHooks implements Hookable {
 		match ( $saved['code'] ) {
 			SavedBuilds::SAVED   => wc_add_notice( __( 'The build is saved. It is listed below.', 'creative-skateboard-builder' ) ),
 			SavedBuilds::UPDATED => wc_add_notice( __( 'Your saved build is updated.', 'creative-skateboard-builder' ) ),
+			SavedBuilds::NOT_OFFERED => wc_add_notice( __( 'Builds of this kit are not saved.', 'creative-skateboard-builder' ), 'error' ),
 			SavedBuilds::FAILED  => wc_add_notice( __( 'The build could not be saved just now. Please try again.', 'creative-skateboard-builder' ), 'error' ),
 			/* translators: %s: how many builds a customer may keep, such as 100. */
 			SavedBuilds::FULL    => wc_add_notice( sprintf( _n( 'You have %s saved build, the most kept. Delete it to save another.', 'You have %s saved builds, the most kept. Delete one to save another.', SavedBuilds::MOST, 'creative-skateboard-builder' ), number_format_i18n( SavedBuilds::MOST ) ), 'error' ),

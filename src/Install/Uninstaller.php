@@ -24,6 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Uninstaller {
 
 	/**
+	 * How many users' IDs one query reads when the saved views are taken out.
+	 */
+	private const USERS_PAGE = 200;
+
+	/**
 	 * Uninstall every site.
 	 *
 	 * @since 0.1.0
@@ -95,12 +100,61 @@ final class Uninstaller {
 			delete_post_meta_by_key( $key );
 		}
 
+		self::deletePreferences();
 		self::deleteJobs();
 		self::deleteUploads();
 
 		// Not every object cache can flush one group; where it cannot, the plugin's entries expire on their own.
 		if ( wp_cache_supports( 'flush_group' ) ) {
 			wp_cache_flush_group( Options::CACHE_GROUP );
+		}
+	}
+
+	/**
+	 * Take the plugin's saved views out of each user's preferences on this site: its own scopes, `<scope>/<screen>`,
+	 * in core's `{prefix}persisted_preferences` (D-580). The editor's scopes stay, and the meta goes once nothing is
+	 * left in it but the time it was last changed.
+	 *
+	 * @since 1.5.0
+	 */
+	public static function deletePreferences(): void {
+		global $wpdb;
+		$key  = $wpdb->get_blog_prefix() . 'persisted_preferences';
+		$mine = Options::PREFERENCES_SCOPE . '/';
+		// Every user's ID first, then the changes: a user whose meta goes drops out of the query, so changing the meta
+		// between pages would move later users onto pages already read, and they would be skipped (M15's audit).
+		$users = array();
+		$page  = 1;
+		do {
+			$found = get_users(
+				array(
+					'blog_id'     => 0,
+					'meta_key'    => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- once, at uninstall.
+					'fields'      => 'ID',
+					'number'      => self::USERS_PAGE,
+					'paged'       => $page,
+					'orderby'     => 'ID',
+					'count_total' => false,
+				)
+			);
+			array_push( $users, ...array_map( 'intval', $found ) );
+			++$page;
+			$read = count( $found );
+		} while ( self::USERS_PAGE === $read );
+		foreach ( $users as $user ) {
+			$saved = get_user_meta( $user, $key, true );
+			if ( ! is_array( $saved ) ) {
+				continue;
+			}
+			$kept = array_filter( $saved, static fn( mixed $scope ): bool => ! is_string( $scope ) || ! str_starts_with( $scope, $mine ), ARRAY_FILTER_USE_KEY );
+			if ( count( $kept ) === count( $saved ) ) {
+				continue;
+			}
+			if ( array() === array_diff_key( $kept, array( '_modified' => true ) ) ) {
+				delete_user_meta( $user, $key );
+			} else {
+				update_user_meta( $user, $key, $kept );
+			}
 		}
 	}
 

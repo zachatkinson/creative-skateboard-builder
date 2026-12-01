@@ -1249,12 +1249,52 @@ final class BuilderViewTest extends TestCase {
 				true,
 				false,
 			),
-		) as $case => [ $settings, $shown, $tricks ] ) {
+			// From 1.5.0 the place it opens on, as its buttons name it (D-660).
+			'on the graphic' => array(
+				array(
+					'view_3d'       => true,
+					'view_3d_opens' => 'graphic',
+				),
+				true,
+				true,
+				'graphic',
+			),
+			// From 1.5.0 the board's view (D-690): the 3D view opens first; both offers View in 3D; the 2D picture none.
+			'the 3D view'    => array(
+				array(
+					'view_3d'    => true,
+					'board_view' => '3d',
+				),
+				true,
+				true,
+				'reset',
+				true,
+			),
+			'both'           => array(
+				array(
+					'view_3d'    => true,
+					'board_view' => 'both',
+				),
+				true,
+				true,
+			),
+			'the 2D picture' => array(
+				array(
+					'view_3d'    => false,
+					'board_view' => '2d',
+				),
+				false,
+				false,
+			),
+		) as $case => $expected ) {
+			[ $settings, $shown, $tricks ] = $expected;
 			self::assertSame(
 				array(
 					'shown'  => $shown,
+					'first'  => $expected[4] ?? false,
 					'tricks' => $tricks,
 					'canvas' => 'cbuild-3d__canvas',
+					'opens'  => $expected[3] ?? 'reset',
 				),
 				$three( $settings, $start ),
 				$case
@@ -1263,5 +1303,22 @@ final class BuilderViewTest extends TestCase {
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part, string $slot ): array => 102 === $part && SlotKey::DECK === $slot ? array( 'is-flagged' ) : $classes;
 		self::assertSame( 'cbuild-3d__canvas is-flagged', $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 102 ), null, SlotKey::TRUCKS ) )['canvas'] );
 		self::assertSame( 'cbuild-3d__canvas', $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::TRUCKS ) )['canvas'] );
+		// Each part the canvas draws gives its classes, the deck's first, the grip's and the wheels' after (D-584).
+		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part ): array => array( 102 => array( 'is-flagged' ), 701 => array( 'is-grip' ), 301 => array( 'is-wheel' ) )[ $part ] ?? $classes;
+		self::assertSame(
+			'cbuild-3d__canvas is-flagged is-grip is-wheel',
+			$three(
+				array( 'view_3d' => true ),
+				new BuildLink(
+					array(
+						SlotKey::DECK   => 102,
+						SlotKey::WHEELS => 301,
+						SlotKey::GRIP   => 701,
+					),
+					null,
+					SlotKey::TRUCKS
+				)
+			)['canvas']
+		);
 	}
 }

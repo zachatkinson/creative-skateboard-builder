@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
@@ -117,7 +118,7 @@ final class KitEditor {
 	/**
 	 * The settings' fields refused alone where wrong (D-385). The start button is a box, which is never wrong.
 	 */
-	private const OWN_FIELDS = array( 'width_guide', 'wheel_guide', 'builder_page', 'lead_days' );
+	private const OWN_FIELDS = array( 'width_guide', 'wheel_guide', 'builder_page', 'lead_days', 'slot_questions' );
 
 	/**
 	 * A document the domain read and its schema still refused. The schemas and the domain agree
@@ -211,9 +212,11 @@ final class KitEditor {
 	 *                                                            one it has is kept too. Null checks none.
 	 */
 	public function draft( array $sent, array $stored, string $separator = '.', ?array $pages = null ): KitDraft {
-		$built = array();
+		$built     = array();
+		$questions = null;
 		if ( is_array( $sent['slots'] ?? null ) ) {
-			$built[ self::SLOTS ] = self::slots( $sent['slots'], self::keysOf( $stored[ self::SLOTS ] ?? null ) );
+			$questions            = array();
+			$built[ self::SLOTS ] = self::slots( $sent['slots'], self::keysOf( $stored[ self::SLOTS ] ?? null ), $questions );
 		}
 		if ( is_array( $sent['rules'] ?? null ) ) {
 			$built[ self::RULES ] = self::rules( $sent['rules'], $separator );
@@ -230,21 +233,26 @@ final class KitEditor {
 		if ( is_array( $sent['settings'] ?? null ) ) {
 			$built[ self::SETTINGS ] = self::settings( $sent['settings'], $stored[ self::SETTINGS ] ?? null, $separator );
 		}
+		// Each slot's question (C1, D-652) is typed in its row and kept in the settings, by the key the row is saved
+		// with, so the slots document stays as 1.4.0 reads it. Settings not sent are the kit's, with the questions.
+		$asking = null;
+		if ( null !== $questions ) {
+			$had    = $stored[ self::SETTINGS ] ?? array( 'schema_version' => 1 );
+			$asking = $built[ self::SETTINGS ] ?? $had;
+			unset( $asking['slot_questions'] );
+			if ( array() !== $questions ) {
+				$asking['slot_questions'] = $questions;
+			}
+			if ( isset( $built[ self::SETTINGS ] ) || $had !== $asking ) {
+				$built[ self::SETTINGS ] = $asking;
+			}
+		}
 
 		$problems = array();
 		$inForce  = array();
-		$saving   = null;
-		foreach ( array( self::SLOTS, self::RULES, self::ASSEMBLY, self::PICTURE, self::LAYOUT, self::SETTINGS ) as $key ) {
+		foreach ( array( self::SLOTS, self::RULES, self::ASSEMBLY, self::PICTURE, self::LAYOUT ) as $key ) {
 			$inForce[ $key ] = $stored[ $key ] ?? null;
 			if ( ! isset( $built[ $key ] ) ) {
-				continue;
-			}
-			if ( self::SETTINGS === $key ) {
-				[ $saving, $found ] = $this->settled( $built[ $key ], $stored[ $key ] ?? null, $pages );
-				if ( null !== $saving ) {
-					$inForce[ $key ] = $saving;
-				}
-				$problems = array( ...$problems, ...$found );
 				continue;
 			}
 			$found = $this->held( $key, $built[ $key ], self::read( $key, $built[ $key ] ) );
@@ -252,6 +260,12 @@ final class KitEditor {
 				$inForce[ $key ] = $built[ $key ];
 			}
 			$problems = array( ...$problems, ...$found );
+		}
+		// The settings are checked field by field, and nothing else of the kit is read beside them.
+		$saving = null;
+		if ( isset( $built[ self::SETTINGS ] ) ) {
+			[ $saving, $found ] = $this->settled( $built[ self::SETTINGS ], $stored[ self::SETTINGS ] ?? null, $pages );
+			$problems           = array( ...$problems, ...$found );
 		}
 
 		$parts     = array();
@@ -290,6 +304,16 @@ final class KitEditor {
 				Kit::fromDocuments( $built[ self::SLOTS ], RuleSettings::DEFAULTS, $staying, self::NO_ASSEMBLY );
 			} catch ( InvalidDocument ) {
 				$problems[] = self::problem( self::SLOTS, self::LEAVE_PRESETS, 'slots' );
+			}
+		}
+
+		// Slots refused keep the kit's questions: a new slot's key is made only once it is saved (D-652). Settings that
+		// were not sent and change nothing else are not written.
+		if ( null !== $asking && null !== $saving && $slotsRefused ) {
+			$saving = self::kept( $saving, $stored[ self::SETTINGS ] ?? null, 'slot_questions' );
+			if ( ! is_array( $sent['settings'] ?? null ) ) {
+				$saving = null;
+				$built  = array_diff_key( $built, array_flip( array( self::SETTINGS ) ) );
 			}
 		}
 
@@ -334,7 +358,8 @@ final class KitEditor {
 			if ( in_array( $field, $back, true ) ) {
 				return array( null, $problems );
 			}
-			$problems = array( ...$problems, ...$found );
+			// The domain names one problem at a time, and the schema's refusal is one.
+			$problems[] = $found[0];
 			if ( ! in_array( $field, self::OWN_FIELDS, true ) ) {
 				return array( null, $problems );
 			}
@@ -604,11 +629,13 @@ final class KitEditor {
 	/**
 	 * The slots document from the tab's rows, in the order sent. A row with neither a key nor a label is no row.
 	 *
-	 * @param array<mixed> $rows  The rows.
-	 * @param list<string> $known The keys the stored kit's slots have.
+	 * @param array<mixed>          $rows      The rows.
+	 * @param list<string>          $known     The keys the stored kit's slots have.
+	 * @param array<string, string> $questions Filled with each row's question, by its slot's key, for the settings
+	 *                                         (C1, D-652): trimmed and cut to as many characters as the field takes.
 	 * @return array<string, mixed>
 	 */
-	private static function slots( array $rows, array $known ): array {
+	private static function slots( array $rows, array $known, array &$questions ): array {
 		$slots = array();
 		$taken = $known;
 		foreach ( $rows as $row ) {
@@ -647,6 +674,10 @@ final class KitEditor {
 			$help    = self::text( $row, 'help' );
 			if ( '' !== $help ) {
 				$slot['help'] = $help;
+			}
+			$question = self::text( $row, 'question' );
+			if ( '' !== $question && 1 === preg_match( '/\A.{1,' . KitSettings::MAX_QUESTION . '}/su', $question, $cut ) ) {
+				$questions[ $key ] = rtrim( $cut[0] );
 			}
 			$sources = array();
 			foreach ( array( 'categories', 'brands', 'products' ) as $kind ) {
@@ -830,7 +861,12 @@ final class KitEditor {
 	 * where it is empty, and kept as the kit has it where a form does not send it; what is not business days is kept
 	 * as typed, for the domain to refuse. Offer smart swaps (#135) is stored where it was sent, its box sending 0 when
 	 * unticked, and kept as the kit has it where it was not; so are Help me choose and the cards' picks and ratings
-	 * (1.3.0, D-409).
+	 * (1.3.0, D-409), the 3D view and its tricks (1.4.0, D-474), and Save build and the build's link (1.5.0, D-650).
+	 * Where the 3D view opens (1.5.0, D-660) is kept where it is a place the view offers. The board's view (1.5.0,
+	 * D-690) is stored where one of its choices is sent, with view_3d beside it, and kept where not, unless view_3d
+	 * now disagrees with it.
+	 * Who decides assembly (1.5.0, D-651) is stored where one of its choices is sent, and kept as the kit has it where
+	 * it is not.
 	 *
 	 * @param array<mixed>              $sent      The fields.
 	 * @param array<string, mixed>|null $stored    The settings as stored.
@@ -856,16 +892,50 @@ final class KitEditor {
 		} elseif ( null !== $swaps ) {
 			$document['swaps'] = '' !== $swaps && '0' !== $swaps;
 		}
-		// Help me choose, the cards' picks and ratings, and from 1.4.0 the 3D view and its tricks: each box sends 0
-		// unticked, so a form without the field keeps the kit's, and one with none stored leaves it out, at its default
-		// (D-409, D-474).
-		foreach ( array( 'guide', 'picks', 'ratings', 'view_3d', 'tricks' ) as $key ) {
+		// Help me choose, the cards' picks and ratings, from 1.4.0 the 3D view and its tricks, and from 1.5.0 Save build
+		// and the build's link: each box sends 0 unticked, so a form without the field keeps the kit's, and one with none
+		// stored leaves it out, at its default (D-409, D-474, D-650).
+		foreach ( array( 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'save_build', 'build_link' ) as $key ) {
 			$box = array_key_exists( $key, $sent ) ? self::text( $sent, $key ) : null;
 			if ( null === $box && isset( $stored[ $key ] ) ) {
 				$document[ $key ] = $stored[ $key ];
 			} elseif ( null !== $box ) {
 				$document[ $key ] = '' !== $box && '0' !== $box;
 			}
+		}
+		// The board's view, from 1.5.0 (#156, D-690): one of its three choices is stored as sent, with view_3d beside it,
+		// false only for the 2D picture, so a rollback to 1.4.0 reads the kit. Anything else, or a form without it,
+		// keeps the kit's, but not where view_3d, as a form of 1.4.0's sends it, now disagrees: then it is left out, and
+		// read from view_3d.
+		$board = array_key_exists( 'board_view', $sent ) ? self::text( $sent, 'board_view' ) : null;
+		$kept  = $stored['board_view'] ?? null;
+		// Whether the kit's view offers the 3D view: only the 2D picture does not.
+		$solid = BoardView::Flat->value !== $kept;
+		if ( null !== $board && null !== BoardView::tryFrom( $board ) ) {
+			$document['board_view'] = $board;
+			$document['view_3d']    = BoardView::from( $board )->offers3d();
+		} elseif ( is_string( $kept ) && ( ! isset( $document['view_3d'] ) || $solid === $document['view_3d'] ) ) {
+			$document['board_view'] = $kept;
+		}
+		// Where the 3D view opens (1.5.0, the options audit's T2, D-660): only a place it offers is stored. A form without
+		// the field keeps the kit's; anything else sent is left out, so the view opens on the build.
+		$opens = array_key_exists( 'view_3d_opens', $sent ) ? self::text( $sent, 'view_3d_opens' ) : null;
+		if ( null === $opens && isset( $stored['view_3d_opens'] ) ) {
+			$document['view_3d_opens'] = $stored['view_3d_opens'];
+		} elseif ( null !== $opens && in_array( $opens, KitSettings::OPENS, true ) ) {
+			$document['view_3d_opens'] = $opens;
+		}
+		// Who decides assembly, from 1.5.0 (B6, D-651): one of its three choices, stored as sent; anything else, or a
+		// form without it, keeps the kit's, and one with none stored leaves it out, the shopper's.
+		$assembly = array_key_exists( 'assembly', $sent ) ? self::text( $sent, 'assembly' ) : null;
+		if ( in_array( $assembly, array( 'shopper', 'always', 'never' ), true ) ) {
+			$document['assembly'] = $assembly;
+		} elseif ( isset( $stored['assembly'] ) ) {
+			$document['assembly'] = $stored['assembly'];
+		}
+		// Each slot's question is sent with the slots, not the settings (D-652): the kit's is kept here.
+		if ( isset( $stored['slot_questions'] ) ) {
+			$document['slot_questions'] = $stored['slot_questions'];
 		}
 		$page = array_key_exists( 'builder_page', $sent ) ? self::text( $sent, 'builder_page' ) : null;
 		if ( null === $page && isset( $stored['builder_page'] ) ) {

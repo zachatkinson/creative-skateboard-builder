@@ -960,6 +960,23 @@ final class BuilderTest extends TestCase {
 		self::assertSame( 'cbuild[step]', $step['stepName'] );
 		self::assertTrue( $step['hasLead'], 'The deck step says to start with a width until a deck is chosen.' );
 		self::assertSame( 'Start with a width. Every later step offers only what fits the deck you choose.', $step['lead'] );
+
+		// The options audit's C3 (D-597): a plugin words the deck step's lead through `cbuild_kit_text`'s `step_lead`.
+		$asked                          = array();
+		$GLOBALS['cbuild_test_filters'] = array(
+			'cbuild_kit_text' => static function ( string $text, string $field, int $kit, string $of ) use ( &$asked ): string {
+				$asked[] = array( $field, $kit, $of, $text );
+				return 'step_lead' === $field ? 'Pick the width you ride.' : $text;
+			},
+		);
+		$worded = $this->show( new BuildLink() )['view']['step'];
+		unset( $GLOBALS['cbuild_test_filters'] );
+		self::assertSame( 'Pick the width you ride.', $worded['lead'] );
+		self::assertContains(
+			array( 'step_lead', self::KIT, SlotKey::DECK, 'Start with a width. Every later step offers only what fits the deck you choose.' ),
+			$asked,
+			'asked with the kit, the slot and the lead it replaces'
+		);
 		self::assertFalse( $step['hasHelp'] );
 		self::assertSame( array( 101, 102, 103 ), array_column( $step['options'], 'id' ) );
 		self::assertFalse( $step['empty'] );
@@ -1632,6 +1649,129 @@ final class BuilderTest extends TestCase {
 		self::assertSame( 'Your cart has the changed build.', $view['review']['added'] );
 		$fresh = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view']['review'];
 		self::assertSame( array( 'Add to cart', false, 'The build is in your cart.' ), array( $fresh['add'], $fresh['replacing'], $fresh['added'] ) );
+
+		// The options audit's C2 (D-599): a plugin words Add to cart through `cbuild_kit_text`'s `add_to_cart`, the
+		// review's button and the bar's both. Save changes, which says the cart's build is replaced, keeps its words.
+		$asked                          = array();
+		$GLOBALS['cbuild_test_filters'] = array(
+			'cbuild_kit_text' => static function ( string $text, string $field, int $kit, string $of ) use ( &$asked ): string {
+				$asked[] = array( $field, $kit, $of, $text );
+				return 'add_to_cart' === $field ? 'Add the board to the cart' : $text;
+			},
+		);
+		$worded   = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view'];
+		$replaced = $this->show( $link )['view']['review']['add'];
+		unset( $GLOBALS['cbuild_test_filters'] );
+		self::assertSame( array( 'Add the board to the cart', 'Add the board to the cart' ), array( $worded['review']['add'], $worded['bar']['next']['text'] ) );
+		self::assertContains( array( 'add_to_cart', self::KIT, '', 'Add to cart' ), $asked, 'asked with the kit and the words it replaces' );
+		self::assertSame( 'Save changes', $replaced );
+	}
+
+	// The options audit's S1 and S2 (D-650): the review offers Save build and the build's link unless the kit turns
+	// each off; a kit saved before 1.5.0 offers both. The link itself is still the view's, so a shared one opens.
+	public function test_the_review_offers_save_build_and_the_link_unless_the_kit_turns_each_off(): void {
+		$review = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view']['review'];
+		self::assertSame( array( true, true ), array( $review['saves'], $review['shares'] ), 'a kit saved before 1.5.0' );
+		$link = $review['link'];
+		foreach ( array(
+			'save_build' => array( false, true ),
+			'build_link' => array( true, false ),
+		) as $key => $expected ) {
+			$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), array( 'schema_version' => 1, 'presets' => array() ), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, $key => false ) ), Shop::parts() );
+			$review = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view']['review'];
+			self::assertSame( $expected, array( $review['saves'], $review['shares'] ), $key . ' off' );
+			self::assertSame( $link, $review['link'], $key . ' off: the view still has its link' );
+		}
+	}
+
+	// The options audit's B6 (D-651): who decides assembly. Always: no toggle, and the fee on whatever the link asks.
+	// Never: no toggle, no fee, no lead time and no returns notice, whatever the link asks. The shopper: as before.
+	// The options audit's C1 (D-652): a step's heading is its slot's own question where the kit gives one, and the
+	// builder's words otherwise; `cbuild_kit_text` answers it as `slot_question`, and an empty answer keeps the words.
+	public function test_a_steps_heading_is_its_slots_question_or_the_builders_words(): void {
+		$this->kits->add(
+			self::KIT,
+			Kit::fromDocuments(
+				KitDocuments::slots(),
+				KitDocuments::rules(),
+				array( 'schema_version' => 1, 'presets' => array() ),
+				KitDocuments::assembly(),
+				null,
+				null,
+				array(
+					'schema_version' => 1,
+					'slot_questions' => array( SlotKey::DECK => 'Which deck do you ride?' ),
+				)
+			),
+			Shop::parts()
+		);
+		$heading = fn( string $step ): string => $this->show( new BuildLink( array( SlotKey::DECK => 101 ), null, $step ) )['view']['heading'];
+		self::assertSame( 'Which deck do you ride?', $heading( SlotKey::DECK ) );
+		self::assertSame( 'Choose your trucks', $heading( SlotKey::TRUCKS ), 'a slot given none asks in the builder\'s words' );
+		$view = $this->show( new BuildLink( array(), null, SlotKey::DECK ) )['view'];
+		self::assertSame( array( 'Step 1 of 7:', 'Step 1 of 7: Deck' ), array( $view['count'], $view['title'] ), 'the count and the title keep the slot\'s name' );
+
+		$asked                          = array();
+		$GLOBALS['cbuild_test_filters'] = array(
+			'cbuild_kit_text' => static function ( string $text, string $field, int $kit, string $of ) use ( &$asked ): string {
+				if ( 'slot_question' !== $field ) {
+					return $text;
+				}
+				$asked[] = array( $kit, $of, $text );
+				return SlotKey::TRUCKS === $of ? 'Which trucks fit your deck?' : '  ';
+			},
+		);
+		$deck   = $heading( SlotKey::DECK );
+		$trucks = $heading( SlotKey::TRUCKS );
+		unset( $GLOBALS['cbuild_test_filters'] );
+		self::assertSame( 'Which trucks fit your deck?', $trucks, 'a plugin words a slot given none' );
+		self::assertSame( 'Which deck do you ride?', $deck, 'an answer of nothing but spaces keeps the kit\'s question' );
+		self::assertSame(
+			array(
+				array( self::KIT, SlotKey::DECK, 'Which deck do you ride?' ),
+				array( self::KIT, SlotKey::TRUCKS, 'Choose your trucks' ),
+			),
+			$asked,
+			'asked with the kit, the slot and the question it replaces: the kit\'s, or the builder\'s words'
+		);
+	}
+
+	public function test_the_review_follows_who_decides_assembly_whatever_the_link_asks(): void {
+		$kit = function ( string $choice ): void {
+			$this->kits->add(
+			self::KIT,
+			Kit::fromDocuments(
+				KitDocuments::slots(),
+				KitDocuments::rules(),
+				array( 'schema_version' => 1, 'presets' => array() ),
+				array( 'schema_version' => 1, 'default_on' => false, 'fee' => '15', 'lead_time' => '2 business days', 'returns_notice' => 'Assembled builds are final sale.' ),
+				null,
+				null,
+				array( 'schema_version' => 1, 'assembly' => $choice )
+			),
+			Shop::parts()
+			);
+		};
+		$review = fn( ?bool $asked ): array => $this->show( null === $asked ? new BuildLink( self::STREET, null, State::REVIEW ) : ( new BuildLink( self::STREET, null, State::REVIEW ) )->assembled( $asked ) )['view'];
+		$said   = static fn( array $view ): array => array(
+			$view['summary']['toggle']['shown'],
+			$view['review']['hasAssembly'],
+			$view['review']['assembly'],
+			$view['review']['lead'],
+			$view['review']['notice'],
+			array_column( $view['review']['fields'], 'value', 'name' )['cbuild[assembly]'] ?? null,
+		);
+		$kit( 'shopper' );
+		self::assertSame( array( true, true, 'Assembly: not added', '', 'Assembled builds are final sale.', '0' ), $said( $review( null ) ), 'the shopper, from the default' );
+		self::assertSame( array( true, true, 'Assembly: $15.00', 'Assembly time: 2 business days', 'Assembled builds are final sale.', '1' ), $said( $review( true ) ), 'the shopper, who added it' );
+		$kit( 'always' );
+		foreach ( array( null, false, true ) as $asked ) {
+			self::assertSame( array( false, true, 'Assembly: $15.00', 'Assembly time: 2 business days', 'Assembled builds are final sale.', '1' ), $said( $review( $asked ) ), 'always, asked ' . var_export( $asked, true ) );
+		}
+		$kit( 'never' );
+		foreach ( array( null, true, false ) as $asked ) {
+			self::assertSame( array( false, false, 'Assembly: not added', '', '', '0' ), $said( $review( $asked ) ), 'never, asked ' . var_export( $asked, true ) );
+		}
 	}
 
 	public function test_the_review_names_every_step_and_posts_the_build_to_the_carts_own_handler(): void {

@@ -30,6 +30,41 @@ curl -sf "$site/" > /dev/null || {
 }
 # The container has no wp-env, so the site is made ready here, as Playwright's global setup would.
 bash tools/e2e-site.sh
+# The ready builds' composed pictures, made before any picture is taken: a tile shows its build's picture once that job
+# has run and its deck's picture until then (D-252), and CI's fresh site took the deck step's before it (D-1028). A
+# view of the builder's page asks for them; the job is run each round through WP-CLI, and WP-Cron is called too, until
+# the page's tiles show them or three minutes pass. Left to WP-Cron alone it started 68 s after it was asked for on
+# CI, as Action Scheduler's queue runs about once a minute.
+builder="$(node -p "require('./tmp/e2e-builder.json').page")"
+composed=0
+deadline=$((SECONDS + 180))
+while [ "$SECONDS" -lt "$deadline" ]; do
+	curl -sf "$builder" > /dev/null || true
+	npx wp-env run cli -- wp action-scheduler run --hooks=cbuild_compose_picture --quiet > /dev/null 2>&1 || true
+	curl -sf "$site/wp-cron.php?doing_wp_cron=$(date +%s)" > /dev/null || true
+	# The page is read whole before it is searched: under pipefail, `curl | grep -q` fails when grep stops at its
+	# match and curl, still writing, ends on a broken pipe, which CI's slower page showed (D-1028).
+	answer="$(curl -sf "$builder" || true)"
+	if grep -q 'creative-skateboard-builder/pictures/' <<< "$answer"; then
+		composed=1
+		break
+	fi
+	sleep 2
+done
+if [ "$composed" -ne 1 ]; then
+	echo "The ready builds' pictures were not made: the visual snapshots would take their decks' pictures instead (D-1028). The job's actions:" >&2
+	npx wp-env run cli -- wp action-scheduler action list --hook=cbuild_compose_picture --fields=id,status,log_entries --format=yaml >&2 2> /dev/null || true
+	# A job that can't draw still completes, and says why in the plugin's log (ComposedPictures::compose()): the
+	# folder, a layer it can't read, the image library, the draw or the move. The web server's user and the folders'
+	# owners say whether it could write there.
+	echo "The plugin's log, and who the web server is against who owns the uploads:" >&2
+	npx wp-env run cli -- sh -c 'tail -n 20 wp-content/uploads/wc-logs/creative-skateboard-builder-*.log' >&2 2> /dev/null || true
+	npx wp-env run wordpress -- sh -c 'id; ls -la wp-content/uploads wp-content/uploads/creative-skateboard-builder wp-content/uploads/creative-skateboard-builder/pictures 2>&1 | head -30' >&2 2> /dev/null || true
+	echo "What the page says now: its status, and each picture or layer address in it:" >&2
+	curl -s -o /dev/null -w '%{http_code}\n' "$builder" >&2 || true
+	curl -s "$builder" | grep -oE '[^"]{0,60}creative-skateboard-builder(\\?/)(pictures|layers)(\\?/)[^"]{0,60}|[^"]{0,40}preset__photo[^>]{0,200}|"src":"[^"]*"' | sort | uniq -c | head -40 >&2 || true
+	exit 1
+fi
 
 docker run --rm --network host --ipc host \
 	--user "$(id -u):$(id -g)" -e HOME=/tmp \

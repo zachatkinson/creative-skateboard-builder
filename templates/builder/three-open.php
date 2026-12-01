@@ -9,7 +9,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
+// From 1.5.0 not where the board opens in 3D, the kit's Board view the 3D view: the view opens itself, and no button
+// goes back to the 2D picture (#156, D-690).
+if ( true !== ( $shown['view']['three']['shown'] ?? false ) || true === ( $shown['view']['three']['first'] ?? false ) ) {
 	return;
 }
 ?>

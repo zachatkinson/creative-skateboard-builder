@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -150,6 +151,17 @@ final class StepShelfTest extends TestCase {
 		self::assertSame( array(), $listing->looks[1]->look->choices(), 'Mint\'s two diameters are its sizes, not a choice' );
 		self::assertSame( array( 'brand', 'wheel_diameter', 'pa_colour' ), array_map( static fn( ChipGroup $group ): string => $group->name, $listing->groups ) );
 		self::assertSame( array( array( 301, 302, 303, 304 ) ), $this->looks->asked, 'the step\'s offered parts, in one call' );
+	}
+
+	// The options audit's B1 (D-661): the shop's Recommended order reaches the shelf, with each product's menu order.
+	public function test_the_shops_recommended_order_lists_by_the_menu_order_of_each_part_s_product(): void {
+		$this->looks->facts[304] = new LookFact( 20, 3, 0, 'Rétro Cubes', array( 'pa_colour' => array( 'white' ) ), array( 'pa_colour' => array( 'white' => 'Blanc cassé' ) ), true, 0, 0, 7 );
+		self::assertSame( 0, $this->looks->facts[301]->menuOrder, 'a look made with none, as one kept before 1.5.0, is at 0, Sorting\'s first place' );
+		$retna                   = $this->looks->facts[303];
+		$this->looks->facts[303] = new LookFact( $retna->product, $retna->photo, $retna->layer, $retna->name, $retna->attributes, $retna->labels, false, 0, 0, 2 );
+		self::assertSame( array( '10:1:0', '20:3:0', '10:2:0' ), self::keys( $this->wheels()->looks ), 'best-selling first: the recommendation, then the star' );
+		$this->settings->terms = BuildTerms::read( array( 'recommended_order' => 'menu_order' ) );
+		self::assertSame( array( '10:1:0', '10:2:0', '20:3:0' ), self::keys( $this->wheels()->looks ), 'the shop\'s own: the recommendation, then Black\'s menu order of 2 before the star\'s 7' );
 	}
 
 	public function test_search_folds_the_query_and_matches_brand_names_product_names_and_values(): void {

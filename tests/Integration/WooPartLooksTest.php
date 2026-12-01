@@ -193,6 +193,37 @@ final class WooPartLooksTest extends IntegrationTestCase {
 		self::assertSame( 'Again', $this->looks()->looks( array( $id ) )[ $id ]->name );
 	}
 
+	// The options audit's B1 (D-661): the product's menu order, a variation's parent's, read from the post each time.
+	// WooCommerce's Sorting writes it straight to the posts table and cleans the post's cache, with no save, so the
+	// look's stamp holds (woocommerce/src/Internal/Products/ProductsOrderingMoveService.php, `apply()`).
+	public function test_the_menu_order_is_the_products_and_follows_the_products_screens_sorting_at_once(): void {
+		$wheel = new WC_Product_Simple();
+		$wheel->set_name( 'Sorted' );
+		$wheel->set_menu_order( 4 );
+		$id     = $wheel->save();
+		$parent = new WC_Product_Variable();
+		$parent->set_name( 'Sorted too' );
+		$parent->set_menu_order( 9 );
+		$parent->save();
+		$variation = new WC_Product_Variation();
+		$variation->set_parent_id( $parent->get_id() );
+		$variation->set_menu_order( 1 );
+		$variation->set_regular_price( '50' );
+		$child = $variation->save();
+
+		$looks = $this->looks()->looks( array( $id, $child ) );
+		self::assertSame( array( 4, 9 ), array( $looks[ $id ]->menuOrder, $looks[ $child ]->menuOrder ), 'a variation has its parent\'s' );
+
+		global $wpdb;
+		foreach ( array( $id => 2, $parent->get_id() => 3 ) as $post => $order ) {
+			$wpdb->update( $wpdb->posts, array( 'menu_order' => $order ), array( 'ID' => $post ) );
+			clean_post_cache( $post );
+		}
+		$looks = $this->looks()->looks( array( $id, $child ) );
+		self::assertSame( array( 2, 3 ), array( $looks[ $id ]->menuOrder, $looks[ $child ]->menuOrder ), 'Sorting\'s order, though the look is kept' );
+		self::assertSame( 'Sorted', $looks[ $id ]->name );
+	}
+
 	/**
 	 * How many queries a piece of work runs.
 	 *

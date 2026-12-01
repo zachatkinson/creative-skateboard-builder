@@ -33,7 +33,9 @@ export default {
 		'!tests/e2e/support',
 		'tests/e2e/support/*',
 		'!tests/e2e/support/lock.ts',
+		// And their command line, which tests/js/e2e-cli.test.ts imports (D-575), with the lock it takes.
+		'!tests/e2e/support/cli.ts',
 	],
-	thresholds: { high: 98, low: 95, break: 95 },
+	thresholds: { high: 100, low: 98, break: 98 },
 	coverageAnalysis: 'perTest',
 };

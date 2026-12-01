@@ -8,7 +8,7 @@
  * - **The pixel ratio** is the screen's, at most 2, or 1.5 on a device with 4 GB of memory or less.
  * - **A part change swaps that part's group,** and every other part stays as it was.
  * - **Lighting:** two plain lights for the first frame, then the room's environment once it has been drawn.
- * - **The camera** turns to each step's side; drag, the arrow keys, + and −, and the buttons move it.
+ * - **The camera** opens on the kit's place, then turns to each step's side; drag, the arrow keys, + and −, and the buttons move it.
  * - **Reduced motion:** the camera goes straight to where it is sent, and no trick plays.
  * - **During a trick** the camera holds still: a drag or a key turns nothing, and a camera button waits until the
  *   board lands. A trick lands at rest at once when the canvas leaves the screen, the tab hides or the view closes.
@@ -29,8 +29,8 @@ import {
 	type Texture,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { Place, Renderer, Trick } from '../picture';
-import { drawnFrom, part, type Textures } from './parts';
+import type { Nudge, Place, Renderer, Trick } from '../picture';
+import { COLOURS, drawnFrom, part, type Textures } from './parts';
 import { ends, mm } from './shapes';
 import { SLOTS, type Slot } from './scene';
 
@@ -50,11 +50,28 @@ export interface Drawing {
 export interface Needs {
 	renderer: Drawing;
 	/** A texture at an address, or null where none is loaded; `arrived` is called once it has. */
-	texture: ( url: string, arrived: () => void ) => Texture | null;
+	texture: (
+		url: string,
+		arrived: () => void,
+		under: string
+	) => Texture | null;
 	/** Whether the shopper's device asks for reduced motion, read at each move. */
 	reduced: () => boolean;
+	/** The place the view opens on, the kit's choice (D-660); the reset's, the build's, where none. */
+	opens?: Place | undefined;
+	/** The deck's maple, `#rrggbb`, read from the page's `--cbuild-maple` as the view opens; the usual where none. */
+	maple?: string | undefined;
 	/** Told once, when the stage fails and has closed itself. */
 	failed: ( why: unknown ) => void;
+	/**
+	 * Compile a scene's shaders off the main thread, given only where the browser compiles them in parallel
+	 * (`KHR_parallel_shader_compile`): the first frame waits for it, and the lighting is compiled before it is on
+	 * (F48, D-593). Without it, each shader compiles when it is first drawn, as before.
+	 */
+	compile?: (
+		scene: Object3D,
+		camera: PerspectiveCamera
+	) => Promise< unknown >;
 	/** The room's lighting, made once the first frame has been drawn; none in a test. */
 	environment?: (
 		renderer: Drawing
@@ -65,6 +82,9 @@ export interface Needs {
 
 /** How long a camera move takes where motion is allowed, in milliseconds. */
 export const MOVE = 500;
+
+/** How long a trick asked out of sight waits for the canvas to come into view before it lands unplayed, in ms (D-602). */
+export const SHOWN = 1500;
 
 /** The lens: a long one, so the board's proportions read true. */
 export const FOV = 30;
@@ -89,10 +109,9 @@ export const RATIO = { most: 2, low: 1.5, lowMemory: 4 } as const;
  * @param memory The device's memory in GB, where it says.
  */
 export function ratio( screen: number, memory: number | undefined ): number {
+	// A device that says nothing of its memory is taken to have plenty.
 	const cap =
-		undefined !== memory && memory <= RATIO.lowMemory
-			? RATIO.low
-			: RATIO.most;
+		( memory ?? Infinity ) <= RATIO.lowMemory ? RATIO.low : RATIO.most;
 	return Math.min( screen > 0 ? screen : 1, cap );
 }
 
@@ -102,12 +121,15 @@ export function ratio( screen: number, memory: number | undefined ): number {
  * @param t The time, from 0 to 1.
  */
 export function ease( t: number ): number {
+	// Stryker disable next-line EqualityOperator: both halves meet at 0.5, where each gives 0.5.
 	return t < 0.5 ? 2 * t * t : 1 - ( -2 * t + 2 ) ** 2 / 2;
 }
 
 /**
  * Where the camera looks from at a place, as a direction from the board in three's axes (y up, the nose toward +x),
- * and the point it looks at as a share of the deck's half-length toward the nose.
+ * and the point it looks at as a share of the deck's half-length toward the nose. Every place looks from the -x and -z
+ * side, so the nose is on the screen's left, where the flat board on a phone has it (its image turned a quarter to the
+ * left), and the board keeps its ends as the view opens and from place to place (F43, D-583).
  *
  * @param place The place.
  * @param top   Whether the step shows the top, for the reset.
@@ -118,17 +140,17 @@ export function aim(
 ): { from: [ number, number, number ]; at: number; near: number } {
 	switch ( place ) {
 		case 'top':
-			return { from: [ 0, 1, 0.0001 ], at: 0, near: 1 };
+			return { from: [ 0, 1, -0.0001 ], at: 0, near: 1 };
 		case 'under':
-			return { from: [ 0, -1, 0.0001 ], at: 0, near: 1 };
+			return { from: [ 0, -1, -0.0001 ], at: 0, near: 1 };
 		// Level with the deck's edge, turned 17 degrees toward the nose: both wheels on the near side, and the truck
 		// and the riser between each and the deck, show (#171, D-518).
 		case 'side':
-			return { from: [ 0.3, 0, 1 ], at: 0, near: 1 };
+			return { from: [ -0.3, 0, -1 ], at: 0, near: 1 };
 		case 'graphic':
-			return { from: [ 0.25, -1, 0.35 ], at: 0.45, near: 0.5 };
+			return { from: [ -0.25, -1, -0.35 ], at: 0.45, near: 0.5 };
 		case 'reset':
-			return { from: [ 0.55, top ? 0.6 : -0.6, 0.75 ], at: 0, near: 1 };
+			return { from: [ -0.55, top ? 0.6 : -0.6, -0.75 ], at: 0, near: 1 };
 	}
 }
 
@@ -194,6 +216,8 @@ export function stage( needs: Needs ): Renderer & {
 		board: number[];
 		/** The camera's position and the point it turns about, in millimetres, in three's axes (#171). */
 		camera: number[];
+		/** The deck's maple, as drawn (D-601). */
+		maple: string;
 	};
 	/** For a test's picture: the board held at a moment of a trick, or at rest. */
 	hold: ( trick: Trick | null, progress: number ) => void;
@@ -205,10 +229,10 @@ export function stage( needs: Needs ): Renderer & {
 	const world = new World();
 	const camera = new PerspectiveCamera( FOV, 1, 10, 20000 );
 	// The key light follows the camera, so the side looked at is lit.
-	const key = new DirectionalLight( '#ffffff', 1.1 );
+	const key = new DirectionalLight( 0xffffff, 1.1 );
 	key.position.set( 0.4, 1, 0.6 );
 	camera.add( key );
-	world.add( new HemisphereLight( '#ffffff', '#8a8780', 0.7 ), camera );
+	world.add( new HemisphereLight( 0xffffff, 0x8a8780, 0.7 ), camera );
 	// The board in the scene's axes, z up, turned into three's, y up; a trick moves this group.
 	const board = new Group();
 	board.name = 'board';
@@ -226,22 +250,27 @@ export function stage( needs: Needs ): Renderer & {
 	const drawn = new Map< Slot, { from: string; group: Group | null } >();
 	// A texture is drawn once it has arrived; until then, and where it fails, the part's colour shows.
 	const textures: Textures = {
-		load: ( url, use ) => {
+		load: ( url, use, under ) => {
 			if ( ! url || closed ) {
 				return null;
 			}
-			const texture = needs.texture( url, () => {
-				// An image that arrives after the view has closed is put on nothing.
-				if ( closed || ! texture ) {
-					return;
-				}
-				use( texture );
-				invalidate();
-			} );
+			const texture = needs.texture(
+				url,
+				() => {
+					// An image that arrives after the view has closed is put on nothing.
+					if ( closed || ! texture ) {
+						return;
+					}
+					use( texture );
+					invalidate();
+				},
+				under
+			);
 			return texture;
 		},
 	};
 	let length = 800;
+	// Stryker disable next-line BooleanLiteral: the first view sets it before anything is placed.
 	let top = false;
 	let shown = false;
 	let closed = false;
@@ -250,6 +279,10 @@ export function stage( needs: Needs ): Renderer & {
 	let waiting = false;
 	let lit: { texture: Texture; dispose: () => void } | null = null;
 	let lighting = 0;
+	let idle = false;
+	// Frames wait for the first compile, where there is one.
+	let ready = ! needs.compile;
+	const maple = needs.maple ?? COLOURS.maple;
 	let move:
 		| {
 				start: number;
@@ -259,12 +292,21 @@ export function stage( needs: Needs ): Renderer & {
 				target: Vector3;
 		  }
 		| undefined;
+	// A trick asked while the canvas is out of sight starts on the first frame drawn once it shows: `start` is null till
+	// then, and `given` lands it where the canvas never shows (D-602).
 	let trick:
-		| { start: number; trick: Trick; done: ( played: boolean ) => void }
+		| {
+				start: number | null;
+				trick: Trick;
+				done: ( played: boolean ) => void;
+		  }
 		| undefined;
-	let queue: Promise< boolean > = Promise.resolve( true );
+	let given = 0;
+	let queue: Promise< unknown > = Promise.resolve();
 	// Where the camera was last sent, and whether the shopper has moved it since.
+	// Stryker disable next-line StringLiteral: the first view's move sets it before anything reads it.
 	let sentTo: Place = 'reset';
+	// Stryker disable next-line BooleanLiteral: the first view's move sets it before anything reads it.
 	let touched = false;
 	// A camera button pressed while a trick plays, which goes once the board lands.
 	let held: Place | undefined;
@@ -275,9 +317,7 @@ export function stage( needs: Needs ): Renderer & {
 	 * @param why What failed.
 	 */
 	const fail = ( why: unknown ): void => {
-		if ( closed ) {
-			return;
-		}
+		// Nothing fails once closed: close() takes the listeners off and every other caller checks first.
 		close();
 		needs.failed( why );
 	};
@@ -292,7 +332,9 @@ export function stage( needs: Needs ): Renderer & {
 		}
 		if ( ! visible || view.document.hidden ) {
 			waiting = true;
-			land();
+			if ( trick && null !== trick.start ) {
+				land();
+			}
 			return;
 		}
 		if ( 0 === frame ) {
@@ -307,7 +349,7 @@ export function stage( needs: Needs ): Renderer & {
 	 */
 	const draw = ( now: number ): void => {
 		frame = 0;
-		if ( closed ) {
+		if ( closed || ! ready ) {
 			return;
 		}
 		try {
@@ -323,24 +365,43 @@ export function stage( needs: Needs ): Renderer & {
 	};
 
 	/**
-	 * Light the room once the first frame is drawn, on a task of its own, since its first build takes a while.
+	 * Light the room once the first frame is drawn, in an idle moment where the browser has them, or else on a task of
+	 * its own, since its first build takes a while (D-492, F48). Where shaders compile in parallel, the lit scene's are
+	 * compiled before the lighting goes on, so no frame stops to compile them.
 	 */
 	const light = (): void => {
-		if ( 0 !== lighting || ! needs.environment ) {
+		const { environment } = needs;
+		if ( 0 !== lighting || ! environment ) {
 			return;
 		}
-		lighting = view.setTimeout( () => {
-			if ( closed ) {
-				return;
-			}
+		const run = (): void => {
+			// None runs once closed: close() takes the waiting run away.
 			try {
-				lit = needs.environment?.( renderer ) ?? null;
-				world.environment = lit?.texture ?? null;
-				invalidate();
+				lit = environment( renderer ) ?? null;
+				const texture = lit?.texture ?? null;
+				const on = (): void => {
+					if ( ! closed ) {
+						world.environment = texture;
+						invalidate();
+					}
+				};
+				if ( needs.compile && texture ) {
+					// The compile reads the scene as it is called, so the scene is lit for the call alone.
+					world.environment = texture;
+					const compiled = needs.compile( world, camera );
+					world.environment = null;
+					compiled.then( on, on );
+				} else {
+					on();
+				}
 			} catch ( error ) {
 				fail( error );
 			}
-		}, 0 );
+		};
+		idle = 'function' === typeof view.requestIdleCallback;
+		lighting = idle
+			? view.requestIdleCallback( run, { timeout: 1000 } )
+			: view.setTimeout( run, 0 );
 	};
 
 	/**
@@ -364,6 +425,10 @@ export function stage( needs: Needs ): Renderer & {
 			}
 		}
 		if ( trick ) {
+			if ( null === trick.start ) {
+				trick.start = now;
+				view.clearTimeout( given );
+			}
 			const t = Math.min(
 				( now - trick.start ) / trick.trick.duration,
 				1
@@ -391,10 +456,12 @@ export function stage( needs: Needs ): Renderer & {
 	 * pressed meanwhile asked.
 	 */
 	const land = (): void => {
+		// Stryker disable next-line ConditionalExpression,BlockStatement: each caller lands a trick it has, and its timer, the one other way, is taken away as it starts or closes.
 		if ( ! trick ) {
 			return;
 		}
 		rest();
+		// Its timer is spent: a trick lands with it set only by that timer, since every other way starts it first.
 		const { done } = trick;
 		trick = undefined;
 		controls.enabled = true;
@@ -439,8 +506,8 @@ export function stage( needs: Needs ): Renderer & {
 			move = undefined;
 			camera.position.copy( position );
 			controls.target.copy( target );
+			// The controls say a camera that moved has changed, which asks for the frame.
 			controls.update();
-			invalidate();
 			return;
 		}
 		move = {
@@ -453,6 +520,7 @@ export function stage( needs: Needs ): Renderer & {
 		invalidate();
 	};
 
+	// Stryker disable next-line StringLiteral: no size reads as an empty string or as any other word, so the first is always measured.
 	let measured = '';
 	/**
 	 * The canvas's size: the drawing's, at the capped pixel ratio, and the camera's aspect. Where the shopper has not
@@ -478,30 +546,66 @@ export function stage( needs: Needs ): Renderer & {
 		invalidate();
 	};
 
-	const keys = ( event: KeyboardEvent ): void => {
-		const moves: Record< string, () => void > = {
-			ArrowLeft: () => controls.rotateLeft( KEYS.turn ),
-			ArrowRight: () => controls.rotateLeft( -KEYS.turn ),
-			ArrowUp: () => controls.rotateUp( KEYS.tilt ),
-			ArrowDown: () => controls.rotateUp( -KEYS.tilt ),
-			// The controls' dolly out brings the camera in (examples/jsm/controls/OrbitControls.js, `_dollyOut`).
-			'+': () => controls.dollyOut( KEYS.zoom ),
-			'=': () => controls.dollyOut( KEYS.zoom ),
-			'-': () => controls.dollyIn( KEYS.zoom ),
-			'−': () => controls.dollyIn( KEYS.zoom ),
-		};
-		const moved = moves[ event.key ];
-		if ( ! moved || event.altKey || event.ctrlKey || event.metaKey ) {
-			return;
-		}
-		event.preventDefault();
+	// The camera's steps, the keys' and the turn and zoom buttons' alike (F49, D-589). The controls' dolly out brings
+	// the camera in (examples/jsm/controls/OrbitControls.js, `_dollyOut`).
+	const steps: Record< Nudge | 'up' | 'down', () => void > = {
+		left: () => controls.rotateLeft( KEYS.turn ),
+		right: () => controls.rotateLeft( -KEYS.turn ),
+		up: () => controls.rotateUp( KEYS.tilt ),
+		down: () => controls.rotateUp( -KEYS.tilt ),
+		in: () => controls.dollyOut( KEYS.zoom ),
+		out: () => controls.dollyIn( KEYS.zoom ),
+	};
+	const nudged = ( which: keyof typeof steps ): void => {
 		// The camera holds still while a trick plays.
-		if ( trick ) {
+		if ( closed || trick ) {
 			return;
 		}
 		move = undefined;
 		touched = true;
-		moved();
+		// The controls' own steps update them, and say a camera that moved has changed, which asks for the frame.
+		steps[ which ]();
+	};
+	const KEYED: Record< string, keyof typeof steps > = {
+		ArrowLeft: 'left',
+		ArrowRight: 'right',
+		ArrowUp: 'up',
+		ArrowDown: 'down',
+		'+': 'in',
+		'=': 'in',
+		'-': 'out',
+		'−': 'out',
+	};
+	const keys = ( event: KeyboardEvent ): void => {
+		const which = KEYED[ event.key ];
+		if ( ! which || event.altKey || event.ctrlKey || event.metaKey ) {
+			return;
+		}
+		event.preventDefault();
+		nudged( which );
+	};
+
+	// The wheel zooms once the canvas has focus, or with Ctrl or ⌘ held, as an embedded map does; otherwise it is kept
+	// from the controls, which listen on the canvas after this, and the page scrolls (F51, D-589). A pinch is touch,
+	// not the wheel, and still zooms.
+	const wheel = ( event: WheelEvent ): void => {
+		if (
+			view.document.activeElement !== canvas &&
+			! event.ctrlKey &&
+			! event.metaKey
+		) {
+			event.stopImmediatePropagation();
+		}
+	};
+
+	/**
+	 * A trick asked from a button the canvas is out of sight of, as on a phone where the buttons run below the
+	 * screen's height: the canvas brought into view, since a trick is over once played. A turn or a zoom stays where
+	 * it left the board, so it waits to be seen and the pressed button stays in view (D-602).
+	 */
+	const bring = (): void => {
+		// Smoothly: no trick plays under reduced motion.
+		canvas.scrollIntoView?.( { block: 'nearest', behavior: 'smooth' } );
 	};
 
 	const lost = ( event: Event ): void => {
@@ -511,8 +615,8 @@ export function stage( needs: Needs ): Renderer & {
 
 	const shows = (): void => {
 		if ( ! visible || view.document.hidden ) {
-			// A trick landed out of sight is drawn at rest once the canvas shows again.
-			if ( trick ) {
+			// A trick landed out of sight is drawn at rest once the canvas shows again; one still waiting to be seen waits.
+			if ( trick && null !== trick.start ) {
 				land();
 				waiting = true;
 			}
@@ -539,6 +643,7 @@ export function stage( needs: Needs ): Renderer & {
 	sized?.observe( canvas );
 	view.document.addEventListener( 'visibilitychange', shows );
 	canvas.addEventListener( 'keydown', keys );
+	canvas.addEventListener( 'wheel', wheel, { capture: true } );
 	canvas.addEventListener( 'webglcontextlost', lost );
 	// The shopper's own move ends the camera's.
 	const taken = (): void => {
@@ -606,14 +711,20 @@ export function stage( needs: Needs ): Renderer & {
 		}
 		closed = true;
 		view.cancelAnimationFrame( frame );
-		view.clearTimeout( lighting );
+		if ( idle ) {
+			view.cancelIdleCallback( lighting );
+		} else {
+			view.clearTimeout( lighting );
+		}
 		frame = 0;
+		view.clearTimeout( given );
 		trick?.done( false );
 		trick = undefined;
 		seen?.disconnect();
 		sized?.disconnect();
 		view.document.removeEventListener( 'visibilitychange', shows );
 		canvas.removeEventListener( 'keydown', keys );
+		canvas.removeEventListener( 'wheel', wheel, { capture: true } );
 		canvas.removeEventListener( 'webglcontextlost', lost );
 		controls.removeEventListener( 'start', taken );
 		controls.removeEventListener( 'change', invalidate );
@@ -656,7 +767,7 @@ export function stage( needs: Needs ): Renderer & {
 						release( was.group );
 					}
 					// An empty slot is noted too, so the next view that leaves it empty changes nothing.
-					const group = part( slot, scene, textures );
+					const group = part( slot, scene, textures, maple );
 					if ( group ) {
 						board.add( group );
 					}
@@ -668,14 +779,26 @@ export function stage( needs: Needs ): Renderer & {
 				const first = ! shown;
 				top = onTop;
 				shown = true;
+				if ( first && needs.compile ) {
+					// The first frame waits for the board's shaders, compiled off the main thread; one that fails to
+					// compile there compiles when it is drawn, as without (F48).
+					const onward = (): void => {
+						ready = true;
+						invalidate();
+					};
+					needs.compile( world, camera ).then( onward, onward );
+				}
 				if ( first || turned ) {
-					go( 'reset', first );
+					go( first ? ( needs.opens ?? 'reset' ) : 'reset', first );
 				} else if ( changed ) {
 					invalidate();
 				}
 			} catch ( error ) {
 				fail( error );
 			}
+		},
+		nudge( which ) {
+			nudged( which );
 		},
 		look( place ) {
 			if ( closed ) {
@@ -698,13 +821,21 @@ export function stage( needs: Needs ): Renderer & {
 							done( false );
 							return;
 						}
+						// The shopper's drag waits for the board to land, as a camera button does.
+						controls.enabled = false;
+						if ( ! visible ) {
+							// Out of sight, as a phone's buttons can leave it: brought into view, and played once it shows.
+							trick = { start: null, trick: played, done };
+							given = view.setTimeout( land, SHOWN );
+							waiting = true;
+							bring();
+							return;
+						}
 						trick = {
 							start: view.performance.now(),
 							trick: played,
 							done,
 						};
-						// The shopper's drag waits for the board to land, as a camera button does.
-						controls.enabled = false;
 						invalidate();
 					} )
 			);
@@ -736,6 +867,7 @@ export function stage( needs: Needs ): Renderer & {
 				textures: renderer.info.memory.textures,
 				groups,
 				closed,
+				maple,
 				playing: undefined !== trick,
 				board: [
 					...board.position.toArray(),

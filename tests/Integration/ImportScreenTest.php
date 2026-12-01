@@ -178,19 +178,219 @@ final class ImportScreenTest extends IntegrationTestCase {
 		ob_start();
 		$hooks->render();
 		$charts = (string) ob_get_clean();
-		self::assertStringContainsString( '<nav class="nav-tab-wrapper" aria-label="Builder">', $charts );
-		self::assertMatchesRegularExpression( '#<a\s+class="nav-tab nav-tab-active"\s+href="[^"]*admin\.php\?page=cbuild"\s+aria-current="page"\s*>Spec tables</a>#', $charts );
-		self::assertMatchesRegularExpression( '#<a\s+class="nav-tab"\s+href="[^"]*admin\.php\?page=cbuild&\#038;tab=import"\s*>Import and export</a>#', $charts );
+		self::assertStringContainsString( '<nav class="cbuild-tabs" aria-label="Builder">', $charts );
+		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*admin\.php\?page=cbuild"\s+aria-current="page"\s*>Spec tables</a>#', $charts );
+		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*admin\.php\?page=cbuild&\#038;tab=import"\s*>Import and export</a>#', $charts );
 		self::assertStringContainsString( 'Add a chart', $charts );
 
 		$_GET['tab'] = 'import';
 		ob_start();
 		$hooks->render();
 		$import = (string) ob_get_clean();
-		self::assertMatchesRegularExpression( '#<a\s+class="nav-tab nav-tab-active"\s+href="[^"]*tab=import"\s+aria-current="page"\s*>Import and export</a>#', $import );
+		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*tab=import"\s+aria-current="page"\s*>Import and export</a>#', $import );
+		// The tab's sentence, and no main action (D-1020).
+		self::assertStringContainsString( '<p class="cbuild-header__subtitle">Set the specs of many parts at once from a CSV file, or download every part&#039;s specs to fill in.</p>', $import );
+		self::assertStringNotContainsString( 'cbuild-header__actions', $import );
 		self::assertStringNotContainsString( 'Add a chart', $import );
 		self::assertStringContainsString( '<h2>Export</h2>', $import );
 		self::assertSame( 1, substr_count( $import, 'aria-current="page"' ) );
+	}
+
+	/**
+	 * The kit's descriptions a page carries, by the form's or table's id (D-631).
+	 *
+	 * @param string $page The page.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function described( string $page ): array {
+		$dom = new \DOMDocument();
+		$dom->loadHTML( '<!doctype html><html><body>' . $page . '</body></html>', LIBXML_NOERROR );
+		$found = array();
+		foreach ( ( new \DOMXPath( $dom ) )->query( '//script[@class="cbuild-form__description" or @class="cbuild-table__description"]' ) ?: array() as $script ) {
+			$json = json_decode( (string) $script->textContent, true );
+			if ( is_array( $json ) && is_string( $json['id'] ?? null ) ) {
+				$found[ $json['id'] ] = $json;
+			}
+		}
+		return $found;
+	}
+
+	/**
+	 * The step a page marks as the one the import is at.
+	 *
+	 * @param string $page The page.
+	 */
+	private static function step( string $page ): string {
+		return 1 === preg_match( '#<li aria-current="step">([^<]+)</li>#', $page, $found ) ? $found[1] : '';
+	}
+
+	public function test_the_import_is_three_named_steps_with_the_export_a_card_beside_them(): void {
+		$part = self::part( 'A' );
+		$this->as( 'shop_manager' );
+		$page = self::drawn( $this->screen() );
+		self::assertMatchesRegularExpression( '#<ol class="cbuild-steps" aria-label="Steps of an import">\s*<li aria-current="step">Choose the file</li>\s*<li>Check what changes</li>\s*<li>Import</li>\s*</ol>#', $page );
+		self::assertSame( 1, substr_count( $page, 'aria-current="step"' ) );
+		self::assertMatchesRegularExpression( '#<div class="cbuild-import__export card">\s*<h2>Export</h2>#', $page );
+
+		$this->read( "id,wheelbase\n{$part->get_id()},14\n" );
+		$page = self::drawn( $this->screen() );
+		self::assertSame( 'Check what changes', self::step( $page ) );
+		// An import has no undo, so the shop's specs as they are now are a press away, by the same form and nonce.
+		self::assertMatchesRegularExpression( '#value="confirm">Import these changes</button>\s*<button type="submit" class="button" name="cbuild_action" value="export">Download the specs as they are now</button>#', $page );
+
+		$import = $this->service( SpecImport::class );
+		self::assertTrue( $import->confirm( (string) $import->state()?->token, get_current_user_id() ) );
+		$page = self::drawn( $this->screen() );
+		self::assertSame( 'Import', self::step( $page ) );
+		self::assertStringContainsString( '<progress id="cbuild-progress" max="1" value="0" aria-labelledby="cbuild-progress-said"></progress>', $page );
+		self::assertMatchesRegularExpression( '#<p id="cbuild-progress-said">\s*0 of 1 row done\.#', $page );
+
+		self::work();
+		$page = self::drawn( $this->screen() );
+		self::assertSame( 'Choose the file', self::step( $page ), 'once done, the next file is the next step' );
+		self::assertStringNotContainsString( '<progress', $page );
+	}
+
+	public function test_the_file_form_is_drawn_in_a_card_of_the_kit_with_the_file_as_the_server_drew_it(): void {
+		$this->as( 'shop_manager' );
+		$page = self::drawn( $this->screen() );
+		$form = self::described( $page )['cbuild-import'] ?? array();
+		self::assertSame( $this->screen()::form()->toArray(), $form );
+		self::assertSame(
+			array(
+				array(
+					'id'     => 'choose',
+					'label'  => 'Choose the file',
+					'fields' => array( 'file', 'key' ),
+					'open'   => true,
+					'description' => 'A row for each part and a column for each spec. Start from the export, which has a row for every part.',
+				),
+			),
+			$form['cards'] ?? null
+		);
+		$fields = array_column( is_array( $form['fields'] ?? null ) ? $form['fields'] : array(), null, 'id' );
+		self::assertSame( 'cbuild-file-field', $fields['file']['drawn'] ?? null );
+		self::assertSame( 'radio', $fields['key']['control'] ?? null );
+		self::assertSame( 'cbuild_key', $fields['key']['name'] ?? null );
+		self::assertSame( 'id', $fields['key']['value'] ?? null );
+		self::assertSame( array( 'id', 'sku' ), array_column( is_array( $fields['key']['elements'] ?? null ) ? $fields['key']['elements'] : array(), 'value' ) );
+		foreach ( array( $form['cards'][0]['description'] ?? '' ) as $help ) {
+			self::assertLessThanOrEqual( 140, mb_strlen( (string) $help ) );
+		}
+		// The server's controls, inside the mount: the file in its own part the kit moves into the card, and the select
+		// the kit writes into. The action and the nonce sit outside it, and the button after it, so they stay shown.
+		self::assertMatchesRegularExpression( '#<input type="hidden" name="cbuild_action" value="read" />\s*<div class="cbuild-form" data-cbuild-form="cbuild-import">.*?<div class="cbuild-form__server">\s*<div id="cbuild-file-field">\s*<p>\s*<label for="cbuild-file">#s', $page );
+		self::assertMatchesRegularExpression( '#<select id="cbuild-key" name="cbuild_key">.*?</select>\s*</p>\s*</div></div>\s*<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Check the file"#s', $page );
+
+		// A refusal is said beside the file, inside its part, so it moves with it.
+		self::post( array( 'cbuild_action' => 'read' ) );
+		$screen = $this->screen( '', UploadRefused::MISSING );
+		$screen->handle();
+		self::assertMatchesRegularExpression( '#<div id="cbuild-file-field">.*?aria-describedby="cbuild-file-problem".*?<div class="notice notice-error inline" id="cbuild-file-problem">\s*<p>Choose a CSV file first\.</p>\s*</div>\s*</div>#s', self::drawn( $screen ) );
+	}
+
+	public function test_a_waiting_import_gives_the_kits_tables_every_change_and_every_row_it_cannot_read(): void {
+		$deck = self::part( 'DK-7750', array( 'deck_width' => '7.7500' ) );
+		$this->as( 'shop_manager' );
+		$this->read( "id,deck_width,wheelbase\n{$deck->get_id()},8.25,14 1/4\n999999,8,\n" . str_repeat( "x,1,1\n", ImportScreen::SHOWN + 5 ) );
+		$tables = self::described( self::drawn( $this->screen() ) );
+
+		$changes = $tables['cbuild-changes'] ?? array();
+		self::assertSame( 'What would change', $changes['label'] ?? null );
+		self::assertSame( array( 'row', 'part', 'spec', 'from', 'to' ), array_column( is_array( $changes['columns'] ?? null ) ? $changes['columns'] : array(), 'id' ) );
+		self::assertSame( 'Search by part', $changes['search'] ?? null );
+		self::assertSame(
+			array(
+				array(
+					'id'   => '0',
+					'row'  => '2',
+					'part' => 'Katie 7.75',
+					'spec' => 'Deck width',
+					'from' => '7.75 in',
+					'to'   => '8.25 in',
+				),
+				array(
+					'id'   => '1',
+					'row'  => '2',
+					'part' => 'Katie 7.75',
+					'spec' => 'Wheelbase',
+					'from' => 'Nothing',
+					'to'   => '14.25 in',
+				),
+			),
+			$changes['rows'] ?? null
+		);
+		$columns = array_column( is_array( $changes['columns'] ?? null ) ? $changes['columns'] : array(), null, 'id' );
+		self::assertSame( 'integer', $columns['row']['type'] ?? null, 'rows sorted as numbers' );
+		self::assertTrue( $columns['part']['search'] ?? null );
+		self::assertSame(
+			array(
+				array(
+					'value' => 'Deck width',
+					'label' => 'Deck width',
+				),
+				array(
+					'value' => 'Wheelbase',
+					'label' => 'Wheelbase',
+				),
+			),
+			$columns['spec']['elements'] ?? null,
+			'filtered by spec'
+		);
+
+		// Every row it cannot read, past the server's cut of 200: the kit pages them.
+		$wrong = $tables['cbuild-wrong'] ?? array();
+		self::assertSame( 'Rows that cannot be read', $wrong['label'] ?? null );
+		self::assertCount( ImportScreen::SHOWN + 6, is_array( $wrong['rows'] ?? null ) ? $wrong['rows'] : array() );
+		self::assertSame(
+			array(
+				'id'      => '0',
+				'row'     => '3',
+				'part'    => '',
+				'column'  => 'ID',
+				'problem' => 'No product is "999999".',
+			),
+			$wrong['rows'][0] ?? null
+		);
+		self::assertArrayNotHasKey( 'footnote', $wrong );
+		// What a phone shows of each (D-792).
+		self::assertSame( array( 'title' => 'part', 'description' => 'problem', 'columns' => array( 'column' ) ), $wrong['narrow'] ?? null );
+		self::assertSame( array( 'title' => 'part', 'description' => 'spec', 'columns' => array( 'from', 'to' ) ), $changes['narrow'] ?? null );
+		// The part as the title at every width; what is wrong held between two widths (D-1000).
+		self::assertSame( array( 'title' => 'part' ), $changes['titled'] ?? null );
+		self::assertSame( array( 'title' => 'part' ), $wrong['titled'] ?? null );
+		self::assertArrayNotHasKey( 'sized', $changes );
+		self::assertSame( array( 'problem' => array( 'minWidth' => '16rem', 'maxWidth' => '24rem' ) ), $wrong['sized'] ?? null );
+	}
+
+	public function test_a_hostile_post_from_the_kits_form_reads_no_more_than_the_servers_form_sends(): void {
+		$part = self::part( 'SK-1' );
+		$this->as( 'shop_manager' );
+		// What parts are matched by is a choice of two; anything else is read as the ID, the form's first choice.
+		foreach ( array( 'name', 'sku\' OR 1=1', '../id' ) as $key ) {
+			[ , $next ] = $this->read( "id,sku,wheelbase\n{$part->get_id()},SK-1,14\n", $key );
+			self::assertSame( ImportScreen::url(), $next, $key );
+			self::assertSame( 'id', $this->service( SpecImport::class )->state()?->key, $key );
+			$this->service( SpecImport::class )->discard();
+		}
+		self::post( array( 'cbuild_action' => 'read' ) );
+		$_POST['cbuild_key'] = array( 'sku' );
+		$screen              = $this->screen( "id,wheelbase\n{$part->get_id()},14\n" );
+		self::assertSame( ImportScreen::url(), $screen->handle() );
+		self::assertSame( 'id', $this->service( SpecImport::class )->state()?->key );
+
+		// The backup from a waiting import is the export, and leaves the import waiting as it was.
+		$token = (string) $this->service( SpecImport::class )->state()?->token;
+		self::post(
+			array(
+				'cbuild_action' => 'export',
+				'cbuild_token'  => $token,
+			)
+		);
+		self::assertStringContainsString( "SK-1", (string) $this->screen()->download() );
+		self::assertSame( ImportState::WAITING, $this->service( SpecImport::class )->state()?->status );
+		self::assertSame( $token, $this->service( SpecImport::class )->state()?->token );
+		self::assertSame( array(), self::waiting( Options::JOB_IMPORT ) );
 	}
 
 	public function test_the_export_is_a_row_for_every_product_and_variation_with_what_each_holds(): void {
@@ -268,11 +468,15 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '2 rows cannot be read, and would be left out.', $page );
 		self::assertMatchesRegularExpression( '#<td>2</td>\s*<td>Katie 7\.75</td>\s*<td>Deck width</td>\s*<td>7\.75 in</td>\s*<td>8\.25 in</td>#', $page );
 		self::assertMatchesRegularExpression( '#<td>2</td>\s*<td>Katie 7\.75</td>\s*<td>Wheelbase</td>\s*<td>Nothing</td>\s*<td>14\.25 in</td>#', $page );
-		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td>Deck width</td>\s*<td>&quot;wide&quot; is not a measurement\. Use a number, or a fraction such as 8 1/4\.</td>#', $page );
-		self::assertMatchesRegularExpression( '#<td>4</td>\s*<td>ID</td>\s*<td>No product is &quot;999999&quot;\.</td>#', $page );
+		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td>Indy &amp; &quot;Co&quot; &lt;b&gt;</td>\s*<td>Deck width</td>\s*<td>&quot;wide&quot; is not a measurement\. Use a number, or a fraction such as 8 1/4\.</td>#', $page );
+		self::assertMatchesRegularExpression( '#<td>4</td>\s*<td></td>\s*<td>ID</td>\s*<td>No product is &quot;999999&quot;\.</td>#', $page );
 		self::assertStringContainsString( 'role="region" aria-labelledby="cbuild-wrong" tabindex="0"', $page );
 		self::assertStringContainsString( 'role="region" aria-labelledby="cbuild-changes" tabindex="0"', $page );
-		self::assertSame( 3, substr_count( $page, 'name="_wpnonce"' ) );
+		// The check alone, with no second file form under it (the M15 walkthrough's #16, D-795): its own form and the export's.
+		self::assertSame( 2, substr_count( $page, 'name="_wpnonce"' ) );
+		self::assertStringNotContainsString( 'Check the file', $page );
+		self::assertStringNotContainsString( 'name="cbuild_file"', $page );
+		self::assertStringContainsString( 'value="discard">Discard the file</button>', $page );
 		$state = $this->service( SpecImport::class )->state();
 		self::assertNotNull( $state );
 		self::assertStringContainsString( 'name="cbuild_token" value="' . $state->token . '"', $page );
@@ -347,7 +551,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		$page       = self::drawn( $screen );
 		self::assertMatchesRegularExpression( '#<td>Maker&\#039;s chart</td>\s*<td>Nothing</td>\s*<td>Independent</td>#', $page );
 		self::assertMatchesRegularExpression( '#<td>Size in the chart</td>\s*<td>Nothing</td>\s*<td>149</td>#', $page );
-		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td>SKU</td>\s*<td>No product is &quot;TR-000&quot;\.</td>#', $page );
+		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td></td>\s*<td>SKU</td>\s*<td>No product is &quot;TR-000&quot;\.</td>#', $page );
 
 		$import = $this->service( SpecImport::class );
 		self::assertTrue( $import->confirm( (string) $import->state()?->token, get_current_user_id() ) );
@@ -448,7 +652,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::post( array( 'cbuild_action' => 'discard' ) );
 		self::assertSame( ImportScreen::url( array( 'notice' => 'discarded' ) ), $this->screen()->handle() );
 		self::assertNull( $this->service( ImportStore::class )->load() );
-		self::assertStringContainsString( 'The import was put away. Nothing was changed.', self::drawn( $this->screen(), 'discarded' ) );
+		self::assertStringContainsString( 'The file was discarded. Nothing was changed.', self::drawn( $this->screen(), 'discarded' ) );
 		self::assertSame( '', self::stored( $part->get_id() ) );
 
 		$this->read( "id,wheelbase\n{$part->get_id()},14\n" );

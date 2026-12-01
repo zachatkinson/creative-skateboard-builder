@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Resolution;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
@@ -48,6 +49,15 @@ final class SpecIndexer {
 	 */
 	public function __construct( private SpecIndex $index, private ShopSettings $settings, private Clock $clock, SpecSource ...$sources ) {
 		$this->sources = $sources;
+	}
+
+	/**
+	 * Which source wins, in the shop's order: a field outranked by the value in use can't change it (D-621).
+	 *
+	 * @since 1.5.0
+	 */
+	public function order(): SourceOrder {
+		return $this->settings->sourceOrder();
 	}
 
 	/**

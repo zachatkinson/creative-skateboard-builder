@@ -52,6 +52,7 @@ final class SettingsEditor {
 	public const FEE_INVALID       = 'fee_invalid';
 	public const LEAD_TIME_LONG    = 'lead_time_long';
 	public const RETURNS_LONG      = 'returns_notice_long';
+	public const ORDER_UNKNOWN     = 'recommended_order_unknown';
 
 	/**
 	 * Constructor.
@@ -72,8 +73,9 @@ final class SettingsEditor {
 	 * @param array<mixed>      $lines     The mapping as typed: each line an `attribute`, a `spec` and a `unit`.
 	 * @param array<mixed>      $order     The sources' names, first wins.
 	 * @param array<mixed>|null $terms     The terms as typed: `discount`, `coupons`, `rate`, `header`, and a new kit's
-	 *                                     `default_on`, `fee`, `lead_time` and `returns_notice`. Null leaves the
-	 *                                     terms as they are.
+	 *                                     `default_on`, `fee`, `lead_time` and `returns_notice`, and from 1.5.0
+	 *                                     `recommended`, the Recommended order (D-661), kept as the shop has it
+	 *                                     where it is empty. Null leaves the terms as they are.
 	 * @param string            $separator The shop's decimal separator, which the discount and the fee may be typed
 	 *                                     with.
 	 */
@@ -120,7 +122,7 @@ final class SettingsEditor {
 		}
 		$built = null;
 		if ( null !== $terms ) {
-			$stored = self::terms( $terms, $separator );
+			$stored = self::terms( $terms, $separator, $this->settings->terms()->recommendedOrder );
 			$wrong  = self::wrong( $stored );
 			$built  = array() === $wrong ? BuildTerms::read( $stored ) : null;
 			foreach ( $wrong as $code ) {
@@ -143,10 +145,12 @@ final class SettingsEditor {
 	 *
 	 * @param array<mixed> $sent      The fields.
 	 * @param string       $separator The shop's decimal separator.
-	 * @return array{build_discount: string, fixed_coupons: string, rate_limit: int|null, trusted_proxy_header: string, kit_defaults: array{assembly: array<string, mixed>}}
+	 * @param string       $order     The Recommended order the shop has, kept where none is sent (D-661).
+	 * @return array{build_discount: string, fixed_coupons: string, rate_limit: int|null, trusted_proxy_header: string, kit_defaults: array{assembly: array<string, mixed>}, recommended_order: string}
 	 */
-	private static function terms( array $sent, string $separator ): array {
-		$rate = self::text( $sent, 'rate' );
+	private static function terms( array $sent, string $separator, string $order ): array {
+		$rate    = self::text( $sent, 'rate' );
+		$ordered = self::text( $sent, 'recommended' );
 		return array(
 			BuildTerms::DISCOUNT     => self::decimal( self::text( $sent, 'discount' ), $separator ),
 			BuildTerms::COUPONS      => self::text( $sent, 'coupons' ),
@@ -161,13 +165,14 @@ final class SettingsEditor {
 					'returns_notice' => self::text( $sent, 'returns_notice' ),
 				),
 			),
+			BuildTerms::ORDER        => '' === $ordered ? $order : $ordered,
 		);
 	}
 
 	/**
 	 * What is wrong with the terms, a code for each field the domain does not take.
 	 *
-	 * @param array{build_discount: string, fixed_coupons: string, rate_limit: int|null, trusted_proxy_header: string, kit_defaults: array{assembly: array<string, mixed>}} $stored The terms as the settings would write them.
+	 * @param array{build_discount: string, fixed_coupons: string, rate_limit: int|null, trusted_proxy_header: string, kit_defaults: array{assembly: array<string, mixed>}, recommended_order: string} $stored The terms as the settings would write them.
 	 * @return list<string>
 	 */
 	private static function wrong( array $stored ): array {
@@ -180,6 +185,9 @@ final class SettingsEditor {
 		}
 		if ( null === BuildTerms::rateFrom( $stored[ BuildTerms::RATE ] ) ) {
 			$wrong[] = self::RATE_INVALID;
+		}
+		if ( null === BuildTerms::orderFrom( $stored[ BuildTerms::ORDER ] ) ) {
+			$wrong[] = self::ORDER_UNKNOWN;
 		}
 		if ( null === BuildTerms::headerFrom( $stored[ BuildTerms::PROXY ] ) ) {
 			$wrong[] = self::HEADER_INVALID;

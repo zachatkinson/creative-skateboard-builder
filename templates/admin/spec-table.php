@@ -17,6 +17,7 @@
  * @var string                                                                                     $action   Where the form is sent.
  * @var string                                                                                     $delete   The page that asks before deleting.
  * @var string                                                                                     $back     The list of charts.
+ * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Form                                        $form     The chart's form, for the admin kit.
  */
 
 declare( strict_types=1 );
@@ -26,13 +27,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div class="wrap">
-	<h1>
-		<?php
-		/* translators: %s: a truck maker's name, such as Independent. */
-		echo esc_html( sprintf( __( 'Spec table: %s', 'creative-skateboard-builder' ), $name ) );
-		?>
-	</h1>
-	<p><a href="<?php echo esc_url( $back ); ?>"><?php esc_html_e( 'All spec tables', 'creative-skateboard-builder' ); ?></a></p>
+	<?php
+	// Breadcrumbs back to the list, and the maker's name as the page's h1 (D-1020); a name refused as empty is no heading.
+	$cbuild_header = array(
+		'title'    => '' !== $name ? $name : __( 'Spec table', 'creative-skateboard-builder' ),
+		'sentence' => '',
+		'crumbs'   => array(
+			array(
+				'label' => __( 'Spec tables', 'creative-skateboard-builder' ),
+				'url'   => $back,
+			),
+		),
+		'tabs'     => array(),
+		'action'   => null,
+	);
+	require __DIR__ . '/builder-header.php';
+	?>
 	<?php if ( '' !== $notice ) : ?>
 		<div class="notice <?php echo $failed ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>
 	<?php endif; ?>
@@ -40,6 +50,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php wp_nonce_field( $nonce ); ?>
 		<input type="hidden" name="cbuild_action" value="save" />
 		<input type="hidden" name="cbuild_table" value="<?php echo esc_attr( (string) $id ); ?>" />
+		<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::open( $form ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Mount escapes the form's description and its summary. ?>
 		<?php if ( isset( $problems[0] ) ) : ?>
 			<div class="notice notice-error inline" id="cbuild-chart-problem">
 				<?php foreach ( $problems[0] as $cbuild_problem ) : ?>
@@ -64,7 +75,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</p>
 
 		<h2><?php esc_html_e( 'Sizes', 'creative-skateboard-builder' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'A group of fields per size. Leave a figure blank where the maker gives none. A measurement takes a decimal or a fraction. To remove a size, clear every field of its group. Save to add more groups.', 'creative-skateboard-builder' ); ?></p>
+		<p class="description"><?php esc_html_e( 'A row of fields per size. Leave a figure blank where the maker gives none. A measurement takes a decimal or a fraction. To remove a size, clear every field of its row. Save to add more rows.', 'creative-skateboard-builder' ); ?></p>
 		<?php foreach ( $rows as $cbuild_index => $cbuild_row ) : ?>
 			<?php
 			$cbuild_number = $cbuild_index + 1;
@@ -173,6 +184,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php endforeach; ?>
 			</fieldset>
 		<?php endforeach; ?>
+		<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Two closing tags. ?>
 		<?php submit_button( __( 'Save chart', 'creative-skateboard-builder' ) ); ?>
 	</form>
 	<p><a class="button-link button-link-delete" href="<?php echo esc_url( $delete ); ?>"><?php esc_html_e( 'Delete this chart', 'creative-skateboard-builder' ); ?></a></p>

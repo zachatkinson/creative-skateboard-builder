@@ -7,7 +7,8 @@
 #   5. An outbound request anywhere but Updates\HttpManifestSource (and the package download in Updates\Updater).
 #   6. WordPress or WooCommerce in src/Domain.
 #   7. Anything from WooCommerce's Internal namespace.
-#   8. An em dash, an exclamation mark or a word from tools/copy-words.txt in the POT file (docs/STANDARDS.md: Copy).
+#   8. An em dash, an exclamation mark, a space before a per cent sign or a word from tools/copy-words.txt in the POT file
+#      (docs/STANDARDS.md: Copy).
 #   9. A job of release.yml that holds a secret and runs anything but gh and a few shell built-ins (D-043, D-048).
 #  10. release.yml running the release dry run without installing Composer's and npm's packages first (D-048).
 #  11. A string literal with words in it in src/Domain: the domain answers in codes (D-062).
@@ -18,6 +19,9 @@
 #  19. .gitattributes' export-ignore lines and .distignore listing different paths, or a tracked dotfile on neither.
 #  20. A merge's conflict marker left in a file.
 #  21. readme.txt's Features naming no feature of the release's minor version (M14's audit, F11).
+#  22. SQL on WordPress's or WooCommerce's own tables (posts, users, their meta, the orders) in src/Repository/ or
+#      src/Install/, but in a file tools/core-tables-allowed.txt names with its decision (M15's audit).
+#  23. A word written into a field's suffix: a unit after a field is translated, as "in" is "po" in French (M15's audit).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -59,8 +63,9 @@ fi
 
 # 3. Every way of reading the time: the Clock port is the only clock. The functions, WordPress's own that fall back to
 # now (wp_date(), date_i18n(), human_time_diff()), the request's start time, and a date object made from "now", which
-# is what a bare constructor gives.
-hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\s*\(|REQUEST_TIME' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE '^src/Adapter/SystemClock\.php:' || true)"
+# is what a bare constructor gives. Admin\SiteTime's one wp_date(), on the Clock's moment it is given, writes it in
+# the site's formats and reads no time (D-653).
+hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\s*\(|REQUEST_TIME' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE '^src/Adapter/SystemClock\.php:' | grep -vE '^src/Admin/SiteTime\.php:[0-9]+:\s*\$said\s+= wp_date\( \$format, \$at->getTimestamp\(\) \);$' || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 3: a clock call outside Adapter\\SystemClock; use Port\\Clock:"; echo "$hits"; status=1
 fi
@@ -141,7 +146,7 @@ if [ -n "$hits" ]; then
 	echo "Gate 7: WooCommerce's Internal namespace:"; echo "$hits"; status=1
 fi
 
-# 8. The copy gate on the POT: no em dash, no banned word ($tools/copy-words.txt), no exclamation mark in a string.
+# 8. The copy gate on the POT: no em dash, no banned word ($tools/copy-words.txt), no exclamation mark, no "60 %" in a string.
 pot=languages/creative-skateboard-builder.pot
 if [ -f "$pot" ]; then
 	# Each string whole: a long one is wrapped over lines that each start with a quote.
@@ -151,6 +156,10 @@ if [ -f "$pot" ]; then
 	fi
 	if printf '%s\n' "$strings" | grep -nE '!' ; then
 		echo "Gate 8: an exclamation mark in the POT."; status=1
+	fi
+	# English writes a percentage against its number, "60%", where French puts a space before the sign (D-774).
+	if printf '%s\n' "$strings" | grep -nE '[0-9] %([^a-z0-9$]|$)' ; then
+		echo "Gate 8: a space between a number and its per cent sign in the POT."; status=1
 	fi
 	if [ -f "$tools/copy-words.txt" ]; then
 		while IFS= read -r word; do
@@ -257,6 +266,38 @@ if [ -f readme.txt ]; then
 	elif ! grep -qE "^\* .*from ${stable//./\\.}\.0" <<<"$features"; then
 		echo "Gate 21: readme.txt's Features name nothing from ${stable}.0, the Stable tag's minor release."; status=1
 	fi
+fi
+
+# 22. Core's tables. Products and orders are read through WooCommerce's CRUD, users through WordPress's (CLAUDE.md: Data
+# access; docs/AUDIT.md §2): a repository's SQL is on the plugin's own tables. A file that must read core's in one
+# statement is named in tools/core-tables-allowed.txt with the decision that says why, and each entry there must cite
+# one. M15's audit found a count on posts and postmeta that matched serialized meta (D-800).
+allowed="$tools/core-tables-allowed.txt"
+core='\$wpdb->(posts|postmeta|users|usermeta)([^a-z_]|$)|(wc_orders|wc_orders_meta|wc_order_addresses|wc_order_operational_data|woocommerce_order_items|woocommerce_order_itemmeta)([^a-z_]|$)'
+hits=""
+if [ -d src/Repository ] || [ -d src/Install ]; then
+	hits="$(grep -rnE "$core" src/Repository src/Install --include='*.php' 2> /dev/null | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+fi
+unlisted=""
+while IFS= read -r hit; do
+	[ -n "$hit" ] || continue
+	file="${hit%%:*}"
+	if ! grep -qE "^${file//./\\.} D-[0-9]+ " "$allowed"; then unlisted+="$hit"$'\n'; fi
+done <<<"$hits"
+if [ -n "$unlisted" ]; then
+	echo "Gate 22: SQL on core's tables in a repository; use WordPress's or WooCommerce's API, or list the file with its decision in tools/core-tables-allowed.txt:"; printf '%s' "$unlisted"; status=1
+fi
+uncited="$(grep -vE '^(#|$)' "$allowed" | grep -vE '^src/(Repository|Install)/[A-Za-z0-9/]+\.php D-[0-9]+ .+' || true)"
+if [ -n "$uncited" ]; then
+	echo "Gate 22: an entry in tools/core-tables-allowed.txt names no file under src/Repository/ or src/Install/ with its decision:"; echo "$uncited"; status=1
+fi
+
+# 23. A field's suffix with a letter in it, written as a literal: the unit after a field is the shop's language's, from
+# Admin\Labels::sign() or a translated string, as fr_CA writes "po" for inches. A sign with no letter, such as %, is
+# the same in every language (M15's audit, D-802).
+hits="$(grep -rnE "suffix\(\s*['\"][^'\"]*[A-Za-z]" "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+if [ -n "$hits" ]; then
+	echo "Gate 23: a word written into a field's suffix; use Labels::sign() or a translated string:"; echo "$hits"; status=1
 fi
 
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi

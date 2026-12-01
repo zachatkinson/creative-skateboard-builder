@@ -166,6 +166,28 @@ afterEach( () => {
 } );
 
 describe( 'the store', () => {
+	// The guide's Show builds warned in the console (the M15 walkthrough's #9): WordPress hands an action not marked
+	// with withSyncEvent() an event whose preventDefault() warns, and from WordPress 7.0 does nothing.
+	it( 'marks every action that reads its event at once, as preventDefault() must be, with withSyncEvent()', () => {
+		const all = actions as unknown as Record<
+			string,
+			( ( ...args: never[] ) => unknown ) & { sync?: boolean }
+		>;
+		const reads = Object.keys( all ).filter( ( name ) =>
+			/event\.(?:preventDefault|stopPropagation|stopImmediatePropagation|currentTarget)\b/.test(
+				String( all[ name ] )
+			)
+		);
+		expect( reads.sort() ).toEqual( [ 'add', 'follow', 'submit' ] );
+		expect( reads.map( ( name ) => [ name, all[ name ]?.sync ] ) ).toEqual(
+			[
+				[ 'add', true ],
+				[ 'follow', true ],
+				[ 'submit', true ],
+			]
+		);
+	} );
+
 	// Spec (configurator): Phone, "The filters sit behind a Filters button, so the cards come first."
 	it( 'folds the filters behind the Filters button once the script runs, and the button opens and closes them', () => {
 		state.folded = false;
@@ -2742,8 +2764,9 @@ describe( 'keeping focus clear of the phone bar', () => {
 			const empty = document.createElement( 'p' );
 			empty.className = said;
 			document.querySelector( '.cbuild-bar' )!.prepend( empty );
+			// Hidden, a line has no box at all.
 			empty.getBoundingClientRect = () =>
-				( { top: 650, bottom: 650, height: 0 } ) as DOMRect;
+				( { top: 0, bottom: 0, height: 0 } ) as DOMRect;
 			actions.reveal( { target: below } as unknown as FocusEvent );
 			expect( scrolled, `${ said }, empty` ).toEqual( [] );
 		}
@@ -4659,6 +4682,157 @@ describe( 'what a press foretells', () => {
 			expect( [ move, fetched.length ] ).toEqual( [ move, 3 ] );
 		}
 	} );
+
+	// #176: the press's fold and its undoing, to the letter.
+	it( 'keeps the widths the shopper opened again before the answer to a width’s press, and folds them after a limit', async () => {
+		const { root, width: button } = builder();
+		root.insertAdjacentHTML(
+			'beforeend',
+			'<details class="cbuild-width__pick"><summary class="cbuild-width__chosen">8.5″ Change</summary></details>'
+		);
+		const fold = root.querySelector( 'details' )!;
+		state.view = structuredClone( ASKING );
+		let answered: ( response: Response ) => void = () => undefined;
+		reply = () =>
+			new Promise< Response >( ( done ) => ( answered = done ) );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
+		);
+		// The press's own frame folds them; the shopper presses Change after it.
+		vi.advanceTimersToNextFrame();
+		fold.open = true;
+		await settle();
+		answered( answer( { ...START, status: 'Showing 8.5″ decks.' } ) );
+		await settle();
+		vi.advanceTimersToNextFrame();
+		expect( fold.open, 'opened again by the shopper' ).toBe( true );
+
+		// A press the limit stops leaves no fold to keep: the next answer folds them.
+		state.view = structuredClone( ASKING );
+		reply = () =>
+			new Response( JSON.stringify( { message: 'Later.' } ), {
+				status: 429,
+				headers: { 'Content-Type': 'application/json' },
+			} );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
+		);
+		await settle();
+		await vi.advanceTimersByTimeAsync( 50 );
+		expect( width().asking ).toBe( true );
+		fold.open = true;
+		reply = () => answer( { ...START, status: 'Showing decks.' } );
+		setElement( root.querySelector( 'form' )! );
+		actions.submit( new SubmitEvent( 'submit', { cancelable: true } ) );
+		await vi.advanceTimersByTimeAsync( 1000 );
+		await settle();
+		vi.advanceTimersToNextFrame();
+		expect( fold.open, 'folded behind its line' ).toBe( false );
+	} );
+
+	it( 'opens a fold whose line is hidden after an answer', async () => {
+		const { root, radio } = builder();
+		root.insertAdjacentHTML(
+			'beforeend',
+			'<details class="cbuild-width__pick"><summary class="cbuild-width__chosen" hidden>Asking</summary></details>'
+		);
+		reply = () => answer( { ...START, status: 'Picked.' } );
+		radio.checked = true;
+		actions.pick( { target: radio } as unknown as Event );
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		vi.advanceTimersToNextFrame();
+		expect( root.querySelector( 'details' )!.open ).toBe( true );
+	} );
+
+	it( 'leaves a swap’s notice hidden after a limit where it was hidden at the press', async () => {
+		const { width: button } = builder();
+		state.view = {
+			...structuredClone( ASKING ),
+			swapped: { shown: false, text: '', undo: { url: '', text: '' } },
+		} as unknown as typeof state.view;
+		reply = () =>
+			new Response( JSON.stringify( { message: 'Later.' } ), {
+				status: 429,
+				headers: { 'Content-Type': 'application/json' },
+			} );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
+		);
+		await settle();
+		await vi.advanceTimersByTimeAsync( 50 );
+		expect( width().asking ).toBe( true );
+		expect(
+			( state.view as { swapped: { shown: boolean } } ).swapped.shown
+		).toBe( false );
+	} );
+
+	it( 'shows the next step’s Back at Next’s press on a step whose shelf has no width', () => {
+		const { next } = builder();
+		const view = structuredClone( FIRST ) as typeof FIRST & {
+			step: { shelf?: object };
+		};
+		view.step.shelf = {};
+		state.view = view as unknown as typeof state.view;
+		reply = () => new Promise< Response >( () => undefined );
+		expect( () =>
+			actions.submit(
+				new SubmitEvent( 'submit', {
+					submitter: next,
+					cancelable: true,
+				} )
+			)
+		).not.toThrow();
+		expect( back().shown ).toBe( true );
+	} );
+
+	it( 'asks the width again at a limit on Next pressed while a width’s press waited, on a step with no width line or Back to show', async () => {
+		const { width: button, next } = builder();
+		const view = structuredClone( ASKING ) as unknown as {
+			step: Record< string, unknown >;
+		};
+		view.step.stepName = 'cbuild[step]';
+		view.step.next = { value: 'trucks' };
+		state.view = view as unknown as typeof state.view;
+		reply = () => new Promise< Response >( () => undefined );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
+		);
+		expect( width().asking ).toBe( false );
+		reply = () =>
+			new Response( JSON.stringify( { message: 'Later.' } ), {
+				status: 429,
+				headers: { 'Content-Type': 'application/json' },
+			} );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+		);
+		await settle();
+		await vi.advanceTimersByTimeAsync( 50 );
+		expect( state.limited ).toBe( 'Later.' );
+		expect( width().asking ).toBe( true );
+	} );
+
+	it( 'puts no count back at a limit where the step had a count line with none in it', async () => {
+		const { next } = builder();
+		const view = structuredClone( CHOSEN ) as unknown as {
+			step: { more: { count?: string } };
+		};
+		delete view.step.more.count;
+		state.view = view as unknown as typeof state.view;
+		reply = () =>
+			new Response( JSON.stringify( { message: 'Later.' } ), {
+				status: 429,
+				headers: { 'Content-Type': 'application/json' },
+			} );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+		);
+		await settle();
+		await vi.advanceTimersByTimeAsync( 50 );
+		expect( onward().shelf.width.shown ).toBe( true );
+		expect( onward().more.count ).toBe( '' );
+	} );
 } );
 
 // Issue #143: a companion plugin (Mature Content) learns that the builder has drawn a view from one event, in place of a
@@ -5452,5 +5626,160 @@ describe( 'Show builds overtaken', () => {
 		expect( guide.ownerDocument.activeElement ).toBe(
 			document.querySelector( '.cbuild__heading' )
 		);
+	} );
+} );
+
+// #176: what the store does where the builder or a piece of it is gone, and the rest of its moves to the letter.
+describe( 'the store, to the letter', () => {
+	const init = (): void =>
+		(
+			defined.definition as { callbacks: { init: () => void } }
+		 ).callbacks.init();
+
+	/**
+	 * A builder's pieces with a link that stays on the step, inside the builder or, with `loose`, in no builder.
+	 *
+	 * @param more  What else the page has.
+	 * @param loose Whether the pieces stand in no builder.
+	 */
+	function page( more = '', loose = false ): HTMLElement {
+		const pieces = `<h2 class="cbuild__heading" tabindex="-1">Step</h2>${ more }<a class="cbuild-plain" href="/?cbuild%5Bstep%5D=deck&w=1">Width</a>`;
+		document.body.innerHTML = loose
+			? `<div class="cbuild-piece">${ pieces }</div>`
+			: `<div class="cbuild">${ pieces }</div>`;
+		const div = document.body.firstElementChild as HTMLElement;
+		setElement( div );
+		init();
+		return div;
+	}
+
+	/**
+	 * Follow a link of the page, and wait for its answer.
+	 *
+	 * @param link The link.
+	 */
+	async function follow( link: Element ): Promise< void > {
+		setElement( link as HTMLElement );
+		actions.follow(
+			new MouseEvent( 'click', { cancelable: true, button: 0 } )
+		);
+		await settle();
+	}
+
+	it( 'shuts nothing for Skip where no builder was found, and shows its answer', async () => {
+		const div = page(
+			'<details class="cbuild-guide__ask" open><summary>Ask</summary></details><a class="cbuild-guide__skip" href="/?cbuild%5Bstep%5D=deck">Skip</a>',
+			true
+		);
+		const assigned = vi.spyOn( browser, 'assign' );
+		reply = () => answer( { ...START, status: 'Skipped.' } );
+		await follow( div.querySelector( '.cbuild-guide__skip' )! );
+		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( assigned ).not.toHaveBeenCalled();
+		expect( state.view.status ).toBe( 'Skipped.' );
+		expect(
+			div.querySelector( '.cbuild-guide__ask' )!.hasAttribute( 'open' )
+		).toBe( true );
+	} );
+
+	it( 'takes Show builds to the step’s heading where the view has no guide, and focuses nothing once the builder has gone', async () => {
+		document.body.innerHTML = `<div class="cbuild">
+			<h2 class="cbuild__heading" tabindex="-1">Step</h2>
+			<form class="cbuild-guide__form" method="get" action="/"><button type="submit" name="cbuild[_guide]" value="1">Show builds</button></form>
+		</div>`;
+		setElement( document.querySelector< HTMLElement >( '.cbuild' ) );
+		init();
+		const guide = document.querySelector( 'form' )!;
+		const show = guide.querySelector( 'button' )!;
+		reply = () => answer( { ...START, status: 'Builds.' } );
+		setElement( guide );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: show, cancelable: true } )
+		);
+		await settle();
+		vi.advanceTimersToNextFrame();
+		expect( document.body.ownerDocument.activeElement ).toBe(
+			document.querySelector( '.cbuild__heading' )
+		);
+		setElement( guide );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: show, cancelable: true } )
+		);
+		await settle();
+		reset();
+		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		// Nor where the heading is gone.
+		document.querySelector( '.cbuild__heading' )!.remove();
+		setElement( document.querySelector< HTMLElement >( '.cbuild' ) );
+		init();
+		setElement( guide );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: show, cancelable: true } )
+		);
+		await settle();
+		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+	} );
+
+	it( 'says the total for a step’s own form that stays on the step, as no guide’s press', async () => {
+		document.body.innerHTML = `<div class="cbuild">
+			<h2 class="cbuild__heading" tabindex="-1">Step</h2>
+			<form class="cbuild-step" method="get" action="/"><button type="submit" name="cbuild[_sort]" value="price">Sort</button></form>
+		</div>`;
+		setElement( document.querySelector< HTMLElement >( '.cbuild' ) );
+		init();
+		const sheet = document.querySelector( 'form' )!;
+		const sort = sheet.querySelector( 'button' )!;
+		sort.focus();
+		reply = () => answer( { ...START, status: 'Sorted. Total: $85.00.' } );
+		setElement( sheet );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: sort, cancelable: true } )
+		);
+		await settle();
+		vi.advanceTimersToNextFrame();
+		expect( state.status ).toBe( 'Sorted. Total: $85.00.' );
+		expect( sort.ownerDocument.activeElement ).toBe( sort );
+	} );
+
+	it( 'focuses nothing after a swap once the builder has gone before the frame, or where nothing it would focus is there', async () => {
+		const swaps = `<a id="cbuild-swap-7" class="cbuild-swap" href="/?cbuild%5Bstep%5D=deck&swap=7">Swap</a><a class="cbuild-swapped__undo" href="/?cbuild%5Bstep%5D=deck&_undo=1">Undo swap</a>`;
+		for ( const [ which, swapped ] of [
+			[ '#cbuild-swap-7', true ],
+			[ '.cbuild-swapped__undo', false ],
+			[ '#cbuild-swap-7', false ],
+		] as const ) {
+			const div = page( swaps );
+			reply = () => answer( { ...START, swapped: { shown: swapped } } );
+			await follow( div.querySelector( which )! );
+			reset();
+			expect(
+				() => vi.advanceTimersToNextFrame(),
+				`${ which } ${ swapped }`
+			).not.toThrow();
+		}
+		// A notice the view says but the page lacks, and no heading: focus stays where it was.
+		const div = page( swaps );
+		div.querySelector( '.cbuild__heading' )!.remove();
+		const swap = div.querySelector< HTMLElement >( '#cbuild-swap-7' )!;
+		reply = () => answer( { ...START, swapped: { shown: true } } );
+		await follow( swap );
+		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		reply = () => answer( { ...START, swapped: { shown: false } } );
+		await follow( swap );
+		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+	} );
+
+	it( 'shows a view whose deck has no image without fetching one', async () => {
+		page();
+		const deck = ( src: string ) => ( {
+			board: { layers: [ { key: 'deck-1', src } ] },
+		} );
+		state.view = { ...START, picture: deck( '/old.png' ) };
+		reply = () =>
+			answer( { ...START, status: 'Bare.', picture: deck( '' ) } );
+		const assigned = vi.spyOn( browser, 'assign' );
+		await follow( document.querySelector( '.cbuild-plain' )! );
+		expect( assigned ).not.toHaveBeenCalled();
+		expect( state.view.status ).toBe( 'Bare.' );
 	} );
 } );

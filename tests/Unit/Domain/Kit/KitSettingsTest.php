@@ -100,6 +100,69 @@ final class KitSettingsTest extends TestCase {
 		self::assertTrue( $kit->settings->view3d );
 	}
 
+	// The options audit's S1 and S2 (D-650): the review's Save build and its build link, each on unless the kit turns it
+	// off. A kit saved before 1.5.0 has neither key, and offers both as it did.
+	public function test_save_build_and_the_build_link_are_offered_unless_the_kit_turns_each_off(): void {
+		foreach ( array(
+			'a kit with no settings'      => null,
+			'settings saved before 1.5.0' => array( 'schema_version' => 1, 'view_3d' => true, 'tricks' => false ),
+			'each said on'                => array( 'schema_version' => 1, 'save_build' => true, 'build_link' => true ),
+		) as $case => $document ) {
+			$settings = KitSettings::fromDocument( $document );
+			self::assertSame( array( true, true ), array( $settings->saves, $settings->shares ), $case );
+		}
+		foreach ( array(
+			'save_build' => array( false, true ),
+			'build_link' => array( true, false ),
+		) as $key => $expected ) {
+			$off = KitSettings::fromDocument( array( 'schema_version' => 1, $key => false ) );
+			self::assertSame( $expected, array( $off->saves, $off->shares ), $key . ' off, and the other not' );
+			self::assertSame( array( true, true, true, true, true ), array( $off->startButton, $off->swaps, $off->guided, $off->cardPicks, $off->tricks ), $key . ' off, and nothing else changes' );
+		}
+		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'build_link' => false ) );
+		self::assertFalse( $kit->settings->shares );
+	}
+
+	// The options audit's C1 (D-652): a slot's own question for its step's heading, by the slot's key, up to 80
+	// characters. A kit saved before 1.5.0 has none, and every step asks in the builder's words.
+	public function test_each_slot_asks_the_question_the_kit_gives_it_or_none(): void {
+		foreach ( array(
+			'a kit with no settings'      => null,
+			'settings saved before 1.5.0' => array( 'schema_version' => 1, 'save_build' => false ),
+			'no questions'                => array( 'schema_version' => 1, 'slot_questions' => array() ),
+		) as $case => $document ) {
+			self::assertSame( '', KitSettings::fromDocument( $document )->question( 'deck' ), $case );
+		}
+		$long     = str_repeat( 'é', KitSettings::MAX_QUESTION );
+		$settings = KitSettings::fromDocument(
+			array(
+				'schema_version' => 1,
+				'slot_questions' => array(
+					'deck'     => 'Which deck do you ride?',
+					'stickers' => $long,
+				),
+			)
+		);
+		self::assertSame( 'Which deck do you ride?', $settings->question( 'deck' ) );
+		self::assertSame( $long, $settings->question( 'stickers' ), 'a slot the plugin does not name, at the most characters' );
+		self::assertSame( '', $settings->question( 'trucks' ), 'a slot given none' );
+		self::assertSame( 80, KitSettings::MAX_QUESTION );
+		foreach ( array(
+			'a key that is no key'  => array( array( 'Deck' => 'Which deck?' ), 'document_bad_key', 'slot_questions.Deck' ),
+			'an empty question'     => array( array( 'deck' => '' ), 'document_out_of_range', 'slot_questions.deck' ),
+			'a question too long'   => array( array( 'deck' => $long . 'e' ), 'document_out_of_range', 'slot_questions.deck' ),
+			'a question as a number' => array( array( 'deck' => 3 ), 'document_wrong_type', 'slot_questions.deck' ),
+			'questions as a list'   => array( array( 'Which deck?' ), 'document_not_an_object', 'slot_questions' ),
+		) as $case => [ $questions, $code, $path ] ) {
+			try {
+				KitSettings::fromDocument( array( 'schema_version' => 1, 'slot_questions' => $questions ) );
+				self::fail( $case . ' is refused' );
+			} catch ( InvalidDocument $refused ) {
+				self::assertSame( array( $code, $path ), array( $refused->reason->value, $refused->path ), $case );
+			}
+		}
+	}
+
 	// #113: the Builder page, a page's ID, or none for the kit's own page. A kit saved before 1.2.0 has none.
 	public function test_smart_swaps_are_offered_unless_the_kit_turns_them_off(): void {
 		self::assertTrue( KitSettings::fromDocument( null )->swaps, 'a kit with no settings, as before 1.2.0' );
@@ -251,6 +314,8 @@ final class KitSettingsTest extends TestCase {
 		yield 'the cards\' ratings as text' => array( array( 'schema_version' => 1, 'ratings' => '' ), 'document_wrong_type' );
 		yield 'the 3D view as text' => array( array( 'schema_version' => 1, 'view_3d' => 'on' ), 'document_wrong_type' );
 		yield 'the tricks as a number' => array( array( 'schema_version' => 1, 'tricks' => 1 ), 'document_wrong_type' );
+		yield 'Save build as text' => array( array( 'schema_version' => 1, 'save_build' => 'off' ), 'document_wrong_type' );
+		yield 'the build link as a number' => array( array( 'schema_version' => 1, 'build_link' => 0 ), 'document_wrong_type' );
 		yield 'a builder page of none' => array( array( 'schema_version' => 1, 'builder_page' => 0 ), 'document_out_of_range' );
 		yield 'a builder page below none' => array( array( 'schema_version' => 1, 'builder_page' => -3 ), 'document_out_of_range' );
 		yield 'a builder page as text' => array( array( 'schema_version' => 1, 'builder_page' => '42' ), 'document_wrong_type' );

@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
+use CreativeBranding\SkateboardBuilder\Admin\PartlySaved;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
@@ -40,6 +42,8 @@ final class BuildTabTest extends IntegrationTestCase {
 
 	public function tear_down(): void {
 		unset( $_POST[ BuildTab::FIELD ], $GLOBALS['product_object'] );
+		remove_all_filters( 'redirect_post_location' );
+		remove_all_filters( 'post_updated_messages' );
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		delete_option( 'woocommerce_price_decimal_sep' );
 		parent::tear_down();
@@ -240,9 +244,13 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/name="cbuild_kit\[rules\]\[r1\]\[axle_fit\]"\s+value="0\.25"/', $panel );
 		self::assertMatchesRegularExpression( '/name="cbuild_kit\[rules\]\[r3\]\[risers\]\[1\]\[riser\]"\s+value="0\.5"/', $panel );
 		self::assertSame( 6, preg_match_all( '/<legend id="[^"]+">Preset /', $panel ), 'up to six presets' );
-		self::assertMatchesRegularExpression( '/<legend id="[^"]+">New slot<\/legend>/', $panel );
-		self::assertStringContainsString( 'R7. Quantities', $panel );
-		self::assertStringContainsString( 'R8. Wheelbase and deck length', $panel );
+		// The walkthrough of M15, finding 15: the empty row is the way to add a slot, not a slot waiting to be saved, so it
+		// says so and has no Move buttons: it stays last, and the slots' count and moves leave it out (D-774).
+		self::assertMatchesRegularExpression( '/<fieldset id="cbuild-kit-slots-7" class="cbuild-kit-group">\s*<legend id="[^"]+">Add a slot<\/legend>/', $panel );
+		self::assertStringNotContainsString( 'id="cbuild-kit-slots-7-up"', $panel );
+		// Named by what they hold, not R7 and R8 (D-609).
+		self::assertStringContainsString( '>Quantities</legend>', $panel );
+		self::assertStringContainsString( '>Wheelbase and deck length</legend>', $panel );
 		self::assertStringNotContainsString( 'aria-invalid', $panel );
 
 		// Sent back as drawn, the kit is one the domain and the schemas take.
@@ -381,6 +389,42 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( '99', self::stored( $kit->get_id() )[ Options::META_KIT_ASSEMBLY ]['fee'] );
 	}
 
+	// The walkthrough of M15, finding 7: a fee of "abc". The section's sentence led to its hidden server section, so its
+	// link did nothing; the refusal was listed twice, in WooCommerce's notice and in the kit's summary under another
+	// label; and WordPress's "Product updated." said the save had all gone through (D-772).
+	public function test_a_refused_fee_is_named_once_its_sections_link_leads_to_it_and_the_update_is_said_to_be_partial(): void {
+		$this->as( 'shop_manager' );
+		$this->hooks()->register();
+		$kit = KitFactory::kit();
+		$this->send( $kit, self::form( array( 'assembly' => array( 'fee' => 'abc' ) ) ) );
+
+		self::assertSame(
+			array(
+				'<a href="#cbuild-kit-assembly-fee">The kit&#039;s assembly settings were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
+				'<a href="#cbuild-kit-assembly-fee">Fee: type a number, such as 0.25.</a>',
+			),
+			self::notices()
+		);
+		// The kit's summary is kept for its links, which lead the notice's to DataForm's control, and not shown.
+		self::assertMatchesRegularExpression( '/<div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1" hidden>/', $this->panel( $kit ) );
+		// WordPress's message after the redirect says the product was updated in part.
+		$location = (string) apply_filters( 'redirect_post_location', 'post.php?post=' . $kit->get_id() . '&action=edit&message=1', $kit->get_id() );
+		self::assertStringContainsString( 'message=' . PartlySaved::MESSAGE, $location );
+		$messages = apply_filters( 'post_updated_messages', array( 'product' => array( 1 => 'Product updated.' ) ) );
+		self::assertSame( 'Product updated, apart from what the notice above says was not saved.', $messages['product'][ PartlySaved::MESSAGE ] );
+		self::assertSame( 'Product updated.', $messages['product'][1], "WooCommerce's own are left" );
+	}
+
+	public function test_a_save_with_nothing_refused_leaves_wordpress_message_as_it_is(): void {
+		$this->as( 'shop_manager' );
+		$this->hooks()->register();
+		$kit = KitFactory::kit();
+		$this->send( $kit, self::form( array( 'assembly' => array( 'fee' => '12' ) ) ) );
+		self::assertSame( array(), self::notices() );
+		self::assertSame( 'post.php?post=7&action=edit&message=1', apply_filters( 'redirect_post_location', 'post.php?post=7&action=edit&message=1', 7 ) );
+		self::assertStringNotContainsString( 'cbuild-form__summary', $this->panel( $kit ) );
+	}
+
 	public function test_a_section_that_fails_is_not_saved_the_rest_is_and_each_problem_links_to_its_field(): void {
 		$this->as( 'shop_manager' );
 		$kit    = KitFactory::kit();
@@ -398,10 +442,11 @@ final class BuildTabTest extends IntegrationTestCase {
 
 		self::assertSame(
 			array(
-				'<a href="#cbuild-kit-slots">The kit&#039;s slots were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
-				'<a href="#cbuild-kit-rules">The kit&#039;s rules were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
+				'<a href="#cbuild-kit-slots-2-units">The kit&#039;s slots were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
+				'<a href="#cbuild-kit-rules-r3-limits-low">The kit&#039;s rules were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
 				'<a href="#cbuild-kit-slots-2-units">The Wheels typed slot, Units per build: this is not a value the field takes.</a>',
-				'<a href="#cbuild-kit-rules-r3-limits-low">R3, Largest wheel on a low truck: type a number, such as 0.25.</a>',
+				// The rule named by what it checks, not R3 (D-609).
+				'<a href="#cbuild-kit-rules-r3-limits-low">Wheels clear the trucks, Largest wheel on a low truck: type a number, such as 0.25.</a>',
 			),
 			self::notices()
 		);
@@ -476,7 +521,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertCount( 1, self::stored( $kit->get_id() )[ Options::META_KIT_SLOTS ]['slots'], 'the slots are' );
 		self::assertSame(
 			array(
-				'<a href="#cbuild-kit-presets">The kit&#039;s presets were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
+				'<a href="#cbuild-kit-presets-1-picks-deck">The kit&#039;s presets were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
 				'<a href="#cbuild-kit-presets-1-picks-deck">Preset 2, Deck: choose a part. A build must have one.</a>',
 			),
 			self::notices()
@@ -627,7 +672,8 @@ final class BuildTabTest extends IntegrationTestCase {
 		$this->as( 'shop_manager' );
 		$kit    = KitFactory::kit();
 		$before = self::stored( $kit->get_id() );
-		self::assertSame( 1, preg_match_all( '/<input type="hidden" name="cbuild_kit\[end\]" value="1" \/>\s*<\/div>\s*$/', $this->panel( $kit ) ), 'the last field of the panel' );
+		// Then the admin kit's mount closes, then the panel (D-609).
+		self::assertSame( 1, preg_match_all( '/<input type="hidden" name="cbuild_kit\[end\]" value="1" \/>\s*(<\/div>\s*)+$/', $this->panel( $kit ) ), 'the last field of the panel' );
 
 		// Cut after the second slot: five slots, every rule, the presets and assembly never arrived.
 		$sent          = self::form();
@@ -932,10 +978,10 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( array( false, true, false ), $on( $read() ) );
 	}
 
-	// Zach, 26 Nov, "On for new kits" (D-476): a kit never saved as a kit, with none of its documents stored, opens its
-	// Build tab with the 3D view ticked and its trick buttons shown, and its first save stores both on. A kit saved
-	// before 1.4.0, with its slots stored and no settings at all, stays unticked, so an update changes no live page.
-	public function test_a_new_kit_has_the_3d_view_ticked_and_one_saved_before_has_it_unticked(): void {
+	// D-476: a new kit, one with none of its tab saved, has the 3D view on, from 1.5.0 as Board view's Both (D-690), and its
+	// first save stores it so. One saved before 1.4.0, with its slots stored and no settings at all, has the 2D picture,
+	// so an update changes no live page.
+	public function test_a_new_kit_has_both_views_and_one_saved_before_has_the_2d_picture(): void {
 		$this->as( 'shop_manager' );
 		$new   = KitFactory::kit(
 			'New kit',
@@ -947,53 +993,239 @@ final class BuildTabTest extends IntegrationTestCase {
 			)
 		);
 		$panel = $this->panel( $new );
-		self::assertMatchesRegularExpression( '/id="cbuild-kit-settings-view_3d"[^>]*checked/', $panel, 'a new kit: ticked' );
+		self::assertMatchesRegularExpression( '#<option value="both"\s+selected#', $panel, 'a new kit: both' );
 		self::assertMatchesRegularExpression( '/id="cbuild-kit-settings-tricks"[^>]*checked/', $panel, 'and its trick buttons shown, ticked' );
-		$sent                        = self::form();
-		$sent['settings']['view_3d'] = '1';
-		$sent['settings']['tricks']  = '1';
+		$sent                           = self::form();
+		$sent['settings']['board_view'] = 'both';
+		$sent['settings']['tricks']     = '1';
 		$this->send( $new, $sent );
 		self::assertSame( array(), self::notices() );
 		$read = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $new->get_id() )?->settings;
-		self::assertSame( array( true, true ), array( $read?->view3d, $read?->tricks ), 'its first save stores both on' );
+		self::assertSame( array( BoardView::Both, true ), array( $read?->board, $read?->tricks ), 'its first save stores both' );
 
 		$old   = KitFactory::kit( 'Saved before 1.4.0', array( Options::META_KIT_SETTINGS => null ) );
 		$panel = $this->panel( $old );
-		self::assertDoesNotMatchRegularExpression( '/id="cbuild-kit-settings-view_3d"[^>]*checked/', $panel, 'a kit saved before, with no settings: unticked' );
-		self::assertFalse( $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $old->get_id() )?->settings->view3d );
+		self::assertMatchesRegularExpression( '#<option value="2d"\s+selected#', $panel, 'a kit saved before, with no settings: the 2D picture' );
+		self::assertSame( BoardView::Flat, $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $old->get_id() )?->settings->board );
 	}
 
-	// #139, D-474: the 3D view, unticked on a kit saved before 1.4.0, so an update changes no builder; its trick buttons
-	// shown only once the 3D view is saved on, and ticked there. Each sends 0 unticked, so a form without it keeps the kit's.
-	public function test_the_3d_view_is_unticked_on_a_kit_saved_before_and_its_tricks_show_once_it_is_on(): void {
+	// #139, D-474, from 1.5.0 Board view (#156, D-690): a select of three in Shown in the builder, in place of the 3D view's
+	// box. A kit saved before 1.4.0 has the 2D picture, and one of 1.4.0 with the 3D view on has both, so an update changes
+	// no builder. Each save writes view_3d beside it, false only for the 2D picture, so a rollback to 1.4.0 reads the kit.
+	// The trick buttons show with no script once the view includes 3D; a form without the fields keeps the kit's.
+	public function test_the_board_view_is_read_from_the_3d_view_and_saved_with_it_and_its_tricks_show_once_it_has_3d(): void {
 		$this->as( 'shop_manager' );
-		$kit   = KitFactory::kit();
-		$panel = $this->panel( $kit );
-		$read  = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings;
-		$on    = static fn( ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings $settings ): array => array( $settings?->view3d, $settings?->tricks );
-		self::assertMatchesRegularExpression( '#<legend id="cbuild-kit-layout-shown-legend">Shown in the builder</legend>.*?<input\s+type="hidden"\s+name="cbuild_kit\[settings\]\[view_3d\]"\s+value="0"\s*/>\s*<input\s+type="checkbox"[^>]*id="cbuild-kit-settings-view_3d"#s', $panel, 'in Shown in the builder, its unticked value before it' );
-		self::assertDoesNotMatchRegularExpression( '/id="cbuild-kit-settings-view_3d"[^>]*checked/', $panel, 'unticked on a kit saved before 1.4.0' );
-		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-view_3d">3D view</label>#', $panel );
-		self::assertStringNotContainsString( 'cbuild_kit[settings][tricks]', $panel, 'no trick buttons without the 3D view' );
-		self::assertSame( array( false, true ), $on( $read() ) );
+		$kit      = KitFactory::kit();
+		$panel    = $this->panel( $kit );
+		$read     = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings;
+		$on       = static fn( ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings $settings ): array => array( $settings?->board, $settings?->tricks );
+		$settings = static function () use ( $kit ): array {
+			$kept = array_intersect_key( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ] ?? array(), array_flip( array( 'board_view', 'view_3d' ) ) );
+			ksort( $kept );
+			return $kept;
+		};
+		self::assertMatchesRegularExpression( '#<legend id="cbuild-kit-layout-shown-legend">Shown in the builder</legend>.*?<select[^>]*id="cbuild-kit-settings-board_view"[^>]*name="cbuild_kit\[settings\]\[board_view\]"#s', $panel, 'in Shown in the builder' );
+		self::assertStringNotContainsString( 'cbuild-kit-settings-view_3d"', $panel, 'the box it replaces' );
+		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-board_view">Board view</label>#', $panel );
+		self::assertMatchesRegularExpression( '#<option value="2d"\s+selected[^>]*>2D picture</option>\s*<option value="3d"\s*>3D view: the board opens in 3D</option>\s*<option value="both"\s*>Both: the 2D picture with View in 3D</option>#', $panel, 'the 2D picture on a kit saved before 1.4.0' );
+		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel, 'no trick buttons shown without 3D' );
+		self::assertSame( array( BoardView::Flat, true ), $on( $read() ) );
 
-		$sent                        = self::form();
-		$sent['settings']['view_3d'] = '1';
+		$sent = self::form();
+		foreach ( array(
+			'3d'   => array( BoardView::Solid, true ),
+			'both' => array( BoardView::Both, true ),
+			'2d'   => array( BoardView::Flat, false ),
+		) as $view => [ $board, $view3d ] ) {
+			$sent['settings']['board_view'] = $view;
+			$this->send( $kit, $sent );
+			self::assertSame( array(), self::notices(), $view );
+			self::assertSame( array( 'board_view' => $view, 'view_3d' => $view3d ), $settings(), $view . ': view_3d stored beside it' );
+			self::assertSame( $board, $read()?->board, $view );
+			$panel = $this->panel( $kit );
+			self::assertMatchesRegularExpression( '#<option value="' . $view . '"\s+selected#', $panel, $view );
+			self::assertSame( $view3d, 1 === preg_match( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel ), $view . ': the trick buttons shown with no script' );
+		}
+
+		$sent['settings']['board_view'] = '3d';
+		$sent['settings']['tricks']     = '0';
+		$this->send( $kit, $sent );
+		self::assertSame( array( BoardView::Solid, false ), $on( $read() ), 'the tricks off, and the view kept' );
+		unset( $sent['settings']['board_view'], $sent['settings']['tricks'] );
+		$this->send( $kit, $sent );
+		self::assertSame( array( BoardView::Solid, false ), $on( $read() ), 'a form without the fields keeps them' );
+		// A form of 1.4.0's, as another plugin may still send, turns the 3D view off: the 2D picture, read from view_3d.
+		$sent['settings']['view_3d'] = '0';
+		$this->send( $kit, $sent );
+		self::assertSame( array( 'view_3d' => false ), $settings() );
+		self::assertSame( BoardView::Flat, $read()?->board );
+	}
+
+	// Rollback (D-690): a kit saved in 1.5.0 is read by 1.4.0 from view_3d, which 1.5.0 writes beside board_view; one
+	// that 1.4.0 then saved, which writes view_3d alone and keeps no key it does not know, reads in 1.5.0 as 1.4.0 left it.
+	public function test_a_kit_saved_in_this_release_reads_after_a_rollback_and_back(): void {
+		$this->as( 'shop_manager' );
+		$kit  = KitFactory::kit();
+		$sent = self::form();
+		$sent['settings']['board_view'] = '3d';
+		$this->send( $kit, $sent );
+		$stored = self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ];
+		self::assertTrue( $stored['view_3d'], 'what 1.4.0 reads: the 3D view on' );
+		foreach ( array(
+			'1.4.0 turned it off, board_view gone' => array( array( 'view_3d' => false ) + array_diff_key( $stored, array( 'board_view' => true ) ), BoardView::Flat ),
+			'1.4.0 turned it off, board_view kept' => array( array( 'view_3d' => false ) + $stored, BoardView::Flat ),
+			'1.4.0 kept it on, board_view gone'    => array( array_diff_key( $stored, array( 'board_view' => true ) ), BoardView::Both ),
+			'1.4.0 kept it on, board_view kept'    => array( $stored, BoardView::Solid ),
+		) as $case => [ $document, $board ] ) {
+			$product = wc_get_product( $kit->get_id() );
+			self::assertInstanceOf( KitProduct::class, $product );
+			$product->setDocument( Options::META_KIT_SETTINGS, $document );
+			$product->save();
+			self::assertSame( $board, $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->board, $case );
+		}
+	}
+
+	// The options audit's T2 (D-660): where the 3D view opens, the build for a kit saved before 1.5.0, a select shown
+	// with no script once the 3D view is saved on. Only a place it offers is stored; a form without it keeps the kit's,
+	// and anything else sent is left out, so the kit opens on the build.
+	public function test_where_the_3d_view_opens_is_the_build_for_a_kit_saved_before_and_stores_only_a_place_it_offers(): void {
+		$this->as( 'shop_manager' );
+		$kit    = KitFactory::kit();
+		$panel  = $this->panel( $kit );
+		$opens  = fn(): ?string => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->view3dOpens;
+		$stored = static fn(): mixed => self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['view_3d_opens'] ?? null;
+		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*<select[^>]*id="cbuild-kit-settings-view_3d_opens"[^>]*name="cbuild_kit\[settings\]\[view_3d_opens\]"#s', $panel, 'drawn hidden without the 3D view' );
+		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-view_3d_opens">The 3D view opens on</label>#', $panel );
+		self::assertMatchesRegularExpression( '#<option value="build"\s+selected#', $panel, 'the build, for a kit saved before 1.5.0' );
+		self::assertSame( 'build', $opens() );
+
+		$sent                              = self::form();
+		$sent['settings']['board_view']    = 'both';
+		$sent['settings']['view_3d_opens'] = 'graphic';
 		$this->send( $kit, $sent );
 		self::assertSame( array(), self::notices() );
-		self::assertTrue( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['view_3d'], 'ticked, stored as true' );
-		self::assertSame( array( true, true ), $on( $read() ) );
+		self::assertSame( 'graphic', $stored() );
+		self::assertSame( 'graphic', $opens() );
 		$panel = $this->panel( $kit );
-		self::assertMatchesRegularExpression( '/id="cbuild-kit-settings-view_3d"[^>]*checked/', $panel );
-		self::assertMatchesRegularExpression( '#<input\s+type="hidden"\s+name="cbuild_kit\[settings\]\[tricks\]"\s+value="0"\s*/>\s*<input\s+type="checkbox"[^>]*id="cbuild-kit-settings-tricks"[^>]*checked#', $panel, 'the trick buttons, ticked, once the 3D view is on' );
-		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-tricks">Trick buttons</label>#', $panel );
+		self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-view_3d_opens"#s', $panel, 'shown with no script once the view includes 3D' );
+		self::assertMatchesRegularExpression( '#<option value="graphic"\s+selected#', $panel );
 
-		$sent['settings']['tricks'] = '0';
+		unset( $sent['settings']['view_3d_opens'] );
 		$this->send( $kit, $sent );
-		self::assertSame( array( true, false ), $on( $read() ), 'the tricks off, and the 3D view kept' );
-		unset( $sent['settings']['view_3d'], $sent['settings']['tricks'] );
+		self::assertSame( 'graphic', $stored(), 'a form without it keeps the kit\'s' );
+		foreach ( array( 'side', 'reset', 'TOP', 'top,graphic', array( 'top' ) ) as $hostile ) {
+			$sent['settings']['view_3d_opens'] = $hostile;
+			$this->send( $kit, $sent );
+			self::assertSame( array(), self::notices(), var_export( $hostile, true ) );
+			self::assertNull( $stored(), var_export( $hostile, true ) . ' is not stored' );
+			self::assertSame( 'build', $opens() );
+		}
+		$sent['settings']['view_3d_opens'] = 'top';
 		$this->send( $kit, $sent );
-		self::assertSame( array( true, false ), $on( $read() ), 'a form without the fields keeps them' );
+		self::assertSame( 'top', $stored() );
+	}
+
+
+	// The options audit's S1 and S2 (D-650): Save build and Link to this build, in Shown in the builder, each ticked on a
+	// kit saved before 1.5.0 and sending 0 unticked, so a form without it keeps the kit's.
+	public function test_save_build_and_the_build_link_are_ticked_on_a_kit_saved_before_and_stored_as_sent(): void {
+		$this->as( 'shop_manager' );
+		$kit   = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
+		$panel = $this->panel( $kit );
+		$read  = fn(): array => array(
+			$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->saves,
+			$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->shares,
+		);
+		foreach ( array(
+			'save_build' => 'Save build',
+			'build_link' => 'Link to this build',
+		) as $key => $label ) {
+			self::assertMatchesRegularExpression( '#<legend id="cbuild-kit-layout-shown-legend">Shown in the builder</legend>.*?<input\s+type="hidden"\s+name="cbuild_kit\[settings\]\[' . $key . '\]"\s+value="0"\s*/>\s*<input\s+type="checkbox"[^>]*id="cbuild-kit-settings-' . $key . '"[^>]*checked#s', $panel, $key . ': in Shown in the builder, ticked, its unticked value before it' );
+			self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-' . $key . '">' . $label . '</label>#', $panel );
+		}
+		self::assertSame( array( true, true ), $read() );
+
+		$sent                           = self::form();
+		$sent['settings']['save_build'] = '0';
+		$sent['settings']['build_link'] = '0';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices() );
+		self::assertSame( array( false, false ), array( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['save_build'], self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['build_link'] ), 'unticked, stored as false' );
+		self::assertSame( array( false, false ), $read() );
+		$panel = $this->panel( $kit );
+		self::assertDoesNotMatchRegularExpression( '/id="cbuild-kit-settings-save_build"[^>]*checked/', $panel );
+		self::assertDoesNotMatchRegularExpression( '/id="cbuild-kit-settings-build_link"[^>]*checked/', $panel );
+
+		unset( $sent['settings']['save_build'], $sent['settings']['build_link'] );
+		$this->send( $kit, $sent );
+		self::assertSame( array( false, false ), $read(), 'a form without the fields keeps them' );
+		$sent['settings']['build_link'] = '1';
+		$this->send( $kit, $sent );
+		self::assertSame( array( false, true ), $read() );
+	}
+
+	// The options audit's B6 (D-651): Who chooses assembly, first in the Assembly section, the shopper's for a kit saved
+	// before 1.5.0, kept in `_cbuild_settings`; a choice it does not know keeps the kit's.
+	public function test_who_chooses_assembly_is_the_shoppers_on_a_kit_saved_before_and_stored_as_chosen(): void {
+		$this->as( 'shop_manager' );
+		$kit    = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
+		$panel  = $this->panel( $kit );
+		$choice = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->assembly;
+		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-assembly">Who chooses assembly</label>.*?<select[^>]*id="cbuild-kit-settings-assembly"[^>]*name="cbuild_kit\[settings\]\[assembly\]"|<select[^>]*name="cbuild_kit\[settings\]\[assembly\]"[^>]*id="cbuild-kit-settings-assembly"#s', $panel );
+		self::assertMatchesRegularExpression( '#<option value="shopper"\s+selected[^>]*>The shopper chooses</option>\s*<option value="always"\s*>Always assembled</option>\s*<option value="never"\s*>Never assembled</option>#', $panel, 'the shopper\'s, chosen' );
+		self::assertLessThan( strpos( $panel, 'id="cbuild-kit-assembly-default_on"' ), strpos( $panel, 'id="cbuild-kit-settings-assembly"' ), 'before the start\'s choice' );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Shopper, $choice() );
+
+		$sent                         = self::form();
+		$sent['settings']['assembly'] = 'never';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices() );
+		self::assertSame( 'never', self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['assembly'] );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Never, $choice() );
+		self::assertMatchesRegularExpression( '#<option value="never"\s+selected#', $this->panel( $kit ) );
+
+		$sent['settings']['assembly'] = 'sometimes';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices(), 'nothing to put right: the kit\'s is kept' );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Never, $choice() );
+		$sent['settings']['assembly'] = 'always';
+		$this->send( $kit, $sent );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Always, $choice() );
+	}
+
+	// The options audit's C1 (D-652): a Question in each slot's row, after its Label, kept in `_cbuild_settings` by the
+	// slot's key, so `_cbuild_slots` stays as 1.4.0 reads it; the builder's heading asks it. Saved through the product form.
+	public function test_a_slots_question_is_typed_in_its_row_and_kept_in_the_settings(): void {
+		$this->as( 'shop_manager' );
+		$kit   = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
+		$panel = $this->panel( $kit );
+		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-slots-0-question">Question</label>#', $panel );
+		self::assertMatchesRegularExpression( '#<input[^>]*id="cbuild-kit-slots-0-question"[^>]*>#', $panel );
+		preg_match( '#<input[^>]*id="cbuild-kit-slots-0-question"[^>]*>#', $panel, $field );
+		self::assertStringContainsString( 'name="cbuild_kit[slots][0][question]"', $field[0] );
+		self::assertStringContainsString( 'maxlength="80"', $field[0] );
+		self::assertStringContainsString( 'value=""', $field[0], 'a kit saved before 1.5.0 has none' );
+		self::assertLessThan( strpos( $panel, 'id="cbuild-kit-slots-0-help"' ), strpos( $panel, 'id="cbuild-kit-slots-0-question"' ), 'before the help text' );
+		self::assertGreaterThan( strpos( $panel, 'id="cbuild-kit-slots-0-label"' ), strpos( $panel, 'id="cbuild-kit-slots-0-question"' ), 'after the label' );
+		// The walkthrough of M15, finding 18: the field stops at 80 characters, and now says so (D-774).
+		self::assertStringContainsString( 'The heading of the slot&#039;s step, 80 characters at most. Left empty, the builder asks in its own words, such as &quot;Choose your deck&quot;.', $panel );
+
+		$sent                             = self::form();
+		$sent['slots'][0]['question']     = 'Which deck do you ride?';
+		$sent['slots'][1]['question']     = '';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices() );
+		$stored = self::stored( $kit->get_id() );
+		self::assertSame( array( 'deck' => 'Which deck do you ride?' ), $stored[ Options::META_KIT_SETTINGS ]['slot_questions'] ?? null );
+		foreach ( $stored[ Options::META_KIT_SLOTS ]['slots'] as $slot ) {
+			self::assertArrayNotHasKey( 'question', $slot, 'the slots document as 1.4.0 reads it' );
+		}
+		self::assertSame( 'Which deck do you ride?', $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->question( 'deck' ) );
+		self::assertMatchesRegularExpression( '#<input[^>]*id="cbuild-kit-slots-0-question"[^>]*value="Which deck do you ride\?"#', $this->panel( $kit ) );
+
+		$sent['slots'][0]['question'] = '';
+		$this->send( $kit, $sent );
+		self::assertArrayNotHasKey( 'slot_questions', self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ], 'emptied, the builder\'s words again' );
 	}
 
 	// #115: Show on its parts' pages, in the Layout section and kept in `_cbuild_settings` (D-354). Ticked on a kit
@@ -1009,7 +1241,9 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '#id="cbuild-kit-settings-start_button"[^>]*aria-describedby="cbuild-kit-settings-start_button-note"#', $panel, 'and described' );
 		self::assertStringContainsString( 'lowest menu order', $panel, 'the note says which kit wins where several offer a part' );
 		// One switch, in the Layout section: a second, in Picture, sent `cbuild_kit[picture][start_button]` and did nothing (M12's walkthrough).
-		self::assertSame( 1, preg_match_all( '/\[start_button\]"/', $panel ), 'one Show on its parts\' pages' );
+		// Counted in the page with no script, not in the admin kit's description of it (D-609).
+		$drawn = (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel );
+		self::assertSame( 1, preg_match_all( '/\[start_button\]"/', $drawn ), 'one Show on its parts\' pages' );
 		self::assertSame( 1, substr_count( $panel, 'Where shoppers find it' ), 'one Where shoppers find it' );
 
 		$sent = self::form();
@@ -1525,7 +1759,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		$this->send( $kit, $sent );
 		self::assertSame(
 			array(
-				'<a href="#cbuild-kit-picture">The kit&#039;s picture settings were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
+				'<a href="#cbuild-kit-picture-wheelbase">The kit&#039;s picture settings were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
 				'<a href="#cbuild-kit-picture-wheelbase">Wheelbase where a deck gives none: type a wheelbase from 10 to 20 in, or leave it empty.</a>',
 			),
 			self::notices()

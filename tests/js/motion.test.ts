@@ -260,6 +260,12 @@ describe( 'cues', () => {
 		src: 'w.png',
 	} ) );
 
+	it( 'names a layer’s slot by its key with the number at its end alone taken off', () => {
+		expect( cues( [], [ { key: 'de-1ck', src: 'a.png' } ] ) ).toEqual( [
+			{ moment: 'swapped', index: 0, delay: 0 },
+		] );
+	} );
+
 	it( 'settles a deck picked onto an empty stage', () => {
 		expect( cues( [], [ deck ] ) ).toEqual( [
 			{ moment: 'deck', index: 0, delay: 0 },

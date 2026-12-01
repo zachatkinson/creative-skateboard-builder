@@ -121,6 +121,23 @@ final class ThreeViewTest extends IntegrationTestCase {
 		}
 	}
 
+	// The options audit's T2 (D-660): the place the view opens on, named as its buttons name it. The build's, `reset`,
+	// for a kit saved before 1.5.0 and for a place this release does not know, so the store is sent only a known one.
+	public function test_the_view_opens_on_the_place_the_kit_names_and_on_the_build_for_any_other(): void {
+		foreach ( array(
+			'no settings saved'        => array( null, 'reset' ),
+			'saved before 1.5.0'       => array( array( 'view_3d' => true ), 'reset' ),
+			'the build'                => array( array( 'view_3d_opens' => 'build' ), 'reset' ),
+			'the graphic'              => array( array( 'view_3d_opens' => 'graphic' ), 'graphic' ),
+			'the top'                  => array( array( 'view_3d_opens' => 'top' ), 'top' ),
+			'a place not known'        => array( array( 'view_3d_opens' => 'side' ), 'reset' ),
+			'the buttons\' own name'   => array( array( 'view_3d_opens' => 'reset' ), 'reset' ),
+			'markup'                   => array( array( 'view_3d_opens' => '<b>top</b>' ), 'reset' ),
+		) as $case => [ $settings, $opens ] ) {
+			self::assertSame( $opens, $this->view( null === $settings ? null : array( 'view_3d' => true ) + $settings )['three']['opens'], $case );
+		}
+	}
+
 	public function test_the_canvas_takes_the_classes_a_plugin_gives_the_deck(): void {
 		$deck = $this->deck;
 		add_filter(
@@ -143,6 +160,46 @@ final class ThreeViewTest extends IntegrationTestCase {
 			self::assertStringContainsString( 'value="' . $place . '"', $html );
 		}
 		self::assertStringContainsString( 'The 3D view can’t be shown here, so the board is drawn flat.', $html );
+	}
+
+	// Board view (1.5.0, #156, D-690): each view in the server's view and its templates. The 3D view is offered for the
+	// 3D view and both; only the 3D view opens first, with no View in 3D, its stage laid out from the first paint and
+	// gone only where the view has fallen back, and its picture marked so the stylesheet lays it out for the view.
+	public function test_each_board_view_is_drawn_by_the_server_as_it_opens(): void {
+		foreach ( array(
+			'the 2D picture'           => array( array( 'board_view' => '2d' ), false, false ),
+			'1.4.0, the 3D view off'   => array( array( 'view_3d' => false ), false, false ),
+			'1.4.0, the 3D view on'    => array( array( 'view_3d' => true ), true, false ),
+			'both'                     => array( array( 'view_3d' => true, 'board_view' => 'both' ), true, false ),
+			'the 3D view'              => array( array( 'view_3d' => true, 'board_view' => '3d' ), true, true ),
+			'the 3D view, rolled back' => array( array( 'view_3d' => false, 'board_view' => '3d' ), false, false ),
+		) as $case => [ $settings, $shown, $first ] ) {
+			$view = $this->view( $settings, array( 'deck' => (string) $this->deck ) );
+			self::assertSame( array( $shown, $first, $shown ), array( $view['three']['shown'], $view['three']['first'], $view['three']['tricks'] ), $case );
+			self::assertSame( $shown, isset( $view['scene'] ), $case . ': the scene' );
+			$html = self::rendered( $view );
+			self::assertSame( $shown && ! $first, str_contains( $html, '>View in 3D</button>' ), $case . ': View in 3D' );
+			self::assertSame( $shown, str_contains( $html, 'class="cbuild-3d__canvas"' ), $case . ': the canvas' );
+			if ( $shown ) {
+				self::assertStringContainsString( $first ? '<div class="cbuild-3d__stage" data-wp-bind--hidden="state.three.failed">' : '<div class="cbuild-3d__stage" data-wp-bind--hidden="!state.three.open">', $html, $case );
+			}
+			$picture = self::pictured( $view );
+			self::assertSame( $first, str_contains( $picture, '<figure class="cbuild-picture cbuild-picture--first" id="cbuild-picture"' ), $case . ': the picture marked' );
+			self::assertSame( $first, str_contains( $picture, 'data-wp-class--cbuild-picture--flat="state.three.failed"' ), $case . ': flat where it falls back' );
+			self::assertStringContainsString( 'class="cbuild-board"', $picture, $case . ': the 2D picture drawn by the server' );
+		}
+	}
+
+	/**
+	 * The picture's template's output for a view.
+	 *
+	 * @param array<string, mixed> $view The view.
+	 */
+	private static function pictured( array $view ): string {
+		$shown = array( 'view' => $view );
+		ob_start();
+		require CBUILD_PATH . 'templates/builder/picture.php';
+		return (string) ob_get_clean();
 	}
 
 	public function test_the_template_renders_the_trick_buttons_only_with_the_kits_trick_buttons_on(): void {

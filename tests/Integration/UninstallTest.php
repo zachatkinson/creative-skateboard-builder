@@ -83,8 +83,10 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertTrue( as_has_scheduled_action( Options::JOB_REINDEX, null, Options::QUEUE_GROUP ) );
 		set_transient( Options::TRANSIENT_PREFIX . 'notice_1', 'x', HOUR_IN_SECONDS );
 		set_transient( Options::TRANSIENT_PREFIX . 'forever', 'x' );
+		set_transient( Options::TRANSIENT_PREFIX . 'wheel_face_' . md5( '1' ), array( 'refused' => 'not_square' ), 30 * DAY_IN_SECONDS );
 		// A section of a kit's Build tab that was not saved, kept for the user who typed it (D-108).
 		set_transient( Options::TRANSIENT_PREFIX . 'kit_draft_12_1', array( 'refused' => array() ), HOUR_IN_SECONDS );
+		set_transient( Options::TRANSIENT_PREFIX . 'part_refused_12_1', array( 'deck_width' => 'x' ), HOUR_IN_SECONDS );
 		set_transient( Options::RENDITIONS_FAILED, 1, 30 * DAY_IN_SECONDS );
 		set_site_transient( Options::UPDATE_MANIFEST, array( 'data' => null ), HOUR_IN_SECONDS );
 		wp_cache_set( 'fit:1', array( 1 ), Options::CACHE_GROUP );
@@ -279,5 +281,50 @@ final class UninstallTest extends IntegrationTestCase {
 		$this->withRealTables( static fn() => Uninstaller::run() );
 		$this->withRealTables( static fn() => Uninstaller::run() );
 		self::assertFalse( get_option( Options::DB_VERSION ), 'a second run on an empty site raises nothing' );
+	}
+
+	// M15's saved views (D-580): a scope of the plugin's own in core's preferences, which core keeps in each user's
+	// `{prefix}persisted_preferences`. Uninstalling takes the plugin's scopes out, and leaves the editor's.
+	public function test_uninstall_takes_the_plugins_saved_views_out_of_each_users_preferences(): void {
+		global $wpdb;
+		$key     = $wpdb->get_blog_prefix() . 'persisted_preferences';
+		$shopper = self::factory()->user->create( array( 'user_email' => 'shopper+1@example.com' ) );
+		$owner   = self::factory()->user->create( array( 'user_email' => 'shopper+2@example.com' ) );
+		$elsewhere = self::factory()->user->create( array( 'user_email' => 'shopper+3@example.com' ) );
+		update_user_meta(
+			$shopper,
+			$key,
+			array(
+				'core/edit-post'                    => array( 'welcomeGuide' => false ),
+				Options::PREFERENCES_SCOPE . '/check' => array( 'view' => array( 'type' => 'table' ) ),
+				'creative-skateboard-builder-other' => array( 'kept' => true ),
+				'_modified'                         => '2026-11-28T09:00:00.000Z',
+			)
+		);
+		update_user_meta( $owner, $key, array( Options::PREFERENCES_SCOPE . '/import' => array( 'view' => array() ) ) );
+		update_user_meta( $elsewhere, $key, 'not an array' );
+		// More users than one page of 200 (M15's audit): each one's meta goes, which takes it out of the query, so a
+		// query paged while the meta changed would skip the users after the first page.
+		$many = array();
+		for ( $n = 4; $n <= 205; $n++ ) {
+			$many[ $n ] = self::factory()->user->create( array( 'user_email' => 'shopper+' . $n . '@example.com' ) );
+			update_user_meta( $many[ $n ], $key, array( Options::PREFERENCES_SCOPE . '/check' => array( 'view' => array() ) ) );
+		}
+
+		$this->withRealTables( static fn() => Uninstaller::site() );
+
+		self::assertSame(
+			array(
+				'core/edit-post'                    => array( 'welcomeGuide' => false ),
+				'creative-skateboard-builder-other' => array( 'kept' => true ),
+				'_modified'                         => '2026-11-28T09:00:00.000Z',
+			),
+			get_user_meta( $shopper, $key, true ),
+			'the editor\'s and anyone else\'s kept, only the plugin\'s own scopes out'
+		);
+		self::assertSame( '', get_user_meta( $owner, $key, true ), 'none left: the meta goes' );
+		self::assertSame( 'not an array', get_user_meta( $elsewhere, $key, true ), 'a value the plugin did not write, left alone' );
+		$left = array_keys( array_filter( $many, static fn( int $user ): bool => '' !== get_user_meta( $user, $key, true ) ) );
+		self::assertSame( array(), $left, 'every user\'s saved views out, past the first page of 200' );
 	}
 }

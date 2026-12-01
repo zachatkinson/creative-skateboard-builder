@@ -31,6 +31,8 @@ final readonly class Shelved {
 	 * @param int                         $sales    Its product's sales count.
 	 * @param int                         $created  When its product was made, a timestamp.
 	 * @param string                      $name     Its product's name, for the order.
+	 * @param int                         $menuOrder Its product's menu order, the Products screen's Sorting, for the
+	 *                                               shop's own order (1.5.0, D-661).
 	 */
 	public function __construct(
 		public int $product,
@@ -43,6 +45,7 @@ final readonly class Shelved {
 		public bool $featured,
 		public int $sales,
 		public int $created,
-		public string $name
+		public string $name,
+		public int $menuOrder
 	) {}
 }

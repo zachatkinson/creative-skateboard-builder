@@ -9,11 +9,17 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
@@ -46,6 +52,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * What is typed is checked by `SpecWriter`; a value that is wrong is not saved, what the part had is kept, and
  * WooCommerce's own notice says which.
  *
+ * From 1.5.0 the specs and "In the builder" are each drawn inside the admin kit (docs/ADMIN-KIT.md, D-621), which
+ * DataForm stands in front of once the tab or the variation is opened: the part's kind's groups as cards, a measure
+ * with its unit after it, a value from elsewhere with where it comes from, and a refusal on its field. The Layer image
+ * stays the server's own, between them, with its Media Library picker. The form with no script is the page, as it was.
+ *
  * @since 0.3.0
  */
 final class PartSpecsPanel {
@@ -56,14 +67,26 @@ final class PartSpecsPanel {
 	public const KEEP = 'keep';
 
 	/**
-	 * The panel's only styles: a group's heading is a target 34 pixels high, past the 24 WCAG 2.2 asks for, where
-	 * the browser's own is 18. Added to WooCommerce's admin style sheet, so the plugin ships no file for one rule.
+	 * The panel's own styles: a group's heading is a target 34 pixels high, past the 24 WCAG 2.2 asks for, where
+	 * the browser's own is 18. Added to WooCommerce's admin style sheet, so the plugin ships no file for a few rules.
 	 */
 	private const STYLES = '.cbuild-part-specs summary{padding:8px 12px;cursor:pointer;font-weight:600}'
 		// The layer's preview: the part's box at the template's scale, on a chequer that shows what is transparent.
 		. '.cbuild-layer__preview{margin:0 12px 12px;display:flex;flex-direction:column;gap:6px}'
 		. '.cbuild-layer__box{box-sizing:content-box;border:1px dashed #757575;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px}'
-		. '.cbuild-layer__box img{display:block;inline-size:100%;block-size:100%;object-fit:contain}';
+		. '.cbuild-layer__box img{display:block;inline-size:100%;block-size:100%;object-fit:contain}'
+		// The Choose button is named for its part, so it wraps inside the panel, where WordPress keeps a button's words
+		// on one line: on a phone "Choose an image for Builder test deck 8.0" ran past the panel's edge (D-1000).
+		. '.cbuild-part-specs .button.cbuild-layer__choose{max-inline-size:100%;block-size:auto;white-space:normal;line-height:1.5;padding-block:4px;text-align:start}'
+		// The admin kit inside WooCommerce's panel (D-621): its labels float out of the box, and its help is padded
+		// as a paragraph of the panel, by WooCommerce's rules for its own fields. DataForm's layout is put back.
+		. '.cbuild-part-specs .cbuild-form__app label,.cbuild-part-specs .cbuild-form__app legend{float:none;width:auto;margin:0}'
+		. '.cbuild-part-specs .cbuild-form__app p{margin:8px 0 0;padding:0;font-size:12px;line-height:18px}'
+		. '.cbuild-part-specs .cbuild-form__app p::after{content:none}'
+		. '.cbuild-part-specs .cbuild-form__app :is(input,select,textarea){float:none}'
+		. '.cbuild-part-specs .cbuild-form__app :is(input:not([type=checkbox],[type=radio]),select){width:100%}'
+		// A box first in its card is held 4 pixels off the card's heading, so each is a target WCAG 2.2 counts apart.
+		. '.cbuild-part-specs .cbuild-form__app .components-checkbox-control{padding-block:4px}';
 
 	/**
 	 * The preview's scale: pixels on the screen to the millimetre of the part, so a 32 in deck is drawn 406 pixels long.
@@ -91,6 +114,23 @@ final class PartSpecsPanel {
 	 * How many variations of one product the sources are asked for together.
 	 */
 	public const TOGETHER = 50;
+
+	/**
+	 * The admin kit's entry for the panel (D-621): loaded by the panel's own script once the tab or a variation is
+	 * opened, so a product screen that never opens them loads none of DataForm.
+	 */
+	private const KIT = 'part-specs-form';
+
+	/**
+	 * How long what the panel refused is kept for the person who sent it, to be shown on its field when the panel is
+	 * next drawn (D-621).
+	 */
+	private const KEPT = HOUR_IN_SECONDS;
+
+	/**
+	 * The maker's chart field's id in the kit's form.
+	 */
+	private const CHART = 'chart';
 
 	/**
 	 * What the sources come to for the parts drawn so far, by part. Emptied by a save.
@@ -204,7 +244,12 @@ final class PartSpecsPanel {
 		}
 		// The Layer image field's button opens the media modal, whose scripts come before this one (from 0.7.0).
 		wp_enqueue_media();
-		wp_enqueue_script( self::SCRIPT, CBUILD_URL . self::BUILT . '.js', array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ), $built['version'], array( 'in_footer' => true ) );
+		wp_register_script( self::SCRIPT, CBUILD_URL . self::BUILT . '.js', array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ), $built['version'], array( 'in_footer' => true ) );
+		// The admin kit, for this script to load once the panel is opened (D-621): its styles, what it needs of
+		// WordPress and core's words for it now, before this script, and its own script then, from the address the
+		// tab's panel carries. A build without it leaves the panel as the server draws it.
+		Assets::later( self::KIT, CBUILD_PATH, CBUILD_URL, self::SCRIPT );
+		wp_enqueue_script( self::SCRIPT );
 	}
 
 	/**
@@ -235,11 +280,13 @@ final class PartSpecsPanel {
 		if ( ! $product_object instanceof WC_Product ) {
 			return;
 		}
-		$groups = $this->groups( $product_object, self::FIELDS, 'cbuild_specs', 'cbuild_spec_table' );
-		$layer  = array() === $groups ? null : $this->layer( $product_object, self::FIELDS, 'cbuild_layer' );
-		$offer  = self::offer( $product_object, $groups, self::FIELDS, self::OFFER );
-		$rank   = self::rank( $product_object, $groups, self::FIELDS, self::RANK );
-		$whole  = true;
+		$groups  = $this->groups( $product_object, self::FIELDS, 'cbuild_specs', 'cbuild_spec_table' );
+		$layer   = array() === $groups ? null : $this->layer( $product_object, self::FIELDS, 'cbuild_layer' );
+		$offer   = self::offer( $product_object, $groups, self::FIELDS, self::OFFER );
+		$rank    = self::rank( $product_object, $groups, self::FIELDS, self::RANK );
+		$whole   = true;
+		$kit     = $this->forms( $product_object, '', $groups, $offer, $rank );
+		$scripts = Assets::addresses( self::KIT, CBUILD_PATH, CBUILD_URL );
 		include CBUILD_PATH . 'templates/admin/part-specs.php';
 	}
 
@@ -261,9 +308,11 @@ final class PartSpecsPanel {
 		if ( null === $offer ) {
 			return;
 		}
-		$layer = array() === $groups ? null : $this->layer( $product, self::FIELDS . '-' . $loop, 'cbuild_variation_layer[' . $loop . ']' );
-		$rank  = self::rank( $product, $groups, self::FIELDS . '-' . $loop, self::VARIATION_RANK . '[' . $loop . ']' );
-		$whole = false;
+		$layer   = array() === $groups ? null : $this->layer( $product, self::FIELDS . '-' . $loop, 'cbuild_variation_layer[' . $loop . ']' );
+		$rank    = self::rank( $product, $groups, self::FIELDS . '-' . $loop, self::VARIATION_RANK . '[' . $loop . ']' );
+		$whole   = false;
+		$kit     = $this->forms( $product, '-' . $loop, $groups, $offer, $rank );
+		$scripts = array();
 		include CBUILD_PATH . 'templates/admin/part-specs.php';
 	}
 
@@ -290,8 +339,9 @@ final class PartSpecsPanel {
 		// The product data box was sent, so a box not ticked is unticked; a save without it, as another plugin's, is not.
 		$form = isset( $_POST['product-type'] );
 		// phpcs:enable
-		if ( null !== $sent ) {
-			$this->store( $product, $sent, $chart );
+		// The chart is sent alone where the admin kit turned on its control and no other of its group's (D-621).
+		if ( null !== $sent || null !== $chart ) {
+			$this->store( $product, $sent ?? array(), $chart );
 		}
 		$this->storeLayer( $product, $layer );
 		self::storeOffer( $product, $form, $offer );
@@ -320,13 +370,159 @@ final class PartSpecsPanel {
 		$offers = isset( $_POST[ self::VARIATION_OFFER ] ) && is_array( $_POST[ self::VARIATION_OFFER ] ) ? wp_unslash( $_POST[ self::VARIATION_OFFER ] ) : array();
 		$ranks  = isset( $_POST[ self::VARIATION_RANK ] ) && is_array( $_POST[ self::VARIATION_RANK ] ) ? wp_unslash( $_POST[ self::VARIATION_RANK ] ) : array();
 		// phpcs:enable
-		if ( isset( $rows[ $loop ] ) && is_array( $rows[ $loop ] ) ) {
-			$this->store( $variation, $rows[ $loop ], $charts[ $loop ] ?? null );
+		$row = isset( $rows[ $loop ] ) && is_array( $rows[ $loop ] ) ? $rows[ $loop ] : null;
+		if ( null !== $row || isset( $charts[ $loop ] ) ) {
+			$this->store( $variation, $row ?? array(), $charts[ $loop ] ?? null );
 		}
 		$this->storeLayer( $variation, $layers[ $loop ] ?? null );
 		// WooCommerce saves the variations its form sent, so a box not ticked in one is unticked.
 		self::storeOffer( $variation, true, $offers[ $loop ] ?? null );
 		self::storeRank( $variation, $ranks[ $loop ] ?? null );
+	}
+
+	/**
+	 * The panel's two forms as the admin kit describes them (D-621): the specs, each of the part's kind's groups a
+	 * card, and "In the builder", with Not offered and the rank. Each is null where the panel draws none of its fields.
+	 *
+	 * @param WC_Product                                                                                                                                                                                                                                        $product The product or variation.
+	 * @param string                                                                                                                                                                                                                                            $loop    '' for the product's tab, or a hyphen and the variation's row number.
+	 * @param list<array{label: string, open: bool, kind: bool, fields: list<array{key: string, id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}> $groups  The panel's groups of fields.
+	 * @param array{id: string, name: string, checked: bool, label: string, note: string}|null                                                                                                                                                                  $offer   Not offered in the builder.
+	 * @param array{id: string, name: string, value: string, open: bool, label: string, note: string}|null                                                                                                                                                      $rank    The rank.
+	 * @return array{specs: Form|null, builder: Form|null}
+	 */
+	private function forms( WC_Product $product, string $loop, array $groups, ?array $offer, ?array $rank ): array {
+		return array(
+			'specs'   => $this->specsForm( $product, 'cbuild-part-specs' . $loop, $groups, self::refused( $product ) ),
+			'builder' => self::builderForm( $product, 'cbuild-part-builder' . $loop, $offer, $rank ),
+		);
+	}
+
+	/**
+	 * The specs' form: the groups a kit's slot needs of the part, and any group that holds a value, each a card. Where
+	 * no slot says what kind of part it is, as before the shop's first kit or in a kit's own slot alone, every group
+	 * is shown, those holding nothing shut (D-105, D-621).
+	 *
+	 * @param WC_Product                                                                                                                                                                                                                                        $product The product or variation.
+	 * @param string                                                                                                                                                                                                                                            $id      The form's id.
+	 * @param list<array{label: string, open: bool, kind: bool, fields: list<array{key: string, id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}> $groups  The panel's groups of fields.
+	 * @param Errors                                                                                                                                                                                                                                            $errors  What the last save refused, by field.
+	 */
+	private function specsForm( WC_Product $product, string $id, array $groups, Errors $errors ): ?Form {
+		$known = in_array( true, array_column( $groups, 'kind' ), true );
+		$shown = $known ? array_values( array_filter( $groups, static fn( array $group ): bool => $group['open'] ) ) : $groups;
+		if ( array() === $shown ) {
+			return null;
+		}
+		$readings = $this->elsewhere( $product );
+		$order    = $this->indexer->order();
+		$fields   = array();
+		$cards    = array();
+		foreach ( $shown as $group ) {
+			$ids = array();
+			foreach ( $group['fields'] as $field ) {
+				$fields[] = self::kitField( $field, $readings[ $field['key'] ] ?? null, $order );
+				$ids[]    = $field['key'];
+			}
+			$card    = Card::of( 'group_' . $ids[0], $group['label'], $ids );
+			$cards[] = $group['open'] ? $card : $card->closed( '' );
+		}
+		return Form::of( $id, $fields, $cards )->failed( $errors )->leftToHost()->listedByHost();
+	}
+
+	/**
+	 * One field of the specs' form. A measure is text, since it takes 8 1/4, with its unit after it. Where the value
+	 * in use comes from elsewhere and the field is empty, a source that outranks the part's own field wins whatever is
+	 * typed, so the field is shown turned off with its value and where it comes from; any other is the placeholder of
+	 * a field that can still be filled in, as a variation's parent's value is (D-621).
+	 *
+	 * @param array{key: string, id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>} $field   The field, as the template draws it.
+	 * @param Reading|null                                                                                                                                                                    $reading The value in use from elsewhere, or null.
+	 * @param SourceOrder                                                                                                                                                                     $order   Which source wins.
+	 */
+	private static function kitField( array $field, ?Reading $reading, SourceOrder $order ): Field {
+		$key  = SpecKey::tryFrom( $field['key'] );
+		$made = Field::of( $field['key'], $field['name'], null === $key ? $field['label'] : Labels::spec( $key ), 'text' )
+			->value( $field['value'] )
+			->at( $field['id'] );
+		if ( null !== $field['options'] ) {
+			$choices = isset( $field['options'][''] ) ? array() : array( '' => __( 'Not set', 'creative-skateboard-builder' ) );
+			foreach ( $field['options'] as $value => $words ) {
+				$choices[ (string) $value ] = $words;
+			}
+			foreach ( $field['charts'] as $chart => $sizes ) {
+				foreach ( $sizes as $value => $size ) {
+					/* translators: 1: a truck maker's chart, such as Independent. 2: a size in it, such as 149. */
+					$choices[ (string) $value ] = sprintf( __( '%1$s, size %2$s', 'creative-skateboard-builder' ), $chart, $size );
+				}
+			}
+			$made = $made->control( 'select' )->choices( $choices );
+		}
+		$unit = null === $key ? null : Labels::short( $key );
+		if ( null !== $unit ) {
+			$made = $made->suffix( $unit );
+		}
+		if ( null === $key || null === $reading || '' !== $field['value'] ) {
+			return self::helped( $made, $field['note'] );
+		}
+		$text = null === $key->unit() ? $reading->text : Labels::typed( $reading->text );
+		if ( Origin::Field !== $reading->origin && $order->rank( $reading->origin ) < $order->rank( Origin::Field ) ) {
+			return $made->value( $text )->readOnly( $field['note'] );
+		}
+		return self::helped( null === $field['options'] ? $made->placeholder( $text ) : $made, $field['note'] );
+	}
+
+	/**
+	 * "In the builder": Not offered and the rank, last, in a card shut unless either is set (D-621).
+	 *
+	 * @param WC_Product                                                                                   $product The product or variation.
+	 * @param string                                                                                       $id      The form's id.
+	 * @param array{id: string, name: string, checked: bool, label: string, note: string}|null             $offer   Not offered in the builder.
+	 * @param array{id: string, name: string, value: string, open: bool, label: string, note: string}|null $rank    The rank.
+	 */
+	private static function builderForm( WC_Product $product, string $id, ?array $offer, ?array $rank ): ?Form {
+		$fields = array();
+		$set    = false;
+		if ( null !== $offer ) {
+			$fields[] = self::helped(
+				Field::of( 'not_offered', $offer['name'], $offer['label'], 'boolean' )->value( $offer['checked'] ? '1' : '' )->at( $offer['id'] ),
+				$offer['note']
+			);
+			$set      = $offer['checked'];
+		}
+		if ( null !== $rank ) {
+			$variation = $product->is_type( 'variation' );
+			$made      = Field::of( 'rank', $rank['name'], $rank['label'], 'integer' )
+				->value( $rank['value'] )
+				->rules( min: 0, max: 999999999 )
+				->help(
+					$variation
+						? /* translators: A field's help, 140 characters at most. */ __( 'A whole number, higher being better. Left empty, the variation takes its product\'s rank.', 'creative-skateboard-builder' )
+						: /* translators: A field's help, 140 characters at most. */ __( 'A whole number, higher being better. A better part is the next rank up, or the next price up where no part has a rank.', 'creative-skateboard-builder' )
+				)
+				->at( $rank['id'] );
+			$whole     = $variation ? wc_get_product( $product->get_parent_id() ) : null;
+			$parent    = $whole instanceof WC_Product ? PartRank::own( $whole ) : null;
+			$fields[]  = null === $parent ? $made : $made->placeholder( (string) $parent );
+			$set       = $set || '' !== $rank['value'];
+		}
+		if ( array() === $fields ) {
+			return null;
+		}
+		$card = Card::of( 'builder', __( 'In the builder', 'creative-skateboard-builder' ), array_map( static fn( Field $field ): string => $field->id, $fields ) );
+		return Form::of( $id, $fields, array( $set ? $card : $card->closed( '' ) ) )->leftToHost();
+	}
+
+	/**
+	 * A field with its help, where the help is within the kit's limit: a note that names a long attribute or chart
+	 * can be over it, and the field is then drawn without.
+	 *
+	 * @param Field  $field The field.
+	 * @param string $help  The help, or ''.
+	 */
+	private static function helped( Field $field, string $help ): Field {
+		$length = function_exists( 'mb_strlen' ) ? mb_strlen( $help, 'UTF-8' ) : (int) preg_match_all( '/./us', $help );
+		return '' === $help || $length > Field::HELP_LIMIT ? $field : $field->help( $help );
 	}
 
 	/**
@@ -462,8 +658,11 @@ final class PartSpecsPanel {
 			}
 		}
 
+		$refused = array();
 		foreach ( $draft->problems as $problem ) {
 			$text = self::problem( $problem['key'], $problem['code'], $problem['text'] );
+			// Kept for the field it is on, as the kit shows it there when the panel is next drawn (D-621).
+			$refused[ SpecWriter::TABLE === $problem['key'] ? self::CHART : $problem['key'] ] ??= $text;
 			if ( $product->is_type( 'variation' ) ) {
 				/* translators: 1: a variation's ID. 2: a sentence saying what was not saved. */
 				$text = sprintf( __( 'Variation #%1$d: %2$s', 'creative-skateboard-builder' ), $product->get_id(), $text );
@@ -474,6 +673,41 @@ final class PartSpecsPanel {
 			// WooCommerce prints its notices through wp_kses_post(), and what was typed is in this one.
 			WC_Admin_Meta_Boxes::add_error( sprintf( '<a href="#%s">%s</a>', esc_attr( $field ), esc_html( $text ) ) );
 		}
+		if ( array() === $refused ) {
+			delete_transient( self::kept( $product->get_id() ) );
+		} else {
+			set_transient( self::kept( $product->get_id() ), $refused, self::KEPT );
+			PartlySaved::mark();
+		}
+	}
+
+	/**
+	 * The transient what a part's save refused is kept in for the person who sent it (D-621).
+	 *
+	 * @param int $product The product's or variation's ID.
+	 */
+	private static function kept( int $product ): string {
+		return Options::TRANSIENT_PREFIX . 'part_refused_' . $product . '_' . get_current_user_id();
+	}
+
+	/**
+	 * What the part's last save refused, by field, once: it is shown when the panel is next drawn, then let go.
+	 *
+	 * @param WC_Product $product The product or variation.
+	 */
+	private static function refused( WC_Product $product ): Errors {
+		$errors = Errors::none();
+		if ( $product->get_id() <= 0 ) {
+			return $errors;
+		}
+		$kept = get_transient( self::kept( $product->get_id() ) );
+		delete_transient( self::kept( $product->get_id() ) );
+		foreach ( is_array( $kept ) ? $kept : array() as $field => $message ) {
+			if ( is_string( $field ) && is_string( $message ) ) {
+				$errors = $errors->with( $field, $message );
+			}
+		}
+		return $errors;
 	}
 
 	/**
@@ -519,6 +753,7 @@ final class PartSpecsPanel {
 				$words = sprintf( __( 'Variation #%1$d: %2$s', 'creative-skateboard-builder' ), $product->get_id(), $words );
 			}
 			$field = $product->is_type( 'variation' ) ? 'cbuild_variation_' . $product->get_id() : self::field( self::FIELDS, 'layer' );
+			PartlySaved::mark();
 			WC_Admin_Meta_Boxes::add_error( sprintf( '<a href="#%s">%s</a>', esc_attr( $field ), esc_html( $words ) ) );
 		}
 	}
@@ -635,7 +870,7 @@ final class PartSpecsPanel {
 	 * @param string     $id      The prefix of each control's ID.
 	 * @param string     $name    The name the fields are sent under.
 	 * @param string     $chart   The name the chart field is sent under.
-	 * @return list<array{label: string, open: bool, fields: list<array{id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}> None when no kit takes the product and it holds nothing.
+	 * @return list<array{label: string, open: bool, kind: bool, fields: list<array{key: string, id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}> None when no kit takes the product and it holds nothing.
 	 */
 	private function groups( WC_Product $product, string $id, string $name, string $chart ): array {
 		$own    = StoredSpecs::fields( $product->get_meta( Options::META_SPECS, true ) );
@@ -647,7 +882,8 @@ final class PartSpecsPanel {
 			$fields = array();
 			// The group a kit's slot needs of this part is open (issue #16), and so is one with a value. A slot that
 			// takes more than one unit needs the part's Number in a set (R7), so Sold in sets opens for it (issue #61).
-			$open = in_array( self::SLOTS[ $keys[0]->value ] ?? '', $slots, true ) || ( $sets && SpecKey::SetSize === $keys[0] );
+			$kind = in_array( self::SLOTS[ $keys[0]->value ] ?? '', $slots, true ) || ( $sets && SpecKey::SetSize === $keys[0] );
+			$open = $kind;
 			if ( in_array( SpecKey::AxleWidth, $keys, true ) ) {
 				$fields[] = $this->chartField( $product, self::field( $id, SpecWriter::TABLE ), $chart );
 				$open     = $open || '' !== $fields[0]['value'];
@@ -670,6 +906,7 @@ final class PartSpecsPanel {
 				}
 				$open     = $open || '' !== $value || isset( $notes[ $key->value ] );
 				$fields[] = array(
+					'key'     => $key->value,
 					'id'      => self::field( $id, $key->value ),
 					'name'    => $name . '[' . $key->value . ']',
 					'label'   => Labels::field( $key ),
@@ -682,6 +919,7 @@ final class PartSpecsPanel {
 			$groups[] = array(
 				'label'  => $label,
 				'open'   => $open,
+				'kind'   => $kind,
 				'fields' => $fields,
 			);
 		}
@@ -756,7 +994,7 @@ final class PartSpecsPanel {
 	 * @param WC_Product $product The product or variation.
 	 * @param string     $id      The control's ID.
 	 * @param string     $name    The name it is sent under.
-	 * @return array{id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>, charts: array<string, array<string, string>>}
+	 * @return array{key: string, id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>, charts: array<string, array<string, string>>}
 	 */
 	private function chartField( WC_Product $product, string $id, string $name ): array {
 		$named  = StoredSpecs::named( $product->get_meta( Options::META_SPEC_TABLE, true ) );
@@ -776,6 +1014,7 @@ final class PartSpecsPanel {
 			$value                 = self::KEEP;
 		}
 		return array(
+			'key'     => self::CHART,
 			'id'      => $id,
 			'name'    => $name,
 			'label'   => __( 'Maker\'s chart and size', 'creative-skateboard-builder' ),
@@ -794,6 +1033,16 @@ final class PartSpecsPanel {
 	 * @return array<string, string>
 	 */
 	private function inUse( WC_Product $product ): array {
+		return array_map( fn( Reading $reading ): string => $this->source( $reading ), $this->elsewhere( $product ) );
+	}
+
+	/**
+	 * For each spec whose value in use is not the part's own field: the reading kept.
+	 *
+	 * @param WC_Product $product The product or variation; one not saved yet has nothing in use.
+	 * @return array<string, Reading>
+	 */
+	private function elsewhere( WC_Product $product ): array {
 		$id = $product->get_id();
 		if ( $id <= 0 ) {
 			return array();
@@ -810,13 +1059,13 @@ final class PartSpecsPanel {
 			}
 			$this->sourced = array_replace( $this->sourced, $this->indexer->resolve( ...$together ) );
 		}
-		$notes = array();
+		$found = array();
 		foreach ( $this->sourced[ $id ]->resolution->kept as $reading ) {
 			if ( Origin::Field !== $reading->origin || '' !== $reading->ref ) {
-				$notes[ $reading->key->value ] = $this->source( $reading );
+				$found[ $reading->key->value ] = $reading;
 			}
 		}
-		return $notes;
+		return $found;
 	}
 
 	/**

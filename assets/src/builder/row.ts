@@ -76,7 +76,7 @@ export function shut(
 		chips.map( ( chip ) => chip.getBoundingClientRect().width ),
 		inputs.map( ( input ) => true === input?.checked ),
 		options.clientWidth,
-		parseFloat( style?.columnGap ?? '' ) || 0,
+		parseFloat( String( style?.columnGap ) ) || 0,
 		button
 	);
 	return {

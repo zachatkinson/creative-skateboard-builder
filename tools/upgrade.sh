@@ -69,6 +69,11 @@ wp() { npx wp-env run cli -- wp "$@" 2> >(tr -d '\r' | quiet | noted > /dev/null
 # WP-CLI's own error lines matter here, so stderr is kept, less wp-env's progress and a WP-CLI deprecation of its own.
 wp_said() { npx wp-env run cli -- wp "$@" 2>&1 | tr -d '\r' | quiet | noted | grep -v '^ℹ\|^✔\|^✖\|^Command failed\|^\s*$' || true; }
 fail() { echo "upgrade: $1" >&2; exit 1; }
+# The plugin's data on the site as the run finds it, kept in a file and checked as the run ends (D-1022): step 1's
+# uninstall deletes every kit's documents, every part's specs and the plugin's options, the browser tests' among them.
+kept="$here/tmp/upgrade-kept.txt"
+keep() { wp eval-file "$here/tools/upgrade/keep.php" "$@" | tail -n 1; }
+found=''
 restore() {
 	# What the seed made goes with the run, so a browser run after it meets the site as it was (audit of 1.0.0, M8).
 	wp eval-file "$here/tools/upgrade/seed.php" clean >/dev/null
@@ -76,6 +81,23 @@ restore() {
 	wp plugin uninstall "$copy" --skip-delete >/dev/null
 	npx wp-env run cli -- bash -c "rm -rf wp-content/plugins/$copy" >/dev/null 2>&1 || true
 	wp plugin activate "$slug" >/dev/null
+	# Step 1's uninstall took every kit's documents, every part's specs and the plugin's options, the browser tests' among
+	# them. The browser fixture makes its own again, and what the run kept puts back the rest, such as what a browser test
+	# saved, so a browser run, a walkthrough or a look at the Catalogue check after this one meets the site it left (D-1022).
+	[ -n "$found" ] || return 0
+	local said left
+	said="$(bash tools/e2e-site.sh 2>&1)" || { echo "$said" >&2; echo "upgrade: the browser tests' shop could not be set again (tools/e2e-site.sh)" >&2; exit 1; }
+	keep put "$kept" >/dev/null
+	left="$(npx wp-env run cli -- wp eval-file "$here/tools/upgrade/keep.php" check "$kept" 2>&1 | tr -d '\r' | quiet | grep -v '^ℹ\|^✔' || true)"
+	# Nothing kept may be missing, and no kit that read may stop reading. More kits is fine: a site that started with
+	# none, as CI's updates job does, gains the browser tests' from tools/e2e-site.sh (D-1023).
+	local missing kits
+	read -r missing kits <<< "$(tail -n 1 <<< "$left")"
+	if [ "${missing:-x}" != 0 ] || ! [ "${kits:-0}" -ge "$found" ] 2>/dev/null; then
+		sed '$d' <<< "$left" >&2
+		echo "upgrade: the site was not left as the run found it: $(tail -n 1 <<< "$left" | sed 's/ / of the plugin'"'"'s data missing, kits that read: /') (before: $found)" >&2
+		exit 1
+	fi
 }
 trap restore EXIT
 
@@ -117,6 +139,9 @@ jobs() {
 	done
 }
 
+mkdir -p tmp
+counted="$(keep save "$kept")"
+case "$counted" in [0-9]*) found="$counted" ;; *) fail "the plugin's data on the site could not be kept: '$counted'" ;; esac
 echo "1. The site without the plugin's data, and $from from the releases repository."
 # A runner the run before this one left working ends first, so each release's run starts from a still queue (D-427).
 settle
@@ -139,6 +164,13 @@ wp plugin install "$here/tmp/upgrade/old.zip" --force >/dev/null
 said="$(wp_said --skip-plugins="$copy" eval-file "$here/tools/upgrade/graph.php" services "wp-content/plugins/$copy" "$here/tmp/upgrade/services.json")"
 echo "$said" | grep . | sed 's/^/   /'
 case "$said" in *Success:*) ;; *) fail "the services were not listed" ;; esac
+# The unit suite asks the same of the newest release's container, with no site (tests/Unit/PreviousContainerTest.php,
+# D-880): its copy of that container and of this list must be this release's, so it is checked when no zip is given.
+# The list names the WooCommerce methods the old release calls, so it is the newest pair's: on the oldest
+# (.wp-env.override.json, npm run env:oldest) WooCommerce 11.2 lacks 11.3's customs methods, and it is not checked (D-1023).
+if [ -z "${1:-}" ] && [ ! -f .wp-env.override.json ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && cmp -s tmp/upgrade/services.json tests/Fixtures/previous-release/services.json; }; then
+	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt and tmp/upgrade/services.json to its services.json, and run the unit suite (D-880)"
+fi
 for kind in admin cron cli; do
 	wp plugin install "$here/tmp/upgrade/old.zip" --force >/dev/null
 	said="$(wp_said --skip-plugins="$copy" eval-file "$here/tools/upgrade/graph.php" check "wp-content/plugins/$copy" "$here/tmp/upgrade/services.json" "$here/tmp/upgrade/new/$copy" "$kind")"
@@ -174,6 +206,9 @@ if git cat-file -e "v$from:tests/e2e/fixtures/shop.php" 2>/dev/null; then
 	case "$said" in *"Fatal error"*|*"Error:"*) echo "$said" | sed 's/^/   /'; fail "$from's own fixture did not run" ;; esac
 fi
 kits="$(wp eval-file "$here/tools/upgrade/seed.php" kits | tail -n 1)"
+# The kits the old release reads, and how many of them have the 3D view on ("kits:6 3d:2").
+three="${kits##* 3d:}"
+kits="${kits%% *}"
 kits="${kits#kits:}"
 # A release from 0.4.0 on whose own fixture made no kit fails here, with what the fixture said, not later at the grip
 # no kit offers: CI's run on #173 stopped there on 0.9.0 and said nothing of why (D-539).
@@ -223,8 +258,10 @@ kitsread="$(sed -n 's/.*; kits \([0-9]*\) of [0-9]*,.*/\1/p' <<<"$read")"
 [ "$kitsread" = "$kits" ] || fail "after the update, $kitsread kits read where $from read $kits: $read"
 presets="$(sed -n 's/.*presets \([0-9]*\) of \([0-9]*\) priced.*/\1 \2/p' <<<"$read")"
 [ "${presets% *}" = "${presets#* }" ] || fail "after the update, not every preset was priced: $read"
-# A kit saved before 1.4.0 keeps the 3D view off (D-476).
-case "$read" in *"kits with 3D on 0;"*) ;; *) fail "after the update, a kit $from saved has the 3D view on: $read" ;; esac
+# Every kit keeps its 3D view as the old release saved it: off for one saved before 1.4.0 (D-476), and as it was for
+# one saved since, on where the shop turned it on (D-605). From 1.5.0 each with it on has both views, the 2D picture with
+# View in 3D, as it had, and none opens in 3D, so no live page changes (D-690).
+case "$read" in *"kits with 3D on $three, both $three, in 3D first 0;"*) ;; *) fail "after the update, $from's kits had the 3D view on $three times, and now: $read" ;; esac
 [ "$user" = 0 ] || case "$read" in *"saved builds 1"*) ;; *) fail "after the update, $from's saved build was not listed: $read" ;; esac
 # A build saved before 1.0.0 kept no prices; one saved by 1.0.0 or later kept them, and shows the total it kept (D-254).
 if [ "$(printf '%s\n' 1.0.0 "$from" | sort -V | head -n 1)" = 1.0.0 ]; then

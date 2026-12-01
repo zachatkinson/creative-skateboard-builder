@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
 	Box3,
+	type BufferAttribute,
 	BoxGeometry,
 	CylinderGeometry,
 	LatheGeometry,
@@ -31,7 +32,12 @@ import {
 	trucks,
 	wheels,
 } from '../../assets/src/builder/three/parts';
-import { face, surface } from '../../assets/src/builder/three/shapes';
+import {
+	face,
+	photoUv,
+	spot,
+	surface,
+} from '../../assets/src/builder/three/shapes';
 import { SLOTS } from '../../assets/src/builder/three/scene';
 import { scene } from './support/scene';
 
@@ -122,6 +128,13 @@ describe( 'deck', () => {
 		expect( box.min.z ).toBeCloseTo( -11, 3 );
 	} );
 
+	it( 'draws its top at the top and its underside the deck’s thickness under it', () => {
+		const [ top, bottom ] = deck( scene(), none ).children;
+		const over = new Box3().setFromObject( top! );
+		const under = new Box3().setFromObject( bottom! );
+		expect( over.min.z - under.min.z ).toBeCloseTo( 11, 3 );
+	} );
+
 	it( 'draws the maple, a graphic, and the plies on its edge', () => {
 		const [ top, bottom, side ] = meshes( deck( scene(), none ) );
 		expect( look( top ).map ).toBeNull();
@@ -135,6 +148,17 @@ describe( 'deck', () => {
 			7
 		);
 		expect( look( side ).color.getHexString() ).toBe( 'ffffff' );
+	} );
+
+	it( 'draws its top and underside in the shop’s maple, and its edge in its plies (D-601)', () => {
+		const [ top, bottom, side ] = meshes(
+			deck( scene(), none, '#102030' )
+		);
+		expect( look( top ).color.getHexString() ).toBe( '102030' );
+		expect( look( bottom ).color.getHexString() ).toBe( '102030' );
+		expect( look( side ).color.getHexString() ).toBe( 'ffffff' );
+		const [ through ] = meshes( part( 'deck', scene(), none, '#102030' )! );
+		expect( look( through ).color.getHexString() ).toBe( '102030' );
 	} );
 
 	it( 'draws a grip without a texture in the grip’s colour', () => {
@@ -161,11 +185,13 @@ describe( 'deck', () => {
 		const [ top, bottom ] = meshes( deck( textured, { load } ) );
 		expect( load ).toHaveBeenCalledWith(
 			'/top.png',
-			expect.any( Function )
+			expect.any( Function ),
+			COLOURS.maple
 		);
 		expect( load ).toHaveBeenCalledWith(
 			'/bottom.png',
-			expect.any( Function )
+			expect.any( Function ),
+			COLOURS.maple
 		);
 		for ( const use of arrive ) {
 			use( new Texture() );
@@ -180,7 +206,8 @@ describe( 'deck', () => {
 		deck( gripped, { load } );
 		expect( load ).toHaveBeenCalledWith(
 			'/grip.png',
-			expect.any( Function )
+			expect.any( Function ),
+			COLOURS.grip
 		);
 	} );
 
@@ -384,9 +411,111 @@ describe( 'wheels', () => {
 		const [ one ] = meshes( wheels( plain, { load } ) );
 		expect( load ).toHaveBeenCalledWith(
 			'/wheel.png',
-			expect.any( Function )
+			expect.any( Function ),
+			COLOURS.wheel
 		);
 		expect( look( one ).map ).toBeInstanceOf( Texture );
+	} );
+} );
+
+describe( 'wheels with a face', () => {
+	const faced = () => {
+		const made = scene();
+		made.wheels!.color = '#c81e28';
+		made.wheels!.texture = '/wheel-layer.png';
+		made.wheels!.face = {
+			url: '/wheel-768x768.jpg',
+			x: 625,
+			y: 625,
+			size: 8750,
+		};
+		return made;
+	};
+	const loaded = () =>
+		vi.fn(
+			(
+				_url: string | null | undefined,
+				use: ( t: Texture ) => void
+			) => {
+				use( new Texture() );
+				return null;
+			}
+		);
+
+	it( 'maps each wheel’s outer half from the photo and draws the rest in the tread’s colour', () => {
+		const load = loaded();
+		const group = wheels( faced(), { load } );
+		const four = ( group?.children ?? [] ) as Group[];
+		expect( four ).toHaveLength( 4 );
+		const [ outer, rest ] = meshes( four[ 0 ]! );
+		expect( outer!.geometry ).toBeInstanceOf( LatheGeometry );
+		expect( look( outer ).map ).toBeInstanceOf( Texture );
+		expect( look( rest ).map ).toBeNull();
+		expect( look( rest ).color.getHexString() ).toBe( 'c81e28' );
+		expect( load ).toHaveBeenCalledWith(
+			'/wheel-768x768.jpg',
+			expect.any( Function ),
+			'#c81e28'
+		);
+		expect( load ).not.toHaveBeenCalledWith(
+			'/wheel-layer.png',
+			expect.any( Function ),
+			expect.anything()
+		);
+		// One shape for the four, each half's.
+		expect( meshes( four[ 3 ]! )[ 0 ]!.geometry ).toBe( outer!.geometry );
+	} );
+
+	it( 'projects the photo along the axle: the axle at the box’s centre, the edge at its sides', () => {
+		const [ outer ] = meshes(
+			( wheels( faced(), { load: loaded() } )?.children ??
+				[] )[ 0 ] as Group
+		);
+		const position = outer!.geometry.getAttribute( 'position' );
+		const uv = outer!.geometry.getAttribute( 'uv' );
+		for ( let at = 0; at < position.count; at++ ) {
+			const [ u, v ] = photoUv(
+				position.getX( at ),
+				position.getZ( at ),
+				27,
+				{ x: 625, y: 625, size: 8750 }
+			);
+			expect( uv.getX( at ) ).toBeCloseTo( u, 6 );
+			expect( uv.getY( at ) ).toBeCloseTo( v, 6 );
+		}
+		const us = Array.from( { length: uv.count }, ( _, at ) =>
+			uv.getX( at )
+		);
+		expect( Math.max( ...us ) ).toBeCloseTo( 0.9375, 3 );
+		expect( Math.min( ...us ) ).toBeCloseTo( 0.0625, 3 );
+	} );
+
+	it( 'turns the wheels on the far side half round, so each outer half faces out and reads the right way round', () => {
+		const made = faced();
+		const four = ( wheels( made, { load: loaded() } )?.children ??
+			[] ) as Group[];
+		made.wheels!.places.forEach( ( place, at ) => {
+			const one = four[ at ]!;
+			expect( one.rotation.z ).toBeCloseTo(
+				( place[ 1 ] ?? 0 ) > 0 ? Math.PI : 0,
+				9
+			);
+			expect( one.position.toArray() ).toEqual( spot( place ) );
+		} );
+		const box = new Box3().setFromObject( four[ 0 ]! );
+		expect( box.getSize( new Vector3() ).y ).toBeCloseTo( 32, 3 );
+	} );
+
+	it( 'turns no wheel on the middle line, and marks the photo’s places for the GPU', () => {
+		const made = faced();
+		made.wheels!.places = [ [ 100, 0, -30 ] ];
+		const [ one ] = ( wheels( made, { load: loaded() } )?.children ??
+			[] ) as Group[];
+		expect( one!.rotation.z ).toBe( 0 );
+		const [ outer ] = meshes( one! );
+		expect(
+			( outer!.geometry.getAttribute( 'uv' ) as BufferAttribute ).version
+		).toBeGreaterThan( 0 );
 	} );
 } );
 

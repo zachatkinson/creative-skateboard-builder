@@ -17,7 +17,7 @@ interface Fixture {
 	kit: number;
 	page: string;
 	parts: Record< string, number >;
-	three: { kit: number; page: string; quiet: string };
+	three: { kit: number; page: string; quiet: string; graphic: string };
 }
 
 interface Probe {
@@ -29,6 +29,7 @@ interface Probe {
 	playing: boolean;
 	board: number[];
 	camera: number[];
+	maple: string;
 }
 
 const fixture = (): Fixture =>
@@ -158,13 +159,12 @@ const isRoute = ( url: string ): boolean =>
 	/cbuild(%2F|\/)v1(%2F|\/)kits(%2F|\/)\d+(%2F|\/)state/.test( url );
 
 /**
- * Wait until the builder has done with a press: no answer awaited and no step crossing over, so the next press lands
- * on the step the shopper sees, as theirs would (D-529).
+ * Wait until the builder has done with a press: no answer awaited, so the next press lands on the step the shopper
+ * sees, as theirs would (D-529). A press while a step still crosses over is taken since #178 (D-566).
  *
  * @param page The page.
  */
 async function settled( page: Page ) {
-	await expect( page.locator( 'html.cbuild-crossing' ) ).toHaveCount( 0 );
 	await expect( page.locator( '.cbuild' ) ).not.toHaveAttribute(
 		'aria-busy',
 		'true'
@@ -172,8 +172,8 @@ async function settled( page: Page ) {
 }
 
 /**
- * Press Next and wait for what the press promises: the step after it, its answer drawn and its crossing over done
- * (D-529). Pressed sooner, a pick or a Next could land in the crossing, or on a step the answer was about to redraw.
+ * Press Next and wait for what the press promises: the step after it and its answer drawn (D-529). Pressed sooner, a
+ * pick or a Next could land on a step the answer was about to redraw.
  *
  * @param page The page.
  * @param step The next step's heading.
@@ -391,6 +391,174 @@ test.describe( '3D view (milestone 14)', () => {
 	} );
 
 	// F1: a texture whose image fails leaves its part in the part's colour, never black.
+	// F54 (#193, Cowork's review of 1.4.0; D-592): an image CDN puts the uploads on its own host. The view loads a
+	// texture there as an anonymous cross-origin image: drawn where the host allows it (CORS), and the part's colour,
+	// with no error, where it does not. Allowed, a route answers it; refused, the lane's integration site, another
+	// origin, serves the fixture with no CORS header, since Playwright adds one to any CORS request a route fulfils.
+	for ( const allowed of [ true, false ] ) {
+		test( `a texture on another host is drawn ${
+			allowed
+				? 'where the host allows it'
+				: 'in its colour where the host refuses it'
+		}`, async ( { page, context } ) => {
+			await scene( context, 'cdn' );
+			const elsewhere = `http://localhost:${
+				process.env.CBUILD_TESTS_PORT ?? '8899'
+			}/wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/layers/grip-sheet-printed.png`;
+			if ( ! allowed ) {
+				await context.addCookies( [
+					{ name: 'cbuild_e2e_cdn', value: elsewhere, url: SITE },
+				] );
+			}
+			// A graphic of one blue, so the underside reads blue where it is drawn and maple where it is not.
+			await page.goto( SITE );
+			const blue = await page.evaluate( async () => {
+				const paper = new OffscreenCanvas( 40, 160 );
+				const pen = paper.getContext( '2d' )!;
+				pen.fillStyle = '#1040e0';
+				pen.fillRect( 0, 0, 40, 160 );
+				const bytes = new Uint8Array(
+					await ( await paper.convertToBlob() ).arrayBuffer()
+				);
+				let text = '';
+				for ( const byte of bytes ) {
+					text += String.fromCharCode( byte );
+				}
+				return btoa( text );
+			} );
+			const asked: ( string | null )[] = [];
+			page.on( 'request', ( request ) => {
+				if ( request.url() === elsewhere ) {
+					asked.push( request.headers().origin ?? null );
+				}
+			} );
+			await page.route( 'https://cdn.cbuild.test/**', ( route ) => {
+				asked.push( route.request().headers().origin ?? null );
+				return route.fulfill( {
+					status: 200,
+					contentType: 'image/png',
+					headers: allowed
+						? { 'Access-Control-Allow-Origin': '*' }
+						: {},
+					body: Buffer.from( blue, 'base64' ),
+				} );
+			} );
+			const failed: string[] = [];
+			page.on( 'pageerror', ( error ) => failed.push( error.message ) );
+			await open( page );
+			await page
+				.getByRole( 'group', { name: 'Views of the board' } )
+				.getByRole( 'button', { name: 'Underside', exact: true } )
+				.click();
+			await still( page );
+			await expect
+				.poll( () => asked.length, {
+					message: 'the texture is asked for',
+				} )
+				.toBeGreaterThan( 0 );
+			// Asked for as a CORS request, which sends the page's origin.
+			expect( asked[ 0 ], 'a CORS request' ).toBe(
+				new URL( SITE ).origin
+			);
+			const shot = (
+				await page.locator( '.cbuild-3d__canvas' ).screenshot()
+			).toString( 'base64' );
+			const [ r, , b ] = await page.evaluate( async ( png ) => {
+				const image = new Image();
+				image.src = `data:image/png;base64,${ png }`;
+				await image.decode();
+				const sheet = document.createElement( 'canvas' );
+				sheet.width = image.width;
+				sheet.height = image.height;
+				const pen = sheet.getContext( '2d' )!;
+				pen.drawImage( image, 0, 0 );
+				return Array.from(
+					pen.getImageData(
+						Math.floor( image.width / 2 ),
+						Math.floor( image.height / 2 ),
+						1,
+						1
+					).data
+				);
+			}, shot );
+			if ( allowed ) {
+				// The graphic's blue, between the trucks.
+				expect( b!, 'the graphic, drawn' ).toBeGreaterThan( r! + 60 );
+			} else {
+				// The maple (#dcbf8f), as with no texture.
+				expect( r!, 'the maple' ).toBeGreaterThan( b! );
+			}
+			expect( failed, 'no error' ).toEqual( [] );
+			await expect(
+				page.locator( '.cbuild-3d__failed' ),
+				'the view stays open'
+			).toBeHidden();
+		} );
+	}
+
+	// F46 (#185, Cowork's review of 1.4.0; D-588): a layer image's transparent ground drew in the colour its pixels
+	// store, near black, as slivers inside the deck's edge. Each image is drawn over its part's colour, so a wholly
+	// transparent graphic shows the maple.
+	test( 'a texture’s transparent pixels show the part’s colour beneath them', async ( {
+		page,
+		context,
+	} ) => {
+		await scene( context, 'pinned' );
+		const clear = await page.evaluate( async () => {
+			const paper = new OffscreenCanvas( 40, 160 );
+			// Nothing drawn: every pixel transparent, each storing black.
+			paper.getContext( '2d' )!.clearRect( 0, 0, 40, 160 );
+			const bytes = new Uint8Array(
+				await ( await paper.convertToBlob() ).arrayBuffer()
+			);
+			let text = '';
+			for ( const byte of bytes ) {
+				text += String.fromCharCode( byte );
+			}
+			return btoa( text );
+		} );
+		await page.route(
+			( url ) => /\/fixtures\/layers\/deck-/.test( url.pathname ),
+			( route ) =>
+				route.fulfill( {
+					contentType: 'image/png',
+					body: Buffer.from( clear, 'base64' ),
+				} )
+		);
+		await open( page );
+		await page
+			.getByRole( 'group', { name: 'Views of the board' } )
+			.getByRole( 'button', { name: 'Underside', exact: true } )
+			.click();
+		await still( page );
+		const shot = (
+			await page.locator( '.cbuild-3d__canvas' ).screenshot()
+		).toString( 'base64' );
+		// The middle of the underside, between the trucks: the maple (#dcbf8f), lit, as with no texture at all.
+		const [ r, g, b ] = await page.evaluate( async ( png ) => {
+			const image = new Image();
+			image.src = `data:image/png;base64,${ png }`;
+			await image.decode();
+			const sheet = document.createElement( 'canvas' );
+			sheet.width = image.width;
+			sheet.height = image.height;
+			const pen = sheet.getContext( '2d' )!;
+			pen.drawImage( image, 0, 0 );
+			return Array.from(
+				pen.getImageData(
+					Math.floor( image.width / 2 ),
+					Math.floor( image.height / 2 ),
+					1,
+					1
+				).data
+			);
+		}, shot );
+		expect( r! + g! + b!, 'not the stored black' ).toBeGreaterThan(
+			3 * 110
+		);
+		expect( r!, 'the maple’s warmth' ).toBeGreaterThan( b! );
+	} );
+
 	test( 'a texture that fails to load leaves the part in its colour', async ( {
 		page,
 		context,
@@ -429,6 +597,29 @@ test.describe( '3D view (milestone 14)', () => {
 		}, shot );
 		expect( r! + g! + b! ).toBeGreaterThan( 3 * 110 );
 		expect( r! ).toBeGreaterThan( b! );
+	} );
+
+	// The walkthrough of M15, finding 17: a mouse press that leaves focus where it was, as Safari's does on a button,
+	// and once Chromium's, left focus on the page's body as the view opened below. Focus stays on View in 3D, opened
+	// and closed (D-774).
+	test( 'keeps focus on View in 3D after a press that gave it none, opened and closed', async ( {
+		page,
+	} ) => {
+		await page.goto( build( fixture().three.page ) );
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here; the fallback tests cover it.'
+		);
+		const button = page.getByRole( 'button', { name: 'View in 3D' } );
+		await expect( button ).toBeVisible();
+		await button.dispatchEvent( 'click' );
+		await expect( button ).toHaveAttribute( 'aria-pressed', 'true' );
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		await expect( button ).toBeFocused();
+		await button.blur();
+		await button.dispatchEvent( 'click' );
+		await expect( button ).toHaveAttribute( 'aria-pressed', 'false' );
+		await expect( button ).toBeFocused();
 	} );
 
 	test( 'closing gives back every geometry and texture', async ( {
@@ -470,8 +661,13 @@ test.describe( '3D view (milestone 14)', () => {
 		// Named with the build's sentence, and told how to move it.
 		await expect( canvas ).toHaveAttribute( 'role', 'img' );
 		await expect( canvas ).toHaveAccessibleName( /\S/ );
+		// The hint's wording for the device: the keys where the pointer is fine, a phone's gestures where it is coarse (F49).
 		await expect( canvas ).toHaveAccessibleDescription(
-			/arrow keys to turn the board/
+			( await page.evaluate(
+				() => matchMedia( '(pointer: coarse)' ).matches
+			) )
+				? /Swipe sideways to turn the board/
+				: /arrow keys to turn the board/
 		);
 		for ( const key of [ 'ArrowLeft', 'ArrowUp', '+', '-' ] ) {
 			const before = await frames( page );
@@ -556,7 +752,8 @@ test.describe( '3D view (milestone 14)', () => {
 				return [
 					Math.round( ( y! - ty! ) * 10 ) / 10,
 					Math.round( ( ( x! - tx! ) / ( z! - tz! ) ) * 100 ) / 100,
-					z! - tz! > 0,
+					// From the -z side, with the nose on the left (F43, D-583).
+					z! - tz! < 0,
 				];
 			} )
 			.toEqual( [ 0, 0.3, true ] );
@@ -647,8 +844,8 @@ test.describe( '3D view (milestone 14)', () => {
 		const side = await drawn();
 		expect( side.above, 'Side: clear of the top' ).toBeGreaterThan( 0 );
 		expect( side.below, 'Side: clear of the foot' ).toBeGreaterThan( 0 );
-		expect( side.before, 'Side: the tail inside' ).toBeGreaterThan( 0 );
-		expect( side.after, 'Side: the nose inside' ).toBeGreaterThan( 0 );
+		expect( side.before, 'Side: the nose inside' ).toBeGreaterThan( 0 );
+		expect( side.after, 'Side: the tail inside' ).toBeGreaterThan( 0 );
 		expect(
 			Math.abs( side.above - side.below ),
 			`Side: in the middle, ${ side.above } px above and ${ side.below } px below`
@@ -658,15 +855,318 @@ test.describe( '3D view (milestone 14)', () => {
 			.getByRole( 'button', { name: 'Graphic close-up', exact: true } )
 			.click();
 		const close = await drawn();
+		// The nose is at the foot and on the left (F43, D-583): the close-up looks from the other side since then, so the
+		// picture is turned half round and the tail, cut on purpose, runs out at the top right (D-724).
 		expect(
-			close.above,
-			'the close-up: the nose clear of the top'
+			close.below,
+			'the close-up: the nose clear of the foot'
 		).toBeGreaterThan( 0 );
 		expect(
-			close.after,
+			close.before,
 			'the close-up: the nose clear of the side'
 		).toBeGreaterThan( 0 );
 	} );
+
+	// F43 (#182, Cowork's review of 1.4.0; D-568, D-583): the graphic and the grip drew mirrored, and every gate held the
+	// mirror, since the shape test checked one face against the other and the baselines were made from it. Read from
+	// the pixels, with a texture no turn can confuse with its mirror: a red bar down the image's left edge and a blue band
+	// across its top, the nose. The flat board on a phone is the image turned a quarter to the left (`rotate: -90deg`):
+	// its nose on the left and its left edge at the foot. Top and Underside show it the same way.
+	test( 'shows the graphic and the grip the right way round, with the nose where the flat board has it (F43)', async ( {
+		page,
+		context,
+	} ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await scene( context, 'pinned' );
+		const art = await page.evaluate( async () => {
+			const paper = new OffscreenCanvas( 200, 800 );
+			const pen = paper.getContext( '2d' )!;
+			pen.fillStyle = '#ffffff';
+			pen.fillRect( 0, 0, 200, 800 );
+			pen.fillStyle = '#ff0000';
+			pen.fillRect( 0, 0, 50, 800 );
+			pen.fillStyle = '#0000ff';
+			pen.fillRect( 50, 0, 150, 160 );
+			const bytes = new Uint8Array(
+				await ( await paper.convertToBlob() ).arrayBuffer()
+			);
+			let text = '';
+			for ( const byte of bytes ) {
+				text += String.fromCharCode( byte );
+			}
+			return btoa( text );
+		} );
+		await page.route(
+			( url ) =>
+				/\/fixtures\/layers\/(deck-|grip-sheet-)/.test( url.pathname ),
+			( route ) =>
+				route.fulfill( {
+					contentType: 'image/png',
+					body: Buffer.from( art, 'base64' ),
+				} )
+		);
+		await open( page );
+		const canvas = page.locator( '.cbuild-3d__canvas' );
+		// Where the bar and the band fall, against the board's middle: the band's left of it is the nose on the left,
+		// and the bar below it is the image's left edge at the foot, as a quarter turn left puts it and a mirror can't.
+		const read = async () => {
+			await still( page );
+			await canvas.evaluate( ( shown ) =>
+				shown.scrollIntoView( { block: 'center' } )
+			);
+			const shot = ( await canvas.screenshot() ).toString( 'base64' );
+			return page.evaluate( async ( png ) => {
+				const image = await createImageBitmap(
+					await (
+						await fetch( `data:image/png;base64,${ png }` )
+					).blob()
+				);
+				const paper = new OffscreenCanvas( image.width, image.height );
+				const pen = paper.getContext( '2d' )!;
+				pen.drawImage( image, 0, 0 );
+				const { data } = pen.getImageData(
+					0,
+					0,
+					image.width,
+					image.height
+				);
+				const corner = ( image.width - 1 ) * 4;
+				const ground = [ 0, 1, 2 ].map( ( c ) => data[ corner + c ]! );
+				const box = [ image.width, image.height, -1, -1 ];
+				const sums = { red: [ 0, 0, 0 ], blue: [ 0, 0, 0 ] };
+				for ( let y = 0; y < image.height; y++ ) {
+					for ( let x = 0; x < image.width; x++ ) {
+						const i = ( y * image.width + x ) * 4;
+						const [ r, g, b ] = [
+							data[ i ]!,
+							data[ i + 1 ]!,
+							data[ i + 2 ]!,
+						];
+						if (
+							Math.abs( r - ground[ 0 ]! ) +
+								Math.abs( g - ground[ 1 ]! ) +
+								Math.abs( b - ground[ 2 ]! ) >
+							24
+						) {
+							box[ 0 ] = Math.min( box[ 0 ]!, x );
+							box[ 1 ] = Math.min( box[ 1 ]!, y );
+							box[ 2 ] = Math.max( box[ 2 ]!, x );
+							box[ 3 ] = Math.max( box[ 3 ]!, y );
+						}
+						let colour: number[] | null = null;
+						if ( r > 100 && r > 2 * g && r > 2 * b ) {
+							colour = sums.red;
+						} else if ( b > 100 && b > 2 * r && b > 1.5 * g ) {
+							colour = sums.blue;
+						}
+						if ( colour ) {
+							colour[ 0 ]! += x;
+							colour[ 1 ]! += y;
+							colour[ 2 ]! += 1;
+						}
+					}
+				}
+				const middle = [
+					( box[ 0 ]! + box[ 2 ]! ) / 2,
+					( box[ 1 ]! + box[ 3 ]! ) / 2,
+				];
+				const from = ( [ x, y, n ]: number[] ) =>
+					n! > 0
+						? [ x! / n! - middle[ 0 ]!, y! / n! - middle[ 1 ]! ]
+						: null;
+				return { bar: from( sums.red ), band: from( sums.blue ) };
+			}, shot );
+		};
+		const places = page.getByRole( 'group', {
+			name: 'Views of the board',
+		} );
+		for ( const [ name, what ] of [
+			[ 'Top', 'the grip' ],
+			[ 'Underside', 'the graphic' ],
+		] as const ) {
+			await places.getByRole( 'button', { name, exact: true } ).click();
+			const { bar, band } = await read();
+			expect(
+				band,
+				`${ name }: ${ what }'s band is drawn`
+			).not.toBeNull();
+			expect( bar, `${ name }: ${ what }'s bar is drawn` ).not.toBeNull();
+			expect(
+				band![ 0 ],
+				`${ name }: the nose on the left, as on the flat board`
+			).toBeLessThan( 0 );
+			expect(
+				bar![ 1 ],
+				`${ name }: ${ what }'s left edge at the foot, not mirrored to the top`
+			).toBeGreaterThan( 0 );
+		}
+	} );
+
+	// F49 (#188, Cowork's review of 1.4.0; D-589): a turn by a step and a zoom were a drag, a pinch, the wheel or the
+	// canvas's keys, which a screen reader keeps for itself on a canvas that is an image. Four buttons make the keys'
+	// own moves, and the hint names a phone's own gestures where the pointer is coarse.
+	test( 'turns and zooms from its own buttons, and the hint names the gestures the device has', async ( {
+		page,
+	} ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await open( page );
+		const moves = page.getByRole( 'group', { name: 'Turn and zoom' } );
+		await expect( moves.getByRole( 'button' ) ).toHaveText( [
+			'Turn left',
+			'Turn right',
+			'Zoom in',
+			'Zoom out',
+		] );
+		const camera = async () => {
+			await still( page );
+			const [ x, y, z, tx, ty, tz ] = ( await probe( page ) )!.camera;
+			return {
+				distance: Math.hypot( x! - tx!, y! - ty!, z! - tz! ),
+				around: Math.atan2( x! - tx!, z! - tz! ),
+			};
+		};
+		const start = await camera();
+		await moves.getByRole( 'button', { name: 'Zoom in' } ).click();
+		const nearer = await camera();
+		expect( nearer.distance, 'Zoom in: nearer' ).toBeLessThan(
+			start.distance - 1
+		);
+		await moves.getByRole( 'button', { name: 'Zoom out' } ).click();
+		expect( ( await camera() ).distance, 'Zoom out: back' ).toBeCloseTo(
+			start.distance,
+			0
+		);
+		await moves.getByRole( 'button', { name: 'Turn left' } ).click();
+		const left = await camera();
+		expect(
+			Math.abs( left.around - start.around ),
+			'Turn left: turned'
+		).toBeGreaterThan( 0.1 );
+		await moves.getByRole( 'button', { name: 'Turn right' } ).click();
+		expect( ( await camera() ).around, 'Turn right: back' ).toBeCloseTo(
+			start.around,
+			2
+		);
+		await axe( page, 'the 3D view’s turn and zoom', '.cbuild-3d__moves' );
+
+		// One wording shows: a phone's gestures where the pointer is coarse, the keys where it is fine.
+		const coarse = await page.evaluate(
+			() => matchMedia( '(pointer: coarse)' ).matches
+		);
+		const hint = page.locator( '#cbuild-3d-keys' );
+		await expect(
+			hint.locator( '.cbuild-3d__keys-touch' ),
+			'the touch wording'
+		).toBeVisible( { visible: coarse } );
+		await expect(
+			hint.locator( '.cbuild-3d__keys-fine' ),
+			'the keys’ wording'
+		).toBeVisible( { visible: ! coarse } );
+	} );
+
+	// F51 (#190, Cowork's review of 1.4.0; D-589): the wheel over the canvas zoomed the board wherever the pointer
+	// passed, so the page couldn't be scrolled there. It zooms once the canvas has focus, or with Ctrl or ⌘ held, as an
+	// embedded map does; otherwise the page scrolls.
+	test( 'the wheel scrolls the page over the view until the view has focus', async ( {
+		page,
+		isMobile,
+	} ) => {
+		test.skip( isMobile, 'A phone has no wheel; a pinch zooms.' );
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await open( page );
+		const canvas = page.locator( '.cbuild-3d__canvas' );
+		await canvas.evaluate( ( shown ) =>
+			shown.scrollIntoView( { block: 'center' } )
+		);
+		const distance = async () => {
+			await still( page );
+			const [ x, y, z, tx, ty, tz ] = ( await probe( page ) )!.camera;
+			return Math.hypot( x! - tx!, y! - ty!, z! - tz! );
+		};
+		const box = ( await canvas.boundingBox() )!;
+		await page.mouse.move( box.x + box.width / 2, box.y + box.height / 2 );
+		const before = await distance();
+		const top = await page.evaluate( () => window.scrollY );
+		await page.mouse.wheel( 0, 300 );
+		await expect
+			.poll( () => page.evaluate( () => window.scrollY ), {
+				message: 'unfocused: the page scrolls',
+			} )
+			.toBeGreaterThan( top );
+		expect( await distance(), 'unfocused: no zoom' ).toBeCloseTo(
+			before,
+			0
+		);
+
+		await canvas.focus();
+		await canvas.evaluate( ( shown ) =>
+			shown.scrollIntoView( { block: 'center' } )
+		);
+		const box2 = ( await canvas.boundingBox() )!;
+		await page.mouse.move(
+			box2.x + box2.width / 2,
+			box2.y + box2.height / 2
+		);
+		const held = await page.evaluate( () => window.scrollY );
+		const focused = await distance();
+		await page.mouse.wheel( 0, 300 );
+		await expect
+			.poll( distance, { message: 'focused: the wheel zooms' } )
+			.toBeGreaterThan( focused + 1 );
+		expect(
+			await page.evaluate( () => window.scrollY ),
+			'focused: the page stays'
+		).toBe( held );
+	} );
+
+	// The options audit's T2 (D-660): the kit's place, at once, where the place's button sends the camera; the build's
+	// three-quarters from the underside where the kit names none, as before.
+	for ( const [ place, button, page ] of [
+		[ 'the build', 'Reset view', 'page' ],
+		[ 'the graphic', 'Graphic close-up', 'graphic' ],
+		[ 'the top', 'Top', 'quiet' ],
+	] as const ) {
+		test( `opens on ${ place } where the kit says so, as ${ button } sends it`, async ( {
+			page: browser,
+		} ) => {
+			await browser.emulateMedia( { reducedMotion: 'reduce' } );
+			await browser.goto( build( fixture().three[ page ] ) );
+			test.skip(
+				! ( await drawsWebGL( browser ) ),
+				'This browser has no WebGL 2 here; the fallback tests cover it.'
+			);
+			await browser.getByRole( 'button', { name: 'View in 3D' } ).click();
+			const places = browser.getByRole( 'group', {
+				name: 'Views of the board',
+			} );
+			await expect( places ).toBeVisible();
+			await still( browser );
+			const opened = ( await probe( browser ) )!.camera;
+			// From the -z side, the nose on the screen's left, at every place (F43, D-583).
+			expect( opened[ 2 ]! - opened[ 5 ]! ).toBeLessThan( 0 );
+			if ( 'Top' === button ) {
+				expect( opened[ 1 ]! - opened[ 4 ]! ).toBeGreaterThan( 0 );
+			} else {
+				expect( opened[ 1 ]! - opened[ 4 ]! ).toBeLessThan( 0 );
+			}
+			// Elsewhere first, so the button's move is one the probe sees.
+			await places
+				.getByRole( 'button', {
+					name: 'Reset view' === button ? 'Side' : 'Reset view',
+					exact: true,
+				} )
+				.click();
+			await still( browser );
+			await places
+				.getByRole( 'button', { name: button, exact: true } )
+				.click();
+			await still( browser );
+			const sent = ( await probe( browser ) )!.camera;
+			expect(
+				sent.map( ( one, at ) => Math.round( one - opened[ at ]! ) )
+			).toEqual( [ 0, 0, 0, 0, 0, 0 ] );
+		} );
+	}
 
 	test( 'offers no trick where the kit’s Trick buttons is off', async ( {
 		page,
@@ -776,6 +1276,12 @@ test.describe( '3D view (milestone 14)', () => {
 		await page.keyboard.press( 'Enter' );
 		await expect( ollie ).toHaveAttribute( 'aria-disabled', 'true' );
 		await expect( ollie ).toBeFocused();
+		// CI's webkit-phone (D-602): on a phone the press left the canvas out of sight, and the trick landed unseen.
+		await expect(
+			page.locator( '.cbuild-3d__canvas' ),
+			'the board in view as it plays'
+		).toBeInViewport();
+		await expect( ollie, 'the button pressed too' ).toBeInViewport();
 		// While it plays, the meets-WCAG check reads the buttons disabled.
 		await axe( page, 'the 3D view, a trick playing', '.cbuild-3d' );
 		await expect( ollie ).toHaveAttribute( 'aria-disabled', 'false', {
@@ -811,11 +1317,12 @@ test.describe( '3D view (milestone 14)', () => {
 		expect( played ).toBe( false );
 		await page.waitForTimeout( 1000 );
 		expect( await frames( page ) ).toBe( before );
-		// As the open view's own check: its controls measured where a shopper sees them on a phone.
+		// As the open view's own check: its controls measured where a shopper sees them on a phone, the last row, the
+		// turn and zoom (F49), brought clear of the bar by the page's scroll padding (D-288, D-380).
 		await page
-			.locator( '.cbuild-3d__open' )
+			.locator( '.cbuild-3d__moves' )
 			.evaluate( ( shown ) =>
-				shown.scrollIntoView( { block: 'center' } )
+				shown.scrollIntoView( { block: 'nearest' } )
 			);
 		await axe( page, 'the 3D view, reduced motion', '.cbuild' );
 		// The kit's Motion subtle hides them too.
@@ -867,6 +1374,65 @@ test.describe( '3D view (milestone 14)', () => {
 				)
 			);
 		expect( ( await read() ).frame ).toBe( 'rgb(10, 20, 30)' );
+	} );
+
+	// The options audit's L3 (D-601): a shop's `--cbuild-maple` is the flat board's top and the 3D deck's, so the two
+	// pictures agree for a stained or black-ply deck.
+	test( 'a shop’s maple colours the flat board’s top and the 3D deck alike', async ( {
+		page,
+	} ) => {
+		await page.goto( build( fixture().three.page ) );
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here; the fallback tests cover it.'
+		);
+		await page.addStyleTag( {
+			content: '.cbuild { --cbuild-maple: rgb(10, 20, 30); }',
+		} );
+		expect(
+			await page.evaluate( () => {
+				const top = document.createElement( 'div' );
+				top.className = 'cbuild-board cbuild-board--top';
+				const layer = document.createElement( 'div' );
+				layer.className = 'cbuild-board__layer--deck';
+				top.append( layer );
+				document.querySelector( '.cbuild' )!.append( top );
+				const colour = getComputedStyle( layer ).backgroundColor;
+				top.remove();
+				return colour;
+			} ),
+			'the flat board’s top'
+		).toBe( 'rgb(10, 20, 30)' );
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		await still( page );
+		expect( ( await probe( page ) )?.maple, 'the 3D deck' ).toBe(
+			'#0a141e'
+		);
+	} );
+
+	// The options audit's L6 (D-603): the frame's corner follows the builder's radius, at half of it, which is the
+	// 0.25rem it had at the default.
+	test( 'the frame and canvas round their corners at half the builder’s radius', async ( {
+		page,
+	} ) => {
+		await open( page );
+		const corners = () =>
+			page.evaluate( () =>
+				[ '.cbuild-3d__frame', '.cbuild-3d__canvas' ].map(
+					( at ) =>
+						getComputedStyle( document.querySelector( at )! )
+							.borderTopLeftRadius
+				)
+			);
+		expect( await corners(), 'at the default' ).toEqual( [ '4px', '4px' ] );
+		await page.addStyleTag( {
+			content: '.cbuild { --cbuild-radius: 2rem; }',
+		} );
+		expect( await corners(), 'a theme’s radius' ).toEqual( [
+			'16px',
+			'16px',
+		] );
 	} );
 
 	test( 'on a touch screen a vertical swipe scrolls the page', async ( {
@@ -946,6 +1512,76 @@ test.describe( '3D view (milestone 14)', () => {
 			)
 		);
 		expect( now.board ).toEqual( shown.board );
+	} );
+
+	// F50 (#189, Cowork's review of 1.4.0; D-587): open, the view's camera shows any side, so the caption says none,
+	// as the side line above the board says none (D-484); a screen reader read "Seen from underneath." at Top.
+	test( 'the caption leaves out the side it is seen from while the view is open', async ( {
+		page,
+	} ) => {
+		await page.goto( build( fixture().three.page ) );
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here; the fallback tests cover it.'
+		);
+		const caption = page.locator( '.cbuild-picture__description' );
+		// The side sentence the caption shows, whichever side the step shows.
+		const side = async () =>
+			caption
+				.locator(
+					'[data-wp-text^="state.view.picture.seen."]:not([hidden])'
+				)
+				.first()
+				.textContent();
+		const said = ( await side() )?.trim() ?? '';
+		expect( said, 'the step names a side' ).not.toBe( '' );
+		const shown = () =>
+			caption.evaluate( ( text ) => ( text as HTMLElement ).innerText );
+		expect( await shown(), 'closed: the side is said' ).toContain( said );
+
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		await expect
+			.poll( shown, { message: 'open: no side' } )
+			.not.toContain( said );
+
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await expect
+			.poll( shown, { message: 'closed again: the side is back' } )
+			.toContain( said );
+	} );
+
+	// F45 (#184, Cowork's review of 1.4.0; D-584): the view draws the grip's layer image on the deck's top and the
+	// wheels', so a plugin's class for either reaches the canvas, as the deck's does; before, only the deck's did, and a
+	// flagged grip drew sharp in the view while the flat board blurred it.
+	test( 'a plugin’s class for the grip or the wheels reaches the canvas, as the deck’s does', async ( {
+		page,
+		context,
+	} ) => {
+		const { parts } = fixture();
+		for ( const [ slot, sku ] of [
+			[ 'grip', 'builder-test-grip' ],
+			[ 'wheels', 'builder-test-wheels-52' ],
+		] as const ) {
+			await context.clearCookies( { name: 'cbuild_e2e_veil' } );
+			await context.addCookies( [
+				{
+					name: 'cbuild_e2e_veil',
+					value: String( parts[ sku ] ),
+					url: SITE,
+				},
+			] );
+			const url = new URL( build( fixture().three.page ) );
+			url.searchParams.set(
+				'cbuild[grip]',
+				String( parts[ 'builder-test-grip' ] )
+			);
+			await page.goto( url.toString() );
+			await expect(
+				page.locator( '.cbuild-3d__canvas' ),
+				`the ${ slot }'s class on the canvas`
+			).toHaveClass( /(^| )is-flagged( |$)/ );
+		}
 	} );
 
 	// D-468: a plugin blurs the view by class, the deck's from cbuild_part_classes, and puts its veil in the frame,
@@ -1032,11 +1668,12 @@ test.describe( '3D view (milestone 14)', () => {
 	test( 'meets WCAG 2.2 AA open', async ( { page } ) => {
 		await open( page );
 		// On a phone the open view is taller than the screen: its controls are measured where a shopper sees them,
-		// not where the bar fixed to the foot of the screen lies over them at the scroll the press left.
+		// not where the bar fixed to the foot of the screen lies over them at the scroll the press left. The last row,
+		// the turn and zoom (F49), is brought clear of the bar by the page's scroll padding (D-288, D-380).
 		await page
-			.locator( '.cbuild-3d__open' )
+			.locator( '.cbuild-3d__moves' )
 			.evaluate( ( shown ) =>
-				shown.scrollIntoView( { block: 'center' } )
+				shown.scrollIntoView( { block: 'nearest' } )
 			);
 		await axe( page, 'the 3D view, open', '.cbuild' );
 	} );

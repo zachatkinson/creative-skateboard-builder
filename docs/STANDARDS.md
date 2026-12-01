@@ -203,6 +203,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 - One store, `creative-skateboard-builder`, private (`lock: true`). Other code listens to the builder's DOM events instead.
 - State starts on the server with `wp_interactivity_state()`.
 - The markup is one template with directives. The server renders it, and the client re-renders the same template from the state route's answer: `data-wp-each` for option lists, `data-wp-bind` and `data-wp-text` for the rest. Nothing builds markup in JavaScript.
+- That rule covers the shopper's pages. The admin screens' React, DataForm and DataViews, is drawn from one PHP field description over the server's form: the server prints the controls, the admin kit draws over them and writes each value back, and the server validates what is posted (D-830, `docs/ADMIN-KIT.md`).
 - Requests to the state route are debounced 150 ms. They carry a sequence number and an `AbortController`, so a stale answer is dropped. A failure hands over to the form's own submit.
 - Steps push the same URL the no-JavaScript form makes. Back and Forward re-render from the URL.
 - Focus and announcements follow the spec.
@@ -220,9 +221,9 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 | --- | --- | --- |
 | Unit | PHPUnit 13 | No WordPress. The domain must need no shim to run. Coverage: pcov for lines; branch coverage of `src/Domain` needs Xdebug in coverage mode (`--path-coverage`), which `composer test:coverage` uses for the domain |
 | Integration | PHPUnit 9.6 with the Yoast polyfills in `tools/integration/`, its own Composer project | The WordPress core test suite still calls an API PHPUnit 10 removed (Creative Search D-021; WordPress core ticket [#62004](https://core.trac.wordpress.org/ticket/62004) is open). Integration tests use `set_up()`/`tear_down()` and no PHPUnit 10+ attributes. Register the plugin's Composer loader behind PHPUnit 9.6's (Search D-023) |
-| PHP mutation | Infection 0.35 | `infection-domain.json5` at 100 %, `infection.json5` at 95 % |
+| PHP mutation | Infection 0.35 | `infection-domain.json5` at 100 %, `infection.json5` at 98 % |
 | JavaScript unit | Vitest, jsdom | The store's actions and derived state |
-| JavaScript mutation | StrykerJS with the Vitest runner | 95 % on the store |
+| JavaScript mutation | StrykerJS with the Vitest runner | 98 % on the builder's and the admin's scripts |
 | Browser | Playwright, `@axe-core/playwright` | Chromium, WebKit and Firefox at phone and desktop widths; projects for JavaScript off, fr_CA, right to left and visual snapshots. Firefox on macOS 27 needs the `CFFIXED_USER_HOME` workaround (Search D-022) |
 | Lab performance | Lighthouse CI | The builder page on wp-env, median of five (D-344) |
 | Benchmarks | PHPUnit's `benchmark` group | The server budgets, on a generated catalogue |
@@ -301,7 +302,7 @@ The reference docs take the shape `README.md` sets (issue #126). The auditor and
 
 - Plain words, sentence case, active voice. Say what happened and what to do next ("These trucks are too narrow for an 8.5″ deck. Pick a pair from 8.5″ up.").
 - **Never:** em dashes, superlatives, exclamation marks, or templated constructions ("Not just X, but Y", "Whether you're X or Y"). Never pressure ("Hurry up!").
-- Numbers as numerals with their unit, written the way skaters write them: 8.25″ decks, 1¼″ bolts, 54 mm wheels. Units go through the translatable patterns.
+- Numbers as numerals with their unit, written the way skaters write them: 8.25″ decks, 1¼″ bolts, 54 mm wheels. Units go through the translatable patterns. A percentage is written against its number in English, 60%; French puts a space before the sign, which its translation keeps (D-774).
 - Button names say exactly what they do and to what ("Choose Independent 149 trucks", "Next: Wheels", "Add the build to the cart").
 - English strings are Canadian English, as the shop is ("catalogue", "colour"). French is reviewed by a person before release.
 - The grep gate fails on an em dash or a word from the banned list (in `tools/copy-words.txt`) in the POT file. The review reads the rest.

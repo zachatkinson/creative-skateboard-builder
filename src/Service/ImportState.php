@@ -39,30 +39,30 @@ final readonly class ImportState {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param string                                                         $status    One of the four.
-	 * @param string                                                         $token     Names this import, so a
-	 *                                                                                  confirmation of one since
-	 *                                                                                  replaced is refused.
-	 * @param string                                                         $key       The column rows are matched
-	 *                                                                                  by: `id` or `sku`.
-	 * @param string                                                         $separator The shop's decimal separator
-	 *                                                                                  when the file was read.
-	 * @param int                                                            $at        When it was read, or when
-	 *                                                                                  it finished.
-	 * @param array<string, int>                                             $columns   Where each column sits.
-	 * @param list<list<string>>                                             $rows      The rows under the heading.
-	 * @param int                                                            $total     How many rows there were.
-	 * @param int                                                            $cursor    How many have been done.
-	 * @param int                                                            $changed   Parts written.
-	 * @param int                                                            $same      Rows that changed nothing.
-	 * @param list<array{row: int, key: string, code: string, text: string}> $refused   What was wrong, by row.
-	 * @param int                                                            $failures  Batches that failed in a
-	 *                                                                                  row.
-	 * @param int                                                            $by        The user who sent the file,
-	 *                                                                                  while it waits; 0 after.
-	 * @param array<string, int>                                             $found     Matched by SKU: the product
-	 *                                                                                  each SKU named when the
-	 *                                                                                  file was read.
+	 * @param string                                                                       $status    One of the four.
+	 * @param string                                                                       $token     Names this import, so a
+	 *                                                                                                confirmation of one since
+	 *                                                                                                replaced is refused.
+	 * @param string                                                                       $key       The column rows are matched
+	 *                                                                                                by: `id` or `sku`.
+	 * @param string                                                                       $separator The shop's decimal separator
+	 *                                                                                                when the file was read.
+	 * @param int                                                                          $at        When it was read, or when
+	 *                                                                                                it finished.
+	 * @param array<string, int>                                                           $columns   Where each column sits.
+	 * @param list<list<string>>                                                           $rows      The rows under the heading.
+	 * @param int                                                                          $total     How many rows there were.
+	 * @param int                                                                          $cursor    How many have been done.
+	 * @param int                                                                          $changed   Parts written.
+	 * @param int                                                                          $same      Rows that changed nothing.
+	 * @param list<array{row: int, part: string, key: string, code: string, text: string}> $refused   What was wrong, by row.
+	 * @param int                                                                          $failures  Batches that failed in a
+	 *                                                                                                row.
+	 * @param int                                                                          $by        The user who sent the file,
+	 *                                                                                                while it waits; 0 after.
+	 * @param array<string, int>                                                           $found     Matched by SKU: the product
+	 *                                                                                                each SKU named when the
+	 *                                                                                                file was read.
 	 */
 	public function __construct(
 		public string $status,
@@ -96,11 +96,11 @@ final readonly class ImportState {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param int                                                            $done    Rows the batch covered.
-	 * @param int                                                            $changed Parts it wrote.
-	 * @param int                                                            $same    Rows that changed nothing.
-	 * @param list<array{row: int, key: string, code: string, text: string}> $refused What was wrong.
-	 * @param int                                                            $now     The time.
+	 * @param int                                                                          $done    Rows the batch covered.
+	 * @param int                                                                          $changed Parts it wrote.
+	 * @param int                                                                          $same    Rows that changed nothing.
+	 * @param list<array{row: int, part: string, key: string, code: string, text: string}> $refused What was wrong.
+	 * @param int                                                                          $now     The time.
 	 */
 	public function advanced( int $done, int $changed, int $same, array $refused, int $now ): self {
 		$cursor = $this->cursor + $done;
@@ -207,6 +207,8 @@ final readonly class ImportState {
 			if ( is_array( $problem ) ) {
 				$refused[] = array(
 					'row'  => $int( $problem['row'] ?? null ),
+					// None in a state kept before 1.5.0 (D-795).
+					'part' => $text( $problem['part'] ?? null ),
 					'key'  => $text( $problem['key'] ?? null ),
 					'code' => $text( $problem['code'] ?? null ),
 					'text' => $text( $problem['text'] ?? null ),

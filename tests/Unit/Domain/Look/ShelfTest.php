@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Look;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -55,7 +56,7 @@ final class ShelfTest extends TestCase {
 	 * @param int                   $photo    Its photo.
 	 * @param list<string>          $words    Its folded words.
 	 * @param array<string, string> $choices  Its choices you can't see.
-	 * @param array<string, mixed>  $more     Featured, sales, created or name.
+	 * @param array<string, mixed>  $more     Featured, sales, created, name or menu order.
 	 */
 	private static function shelved( int $product, int $photo, array $words = array(), array $choices = array(), array $more = array() ): Shelved {
 		$facets = array();
@@ -73,7 +74,8 @@ final class ShelfTest extends TestCase {
 			(bool) ( $more['featured'] ?? false ),
 			(int) ( $more['sales'] ?? 0 ),
 			(int) ( $more['created'] ?? 0 ),
-			(string) ( $more['name'] ?? 'Product ' . $product )
+			(string) ( $more['name'] ?? 'Product ' . $product ),
+			(int) ( $more['menu'] ?? 0 )
 		);
 	}
 
@@ -115,7 +117,7 @@ final class ShelfTest extends TestCase {
 	 * @param int|null            $picked      The part picked, if any.
 	 * @param int|null            $recommended The part recommended, if any.
 	 */
-	private static function list( string $slot, array $parts, array $shelved, ShelfAsk $ask = new ShelfAsk(), ?Picks $build = null, ?int $picked = null, ?int $recommended = null ): Listing {
+	private static function list( string $slot, array $parts, array $shelved, ShelfAsk $ask = new ShelfAsk(), ?Picks $build = null, ?int $picked = null, ?int $recommended = null, string $order = BuildTerms::ORDERS[0] ): Listing {
 		$engine  = FitEngine::standard();
 		$build ??= Parts::picks( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
 		$offered = $engine->options( KitDocuments::kit(), $slot, $build, $parts )->offered;
@@ -127,7 +129,7 @@ final class ShelfTest extends TestCase {
 			}
 			return null;
 		};
-		return ( new Shelf( new SizePicker( $engine ) ) )->of( KitDocuments::kit(), $slot, $build, $offered, $find( $picked ), $find( $recommended ), $shelved, $ask );
+		return ( new Shelf( new SizePicker( $engine ), $order ) )->of( KitDocuments::kit(), $slot, $build, $offered, $find( $picked ), $find( $recommended ), $shelved, $ask );
 	}
 
 	/**
@@ -180,6 +182,35 @@ final class ShelfTest extends TestCase {
 			312 => self::shelved( 52, 2, array(), array(), array( 'name' => 'wheel 9' ) ),
 		);
 		self::assertSame( array( 312, 311 ), array_values( self::cards( self::list( SlotKey::WHEELS, array( self::wheel( 311, '54' ), self::wheel( 312, '54' ) ), $named )->looks ) ), 'by name, 9 before 10, whatever the case' );
+	}
+
+	// The options audit's B1 (D-661): in the shop's own order the step's recommendation still comes first, then the menu
+	// order the Products screen's Sorting sets, then the name; the star and the sales count for nothing. The sorts a
+	// shopper picks are as they were.
+	public function test_in_the_shops_own_order_the_recommendation_comes_first_then_the_menu_order_then_name(): void {
+		[ $parts, $shelved ] = self::wheels();
+		$shelved[301]        = self::shelved( 10, 1, array(), array( 'pa_colour' => 'mint' ), array( 'menu' => 3 ) );
+		$shelved[302]        = self::shelved( 10, 1, array(), array( 'pa_colour' => 'mint' ), array( 'menu' => 3 ) );
+		$shelved[303]        = self::shelved( 10, 2, array(), array( 'pa_colour' => 'black' ), array( 'menu' => 3, 'sales' => 90 ) );
+		$shelved[304]        = self::shelved( 20, 3, array(), array(), array( 'menu' => 1, 'featured' => true ) );
+		$own                 = static function ( ?int $recommended = null, ShelfAsk $ask = new ShelfAsk() ) use ( $parts, &$shelved ): array {
+			return array_keys( self::cards( self::list( SlotKey::WHEELS, $parts, $shelved, $ask, null, null, $recommended, 'menu_order' )->looks ) );
+		};
+		self::assertSame( array( '20:3:0', '10:1:0', '10:2:0' ), $own(), 'the menu order, then a tie by name and then the parts' );
+		self::assertSame( array( '20:3:0', '10:2:0', '10:1:0' ), array_keys( self::cards( self::list( SlotKey::WHEELS, $parts, $shelved )->looks ) ), 'best-selling first: the star, then the sales' );
+		self::assertSame( array( '10:2:0', '20:3:0', '10:1:0' ), $own( 303 ), 'the recommendation first' );
+		$shelved[304] = self::shelved( 20, 3, array(), array(), array( 'menu' => 5, 'featured' => true ) );
+		self::assertSame( array( '10:1:0', '10:2:0', '20:3:0' ), $own(), 'a star is not the shop\'s order' );
+		foreach ( array( 'price-asc', 'price-desc', 'newest' ) as $sort ) {
+			self::assertSame( array_keys( self::cards( self::list( SlotKey::WHEELS, $parts, $shelved, new ShelfAsk( sort: $sort ) )->looks ) ), $own( null, new ShelfAsk( sort: $sort ) ), $sort . ' is as it was' );
+		}
+
+		$named = array(
+			311 => self::shelved( 51, 1, array(), array(), array( 'name' => 'Wheel 10' ) ),
+			312 => self::shelved( 52, 2, array(), array(), array( 'name' => 'wheel 9' ) ),
+		);
+		self::assertSame( array( 312, 311 ), array_values( self::cards( self::list( SlotKey::WHEELS, array( self::wheel( 311, '54' ), self::wheel( 312, '54' ) ), $named, new ShelfAsk(), null, null, null, 'menu_order' )->looks ) ), 'by name where the menu order ties' );
+		self::assertSame( self::cards( self::list( SlotKey::WHEELS, $parts, $shelved )->looks ), self::cards( self::list( SlotKey::WHEELS, $parts, $shelved, new ShelfAsk(), null, null, null, 'anything else' )->looks ), 'anything else is best-selling first' );
 	}
 
 	// D-340: the step's cards came back in another order after a pick. A tie the order's keys leave is broken by the
@@ -414,7 +445,7 @@ final class ShelfTest extends TestCase {
 			'required' => false,
 			'units'    => 1,
 		);
-		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ) ) )->of( KitDocuments::kit( $slots ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
+		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), BuildTerms::ORDERS[0] ) )->of( KitDocuments::kit( $slots ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
 		self::assertSame( array( 'brand' ), array_map( static fn( ChipGroup $group ): string => $group->name, $listing->groups ) );
 		self::assertSame( array( array(), array() ), array_map( static fn( ShelfLook $look ): array => $look->sizes, $listing->looks ) );
 	}
@@ -441,7 +472,7 @@ final class ShelfTest extends TestCase {
 			'required' => false,
 			'units'    => 1,
 		);
-		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ) ) )->of( KitDocuments::kit( $slots ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
+		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), BuildTerms::ORDERS[0] ) )->of( KitDocuments::kit( $slots ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
 		self::assertSame( array( 'shorty', 'mob' ), array_map( static fn( Chip $chip ): string => $chip->value, $listing->groups[0]->chips ) );
 	}
 

@@ -7,6 +7,7 @@
         "cbuild_card_ratings",
         "cbuild_composed_layer",
         "cbuild_delivery_line",
+        "cbuild_email_picture",
         "cbuild_guided_start",
         "cbuild_help_me_choose",
         "cbuild_kit_text",
@@ -39,6 +40,8 @@
         "CBUILD_VERSION"
     ],
     "options": [
+        "cbuild_check_fresh",
+        "cbuild_check_run",
         "cbuild_db_version",
         "cbuild_endpoints",
         "cbuild_import_rows",
@@ -117,6 +120,7 @@
         "fixed_coupons",
         "kit_defaults",
         "rate_limit",
+        "recommended_order",
         "source_order",
         "trusted_proxy_header"
     ],
@@ -179,6 +183,30 @@
     "privacy_tools": [
         "creative-skateboard-builder"
     ],
+    "admin_scripts": [
+        "cbuild-admin-build-tab",
+        "cbuild-admin-check",
+        "cbuild-admin-import",
+        "cbuild-admin-kit",
+        "cbuild-admin-settings",
+        "cbuild-admin-spec-tables",
+        "cbuild-part-specs"
+    ],
+    "admin_styles": [
+        "cbuild-admin-kit",
+        "cbuild-build-tab",
+        "cbuild-builder",
+        "cbuild-check",
+        "cbuild-import",
+        "cbuild-part-specs",
+        "cbuild-spec-tables"
+    ],
+    "admin_fields": [
+        "cbuild-offer",
+        "cbuild_action=offer",
+        "cbuild_check",
+        "cbuild_parts[]"
+    ],
     "css_classes": [
         "cbuild-3d",
         "cbuild-3d__canvas",
@@ -207,6 +235,8 @@
         "cbuild-part__slot",
         "cbuild-picture",
         "cbuild-picture--3d",
+        "cbuild-picture--first",
+        "cbuild-picture--flat",
         "cbuild-picture__item",
         "cbuild-preset__photo",
         "cbuild-preset__photo--drawn",
@@ -248,6 +278,7 @@
         "--cbuild-layer-x",
         "--cbuild-layer-y",
         "--cbuild-line",
+        "--cbuild-maple",
         "--cbuild-mask",
         "--cbuild-muted",
         "--cbuild-on-accent",
@@ -336,11 +367,11 @@
         "schema/kit-picture.json": "f5a644b1f0082bd93867dbc8ac74342730c47a8008128c32380a80485f9ef939",
         "schema/kit-presets.json": "fa1447fe7d550c544db2236d898f02ca63e5966023a875f73bbbd90dba4f66c3",
         "schema/kit-rules.json": "79f9a5c998a63c1ceee8ec7877096515dabd9e75c6116257874e1d4418242c45",
-        "schema/kit-settings.json": "5955360566d26a5e9bff0a51ad3a878fd1a16e60dc931a8e07b3c649efa64d87",
+        "schema/kit-settings.json": "7d4752d5e32a0b98dd6eb49214e1d816cbc890e67df7c027f0d077ba39064162",
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "22d23b0213b466dfd4092e7e40ec09574bb4eaed6e99347bd166dadc86c441bb",
-        "schema/settings.json": "b1d0f645f11ca978b3a12cba411f8328d636a5e2a242db01451282bc6adc88b5",
-        "schema/state.json": "8b4c72857c7016b0c542bd6468629589952a3d6a401ae85c6408be863c8a8229"
+        "schema/settings.json": "ea8b62c5ca4acf855101e3f62bfa94c277f32595ed7de2304a4d08d9abe4b4b6",
+        "schema/state.json": "c49896b94beb7fa628b1aca46907b0022b326765f9e9ad8181566e2b204fff13"
     },
     "spec_keys": [
         "deck_width",

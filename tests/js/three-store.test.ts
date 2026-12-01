@@ -8,6 +8,8 @@ import { setElement, stores } from './support/interactivity';
 import { NAME, reset } from '../../assets/src/builder/view';
 import {
 	flat,
+	NUDGES,
+	nudgeOf,
 	placeOf,
 	PLACES,
 	TRICKS,
@@ -18,6 +20,7 @@ import { scene } from './support/scene';
 const drawn = {
 	show: vi.fn(),
 	look: vi.fn(),
+	nudge: vi.fn(),
 	play: vi.fn( () => Promise.resolve( true ) ),
 	close: vi.fn(),
 };
@@ -48,6 +51,7 @@ interface Defined {
 	actions: {
 		three: () => Promise< void >;
 		look: () => void;
+		nudge: () => void;
 		trick: () => Promise< void >;
 	};
 	callbacks: { init: () => void; scene: () => void };
@@ -128,6 +132,45 @@ describe( 'View in 3D', () => {
 		expect( opening.canvas ).toBe( canvas );
 		expect( opening.reduced() ).toBe( false );
 		expect( drawn.show ).toHaveBeenCalledWith( state.view.scene, false );
+	} );
+
+	// The walkthrough of M15, finding 17 (D-774): a mouse press that gives the button no focus, as Safari's, leaves
+	// focus on it once the view opens, and once it closes.
+	it( 'keeps focus on View in 3D, opened and closed', async () => {
+		page();
+		const button =
+			document.querySelector< HTMLElement >( '.cbuild-3d__open' )!;
+		setElement( button );
+		await actions.three();
+		expect( state.three.open ).toBe( true );
+		expect( button.ownerDocument.activeElement ).toBe( button );
+		button.blur();
+		await actions.three();
+		expect( state.three.open ).toBe( false );
+		expect( button.ownerDocument.activeElement ).toBe( button );
+	} );
+
+	it( 'opens the view when no element is pressed, as a call from the store itself', async () => {
+		page();
+		setElement( null );
+		await actions.three();
+		expect( state.three.open ).toBe( true );
+	} );
+
+	// The options audit's T2 (D-660): the place the kit's view opens on, as the server sends it; the build's where the
+	// view says none.
+	it( 'opens the view on the place the kit names, and on the build where it names none', async () => {
+		page();
+		state.view = {
+			...state.view,
+			three: { shown: true, tricks: true, canvas: '', opens: 'graphic' },
+		};
+		await actions.three();
+		expect( opened.open.mock.calls[ 0 ]![ 0 ].opens ).toBe( 'graphic' );
+		await actions.three();
+		state.view = { ...state.view, three: undefined };
+		await actions.three();
+		expect( opened.open.mock.calls[ 1 ]![ 0 ].opens ).toBe( 'reset' );
 	} );
 
 	it( 'opens on the top where the step shows it', async () => {
@@ -296,6 +339,23 @@ describe( 'the camera’s buttons', () => {
 	} );
 } );
 
+describe( 'the turn and zoom buttons', () => {
+	it( 'move the camera the step their values name (F49)', async () => {
+		page();
+		await actions.three();
+		const button = document.createElement( 'button' );
+		button.value = 'in';
+		setElement( button );
+		actions.nudge();
+		expect( drawn.nudge ).toHaveBeenCalledWith( 'in' );
+		button.value = 'up';
+		actions.nudge();
+		setElement( null );
+		actions.nudge();
+		expect( drawn.nudge ).toHaveBeenCalledTimes( 1 );
+	} );
+} );
+
 describe( 'the trick buttons', () => {
 	/**
 	 * Press a trick's button.
@@ -385,6 +445,7 @@ describe( 'the picture’s renderers', () => {
 	it( 'has the board’s draw nothing and play nothing', async () => {
 		expect( flat.show( scene(), true ) ).toBeUndefined();
 		expect( flat.look( 'top' ) ).toBeUndefined();
+		expect( flat.nudge( 'left' ) ).toBeUndefined();
 		expect( flat.close() ).toBeUndefined();
 		await expect(
 			flat.play( { duration: 1, pose: () => undefined } )
@@ -404,6 +465,15 @@ describe( 'the picture’s renderers', () => {
 		}
 		expect( placeOf( 'edge' ) ).toBeNull();
 		expect( placeOf( undefined ) ).toBeNull();
+	} );
+
+	it( 'reads a camera’s step from a button’s value', () => {
+		expect( NUDGES ).toEqual( [ 'left', 'right', 'in', 'out' ] );
+		for ( const one of NUDGES ) {
+			expect( nudgeOf( one ) ).toBe( one );
+		}
+		expect( nudgeOf( 'up' ) ).toBeNull();
+		expect( nudgeOf( undefined ) ).toBeNull();
 	} );
 
 	it( 'reads a trick from a button’s value', () => {
@@ -530,5 +600,120 @@ describe( 'a failure told', () => {
 		vi.advanceTimersToNextFrame();
 		expect( canvas.ownerDocument.activeElement ).toBe( other );
 		vi.useRealTimers();
+	} );
+} );
+
+// #176: the 3D view's opening and closing, to the letter.
+describe( 'the 3D view, to the letter', () => {
+	const warned = () =>
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+
+	it( 'opens nothing, and throws nothing, where no builder was found', async () => {
+		page();
+		reset();
+		setElement( document.querySelector< HTMLElement >( '.cbuild-3d' ) );
+		document.querySelector( '.cbuild' )!.classList.remove( 'cbuild' );
+		callbacks.init();
+		await expect( actions.three() ).resolves.toBeUndefined();
+		expect( opened.open ).not.toHaveBeenCalled();
+	} );
+
+	it( 'opens once for the last press, where it was closed while it loaded and pressed again', async () => {
+		page();
+		const first = actions.three();
+		const second = actions.three();
+		const third = actions.three();
+		await Promise.all( [ first, second, third ] );
+		expect( opened.open ).toHaveBeenCalledTimes( 1 );
+		expect( state.three.open ).toBe( true );
+	} );
+
+	it( 'opens on the underside where the view has no picture', async () => {
+		page();
+		state.view = { step: { slot: 'deck' }, scene: scene() };
+		await actions.three();
+		expect( state.three.failed ).toBe( false );
+		expect( drawn.show ).toHaveBeenCalledWith( state.view.scene, false );
+	} );
+
+	it( 'draws each view on its own side once open', async () => {
+		page();
+		state.view = { ...state.view, picture: { turned: true } };
+		await actions.three();
+		state.view = { ...state.view, picture: { turned: false } };
+		callbacks.scene();
+		expect( drawn.show ).toHaveBeenLastCalledWith(
+			state.view.scene,
+			false
+		);
+	} );
+
+	it( 'draws a view with no picture on the underside once open', async () => {
+		page();
+		await actions.three();
+		state.view = { step: { slot: 'deck' }, scene: scene() };
+		callbacks.scene();
+		expect( drawn.show ).toHaveBeenLastCalledWith(
+			state.view.scene,
+			false
+		);
+	} );
+
+	it( 'closes what it opened when the store is reset', async () => {
+		page();
+		await actions.three();
+		reset();
+		expect( drawn.close ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'fails, and throws nothing, once the builder has gone, or where the view or its message is gone', async () => {
+		warned();
+		vi.useFakeTimers( { toFake: [ 'requestAnimationFrame' ] } );
+		const canvas = page()!;
+		await actions.three();
+		canvas.focus();
+		const { failed } = opened.open.mock.calls[ 0 ]![ 0 ];
+		failed( new Error( 'lost' ) );
+		reset();
+		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( () => failed( new Error( 'again' ) ) ).not.toThrow();
+		expect( state.status ).toBe( '' );
+
+		// The view gone from the page: focus is left where it is.
+		page();
+		await actions.three();
+		document.querySelector( '.cbuild-3d__stage' )!.remove();
+		document.querySelector( '.cbuild-3d__failed' )!.remove();
+		document.body.focus();
+		opened.open.mock.calls[ 1 ]![ 0 ].failed( new Error( 'lost' ) );
+		vi.advanceTimersToNextFrame();
+		expect( document.body.ownerDocument.activeElement ).toBe(
+			document.body
+		);
+		expect( state.status ).toBe( '' );
+
+		// View in 3D gone: nothing to take focus.
+		const again = page()!;
+		await actions.three();
+		again.focus();
+		document.querySelector( '.cbuild-3d__open' )!.remove();
+		opened.open.mock.calls[ 2 ]![ 0 ].failed( new Error( 'lost' ) );
+		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		vi.useRealTimers();
+	} );
+
+	it( 'tells the page, beyond the builder, that it failed', async () => {
+		warned();
+		page();
+		const told: unknown[] = [];
+		const hear = ( event: Event ) =>
+			told.push( ( event as CustomEvent ).detail.reason );
+		document.addEventListener( 'cbuild:3d-failed', hear );
+		opened.open.mockImplementationOnce( () => {
+			throw new Error( 'no WebGL' );
+		} );
+		await actions.three();
+		document.removeEventListener( 'cbuild:3d-failed', hear );
+		expect( told ).toEqual( [ 'webgl' ] );
 	} );
 } );

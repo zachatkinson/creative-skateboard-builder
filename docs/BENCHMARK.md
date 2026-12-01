@@ -22,6 +22,9 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 - [v1.4.0](#v140)
   - [The state route with the 3D view on (#139, F12)](#the-state-route-with-the-3d-view-on-139-f12)
   - [The 3D view's script (D-490)](#the-3d-views-script-d-490)
+- [v1.5.0](#v150)
+  - [The admin screens' scripts (D-553, D-681)](#the-admin-screens-scripts-d-553-d-681)
+  - [Lighthouse on the builder page](#lighthouse-on-the-builder-page)
 
 ## Budgets (spec: Quality bar, Performance)
 
@@ -38,6 +41,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 | The builder's script, compressed (Brotli, quality 11) | Under 15 kB | `npm run budget` | Milestone 6 |
 | The builder's styles, compressed (Brotli, quality 11) | Under 10 kB | `npm run budget` | Milestone 6 |
 | The 3D view's script, `build/builder/three.js`, three.js with it, compressed with gzip | Under 200 kB (D-490); loaded only on the press of View in 3D | `npm run budget` | Milestone 14 |
+| Each admin screen's page as it loads, the screen's own script with the admin kit they share, compressed (Brotli, quality 11) | Under 170 kB (174,080 B), each script and later-loaded part under the same line; the admin kit's stylesheet and its RTL twin under 10 kB (D-553, D-681) | `npm run budget` | Milestone 15 |
 | LCP on the builder page, mobile profile, median of five (three before 1.2.0) | 2.5 s or less | `npm run lhci` | Milestone 1 (the front page until milestone 6) |
 | CLS, the same run | Under 0.1; 0 is the target | `npm run lhci` | Milestone 1 |
 | TBT, the same run | Under 200 ms | `npm run lhci` | Milestone 1 |
@@ -484,3 +488,48 @@ Not measured here: Lighthouse on the builder page, and the route with Redis. Mil
 | The styles, and their RTL twin, Brotli 11 | 7,823 B and 7,828 B | 10,240 B |
 
 The chunk is held to its budget with gzip, as a server without Brotli sends it; the Brotli budgets of the store and the styles do not move. It loads only on the press of View in 3D: before it, the page with the 3D view on fetches the same files at the same sizes as with it off, three.js not among them, and its HTML is larger only by the view's elements and the scene, under 6 kB (D-498; `3d.spec.ts`, "with 3D on, the page before the press is the page with it off", and "opens only on the press: its script and nothing else of it loads before"). Once open, the view draws a frame only when something changes, none off the screen or with the tab hidden (D-492; `3d.spec.ts`, "draws nothing over 5 s left alone").
+
+## v1.5.0
+
+Milestone 15 rebuilt the admin on DataForm and DataViews (#156) and added the board view, the wheel faces and the options audit's choices.
+
+### The admin screens' scripts (D-553, D-681)
+
+`npm run budget` on 30 November 2026, after `npm run build` on 4f5c5424. Every screen loads the admin kit, `build/admin/kit.js`, which a browser keeps from one screen to the next, and its own script; DataViews' date controls, its other layouts and a filter's search are chunks loaded once drawn (D-680), and since D-793 no screen loads the date chunk.
+
+| File, Brotli 11 | Result | Budget |
+| --- | --- | --- |
+| Settings' page as it loads: `settings.js` with `kit.js` | 131,435 B | 174,080 B |
+| Import and export's page | 133,475 B | 174,080 B |
+| The Catalogue check's page | 133,201 B | 174,080 B |
+| Spec tables' page | 132,622 B | 174,080 B |
+| A kit's Build tab: `build-tab.js` with `kit.js` | 133,034 B | 174,080 B |
+| Part specs' form, once the panel or a variation opens: `part-specs-form.js` with `kit.js` | 132,127 B | 174,080 B |
+| `build/admin/kit.js`, the admin kit alone | 129,558 B | 174,080 B |
+| The chunks loaded once drawn: `kit-search.js`, `kit-dates.js`, `kit-layouts.js` | 28,270 B, 25,526 B and 8,431 B | 174,080 B each |
+| The heaviest page with every chunk it can load later, not held | 195,702 B (the import) | Printed |
+| `build/admin/kit.css` and `kit-rtl.css` | 8,041 B and 8,051 B | 10,240 B |
+| `build/admin/part-specs.js`, the panel's loader, on every product screen | 1,564 B | 15,360 B |
+
+The builder's budgets did not change, and none of the admin's code is in its files.
+
+| The builder's files | Result | Budget |
+| --- | --- | --- |
+| `build/builder/view.js`, the store, Brotli 11 | 10,246 B (10,022 B in 1.4.0) | 15,360 B |
+| The styles, and their RTL twin, Brotli 11 | 8,184 B and 8,171 B (7,823 B and 7,828 B in 1.4.0) | 10,240 B |
+| `build/builder/three.js`, the 3D view with three.js 0.187.0 | 144,322 B gzipped; 118,150 B with Brotli | 204,800 B gzipped |
+
+### Lighthouse on the builder page
+
+`npm run lhci` on lane 2 at a02641a, 29 November 2026 (30 November UTC), five runs each, mobile profile, medians:
+
+| Run | LCP | CLS | TBT | Budget |
+| --- | --- | --- | --- | --- |
+| Twenty Twenty-Five | 2.37 s | 0.012 | 0 ms | LCP and CLS reported (D-165); TBT under 200 ms |
+| Kadence | 2.23 s | 0.000 | 0 ms | 2.5 s, 0.1, 200 ms |
+| A build link's review with its layers drawn, Kadence | 2.31 s | 0.000 | 0 ms | The same |
+| Lighthouse SEO, the clean page on both themes | 0.92 | | | 0.9 or more |
+
+The review's SEO score is 0.61, not asserted, as the page says noindex (D-147).
+
+**The server's budgets.** `composer test:benchmark:integration`: PENDING, the quiet rerun of `StateRouteBenchmarkTest`. Under the audit's load its 500 candidates went 82 to 84 ms at p95 against 80 ms, as v1.4.0's loaded run did (83.3 ms) before its quiet rerun passed.

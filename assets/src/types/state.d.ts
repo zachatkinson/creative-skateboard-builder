@@ -828,10 +828,22 @@ export interface CbuildState {
 				 */
 				contact: number;
 				/**
-				 * As the deck's.
+				 * As the deck's. Drawn only where the wheels have no `face`.
 				 */
 				texture: string | null;
+				/**
+				 * From 1.5.0, where the wheels have a `face`, the tread's colour from their photo, for their sides and inner faces, unless `cbuild_scene` gave another.
+				 */
 				color: string | null;
+				/**
+				 * From 1.5.0: each wheel's outer face, from the wheel part's featured photo where the domain reads it as one wheel seen face-on (`WheelFace`), or null. The photo's address at `medium_large`, and the face's box in it, in ten-thousandths of the photo's sides from its top left. Held back with the wheels' layer where `cbuild_composed_layer` answers other than `as_is` for `3d`.
+				 */
+				face?: null | {
+					url: string;
+					x: number;
+					y: number;
+					size: number;
+				};
 				/**
 				 * The four wheels' centres, x, y and z: the nose's pair first, each pair's left first. Each outer face is at its axle's end, and z is the axle's.
 				 */
@@ -858,13 +870,17 @@ export interface CbuildState {
 			};
 		};
 		/**
-		 * From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own.
+		 * From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own; from 1.5.0 the place it opens on (`view_3d_opens`, D-660) and whether the board opens in 3D (`board_view`, #156, D-690).
 		 */
 		three?: {
 			/**
-			 * Whether the kit offers the 3D view.
+			 * Whether the kit offers the 3D view: its Board view is the 3D view or both.
 			 */
 			shown: boolean;
+			/**
+			 * From 1.5.0 (D-690): whether the board opens in 3D, the kit's Board view the 3D view. The store opens it in the 2D picture's place once the page is idle, and offers no View in 3D; where it can't be shown the 2D picture stays. False for both, where View in 3D opens it, and wherever the view is not shown.
+			 */
+			first: boolean;
 			/**
 			 * Whether the 3D view offers its trick buttons: only with the view.
 			 */
@@ -873,6 +889,10 @@ export interface CbuildState {
 			 * The canvas's classes.
 			 */
 			canvas: string;
+			/**
+			 * From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know.
+			 */
+			opens: 'reset' | 'graphic' | 'top';
 		};
 		[k: string]: unknown;
 	};

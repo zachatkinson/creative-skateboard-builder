@@ -19,17 +19,29 @@ import {
 	Vector2,
 	type Texture,
 } from 'three';
-import { edge, face, mm, profile, spot, surface, type Face } from './shapes';
+import {
+	edge,
+	face,
+	halves,
+	mm,
+	photoUv,
+	profile,
+	spot,
+	surface,
+	type Face,
+} from './shapes';
 import type { Scene, Slot } from './scene';
 
 /**
  * What a part asks for its textures: the texture at an address, handed to `use` once its image has arrived, or null
- * where there is none to draw. Where the image fails, `use` is never called.
+ * where there is none to draw. Where the image fails, `use` is never called. The image is drawn over `under`, the
+ * part's colour, so its transparent pixels show the part, not the colour they store (F46, D-588).
  */
 export interface Textures {
 	load: (
 		url: string | null | undefined,
-		use: ( texture: Texture ) => void
+		use: ( texture: Texture ) => void,
+		under: string
 	) => Texture | null;
 }
 
@@ -112,7 +124,7 @@ function material(
 	metalness = 0
 ): MeshStandardMaterial {
 	return new MeshStandardMaterial( {
-		color: null === texture ? colour : '#ffffff',
+		color: null === texture ? colour : 0xffffff,
 		map: texture,
 		roughness,
 		metalness,
@@ -136,11 +148,15 @@ function textured(
 	roughness: number
 ): MeshStandardMaterial {
 	const made = material( null, colour, roughness );
-	made.userData.texture = textures.load( url, ( arrived ) => {
-		made.map = arrived;
-		made.color.set( '#ffffff' );
-		made.needsUpdate = true;
-	} );
+	made.userData.texture = textures.load(
+		url,
+		( arrived ) => {
+			made.map = arrived;
+			made.color.set( '#ffffff' );
+			made.needsUpdate = true;
+		},
+		colour
+	);
 	return made;
 }
 
@@ -162,8 +178,13 @@ function group( slot: Slot, id: number ): Group {
  *
  * @param scene    The scene.
  * @param textures Where its textures come from.
+ * @param maple    The maple's colour, the shop's `--cbuild-maple` as the flat board's (options audit L3, D-601).
  */
-export function deck( scene: Scene, textures: Textures ): Group {
+export function deck(
+	scene: Scene,
+	textures: Textures,
+	maple: string = COLOURS.maple
+): Group {
 	const board = scene.deck;
 	const made = group( 'deck', board.part );
 	const gripped = null !== ( scene.grip ?? null );
@@ -173,13 +194,14 @@ export function deck( scene: Scene, textures: Textures ): Group {
 			textured(
 				textures,
 				board.texture.top ?? scene.grip?.texture,
-				gripped ? COLOURS.grip : COLOURS.maple,
+				gripped ? COLOURS.grip : maple,
 				0.85
 			)
 		),
 		new Mesh(
+			// Stryker disable next-line StringLiteral: any side but the top is the bottom.
 			geometry( face( board, 'bottom' ) ),
-			textured( textures, board.texture.bottom, COLOURS.maple, 0.6 )
+			textured( textures, board.texture.bottom, maple, 0.6 )
 		),
 		new Mesh(
 			geometry( edge( board ) ),
@@ -251,7 +273,10 @@ export function trucks( scene: Scene ): Group | null {
 }
 
 /**
- * The wheels at their places: a lathe of the wheel's own profile, turned about the axle.
+ * The wheels at their places: a lathe of the wheel's own profile, turned about the axle. Where the wheels have a face
+ * (M15), each is two lathes of the profile's halves: the outer half mapped from the wheel's photo, projected along the
+ * axle, and the rest in the tread's colour. The profile's outer half is toward -y, so a wheel on the +y side is turned
+ * half round about the vertical: its outer half faces out, and its photo reads the right way round from that side.
  *
  * @param scene    The scene.
  * @param textures Where its texture comes from.
@@ -262,20 +287,52 @@ export function wheels( scene: Scene, textures: Textures ): Group | null {
 		return null;
 	}
 	const made = group( 'wheels', wheel.part );
-	// A lathe turns about its y, as the axle runs along the scene's.
-	const shape = new LatheGeometry(
-		profile( wheel ).map( ( [ r, y ] ) => new Vector2( r, y ) ),
-		48
-	);
-	const urethane = textured(
-		textures,
-		wheel.texture,
-		wheel.color ?? COLOURS.wheel,
-		0.55
-	);
+	const lathe = ( points: [ number, number ][] ): LatheGeometry =>
+		new LatheGeometry(
+			points.map( ( [ r, y ] ) => new Vector2( r, y ) ),
+			48
+		);
+	const colour = wheel.color ?? COLOURS.wheel;
+	const shown = wheel.face ?? null;
+	if ( null === shown ) {
+		// A lathe turns about its y, as the axle runs along the scene's.
+		const shape = lathe( profile( wheel ) );
+		const urethane = textured( textures, wheel.texture, colour, 0.55 );
+		for ( const place of wheel.places ) {
+			const one = new Mesh( shape, urethane );
+			one.position.set( ...spot( place ) );
+			made.add( one );
+		}
+		return made;
+	}
+	const { outer, rest } = halves( profile( wheel ) );
+	const radius = mm( wheel.diameter ) / 2;
+	const outside = lathe( outer );
+	const position = outside.getAttribute( 'position' );
+	const uv = outside.getAttribute( 'uv' );
+	// Stryker disable next-line EqualityOperator: a point past the last is written nowhere, as a typed array keeps its length.
+	for ( let at = 0; at < position.count; at++ ) {
+		uv.setXY(
+			at,
+			...photoUv(
+				position.getX( at ),
+				position.getZ( at ),
+				radius,
+				shown
+			)
+		);
+	}
+	uv.needsUpdate = true;
+	const inside = lathe( rest );
+	const photo = textured( textures, shown.url, colour, 0.55 );
+	const urethane = material( null, colour, 0.55 );
 	for ( const place of wheel.places ) {
-		const one = new Mesh( shape, urethane );
+		const one = new Group();
+		one.add( new Mesh( outside, photo ), new Mesh( inside, urethane ) );
 		one.position.set( ...spot( place ) );
+		if ( ( place[ 1 ] ?? 0 ) > 0 ) {
+			one.rotation.z = Math.PI;
+		}
 		made.add( one );
 	}
 	return made;
@@ -347,15 +404,17 @@ export function bolts( scene: Scene ): Group | null {
  * @param slot     The slot.
  * @param scene    The scene.
  * @param textures Where textures come from.
+ * @param maple    The deck's maple colour.
  */
 export function part(
 	slot: Slot,
 	scene: Scene,
-	textures: Textures
+	textures: Textures,
+	maple: string = COLOURS.maple
 ): Group | null {
 	switch ( slot ) {
 		case 'deck':
-			return deck( scene, textures );
+			return deck( scene, textures, maple );
 		case 'trucks':
 			return trucks( scene );
 		case 'wheels':

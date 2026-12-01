@@ -132,6 +132,9 @@ check 'edit assets/src/builder/view.ts "// changed"' \
 	'+ npm run build' "$builder" '!tools/integration.sh'
 check 'edit assets/src/admin/settle.ts "// changed"' \
 	'+ npm run build' "$pw tests/e2e/build-tab.spec.ts"
+# A new module nothing imports yet: grep finds no importer, which must not end the run (D-581).
+check 'file assets/src/admin/form/lonely.ts "export const lonely = 1;"' \
+	'+ npm run build' "$pw"
 check 'sed -i.bak "s/go( 1 )/go( 2 )/" tests/e2e/builder.spec.ts && rm tests/e2e/builder.spec.ts.bak' \
 	"$pw tests/e2e/builder.spec.ts -g 'picks a deck \\(the 8\\.25\\)'" '!opens the builder'
 check 'sed -i.bak "s/About the deck/About a deck/" tests/e2e/builder.spec.ts && rm tests/e2e/builder.spec.ts.bak' \

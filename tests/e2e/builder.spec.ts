@@ -1565,8 +1565,6 @@ test.describe( 'The builder with JavaScript', () => {
 			'the page keeps its own title after a pick'
 		).toHaveTitle( /^Build a complete/ );
 
-		// The pick's crossing over first, as moveTo() waits (D-540, #178).
-		await expect( page.locator( 'html.cbuild-crossing' ) ).toHaveCount( 0 );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -3201,21 +3199,16 @@ test( 'the width question opens a guide by shoe size', async ( {
 } );
 
 // #114: a kit's own width guide, edited in its Build tab: the shop's rows in place of the plugin's, and a guide hidden
-// is gone from the page, not hidden by a style alone. The kit's settings are put back after.
+// is gone from the page, not hidden by a style alone. The kit's width guide is put back after, and nothing else: the
+// whole settings once kept and put back wrote another worker's Help me choose, off for a moment, back for good (D-721).
 test.describe( "A kit's own width guide", () => {
 	const layout = ( guide: string ) =>
-		runPhp(
-			`$k = wc_get_product( ${
-				fixture().kit
-			} ); if ( false === get_option( 'cbuild_e2e_layout' ) ) { update_option( 'cbuild_e2e_layout', array( 'had' => $k->documents()['_cbuild_settings'] ) ); } $k->setDocument( '_cbuild_settings', array( 'schema_version' => 1, 'width_guide' => json_decode( '${ guide }', true ) ) ); $k->save();`
+		settingKept(
+			'cbuild_e2e_layout',
+			'width_guide',
+			`json_decode( '${ guide }', true )`
 		);
-	test.afterAll( () => {
-		runPhp(
-			`$k = wc_get_product( ${
-				fixture().kit
-			} ); $had = get_option( 'cbuild_e2e_layout' )['had'] ?? ''; if ( is_array( $had ) ) { $k->setDocument( '_cbuild_settings', $had ); } else { $k->delete_meta_data( '_cbuild_settings' ); } $k->save(); delete_option( 'cbuild_e2e_layout' );`
-		);
-	} );
+	test.afterAll( () => settingPutBack( 'cbuild_e2e_layout', 'width_guide' ) );
 
 	test( "the guide shows the shop's rows, and a hidden one is not on the page", async ( {
 		page,
@@ -8897,82 +8890,109 @@ test.describe( 'Saved builds', () => {
 			) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
 		);
 	for ( const theme of [ 'twentytwentyfive', 'storefront', 'kadence' ] ) {
-		test( `My builds stays in its column beside the theme's sidebar at a tablet's width, on ${ theme }`, async ( {
-			page,
-			context,
-			baseURL,
-		} ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
-			await page.setViewportSize( { width: 768, height: 1024 } );
-			await customer( page );
-			clearColumn();
-			const picks = {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-54' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1-25' ),
-				grip: id( 'builder-test-grip' ),
-			};
-			// Two builds, so each row has its Compare box too: the row at its widest.
-			runPhp(
-				`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
-					columnNames
-				) }', true ) as $n ) { if ( 'saved' !== $s->save( $u->ID, ${
-					fixture().kit
-				}, json_decode( '${ JSON.stringify(
-					picks
-				) }', true ), true, $n )['code'] ) { throw new RuntimeException( $n ); } }`
-			);
-			try {
-				await page.goto( '/my-account/my-builds/' );
-				const row = page
-					.locator( '.cbuild-my-builds__build' )
-					.filter( { hasText: columnNames[ 1 ]! } );
-				await expect( row ).toHaveCount( 1 );
-				const placed = await row.evaluate( ( shown ) => {
-					const column = shown
-						.closest( '.woocommerce-MyAccount-content' )!
-						.getBoundingClientRect();
-					return Array.from(
-						shown.querySelectorAll< HTMLElement >(
-							'a, button, input:not([type=hidden])'
-						)
-					).map( ( control ) => {
-						control.scrollIntoView( { block: 'center' } );
-						const box = control.getBoundingClientRect();
-						const hit = document.elementFromPoint(
-							box.left + box.width / 2,
-							box.top + box.height / 2
-						);
-						return {
-							control:
-								control.getAttribute( 'aria-label' ) ??
-								control.textContent?.trim(),
-							inColumn:
-								box.left >= Math.floor( column.left ) &&
-								box.right <= Math.ceil( column.right ),
-							pressed: null !== hit && control.contains( hit ),
-						};
-					} );
-				} );
-				expect( placed.length ).toBeGreaterThanOrEqual( 5 );
-				for ( const { control, inColumn, pressed } of placed ) {
-					expect(
-						{ control, inColumn, pressed },
-						'in the column, and its own press'
-					).toEqual( { control, inColumn: true, pressed: true } );
-				}
-			} finally {
+		for ( const width of [ 768, 1024 ] ) {
+			test( `My builds stays in its column beside the theme's sidebar at ${ width } px, on ${ theme }`, async ( {
+				page,
+				context,
+				baseURL,
+			} ) => {
+				await context.addCookies( [
+					{
+						name: 'cbuild_e2e_theme',
+						value: theme,
+						url: baseURL || SITE,
+					},
+				] );
+				await page.setViewportSize( { width, height: 1024 } );
+				await customer( page );
 				clearColumn();
-			}
-		} );
+				const picks = {
+					deck: id( 'builder-test-deck-8-0' ),
+					trucks: id( 'builder-test-trucks-139' ),
+					wheels: id( 'builder-test-wheels-54' ),
+					bearings: id( 'builder-test-bearings' ),
+					hardware: id( 'builder-test-bolts-1-25' ),
+					grip: id( 'builder-test-grip' ),
+				};
+				// Two builds, so each row has its Compare box too: the row at its widest.
+				runPhp(
+					`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
+						columnNames
+					) }', true ) as $n ) { if ( 'saved' !== $s->save( $u->ID, ${
+						fixture().kit
+					}, json_decode( '${ JSON.stringify(
+						picks
+					) }', true ), true, $n )['code'] ) { throw new RuntimeException( $n ); } }`
+				);
+				try {
+					await page.goto( '/my-account/my-builds/' );
+					const row = page
+						.locator( '.cbuild-my-builds__build' )
+						.filter( { hasText: columnNames[ 1 ]! } );
+					await expect( row ).toHaveCount( 1 );
+					const placed = await row.evaluate( ( shown ) => {
+						const column = shown
+							.closest( '.woocommerce-MyAccount-content' )!
+							.getBoundingClientRect();
+						return Array.from(
+							shown.querySelectorAll< HTMLElement >(
+								'a, button, input:not([type=hidden])'
+							)
+						).map( ( control ) => {
+							control.scrollIntoView( { block: 'center' } );
+							const box = control.getBoundingClientRect();
+							const hit = document.elementFromPoint(
+								box.left + box.width / 2,
+								box.top + box.height / 2
+							);
+							return {
+								control:
+									control.getAttribute( 'aria-label' ) ??
+									control.textContent?.trim(),
+								inColumn:
+									box.left >= Math.floor( column.left ) &&
+									box.right <= Math.ceil( column.right ),
+								pressed:
+									null !== hit && control.contains( hit ),
+							};
+						} );
+					} );
+					// Nothing runs out of the frame, a longer French word included (D-528's 32rem was measured in English).
+					const frame = page.locator( '.cbuild-my-builds__frame' );
+					const spill = await frame.evaluate( ( shown ) => ( {
+						wide: shown.scrollWidth,
+						room: shown.clientWidth,
+						cells: Array.from(
+							shown.querySelectorAll< HTMLElement >( 'th, td' )
+						)
+							.filter(
+								( cell ) =>
+									cell.scrollWidth > cell.clientWidth + 1
+							)
+							.map( ( cell ) =>
+								cell.textContent?.trim().slice( 0, 40 )
+							),
+					} ) );
+					expect(
+						spill.wide,
+						'the table in its frame'
+					).toBeLessThanOrEqual( spill.room + 1 );
+					expect(
+						spill.cells,
+						'no cell’s words past its edge'
+					).toEqual( [] );
+					expect( placed.length ).toBeGreaterThanOrEqual( 5 );
+					for ( const { control, inColumn, pressed } of placed ) {
+						expect(
+							{ control, inColumn, pressed },
+							'in the column, and its own press'
+						).toEqual( { control, inColumn: true, pressed: true } );
+					}
+				} finally {
+					clearColumn();
+				}
+			} );
+		}
 	}
 } );
 
@@ -8980,6 +9000,219 @@ test.describe( 'Saved builds', () => {
 // columns and rows are headed; on a phone a build a column, the table scrolling sideways in its own region and never
 // the page. The rows that differ and the gap between the totals are said in words. With JavaScript and without, at
 // each width, in French on the fr-ca project.
+/**
+ * The options audit's S1 and S2 (D-650): a kit may leave Save build, and with it "Sign in to save this build", and the
+ * build's link with Copy link out of the review. Off, they are not shown, on the page the server draws or on the
+ * review the store draws from the state route; a build link, shared or not, still opens the build.
+ */
+test.describe( "The review's Save build and link, each switched off (S1, S2)", () => {
+	test.describe.configure( { mode: 'serial' } );
+	test.afterAll( () => reviewSwitches( null, null ) );
+	const full = () =>
+		linkTo( {
+			deck: id( 'builder-test-deck-8-0' ),
+			trucks: id( 'builder-test-trucks-139' ),
+			wheels: id( 'builder-test-wheels-54' ),
+			bearings: id( 'builder-test-bearings' ),
+			hardware: id( 'builder-test-bolts-1-25' ),
+			grip: id( 'builder-test-grip' ),
+			step: 'review',
+		} );
+	// The review by a build link, then, with the script, as the store draws it after a press.
+	const reviews = async (
+		page: Page,
+		javaScriptEnabled: boolean,
+		check: () => Promise< void >
+	): Promise< void > => {
+		await page.goto( full() );
+		await expect( heading( page ) ).toHaveText( /: Check your build$/ );
+		await check();
+		if ( javaScriptEnabled ) {
+			await page.goto( fixture().page );
+			await page
+				.locator( '.cbuild-presets' )
+				.getByRole( 'button', { name: 'Start from Street' } )
+				.click();
+			await expect( heading( page ) ).toHaveText( /: Check your build$/ );
+			await check();
+		}
+	};
+
+	test( 'Save build off: neither Save build nor the way to sign in, and the link stays', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		reviewSwitches( false, null );
+		const review = page.locator( '.cbuild-review' );
+		await reviews( page, javaScriptEnabled, async () => {
+			await expect(
+				review.getByRole( 'link', {
+					name: 'Sign in to save this build',
+				} )
+			).toBeHidden();
+			await expect(
+				review.getByRole( 'button', { name: 'Save build' } )
+			).toBeHidden();
+			await expect(
+				review.getByLabel( 'Link to this build' )
+			).toBeVisible();
+		} );
+	} );
+
+	test( 'Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		reviewSwitches( null, false );
+		const review = page.locator( '.cbuild-review' );
+		await reviews( page, javaScriptEnabled, async () => {
+			await expect(
+				review.getByLabel( 'Link to this build' )
+			).toBeHidden();
+			await expect(
+				review.getByRole( 'button', { name: 'Copy link' } )
+			).toBeHidden();
+			await expect(
+				review.getByRole( 'link', {
+					name: 'Sign in to save this build',
+				} )
+			).toBeVisible();
+		} );
+		// A link shared before the switch went off opens the build, for anyone.
+		const other = await page.context().browser()!.newPage();
+		await other.goto( full() );
+		await expect( other.locator( '.cbuild-review' ) ).toBeVisible();
+		await expect(
+			other.locator( '.cbuild-review__items > li' )
+		).toHaveCount( 6 );
+		await other.close();
+	} );
+} );
+
+/**
+ * The options audit's B6 (D-651): who decides assembly. The test kit starts a build assembled, with a fee, a lead time
+ * and a returns notice. Always: the review keeps assembly and its fee, with no toggle. Never: it says nothing of
+ * assembly, its fee, its lead time or the returns notice. With the script, and as the store draws the review.
+ */
+test.describe( 'Who decides assembly (B6)', () => {
+	test.describe.configure( { mode: 'serial' } );
+	test.afterAll( () => assemblyChoice( null ) );
+	const full = ( assembly: string ) =>
+		linkTo( {
+			deck: id( 'builder-test-deck-8-0' ),
+			trucks: id( 'builder-test-trucks-139' ),
+			wheels: id( 'builder-test-wheels-54' ),
+			bearings: id( 'builder-test-bearings' ),
+			hardware: id( 'builder-test-bolts-1-25' ),
+			grip: id( 'builder-test-grip' ),
+			assembly,
+			step: 'review',
+		} );
+	const toggle = ( page: Page ) =>
+		page
+			.locator( '.cbuild-review' )
+			.getByRole( 'button', { name: /^(Add|Remove) assembly$/ } );
+
+	test( 'always: assembly and its fee stay, whatever the link asks, and there is no toggle', async ( {
+		page,
+	} ) => {
+		assemblyChoice( 'always' );
+		for ( const asked of [ '0', '1' ] ) {
+			await page.goto( full( asked ) );
+			await expect( heading( page ) ).toHaveText( /: Check your build$/ );
+			await expect(
+				page.locator( '.cbuild-review__assembly > p' )
+			).toHaveText( /^Assembly: \$15[.,]00$/ );
+			await expect( toggle( page ) ).toBeHidden();
+			await expect( page.locator( '.cbuild-review__lead' ) ).toHaveText(
+				'Assembly time: Two business days'
+			);
+			await expect( page.locator( '.cbuild-review__notice' ) ).toHaveText(
+				'An assembled board comes back as parts.'
+			);
+		}
+	} );
+
+	test( 'never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		assemblyChoice( 'never' );
+		const nothing = async () => {
+			await expect( heading( page ) ).toHaveText( /: Check your build$/ );
+			await expect(
+				page.locator( '.cbuild-review__assembly' )
+			).toBeHidden();
+			await expect( toggle( page ) ).toBeHidden();
+			await expect( page.locator( '.cbuild-review__lead' ) ).toBeHidden();
+			await expect(
+				page.locator( '.cbuild-review__notice' )
+			).toBeHidden();
+		};
+		for ( const asked of [ '1', '0' ] ) {
+			await page.goto( full( asked ) );
+			await nothing();
+		}
+		if ( javaScriptEnabled ) {
+			// As the store draws the review from the state route's answer.
+			await page.goto( fixture().page );
+			await page
+				.locator( '.cbuild-presets' )
+				.getByRole( 'button', { name: 'Start from Street' } )
+				.click();
+			await nothing();
+		}
+	} );
+} );
+
+/**
+ * The options audit's C1 (D-652): a step's heading is its slot's own question where the kit gives one, as the server
+ * draws it and as the store draws the next step, and the builder's words where it gives none.
+ */
+test.describe( "A slot's question (C1)", () => {
+	test.describe.configure( { mode: 'serial' } );
+	test.afterAll( () => slotQuestions( null ) );
+
+	test( "the step's heading asks the kit's question, and a slot with none asks in the builder's words", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		slotQuestions( {
+			trucks: 'Which trucks do you ride?',
+			wheels: 'How big are your wheels?',
+		} );
+		await page.goto(
+			linkTo( { deck: id( 'builder-test-deck-8-0' ), step: 'trucks' } )
+		);
+		await expect( heading( page ) ).toHaveText(
+			/^Step 2 of \d+: Which trucks do you ride\?$/
+		);
+		await expect( page ).toHaveTitle( /^Step 2 of \d+: Trucks/ );
+		await choose( page, 'Builder test trucks 139' );
+		if ( javaScriptEnabled ) {
+			// As the store draws the next step from the state route's answer.
+			// The pick answered first, so Next is pressed where it stays.
+			await expect
+				.poll( () => build( page ) )
+				.toContain( 'cbuild[trucks]' );
+			await page
+				.locator( '.cbuild' )
+				.getByRole( 'button', { name: 'Next: Wheels' } )
+				.filter( { visible: true } )
+				.click();
+		} else {
+			await next( page, 'Next: Wheels' );
+		}
+		await expect( heading( page ) ).toHaveText(
+			/^Step 3 of \d+: How big are your wheels\?$/
+		);
+		await page.goto( linkTo( { step: 'deck' } ) );
+		await expect( heading( page ) ).toHaveText(
+			/^Step 1 of \d+: Choose your deck$/
+		);
+	} );
+} );
+
 test.describe( 'Compare saved builds (#136)', () => {
 	const names = [ 'Street setup', 'Park setup', 'Bowl setup' ];
 
@@ -9381,9 +9614,7 @@ test.describe( 'Compare saved builds (#136)', () => {
  * @param titled The heading the step it leads to has.
  */
 async function moveTo( page: Page, name: string | RegExp, titled: RegExp ) {
-	// A press while the last step still crosses over is not taken, as the 3D tests found (D-529): firefox-phone on CI
-	// stayed on hardware after Next: Grip tape (#173, D-540).
-	await expect( page.locator( 'html.cbuild-crossing' ) ).toHaveCount( 0 );
+	// A press while the last step still crosses over is taken (#178, D-566), so the press is not held for it.
 	await page.getByRole( 'button', { name, exact: true } ).click();
 	await expect( heading( page ) ).toHaveText( titled );
 	await expect( page.locator( '.cbuild' ) ).not.toHaveAttribute(
@@ -9413,6 +9644,38 @@ function runPhp( code: string ): void {
 }
 
 /**
+ * Sets one key of the builder kit's settings and keeps the rest, and the first time in a run, notes what the key held
+ * under an option, so `settingPutBack()` puts that key alone back. A test that kept and put back the whole settings
+ * wrote back whatever another worker had set for a moment in between: guide.spec's Help me choose, off, stayed off
+ * for every project after (the no-js and fr-ca runs on a9555f3, D-721).
+ *
+ * @param option The option that notes what the key held.
+ * @param key    The key, in `_cbuild_settings`.
+ * @param value  Its value, as PHP.
+ */
+function settingKept( option: string, key: string, value: string ): void {
+	runPhp(
+		`$k = wc_get_product( ${
+			fixture().kit
+		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( false === get_option( '${ option }' ) ) { update_option( '${ option }', array( 'had' => array_key_exists( '${ key }', $d ), 'value' => $d['${ key }'] ?? null ) ); } $d['${ key }'] = ${ value }; $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+	);
+}
+
+/**
+ * Puts back the one key of the builder kit's settings that `settingKept()` noted, and nothing else.
+ *
+ * @param option The option that noted what the key held.
+ * @param key    The key, in `_cbuild_settings`.
+ */
+function settingPutBack( option: string, key: string ): void {
+	runPhp(
+		`$k = wc_get_product( ${
+			fixture().kit
+		} ); $o = get_option( '${ option }' ); if ( is_array( $o ) ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( true === ( $o['had'] ?? false ) ) { $d['${ key }'] = $o['value']; } else { unset( $d['${ key }'] ); } $k->setDocument( '_cbuild_settings', $d ); $k->save(); } delete_option( '${ option }' );`
+	);
+}
+
+/**
  * The kit's Ready-build picks on cards and Ratings on cards (D-409), each set as said, or its key taken out with null,
  * as a kit saved before 1.3.0 has it. The kit's other settings are kept.
  *
@@ -9432,6 +9695,66 @@ function cardSwitches( picks: boolean | null, ratings: boolean | null ): void {
 			'ratings',
 			ratings
 		) } $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+	);
+}
+
+/**
+ * The kit's Save build and Link to this build (the options audit's S1 and S2, D-650), each set as said, or its key
+ * taken out with null, as a kit saved before 1.5.0 has it. The kit's other settings are kept.
+ *
+ * @param save Whether the review offers Save build.
+ * @param link Whether the review offers the build's link.
+ */
+function reviewSwitches( save: boolean | null, link: boolean | null ): void {
+	const set = ( key: string, on: boolean | null ): string =>
+		null === on ? `unset( $d['${ key }'] );` : `$d['${ key }'] = ${ on };`;
+	runPhp(
+		`$k = wc_get_product( ${
+			fixture().kit
+		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${ set(
+			'save_build',
+			save
+		) } ${ set(
+			'build_link',
+			link
+		) } $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+	);
+}
+
+/**
+ * Who decides the kit's assembly (the options audit's B6, D-651), or its key taken out with null, as a kit saved before
+ * 1.5.0 has it. The kit's other settings are kept.
+ *
+ * @param choice `shopper`, `always` or `never`.
+ */
+function assemblyChoice( choice: string | null ): void {
+	runPhp(
+		`$k = wc_get_product( ${
+			fixture().kit
+		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${
+			null === choice
+				? "unset( $d['assembly'] );"
+				: `$d['assembly'] = '${ choice }';`
+		} $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+	);
+}
+
+/**
+ * Gives the test kit's slots their own questions (C1, D-652), or none.
+ *
+ * @param questions Each slot's question by its key, or null for none.
+ */
+function slotQuestions( questions: Record< string, string > | null ): void {
+	runPhp(
+		`$k = wc_get_product( ${
+			fixture().kit
+		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${
+			null === questions
+				? "unset( $d['slot_questions'] );"
+				: `$d['slot_questions'] = json_decode( '${ JSON.stringify(
+						questions
+					) }', true );`
+		} $k->setDocument( '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -11463,10 +11786,6 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 			'chromium' !== browserName || ! javaScriptEnabled,
 			'Layout shift entries are Chromium’s, read by a script.'
 		);
-		test.skip(
-			'chromium-tablet' === testInfo.project.name,
-			'Quarantined: CI measures a shift of 0.0000049 here, never seen locally (#177).'
-		);
 		// Every file held back until the cards are in view, so they are laid out before any picture comes: a shift is
 		// counted only where it is seen.
 		let release = (): void => undefined;
@@ -11566,6 +11885,23 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 		const moved = await page.evaluate(
 			() => ( window as unknown as { moved: string[] } ).moved
 		);
+		// Quarantined on chromium-tablet (#177): CI measures 0.0000049 there, never seen off CI (x86 and the job's
+		// order ruled out). The test still measures there, and says what moved in the report, so CI's run names it.
+		if ( 'chromium-tablet' === testInfo.project.name ) {
+			// CI's list reporter prints a test's output, and keeps no report: the line is the job's log's.
+			// eslint-disable-next-line no-console -- the quarantine's measurement, for #177
+			console.log(
+				`#177 layout shift ${ JSON.stringify( { shifted, moved } ) }`
+			);
+			await testInfo.attach( 'layout-shift-177', {
+				body: JSON.stringify( { shifted, moved }, null, 2 ),
+				contentType: 'application/json',
+			} );
+			test.skip(
+				true,
+				`Quarantined (#177); measured ${ shifted }, what moved: ${ moved.join( '; ' ) || 'nothing' }`
+			);
+		}
 		expect(
 			shifted,
 			`the step's layout shift as the pictures load; what moved: ${ moved.join(
@@ -12138,15 +12474,33 @@ test.describe( 'Thumbnails in the review (#132)', () => {
 		photo.evaluate(
 			( img: HTMLImageElement ) => img.complete && img.naturalWidth > 0
 		);
-	// The picture the chosen card shows on a step, as the browser chose it.
-	const chosen = async ( page: Page, step: string ): Promise< string > => {
+	// What the server gives a picture: its file, its renditions and their sizes. Which rendition shows is the browser's
+	// choice, which the HTML standard leaves to it and which can differ under load (#181): the row is held to the
+	// card's markup, and to showing one of the card's own files.
+	const markup = ( photo: Locator ) =>
+		photo.evaluate( ( img: HTMLImageElement ) => ( {
+			src: img.getAttribute( 'src' ),
+			srcset: img.getAttribute( 'srcset' ),
+			sizes: img.getAttribute( 'sizes' ),
+		} ) );
+	const files = ( srcset: string | null, src: string | null ) =>
+		[
+			src,
+			...( srcset ?? '' )
+				.split( ',' )
+				.map( ( one ) => one.trim().split( /\s+/ )[ 0 ] ),
+		]
+			.filter( ( one ): one is string => !! one )
+			.map( ( one ) => new URL( one, 'http://localhost' ).pathname );
+	// The picture the chosen card shows on a step.
+	const chosen = async ( page: Page, step: string ) => {
 		await page.goto( linkTo( { ...picks, step } ) );
 		const photo = page
 			.locator( '.cbuild-card--chosen .cbuild-card__photo' )
 			.first();
 		await expect( photo ).toBeVisible();
 		await expect.poll( () => loaded( photo ) ).toBe( true );
-		return photo.evaluate( ( img: HTMLImageElement ) => img.currentSrc );
+		return markup( photo );
 	};
 
 	test( "shows each part's card picture on its row, and keeps the place on a row with none", async ( {
@@ -12172,7 +12526,7 @@ test.describe( 'Thumbnails in the review (#132)', () => {
 			).toHaveAttribute( 'alt', '' );
 		}
 
-		for ( const [ slot, src ] of [
+		for ( const [ slot, card ] of [
 			[ 'Deck', deck ],
 			[ 'Trucks', trucks ],
 		] as const ) {
@@ -12180,11 +12534,16 @@ test.describe( 'Thumbnails in the review (#132)', () => {
 			await expect( photo ).toBeVisible();
 			await expect.poll( () => loaded( photo ) ).toBe( true );
 			expect(
-				await photo.evaluate(
-					( img: HTMLImageElement ) => img.currentSrc
-				),
-				`the ${ slot }' card's picture, in the same rendition`
-			).toBe( src );
+				await markup( photo ),
+				`the ${ slot }' card's picture, its renditions and sizes`
+			).toEqual( card );
+			const shown = await photo.evaluate(
+				( img: HTMLImageElement ) => new URL( img.currentSrc ).pathname
+			);
+			expect(
+				files( card.srcset, card.src ),
+				`the ${ slot }' row shows one of its card's files`
+			).toContain( shown );
 		}
 		await expect(
 			row( page, 'Hardware' ).locator( '.cbuild-review__photo' ),
@@ -12451,19 +12810,10 @@ test.describe( 'Smart swaps (#135)', () => {
 		page.locator( '.cbuild-review__items > li' ).filter( {
 			has: page.locator( '.cbuild-review__slot', { hasText: slot } ),
 		} );
-	const settings = ( document: string ) =>
-		runPhp(
-			`$k = wc_get_product( ${
-				fixture().kit
-			} ); if ( false === get_option( 'cbuild_e2e_swaps' ) ) { update_option( 'cbuild_e2e_swaps', array( 'had' => $k->documents()['_cbuild_settings'] ) ); } $k->setDocument( '_cbuild_settings', ${ document } ); $k->save();`
-		);
-	test.afterAll( () => {
-		runPhp(
-			`$k = wc_get_product( ${
-				fixture().kit
-			} ); $o = get_option( 'cbuild_e2e_swaps' ); if ( false !== $o ) { $had = $o['had'] ?? ''; if ( is_array( $had ) ) { $k->setDocument( '_cbuild_settings', $had ); } else { $k->delete_meta_data( '_cbuild_settings' ); } $k->save(); delete_option( 'cbuild_e2e_swaps' ); }`
-		);
-	} );
+	// The kit's Offer smart swaps alone, put back after, as the width guide's is (D-721).
+	const offerSwaps = ( on: boolean ) =>
+		settingKept( 'cbuild_e2e_swaps', 'swaps', on ? 'true' : 'false' );
+	test.afterAll( () => settingPutBack( 'cbuild_e2e_swaps', 'swaps' ) );
 
 	test( 'the same board for less swaps the build, the total falls by what it said, and Undo puts it back', async ( {
 		page,
@@ -12601,14 +12951,14 @@ test.describe( 'Smart swaps (#135)', () => {
 	} ) => {
 		// The 58s' card, a plain card, on the wheels step with the 54s picked and their swap on offer. Measured here, so
 		// the test holds when it runs alone (D-430).
-		settings( "array( 'schema_version' => 1, 'swaps' => true )" );
+		offerSwaps( true );
 		await page.goto( linkTo( { ...picks, step: 'wheels' } ) );
 		await expect(
 			page.locator( '.cbuild-card--chosen .cbuild-swap' )
 		).toHaveCount( 1 );
 		const plainBeside = await height( page, 'wheels 58' );
 
-		settings( "array( 'schema_version' => 1, 'swaps' => false )" );
+		offerSwaps( false );
 		await page.goto( linkTo( { ...picks, step: 'review' } ) );
 		await expect( page.locator( '.cbuild-review__total' ) ).toBeVisible();
 		await expect( page.locator( '.cbuild-swap:visible' ) ).toHaveCount( 0 );
@@ -13394,5 +13744,81 @@ test.describe( 'A hostile theme', () => {
 		} finally {
 			unsave();
 		}
+	} );
+} );
+
+/**
+ * #178: a tap while a step still crosses over. For the view transition's life the browser hit-tests its pictures, not
+ * the page: the press lands on the page's root (Chromium, WebKit) or the builder's box (Firefox), and its click goes
+ * to the ancestor its press and its release share, so no control had it and the tap was lost in every engine. The
+ * crossing is slowed to 3 s, so the tap lands during it however fast the runner is.
+ */
+test.describe( 'A tap while a step crosses over (#178)', () => {
+	test.beforeEach( async ( { page }, info ) => {
+		test.skip(
+			'no-js' === info.project.name,
+			'Without JavaScript a step is a page of its own, and nothing crosses over.'
+		);
+		await page.goto( fixture().page );
+		await ride( page, '8.25″' );
+		await choose( page, 'Builder test deck 8.25' );
+		await settled( page );
+		await expect( page.locator( 'html.cbuild-crossing' ) ).toHaveCount( 0 );
+		await page.evaluate( () =>
+			document.documentElement.style.setProperty(
+				'--cbuild-duration',
+				'3000ms'
+			)
+		);
+		await page
+			.getByRole( 'button', { name: 'Next: Trucks', exact: true } )
+			.click();
+		await expect( heading( page ) ).toHaveText( /^Step 2 of 7:/ );
+		await expect( page.locator( 'html.cbuild-crossing' ) ).toHaveCount( 1 );
+		// The heading is drawn as the transition calls its update, before the new picture is taken: focus comes to it
+		// on the frame that takes it, and scrolls the page there. Measured before then, a control is where the scroll
+		// moves it from, and the tap misses it (D-760).
+		await expect( heading( page ) ).toBeFocused();
+	} );
+
+	/**
+	 * Taps the middle of an element, with a finger where the project has one, and says the crossing was on then.
+	 *
+	 * @param page    The page.
+	 * @param target  What is tapped.
+	 * @param fingers Whether the project has a touch screen.
+	 */
+	async function tap( page: Page, target: Locator, fingers: boolean ) {
+		const box = await target.boundingBox();
+		expect( box ).not.toBeNull();
+		const x = ( box?.x ?? 0 ) + ( box?.width ?? 0 ) / 2;
+		const y = ( box?.y ?? 0 ) + ( box?.height ?? 0 ) / 2;
+		expect(
+			await page.locator( 'html.cbuild-crossing' ).count(),
+			'tapped while the step crosses over'
+		).toBe( 1 );
+		await ( fingers
+			? page.touchscreen.tap( x, y )
+			: page.mouse.click( x, y ) );
+	}
+
+	test( 'takes Back', async ( { page }, info ) => {
+		await tap(
+			page,
+			page.locator( '.cbuild-bar__back' ).filter( { visible: true } ),
+			true === info.project.use.hasTouch
+		);
+		await expect( heading( page ) ).toHaveText( /^Step 1 of 7:/ );
+	} );
+
+	test( "takes a card's pick", async ( { page }, info ) => {
+		const card = page
+			.locator(
+				'.cbuild-card:not(.cbuild-card--sold-out) label.cbuild-card__body[for]'
+			)
+			.first();
+		const radio = await card.getAttribute( 'for' );
+		await tap( page, card, true === info.project.use.hasTouch );
+		await expect( page.locator( `[id="${ radio }"]` ) ).toBeChecked();
 	} );
 } );

@@ -55,6 +55,14 @@ final class Options {
 	public const CACHE_GROUP = 'cbuild';
 
 	/**
+	 * The plugin's scope in core's preferences (`@wordpress/preferences`), which core keeps in each user's
+	 * `{prefix}persisted_preferences` meta: the admin's saved table views, under `<scope>/<screen>` (D-580).
+	 *
+	 * @since 1.5.0
+	 */
+	public const PREFERENCES_SCOPE = 'creative-skateboard-builder';
+
+	/**
 	 * Prefix of every transient the plugin sets.
 	 */
 	public const TRANSIENT_PREFIX = 'cbuild_';
@@ -99,6 +107,7 @@ final class Options {
 	public const SETTING_RATE_LIMIT        = 'rate_limit';
 	public const SETTING_PROXY_HEADER      = 'trusted_proxy_header';
 	public const SETTING_KIT_DEFAULTS      = 'kit_defaults';
+	public const SETTING_RECOMMENDED_ORDER = 'recommended_order';
 
 	/**
 	 * The keys a cart line carries (spec: Data model, Cart items): a kit's line holds the build and its parts'
@@ -270,6 +279,20 @@ final class Options {
 	 * @since 1.4.0
 	 */
 	public const CLASS_PICTURE_THREE = 'cbuild-picture--3d';
+
+	/**
+	 * The picture's root where the kit's board opens in 3D, laid out for the 3D view from the first paint (D-691).
+	 *
+	 * @since 1.5.0
+	 */
+	public const CLASS_PICTURE_FIRST = 'cbuild-picture--first';
+
+	/**
+	 * The picture's root where the board opens in 3D and the view fell back to the 2D picture (D-691).
+	 *
+	 * @since 1.5.0
+	 */
+	public const CLASS_PICTURE_FLAT = 'cbuild-picture--flat';
 
 	/**
 	 * Order item meta (spec: Data model, Order items). Hidden from customers by their underscore, and kept with the
@@ -453,6 +476,20 @@ final class Options {
 	public const IMPORT_ROWS = 'cbuild_import_rows';
 
 	/**
+	 * The Catalogue check's last run: when it ran and its findings, kept until the next run (D-790). Not autoloaded.
+	 *
+	 * @since 1.5.0
+	 */
+	public const CHECK_RUN = 'cbuild_check_run';
+
+	/**
+	 * `1` while nothing in the catalogue changed since the Catalogue check's last run, `0` after (D-790). Autoloaded.
+	 *
+	 * @since 1.5.0
+	 */
+	public const CHECK_FRESH = 'cbuild_check_fresh';
+
+	/**
 	 * Every fixed-name option, per site.
 	 *
 	 * @since 0.1.0
@@ -460,7 +497,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function names(): array {
-		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS );
+		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH );
 	}
 
 	/**
@@ -566,6 +603,8 @@ final class Options {
 			self::CLASS_PRESET_DRAWN,
 			self::CLASS_THREE,
 			self::CLASS_PICTURE_THREE,
+			self::CLASS_PICTURE_FIRST,
+			self::CLASS_PICTURE_FLAT,
 			self::CLASS_THREE_OPEN,
 			self::CLASS_THREE_STAGE,
 			self::CLASS_THREE_FRAME,
@@ -639,6 +678,6 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function settingsKeys(): array {
-		return array( self::SETTING_ATTRIBUTE_MAPPING, self::SETTING_SOURCE_ORDER, self::SETTING_BUILD_DISCOUNT, self::SETTING_FIXED_COUPONS, self::SETTING_RATE_LIMIT, self::SETTING_PROXY_HEADER, self::SETTING_KIT_DEFAULTS );
+		return array( self::SETTING_ATTRIBUTE_MAPPING, self::SETTING_SOURCE_ORDER, self::SETTING_BUILD_DISCOUNT, self::SETTING_FIXED_COUPONS, self::SETTING_RATE_LIMIT, self::SETTING_PROXY_HEADER, self::SETTING_KIT_DEFAULTS, self::SETTING_RECOMMENDED_ORDER );
 	}
 }

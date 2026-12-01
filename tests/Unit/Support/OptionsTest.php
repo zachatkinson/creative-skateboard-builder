@@ -19,7 +19,7 @@ final class OptionsTest extends TestCase {
 
 	public function test_every_option_is_listed_once_with_the_prefix(): void {
 		$names = Options::names();
-		self::assertSame( array( 'cbuild_db_version', 'cbuild_migrations', 'cbuild_migration_lock', 'cbuild_settings', 'cbuild_reindex_state', 'cbuild_reindex_owed', 'cbuild_import_state', 'cbuild_import_rows', 'cbuild_endpoints' ), $names );
+		self::assertSame( array( 'cbuild_db_version', 'cbuild_migrations', 'cbuild_migration_lock', 'cbuild_settings', 'cbuild_reindex_state', 'cbuild_reindex_owed', 'cbuild_import_state', 'cbuild_import_rows', 'cbuild_endpoints', 'cbuild_check_run', 'cbuild_check_fresh' ), $names );
 		self::assertSame( $names, array_unique( $names ) );
 		foreach ( $names as $name ) {
 			self::assertStringStartsWith( 'cbuild_', $name );
@@ -49,7 +49,7 @@ final class OptionsTest extends TestCase {
 		self::assertSame( array( 'cbuild_spec_table' ), Options::postTypes() );
 		self::assertStringStartsWith( 'cbuild_', Options::POST_TYPE_SPEC_TABLE );
 		self::assertLessThanOrEqual( 20, strlen( Options::POST_TYPE_SPEC_TABLE ), 'a post type\'s name is at most 20 characters' );
-		self::assertSame( array( 'attribute_mapping', 'source_order', 'build_discount', 'fixed_coupons', 'rate_limit', 'trusted_proxy_header', 'kit_defaults' ), Options::settingsKeys() );
+		self::assertSame( array( 'attribute_mapping', 'source_order', 'build_discount', 'fixed_coupons', 'rate_limit', 'trusted_proxy_header', 'kit_defaults', 'recommended_order' ), Options::settingsKeys() );
 		foreach ( Options::metaKeys() as $key ) {
 			self::assertStringStartsWith( '_cbuild_', $key, 'hidden from the custom fields box, and the plugin\'s own' );
 		}
@@ -66,8 +66,12 @@ final class OptionsTest extends TestCase {
 	// snapshot is made from; api:check holds the other way.
 	public function test_every_class_hooks_md_lists_in_a_table_is_in_the_api_surface(): void {
 		$hooks = (string) file_get_contents( dirname( __DIR__, 3 ) . '/docs/HOOKS.md' );
-		preg_match_all( '/^\| `(cbuild-[a-z0-9_-]+)` \| \d+\.\d+\.\d+ \|/m', $hooks, $rows );
+		// The tables headed Class alone: the admin screens' handles and Offer's id are named the same way, and are no
+		// classes (M15's audit added their tables).
+		preg_match_all( '/^\| Class \|.*\n\|[- |]+\|\n((?:\|.*\n)+)/m', $hooks, $tables );
+		preg_match_all( '/^\| `(cbuild-[a-z0-9_-]+)` \| \d+\.\d+\.\d+ \|/m', implode( '', $tables[1] ), $rows );
 		self::assertNotSame( array(), $rows[1] );
+		self::assertContains( 'cbuild-board__layer', $rows[1], 'the classes are read from their tables' );
 		self::assertSame( array(), array_values( array_diff( $rows[1], Options::cssClasses() ) ) );
 		self::assertContains( 'cbuild-board__layer', Options::cssClasses(), 'the board\'s layers, which cbuild_part_classes reaches' );
 		self::assertContains( 'cbuild-cart-picture', Options::cssClasses() );

@@ -93,6 +93,16 @@ let counting: ( () => void ) | undefined;
 const held = new Map< Element, number >();
 
 /**
+ * Whether a step is crossing over now. For the view transition's life the browser hit-tests its pictures, not the
+ * page, so a press lands on no control (#178).
+ *
+ * @return Whether a crossing runs.
+ */
+export function crossingOver(): boolean {
+	return undefined !== crossing;
+}
+
+/**
  * Cut every running moment short at its end: a new pick, a press, or an answer that came.
  */
 export function cut(): void {
@@ -108,6 +118,7 @@ export function cut(): void {
 		window.clearTimeout( timer );
 		layer.removeAttribute( 'data-outlined' );
 	}
+	// Stryker disable next-line CallExpression: a timer cleared stays cleared, and its layer is outlined again only by a new one.
 	held.clear();
 }
 
@@ -194,7 +205,7 @@ export function cues( before: Layer[], after: Layer[] ): Cue[] {
  * @param layer The layer.
  */
 export function side( layer: Layer ): number {
-	const x = /--cbuild-layer-x:(-?[\d.]+)%/.exec( layer.style ?? '' );
+	const x = layer.style?.match( /--cbuild-layer-x:(-?[\d.]+)%/ );
 	return x && Number( x[ 1 ] ) >= 50 ? 1 : -1;
 }
 
@@ -248,6 +259,9 @@ export function build(
 	after: Layer[],
 	quiet: boolean
 ): void {
+	if ( ! board ) {
+		return;
+	}
 	const drawn = layersOf( board );
 	for ( const cue of cues( before, after ) ) {
 		const element = drawn[ cue.index ];
@@ -269,12 +283,10 @@ export function build(
  *
  * @param board The board's element.
  */
-function layersOf( board: Element | null ): Element[] {
-	return board
-		? [ ...board.children ].filter(
-				( child ) => 'TEMPLATE' !== child.tagName
-			)
-		: [];
+function layersOf( board: Element ): Element[] {
+	return [ ...board.children ].filter(
+		( child ) => 'TEMPLATE' !== child.tagName
+	);
 }
 
 /**
@@ -306,6 +318,9 @@ export function outline(
 	after: Layer[],
 	quiet: boolean
 ): void {
+	if ( ! board ) {
+		return;
+	}
 	const drawn = layersOf( board );
 	for ( const cue of cues( before, after ) ) {
 		const layer = drawn[ cue.index ];
@@ -313,7 +328,16 @@ export function outline(
 			continue;
 		}
 		if ( ! quiet ) {
-			play( layer, 'outline', OUTLINE, false, 0, 'none', '::after' );
+			play(
+				layer,
+				'outline',
+				OUTLINE,
+				false,
+				0,
+				// Stryker disable next-line StringLiteral: the fade is read only where the moment is calm, which this is not.
+				'none',
+				'::after'
+			);
 			continue;
 		}
 		window.clearTimeout( held.get( layer ) );
@@ -321,9 +345,20 @@ export function outline(
 		held.set(
 			layer,
 			window.setTimeout( () => {
+				// Stryker disable next-line CallExpression: a spent timer, cleared or not, does nothing, and the layer's next outline sets its own.
 				held.delete( layer );
 				layer.removeAttribute( 'data-outlined' );
-				play( layer, 'outline', [], true, 0, 'out', '::after' );
+				play(
+					layer,
+					'outline',
+					// Stryker disable next-line ArrayDeclaration: calm, it only fades, and its frames are not read.
+					[],
+					true,
+					0,
+					// Stryker disable next-line StringLiteral: any fade but in or none fades out.
+					'out',
+					'::after'
+				);
 			}, TIMES.outline - FADE )
 		);
 	}

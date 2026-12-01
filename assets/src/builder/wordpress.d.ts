@@ -19,6 +19,15 @@ declare module '@wordpress/interactivity' {
 		options?: { lock?: boolean | string }
 	): T;
 	/**
+	 * Marks a store action that reads its event at once, as `event.preventDefault()` must be read, so WordPress hands it
+	 * the browser's event: an action not so marked is handed one that warns, and from WordPress 7.0 stops working.
+	 *
+	 * @param callback The action.
+	 */
+	export function withSyncEvent< T extends ( ...args: never[] ) => unknown >(
+		callback: T
+	): T;
+	/**
 	 * What the server gave a store through `wp_interactivity_config()`.
 	 *
 	 * @param namespace The store's name.
@@ -60,12 +69,31 @@ declare module '@wordpress/element' {
 		props?: Record< string, unknown > | null,
 		...children: unknown[]
 	): unknown;
-	export function useState< T >( initial: T ): [ T, ( next: T ) => void ];
+	export function useState< T >(
+		initial: T | ( () => T )
+	): [ T, ( next: T ) => void ];
+	/**
+	 * A ref, for the admin kit's list to move focus to its Add button (M15, assets/src/admin/form/list.ts).
+	 *
+	 * @param initial Its first value.
+	 */
+	export function useRef< T >( initial: T | null ): { current: T | null };
+	/** A form's submit, as React gives it. */
+	export type FormEvent< T > = Event & { currentTarget: T };
 	export function useEffect(
 		effect: () => void | ( () => void ),
 		deps: unknown[]
 	): void;
 	export const Fragment: unknown;
+	/**
+	 * A React root in an element, for the admin kit's DataForm (M15, assets/src/admin/form/draw.ts).
+	 *
+	 * @param container The element.
+	 */
+	export function createRoot( container: Element ): {
+		render: ( element: unknown ) => void;
+		unmount: () => void;
+	};
 }
 declare module '@wordpress/block-editor' {
 	export const InspectorControls: unknown;
@@ -77,6 +105,12 @@ declare module '@wordpress/components' {
 	export const PanelBody: unknown;
 	export const ComboboxControl: unknown;
 	export const Placeholder: unknown;
+	/* The admin kit's list (M15, assets/src/admin/form/list.ts). */
+	export const Button: unknown;
+	export const Modal: unknown;
+	export const Snackbar: unknown;
+	/* The admin kit's date (assets/src/admin/form/date.ts, D-793). */
+	export const TextControl: unknown;
 }
 declare module '@wordpress/server-side-render' {
 	const ServerSideRender: unknown;

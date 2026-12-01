@@ -15,6 +15,9 @@ Everything a shop owner can set, with its default and its range. A setting is ad
 - [Milestone 12 (1.2.0)](#milestone-12-120)
   - [Width guide (#114)](#width-guide-114)
   - [Not offered in the builder (#116)](#not-offered-in-the-builder-116)
+- [The Build tab on the admin kit (1.5.0)](#the-build-tab-on-the-admin-kit-150)
+  - [The Part specs panel on the admin kit (1.5.0)](#the-part-specs-panel-on-the-admin-kit-150)
+- [The Recommended order (1.5.0)](#the-recommended-order-150)
 - [Options beside the settings](#options-beside-the-settings)
 
 ## Milestone 1 (0.1.0)
@@ -39,7 +42,7 @@ The option `cbuild_settings` arrives with its first two keys, set at WooCommerce
 
 ### The screen
 
-WooCommerce > Settings > Builder, for a user with `manage_woocommerce`. It works with scripts off, apart from WooCommerce's own Save button, which WooCommerce keeps disabled until a script sees a change.
+WooCommerce > Settings > Builder, for a user with `manage_woocommerce`. With scripts off it is shown, but it can't be saved: WooCommerce draws its Save changes button disabled, on every settings tab, and only its script turns it on once a field changes (`includes/admin/views/html-admin-settings.php`, line 181, in WooCommerce 11.3.1).
 
 - **Attribute mapping.** One group of three controls per line: the attribute (type a name, or choose one of the shop's attribute taxonomies from the list the field offers), the spec and the unit.
   - The saved lines are shown with three blank ones after them; saving adds three more.
@@ -78,11 +81,13 @@ Five more keys of `cbuild_settings`, on the same screen and saved with the rest:
 
 ### The screen
 
-Three groups follow Part specs:
+From 1.5.0 the tab is drawn on the admin kit (D-608): four cards, **Where specs come from** and **Builds** open, **New kits** and **Advanced: visitor requests** shut, each saying what it holds, such as "Chosen at the start, $15.00 fee" and "120 requests a minute from one address" (D-773). The mapping is a table: **Add a mapping** opens a modal, where Unit shows only for a spec that is a length and the same attribute for the same spec is refused. **Which source wins** is the three sources, each moved up or down. With no script, the form below is the page, as before.
+
+Three groups follow **Where specs come from**, named and ordered as the cards are, with a script or without (D-773):
 
 - **Builds.** The build discount (%), and the list that says where a fixed product discount coupon applies.
-- **Visitors.** Requests a minute from one address, and the trusted proxy header.
-- **New kits.** Whether assembly is chosen when a build starts, the fee, the lead time and the returns notice.
+- **New kits.** Whether assembly is chosen when a build starts, the fee, the lead time and the returns notice. To start a kit from another instead, use WooCommerce's **Copy to a new draft** on the kit's product page: the copy is a draft with every one of the original's slots, rules, ready builds, assembly, layout and Build tab settings. Its Builder page is the original's, which holds the original's block, so the copy's builder is on its own page until its Build tab chooses one (D-606).
+- **Advanced: visitor requests.** Requests a minute from one address, and the trusted proxy header.
 
 The discount and the fee are typed with the shop's decimal separator or a point, and shown with the shop's. A discount or a fee left empty is none. What the screen refuses:
 
@@ -114,7 +119,7 @@ A kit's Build tab gains a **Layout** section, kept in the kit's `_cbuild_layout`
 | Setting | Key | Choices | Default | What it does |
 | --- | --- | --- | --- | --- |
 | Stage side on a desktop | `stage_side` | `left`, `right` | `left` | The side of the screen the board takes from 64rem wide. A phone always shows the board above the step. |
-| Board size on a desktop | `board_size` | `large` (60 % of the width), `balanced` (50 %) | `large` | How much of the width the board takes there. |
+| Board size on a desktop | `board_size` | `large` (60% of the width), `balanced` (50%) | `large` | How much of the width the board takes there. |
 | Search in the steps | `search` | `creative_search` (Creative Search where it is active, the builder's own otherwise), `own` (the builder's own always) | `creative_search` | Whether a step's search asks Creative Search to rank and correct it (D-248). |
 
 ## Milestone 11 (1.1.0)
@@ -157,15 +162,19 @@ From 1.3.0 the Build tab gains a **Wheel guide** section, kept in the same `_cbu
 
 ### Shown in the builder (D-409)
 
-From 1.3.0 the Build tab's **Layout** section gains a group, **Shown in the builder**, three checkboxes (five from 1.4.0) kept in the same `_cbuild_settings` document, so a rollback to 1.2.0 still reads the kit (D-354). A kit saved before 1.3.0 has none of the keys, and shows all three; a kit saved before 1.4.0 has no 3D view, and a new kit has it on (D-476). Each box sends `0` unticked, so a form that does not send the field, as another plugin's save may, keeps what the kit has. Saved by who may manage the shop, through WooCommerce's product save and its nonce.
+From 1.3.0 the Build tab's **Layout** section gains a group, **Shown in the builder**, three checkboxes (five from 1.4.0, seven from 1.5.0) kept in the same `_cbuild_settings` document, so a rollback to 1.2.0 still reads the kit (D-354). A kit saved before 1.3.0 has none of the keys, and shows all three; a kit saved before 1.4.0 has no 3D view, and a new kit has it on (D-476), from 1.5.0 as **Board view**'s both (D-690); a kit saved before 1.5.0 offers Save build and the build's link (D-650). Each box sends `0` unticked, so a form that does not send the field, as another plugin's save may, keeps what the kit has. Saved by who may manage the shop, through WooCommerce's product save and its nonce.
 
 | Setting | Key | Choices | Default | What it does |
 | --- | --- | --- | --- | --- |
 | Help me choose | `guide` | `true`, `false` (a checkbox) | `true` (the key left out) | Whether the builder offers "Help me choose", the guided start's questions and the ready builds they recommend, at its start (#134). Off, the page draws none of it, with or without JavaScript: no disclosure, form, label or builds, and no room left for them; the step follows its lead, and answers in a link recommend nothing. The Wheel guide's sizes are kept. `cbuild_help_me_choose` answers last. |
 | Ready-build picks on cards | `picks` | `true`, `false` (a checkbox) | `true` (the key left out) | Whether a card whose part a ready build shown uses says which, such as "Picked for Street" (#137). Off, no card says it, and no card keeps a line for it. `cbuild_card_picks` answers last. |
 | Ratings on cards | `ratings` | `true`, `false` (a checkbox) | `true` (the key left out) | Whether a card whose part has reviews shows its star and score beside its price, and says its rating to a screen reader (#137). Off, no card shows or says it. On, none shows while WooCommerce's "Enable star rating on reviews" is off, as before. `cbuild_card_ratings` answers last. |
-| 3D view | `view_3d` | `true`, `false` (a checkbox) | `true` for a new kit; `false` for a kit saved before 1.4.0 (the key left out) | **From 1.4.0** (#139, D-474, D-476). Whether the builder offers "View in 3D" beside the board: the build drawn in three dimensions from its parts' sizes, its script loaded only when pressed. Off, the page draws no 3D button and the builder's view carries no scene. A new kit, one with none of its Build tab saved yet, opens with the box ticked, and its first save stores it on. A kit saved before 1.4.0 reads as off, whether or not it has settings stored, so an update changes no live page. |
-| Trick buttons | `tricks` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.4.0** (#139, D-474). Whether the 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. The box is shown only once the kit is saved with **3D view** ticked; a form without it keeps the kit's. It matters only with the 3D view on. |
+| Board view | `board_view` | `2d`, `3d`, `both` (radio buttons; a select without the script) | `both` for a new kit; read from `view_3d` where it is left out: `both` where it is true, `2d` where it is false or left out, as in a kit saved before 1.4.0 | **From 1.5.0** (#156, D-690), in place of the **3D view** checkbox of 1.4.0 (#139, D-474, D-476). How the builder shows the board. **2D picture**: the board drawn flat, with no 3D view. **3D view: the board opens in 3D**: the server still draws the 2D picture, for a page without JavaScript, a browser without WebGL, search engines and the page's first paint, laid out for the 3D view wherever the script runs; once the page is idle the store opens the 3D view in the picture's own place, so nothing on the page moves, and offers no View in 3D and no way back to the 2D picture. Where the 3D view can't be shown, it stays the 2D picture with the message "The 3D view can't be shown here, so the board is drawn flat.", and the board's turn. **Both: the 2D picture with View in 3D**: as a kit with the 3D view on was in 1.4.0, the 3D view loaded only once View in 3D is pressed. A kit of 1.4.0 has no `board_view`, and reads from `view_3d`, so an update changes no live page. A save writes `view_3d` beside it, `false` only for the 2D picture, so a rollback to 1.4.0 reads the kit; `view_3d` is kept, and where the two disagree, as once 1.4.0 has turned the 3D view off or on, `view_3d` is read. Anything else sent is passed over, and a form without it keeps the kit's. |
+| 3D view (1.4.0) | `view_3d` | `true`, `false` | `false` (the key left out) | **From 1.4.0** (#139, D-474). Whether the builder offers the 3D view at all. From 1.5.0 the Build tab no longer shows it: **Board view** sets it, `false` for the 2D picture and `true` for the 3D view or both, so a rollback to 1.4.0 reads the kit (D-690). A form that still sends it, as 1.4.0's or another plugin's, is saved as before, and **Board view** is then read from it. |
+| Trick buttons | `tricks` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.4.0** (#139, D-474). Whether the 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. With a script, from 1.5.0, the switch shows the moment **Board view** is set to the 3D view or both, and goes with the 2D picture (F53, #192, D-609, D-690); with none, it is shown once the kit is saved so. A form without it keeps the kit's. It matters only with the 3D view on. |
+| The 3D view opens on | `view_3d_opens` | `build`, `graphic`, `top` (a select) | `build` (the key left out) | **From 1.5.0** (the options audit's T2, D-660). Where the 3D view's camera starts each time it opens: **The build**, three-quarters from the step's side, as **Reset view** shows it and as before; **The graphic**, as **Graphic close-up** shows it; or **The top**, as **Top** shows it. The buttons still go to every view, and a step that turns the board turns the camera to the build's view, as before. Shown right after **Trick buttons**, while **Board view** is the 3D view or both (D-690). Only one of the three is stored; anything else sent is left out, and a form without it keeps the kit's. A place this release does not know reads as the build. |
+| Save build | `save_build` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.5.0** (the options audit's S1, D-650). Whether the review offers Save build: to a signed-in customer the form that saves the build to My builds, and to anyone else "Sign in to save this build". Off, the review shows neither, with JavaScript or without, and a save sent for the kit all the same is refused with "Builds of this kit are not saved." The builds already in My builds are kept, and open as before. |
+| Link to this build | `build_link` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.5.0** (S2, D-650). Whether the review offers "Link to this build", the build's link to copy, with its Copy link button. Off, the review shows neither. A build link shared before still opens the build, for anyone, since the builder itself works through its links without JavaScript. |
 
 ### Assembly time (#142)
 
@@ -177,13 +186,31 @@ The Build tab's **Assembly** section gains a field beside the lead time, kept in
 
 **Reading it from another plugin.** A cart line of a build carries the kit's ID as `kit` in its `cbuild`; the kit's `_cbuild_settings` meta holds `lead_days`, and `schema/kit-settings.json` describes it. Within a request of the builder, the filters' `lead_days` is already that value.
 
+### Who chooses assembly (1.5.0)
+
+From 1.5.0 the Build tab's **Assembly** section starts with who decides whether a build is assembled (the options audit's B6, D-651), kept in `_cbuild_settings` as `assembly`, so a rollback to 1.4.0 still reads the kit (D-354). A kit saved before 1.5.0 has none, and leaves it to the shopper, as before. On the admin kit it is three radio buttons, and **Assembly is chosen when a build starts** shows only while the shopper chooses; with no script it is a select. Saved by who may manage the shop, through WooCommerce's product save and its nonce.
+
+| Setting | Key | Choices | Default | What it does |
+| --- | --- | --- | --- | --- |
+| Who chooses assembly | `assembly` | `shopper` (The shopper chooses), `always` (Always assembled), `never` (Never assembled) | `shopper` (the key left out) | **The shopper chooses:** as before 1.5.0, a build starts as **Assembly is chosen when a build starts** says, and the review's Add assembly or Remove assembly changes it. **Always assembled:** every build is assembled, with the fee, and the review offers no toggle. **Never assembled:** no build is, and the review says nothing of assembly, its fee, the lead time or the returns notice. The server decides with it whatever a request, a form or a build link sends: the cart, a saved build and the order follow the kit. A value it does not know, sent by a form, keeps what the kit has. A build already in a cart when the choice changes keeps what it had until it is added again. |
+
+### A slot's question (1.5.0)
+
+From 1.5.0 each row of the Build tab's **Slots** has a **Question** beside its Label and Help text (the options audit's C1, D-652): the heading of the slot's step in the builder, 80 characters at most, as its note says (D-774). It is kept in `_cbuild_settings` as `slot_questions`, by the slot's key, not in `_cbuild_slots`, so a rollback to 1.4.0 still reads the kit's slots (D-354). A kit saved before 1.5.0 has none, and every step asks in the builder's words. It is saved with the slots, by who may manage the shop, through WooCommerce's product save and its nonce.
+
+| Setting | Key | Values | Default | What it does |
+| --- | --- | --- | --- | --- |
+| Question | `slot_questions` | An object: a slot's key, then its question, plain text of up to 80 characters | None (the key left out) | The step's heading, such as "Which deck do you ride?", in place of the builder's "Choose your deck" in the shopper's language. Left empty, the step asks in the builder's words. The count before it ("Step 1 of 7:") and the page's title keep the slot's label. A question is trimmed, and one sent longer than 80 characters is cut there, as the field takes. Slots that are not saved keep the questions the kit had. `cbuild_kit_text` answers it as `slot_question`, for a translation plugin. |
+
 ### Not offered in the builder (#116)
 
 On a product's Part specs tab, and on each variation's Part specs fields, kept as `_cbuild_not_offered` product meta (D-351). A part saved before 1.2.0 has none, and is offered.
 
 | Setting | Key | Choices | Default | What it does |
 | --- | --- | --- | --- | --- |
-| Not offered in the builder | `_cbuild_not_offered` (product meta) | ticked (`yes`), not ticked (no meta) | not ticked | Keeps the part out of every kit, exactly as `cbuild_part_available` returning `false` does, and the filter still answers last. On a variable product it keeps out every variation; on a variation, that variation alone. The part stays in the shop. The Catalogue check lists it under "Parts kept out of the builder", not as a fix. Saved by who may edit products, through WooCommerce's product save and its nonce. |
+| Not offered in the builder | `_cbuild_not_offered` (product meta) | ticked (`yes`), not ticked (no meta) | not ticked | Keeps the part out of every kit, exactly as `cbuild_part_available` returning `false` does, and the filter still answers last. On a variable product it keeps out every variation; on a variation, that variation alone. The part stays in the shop. The Catalogue check lists it under "Parts kept out of the builder", not as a fix. Saved by who may edit products, through WooCommerce's product save and its nonce. From 1.5.0 the Catalogue check's **Offer in the builder again** clears it too, on the parts picked there, or on a variation's product where the box is there (D-633): it needs `manage_woocommerce` for the screen, `edit_post` on each part, a variation by its product, and the check's nonce (`cbuild_check`); a part the user may not edit is passed over. One press offers the first 100 parts picked, and says how many were left for the next press (D-803). The check then runs again, and says how many parts were offered. |
+
+**Sold-out parts.** The builder shows a part that is out of stock in its slot, after those in stock, whatever WooCommerce's **Hide out of stock items from the catalog** says (`woocommerce_hide_out_of_stock_items`), so a shopper can still reach a notify-me button for it (D-607). To hide sold-out parts from the builder, tick Not offered in the builder on each, or answer `cbuild_part_available` with `false` while a part is out of stock.
 
 ### Offer smart swaps (#135)
 
@@ -201,6 +228,32 @@ On a product's Part specs tab, and on each variation's Part specs fields, in a g
 | --- | --- | --- | --- | --- |
 | Rank in its slot | `_cbuild_rank` (product meta) | a whole number from 0 to 999999999, or empty | empty (none) | Where the builder offers a better part for a pick (smart swaps), it offers the next rank up among the parts that fit; where no part in the slot has a rank, the next price up. Higher is better. A variation left empty takes its product's. `cbuild_part_rank` answers last. Saved by who may edit products, through WooCommerce's product save and its nonce. |
 
+## The Build tab on the admin kit (1.5.0)
+
+No setting is added or moved: each is kept where the sections above say. From 1.5.0 a kit's Build tab is drawn on the admin kit, and only on a kit's product screen (D-609):
+
+- **A card a section.** **Slots** is open; **Rules**, **Presets**, **Assembly**, **Picture**, **Layout**, **Width guide** and **Wheel guide** are shut, each with what it holds in its header, such as "6 of 6 rules checked", "The 2D picture" or "The builder's rows". A card that holds a field the save refused opens, and the notice's link leads to the field.
+- **Slots and Presets** are shown in their cards as the tab draws them, with WooCommerce's own searches for what may fill a slot and a preset's parts, and the Move up and Move down buttons.
+- **A slot a preset names** can't be removed: in place of its Remove box, the slot says which preset names it, with a script or without.
+- **Rules** are named by what they check: Truck fits the deck's width, Mounting holes match, Wheels clear the trucks, Bolts are long enough, Bearings fit the wheels and Grip tape covers the deck. A rule's settings show while it is on. Quantities, always checked, and the wheelbase and deck length, which no rule checks, are a sentence under the card's heading.
+- **The picture's layers** are one list, from the bottom, each moved up or down from its row's menu, so no slot takes two places.
+- **The width guide's own rows** are a list shown while **Use the builder's rows** is off, started from the builder's rows.
+- **Trick buttons** and **The 3D view opens on** show the moment **Board view** is set to the 3D view or both, and go once it is set back to the 2D picture (D-690).
+
+Saved by the product's Update, as before, and the page warns before it is left with a change. The tab needs a script, as WooCommerce's own product tabs do: WooCommerce draws each tab's panel hidden and opens it by its script (`includes/admin/meta-boxes/views/html-product-data-inventory.php`, line 12, in WooCommerce 11.3.1), so with scripts off no product tab can be opened. Where scripts run but the kit's own does not load, the tab is the form the sections above describe, and Update saves it as it stands.
+
+### The Part specs panel on the admin kit (1.5.0)
+
+From 1.5.0 a product's Part specs tab, and each variation's Part specs fields, are drawn on the admin kit (D-621), with the same keys as before. A part a kit's slot takes shows only that slot's groups, each a card; a part no slot takes yet shows every group, shut where it holds nothing. A measure is typed as before, with its unit after the field. A value the part takes from a maker's chart, where the chart comes before its own fields in **Which source wins**, is shown in its field, which can't be typed in, with where it comes from beneath; a value from further down the order, or a variation's from its product, is shown inside the empty field. **Not offered in the builder** and **Rank in its slot** come last, in a card of their own, "In the builder", shut unless one is set. The Layer image keeps its button and preview, between them. What a save refuses is still named in WooCommerce's notice, and is shown on its field the next time the panel is drawn for who sent it. The kit is loaded the first time the tab or a variation is opened. Like the Build tab, and WooCommerce's own tabs, the panel opens only by WooCommerce's script; where scripts run but the kit's does not load, the server's form is the panel, as before, with Not offered beside the rank.
+
+## The Recommended order (1.5.0)
+
+One more key of `cbuild_settings`, on WooCommerce > Settings > Builder, in the **Builds** card after the coupon's choice (the options audit's B1, D-661), saved with the rest: one wrong field and nothing is stored.
+
+| Setting | Key | Choices | Default | Who can change it | What it does |
+| --- | --- | --- | --- | --- | --- |
+| Recommended order | `recommended_order` | `best_selling` (Featured, then by popularity), `menu_order` (The shop's own order) | `best_selling` (the key left out, as for every shop saved before 1.5.0) | `manage_woocommerce` | How each step of the builder lists its parts while a shopper has not chosen another sort. **Featured, then by popularity**, as before: the step's recommended part, then the shop's featured products, then the best sellers, then by name. **The shop's own order**: the step's recommended part, then the menu order the Products screen's **Sorting** sets (a product's **Menu order** in its Advanced tab), lowest first, then by name; featured and sales count for nothing. The recommendation stays first either way: it is the part that fits the build, not merchandising. A variation is placed by its product's menu order. A change shows on the next step listed, and a Sorting move at once, with no save; the shelf keeps no order of its own. A query Creative Search ranks, and the sorts a shopper picks (price, newest), are as they were. Anything else sent is refused with "Choose the Recommended order from the list."; a form that sends none keeps the shop's, and a stored value this release does not know reads as the first. |
+
 ## Options beside the settings
 
-The plugin keeps seven options of its own, which no screen edits: `cbuild_db_version`, `cbuild_migrations`, `cbuild_migration_lock` and, from 0.3.0, `cbuild_reindex_state`, `cbuild_reindex_owed`, `cbuild_import_state` and `cbuild_import_rows`. [HOOKS.md](HOOKS.md) says what each holds, and [PRIVACY.md](PRIVACY.md) lists everything stored.
+The plugin keeps ten options of its own beside `cbuild_settings`, which no setting edits: `cbuild_db_version`, `cbuild_migrations`, `cbuild_migration_lock`; from 0.3.0, `cbuild_reindex_state`, `cbuild_reindex_owed`, `cbuild_import_state` and `cbuild_import_rows`; from 0.8.0, `cbuild_endpoints`; and from 1.5.0, `cbuild_check_run` and `cbuild_check_fresh`, the Catalogue check's last run and whether the catalogue changed since (D-790). Uninstall deletes each (`Options::names()`). [HOOKS.md](HOOKS.md) says what each holds, and [PRIVACY.md](PRIVACY.md) lists everything stored.

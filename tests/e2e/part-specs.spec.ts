@@ -1,11 +1,16 @@
 import { test, expect, Page, inLocale } from './support/test';
+import { core } from './support/admin-kit/core-words';
 import { axe } from './support/axe';
+import { wp } from './support/cli';
 import { login } from './support/login';
+import { forgetView } from './support/admin-kit/views';
 
 /**
  * The Part specs panel (milestone 3): a tab on a product and a group of fields in each variation. Filled in by
- * keyboard, a wrong value named in WooCommerce's notice while the rest saves, a value from a maker's chart shown
- * beneath its field, and axe-clean in each state.
+ * keyboard, a wrong value named in WooCommerce's notice and on its field while the rest saves, a value from a maker's
+ * chart shown with its field, and axe-clean in each state. From 1.5.0 it is drawn by the admin kit (D-621): DataForm
+ * in cards, a measure with its unit after it, Not offered and Rank last in "In the builder", loaded once the tab or a
+ * variation is opened. With no script, the server's form is the panel, as before (the no-js project, below).
  */
 
 // The product is found by its SKU, which the fixture sets; its ID differs from site to site.
@@ -36,17 +41,50 @@ async function tab( page: Page, target: string ) {
 	} ).toPass();
 }
 
-// A group of the panel is a details element; its summary opens it from the keyboard.
-async function open( page: Page, region: string, group: string ) {
-	const details = page.locator( `${ region } details` ).filter( {
-		has: page.locator( 'summary', { hasText: group } ),
-	} );
-	const summary = details.locator( 'summary' );
-	if ( ( await details.getAttribute( 'open' ) ) === null ) {
-		await summary.focus();
+// DataForm's drawing of a region's forms, once the kit has mounted there.
+function kit( page: Page, region: string ) {
+	return page.locator( `${ region } .cbuild-form__app` );
+}
+
+// A card of the kit is opened from the keyboard by its heading's button, where it is shut.
+async function open( page: Page, region: string, card: string ) {
+	const button = kit( page, region )
+		.getByRole( 'button', { name: card, exact: true } )
+		.first();
+	if ( ( await button.getAttribute( 'aria-expanded' ) ) === 'false' ) {
+		await button.focus();
 		await page.keyboard.press( 'Enter' );
 	}
-	await expect( details ).toHaveAttribute( 'open', '' );
+	await expect( button ).toHaveAttribute( 'aria-expanded', 'true' );
+}
+
+// The fields of the open cards, in the window, whose middle or lower edge something else covers: what a tap there
+// would miss.
+async function clipped( page: Page, region: string ) {
+	return page.locator( region ).evaluate( ( app ) =>
+		Array.from(
+			app.querySelectorAll< HTMLInputElement >(
+				'.dataforms-layouts-card__field:not([data-closed]) input:not([type=hidden])'
+			)
+		)
+			// Each field in the window, where a tap can reach it.
+			.filter( ( input ) => {
+				const box = input.getBoundingClientRect();
+				return (
+					box.height > 0 && box.top >= 0 && box.bottom <= innerHeight
+				);
+			} )
+			.filter( ( input ) => {
+				const box = input.getBoundingClientRect();
+				return [ box.top + box.height / 2, box.bottom - 2 ].some(
+					( y ) =>
+						! input.contains(
+							document.elementFromPoint( box.left + 8, y )
+						)
+				);
+			} )
+			.map( ( input ) => input.id )
+	);
 }
 
 test.describe( 'The Part specs panel', () => {
@@ -65,11 +103,23 @@ test.describe( 'The Part specs panel', () => {
 		await expect( page.locator( PANEL ) ).toBeVisible();
 
 		await open( page, PANEL, 'Deck' );
+		// CI's run on 93646fa (D-632): a card opened at once, so its fields are whole targets the moment it is open, and
+		// not clipped under the next card's heading while its height grows.
+		expect( await clipped( page, PANEL ) ).toEqual( [] );
 		await axe( page, 'the Part specs tab', PANEL );
 
-		// By keyboard alone: the width as a fraction, Tab to the length, and a length that is not one.
-		const width = page.locator( PANEL ).getByLabel( 'Deck width (in)' );
-		const length = page.locator( PANEL ).getByLabel( 'Deck length (in)' );
+		// By keyboard alone: the width as a fraction, Tab to the length, and a length that is not one. The unit is
+		// after each field, not in its name.
+		const width = kit( page, PANEL ).getByLabel( 'Deck width', {
+			exact: true,
+		} );
+		const length = kit( page, PANEL ).getByLabel( 'Deck length', {
+			exact: true,
+		} );
+		await expect(
+			page.locator( '#cbuild-spec-deck-width' ),
+			"the server's control stands behind the kit's"
+		).toBeHidden();
 		await width.focus();
 		await page.keyboard.press( 'ControlOrMeta+a' );
 		await page.keyboard.type( '8 1/4' );
@@ -79,24 +129,25 @@ test.describe( 'The Part specs panel', () => {
 		await page.keyboard.type( 'long' );
 		await update( page );
 
+		// In WooCommerce's notice, whole, and in the kit's summary after the field's label.
 		await expect(
-			page.getByText(
-				'Deck length was not saved: "long" is not a measurement. Type a number, or a fraction such as 8 1/4.'
-			)
+			page.getByRole( 'link', {
+				name: 'Deck length was not saved: "long" is not a measurement. Type a number, or a fraction such as 8 1/4.',
+				exact: true,
+			} )
 		).toBeVisible();
-		// The notice is a link to its field (#19): followed by keyboard, it opens the tab and lands on the field.
-		const notice = page.getByRole( 'link', {
+		// The notice is a link to its field (#19): followed by keyboard, it opens the tab and lands on the kit's
+		// field, which says what was refused.
+		const notice = page.locator( '#message, .notice' ).getByRole( 'link', {
 			name: /^Deck length was not saved/,
 		} );
 		await notice.focus();
 		await page.keyboard.press( 'Enter' );
 		await expect( page.locator( PANEL ) ).toBeVisible();
 		await expect( length ).toBeFocused();
-		await expect(
-			page
-				.locator( `${ PANEL } details` )
-				.filter( { hasText: 'Deck width' } )
-		).toHaveAttribute( 'open', '' );
+		await expect( length ).toHaveAccessibleDescription(
+			/is not a measurement/
+		);
 		await expect( width ).toHaveValue( '8.25' );
 		await expect( length ).toHaveValue( '' );
 		await axe( page, 'the Part specs tab, with a value', PANEL );
@@ -114,52 +165,97 @@ test.describe( 'The Part specs panel', () => {
 		page,
 	} ) => {
 		const PANEL = '#cbuild_part_specs';
-		const box = page.locator( '#cbuild-spec-not-offered' );
-		await login( page );
-		await edit( page, 'smoke-test-deck', 'Smoke test deck' );
-		await tab( page, PANEL );
-		await expect( box ).not.toBeChecked();
-		// A pointer reaches the box: its label, after it, once lay over it (M12's walkthrough).
-		await box.click( { trial: true, timeout: 5000 } );
-		await expect( box ).toHaveAccessibleName(
-			'Not offered in the builder'
-		);
-		await expect( box ).toHaveAccessibleDescription(
-			/no kit offers this part/
-		);
-		await box.focus();
-		await page.keyboard.press( 'Space' );
-		await axe( page, 'the Part specs tab, Not offered ticked', PANEL );
-		await update( page );
-		await tab( page, PANEL );
-		await expect( box ).toBeChecked();
-
-		await page.goto( '/wp-admin/admin.php?page=cbuild&tab=check' );
-		await page.getByRole( 'button', { name: 'Run the check' } ).click();
-		const kept = page.getByRole( 'region', {
-			name: 'Parts kept out of the builder',
+		const box = kit( page, PANEL ).getByRole( 'checkbox', {
+			name: 'Not offered in the builder',
 		} );
-		await expect( kept ).toBeVisible();
-		const row = kept
-			.getByRole( 'row' )
-			.filter( { hasText: 'Smoke test deck' } );
-		await expect( row ).toContainText(
-			'Not offered in the builder is ticked on its Part specs, so no kit offers it.'
-		);
-		await axe(
-			page,
-			'the Catalogue check, with a part kept out',
-			'#wpbody-content .wrap'
-		);
-		await row.getByRole( 'link' ).click();
-		await expect( page.locator( PANEL ) ).toBeVisible();
-		await expect( box ).toBeFocused();
+		try {
+			await login( page );
+			await edit( page, 'smoke-test-deck', 'Smoke test deck' );
+			await tab( page, PANEL );
+			// Last, in a card of its own that is shut while neither of its fields is set.
+			await open( page, PANEL, 'In the builder' );
+			await expect( box ).not.toBeChecked();
+			// A pointer reaches the box: its label, after it, once lay over it (M12's walkthrough).
+			await box.click( { trial: true, timeout: 5000 } );
+			await expect( box ).toHaveAccessibleName(
+				'Not offered in the builder'
+			);
+			await expect( box ).toHaveAccessibleDescription(
+				/no kit offers this part/
+			);
+			await box.focus();
+			await page.keyboard.press( 'Space' );
+			await expect(
+				page.locator( '#cbuild-spec-not-offered' )
+			).toBeChecked();
+			await axe( page, 'the Part specs tab, Not offered ticked', PANEL );
+			await update( page );
+			await tab( page, PANEL );
+			// Open now, as the part is kept out.
+			await expect(
+				kit( page, PANEL ).getByRole( 'button', {
+					name: 'In the builder',
+					exact: true,
+				} )
+			).toHaveAttribute( 'aria-expanded', 'true' );
+			await expect( box ).toBeChecked();
 
-		// Unticked, as the fixture left it.
-		await page.keyboard.press( 'Space' );
-		await update( page );
-		await tab( page, PANEL );
-		await expect( box ).not.toBeChecked();
+			await page.goto( '/wp-admin/admin.php?page=cbuild&tab=check' );
+			await forgetView( page, 'check' );
+			await page.getByRole( 'button', { name: 'Run the check' } ).click();
+			// The kit's table of every finding, in front of the server's lists (D-633): a part kept out is its own kind,
+			// a filter away from the things to fix it opens on.
+			const found = page.getByRole( 'region', { name: 'What it found' } );
+			// DataViews' own words are core's, in the site's language (D-582), read once the page that shows them has its
+			// table: the click sends the form, and the page before it holds no table and none of core's words for it.
+			await expect(
+				found.getByRole( 'searchbox', {
+					name: 'Search by name or SKU',
+				} )
+			).toBeVisible();
+			// The filter it opens on is on show, and its own Reset, before the bar's, clears it (D-792).
+			await found
+				.getByRole( 'button', {
+					name: await core( page, 'Reset' ),
+					exact: true,
+				} )
+				.first()
+				.click();
+			await found
+				.getByRole( 'searchbox', { name: 'Search by name or SKU' } )
+				.fill( 'smoke-test-deck' );
+			const row = found
+				.getByRole( 'row' )
+				.filter( { hasText: 'Smoke test deck' } );
+			await expect( row ).toContainText( 'Kept out on purpose' );
+			await expect( row ).toContainText(
+				'Not offered in the builder is ticked on its Part specs, so no kit offers it.'
+			);
+			await axe(
+				page,
+				'the Catalogue check, with a part kept out',
+				'#wpbody-content .wrap'
+			);
+			await row.getByRole( 'link' ).click();
+			await expect( page.locator( PANEL ) ).toBeVisible();
+			await expect( box ).toBeFocused();
+
+			// Unticked, as the fixture left it: the card is shut again, as neither of its fields is set.
+			await page.keyboard.press( 'Space' );
+			await update( page );
+			await tab( page, PANEL );
+			await open( page, PANEL, 'In the builder' );
+			await expect( box ).not.toBeChecked();
+		} finally {
+			// Offered again whatever happened above: a run stopped with the box ticked kept the part out of every
+			// project after it (the rtl and Firefox runs on a9555f3, after fr-ca's stopped at the check, D-722).
+			const deck = wp(
+				'wc product list --sku=smoke-test-deck --field=id --user=1'
+			);
+			wp(
+				`eval "delete_post_meta( ${ deck }, '_cbuild_not_offered' );"`
+			);
+		}
 	} );
 
 	test( "a variation names its size in a maker's chart, and each figure says where it comes from", async ( {
@@ -174,15 +270,17 @@ test.describe( 'The Part specs panel', () => {
 				)
 				.click();
 			await expect( page.locator( FIELDS ) ).toBeVisible();
+			// The variation's forms mount once its row is open.
+			await expect( kit( page, FIELDS ).first() ).toBeVisible();
 		};
 		// Issue #22, D-117: twice under load axe's target-size has said a group's heading was partly covered by
 		// nodes that are nowhere near it in the settled page, and no run since has shown it again. Until that is
-		// found, the rule is quarantined in this region alone and the headings are measured here instead: each at
-		// least 24 px by 24 px, and none overlapping the next.
+		// found, the rule is quarantined in this region alone and the cards' headings are measured here instead:
+		// each at least 24 px by 24 px, and none overlapping the next.
 		const QUARANTINED = [ 'target-size' ];
 		const targets = async () => {
-			const boxes = await page
-				.locator( `${ FIELDS } summary` )
+			const boxes = await kit( page, FIELDS )
+				.locator( '[role="button"][aria-expanded]' )
 				.evaluateAll( ( summaries ) =>
 					summaries.map( ( summary ) => {
 						const box = summary.getBoundingClientRect();
@@ -221,29 +319,32 @@ test.describe( 'The Part specs panel', () => {
 		).toBeVisible();
 
 		await open( page, FIELDS, 'Trucks' );
-		const chart = page
-			.locator( FIELDS )
-			.getByLabel( "Maker's chart and size" );
-		const size = await page
-			.locator( `${ FIELDS } optgroup[label="Independent"] option` )
-			.filter( { hasText: /^149$/ } )
-			.getAttribute( 'value' );
-		await chart.selectOption( size );
+		const chart = kit( page, FIELDS ).getByLabel(
+			"Maker's chart and size"
+		);
+		await chart.selectOption( { label: 'Independent, size 149' } );
 		await axe( page, "a variation's Part specs", FIELDS, QUARANTINED );
 		await targets();
 		await save();
 
 		await page.reload();
 		await variations();
-		const axle = page.locator( FIELDS ).getByLabel( 'Axle width (in)' );
+		// The chart's figure outranks the variation's own field, so the field shows it and is not typed in, and
+		// says where it comes from.
+		const axle = kit( page, FIELDS ).getByLabel( 'Axle width', {
+			exact: true,
+		} );
 		await expect( axle ).toBeVisible();
-		await expect( axle ).toHaveValue( '' );
-		await expect( axle ).toHaveAccessibleDescription(
-			inLocale(
-				testInfo.project.name,
-				"In use: 8.5 in, from Independent's chart, size 149."
+		await expect( axle ).toHaveValue( '8.5' );
+		await expect( axle ).toBeDisabled();
+		await expect(
+			kit( page, FIELDS ).getByText(
+				inLocale(
+					testInfo.project.name,
+					"In use: 8.5 in, from Independent's chart, size 149."
+				)
 			)
-		);
+		).toBeVisible();
 		await axe(
 			page,
 			"a variation's Part specs, with a chart",
@@ -258,7 +359,8 @@ test.describe( 'The Part specs panel', () => {
 		await page.reload();
 		await variations();
 		await open( page, FIELDS, 'Trucks' );
-		await expect( axle ).toHaveAccessibleDescription( '' );
+		await expect( axle ).toBeEnabled();
+		await expect( axle ).toHaveValue( '' );
 	} );
 
 	test( "an address that names a variation opens it, as the Catalogue check's links do", async ( {
@@ -328,18 +430,76 @@ test.describe( 'The Part specs panel', () => {
 		).toBeVisible();
 		expect( await sent() ).toEqual( [] );
 
-		// A group that is opened sends its fields, and no other group does.
+		// A card opened sends nothing; a field typed in sends itself, as the kit writes into the server's control
+		// and turns it on, and no other field is sent.
 		const PANEL = '#cbuild_part_specs';
+		const diameter = kit( page, PANEL ).getByLabel( 'Wheel diameter', {
+			exact: true,
+		} );
 		await tab( page, PANEL );
 		await open( page, PANEL, 'Wheels' );
-		await expect(
-			page.locator( PANEL ).getByLabel( 'Wheel diameter (mm)' )
-		).toBeEnabled();
-		// The Wheels group holds Bearings included too (D-246), and from 1.4.0 the wheel's width (D-472).
+		expect( await sent() ).toEqual( [] );
+		await tab( page, PANEL );
+		await open( page, PANEL, 'Wheels' );
+		await diameter.fill( '54' );
+		expect( await sent() ).toEqual( [ 'cbuild_specs[wheel_diameter]' ] );
+
+		// A group that holds a value is drawn open and sends its fields, as before the kit: the Wheels group holds
+		// Bearings included too (D-246), and from 1.4.0 the wheel's width (D-472). Emptied, as the fixture left it.
+		await tab( page, PANEL );
+		await diameter.fill( '' );
 		expect( await sent() ).toEqual( [
 			'cbuild_specs[wheel_diameter]',
 			'cbuild_specs[wheel_width]',
 			'cbuild_specs[bearings_included]',
 		] );
+	} );
+} );
+
+test.describe( 'The Part specs panel with no script', () => {
+	test.skip(
+		( { javaScriptEnabled } ) => javaScriptEnabled,
+		'The server form alone, as a browser with no script has it.'
+	);
+
+	test( "is the server's form, every control named as it is sent, and none of the kit is loaded", async ( {
+		page,
+	} ) => {
+		const asked: string[] = [];
+		page.on( 'request', ( request ) => asked.push( request.url() ) );
+		await login( page );
+		await edit( page, 'smoke-test-deck', 'Smoke test deck' );
+		const panel = page.locator( '#cbuild_part_specs' );
+		await expect( panel ).toBeAttached();
+		await expect(
+			panel.locator(
+				'input#cbuild-spec-deck-width[name="cbuild_specs[deck_width]"]'
+			)
+		).toBeAttached();
+		await expect(
+			panel.locator(
+				'input#cbuild-spec-not-offered[name="cbuild_not_offered"]'
+			)
+		).toBeAttached();
+		// Not offered sits beside the rank, after the Layer image.
+		const order = await panel
+			.locator( '#cbuild-spec-layer, #cbuild-spec-not-offered' )
+			.evaluateAll( ( found ) => found.map( ( one ) => one.id ) );
+		expect( order ).toEqual( [
+			'cbuild-spec-layer',
+			'cbuild-spec-not-offered',
+		] );
+		await expect(
+			panel.locator( '.cbuild-form__app' ),
+			'nothing drawn in front of it'
+		).toHaveCount( 0 );
+		// Nor the script the screens share, nor a part DataViews loads once drawn (D-680, D-681).
+		expect(
+			asked.filter( ( url ) =>
+				/\/build\/admin\/(part-specs-form|kit(-[a-z]+)?)\.js/.test(
+					url
+				)
+			)
+		).toEqual( [] );
 	} );
 } );

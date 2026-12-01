@@ -48,6 +48,13 @@ final class SavedBuilds {
 	public const string NOT_READY = 'not_ready';
 
 	/**
+	 * The kit's review does not offer Save build (1.5.0, the options audit's S1, D-650).
+	 *
+	 * @since 1.5.0
+	 */
+	public const string NOT_OFFERED = 'not_offered';
+
+	/**
 	 * The customer has the most builds they may keep.
 	 */
 	public const string FULL = 'full';
@@ -90,9 +97,11 @@ final class SavedBuilds {
 
 	/**
 	 * Keep a build for a customer. With the UUID of a build of theirs, that build is saved again, its name kept where
-	 * none is given; any other UUID is passed over, and the build is a new one.
+	 * none is given; any other UUID is passed over, and the build is a new one. A kit whose review offers no Save build
+	 * takes none, not even again.
 	 *
 	 * @since 0.8.0
+	 * @since 1.5.0 NOT_OFFERED, for a kit whose Save build is off (D-650).
 	 *
 	 * @param int          $user     The customer's user ID, 0 when no one is signed in.
 	 * @param int          $kit      The kit product's ID.
@@ -110,11 +119,17 @@ final class SavedBuilds {
 		if ( null === $state ) {
 			return self::said( self::NOT_READY );
 		}
-		$kept   = array_map( static fn( $part ): int => $part->id, $state->counted() );
-		$prices = $this->prices( $state );
-		$name   = self::name( $name );
-		$now    = $this->clock->now();
-		$had    = '' === $uuid ? null : $this->store->find( $user, $uuid );
+		if ( ! $state->kit->settings->saves ) {
+			// A kit whose review offers no Save build takes none, whatever is sent; the builds kept already stay (D-650).
+			return self::said( self::NOT_OFFERED );
+		}
+		// As the kit decides it, where it says always or never (B6, D-651).
+		$assembly = $state->kit->assembled( $assembly );
+		$kept     = array_map( static fn( $part ): int => $part->id, $state->counted() );
+		$prices   = $this->prices( $state );
+		$name     = self::name( $name );
+		$now      = $this->clock->now();
+		$had      = '' === $uuid ? null : $this->store->find( $user, $uuid );
 		if ( null !== $had ) {
 			return $this->put( $had->with( $kit, $kept, $assembly, '' === $name ? $had->name : $name, $now, $prices ) ) ? self::said( self::UPDATED, $had->uuid ) : self::said( self::FAILED );
 		}

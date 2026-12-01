@@ -159,6 +159,18 @@ function cbuild_api_matches( array $files, string $pattern ): array {
 }
 
 /**
+ * A list sorted and unique, as cbuild_api_matches() gives each.
+ *
+ * @param string[] $items Items.
+ * @return string[]
+ */
+function cbuild_api_sorted( array $items ): array {
+	$items = array_values( array_unique( $items ) );
+	sort( $items );
+	return $items;
+}
+
+/**
  * A class's constants and list methods, without WordPress: the file is required with ABSPATH defined.
  *
  * @param string $root  The repository.
@@ -275,6 +287,24 @@ $cbuild_surface = array(
 	'admin_actions'     => cbuild_api_source_const( $cbuild_root . '/src/Order/TicketPage.php', 'ACTION' ),
 	'list_columns'      => cbuild_api_source_const( $cbuild_root . '/src/Order/OrdersList.php', 'COLUMN' ),
 	'privacy_tools'     => cbuild_api_source_const( $cbuild_root . '/src/Privacy/PrivacyHooks.php', 'ID' ),
+	// The admin screens' script and style handles, which another plugin may load after or take off a screen (M15's
+	// plan, "The public API it adds"): each screen's script on the admin kit is `cbuild-admin-<screen>`.
+	'admin_scripts'     => cbuild_api_sorted(
+		array_merge(
+			cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Admin', '.php' ), "/const (?:string\\s+)?SCRIPT\\s*=\\s*'(cbuild-[a-z0-9-]+)'/" ),
+			array_map( static fn( string $screen ): string => 'cbuild-admin-' . $screen, cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Admin', '.php' ), "/Assets::enqueue\\(\\s*'([a-z0-9-]+)'/" ) )
+		)
+	),
+	'admin_styles'      => cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Admin', '.php' ), "/const (?:string\\s+)?STYLE\\s*=\\s*'(cbuild-[a-z0-9-]+)'/" ),
+	// The Catalogue check's "Offer in the builder again" (D-633): its button's id, the action it posts, the parts' field
+	// and the form's nonce action. The form's other actions, Run the check and Read every part again, are its own.
+	'admin_fields'      => cbuild_api_sorted(
+		array_merge(
+			cbuild_api_matches( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), "/const (?:string\\s+)?(?:OFFER|NONCE)\\s*=\\s*'([^']+)'/" ),
+			array_map( static fn( string $action ): string => 'cbuild_action=' . $action, cbuild_api_matches( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), "/'(offer)' === \\\$_POST\\['cbuild_action'\\]/" ) ),
+			cbuild_api_matches( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), "/'(cbuild_parts\\[\\])'/" )
+		)
+	),
 	'css_classes'       => cbuild_api_list( $cbuild_options, 'cssClasses' ),
 	'dom_events'        => cbuild_api_matches( $cbuild_assets, "/'(cbuild:[a-z0-9-]+)'/" ),
 	// Defined in the stylesheets, read there with var(), or set by the script: a theme may set any of them.

@@ -239,13 +239,32 @@ final class PageHooks implements Hookable {
 		// The request's arguments, and WordPress's request for the query variables that found the page, are read here
 		// and judged by CarriedArgs (M14's audit, F10). WordPress has no function that gives the request: `wp` hands it
 		// to a listener, which a copy an earlier release's container built would not be (D-208).
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read to be passed on, as requested() says.
-		$args = CarriedArgs::of( wp_unslash( $_GET ), $GLOBALS['wp'] ?? null );
+		$args = CarriedArgs::of( self::requested(), $GLOBALS['wp'] ?? null );
 		$sent = BuilderPage::sent();
 		if ( is_array( $sent ) && array() !== $sent ) {
 			$args[ BuildLink::PARAM ] = urlencode_deep( $sent );
 		}
 		return array() === $args ? $url : add_query_arg( $args, $url );
+	}
+
+	/**
+	 * The request's query arguments, unslashed, for CarriedArgs to judge. A page cache can take some out of `$_GET`
+	 * before WordPress runs: WP Super Cache's Tracking Parameters unsets `utm_*`, `gclid`, `fbclid` and the like there
+	 * and leaves the server's `QUERY_STRING` as it came (`wp-cache-phase2.php:68` to `:96` in 3.1.5). So what `$_GET`
+	 * lacks is read from the query string, and where both have a key `$_GET`'s value is kept (F44, D-585).
+	 *
+	 * @return array<mixed>
+	 */
+	private static function requested(): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read to be passed on; CarriedArgs judges each value.
+		$sent = wp_unslash( $_GET );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- parsed below; CarriedArgs judges each value.
+		$raw = isset( $_SERVER['QUERY_STRING'] ) && is_string( $_SERVER['QUERY_STRING'] ) ? wp_unslash( $_SERVER['QUERY_STRING'] ) : '';
+		$all = array();
+		if ( '' !== $raw ) {
+			parse_str( $raw, $all );
+		}
+		return $sent + $all;
 	}
 
 	/**

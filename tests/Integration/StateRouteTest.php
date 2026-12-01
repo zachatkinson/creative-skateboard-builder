@@ -1749,6 +1749,22 @@ final class StateRouteTest extends IntegrationTestCase {
 		}
 	}
 
+	// F47 (#186, Cowork's review of 1.4.0; D-586): where the kit's 3D view is on and no deck with a width is picked, the
+	// scene is null, as HOOKS.md and the schema say, not left out; where the view is off it is still left out.
+	public function test_the_scene_is_null_before_a_deck_where_the_kits_3d_view_is_on(): void {
+		$view = function ( array $settings ): array {
+			$whole     = $this->whole( null, null, $settings );
+			$this->kit = $whole['kit'];
+			$picks     = $whole['picks'];
+			unset( $picks['deck'] );
+			return $this->answer( array( 'cbuild' => array( 'step' => 'deck' ) + array_map( 'strval', $picks ) ) )['view'];
+		};
+		$on = $view( array( 'schema_version' => 1, 'view_3d' => true ) );
+		self::assertArrayHasKey( 'scene', $on, 'sent where the 3D view is on' );
+		self::assertNull( $on['scene'], 'null before a deck' );
+		self::assertArrayNotHasKey( 'scene', $view( array( 'schema_version' => 1, 'view_3d' => false ) ), 'left out where it is off' );
+	}
+
 	// #139, D-470: the view carries the 3D view's scene only where the kit's 3D view is on, measured by the domain from
 	// a deck whose specs no deck has, and held to the schema's limits; a plugin's answer that is no scene is passed over.
 	public function test_the_view_carries_the_scene_only_where_the_kits_3d_view_is_on_and_a_hostile_deck_is_held_to_its_limits(): void {

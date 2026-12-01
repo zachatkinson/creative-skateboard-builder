@@ -357,6 +357,7 @@ final class SpecImportTest extends TestCase {
 		self::assertSame(
 			array(
 				'row'  => 2,
+				'part' => '',
 				'key'  => 'id',
 				'code' => 'key_missing',
 				'text' => '',
@@ -465,11 +466,11 @@ final class SpecImportTest extends TestCase {
 	}
 
 	public function test_a_plans_rows_are_sorted_once_and_a_row_with_a_problem_is_refused_whole(): void {
-		$row  = static fn( int $at, array $changes, array $problems ): array => array(
+		$row  = static fn( int $at, array $changes, array $problems, string $name = '', string $sku = '' ): array => array(
 			'row'      => $at,
 			'part'     => $at * 10,
-			'name'     => '',
-			'sku'      => '',
+			'name'     => $name,
+			'sku'      => $sku,
 			'fields'   => array(),
 			'table'    => 0,
 			'size'     => '',
@@ -492,7 +493,27 @@ final class SpecImportTest extends TestCase {
 
 		self::assertSame( array( $plan[0] ), $summary['changed'] );
 		self::assertSame( 2, $summary['same'] );
-		self::assertSame( array( array( 'row' => 4 ) + $bad( 'width' ), array( 'row' => 4 ) + $bad( 'length' ) ), $summary['refused'] );
+		self::assertSame(
+			array(
+				array(
+					'row'  => 4,
+					'part' => '',
+				) + $bad( 'width' ),
+				array(
+					'row'  => 4,
+					'part' => '',
+				) + $bad( 'length' ),
+			),
+			$summary['refused']
+		);
+		// A row that cannot be read names its part, as the shop names it or else by its SKU (the M15 walkthrough's #16).
+		self::assertSame(
+			array( 'Katie deck', 'DK-2' ),
+			array_column(
+				SpecImport::summary( array( $row( 6, array(), array( $bad( 'width' ) ), 'Katie deck', 'DK-1' ), $row( 7, array(), array( $bad( 'width' ) ), '', 'DK-2' ) ) )['refused'],
+				'part'
+			)
+		);
 		self::assertSame( 1, $summary['rows'] );
 		self::assertSame(
 			array(
@@ -774,7 +795,7 @@ final class SpecImportTest extends TestCase {
 				'total'    => '9',
 				'columns'  => array( 'sku' => 0, 3 => 4, 'id' => 'x' ),
 				'rows'     => array( array( 'a' => 'A', 'b' => 2 ), 'x' ),
-				'refused'  => array( 'x', array( 'row' => 3 ) ),
+				'refused'  => array( 'x', array( 'row' => 3, 'part' => 'Katie deck' ) ),
 				'failures' => 2,
 				'cursor'   => 4,
 				'changed'  => 5,
@@ -791,6 +812,7 @@ final class SpecImportTest extends TestCase {
 			array(
 				array(
 					'row'  => 3,
+					'part' => 'Katie deck',
 					'key'  => '',
 					'code' => '',
 					'text' => '',

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Hooks;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -49,6 +50,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Which products a slot's categories hold is asked of the shop on every request and needs nothing forgotten.
  *
+ * From 1.5.0 each of these also marks the Catalogue check's last run out of date, where it was not already: what it
+ * found may have moved (D-790).
+ *
  * @since 0.4.0
  */
 final class CardHooks implements Hookable {
@@ -63,10 +67,20 @@ final class CardHooks implements Hookable {
 	 *
 	 * @since 0.4.0
 	 *
-	 * @param Closure(): PartCards $cards Builds the cards, when one of the hooks fires.
-	 * @param Closure(): Kits      $kits  Builds the kits, when one does.
+	 * @param Closure(): PartCards        $cards Builds the cards, when one of the hooks fires.
+	 * @param Closure(): Kits             $kits  Builds the kits, when one does.
+	 * @param (Closure(): CheckRuns)|null $runs  Builds the Catalogue check's last run, when one does (1.5.0, D-790).
 	 */
-	public function __construct( private Closure $cards, private Closure $kits ) {}
+	public function __construct( private Closure $cards, private Closure $kits, private ?Closure $runs = null ) {}
+
+	/**
+	 * The Catalogue check's last run no longer says how the catalogue stands.
+	 */
+	private function stale(): void {
+		if ( null !== $this->runs ) {
+			( $this->runs )()->changed();
+		}
+	}
 
 	/**
 	 * Attach hooks.
@@ -120,6 +134,7 @@ final class CardHooks implements Hookable {
 	public function moved( mixed $what ): void {
 		$ids = $what instanceof WC_Product ? array( $what->get_id() ) : Cast::ints( is_array( $what ) ? $what : array( $what ) );
 		( $this->cards )()->forget( ...array_values( $ids ) );
+		$this->stale();
 		if ( array() !== $ids ) {
 			( $this->kits )()->forget( ...array_values( $ids ) );
 		}
@@ -134,6 +149,7 @@ final class CardHooks implements Hookable {
 	 * @param mixed $what A product's ID or a list of them, as each hook gives it; nothing, for every part.
 	 */
 	public function changed( mixed $what = array() ): void {
+		$this->stale();
 		( $this->kits )()->forget( ...array_values( Cast::ints( is_array( $what ) ? $what : array( $what ) ) ) );
 	}
 
@@ -163,6 +179,7 @@ final class CardHooks implements Hookable {
 	public function terms( mixed $id ): void {
 		$id = Cast::int( $id );
 		if ( in_array( get_post_type( $id ), self::TYPES, true ) ) {
+			$this->stale();
 			( $this->kits )()->forget( $id );
 		}
 	}
@@ -178,6 +195,7 @@ final class CardHooks implements Hookable {
 	 */
 	public function term( mixed $term, mixed $ttId, mixed $taxonomy ): void {
 		unset( $term, $ttId );
+		$this->stale();
 		( $this->kits )()->termMoved( Cast::str( $taxonomy ) );
 	}
 
@@ -192,6 +210,7 @@ final class CardHooks implements Hookable {
 	 */
 	public function status( mixed $now, mixed $before, mixed $post ): void {
 		if ( $now !== $before && $post instanceof WP_Post && in_array( $post->post_type, self::TYPES, true ) ) {
+			$this->stale();
 			( $this->kits )()->forget( $post->ID );
 		}
 	}

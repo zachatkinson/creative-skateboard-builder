@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Support\NotOffered;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -67,6 +68,34 @@ final class WooPartsKeptOut implements PartsKeptOut {
 		}
 		ksort( $kept );
 		return $kept;
+	}
+
+	/**
+	 * Offers these parts in the builder again, through WooCommerce's CRUD.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param int ...$parts Product or variation IDs.
+	 * @return list<int>
+	 */
+	public function offer( int ...$parts ): array {
+		$kept  = $this->keptOut( ...$parts );
+		$saved = array();
+		foreach ( $kept as $part => $from ) {
+			$product = wc_get_product( $part );
+			$box     = $product instanceof WC_Product && self::PRODUCT === $from ? wc_get_product( $product->get_parent_id() ) : $product;
+			if ( ! $box instanceof WC_Product || isset( $saved[ $box->get_id() ] ) ) {
+				continue;
+			}
+			$box->delete_meta_data( Options::META_NOT_OFFERED );
+			$box->save();
+			$saved[ $box->get_id() ] = true;
+			/** This action is documented in src/Hooks/CardHooks.php */
+			do_action( 'cbuild_parts_changed', array( $box->get_id() ) );
+		}
+		// A variation whose own box and its product's were both ticked is still kept out by its product's.
+		$still = $this->keptOut( ...array_keys( $kept ) );
+		return array_values( array_diff( array_keys( $kept ), array_keys( $still ) ) );
 	}
 
 	/**
