@@ -14,7 +14,9 @@ mkdir -p tmp
 # Composer refuses a plugin it was not told to trust, and then has no CycloneDX command.
 composer global config --no-plugins allow-plugins.cyclonedx/cyclonedx-php-composer true
 composer global require "$composer_tool" --no-interaction --quiet
-composer CycloneDX:make-sbom --omit=dev --output-format=JSON --output-file="tmp/${slug}-${version}.composer.cdx.json" --spec-version=1.6
+# The release's version, given: Composer has none for a tag checked out in CI and would name it dev-<sha> (#207).
+composer CycloneDX:make-sbom --omit=dev --output-format=JSON --output-file="tmp/${slug}-${version}.composer.cdx.json" \
+	--spec-version=1.6 --mc-version="$version"
 npx --yes "$npm_tool" --omit dev --output-format JSON --output-file "tmp/${slug}-${version}.npm.cdx.json" --spec-version 1.6
 for kind in composer npm; do
 	file="tmp/${slug}-${version}.${kind}.cdx.json"

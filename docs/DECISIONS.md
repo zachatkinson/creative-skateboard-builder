@@ -761,6 +761,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1053 · Every ordered list in the admin kit says where a moved row went, in its own words from the server](#d-1053--every-ordered-list-in-the-admin-kit-says-where-a-moved-row-went-in-its-own-words-from-the-server--2026-12-01)
 - [D-1054 · A never-assembled kit's lines say nothing of assembly, by one rule kept with the order](#d-1054--a-never-assembled-kits-lines-say-nothing-of-assembly-by-one-rule-kept-with-the-order--2026-12-01)
 - [D-1055 · A class the docs name in a selector must be one the plugin prints](#d-1055--a-class-the-docs-name-in-a-selector-must-be-one-the-plugin-prints--2026-12-01)
+- [D-1057 · The Composer SBOM is given the release's version](#d-1057--the-composer-sbom-is-given-the-releases-version--2026-12-01)
 
 ## The decisions
 
@@ -10486,5 +10487,15 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Context.** Cowork's 1.5.0 review, F6 (#205): docs/HOOKS.md told a theme to set `--cbuild-maple` on `.cbuild-builder`. No element has that class (`cbuild-builder` is only the admin's style handle); the builder's root is `.cbuild`, which the same page's "Styling the builder" names, and a rule on `.cbuild-builder` changed nothing. The docs test only held the classes in HOOKS.md's Class tables against the API's list, not the ones prose names in a selector. SETTINGS.md names none.
 
 **Decision.** HOOKS.md names `.cbuild`. `OptionsTest` reads every backticked selector that starts with a dot in HOOKS.md and SETTINGS.md and fails on a `cbuild` class in it that the plugin does not print: one in a `class="…"` in a template or `src/`, a `data-wp-class--` directive, a template's class variable (the root's `$cbuild_class = 'cbuild'`), or `Options::cssClasses()`. It reads files alone, so it runs in the unit suite. A class the builder's script alone adds would need adding to that list; none is named today.
+
+**Status:** Accepted.
+
+### D-1057 · The Composer SBOM is given the release's version · 2026-12-01
+
+**Context.** Cowork's 1.5.0 review (#207, F8): the release's `.composer.cdx.json` named its main component `dev-596605919000cc64abb2753b8fc02214dea9ec99`, the v1.5.0 commit, where the npm SBOM and `info.json` say 1.5.0. `cyclonedx-php-composer` takes the root package's version from Composer, which has none for a tag checked out in CI, so a tool that matches an SBOM to a release by its version saw two products.
+
+**Decision.** `tools/sbom.sh` passes `--mc-version` (checked in `composer help CycloneDX:make-sbom` on the pinned 6.2.0: "Version of the main component. This will override auto-detection") with the version it is given, which `tools/release-dry-run.sh` reads from the zip's name, and `tools/build-zip.sh` from the plugin header after checking it against `CBUILD_VERSION`, `readme.txt` and `package.json`. `tools/sbom-selftest.sh` runs `sbom.sh` with stand-ins for Composer and npx, so `composer gates` needs no network, and the Composer stand-in answers as the plugin does: `--mc-version`'s value, or `dev-<sha>` without it.
+
+**Tests.** Red: `tools/sbom-selftest.sh`, "FAILED: the Composer SBOM names the release 1.5.0, the plugin header's version (got dev-596605919000cc64abb2753b8fc02214dea9ec99)". Deliberate break: the option taken out again, the same line.
 
 **Status:** Accepted.
