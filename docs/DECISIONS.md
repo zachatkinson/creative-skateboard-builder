@@ -711,6 +711,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1024 · Two browser tests that passed only on a lane's old site: the fixture's stray kit block, and Part specs on a kit no test had saved](#d-1024--two-browser-tests-that-passed-only-on-a-lanes-old-site-the-fixtures-stray-kit-block-and-part-specs-on-a-kit-no-test-had-saved--2026-11-30)
 - [D-1025 · The mutation job's limit is 90 minutes](#d-1025--the-mutation-jobs-limit-is-90-minutes--2026-11-30)
 - [D-1026 · The saved view's test waits for core's write and the store's load, and readme.txt's 1.5.0 entry holds no code](#d-1026--the-saved-views-test-waits-for-cores-write-and-the-stores-load-and-readmetxts-150-entry-holds-no-code--2026-11-30)
+- [D-1027 · The saved view's test gives the administrator a kept preferences record first](#d-1027--the-saved-views-test-gives-the-administrator-a-kept-preferences-record-first--2026-12-01)
 
 ## The decisions
 
@@ -9805,5 +9806,15 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Decision.** The test waits for a write to `users/me`, any method but `GET`, since `api-fetch` may send the `PUT` as a `POST` with `X-HTTP-Method-Override`; and after the reload it polls the store for up to 10 s. readme.txt's 1.5.0 entry leaves out the developers' line: the two hooks are in CHANGELOG.md and HOOKS.md.
 
 **Tests.** The test's red is CI's, twice, on Firefox; it passed 3 of 3 on lane 2 before, so the race was not caught locally. A first fix that waited for a `PUT` alone failed on chromium-desktop 3 of 3 with "Test timeout of 60000ms exceeded", which showed the method override. After: 12 of 12 on firefox-desktop, firefox-phone, chromium-desktop and webkit-desktop, three times each. The readme: CI's dry run is the red; `bash tools/release-dry-run.sh` passes after, "Manifest: 1.5.0, 7 changelog line(s), accepted by Updates\Manifest", and `composer api:check` passes.
+
+**Status:** Accepted.
+
+### D-1027 · The saved view's test gives the administrator a kept preferences record first · 2026-12-01
+
+**Context.** #180's run on e335a4b5 failed `admin-kit.spec.ts:271` once more, on firefox-phone: "page.waitForResponse: Test timeout of 60000ms exceeded". Its trace holds one request to `users/me`, a `GET` of `users/me?context=edit`, and no write. WordPress 7.1.5's `wp-includes/script-loader.php:384` preloads the user's `{prefix}persisted_preferences` meta into the persistence layer; CI's fresh site has none for the administrator, so `get_user_meta()` gives `''`, and `wp-includes/js/dist/preferences-persistence.js:99` finds no cache and fetches the record instead. A view set before that `GET` returns is replaced by what it brings, and nothing is written. Lanes pass because their administrator kept a record from earlier runs (D-1024's lesson again: a used site hides it).
+
+**Decision.** The test gives the administrator a kept record, `{"_modified": …}`, when there is none, before it opens the page, as any user who has opened the editor has. The plugin is unchanged: a person changes a table's view long after that `GET` has returned.
+
+**Tests.** Red: with the administrator's meta deleted before each run on lane 1, the committed test failed 1 of 3 on firefox-phone with the same timeout. After: 6 of 6, the meta deleted before each.
 
 **Status:** Accepted.

@@ -1,6 +1,7 @@
 import { test, expect, Page } from './support/test';
 import { axe } from './support/axe';
 import { login } from './support/login';
+import { wp } from './support/cli';
 
 /**
  * The admin kit (M15, docs/ADMIN-KIT.md), on its fixture page (tests/e2e/mu-plugins/cbuild-e2e-admin-kit.php): the
@@ -273,6 +274,16 @@ test.describe( 'The admin kit', () => {
 		javaScriptEnabled,
 	} ) => {
 		test.skip( ! javaScriptEnabled, 'Kept by the script.' );
+		// Core preloads a user's kept preferences with the page; a user who has none (CI's fresh site) has them
+		// fetched instead, and a view set before that GET of users/me returns is never written (D-1027). The
+		// administrator is given a kept record first, as any user who has opened the editor has.
+		try {
+			wp( 'user meta get 1 wp_persisted_preferences --format=json' );
+		} catch {
+			wp(
+				`user meta update 1 wp_persisted_preferences '{"_modified":"2026-12-01T00:00:00.000Z"}' --format=json`
+			);
+		}
 		await login( page );
 		await page.goto( PAGE );
 		const scope = 'creative-skateboard-builder/e2e';
