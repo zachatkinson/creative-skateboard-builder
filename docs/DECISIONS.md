@@ -712,6 +712,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1025 · The mutation job's limit is 90 minutes](#d-1025--the-mutation-jobs-limit-is-90-minutes--2026-11-30)
 - [D-1026 · The saved view's test waits for core's write and the store's load, and readme.txt's 1.5.0 entry holds no code](#d-1026--the-saved-views-test-waits-for-cores-write-and-the-stores-load-and-readmetxts-150-entry-holds-no-code--2026-11-30)
 - [D-1027 · The saved view's test gives the administrator a kept preferences record first](#d-1027--the-saved-views-test-gives-the-administrator-a-kept-preferences-record-first--2026-12-01)
+- [D-1028 · The visual run makes the ready builds' pictures before it takes any](#d-1028--the-visual-run-makes-the-ready-builds-pictures-before-it-takes-any--2026-12-01)
 
 ## The decisions
 
@@ -9816,5 +9817,15 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Decision.** The test gives the administrator a kept record, `{"_modified": …}`, when there is none, before it opens the page, as any user who has opened the editor has. The plugin is unchanged: a person changes a table's view long after that `GET` has returned.
 
 **Tests.** Red: with the administrator's meta deleted before each run on lane 1, the committed test failed 1 of 3 on firefox-phone with the same timeout. After: 6 of 6, the meta deleted before each.
+
+**Status:** Accepted.
+
+### D-1028 · The visual run makes the ready builds' pictures before it takes any · 2026-12-01
+
+**Context.** #180's run on e335a4b5 failed `visual.spec.ts:300`, the deck step with a width picked on Kadence, on desktop and phone (3,566 and 4,316 pixels). The only difference was the "Start from a ready build" tile: the baseline holds Street's composed picture, CI took its deck's layer image. A tile shows its build's composed picture once the `cbuild_compose_picture` job has run, and its first part's picture until then (`src/Front/StateAnswer.php:829`, D-252). The start's pictures mask the tile for this reason (PR #71); the deck step's test, added for F11 later, never did. CI's fresh site took the picture before the job ran.
+
+**Decision.** `tools/visual.sh` makes the pictures before the container starts: it views the builder's page, which asks for them (`ComposedPictures::offered()`), runs the job by its hook, and reads the page until its tiles show a composed picture, for up to a minute, or stops and says why. Every picture is then taken with them, and the baselines stay as they are. A mask was tried first and dropped: the tile runs beneath the sticky bar, and the mask painted over the bar's total too. The job is run by its hook alone: with `--group` WP-CLI refused it ("The group … does not exist") while the queue held an action in that group.
+
+**Tests.** Red: on a fresh lane 1 site, after `tools/e2e-site.sh` and a view of the page, Street's tile was `builder-test-deck-8-0-layer-6-76x300.png`, the picture CI's failures show; after the job, `pictures/45cefeb7….webp`. Once the job was run, `action-scheduler run` reported "0 scheduled tasks completed", so the queue's own runner can take it first, at a time no test controls. After: `bash tools/visual.sh` on a fresh site, 38 of 38 against the old baselines.
 
 **Status:** Accepted.
