@@ -746,6 +746,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1036 · The phones' WordPress address is given for a token, not for loopback](#d-1036--the-phones-wordpress-address-is-given-for-a-token-not-for-loopback--2026-12-01)
 - [D-1037 · The update starts from the published release the tree is on, and keeps each kit's board view as saved](#d-1037--the-update-starts-from-the-published-release-the-tree-is-on-and-keeps-each-kits-board-view-as-saved--2026-12-01)
 - [D-1041 · The pre-commit hook's self-test is skipped where the hook's tools are not installed, as on CI's static job](#d-1041--the-pre-commit-hooks-self-test-is-skipped-where-the-hooks-tools-are-not-installed-as-on-cis-static-job--2026-12-01)
+- [D-1047 · A worktree goes, with its branch and its own wp-env sites, the day its work lands](#d-1047--a-worktree-goes-with-its-branch-and-its-own-wp-env-sites-the-day-its-work-lands--2026-12-01)
 - [D-1048 · The pre-commit hook's readers, and the self-tests that make a repository, run without git's variables for the hook](#d-1048--the-pre-commit-hooks-readers-and-the-self-tests-that-make-a-repository-run-without-gits-variables-for-the-hook--2026-12-01)
 
 ## The decisions
@@ -10296,6 +10297,14 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Context.** M16's first CI run (job 142697038647) failed three of the self-test's cases: CI's static job installs Composer's packages and not npm's, so the hook stopped at "markdownlint-cli2 is missing" before any reader ran. Locally every case held.
 
 **Decision.** `tools/pre-commit-selftest.sh` checks for Prettier, markdownlint-cli2 and PHPUnit first, and where one is missing it says so and exits clean, as `tools/phone-selftest.sh` does without mkcert. A failed case now prints the hook's last lines. The hook is a developer's tool: CI never commits, and `/verify` runs every case locally. Installing npm's packages in the static job only for this would add about a minute to every run.
+
+**Status:** Accepted.
+
+### D-1047 · A worktree goes, with its branch and its own wp-env sites, the day its work lands · 2026-12-01
+
+**Context.** Zach asked on 1 December for a rule that cleans up worktrees once they are done. That day's sweep found five agent worktrees and 79 local branches whose work had all landed, and fourteen wp-env sites of checkouts deleted weeks before, about 9.6 GB in all. One branch, `m15-walkthrough-shots`, held work that never landed (M15's walkthrough screenshots), so a sweep that trusts names or dates would lose work.
+
+**Decision.** `tools/worktree-done.sh` removes one worktree once its work has landed: its wp-env sites (those whose `docker-compose.yml` mounts the worktree's own path, with their containers, volumes and images), the worktree, and its branch. It refuses a folder that is no checkout, the main checkout, a worktree with changes, and one with any commit whose subject is on none of `origin/main` and the `--into` refs, naming each. A commit counts by its subject, since lanes land by cherry-pick and merge. `--dry-run` says what it would remove. CLAUDE.md's milestone steps gain step 5: each landed worktree goes through it the day it lands. `tools/worktree-done-selftest.sh` holds it in a throwaway repository with a stand-in for Docker, and runs in `composer gates`.
 
 **Status:** Accepted.
 
