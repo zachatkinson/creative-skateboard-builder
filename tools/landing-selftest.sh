@@ -5,6 +5,8 @@
 # - two branches that each add translations merge with no conflict, and one entry changed differently on both fails;
 # - the changelog's fragments are checked, and assembled into [Unreleased] or a release with its compare link.
 set -euo pipefail
+# A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 cd "$(dirname "$0")/.."
 root="$PWD"
 work="$(mktemp -d)"

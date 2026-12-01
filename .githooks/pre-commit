@@ -226,7 +226,9 @@ if [ ${#docs[@]} -gt 0 ]; then
 			local label="$1"
 			shift
 			echo "pre-commit: ${label}" >&2
-			if ! CBUILD_PRE_COMMIT_READERS=1 "$@" > "$scratch/readers.txt" 2>&1; then
+			# Without git's variables for the hook: a reader that makes its own repository would work on this one (D-1048).
+			if ! env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY \
+				-u GIT_ALTERNATE_OBJECT_DIRECTORIES CBUILD_PRE_COMMIT_READERS=1 "$@" > "$scratch/readers.txt" 2>&1; then
 				tail -n 30 "$scratch/readers.txt" >&2
 				echo "pre-commit: ${label} failed on the staged docs (D-921)." >&2
 				failed=1

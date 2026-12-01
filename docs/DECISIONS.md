@@ -746,6 +746,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1036 · The phones' WordPress address is given for a token, not for loopback](#d-1036--the-phones-wordpress-address-is-given-for-a-token-not-for-loopback--2026-12-01)
 - [D-1037 · The update starts from the published release the tree is on, and keeps each kit's board view as saved](#d-1037--the-update-starts-from-the-published-release-the-tree-is-on-and-keeps-each-kits-board-view-as-saved--2026-12-01)
 - [D-1041 · The pre-commit hook's self-test is skipped where the hook's tools are not installed, as on CI's static job](#d-1041--the-pre-commit-hooks-self-test-is-skipped-where-the-hooks-tools-are-not-installed-as-on-cis-static-job--2026-12-01)
+- [D-1048 · The pre-commit hook's readers, and the self-tests that make a repository, run without git's variables for the hook](#d-1048--the-pre-commit-hooks-readers-and-the-self-tests-that-make-a-repository-run-without-gits-variables-for-the-hook--2026-12-01)
 
 ## The decisions
 
@@ -10295,5 +10296,13 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Context.** M16's first CI run (job 142697038647) failed three of the self-test's cases: CI's static job installs Composer's packages and not npm's, so the hook stopped at "markdownlint-cli2 is missing" before any reader ran. Locally every case held.
 
 **Decision.** `tools/pre-commit-selftest.sh` checks for Prettier, markdownlint-cli2 and PHPUnit first, and where one is missing it says so and exits clean, as `tools/phone-selftest.sh` does without mkcert. A failed case now prints the hook's last lines. The hook is a developer's tool: CI never commits, and `/verify` runs every case locally. Installing npm's packages in the static job only for this would add about a minute to every run.
+
+**Status:** Accepted.
+
+### D-1048 · The pre-commit hook's readers, and the self-tests that make a repository, run without git's variables for the hook · 2026-12-01
+
+**Context.** On 1 December a commit in csb-g ran the pre-commit hook, which ran `tools/landing-selftest.sh` because a doc it reads was staged (D-921). Git gives a hook `GIT_DIR` and `GIT_INDEX_FILE`; the self-test inherited them, so its `git init`, commits, branches and `git config` worked on the real repository, not its throwaway one. It moved `m16-export` and `m16-cowork-d` to a commit named "base", made branches `one` and `two`, wrote `user.name=selftest`, `user.email=selftest@example.com` and `commit.gpgsign=false` into the shared config, set `core.bare=true`, and pointed the merge drivers at one worktree's path. The working files were never touched. Each was put back by hand: the branches to c1ad1479, the stray branches deleted, the config restored to `composer hooks`' values and the global identity. `main` never moved.
+
+**Decision.** The hook's `readers_run` runs each reader under `env -u` for `GIT_DIR`, `GIT_INDEX_FILE`, `GIT_WORK_TREE`, `GIT_PREFIX`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY` and `GIT_ALTERNATE_OBJECT_DIRECTORIES`. Each self-test that makes a repository (`ci-code-hash`, `focused`, `landing`, `worktree-done`) also unsets them first, so it is safe however it is run. `tools/hook-env-selftest.sh` runs each such self-test with `GIT_DIR` and `GIT_INDEX_FILE` aimed at a sacrificial repository, whose refs, HEAD and config must not move, and checks the hook clears the variables; it finds new repository-making self-tests by their `git init`, and runs in `composer gates`.
 
 **Status:** Accepted.

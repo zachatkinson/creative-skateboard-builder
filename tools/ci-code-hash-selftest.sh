@@ -3,6 +3,8 @@
 # the hash, and any other change moves it. A hash that missed a change to the code would let CI skip a run it owes.
 # Part of composer gates.
 set -euo pipefail
+# A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

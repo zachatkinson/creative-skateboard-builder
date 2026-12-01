@@ -3,6 +3,8 @@
 # the dry run must print, and the ones it must not. A map that missed a test would let an early failure wait for the
 # full /verify; one that chose everything would make the focused run pointless. Part of composer gates.
 set -euo pipefail
+# A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
