@@ -2088,7 +2088,7 @@ final class BuilderView {
 	 *
 	 * @param State              $state   The build's state.
 	 * @param array<string, int> $counted The parts the total counts, by slot.
-	 * @return array{shown: bool, first: bool, tricks: bool, ar: bool, canvas: string, opens: string}
+	 * @return array{shown: bool, first: bool, tricks: bool, ar: bool, canvas: string, opens: string, veiled: bool}
 	 */
 	private static function three( State $state, array $counted ): array {
 		$settings = $state->kit->settings;
@@ -2109,6 +2109,27 @@ final class BuilderView {
 			'ar'     => $settings->view3d && $settings->ar,
 			'canvas' => self::joined( array( Options::CLASS_THREE_CANVAS ), $added ),
 			'opens'  => 'build' === $settings->view3dOpens ? 'reset' : $settings->view3dOpens,
+			// A canvas a plugin veils with its classes would be shown sharp at real size, so See it at real size hides
+			// while it is (the options audit's N2, D-1045).
+			'veiled' => array() !== $added,
+		);
+	}
+
+	/**
+	 * Quick Look's banner (1.6.0, D-1039, D-1044): the add's words, the kit's name and the build's total, each as plain
+	 * text, since they go in the model's address as Apple's fragment, not on the page.
+	 *
+	 * @param string $add   The add's words.
+	 * @param int    $kit   The kit product's ID.
+	 * @param string $total The build's total, as the shop writes money.
+	 * @return array{action: string, title: string, price: string}
+	 */
+	private static function banner( string $add, int $kit, string $total ): array {
+		$plain = static fn( string $text ): string => html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return array(
+			'action' => $plain( $add ),
+			'title'  => $plain( get_the_title( $kit ) ),
+			'price'  => $plain( $total ),
 		);
 	}
 
@@ -2697,6 +2718,7 @@ final class BuilderView {
 			'value' => (string) $state->id,
 		);
 		$replacing = '' !== $link->replace;
+		$add       = $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id );
 		if ( $replacing ) {
 			// From Edit build: the add takes the place of the build in the cart it came from (D-157).
 			$fields[] = array(
@@ -2732,8 +2754,11 @@ final class BuilderView {
 			// cart, "Saving there replaces the build"; Cowork's review, should-fix 7).
 			// From 1.5.0 a plugin words Add to cart through `cbuild_kit_text`'s `add_to_cart`; Save changes keeps its words,
 			// which say the cart's build is replaced (options audit C2, D-599).
-			'add'         => $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id ),
+			'add'         => $add,
 			'replacing'   => $replacing,
+			// From 1.6.0 Quick Look's Add to cart banner, where the kit offers See it at real size and the build can go to
+			// the cart (D-1039, D-1044): its tap submits this form, as Add to cart does.
+			'banner'      => $state->kit->settings->view3d && $state->kit->settings->ar && Cast::bool( $answer['ready'] ?? null ) ? self::banner( $add, $state->id, Cast::str( $summary['total'] ?? null ) ) : null,
 			'replaces'    => __( 'Saving replaces the build in your cart.', 'creative-skateboard-builder' ),
 			// Said, and focused, once an add without a page load is done (D-155).
 			'added'       => $replacing ? __( 'Your cart has the changed build.', 'creative-skateboard-builder' ) : __( 'The build is in your cart.', 'creative-skateboard-builder' ),

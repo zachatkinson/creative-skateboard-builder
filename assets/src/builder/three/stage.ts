@@ -78,6 +78,8 @@ export interface Needs {
 	) => { texture: Texture; dispose: () => void } | null;
 	/** How much memory the device says it has, in GB, where it says. */
 	memory?: number | undefined;
+	/** Told when the board changes, a part's group swapped or a texture arrived, for AR's export (M16, D-1038). */
+	changed?: ( () => void ) | undefined;
 }
 
 /** How long a camera move takes where motion is allowed, in milliseconds. */
@@ -221,6 +223,13 @@ export function stage( needs: Needs ): Renderer & {
 	};
 	/** For a test's picture: the board held at a moment of a trick, or at rest. */
 	hold: ( trick: Trick | null, progress: number ) => void;
+	/** The board's group, which AR's export copies at rest (M16, D-904). */
+	board: () => Group;
+	/**
+	 * Lend the renderer to AR's WebXR session, which draws its own frames (D-906): the stage draws nothing until the
+	 * function it gives back is called, once, and then sizes the canvas again, as the session sized it for its layer.
+	 */
+	lend: () => () => void;
 } {
 	const { renderer, reduced } = needs;
 	const canvas = renderer.domElement;
@@ -263,6 +272,7 @@ export function stage( needs: Needs ): Renderer & {
 					}
 					use( texture );
 					invalidate();
+					needs.changed?.();
 				},
 				under
 			);
@@ -274,6 +284,8 @@ export function stage( needs: Needs ): Renderer & {
 	let top = false;
 	let shown = false;
 	let closed = false;
+	// While AR's session has the renderer (D-906).
+	let lent = false;
 	let frame = 0;
 	let visible = true;
 	let waiting = false;
@@ -326,8 +338,8 @@ export function stage( needs: Needs ): Renderer & {
 	 * Ask for a frame: drawn on the next one, unless the canvas is out of sight, where it waits.
 	 */
 	const invalidate = (): void => {
-		// Nothing is drawn before the first scene, nor once closed.
-		if ( closed || ! shown ) {
+		// Nothing is drawn before the first scene, nor once closed, nor while AR's session has the renderer.
+		if ( closed || ! shown || lent ) {
 			return;
 		}
 		if ( ! visible || view.document.hidden ) {
@@ -525,14 +537,17 @@ export function stage( needs: Needs ): Renderer & {
 	/**
 	 * The canvas's size: the drawing's, at the capped pixel ratio, and the camera's aspect. Where the shopper has not
 	 * moved the camera since it was last sent somewhere, it goes there again, fitted to the new shape.
+	 *
+	 * @param again Whether to size it even where its size has not changed: AR gives the renderer back sized for the
+	 *              session's layer, and three's sizes, not the canvas's, are what changed (D-906).
 	 */
-	const size = (): void => {
+	const size = ( again = false ): void => {
 		const width = Math.max( 1, canvas.clientWidth );
 		const height = Math.max( 1, canvas.clientHeight );
 		const pixels = ratio( view.devicePixelRatio, needs.memory );
 		// The same size again draws nothing: a resize observer may report one that has not changed.
 		const now = `${ width } ${ height } ${ pixels }`;
-		if ( now === measured ) {
+		if ( ! again && now === measured ) {
 			return;
 		}
 		measured = now;
@@ -749,6 +764,19 @@ export function stage( needs: Needs ): Renderer & {
 	};
 
 	return {
+		board: () => board,
+		lend() {
+			lent = true;
+			view.cancelAnimationFrame( frame );
+			frame = 0;
+			return () => {
+				if ( ! lent || closed ) {
+					return;
+				}
+				lent = false;
+				size( true );
+			};
+		},
 		show( scene, onTop ) {
 			if ( closed || ! scene ) {
 				return;
@@ -792,6 +820,9 @@ export function stage( needs: Needs ): Renderer & {
 					go( first ? ( needs.opens ?? 'reset' ) : 'reset', first );
 				} else if ( changed ) {
 					invalidate();
+				}
+				if ( changed ) {
+					needs.changed?.();
 				}
 			} catch ( error ) {
 				fail( error );

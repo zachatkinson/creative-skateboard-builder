@@ -1,0 +1,24 @@
+/**
+ * The build's link as a QR code (M16, D-1046): an SVG image's address, black on white, with its quiet zone.
+ */
+import { describe, expect, it } from 'vitest';
+import { correction, generate } from 'lean-qr';
+import { qr } from '../../assets/src/builder/qr';
+
+describe( 'qr', () => {
+	it( 'draws the link as an SVG image, black on white, four modules of quiet zone, at level M or above', () => {
+		const link = 'https://shop.test/build/?cbuild%5Bdeck%5D=7';
+		const made = qr( link );
+		expect( made ).toMatch( /^data:image\/svg\+xml;base64,/ );
+		const svg = atob( made.split( ',' )[ 1 ]! );
+		const code = generate( link, { minCorrectionLevel: correction.M } );
+		// The quiet zone: four modules a side.
+		expect( svg ).toContain(
+			`viewBox="-4 -4 ${ code.size + 8 } ${ code.size + 8 }"`
+		);
+		expect( svg ).toContain( 'black' );
+		expect( svg ).toContain( 'white' );
+		// Level L makes a smaller code for this link than M asks.
+		expect( generate( link ).size ).toBeLessThanOrEqual( code.size );
+	} );
+} );

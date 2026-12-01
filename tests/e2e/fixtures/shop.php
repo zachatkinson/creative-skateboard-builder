@@ -694,6 +694,8 @@ $cbuild_quiet_kit->setDocument(
 		'view_3d'        => true,
 		'tricks'         => false,
 		'view_3d_opens'  => 'top',
+		// See it at real size off (1.6.0, M16): the AR spec's kit without the button.
+		'ar'             => false,
 	)
 );
 $cbuild_quiet_kit->save();

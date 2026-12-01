@@ -70,6 +70,7 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 			<button class="cbuild-button" type="button" value="in" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Zoom in', 'creative-skateboard-builder' ); ?></button>
 			<button class="cbuild-button" type="button" value="out" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Zoom out', 'creative-skateboard-builder' ); ?></button>
 		</div>
+		<?php require __DIR__ . '/three-ar.php'; ?>
 	</div>
 	<p class="cbuild-3d__failed" data-wp-bind--hidden="!state.three.failed"><?php esc_html_e( 'The 3D view can’t be shown here, so the board is drawn flat.', 'creative-skateboard-builder' ); ?></p>
 </div>

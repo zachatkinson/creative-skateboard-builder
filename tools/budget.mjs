@@ -8,6 +8,9 @@
  * in 3D, has a line of its own (#139): 200 kB, compressed with gzip at level 9, as three.js's own size is measured
  * and as Zach approved it. Its Brotli size is printed beside it. Every other budget is as it was.
  *
+ * From 1.6.0 AR's chunk, build/builder/ar.js, which the 3D chunk loads only where the device can show the board in the
+ * room, is held with the 3D chunk to that line, the two together (D-908).
+ *
  * From 1.5.0 M15's admin screens, each its own entry, have a line of their own (Zach approved it on 26 November,
  * D-553): 170 kB with Brotli at quality 11. A screen holds the admin kit with DataForm, about 104 kB, and DataViews'
  * table where it lists rows, 161.7 kB in the spike, rounded up. They load on the plugin's own admin screens only, never
@@ -55,7 +58,11 @@ const SCREENS = Object.fromEntries(
 );
 
 /** The chunks with a gzip budget of their own, by path. */
-const CHUNKS = { [ join( 'build', 'builder', 'three.js' ) ]: 200 * 1024 };
+const THREE = join( 'build', 'builder', 'three.js' );
+const CHUNKS = { [ THREE ]: 200 * 1024 };
+
+/** AR's chunk, measured with the 3D chunk rather than alone (D-908). */
+const AR = join( 'build', 'builder', 'ar.js' );
 
 function walk( dir, out = [] ) {
 	let entries = [];
@@ -92,6 +99,9 @@ for ( const file of files ) {
 		params: { [ constants.BROTLI_PARAM_QUALITY ]: 11 },
 	} ).length;
 	sizes[ file ] = brotli;
+	if ( AR === file ) {
+		continue;
+	}
 	if ( undefined !== CHUNKS[ file ] ) {
 		const gzip = gzipSync( readFileSync( file ), { level: 9 } ).length;
 		const chunk = CHUNKS[ file ];
@@ -108,6 +118,19 @@ for ( const file of files ) {
 	failed ||= ! ok;
 	console.log(
 		`${ ok ? 'ok  ' : 'OVER' } ${ file }: ${ size } B compressed (budget ${ budget } B)`
+	);
+}
+// AR's chunk with the 3D chunk it loads from, to the 3D line (D-908).
+if ( files.includes( AR ) && files.includes( THREE ) ) {
+	const together = [ THREE, AR ].reduce(
+		( sum, file ) =>
+			sum + gzipSync( readFileSync( file ), { level: 9 } ).length,
+		0
+	);
+	const fits = together <= CHUNKS[ THREE ];
+	failed ||= ! fits;
+	console.log(
+		`${ fits ? 'ok  ' : 'OVER' } ${ THREE } with ${ AR }: ${ together } B gzipped (budget ${ CHUNKS[ THREE ] } B)`
 	);
 }
 // Each screen's page as it loads: the script the screens share and its own (D-681).

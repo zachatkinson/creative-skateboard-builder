@@ -282,6 +282,40 @@ describe( "AR's export root", () => {
 		expect( materials( board ) ).not.toContain( plies[ 0 ] );
 	} );
 
+	it( 'gives back its own copies and the plies’ canvas, once, and none of the 3D view’s materials or textures', () => {
+		const { board } = stageBoard();
+		const live = materials( board );
+		const liveMaps = live.flatMap( ( one ) =>
+			one.map ? [ one.map ] : []
+		);
+		const kept = [ ...live, ...liveMaps ].map( ( one ) =>
+			vi.spyOn( one, 'dispose' )
+		);
+		const made = exportRoot( board );
+		const out = materials( made.root );
+		const plies = out.flatMap( ( one ) =>
+			one.map instanceof CanvasTexture ? [ one.map ] : []
+		);
+		expect( plies ).toHaveLength( 1 );
+		const given = [ ...out, ...plies ].map( ( one ) =>
+			vi.spyOn( one, 'dispose' )
+		);
+		made.dispose();
+		made.dispose();
+		for ( const one of given ) {
+			expect( one ).toHaveBeenCalledTimes( 1 );
+		}
+		for ( const one of kept ) {
+			expect( one ).not.toHaveBeenCalled();
+		}
+	} );
+
+	it( 'gives back what it made where the browser has no OffscreenCanvas, with no canvas among it', () => {
+		vi.stubGlobal( 'OffscreenCanvas', undefined );
+		const made = exportRoot( stageBoard().board );
+		expect( () => made.dispose() ).not.toThrow();
+	} );
+
 	it( 'leaves the edge in its maple where the browser has no OffscreenCanvas, and does not throw', async () => {
 		vi.stubGlobal( 'OffscreenCanvas', undefined );
 		const { root } = exportRoot( stageBoard().board );

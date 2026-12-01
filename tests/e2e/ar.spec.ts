@@ -1,0 +1,416 @@
+/**
+ * See it at real size (milestone 16): the button in the open 3D view, on a device whose own test says it can.
+ *
+ * Playwright's engines have no Quick Look and no AR session, so a test that needs the button tells the page its
+ * hidden anchor supports `rel="ar"`, as Safari on an iPhone says, before the page's scripts run. The model is then
+ * made from the view's board for real; the anchor's own click, which would hand it to Quick Look, is stopped in the
+ * test alone (D-1040). WebXR is driven by a hand-written `navigator.xr` (D-914). The device pass on an iPhone and an
+ * Android phone covers what no engine here can (D-1031).
+ */
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { axe } from './support/axe';
+import { expect, test, Page, SITE } from './support/test';
+import { immersive, recorded, session } from './support/xr';
+
+interface Fixture {
+	parts: Record< string, number >;
+	three: { kit: number; page: string; quiet: string };
+}
+
+const fixture = (): Fixture =>
+	JSON.parse(
+		readFileSync(
+			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
+			'utf8'
+		)
+	);
+
+/**
+ * A 3D kit's page with a deck, trucks and wheels picked, on the wheels' step.
+ *
+ * @param page The kit's page.
+ */
+const build = ( page: string ): string => {
+	const url = new URL( page );
+	const { parts } = fixture();
+	for ( const [ slot, sku ] of [
+		[ 'deck', 'builder-test-deck-8-0' ],
+		[ 'trucks', 'builder-test-trucks-139' ],
+		[ 'wheels', 'builder-test-wheels-52' ],
+	] as const ) {
+		url.searchParams.set( `cbuild[${ slot }]`, String( parts[ sku ] ) );
+	}
+	url.searchParams.set( 'cbuild[step]', 'wheels' );
+	return url.toString();
+};
+
+/**
+ * Tell the page its anchors support `rel="ar"`, as Safari on an iPhone does, and count the models made and the
+ * anchor's clicks, each stopped before it leaves the page.
+ *
+ * @param page The page.
+ */
+async function quickLooks( page: Page ) {
+	await page.addInitScript( () => {
+		const supports = DOMTokenList.prototype.supports;
+		DOMTokenList.prototype.supports = function ( token: string ) {
+			return 'ar' === token || supports.call( this, token );
+		};
+		const seen = { made: 0, clicked: 0, href: '' };
+		( window as Window & { cbuildAr?: typeof seen } ).cbuildAr = seen;
+		const make = URL.createObjectURL;
+		URL.createObjectURL = ( blob: Blob | MediaSource ) => {
+			if ( blob instanceof Blob && blob.type === 'model/vnd.usdz+zip' ) {
+				seen.made++;
+			}
+			return make( blob );
+		};
+		document.addEventListener(
+			'click',
+			( event ) => {
+				const anchor = ( event.target as Element | null )?.closest(
+					'a[rel~="ar"]'
+				);
+				if ( anchor ) {
+					seen.clicked++;
+					seen.href = anchor.getAttribute( 'href' ) ?? '';
+					event.preventDefault();
+				}
+			},
+			true
+		);
+	} );
+}
+
+const seen = ( page: Page ) =>
+	page.evaluate(
+		() =>
+			(
+				window as Window & {
+					cbuildAr?: { made: number; clicked: number; href: string };
+				}
+			 ).cbuildAr ?? { made: -1, clicked: -1, href: '' }
+	);
+
+/**
+ * Open the 3D view on a kit's page, skipping where the engine draws no WebGL 2.
+ *
+ * @param page The page.
+ * @param at   The kit's page.
+ */
+async function open( page: Page, at: string ) {
+	await page.goto( build( at ) );
+	test.skip(
+		null ===
+			( await page.evaluate( () =>
+				document.createElement( 'canvas' ).getContext( 'webgl2' )
+					? 1
+					: null
+			) ),
+		'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
+	);
+	await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+	await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+}
+
+const button = ( page: Page ) =>
+	page.getByRole( 'button', { name: 'See it at real size' } );
+
+test.describe( 'See it at real size (milestone 16)', () => {
+	// Without a script the 3D view never opens, and the button is the open view's: 3d.spec covers the page without one.
+	test.skip(
+		( { javaScriptEnabled } ) => false === javaScriptEnabled,
+		'See it at real size is the script’s.'
+	);
+	test( 'shows once the device says yes and the model is made, and a press opens it at once', async ( {
+		page,
+	} ) => {
+		await quickLooks( page );
+		await open( page, fixture().three.page );
+		await expect( button( page ) ).toBeVisible();
+		// As shown: the desktop's line is there too, unseen, holding the same place.
+		await expect( page.locator( '.cbuild-3d__ar-note' ) ).toContainText(
+			'Nothing leaves your device.',
+			{ useInnerText: true }
+		);
+		await expect( page.locator( '.cbuild-3d__ar-note' ) ).not.toContainText(
+			'Shows a code',
+			{ useInnerText: true }
+		);
+		const before = await seen( page );
+		expect( before.made ).toBe( 1 );
+		await button( page ).click();
+		const after = await seen( page );
+		// The press makes nothing: the model was ready before the button showed (D-1038).
+		expect( after.made ).toBe( 1 );
+		expect( after.clicked ).toBe( 1 );
+		expect( after.href ).toMatch(
+			/^blob:.+#allowsContentScaling=0&canonicalWebPageURL=/
+		);
+		await axe( page, 'See it at real size', '.cbuild-3d__ar' );
+	} );
+
+	// Where the device says no: a phone keeps the button's place unseen; a desktop, where a mouse points, offers the
+	// build's link as a QR code (D-1046). Neither loads AR's code.
+	test( 'loads no AR code where the device says no, and on a desktop offers the link as a QR code', async ( {
+		page,
+	} ) => {
+		const asked: string[] = [];
+		page.on( 'request', ( request ) => {
+			if ( /build\/builder\/ar\.js/.test( request.url() ) ) {
+				asked.push( request.url() );
+			}
+		} );
+		await open( page, fixture().three.page );
+		await expect( page.locator( '.cbuild-3d__ar' ) ).toHaveCount( 1 );
+		const fine = await page.evaluate(
+			() => window.matchMedia( '(pointer: fine)' ).matches
+		);
+		if ( ! fine ) {
+			await page.waitForTimeout( 1000 );
+			await expect( button( page ) ).toBeHidden();
+			expect( asked ).toEqual( [] );
+			return;
+		}
+		await expect( button( page ) ).toBeVisible();
+		await expect( page.locator( '.cbuild-3d__ar-note' ) ).toContainText(
+			'Shows a code to open this build on your phone.',
+			{ useInnerText: true }
+		);
+		await expect( page.locator( '.cbuild-3d__ar-note' ) ).not.toContainText(
+			'Opens your camera',
+			{ useInnerText: true }
+		);
+		await button( page ).click();
+		const dialog = page.getByRole( 'dialog', {
+			name: 'See it at real size on your phone',
+		} );
+		await expect( dialog ).toBeVisible();
+		await expect(
+			dialog.getByRole( 'img', {
+				name: 'A QR code for this build’s link',
+			} )
+		).toHaveAttribute( 'src', /^data:image\/svg\+xml;base64,/ );
+		await expect(
+			dialog.getByRole( 'textbox', { name: 'Link to this build' } )
+		).toHaveValue( /cbuild/ );
+		await axe( page, 'The QR dialog', '.cbuild-3d__qr' );
+		await dialog.getByRole( 'button', { name: 'Close' } ).click();
+		await expect( dialog ).toBeHidden();
+		await expect( button( page ) ).toBeFocused();
+		expect( asked ).toEqual( [] );
+	} );
+
+	test( 'is not on the page where the kit turns it off', async ( {
+		page,
+	} ) => {
+		await quickLooks( page );
+		await open( page, fixture().three.quiet );
+		await expect( page.locator( '.cbuild-3d__ar' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'says so, and shows no button, where its code does not load', async ( {
+		page,
+	} ) => {
+		await quickLooks( page );
+		await page.route( '**/build/builder/ar.js*', ( route ) =>
+			route.abort()
+		);
+		await open( page, fixture().three.page );
+		await expect( page.locator( '.cbuild-3d__ar-failed' ) ).toHaveText(
+			'The board can’t be shown at real size on this device.'
+		);
+		await expect( button( page ) ).toBeHidden();
+	} );
+
+	// The options audit's N2 (D-1045): a canvas a plugin veils would be handed to Quick Look sharp.
+	test( 'stays unseen while a plugin veils the canvas', async ( {
+		page,
+		context,
+	} ) => {
+		await context.addCookies( [
+			{
+				name: 'cbuild_e2e_veil',
+				value: String( fixture().parts[ 'builder-test-deck-8-0' ] ),
+				url: SITE,
+			},
+		] );
+		await quickLooks( page );
+		await open( page, fixture().three.page );
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toHaveClass(
+			/is-flagged/
+		);
+		await expect.poll( async () => ( await seen( page ) ).made ).toBe( 1 );
+		await expect( button( page ) ).toBeHidden();
+	} );
+
+	test( 'hides with the view when it closes', async ( { page } ) => {
+		await quickLooks( page );
+		await open( page, fixture().three.page );
+		await expect( button( page ) ).toBeVisible();
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await expect( button( page ) ).toBeHidden();
+	} );
+
+	test.describe( 'with WebXR', () => {
+		// Only Chromium offers an immersive AR session, and only it keeps the page's :xr-overlay rules.
+		test.skip(
+			( { browserName } ) => 'chromium' !== browserName,
+			'WebXR’s immersive AR is Chromium’s alone.'
+		);
+		/**
+		 * Hear `cbuild:ar` on the document, as a shop's analytics would.
+		 *
+		 * @param page The page.
+		 */
+		const hear = ( page: Page ) =>
+			page.addInitScript( () => {
+				const heard: unknown[] = [];
+				( window as Window & { cbuildHeard?: unknown[] } ).cbuildHeard =
+					heard;
+				document.addEventListener( 'cbuild:ar', ( event ) =>
+					heard.push( ( event as CustomEvent ).detail )
+				);
+			} );
+		const heard = ( page: Page ) =>
+			page.evaluate(
+				() =>
+					( window as Window & { cbuildHeard?: unknown[] } )
+						.cbuildHeard
+			);
+		const overlay = ( page: Page ) => page.locator( '.cbuild-3d__xr' );
+
+		test( 'asks for the session inside the press with the overlay, places the board on a tap, turns it, and gives the focus back on Exit (D-906, D-907)', async ( {
+			page,
+		} ) => {
+			await immersive( page );
+			await hear( page );
+			await open( page, fixture().three.page );
+			await expect( button( page ) ).toBeVisible();
+			await expect( overlay( page ) ).toBeHidden();
+			await button( page ).click();
+			await expect( overlay( page ) ).toBeVisible();
+			const { asked } = await recorded( page );
+			expect( asked ).toHaveLength( 1 );
+			expect( asked[ 0 ] ).toMatchObject( {
+				mode: 'immersive-ar',
+				active: true,
+				root: 'cbuild-3d__xr',
+			} );
+			expect( JSON.parse( asked[ 0 ]!.init ) ).toEqual( {
+				requiredFeatures: [ 'hit-test', 'dom-overlay' ],
+				optionalFeatures: [ 'anchors' ],
+			} );
+			const status = overlay( page ).getByRole( 'status' );
+			// The live region's words as shown: the other line is hidden.
+			await expect( status ).toHaveText(
+				'Point your phone at the floor.',
+				{
+					useInnerText: true,
+				}
+			);
+			await expect
+				.poll( async () => ( await recorded( page ) ).frames )
+				.toBeGreaterThan( 2 );
+			await session( page, 'select' );
+			// The live region's words as shown: the other line is hidden.
+			await expect( status ).toHaveText(
+				'The board is placed at real size.',
+				{
+					useInnerText: true,
+				}
+			);
+			await axe( page, 'WebXR’s overlay', '.cbuild-3d__xr' );
+			await overlay( page )
+				.getByRole( 'button', { name: 'Turn left' } )
+				.click();
+			await overlay( page )
+				.getByRole( 'button', { name: 'Turn right' } )
+				.click();
+			await overlay( page )
+				.getByRole( 'button', { name: 'Exit' } )
+				.click();
+			await expect( overlay( page ) ).toBeHidden();
+			await expect( button( page ) ).toBeFocused();
+			const after = await recorded( page );
+			expect( after.ended ).toBe( 1 );
+			expect( after.cancelled ).toBe( 1 );
+			expect( await heard( page ) ).toEqual( [
+				{
+					kit: fixture().three.kit,
+					mode: 'webxr',
+					outcome: 'opened',
+				},
+			] );
+			// The 3D view has its renderer back: it turns, and the next press asks again.
+			await page
+				.locator( '.cbuild-3d' )
+				.getByRole( 'button', { name: 'Turn left' } )
+				.first()
+				.click();
+			await expect( page.locator( '.cbuild-3d__failed' ) ).toBeHidden();
+			await button( page ).click();
+			await expect( overlay( page ) ).toBeVisible();
+			expect( ( await recorded( page ) ).asked ).toHaveLength( 2 );
+		} );
+
+		test( 'gives the focus back when the system ends the session', async ( {
+			page,
+		} ) => {
+			await immersive( page );
+			await open( page, fixture().three.page );
+			await button( page ).click();
+			await expect( overlay( page ) ).toBeVisible();
+			await session( page, 'show', 'hidden' );
+			await session( page, 'end' );
+			await expect( overlay( page ) ).toBeHidden();
+			await expect( button( page ) ).toBeFocused();
+		} );
+
+		for ( const refused of [ 'refuse', 'no-overlay' ] as const ) {
+			test( `says so, hides the button and tells the page where the session is ${
+				'refuse' === refused ? 'refused' : 'granted without its overlay'
+			}`, async ( { page } ) => {
+				await immersive( page, {
+					supported: 'yes',
+					session: refused,
+				} );
+				await hear( page );
+				await open( page, fixture().three.page );
+				await button( page ).click();
+				await expect(
+					page.locator( '.cbuild-3d__ar-failed' )
+				).toHaveText(
+					'The board can’t be shown at real size on this device.'
+				);
+				await expect( button( page ) ).toBeHidden();
+				expect( await heard( page ) ).toEqual( [
+					{
+						kit: fixture().three.kit,
+						mode: 'webxr',
+						outcome: 'failed',
+					},
+				] );
+			} );
+		}
+
+		test( 'reads a rejected answer as no', async ( { page } ) => {
+			await immersive( page, { supported: 'reject', session: 'grant' } );
+			await open( page, fixture().three.page );
+			await page.waitForTimeout( 1000 );
+			const fine = await page.evaluate(
+				() => window.matchMedia( '(pointer: fine)' ).matches
+			);
+			// A desktop then offers the QR code, and a phone nothing (D-1046).
+			if ( fine ) {
+				await expect(
+					page.locator( '.cbuild-3d__ar-note' )
+				).toContainText( 'Shows a code', { useInnerText: true } );
+			} else {
+				await expect( button( page ) ).toBeHidden();
+			}
+			expect( ( await recorded( page ) ).asked ).toHaveLength( 0 );
+		} );
+	} );
+} );

@@ -93,6 +93,13 @@ if ( ! function_exists( 'wc_get_price_decimal_separator' ) ) {
 	}
 }
 
+// A post's title as WordPress gives it, with its entities and any markup: a test sets it by ID.
+if ( ! function_exists( 'get_the_title' ) ) {
+	function get_the_title( int $post = 0 ): string {
+		return $GLOBALS['cbuild_test_titles'][ $post ] ?? '';
+	}
+}
+
 // What the builder's answer reaches for: a text with its markup taken out. A list is joined by Words::joined() in the
 // plugin's own words, so no wp_sprintf() here (D-460).
 if ( ! function_exists( 'wp_strip_all_tags' ) ) {

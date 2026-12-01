@@ -796,11 +796,27 @@
 				},
 				"review": {
 					"type": "object",
-					"required": ["link", "copied", "added"],
+					"required": ["link", "copied", "added", "banner"],
 					"properties": {
 						"link": { "description": "The build's shared link.", "type": "string" },
+						"shares": { "description": "Whether the kit offers the build's link (1.5.0). Without it, AR's Share sends the builder page's address (1.6.0, D-902).", "type": "boolean" },
 						"copied": { "description": "What the status says once the link is copied.", "type": "string" },
-						"added": { "description": "What the builder says once the build is in the cart.", "type": "string" }
+						"added": { "description": "What the builder says once the build is in the cart.", "type": "string" },
+						"banner": {
+							"description": "From 1.6.0, Quick Look's Add to cart banner, each part plain text: the add's words, the kit's name and the build's total. Only where the kit offers See it at real size and the build can go to the cart; null otherwise (D-1039, D-1044).",
+							"oneOf": [
+								{ "type": "null" },
+								{
+									"type": "object",
+									"required": ["action", "title", "price"],
+									"properties": {
+										"action": { "type": "string" },
+										"title": { "type": "string" },
+										"price": { "type": "string" }
+									}
+								}
+							]
+						}
 					},
 					"additionalProperties": true
 				},
@@ -1017,13 +1033,14 @@
 				"three": {
 					"description": "From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own; from 1.5.0 the place it opens on (`view_3d_opens`, D-660) and whether the board opens in 3D (`board_view`, #156, D-690).",
 					"type": "object",
-					"required": ["shown", "first", "tricks", "ar", "canvas", "opens"],
+					"required": ["shown", "first", "tricks", "ar", "canvas", "opens", "veiled"],
 					"properties": {
 						"shown": { "description": "Whether the kit offers the 3D view: its Board view is the 3D view or both.", "type": "boolean" },
 						"first": { "description": "From 1.5.0 (D-690): whether the board opens in 3D, the kit's Board view the 3D view. The store opens it in the 2D picture's place once the page is idle, and offers no View in 3D; where it can't be shown the 2D picture stays. False for both, where View in 3D opens it, and wherever the view is not shown.", "type": "boolean" },
 						"tricks": { "description": "Whether the 3D view offers its trick buttons: only with the view.", "type": "boolean" },
 						"ar": { "description": "From 1.6.0 (D-910): whether the kit offers See it at real size, the board in the room: its `ar` on and its Board view the 3D view or both. It says what the kit offers, not what the device can do, which the browser's own test decides.", "type": "boolean" },
 						"canvas": { "description": "The canvas's classes.", "type": "string" },
+						"veiled": { "description": "From 1.6.0 (the options audit's N2, D-1045): whether a plugin gives the canvas classes of its own, as one that blurs a part does. See it at real size hides while it is, since the model would show the part sharp.", "type": "boolean" },
 						"opens": { "description": "From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know.", "type": "string", "enum": ["reset", "graphic", "top"] }
 					}
 				}

@@ -35,10 +35,14 @@ export const EXPORT = {
 	},
 } as const;
 
-/** What the export makes: its root, and the slots whose texture was asked for and isn't drawn. */
+/**
+ * What the export makes: its root, the slots whose texture was asked for and isn't drawn, and a way to give back what
+ * it made, once drawn (WebXR, D-1049): its materials and the plies' canvas, never the 3D view's own.
+ */
 export interface Made {
 	root: Group;
 	missing: Slot[];
+	dispose: () => void;
 }
 
 /**
@@ -76,16 +80,24 @@ function canvasCopy( texture: DataTexture ): CanvasTexture | null {
  * The export's copy of a mesh's material, the plies' stripes on a canvas.
  *
  * @param material The 3D view's material.
+ * @param made     What the copy makes, kept to be given back: the material, and the plies' canvas.
  */
-function exportable( material: MeshStandardMaterial ): MeshStandardMaterial {
+function exportable(
+	material: MeshStandardMaterial,
+	made: { dispose: () => void }[]
+): MeshStandardMaterial {
 	// Cloned with its userData set aside: three copies userData through JSON, and the part's texture kept there would
 	// be drawn to a data URL for nothing.
 	const kept = material.userData;
 	material.userData = {};
 	const copy = material.clone();
 	material.userData = kept;
+	made.push( copy );
 	if ( material.map instanceof DataTexture ) {
 		copy.map = canvasCopy( material.map );
+		if ( copy.map ) {
+			made.push( copy.map );
+		}
 	}
 	return copy;
 }
@@ -104,25 +116,44 @@ function slotOf( object: Object3D ): Slot {
 }
 
 /**
- * The export's root: the board at rest, in metres, y up, standing on its lowest point.
+ * The slots whose texture was asked for and isn't drawn: each such part is in its colour (D-905, D-912).
  *
- * @param board The 3D view's board group, in the scene's axes and millimetres, a group a slot.
+ * @param board The 3D view's board group.
  */
-export function exportRoot( board: Object3D ): Made {
-	const missing = new Set< Slot >();
-	const copy = board.clone( true );
-	copy.position.set( 0, 0, 0 );
-	copy.rotation.set( 0, 0, 0 );
-	copy.traverse( ( object ) => {
+export function missing( board: Object3D ): Slot[] {
+	const found = new Set< Slot >();
+	board.traverse( ( object ) => {
 		if ( ! ( object instanceof Mesh ) ) {
 			return;
 		}
 		// Every part's mesh has one material (parts.ts).
 		const material = object.material as MeshStandardMaterial;
 		if ( material.userData.texture && ! material.map ) {
-			missing.add( slotOf( object ) );
+			found.add( slotOf( object ) );
 		}
-		object.material = exportable( material );
+	} );
+	return [ ...found ];
+}
+
+/**
+ * The export's root: the board at rest, in metres, y up, standing on its lowest point.
+ *
+ * @param board The 3D view's board group, in the scene's axes and millimetres, a group a slot.
+ */
+export function exportRoot( board: Object3D ): Made {
+	const left = missing( board );
+	const copy = board.clone( true );
+	copy.position.set( 0, 0, 0 );
+	copy.rotation.set( 0, 0, 0 );
+	const made: { dispose: () => void }[] = [];
+	copy.traverse( ( object ) => {
+		if ( ! ( object instanceof Mesh ) ) {
+			return;
+		}
+		object.material = exportable(
+			object.material as MeshStandardMaterial,
+			made
+		);
 	} );
 	// The scene's z up turned into three's y up, as the stage turns it.
 	const axes = new Group();
@@ -135,7 +166,15 @@ export function exportRoot( board: Object3D ): Made {
 	root.position.y = -new Box3().setFromObject( root ).min.y;
 	// The exporter writes each object's own matrix as it stands, so the lift must be in it.
 	root.updateMatrix();
-	return { root, missing: [ ...missing ] };
+	return {
+		root,
+		missing: left,
+		dispose: () => {
+			for ( const one of made.splice( 0 ) ) {
+				one.dispose();
+			}
+		},
+	};
 }
 
 /**

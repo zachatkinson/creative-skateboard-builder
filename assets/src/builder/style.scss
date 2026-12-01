@@ -2322,7 +2322,7 @@
 	font-size: var(--cbuild-small);
 }
 
-:where(.cbuild-share__link, .cbuild-save__name) {
+:where(.cbuild-share__link, .cbuild-save__name, .cbuild-3d__qr-link) {
 	flex: 1 1 12rem;
 	min-inline-size: 0;
 	min-block-size: var(--cbuild-target);
@@ -3178,7 +3178,13 @@
 	cursor: grab;
 }
 
-:where(.cbuild-3d__note, .cbuild-3d__keys, .cbuild-3d__failed) {
+:where(
+	.cbuild-3d__note,
+	.cbuild-3d__keys,
+	.cbuild-3d__failed,
+	.cbuild-3d__ar-note,
+	.cbuild-3d__ar-failed
+) {
 	margin: 0;
 	color: var(--cbuild-muted);
 	font-size: var(--cbuild-small);
@@ -3226,6 +3232,120 @@
 .cbuild.cbuild .cbuild-3d__tricks .cbuild-button {
 	padding-inline: 0.625rem;
 	font-weight: 400;
+}
+
+/* See it at real size (1.6.0, M16): its place kept, unseen and out of the tab order, until the device has said yes and
+   the first model is ready, so nothing moves when it shows (D-903). */
+:where(.cbuild-3d__ar) {
+	display: grid;
+	gap: 0.25rem;
+	justify-items: start;
+}
+
+:where(.cbuild-3d__ar:not(.cbuild-3d__ar--ready)) {
+	visibility: hidden;
+}
+
+/* The camera's line and the desktop's in one place, the taller one's, so the view's rows don't move when the store says
+   which it is: a desktop's shorter line pulled them down as the view opened. The other is unseen, and unheard. */
+:where(.cbuild-3d__ar-says) {
+	display: grid;
+}
+
+:where(.cbuild-3d__ar-says) > * {
+	grid-area: 1 / 1;
+}
+
+:where(.cbuild-3d__ar-unsaid) {
+	visibility: hidden;
+}
+
+/* The QR dialog on a desktop (D-1046): the code at a size a phone reads from a screen, with the link and Copy link under
+   it. Its parent shows it, so it is never opened unseen. */
+:where(.cbuild-3d__qr) {
+	max-inline-size: min(28rem, calc(100vw - 2rem));
+	padding: var(--cbuild-gap);
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+	background: var(--cbuild-ground);
+	color: inherit;
+}
+
+:where(.cbuild-3d__qr)::backdrop {
+	background: rgb(0 0 0 / 50%);
+}
+
+:where(.cbuild-3d__qr-heading) {
+	margin-block: 0 var(--cbuild-gap-small);
+}
+
+:where(.cbuild-3d__qr-code) {
+	display: block;
+	inline-size: 12.5rem;
+	block-size: auto;
+	margin-block: var(--cbuild-gap-small);
+	margin-inline: auto;
+	image-rendering: pixelated;
+}
+
+:where(.cbuild-3d__qr-share) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--cbuild-gap-small);
+
+	:where(label) {
+		inline-size: 100%;
+		font-size: var(--cbuild-small);
+	}
+}
+
+/* WebXR's overlay (D-906, D-907): none on the page, and over the camera while the session runs, which the browser marks
+   with :xr-overlay. Held against a theme, as a shown overlay outside a session would sit over the page. Its words sit
+   on a dark plate, so they read over any room, and its buttons are 44 px. */
+.cbuild.cbuild .cbuild-3d__xr {
+	display: none;
+}
+
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- WebXR DOM Overlays' own pseudo-class, not yet in Stylelint's list. */
+.cbuild.cbuild .cbuild-3d__xr:xr-overlay {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	box-sizing: border-box;
+	padding-block: max(var(--cbuild-gap), env(safe-area-inset-top))
+		max(var(--cbuild-gap), env(safe-area-inset-bottom));
+	padding-inline: var(--cbuild-gap);
+	color: #fff;
+}
+
+:where(.cbuild-3d__xr-tip, .cbuild-3d__xr-status) {
+	align-self: center;
+	margin: 0;
+	padding-block: var(--cbuild-gap-small);
+	padding-inline: var(--cbuild-gap);
+	border-radius: var(--cbuild-radius);
+	background: rgb(0 0 0 / 75%);
+	color: #fff;
+	text-align: center;
+}
+
+:where(.cbuild-3d__xr-status):empty,
+:where(.cbuild-3d__xr-status):not(:has(> :not([hidden]))) {
+	visibility: hidden;
+}
+
+:where(.cbuild-3d__xr-controls) {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--cbuild-gap-small);
+	margin: 0;
+
+	:where(.cbuild-button) {
+		min-block-size: 44px;
+		min-inline-size: 44px;
+	}
 }
 
 /* While a trick plays the trick buttons say they are disabled, and still take focus, so it stays where it was. */
@@ -3289,7 +3409,7 @@
 	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)) {
 		grid-template-rows:
 			auto auto minmax(0, 1fr)
-			auto auto auto auto auto auto;
+			auto auto auto auto auto auto auto;
 	}
 
 	:where(.cbuild-picture--first:not(.cbuild-picture--flat))
@@ -3304,7 +3424,8 @@
 			.cbuild-3d__keys,
 			.cbuild-3d__places,
 			.cbuild-3d__tricks,
-			.cbuild-3d__moves
+			.cbuild-3d__moves,
+			.cbuild-3d__ar
 		) {
 		grid-column: 1 / -1;
 		min-inline-size: 0;
@@ -3353,6 +3474,12 @@
 	}
 
 	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(.cbuild-3d__ar) {
+		grid-row: 9;
+		margin-block-start: var(--cbuild-gap-small);
+	}
+
+	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
 		:where(
 			.cbuild-3d__keys,
 			.cbuild-3d__places,
@@ -3364,7 +3491,7 @@
 
 	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
 		:where(.cbuild-picture__controls, .cbuild-picture__turn) {
-		grid-row: 9;
+		grid-row: 10;
 	}
 
 	/* Until it opens the canvas and the camera's rows take their room unseen, and the frame's ground is the board's. */

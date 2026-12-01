@@ -750,8 +750,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1040 · AR's script makes no element: the plies on an OffscreenCanvas, the test asking the template's anchor, the click left to WebKit](#d-1040--ars-script-makes-no-element-the-plies-on-an-offscreencanvas-the-test-asking-the-templates-anchor-the-click-left-to-webkit--2026-12-01)
 - [D-1041 · The pre-commit hook's self-test is skipped where the hook's tools are not installed, as on CI's static job](#d-1041--the-pre-commit-hooks-self-test-is-skipped-where-the-hooks-tools-are-not-installed-as-on-cis-static-job--2026-12-01)
 - [D-1042 · The kits that copy the builder's test kit come after it by menu order, so a deck's page never depends on IDs](#d-1042--the-kits-that-copy-the-builders-test-kit-come-after-it-by-menu-order-so-a-decks-page-never-depends-on-ids--2026-12-01)
+- [D-1043 · The button is the template's, unseen in its place until the first model is ready; AR's chunk comes from the 3D chunk and is measured with it](#d-1043--the-button-is-the-templates-unseen-in-its-place-until-the-first-model-is-ready-ars-chunk-comes-from-the-3d-chunk-and-is-measured-with-it--2026-12-01)
+- [D-1044 · Quick Look's banner comes with the review: the add's words, the kit's name and the total, and its tap sends the review's form](#d-1044--quick-looks-banner-comes-with-the-review-the-adds-words-the-kits-name-and-the-total-and-its-tap-sends-the-reviews-form--2026-12-01)
+- [D-1045 · See it at real size hides while a plugin veils the 3D canvas](#d-1045--see-it-at-real-size-hides-while-a-plugin-veils-the-3d-canvas--2026-12-01)
+- [D-1046 · On a desktop with no AR, See it at real size opens a dialog with the build's link as a QR code](#d-1046--on-a-desktop-with-no-ar-see-it-at-real-size-opens-a-dialog-with-the-builds-link-as-a-qr-code--2026-12-01)
 - [D-1047 · A worktree goes, with its branch and its own wp-env sites, the day its work lands](#d-1047--a-worktree-goes-with-its-branch-and-its-own-wp-env-sites-the-day-its-work-lands--2026-12-01)
 - [D-1048 · The pre-commit hook's readers, and the self-tests that make a repository, run without git's variables for the hook](#d-1048--the-pre-commit-hooks-readers-and-the-self-tests-that-make-a-repository-run-without-gits-variables-for-the-hook--2026-12-01)
+- [D-1049 · WebXR's session draws the export's root on the 3D view's renderer, lent by the stage, with an overlay the browser shows](#d-1049--webxrs-session-draws-the-exports-root-on-the-3d-views-renderer-lent-by-the-stage-with-an-overlay-the-browser-shows--2026-12-01)
 
 ## The decisions
 
@@ -9870,7 +9875,7 @@ Nothing measured size, so nothing stopped it. M16's pipeline item adds a gate to
 **Decision.**
 
 - **The button:** "See it at real size", in words.
-- **Its note:** "Opens your camera to place the board in the room. Nothing leaves your device." Where the scene assumed a size (`scene.assumed`), the note adds the usual-sizes sentence, as the 3D view's note does. The other-host line comes from D-905.
+- **Its note:** "Opens your camera to place the board in the room. Nothing leaves your device." Where the scene assumed a size (`scene.assumed`), the note adds the usual-sizes sentence, as the 3D view's note does. The other-host line comes from D-905. *Amended 1 December (M16's /verify): the note leaves the usual-sizes sentence to the 3D view's own note, just above the button. With it, a desktop's note took a second line, and the open view's rows ran past the picture's place: the canvas covered Underside. The camera's line and the desktop's share one place, so nothing moves as the view opens.*
 - **The failure line:** "The board can't be shown at real size on this device."
 - **The overlay:** its instruction, its live region's words, Turn left, Turn right and Exit.
 - **Rules:** every word goes through the text domain, in whole sentences, with no unit attached, in English and French. The options audit may move the button's words into `cbuild_kit_text` (D-917).
@@ -10344,6 +10349,64 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 
 **Status:** Accepted.
 
+### D-1043 · The button is the template's, unseen in its place until the first model is ready; AR's chunk comes from the 3D chunk and is measured with it · 2026-12-01
+
+**Context.** Step 7 puts See it at real size in the open 3D view. The rules allow no markup made in script (gate 14), and nothing on the page should move when the button shows (D-903). D-908 has AR's chunk loaded from the 3D chunk and held with it to the 3D line, and asks that a press waits for nothing (D-1038).
+
+**Decision.**
+
+- `templates/builder/three-ar.php`, in the 3D stage after the camera's moves, renders only where `view.three.ar` is true. It holds the button, its note, Quick Look's hidden `rel="ar"` anchor with a one-pixel blank GIF as its one image, and a failure line after the block.
+- The block keeps its place with `visibility: hidden` until `state.ar.ready`, so it is out of the tab order and of the accessibility tree, and showing it moves nothing. In the opens-in-3D layout it takes grid row 9; the picture's controls move to row 10.
+- The store asks `offered()` once the view has opened, with the template's anchor. On `quicklook` it loads `chunk.ar()`, which imports `three/ar/index` as `builder/ar`, and starts Quick Look on the stage's own board, which the 3D chunk now returns through `board()`. The stage calls `changed` when a part's group swaps or a texture arrives, and Quick Look remakes the model after its quiet half second. `ready` shows the button; `plain` shows the graphic's line only where the deck's texture is missing and its address is on another origin (`source()`'s `foreign`).
+- Closing the view, or a fall back to the board, closes Quick Look: its address is revoked, its listener removed and the button hidden. `reset()` does the same for the tests.
+- `tools/budget.mjs` measures `ar.js` only together with `three.js`, gzipped, to the 3D line, not alone against the builder's 15 kB. Measured on the first build: 145,965 B alone and 156,942 B with AR, of 204,800 B.
+- The POT's `make-pot` skips `build/builder/ar.js`, as it skips `three.js`: neither holds a string.
+- The e2e fixture's 3D kit without tricks also has See it at real size off, so the spec has a kit without the button.
+
+**Status:** Accepted.
+
+### D-1044 · Quick Look's banner comes with the review: the add's words, the kit's name and the total, and its tap sends the review's form · 2026-12-01
+
+**Context.** D-1039 sets the banner's fragment and has its words and price come from the server, translated and plain. It left open where they sit in the state and what a tap does.
+
+**Decision.**
+
+- `view.review.banner` holds `{action, title, price}` where the kit offers See it at real size (`view3d` and `ar`) and the answer says the build can go to the cart; it is null otherwise.
+  - `action` is the add's own words: Add to cart, or a plugin's through `cbuild_kit_text`, or Save changes from Edit build.
+  - `title` is the kit product's title.
+  - `price` is the summary's total as the shop writes money.
+  - Each is stripped of markup and its entities decoded, since the values go in the model's address, not on the page.
+  - No subtitle is sent; Apple's is optional.
+- The schema says `review.banner` and `review.shares`, which the store now reads, and the types are generated from it.
+- The store gives Quick Look the banner with the link, and gives each new view's offer again, so the fragment follows the total and the cart's readiness without a new export.
+- A tap calls `requestSubmit()` on the review's form, `#cbuild-review-form`, which is on the page at every step. It goes through the same `actions.add` as Add to cart: the same fields, the same Store API request, the same fallback to a page load, and the same `cbuild:added` event.
+
+**Status:** Accepted. Device pass 1 checks the banner over a `blob:` address (D-1039).
+
+### D-1045 · See it at real size hides while a plugin veils the 3D canvas · 2026-12-01
+
+**Context.** The options audit's N2: a plugin that lets the shopper reveal a part blurs `.cbuild-3d__canvas` by the classes `cbuild_part_classes` gives it (D-468, D-584). The model the button hands Quick Look is made from the board's own textures, sharp, and nothing on the page can veil it there.
+
+**Decision.** `view.three.veiled` is true where any of the canvas's parts carries a class a plugin gave it, worked out where the canvas's classes are. The store's `arShown` is the model's readiness and not `veiled`, and the block's ready class binds to it, so the button stays unseen in its place while the canvas is veiled and shows again once the view's parts carry none. The model is still made, so a pick that lifts the veil shows the button at once. HOOKS.md says so beside the 3D view's classes, and the schema describes `veiled`. A plugin whose shopper has revealed the part and wants the button back stops giving the class, as its reveal would.
+
+**Status:** Accepted.
+
+### D-1046 · On a desktop with no AR, See it at real size opens a dialog with the build's link as a QR code · 2026-12-01
+
+**Context.** Zach approved the options audit's N1 on 1 December, with lean-qr as a run-time dependency. The plan (`reviews/M16.md`, step 4) gives the words and has the code drawn in the browser from the link the page has, in a chunk of its own.
+
+**Decision.**
+
+- **Where.** Where the kit offers AR, the device's own test says no, and the device's primary pointer is fine (`(pointer: fine)`, a mouse's), the button shows with the note "Shows a code to open this build on your phone." A phone with no AR offers nothing, since scanning its own screen helps no one. A veiled canvas hides it as it hides Quick Look's (D-1045), since the phone would hide its button too. AR's chunk is never loaded for it.
+- **The dialog.** The template's `<dialog>`, opened with `showModal()` on the press: a heading, "Scan with your phone to see this board at real size.", the code as an `<img>` bound to an SVG data address, the link in a read-only field labelled "Link to this build", Copy link, and Close as the dialog's own form. Escape closes it and focus goes back to the button, as the browser does for a modal dialog. No markup is made in script.
+- **The link** is AR's Share link (D-902): the build's where the kit offers it, the builder page's otherwise.
+- **The code.** `assets/src/builder/qr.ts`, the chunk `build/builder/qr.js` (3.75 kB with Brotli, under the scripts' 15 kB), loaded on the press: lean-qr's `generate` at correction level M or above, which a phone reads from a screen, drawn by `toSvgDataURL` black on white with the standard's four-module quiet zone. A code that can't be made, or a chunk that doesn't load, leaves the link and Copy link.
+- **Copy link** copies the link and says "Link copied." in the status, as the review's does; where the browser refuses it, the link is focused and selected for the shopper to copy.
+- **No event.** `cbuild:ar` stays Quick Look's and WebXR's (D-911): the dialog opens no AR.
+- **The licence** is in `licenses/lean-qr.txt` and named in the readme's third-party code.
+
+**Status:** Accepted.
+
 ### D-1047 · A worktree goes, with its branch and its own wp-env sites, the day its work lands · 2026-12-01
 
 **Context.** Zach asked on 1 December for a rule that cleans up worktrees once they are done. That day's sweep found five agent worktrees and 79 local branches whose work had all landed, and fourteen wp-env sites of checkouts deleted weeks before, about 9.6 GB in all. One branch, `m15-walkthrough-shots`, held work that never landed (M15's walkthrough screenshots), so a sweep that trusts names or dates would lose work.
@@ -10357,5 +10420,20 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Context.** On 1 December a commit in csb-g ran the pre-commit hook, which ran `tools/landing-selftest.sh` because a doc it reads was staged (D-921). Git gives a hook `GIT_DIR` and `GIT_INDEX_FILE`; the self-test inherited them, so its `git init`, commits, branches and `git config` worked on the real repository, not its throwaway one. It moved `m16-export` and `m16-cowork-d` to a commit named "base", made branches `one` and `two`, wrote `user.name=selftest`, `user.email=selftest@example.com` and `commit.gpgsign=false` into the shared config, set `core.bare=true`, and pointed the merge drivers at one worktree's path. The working files were never touched. Each was put back by hand: the branches to c1ad1479, the stray branches deleted, the config restored to `composer hooks`' values and the global identity. `main` never moved.
 
 **Decision.** The hook's `readers_run` runs each reader under `env -u` for `GIT_DIR`, `GIT_INDEX_FILE`, `GIT_WORK_TREE`, `GIT_PREFIX`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY` and `GIT_ALTERNATE_OBJECT_DIRECTORIES`. Each self-test that makes a repository (`ci-code-hash`, `focused`, `landing`, `worktree-done`) also unsets them first, so it is safe however it is run. `tools/hook-env-selftest.sh` runs each such self-test with `GIT_DIR` and `GIT_INDEX_FILE` aimed at a sacrificial repository, whose refs, HEAD and config must not move, and checks the hook clears the variables; it finds new repository-making self-tests by their `git init`, and runs in `composer gates`.
+
+**Status:** Accepted.
+
+### D-1049 · WebXR's session draws the export's root on the 3D view's renderer, lent by the stage, with an overlay the browser shows · 2026-12-01
+
+**Context.** D-906 and D-907 settle what the session asks for, its lifecycle and its controls. Building it left these open: where its frames are drawn, what is drawn, how the overlay shows only during the session, how far a drag turns, and what a second tap does.
+
+**Decision.**
+
+- **The renderer** is the 3D view's own WebGL renderer, so the phone keeps one context. The stage gains `lend()`: while lent it draws nothing, and the function it gives back sizes the canvas again once three has restored it. The session's frames come from `setAnimationLoop()`.
+- **What is drawn** is AR's export root (D-904), the board at rest in metres on its lowest point, in a holder the tap places and the turns turn, with a hemisphere light and one directional light. The copy's own materials and the plies' canvas are given back on the end; the geometries and the drawn textures stay the 3D view's.
+- **The overlay** is the server's `.cbuild-3d__xr`, inside AR's block: `display: none`, and shown only by `:xr-overlay`, which the browser sets on the DOM overlay's root during the session. Its words, the instruction, the two status lines, Turn left, Turn right and Exit, are the template's, and the store toggles which status line shows.
+- **A tap** on the floor places the board where the reticle stands, and a later tap moves it there; a tap on one of the overlay's buttons is kept from the floor by `beforexrselect`. **A drag** turns the board by 0.5° per CSS pixel once it passes 10 px, about half a turn across a phone, and places nothing.
+- **The anchor** is asked for at each placement where the hit offers one; the one before is given back, as is one that arrives after a later tap. A refused anchor leaves the board where it was put.
+- **No board, or no hit test,** ends the session and says the failure line, as a refused overlay does.
 
 **Status:** Accepted.
