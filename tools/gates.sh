@@ -22,6 +22,7 @@
 #  22. SQL on WordPress's or WooCommerce's own tables (posts, users, their meta, the orders) in src/Repository/ or
 #      src/Install/, but in a file tools/core-tables-allowed.txt names with its decision (M15's audit).
 #  23. A word written into a field's suffix: a unit after a field is translated, as "in" is "po" in French (M15's audit).
+#  24. In a shell script under pipefail, a command that streams piped into grep -q, grep -m or head (D-1028, D-1035).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -298,6 +299,31 @@ fi
 hits="$(grep -rnE "suffix\(\s*['\"][^'\"]*[A-Za-z]" "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 23: a word written into a field's suffix; use Labels::sign() or a translated string:"; echo "$hits"; status=1
+fi
+
+# 24. A command that streams, piped into a reader that stops early, under pipefail: grep -q, grep -m and head exit at
+# their match, the writer still writing ends on a broken pipe, and the pipeline fails though the match was found.
+# D-1028's check read a page it had found as missing, and D-1035's left out fr-ca for a large new file. The writers
+# are those whose output can pass a pipe's 64 KB: curl, wget, gh, find, cat, git's listings and docker logs. Read the
+# output whole first (`out="$(cmd)"; grep -q … <<< "$out"`), or use the writer's own stop (`find … -print -quit`). A
+# line that is safe all the same says why in a `# pipe-safe:` comment.
+if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+	shells="$(git ls-files -- '*.sh' '.githooks/*' ':!tests/Fixtures/' 2> /dev/null || true)"
+else
+	shells="$(find . -name '*.sh' -not -path './tests/Fixtures/*' 2> /dev/null || true)"
+fi
+writer='(^|[|;&({`$]|[[:space:]])(curl|wget|gh|find|cat|git[[:space:]]+(diff|log|show|ls-files|ls-tree)|docker[[:space:]]+logs)[[:space:]]'
+reader='\|[[:space:]]*(grep[[:space:]]+(-[a-zA-Z]*[qm]|--quiet|--max-count)|head)([[:space:]]|$|\))'
+hits=""
+while IFS= read -r script; do
+	[ -n "$script" ] && [ -f "$script" ] || continue
+	grep -qE 'set -[a-z]*o pipefail|set -o pipefail' "$script" || continue
+	hits+="$(grep -nE "$reader" "$script" | grep -E "$writer" | grep -vE '^[0-9]+:[[:space:]]*#' | grep -v '# pipe-safe:' | sed "s#^#${script#./}:#" || true)"
+	hits+=$'\n'
+done <<<"$shells"
+hits="$(grep -v '^$' <<<"$hits" || true)"
+if [ -n "$hits" ]; then
+	echo "Gate 24: a command that streams, piped into grep -q, grep -m or head under pipefail; read its output whole first, or say why it is safe in a '# pipe-safe:' comment:"; echo "$hits"; status=1
 fi
 
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi

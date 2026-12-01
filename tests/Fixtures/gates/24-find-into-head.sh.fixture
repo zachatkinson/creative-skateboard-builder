@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -euo pipefail
+first="$(find assets/src -name '*.ts' | head -n 1)"

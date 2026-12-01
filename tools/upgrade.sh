@@ -24,7 +24,7 @@ schema="$(sed -n "s/.*const VERSION = '\([0-9]*\)';.*/\1/p" src/Install/Migratio
 previous="${1:-}"
 if [ -z "$previous" ]; then
 	# The newest release whose version sorts below this one's, by version, not by date.
-	tag="$(gh release list -R "$releases" --limit 100 --json tagName --jq '.[].tagName' | sed -n "s/^$slug-//p" | { cat; echo "$version"; } | sort -V | uniq | grep -B1 -x "$version" | head -n 1)"
+	tag="$(gh release list -R "$releases" --limit 100 --json tagName --jq '.[].tagName' | sed -n "s/^$slug-//p" | { cat; echo "$version"; } | sort -V | uniq | grep -B1 -x "$version" | head -n 1)" # pipe-safe: sort reads all of gh's output first
 	[ -n "$tag" ] && [ "$tag" != "$version" ] || { echo "upgrade: no release below $version" >&2; exit 1; }
 	mkdir -p tmp/releases
 	gh release download "$slug-$tag" -R "$releases" -p "$slug-$tag.zip" -D tmp/releases --clobber

@@ -401,7 +401,11 @@ while IFS= read -r file; do
 			pick project fr-ca "$file is the French translation" ;;
 		*.php | *.ts)
 			french_only=0
-			if { git diff -U0 --no-renames "$base" -- "$file" 2> /dev/null | grep -E '^[-+][^-+]' || { git ls-files --error-unmatch "$file" > /dev/null 2>&1 || cat "$file"; }; } | grep -qE "$calls"; then
+			# The change is read whole before it is searched: under pipefail, `cat | grep -q` on a file larger than a pipe
+			# holds failed when grep stopped at a match and cat, still writing, ended on a broken pipe (D-1035).
+			changed="$(git diff -U0 --no-renames "$base" -- "$file" 2> /dev/null | grep -E '^[-+][^-+]' || true)"
+			if [ -z "$changed" ] && ! git ls-files --error-unmatch "$file" > /dev/null 2>&1; then changed="$(cat "$file")"; fi
+			if grep -qE "$calls" <<< "$changed"; then
 				pick project fr-ca "$file changes a translated string"
 				pick project rtl "$file changes a translated string"
 			fi ;;

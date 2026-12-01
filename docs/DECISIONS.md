@@ -741,6 +741,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1031 · The pre-commit hook runs a doc's readers by their own scripts, never the composite ones](#d-1031--the-pre-commit-hook-runs-a-docs-readers-by-their-own-scripts-never-the-composite-ones--2026-12-01)
 - [D-1033 · The duplication gate holds jscpd's clones to a list that only shrinks](#d-1033--the-duplication-gate-holds-jscpds-clones-to-a-list-that-only-shrinks--2026-12-01)
 - [D-1034 · The pre-commit hook never runs itself: its self-test is no reader, and readers run marked](#d-1034--the-pre-commit-hook-never-runs-itself-its-self-test-is-no-reader-and-readers-run-marked--2026-12-01)
+- [D-1035 · Gate 24 refuses a streaming command piped into an early reader under pipefail](#d-1035--gate-24-refuses-a-streaming-command-piped-into-an-early-reader-under-pipefail--2026-12-01)
 
 ## The decisions
 
@@ -10220,5 +10221,19 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **Readers run marked:** each runs with `CBUILD_PRE_COMMIT_READERS=1`, and the hook skips its readers when the mark is set, so a reader that commits can't start the loop again. The self-test clears the mark for the hook runs it makes, as `tools/lane-selftest.sh` clears `CBUILD_LANES_HELD`.
 
 **Tests.** Red: `bash tools/verify.sh` on lane 2 with c86f8a04 committed, "The process "bash tools/pre-commit-selftest.sh" exceeded the timeout of 1800 seconds". After: the self-test's 6 cases in 5.5 seconds, the new one "the hook's own self-test is no reader, so the hook never runs itself (D-1034)", and no worktree left.
+
+**Status:** Accepted.
+
+### D-1035 · Gate 24 refuses a streaming command piped into an early reader under pipefail · 2026-12-01
+
+**Context.** D-1028's visual run read a page it had found as missing: under `pipefail`, `curl | grep -q` fails when grep stops at its match while curl is still writing. M16's plan made that a gate. Searching the tracked scripts on 1 December found 29 pipes into `grep -q`, `grep -m` or `head` under `pipefail`. Most can't break: a writer whose whole output fits a pipe's 64 KB buffer has finished before the reader stops. One could: `tools/focused.sh` (D-1030) read a new, untracked file with `cat "$file" | grep -qE "$calls"`, so a new file over 64 KB that opens with a translated string was read as having none, and fr-ca and rtl were left out. A tracked file escaped it, as the `||` after the failed `git diff` ran `git ls-files`, which succeeded.
+
+**Decision.**
+
+- **`tools/focused.sh`** reads the change whole into a variable and searches that.
+- **Gate 24** fails a line in a tracked shell script under `pipefail` where a writer whose output can pass 64 KB (`curl`, `wget`, `gh`, `find`, `cat`, `git diff|log|show|ls-files|ls-tree`, `docker logs`) is piped into `grep -q`, `grep -m` or `head`. The writers are named, not every command: of the 29 pipes, the gate flagged five, `focused.sh`'s among them, and none of the 24 short outputs.
+- **The fixes:** `tools/build-assets.sh` and `tools/mutate-js.sh` take `find … -print -quit` for their `find | head -n 1`. A line that is safe all the same carries `# pipe-safe:` and its reason: `tools/upgrade.sh:27`, where `sort` reads all of `gh`'s output before anything can stop early, and `tools/visual.sh`'s diagnostic, whose status is ignored.
+
+**Tests.** Red: `tools/focused-selftest.sh`'s new case, a new 220 KB `assets/src/builder/picked.ts` opening with `__( 'Picked', … )`, "did not print '+ npx playwright test … --project=fr-ca --project=rtl …'"; `tools/gates-selftest.sh` with the two fixtures and no gate, "gate 24 did not reject 24-curl-into-grep-q.sh". After: 33 focused cases, 86 gate snippets, and `composer gates` clean on the tree.
 
 **Status:** Accepted.

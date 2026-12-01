@@ -173,6 +173,10 @@ check 'edit src/Front/Helper.php "// esc_html__( '"'"'Picked'"'"', '"'"'creative
 	"$pw $words tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts"
 check 'edit languages/creative-skateboard-builder-fr_CA.po "msgstr \"Planche\""' \
 	'+ npx playwright test --project=fr-ca' '  browser project fr-ca  (languages/creative-skateboard-builder-fr_CA.po is the French translation)' '!chromium' '!rtl'
+# D-1035: a new file larger than a pipe holds, its translated string first. `cat file | grep -q` stopped at the string
+# while cat was still writing, and under pipefail the broken pipe read as no words, so fr-ca and rtl were left out.
+check 'edit assets/src/builder/picked.ts "const said = __( '"'"'Picked'"'"', '"'"'creative-skateboard-builder'"'"' );"; awk '"'"'BEGIN { for ( i = 0; i < 4000; i++ ) print "// filler, so the file is larger than a pipe holds" }'"'"' >> assets/src/builder/picked.ts' \
+	"$pw $words tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts"
 check 'edit src/Front/Helper.php "// no words"' \
 	"$builder" '!fr-ca' '!firefox'
 check 'edit composer.json " "' \
