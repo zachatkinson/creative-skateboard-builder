@@ -32,14 +32,14 @@ curl -sf "$site/" > /dev/null || {
 bash tools/e2e-site.sh
 # The ready builds' composed pictures, made before any picture is taken: a tile shows its build's picture once that job
 # has run and its deck's picture until then (D-252), and CI's fresh site took the deck step's before it (D-1028). A
-# view of the builder's page asks for them, the job is run here, and the page is read until its tiles show them, as
-# Action Scheduler's own runner may have taken the job first. It is run by its hook alone: with `--group` WP-CLI
-# refused it ("The group … does not exist") while the queue held an action in that group.
+# view of the builder's page asks for them, and WP-Cron is called over HTTP until the page's tiles show them, so the
+# job runs in the web server as a shop's does. Run through WP-CLI instead, it ran in the cli container, which on
+# CI's Linux runner did not make the picture, and a failed action is not tried again.
 builder="$(node -p "require('./tmp/e2e-builder.json').page")"
-curl -sf "$builder" > /dev/null
 composed=0
 for _ in $(seq 30); do
-	npx wp-env run cli -- wp action-scheduler run --hooks=cbuild_compose_picture --quiet > /dev/null 2>&1 || true
+	curl -sf "$builder" > /dev/null || true
+	curl -sf "$site/wp-cron.php?doing_wp_cron=$(date +%s)" > /dev/null || true
 	if curl -sf "$builder" | grep -q 'creative-skateboard-builder/pictures/'; then
 		composed=1
 		break
@@ -47,7 +47,8 @@ for _ in $(seq 30); do
 	sleep 2
 done
 if [ "$composed" -ne 1 ]; then
-	echo "The ready builds' pictures were not made: the visual snapshots would take their decks' pictures instead (D-1028)." >&2
+	echo "The ready builds' pictures were not made: the visual snapshots would take their decks' pictures instead (D-1028). The job's actions:" >&2
+	npx wp-env run cli -- wp action-scheduler action list --hook=cbuild_compose_picture --fields=id,status,last_attempt_gmt,log_entries --format=yaml >&2 2> /dev/null || true
 	exit 1
 fi
 
