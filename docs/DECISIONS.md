@@ -757,6 +757,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1047 · A worktree goes, with its branch and its own wp-env sites, the day its work lands](#d-1047--a-worktree-goes-with-its-branch-and-its-own-wp-env-sites-the-day-its-work-lands--2026-12-01)
 - [D-1048 · The pre-commit hook's readers, and the self-tests that make a repository, run without git's variables for the hook](#d-1048--the-pre-commit-hooks-readers-and-the-self-tests-that-make-a-repository-run-without-gits-variables-for-the-hook--2026-12-01)
 - [D-1049 · WebXR's session draws the export's root on the 3D view's renderer, lent by the stage, with an overlay the browser shows](#d-1049--webxrs-session-draws-the-exports-root-on-the-3d-views-renderer-lent-by-the-stage-with-an-overlay-the-browser-shows--2026-12-01)
+- [D-1052 · A refused import file is the admin kit's refusal on the file field, beside the page's own notice](#d-1052--a-refused-import-file-is-the-admin-kits-refusal-on-the-file-field-beside-the-pages-own-notice--2026-12-01)
 
 ## The decisions
 
@@ -10435,5 +10436,18 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **A tap** on the floor places the board where the reticle stands, and a later tap moves it there; a tap on one of the overlay's buttons is kept from the floor by `beforexrselect`. **A drag** turns the board by 0.5° per CSS pixel once it passes 10 px, about half a turn across a phone, and places nothing.
 - **The anchor** is asked for at each placement where the hit offers one; the one before is given back, as is one that arrives after a later tap. A refused anchor leaves the board where it was put.
 - **No board, or no hit test,** ends the session and says the failure line, as a refused overlay does.
+
+**Status:** Accepted.
+
+### D-1052 · A refused import file is the admin kit's refusal on the file field, beside the page's own notice · 2026-12-01
+
+**Context.** 1.5.0's review, F3 (#202): when Import refused a file, no summary took focus, and "Match parts by" went back to Product ID. `ImportScreen::form()` never called `failed()`, so `Mount::open()` printed no summary, and the key field's value was always `id`. The server's select had no `selected` either.
+
+**Decision.**
+
+- **The refusal:** `ImportScreen::form()` takes what parts are matched by and why the file was refused, and gives the reasons to the `file` field through `Errors` and `failed()`, as the chart and Settings forms do. The kit prints its summary first in the mount, and `summarise()` gives it focus as the page loads.
+- **The summary's link:** the file field is drawn (`Field::drawn()`) around a `<div>`; `->at( 'cbuild-file' )` points the summary's link, with no script, at the file's own input. With a script the link finds the input by its label, which the drawn part carries into the card.
+- **The choice kept:** `handle()` keeps the key it read, `sku` or `id` as `SpecImport::read()` reads it, and the form and the server's select both show it.
+- **The page's notice stays:** "The file was not read. Nothing has changed." stays at the top, as WooCommerce's "The settings were not saved" does above Settings' summary: it says nothing was changed, which the summary does not. The reasons stay inside the file's part too, since DataForm draws no message for a drawn field.
 
 **Status:** Accepted.

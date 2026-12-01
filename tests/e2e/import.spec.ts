@@ -155,14 +155,39 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 			new RegExp( `\\d+,${ SKU },Smoke test deck,` )
 		);
 
-		// No file chosen: refused beside the field.
+		// No file chosen: refused beside the field, and named in the kit's summary, which takes focus as the page
+		// loads; what parts are matched by is kept (#202).
 		await page.goto( TAB );
+		if ( scripted ) {
+			await page
+				.getByRole( 'radio', { name: 'SKU, the sku column' } )
+				.check();
+		} else {
+			await page.getByLabel( 'Match parts by' ).selectOption( 'sku' );
+		}
 		await submit( page, 'Check the file' );
 		const file = page.getByLabel( /^CSV file/ );
 		await expect( file ).toHaveAttribute( 'aria-invalid', 'true' );
 		await expect( file ).toHaveAccessibleDescription(
 			'Choose a CSV file first.'
 		);
+		const summary = page.locator( '.cbuild-form__summary' );
+		await expect( summary ).toContainText(
+			'CSV file, 2 MB and 5,000 rows at most: Choose a CSV file first.'
+		);
+		if ( scripted ) {
+			await expect( summary ).toBeFocused();
+			await expect(
+				page.getByRole( 'radio', { name: 'SKU, the sku column' } )
+			).toBeChecked();
+			// The summary's link moves focus to the file's own control.
+			await summary.getByRole( 'link' ).click();
+			await expect( file ).toBeFocused();
+		} else {
+			await expect( page.getByLabel( 'Match parts by' ) ).toHaveValue(
+				'sku'
+			);
+		}
 		await clean( 'the import tab, no file' );
 
 		// A file that is not a CSV, and one with nothing to import.
@@ -176,9 +201,10 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		await expect(
 			page.getByText( 'The file was not read. Nothing has changed.' )
 		).toBeVisible();
+		// Said beside the file, and in the summary.
 		await expect(
-			page.getByText( 'The file has no spec columns' )
-		).toBeVisible();
+			page.getByLabel( /^CSV file/ )
+		).toHaveAccessibleDescription( /The file has no spec columns/ );
 
 		// A file with a row to write and a row it cannot read: shown first, with nothing written.
 		await check(

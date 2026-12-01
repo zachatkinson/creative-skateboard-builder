@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
@@ -86,6 +87,13 @@ final class ImportScreen {
 	 * @var list<string>
 	 */
 	private array $refused = array();
+
+	/**
+	 * What parts are matched by, as the form sent it: kept when the file is refused (#202).
+	 *
+	 * @var string
+	 */
+	private string $key = SpecSheet::ID;
 
 	/**
 	 * Constructor.
@@ -178,9 +186,10 @@ final class ImportScreen {
 			return null;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in asked().
-		$key = isset( $_POST['cbuild_key'] ) && is_string( $_POST['cbuild_key'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_key'] ) ) : '';
+		$key       = isset( $_POST['cbuild_key'] ) && is_string( $_POST['cbuild_key'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_key'] ) ) : '';
+		$this->key = SpecSheet::SKU === $key ? SpecSheet::SKU : SpecSheet::ID;
 		try {
-			$this->refused = $this->import->read( $this->uploads->csv( self::FILE, SpecImport::MAX_BYTES ), $key, wc_get_price_decimal_separator(), get_current_user_id() );
+			$this->refused = $this->import->read( $this->uploads->csv( self::FILE, SpecImport::MAX_BYTES ), $this->key, wc_get_price_decimal_separator(), get_current_user_id() );
 		} catch ( UploadRefused $refused ) {
 			$this->refused = array( $refused->getMessage() );
 		}
@@ -289,7 +298,8 @@ final class ImportScreen {
 			ImportState::RUNNING => self::STEP_IMPORT,
 		)[ $status ] ?? self::STEP_CHOOSE;
 		$steps   = self::steps();
-		$choose  = self::form();
+		$choose  = self::form( $this->key, implode( ' ', $problems ) );
+		$matched = $this->key;
 		$part    = self::FILE_PART;
 		include CBUILD_PATH . 'templates/admin/import.php';
 	}
@@ -311,15 +321,22 @@ final class ImportScreen {
 
 	/**
 	 * The file's form, as the admin kit draws it: the file field as the server drew it, and what parts are matched by
-	 * as two choices, in one card (D-631).
+	 * as two choices, in one card (D-631). A refused file is the kit's refusal on the file field, so its summary is
+	 * printed first and takes focus, and the choice that was sent is kept (#202).
 	 *
 	 * @since 1.5.0
+	 * @since 1.6.0 What parts are matched by, and why the file was refused.
+	 *
+	 * @param string $key     What parts are matched by: sku, or id for anything else.
+	 * @param string $refused Why the file was refused, translated; '' when it was not.
 	 */
-	public static function form(): Form {
+	public static function form( string $key = SpecSheet::ID, string $refused = '' ): Form {
+		$errors = '' === $refused ? Errors::none() : Errors::none()->with( 'file', $refused );
 		return Form::of(
 			'cbuild-import',
 			array(
-				Field::drawn( 'file', __( 'CSV file, 2 MB and 5,000 rows at most', 'creative-skateboard-builder' ), self::FILE_PART ),
+				// The summary's link, with no script, goes to the file's own input, not the part around it.
+				Field::drawn( 'file', __( 'CSV file, 2 MB and 5,000 rows at most', 'creative-skateboard-builder' ), self::FILE_PART )->at( 'cbuild-file' ),
 				Field::of( 'key', 'cbuild_key', __( 'Match parts by', 'creative-skateboard-builder' ), 'text' )
 					->control( 'radio' )
 					->choices(
@@ -328,14 +345,14 @@ final class ImportScreen {
 							'sku' => __( 'SKU, the sku column', 'creative-skateboard-builder' ),
 						)
 					)
-					->value( 'id' )
+					->value( SpecSheet::SKU === $key ? SpecSheet::SKU : SpecSheet::ID )
 					->at( 'cbuild-key' ),
 			),
 			array(
 				Card::of( 'choose', __( 'Choose the file', 'creative-skateboard-builder' ), array( 'file', 'key' ) )
 					->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'A row for each part and a column for each spec. Start from the export, which has a row for every part.', 'creative-skateboard-builder' ) ),
 			)
-		);
+		)->failed( $errors );
 	}
 
 	/**

@@ -22,6 +22,7 @@
  * @var array<string, string>                                                              $steps    Each step's name, by step.
  * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Form                                   $choose   The file's form, as the admin kit draws it.
  * @var string                                                                             $part     The id of the file field's own part of the form.
+ * @var string                                                                             $matched  What parts are matched by: id or sku, as last sent.
  * @var array{changes: \CreativeBranding\SkateboardBuilder\Admin\Form\Table, wrong: \CreativeBranding\SkateboardBuilder\Admin\Form\Table} $tables The kit's tables of the changes and of the rows that cannot be read.
  */
 
@@ -240,7 +241,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<label for="cbuild-key"><?php esc_html_e( 'Match parts by', 'creative-skateboard-builder' ); ?></label><br />
 				<select id="cbuild-key" name="cbuild_key">
 					<option value="id"><?php esc_html_e( 'Product ID, the id column', 'creative-skateboard-builder' ); ?></option>
-					<option value="sku"><?php esc_html_e( 'SKU, the sku column', 'creative-skateboard-builder' ); ?></option>
+					<option value="sku" <?php selected( $matched, 'sku' ); ?>><?php esc_html_e( 'SKU, the sku column', 'creative-skateboard-builder' ); ?></option>
 				</select>
 			</p>
 			<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
