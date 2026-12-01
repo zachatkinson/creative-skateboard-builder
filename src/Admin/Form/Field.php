@@ -268,15 +268,20 @@ final class Field {
 	}
 
 	/**
-	 * The list in an order that matters: each row moves up and down.
+	 * The list in an order that matters: each row moves up and down, and a screen reader hears where it went, as the
+	 * Build tab's Slots say it (#203).
 	 *
 	 * @since 1.5.0
+	 * @since 1.6.0 What a move says.
+	 *
+	 * @param string $moved Where a moved row now is, translated: `%1$s` the words its first column shows, `%2$d` its
+	 *                      place from 1, `%3$d` how many rows there are. "%1$s is now layer %2$d of %3$d.".
 	 *
 	 * @throws InvalidArgumentException A field that is not a list.
 	 */
-	public function ordered(): self {
+	public function ordered( string $moved ): self {
 		$this->listOnly( 'an order' );
-		return $this->with( 'ordered', true );
+		return $this->with( 'ordered', true )->with( 'moved', $moved );
 	}
 
 	/**
@@ -314,12 +319,15 @@ final class Field {
 	 * and down (D-608).
 	 *
 	 * @since 1.5.0
+	 * @since 1.6.0 What a move says.
+	 *
+	 * @param string $moved Where a moved row now is, as ordered() takes it.
 	 *
 	 * @throws InvalidArgumentException A field that is not a list.
 	 */
-	public function fixed(): self {
+	public function fixed( string $moved ): self {
 		$this->listOnly( 'a fixed set' );
-		return $this->with( 'ordered', true )->with( 'fixed', true );
+		return $this->ordered( $moved )->with( 'fixed', true );
 	}
 
 	/**

@@ -1017,7 +1017,8 @@ final class BuildTab {
 							/* translators: %d: the most riser suggestions a kit takes, 6. */
 							sprintf( __( 'The rule holds %d suggestions at most.', 'creative-skateboard-builder' ), RuleSettings::MAX_RISER_STEPS )
 						)
-						->ordered()
+						/* translators: 1: how far over the limit a wheel is, in millimetres, such as 2. 2: the suggestion's new place in the list. 3: how many suggestions there are. */
+						->ordered( __( 'The suggestion for %1$s is now %2$d of %3$d.', 'creative-skateboard-builder' ) )
 						->listed( $risers )
 						->at( $id( 'rules.r3.risers.0.over' ) ),
 					'r3_on'
@@ -1098,7 +1099,8 @@ final class BuildTab {
 		)
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'The bottom layer is drawn first. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ) )
 			->words( '', '', __( 'No slot the picture draws yet. Add a deck, trucks, wheels or grip tape to the slots, and save.', 'creative-skateboard-builder' ), '' )
-			->fixed()
+			/* translators: 1: a slot's label, such as Deck. 2: its new place among the picture's layers, from the bottom. 3: how many layers there are. */
+			->fixed( __( '%1$s is now layer %2$d of %3$d, from the bottom.', 'creative-skateboard-builder' ) )
 			->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) )
 			->at( $id( 'picture.layers.' . ( $drawn['order'][0] ?? SlotKey::DECK ) ) );
 		$fields[] = $text( 'wheelbase', 'picture.wheelbase', __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ), is_string( $shown[ KitEditor::PICTURE ]['wheelbase'] ?? null ) ? $shown[ KitEditor::PICTURE ]['wheelbase'] : '' )
@@ -1258,7 +1260,8 @@ final class BuildTab {
 				/* translators: %d: the most rows the width guide takes, 12. */
 				sprintf( __( 'The guide holds %d rows at most.', 'creative-skateboard-builder' ), SizeGuide::MAX_ROWS )
 			)
-			->ordered()
+			/* translators: 1: a US shoe size, such as 9. 2: the row's new place in the guide. 3: how many rows the guide has. */
+			->ordered( __( 'Shoe size %1$s is now row %2$d of %3$d.', 'creative-skateboard-builder' ) )
 			->listed(
 				array_map(
 					static fn( array $row ): array => array(

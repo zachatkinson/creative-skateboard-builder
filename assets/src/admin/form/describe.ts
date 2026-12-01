@@ -54,6 +54,8 @@ export type ListDescription = FieldDescription & {
 	ordered: boolean;
 	/** From D-608: a fixed set of rows, only moved. */
 	fixed?: boolean;
+	/** From #203: where a moved row now is, with `%1$s` the row, `%2$d` its place and `%3$d` how many, translated. */
+	moved?: string;
 	/** From D-608: the columns no two rows share, and what the modal says. */
 	distinct?: { columns: string[]; message: string };
 	words: { add: string; edit: string; empty: string; full: string };

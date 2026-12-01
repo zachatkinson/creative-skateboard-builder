@@ -206,6 +206,10 @@ test.describe( 'The admin kit', () => {
 
 		await act( '10', 'Move up' );
 		await expect( sizes() ).toHaveText( [ '10', '8' ] );
+		// The move said, in the list's own words (#203).
+		await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
+			'Shoe size 10 is now row 1 of 2.'
+		);
 
 		await act( '8', 'Remove' );
 		await expect( sizes() ).toHaveText( [ '10' ] );

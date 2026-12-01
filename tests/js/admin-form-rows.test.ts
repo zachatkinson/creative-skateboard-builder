@@ -7,10 +7,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
 	added,
+	cell,
 	clashes,
 	laidOut,
 	measured,
 	moved,
+	placed,
 	post,
 	release,
 	removed,
@@ -97,6 +99,42 @@ describe( "a list's rows", () => {
 		expect( added( [ a ], b, 3 ) ).toEqual( [ a, b ] );
 		expect( added( [ a, b, c ], { size: 'd' }, 3 ) ).toEqual( [ a, b, c ] );
 		expect( replaced( [ a, b ], 1, c ) ).toEqual( [ a, c ] );
+	} );
+} );
+
+describe( 'where a moved row now is (#203)', () => {
+	it( "puts the row, its place and how many in the server's words, in the order the words give them", () => {
+		expect( placed( '%1$s is now slot %2$d of %3$d.', 'Deck', 2, 7 ) ).toBe(
+			'Deck is now slot 2 of 7.'
+		);
+		expect(
+			placed( 'Place %2$d of %3$d: %1$s. %1$s.', 'Deck', 1, 3 )
+		).toBe( 'Place 1 of 3: Deck. Deck.' );
+	} );
+
+	it( 'puts the words in as they are, and leaves any other mark alone', () => {
+		expect( placed( '%1$s is now %2$d of %3$d.', "$& $1 $'", 1, 2 ) ).toBe(
+			"$& $1 $' is now 1 of 2."
+		);
+		expect( placed( '%s %1$d %2$s %4$d 100%', 'Deck', 1, 2 ) ).toBe(
+			'%s %1$d %2$s %4$d 100%'
+		);
+	} );
+
+	it( "names a row by its column's words: a choice's label, or the value as it is", () => {
+		const column = {
+			id: 'slot',
+			name: '[slot]',
+			label: 'Slot',
+			type: 'text',
+			value: '',
+			elements: [ { value: 'deck', label: 'Deck' } ],
+		};
+		const { elements: _, ...plain } = column;
+		expect( cell( { slot: 'deck' }, column ) ).toBe( 'Deck' );
+		expect( cell( { slot: 'grip' }, column ) ).toBe( 'grip' );
+		expect( cell( {}, plain ) ).toBe( '' );
+		expect( cell( { slot: 8 }, column ) ).toBe( '8' );
 	} );
 } );
 

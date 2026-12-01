@@ -113,6 +113,10 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		).toHaveCount( 0 );
 		await act( page, sources, 'A mapped attribute', 'Move up' );
 		await act( page, sources, 'A mapped attribute', 'Move up' );
+		// Each move said, as the Build tab's Slots say theirs (#203).
+		await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
+			'A mapped attribute is now source 1 of 3.'
+		);
 
 		await save( page );
 		await expect( page.locator( '#message.updated' ) ).toBeVisible();

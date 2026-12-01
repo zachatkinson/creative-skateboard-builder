@@ -447,6 +447,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 
 		self::assertSame( 'rows', $layers['type'] );
 		self::assertTrue( $layers['fixed'] ?? false, 'only moved: no slot is added or taken out' );
+		self::assertSame( '%1$s is now layer %2$d of %3$d, from the bottom.', $layers['moved'] ?? null, 'a move is said, as the Slots say theirs (#203)' );
 		self::assertSame( 'cbuild_kit[picture][layers]', $layers['name'] );
 		self::assertSame( array( 'deck', 'grip', 'trucks', 'wheels' ), array_column( $layers['rows'], 'slot' ) );
 		// The walkthrough of M15, finding 2: the closed card's summary names the layers in the order they are drawn.

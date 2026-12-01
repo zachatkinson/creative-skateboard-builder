@@ -147,6 +147,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 
 		self::assertSame( 'cbuild_order', $order['name'] );
 		self::assertTrue( $order['fixed'], 'only moved, so no source can be named twice' );
+		self::assertSame( '%1$s is now source %2$d of %3$d.', $order['moved'] ?? null, 'a move is said, as the Build tab\'s Slots say theirs (#203)' );
 		self::assertSame( array( array( 'source' => 'field' ), array( 'source' => 'attribute' ), array( 'source' => 'table' ) ), $order['rows'] );
 		self::assertSame( 3, $order['max'] );
 	}

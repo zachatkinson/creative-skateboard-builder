@@ -18,6 +18,8 @@
  * - **Each row's menu is named by its row,** "Actions for 8", where DataViews names every one "Actions": the mount
  *   names them as DataViews draws the rows (mount.ts, D-801).
  * - **A fixed set** (D-608) is only moved: its menu holds Move up and Move down, and it has no Add.
+ * - **A move is said** to a screen reader, as the Build tab's Slots say theirs: the row, named by what its first column
+ *   shows, and its new place, in the list's own words from the server (Field::ordered(), #203).
  * - **A column shown by another** shows in the modal only while that column holds one of its values, and is emptied
  *   on Done once it does not. **Rows kept apart:** Done refuses a row whose kept-apart columns are another row's, and
  *   the modal says why, so the server's refusal of a duplicate is seldom reached (D-608).
@@ -43,16 +45,19 @@ import {
 } from './describe';
 import {
 	added,
+	cell,
 	clashes,
 	laidOut,
 	listView,
 	moved,
+	placed,
 	removed,
 	replaced,
 	restored,
 	reversed,
 	shown,
 	spanned,
+	type Speak,
 } from './rows';
 import { keptView, shownView } from './table';
 import { headed, linksOf, useNarrow } from './table-view';
@@ -182,6 +187,25 @@ export const listEdit: ListEdit = ( list, words ) => {
 			onChange( { [ list.id ]: next } );
 		};
 		const at = ( item: Item ) => keys.indexOf( item[ KEY ] );
+		// Moves the row at a place one up (-1) or down (1), and says where it is now.
+		const move = ( place: number, by: -1 | 1 ) => {
+			change( moved( rows, place, by ), moved( keys, place, by ) );
+			const speak = ( window as { wp?: { a11y?: { speak?: Speak } } } ).wp
+				?.a11y?.speak;
+			if ( undefined !== list.moved && undefined !== speak ) {
+				speak(
+					placed(
+						list.moved,
+						cell(
+							rows[ place ] as Row,
+							list.columns[ 0 ] as FieldDescription
+						),
+						place + by + 1,
+						rows.length
+					)
+				);
+			}
+		};
 		const items: Item[] = rows.map( ( row, place ) => ( {
 			...row,
 			[ KEY ]: keys[ place ] ?? `${ list.id }-row-${ place }`,
@@ -193,26 +217,16 @@ export const listEdit: ListEdit = ( list, words ) => {
 						id: 'move-up',
 						label: words.moveUp,
 						isEligible: ( item: Item ) => at( item ) > 0,
-						callback: ( [ item ]: Item[] ) => {
-							const place = at( item as Item );
-							change(
-								moved( rows, place, -1 ),
-								moved( keys, place, -1 )
-							);
-						},
+						callback: ( [ item ]: Item[] ) =>
+							move( at( item as Item ), -1 ),
 					},
 					{
 						id: 'move-down',
 						label: words.moveDown,
 						isEligible: ( item: Item ) =>
 							at( item ) < rows.length - 1,
-						callback: ( [ item ]: Item[] ) => {
-							const place = at( item as Item );
-							change(
-								moved( rows, place, 1 ),
-								moved( keys, place, 1 )
-							);
-						},
+						callback: ( [ item ]: Item[] ) =>
+							move( at( item as Item ), 1 ),
 					},
 				]
 			: [];

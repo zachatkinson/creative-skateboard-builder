@@ -123,7 +123,7 @@ function cbuild_e2e_kit_page(): void {
 				3
 			)->help( 'Which board widths suit each shoe size.' )
 				->words( 'Add a row', 'Edit the row', 'No rows yet. Add the first shoe size.', 'The guide holds 3 rows at most.' )
-				->ordered()
+				->ordered( 'Shoe size %1$s is now row %2$d of %3$d.' )
 				->listed( $values['guide'] ),
 		),
 		array( Card::of( 'builds', 'Builds', array( 'lead_days', 'assembly', 'unit', 'note' ) ), Card::of( 'sizes', 'Sizes', array( 'guide' ) ) )

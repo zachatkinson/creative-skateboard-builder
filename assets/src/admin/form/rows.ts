@@ -31,6 +31,51 @@ const POSTED = 'cbuildPosted';
 const OFF = 'cbuildOff';
 
 /**
+ * Says a sentence to a screen reader, as wp.a11y.speak does.
+ */
+export type Speak = ( sentence: string ) => unknown;
+
+/**
+ * Where a moved row now is, in the server's words: `%1$s` the row, `%2$d` its place from 1 and `%3$d` how many rows
+ * there are. The Build tab's Slots (templates/admin/build-tab.php) and each ordered list (Field::ordered(), #203) say
+ * it so. The words are put in as they are: a row named "$&" stays "$&".
+ *
+ * @param sentence The server's words.
+ * @param row      What names the row.
+ * @param place    Its place, from 1.
+ * @param count    How many rows there are.
+ */
+export function placed(
+	sentence: string,
+	row: string,
+	place: number,
+	count: number
+): string {
+	const parts: Record< string, string > = {
+		'1$s': row,
+		'2$d': String( place ),
+		'3$d': String( count ),
+	};
+	return sentence.replace(
+		/%(1\$s|2\$d|3\$d)/g,
+		( _, which: string ) => parts[ which ] as string
+	);
+}
+
+/**
+ * The words a row's column shows: a choice's label, or the value as it is where no choice names it.
+ *
+ * @param row    The row.
+ * @param column The column.
+ */
+export function cell( row: Row, column: FieldDescription ): string {
+	const value = String( row[ column.id ] ?? '' );
+	return (
+		column.elements?.find( ( one ) => one.value === value )?.label ?? value
+	);
+}
+
+/**
  * The rows with one moved a place up (-1) or down (1); as they were where it is already at that end.
  *
  * @param rows The rows.

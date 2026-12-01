@@ -16,6 +16,7 @@
  * No data is read and no markup is built: every word comes from the page.
  */
 import { mountAll } from './form/draw';
+import { placed, type Speak } from './form/rows';
 import { settle } from './settle';
 import { layers, type Media } from './media';
 
@@ -27,10 +28,7 @@ export interface Query {
 	( ready: () => void ): unknown;
 }
 
-/**
- * Says a sentence to a screen reader, as wp.a11y.speak does.
- */
-export type Speak = ( sentence: string ) => unknown;
+export type { Speak } from './form/rows';
 
 const PANEL = 'cbuild_build';
 const IDS = 'cbuild-kit';
@@ -210,10 +208,12 @@ export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
 			row.querySelector( 'legend' )?.textContent ||
 			'';
 		speak(
-			said
-				.replace( '%1$s', label.trim() )
-				.replace( '%2$d', String( rowsOf( list ).indexOf( row ) + 1 ) )
-				.replace( '%3$d', String( all.length ) )
+			placed(
+				said,
+				label.trim(),
+				rowsOf( list ).indexOf( row ) + 1,
+				all.length
+			)
 		);
 	}
 }

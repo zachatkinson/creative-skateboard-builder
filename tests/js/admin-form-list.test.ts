@@ -557,6 +557,78 @@ describe( "a row's menu", () => {
 		] );
 	} );
 
+	it( "says where a moved row now is, in the list's own words from the server, as the Slots do (#203)", () => {
+		const speak = vi.fn();
+		vi.stubGlobal( 'wp', { a11y: { speak } } );
+		const three = [ ...two, { name: 'Third', on: false } ];
+		const list = control(
+			{ ...rule, moved: '%1$s is now rule %2$d of %3$d.' },
+			three
+		);
+		list.act( 'move-up', 1 );
+		expect( speak ).toHaveBeenLastCalledWith(
+			'Second is now rule 1 of 3.'
+		);
+		list.act( 'move-down', 1 );
+		expect( speak ).toHaveBeenLastCalledWith( 'First is now rule 3 of 3.' );
+		expect( speak ).toHaveBeenCalledTimes( 2 );
+	} );
+
+	it( 'names a moved row by the words its first column shows, a choice by its label', () => {
+		const speak = vi.fn();
+		vi.stubGlobal( 'wp', { a11y: { speak } } );
+		const sources: ListDescription = {
+			...rule,
+			fixed: true,
+			moved: '%1$s is now source %2$d of %3$d.',
+			columns: [
+				{
+					id: 'source',
+					name: '[source]',
+					label: 'Source',
+					type: 'text',
+					value: '',
+					control: 'select',
+					elements: [
+						{ value: 'own', label: "The part's own field" },
+						{ value: 'chart', label: "The maker's chart" },
+					],
+				},
+			],
+		};
+		const list = control( sources, [
+			{ source: 'chart' },
+			{ source: 'own' },
+			{ source: 'gone' },
+		] );
+		list.act( 'move-up', 1 );
+		expect( speak ).toHaveBeenLastCalledWith(
+			"The part's own field is now source 1 of 3."
+		);
+		// A value no choice names is said as it is.
+		list.act( 'move-up', 2 );
+		expect( speak ).toHaveBeenLastCalledWith(
+			'gone is now source 2 of 3.'
+		);
+	} );
+
+	it( 'says nothing where the list has no words for a move, or the page cannot speak', () => {
+		const speak = vi.fn();
+		vi.stubGlobal( 'wp', { a11y: { speak } } );
+		control( rule, two ).act( 'move-up', 1 );
+		expect( speak ).not.toHaveBeenCalled();
+		vi.stubGlobal( 'wp', undefined );
+		const list = control( { ...rule, moved: '%1$s is now %2$d.' }, two );
+		list.act( 'move-up', 1 );
+		expect( list.sent ).toEqual( [ [ two[ 1 ], two[ 0 ] ] ] );
+		vi.stubGlobal( 'wp', { a11y: {} } );
+		list.act( 'move-down', 0 );
+		expect( list.sent[ 1 ] ).toEqual( two );
+		vi.stubGlobal( 'wp', {} );
+		list.act( 'move-up', 1 );
+		expect( list.sent[ 2 ] ).toEqual( [ two[ 1 ], two[ 0 ] ] );
+	} );
+
 	it( 'removes a row, says so with an Undo that puts it back where it was, and its key with it', () => {
 		const three = [ ...two, { name: 'Third', on: false } ];
 		const list = control( rule, three );

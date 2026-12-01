@@ -758,6 +758,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1048 · The pre-commit hook's readers, and the self-tests that make a repository, run without git's variables for the hook](#d-1048--the-pre-commit-hooks-readers-and-the-self-tests-that-make-a-repository-run-without-gits-variables-for-the-hook--2026-12-01)
 - [D-1049 · WebXR's session draws the export's root on the 3D view's renderer, lent by the stage, with an overlay the browser shows](#d-1049--webxrs-session-draws-the-exports-root-on-the-3d-views-renderer-lent-by-the-stage-with-an-overlay-the-browser-shows--2026-12-01)
 - [D-1052 · A refused import file is the admin kit's refusal on the file field, beside the page's own notice](#d-1052--a-refused-import-file-is-the-admin-kits-refusal-on-the-file-field-beside-the-pages-own-notice--2026-12-01)
+- [D-1053 · Every ordered list in the admin kit says where a moved row went, in its own words from the server](#d-1053--every-ordered-list-in-the-admin-kit-says-where-a-moved-row-went-in-its-own-words-from-the-server--2026-12-01)
 
 ## The decisions
 
@@ -10449,5 +10450,18 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **The summary's link:** the file field is drawn (`Field::drawn()`) around a `<div>`; `->at( 'cbuild-file' )` points the summary's link, with no script, at the file's own input. With a script the link finds the input by its label, which the drawn part carries into the card.
 - **The choice kept:** `handle()` keeps the key it read, `sku` or `id` as `SpecImport::read()` reads it, and the form and the server's select both show it.
 - **The page's notice stays:** "The file was not read. Nothing has changed." stays at the top, as WooCommerce's "The settings were not saved" does above Settings' summary: it says nothing was changed, which the summary does not. The reasons stay inside the file's part too, since DataForm draws no message for a drawn field.
+
+**Status:** Accepted.
+
+### D-1053 · Every ordered list in the admin kit says where a moved row went, in its own words from the server · 2026-12-01
+
+**Context.** 1.5.0's review, F4 (#203): Move up and Move down in the kit's lists (Which source wins, Layers) moved the row and said nothing, where the Build tab's Slots, drawn by the server, say "Deck is now slot 2 of 7." (WCAG 4.1.3). The same was true of the two other ordered lists, the riser suggestions and the width guide's rows.
+
+**Decision.**
+
+- **The words are the list's:** `Field::ordered()` and `Field::fixed()` take the sentence, translated, with the Slots' placeholders: `%1$s` the row, `%2$d` its new place from 1, `%3$d` how many rows. It is required, so no ordered list can be drawn silent. `Field` is not in the public API (`tests/Fixtures/api-surface.json`), so the signature changes with no rename.
+- **One mechanism:** `placed()` in `assets/src/admin/form/rows.ts` fills the sentence for both the Slots (`build-tab.ts`) and the lists, in one pass, putting a row's words in as they are (a row named "$&" is no replacement pattern any more). Both speak through `wp.a11y.speak`, which the page has wherever `wp-components` loads.
+- **The row's name** is what its first column shows: a choice's label ("The part's own field", "Deck"), or the value as it is, as each row's menu is named (D-801).
+- **The sentences:** "%1$s is now source %2$d of %3$d.", "%1$s is now layer %2$d of %3$d, from the bottom.", "The suggestion for %1$s is now %2$d of %3$d." and "Shoe size %1$s is now row %2$d of %3$d.".
 
 **Status:** Accepted.

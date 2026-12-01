@@ -267,7 +267,8 @@ final class SettingsPage extends WC_Settings_Page {
 			)
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'Where two sources say different things, the one placed first is used, and the Catalogue check lists the part.', 'creative-skateboard-builder' ) )
 				->words( '', '', '', '' )
-				->fixed()
+				/* translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are. */
+				->fixed( __( '%1$s is now source %2$d of %3$d.', 'creative-skateboard-builder' ) )
 				->listed( array_map( static fn( string $name ): array => array( 'source' => $name ), $order ) )
 				->at( 'cbuild-order-0' ),
 			$term( 'discount', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Taken off each part of a build. 0 for none.', 'creative-skateboard-builder' ) )

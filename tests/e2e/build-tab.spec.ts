@@ -637,6 +637,10 @@ test.describe( 'The Build tab', () => {
 			'Wheels',
 			'Trucks',
 		] );
+		// Said, as the Slots say a move (#203).
+		await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
+			'Wheels is now layer 3 of 4, from the bottom.'
+		);
 		await axe( page, 'the Build tab, Picture', PANEL, [], THEIRS );
 		await update( page );
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
