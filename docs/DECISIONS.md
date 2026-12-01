@@ -707,6 +707,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1020 · WooCommerce > Builder has one header in core 7.x's style, with its tabs as underlined links](#d-1020--woocommerce--builder-has-one-header-in-core-7xs-style-with-its-tabs-as-underlined-links--2026-11-30)
 - [D-1021 · Spec tables' Add chart opens a modal that sends the server's own form](#d-1021--spec-tables-add-chart-opens-a-modal-that-sends-the-servers-own-form--2026-11-30)
 - [D-1022 · npm run upgrade leaves the browser site as the browser tests set it](#d-1022--npm-run-upgrade-leaves-the-browser-site-as-the-browser-tests-set-it--2026-11-30)
+- [D-1023 · npm run upgrade asks for no kit lost, not the same count, and checks the previous release's fixture on the newest pair alone](#d-1023--npm-run-upgrade-asks-for-no-kit-lost-not-the-same-count-and-checks-the-previous-releases-fixture-on-the-newest-pair-alone--2026-11-30)
 
 ## The decisions
 
@@ -9753,5 +9754,17 @@ Re-running the fixture alone was the first fix, and it was not enough: it puts b
 Not done: each run leaves the fixture's earlier layer images as attachments (11 more a run); they cost disk on a test site alone. The site lane 3 was left with by the runs before this fix (the Build tab test kit's rules, presets and assembly gone) is the Build tab test's to set again.
 
 **Tests.** The check is the test. Red, with the fixture alone in `restore()`: "upgrade: the browser tests' shop was not left as the run found it: 9 119 before, 0 0 after (kits with slots, parts with specs)", exit 1, after the update itself passed. Red again with the kept data checked and not put back: "missing: the option cbuild_check_fresh", "… cbuild_check_run", "… cbuild_import_state", "upgrade: the site was not left as the run found it: 3 of the plugin's data missing, kits that read: 8 (before: 8)", exit 1. With both, the run passes.
+
+**Status:** Accepted.
+
+### D-1023 · npm run upgrade asks for no kit lost, not the same count, and checks the previous release's fixture on the newest pair alone · 2026-11-30
+
+**Context.** D-1022's check failed CI's Browser (updates) job on pull request #180 (run 46553101342) after the update itself passed: "upgrade: the site was not left as the run found it: 0 of the plugin's data missing, kits that read: 8 (before: 0)". That job's site has no browser shop when the run starts, so no kit reads; `restore()` then sets the browser tests' shop with `tools/e2e-site.sh`, and eight do. The check asked for the same count, so a site that gained kits failed as if it had lost them. Every local run started on a lane whose browser shop was already set, so none met it.
+
+The same run's oldest leg, the first to run the update on the oldest pair (D-890), also stopped at step 2: "tests/Fixtures/previous-release/ is not 1.4.0's". Lane 3 on WordPress 7.0.8 and WooCommerce 11.2.0 gave the same, and the lists differ only by WooCommerce 11.3's `get_customs_*` and `set_customs_*` product methods: the list `tools/upgrade/graph.php` writes names the WooCommerce methods the old release calls, as they are on the site. The fixture is the unit suite's (D-880), made on the newest pair.
+
+**Decision.** `tools/upgrade.sh` fails when anything kept is missing, or when fewer kits read than before, or when the check's line cannot be read. More kits than before passes: what D-1022 guards against is a site left with less. It compares the services list with `tests/Fixtures/previous-release/` only when the site runs the newest pair, with no `.wp-env.override.json`; the oldest leg still lists the services and builds each.
+
+**Tests.** The check is the test, and CI's run above is its red. The rule was run on each case by hand: "0 8" before 0 and "0 8" before 8 pass; "0 7" before 8, "1 8" before 8, an empty line and a line that is not two numbers fail. The old rule failed "0 8" before 0. The fixture: red on lane 3's oldest pair as in CI, green on it after, and still checked on lane 1's newest pair. ShellCheck 0.11.0 is clean.
 
 **Status:** Accepted.

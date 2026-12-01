@@ -89,7 +89,11 @@ restore() {
 	said="$(bash tools/e2e-site.sh 2>&1)" || { echo "$said" >&2; echo "upgrade: the browser tests' shop could not be set again (tools/e2e-site.sh)" >&2; exit 1; }
 	keep put "$kept" >/dev/null
 	left="$(npx wp-env run cli -- wp eval-file "$here/tools/upgrade/keep.php" check "$kept" 2>&1 | tr -d '\r' | quiet | grep -v '^ℹ\|^✔' || true)"
-	if [ "$(tail -n 1 <<< "$left")" != "0 $found" ]; then
+	# Nothing kept may be missing, and no kit that read may stop reading. More kits is fine: a site that started with
+	# none, as CI's updates job does, gains the browser tests' from tools/e2e-site.sh (D-1023).
+	local missing kits
+	read -r missing kits <<< "$(tail -n 1 <<< "$left")"
+	if [ "${missing:-x}" != 0 ] || ! [ "${kits:-0}" -ge "$found" ] 2>/dev/null; then
 		sed '$d' <<< "$left" >&2
 		echo "upgrade: the site was not left as the run found it: $(tail -n 1 <<< "$left" | sed 's/ / of the plugin'"'"'s data missing, kits that read: /') (before: $found)" >&2
 		exit 1
@@ -162,7 +166,9 @@ echo "$said" | grep . | sed 's/^/   /'
 case "$said" in *Success:*) ;; *) fail "the services were not listed" ;; esac
 # The unit suite asks the same of the newest release's container, with no site (tests/Unit/PreviousContainerTest.php,
 # D-880): its copy of that container and of this list must be this release's, so it is checked when no zip is given.
-if [ -z "${1:-}" ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && cmp -s tmp/upgrade/services.json tests/Fixtures/previous-release/services.json; }; then
+# The list names the WooCommerce methods the old release calls, so it is the newest pair's: on the oldest
+# (.wp-env.override.json, npm run env:oldest) WooCommerce 11.2 lacks 11.3's customs methods, and it is not checked (D-1023).
+if [ -z "${1:-}" ] && [ ! -f .wp-env.override.json ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && cmp -s tmp/upgrade/services.json tests/Fixtures/previous-release/services.json; }; then
 	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt and tmp/upgrade/services.json to its services.json, and run the unit suite (D-880)"
 fi
 for kind in admin cron cli; do
