@@ -708,6 +708,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1021 · Spec tables' Add chart opens a modal that sends the server's own form](#d-1021--spec-tables-add-chart-opens-a-modal-that-sends-the-servers-own-form--2026-11-30)
 - [D-1022 · npm run upgrade leaves the browser site as the browser tests set it](#d-1022--npm-run-upgrade-leaves-the-browser-site-as-the-browser-tests-set-it--2026-11-30)
 - [D-1023 · npm run upgrade asks for no kit lost, not the same count, and checks the previous release's fixture on the newest pair alone](#d-1023--npm-run-upgrade-asks-for-no-kit-lost-not-the-same-count-and-checks-the-previous-releases-fixture-on-the-newest-pair-alone--2026-11-30)
+- [D-1024 · Two browser tests that passed only on a lane's old site: the fixture's stray kit block, and Part specs on a kit no test had saved](#d-1024--two-browser-tests-that-passed-only-on-a-lanes-old-site-the-fixtures-stray-kit-block-and-part-specs-on-a-kit-no-test-had-saved--2026-11-30)
+- [D-1025 · The mutation job's limit is 90 minutes](#d-1025--the-mutation-jobs-limit-is-90-minutes--2026-11-30)
 
 ## The decisions
 
@@ -9766,5 +9768,28 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Decision.** `tools/upgrade.sh` fails when anything kept is missing, or when fewer kits read than before, or when the check's line cannot be read. More kits than before passes: what D-1022 guards against is a site left with less. It compares the services list with `tests/Fixtures/previous-release/` only when the site runs the newest pair, with no `.wp-env.override.json`; the oldest leg still lists the services and builds each.
 
 **Tests.** The check is the test, and CI's run above is its red. The rule was run on each case by hand: "0 8" before 0 and "0 8" before 8 pass; "0 7" before 8, "1 8" before 8, an empty line and a line that is not two numbers fail. The old rule failed "0 8" before 0. The fixture: red on lane 3's oldest pair as in CI, green on it after, and still checked on lane 1's newest pair. ShellCheck 0.11.0 is clean.
+
+**Status:** Accepted.
+
+### D-1024 · Two browser tests that passed only on a lane's old site: the fixture's stray kit block, and Part specs on a kit no test had saved · 2026-11-30
+
+**Context.** CI's release runs on pull request #180 (b53c3afb, 84c36bf7) build each site fresh, and two tests failed there that passed on every lane, whose sites keep the kits of earlier runs.
+
+- `builder.spec.ts:10702`, "A kit's Builder page", in every browser job that ran it: a deck's "Build a complete with this deck" went to `three-graphic-kit`, not the Builder test kit's page. A part's page starts the first kit by menu order, then ID (`Front\StartButton::start()`). 3c185d49 (D-660) left a second copy of the graphic kit's block in `tests/e2e/fixtures/shop.php`, before `builder-test-kit` is made, so on a fresh site the graphic kit took the lower ID. On a lane the kit was already there, with a higher one.
+- `admin-layout.spec.ts:185`, "on a part's Part specs" (D-770): it opened the smoke test deck, which only the Build tab test kit takes. The fixture writes that kit's slots alone, so it reads only once a Build tab test has saved it; on a fresh site this test ran first and found no Part specs panel.
+
+**Decision.** The stray block is deleted; the graphic kit is made once, after the Builder test kit, where D-660 put it. The labels test opens Part specs on Builder test deck 8.25, which the Builder test kit takes as the fixture makes it. No test, and nothing in `src/`, is otherwise changed.
+
+**Tests.** Red, on lane 1 with every kit deleted and the fixture run again, as on a fresh site: the kits came back as build-tab 5010, cart 5011, three-graphic 5012, builder 5014, and `builder.spec.ts:10702` failed with CI's own message, Received "…/product/three-graphic-kit/?cbuild%5Bdeck%5D=492". With the block deleted, the same run made builder 5029 before three-graphic 5040, and it passed. Red, on lane 3 cleaned and started through its own script: `admin-header`, `admin-kit` and `admin-layout` in file order, `admin-layout.spec.ts:196`, "element(s) not found" for `#cbuild_part_specs .cbuild-form__app`. With the deck changed, the same 17 passed. The breaks are the red runs: each fix taken out is the run that failed.
+
+**Status:** Accepted.
+
+### D-1025 · The mutation job's limit is 90 minutes · 2026-11-30
+
+**Context.** On #180's first full run (84c36bf7) the mutation job was cancelled at its 40-minute limit (D-541) with nothing failing: Infection on the changed lines took 2 minutes, and StrykerJS was still running at 37, now that it mutates the admin's TypeScript as well as the builder's (D-670). Draft runs skip the job, so M15 had not met it. On `main` the job runs Infection over everything first (11 to 14 minutes), and `release.yml` publishes only once CI has passed on the merge commit, so the 40 would hold the release.
+
+**Decision.** 90 minutes. As in D-107 and D-541, the limit guards against a hung job, and no floor moves. Running StrykerJS on a pull request's changed files alone, as Infection does, is for M16's pipeline item.
+
+**Tests.** None; a CI setting. `composer gates` (actionlint and the workflow checks) passes.
 
 **Status:** Accepted.

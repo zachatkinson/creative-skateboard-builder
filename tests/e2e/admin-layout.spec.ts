@@ -59,11 +59,14 @@ const SCREENS: Array< {
 	{
 		name: "a part's Part specs",
 		region: '#cbuild_part_specs',
+		// A deck the Builder test kit takes, which reads as the fixture makes it. The smoke test deck is taken only by
+		// the Build tab test kit, which reads once a Build tab test has saved it: on a fresh site, as CI's, this ran
+		// first and found no Part specs (D-1024).
 		open: ( page ) =>
 			product(
 				page,
-				'smoke-test-deck',
-				'Smoke test deck',
+				'builder-test-deck-8-25',
+				'Builder test deck 8.25',
 				'#cbuild_part_specs'
 			),
 	},
