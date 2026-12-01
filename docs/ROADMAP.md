@@ -542,7 +542,7 @@ Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own
 | 13 | 1.3.0 | Compact cards, review thumbnails, Help me choose, smart swaps, compare, ratings and the pick outline |
 | 14 | 1.4.0 | The 3D view from each part's sizes, on three.js, with tricks (#139). It replaces Module B |
 | 15 | 1.5.0 | The admin, on DataForm and DataViews, starting with an audit of what a shop can change (#156) |
-| 16 | 1.6.0 | At real size: AR from the 3D scene (#140) |
+| 16 | 1.6.0 | At real size: AR from the 3D scene (#140); researched in [`research/ar-2026.md`](research/ar-2026.md) |
 
 ### Companion releases
 
