@@ -40,7 +40,10 @@ composed=0
 for _ in $(seq 30); do
 	curl -sf "$builder" > /dev/null || true
 	curl -sf "$site/wp-cron.php?doing_wp_cron=$(date +%s)" > /dev/null || true
-	if curl -sf "$builder" | grep -q 'creative-skateboard-builder/pictures/'; then
+	# The page is read whole before it is searched: under pipefail, `curl | grep -q` fails when grep stops at its
+	# match and curl, still writing, ends on a broken pipe, which CI's slower page showed (D-1028).
+	answer="$(curl -sf "$builder" || true)"
+	if grep -q 'creative-skateboard-builder/pictures/' <<< "$answer"; then
 		composed=1
 		break
 	fi
