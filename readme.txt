@@ -134,7 +134,6 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 * The Catalogue check can offer parts kept out back in the builder, several at once.
 * The 3D view draws a wheel's outer face from its photo, where the photo shows one wheel face-on.
 * The shop's own new-order email leaves out the returns notice and keeps the build's lead time.
-* For developers: `cbuild_kit_text` words the deck step's first line, each step's question and the review's Add to cart, and `cbuild_email_picture` leaves the build's picture out of an order email.
 
 = 1.4.0 =
 * View in 3D: where a kit turns it on, the shopper turns and zooms the build in 3D, drawn to scale from the parts' sizes. Where the browser can't show it, the board is drawn flat as before.

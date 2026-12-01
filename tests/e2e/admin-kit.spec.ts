@@ -296,10 +296,15 @@ test.describe( 'The admin kit', () => {
 						.get( where, 'view' ),
 				scope
 			);
+		// The save is core's PUT to users/me, held back 2.5 s (preferences-persistence's requestDebounceMS), which
+		// api-fetch may send as a POST with X-HTTP-Method-Override; a GET of users/me?context=edit matches the address
+		// too, so the wait asks for a write, not a read (D-1026).
 		const saved = page.waitForResponse(
 			( response ) =>
-				response.url().includes( 'users%2Fme' ) ||
-				response.url().includes( 'users/me' )
+				( response.url().includes( 'users%2Fme' ) ||
+					response.url().includes( 'users/me' ) ) &&
+				'GET' !== response.request().method() &&
+				response.ok()
 		);
 		await page.evaluate(
 			( where ) =>
@@ -310,7 +315,11 @@ test.describe( 'The admin kit', () => {
 		);
 		await saved;
 		await page.reload();
-		expect( await read() ).toEqual( { type: 'table', perPage: 50 } );
+		// The store takes what was kept once setPersistenceLayer() has awaited the layer's get(), after the page's
+		// load: Firefox in CI read it before then and found undefined twice (D-1026).
+		await expect
+			.poll( read, { timeout: 10_000 } )
+			.toEqual( { type: 'table', perPage: 50 } );
 		await page.evaluate(
 			( where ) =>
 				( window as unknown as Preferences ).wp.data

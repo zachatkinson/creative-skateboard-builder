@@ -710,6 +710,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1023 · npm run upgrade asks for no kit lost, not the same count, and checks the previous release's fixture on the newest pair alone](#d-1023--npm-run-upgrade-asks-for-no-kit-lost-not-the-same-count-and-checks-the-previous-releases-fixture-on-the-newest-pair-alone--2026-11-30)
 - [D-1024 · Two browser tests that passed only on a lane's old site: the fixture's stray kit block, and Part specs on a kit no test had saved](#d-1024--two-browser-tests-that-passed-only-on-a-lanes-old-site-the-fixtures-stray-kit-block-and-part-specs-on-a-kit-no-test-had-saved--2026-11-30)
 - [D-1025 · The mutation job's limit is 90 minutes](#d-1025--the-mutation-jobs-limit-is-90-minutes--2026-11-30)
+- [D-1026 · The saved view's test waits for core's write and the store's load, and readme.txt's 1.5.0 entry holds no code](#d-1026--the-saved-views-test-waits-for-cores-write-and-the-stores-load-and-readmetxts-150-entry-holds-no-code--2026-11-30)
 
 ## The decisions
 
@@ -9791,5 +9792,18 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Decision.** 90 minutes. As in D-107 and D-541, the limit guards against a hung job, and no floor moves. Running StrykerJS on a pull request's changed files alone, as Infection does, is for M16's pipeline item.
 
 **Tests.** None; a CI setting. `composer gates` (actionlint and the workflow checks) passes.
+
+**Status:** Accepted.
+
+### D-1026 · The saved view's test waits for core's write and the store's load, and readme.txt's 1.5.0 entry holds no code · 2026-11-30
+
+**Context.** #180's run on d83b1faa failed twice more, apart from the Motion flake on #196.
+
+- `admin-kit.spec.ts:271`, a table's view kept in core's preferences, on firefox-desktop, after firefox-phone on 84c36bf7: "Expected: {\"perPage\": 50, \"type\": \"table\"}, Received: undefined" straight after the reload. WordPress 7.1.5's `wp-includes/js/dist/preferences.js:230` takes what was kept only once `setPersistenceLayer()` has awaited the layer's `get()`, after the page's load; and `preferences-persistence.js:96` holds the write back 2.5 s (`requestDebounceMS`), while the test's wait took any response from `users/me`, a `GET` of `users/me?context=edit` among them. Two reads that could each come too early.
+- The release dry run, on its first run for a ready M15 pull request: "readme.txt's changelog is the shop owner's: no decision numbers, code or paths. Found: For developers: `cbuild_kit_text` …" (`tools/release-manifest.php:51`).
+
+**Decision.** The test waits for a write to `users/me`, any method but `GET`, since `api-fetch` may send the `PUT` as a `POST` with `X-HTTP-Method-Override`; and after the reload it polls the store for up to 10 s. readme.txt's 1.5.0 entry leaves out the developers' line: the two hooks are in CHANGELOG.md and HOOKS.md.
+
+**Tests.** The test's red is CI's, twice, on Firefox; it passed 3 of 3 on lane 2 before, so the race was not caught locally. A first fix that waited for a `PUT` alone failed on chromium-desktop 3 of 3 with "Test timeout of 60000ms exceeded", which showed the method override. After: 12 of 12 on firefox-desktop, firefox-phone, chromium-desktop and webkit-desktop, three times each. The readme: CI's dry run is the red; `bash tools/release-dry-run.sh` passes after, "Manifest: 1.5.0, 7 changelog line(s), accepted by Updates\Manifest", and `composer api:check` passes.
 
 **Status:** Accepted.
