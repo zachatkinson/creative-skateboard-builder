@@ -76,4 +76,39 @@ final class OptionsTest extends TestCase {
 		self::assertContains( 'cbuild-board__layer', Options::cssClasses(), 'the board\'s layers, which cbuild_part_classes reaches' );
 		self::assertContains( 'cbuild-cart-picture', Options::cssClasses() );
 	}
+
+	// Cowork's 1.5.0 review, F6 (#205): HOOKS.md said to set `--cbuild-maple` on `.cbuild-builder`, a class no element
+	// has. Every class a selector in HOOKS.md or SETTINGS.md names is one the plugin prints: in a template's or the
+	// code's `class="…"`, as an Interactivity class directive, in a template's class variable, or in the API's list.
+	public function test_every_class_a_selector_in_the_docs_names_is_one_the_plugin_prints(): void {
+		$root    = dirname( __DIR__, 3 );
+		$printed = array_fill_keys( Options::cssClasses(), true );
+		foreach ( array( 'templates', 'src' ) as $folder ) {
+			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				if ( ! str_ends_with( (string) $file, '.php' ) ) {
+					continue;
+				}
+				$code = (string) file_get_contents( (string) $file );
+				preg_match_all( '/class="([^"]*)"|data-wp-class--([a-z0-9_-]+)|\$[a-z_]*class[a-z_]*\s*=\s*\'([^\']*)\'/', $code, $found );
+				foreach ( array_merge( $found[1], $found[2], $found[3] ) as $value ) {
+					foreach ( preg_split( '/\s+/', $value ) ?: array() as $class ) {
+						$printed[ $class ] = true;
+					}
+				}
+			}
+		}
+		self::assertArrayHasKey( 'cbuild', $printed, 'the builder\'s root, from its template\'s class variable' );
+		$named = array();
+		foreach ( array( 'HOOKS.md', 'SETTINGS.md' ) as $doc ) {
+			preg_match_all( '/`(\.[^`\n]*)`/', (string) file_get_contents( $root . '/docs/' . $doc ), $selectors );
+			foreach ( $selectors[1] as $selector ) {
+				preg_match_all( '/\.(cbuild[a-z0-9_-]*)/', $selector, $classes );
+				foreach ( $classes[1] as $class ) {
+					$named[ $class ] = $doc;
+				}
+			}
+		}
+		self::assertArrayHasKey( 'cbuild__stage', $named, 'the selectors are read from the docs' );
+		self::assertSame( array(), array_diff_key( $named, $printed ), 'a class the docs name that no element has' );
+	}
 }

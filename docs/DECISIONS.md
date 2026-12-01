@@ -760,6 +760,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1052 · A refused import file is the admin kit's refusal on the file field, beside the page's own notice](#d-1052--a-refused-import-file-is-the-admin-kits-refusal-on-the-file-field-beside-the-pages-own-notice--2026-12-01)
 - [D-1053 · Every ordered list in the admin kit says where a moved row went, in its own words from the server](#d-1053--every-ordered-list-in-the-admin-kit-says-where-a-moved-row-went-in-its-own-words-from-the-server--2026-12-01)
 - [D-1054 · A never-assembled kit's lines say nothing of assembly, by one rule kept with the order](#d-1054--a-never-assembled-kits-lines-say-nothing-of-assembly-by-one-rule-kept-with-the-order--2026-12-01)
+- [D-1055 · A class the docs name in a selector must be one the plugin prints](#d-1055--a-class-the-docs-name-in-a-selector-must-be-one-the-plugin-prints--2026-12-01)
 
 ## The decisions
 
@@ -10477,5 +10478,13 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **The cart.** For `unsaid` the line has no Assembly entry. The blocks print Edit build alone, as before. A classic cart prints it under the label "Build", an existing string, so no colon stands alone (Cowork's recheck, N1). The blocks hid the kit line's bare price by `:has(.cbuild-assembly)`, which a never kit no longer has, so the rule also matches `.cbuild-edit`, which every kit line has.
 - **The order.** The snapshot gains `assembly_choice` (the kit's choice as sold), so a kit changed later is not the order's. For `unsaid` the line's subtotal is empty and the order screen leaves Assembly out; the Assembly meta is still written, for the workshop and the REST API. A key added after the others, as 1.2.0's `lead_days`, so `schema_version` stays 1 and the published schema, open since 1.2.0, lets it through.
 - **Orders placed before the fix.** A snapshot with no `assembly_choice` reads as `shopper`. That is exact for every order before 1.5.0, when every kit was the shopper's; an order a never kit took on 1.5.0 keeps "Assembly: not added", which is still true, rather than guessing from the kit's setting today, which may have changed.
+
+**Status:** Accepted.
+
+### D-1055 · A class the docs name in a selector must be one the plugin prints · 2026-12-01
+
+**Context.** Cowork's 1.5.0 review, F6 (#205): docs/HOOKS.md told a theme to set `--cbuild-maple` on `.cbuild-builder`. No element has that class (`cbuild-builder` is only the admin's style handle); the builder's root is `.cbuild`, which the same page's "Styling the builder" names, and a rule on `.cbuild-builder` changed nothing. The docs test only held the classes in HOOKS.md's Class tables against the API's list, not the ones prose names in a selector. SETTINGS.md names none.
+
+**Decision.** HOOKS.md names `.cbuild`. `OptionsTest` reads every backticked selector that starts with a dot in HOOKS.md and SETTINGS.md and fails on a `cbuild` class in it that the plugin does not print: one in a `class="…"` in a template or `src/`, a `data-wp-class--` directive, a template's class variable (the root's `$cbuild_class = 'cbuild'`), or `Options::cssClasses()`. It reads files alone, so it runs in the unit suite. A class the builder's script alone adds would need adding to that list; none is named today.
 
 **Status:** Accepted.
