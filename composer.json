@@ -62,6 +62,8 @@
 			"bash tools/wp-env-retry-selftest.sh",
 			"bash tools/verify-selftest.sh",
 			"bash tools/lane-selftest.sh",
+			"bash tools/sort-failures-selftest.sh",
+			"bash tools/pre-commit-selftest.sh",
 			"bash tools/shellcheck.sh",
 			"@php tools/changelog.php --check"
 		],

@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# .githooks/pre-commit's readers of a staged doc (D-921, D-1031), in a throwaway worktree of this commit that shares
+# this checkout's vendor/ and node_modules/:
+# - M15's break (d49f4179): a class row in a table of docs/HOOKS.md that Options::cssClasses() does not hold, staged,
+#   is refused, naming OptionsTest;
+# - a doc no test reads (docs/SETTINGS.md), staged, runs no reader and is let through;
+# - a changelog fragment runs the changelog's own check, and one under a heading Keep a Changelog does not name is refused.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+here="$PWD"
+fail=0
+check() {
+	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
+}
+tree="$(mktemp -d)/tree"
+git worktree add -q --detach "$tree" HEAD
+trap 'git -C "$here" worktree remove --force "$tree" > /dev/null 2>&1 || true' EXIT
+ln -s "$here/vendor" "$tree/vendor"
+ln -s "$here/node_modules" "$tree/node_modules"
+
+hook() { # runs this checkout's hook on what is staged in the worktree; echoes its exit code
+	# Copied each time: a reset puts the worktree's own copy back to the commit's.
+	cp "$here/.githooks/pre-commit" "$tree/.githooks/pre-commit"
+	set +e
+	( cd "$tree" && bash .githooks/pre-commit ) > "$tree.out" 2>&1
+	echo $?
+	set -e
+}
+reset() { git -C "$tree" reset -q --hard; git -C "$tree" clean -qfd -e vendor -e node_modules; }
+
+# M15's break: a class HOOKS.md promises a theme that the API's list does not hold.
+python3 - "$tree/docs/HOOKS.md" << 'EOF'
+import re, sys
+p = sys.argv[1]
+s = open(p).read()
+m = re.search(r'^\| Class \|.*\n\|[- |]+\|\n', s, re.M)
+s = s[:m.end()] + '| `cbuild-not-a-class` | 1.6.0 | A class the API does not list. |\n' + s[m.end():]
+open(p, 'w').write(s)
+EOF
+git -C "$tree" add docs/HOOKS.md
+# shellcheck disable=SC2034 # read by check's eval.
+code="$(hook)"
+check "a HOOKS.md row OptionsTest refuses stops the commit" '[ "$code" != 0 ]'
+check "it names OptionsTest and says why it ran" 'grep -q "OptionsTest" "$tree.out" && grep -q "failed on the staged docs (D-921)" "$tree.out"'
+reset
+
+# A doc no test reads.
+echo "One more line." >> "$tree/docs/SETTINGS.md"
+git -C "$tree" add docs/SETTINGS.md
+# shellcheck disable=SC2034 # read by check's eval.
+code="$(hook)"
+check "a doc no test reads is let through" '[ "$code" = 0 ]'
+check "and runs no reader" '! grep -q "which reads a staged doc\|the unit tests that read" "$tree.out"'
+reset
+
+# A changelog fragment: the changelog's own check runs, and refuses a heading Keep a Changelog does not name.
+mkdir -p "$tree/changelog.d"
+printf '### Stuff\n\n- A heading Keep a Changelog does not name.\n' > "$tree/changelog.d/selftest.md"
+git -C "$tree" add changelog.d/selftest.md
+# shellcheck disable=SC2034 # read by check's eval.
+code="$(hook)"
+check "a broken changelog fragment is refused by the changelog's check" '[ "$code" != 0 ] && grep -q "composer changelog:check" "$tree.out"'
+reset
+
+[ "$fail" -eq 0 ] && echo "pre-commit's doc readers: every case holds." || exit 1

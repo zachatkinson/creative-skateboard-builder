@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# tools/sort-failures.sh's cases (D-920), with a stand-in for the reruns, so no browser or site runs:
+# - a test that fails on every rerun is real; one that passes on all five alone is load; one that fails once in five
+#   is real;
+# - a Playwright JSON report and a PHPUnit JUnit file are each read;
+# - the exit code is non-zero whenever the report held a failure, load or not, and zero for a clean report;
+# - the report it read is left as it was.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+fail=0
+check() {
+	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
+}
+
+# The stand-in rerun: its outcome comes from the test's id, a Playwright test's line or a PHPUnit test's name. "always"
+# (line 10) fails every time, "alone" (line 20) passes every time, as one that failed only beside other work, and
+# "once" (line 30) fails on its third run alone. Any other id fails, so a case left out of this list shows.
+cat > "$work/rerun.sh" << 'EOF'
+#!/usr/bin/env bash
+case "$2" in
+	*always* | *:10@*) exit 1 ;;
+	*alone* | *:20@*) exit 0 ;;
+	*once* | *:30@*)
+		count_file="$WORK/once-count"
+		count=$(( $(cat "$count_file" 2> /dev/null || echo 0) + 1 ))
+		echo "$count" > "$count_file"
+		[ "$count" -ne 3 ] ;;
+	*) exit 1 ;;
+esac
+EOF
+chmod +x "$work/rerun.sh"
+
+cat > "$work/playwright.json" << 'EOF'
+{"suites":[{"title":"builder.spec.ts","file":"builder.spec.ts","specs":[
+ {"title":"always","file":"tests/e2e/builder.spec.ts","line":10,"tests":[{"projectName":"chromium-desktop","results":[{"status":"failed","error":{"message":"Error: expect(locator).toBeVisible() failed\nmore"}}]}]},
+ {"title":"alone","file":"tests/e2e/builder.spec.ts","line":20,"tests":[{"projectName":"firefox-phone","results":[{"status":"timedOut","errors":[{"message":"\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"}]}]}]},
+ {"title":"once","file":"tests/e2e/cart.spec.ts","line":30,"tests":[{"projectName":"webkit-tablet","results":[{"status":"failed","error":{"message":"Error: page closed"}}]}]},
+ {"title":"fine","file":"tests/e2e/cart.spec.ts","line":40,"tests":[{"projectName":"chromium-desktop","results":[{"status":"failed"},{"status":"passed"}]}]}
+]}]}
+EOF
+cp "$work/playwright.json" "$work/playwright.before"
+cat > "$work/junit.xml" << 'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites><testsuite name="Integration">
+<testcase name="test_always" class="CreativeBranding\SkateboardBuilder\Tests\Integration\CartTest" file="x"><failure type="x">Failed asserting that false is true.
+at CartTest.php:12</failure></testcase>
+<testcase name="test_alone" class="CreativeBranding\SkateboardBuilder\Tests\Integration\CartTest" file="x"><error type="y" message="Deadlock found"/></testcase>
+<testcase name="test_fine" class="CreativeBranding\SkateboardBuilder\Tests\Integration\CartTest" file="x"/>
+</testsuite></testsuites>
+EOF
+echo '{"suites":[{"specs":[{"file":"a.spec.ts","line":1,"tests":[{"projectName":"chromium-desktop","results":[{"status":"passed"}]}]}]}]}' > "$work/clean.json"
+
+sort_run() { # report, output file; echoes the exit code
+	set +e
+	WORK="$work" CBUILD_SORT_RERUN="$work/rerun.sh" bash "$here/sort-failures.sh" "$1" > "$2" 2>&1
+	echo $?
+	set -e
+}
+row() { grep -F "$2" "$1" | cut -f1-3 | tr '\t' ' '; }
+
+# shellcheck disable=SC2034 # read by check's eval.
+code="$(sort_run "$work/playwright.json" "$work/pw.out")"
+check "a test that fails every time is real" '[ "$(row "$work/pw.out" ":10@")" = "real FFFFF tests/e2e/builder.spec.ts:10@chromium-desktop" ]'
+check "a test that passes five times alone is load" '[ "$(row "$work/pw.out" ":20@")" = "load PPPPP tests/e2e/builder.spec.ts:20@firefox-phone" ]'
+check "a test that fails once in five is real" '[ "$(row "$work/pw.out" ":30@")" = "real PPFPP tests/e2e/cart.spec.ts:30@webkit-tablet" ]'
+check "a test whose last result passed is not listed" '! grep -q ":40@" "$work/pw.out"'
+check "each row keeps the first line of its failure" 'grep -q "Test timeout of 60000ms exceeded." "$work/pw.out" && ! grep -q "more" "$work/pw.out"'
+check "a report with a failure exits non-zero, load or not" '[ "$code" = 1 ]'
+check "the report is left as it was" 'cmp -s "$work/playwright.json" "$work/playwright.before"'
+
+rm -f "$work/once-count"
+# shellcheck disable=SC2034 # read by check's eval.
+code="$(sort_run "$work/junit.xml" "$work/junit.out")"
+check "JUnit: a failure every time is real" '[ "$(row "$work/junit.out" "test_always")" = "real FFFFF CartTest::test_always" ]'
+check "JUnit: an error that passes alone is load" '[ "$(row "$work/junit.out" "test_alone")" = "load PPPPP CartTest::test_alone" ]'
+check "JUnit: the failure's first line and the error's message" 'grep -q "Failed asserting that false is true." "$work/junit.out" && grep -q "Deadlock found" "$work/junit.out"'
+check "JUnit: a passing case is not listed" '! grep -q test_fine "$work/junit.out"'
+check "JUnit: exits non-zero" '[ "$code" = 1 ]'
+
+# shellcheck disable=SC2034 # read by check's eval.
+code="$(sort_run "$work/clean.json" "$work/clean.out")"
+check "a clean report says so and exits zero" '[ "$code" = 0 ] && grep -q "holds no failure" "$work/clean.out"'
+
+[ "$fail" -eq 0 ] && echo "sort-failures.sh: every case holds." || exit 1

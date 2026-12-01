@@ -738,6 +738,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1028 · The visual run makes the ready builds' pictures before it takes any](#d-1028--the-visual-run-makes-the-ready-builds-pictures-before-it-takes-any--2026-12-01)
 - [D-1029 · The mutation job's limit is 150 minutes until StrykerJS runs on the changed files](#d-1029--the-mutation-jobs-limit-is-150-minutes-until-strykerjs-runs-on-the-changed-files--2026-12-01)
 - [D-1030 · The French translation alone runs fr-ca over every spec, and D-919's check is the stylesheet's commit](#d-1030--the-french-translation-alone-runs-fr-ca-over-every-spec-and-d-919s-check-is-the-stylesheets-commit--2026-12-01)
+- [D-1031 · The pre-commit hook runs a doc's readers by their own scripts, never the composite ones](#d-1031--the-pre-commit-hook-runs-a-docs-readers-by-their-own-scripts-never-the-composite-ones--2026-12-01)
 
 ## The decisions
 
@@ -10174,5 +10175,20 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **D-919's check** is a dry run against 2eac50b2: it lists `firefox-desktop`, "assets/src/admin/form/style.css is a stylesheet".
 
 **Tests.** Red: `tools/focused-selftest.sh`'s new cases failed on the old script, the first "did not print '  browser project firefox-desktop  (assets/src/builder/style.scss is a stylesheet)'". After: 32 cases. The dry run against 2eac50b2 prints `--project=firefox-desktop`.
+
+**Status:** Accepted.
+
+### D-1031 · The pre-commit hook runs a doc's readers by their own scripts, never the composite ones · 2026-12-01
+
+**Context.** D-921 runs each staged doc's readers, a tool "by its composer script". Measured on 1 December, the readers by D-921's rule are: `docs/HOOKS.md`, `OptionsTest` and `tools/api-surface.php`; `CHANGELOG.md` and `changelog.d/`, `tools/changelog.php`, `tools/api-surface.php` and `tools/landing-selftest.sh`; `readme.txt`, those and `tools/gates.sh`, `tools/build-zip.sh`, `tools/release-manifest.php` and `tools/ci-code-hash-selftest.sh`; the French `.po`, `tools/focused-selftest.sh`, whose fixture names it; `docs/SETTINGS.md` and the reviews, none. Several are named only by `composer gates`, `check` or `build`, which would hold a commit for minutes, and the `.po`, committed by every lane, would have run all of `gates`.
+
+**Decision.**
+
+- **A tool's own script:** each composer script that names it runs, but never `gates`, `check` or `build`.
+- **A self-test only those name** runs alone, `bash tools/<name>-selftest.sh`, in seconds.
+- **Any other tool only those name** (`gates.sh`, `build-zip.sh`, `release-manifest.php`) is printed as left to /verify, so nothing is skipped unseen.
+- **A unit test** runs by its file, `composer test:unit -- <file>`, which runs that file alone (6 tests for `OptionsTest`).
+
+**Tests.** Red: `tools/pre-commit-selftest.sh` on the old hook, "FAILED: a HOOKS.md row OptionsTest refuses stops the commit". After: 5 cases, in a throwaway worktree sharing `vendor/` and `node_modules/`: M15's break refused naming `OptionsTest`, `docs/SETTINGS.md` let through with no reader run, and a fragment under a heading Keep a Changelog does not name refused by `composer changelog:check`. The self-test copies the hook in before each case: a reset had put the worktree's copy back to the commit's, and the first draft tested the old hook from its second case on.
 
 **Status:** Accepted.

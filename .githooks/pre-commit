@@ -168,4 +168,83 @@ if [ ${#md_part[@]} -gt 0 ]; then
 	done
 fi
 
+# The tests and checks that read a staged doc (D-921): a docs-only commit skips /verify (D-567), and in M15 one broke
+# OptionsTest, which reads docs/HOOKS.md (d49f4179). Each staged doc's readers are found by searching tests/ and tools/
+# for its path in code lines, comments left out, so the map keeps itself current. A unit test runs by its file through
+# `composer test:unit -- <file>`, and a tool by each composer script that names it, never the composite `gates`, `check`
+# or `build`, which would hold a commit for minutes: a self-test only they name runs alone, and any other tool they
+# alone run is named as left to /verify. A doc no test reads runs nothing (D-1031).
+# The readers read the working tree, which holds what is staged unless the doc is staged in part.
+docs=()
+while IFS= read -r -d '' file; do
+	case "$file" in
+		*.md | readme.txt | languages/*.po | changelog.d/*) docs+=("$file") ;;
+	esac
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+if [ ${#docs[@]} -gt 0 ]; then
+	unit=()
+	scripts=()
+	selftests=()
+	left=()
+	for doc in "${docs[@]}"; do
+		# A reader names the doc's path, or a changelog fragment's folder, in a line that is not a comment.
+		needle="$doc"
+		case "$doc" in changelog.d/*) needle='changelog.d' ;; esac
+		while IFS= read -r reader; do
+			case "$reader" in
+				tests/Unit/*Test.php) unit+=("$reader") ;;
+				tools/*)
+					named=0
+					while IFS= read -r script; do
+						[ -n "$script" ] || continue
+						named=1
+						scripts+=("$script")
+					done < <(node -e '
+						const [ tool ] = process.argv.slice( 1 );
+						const scripts = require( "./composer.json" ).scripts || {};
+						for ( const [ name, run ] of Object.entries( scripts ) ) {
+							if ( [ "gates", "check", "build" ].includes( name ) ) continue;
+							const lines = Array.isArray( run ) ? run : [ run ];
+							if ( lines.some( ( line ) => String( line ).includes( tool ) ) ) console.log( name );
+						}' "$reader")
+					if [ "$named" -eq 0 ]; then
+						case "$reader" in
+							*-selftest.sh) selftests+=("$reader") ;;
+							*) left+=("$reader") ;;
+						esac
+					fi ;;
+			esac
+		done < <(grep -rnF --include='*.php' --include='*.sh' --include='*.mjs' --include='*.ts' -- "$needle" tests tools 2> /dev/null \
+			| grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|#|\*|/\*)' \
+			| grep -vE '^(tests/Fixtures/|\.githooks/)' \
+			| cut -d: -f1 | sort -u)
+	done
+	if [ ${#unit[@]} -gt 0 ] || [ ${#scripts[@]} -gt 0 ] || [ ${#selftests[@]} -gt 0 ]; then
+		readers_run() { # a label, then the command
+			local label="$1"
+			shift
+			echo "pre-commit: ${label}" >&2
+			if ! "$@" > "$scratch/readers.txt" 2>&1; then
+				tail -n 30 "$scratch/readers.txt" >&2
+				echo "pre-commit: ${label} failed on the staged docs (D-921)." >&2
+				failed=1
+			fi
+		}
+		if [ ${#unit[@]} -gt 0 ]; then
+			# shellcheck disable=SC2046 # one word a test file, none with spaces
+			readers_run "the unit tests that read the staged docs: $(printf '%s\n' "${unit[@]}" | sort -u | paste -sd ' ' -)" \
+				composer -q test:unit -- $(printf '%s\n' "${unit[@]}" | sort -u)
+		fi
+		for script in $(printf '%s\n' "${scripts[@]+"${scripts[@]}"}" | sort -u); do
+			readers_run "composer ${script}, which reads a staged doc" composer -q "$script"
+		done
+		for selftest in $(printf '%s\n' "${selftests[@]+"${selftests[@]}"}" | sort -u); do
+			readers_run "${selftest}, which reads a staged doc" bash "$selftest"
+		done
+	fi
+	if [ ${#left[@]} -gt 0 ]; then
+		echo "pre-commit: left to /verify, which runs them in composer gates or build: $(printf '%s\n' "${left[@]}" | sort -u | paste -sd ' ' -)." >&2
+	fi
+fi
+
 exit "$failed"
