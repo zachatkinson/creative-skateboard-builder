@@ -41,6 +41,7 @@ final class Container {
 			Port\ShopSettings::class    => Adapter\OptionShopSettings::class,
 			Port\PartCatalogue::class   => Adapter\WooPartCatalogue::class,
 			Port\ReindexStore::class    => Adapter\OptionReindexStore::class,
+			Port\CheckRuns::class       => Adapter\OptionCheckRuns::class,
 			Port\SpecTables::class      => Adapter\PostSpecTables::class,
 			Port\PartSpecs::class       => Adapter\WooPartSpecs::class,
 			Port\ImportStore::class     => Adapter\OptionImportStore::class,
@@ -50,6 +51,7 @@ final class Container {
 			Port\PartLooks::class       => Adapter\WooPartLooks::class,
 			Port\Ranking::class         => Adapter\CreativeSearchRanking::class,
 			Port\ComposedLayers::class  => Adapter\WpComposedLayers::class,
+			Port\WheelFaces::class      => Adapter\WpWheelFaces::class,
 			Port\TextFolding::class     => Adapter\WpTextFolding::class,
 			Port\PartFacts::class       => Repository\PartFactsRepository::class,
 			Port\Tally::class           => Adapter\CacheTally::class,
@@ -68,6 +70,7 @@ final class Container {
 			Port\LayerRenditions::class => Adapter\WpLayerRenditions::class,
 			Port\PictureFiles::class    => Adapter\WpPictureFiles::class,
 			Port\ProductMeta::class     => Repository\ProductMetaRepository::class,
+			Port\ChartNames::class      => Repository\ChartNamesRepository::class,
 			Port\PartRanks::class       => Adapter\WooPartRanks::class,
 			Port\SavedBuildStore::class => Repository\SavedBuildRepository::class,
 		);
@@ -409,6 +412,9 @@ final class Container {
 					},
 					static function () use ( $c ): Port\Kits {
 						return $c->get( Port\Kits::class );
+					},
+					static function () use ( $c ): Port\CheckRuns {
+						return $c->get( Port\CheckRuns::class );
 					}
 				);
 			},
@@ -490,6 +496,8 @@ final class Container {
 			Front\StateAnswer::class        => static fn( object $answer, Container $c ): object => $answer instanceof Front\StateAnswer ? $answer->withArtwork( $c->get( Service\LayerArtwork::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withPictures( self::tiles( $c ) )->withPhases( $c->get( Service\Phases::class ) )->withSwaps( $c->get( Service\BuildSwaps::class ) ) : $answer,
 			Admin\PartSpecsPanel::class     => static fn( object $panel, Container $c ): object => $panel instanceof Admin\PartSpecsPanel ? $panel->withImages( $c->get( Port\LayerImages::class ) ) : $panel,
 			Front\BuilderPage::class        => static fn( object $page, Container $c ): object => $page instanceof Front\BuilderPage ? $page->withSaved( $c->get( Service\SavedBuilds::class ) ) : $page,
+			// 1.5.0: the wheels' faces, from their photos (M15).
+			Front\SceneView::class          => static fn( object $view, Container $c ): object => $view instanceof Front\SceneView ? $view->withFaces( $c->get( Port\WheelFaces::class ) ) : $view,
 			Front\Builder::class            => static fn( object $builder, Container $c ): object => $builder instanceof Front\Builder ? $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) ) : $builder,
 			Service\SpecImport::class       => static fn( object $import, Container $c ): object => $import instanceof Service\SpecImport ? $import->withLayers( $c->get( Service\LayerCheck::class ), $c->get( Port\PartLayers::class ) ) : $import,
 			Service\SpecExport::class       => static fn( object $export, Container $c ): object => $export instanceof Service\SpecExport ? $export->withLayers( $c->get( Port\PartLayers::class ) ) : $export,
@@ -504,6 +512,10 @@ final class Container {
 			Admin\BuildTab::class           => static fn( object $tab, Container $c ): object => $tab instanceof Admin\BuildTab ? $tab->withPlace( $c->get( Front\BuilderPlace::class ) ) : $tab,
 			// 1.3.0: My builds' compare (#136, D-411).
 			Front\SavedBuildHooks::class    => static fn( object $hooks, Container $c ): object => $hooks instanceof Front\SavedBuildHooks ? $hooks->withCompare( self::compare( $c ) ) : $hooks,
+			// 1.5.0: how many parts name each chart, said before one is deleted (D-654, D-710).
+			Admin\SpecTablesScreen::class   => static fn( object $screen, Container $c ): object => $screen instanceof Admin\SpecTablesScreen ? $screen->withNames( $c->get( Port\ChartNames::class ) ) : $screen,
+			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).
+			Admin\CheckScreen::class        => static fn( object $screen, Container $c ): object => $screen instanceof Admin\CheckScreen ? $screen->withRuns( $c->get( Port\CheckRuns::class ) ) : $screen,
 		);
 	}
 

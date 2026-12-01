@@ -742,6 +742,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1033 · The duplication gate holds jscpd's clones to a list that only shrinks](#d-1033--the-duplication-gate-holds-jscpds-clones-to-a-list-that-only-shrinks--2026-12-01)
 - [D-1034 · The pre-commit hook never runs itself: its self-test is no reader, and readers run marked](#d-1034--the-pre-commit-hook-never-runs-itself-its-self-test-is-no-reader-and-readers-run-marked--2026-12-01)
 - [D-1035 · Gate 24 refuses a streaming command piped into an early reader under pipefail](#d-1035--gate-24-refuses-a-streaming-command-piped-into-an-early-reader-under-pipefail--2026-12-01)
+- [D-1037 · The update starts from the published release the tree is on, and keeps each kit's board view as saved](#d-1037--the-update-starts-from-the-published-release-the-tree-is-on-and-keeps-each-kits-board-view-as-saved--2026-12-01)
 
 ## The decisions
 
@@ -10235,5 +10236,22 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **The fixes:** `tools/build-assets.sh` and `tools/mutate-js.sh` take `find … -print -quit` for their `find | head -n 1`. A line that is safe all the same carries `# pipe-safe:` and its reason: `tools/upgrade.sh:27`, where `sort` reads all of `gh`'s output before anything can stop early, and `tools/visual.sh`'s diagnostic, whose status is ignored.
 
 **Tests.** Red: `tools/focused-selftest.sh`'s new case, a new 220 KB `assets/src/builder/picked.ts` opening with `__( 'Picked', … )`, "did not print '+ npx playwright test … --project=fr-ca --project=rtl …'"; `tools/gates-selftest.sh` with the two fixtures and no gate, "gate 24 did not reject 24-curl-into-grep-q.sh". After: 33 focused cases, 86 gate snippets, and `composer gates` clean on the tree.
+
+**Status:** Accepted.
+
+### D-1037 · The update starts from the published release the tree is on, and keeps each kit's board view as saved · 2026-12-01
+
+**Context.** M16's step 0 refreshes `tests/Fixtures/previous-release/` to 1.5.0 (D-880), the first commit after the tag. Two things stood in its way on 1 December:
+
+- **The release chosen.** `tools/upgrade.sh`, given no zip, took the newest release below the tree's version. The M16 tree still says 1.5.0, as M15's did until its first public change moved it (b524a85e), so with 1.5.0 published it updated from 1.4.0: "1.4.0 updates to 1.5.0 through the upload screen". CLAUDE.md says the update is "from the newest published release".
+- **The board view's check.** Given 1.5.0's zip, the update went through and its container built every service, then failed: "after the update, 1.5.0's kits had the 3D view on 4 times, and now: … kits with 3D on 4, both 3, in 3D first 1". The check held D-690's rule for every release: each kit with the 3D view on has both views, and none opens in 3D. That rule is for kits saved before 1.5.0, which had no board view. 1.5.0's own fixture saves one kit that opens in 3D, and the update must keep it.
+
+**Decision.**
+
+- **The release:** with no zip given, the update starts from the tree's own version when that version is published, and from the newest below it otherwise, as before a release's tag.
+- **The check:** `tools/upgrade/seed.php` counts, on the old release before the update, the kits with 3D on and, where the release has a board view (1.5.0 on), how many show both views and how many open in 3D, by each setting's stored value. A release before 1.5.0 is counted by D-690's rule. After the update the counts must match.
+- **The fixture:** `Container.php.txt` and `services.json` are 1.5.0's, from `tmp/upgrade/`, and `PreviousContainerTest` builds every service 1.5.0's container lists from this tree's classes.
+
+**Tests.** Red: `npm run upgrade -- tmp/releases/creative-skateboard-builder-1.5.0.zip` on lane 2, the failure above. After: the update from 1.5.0's zip passes, and so does the one from 1.4.0, the default before the change. `npm run upgrade` with no zip picks 1.5.0 and stops at the old fixture, "tests/Fixtures/previous-release/ is not 1.5.0's", as D-880 meant, then passes once it is refreshed. `PreviousContainerTest` passes on 1.5.0's container.
 
 **Status:** Accepted.
