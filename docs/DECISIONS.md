@@ -766,6 +766,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1056 · The npm SBOM lists the packages the build bundled, as the build records them](#d-1056--the-npm-sbom-lists-the-packages-the-build-bundled-as-the-build-records-them--2026-12-01)
 - [D-1057 · The Composer SBOM is given the release's version](#d-1057--the-composer-sbom-is-given-the-releases-version--2026-12-01)
 - [D-1058 · The fixture gives the Build tab test kit every document it lacks, so the kit reads on a site no Build tab test has saved](#d-1058--the-fixture-gives-the-build-tab-test-kit-every-document-it-lacks-so-the-kit-reads-on-a-site-no-build-tab-test-has-saved--2026-12-01)
+- [D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached](#d-1059--the-saved-views-test-reads-the-store-once-after-the-reload-what-failed-was-a-view-set-before-cores-persistence-layer-was-attached--2026-12-01)
 
 ## The decisions
 
@@ -10555,3 +10556,19 @@ With that warning on, Update with a variation changed asked "Leave site?" too: W
 **Tests.** Red, on lane 1 with the kit never saved: the #194 test on the smoke test deck, `admin-layout.spec.ts:199`, "expect(locator).toBeVisible() failed … element(s) not found" for `#cbuild_part_specs .cbuild-form__app`, its screenshot the issue's; and `part-specs.spec.ts` alone, six failed (`:96` "locator.getAttribute: Test timeout of 60000ms exceeded", `:261` "element(s) not found"). With the fixture's change and no Build tab test run, both passed.
 
 **Status:** Accepted.
+
+### D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached · 2026-12-01
+
+**Context.** #196's first item: `admin-kit.spec.ts:271` failed on firefox-phone in CI on 84c36bf7, "Expected: {"perPage": 50, "type": "table"}, Received: undefined" straight after the reload. D-1026 read it as the store being read before it had loaded what was kept, added a 10 s poll, and said the write is held back 2.5 s; D-1027 then gave the administrator a kept record. Read again in WordPress 7.1.5's `wp-includes/js/dist/preferences-persistence.js`:
+
+- `__unstableCreatePersistenceLayer()` (:490) chooses, as the page loads, between the record the page preloads (`wp-includes/script-loader.php:384`) and the browser's own copy (`WP_PREFERENCES_USER_<id>`), so a user with either has the store filled before the page's load event. Only a user with neither (CI's fresh site, a fresh browser) has `get()` (:99) fetch `users/me`, and that fetch can only bring back nothing.
+- `debounceAsync()` (:53) sends the first write at once; only a write within 2.5 s of another is held back.
+- `preferences.js:171`: until `setPersistenceLayer()` has its data, a value set is written nowhere, and the data replaces it.
+
+So the reload could not be read too early. The test set the view before the fetch returned, nothing was written, the wait for `users/me` took the fetch, and the reload found nothing. The plugin is not at fault: a table reads its view once as it is drawn (`assets/src/admin/form/table-view.ts`), and the store then holds all a user has kept, since a late fetch never brings a view. A view a user with no record changes in the moment before that fetch returns is lost, which no person is quick enough to meet; the next change keeps the whole view.
+
+**Decision.** The test keeps D-1027's kept record and D-1026's wait for a write, and reads the store once after the reload instead of polling it, which holds the page to what the table relies on. The test's comments and D-1026's reasons give way to this entry.
+
+**Tests.** Red: the test as it was on 84c36bf7, with the administrator's record deleted before each run, failed 6 of 10 on firefox-phone on lane 2 with "Expected: {"perPage": 50, "type": "table"}, Received: undefined" at the read after the reload; the traces of the failures hold two `GET`s of `users/me?context=edit` and no write, the passes a `POST` within 0.5 s of the first. With a record kept, the same test, no poll, passed 10 of 10. After: 10 of 10 on firefox-phone, once each on chromium-desktop and webkit-phone, and 3 of 3 on firefox-phone with the record deleted before each. Deliberate break: without the kept record, from no record, 2 of 3 failed with "page.waitForResponse: Test timeout of 60000ms exceeded".
+
+**Status:** Accepted. Replaces D-1026's poll and its reading of the failure.
