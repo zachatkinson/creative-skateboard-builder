@@ -88,7 +88,7 @@ Every fixed value the plan gives the AR code, 49 in all. "Fixed at" is the plan'
 | Q9 | The ply stripes' `DataTexture` replaced by "the maple colour" for the export | D-905; `M16.md:42` |
 | Q10 | A texture still loading is left out, its part in its colour | D-905 |
 | Q11 | The board at rest, scaled 0.001, y up, lifted to its lowest point | D-904; `M16.md:39` |
-| Q12 | No banner: no `callToAction`, `checkoutTitle`, `checkoutSubtitle`, `price`, `applePayButtonType` or `custom` | none set (`M16.md:45` names two options only) |
+| Q12 | No banner: no `callToAction`, `checkoutTitle`, `checkoutSubtitle`, `price`, `applePayButtonType` or `custom` | none set (`M16.md:45` names two options only). *Superseded:* Zach approved the banner on 1 December; D-1039 |
 | Q13 | No lighting environment in the USDZ: Quick Look lights it from the room | `ar-2026.md:253` |
 
 ### WebXR (X)

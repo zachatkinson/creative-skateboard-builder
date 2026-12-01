@@ -745,6 +745,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1035 · Gate 24 refuses a streaming command piped into an early reader under pipefail](#d-1035--gate-24-refuses-a-streaming-command-piped-into-an-early-reader-under-pipefail--2026-12-01)
 - [D-1036 · The phones' WordPress address is given for a token, not for loopback](#d-1036--the-phones-wordpress-address-is-given-for-a-token-not-for-loopback--2026-12-01)
 - [D-1037 · The update starts from the published release the tree is on, and keeps each kit's board view as saved](#d-1037--the-update-starts-from-the-published-release-the-tree-is-on-and-keeps-each-kits-board-view-as-saved--2026-12-01)
+- [D-1038 · Quick Look's USDZ is made once the view has been still for the camera's move, one export at a time](#d-1038--quick-looks-usdz-is-made-once-the-view-has-been-still-for-the-cameras-move-one-export-at-a-time--2026-12-01)
+- [D-1039 · Quick Look's banner is Apple's fragment, its tap the anchor's message event, the price plain text](#d-1039--quick-looks-banner-is-apples-fragment-its-tap-the-anchors-message-event-the-price-plain-text--2026-12-01)
+- [D-1040 · AR's script makes no element: the plies on an OffscreenCanvas, the test asking the template's anchor, the click left to WebKit](#d-1040--ars-script-makes-no-element-the-plies-on-an-offscreencanvas-the-test-asking-the-templates-anchor-the-click-left-to-webkit--2026-12-01)
 - [D-1041 · The pre-commit hook's self-test is skipped where the hook's tools are not installed, as on CI's static job](#d-1041--the-pre-commit-hooks-self-test-is-skipped-where-the-hooks-tools-are-not-installed-as-on-cis-static-job--2026-12-01)
 - [D-1042 · The kits that copy the builder's test kit come after it by menu order, so a deck's page never depends on IDs](#d-1042--the-kits-that-copy-the-builders-test-kit-come-after-it-by-menu-order-so-a-decks-page-never-depends-on-ids--2026-12-01)
 - [D-1047 · A worktree goes, with its branch and its own wp-env sites, the day its work lands](#d-1047--a-worktree-goes-with-its-branch-and-its-own-wp-env-sites-the-day-its-work-lands--2026-12-01)
@@ -9793,7 +9796,7 @@ Nothing measured size, so nothing stopped it. M16's pipeline item adds a gate to
 
 - **When:** the USDZ is made each time the open view settles after a change, only where the Quick Look test said yes, on the main thread, after the chunk has loaded. The previous `blob:` is revoked when the next is made and when the view closes. The button shows once the first is ready.
 - **The exporter's options:** `quickLookCompatible: true`, `maxTextureSize: 2048` (the deck's rendition, about 419 by 1,626 pixels, D-475, stays whole), and the anchoring left at `plane` and `horizontal`.
-- **The ply stripes** take the maple colour for the export. A texture still loading is left out, as in the 3D view.
+- **The ply stripes** take the maple colour for the export. A texture still loading is left out, as in the 3D view. *Amended (M16, the options audit's Q9):* the export draws a canvas copy of the stripes instead, so the edge in AR keeps its plies as the view's does (`HOOKS.md:941`). A part whose texture was asked for and isn't drawn is named in the export's `missing`, and the deck's line about another site is said from that and `source()`'s `foreign`: under D-592 a refused graphic never loads, so no tainted image ever reaches a material, and the part already shows its colour. Held by `tests/js/three-ar-export.test.ts`.
 - **Another host's graphic:** the deck is plain, and the line "The graphic isn't shown at real size, as its image is on another site." shows beside the button (Zach, 29 November). The Catalogue check's sentence about another host (D-633) gains "and at real size". The alternative, no button at all, is not taken.
 - **Its long task** is measured on each iPhone in device pass 1. Over 50 ms, the textures are made one per task in idle time.
 
@@ -10290,6 +10293,38 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **The fixture:** `Container.php.txt` and `services.json` are 1.5.0's, from `tmp/upgrade/`, and `PreviousContainerTest` builds every service 1.5.0's container lists from this tree's classes.
 
 **Tests.** Red: `npm run upgrade -- tmp/releases/creative-skateboard-builder-1.5.0.zip` on lane 2, the failure above. After: the update from 1.5.0's zip passes, and so does the one from 1.4.0, the default before the change. `npm run upgrade` with no zip picks 1.5.0 and stops at the old fixture, "tests/Fixtures/previous-release/ is not 1.5.0's", as D-880 meant, then passes once it is refreshed. `PreviousContainerTest` passes on 1.5.0's container.
+
+**Status:** Accepted.
+
+### D-1038 · Quick Look's USDZ is made once the view has been still for the camera's move, one export at a time · 2026-12-01
+
+**Context.** D-905 makes the USDZ ahead, when the open view settles, so the press never waits on an export. It left open what settling is, and what a change during an export does.
+
+**Decision.** The USDZ is made `QUIET` after the view opens or last changes, where `QUIET` is the camera's move, `MOVE` (500 ms, `stage.ts`), so an export never cuts into a move. One export runs at a time: a change during one starts the next once it ends. The one that is ready stays the one the press opens until the next replaces it, and its `blob:` is revoked then; a failed export keeps it and tells the store, which sends `cbuild:ar` with the failure (D-911). Held by `tests/js/three-ar-quicklook.test.ts`.
+
+**Why.** A press always opens a board, at worst one change behind, for under a second; a second export queued behind the first would only redo the same work.
+
+**Status:** Accepted.
+
+### D-1039 · Quick Look's banner is Apple's fragment, its tap the anchor's message event, the price plain text · 2026-12-01
+
+**Context.** Zach approved Quick Look's Add to cart banner (1 December). The options audit's Q12 (`ar-options-audit-2026.md:91`) was written before that, with no banner.
+
+**Decision.** The fragment after the USDZ's address is `allowsContentScaling=0`, `canonicalWebPageURL` (the build's link, D-902), and where the build can go to the cart `callToAction`, `checkoutTitle`, an optional `checkoutSubtitle` and `price`, each value through `encodeURIComponent`. The tap reaches the anchor as a `message` event whose data is `_apple_ar_quicklook_button_tapped`, handed to the store. A new offer rewrites the fragment without a new export. The price and the words come from the server, translated, the price as plain text, not `wc_price()`'s HTML. Whether the banner shows over a `blob:` address is checked in device pass 1; if not, the banner is left off and the button keeps working.
+
+**Sources.** Apple, "Adding an Apple Pay Button or a Custom Action in AR Quick Look" (developer.apple.com, read 1 December 2026); WebKit `HTMLAnchorElement.cpp`.
+
+**Status:** Accepted.
+
+### D-1040 · AR's script makes no element: the plies on an OffscreenCanvas, the test asking the template's anchor, the click left to WebKit · 2026-12-01
+
+**Context.** Gate 14 refuses `createElement` in the builder's script, as no markup is built in JavaScript. The export drew the plies on a made canvas, and the feature test asked a made anchor's `relList`. D-902's plan had the anchor's click "caught, not followed".
+
+**Decision.**
+
+- **The plies** are drawn on an `OffscreenCanvas`, which three's exporter takes (`USDZExporter.js:401`) and Safari has had with a 2D context since 16.4. Where a browser has none, the edge is in its maple, as where it gives no context. Gate 14 is not loosened.
+- **The feature test** asks `relList.supports( 'ar' )` of the template's own hidden `rel="ar"` anchor; a page without it offers no Quick Look.
+- **The click is never stopped in the page's script.** WebKit opens Quick Look from the anchor's own click handling, skipped once a listener calls `preventDefault()` (`HTMLAnchorElement::handleClick`, WebKit PR 64440), so only the browser tests' stub catches it (D-914).
 
 **Status:** Accepted.
 
