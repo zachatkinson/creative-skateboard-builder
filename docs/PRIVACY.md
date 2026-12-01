@@ -74,6 +74,10 @@ The plugin sets no cookie of its own, sends nothing about a shopper anywhere, an
 - **Core's browser copy.** Core's preferences script also keeps a copy of a user's whole preferences, the plugin's views among them, in that browser's `localStorage` under `WP_PREFERENCES_USER_<id>` (`wp-includes/js/dist/preferences-persistence.js`, line 491, in WordPress 7.1.5), and reads the newer of it and the meta when a screen loads. It is core's, for every plugin's and the editor's preferences alike; uninstall, which runs on the server, can't reach it. It holds the same columns, sorts and filters, nothing of a customer. The plugin's own scripts keep nothing in the browser: a search of `assets/src` for `localStorage`, `sessionStorage`, `indexedDB` and `document.cookie` finds none on 30 November 2026.
 - **The Catalogue check's last run** (D-790) and **a part's refused Part specs** (D-621) are in the table below: products' IDs and specs, and, for an hour, what a user typed that was refused.
 
+**1.6.0's order snapshot stores nothing new about a person.**
+
+- **The order's snapshot** gains `assembly_choice` (#204), the kit's Who chooses assembly as sold (`shopper`, `always` or `never`), in `_cbuild_snapshot` with the rest of the build: the shop's own choice, about no one, and kept with the order as the snapshot is.
+
 ## Personal data
 
 From 0.8.0, saved builds are the only personal data the plugin keeps (spec: Privacy and data handling; D-217, D-220): the customer's user ID, the picks, assembly, the name they give the build, and when it was made and last saved.

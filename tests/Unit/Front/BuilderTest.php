@@ -1770,7 +1770,10 @@ final class BuilderTest extends TestCase {
 		}
 		$kit( 'never' );
 		foreach ( array( null, true, false ) as $asked ) {
-			self::assertSame( array( false, false, 'Assembly: not added', '', '', '0' ), $said( $review( $asked ) ), 'never, asked ' . var_export( $asked, true ) );
+			self::assertSame( array( false, false, '', '', '', '0' ), $said( $review( $asked ) ), 'never, asked ' . var_export( $asked, true ) );
+			// Cowork's 1.5.0 review, F5 (#204): the summary has no assembly line to give for a kit that never assembles.
+			$summary = $review( $asked )['summary'];
+			self::assertSame( array( false, '' ), array( $summary['hasAssembly'], $summary['assembly'] ), 'never, the summary, asked ' . var_export( $asked, true ) );
 		}
 	}
 

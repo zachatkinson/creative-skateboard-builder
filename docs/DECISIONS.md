@@ -759,6 +759,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1049 · WebXR's session draws the export's root on the 3D view's renderer, lent by the stage, with an overlay the browser shows](#d-1049--webxrs-session-draws-the-exports-root-on-the-3d-views-renderer-lent-by-the-stage-with-an-overlay-the-browser-shows--2026-12-01)
 - [D-1052 · A refused import file is the admin kit's refusal on the file field, beside the page's own notice](#d-1052--a-refused-import-file-is-the-admin-kits-refusal-on-the-file-field-beside-the-pages-own-notice--2026-12-01)
 - [D-1053 · Every ordered list in the admin kit says where a moved row went, in its own words from the server](#d-1053--every-ordered-list-in-the-admin-kit-says-where-a-moved-row-went-in-its-own-words-from-the-server--2026-12-01)
+- [D-1054 · A never-assembled kit's lines say nothing of assembly, by one rule kept with the order](#d-1054--a-never-assembled-kits-lines-say-nothing-of-assembly-by-one-rule-kept-with-the-order--2026-12-01)
 
 ## The decisions
 
@@ -10463,5 +10464,18 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **One mechanism:** `placed()` in `assets/src/admin/form/rows.ts` fills the sentence for both the Slots (`build-tab.ts`) and the lists, in one pass, putting a row's words in as they are (a row named "$&" is no replacement pattern any more). Both speak through `wp.a11y.speak`, which the page has wherever `wp-components` loads.
 - **The row's name** is what its first column shows: a choice's label ("The part's own field", "Deck"), or the value as it is, as each row's menu is named (D-801).
 - **The sentences:** "%1$s is now source %2$d of %3$d.", "%1$s is now layer %2$d of %3$d, from the bottom.", "The suggestion for %1$s is now %2$d of %3$d." and "Shoe size %1$s is now row %2$d of %3$d.".
+
+**Status:** Accepted.
+
+### D-1054 · A never-assembled kit's lines say nothing of assembly, by one rule kept with the order · 2026-12-01
+
+**Context.** Cowork's 1.5.0 review, F5 (#204): with Who chooses assembly set to Never assembled (B6, D-651), the review says nothing of assembly, but the cart's kit line said "Assembly: not added", and so did the order line's subtotal on the order received page, in My account and in the emails, as if the shopper had turned it down. The condition was read in one place, the review's `$never` in `BuilderView`; the summary, the cart (`ShowHooks::assembly()`) and the order (`OrderHooks::subtotal()` and `meta()`) each had their own "not added, free or a fee" with no way to say nothing. The order snapshot kept whether the build was assembled, not who chose, so an order could not tell a kit that never assembles from a shopper who declined.
+
+**Decision.**
+
+- **One rule.** `AssemblyChoice::said( $on, $free )` in the domain answers a code: `unsaid` for a kit that never assembles, otherwise `none`, `free` or `fee`. The builder's summary (and through it the review's `hasAssembly` and notice), the cart and the order all ask it; each words the code its own way, as before.
+- **The cart.** For `unsaid` the line has no Assembly entry. The blocks print Edit build alone, as before. A classic cart prints it under the label "Build", an existing string, so no colon stands alone (Cowork's recheck, N1). The blocks hid the kit line's bare price by `:has(.cbuild-assembly)`, which a never kit no longer has, so the rule also matches `.cbuild-edit`, which every kit line has.
+- **The order.** The snapshot gains `assembly_choice` (the kit's choice as sold), so a kit changed later is not the order's. For `unsaid` the line's subtotal is empty and the order screen leaves Assembly out; the Assembly meta is still written, for the workshop and the REST API. A key added after the others, as 1.2.0's `lead_days`, so `schema_version` stays 1 and the published schema, open since 1.2.0, lets it through.
+- **Orders placed before the fix.** A snapshot with no `assembly_choice` reads as `shopper`. That is exact for every order before 1.5.0, when every kit was the shopper's; an order a never kit took on 1.5.0 keeps "Assembly: not added", which is still true, rather than guessing from the kit's setting today, which may have changed.
 
 **Status:** Accepted.

@@ -65,4 +65,8 @@ export interface CbuildSnapshot {
 	 * From 1.2.0 (#142): the kit's assembly time in business days when it was sold, such as 2 or 2-4. Empty for a build the shop does not assemble, or a kit with none. A snapshot made before 1.2.0 has no key.
 	 */
 	lead_days?: string;
+	/**
+	 * From 1.6.0 (#204): who chose assembly when the build was sold, the kit's Who chooses assembly: shopper, always or never. A snapshot made before 1.6.0 has no key, and reads as shopper, as every kit was before 1.5.0.
+	 */
+	assembly_choice?: 'shopper' | 'always' | 'never';
 }

@@ -226,7 +226,8 @@ final class OrderTest extends CartTestCase {
 		self::assertMatchesRegularExpression( '/^[0-9a-f-]{36}$/', $kit->get_meta( '_cbuild_id' ) );
 
 		$snapshot = $kit->get_meta( '_cbuild_snapshot' );
-		self::assertSame( array( 'schema_version', 'kit', 'assembly', 'picks', 'lead_time', 'returns_notice', 'lead_days' ), array_keys( $snapshot ) );
+		self::assertSame( array( 'schema_version', 'kit', 'assembly', 'picks', 'lead_time', 'returns_notice', 'lead_days', 'assembly_choice' ), array_keys( $snapshot ) );
+		self::assertSame( 'shopper', $snapshot['assembly_choice'], 'the shopper chose assembly' );
 		// The auditor's finding 6 on milestone 5: the document kept for as long as the order is has its schema.
 		$schema = self::snapshotSchema( true );
 		$valid = rest_validate_value_from_schema( $snapshot, $schema, '_cbuild_snapshot' );
@@ -414,6 +415,42 @@ final class OrderTest extends CartTestCase {
 		$order = $this->classic();
 		self::assertSame( 'Assembly: free', $order->get_formatted_line_subtotal( self::told( $order )[0]['item'] ) );
 		self::assertSame( 'free', self::screen( self::told( $order )[0]['item'] )['Assembly'] );
+	}
+
+	// Cowork's 1.5.0 review, F5 (#204): a kit that never assembles says nothing of assembly on the order, as the
+	// review says nothing: no subtotal on the order received page, in My account and in the emails, and no Assembly on
+	// the order screen. Who chose is kept as sold, so a kit changed later is not the order's, and an order placed
+	// before 1.6.0, whose snapshot has no `assembly_choice`, reads as it did.
+	public function test_a_kit_that_never_assembles_says_nothing_of_assembly_on_the_order(): void {
+		$kit = wc_get_product( $this->kit );
+		$kit->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'never' ) );
+		$kit->save();
+		$this->added( true );
+		$order = $this->classic();
+		$item  = self::told( $order )[0]['item'];
+		$said  = $item->get_meta( '_cbuild_snapshot' );
+		self::assertSame( array( false, 'never' ), array( $said['assembly'], $said['assembly_choice'] ), 'refused the fee, and kept who chose' );
+		self::assertTrue( rest_validate_value_from_schema( $said, self::snapshotSchema( true ), '_cbuild_snapshot' ), 'the key is described' );
+		self::assertSame( '', $order->get_formatted_line_subtotal( $item ), 'the line\'s subtotal says nothing' );
+		self::assertArrayNotHasKey( 'Assembly', self::screen( $item ), 'nor does the order screen' );
+		self::assertArrayHasKey( 'Build', self::screen( $item ), 'which keeps the build for the workshop' );
+		$customer = array_map( static fn( object $meta ): string => (string) $meta->key, $item->get_formatted_meta_data() );
+		self::assertNotContains( 'Assembly', $customer, 'nor what the customer reads' );
+
+		$kit = wc_get_product( $this->kit );
+		$kit->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'shopper' ) );
+		$kit->save();
+		$item = wc_get_order( $order->get_id() )->get_item( $item->get_id() );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+		self::assertSame( '', $item->get_order()->get_formatted_line_subtotal( $item ), 'kept as sold: the kit changed after is not the order\'s' );
+
+		$before = $said;
+		unset( $before['assembly_choice'] );
+		self::assertTrue( rest_validate_value_from_schema( $before, self::snapshotSchema( true ), '_cbuild_snapshot' ), 'a snapshot made before 1.6.0' );
+		$item->update_meta_data( '_cbuild_snapshot', $before );
+		$item->save();
+		self::assertSame( 'Assembly: not added', $item->get_order()->get_formatted_line_subtotal( $item ), 'reads as it did when it was placed' );
+		self::assertSame( 'not added', self::screen( $item )['Assembly'] );
 	}
 
 	/**

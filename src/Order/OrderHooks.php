@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\OrderBuilds;
@@ -185,9 +186,11 @@ final class OrderHooks implements Hookable {
 
 	/**
 	 * A kit's subtotal on an order, said with what it is for: "Assembly: $15.00", "Assembly: free" or "Assembly: not
-	 * added" (Cowork's review, should-fix 3). Any other line is given back as it came.
+	 * added" (Cowork's review, should-fix 3); nothing for a kit that never assembles, as the review says nothing
+	 * (#204). Any other line is given back as it came.
 	 *
 	 * @since 0.6.0
+	 * @since 1.6.0 Empty for a kit sold as never assembled.
 	 *
 	 * @param mixed $subtotal The line's subtotal, as WooCommerce formatted it.
 	 * @param mixed $item     The order item.
@@ -197,10 +200,11 @@ final class OrderHooks implements Hookable {
 			return $subtotal;
 		}
 		return match ( self::assembled( $item ) ) {
-			'none'  => esc_html__( 'Assembly: not added', 'creative-skateboard-builder' ),
-			'free'  => esc_html__( 'Assembly: free', 'creative-skateboard-builder' ),
+			'unsaid' => '',
+			'none'   => esc_html__( 'Assembly: not added', 'creative-skateboard-builder' ),
+			'free'   => esc_html__( 'Assembly: free', 'creative-skateboard-builder' ),
 			/* translators: %s: the assembly fee, such as $15.00. */
-			default => sprintf( esc_html__( 'Assembly: %s', 'creative-skateboard-builder' ), $subtotal ),
+			'fee'    => sprintf( esc_html__( 'Assembly: %s', 'creative-skateboard-builder' ), $subtotal ),
 		};
 	}
 
@@ -208,7 +212,7 @@ final class OrderHooks implements Hookable {
 	 * What a kit's line lists of its meta (Cowork's recheck, N2 to N4). The customer, on the order received page, in
 	 * My account and in the emails, reads neither the assembly, which the line's total says, nor the build, whose
 	 * parts are the lines below it. The order screen keeps both for the workshop, with the assembly worded as
-	 * everywhere else: "free", "$15.00" or "not added". The order screen asks for every key, the plugin's underscored
+	 * everywhere else: "free", "$15.00" or "not added", and left out for a kit that never assembles (#204). The order screen asks for every key, the plugin's underscored
 	 * ones too (includes/admin/meta-boxes/views/html-order-item-meta.php:16), where wc_display_item_meta() leaves
 	 * those out (includes/wc-template-functions.php:4165): that is how the two are told apart (D-181).
 	 *
@@ -223,13 +227,14 @@ final class OrderHooks implements Hookable {
 		}
 		$keys   = array_map( static fn( mixed $meta ): string => is_object( $meta ) && isset( $meta->key ) ? Cast::str( $meta->key ) : '', $listed );
 		$screen = in_array( Options::ORDER_ROLE, $keys, true );
+		$said   = self::assembled( $item );
 		foreach ( $listed as $id => $meta ) {
 			$key = $keys[ $id ];
-			if ( ! $screen && ( self::named( $key, 'Assembly' ) || self::named( $key, 'Build' ) ) ) {
+			if ( ( ! $screen && self::named( $key, 'Build' ) ) || ( ( ! $screen || 'unsaid' === $said ) && self::named( $key, 'Assembly' ) ) ) {
 				unset( $listed[ $id ] );
 			} elseif ( $screen && self::named( $key, 'Assembly' ) && $meta instanceof stdClass ) {
 				$order               = $item->get_order();
-				$meta->display_value = match ( self::assembled( $item ) ) {
+				$meta->display_value = match ( $said ) {
 					'none'  => esc_html__( 'not added', 'creative-skateboard-builder' ),
 					'free'  => esc_html__( 'free', 'creative-skateboard-builder' ),
 					default => wc_price( (float) $item->get_subtotal(), array( 'currency' => $order instanceof WC_Order ? $order->get_currency() : '' ) ),
@@ -255,17 +260,17 @@ final class OrderHooks implements Hookable {
 	}
 
 	/**
-	 * What a kit's line charges for: not added, free, or a fee.
+	 * What a kit's line says of assembly, by the kit's rule as it was sold: nothing for a kit that never assembles;
+	 * otherwise not added, free, or a fee. A snapshot made before 1.6.0 has no `assembly_choice` and reads as the
+	 * shopper's, as every kit's was before 1.5.0, so it says what it said when it was placed (#204).
 	 *
 	 * @param WC_Order_Item_Product $item The kit's order item.
-	 * @return 'none'|'free'|'fee'
+	 * @return 'unsaid'|'none'|'free'|'fee'
 	 */
 	private static function assembled( WC_Order_Item_Product $item ): string {
 		$snapshot = Cast::map( $item->get_meta( Options::ORDER_SNAPSHOT ) );
-		if ( true !== ( $snapshot['assembly'] ?? null ) ) {
-			return 'none';
-		}
-		return (float) $item->get_subtotal() <= 0 ? 'free' : 'fee';
+		$choice   = AssemblyChoice::tryFrom( Cast::str( $snapshot['assembly_choice'] ?? null ) ) ?? AssemblyChoice::Shopper;
+		return $choice->said( true === ( $snapshot['assembly'] ?? null ), (float) $item->get_subtotal() <= 0 );
 	}
 
 	/**

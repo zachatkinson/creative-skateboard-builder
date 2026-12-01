@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -2567,13 +2566,16 @@ final class BuilderView {
 		foreach ( Cast::strings( $answer['notes'] ?? null ) as $note ) {
 			$notes[] = array( 'text' => $note );
 		}
-		$assembly = __( 'Assembly: not added', 'creative-skateboard-builder' );
-		if ( $on ) {
-			$assembly = 0 === Cast::int( $fee['amount'] ?? null )
-				? __( 'Assembly: free', 'creative-skateboard-builder' )
-				/* translators: %s: the assembly fee, such as $15.00. */
-				: sprintf( __( 'Assembly: %s', 'creative-skateboard-builder' ), Cast::str( $fee['text'] ?? null ) );
-		}
+		// A kit that never assembles says nothing of it, here as in the cart and on the order (B6, D-651; #204).
+		$free     = 0 === Cast::int( $fee['amount'] ?? null );
+		$said     = $state->kit->settings->assembly->said( $on, $free );
+		$assembly = match ( $said ) {
+			'unsaid' => '',
+			'none'   => __( 'Assembly: not added', 'creative-skateboard-builder' ),
+			'free'   => __( 'Assembly: free', 'creative-skateboard-builder' ),
+			/* translators: %s: the assembly fee, such as $15.00. */
+			'fee'    => sprintf( __( 'Assembly: %s', 'creative-skateboard-builder' ), Cast::str( $fee['text'] ?? null ) ),
+		};
 		$arrival = Cast::str( $delivery['arrival'] ?? null );
 		$ships   = Cast::str( $delivery['line'] ?? null );
 		return array(
@@ -2581,6 +2583,7 @@ final class BuilderView {
 			'rows'           => $rows,
 			'empty'          => array() === $rows,
 			'emptyText'      => __( 'Nothing is chosen yet.', 'creative-skateboard-builder' ),
+			'hasAssembly'    => 'unsaid' !== $said,
 			'assembly'       => $assembly,
 			// A button in a GET form, not a link (spec: SEO and sharing): a crawler never enters a state. From 1.5.0 shown
 			// only while the shopper decides assembly; a kit that says always or never offers none (B6, D-651).
@@ -2691,9 +2694,10 @@ final class BuilderView {
 		$lead  = $on ? Cast::str( $texts['lead_time'] ?? null ) : '';
 		/* translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days. */
 		$lead = '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
-		// A kit that never assembles says nothing of assembly at the review: no line, no fee, no notice (B6, D-651).
-		$never  = AssemblyChoice::Never === $state->kit->settings->assembly;
-		$notice = $never ? '' : Cast::str( $texts['returns_notice'] ?? null );
+		// A kit that never assembles says nothing of assembly at the review: no line, no fee, no notice (B6, D-651). The
+		// summary asked the kit's rule (#204).
+		$said   = Cast::bool( $summary['hasAssembly'] ?? null );
+		$notice = $said ? Cast::str( $texts['returns_notice'] ?? null ) : '';
 		$fields = array(
 			array(
 				'name'  => 'add-to-cart',
@@ -2737,7 +2741,7 @@ final class BuilderView {
 			),
 			// All before Add to cart (spec: Review and add to cart), in the summary's own words.
 			'assembly'    => Cast::str( $summary['assembly'] ?? null ),
-			'hasAssembly' => ! $never,
+			'hasAssembly' => $said,
 			'hasArrival'  => Cast::bool( $summary['hasArrival'] ?? null ),
 			'arrival'     => Cast::str( $summary['arrival'] ?? null ),
 			/* translators: %s: the build's total, such as $184.00. */

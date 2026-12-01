@@ -370,7 +370,7 @@
         "schema/kit-rules.json": "79f9a5c998a63c1ceee8ec7877096515dabd9e75c6116257874e1d4418242c45",
         "schema/kit-settings.json": "c4c45930270cf71e3850029456068988c517fedbad4c23cad81db99f197f6413",
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
-        "schema/order-snapshot.json": "22d23b0213b466dfd4092e7e40ec09574bb4eaed6e99347bd166dadc86c441bb",
+        "schema/order-snapshot.json": "32ab5fe4e61cdc0914f53481967a2535f1f40e72d938ea9850a73c2d4058b744",
         "schema/settings.json": "ea8b62c5ca4acf855101e3f62bfa94c277f32595ed7de2304a4d08d9abe4b4b6",
         "schema/state.json": "d602c9e4376671212e76a5d53d9c07feab63a13cfad2a5b2b6eff63e61c70353"
     },
