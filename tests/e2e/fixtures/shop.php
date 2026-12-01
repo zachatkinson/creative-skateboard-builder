@@ -79,6 +79,29 @@ $cbuild_kit->setDocument(
 		'slots'          => $cbuild_slots,
 	)
 );
+// A kit reads only with every document (D-1058, #194). Without its rules, presets and assembly it read only once a
+// Build tab test had saved it, so on a site where none had, no kit took the two products above and their Part specs
+// panel was empty: the tests on it passed in a full run, where build-tab.spec.ts comes first, and failed alone. What
+// a Build tab test saved is kept: only a document the kit lacks is written.
+$cbuild_held = $cbuild_kit->documents();
+foreach ( array(
+	'_cbuild_rules'    => CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS,
+	'_cbuild_presets'  => array(
+		'schema_version' => 1,
+		'presets'        => array(),
+	),
+	'_cbuild_assembly' => array(
+		'schema_version' => 1,
+		'default_on'     => false,
+		'fee'            => '0',
+		'lead_time'      => '',
+		'returns_notice' => '',
+	),
+) as $cbuild_key => $cbuild_document ) {
+	if ( null === $cbuild_held[ $cbuild_key ] ) {
+		$cbuild_kit->setDocument( $cbuild_key, $cbuild_document );
+	}
+}
 $cbuild_kit->save();
 
 // A kit a visitor can buy, with one part that fits in each slot, for the carts (milestone 5). Each part is found by its

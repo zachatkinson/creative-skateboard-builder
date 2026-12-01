@@ -765,6 +765,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1055 · A class the docs name in a selector must be one the plugin prints](#d-1055--a-class-the-docs-name-in-a-selector-must-be-one-the-plugin-prints--2026-12-01)
 - [D-1056 · The npm SBOM lists the packages the build bundled, as the build records them](#d-1056--the-npm-sbom-lists-the-packages-the-build-bundled-as-the-build-records-them--2026-12-01)
 - [D-1057 · The Composer SBOM is given the release's version](#d-1057--the-composer-sbom-is-given-the-releases-version--2026-12-01)
+- [D-1058 · The fixture gives the Build tab test kit every document it lacks, so the kit reads on a site no Build tab test has saved](#d-1058--the-fixture-gives-the-build-tab-test-kit-every-document-it-lacks-so-the-kit-reads-on-a-site-no-build-tab-test-has-saved--2026-12-01)
 
 ## The decisions
 
@@ -10542,5 +10543,15 @@ With that warning on, Update with a variation changed asked "Leave site?" too: W
 **Decision.** `tools/sbom.sh` passes `--mc-version` (checked in `composer help CycloneDX:make-sbom` on the pinned 6.2.0: "Version of the main component. This will override auto-detection") with the version it is given, which `tools/release-dry-run.sh` reads from the zip's name, and `tools/build-zip.sh` from the plugin header after checking it against `CBUILD_VERSION`, `readme.txt` and `package.json`. `tools/sbom-selftest.sh` runs `sbom.sh` with stand-ins for Composer and npx, so `composer gates` needs no network, and the Composer stand-in answers as the plugin does: `--mc-version`'s value, or `dev-<sha>` without it.
 
 **Tests.** Red: `tools/sbom-selftest.sh`, "FAILED: the Composer SBOM names the release 1.5.0, the plugin header's version (got dev-596605919000cc64abb2753b8fc02214dea9ec99)". Deliberate break: the option taken out again, the same line.
+
+**Status:** Accepted.
+
+### D-1058 · The fixture gives the Build tab test kit every document it lacks, so the kit reads on a site no Build tab test has saved · 2026-12-01
+
+**Context.** #194: `admin-layout.spec.ts`, "on a part's Part specs, each label lies inside its card and over none of its controls", failed once in lane 2's release `verify.sh --full` at 4f5c5424 with "element(s) not found" for `#cbuild_part_specs .cbuild-form__app`, its screenshot the Part specs tab chosen and its panel empty; alone it passed 25 of 25. No race: the panel was empty because no kit took the part. The test then opened the smoke test deck, which only the Build tab test kit takes (its Extras slot names it). `tests/e2e/fixtures/shop.php` writes that kit's slots alone, and `WooKits::read()` gives null for a kit without its rules, presets and assembly, so the kit read only once a Build tab test had saved it. Where none had (a fresh or remade site), `PartSpecsPanel::groups()` found the shop's kits, no slot for the deck, and drew nothing. In a full run `admin-layout` comes before `build-tab`, so it failed; once that run's Build tab tests had saved the kit, it passed every time after. D-1024 moved this test to Builder test deck 8.25, but the dependency stayed for every other test of the smoke test deck and the panel test trucks: on lane 1's site with the kit unsaved, `part-specs.spec.ts` alone failed six of its tests.
+
+**Decision.** The fixture writes the Build tab test kit's rules (`RuleSettings::DEFAULTS`), presets (none) and assembly (not chosen at the start, no fee, no lead time or notice) where the kit has none, so it reads as the fixture makes it, as every other kit does. A document the kit already holds is kept, so what a Build tab test saved on a lane stays as it was; only a site where none has saved the kit changes, and it now starts where a saved one does. No product code changes: a kit missing a document is not one the shop can make.
+
+**Tests.** Red, on lane 1 with the kit never saved: the #194 test on the smoke test deck, `admin-layout.spec.ts:199`, "expect(locator).toBeVisible() failed … element(s) not found" for `#cbuild_part_specs .cbuild-form__app`, its screenshot the issue's; and `part-specs.spec.ts` alone, six failed (`:96` "locator.getAttribute: Test timeout of 60000ms exceeded", `:261` "element(s) not found"). With the fixture's change and no Build tab test run, both passed.
 
 **Status:** Accepted.
