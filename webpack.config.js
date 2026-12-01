@@ -14,6 +14,8 @@ const [
 // The admin kit's script every screen shares (D-681), and DataViews' parts no screen draws as it loads, each loaded
 // once it is drawn (D-680).
 const { KIT, kitScripts, Later } = require( './tools/admin-chunks.cjs' );
+// The npm packages each build bundles, recorded in tmp/bundled/ for the npm SBOM (#206).
+const { Bundled } = require( './tools/bundled-packages.cjs' );
 
 const ADMIN = {
 	// The Cart and Checkout blocks' line filters and the carts' styles (milestone 5): a classic script too, since
@@ -74,7 +76,7 @@ module.exports = [
 				},
 			},
 		},
-		plugins: [ ...scripts.plugins, new Later() ],
+		plugins: [ ...scripts.plugins, new Later(), new Bundled( 'scripts' ) ],
 		entry: async () => ( {
 			...( blocks ? await scripts.entry() : {} ),
 			...ADMIN,
@@ -82,6 +84,7 @@ module.exports = [
 	},
 	{
 		...modules,
+		plugins: [ ...modules.plugins, new Bundled( 'modules' ) ],
 		optimization: {
 			...modules.optimization,
 			splitChunks: {

@@ -761,6 +761,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1053 · Every ordered list in the admin kit says where a moved row went, in its own words from the server](#d-1053--every-ordered-list-in-the-admin-kit-says-where-a-moved-row-went-in-its-own-words-from-the-server--2026-12-01)
 - [D-1054 · A never-assembled kit's lines say nothing of assembly, by one rule kept with the order](#d-1054--a-never-assembled-kits-lines-say-nothing-of-assembly-by-one-rule-kept-with-the-order--2026-12-01)
 - [D-1055 · A class the docs name in a selector must be one the plugin prints](#d-1055--a-class-the-docs-name-in-a-selector-must-be-one-the-plugin-prints--2026-12-01)
+- [D-1056 · The npm SBOM lists the packages the build bundled, as the build records them](#d-1056--the-npm-sbom-lists-the-packages-the-build-bundled-as-the-build-records-them--2026-12-01)
 - [D-1057 · The Composer SBOM is given the release's version](#d-1057--the-composer-sbom-is-given-the-releases-version--2026-12-01)
 
 ## The decisions
@@ -10487,6 +10488,21 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Context.** Cowork's 1.5.0 review, F6 (#205): docs/HOOKS.md told a theme to set `--cbuild-maple` on `.cbuild-builder`. No element has that class (`cbuild-builder` is only the admin's style handle); the builder's root is `.cbuild`, which the same page's "Styling the builder" names, and a rule on `.cbuild-builder` changed nothing. The docs test only held the classes in HOOKS.md's Class tables against the API's list, not the ones prose names in a selector. SETTINGS.md names none.
 
 **Decision.** HOOKS.md names `.cbuild`. `OptionsTest` reads every backticked selector that starts with a dot in HOOKS.md and SETTINGS.md and fails on a `cbuild` class in it that the plugin does not print: one in a `class="…"` in a template or `src/`, a `data-wp-class--` directive, a template's class variable (the root's `$cbuild_class = 'cbuild'`), or `Options::cssClasses()`. It reads files alone, so it runs in the unit suite. A class the builder's script alone adds would need adding to that list; none is named today.
+
+**Status:** Accepted.
+
+### D-1056 · The npm SBOM lists the packages the build bundled, as the build records them · 2026-12-01
+
+**Context.** Cowork's 1.5.0 review (#206, F7): the release's `.npm.cdx.json` listed 112 components, React, `@wordpress/components`, `@wordpress/data`, moment and the rest of their trees among them. `cyclonedx-npm --omit dev` lists every production dependency of `@wordpress/dataviews`, but webpack leaves those packages to WordPress (`@wordpress/dependency-extraction-webpack-plugin` makes them externals, and `build/admin/*.asset.php` names their handles), so the SBOM claimed the zip shipped code it doesn't. A hand list of what is bundled would drift: lean-qr joins `dependencies` on another branch.
+
+**Decision.**
+
+- **The build records what it bundled.** `tools/bundled-packages.cjs`, a webpack plugin on both of `webpack.config.js`'s configurations, writes `tmp/bundled/scripts.json` and `tmp/bundled/modules.json` once each build is done: every package with a module in a chunk webpack emitted, concatenated modules opened, by the name and version of its `package.json`. An external has no module in a chunk, so it is never recorded, and a new bundled package is recorded with no edit. `tools/build-assets.sh` empties `tmp/bundled/` before each build. Nothing is added to `build/` or the zip.
+- **The SBOM is cut to that record.** `tools/sbom.sh` still runs `cyclonedx-npm`, then `tools/sbom-bundled.mjs`, which keeps the recorded packages and takes the rest out, rather than marking them `"scope": "excluded"`: CycloneDX's `excluded` is for components used outside run time, such as tests, and these are run-time code that the site gets from WordPress. A bundled package nested under one taken out moves up to its place, and the dependency graph keeps an edge to a bundled package reached through one taken out.
+- **It fails rather than shortens.** A recorded package the SBOM does not hold (one only a dev dependency brings in, say) or a build that recorded nothing fails `sbom.sh`, and so the release dry run.
+- **Checked on 1 December:** the 1.5.0 tree's build records 32 packages, 31 for the scripts and three.js for the modules: the 27 third-party ones `licenses/` names, plus `@wordpress/dataviews`, `icons`, `kebab-case`, `react-inert-value` and `ui`. The tree's npm SBOM goes from 117 components to those 32, with no React, moment or `@wordpress/components`.
+
+**Tests.** Red: `tools/sbom-selftest.sh` on the fixture SBOM, "FAILED: the npm SBOM lists the bundled packages, a nested one included", and five more. Deliberate break: the cut taken out of `sbom.sh`, seven cases failed.
 
 **Status:** Accepted.
 
