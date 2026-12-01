@@ -742,6 +742,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1033 · The duplication gate holds jscpd's clones to a list that only shrinks](#d-1033--the-duplication-gate-holds-jscpds-clones-to-a-list-that-only-shrinks--2026-12-01)
 - [D-1034 · The pre-commit hook never runs itself: its self-test is no reader, and readers run marked](#d-1034--the-pre-commit-hook-never-runs-itself-its-self-test-is-no-reader-and-readers-run-marked--2026-12-01)
 - [D-1035 · Gate 24 refuses a streaming command piped into an early reader under pipefail](#d-1035--gate-24-refuses-a-streaming-command-piped-into-an-early-reader-under-pipefail--2026-12-01)
+- [D-1036 · The phones' WordPress address is given for a token, not for loopback](#d-1036--the-phones-wordpress-address-is-given-for-a-token-not-for-loopback--2026-12-01)
 - [D-1037 · The update starts from the published release the tree is on, and keeps each kit's board view as saved](#d-1037--the-update-starts-from-the-published-release-the-tree-is-on-and-keeps-each-kits-board-view-as-saved--2026-12-01)
 
 ## The decisions
@@ -10236,6 +10237,27 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **The fixes:** `tools/build-assets.sh` and `tools/mutate-js.sh` take `find … -print -quit` for their `find | head -n 1`. A line that is safe all the same carries `# pipe-safe:` and its reason: `tools/upgrade.sh:27`, where `sort` reads all of `gh`'s output before anything can stop early, and `tools/visual.sh`'s diagnostic, whose status is ignored.
 
 **Tests.** Red: `tools/focused-selftest.sh`'s new case, a new 220 KB `assets/src/builder/picked.ts` opening with `__( 'Picked', … )`, "did not print '+ npx playwright test … --project=fr-ca --project=rtl …'"; `tools/gates-selftest.sh` with the two fixtures and no gate, "gate 24 did not reject 24-curl-into-grep-q.sh". After: 33 focused cases, 86 gate snippets, and `composer gates` clean on the tree.
+
+**Status:** Accepted.
+
+### D-1036 · The phones' WordPress address is given for a token, not for loopback · 2026-12-01
+
+**Context.** D-915 has `tests/e2e/mu-plugins/cbuild-e2e-phone.php` give WordPress the proxy's origin only for requests carrying the proxy's header "from the loopback address". Checked on 1 December: a request from the Mac to lane 1's site (`curl http://localhost:8898/?cbuild_addr_probe=1`) reaches the WordPress container from `192.168.165.1`, OrbStack's bridge, not loopback, in the container's access log. A loopback check would never match, and any address check would trust whatever else reaches the bridge.
+
+**Decision.**
+
+- **A token:** `tools/phone.sh` writes 24 random bytes, as 48 hex characters, to `tmp/phone/token` at each start, readable by its owner alone. The proxy sends it as `X-Cbuild-Phone`, with the origin as `X-Cbuild-Phone-Origin`.
+- **The check:** the must-use plugin reads the file through the plugin's own mount (`wp-content/plugins/creative-skateboard-builder`, `.wp-env.json`). It compares with `hash_equals()` and takes an origin only of the form `https://<name>.local:<port>` or `https://<address>:<port>`. Only then do `home` and `siteurl` become the origin, with `HTTPS` on. Every other request, Playwright's among them, is unchanged.
+- **The rest of D-915 holds:**
+  - the proxy is Node's own `https` and `http`, with no package added;
+  - it listens on the Mac's LAN address alone, and refuses `0.0.0.0` and `::`;
+  - it serves `tests/ar-proof/` and three from `node_modules`, and forwards the rest to the lane's site;
+  - nothing runs in CI.
+- **The proxy's folder check** refuses a path that decodes out of `tests/ar-proof/` or `node_modules/three`, as `..%2f`. The URL parser folds a plain `../` first, so that goes to the site.
+- **The phone's own host:** the proxy forwards the origin's host, not the site's. With the site's host, WordPress's canonical redirect sent the first live request to `https://localhost:8920/`.
+- **Links made before must-use plugins load:** `WP_CONTENT_URL` and `WP_PLUGIN_URL` are fixed from the site's own address first, so the fixture moves the content, plugin, theme, upload, attachment, script and style links to the origin through their filters. Addresses stored as text, such as a menu's link or a picture's URL saved in a kit, reach no filter, so a proxied answer's body is rewritten last, in its plain and JSON-escaped forms.
+
+**Tests.** Red: `tools/phone-selftest.sh` with no `phone.sh`, "FAILED: without mkcert it stops and says to install it". After: 16 cases, with a throwaway mkcert root and a stand-in site. Live, on lane 2 through `bash tools/lane.sh 2 bash tools/phone.sh` and `curl --resolve` to the Mac's LAN address: the home page, the builder page, the shop and `/wp-json/` answer 200 with 68, 118, 309 and 418 links on the proxy's origin and none on `localhost:8900`; the builder's stylesheet and an upload load through it; and a direct request to `localhost:8900` afterwards has no link to the origin. The proof page, loaded in Chromium through the proxy, makes its USDZ with no error: 169 KB, made in 64 ms, `metersPerUnit = 1`, `upAxis = "Y"`, a horizontal plane anchor, and five textures (the graphic and four wheel faces).
 
 **Status:** Accepted.
 

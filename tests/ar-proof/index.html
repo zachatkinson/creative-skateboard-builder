@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>AR proof, device pass 1</title>
+		<!--
+	M16's device pass 1 (docs/reviews/M16.md): both Quick Look anchor forms, the plain deck, the <model> anchors on
+	iOS 27, and a WebXR immersive-ar session, on a board at its real size. Served by tools/phone-proxy.mjs at
+	/ar-proof/, with three from node_modules. No wp-env needed, never shipped, never in CI (D-915).
+-->
+		<script type="importmap">
+			{
+				"imports": {
+					"three": "./three/build/three.module.js",
+					"three/addons/": "./three/examples/jsm/"
+				}
+			}
+		</script>
+		<style>
+			body {
+				font:
+					16px/1.5 system-ui,
+					sans-serif;
+				margin: 0 auto;
+				max-width: 40rem;
+				padding: 1rem;
+			}
+			button {
+				font: inherit;
+				min-height: 44px;
+				margin: 0 0 0.5rem;
+				padding: 0.5rem 1rem;
+				width: 100%;
+			}
+			dl {
+				display: grid;
+				gap: 0.25rem 1rem;
+				grid-template-columns: auto 1fr;
+			}
+			dt {
+				font-weight: 600;
+			}
+			dd {
+				margin: 0;
+				overflow-wrap: anywhere;
+			}
+			.offscreen {
+				left: -9999px;
+				position: absolute;
+				top: 0;
+			}
+			#overlay {
+				display: none;
+				inset: 0;
+				position: fixed;
+			}
+			#overlay.on {
+				display: block;
+			}
+			#overlay p {
+				background: #000c;
+				color: #fff;
+				left: 1rem;
+				margin: 0;
+				padding: 0.75rem;
+				position: absolute;
+				right: 1rem;
+				top: 1rem;
+			}
+			#overlay .controls {
+				bottom: 1rem;
+				display: flex;
+				gap: 0.5rem;
+				left: 1rem;
+				position: absolute;
+				right: 1rem;
+			}
+			#overlay .controls button {
+				margin: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>AR proof</h1>
+		<p>
+			Device pass 1. Note what each line below says, then press each
+			button in turn and note what opens.
+		</p>
+
+		<h2>What this browser says</h2>
+		<dl id="said">
+			<dt>relList.supports('ar')</dt>
+			<dd id="said-ar">…</dd>
+			<dt>'HTMLModelElement' in window</dt>
+			<dd id="said-model">…</dd>
+			<dt>isSessionSupported('immersive-ar')</dt>
+			<dd id="said-xr">…</dd>
+			<dt>Browser</dt>
+			<dd id="said-agent">…</dd>
+		</dl>
+
+		<h2>Quick Look</h2>
+		<button type="button" id="ready" disabled>
+			USDZ ready, img anchor
+		</button>
+		<a rel="ar" id="ready-anchor" hidden><img alt="" /></a>
+		<button type="button" id="press">
+			Export in the press, img anchor
+		</button>
+		<a rel="ar" id="press-anchor" hidden><img alt="" /></a>
+		<button type="button" id="plain" disabled>Plain deck</button>
+		<a rel="ar" id="plain-anchor" hidden><img alt="" /></a>
+		<button type="button" id="model-hidden" disabled>
+			model anchor, hidden (iOS 27)
+		</button>
+		<a rel="ar" id="model-hidden-anchor" hidden><model></model></a>
+		<button type="button" id="model-offscreen" disabled>
+			model anchor, offscreen (iOS 27)
+		</button>
+		<a
+			rel="ar"
+			id="model-offscreen-anchor"
+			class="offscreen"
+			aria-hidden="true"
+			tabindex="-1"
+			><model></model
+		></a>
+
+		<h2>The export</h2>
+		<dl id="export">
+			<dt>File size</dt>
+			<dd id="export-size">…</dd>
+			<dt>Export time</dt>
+			<dd id="export-time">…</dd>
+			<dt>Longest task</dt>
+			<dd id="export-task">…</dd>
+			<dt>Last press</dt>
+			<dd id="export-press">none yet</dd>
+		</dl>
+
+		<h2>WebXR</h2>
+		<button type="button" id="start">Start AR</button>
+		<p id="xr-said"></p>
+
+		<div id="overlay">
+			<p id="instruction" role="status" aria-live="polite">
+				Move your phone slowly to find the floor.
+			</p>
+			<div class="controls">
+				<button type="button" id="turn-left">Turn left</button>
+				<button type="button" id="turn-right">Turn right</button>
+				<button type="button" id="exit">Exit</button>
+			</div>
+		</div>
+
+		<script type="module" src="./proof.js"></script>
+	</body>
+</html>
