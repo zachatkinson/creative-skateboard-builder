@@ -714,6 +714,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1027 · The saved view's test gives the administrator a kept preferences record first](#d-1027--the-saved-views-test-gives-the-administrator-a-kept-preferences-record-first--2026-12-01)
 - [D-1028 · The visual run makes the ready builds' pictures before it takes any](#d-1028--the-visual-run-makes-the-ready-builds-pictures-before-it-takes-any--2026-12-01)
 - [D-1029 · The mutation job's limit is 150 minutes until StrykerJS runs on the changed files](#d-1029--the-mutation-jobs-limit-is-150-minutes-until-strykerjs-runs-on-the-changed-files--2026-12-01)
+- [D-1032 · The browser legs' limit is 100 minutes](#d-1032--the-browser-legs-limit-is-100-minutes--2026-12-01)
 
 ## The decisions
 
@@ -9838,5 +9839,15 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Decision.** The job's limit is 150 minutes. Nothing about the check changes: StrykerJS still runs every mutant to the 98 % floor (D-730), and the release dry run still follows it. M16's pipeline item runs StrykerJS on a pull request's changed files alone, as Infection does (D-465), and the limit comes back down then. Zach's authority for 1.5.0's release fixes, 1 December, covers it.
 
 **Tests.** Red: the run on 880e9d73, cancelled at 08:36:42. After: the next run's mutation job.
+
+**Status:** Accepted.
+
+### D-1032 · The browser legs' limit is 100 minutes · 2026-12-01
+
+**Context.** #180's run on b9fc79c4 cancelled "Plugin Check, the zip, browser (oldest)" at its 80-minute limit (D-544), from 08:47:23 to 10:07:37, with 931 of its 942 browser tests done and none failed; the last ran on webkit-phone. The same job took 66 minutes on 880e9d73. As with D-1029, its time is the runner's speed, which varies by a fifth or more between runs of the same code.
+
+**Decision.** The `integration` job's limit, which holds the oldest leg's browser projects, is 100 minutes. No test, project or retry changes. Splitting the oldest leg's browser projects across two jobs would bring it back under an hour, and is in M16's pipeline item with the manual run of one job. Zach's authority for 1.5.0's release fixes, 1 December, covers it.
+
+**Tests.** Red: the run on b9fc79c4, cancelled at 10:07:37. After: the next run's oldest leg.
 
 **Status:** Accepted.
