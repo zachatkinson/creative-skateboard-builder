@@ -213,7 +213,8 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		$specs = $forms['cbuild-part-specs'];
 		self::assertSame( array( 'Trucks', 'Sold in sets' ), array_column( $specs['cards'], 'label' ), 'the slot\'s groups alone, open: the trucks\' slot takes two (issue #61)' );
 		self::assertSame( array( true, true ), array_column( $specs['cards'], 'open' ) );
-		self::assertFalse( $specs['leave'], 'the product screen warns before it is left by itself' );
+		// The product screen warns only for the title and the description, so the kit warns for the specs (#201).
+		self::assertTrue( $specs['leave'], 'the kit warns before the page is left with a change' );
 
 		$axle = self::field( $specs, 'axle_width' );
 		self::assertSame( 'Axle width', $axle['label'], 'the unit is not in the label' );
@@ -238,6 +239,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		);
 
 		$builder = $forms['cbuild-part-builder'];
+		self::assertTrue( $builder['leave'], 'and for In the builder' );
 		self::assertSame( array( 'not_offered', 'rank' ), array_column( $builder['fields'], 'id' ) );
 		self::assertSame(
 			array(

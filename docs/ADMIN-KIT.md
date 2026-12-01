@@ -22,7 +22,7 @@ M15's screens are built on one kit: a server form, described once in PHP, that D
 2. **The script stands in front of it.** DataForm is drawn before the server's controls, which are hidden but still posted. Each edit is written into the server's control of the same input name, with a bubbling `change`.
 3. **The server decides.** A field's limits are hints. While the kit is mounted the browser's own validation is off, and what the server refuses comes back on its field, shown as the page loads, until that field is edited.
 
-4. **Leaving warns only after a change.** The browser's own prompt shows when something differs from what the page loaded with, so a value changed and changed back asks nothing. A Save leaves without it; a Save that something stopped warns after.
+4. **Leaving warns only after a change.** The browser's own prompt shows when something differs from what the page loaded with, so a value changed and changed back asks nothing. A Save leaves without it; a Save that something stopped warns after, unless a script sends the form itself once it is done, as WooCommerce's product screen does after saving a changed variation (#201).
 
 ## A screen, in PHP
 
@@ -85,7 +85,7 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
 - **A list shown by another field:** `visibleWhen()` on the list itself, as on any field.
 - **A column shown by another:** `visibleWhen()` on a column names another column of its row. The modal shows it only while that column holds one of the values, and Done empties it once it does not, so a row never posts what was hidden.
 - **Card:** `of( id, label, fields )`, then `closed( summaryFieldId )` to start it shut with a field's value in its header, and `help( sentence )` for a sentence under its heading that belongs to none of its fields, held to 140 characters as a field's help is, with the comment `/* translators: A card's help, under its heading, 140 characters at most. */`.
-- **Form:** refuses a duplicate id, and a condition, card or summary that names an unknown field. `failed( $errors )` opens the cards that hold an error. `listedByHost()` prints the summary hidden, where the page's own notice lists the refusals (D-772). `leftToHost()` is for a page that warns before it is left by itself, as WooCommerce's Settings do: the kit adds no second warning.
+- **Form:** refuses a duplicate id, and a condition, card or summary that names an unknown field. `failed( $errors )` opens the cards that hold an error. `listedByHost()` prints the summary hidden, where the page's own notice lists the refusals (D-772). `leftToHost()` is for a page that warns before it is left by itself, as WooCommerce's Settings do: the kit adds no second warning. The product screen is not one: WordPress warns there only for the title and the description, so the Build tab and Part specs keep the kit's warning (#201).
 
 ## A screen, in the browser
 

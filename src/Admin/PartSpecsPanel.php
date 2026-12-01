@@ -427,7 +427,7 @@ final class PartSpecsPanel {
 			$card    = Card::of( 'group_' . $ids[0], $group['label'], $ids );
 			$cards[] = $group['open'] ? $card : $card->closed( '' );
 		}
-		return Form::of( $id, $fields, $cards )->failed( $errors )->leftToHost()->listedByHost();
+		return Form::of( $id, $fields, $cards )->failed( $errors )->listedByHost();
 	}
 
 	/**
@@ -510,7 +510,7 @@ final class PartSpecsPanel {
 			return null;
 		}
 		$card = Card::of( 'builder', __( 'In the builder', 'creative-skateboard-builder' ), array_map( static fn( Field $field ): string => $field->id, $fields ) );
-		return Form::of( $id, $fields, array( $set ? $card : $card->closed( '' ) ) )->leftToHost();
+		return Form::of( $id, $fields, array( $set ? $card : $card->closed( '' ) ) );
 	}
 
 	/**

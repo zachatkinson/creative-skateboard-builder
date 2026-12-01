@@ -758,6 +758,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1048 · The pre-commit hook's readers, and the self-tests that make a repository, run without git's variables for the hook](#d-1048--the-pre-commit-hooks-readers-and-the-self-tests-that-make-a-repository-run-without-gits-variables-for-the-hook--2026-12-01)
 - [D-1049 · WebXR's session draws the export's root on the 3D view's renderer, lent by the stage, with an overlay the browser shows](#d-1049--webxrs-session-draws-the-exports-root-on-the-3d-views-renderer-lent-by-the-stage-with-an-overlay-the-browser-shows--2026-12-01)
 - [D-1050 · The Build tab names WooCommerce's searches by their labels, and its axe runs check them](#d-1050--the-build-tab-names-woocommerces-searches-by-their-labels-and-its-axe-runs-check-them--2026-12-01)
+- [D-1051 · Part specs keep the admin kit's leaving warning, and a Save a script sends after stopping it leaves without one](#d-1051--part-specs-keep-the-admin-kits-leaving-warning-and-a-save-a-script-sends-after-stopping-it-leaves-without-one--2026-12-01)
 - [D-1052 · A refused import file is the admin kit's refusal on the file field, beside the page's own notice](#d-1052--a-refused-import-file-is-the-admin-kits-refusal-on-the-file-field-beside-the-pages-own-notice--2026-12-01)
 - [D-1053 · Every ordered list in the admin kit says where a moved row went, in its own words from the server](#d-1053--every-ordered-list-in-the-admin-kit-says-where-a-moved-row-went-in-its-own-words-from-the-server--2026-12-01)
 - [D-1054 · A never-assembled kit's lines say nothing of assembly, by one rule kept with the order](#d-1054--a-never-assembled-kits-lines-say-nothing-of-assembly-by-one-rule-kept-with-the-order--2026-12-01)
@@ -10455,6 +10456,20 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **The tab's script names each box,** once the page is ready, after WooCommerce's own ready callback has drawn the searches (`wc-enhanced-select` is now named among the scripts it runs after, where it came in before through `wc-admin-product-meta-boxes`): a search for one part is `aria-labelledby` its label, then its value, and the value inside it its label; a search for several is `role="group"`, which takes the `aria-expanded` selectWoo keeps on it, named by its label, and its search box by its label. selectWoo writes these attributes only as it binds, so a choice made later keeps them. No markup is built.
 - **A search for several keeps what it holds inside its box.** With the boxes checked, axe's `target-size` found the Products search of the kit's last slot covered by its Default part on WebKit at phone width: WooCommerce floats every list in a fieldset of the panel (`assets/css/admin.css`, `.woocommerce_options_panel .options_group fieldset ul{float:left;width:50%}`), and so the list of a search for several, which left its box and lay over the next field at phone width (seen on Chromium and WebKit). The tab's styles take the float off that list (`.cbuild-kit p.form-field .select2-selection__rendered{float:none}`), and the test checks that no such list ends below its box.
 - **The axe runs check WooCommerce's markup with ours.** The tab's exclusion is gone, with no rule left out: with every slot's settings, attribute values and the presets open, axe (WCAG 2.0 to 2.2, A and AA) finds nothing on Chromium, Firefox and WebKit.
+
+**Status:** Accepted.
+
+### D-1051 · Part specs keep the admin kit's leaving warning, and a Save a script sends after stopping it leaves without one · 2026-12-01
+
+**Context.** Cowork's review of 1.5.0, F2 (#201): a Part specs change, the product's or a variation's, was lost with no prompt. Both forms were `leftToHost()`, which is for a page that warns by itself, as WooCommerce's Settings do; the product screen warns only for the title and the description (`wp-admin/js/post.js`, `wp.autosave.server.postChanged()`). The Build tab on the same screen uses the kit's own warning (`assets/src/admin/form/leaving.ts`).
+
+With that warning on, Update with a variation changed asked "Leave site?" too: WooCommerce 11.3.1 stops the Save, saves the variations by Ajax, then sends the form with jQuery's `trigger( 'submit' )` (`assets/js/admin/meta-boxes-product-variation.js`, `save_on_submit` :937 and `save_on_submit_done` :956), which calls the form's `submit()`. That fires no `submit` event, so the warning took the stopped Save as the last word.
+
+**Decision.**
+
+- **Part specs' two forms drop `leftToHost()`,** and take the kit's warning, as the Build tab does. No second mechanism.
+- **The warning counts a stopped Save that is sent after as a Save.** A form's `submit()` fires no `submit` event, but it still makes the form's entries, which fires `formdata` (HTML, "constructing the entry list"; Chrome 77, Firefox 72, Safari 15). `guard()` listens for it on the form: after a Save was asked for, a `formdata` means the form was sent. A new Save starts the count again, and `formdata` with no Save asked for counts for nothing, so a script that reads the form with `new FormData()` before any Save changes nothing. One case is given up: a Save stopped, then the form read with `new FormData()` by a script, then the page left by a link, leaves without a prompt. No admin script of WooCommerce 11.3.1 reads a form that way, and WordPress 7.1.5 does only in a list's bulk actions (`wp-admin/js/common.js:1337`), not on the product screen.
+- `Form::leftToHost()` stays, for the Settings page (public since 1.5.0).
 
 **Status:** Accepted.
 

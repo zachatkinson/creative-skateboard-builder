@@ -363,6 +363,78 @@ test.describe( 'The Part specs panel', () => {
 		await expect( axle ).toHaveValue( '' );
 	} );
 
+	// Cowork's review of 1.5.0, F2 (#201): a change in Part specs, the product's or a variation's, was lost with no
+	// prompt, where the Build tab on the same screen warns. The kit's own warning, as there (docs/ADMIN-KIT.md).
+	test( "leaving after a change in Part specs warns, the product's or a variation's, and Update leaves without a word", async ( {
+		page,
+	} ) => {
+		const PANEL = '#cbuild_part_specs';
+		const FIELDS = '.woocommerce_variation:first-child .cbuild-part-specs';
+		const prompts: string[] = [];
+		page.on( 'dialog', ( dialog ) => {
+			prompts.push( dialog.type() );
+			// Stay on the page.
+			void dialog.dismiss();
+		} );
+		// Typed, not filled: Firefox and WebKit give a page the user activation a prompt needs only for trusted input.
+		const type = async ( region: string, text: string ) => {
+			const axle = kit( page, region ).getByLabel( 'Axle width', {
+				exact: true,
+			} );
+			await axle.click();
+			await page.keyboard.press( 'ControlOrMeta+a' );
+			if ( '' === text ) {
+				await page.keyboard.press( 'Backspace' );
+			} else {
+				await page.keyboard.type( text );
+			}
+		};
+		const variation = async () => {
+			await tab( page, '#variable_product_options' );
+			await page
+				.locator(
+					'.woocommerce_variation:first-child h3 .edit_variation'
+				)
+				.click();
+			await expect( kit( page, FIELDS ).first() ).toBeVisible();
+			await open( page, FIELDS, 'Trucks' );
+		};
+
+		await login( page );
+		await edit( page, 'panel-test-trucks', 'Panel test trucks' );
+
+		// The product's own: changed, and left: the prompt, and the page stays.
+		await tab( page, PANEL );
+		await open( page, PANEL, 'Trucks' );
+		await type( PANEL, '8' );
+		await page.close( { runBeforeUnload: true } );
+		await expect.poll( () => prompts ).toEqual( [ 'beforeunload' ] );
+		expect( page.isClosed() ).toBe( false );
+		await type( PANEL, '' );
+
+		// A variation's: changed, and left: the prompt again.
+		await variation();
+		await type( FIELDS, '8' );
+		await page.close( { runBeforeUnload: true } );
+		await expect
+			.poll( () => prompts )
+			.toEqual( [ 'beforeunload', 'beforeunload' ] );
+		expect( page.isClosed() ).toBe( false );
+
+		// Update saves the variation first, then the product, and leaves without a word.
+		await update( page );
+		expect( prompts ).toEqual( [ 'beforeunload', 'beforeunload' ] );
+
+		// As the fixture left it.
+		await variation();
+		await expect(
+			kit( page, FIELDS ).getByLabel( 'Axle width', { exact: true } )
+		).toHaveValue( '8' );
+		await type( FIELDS, '' );
+		await update( page );
+		expect( prompts ).toEqual( [ 'beforeunload', 'beforeunload' ] );
+	} );
+
 	test( "an address that names a variation opens it, as the Catalogue check's links do", async ( {
 		page,
 	} ) => {
