@@ -177,6 +177,13 @@ From 1.3.0 the Build tab's **Layout** section gains a group, **Shown in the buil
 | Save build | `save_build` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.5.0** (the options audit's S1, D-650). Whether the review offers Save build: to a signed-in customer the form that saves the build to My builds, and to anyone else "Sign in to save this build". Off, the review shows neither, with JavaScript or without, and a save sent for the kit all the same is refused with "Builds of this kit are not saved." The builds already in My builds are kept, and open as before. |
 | Link to this build | `build_link` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.5.0** (S2, D-650). Whether the review offers "Link to this build", the build's link to copy, with its Copy link button. Off, the review shows neither. A build link shared before still opens the build, for anyone, since the builder itself works through its links without JavaScript. |
 
+**Where See it at real size shows** (D-903, D-1046). The button asks the browser, never reads its name. WebXR's `immersive-ar` is asked first, then Quick Look's `rel="ar"`. Where both say no, a desktop with a mouse shows a QR code for the build's link instead, and a phone shows nothing. Some browsers answer wrongly, and the shop sees the result:
+
+- **Chrome and other browsers on an iPhone** say no to Quick Look, which Safari opens on the same phone (Chromium 40884087), so the button doesn't show there.
+- **Some in-app browsers on an iPhone** say yes and then can't open the model (WebKit 239135). The shopper's tap does nothing.
+- **A headset** may say yes to WebXR and refuse the overlay that holds the controls. The session is ended and the button says the board can't be shown at real size on this device.
+- **Firefox, and Chrome without ARCore**, say no, so a phone there shows nothing and a desktop shows the QR code.
+
 ### Assembly time (#142)
 
 The Build tab's **Assembly** section gains a field beside the lead time, kept in the same `_cbuild_settings` document as `lead_days` (D-375), so a rollback to 1.1.0 still reads the kit (D-354). A kit saved before 1.2.0 has none.

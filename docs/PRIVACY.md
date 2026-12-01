@@ -48,6 +48,15 @@ The plugin sets no cookie of its own, sends nothing about a shopper anywhere, an
 - **`cbuild:3d-failed`** (D-481), sent where the view can't be shown, carries the kit's ID and one of four reason codes, and goes only to scripts on the same page, as the builder's other events do; the reason is also warned in the browser's own console. The plugin sends it nowhere, logs it nowhere and keeps no count of it.
 - **No browser storage.** A search of `assets/src` for `localStorage`, `sessionStorage`, `indexedDB` and `document.cookie` finds none on 27 November 2026: the 3D view, like the rest of the builder's script, keeps nothing in the browser. The camera's place and the view's being open last for that page view alone.
 
+**1.6.0's See it at real size stores nothing about a person, and the camera's picture never reaches the page.** (D-913)
+
+- **The camera.** Quick Look, on an iPhone or iPad, runs outside the page: the page hands it a model and sees nothing of the room. In WebXR, on Android, the session asks for `hit-test` and the DOM overlay, and offers `anchors`; it never asks for `camera-access` or `light-estimation`, so the browser gives the page no camera image and no light (D-906). The poses of the floor and of the board last for the session alone and are kept nowhere.
+- **The model.** Quick Look's USDZ is a `Blob` in the page's memory, made from the 3D view's board, never sent or stored, and its address is revoked when the next replaces it and when the view closes (D-905). WebXR draws the same board in memory and gives it back when the session ends (D-1049).
+- **The QR code** on a desktop is drawn in the browser from the build's link, which holds the parts picked and nothing of the shopper (D-1046).
+- **`cbuild:ar`** (D-911), sent when See it at real size opens or fails, carries the kit's ID, the mode and which of the two, and nothing else, and goes only to scripts on the same page. The plugin sends it nowhere, logs it nowhere and keeps no count of it.
+- **No request is added**, and the kit's switch, `ar`, is the shop's own choice in `_cbuild_settings` (D-909).
+- **The suggested policy text** gains one paragraph: "When you use See it at real size, your phone shows the board through its camera. The camera's picture stays on your phone: this site doesn't receive, keep or send it."
+
 **1.5.0's wheel faces store nothing about a person.**
 
 - **The wheels' faces** (M15, D-572) are read from each wheel part's featured photo, the shop's own image on its own origin, and kept in a transient a photo (the table below): the face's box in the photo and the tread's colour, or why the photo gave none. The photo's address goes to the page in the scene's `wheels.face`, as any product image's does.
