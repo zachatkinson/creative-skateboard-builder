@@ -41,6 +41,12 @@ export type Picked = {
 /** What a table shows at a phone's width: its title column, the column under it, and the columns beside them. */
 export type Narrow = { title: string; description?: string; columns: string[] };
 
+/** A table's title column, as DataViews' primary column at every width, and the column under it in grey. */
+export type Titled = { title: string; description?: string };
+
+/** How wide a column of sentences is drawn, in DataViews' `layout.styles`. */
+export type Sized = Record< string, { minWidth: string; maxWidth: string } >;
+
 /** A table, as src/Admin/Form/Table.php describes it. */
 export type TableDescription = {
 	id: string;
@@ -54,6 +60,10 @@ export type TableDescription = {
 	menu?: string;
 	/** From D-792: what a phone's width shows, as Table::narrow() describes it. */
 	narrow?: Narrow;
+	/** From D-1000: the title column at every width, as Table::titled() describes it. */
+	titled?: Titled;
+	/** From D-1000: the columns of sentences, each held between two widths, as Table::sized() describes them. */
+	sized?: Sized;
 	picked?: Picked;
 	kept?: string;
 	empty?: string;
@@ -85,12 +95,12 @@ export function describeTable( kit: HTMLElement ): TableDescription {
 }
 
 /**
- * The view a table opens with: every column, its first page, filtered as the server asked.
+ * The view a table opens with: every column, its first page, filtered as the server asked, with its title column.
  *
  * @param table The table.
  */
 export function viewOf( table: TableDescription ): View {
-	return {
+	return titledView( table, {
 		type: 'table',
 		fields: table.columns.map( ( column ) => column.id ),
 		page: 1,
@@ -104,7 +114,36 @@ export function viewOf( table: TableDescription ): View {
 				value: column.shown,
 			} ) ),
 		layout: {},
-	};
+	} );
+}
+
+/**
+ * A view with the table's title column as DataViews' primary column at every width, as core's tables have one: the
+ * title bold, taking the width the other columns leave, with its description in grey under it, and each column of
+ * sentences held between its widths (D-1000). A view kept before the table had a title is given it too, its own
+ * columns less the two the primary column shows.
+ *
+ * @param table The table.
+ * @param view  The view.
+ */
+export function titledView( table: TableDescription, view: View ): View {
+	const { titled, sized } = table;
+	const styles = undefined === sized ? {} : { styles: sized };
+	if ( undefined === titled ) {
+		return undefined === sized
+			? view
+			: ( { ...view, layout: { ...view.layout, ...styles } } as View );
+	}
+	const own = [ titled.title, titled.description ];
+	return {
+		...view,
+		fields: ( view.fields ?? [] ).filter( ( id ) => ! own.includes( id ) ),
+		titleField: titled.title,
+		...( undefined === titled.description
+			? {}
+			: { descriptionField: titled.description } ),
+		layout: { ...view.layout, ...styles },
+	} as View;
 }
 
 /** The width at and under which WordPress lays its admin out for a phone, as its own stylesheets take it. */
@@ -217,20 +256,25 @@ export function nameButtons(
 }
 
 /**
- * Names each row's menu of actions for a screen reader by the row's first cell, such as "Actions for Independent":
- * DataViews names every row's menu "Actions", so a list of them read the same word over and over (M15's audit, D-801).
- * The menu's icon and tooltip stay as DataViews draws them. A row whose first cell is empty keeps DataViews' name.
+ * Names each row's menu of actions for a screen reader by the row's title, or its first cell where it has none, such
+ * as "Actions for Independent": DataViews names every row's menu "Actions", so a list of them read the same word over
+ * and over (M15's audit, D-801). The title alone: the first cell also holds the description under it, which ran into
+ * the name (the M15 walkthrough's should-fix 1, D-1000). The menu's icon and tooltip stay as DataViews draws them. A
+ * row whose title or first cell is empty keeps DataViews' name.
  *
  * @param box   What holds the table.
- * @param named The words that name a menu, with `%s` for the row's first cell.
+ * @param named The words that name a menu, with `%s` for the row's title.
  */
 export function nameMenus( box: ParentNode, named: string ): void {
 	box.querySelectorAll( 'tbody tr' ).forEach( ( row ) => {
 		const menu = row.querySelector( '.dataviews-all-actions-button' );
-		// The first cell of the row's own: not the box that picks it, nor the one that holds its actions.
-		const cell = row.querySelector(
-			'td:not(.dataviews-view-table__checkbox-column):not(.dataviews-view-table__actions-column)'
-		);
+		// The row's title, or the first cell of the row's own: not the box that picks it, nor the one that holds its
+		// actions.
+		const cell =
+			row.querySelector( '.dataviews-title-field' ) ??
+			row.querySelector(
+				'td:not(.dataviews-view-table__checkbox-column):not(.dataviews-view-table__actions-column)'
+			);
 		// Stryker disable next-line StringLiteral: an element's text is never null, only a document's.
 		const words = null === cell ? '' : ( cell.textContent ?? '' ).trim();
 		if ( null !== menu && '' !== words ) {
@@ -256,6 +300,40 @@ export function keepMenusNamed( box: HTMLElement, named: string ): () => void {
 		characterData: true,
 	} );
 	return () => names.disconnect();
+}
+
+/** A piece of a column's words: words as they are, or a web address with the site that names it. */
+export type Piece = { words: string } | { href: string; site: string };
+
+/**
+ * A column's words in pieces, each web address in them apart, with its site to name it by, such as
+ * "independenttrucks.com" for `https://www.independenttrucks.com/trucks`: a maker's chart names its source by its
+ * address, which wrapped over five lines (D-1000). Only http and https addresses are taken; a stop or bracket after
+ * one is the sentence's.
+ *
+ * @param text The words.
+ */
+export function addresses( text: string ): Piece[] {
+	const pieces: Piece[] = [];
+	let from = 0;
+	for ( const found of text.matchAll( /https?:\/\/[^\s<>"]+/gi ) ) {
+		const href = found[ 0 ].replace( /[.,;:!?)\]]+$/, '' );
+		let site: string;
+		try {
+			site = new URL( href ).hostname.replace( /^www\./, '' );
+		} catch {
+			continue;
+		}
+		if ( found.index > from ) {
+			pieces.push( { words: text.slice( from, found.index ) } );
+		}
+		pieces.push( { href, site } );
+		from = found.index + href.length;
+	}
+	if ( from < text.length ) {
+		pieces.push( { words: text.slice( from ) } );
+	}
+	return pieces;
 }
 
 /**

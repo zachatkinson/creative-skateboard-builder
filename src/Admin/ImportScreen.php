@@ -369,6 +369,8 @@ final class ImportScreen {
 			)
 		)
 			->numbered( 'row' )
+			// The part as the title at every width, as core's tables have one (D-1000).
+			->titled( 'part' )
 			// A phone shows the part, the spec under it, and Now and After (D-792).
 			->narrow( 'part', 'spec', array( 'from', 'to' ) )
 			->searched( array( 'part' ), __( 'Search by part', 'creative-skateboard-builder' ) )
@@ -409,6 +411,8 @@ final class ImportScreen {
 			)
 		)
 			->numbered( 'row' )
+			->titled( 'part' )
+			->sized( 'problem', '16rem', '24rem' )
 			// A phone shows the part, what is wrong under it, and the column (D-792).
 			->narrow( 'part', 'problem', array( 'column' ) )
 			->filtered( 'column', $columns )

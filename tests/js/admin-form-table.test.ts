@@ -6,6 +6,7 @@
 import { filterSortAndPaginate, type View } from '@wordpress/dataviews';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+	addresses,
 	counted,
 	describeTable,
 	fieldsOfTable,
@@ -20,6 +21,7 @@ import {
 	shownAs,
 	shownView,
 	takes,
+	titledView,
 	viewOf,
 	written,
 	type Record_,
@@ -597,6 +599,20 @@ describe( "each row's menu", () => {
 		] );
 	} );
 
+	// The M15 walkthrough's should-fix 1 (D-1000): the first cell also holds the description under the title.
+	it( "is named by the row's title alone, not the description under it", () => {
+		const box = rowsOf(
+			`<tr><td><div><a class="dataviews-title-field" href="/a"> Smoke test deck </a><span>It names a chart that is gone.</span></div></td><td>${ menu }</td></tr>` +
+				`<tr><td><div><div class="dataviews-title-field"> </div><span>Wide</span></div></td><td>${ menu }</td></tr>`
+		);
+		nameMenus( box, 'Actions for %s' );
+		expect( names( box ) ).toEqual( [
+			'Actions',
+			'Actions for Smoke test deck',
+			'Actions',
+		] );
+	} );
+
 	it( "keeps DataViews' name in a row whose first cell is empty, or whose only cell holds the menu", () => {
 		const box = rowsOf(
 			`<tr><td> </td><td>${ menu }</td></tr>` +
@@ -639,5 +655,107 @@ describe( "each row's menu", () => {
 			'Actions',
 		] );
 		box.remove();
+	} );
+} );
+
+describe( "a table's title column (D-1000)", () => {
+	const view = {
+		type: 'table',
+		fields: [ 'part', 'sku', 'kind', 'says' ],
+		page: 2,
+		layout: { density: 'compact' },
+	} as View;
+
+	it( 'leaves a view as it is where the table has no title or sized column', () => {
+		expect( titledView( table, view ) ).toBe( view );
+	} );
+
+	it( 'holds a column of sentences between its widths, with no title', () => {
+		const sized = { says: { minWidth: '16rem', maxWidth: '24rem' } };
+		expect( titledView( { ...table, sized }, view ) ).toEqual( {
+			...view,
+			layout: { density: 'compact', styles: sized },
+		} );
+	} );
+
+	it( 'makes the title and the column under it the primary column, taken out of the others', () => {
+		const sized = { says: { minWidth: '16rem', maxWidth: '24rem' } };
+		expect(
+			titledView(
+				{
+					...table,
+					titled: { title: 'part', description: 'sku' },
+					sized,
+				},
+				view
+			)
+		).toEqual( {
+			type: 'table',
+			fields: [ 'kind', 'says' ],
+			titleField: 'part',
+			descriptionField: 'sku',
+			page: 2,
+			layout: { density: 'compact', styles: sized },
+		} );
+		const plain = titledView( { ...table, titled: { title: 'part' } }, {
+			type: 'table',
+		} as View );
+		expect( plain ).toStrictEqual( {
+			type: 'table',
+			fields: [],
+			titleField: 'part',
+			layout: {},
+		} );
+		expect( plain ).not.toHaveProperty( 'descriptionField' );
+	} );
+
+	it( 'opens a titled table on its title', () => {
+		expect(
+			viewOf( { ...table, titled: { title: 'part' } } )
+		).toMatchObject( {
+			fields: [ 'kind', 'says' ],
+			titleField: 'part',
+		} );
+	} );
+} );
+
+describe( "a column's addresses (D-1000)", () => {
+	it( 'are taken apart from the words, each named by its site', () => {
+		expect(
+			addresses(
+				'Independent, https://www.independenttrucks.com/trucks; baseplate: http://shop.example.ca/a?b=1).'
+			)
+		).toEqual( [
+			{ words: 'Independent, ' },
+			{
+				href: 'https://www.independenttrucks.com/trucks',
+				site: 'independenttrucks.com',
+			},
+			{ words: '; baseplate: ' },
+			{ href: 'http://shop.example.ca/a?b=1', site: 'shop.example.ca' },
+			{ words: ').' },
+		] );
+	} );
+
+	it( 'is one address alone, or words alone', () => {
+		expect( addresses( 'HTTPS://example.com' ) ).toEqual( [
+			{ href: 'HTTPS://example.com', site: 'example.com' },
+		] );
+		expect( addresses( 'https://cdn.www.example.com' ) ).toEqual( [
+			{
+				href: 'https://cdn.www.example.com',
+				site: 'cdn.www.example.com',
+			},
+		] );
+		expect( addresses( 'The maker, by mail' ) ).toEqual( [
+			{ words: 'The maker, by mail' },
+		] );
+		expect( addresses( '' ) ).toEqual( [] );
+	} );
+
+	it( 'leaves an address it cannot read as words, and an ftp address too', () => {
+		expect( addresses( 'See http://[bad and ftp://example.com' ) ).toEqual(
+			[ { words: 'See http://[bad and ftp://example.com' } ]
+		);
 	} );
 } );

@@ -75,6 +75,9 @@ final class PartSpecsPanel {
 		. '.cbuild-layer__preview{margin:0 12px 12px;display:flex;flex-direction:column;gap:6px}'
 		. '.cbuild-layer__box{box-sizing:content-box;border:1px dashed #757575;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px}'
 		. '.cbuild-layer__box img{display:block;inline-size:100%;block-size:100%;object-fit:contain}'
+		// The Choose button is named for its part, so it wraps inside the panel, where WordPress keeps a button's words
+		// on one line: on a phone "Choose an image for Builder test deck 8.0" ran past the panel's edge (D-1000).
+		. '.cbuild-part-specs .button.cbuild-layer__choose{max-inline-size:100%;block-size:auto;white-space:normal;line-height:1.5;padding-block:4px;text-align:start}'
 		// The admin kit inside WooCommerce's panel (D-621): its labels float out of the box, and its help is padded
 		// as a paragraph of the panel, by WooCommerce's rules for its own fields. DataForm's layout is put back.
 		. '.cbuild-part-specs .cbuild-form__app label,.cbuild-part-specs .cbuild-form__app legend{float:none;width:auto;margin:0}'

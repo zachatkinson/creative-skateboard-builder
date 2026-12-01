@@ -465,7 +465,8 @@ final class CheckScreen {
 			// A part kept out is its own row's id, so the rows picked post the parts; every other row's id is its place.
 			$rows[] = array(
 				'id'   => self::KIND_KEPT === $kind ? (string) $finding->part : 'f' . $at,
-				'part' => $row['about'],
+				'part' => $row['name'],
+				'sku'  => $row['sku'],
 				'link' => $row['link'],
 				'kit'  => $row['kit'],
 				'slot' => $slot,
@@ -480,6 +481,7 @@ final class CheckScreen {
 			__( 'What it found', 'creative-skateboard-builder' ),
 			array(
 				'part' => __( 'Part', 'creative-skateboard-builder' ),
+				'sku'  => __( 'SKU', 'creative-skateboard-builder' ),
 				'kit'  => __( 'Kit', 'creative-skateboard-builder' ),
 				'slot' => __( 'Slot', 'creative-skateboard-builder' ),
 				'kind' => __( 'Kind', 'creative-skateboard-builder' ),
@@ -493,9 +495,13 @@ final class CheckScreen {
 				/* translators: %s: what a finding is about, such as a part's name. Read by a screen reader as a button's name. */
 				__( 'Fix %s', 'creative-skateboard-builder' )
 			)
+			// The part's name as the title at every width, its SKU under it in grey, as core's tables have it; what to
+			// fix wraps between 16 and 24 rem, so the name keeps the room (D-1000).
+			->titled( 'part', 'sku' )
+			->sized( 'says', '16rem', '24rem' )
 			// A phone shows the part, what to fix under it, and the kind (D-792).
 			->narrow( 'part', 'says', array( 'kind' ) )
-			->searched( array( 'part' ), __( 'Search by name or SKU', 'creative-skateboard-builder' ) )
+			->searched( array( 'part', 'sku' ), __( 'Search by name or SKU', 'creative-skateboard-builder' ) )
 			->filtered( 'kind', self::kinds(), array( self::KIND_OUT, self::KIND_DISAGREE ) )
 			->filtered( 'kit', $named )
 			->filtered( 'slot', $slots )
@@ -607,7 +613,7 @@ final class CheckScreen {
 	 *
 	 * @param list<CheckFinding>                        $found The findings.
 	 * @param array<int, array{name: string, kit: Kit}> $kits  The kits that read, by ID.
-	 * @return list<array{kit: string, about: string, link: string, says: string, part: int}>
+	 * @return list<array{kit: string, about: string, name: string, sku: string, link: string, says: string, part: int}>
 	 */
 	private function rows( array $found, array $kits ): array {
 		// The parts, their terms, their meta and their parents read together, so the table asks no query a row (the M9 audit's
@@ -628,10 +634,15 @@ final class CheckScreen {
 		foreach ( $found as $finding ) {
 			$product = 0 === $finding->part ? null : wc_get_product( $finding->part );
 			$about   = '';
+			$name    = '';
+			$sku     = '';
 			$link    = '';
 			$build   = 0 === $finding->kit ? '' : (string) get_edit_post_link( $finding->kit, 'raw' );
 			if ( $product instanceof \WC_Product ) {
-				$about = '' === $product->get_sku() ? $product->get_name() : $product->get_name() . ' (' . $product->get_sku() . ')';
+				// The page with no script names a part with its SKU in brackets; the kit's table, its SKU under its name.
+				$name  = $product->get_name();
+				$sku   = $product->get_sku();
+				$about = '' === $sku ? $name : $name . ' (' . $sku . ')';
 				$link  = self::fixedAt( $finding, $product );
 			} elseif ( 0 !== $finding->part ) {
 				/* translators: %s: a product's ID. */
@@ -658,11 +669,15 @@ final class CheckScreen {
 				// A kit that does not read has no name among those that do: its product's, and a link to its Build tab.
 				$kit   = get_the_title( $finding->kit );
 				$about = __( 'The kit\'s Build tab', 'creative-skateboard-builder' );
+				$name  = '';
+				$sku   = '';
 				$link  = $build . '#cbuild_build';
 			}
 			$rows[] = array(
 				'kit'   => $kit,
 				'about' => $about,
+				'name'  => '' === $name ? $about : $name,
+				'sku'   => $sku,
 				'link'  => $link,
 				'says'  => Sentences::finding( $finding, self::slotLabel( $finding, $kits ) ),
 				'part'  => $finding->part,

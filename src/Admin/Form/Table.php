@@ -64,6 +64,13 @@ final class Table {
 	private array $extra = array();
 
 	/**
+	 * The columns held between two widths, as `extra['sized']` says them, kept typed for the next one (D-1000).
+	 *
+	 * @var array<string, array{minWidth: string, maxWidth: string}>
+	 */
+	private array $sized = array();
+
+	/**
 	 * A table.
 	 *
 	 * @param string                                                                                                                                                                  $id      Its id.
@@ -338,6 +345,68 @@ final class Table {
 			'narrow',
 			array( 'title' => $title ) + ( '' === $description ? array() : array( 'description' => $description ) ) + array( 'columns' => array_values( $columns ) )
 		);
+	}
+
+	/**
+	 * The table's title column at every width, as core's tables have one (D-1000): DataViews' primary column, the title
+	 * bold and taking the width the other columns leave, with a column under it in grey, such as a part's SKU under its
+	 * name. A linked title opens its row. narrow() still says what a phone's width shows.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $title       The title column's id.
+	 * @param string $description The column shown under it, or '' for none.
+	 *
+	 * @throws InvalidArgumentException A column the table has not, or the same column twice.
+	 */
+	public function titled( string $title, string $description = '' ): self {
+		$this->known( $title );
+		if ( '' === $description ) {
+			return $this->with( 'titled', array( 'title' => $title ) );
+		}
+		$this->known( $description );
+		if ( $title === $description ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" shows its column "%s" under itself.', $this->id, $title ) ) );
+		}
+		return $this->with(
+			'titled',
+			array(
+				'title'       => $title,
+				'description' => $description,
+			)
+		);
+	}
+
+	/**
+	 * The table with a column of sentences held between two widths, such as what a finding says to fix, so it wraps
+	 * where it would take the title's room (D-1000).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $column The column's id.
+	 * @param string $min    The narrowest it is drawn, in rem, such as `16rem`.
+	 * @param string $max    The widest, in rem.
+	 *
+	 * @throws InvalidArgumentException A column the table has not, or a width that is not a number of rem.
+	 */
+	public function sized( string $column, string $min, string $max ): self {
+		$this->known( $column );
+		foreach ( array( $min, $max ) as $width ) {
+			if ( 1 !== preg_match( '/^\d+(\.\d+)?rem$/', $width ) ) {
+				throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" sizes its column "%s" in rem, not "%s".', $this->id, $column, $width ) ) );
+			}
+		}
+		if ( (float) $min > (float) $max ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" holds its column "%s" narrower than its narrowest.', $this->id, $column ) ) );
+		}
+		$sized            = $this->sized;
+		$sized[ $column ] = array(
+			'minWidth' => $min,
+			'maxWidth' => $max,
+		);
+		$copy             = $this->with( 'sized', $sized );
+		$copy->sized      = $sized;
+		return $copy;
 	}
 
 	/**

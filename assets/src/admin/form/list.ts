@@ -45,6 +45,7 @@ import {
 	added,
 	clashes,
 	laidOut,
+	listView,
 	moved,
 	removed,
 	replaced,
@@ -54,7 +55,7 @@ import {
 	spanned,
 } from './rows';
 import { keptView, shownView } from './table';
-import { useNarrow } from './table-view';
+import { headed, linksOf, useNarrow } from './table-view';
 
 /** A row as the table holds it: the row's values, and its key. */
 type Item = Row & { [ KEY ]: string };
@@ -114,7 +115,24 @@ export const listEdit: ListEdit = ( list, words ) => {
 			filterBy: false as const,
 		} as ( typeof columns )[ number ] );
 	}
-	const { table: ids, modal } = laidOut( list );
+	// Each column's heading short where the list says, and a column of addresses drawn as links (D-1000).
+	const shaped = columns.map( ( column ) => {
+		const short = list.headed?.[ column.id ];
+		const links = true === list.linking?.includes( column.id );
+		return {
+			...column,
+			...( undefined === short
+				? {}
+				: { header: headed( short, column.label ?? column.id ) } ),
+			...( links
+				? {
+						render: ( { item }: { item: Row } ) =>
+							linksOf( String( item[ column.id ] ?? '' ) ),
+					}
+				: {} ),
+		};
+	} );
+	const { modal } = laidOut( list );
 	const form = { layout: { type: 'regular' as const }, fields: modal };
 	// The range's first control held invalid with its message while the range runs backwards (D-640).
 	const backwards = ( row: Row ) =>
@@ -138,13 +156,7 @@ export const listEdit: ListEdit = ( list, words ) => {
 	return function ListControl( { data, onChange, validity }: EditProps ) {
 		const rows = ( data[ list.id ] ?? [] ) as Row[];
 		const [ keys, setKeys ] = useState< string[] >( () => rows.map( key ) );
-		const [ view, setView ] = useState< View >( {
-			type: 'table',
-			fields: ids,
-			page: 1,
-			perPage: list.max,
-			layout: {},
-		} );
+		const [ view, setView ] = useState< View >( () => listView( list ) );
 		// At a phone's width, the columns the list names for it; a row's Edit shows the rest (D-792).
 		const narrow = useNarrow();
 		const [ editing, setEditing ] = useState< {
@@ -302,7 +314,7 @@ export const listEdit: ListEdit = ( list, words ) => {
 					view: shownView( list.narrow, view, narrow ),
 					onChangeView: ( next: View ) =>
 						setView( keptView( list.narrow, view, next, narrow ) ),
-					fields: columns as never,
+					fields: shaped as never,
 					data: items,
 					getItemId: ( item: Item ) => item[ KEY ],
 					actions: actions as never,

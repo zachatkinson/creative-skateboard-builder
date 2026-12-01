@@ -197,17 +197,19 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 			name: 'What would change',
 		} );
 		// A phone's width shows the part, what changes or is wrong under it, and the rest beside (D-792); the
-		// row's number and a part with none are left out there.
+		// row's number and a part with none are left out there. The script draws the part first at every width, as
+		// core's tables draw a row's title (D-1000); the server's table keeps the file's order.
 		const phone =
 			javaScriptEnabled && ( page.viewportSize()?.width ?? 1440 ) <= 782;
+		let change = '2 Smoke test deck Wheelbase Nothing 14.25 in';
+		if ( phone ) {
+			change = 'Smoke test deck Wheelbase Nothing 14.25 in';
+		} else if ( javaScriptEnabled ) {
+			change = 'Smoke test deck 2 Wheelbase Nothing 14.25 in';
+		}
 		await expect(
 			changes.getByRole( 'row', {
-				name: inLocale(
-					testInfo.project.name,
-					phone
-						? 'Smoke test deck Wheelbase Nothing 14.25 in'
-						: '2 Smoke test deck Wheelbase Nothing 14.25 in'
-				),
+				name: inLocale( testInfo.project.name, change ),
 			} )
 		).toBeVisible();
 		await expect(

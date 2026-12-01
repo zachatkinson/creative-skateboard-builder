@@ -12,7 +12,7 @@ import { DataViews, type View } from '@wordpress/dataviews';
 import { createElement, createRoot, useState } from '@wordpress/element';
 import { reach } from './form/reach';
 import { keepMenusNamed, keptView, shownView } from './form/table';
-import { useNarrow } from './form/table-view';
+import { headed, useNarrow } from './form/table-view';
 
 /** A chart, as the server describes it. */
 export type Chart = {
@@ -40,6 +40,8 @@ export type Charts = {
 		maker: string;
 		sizes: string;
 		parts: string;
+		/** From D-1000: Parts using it's heading, short. */
+		partsShort: string;
 		readOn: string;
 		edit: string;
 		/** From D-801: the words that name each row's menu, with `%s` for the chart's maker. */
@@ -142,11 +144,14 @@ export function mountCharts( list: HTMLElement ): () => void {
 			label: words.maker,
 			type: 'text' as const,
 			getValue: ( { item }: { item: Chart } ) => item.name,
-			render: ( { item }: { item: Chart } ) =>
-				createElement( 'a', { href: item.url }, item.name ),
 		},
 		{ id: 'sizes', label: words.sizes, type: 'integer' as const },
-		{ id: 'parts', label: words.parts, type: 'integer' as const },
+		{
+			id: 'parts',
+			label: words.parts,
+			header: headed( words.partsShort, words.parts ),
+			type: 'integer' as const,
+		},
 		{ id: 'read_on', label: words.readOn, type: 'date' as const },
 	].map( ( field ) => ( {
 		...field,
@@ -210,9 +215,13 @@ export function mountCharts( list: HTMLElement ): () => void {
 	];
 
 	function List() {
+		// The maker is the title at every width, as core's tables have one: bold, opening its chart (D-1000).
 		const [ view, setView ] = useState< View >( {
 			type: 'table',
-			fields: fields.map( ( field ) => field.id ),
+			fields: fields
+				.map( ( field ) => field.id )
+				.filter( ( id ) => 'maker' !== id ),
+			titleField: 'maker',
 			page: 1,
 			perPage: Math.max( 1, charts.length ),
 			layout: {},
@@ -231,6 +240,12 @@ export function mountCharts( list: HTMLElement ): () => void {
 				search: false,
 				paginationInfo: { totalItems: charts.length, totalPages: 1 },
 				defaultLayouts: { table: {} },
+				isItemClickable: () => true,
+				renderItemLink: ( {
+					item,
+					...props
+				}: { item: Chart } & Record< string, unknown > ) =>
+					createElement( 'a', { ...props, href: item.url } ),
 				empty: createElement(
 					'div',
 					{ className: 'cbuild-charts__empty' },

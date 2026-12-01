@@ -328,6 +328,105 @@ describe( 'the list as DataViews draws it', () => {
 		expect( ( layout[ 0 ] as Element ).type ).toBe( DataViews.Layout );
 	} );
 
+	// Must 4 of docs/research/admin-styling-2026.md (D-1000): a chart's sizes as core's tables are.
+	it( 'draws its title, short headings, figures at their end, addresses as links and compact rows where it says', () => {
+		const chart: ListDescription = {
+			...rule,
+			columns: [
+				{
+					id: 'size',
+					name: '[size]',
+					label: 'Size',
+					type: 'text',
+					value: '',
+				},
+				{
+					id: 'axle',
+					name: '[axle]',
+					label: 'Axle width (in)',
+					type: 'text',
+					value: '',
+				},
+				{
+					id: 'source',
+					name: '[source]',
+					label: 'Source',
+					type: 'text',
+					value: '',
+				},
+			],
+			titled: 'size',
+			headed: { axle: 'Axle (in)', source: 'Source' },
+			figures: [ 'axle' ],
+			linking: [ 'source' ],
+			compact: true,
+		};
+		const list = control( chart, [
+			{
+				size: '149',
+				axle: '8.5',
+				source: 'See https://www.example.com/a.',
+			},
+		] );
+		const views = list.views();
+		expect( views.view ).toEqual( {
+			type: 'table',
+			fields: [ 'axle', 'source' ],
+			titleField: 'size',
+			page: 1,
+			perPage: 3,
+			layout: {
+				density: 'compact',
+				styles: {
+					axle: { align: 'end' },
+					source: { minWidth: '10rem', maxWidth: '16rem' },
+				},
+			},
+		} );
+		const [ size, axle, source ] = views.fields;
+		expect( size ).not.toHaveProperty( 'header' );
+		expect( size ).not.toHaveProperty( 'render' );
+		expect( ( axle!.header as Element ).children ).toEqual( [
+			{
+				type: 'span',
+				props: { 'aria-hidden': true, title: 'Axle width (in)' },
+				children: [ 'Axle (in)' ],
+			},
+			{
+				type: 'span',
+				props: { className: 'screen-reader-text' },
+				children: [ 'Axle width (in)' ],
+			},
+		] );
+		expect( axle ).not.toHaveProperty( 'render' );
+		// The same words as its label: the words alone.
+		expect( source!.header ).toBe( 'Source' );
+		const render = source!.render as ( props: { item: Row } ) => Element;
+		expect(
+			render( { item: { source: 'See https://www.example.com/a.' } } )
+		).toEqual( {
+			type: 'span',
+			props: {},
+			children: [
+				'See ',
+				{
+					type: 'a',
+					props: {
+						href: 'https://www.example.com/a',
+						title: 'https://www.example.com/a',
+					},
+					children: [ 'example.com' ],
+				},
+				'.',
+			],
+		} );
+		expect( render( { item: {} } ) ).toEqual( {
+			type: 'span',
+			props: {},
+			children: [],
+		} );
+	} );
+
 	it( 'keeps the view the user changes', () => {
 		const list = control( rule, two );
 		const view = { ...list.views().view, page: 2 };

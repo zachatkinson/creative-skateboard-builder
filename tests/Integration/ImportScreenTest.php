@@ -356,6 +356,11 @@ final class ImportScreenTest extends IntegrationTestCase {
 		// What a phone shows of each (D-792).
 		self::assertSame( array( 'title' => 'part', 'description' => 'problem', 'columns' => array( 'column' ) ), $wrong['narrow'] ?? null );
 		self::assertSame( array( 'title' => 'part', 'description' => 'spec', 'columns' => array( 'from', 'to' ) ), $changes['narrow'] ?? null );
+		// The part as the title at every width; what is wrong held between two widths (D-1000).
+		self::assertSame( array( 'title' => 'part' ), $changes['titled'] ?? null );
+		self::assertSame( array( 'title' => 'part' ), $wrong['titled'] ?? null );
+		self::assertArrayNotHasKey( 'sized', $changes );
+		self::assertSame( array( 'problem' => array( 'minWidth' => '16rem', 'maxWidth' => '24rem' ) ), $wrong['sized'] ?? null );
 	}
 
 	public function test_a_hostile_post_from_the_kits_form_reads_no_more_than_the_servers_form_sends(): void {

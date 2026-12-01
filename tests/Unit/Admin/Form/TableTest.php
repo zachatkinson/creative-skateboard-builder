@@ -158,6 +158,54 @@ final class TableTest extends TestCase {
 		self::assertSame( 20, Table::of( 'cbuild-x', 'X', array( 'a' => 'A' ) )->toArray()['perPage'], 'twenty a page, unless the screen says' );
 	}
 
+	// Must 1 of docs/research/admin-styling-2026.md (D-1000): the title column at every width, and a column of
+	// sentences held between two widths.
+	public function test_a_table_has_a_title_column_at_every_width_and_columns_of_sentences_held_between_widths(): void {
+		$table = Table::of(
+			'cbuild-findings',
+			'What the check found',
+			array(
+				'part' => 'Part',
+				'sku'  => 'SKU',
+				'says' => 'What to fix',
+				'kind' => 'Kind',
+			)
+		);
+		self::assertArrayNotHasKey( 'titled', $table->toArray(), 'no title, unless the screen says' );
+		self::assertArrayNotHasKey( 'sized', $table->toArray(), 'no column held, unless the screen says' );
+		self::assertSame(
+			array(
+				'title'       => 'part',
+				'description' => 'sku',
+			),
+			$table->titled( 'part', 'sku' )->toArray()['titled']
+		);
+		self::assertSame( array( 'title' => 'part' ), $table->titled( 'part' )->toArray()['titled'], 'nothing under the title unless the screen says' );
+		self::assertSame(
+			array(
+				'says' => array(
+					'minWidth' => '16rem',
+					'maxWidth' => '24rem',
+				),
+				'kind' => array(
+					'minWidth' => '8rem',
+					'maxWidth' => '8rem',
+				),
+			),
+			$table->sized( 'says', '16rem', '24rem' )->sized( 'kind', '8rem', '8rem' )->toArray()['sized'],
+			'each column held, a narrowest the same as its widest among them'
+		);
+		self::assertSame(
+			array(
+				'minWidth' => '1.5rem',
+				'maxWidth' => '10rem',
+			),
+			$table->sized( 'says', '1.5rem', '10rem' )->toArray()['sized']['says'],
+			'a fraction of a rem, and a widest compared as a number, not as words'
+		);
+		self::assertArrayNotHasKey( 'titled', $table->toArray(), 'the table it was called on is as it was' );
+	}
+
 	public function test_the_rows_picked_are_posted_under_a_name_by_the_servers_button_after_one_question(): void {
 		$words = array(
 			'label'   => 'Offer in the builder again',
@@ -328,6 +376,15 @@ final class TableTest extends TestCase {
 			'a phone column under it it has not' => array( static fn() => $one()->narrow( 'a', 'b' ), 'no column "b"' ),
 			'a phone column beside it it has not' => array( static fn() => $one()->narrow( 'a', '', array( 'b' ) ), 'no column "b"' ),
 			'a phone column named twice'       => array( static fn() => $one()->narrow( 'a', 'a' ), 'twice' ),
+			'a title it has not'               => array( static fn() => $one()->titled( 'b' ), 'no column "b"' ),
+			'a title with under it a column it has not' => array( static fn() => $one()->titled( 'a', 'b' ), 'no column "b"' ),
+			'a title under itself'             => array( static fn() => $one()->titled( 'a', 'a' ), 'under itself' ),
+			'a column held it has not'         => array( static fn() => $one()->sized( 'b', '1rem', '2rem' ), 'no column "b"' ),
+			'a column held in pixels'          => array( static fn() => $one()->sized( 'a', '16px', '2rem' ), '"16px"' ),
+			'a column held to no width'        => array( static fn() => $one()->sized( 'a', '1rem', 'rem' ), '"rem"' ),
+			'a column held to words around a width' => array( static fn() => $one()->sized( 'a', ' 1rem', '2rem' ), '" 1rem"' ),
+			'a column held to a width with more after it' => array( static fn() => $one()->sized( 'a', '1rem', '2rem;' ), '"2rem;"' ),
+			'a column held narrower than its narrowest' => array( static fn() => $one()->sized( 'a', '10rem', '9rem' ), 'narrower than its narrowest' ),
 			'buttons named with no %s'         => array( static fn() => $one()->linked( 'a', 'href' )->opens( 'a', 'Fix', 'Fix it' ), 'one %s' ),
 			'buttons named with two %s'        => array( static fn() => $one()->linked( 'a', 'href' )->opens( 'a', 'Fix', 'Fix %s %s' ), 'one %s' ),
 			'rows picked with no button'       => array( static fn() => $one()->picked( 'ids[]', '', 'a', array( 'x' ), self::words( 'Picked: %s' ) ), 'button' ),

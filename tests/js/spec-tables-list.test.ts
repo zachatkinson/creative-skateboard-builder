@@ -123,6 +123,7 @@ const words = {
 	maker: 'Maker',
 	sizes: 'Sizes',
 	parts: 'Parts using it',
+	partsShort: 'Parts',
 	readOn: 'Read on',
 	edit: 'Edit',
 	actions: 'Actions for %s',
@@ -157,7 +158,12 @@ type ListProps = {
 		filterBy: boolean;
 		getValue?: ( args: { item: Chart } ) => unknown;
 		render?: ( args: { item: Chart } ) => Element;
+		header?: unknown;
 	} >;
+	isItemClickable: ( chart: Chart ) => boolean;
+	renderItemLink: (
+		props: { item: Chart } & Record< string, unknown >
+	) => Element;
 	data: Chart[];
 	getItemId: ( chart: Chart ) => string;
 	actions: Action[];
@@ -248,7 +254,7 @@ describe( "the list's table", () => {
 		expect( kit.querySelector( '.cbuild-charts__app' ) ).toBeNull();
 	} );
 
-	it( 'shows Maker, Sizes, Parts using it and Read on, none sorted, hidden or filtered, every chart on one page', () => {
+	it( 'shows Maker as the title, and Sizes, Parts using it and Read on, none sorted, hidden or filtered, every chart on one page', () => {
 		const other = { ...chart, id: 7, name: 'Thunder' };
 		const shown = mounted( [ chart, other ] );
 		expect( shown.tree.type ).toBe( DataViews );
@@ -271,13 +277,37 @@ describe( "the list's table", () => {
 		expect( props.fields[ 0 ]!.getValue!( { item: chart } ) ).toBe(
 			'Independent'
 		);
-		const link = props.fields[ 0 ]!.render!( { item: chart } );
+		// The maker is drawn by DataViews' own link to its chart, bold as core's titles are (D-1000).
+		expect( props.fields[ 0 ]!.render ).toBeUndefined();
+		expect( props.isItemClickable( chart ) ).toBe( true );
+		const link = props.renderItemLink( {
+			item: chart,
+			className: 'dataviews-title-field',
+		} );
 		expect( link.type ).toBe( 'a' );
-		expect( link.props ).toEqual( { href: chart.url } );
-		expect( link.children ).toEqual( [ 'Independent' ] );
+		expect( link.props ).toEqual( {
+			className: 'dataviews-title-field',
+			href: chart.url,
+		} );
+		// Parts using it is headed Parts, its whole name kept for a screen reader.
+		expect( props.fields[ 1 ]!.header ).toBeUndefined();
+		const header = props.fields[ 2 ]!.header as Element;
+		expect( header.children ).toEqual( [
+			{
+				type: 'span',
+				props: { 'aria-hidden': true, title: 'Parts using it' },
+				children: [ 'Parts' ],
+			},
+			{
+				type: 'span',
+				props: { className: 'screen-reader-text' },
+				children: [ 'Parts using it' ],
+			},
+		] );
 		expect( props.view ).toEqual( {
 			type: 'table',
-			fields: [ 'maker', 'sizes', 'parts', 'read_on' ],
+			fields: [ 'sizes', 'parts', 'read_on' ],
+			titleField: 'maker',
 			page: 1,
 			perPage: 2,
 			layout: {},
@@ -336,7 +366,8 @@ describe( "the list's table", () => {
 		shown.render();
 		expect( shown.props().view ).toMatchObject( {
 			page: 2,
-			fields: [ 'maker', 'sizes', 'parts', 'read_on' ],
+			titleField: 'maker',
+			fields: [ 'sizes', 'parts', 'read_on' ],
 		} );
 	} );
 

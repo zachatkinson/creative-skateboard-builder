@@ -73,6 +73,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Each Fix goes where the finding is put right.** A missing or disputed spec opens its own field, a part a preset names sold out opens its stock, a preset that no longer fits opens the kit's Presets card, and a slot with no parts opens the kit's Slots card. Findings name a slot by its label, as the kit's Slots card does (D-791).
 - **An import's check is one step.** While a file waits, the page shows what it would change and nothing else: the file's form comes back once the file is imported or discarded. "Put the file away" is now **Discard the file**, and each row that cannot be read names its part (D-795).
 - **A chart's deck range names its unit,** "Deck range (in)", as every other measure does, and the spec table's form without a script speaks of rows, as its rows are headed (D-797).
+- **The admin's tables look as core's do** (D-1000): the title column first at every width, bold and taking the spare width, linked as core's row titles are, with the Catalogue check's SKU under the part's name; What to fix held between two widths; numbers at the end of their column; Fix shown in every row, not only on hover; a chart's sizes headed short with their units, its sources as links named by their site, in compact rows; the spec tables list headed by the maker. A phone's row menu is named by the row's title alone, and Part specs' image button wraps inside its panel on a phone.
 
 ### Fixed
 

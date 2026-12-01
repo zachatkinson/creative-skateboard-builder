@@ -63,6 +63,16 @@ export type ListDescription = FieldDescription & {
 	narrow?: { title: string; description?: string; columns: string[] };
 	/** From D-640: two columns shown as one range. */
 	range?: RangeDescription;
+	/** From D-1000: the table's title column at every width, as Field::titled() names it. */
+	titled?: string;
+	/** From D-1000: the table's short headings, by column, as Field::headed() gives them. */
+	headed?: Record< string, string >;
+	/** From D-1000: the columns of figures, drawn at their cells' end. */
+	figures?: string[];
+	/** From D-1000: the columns whose web addresses are links named by their site. */
+	linking?: string[];
+	/** From D-1000: whether the table is drawn compact. */
+	compact?: boolean;
 };
 
 /** Two columns of a list shown as one range, as Field::range() describes it (D-640). */

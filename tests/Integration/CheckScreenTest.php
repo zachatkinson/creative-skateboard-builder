@@ -622,6 +622,8 @@ final class CheckScreenTest extends IntegrationTestCase {
 
 	public function test_every_finding_is_one_table_of_the_kit_that_opens_on_the_things_to_fix(): void {
 		$kept = self::keptPart( 'Kept deck' );
+		$kept->set_sku( 'KD-1' );
+		$kept->save();
 		$kits = new InMemoryKits();
 		// The first deck gives none of the 3D view's sizes; the second gives them all, and no hole pattern.
 		$kits->add( 5, self::deckKit( true ), array( 'deck' => array( Builds::deck( '8.0', 11 ), Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32', 'set_size' => 1, 'nose_length' => '7', 'tail_length' => '6.5', 'concave_depth' => '0.5', 'kick_angle' => 20 ), 12 ) ) ), 'Complete & co' );
@@ -636,12 +638,16 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertSame( 'cbuild-findings', $table['id'] ?? null );
 		self::assertSame( 'What it found', $table['label'] ?? null );
 		$columns = array_column( is_array( $table['columns'] ?? null ) ? $table['columns'] : array(), null, 'id' );
-		self::assertSame( array( 'part', 'kit', 'slot', 'kind', 'says' ), array_keys( $columns ) );
+		self::assertSame( array( 'part', 'sku', 'kit', 'slot', 'kind', 'says' ), array_keys( $columns ) );
 		self::assertSame( array( 'out', 'disagree' ), $columns['kind']['shown'] ?? null, 'opens on the things to fix, as the notice counts them' );
 		self::assertSame( array_keys( CheckScreen::kinds() ), array_column( $columns['kind']['elements'] ?? array(), 'value' ) );
 		self::assertSame( array( 'Complete & co' ), array_column( $columns['kit']['elements'] ?? array(), 'value' ) );
 		self::assertSame( array( 'Deck' ), array_column( $columns['slot']['elements'] ?? array(), 'value' ), 'the slot by its label' );
 		self::assertTrue( $columns['part']['search'] ?? null );
+		self::assertTrue( $columns['sku']['search'] ?? null, 'searched by name or SKU' );
+		// The part's name as the title at every width, its SKU under it; what to fix held between two widths (D-1000).
+		self::assertSame( array( 'title' => 'part', 'description' => 'sku' ), $table['titled'] ?? null );
+		self::assertSame( array( 'says' => array( 'minWidth' => '16rem', 'maxWidth' => '24rem' ) ), $table['sized'] ?? null );
 		self::assertSame( 'Search by name or SKU', $table['search'] ?? null );
 		self::assertSame( array( 'column' => 'part', 'label' => 'Fix', 'named' => 'Fix %s' ), $table['opens'] ?? null );
 		self::assertSame( array( 'title' => 'part', 'description' => 'says', 'columns' => array( 'kind' ) ), $table['narrow'] ?? null, 'a phone shows the part, what to fix under it, and the kind (D-792)' );
@@ -653,7 +659,10 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$rows = array_column( is_array( $table['rows'] ?? null ) ? $table['rows'] : array(), null, 'kind' );
 		self::assertSame( array( 'out', 'scene', 'kept' ), array_keys( $rows ), 'the hole pattern, the 3D view\'s sizes and the part kept out, each a kind' );
 		self::assertSame( (string) $kept->get_id(), $rows['kept']['id'] ?? null, 'a part kept out is posted by its ID' );
-		self::assertSame( 'Kept deck', $rows['kept']['part'] ?? null );
+		self::assertSame( 'Kept deck', $rows['kept']['part'] ?? null, 'the name alone, its SKU apart (D-1000)' );
+		self::assertSame( 'KD-1', $rows['kept']['sku'] ?? null );
+		self::assertSame( '', $rows['out']['sku'] ?? null, 'a finding about a kit has no SKU' );
+		self::assertStringContainsString( 'Kept deck (KD-1)', $page, 'the page with no script names a part with its SKU in brackets' );
 		self::assertStringEndsWith( '#cbuild-spec-not-offered', (string) ( $rows['kept']['link'] ?? '' ) );
 		self::assertSame( 'Complete & co', $rows['out']['kit'] ?? null );
 		self::assertSame( 'Deck', $rows['out']['slot'] ?? null );

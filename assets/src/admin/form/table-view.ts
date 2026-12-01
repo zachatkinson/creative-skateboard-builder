@@ -15,10 +15,12 @@ import {
 import {
 	createElement,
 	createRoot,
+	Fragment,
 	useEffect,
 	useState,
 } from '@wordpress/element';
 import {
+	addresses,
 	counted,
 	fieldsOfTable,
 	isNarrow,
@@ -31,6 +33,7 @@ import {
 	shownAs,
 	shownView,
 	takes,
+	titledView,
 	viewOf,
 	type Record_,
 	type TableColumn,
@@ -53,6 +56,82 @@ function linkOf( column: TableColumn ) {
 		const href = item[ link ] ?? '';
 		return '' === href ? words : createElement( 'a', { href }, words );
 	};
+}
+
+/**
+ * A column's heading, short, as core's are, so none wraps: the short words shown, and the column's full name in their
+ * place for a screen reader, such as "Parts" for "Parts using it" or "Wheel (mm)" for "Largest wheel without risers
+ * (mm)" (D-1000). Where the two are the same, the words alone.
+ *
+ * @param short The words shown.
+ * @param full  The column's full name.
+ */
+export function headed( short: string, full: string ) {
+	if ( short === full ) {
+		return short;
+	}
+	return createElement(
+		Fragment,
+		null,
+		createElement( 'span', { 'aria-hidden': true, title: full }, short ),
+		createElement( 'span', { className: 'screen-reader-text' }, full )
+	);
+}
+
+/**
+ * A column's words with each web address in them a link named by its site, its whole address its title (D-1000).
+ *
+ * @param text The words.
+ */
+export function linksOf( text: string ) {
+	// One box for the words and links together: DataViews' cell is a flex box, which lays each piece out as a column.
+	return createElement(
+		'span',
+		null,
+		...addresses( text ).map( ( piece ) =>
+			'href' in piece
+				? createElement(
+						'a',
+						{ href: piece.href, title: piece.href },
+						piece.site
+					)
+				: piece.words
+		)
+	);
+}
+
+/**
+ * The pencil WordPress's icons draw for Edit (`@wordpress/icons`' `pencil`), drawn here so the kit imports no package of
+ * icons for one: DataViews asks a primary action for an icon (D-1000).
+ */
+const PENCIL = createElement(
+	'svg',
+	{
+		xmlns: 'http://www.w3.org/2000/svg',
+		viewBox: '0 0 24 24',
+		width: 24,
+		height: 24,
+		fill: 'none',
+		stroke: 'currentColor',
+		strokeWidth: '1.5',
+		'aria-hidden': true,
+		focusable: false,
+	},
+	createElement( 'path', { d: 'M5 19.25H12' } ),
+	createElement( 'path', {
+		d: 'M10 15L7.5 15.5L8 13L16 5L18 7L10 15Z',
+		fill: 'currentColor',
+	} )
+);
+
+/**
+ * The address a row's title opens: the link of the table's title column, where it has one (D-1000).
+ *
+ * @param table The table.
+ */
+export function titleLink( table: TableDescription ): string | undefined {
+	const title = table.titled?.title;
+	return table.columns.find( ( column ) => column.id === title )?.link;
 }
 
 /**
@@ -79,6 +158,7 @@ function actionsOf(
 			id: 'open',
 			label: opens.label,
 			isPrimary: true,
+			icon: PENCIL,
 			isEligible: ( item ) => '' !== ( item[ link ] ?? '' ),
 			callback: ( [ item ] ) => {
 				window.location.assign( item?.[ link ] ?? '' );
@@ -173,6 +253,8 @@ function Table( {
 	const [ view, setView ] = useState< View >( start );
 	const narrow = useNarrow();
 	const shown = shownView( table.narrow, view, narrow );
+	// The title opens its row as core's do: bold, in the text's colour, through DataViews' own link (D-1000).
+	const link = titleLink( table );
 	const { data, paginationInfo } = filterSortAndPaginate(
 		table.rows,
 		shown,
@@ -196,6 +278,22 @@ function Table( {
 			searchLabel: table.search,
 			paginationInfo,
 			defaultLayouts: { table: {} },
+			...( undefined === link
+				? { isItemClickable: () => false }
+				: {
+						isItemClickable: ( item: Record_ ) =>
+							'' !== ( item[ link ] ?? '' ),
+						renderItemLink: ( {
+							item,
+							...props
+						}: {
+							item: Record_;
+						} & Record< string, unknown > ) =>
+							createElement( 'a', {
+								...props,
+								href: item[ link ] ?? '',
+							} ),
+					} ),
 			empty:
 				undefined === table.empty
 					? undefined
@@ -232,9 +330,12 @@ export const drawTable: TableDraw = ( where, table, kept ) => {
 	root.render(
 		createElement( Table, {
 			table,
-			fields: fieldsOfTable( table, linkOf ),
+			// The title column is drawn as a link by DataViews' own (renderItemLink), so its words alone here.
+			fields: fieldsOfTable( table, ( column ) =>
+				column.id === table.titled?.title ? undefined : linkOf( column )
+			),
 			actions: actionsOf( table, kit ),
-			start: start ?? viewOf( table ),
+			start: titledView( table, start ?? viewOf( table ) ),
 			onView: ( view: View ) => kept?.save( view ),
 		} )
 	);

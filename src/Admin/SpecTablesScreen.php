@@ -343,18 +343,20 @@ final class SpecTablesScreen {
 		return array(
 			'charts' => $charts,
 			'words'  => array(
-				'maker'   => __( 'Maker', 'creative-skateboard-builder' ),
-				'sizes'   => __( 'Sizes', 'creative-skateboard-builder' ),
-				'parts'   => __( 'Parts using it', 'creative-skateboard-builder' ),
-				'readOn'  => __( 'Read on', 'creative-skateboard-builder' ),
-				'edit'    => __( 'Edit', 'creative-skateboard-builder' ),
-				'actions' => Mount::menu(),
-				'delete'  => __( 'Delete', 'creative-skateboard-builder' ),
-				'gone'    => __( 'A deleted chart cannot be brought back.', 'creative-skateboard-builder' ),
-				'confirm' => __( 'Delete the chart', 'creative-skateboard-builder' ),
-				'keep'    => __( 'Keep it', 'creative-skateboard-builder' ),
-				'empty'   => __( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', 'creative-skateboard-builder' ),
-				'add'     => __( 'Add a chart', 'creative-skateboard-builder' ),
+				'maker'      => __( 'Maker', 'creative-skateboard-builder' ),
+				'sizes'      => __( 'Sizes', 'creative-skateboard-builder' ),
+				'parts'      => __( 'Parts using it', 'creative-skateboard-builder' ),
+				// Its heading, short, so it keeps to one line; the whole name stays its name for a screen reader (D-1000).
+				'partsShort' => __( 'Parts', 'creative-skateboard-builder' ),
+				'readOn'     => __( 'Read on', 'creative-skateboard-builder' ),
+				'edit'       => __( 'Edit', 'creative-skateboard-builder' ),
+				'actions'    => Mount::menu(),
+				'delete'     => __( 'Delete', 'creative-skateboard-builder' ),
+				'gone'       => __( 'A deleted chart cannot be brought back.', 'creative-skateboard-builder' ),
+				'confirm'    => __( 'Delete the chart', 'creative-skateboard-builder' ),
+				'keep'       => __( 'Keep it', 'creative-skateboard-builder' ),
+				'empty'      => __( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', 'creative-skateboard-builder' ),
+				'add'        => __( 'Add a chart', 'creative-skateboard-builder' ),
 			),
 		);
 	}
@@ -505,6 +507,13 @@ final class SpecTablesScreen {
 				wc_get_price_decimal_separator()
 			)
 			->carries( array_keys( $carried ) )
+			// The size as the title at every width; short headings with their units, the figures at their cells' end,
+			// a source's addresses as links named by their site, and compact rows, as core's tables are (D-1000).
+			->titled( 'size' )
+			->headed( self::headings() )
+			->figures( array( SpecKey::AxleWidth->value, 'deck_range', SpecKey::TruckHeight->value, SpecKey::MaxWheel->value ) )
+			->linking( array( 'source' ) )
+			->compact()
 			// A phone shows the size and its axle width; a row's Edit shows the rest (D-792).
 			->narrow( 'size', array( SpecKey::AxleWidth->value ) )
 			->listed( $listed )
@@ -519,6 +528,28 @@ final class SpecTablesScreen {
 					->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'A row a size, from the maker\'s chart. Leave a figure blank where the maker gives none.', 'creative-skateboard-builder' ) ),
 			)
 		)->failed( $this->errors( $sent ) );
+	}
+
+	/**
+	 * A chart's headings in its table, short, each measure's with its unit, so none wraps: "Axle (in)" for "Axle width
+	 * (in)", "Wheel (mm)" for "Largest wheel without risers (mm)" (D-1000). The labels stay the columns' names.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function headings(): array {
+		$unit = static fn( string $words, SpecKey $key ): string => sprintf(
+			/* translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm. */
+			_x( '%1$s (%2$s)', 'the label of a field, with its unit', 'creative-skateboard-builder' ),
+			$words,
+			Labels::short( $key ) ?? ''
+		);
+		return array(
+			SpecKey::AxleWidth->value   => $unit( _x( 'Axle', 'a short column heading for a truck\'s axle width', 'creative-skateboard-builder' ), SpecKey::AxleWidth ),
+			'deck_range'                => $unit( _x( 'Deck', 'a short column heading for the range of deck widths a truck fits', 'creative-skateboard-builder' ), SpecKey::DeckMin ),
+			SpecKey::TruckHeight->value => $unit( _x( 'Height', 'a short column heading for a truck\'s height', 'creative-skateboard-builder' ), SpecKey::TruckHeight ),
+			SpecKey::MaxWheel->value    => $unit( _x( 'Wheel', 'a short column heading for the largest wheel a truck takes without risers', 'creative-skateboard-builder' ), SpecKey::MaxWheel ),
+			SpecKey::Baseplate->value   => _x( 'Baseplate', 'a short column heading for a truck\'s baseplate hole pattern', 'creative-skateboard-builder' ),
+		);
 	}
 
 	/**

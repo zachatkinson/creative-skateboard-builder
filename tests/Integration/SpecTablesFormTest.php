@@ -196,10 +196,11 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( '', $byId[ $thunder ]['read_on'], 'a chart no size of which was read says no day' );
 		self::assertStringNotContainsString( '</script><b>', $page, "a maker's name cannot end the description early" );
 		self::assertSame(
-			array( 'maker', 'sizes', 'parts', 'readOn', 'edit', 'actions', 'delete', 'gone', 'confirm', 'keep', 'empty', 'add' ),
+			array( 'maker', 'sizes', 'parts', 'partsShort', 'readOn', 'edit', 'actions', 'delete', 'gone', 'confirm', 'keep', 'empty', 'add' ),
 			array_keys( $list['words'] )
 		);
 		self::assertSame( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $list['words']['empty'] );
+		self::assertSame( 'Parts', $list['words']['partsShort'], 'Parts using it, headed short (D-1000)' );
 		self::assertSame( 'Actions for %s', $list['words']['actions'], "each row's menu, named by its chart (D-801)" );
 
 		// With no script the server's table is the list, with the same columns and a way to delete each chart.
@@ -349,6 +350,23 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( array( 'maxLength' => 200 ), $sizes['columns'][7]['rules'] );
 		self::assertSame( array( 'size' ), $sizes['distinct']['columns'], 'a size twice is refused in the modal' );
 		self::assertSame( array( 'title' => 'size', 'columns' => array( 'axle_width' ) ), $sizes['narrow'], 'a phone shows the size and its axle width (D-792)' );
+		// As core's tables are (D-1000): the size the title, short headings with their units, the figures at their end,
+		// a source's addresses as links, compact rows.
+		self::assertSame( 'size', $sizes['titled'] );
+		self::assertSame(
+			array(
+				'axle_width'   => 'Axle (in)',
+				'deck_range'   => 'Deck (in)',
+				'truck_height' => 'Height (mm)',
+				'max_wheel'    => 'Wheel (mm)',
+				'baseplate'    => 'Baseplate',
+			),
+			$sizes['headed']
+		);
+		self::assertSame( 'Largest wheel without risers (mm)', $sizes['columns'][5]['label'], 'the label stays the name' );
+		self::assertSame( array( 'axle_width', 'deck_range', 'truck_height', 'max_wheel' ), $sizes['figures'] );
+		self::assertSame( array( 'source' ), $sizes['linking'] );
+		self::assertTrue( $sizes['compact'] );
 		self::assertSame( 'Another row has this size. Give each size one row.', $sizes['distinct']['message'] );
 		self::assertSame(
 			array(

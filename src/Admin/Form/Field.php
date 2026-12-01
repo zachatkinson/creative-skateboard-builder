@@ -359,22 +359,8 @@ final class Field {
 	 */
 	public function narrow( string $title, array $columns = array() ): self {
 		$this->listOnly( 'phone columns' );
-		// The table shows each column but those carried and a range's two ends, and shows the range in their place.
-		$range  = $this->extra['range'] ?? null;
-		$hidden = array_merge(
-			(array) ( $this->extra['carried'] ?? array() ),
-			is_array( $range ) ? array( $range['from'] ?? '', $range['to'] ?? '' ) : array()
-		);
-		$shown  = array_filter( $this->columns, static fn( string $column ): bool => ! in_array( $column, $hidden, true ) );
-		if ( is_array( $range ) ) {
-			$shown[] = $range['id'] ?? '';
-		}
 		$named = array( $title, ...$columns );
-		foreach ( $named as $column ) {
-			if ( ! in_array( $column, $shown, true ) ) {
-				throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" shows no column "%s" in its table.', $this->id, $column ) ) );
-			}
-		}
+		$this->shows( $named );
 		if ( count( $named ) !== count( array_unique( $named ) ) ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" names a column twice for a phone.', $this->id ) ) );
 		}
@@ -385,6 +371,115 @@ final class Field {
 				'columns' => array_values( $columns ),
 			)
 		);
+	}
+
+	/**
+	 * The list's table with a column as its title at every width, as core's tables have one (D-1000): DataViews'
+	 * primary column, its words bold, taking the width the other columns leave.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $title The title column's id, or the range's.
+	 *
+	 * @throws InvalidArgumentException A field that is not a list, or a column its table does not show.
+	 */
+	public function titled( string $title ): self {
+		$this->listOnly( 'title' );
+		$this->shows( array( $title ) );
+		return $this->with( 'titled', $title );
+	}
+
+	/**
+	 * The list's table with short headings, as core's are, so none wraps: each column's heading in a few words, such as
+	 * "Axle (in)", while its label stays its name for a screen reader and in the modal (D-1000).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param array<string, string> $headings Each heading, translated, by the column's id or the range's.
+	 *
+	 * @throws InvalidArgumentException A field that is not a list, a column its table does not show, or no words.
+	 */
+	public function headed( array $headings ): self {
+		$this->listOnly( 'headings' );
+		$this->shows( array_keys( $headings ) );
+		foreach ( $headings as $column => $words ) {
+			if ( '' === trim( $words ) ) {
+				throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" gives its column "%s" a heading of no words.', $this->id, $column ) ) );
+			}
+		}
+		return $this->with( 'headed', $headings );
+	}
+
+	/**
+	 * The list's table with columns of figures typed as words, such as an axle's 8.25 or a deck range's "7.75 to 8.5",
+	 * drawn at their cells' end, as DataViews draws a column of numbers (D-1000).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param list<string> $columns The columns' ids, or the range's.
+	 *
+	 * @throws InvalidArgumentException A field that is not a list, or a column its table does not show.
+	 */
+	public function figures( array $columns ): self {
+		$this->listOnly( 'figures' );
+		$this->shows( $columns );
+		return $this->with( 'figures', array_values( $columns ) );
+	}
+
+	/**
+	 * The list's table with columns whose web addresses are drawn as links named by their site, such as
+	 * "independenttrucks.com", each with its whole address as its title; the row's Edit shows the address as typed
+	 * (D-1000). The words around an address are drawn as they are, and the column wraps between 10 and 16 rem, so a
+	 * source of several addresses keeps the title's room.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param list<string> $columns The columns' ids.
+	 *
+	 * @throws InvalidArgumentException A field that is not a list, or a column its table does not show.
+	 */
+	public function linking( array $columns ): self {
+		$this->listOnly( 'links' );
+		$this->shows( $columns );
+		return $this->with( 'linking', array_values( $columns ) );
+	}
+
+	/**
+	 * The list's table drawn compact, DataViews' density with the least room around each row, for a table of many short
+	 * figures such as a maker's chart (D-1000).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @throws InvalidArgumentException A field that is not a list.
+	 */
+	public function compact(): self {
+		$this->listOnly( 'density' );
+		return $this->with( 'compact', true );
+	}
+
+	/**
+	 * Refuses a column the list's table does not show: it shows each column but those carried and a range's two ends,
+	 * and shows the range in their place.
+	 *
+	 * @param list<string> $named The columns' ids.
+	 *
+	 * @throws InvalidArgumentException A column its table does not show.
+	 */
+	private function shows( array $named ): void {
+		$range  = $this->extra['range'] ?? null;
+		$hidden = array_merge(
+			(array) ( $this->extra['carried'] ?? array() ),
+			is_array( $range ) ? array( $range['from'] ?? '', $range['to'] ?? '' ) : array()
+		);
+		$shown  = array_filter( $this->columns, static fn( string $column ): bool => ! in_array( $column, $hidden, true ) );
+		if ( is_array( $range ) ) {
+			$shown[] = $range['id'] ?? '';
+		}
+		foreach ( $named as $column ) {
+			if ( ! in_array( $column, $shown, true ) ) {
+				throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" shows no column "%s" in its table.', $this->id, $column ) ) );
+			}
+		}
 	}
 
 	/**

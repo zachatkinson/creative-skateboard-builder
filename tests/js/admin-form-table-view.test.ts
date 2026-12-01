@@ -12,7 +12,10 @@ import type {
 } from '../../assets/src/admin/form/table';
 import {
 	drawTable,
+	headed,
+	linksOf,
 	mountTables,
+	titleLink,
 	useNarrow,
 } from '../../assets/src/admin/form/table-view';
 import { mount, roots, type Element } from './support/editor';
@@ -75,6 +78,7 @@ type Action = {
 	id: string;
 	label: string;
 	isPrimary?: boolean;
+	icon?: unknown;
 	modalHeader?: string;
 	supportsBulk?: boolean;
 	isEligible: ( item: Record_ ) => boolean;
@@ -108,6 +112,10 @@ type ViewsProps = {
 	paginationInfo: { totalItems: number; totalPages: number };
 	defaultLayouts: unknown;
 	empty?: Element;
+	isItemClickable: ( item: Record_ ) => boolean;
+	renderItemLink?: (
+		props: { item: Record_ } & Record< string, unknown >
+	) => Element;
 };
 
 /**
@@ -340,6 +348,32 @@ describe( "the action that opens a row's address", () => {
 		expect( open.id ).toBe( 'open' );
 		expect( open.label ).toBe( 'Open the part' );
 		expect( open.isPrimary ).toBe( true );
+		// The pencil DataViews asks a primary action for (D-1000).
+		expect( open.icon ).toEqual( {
+			type: 'svg',
+			props: {
+				xmlns: 'http://www.w3.org/2000/svg',
+				viewBox: '0 0 24 24',
+				width: 24,
+				height: 24,
+				fill: 'none',
+				stroke: 'currentColor',
+				strokeWidth: '1.5',
+				'aria-hidden': true,
+				focusable: false,
+			},
+			children: [
+				{ type: 'path', props: { d: 'M5 19.25H12' }, children: [] },
+				{
+					type: 'path',
+					props: {
+						d: 'M10 15L7.5 15.5L8 13L16 5L18 7L10 15Z',
+						fill: 'currentColor',
+					},
+					children: [],
+				},
+			],
+		} );
 		expect( rows.map( open.isEligible ) ).toEqual( [ true, true, false ] );
 		expect( open.isEligible( { id: '4' } as Record_ ) ).toBe( false );
 		open.callback!( [ rows[ 1 ]! ] );
@@ -621,5 +655,121 @@ describe( "each row's button", () => {
 			where.querySelector( 'button' )?.getAttribute( 'aria-label' )
 		).toBe( 'Actions' );
 		undraw();
+	} );
+} );
+
+describe( "a table's title (D-1000)", () => {
+	const titled: TableDescription = {
+		...table,
+		titled: { title: 'part', description: 'says' },
+	};
+
+	it( "opens its row through DataViews' own link, its words alone in the column", () => {
+		const shown = table_( titled );
+		expect( shown.props.start ).toMatchObject( {
+			fields: [ 'kind' ],
+			titleField: 'part',
+			descriptionField: 'says',
+		} );
+		expect( shown.props.fields[ 0 ] ).not.toHaveProperty( 'render' );
+		const views = shown.views();
+		expect( rows.map( views.isItemClickable ) ).toEqual( [
+			true,
+			true,
+			false,
+		] );
+		expect( views.isItemClickable( { id: '4' } as Record_ ) ).toBe( false );
+		const link = views.renderItemLink!( {
+			item: rows[ 1 ]!,
+			className: 'dataviews-title-field',
+		} );
+		expect( link.type ).toBe( 'a' );
+		expect( link.props ).toEqual( {
+			className: 'dataviews-title-field',
+			href: '/b',
+		} );
+		expect(
+			views.renderItemLink!( { item: { id: '4' } as Record_ } ).props
+		).toEqual( { href: '' } );
+	} );
+
+	it( 'opens on its title from a view kept before it had one', () => {
+		const { props } = drawn( titled, {
+			load: () =>
+				( {
+					type: 'table',
+					fields: [ 'part', 'kind', 'says' ],
+				} ) as View,
+			save: vi.fn(),
+		} );
+		expect( props.start ).toEqual( {
+			type: 'table',
+			fields: [ 'kind' ],
+			titleField: 'part',
+			descriptionField: 'says',
+			layout: {},
+		} );
+	} );
+
+	it( 'is no link where the table has no title, or its title links nowhere', () => {
+		for ( const description of [
+			table,
+			{ ...table, titled: { title: 'says' } },
+		] ) {
+			const views = table_( description ).views();
+			expect( rows.map( views.isItemClickable ) ).toEqual( [
+				false,
+				false,
+				false,
+			] );
+			expect( views ).not.toHaveProperty( 'renderItemLink' );
+		}
+		expect( titleLink( table ) ).toBeUndefined();
+		expect( titleLink( titled ) ).toBe( 'link' );
+	} );
+
+	it( 'leaves a linked column that is not the title a link', () => {
+		const { props } = drawn( { ...titled, titled: { title: 'says' } } );
+		expect( props.fields[ 0 ]!.render ).toBeDefined();
+		expect( props.fields[ 2 ] ).not.toHaveProperty( 'render' );
+	} );
+} );
+
+describe( "a column's heading and links (D-1000)", () => {
+	it( 'is its words where they are its name, and short with its name for a screen reader where not', () => {
+		expect( headed( 'Source', 'Source' ) ).toBe( 'Source' );
+		const short = headed( 'Parts', 'Parts using it' ) as Element;
+		expect( short.type ).toBe( 'Fragment' );
+		expect( short.children ).toEqual( [
+			{
+				type: 'span',
+				props: { 'aria-hidden': true, title: 'Parts using it' },
+				children: [ 'Parts' ],
+			},
+			{
+				type: 'span',
+				props: { className: 'screen-reader-text' },
+				children: [ 'Parts using it' ],
+			},
+		] );
+	} );
+
+	it( 'draws each address as a link named by its site, in one box with the words', () => {
+		expect( linksOf( 'At https://a.example/x, or by mail' ) ).toEqual( {
+			type: 'span',
+			props: {},
+			children: [
+				'At ',
+				{
+					type: 'a',
+					props: {
+						href: 'https://a.example/x',
+						title: 'https://a.example/x',
+					},
+					children: [ 'a.example' ],
+				},
+				', or by mail',
+			],
+		} );
 	} );
 } );

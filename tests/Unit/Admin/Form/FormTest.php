@@ -349,6 +349,16 @@ final class FormTest extends TestCase {
 		yield 'a phone column it carries' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->carries( array( 'to' ) )->narrow( 'size', array( 'to' ) ), 'no column &quot;to&quot;' );
 		yield 'a phone column shown in a range' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'from', 'to', 'Over.', self::spans() )->narrow( 'from' ), 'no column &quot;from&quot;' );
 		yield 'a phone column at a range\'s other end' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->range( 'widths', 'Widths', 'from', 'to', 'Over.', self::spans() )->narrow( 'size', array( 'to' ) ), 'no column &quot;to&quot;' );
+		yield 'a title on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->titled( 'a' ), 'not a list' );
+		yield 'a title the list does not show' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->carries( array( 'to' ) )->titled( 'to' ), 'no column &quot;to&quot;' );
+		yield 'headings on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->headed( array( 'a' => 'A' ) ), 'not a list' );
+		yield 'a heading of a column the list has not' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->headed( array( 'colour' => 'C' ) ), 'no column &quot;colour&quot;' );
+		yield 'a heading of no words' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->headed( array( 'size' => ' ' ) ), 'no words' );
+		yield 'figures on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->figures( array( 'a' ) ), 'not a list' );
+		yield 'figures in a column the list has not' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->figures( array( 'colour' ) ), 'no column &quot;colour&quot;' );
+		yield 'links on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->linking( array( 'a' ) ), 'not a list' );
+		yield 'links in a column the list has not' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->linking( array( 'colour' ) ), 'no column &quot;colour&quot;' );
+		yield 'a density on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->compact(), 'not a list' );
 		yield 'a phone column named twice' => array( static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->narrow( 'size', array( 'size' ) ), 'twice' );
 	}
 
@@ -583,6 +593,39 @@ final class FormTest extends TestCase {
 		);
 		self::assertSame( array( 'title' => 'from', 'columns' => array() ), $list->carries( array( 'to' ) )->narrow( 'from' )->toArray()['narrow'] );
 		self::assertArrayNotHasKey( 'narrow', $list->toArray(), 'the list it was called on is as it was' );
+	}
+
+	// Must 4 of docs/research/admin-styling-2026.md (D-1000): a chart's sizes as core's tables are.
+	public function test_a_list_names_its_title_short_headings_figures_links_and_density(): void {
+		$list = Field::rows( 'guide', 'cbuild[guide]', 'Width guide', self::columns(), 12 )
+			->range( 'widths', 'Widths', 'from', 'to', 'Over.', self::spans() );
+		foreach ( array( 'titled', 'headed', 'figures', 'linking', 'compact' ) as $key ) {
+			self::assertArrayNotHasKey( $key, $list->toArray(), "no $key, unless the screen says" );
+		}
+		$shaped = $list->titled( 'size' )
+			->headed(
+				array(
+					'size'   => 'Size',
+					'widths' => 'Widths (in)',
+				)
+			)
+			->figures( array( 3 => 'widths' ) )
+			->linking( array( 5 => 'size' ) )
+			->compact()
+			->toArray();
+		self::assertSame( 'size', $shaped['titled'] );
+		self::assertSame(
+			array(
+				'size'   => 'Size',
+				'widths' => 'Widths (in)',
+			),
+			$shaped['headed']
+		);
+		self::assertSame( array( 'widths' ), $shaped['figures'], 'a range by its id, the columns as a list' );
+		self::assertSame( array( 'size' ), $shaped['linking'], 'the columns as a list' );
+		self::assertTrue( $shaped['compact'] );
+		self::assertSame( 'widths', $list->titled( 'widths' )->toArray()['titled'], 'a range as the title' );
+		self::assertArrayNotHasKey( 'titled', $list->toArray(), 'the list it was called on is as it was' );
 	}
 
 	public function test_a_list_of_rows_is_a_field_of_its_form(): void {

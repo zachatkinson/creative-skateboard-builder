@@ -8,7 +8,7 @@
  * hidden inputs for the rows as they stand: the list's name, the row's place, the column's name, as
  * `cbuild[guide][0][size]`. The server reads the same names either way.
  */
-import type { FormField } from '@wordpress/dataviews';
+import type { FormField, View } from '@wordpress/dataviews';
 import type {
 	FieldDescription,
 	ListDescription,
@@ -239,6 +239,34 @@ export function laidOut( list: ListDescription ): {
 		} );
 	}
 	return { table, modal };
+}
+
+/**
+ * The view a list's table opens with: its columns, on one page, with its title column, its figures at their cells'
+ * end, its columns of addresses wrapping between 10 and 16 rem, and compact where the list says (D-1000).
+ *
+ * @param list The list.
+ */
+export function listView( list: ListDescription ): View {
+	const { table } = laidOut( list );
+	const styles: Record< string, Record< string, string > > = {};
+	for ( const id of list.figures ?? [] ) {
+		styles[ id ] = { align: 'end' };
+	}
+	for ( const id of list.linking ?? [] ) {
+		styles[ id ] = { minWidth: '10rem', maxWidth: '16rem' };
+	}
+	return {
+		type: 'table',
+		fields: table.filter( ( id ) => id !== list.titled ),
+		...( undefined === list.titled ? {} : { titleField: list.titled } ),
+		page: 1,
+		perPage: list.max,
+		layout: {
+			...( true === list.compact ? { density: 'compact' } : {} ),
+			...( Object.keys( styles ).length > 0 ? { styles } : {} ),
+		},
+	} as View;
 }
 
 /**
