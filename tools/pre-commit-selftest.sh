@@ -22,7 +22,7 @@ hook() { # runs this checkout's hook on what is staged in the worktree; echoes i
 	# Copied each time: a reset puts the worktree's own copy back to the commit's.
 	cp "$here/.githooks/pre-commit" "$tree/.githooks/pre-commit"
 	set +e
-	( cd "$tree" && bash .githooks/pre-commit ) > "$tree.out" 2>&1
+	( cd "$tree" && unset CBUILD_PRE_COMMIT_READERS && bash .githooks/pre-commit ) > "$tree.out" 2>&1
 	echo $?
 	set -e
 }
@@ -60,6 +60,7 @@ git -C "$tree" add changelog.d/selftest.md
 # shellcheck disable=SC2034 # read by check's eval.
 code="$(hook)"
 check "a broken changelog fragment is refused by the changelog's check" '[ "$code" != 0 ] && grep -q "composer changelog:check" "$tree.out"'
+check "the hook's own self-test is no reader, so the hook never runs itself (D-1034)" '! grep -q "pre-commit-selftest.sh, which reads" "$tree.out"'
 reset
 
 [ "$fail" -eq 0 ] && echo "pre-commit's doc readers: every case holds." || exit 1

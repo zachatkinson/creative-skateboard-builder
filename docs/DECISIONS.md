@@ -739,6 +739,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1029 · The mutation job's limit is 150 minutes until StrykerJS runs on the changed files](#d-1029--the-mutation-jobs-limit-is-150-minutes-until-strykerjs-runs-on-the-changed-files--2026-12-01)
 - [D-1030 · The French translation alone runs fr-ca over every spec, and D-919's check is the stylesheet's commit](#d-1030--the-french-translation-alone-runs-fr-ca-over-every-spec-and-d-919s-check-is-the-stylesheets-commit--2026-12-01)
 - [D-1031 · The pre-commit hook runs a doc's readers by their own scripts, never the composite ones](#d-1031--the-pre-commit-hook-runs-a-docs-readers-by-their-own-scripts-never-the-composite-ones--2026-12-01)
+- [D-1033 · The duplication gate holds jscpd's clones to a list that only shrinks](#d-1033--the-duplication-gate-holds-jscpds-clones-to-a-list-that-only-shrinks--2026-12-01)
+- [D-1034 · The pre-commit hook never runs itself: its self-test is no reader, and readers run marked](#d-1034--the-pre-commit-hook-never-runs-itself-its-self-test-is-no-reader-and-readers-run-marked--2026-12-01)
 
 ## The decisions
 
@@ -10190,5 +10192,33 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **A unit test** runs by its file, `composer test:unit -- <file>`, which runs that file alone (6 tests for `OptionsTest`).
 
 **Tests.** Red: `tools/pre-commit-selftest.sh` on the old hook, "FAILED: a HOOKS.md row OptionsTest refuses stops the commit". After: 5 cases, in a throwaway worktree sharing `vendor/` and `node_modules/`: M15's break refused naming `OptionsTest`, `docs/SETTINGS.md` let through with no reader run, and a fragment under a heading Keep a Changelog does not name refused by `composer changelog:check`. The self-test copies the hook in before each case: a reset had put the worktree's copy back to the commit's, and the first draft tested the old hook from its second case on.
+
+**Status:** Accepted.
+
+### D-1033 · The duplication gate holds jscpd's clones to a list that only shrinks · 2026-12-01
+
+**Context.** D-895 approved jscpd as a gate (Zach, 30 November) and M16's plan measured its baseline: 0.37 % of lines and 20 clones in `--mode weak`, against 11.69 % counting comments, most of that an interface's doc comments repeated on its implementation by design. Measured again on 1 December, `src` and `assets/src` give 0.49 % and 21 clones; the extra one is 101 lines of `assets/src/types/state.d.ts`, which `npm run types` makes from the JSON Schema. Leaving `assets/src/types/` out gives the baseline again.
+
+**Decision.**
+
+- **The tool:** jscpd `^5.4.3`, a dev dependency, MIT, with no run-time part.
+- **The run:** `node tools/duplication.mjs` (`npm run duplication`, inside `npm run check`, so /verify and CI's js job run it): weak mode, 70 tokens, `src` and `assets/src`, the generated types left out.
+- **The gate holds a list, not a percentage:** `tools/duplication-baseline.json` names each clone by its two files and its length. A clone not in the list fails, named with its lines. A listed clone that has gone fails too, until `--update` takes it off, so the list never grows back. New code would dilute a percentage, and a list names what to cut.
+- **The order of the cuts** is the plan's: the fit engine's first, then `Container.php`, then `BuildTab.php` with its split.
+
+**Tests.** Red: the gate on an empty list, "New clone: assets/src/builder/style.scss:1737 and assets/src/builder/style.scss:3195 (10 lines)", exit 1. A copy of `Swapper.php` beside it is refused with 3 clones named; a listed clone that is not in the code is named as gone; the tree with the list passes.
+
+**Status:** Accepted.
+
+### D-1034 · The pre-commit hook never runs itself: its self-test is no reader, and readers run marked · 2026-12-01
+
+**Context.** D-921's hook runs each staged doc's readers, found by searching `tests/` and `tools/` for the doc's path. `tools/pre-commit-selftest.sh` writes `changelog.d` in code, to stage a fragment, so once it was committed (c86f8a04) the hook counted it as a fragment's reader and ran it, and it ran the hook again in a fresh worktree, without end. /verify before that commit passed, as the self-test's worktree was made from HEAD, which did not hold it yet. The next /verify stopped at composer's 1,800-second limit in `composer gates`, with 34 worktrees left behind, removed by hand.
+
+**Decision.**
+
+- **The hook's own self-test is no reader:** its lines are left out of the search beside `tests/Fixtures/` and `.githooks/`.
+- **Readers run marked:** each runs with `CBUILD_PRE_COMMIT_READERS=1`, and the hook skips its readers when the mark is set, so a reader that commits can't start the loop again. The self-test clears the mark for the hook runs it makes, as `tools/lane-selftest.sh` clears `CBUILD_LANES_HELD`.
+
+**Tests.** Red: `bash tools/verify.sh` on lane 2 with c86f8a04 committed, "The process "bash tools/pre-commit-selftest.sh" exceeded the timeout of 1800 seconds". After: the self-test's 6 cases in 5.5 seconds, the new one "the hook's own self-test is no reader, so the hook never runs itself (D-1034)", and no worktree left.
 
 **Status:** Accepted.
