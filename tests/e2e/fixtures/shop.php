@@ -643,6 +643,9 @@ $cbuild_three_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $
 $cbuild_three_kit->set_name( '3D test kit' );
 $cbuild_three_kit->set_slug( 'three-test-kit' );
 $cbuild_three_kit->set_status( 'publish' );
+// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
+// does on a fresh site, where the copies are made after it (D-1042).
+$cbuild_three_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
 		$cbuild_three_kit->setDocument( $cbuild_key, $cbuild_document );
@@ -676,6 +679,9 @@ $cbuild_quiet_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $
 $cbuild_quiet_kit->set_name( '3D test kit without tricks' );
 $cbuild_quiet_kit->set_slug( 'three-quiet-kit' );
 $cbuild_quiet_kit->set_status( 'publish' );
+// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
+// does on a fresh site, where the copies are made after it (D-1042).
+$cbuild_quiet_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
 		$cbuild_quiet_kit->setDocument( $cbuild_key, $cbuild_document );
@@ -709,6 +715,9 @@ $cbuild_graphic_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct(
 $cbuild_graphic_kit->set_name( '3D test kit opening on the graphic' );
 $cbuild_graphic_kit->set_slug( 'three-graphic-kit' );
 $cbuild_graphic_kit->set_status( 'publish' );
+// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
+// does on a fresh site, where the copies are made after it (D-1042).
+$cbuild_graphic_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
 		$cbuild_graphic_kit->setDocument( $cbuild_key, $cbuild_document );
@@ -741,6 +750,9 @@ $cbuild_first_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $
 $cbuild_first_kit->set_name( '3D test kit opening in 3D' );
 $cbuild_first_kit->set_slug( 'three-first-kit' );
 $cbuild_first_kit->set_status( 'publish' );
+// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
+// does on a fresh site, where the copies are made after it (D-1042).
+$cbuild_first_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
 		$cbuild_first_kit->setDocument( $cbuild_key, $cbuild_document );
