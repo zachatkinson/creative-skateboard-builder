@@ -73,8 +73,10 @@ test.describe( 'The admin kit', () => {
 		const kit = page.locator( '.cbuild-form__app' );
 		// Typed, not filled: Firefox and WebKit give a page the user activation a prompt needs only for trusted input.
 		await kit.getByLabel( 'Assembly time' ).click();
+		// A value other than the one saved, whatever an earlier run left: the same value is no change.
+		const was = await kit.getByLabel( 'Assembly time' ).inputValue();
 		await kit.getByLabel( 'Assembly time' ).selectText();
-		await page.keyboard.type( '6' );
+		await page.keyboard.type( '6' === was ? '5' : '6' );
 		await page.close( { runBeforeUnload: true } );
 		await expect.poll( () => prompts ).toEqual( [ 'beforeunload' ] );
 		expect( page.isClosed() ).toBe( false );
