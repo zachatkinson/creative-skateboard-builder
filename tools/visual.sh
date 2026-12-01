@@ -55,6 +55,9 @@ if [ "$composed" -ne 1 ]; then
 	echo "The plugin's log, and who the web server is against who owns the uploads:" >&2
 	npx wp-env run cli -- sh -c 'tail -n 20 wp-content/uploads/wc-logs/creative-skateboard-builder-*.log' >&2 2> /dev/null || true
 	npx wp-env run wordpress -- sh -c 'id; ls -la wp-content/uploads wp-content/uploads/creative-skateboard-builder wp-content/uploads/creative-skateboard-builder/pictures 2>&1 | head -30' >&2 2> /dev/null || true
+	echo "What the page says now: its status, and each picture or layer address in it:" >&2
+	curl -s -o /dev/null -w '%{http_code}\n' "$builder" >&2 || true
+	curl -s "$builder" | grep -oE '[^"]{0,60}creative-skateboard-builder(\\?/)(pictures|layers)(\\?/)[^"]{0,60}|[^"]{0,40}preset__photo[^>]{0,200}|"src":"[^"]*"' | sort | uniq -c | head -40 >&2 || true
 	exit 1
 fi
 
