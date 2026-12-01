@@ -713,6 +713,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1026 · The saved view's test waits for core's write and the store's load, and readme.txt's 1.5.0 entry holds no code](#d-1026--the-saved-views-test-waits-for-cores-write-and-the-stores-load-and-readmetxts-150-entry-holds-no-code--2026-11-30)
 - [D-1027 · The saved view's test gives the administrator a kept preferences record first](#d-1027--the-saved-views-test-gives-the-administrator-a-kept-preferences-record-first--2026-12-01)
 - [D-1028 · The visual run makes the ready builds' pictures before it takes any](#d-1028--the-visual-run-makes-the-ready-builds-pictures-before-it-takes-any--2026-12-01)
+- [D-1029 · The mutation job's limit is 150 minutes until StrykerJS runs on the changed files](#d-1029--the-mutation-jobs-limit-is-150-minutes-until-strykerjs-runs-on-the-changed-files--2026-12-01)
 
 ## The decisions
 
@@ -9827,5 +9828,15 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Decision.** `tools/visual.sh` makes the pictures before the container starts: it views the builder's page, which asks for them (`ComposedPictures::offered()`), calls WP-Cron over HTTP so the job runs in the web server as a shop's does, and reads the page until its tiles show a composed picture, for up to a minute, or stops, lists the job's actions and says why. Every picture is then taken with them, and the baselines stay as they are. A mask was tried first and dropped: the tile runs beneath the sticky bar, and the mask painted over the bar's total too. The first form of the fix ran the job through WP-CLI, in the cli container: it passed on lanes and gave up in CI's first run on 8564cfb6 ("The ready builds' pictures were not made"), and an action that fails is not tried again. Through WP-Cron it gave up in CI twice more, each time with the job complete and its pictures in the folder; the third run's diagnostics showed the page holding the picture one second after the give-up. The check itself was wrong: `curl … | grep -q` under `pipefail` fails when grep stops at its match while curl is still writing, a broken pipe, so a page that streams slower than a lane's never matched. The page is now read whole before it is searched. With the page slowed to 50 kB/s on lane 1, the old check found the picture 0 times in 20 and the new one 20 in 20. The script prints the actions, the plugin's log, the folders' owners and the page's picture addresses if it still gives up.
 
 **Tests.** Red: on a fresh lane 1 site, after `tools/e2e-site.sh` and a view of the page, Street's tile was `builder-test-deck-8-0-layer-6-76x300.png`, the picture CI's failures show; after the job, `pictures/45cefeb7….webp`. Once the job was run, `action-scheduler run` reported "0 scheduled tasks completed", so the queue's own runner can take it first, at a time no test controls. After: `bash tools/visual.sh` on a fresh site, 38 of 38 against the old baselines.
+
+**Status:** Accepted.
+
+### D-1029 · The mutation job's limit is 150 minutes until StrykerJS runs on the changed files · 2026-12-01
+
+**Context.** #180's run on 880e9d73 cancelled the job "Mutation testing (Infection and StrykerJS), and the release dry run" at its 90-minute limit (D-1025): Infection took 3 minutes, and StrykerJS ran from 07:10:13 to 08:36:42 without finishing. On the run before D-1025 it passed in 66 minutes. CI runs the whole of the plugin's TypeScript each time, without `--incremental` (`stryker.config.mjs:14` keeps that file for `tools/mutate-js.sh` alone), so its time is the runner's speed, which varied by a third between two runs of the same code.
+
+**Decision.** The job's limit is 150 minutes. Nothing about the check changes: StrykerJS still runs every mutant to the 98 % floor (D-730), and the release dry run still follows it. M16's pipeline item runs StrykerJS on a pull request's changed files alone, as Infection does (D-465), and the limit comes back down then. Zach's authority for 1.5.0's release fixes, 1 December, covers it.
+
+**Tests.** Red: the run on 880e9d73, cancelled at 08:36:42. After: the next run's mutation job.
 
 **Status:** Accepted.

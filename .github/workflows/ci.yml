@@ -253,8 +253,10 @@ jobs:
     # Everything on main takes Infection 11 to 14 minutes on this runner, and Stryker and the dry run two more. At
     # 15 the job was cancelled on 0.3.1's merge with nothing wrong, and the release waited on a second run (D-107).
     # At 25 it was cancelled again at 25:16 on #173, with StrykerJS at 4,103 mutants after the 3D view (D-541). At 40
-    # it was cancelled on #180 with StrykerJS alone past 37 minutes, after M15's admin TypeScript (D-1025).
-    timeout-minutes: 90
+    # it was cancelled on #180 with StrykerJS alone past 37 minutes, after M15's admin TypeScript (D-1025). At 90 it
+    # was cancelled on #180 again with StrykerJS past 86 minutes, where it had taken 66 on the run before: the runner's
+    # speed varies by a third. M16 runs StrykerJS on the changed files alone; until then 150 holds it (D-1029).
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
