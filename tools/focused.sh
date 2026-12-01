@@ -380,6 +380,45 @@ while IFS= read -r file; do
 	esac
 done < "$work/changed"
 
+# The browser projects a change needs beyond Chromium's two (D-919): a stylesheet is drawn by every engine, so it adds
+# Firefox and WebKit; words, a template or a translated string, add fr-ca and rtl; the French translation alone runs
+# fr-ca over every spec (D-1030). Each project is added once, with the first change that asked for it.
+calls='(^|[^A-Za-z0-9_])(__|_e|_n|_x|_nx|_ex|esc_html__|esc_attr__|esc_html_e|esc_attr_e|esc_html_x|esc_attr_x)[[:space:]]*\('
+engines=() locales=() french_only=1
+while IFS= read -r file; do
+	[ -n "$file" ] || continue
+	case "$file" in
+		assets/src/*.scss | assets/src/*.css)
+			for project in firefox-desktop firefox-phone webkit-desktop webkit-phone; do
+				pick project "$project" "$file is a stylesheet"
+			done
+			french_only=0 ;;
+		templates/*.php)
+			pick project fr-ca "$file is a template"
+			pick project rtl "$file is a template"
+			french_only=0 ;;
+		languages/*-fr_CA.po)
+			pick project fr-ca "$file is the French translation" ;;
+		*.php | *.ts)
+			french_only=0
+			if { git diff -U0 --no-renames "$base" -- "$file" 2> /dev/null | grep -E '^[-+][^-+]' || { git ls-files --error-unmatch "$file" > /dev/null 2>&1 || cat "$file"; }; } | grep -qE "$calls"; then
+				pick project fr-ca "$file changes a translated string"
+				pick project rtl "$file changes a translated string"
+			fi ;;
+		*) french_only=0 ;;
+	esac
+done < "$work/changed"
+while IFS= read -r project; do
+	case "$project" in
+		fr-ca | rtl) locales+=("--project=$project") ;;
+		*) engines+=("--project=$project") ;;
+	esac
+done < <(awk -F '\t' '$1 == "project" && !seen[$2]++ { print $2 }' "$picks")
+# The French translation and nothing that maps to a test: fr-ca alone, over every spec.
+if [ "$french_only" -eq 1 ] && [ "${#locales[@]}" -gt 0 ] && ! grep -qE "^(int|int-all|e2e|e2e-title|e2e-all|full)$(printf '\t')" "$picks"; then
+	pick e2e-all '' "the French translation changed"
+fi
+
 # Plain words for a shell: a word as it is, or in single quotes.
 quoted() {
 	local arg out=""
@@ -423,6 +462,7 @@ awk '!seen[$0]++' "$picks" | sort -s -t "$(printf '\t')" -k1,1 -k2,2 | awk -F '\
 		else if ($1 == "e2e") what = "browser " $2
 		else if ($1 == "e2e-title") what = "browser " $2 " > \"" $4 "\""
 		else if ($1 == "e2e-all") what = "browser, every spec"
+		else if ($1 == "project") what = "browser project " $2
 		else if ($1 == "full") what = "full /verify: " $2
 		else what = "nothing: " $2
 		if (!(what in why)) { order[++n] = what; why[what] = $3 } else more[what]++
@@ -466,7 +506,11 @@ if [ "$dry" -eq 0 ]; then
 	fi
 fi
 
-projects=(--project=chromium-desktop --project=chromium-phone)
+# Bash 3.2, macOS's, takes an empty array for an unset one under `set -u`, hence the `+` forms.
+projects=(--project=chromium-desktop --project=chromium-phone ${engines[@]+"${engines[@]}"} ${locales[@]+"${locales[@]}"})
+if [ "$french_only" -eq 1 ] && [ "${#locales[@]}" -gt 0 ]; then
+	projects=(${locales[@]+"${locales[@]}"})
+fi
 if [ "$browser_only" -eq 1 ]; then
 	build=0
 	int_all=0

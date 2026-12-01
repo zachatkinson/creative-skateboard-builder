@@ -737,6 +737,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1027 · The saved view's test gives the administrator a kept preferences record first](#d-1027--the-saved-views-test-gives-the-administrator-a-kept-preferences-record-first--2026-12-01)
 - [D-1028 · The visual run makes the ready builds' pictures before it takes any](#d-1028--the-visual-run-makes-the-ready-builds-pictures-before-it-takes-any--2026-12-01)
 - [D-1029 · The mutation job's limit is 150 minutes until StrykerJS runs on the changed files](#d-1029--the-mutation-jobs-limit-is-150-minutes-until-strykerjs-runs-on-the-changed-files--2026-12-01)
+- [D-1030 · The French translation alone runs fr-ca over every spec, and D-919's check is the stylesheet's commit](#d-1030--the-french-translation-alone-runs-fr-ca-over-every-spec-and-d-919s-check-is-the-stylesheets-commit--2026-12-01)
 
 ## The decisions
 
@@ -10158,5 +10159,20 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Decision.** The job's limit is 150 minutes. Nothing about the check changes: StrykerJS still runs every mutant to the 98 % floor (D-730), and the release dry run still follows it. M16's pipeline item runs StrykerJS on a pull request's changed files alone, as Infection does (D-465), and the limit comes back down then. Zach's authority for 1.5.0's release fixes, 1 December, covers it.
 
 **Tests.** Red: the run on 880e9d73, cancelled at 08:36:42. After: the next run's mutation job.
+
+**Status:** Accepted.
+
+### D-1030 · The French translation alone runs fr-ca over every spec, and D-919's check is the stylesheet's commit · 2026-12-01
+
+**Context.** D-919 adds fr-ca and rtl for a template, a translated string or a `.po` file. The plugin has one translation, `languages/creative-skateboard-builder-fr_CA.po`; the rtl project runs he_IL, which has none, so it shows the English words right to left. A change to the French translation alone maps to no spec (`languages/*` runs no suite), so the projects would have had nothing to run. D-919's check named D-860's commit, 990f365f, which changed only `tests/e2e/admin-tables.spec.ts`: the change that needed Firefox was the stylesheet's before it, 2eac50b2.
+
+**Decision.**
+
+- **A template or a translated string:** fr-ca and rtl, as D-919 says, beside the specs the change maps to. A string's length moves a layout in either direction.
+- **The French translation, and nothing that maps to a test:** fr-ca alone, over every spec, without Chromium's two. rtl is left out: no French word reaches it.
+- **A translated string** is a changed line, added or removed, holding a call of the `__()`, `_e()`, `_n()`, `_x()`, `_nx()`, `_ex()` or `esc_html__()` family, in PHP or TypeScript; a new file is read whole.
+- **D-919's check** is a dry run against 2eac50b2: it lists `firefox-desktop`, "assets/src/admin/form/style.css is a stylesheet".
+
+**Tests.** Red: `tools/focused-selftest.sh`'s new cases failed on the old script, the first "did not print '  browser project firefox-desktop  (assets/src/builder/style.scss is a stylesheet)'". After: 32 cases. The dry run against 2eac50b2 prints `--project=firefox-desktop`.
 
 **Status:** Accepted.
