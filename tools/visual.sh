@@ -32,13 +32,15 @@ curl -sf "$site/" > /dev/null || {
 bash tools/e2e-site.sh
 # The ready builds' composed pictures, made before any picture is taken: a tile shows its build's picture once that job
 # has run and its deck's picture until then (D-252), and CI's fresh site took the deck step's before it (D-1028). A
-# view of the builder's page asks for them, and WP-Cron is called over HTTP until the page's tiles show them, so the
-# job runs in the web server as a shop's does. Run through WP-CLI instead, it ran in the cli container, which on
-# CI's Linux runner did not make the picture, and a failed action is not tried again.
+# view of the builder's page asks for them; the job is run each round through WP-CLI, and WP-Cron is called too, until
+# the page's tiles show them or three minutes pass. Left to WP-Cron alone it started 68 s after it was asked for on
+# CI, as Action Scheduler's queue runs about once a minute.
 builder="$(node -p "require('./tmp/e2e-builder.json').page")"
 composed=0
-for _ in $(seq 30); do
+deadline=$((SECONDS + 180))
+while [ "$SECONDS" -lt "$deadline" ]; do
 	curl -sf "$builder" > /dev/null || true
+	npx wp-env run cli -- wp action-scheduler run --hooks=cbuild_compose_picture --quiet > /dev/null 2>&1 || true
 	curl -sf "$site/wp-cron.php?doing_wp_cron=$(date +%s)" > /dev/null || true
 	# The page is read whole before it is searched: under pipefail, `curl | grep -q` fails when grep stops at its
 	# match and curl, still writing, ends on a broken pipe, which CI's slower page showed (D-1028).
