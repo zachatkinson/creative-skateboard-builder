@@ -745,6 +745,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1035 · Gate 24 refuses a streaming command piped into an early reader under pipefail](#d-1035--gate-24-refuses-a-streaming-command-piped-into-an-early-reader-under-pipefail--2026-12-01)
 - [D-1036 · The phones' WordPress address is given for a token, not for loopback](#d-1036--the-phones-wordpress-address-is-given-for-a-token-not-for-loopback--2026-12-01)
 - [D-1037 · The update starts from the published release the tree is on, and keeps each kit's board view as saved](#d-1037--the-update-starts-from-the-published-release-the-tree-is-on-and-keeps-each-kits-board-view-as-saved--2026-12-01)
+- [D-1041 · The pre-commit hook's self-test is skipped where the hook's tools are not installed, as on CI's static job](#d-1041--the-pre-commit-hooks-self-test-is-skipped-where-the-hooks-tools-are-not-installed-as-on-cis-static-job--2026-12-01)
 
 ## The decisions
 
@@ -10286,5 +10287,13 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **The fixture:** `Container.php.txt` and `services.json` are 1.5.0's, from `tmp/upgrade/`, and `PreviousContainerTest` builds every service 1.5.0's container lists from this tree's classes.
 
 **Tests.** Red: `npm run upgrade -- tmp/releases/creative-skateboard-builder-1.5.0.zip` on lane 2, the failure above. After: the update from 1.5.0's zip passes, and so does the one from 1.4.0, the default before the change. `npm run upgrade` with no zip picks 1.5.0 and stops at the old fixture, "tests/Fixtures/previous-release/ is not 1.5.0's", as D-880 meant, then passes once it is refreshed. `PreviousContainerTest` passes on 1.5.0's container.
+
+**Status:** Accepted.
+
+### D-1041 · The pre-commit hook's self-test is skipped where the hook's tools are not installed, as on CI's static job · 2026-12-01
+
+**Context.** M16's first CI run (job 142697038647) failed three of the self-test's cases: CI's static job installs Composer's packages and not npm's, so the hook stopped at "markdownlint-cli2 is missing" before any reader ran. Locally every case held.
+
+**Decision.** `tools/pre-commit-selftest.sh` checks for Prettier, markdownlint-cli2 and PHPUnit first, and where one is missing it says so and exits clean, as `tools/phone-selftest.sh` does without mkcert. A failed case now prints the hook's last lines. The hook is a developer's tool: CI never commits, and `/verify` runs every case locally. Installing npm's packages in the static job only for this would add about a minute to every run.
 
 **Status:** Accepted.
