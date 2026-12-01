@@ -733,6 +733,22 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( 0, preg_match_all( '/<summary(?![^>]*aria-labelledby)[^>]*id="cbuild-kit-(?:slots|presets)-\d+-fold"/', $panel ), 'no fold is left with the bare name' );
 	}
 
+	// Cowork's review of 1.5.0, F1 (#200): each search's label has an ID, which the tab's script names WooCommerce's
+	// box by, and no other field's label has one.
+	public function test_each_searchs_label_has_an_id_that_names_the_box_woocommerce_draws(): void {
+		$this->as( 'shop_manager' );
+		$panel = $this->panel( KitFactory::kit() );
+		foreach ( array( 'sources-categories' => 'Categories', 'sources-products' => 'Products', 'default' => 'Default part' ) as $field => $label ) {
+			self::assertSame( 1, preg_match_all( '#<label for="cbuild-kit-slots-1-' . $field . '" id="cbuild-kit-slots-1-' . $field . '-label">' . $label . '</label>#', $panel ), $field );
+		}
+		self::assertSame( 1, preg_match_all( '#<label for="cbuild-kit-presets-0-picks-deck" id="cbuild-kit-presets-0-picks-deck-label">Deck</label>#', $panel ), 'a preset\'s part' );
+		preg_match_all( '#<label for="[^"]+" id="([^"]+)-label">#', $panel, $labelled );
+		preg_match_all( '#<select[^>]*class="short (?:wc-category-search|wc-taxonomy-term-search|wc-product-search)"[^>]*\sid="([^"]+)"#', $panel, $searches );
+		self::assertNotSame( array(), $searches[1] );
+		self::assertSame( $searches[1], $labelled[1], 'every search, and nothing else' );
+		self::assertSame( 1, preg_match_all( '#<label for="cbuild-kit-slots-1-units">Units per build</label>#', $panel ), 'a field that is no search has no ID on its label' );
+	}
+
 	public function test_a_slot_is_removed_when_ticked_and_the_rows_keep_the_order_they_are_sent_in(): void {
 		$this->as( 'shop_manager' );
 		$kit  = KitFactory::kit();

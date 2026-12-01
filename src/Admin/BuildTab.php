@@ -99,10 +99,11 @@ final class BuildTab {
 
 	/**
 	 * The tab's script, built from assets/src/admin/build-tab.ts, runs after these of the product screen's: jQuery UI's
-	 * sortable drags a slot's row, WooCommerce's product screen shows the tabs, and the media library's modal chooses a
-	 * preset's photo (D-252). The admin kit loads it, on a kit's screen alone (D-609).
+	 * sortable drags a slot's row, WooCommerce's searches are drawn, so the script names each by its label (#200),
+	 * WooCommerce's product screen shows the tabs, and the media library's modal chooses a preset's photo (D-252). The
+	 * admin kit loads it, on a kit's screen alone (D-609).
 	 */
-	private const SCRIPT_AFTER = array( 'jquery', 'jquery-ui-sortable', 'wp-a11y', 'wc-admin-product-meta-boxes', 'media-views' );
+	private const SCRIPT_AFTER = array( 'jquery', 'jquery-ui-sortable', 'wp-a11y', 'wc-enhanced-select', 'wc-admin-product-meta-boxes', 'media-views' );
 
 	/**
 	 * The form's id, which the admin kit's mount carries.
@@ -134,6 +135,9 @@ final class BuildTab {
 		// width, so no option is cut short where there is room (the walkthrough of M12, finding 9; D-387). Its
 		// selector outranks WooCommerce's widths for the panel's fields, 0,4,1 at most, without a forced priority.
 		. '.cbuild-kit p.form-field select.short:not([multiple]){width:auto;min-width:min(30em,100%);max-width:100%}'
+		// WooCommerce floats every list in a fieldset of the panel (`.options_group fieldset ul`), and with it the list a
+		// search for several holds, which then spilled out of its box over the next field (#200).
+		. '.cbuild-kit p.form-field .select2-selection__rendered{float:none}'
 		. '.cbuild-kit p.form-field .description{display:block;clear:both;margin:4px 0 0}'
 		. '.cbuild-kit-moves{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:8px 12px}'
 		. '.cbuild-kit-moves .button{min-height:30px}'

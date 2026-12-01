@@ -757,6 +757,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1047 · A worktree goes, with its branch and its own wp-env sites, the day its work lands](#d-1047--a-worktree-goes-with-its-branch-and-its-own-wp-env-sites-the-day-its-work-lands--2026-12-01)
 - [D-1048 · The pre-commit hook's readers, and the self-tests that make a repository, run without git's variables for the hook](#d-1048--the-pre-commit-hooks-readers-and-the-self-tests-that-make-a-repository-run-without-gits-variables-for-the-hook--2026-12-01)
 - [D-1049 · WebXR's session draws the export's root on the 3D view's renderer, lent by the stage, with an overlay the browser shows](#d-1049--webxrs-session-draws-the-exports-root-on-the-3d-views-renderer-lent-by-the-stage-with-an-overlay-the-browser-shows--2026-12-01)
+- [D-1050 · The Build tab names WooCommerce's searches by their labels, and its axe runs check them](#d-1050--the-build-tab-names-woocommerces-searches-by-their-labels-and-its-axe-runs-check-them--2026-12-01)
 - [D-1052 · A refused import file is the admin kit's refusal on the file field, beside the page's own notice](#d-1052--a-refused-import-file-is-the-admin-kits-refusal-on-the-file-field-beside-the-pages-own-notice--2026-12-01)
 - [D-1053 · Every ordered list in the admin kit says where a moved row went, in its own words from the server](#d-1053--every-ordered-list-in-the-admin-kit-says-where-a-moved-row-went-in-its-own-words-from-the-server--2026-12-01)
 - [D-1054 · A never-assembled kit's lines say nothing of assembly, by one rule kept with the order](#d-1054--a-never-assembled-kits-lines-say-nothing-of-assembly-by-one-rule-kept-with-the-order--2026-12-01)
@@ -10441,6 +10442,19 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 - **A tap** on the floor places the board where the reticle stands, and a later tap moves it there; a tap on one of the overlay's buttons is kept from the floor by `beforexrselect`. **A drag** turns the board by 0.5° per CSS pixel once it passes 10 px, about half a turn across a phone, and places nothing.
 - **The anchor** is asked for at each placement where the hit offers one; the one before is given back, as is one that arrives after a later tap. A refused anchor leaves the board where it was put.
 - **No board, or no hit test,** ends the session and says the failure line, as a refused overlay does.
+
+**Status:** Accepted.
+
+### D-1050 · The Build tab names WooCommerce's searches by their labels, and its axe runs check them · 2026-12-01
+
+**Context.** Cowork's review of 1.5.0, F1 (#200): on a kit's Build tab, WooCommerce's selectWoo searches (each slot's Categories, Brands, Products, Default part and attribute values, each preset's parts) were read by their value or by nothing. selectWoo 1.0 in WooCommerce 11.3.1 hides the select, whose `<label for>` names it, and draws a box of its own (`assets/js/selectWoo/selectWoo.full.js`): a search for one part is a `combobox` named by its value (`aria-labelledby` to its rendered value, :1576) with that value a `textbox` of no name (:1568); a search for several is a span with `aria-expanded` and no role (:1369), around a search box with `role="textbox"` and no name (:1959). Its `label` option names a search for one part with `aria-label`, but nothing names a search for several. Every axe run on the tab left `.select2-container` out, so CI never saw it.
+
+**Decision.**
+
+- **The label has an ID.** The template gives a search field's `<label>` the ID `<field>-label`.
+- **The tab's script names each box,** once the page is ready, after WooCommerce's own ready callback has drawn the searches (`wc-enhanced-select` is now named among the scripts it runs after, where it came in before through `wc-admin-product-meta-boxes`): a search for one part is `aria-labelledby` its label, then its value, and the value inside it its label; a search for several is `role="group"`, which takes the `aria-expanded` selectWoo keeps on it, named by its label, and its search box by its label. selectWoo writes these attributes only as it binds, so a choice made later keeps them. No markup is built.
+- **A search for several keeps what it holds inside its box.** With the boxes checked, axe's `target-size` found the Products search of the kit's last slot covered by its Default part on WebKit at phone width: WooCommerce floats every list in a fieldset of the panel (`assets/css/admin.css`, `.woocommerce_options_panel .options_group fieldset ul{float:left;width:50%}`), and so the list of a search for several, which left its box and lay over the next field at phone width (seen on Chromium and WebKit). The tab's styles take the float off that list (`.cbuild-kit p.form-field .select2-selection__rendered{float:none}`), and the test checks that no such list ends below its box.
+- **The axe runs check WooCommerce's markup with ours.** The tab's exclusion is gone, with no rule left out: with every slot's settings, attribute values and the presets open, axe (WCAG 2.0 to 2.2, A and AA) finds nothing on Chromium, Firefox and WebKit.
 
 **Status:** Accepted.
 

@@ -116,7 +116,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<?php // A line hidden until a choice is saved, which the admin kit shows as it is made (D-609). ?>
 								<p class="form-field"<?php echo ( $cbuild_field['hidden'] ?? false ) ? ' hidden' : ''; ?>>
 									<?php if ( 'checkbox' !== $cbuild_field['type'] ) : ?>
-										<label for="<?php echo esc_attr( $cbuild_field['id'] ); ?>"><?php echo esc_html( $cbuild_field['label'] ); ?></label>
+										<?php // A search's label has an ID, which names the box WooCommerce draws over the select (#200). ?>
+										<label for="<?php echo esc_attr( $cbuild_field['id'] ); ?>"<?php echo 'search' === $cbuild_field['type'] ? ' id="' . esc_attr( $cbuild_field['id'] . '-label' ) . '"' : ''; ?>><?php echo esc_html( $cbuild_field['label'] ); ?></label>
 									<?php endif; ?>
 									<?php if ( 'textarea' === $cbuild_field['type'] ) : ?>
 										<textarea
