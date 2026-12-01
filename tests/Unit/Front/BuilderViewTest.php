@@ -1286,6 +1286,40 @@ final class BuilderViewTest extends TestCase {
 				false,
 				false,
 			),
+			// From 1.6.0 See it at real size (D-909, D-910): offered with the 3D view unless the kit turns it off, and never
+			// with the 2D picture, whatever the kit says.
+			'3D, AR off'     => array(
+				array(
+					'view_3d'    => true,
+					'board_view' => '3d',
+					'ar'         => false,
+				),
+				true,
+				true,
+				'reset',
+				true,
+				false,
+			),
+			'both, AR off'   => array(
+				array(
+					'view_3d' => true,
+					'ar'      => false,
+				),
+				true,
+				true,
+				'reset',
+				false,
+				false,
+			),
+			'2D, AR on'      => array(
+				array(
+					'view_3d'    => false,
+					'board_view' => '2d',
+					'ar'         => true,
+				),
+				false,
+				false,
+			),
 		) as $case => $expected ) {
 			[ $settings, $shown, $tricks ] = $expected;
 			self::assertSame(
@@ -1293,6 +1327,7 @@ final class BuilderViewTest extends TestCase {
 					'shown'  => $shown,
 					'first'  => $expected[4] ?? false,
 					'tricks' => $tricks,
+					'ar'     => $expected[5] ?? $shown,
 					'canvas' => 'cbuild-3d__canvas',
 					'opens'  => $expected[3] ?? 'reset',
 				),

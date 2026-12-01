@@ -886,6 +886,10 @@ export interface CbuildState {
 			 */
 			tricks: boolean;
 			/**
+			 * From 1.6.0 (D-910): whether the kit offers See it at real size, the board in the room: its `ar` on and its Board view the 3D view or both. It says what the kit offers, not what the device can do, which the browser's own test decides.
+			 */
+			ar: boolean;
+			/**
 			 * The canvas's classes.
 			 */
 			canvas: string;

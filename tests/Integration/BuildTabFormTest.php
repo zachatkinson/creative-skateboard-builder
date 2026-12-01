@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -121,6 +122,19 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		$_POST[ BuildTab::FIELD ] = wp_slash( $over + array( 'slots' => $slots, BuildTab::END => '1' ) );
 		$this->hooks()->save( $kit );
 		$kit->save();
+	}
+
+	/**
+	 * The kit's settings as a later request reads them.
+	 *
+	 * @param \WC_Product $kit The kit.
+	 * @return array<string, mixed>
+	 */
+	private static function settingsOf( \WC_Product $kit ): array {
+		clean_post_cache( $kit->get_id() );
+		$read = wc_get_product( $kit->get_id() );
+		self::assertInstanceOf( KitProduct::class, $read );
+		return $read->documents()[ Options::META_KIT_SETTINGS ] ?? array();
 	}
 
 	/**
@@ -336,6 +350,38 @@ final class BuildTabFormTest extends IntegrationTestCase {
 			self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel, $view . ': shown with no script once it is saved' );
 			self::assertSame( $said, self::field( self::described( $panel ), 'layout_said' )['value'], $view );
 		}
+	}
+
+	// See it at real size (1.6.0, D-909): a switch in the Layout card right after where the 3D view opens, on for a kit
+	// that says nothing, shown the moment the board's view includes 3D, drawn hidden with no script till it is saved so,
+	// and posting what the kit has. Only a boolean is stored, and a form without it keeps the kit's.
+	public function test_see_it_at_real_size_is_a_switch_after_where_the_3d_view_opens_shown_with_3d(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$kit       = KitFactory::kit();
+		$panel     = $this->panel( $kit );
+		$described = self::described( $panel );
+		$field     = self::field( $described, 'ar' );
+
+		self::assertSame( 'See it at real size', $field['label'] );
+		self::assertSame( 'On phones that can, a button in the 3D view shows the board in the room at its real size.', $field['description'] ?? null );
+		self::assertSame( '1', $field['value'] ?? null, 'on, for a kit saved before 1.6.0' );
+		self::assertSame( array( 'board_view' => array( '3d', 'both' ) ), $field['visibleWhen'] );
+		$layout = self::card( $described, 'layout_card' )['fields'];
+		self::assertSame( array_search( 'view_3d_opens', $layout, true ) + 1, array_search( 'ar', $layout, true ), 'after where the 3D view opens' );
+		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-ar"[^>]*checked#s', $panel, 'drawn hidden and ticked with no script, on a kit whose 3D view is off' );
+
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => '0' ) ) );
+		$panel = $this->panel( $kit );
+		self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-ar"#s', $panel, 'shown with no script once 3D is saved' );
+		self::assertDoesNotMatchRegularExpression( '#id="cbuild-kit-settings-ar"[^>]*checked#', $panel, 'unticked as saved' );
+		self::assertFalse( KitSettings::fromDocument( self::settingsOf( $kit ) )->ar );
+
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d' ) ) );
+		self::assertFalse( self::settingsOf( $kit )['ar'] ?? null, 'a form without it keeps the kit\'s' );
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => array( '1' ) ) ) );
+		self::assertFalse( self::settingsOf( $kit )['ar'] ?? null, 'a list sent is unticked, stored as a boolean' );
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => '1' ) ) );
+		self::assertTrue( self::settingsOf( $kit )['ar'] ?? null );
 	}
 
 	// Board view (1.5.0, #156, D-690): a radio group in the Layout card in place of the 3D view's switch, its three views

@@ -2083,10 +2083,12 @@ final class BuilderView {
 	 * the canvas's classes: its own, then the `cbuild_part_classes` of each part whose image it draws (the deck, the
 	 * grip and the wheels; D-584). From 1.5.0 the place it opens on, as its buttons name it: the build's is `reset`
 	 * (the options audit's T2, D-660), and whether the board opens in 3D, the kit's Board view the 3D view (#156, D-690).
+	 * From 1.6.0 whether it offers See it at real size, the board in the room, which the device's own test then decides
+	 * (D-910).
 	 *
 	 * @param State              $state   The build's state.
 	 * @param array<string, int> $counted The parts the total counts, by slot.
-	 * @return array{shown: bool, first: bool, tricks: bool, canvas: string, opens: string}
+	 * @return array{shown: bool, first: bool, tricks: bool, ar: bool, canvas: string, opens: string}
 	 */
 	private static function three( State $state, array $counted ): array {
 		$settings = $state->kit->settings;
@@ -2103,6 +2105,8 @@ final class BuilderView {
 			'shown'  => $settings->view3d,
 			'first'  => BoardView::Solid === $settings->board,
 			'tricks' => $settings->view3d && $settings->tricks,
+			// The kit offers the board in the room; whether the device can, its own test decides (1.6.0, D-910).
+			'ar'     => $settings->view3d && $settings->ar,
 			'canvas' => self::joined( array( Options::CLASS_THREE_CANVAS ), $added ),
 			'opens'  => 'build' === $settings->view3dOpens ? 'reset' : $settings->view3dOpens,
 		);

@@ -1213,6 +1213,11 @@ final class BuildTab {
 					->at( self::IDS . '-settings-view_3d_opens' )
 					->visibleWhen( 'board_view', self::SOLID );
 				$layoutFields[] = 'view_3d_opens';
+				// See it at real size (1.6.0, D-909): after where the view opens, shown as it is.
+				$fields[]       = $switch( 'ar', 'settings.ar', self::arLabel(), false === ( $settings['ar'] ?? true ) ? '' : '1' )
+					->help( self::arHelp() )
+					->visibleWhen( 'board_view', self::SOLID );
+				$layoutFields[] = 'ar';
 			}
 		}
 
@@ -1843,6 +1848,19 @@ final class BuildTab {
 						'hidden'  => ! self::board( $settings )->offers3d(),
 					)
 				);
+				// See it at real size (1.6.0, D-909), hidden as the trick buttons are, posting what the kit has.
+				$fields[] = $this->field(
+					self::IDS . '-settings-ar',
+					self::FIELD . '[settings][ar]',
+					self::arLabel(),
+					'checkbox',
+					false === ( $settings['ar'] ?? true ) ? '' : '1',
+					array(
+						'note'     => self::arHelp(),
+						'unticked' => '0',
+						'hidden'   => ! self::board( $settings )->offers3d(),
+					)
+				);
 			}
 		}
 		return $fields;
@@ -1869,6 +1887,22 @@ final class BuildTab {
 	private static function opening( array $settings ): string {
 		$opens = $settings['view_3d_opens'] ?? null;
 		return is_string( $opens ) && in_array( $opens, KitSettings::OPENS, true ) ? $opens : KitSettings::OPENS[0];
+	}
+
+	/**
+	 * See it at real size's label (1.6.0, D-909), the same in the admin kit, the form without a script and a save's
+	 * notice.
+	 */
+	private static function arLabel(): string {
+		return __( 'See it at real size', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * See it at real size's help (1.6.0, D-909).
+	 */
+	private static function arHelp(): string {
+		/* translators: A field's help, 140 characters at most. */
+		return __( 'On phones that can, a button in the 3D view shows the board in the room at its real size.', 'creative-skateboard-builder' );
 	}
 
 	/**
@@ -2322,6 +2356,7 @@ final class BuildTab {
 			'view_3d'            => __( '3D view', 'creative-skateboard-builder' ),
 			'board_view'         => __( 'Board view', 'creative-skateboard-builder' ),
 			'tricks'             => __( 'Trick buttons', 'creative-skateboard-builder' ),
+			'ar'                 => self::arLabel(),
 			'assembly'           => __( 'Who chooses assembly', 'creative-skateboard-builder' ),
 			'save_build'         => __( 'Save build', 'creative-skateboard-builder' ),
 			'build_link'         => __( 'Link to this build', 'creative-skateboard-builder' ),

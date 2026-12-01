@@ -30,9 +30,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 final class RollbackTest extends IntegrationTestCase {
 
 	/**
-	 * The kit documents of the release before, 1.3.0: each meta key and its schema's file in the fixtures, each taken
-	 * with `git show v1.3.0:schema/<file>` (only `kit-settings.json` changed since 1.2.0). 1.3.0's `_cbuild_settings`
-	 * lets through a key it does not know at its top, and closes the objects it has.
+	 * The kit documents of the release before, 1.5.0: each meta key and its schema's file in the fixtures, each taken
+	 * with `git show v1.5.0:schema/<file>` (only `kit-settings.json` changed since 1.2.0, refreshed for 1.6.0 in M16).
+	 * 1.5.0's `_cbuild_settings` lets through a key it does not know at its top, and closes the objects it has.
 	 */
 	private const array PREVIOUS = array(
 		'_cbuild_slots'    => 'kit-slots.json',
@@ -116,7 +116,8 @@ final class RollbackTest extends IntegrationTestCase {
 	// set here, as the Build tab sends them, and every kit document 1.2.0 reads must still pass 1.2.0's schema (the
 	// auditor's 1.3.0 should-fix 6). From 1.4.0 the release before is 1.3.0, and 1.4.0's settings, the 3D view and its
 	// trick buttons, are sent too; from 1.5.0 the release before is 1.4.0, and Save build, the build's link, who
-	// chooses assembly and a slot's question are sent too.
+	// chooses assembly and a slot's question are sent too; from 1.6.0 the release before is 1.5.0, and See it at real
+	// size is sent too (D-909).
 	public function test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit  = KitFactory::kit();
@@ -181,6 +182,8 @@ final class RollbackTest extends IntegrationTestCase {
 			self::named( $panel, 'Save build' )               => '0',
 			self::named( $panel, 'Link to this build' )       => '0',
 			self::named( $panel, 'Who chooses assembly' )     => 'always',
+			// 1.6.0's: See it at real size unticked, sending its 0 (D-909).
+			self::named( $panel, 'See it at real size' )      => '0',
 			BuildTab::FIELD . '[' . BuildTab::END . ']'       => '1',
 		);
 		// 1.5.0's question for the deck's slot (C1, D-652), sent with every slot's row as the panel draws it.
@@ -226,6 +229,8 @@ final class RollbackTest extends IntegrationTestCase {
 		self::assertSame( array( false, false, \CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice::Always ), array( $read?->settings->saves, $read?->settings->shares, $read?->settings->assembly ), '1.5.0\'s settings' );
 		self::assertSame( array( false, false, 'always' ), array( $document['save_build'] ?? null, $document['build_link'] ?? null, $document['assembly'] ?? null ), '1.5.0\'s keys, stored in _cbuild_settings' );
 		self::assertSame( 'Which deck do you ride?', $read?->settings->question( 'deck' ), 'the deck\'s question' );
+		self::assertFalse( $read?->settings->ar, '1.6.0\'s See it at real size, off' );
+		self::assertFalse( $document['ar'] ?? null, 'stored in _cbuild_settings, a key 1.5.0 lets through' );
 		self::assertSame( array( 'deck' => 'Which deck do you ride?' ), $document['slot_questions'] ?? null, 'stored in _cbuild_settings, not the slots' );
 	}
 }
