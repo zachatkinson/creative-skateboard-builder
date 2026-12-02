@@ -817,6 +817,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1174 · The kit editor's documents each have a translator of their own](#d-1174--the-kit-editors-documents-each-have-a-translator-of-their-own--2026-12-02)
 - [D-1175 · The Settings tab's terms and the Assembly card are each described once](#d-1175--the-settings-tabs-terms-and-the-assembly-card-are-each-described-once--2026-12-02)
 - [D-1176 · The part's specs panel is split by what each piece reads, and a label's unit is drawn in one place](#d-1176--the-parts-specs-panel-is-split-by-what-each-piece-reads-and-a-labels-unit-is-drawn-in-one-place--2026-12-02)
+- [D-1177 · The kit's order lines for people are stored under codes and worded as they are shown](#d-1177--the-kits-order-lines-for-people-are-stored-under-codes-and-worded-as-they-are-shown--2026-12-02)
 
 ## The decisions
 
@@ -11192,3 +11193,13 @@ Where it differs from the plan's map, and why:
 **Decision.** The panel keeps its hooks, its constructor and `withImages()`, and hands its work to `Admin\PartSpecs`: `Part` (the product, its variations, its kits and slots, what a save forgets), `Ids` (the fields' IDs), `InBuilder` (the builder's form, its rank and its offer), `Layer` (the Layer image field and its check), `Chart` (the size chart's field) and `Groups` (the groups' layout). Nothing public changes: `PartSpecsPanel::TOGETHER` and `KEEP` stay, `TOGETHER` read from `Part`. `Labels::labelled()` draws every label with a unit through the one `%1$s (%2$s)` pattern, with `sign()`'s sign: the Rules, Guides and Picture cards' labels, `Labels::unit()` and `Labels::field()`; their msgids lose the unit, and the fr_CA entries follow (most already existed, for the Refusals' labels). Every class of `PartSpecs` but `Ids` reads or writes the product through WooCommerce's CRUD and leaves Infection with the screen; `Ids` is mutated. The panel's line leaves `tools/size-allowed.txt`.
 
 **Why.** A class split by what it reads can be read and tested a piece at a time, and a unit's sign written in one place is translated once.
+
+### D-1177 · The kit's order lines for people are stored under codes and worded as they are shown · 2026-12-02
+
+**Context.** The 1.6.0 audit's S10-5: `OrderHooks::kit()` stored the kit's item's Assembly and Build under their words in the shop's language as the order was placed, with Yes or No as the value. An order placed under fr_CA kept "Assemblage" and "Montage", which `named()` no longer knew once the shop's language was English: the order screen listed "Assemblage: Oui" in place of the fee, and the Build line beside the workshop's. The keys were translated words, so they could not be found by code either.
+
+**Decision.** From 1.7.0 the two lines are stored under `Options::ORDER_ASSEMBLY` (`_cbuild_line_assembly`, `yes` or `no`) and `Options::ORDER_TOLD` (`_cbuild_line_build`). `OrderHooks::displayKey()` and `displayValue()`, on `woocommerce_order_item_display_meta_key` and `_value` (WooCommerce 11.3.1, `includes/class-wc-order-item.php:372-373`, confirmed), word the key, and Assembly's Yes or No, in the language the order is read in; `meta()` then words Assembly by what was charged, as before. `named()` reads the codes and still reads the words stored by 1.6.0 and before. The underscore keeps both off the customer's pages, emails and the REST API's meta, which `meta()` already left them out of. The Build line's text is kept as placed: its slot labels and part names are the build as sold. The test helper `OrderTest::screen()` keys by what the screen prints (`display_key`), which on 1.6.0's keys is the same word. `Options.php` gains the two constants alone, so lane 3's container split merges cleanly.
+
+The plan also lists the two keys in the public `order_item_keys` (`Options::orderItemKeys()`). That list is what the order screen hides, so they would need a second list it leaves shown, and an item dated 1.7.0 there needs the plugin header at 1.7.0 (`tools/api-surface.php`'s fourth check), which is lane 3's release work. The keys are documented in HOOKS.md's table; their place in `order_item_keys`, and PRIVACY.md's line (lane 3's file), wait for the version move.
+
+**Why.** A key that is a code reads the same in every language; its words belong to whoever reads it.
