@@ -15,6 +15,11 @@ check() {
 for file in assets/src/builder/view.ts templates/builder/card.php assets/src/builder/style.scss tests/e2e/support/lock.ts playwright.config.ts assets/src/admin/form.css; do
 	check "a change to $file runs the browser step whole" '[ "$(bash tools/verify.sh --browser src/Plugin.php "$file")" = full ]'
 done
+# D-1199: the 3D view and AR run their own specs; anything else of the builder's alongside runs the whole step.
+for file in assets/src/builder/three/stage.ts assets/src/builder/three/ar/webxr.ts assets/src/builder/ar-view.ts assets/src/builder/three-view.ts assets/src/builder/qr-dialog.ts; do
+	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
+done
+check "a 3D change with the rest of the script runs the browser step whole" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/nav.ts)" = full ]'
 for file in src/Admin/Form/Field.php tests/e2e/builder.spec.ts assets/src/admin/build-tab.ts docs/SPEC.md; do
 	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
 done

@@ -831,6 +831,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
 - [D-1198 · SECURITY.md ships in the zip, so Scorecard and the repository's archive find it](#d-1198--securitymd-ships-in-the-zip-so-scorecard-and-the-repositorys-archive-find-it--2026-12-02)
+- [D-1199 · A change to the builder's 3D view or AR runs their own browser specs before a commit, not the whole browser step](#d-1199--a-change-to-the-builders-3d-view-or-ar-runs-their-own-browser-specs-before-a-commit-not-the-whole-browser-step--2026-12-02)
 - [D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class](#d-1200--the-admins-undo-stands-past-the-admin-menu-as-wordpresss-editor-places-its-own-and-the-kits-tables-share-one-class--2026-12-02)
 - [D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price](#d-1201--a-parts-cost-to-a-build-is-worked-out-by-the-price-alone-and-the-swapper-finds-swaps-at-the-discounted-price--2026-12-02)
 - [D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception](#d-1202--the-start-button-follows-woocommerces-variation-form-through-jquery-the-front-ends-one-exception--2026-12-02)
@@ -11438,3 +11439,15 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 - **The integration suite is left as it is** (`tools/integration/`, PHPUnit 9.6 inside WordPress): it needs a site, and WordPress's suite keeps state between tests (globals, the object cache, Action Scheduler's tables it never reinstalls). A shuffled run there is worth trying later as a one-off on a lane, before any permanent switch.
 
 **Tests.** Seeds 1 to 10 green. `composer test:coverage`: 100 % of lines (2,155) and branches (2,118) in `src/Domain`. Infection with `infection-domain.json5` on `Fields.php` (202 mutants) and with `infection.json5` on `Support/Options.php` (25), each 100 %.
+
+### D-1199 · A change to the builder's 3D view or AR runs their own browser specs before a commit, not the whole browser step · 2026-12-02
+
+**Context.** D-567 runs the whole browser step before a commit for any change under `assets/src/builder/`, because until M17 the builder's script was one file, `view.ts` (2,823 lines), and a change anywhere in it could break any page. M17 split it into modules by job, and `stage.ts` with it (D-1206 and the site-free lane's commits on m17-static). The 3D view and AR now live in modules of their own. Zach asked on 2 December for the faster runs the split was meant to bring.
+
+**Decision.** A change to `assets/src/builder/three/**`, `three-view.ts`, `three-actions.ts`, `ar-view.ts`, `ar-actions.ts` or `qr-dialog.ts` runs, before a commit, the browser specs `3d`, `ar`, `board-view` and `smoke` on Chromium's desktop and phone (`tools/focused.sh`), not the whole step (`tools/verify.sh`). Smoke loads the builder, so a 3D or AR module that breaks the bundle it shares with `view.js` still fails. A change to any other file of the builder's script, a template, a stylesheet or the tests' support still runs the whole step, and so does a commit that mixes a 3D file with one of those.
+
+**What it doesn't change.** `/verify --full` before a push, the landing's full run and CI still run every spec on every engine.
+
+**Tests.** `tools/verify-selftest.sh` holds five 3D and AR files to the focused step and a mixed change to the whole one. `tools/focused-selftest.sh` holds a stage change to the 3D specs and smoke, and not the builder's whole set. Deliberate break: mapping the 3D files back to the builder's set failed the focused self-test on "edit assets/src/builder/three/stage.ts", which printed `tests/e2e/builder.spec.ts` instead.
+
+**Next.** The rest of the builder's modules stay on the whole step until a measured map (each spec's JavaScript coverage by module) says which specs reach which module; a guessed map would let a broken module wait for the full run.

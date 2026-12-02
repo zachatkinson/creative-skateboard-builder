@@ -80,6 +80,12 @@ file tests/e2e/build-tab.spec.ts "import { test } from './support/test';
 test( 'saves', async () => {} );"
 file tests/e2e/visual.spec.ts "import { test } from './support/test';
 test( 'looks', async () => { await go( '.cbuild__stage' ); } );"
+file tests/e2e/3d.spec.ts "import { test } from './support/test';
+test( 'turns', async () => { await go( '#three' ); } );"
+file tests/e2e/smoke.spec.ts "import { test } from './support/test';
+test( 'loads', async () => { await go( '#builder' ); } );"
+file assets/src/builder/three/stage.ts 'export const stage = 1;'
+file assets/src/builder/ar-view.ts 'export const ar = 1;'
 file assets/src/types/state.d.ts 'export type State = object;'
 file assets/src/builder/view.ts "import type { State } from '../types/state';"
 file assets/src/admin/settle.ts 'export const settle = 1;'
@@ -138,6 +144,11 @@ check 'edit templates/admin/check.php "<p></p>"' \
 	'+ bash tools/integration.sh --filter CheckScreenTest' "$pw $words tests/e2e/check.spec.ts"
 check 'edit assets/src/builder/view.ts "// changed"' \
 	'+ npm run build' "$builder" '!tools/integration.sh'
+# D-1199: the 3D view and AR run their own specs and smoke's, not the builder's whole set.
+check 'edit assets/src/builder/three/stage.ts "// changed"' \
+	'+ npm run build' "$pw tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" '!builder.spec.ts' '!cart.spec.ts'
+check 'edit assets/src/builder/ar-view.ts "// changed"' \
+	"$pw tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" '!builder.spec.ts'
 check 'edit assets/src/admin/settle.ts "// changed"' \
 	'+ npm run build' "$pw tests/e2e/build-tab.spec.ts"
 # A new module nothing imports yet: grep finds no importer, which must not end the run (D-581).

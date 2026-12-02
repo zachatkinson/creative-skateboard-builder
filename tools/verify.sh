@@ -39,8 +39,12 @@ source tools/ports.sh
 # The changed files that make a commit's browser step the whole run.
 whole_browser='^(assets/src/builder/|templates/|tests/e2e/support/|playwright\.config\.ts$)|\.(s?css)$'
 
+# The builder's 3D view and AR, which focused.sh maps to their own specs (D-1199): the rest of the builder's script
+# still runs the whole step.
+three_browser='^assets/src/builder/(three/|three-view\.ts$|three-actions\.ts$|ar-view\.ts$|ar-actions\.ts$|qr-dialog\.ts$)'
+
 browser_for() {
-	if printf '%s\n' "$@" | grep -qE "$whole_browser"; then echo full; else echo focused; fi
+	if printf '%s\n' "$@" | grep -vE "$three_browser" | grep -qE "$whole_browser"; then echo full; else echo focused; fi
 }
 
 usage() {
