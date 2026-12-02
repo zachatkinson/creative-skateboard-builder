@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -59,8 +60,9 @@ final class ShowHooks implements Hookable {
 	 * be one more request on every page (spec: Performance, nothing loads on pages without a builder).
 	 */
 	private const STYLES = '.wc-block-cart-items__row.cbuild-part>:first-child,.wc-block-cart-items__row:has(.cbuild-part)>:first-child,.woocommerce-cart-form__cart-item.cbuild-part>.product-name,.woocommerce-checkout-review-order-table .cbuild-part>.product-name,.woocommerce-mini-cart-item.cbuild-part{border-inline-start:1.5em solid transparent}'
-		// A kit's line says its amount after "Assembly", so its bare price goes (Cowork's review, should-fix 3).
-		. 'table.wc-block-cart-items .wc-block-cart-items__row:has(.cbuild-assembly) .wc-block-cart-item__prices,table.wc-block-cart-items .wc-block-cart-items__row:has(.cbuild-assembly) .wc-block-cart-item__total,.wc-block-components-order-summary-item:has(.cbuild-assembly) .wc-block-components-order-summary-item__individual-prices,.wc-block-components-order-summary-item:has(.cbuild-assembly) .wc-block-components-order-summary-item__total-price{display:none}'
+		// A kit's line says its amount after "Assembly", so its bare price goes (Cowork's review, should-fix 3); a kit that
+		// never assembles says nothing of it, and its row is known by Edit build (#204).
+		. 'table.wc-block-cart-items .wc-block-cart-items__row:has(.cbuild-assembly,.cbuild-edit) .wc-block-cart-item__prices,table.wc-block-cart-items .wc-block-cart-items__row:has(.cbuild-assembly,.cbuild-edit) .wc-block-cart-item__total,.wc-block-components-order-summary-item:has(.cbuild-assembly,.cbuild-edit) .wc-block-components-order-summary-item__individual-prices,.wc-block-components-order-summary-item:has(.cbuild-assembly,.cbuild-edit) .wc-block-components-order-summary-item__total-price{display:none}'
 		// Where a part's name starts with its slot, "Part of" does not say it again; the Mini-Cart's row, which runs
 		// no line filter, has no class and keeps it.
 		. '.wc-block-cart-items__row.cbuild-part .cbuild-part__slot,.wc-block-components-order-summary-item.cbuild-part .cbuild-part__slot,.woocommerce-cart-form__cart-item.cbuild-part .cbuild-part__slot,.woocommerce-checkout-review-order-table .cbuild-part .cbuild-part__slot,.woocommerce-mini-cart-item.cbuild-part .cbuild-part__slot{display:none}';
@@ -273,7 +275,7 @@ final class ShowHooks implements Hookable {
 			'key'     => __( 'Part of', 'creative-skateboard-builder' ),
 			'value'   => $told['kit'] . ' ' . $slot,
 			// The slot in a span of its own, which a row whose name starts with it hides.
-			'display' => '<span class="' . Options::CLASS_PART . '">' . esc_html( $told['kit'] ) . '<span class="cbuild-part__slot"> ' . esc_html( $slot ) . '</span></span>',
+			'display' => '<span class="' . ThemeClasses::CLASS_PART . '">' . esc_html( $told['kit'] ) . '<span class="cbuild-part__slot"> ' . esc_html( $slot ) . '</span></span>',
 			'raw_key' => Options::CART_SLOT,
 		);
 		return $data;
@@ -302,9 +304,10 @@ final class ShowHooks implements Hookable {
 		$line  = $item['data'] ?? null;
 		/* translators: %s: the kit's name, such as Street complete. */
 		$name     = sprintf( __( 'Edit build: %s', 'creative-skateboard-builder' ), $line instanceof WC_Product ? $line->get_name() : '' );
-		$assembly = self::assembly( $build->assembly, $line );
+		$priced   = $line instanceof WC_Product && (float) $line->get_price() > 0;
+		$assembly = self::assembly( $kit->settings->assembly->said( $build->assembly, ! $priced ), $line );
 		// Named for its kit, so two builds in a cart give two links a screen reader tells apart (W8, P11).
-		$link = '<a class="' . Options::CLASS_EDIT . '" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $name ) . '">' . esc_html( $value ) . '</a>';
+		$link = '<a class="' . ThemeClasses::CLASS_EDIT . '" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $name ) . '">' . esc_html( $value ) . '</a>';
 		// The blocks print an entry with no label as its value alone: the link stands after the assembly with no
 		// "Build:" before it (Cowork's review, minor 12). A classic cart prints every entry as "label: value", and
 		// Shop Kit's checkout joins them inline, so one with no label left a colon of its own (Cowork's recheck, N1):
@@ -315,13 +318,27 @@ final class ShowHooks implements Hookable {
 			'hidden'                                   => true,
 			'__experimental_woocommerce_blocks_hidden' => false,
 		);
-		$data[] = $assembly + $blocks;
+		if ( null !== $assembly ) {
+			$data[] = $assembly + $blocks;
+		}
 		$data[] = array(
 			'key'     => '',
 			'value'   => $value,
 			'display' => $link,
 			'raw_key' => 'cbuild_edit',
 		) + $blocks;
+		if ( null === $assembly ) {
+			// A kit that never assembles says nothing of it (#204): a classic cart gives the link alone, under the
+			// label the order gives the build's parts, so no colon stands alone.
+			$data[] = array(
+				'key'                                      => __( 'Build', 'creative-skateboard-builder' ),
+				'value'                                    => $value,
+				'display'                                  => $link,
+				'raw_key'                                  => 'cbuild_build_edit',
+				'__experimental_woocommerce_blocks_hidden' => true,
+			);
+			return $data;
+		}
 		$data[] = array(
 			'key'                                      => $assembly['key'],
 			'value'                                    => $assembly['value'],
@@ -334,16 +351,22 @@ final class ShowHooks implements Hookable {
 
 	/**
 	 * What a kit's line charges, said with what it is for: "Assembly: $15.00", "Assembly: free" or "Assembly: not
-	 * added". The line's bare price is hidden in every cart, since beside a board's name it read as the board's.
+	 * added", or nothing for a kit that never assembles (#204). The line's bare price is hidden in every cart, since
+	 * beside a board's name it read as the board's.
 	 *
-	 * @param bool  $on   Whether the build is assembled.
-	 * @param mixed $line The line's product, priced for the build.
-	 * @return array{key: string, value: string, display: string, raw_key: string}
+	 * @param 'unsaid'|'none'|'free'|'fee' $said What the kit's rule says of the build's assembly.
+	 * @param mixed                        $line The line's product, priced for the build.
+	 * @return array{key: string, value: string, display: string, raw_key: string}|null
 	 */
-	private static function assembly( bool $on, mixed $line ): array {
-		$html = esc_html__( 'not added', 'creative-skateboard-builder' );
-		if ( $on ) {
-			$html = $line instanceof WC_Product && (float) $line->get_price() > 0 ? WC()->cart->get_product_price( $line ) : esc_html__( 'free', 'creative-skateboard-builder' );
+	private static function assembly( string $said, mixed $line ): ?array {
+		$html = match ( $said ) {
+			'unsaid' => null,
+			'none'   => esc_html__( 'not added', 'creative-skateboard-builder' ),
+			'free'   => esc_html__( 'free', 'creative-skateboard-builder' ),
+			'fee'    => $line instanceof WC_Product ? WC()->cart->get_product_price( $line ) : '',
+		};
+		if ( null === $html ) {
+			return null;
 		}
 		return array(
 			'key'     => __( 'Assembly', 'creative-skateboard-builder' ),
@@ -411,7 +434,7 @@ final class ShowHooks implements Hookable {
 		if ( null === $told || ! is_string( $classes ) ) {
 			return $classes;
 		}
-		return $classes . ' ' . ( Options::ROLE_KIT === $told['role'] ? Options::CLASS_KIT : Options::CLASS_PART );
+		return $classes . ' ' . ( Options::ROLE_KIT === $told['role'] ? ThemeClasses::CLASS_KIT : ThemeClasses::CLASS_PART );
 	}
 
 	/**
@@ -429,7 +452,7 @@ final class ShowHooks implements Hookable {
 		if ( null === $told || Options::ROLE_PART !== $told['role'] ) {
 			return $field;
 		}
-		return '<span class="' . Options::CLASS_QUANTITY . '">' . esc_html( number_format_i18n( Cast::int( $item['quantity'] ?? 0 ) ) ) . '</span>';
+		return '<span class="' . ThemeClasses::CLASS_QUANTITY . '">' . esc_html( number_format_i18n( Cast::int( $item['quantity'] ?? 0 ) ) ) . '</span>';
 	}
 
 	/**

@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -24,7 +23,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -317,7 +316,7 @@ final class BuilderView {
 						$drawn = Cast::bool( $item['drawn'] ?? null );
 						return array(
 							'key'      => Cast::str( $item['slot'] ?? null ),
-							'classes'  => self::flagged( array( Options::CLASS_PICTURE_ITEM ), $state->id, Cast::str( $item['slot'] ?? null ), Cast::int( $item['part'] ?? null ) ),
+							'classes'  => self::flagged( array( ThemeClasses::CLASS_PICTURE_ITEM ), $state->id, Cast::str( $item['slot'] ?? null ), Cast::int( $item['part'] ?? null ) ),
 							'label'    => Cast::str( $item['label'] ?? null ),
 							'name'     => Cast::str( $item['name'] ?? null ),
 							// A part the board draws has no labelled photo beside it (spec: The picture).
@@ -396,7 +395,7 @@ final class BuilderView {
 			'seen'        => Cast::bool( $board['shown'] ?? null ) || $photo['hasImage'],
 			'board'       => $board,
 			'photo'       => $photo + array(
-				'classes' => self::flagged( array( Options::CLASS_BAR_PHOTO ), $kit, Cast::str( $first['slot'] ?? null ), Cast::int( $first['part'] ?? null ) ),
+				'classes' => self::flagged( array( ThemeClasses::CLASS_BAR_PHOTO ), $kit, Cast::str( $first['slot'] ?? null ), Cast::int( $first['part'] ?? null ) ),
 			),
 			'picture'     => __( 'See the picture', 'creative-skateboard-builder' ),
 			/* translators: %s: the build's total, such as $184.00. */
@@ -715,7 +714,7 @@ final class BuilderView {
 	 * @return array<string, mixed>
 	 */
 	private static function tile( State $state, BuildLink $start, mixed $image, string $name, string $description, string $total, array $notes, bool $drawn ): array {
-		$photo = $drawn ? array( Options::CLASS_PRESET_PHOTO, Options::CLASS_PRESET_DRAWN ) : array( Options::CLASS_PRESET_PHOTO );
+		$photo = $drawn ? array( ThemeClasses::CLASS_PRESET_PHOTO, ThemeClasses::CLASS_PRESET_DRAWN ) : array( ThemeClasses::CLASS_PRESET_PHOTO );
 		foreach ( $start->picks as $slot => $part ) {
 			$photo = array_merge( $photo, explode( ' ', self::flagged( array(), $state->id, $slot, $part ) ) );
 		}
@@ -829,7 +828,7 @@ final class BuilderView {
 			$seen[ $slot ] = ( $seen[ $slot ] ?? 0 ) + 1;
 			$layers[]      = array(
 				'key'      => $slot . '-' . $seen[ $slot ],
-				'classes'  => self::flagged( array( Options::CLASS_LAYER, Options::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
+				'classes'  => self::flagged( array( ThemeClasses::CLASS_LAYER, ThemeClasses::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
 				'style'    => self::placed( $layer, $width, $height ),
 				'src'      => Cast::str( $image['src'] ?? null ),
 				'width'    => Cast::int( $image['width'] ?? null ),
@@ -966,7 +965,7 @@ final class BuilderView {
 			$seen[ $slot ] = ( $seen[ $slot ] ?? 0 ) + 1;
 			$layers[]      = array(
 				'key'     => $slot . '-' . $seen[ $slot ],
-				'classes' => self::flagged( array( Options::CLASS_LAYER, Options::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
+				'classes' => self::flagged( array( ThemeClasses::CLASS_LAYER, ThemeClasses::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
 				'style'   => implode( ';', array_filter( $style, static fn( string $part ): bool => '' !== $part ) ),
 			);
 		}
@@ -2083,10 +2082,12 @@ final class BuilderView {
 	 * the canvas's classes: its own, then the `cbuild_part_classes` of each part whose image it draws (the deck, the
 	 * grip and the wheels; D-584). From 1.5.0 the place it opens on, as its buttons name it: the build's is `reset`
 	 * (the options audit's T2, D-660), and whether the board opens in 3D, the kit's Board view the 3D view (#156, D-690).
+	 * From 1.6.0 whether it offers See it at real size, the board in the room, which the device's own test then decides
+	 * (D-910).
 	 *
 	 * @param State              $state   The build's state.
 	 * @param array<string, int> $counted The parts the total counts, by slot.
-	 * @return array{shown: bool, first: bool, tricks: bool, canvas: string, opens: string}
+	 * @return array{shown: bool, first: bool, tricks: bool, ar: bool, canvas: string, opens: string, veiled: bool}
 	 */
 	private static function three( State $state, array $counted ): array {
 		$settings = $state->kit->settings;
@@ -2103,8 +2104,31 @@ final class BuilderView {
 			'shown'  => $settings->view3d,
 			'first'  => BoardView::Solid === $settings->board,
 			'tricks' => $settings->view3d && $settings->tricks,
-			'canvas' => self::joined( array( Options::CLASS_THREE_CANVAS ), $added ),
+			// The kit offers the board in the room; whether the device can, its own test decides (1.6.0, D-910).
+			'ar'     => $settings->view3d && $settings->ar,
+			'canvas' => self::joined( array( ThemeClasses::CLASS_THREE_CANVAS ), $added ),
 			'opens'  => 'build' === $settings->view3dOpens ? 'reset' : $settings->view3dOpens,
+			// A canvas a plugin veils with its classes would be shown sharp at real size, so See it at real size hides
+			// while it is (the options audit's N2, D-1045).
+			'veiled' => array() !== $added,
+		);
+	}
+
+	/**
+	 * Quick Look's banner (1.6.0, D-1039, D-1044): the add's words, the kit's name and the build's total, each as plain
+	 * text, since they go in the model's address as Apple's fragment, not on the page.
+	 *
+	 * @param string $add   The add's words.
+	 * @param int    $kit   The kit product's ID.
+	 * @param string $total The build's total, as the shop writes money.
+	 * @return array{action: string, title: string, price: string}
+	 */
+	private static function banner( string $add, int $kit, string $total ): array {
+		$plain = static fn( string $text ): string => html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return array(
+			'action' => $plain( $add ),
+			'title'  => $plain( get_the_title( $kit ) ),
+			'price'  => $plain( $total ),
 		);
 	}
 
@@ -2542,13 +2566,16 @@ final class BuilderView {
 		foreach ( Cast::strings( $answer['notes'] ?? null ) as $note ) {
 			$notes[] = array( 'text' => $note );
 		}
-		$assembly = __( 'Assembly: not added', 'creative-skateboard-builder' );
-		if ( $on ) {
-			$assembly = 0 === Cast::int( $fee['amount'] ?? null )
-				? __( 'Assembly: free', 'creative-skateboard-builder' )
-				/* translators: %s: the assembly fee, such as $15.00. */
-				: sprintf( __( 'Assembly: %s', 'creative-skateboard-builder' ), Cast::str( $fee['text'] ?? null ) );
-		}
+		// A kit that never assembles says nothing of it, here as in the cart and on the order (B6, D-651; #204).
+		$free     = 0 === Cast::int( $fee['amount'] ?? null );
+		$said     = $state->kit->settings->assembly->said( $on, $free );
+		$assembly = match ( $said ) {
+			'unsaid' => '',
+			'none'   => __( 'Assembly: not added', 'creative-skateboard-builder' ),
+			'free'   => __( 'Assembly: free', 'creative-skateboard-builder' ),
+			/* translators: %s: the assembly fee, such as $15.00. */
+			'fee'    => sprintf( __( 'Assembly: %s', 'creative-skateboard-builder' ), Cast::str( $fee['text'] ?? null ) ),
+		};
 		$arrival = Cast::str( $delivery['arrival'] ?? null );
 		$ships   = Cast::str( $delivery['line'] ?? null );
 		return array(
@@ -2556,6 +2583,7 @@ final class BuilderView {
 			'rows'           => $rows,
 			'empty'          => array() === $rows,
 			'emptyText'      => __( 'Nothing is chosen yet.', 'creative-skateboard-builder' ),
+			'hasAssembly'    => 'unsaid' !== $said,
 			'assembly'       => $assembly,
 			// A button in a GET form, not a link (spec: SEO and sharing): a crawler never enters a state. From 1.5.0 shown
 			// only while the shopper decides assembly; a kit that says always or never offers none (B6, D-651).
@@ -2611,14 +2639,14 @@ final class BuilderView {
 		$included   = Builder::bearingsIncluded( $state );
 		$thumbnails = self::thumbnails( Cast::map( $answer['picture'] ?? null ) );
 		// A row with no picture of its own keeps the thumbnail's place, empty (#132).
-		$none = array( 'photoClasses' => Options::CLASS_REVIEW_PHOTO ) + self::image( null );
+		$none = array( 'photoClasses' => ThemeClasses::CLASS_REVIEW_PHOTO ) + self::image( null );
 		foreach ( $state->kit->slots->keys() as $slot ) {
 			if ( ! in_array( $slot, $steps, true ) ) {
 				if ( SlotKey::BEARINGS === $slot && $included ) {
 					// Wheels sold with their bearings fill the slot (spec: Bearings, D-246): said, and changed with the wheels.
 					$items[] = array(
 						'key'      => $slot,
-						'classes'  => Options::CLASS_REVIEW_ITEM,
+						'classes'  => ThemeClasses::CLASS_REVIEW_ITEM,
 						'label'    => $label( $slot ),
 						'name'     => __( 'Included with your wheels', 'creative-skateboard-builder' ),
 						'fits'     => true,
@@ -2634,13 +2662,13 @@ final class BuilderView {
 				}
 				continue;
 			}
-			$own = isset( $wrong[ $slot ] ) ? array( Options::CLASS_REVIEW_ITEM, Options::CLASS_REVIEW_ITEM . '--wrong' ) : array( Options::CLASS_REVIEW_ITEM );
+			$own = isset( $wrong[ $slot ] ) ? array( ThemeClasses::CLASS_REVIEW_ITEM, ThemeClasses::CLASS_REVIEW_ITEM . '--wrong' ) : array( ThemeClasses::CLASS_REVIEW_ITEM );
 			// What another plugin adds lands on the row and on its thumbnail, so a flagged part blurs here too (#132).
 			$added = isset( $counted[ $slot ] ) ? self::added( $state->id, $slot, $counted[ $slot ] ) : array();
 			$photo = isset( $counted[ $slot ], $thumbnails[ $slot ] ) ? $thumbnails[ $slot ] : self::image( null );
 			// The deck's layer image is marked as its card's is, so a plugin that flags only a layer image blurs it and
 			// leaves a photo sharp (D-398).
-			$marks = true === ( $photo['drawn'] ?? null ) ? array( Options::CLASS_REVIEW_PHOTO, Options::CLASS_REVIEW_DRAWN ) : array( Options::CLASS_REVIEW_PHOTO );
+			$marks = true === ( $photo['drawn'] ?? null ) ? array( ThemeClasses::CLASS_REVIEW_PHOTO, ThemeClasses::CLASS_REVIEW_DRAWN ) : array( ThemeClasses::CLASS_REVIEW_PHOTO );
 			unset( $photo['drawn'] );
 			$items[] = array(
 				'key'          => $slot,
@@ -2666,9 +2694,10 @@ final class BuilderView {
 		$lead  = $on ? Cast::str( $texts['lead_time'] ?? null ) : '';
 		/* translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days. */
 		$lead = '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
-		// A kit that never assembles says nothing of assembly at the review: no line, no fee, no notice (B6, D-651).
-		$never  = AssemblyChoice::Never === $state->kit->settings->assembly;
-		$notice = $never ? '' : Cast::str( $texts['returns_notice'] ?? null );
+		// A kit that never assembles says nothing of assembly at the review: no line, no fee, no notice (B6, D-651). The
+		// summary asked the kit's rule (#204).
+		$said   = Cast::bool( $summary['hasAssembly'] ?? null );
+		$notice = $said ? Cast::str( $texts['returns_notice'] ?? null ) : '';
 		$fields = array(
 			array(
 				'name'  => 'add-to-cart',
@@ -2693,6 +2722,7 @@ final class BuilderView {
 			'value' => (string) $state->id,
 		);
 		$replacing = '' !== $link->replace;
+		$add       = $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id );
 		if ( $replacing ) {
 			// From Edit build: the add takes the place of the build in the cart it came from (D-157).
 			$fields[] = array(
@@ -2711,7 +2741,7 @@ final class BuilderView {
 			),
 			// All before Add to cart (spec: Review and add to cart), in the summary's own words.
 			'assembly'    => Cast::str( $summary['assembly'] ?? null ),
-			'hasAssembly' => ! $never,
+			'hasAssembly' => $said,
 			'hasArrival'  => Cast::bool( $summary['hasArrival'] ?? null ),
 			'arrival'     => Cast::str( $summary['arrival'] ?? null ),
 			/* translators: %s: the build's total, such as $184.00. */
@@ -2728,8 +2758,11 @@ final class BuilderView {
 			// cart, "Saving there replaces the build"; Cowork's review, should-fix 7).
 			// From 1.5.0 a plugin words Add to cart through `cbuild_kit_text`'s `add_to_cart`; Save changes keeps its words,
 			// which say the cart's build is replaced (options audit C2, D-599).
-			'add'         => $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id ),
+			'add'         => $add,
 			'replacing'   => $replacing,
+			// From 1.6.0 Quick Look's Add to cart banner, where the kit offers See it at real size and the build can go to
+			// the cart (D-1039, D-1044): its tap submits this form, as Add to cart does.
+			'banner'      => $state->kit->settings->view3d && $state->kit->settings->ar && Cast::bool( $answer['ready'] ?? null ) ? self::banner( $add, $state->id, Cast::str( $summary['total'] ?? null ) ) : null,
 			'replaces'    => __( 'Saving replaces the build in your cart.', 'creative-skateboard-builder' ),
 			// Said, and focused, once an add without a page load is done (D-155).
 			'added'       => $replacing ? __( 'Your cart has the changed build.', 'creative-skateboard-builder' ) : __( 'The build is in your cart.', 'creative-skateboard-builder' ),

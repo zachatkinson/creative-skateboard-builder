@@ -211,9 +211,16 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 
 		self::assertSame( array( 'cbuild-part-specs', 'cbuild-part-builder' ), array_keys( $forms ), 'the specs, then In the builder' );
 		$specs = $forms['cbuild-part-specs'];
-		self::assertSame( array( 'Trucks', 'Sold in sets' ), array_column( $specs['cards'], 'label' ), 'the slot\'s groups alone, open: the trucks\' slot takes two (issue #61)' );
-		self::assertSame( array( true, true ), array_column( $specs['cards'], 'open' ) );
-		self::assertFalse( $specs['leave'], 'the product screen warns before it is left by itself' );
+		self::assertSame( array( 'Trucks', 'Sold in sets', 'Picture' ), array_column( $specs['cards'], 'label' ), 'the slot\'s groups alone, open: the trucks\' slot takes two (issue #61); then the picture' );
+		self::assertSame( array( true, true, true ), array_column( $specs['cards'], 'open' ) );
+		// The admin styling research's Should 6 (D-1066): paired measurements side by side, and the Picture a card of
+		// the kit, its body as the server drew it, with the thumbnail and the Choose and Remove buttons.
+		self::assertSame( array( array( 'deck_min', 'deck_max' ), array( 'truck_height', 'height_class' ) ), $specs['cards'][0]['pairs'] );
+		self::assertArrayNotHasKey( 'pairs', $specs['cards'][1], 'a group of one has nothing to pair' );
+		self::assertSame( array( 'picture' ), $specs['cards'][2]['fields'] );
+		self::assertSame( 'cbuild-spec-layer-picture', self::field( $specs, 'picture' )['drawn'] );
+		// The product screen warns only for the title and the description, so the kit warns for the specs (#201).
+		self::assertTrue( $specs['leave'], 'the kit warns before the page is left with a change' );
 
 		$axle = self::field( $specs, 'axle_width' );
 		self::assertSame( 'Axle width', $axle['label'], 'the unit is not in the label' );
@@ -238,6 +245,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		);
 
 		$builder = $forms['cbuild-part-builder'];
+		self::assertTrue( $builder['leave'], 'and for In the builder' );
 		self::assertSame( array( 'not_offered', 'rank' ), array_column( $builder['fields'], 'id' ) );
 		self::assertSame(
 			array(
@@ -269,15 +277,18 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		// The server's controls keep their ids, which the Catalogue check's links name (D-083).
 		self::assertStringContainsString( 'id="cbuild-spec-axle-width"', $html );
 		self::assertStringContainsString( 'id="cbuild-spec-not-offered"', $html );
-		// And the Layer image stays the server's, between the two, with its picker.
-		self::assertMatchesRegularExpression( '#cbuild-part-specs".*</div></div>\s*<details class="cbuild-layer".*data-cbuild-form="cbuild-part-builder"#s', $html );
+		// And the Layer image is drawn inside the specs' form, which the kit moves into its card: the ID field, which the
+		// script hides where it opens the Media Library, the Choose and Remove buttons, and the note.
+		self::assertMatchesRegularExpression( '#data-cbuild-form="cbuild-part-specs".*<details class="cbuild-layer" open>\s*<summary>Picture</summary>\s*<div class="cbuild-layer__body" id="cbuild-spec-layer-picture">.*</details>\s*</div></div>.*data-cbuild-form="cbuild-part-builder"#s', $html );
+		self::assertMatchesRegularExpression( '#<button type="button" class="button-link cbuild-layer__remove" data-cbuild-remove-layer="cbuild-spec-layer" hidden>Remove the image for [^<]+</button>#', $html );
 	}
 
 	public function test_a_part_of_no_known_kind_has_every_group_a_card_shut_unless_it_holds_something(): void {
 		$deck  = self::simple( array( 'deck_width' => '8.2500' ) );
 		$specs = self::forms( $this->panel( $deck ) )['cbuild-part-specs'];
-		self::assertSame( array( 'Deck', 'Trucks', 'Wheels', 'Risers', 'Hardware', 'Bearings', 'Grip tape', 'Sold in sets' ), array_column( $specs['cards'], 'label' ), 'before the shop\'s first kit, every group, as the page has them' );
-		self::assertSame( array( true, false, false, false, false, false, false, false ), array_column( $specs['cards'], 'open' ) );
+		self::assertSame( array( 'Deck', 'Trucks', 'Wheels', 'Risers', 'Hardware', 'Bearings', 'Grip tape', 'Sold in sets', 'Picture' ), array_column( $specs['cards'], 'label' ), 'before the shop\'s first kit, every group, as the page has them, then the picture (D-1066)' );
+		self::assertSame( array( true, false, false, false, false, false, false, false, false ), array_column( $specs['cards'], 'open' ), 'the picture shut, as a part no kit draws has no image' );
+		self::assertSame( array( array( 'deck_width', 'deck_length' ), array( 'nose_length', 'tail_length' ) ), $specs['cards'][0]['pairs'], 'a deck\'s width and length side by side, and its nose and tail' );
 		self::assertSame( '°', self::field( $specs, 'kick_angle' )['suffix'] );
 		self::assertArrayNotHasKey( 'suffix', self::field( $specs, 'set_size' ), 'a count has no unit' );
 
@@ -489,6 +500,10 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		foreach ( array( $fields, $panel, $this->panel( $parent ) ) as $html ) {
 			foreach ( self::forms( $html ) as $form ) {
 				foreach ( $form['fields'] as $field ) {
+					if ( 'drawn' === ( $field['control'] ?? '' ) ) {
+						// A part the server drew posts its own controls, which the kit writes nothing into (D-1066).
+						continue;
+					}
 					self::assertContains( $field['name'], self::named( $html ), 'the kit writes into a control the server drew: ' . $field['name'] );
 				}
 			}

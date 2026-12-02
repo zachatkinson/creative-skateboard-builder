@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -124,6 +125,19 @@ final class BuildTabFormTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The kit's settings as a later request reads them.
+	 *
+	 * @param \WC_Product $kit The kit.
+	 * @return array<string, mixed>
+	 */
+	private static function settingsOf( \WC_Product $kit ): array {
+		clean_post_cache( $kit->get_id() );
+		$read = wc_get_product( $kit->get_id() );
+		self::assertInstanceOf( KitProduct::class, $read );
+		return $read->documents()[ Options::META_KIT_SETTINGS ] ?? array();
+	}
+
+	/**
 	 * The kit's picture as a later request reads it.
 	 *
 	 * @param int $id The kit's ID.
@@ -197,6 +211,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( 'po', self::field( $described, 'wheelbase' )['suffix'] ?? null, 'the wheelbase, in inches' );
 		self::assertSame( 'po', self::field( $described, 'r1_range' )['suffix'] ?? null, 'the deck range tolerance, in inches' );
 		self::assertSame( 'mm', self::field( $described, 'r3_low' )['suffix'] ?? null, 'a wheel limit, in millimetres' );
+		self::assertSame( 'La suggestion pour %1$s' . "\u{00A0}" . 'mm est maintenant en position %2$d sur %3$d.', self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved, named with its unit in French, a no-break space before it (A12)' );
 		$columns = array_column( self::field( $described, 'guide_rows' )['columns'] ?? array(), 'suffix', 'id' );
 		self::assertSame( array( 'from' => 'po', 'to' => 'po' ), $columns, "the width guide's columns" );
 		foreach ( array_merge( $described['fields'], $described['cards'] ) as $part ) {
@@ -241,6 +256,8 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		);
 		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_low' )['visibleWhen'] );
 		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_risers' )['visibleWhen'] );
+		// M16's review, A12: a move names the suggestion by its figure with its unit, through the unit's own pattern.
+		self::assertSame( 'The suggestion for %1$s mm is now %2$d of %3$d.', self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved is named with its unit' );
 		self::assertDoesNotMatchRegularExpression( '/>R[1-8][.,] /', $panel, 'no rule is a number, on the page with no script either' );
 		self::assertStringContainsString( "Truck fits the deck's width", $panel );
 	}
@@ -338,6 +355,38 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		}
 	}
 
+	// See it at real size (1.6.0, D-909): a switch in the Layout card right after where the 3D view opens, on for a kit
+	// that says nothing, shown the moment the board's view includes 3D, drawn hidden with no script till it is saved so,
+	// and posting what the kit has. Only a boolean is stored, and a form without it keeps the kit's.
+	public function test_see_it_at_real_size_is_a_switch_after_where_the_3d_view_opens_shown_with_3d(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$kit       = KitFactory::kit();
+		$panel     = $this->panel( $kit );
+		$described = self::described( $panel );
+		$field     = self::field( $described, 'ar' );
+
+		self::assertSame( 'See it at real size', $field['label'] );
+		self::assertSame( 'On phones that can, a button in the 3D view shows the board in the room at its real size.', $field['description'] ?? null );
+		self::assertSame( '1', $field['value'] ?? null, 'on, for a kit saved before 1.6.0' );
+		self::assertSame( array( 'board_view' => array( '3d', 'both' ) ), $field['visibleWhen'] );
+		$layout = self::card( $described, 'layout_card' )['fields'];
+		self::assertSame( array_search( 'view_3d_opens', $layout, true ) + 1, array_search( 'ar', $layout, true ), 'after where the 3D view opens' );
+		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-ar"[^>]*checked#s', $panel, 'drawn hidden and ticked with no script, on a kit whose 3D view is off' );
+
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => '0' ) ) );
+		$panel = $this->panel( $kit );
+		self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-ar"#s', $panel, 'shown with no script once 3D is saved' );
+		self::assertDoesNotMatchRegularExpression( '#id="cbuild-kit-settings-ar"[^>]*checked#', $panel, 'unticked as saved' );
+		self::assertFalse( KitSettings::fromDocument( self::settingsOf( $kit ) )->ar );
+
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d' ) ) );
+		self::assertFalse( self::settingsOf( $kit )['ar'] ?? null, 'a form without it keeps the kit\'s' );
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => array( '1' ) ) ) );
+		self::assertFalse( self::settingsOf( $kit )['ar'] ?? null, 'a list sent is unticked, stored as a boolean' );
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => '1' ) ) );
+		self::assertTrue( self::settingsOf( $kit )['ar'] ?? null );
+	}
+
 	// Board view (1.5.0, #156, D-690): a radio group in the Layout card in place of the 3D view's switch, its three views
 	// in order, the value the kit reads, and the trick buttons and where the view opens right after it.
 	public function test_the_board_view_is_a_radio_group_of_three_in_place_of_the_3d_views_switch(): void {
@@ -401,6 +450,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 
 		self::assertSame( 'rows', $layers['type'] );
 		self::assertTrue( $layers['fixed'] ?? false, 'only moved: no slot is added or taken out' );
+		self::assertSame( '%1$s is now layer %2$d of %3$d, from the bottom.', $layers['moved'] ?? null, 'a move is said, as the Slots say theirs (#203)' );
 		self::assertSame( 'cbuild_kit[picture][layers]', $layers['name'] );
 		self::assertSame( array( 'deck', 'grip', 'trucks', 'wheels' ), array_column( $layers['rows'], 'slot' ) );
 		// The walkthrough of M15, finding 2: the closed card's summary names the layers in the order they are drawn.

@@ -170,6 +170,30 @@ final class FormTest extends TestCase {
 		self::assertSame( array(), $array['errors'] );
 	}
 
+	// The admin styling research's Should 3 (M16's review, S12): a card of one or two fields stays open, with nothing to
+	// collapse; a card closed after it collapses again.
+	public function test_a_card_can_stay_open_with_nothing_to_collapse(): void {
+		$card = Card::of( 'chart', 'Chart', array( 'maker' ) );
+		self::assertSame( array( 'id' => 'chart', 'label' => 'Chart', 'fields' => array( 'maker' ), 'open' => true, 'collapsible' => false ), $card->closed( 'maker' )->alwaysOpen()->toArray() );
+		self::assertArrayNotHasKey( 'collapsible', $card->toArray(), 'the card it was called on is as it was' );
+		self::assertArrayNotHasKey( 'collapsible', $card->alwaysOpen()->closed( 'maker' )->toArray(), 'a card closed collapses' );
+	}
+
+	// The admin styling research's Should 6 (D-1066): short related fields of a card drawn side by side.
+	public function test_a_cards_paired_fields_are_drawn_side_by_side_and_only_its_own(): void {
+		$card = Card::of( 'deck', 'Deck', array( 'width', 'length', 'wheelbase', 'nose', 'tail' ) );
+		$both = $card->paired( array( array( 'width', 'length' ), array( 'nose', 'tail' ) ) );
+		self::assertSame( array( array( 'width', 'length' ), array( 'nose', 'tail' ) ), $both->toArray()['pairs'] );
+		self::assertArrayNotHasKey( 'pairs', $card->toArray(), 'the card it was called on is as it was, and a card with none says nothing' );
+		self::assertSame( $both->toArray()['pairs'], $both->closed( '' )->toArray()['pairs'], 'kept when the card is closed' );
+		// A pair with a field the card does not hold is left out, so one description serves a card that shows a part of a
+		// group: the variation's, or a part whose kind lacks a field.
+		self::assertSame( array( array( 'width', 'length' ) ), Card::of( 'deck', 'Deck', array( 'width', 'length', 'nose' ) )->paired( array( array( 'width', 'length' ), array( 'nose', 'tail' ) ) )->toArray()['pairs'] );
+		self::assertArrayNotHasKey( 'pairs', Card::of( 'deck', 'Deck', array( 'width' ) )->paired( array( array( 'width', 'length' ) ) )->toArray(), 'none left' );
+		// What is left is a list, as the script reads an array, not an object keyed by where each pair stood.
+		self::assertSame( array( array( 'nose', 'tail' ) ), Card::of( 'deck', 'Deck', array( 'nose', 'tail' ) )->paired( array( array( 'width', 'length' ), array( 'nose', 'tail' ) ) )->toArray()['pairs'] );
+	}
+
 	public function test_the_servers_errors_go_to_their_fields_and_a_card_with_one_opens(): void {
 		$form   = Form::of(
 			'f',
@@ -251,7 +275,9 @@ final class FormTest extends TestCase {
 			),
 			$array['words']
 		);
-		self::assertTrue( $rows->ordered()->toArray()['ordered'], 'Move up and Move down, where order matters' );
+		self::assertTrue( $rows->ordered( '%1$s is now row %2$d of %3$d.' )->toArray()['ordered'], 'Move up and Move down, where order matters' );
+		self::assertSame( '%1$s is now row %2$d of %3$d.', $rows->ordered( '%1$s is now row %2$d of %3$d.' )->toArray()['moved'] ?? null, 'and where a moved row now is, in the server\'s words (#203)' );
+		self::assertArrayNotHasKey( 'moved', $rows->toArray(), 'a list in no order moves nothing, and says nothing' );
 		self::assertFalse( $rows->toArray()['ordered'], 'the list it was called on is as it was' );
 		self::assertSame( array(), Field::rows( 'g', 'g', 'G', self::columns(), 1 )->toArray()['rows'], 'none to start' );
 	}
@@ -294,14 +320,14 @@ final class FormTest extends TestCase {
 			'by one column at least',
 		);
 		yield 'rows kept apart on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->distinct( array( 'a' ), 'Twice.' ), 'not a list' );
-		yield 'a fixed set on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->fixed(), 'not a list' );
+		yield 'a fixed set on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->fixed( 'Moved.' ), 'not a list, so it takes no a fixed set' );
 		yield 'a row with a column the list has not' => array(
 			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->listed( array( array( 'size' => '8', 'colour' => 'red' ) ) ),
 			'no column &quot;colour&quot;',
 		);
 		yield 'rows on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->listed( array() ), 'not a list' );
 		yield 'words on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->words( 'a', 'b', 'c', 'd' ), 'not a list' );
-		yield 'order on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->ordered(), 'not a list' );
+		yield 'order on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->ordered( 'Moved.' ), 'not a list' );
 		yield 'columns carried on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->carries( array( 'a' ) ), 'not a list' );
 		yield 'a column carried that the list has not' => array(
 			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->carries( array( 'colour' ) ),
@@ -390,8 +416,9 @@ final class FormTest extends TestCase {
 			'the modal refuses a row with the same values in these columns as another'
 		);
 
-		$set = Field::rows( 'order', 'o', 'Which source wins', array( Field::of( 'source', '[source]', 'Source', 'text' ) ), 3 )->fixed();
+		$set = Field::rows( 'order', 'o', 'Which source wins', array( Field::of( 'source', '[source]', 'Source', 'text' ) ), 3 )->fixed( '%1$s is now source %2$d of %3$d.' );
 		self::assertTrue( $set->toArray()['fixed'], 'no Add, Edit or Remove: its rows are only moved' );
+		self::assertSame( '%1$s is now source %2$d of %3$d.', $set->toArray()['moved'] ?? null, 'and each move is said (#203)' );
 		self::assertTrue( $set->toArray()['ordered'], 'and so it is ordered' );
 		self::assertArrayNotHasKey( 'fixed', $list->toArray(), 'the list it was called on is as it was' );
 	}

@@ -263,6 +263,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 					'label'  => 'Choose the file',
 					'fields' => array( 'file', 'key' ),
 					'open'   => true,
+					'collapsible' => false,
 					'description' => 'A row for each part and a column for each spec. Start from the export, which has a row for every part.',
 				),
 			),
@@ -643,6 +644,35 @@ final class ImportScreenTest extends IntegrationTestCase {
 		$page = self::drawn( $this->screen() );
 		self::assertStringNotContainsString( 'aria-invalid', $page );
 		self::assertStringNotContainsString( 'notice-error', $page );
+	}
+
+	public function test_a_refused_file_is_named_in_the_kits_summary_and_keeps_what_parts_are_matched_by(): void {
+		$this->as( 'shop_manager' );
+		self::post(
+			array(
+				'cbuild_action' => 'read',
+				'cbuild_key'    => 'sku',
+			)
+		);
+		$screen = $this->screen( '', UploadRefused::MISSING );
+		self::assertNull( $screen->handle() );
+		$page = self::drawn( $screen );
+
+		// The kit's summary, first in the mount, which takes focus as the page loads (#202).
+		self::assertMatchesRegularExpression( '#<div class="cbuild-form" data-cbuild-form="cbuild-import"><div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1">.*?<a href="\#cbuild-file" data-cbuild-field="file">CSV file, 2 MB and 5,000 rows at most: Choose a CSV file first\.</a>#s', $page );
+		$form   = self::described( $page )['cbuild-import'] ?? array();
+		$fields = array_column( is_array( $form['fields'] ?? null ) ? $form['fields'] : array(), null, 'id' );
+		self::assertSame( array( 'file' => 'Choose a CSV file first.' ), $form['errors'] ?? null );
+		self::assertSame( 'sku', $fields['key']['value'] ?? null, 'the kit draws the choice that was sent' );
+		self::assertMatchesRegularExpression( '#<option value="sku"\s+selected=\'selected\'>#', $page, 'and the server\'s control, with no script, has it too' );
+
+		// A refused file whose text was read keeps the choice too, and a clean page matches by ID.
+		[ $screen ] = $this->read( "sku,deck_width\n", 'sku' );
+		$fields     = array_column( self::described( self::drawn( $screen ) )['cbuild-import']['fields'] ?? array(), null, 'id' );
+		self::assertSame( 'sku', $fields['key']['value'] ?? null );
+		$page = self::drawn( $this->screen() );
+		self::assertStringNotContainsString( 'cbuild-form__summary', $page );
+		self::assertStringNotContainsString( "selected='selected'", $page );
 	}
 
 	public function test_a_waiting_import_is_put_away_and_one_that_runs_refuses_another_file(): void {

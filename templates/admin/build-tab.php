@@ -7,7 +7,7 @@
  * @var string $marker The name of the panel's last field.
  * @var array{string, string} $mount The admin kit's mount around the sections, its start and its end; empty on a product
  *                                   that is not a kit (D-609).
- * @var list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string}>, add: string}> $sections The tab's sections. None on a product that is not a kit.
+ * @var list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string, card?: array{count: string}}>, add: string}> $sections The tab's sections. None on a product that is not a kit.
  */
 
 declare( strict_types=1 );
@@ -42,11 +42,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 			// The screen's script says where a row went, in these words, once it has moved it.
 			/* translators: 1: a slot's label. 2: its new place in the list. 3: how many slots there are. */
 			$cbuild_moved = __( '%1$s is now slot %2$d of %3$d.', 'creative-skateboard-builder' );
+			// And the count in a slot's heading, as its units are typed (D-1065).
+			/* translators: %s: how many of a slot's part a build takes, such as 4. */
+			$cbuild_per = __( '%s per build', 'creative-skateboard-builder' );
 			?>
 			<div
 				<?php if ( $cbuild_moves ) : ?>
 					class="cbuild-kit-rows"
 					data-cbuild-moved="<?php echo esc_attr( $cbuild_moved ); ?>"
+					data-cbuild-per="<?php echo esc_attr( $cbuild_per ); ?>"
 				<?php endif; ?>
 			>
 				<?php foreach ( $cbuild_section['groups'] as $cbuild_group ) : ?>
@@ -60,26 +64,48 @@ if ( ! defined( 'ABSPATH' ) ) {
 					// takes, and those past what is kept, and one empty one, wait hidden for Add a row.
 					$cbuild_adds = isset( $cbuild_group['remove'] );
 					?>
-					<<?php echo esc_html( $cbuild_tag ); ?> id="<?php echo esc_attr( $cbuild_group['id'] ); ?>" class="<?php echo esc_attr( trim( 'cbuild-kit-group ' . ( $cbuild_group['moves'] ? 'cbuild-kit-row' : '' ) . ( $cbuild_adds ? 'cbuild-kit-adds' : '' ) ) ); ?>"<?php echo ( $cbuild_group['hidden'] ?? false ) ? ' hidden' : ''; ?>>
+					<?php
+					// A slot is a card of its own from 1.6.0: its heading, the fold's summary, shows its label and how many a
+					// build takes, on the line its moves are on, and the legend names the group for a screen reader alone
+					// (the admin styling research's Should 5, D-1065).
+					$cbuild_card    = $cbuild_group['card'] ?? null;
+					$cbuild_classes = array_filter(
+						array(
+							'cbuild-kit-group',
+							$cbuild_group['moves'] ? 'cbuild-kit-row' : '',
+							$cbuild_adds ? 'cbuild-kit-adds' : '',
+							null === $cbuild_card ? '' : 'cbuild-kit-slot',
+						)
+					);
+					?>
+					<<?php echo esc_html( $cbuild_tag ); ?> id="<?php echo esc_attr( $cbuild_group['id'] ); ?>" class="<?php echo esc_attr( implode( ' ', $cbuild_classes ) ); ?>"<?php echo ( $cbuild_group['hidden'] ?? false ) ? ' hidden' : ''; ?>>
 						<?php if ( '' !== $cbuild_group['legend'] ) : ?>
-							<legend id="<?php echo esc_attr( $cbuild_group['id'] . '-legend' ); ?>"><?php echo esc_html( $cbuild_group['legend'] ); ?></legend>
+							<legend id="<?php echo esc_attr( $cbuild_group['id'] . '-legend' ); ?>"<?php echo null === $cbuild_card ? '' : ' class="screen-reader-text"'; ?>><?php echo esc_html( $cbuild_group['legend'] ); ?></legend>
 						<?php endif; ?>
 						<?php if ( $cbuild_group['moves'] ) : ?>
 							<p class="cbuild-kit-moves">
 								<span class="cbuild-kit-handle dashicons dashicons-menu" aria-hidden="true"></span>
-								<?php // Each button is named with its row: "Move up Slot: Trucks", not "Move up" seven times over. ?>
-								<button type="button" class="button" data-cbuild-move="up" id="<?php echo esc_attr( $cbuild_group['id'] . '-up' ); ?>"><?php esc_html_e( 'Move up', 'creative-skateboard-builder' ); ?> <span class="screen-reader-text"><?php echo esc_html( $cbuild_group['legend'] ); ?></span></button>
-								<button type="button" class="button" data-cbuild-move="down" id="<?php echo esc_attr( $cbuild_group['id'] . '-down' ); ?>"><?php esc_html_e( 'Move down', 'creative-skateboard-builder' ); ?> <span class="screen-reader-text"><?php echo esc_html( $cbuild_group['legend'] ); ?></span></button>
+								<?php // WordPress's arrowUp and arrowDown, as the admin kit's lists draw them (D-1063), each a 24 pixel target (WCAG 2.5.8) named with its row. ?>
+								<button type="button" class="cbuild-kit-move" data-cbuild-move="up" id="<?php echo esc_attr( $cbuild_group['id'] . '-up' ); ?>"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 20L12 5M17 10L12 5L7 10"/></svg><span class="screen-reader-text"><?php esc_html_e( 'Move up', 'creative-skateboard-builder' ); ?> <?php echo esc_html( $cbuild_group['legend'] ); ?></span></button>
+								<button type="button" class="cbuild-kit-move" data-cbuild-move="down" id="<?php echo esc_attr( $cbuild_group['id'] . '-down' ); ?>"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 4V19M7 14L12 19L17 14"/></svg><span class="screen-reader-text"><?php esc_html_e( 'Move down', 'creative-skateboard-builder' ); ?> <?php echo esc_html( $cbuild_group['legend'] ); ?></span></button>
 							</p>
 						<?php endif; ?>
 						<?php if ( '' !== $cbuild_group['fold'] ) : ?>
 							<details class="cbuild-kit-fold"<?php echo $cbuild_group['open'] ? ' open' : ''; ?>>
+								<?php if ( null !== $cbuild_card ) : ?>
+									<?php
+									// The count is drawn on every saved slot, hidden while it has none, for the tab's script to write.
+									$cbuild_count = $cbuild_group['moves'] ? ' <span class="cbuild-kit-slot__count"' . ( '' === $cbuild_card['count'] ? ' hidden' : '' ) . '>' . esc_html( $cbuild_card['count'] ) . '</span>' : '';
+									?>
+								<summary id="<?php echo esc_attr( $cbuild_group['id'] . '-fold' ); ?>"><span class="cbuild-kit-slot__name"><?php echo esc_html( $cbuild_group['fold'] ); ?></span><?php echo $cbuild_count; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Its words are escaped above. ?></summary>
+								<?php else : ?>
 								<summary
 									id="<?php echo esc_attr( $cbuild_group['id'] . '-fold' ); ?>"
 									<?php if ( '' !== $cbuild_group['legend'] ) : ?>
 										aria-labelledby="<?php echo esc_attr( $cbuild_group['id'] . '-fold ' . $cbuild_group['id'] . '-legend' ); ?>"
 									<?php endif; ?>
 								><?php echo esc_html( $cbuild_group['fold'] ); ?></summary>
+								<?php endif; ?>
 						<?php endif; ?>
 						<?php
 						foreach ( array( $cbuild_group['fields'], $cbuild_group['more'] ) as $cbuild_at => $cbuild_fields ) :
@@ -116,7 +142,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<?php // A line hidden until a choice is saved, which the admin kit shows as it is made (D-609). ?>
 								<p class="form-field"<?php echo ( $cbuild_field['hidden'] ?? false ) ? ' hidden' : ''; ?>>
 									<?php if ( 'checkbox' !== $cbuild_field['type'] ) : ?>
-										<label for="<?php echo esc_attr( $cbuild_field['id'] ); ?>"><?php echo esc_html( $cbuild_field['label'] ); ?></label>
+										<?php // A search's label has an ID, which names the box WooCommerce draws over the select (#200). ?>
+										<label for="<?php echo esc_attr( $cbuild_field['id'] ); ?>"<?php echo 'search' === $cbuild_field['type'] ? ' id="' . esc_attr( $cbuild_field['id'] . '-label' ) . '"' : ''; ?>><?php echo esc_html( $cbuild_field['label'] ); ?></label>
 									<?php endif; ?>
 									<?php if ( 'textarea' === $cbuild_field['type'] ) : ?>
 										<textarea

@@ -6,7 +6,7 @@
  *
  * @var list<array{label: string, open: bool, fields: list<array{id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}> $groups The groups of fields. None on the tab of a product no kit takes.
  * @var bool $whole Whether this is the tab's panel (true) or a variation's fields (false).
- * @var array{id: string, name: string, value: string, open: bool, note: string, src: string, box: array{int, int}|null, caption: string, choose: string, title: string, types: list<string>}|null $layer The Layer image field (from 0.7.0). None where the panel has no groups.
+ * @var array{id: string, name: string, value: string, open: bool, note: string, src: string, box: array{int, int}|null, caption: string, choose: string, remove: string, title: string, types: list<string>}|null $layer The Layer image field (from 0.7.0). None where the panel has no groups.
  * @var array{id: string, name: string, checked: bool, label: string, note: string}|null $offer "Not offered in the builder" (from 1.2.0). None where the panel has no groups and it is not ticked.
  * @var array{id: string, name: string, value: string, open: bool, label: string, note: string}|null $rank The part's rank in its slot (from 1.3.0), a group open where the part has one. None where the panel has no groups and the part has no rank.
  * @var list<string> $scripts The addresses of the admin kit's scripts for the panel, in the order they run, which the screen's script loads once the panel is opened (from 1.5.0, D-621): the script every screen on the kit shares, then the panel's own (D-681). None for a variation, or a build without them.
@@ -104,40 +104,46 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 			<?php endforeach; ?>
 		</details>
 	<?php endforeach; ?>
-	<?php $cbuild_close( $kit['specs'] ); ?>
 	<?php if ( null !== $layer ) : ?>
-		<?php // The button opens WordPress's media modal; without the script the field takes an attachment's ID, and the button stays hidden. ?>
+		<?php // The buttons open WordPress's media modal and take its image off; without the script the field takes an attachment's ID, and they stay hidden. From 1.6.0 the body is the admin kit's Picture card (D-1066). ?>
 		<?php $cbuild_captioned = ( null !== $layer['box'] || '' !== $layer['src'] ) && '' !== $layer['caption']; ?>
 		<details class="cbuild-layer"<?php echo $layer['open'] ? ' open' : ''; ?>>
 			<summary><?php esc_html_e( 'Picture', 'creative-skateboard-builder' ); ?></summary>
-			<p class="<?php echo esc_attr( $cbuild_row ); ?>">
-				<label for="<?php echo esc_attr( $layer['id'] ); ?>"><?php esc_html_e( 'Layer image', 'creative-skateboard-builder' ); ?></label>
-				<input
-					type="text"
-					inputmode="numeric"
-					class="short cbuild-layer__id"
-					id="<?php echo esc_attr( $layer['id'] ); ?>"
-					name="<?php echo esc_attr( $layer['name'] ); ?>"
-					value="<?php echo esc_attr( $layer['value'] ); ?>"
-					autocomplete="off"
-					aria-describedby="<?php echo esc_attr( $layer['id'] . '-note' . ( $cbuild_captioned ? ' ' . $layer['id'] . '-caption' : '' ) ); ?>"
-					<?php disabled( ! $layer['open'] ); ?>
-				/>
-				<button type="button" class="button cbuild-layer__choose" data-cbuild-layer="<?php echo esc_attr( $layer['id'] ); ?>" data-cbuild-title="<?php echo esc_attr( $layer['title'] ); ?>" data-cbuild-types="<?php echo esc_attr( implode( ',', $layer['types'] ) ); ?>" hidden><?php echo esc_html( $layer['choose'] ); ?></button>
-				<span class="description" id="<?php echo esc_attr( $layer['id'] . '-note' ); ?>"><?php echo esc_html( $layer['note'] ); ?></span>
-			</p>
-			<?php if ( null !== $layer['box'] || '' !== $layer['src'] ) : ?>
-				<figure class="cbuild-layer__preview" id="<?php echo esc_attr( $layer['id'] . '-preview' ); ?>">
-					<div class="cbuild-layer__box"<?php echo null === $layer['box'] ? '' : ' style="' . esc_attr( sprintf( 'inline-size:%dpx;block-size:%dpx', $layer['box'][0], $layer['box'][1] ) ) . '"'; ?>>
-						<img alt="" src="<?php echo esc_url( $layer['src'] ); ?>"<?php echo '' === $layer['src'] ? ' hidden' : ''; ?>>
-					</div>
-					<?php if ( $cbuild_captioned ) : ?>
-						<figcaption class="description" id="<?php echo esc_attr( $layer['id'] . '-caption' ); ?>"><?php echo esc_html( $layer['caption'] ); ?></figcaption>
-					<?php endif; ?>
-				</figure>
-			<?php endif; ?>
+			<div class="cbuild-layer__body" id="<?php echo esc_attr( $layer['id'] . '-picture' ); ?>">
+				<p class="<?php echo esc_attr( $cbuild_row ); ?> cbuild-layer__field">
+					<label for="<?php echo esc_attr( $layer['id'] ); ?>"><?php esc_html_e( 'Layer image', 'creative-skateboard-builder' ); ?></label>
+					<input
+						type="text"
+						inputmode="numeric"
+						class="short cbuild-layer__id"
+						id="<?php echo esc_attr( $layer['id'] ); ?>"
+						name="<?php echo esc_attr( $layer['name'] ); ?>"
+						value="<?php echo esc_attr( $layer['value'] ); ?>"
+						autocomplete="off"
+						aria-describedby="<?php echo esc_attr( $layer['id'] . '-id-note ' . $layer['id'] . '-note' . ( $cbuild_captioned ? ' ' . $layer['id'] . '-caption' : '' ) ); ?>"
+						<?php disabled( ! $layer['open'] ); ?>
+					/>
+					<span class="description" id="<?php echo esc_attr( $layer['id'] . '-id-note' ); ?>"><?php esc_html_e( 'The image\'s attachment ID in the Media Library.', 'creative-skateboard-builder' ); ?></span>
+				</p>
+				<?php if ( null !== $layer['box'] || '' !== $layer['src'] ) : ?>
+					<figure class="cbuild-layer__preview" id="<?php echo esc_attr( $layer['id'] . '-preview' ); ?>">
+						<div class="cbuild-layer__box"<?php echo null === $layer['box'] ? '' : ' style="' . esc_attr( sprintf( 'inline-size:%dpx;block-size:%dpx', $layer['box'][0], $layer['box'][1] ) ) . '"'; ?>>
+							<img alt="" src="<?php echo esc_url( $layer['src'] ); ?>"<?php echo '' === $layer['src'] ? ' hidden' : ''; ?>>
+						</div>
+						<?php if ( $cbuild_captioned ) : ?>
+							<figcaption class="description" id="<?php echo esc_attr( $layer['id'] . '-caption' ); ?>"><?php echo esc_html( $layer['caption'] ); ?></figcaption>
+						<?php endif; ?>
+					</figure>
+				<?php endif; ?>
+				<p class="cbuild-layer__actions">
+					<button type="button" class="button cbuild-layer__choose" data-cbuild-layer="<?php echo esc_attr( $layer['id'] ); ?>" data-cbuild-title="<?php echo esc_attr( $layer['title'] ); ?>" data-cbuild-types="<?php echo esc_attr( implode( ',', $layer['types'] ) ); ?>" aria-describedby="<?php echo esc_attr( $layer['id'] . '-note' ); ?>" hidden><?php echo esc_html( $layer['choose'] ); ?></button>
+					<button type="button" class="button-link cbuild-layer__remove" data-cbuild-remove-layer="<?php echo esc_attr( $layer['id'] ); ?>" hidden><?php echo esc_html( $layer['remove'] ); ?></button>
+				</p>
+				<p class="description cbuild-layer__note" id="<?php echo esc_attr( $layer['id'] . '-note' ); ?>"><?php echo esc_html( $layer['note'] ); ?></p>
+			</div>
 		</details>
 	<?php endif; ?>
+	<?php $cbuild_close( $kit['specs'] ); ?>
 	<?php // In the builder, last (D-621): Not offered and the rank. ?>
 	<?php $cbuild_open( $kit['builder'] ); ?>
 	<?php if ( null !== $offer ) : ?>

@@ -560,16 +560,17 @@ final class KitEditorTest extends TestCase {
 
 	// D-409: Help me choose, the cards' ready-build picks and their ratings each send 0 unticked, so each is stored where
 	// sent and kept as the kit has it where not; one never stored and never sent is left out, at its default. From 1.4.0
-	// the 3D view and its tricks the same (D-474), and from 1.5.0 Save build and the build's link (S1, S2, D-650).
+	// the 3D view and its tricks the same (D-474), from 1.5.0 Save build and the build's link (S1, S2, D-650), and from
+	// 1.6.0 See it at real size (D-909). Only a boolean is stored: a list or a number sent in a hostile POST is unticked.
 	public function test_the_shown_switches_are_stored_as_sent_and_kept_as_the_kit_has_them_where_not(): void {
 		$sent             = self::sent();
 		$sent['settings'] = array( 'start_button' => '1' );
 		$draft            = $this->editor->draft( $sent, self::stored() );
 		self::assertSame( array( 'schema_version' => 1, 'start_button' => true ), $draft->documents[ KitEditor::SETTINGS ], 'none stored and none sent: left out, on' );
-		foreach ( array( 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'save_build', 'build_link' ) as $key ) {
-			foreach ( array( '0' => false, '1' => true, '' => false, 'yes' => true ) as $box => $on ) {
+		foreach ( array( 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'ar', 'save_build', 'build_link' ) as $key ) {
+			foreach ( array( array( '0', false ), array( '1', true ), array( '', false ), array( 'yes', true ), array( array( '1' ), false ), array( 1, false ) ) as [ $box, $on ] ) {
 				$with                    = $sent;
-				$with['settings'][ $key ] = (string) $box;
+				$with['settings'][ $key ] = $box;
 				$document                = $this->editor->draft( $with, self::stored() )->documents[ KitEditor::SETTINGS ] ?? array();
 				self::assertSame( $on, $document[ $key ] ?? null, $key . ' sent as ' . var_export( $box, true ) );
 				self::assertSame( array( 'schema_version', 'start_button', $key ), array_keys( $document ), $key . ': the others left out' );

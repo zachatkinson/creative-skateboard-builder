@@ -76,4 +76,118 @@ final class OptionsTest extends TestCase {
 		self::assertContains( 'cbuild-board__layer', Options::cssClasses(), 'the board\'s layers, which cbuild_part_classes reaches' );
 		self::assertContains( 'cbuild-cart-picture', Options::cssClasses() );
 	}
+
+	// Cowork's 1.5.0 review, F6 (#205): HOOKS.md said to set `--cbuild-maple` on `.cbuild-builder`, a class no element
+	// has. Every class a selector in HOOKS.md or SETTINGS.md names is one the plugin prints: in a template's or the
+	// code's `class="…"`, as an Interactivity class directive, in a template's class variable, or in the API's list.
+	public function test_every_class_a_selector_in_the_docs_names_is_one_the_plugin_prints(): void {
+		$root    = dirname( __DIR__, 3 );
+		$printed = array_fill_keys( Options::cssClasses(), true );
+		foreach ( array( 'templates', 'src' ) as $folder ) {
+			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				if ( ! str_ends_with( (string) $file, '.php' ) ) {
+					continue;
+				}
+				$code = (string) file_get_contents( (string) $file );
+				preg_match_all( '/class="([^"]*)"|data-wp-class--([a-z0-9_-]+)|\$[a-z_]*class[a-z_]*\s*=\s*\'([^\']*)\'/', $code, $found );
+				foreach ( array_merge( $found[1], $found[2], $found[3] ) as $value ) {
+					foreach ( preg_split( '/\s+/', $value ) ?: array() as $class ) {
+						$printed[ $class ] = true;
+					}
+				}
+			}
+		}
+		self::assertArrayHasKey( 'cbuild', $printed, 'the builder\'s root, from its template\'s class variable' );
+		$named = array();
+		foreach ( array( 'HOOKS.md', 'SETTINGS.md' ) as $doc ) {
+			preg_match_all( '/`(\.[^`\n]*)`/', (string) file_get_contents( $root . '/docs/' . $doc ), $selectors );
+			foreach ( $selectors[1] as $selector ) {
+				preg_match_all( '/\.(cbuild[a-z0-9_-]*)/', $selector, $classes );
+				foreach ( $classes[1] as $class ) {
+					$named[ $class ] = $doc;
+				}
+			}
+		}
+		self::assertArrayHasKey( 'cbuild__stage', $named, 'the selectors are read from the docs' );
+		self::assertSame( array(), array_diff_key( $named, $printed ), 'a class the docs name that no element has' );
+	}
+
+	// The milestone 16 review, S6 and A8: AR's classes were printed with no HOOKS.md row, so nothing said which a theme
+	// may style. Every `cbuild-3d__` class a template prints is either a row of HOOKS.md's, kept by the API's snapshot,
+	// or named here as the builder's own, with its reason; and nothing is named here that no template prints (D-1070).
+	public function test_every_3d_class_a_template_prints_has_a_hooks_md_row_or_is_named_the_builders_own(): void {
+		$root = dirname( __DIR__, 3 );
+		// The builder's own: each may change in any release.
+		$own     = array(
+			'cbuild-3d__open--waiting', // View in 3D while its script loads.
+			'cbuild-3d__note', // The 3D view's sizes line, its words the server's.
+			'cbuild-3d__keys', // The keys' line and its two wordings, chosen by the pointer (D-589).
+			'cbuild-3d__keys-fine',
+			'cbuild-3d__keys-touch',
+			'cbuild-3d__moves', // The keys' moves as buttons (D-589).
+			'cbuild-3d__ar--ready', // The store's mark that the button shows.
+			'cbuild-3d__ar-says', // The note's wordings, and which is unsaid.
+			'cbuild-3d__ar-unsaid',
+			'cbuild-3d__ar-camera', // The camera's wording and a Mac's, chosen by the pointer (D-1074).
+			'cbuild-3d__ar-model',
+			'cbuild-3d__ar-anchor', // Quick Look's hidden anchor (D-902).
+			'cbuild-3d__ar-denied', // The note's line for a declined camera (D-1072).
+			'cbuild-3d__ar-tip', // The overlay's pieces: a theme styles the overlay.
+			'cbuild-3d__ar-live',
+			'cbuild-3d__ar-controls',
+			'cbuild-3d__qr-heading', // The QR dialog's pieces: a theme styles the dialog.
+			'cbuild-3d__qr-code',
+			'cbuild-3d__qr-share',
+			'cbuild-3d__qr-link',
+			'cbuild-3d__qr-said',
+		);
+		$printed = array();
+		foreach ( glob( $root . '/templates/builder/*.php' ) ?: array() as $file ) {
+			preg_match_all( '/class="([^"]*)"|data-wp-class--([a-z0-9_-]+)/', (string) file_get_contents( $file ), $found );
+			foreach ( array_merge( $found[1], $found[2] ) as $value ) {
+				foreach ( preg_split( '/\s+/', $value ) ?: array() as $class ) {
+					if ( str_starts_with( $class, 'cbuild-3d__' ) ) {
+						$printed[ $class ] = true;
+					}
+				}
+			}
+		}
+		self::assertArrayHasKey( 'cbuild-3d__canvas', $printed, 'the classes are read from the templates' );
+		preg_match_all( '/^\| `(cbuild-3d__[a-z0-9_-]+)` \| \d+\.\d+\.\d+ \|/m', (string) file_get_contents( $root . '/docs/HOOKS.md' ), $rows );
+		self::assertSame( array(), array_values( array_diff( array_keys( $printed ), $rows[1], $own ) ), 'a class a template prints with no HOOKS.md row' );
+		self::assertSame( array(), array_values( array_diff( $own, array_keys( $printed ) ) ), 'a class named the builder\'s own that no template prints' );
+		self::assertSame( array(), array_values( array_intersect( $own, $rows[1] ) ), 'a class both public and the builder\'s own' );
+		foreach ( array( 'cbuild-3d__ar', 'cbuild-3d__ar-button', 'cbuild-3d__ar-note', 'cbuild-3d__ar-failed', 'cbuild-3d__ar-overlay', 'cbuild-3d__qr' ) as $class ) {
+			self::assertContains( $class, Options::cssClasses(), 'See it at real size\'s classes are in the API\'s snapshot' );
+		}
+	}
+
+	// The milestone 16 review, S15: `view.three.veiled` was in the schema and the state route, and missing from
+	// HOOKS.md's `view.three` row, whose keys are public (D-487). Every key the schema gives `view.three` is named there.
+	public function test_every_key_of_view_three_in_the_schema_is_named_in_hooks_md(): void {
+		$root   = dirname( __DIR__, 3 );
+		$schema = json_decode( (string) file_get_contents( $root . '/schema/state.json' ), true );
+		self::assertIsArray( $schema );
+		$keys = array();
+		$find = static function ( array $node ) use ( &$find, &$keys ): void {
+			foreach ( $node as $name => $child ) {
+				if ( 'three' === $name && is_array( $child ) && isset( $child['properties']['ar'] ) && is_array( $child['properties'] ) ) {
+					$keys = array_keys( $child['properties'] );
+				} elseif ( is_array( $child ) ) {
+					$find( $child );
+				}
+			}
+		};
+		$find( $schema );
+		self::assertContains( 'shown', $keys, 'the keys are read from the schema' );
+		preg_match( '/^\| `view\.three` \|.*$/m', (string) file_get_contents( $root . '/docs/HOOKS.md' ), $row );
+		self::assertNotSame( array(), $row );
+		$missing = array();
+		foreach ( $keys as $key ) {
+			if ( ! str_contains( $row[0], '`' . $key . '`' ) ) {
+				$missing[] = $key;
+			}
+		}
+		self::assertSame( array(), $missing, 'a key of view.three that HOOKS.md does not name' );
+	}
 }

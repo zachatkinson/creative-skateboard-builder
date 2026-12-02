@@ -1,0 +1,7 @@
+{
+	"packages": [
+		{ "name": "@wordpress/dataviews", "version": "22.0.0" },
+		{ "name": "clsx", "version": "2.1.1" },
+		{ "name": "tslib", "version": "2.8.1" }
+	]
+}

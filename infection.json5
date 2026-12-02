@@ -20,6 +20,8 @@
 			"Admin/ImportScreen.php",
 			"Admin/CheckScreen.php",
 			"Admin/BuildTab.php",
+			// The Build tab's cards, its save and its wording, split out of it (D-1061): its fields, transients and notices.
+			"Admin/BuildTab",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",
 			"Abilities",
@@ -62,6 +64,9 @@
 			"Cart/PriceHooks.php",
 			"Cart/ShipHooks.php",
 			"Cart/ShowHooks.php",
+			// WooCommerce's Blocks integration: implements its interface, which loads only with WooCommerce. Nothing
+			// mutated it until PreviousContainerTest named it, and then Infection could not load it (D-1060).
+			"Cart/LinesIntegration.php",
 			"Order/OrderHooks.php",
 			// The workshop's screens (D-219): the order's lines through WooCommerce's CRUD, add_meta_box(), the orders
 			// lists' hooks, and a nonce and a capability before the ticket prints. Each is proven by BuildBoxTest and

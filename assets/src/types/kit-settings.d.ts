@@ -67,6 +67,10 @@ export interface CbuildSettings {
 	 */
 	tricks?: boolean;
 	/**
+	 * Whether the 3D view offers See it at real size, from 1.6.0 (D-909): on phones that can, a button that shows the board in the room at its real size. It matters only where view_3d is on, and the Build tab shows it only where Board view is the 3D view or both. The default is true, for a kit saved before 1.6.0 too.
+	 */
+	ar?: boolean;
+	/**
 	 * Where the 3D view opens, from 1.5.0 (the options audit's T2, D-660): build, three-quarters from the step's side, as Reset view shows it; graphic, as Graphic close-up shows it; or top, as Top shows it. It matters only where view_3d is on, and the Build tab shows it only where Board view is the 3D view or both. The default is build. Any other string, such as a place a later release adds, is read as build, so a rollback still reads the kit; it has no enum for that reason (D-660).
 	 */
 	view_3d_opens?: string;

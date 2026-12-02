@@ -1,0 +1,605 @@
+<?php
+declare( strict_types=1 );
+
+// Gate 27: a class of 601 lines, one over its ceiling, whose methods are short.
+final class Probe {
+
+	public function step0(): int {
+		return 0;
+	}
+
+	public function step1(): int {
+		return 1;
+	}
+
+	public function step2(): int {
+		return 2;
+	}
+
+	public function step3(): int {
+		return 3;
+	}
+
+	public function step4(): int {
+		return 4;
+	}
+
+	public function step5(): int {
+		return 5;
+	}
+
+	public function step6(): int {
+		return 6;
+	}
+
+	public function step7(): int {
+		return 7;
+	}
+
+	public function step8(): int {
+		return 8;
+	}
+
+	public function step9(): int {
+		return 9;
+	}
+
+	public function step10(): int {
+		return 10;
+	}
+
+	public function step11(): int {
+		return 11;
+	}
+
+	public function step12(): int {
+		return 12;
+	}
+
+	public function step13(): int {
+		return 13;
+	}
+
+	public function step14(): int {
+		return 14;
+	}
+
+	public function step15(): int {
+		return 15;
+	}
+
+	public function step16(): int {
+		return 16;
+	}
+
+	public function step17(): int {
+		return 17;
+	}
+
+	public function step18(): int {
+		return 18;
+	}
+
+	public function step19(): int {
+		return 19;
+	}
+
+	public function step20(): int {
+		return 20;
+	}
+
+	public function step21(): int {
+		return 21;
+	}
+
+	public function step22(): int {
+		return 22;
+	}
+
+	public function step23(): int {
+		return 23;
+	}
+
+	public function step24(): int {
+		return 24;
+	}
+
+	public function step25(): int {
+		return 25;
+	}
+
+	public function step26(): int {
+		return 26;
+	}
+
+	public function step27(): int {
+		return 27;
+	}
+
+	public function step28(): int {
+		return 28;
+	}
+
+	public function step29(): int {
+		return 29;
+	}
+
+	public function step30(): int {
+		return 30;
+	}
+
+	public function step31(): int {
+		return 31;
+	}
+
+	public function step32(): int {
+		return 32;
+	}
+
+	public function step33(): int {
+		return 33;
+	}
+
+	public function step34(): int {
+		return 34;
+	}
+
+	public function step35(): int {
+		return 35;
+	}
+
+	public function step36(): int {
+		return 36;
+	}
+
+	public function step37(): int {
+		return 37;
+	}
+
+	public function step38(): int {
+		return 38;
+	}
+
+	public function step39(): int {
+		return 39;
+	}
+
+	public function step40(): int {
+		return 40;
+	}
+
+	public function step41(): int {
+		return 41;
+	}
+
+	public function step42(): int {
+		return 42;
+	}
+
+	public function step43(): int {
+		return 43;
+	}
+
+	public function step44(): int {
+		return 44;
+	}
+
+	public function step45(): int {
+		return 45;
+	}
+
+	public function step46(): int {
+		return 46;
+	}
+
+	public function step47(): int {
+		return 47;
+	}
+
+	public function step48(): int {
+		return 48;
+	}
+
+	public function step49(): int {
+		return 49;
+	}
+
+	public function step50(): int {
+		return 50;
+	}
+
+	public function step51(): int {
+		return 51;
+	}
+
+	public function step52(): int {
+		return 52;
+	}
+
+	public function step53(): int {
+		return 53;
+	}
+
+	public function step54(): int {
+		return 54;
+	}
+
+	public function step55(): int {
+		return 55;
+	}
+
+	public function step56(): int {
+		return 56;
+	}
+
+	public function step57(): int {
+		return 57;
+	}
+
+	public function step58(): int {
+		return 58;
+	}
+
+	public function step59(): int {
+		return 59;
+	}
+
+	public function step60(): int {
+		return 60;
+	}
+
+	public function step61(): int {
+		return 61;
+	}
+
+	public function step62(): int {
+		return 62;
+	}
+
+	public function step63(): int {
+		return 63;
+	}
+
+	public function step64(): int {
+		return 64;
+	}
+
+	public function step65(): int {
+		return 65;
+	}
+
+	public function step66(): int {
+		return 66;
+	}
+
+	public function step67(): int {
+		return 67;
+	}
+
+	public function step68(): int {
+		return 68;
+	}
+
+	public function step69(): int {
+		return 69;
+	}
+
+	public function step70(): int {
+		return 70;
+	}
+
+	public function step71(): int {
+		return 71;
+	}
+
+	public function step72(): int {
+		return 72;
+	}
+
+	public function step73(): int {
+		return 73;
+	}
+
+	public function step74(): int {
+		return 74;
+	}
+
+	public function step75(): int {
+		return 75;
+	}
+
+	public function step76(): int {
+		return 76;
+	}
+
+	public function step77(): int {
+		return 77;
+	}
+
+	public function step78(): int {
+		return 78;
+	}
+
+	public function step79(): int {
+		return 79;
+	}
+
+	public function step80(): int {
+		return 80;
+	}
+
+	public function step81(): int {
+		return 81;
+	}
+
+	public function step82(): int {
+		return 82;
+	}
+
+	public function step83(): int {
+		return 83;
+	}
+
+	public function step84(): int {
+		return 84;
+	}
+
+	public function step85(): int {
+		return 85;
+	}
+
+	public function step86(): int {
+		return 86;
+	}
+
+	public function step87(): int {
+		return 87;
+	}
+
+	public function step88(): int {
+		return 88;
+	}
+
+	public function step89(): int {
+		return 89;
+	}
+
+	public function step90(): int {
+		return 90;
+	}
+
+	public function step91(): int {
+		return 91;
+	}
+
+	public function step92(): int {
+		return 92;
+	}
+
+	public function step93(): int {
+		return 93;
+	}
+
+	public function step94(): int {
+		return 94;
+	}
+
+	public function step95(): int {
+		return 95;
+	}
+
+	public function step96(): int {
+		return 96;
+	}
+
+	public function step97(): int {
+		return 97;
+	}
+
+	public function step98(): int {
+		return 98;
+	}
+
+	public function step99(): int {
+		return 99;
+	}
+
+	public function step100(): int {
+		return 100;
+	}
+
+	public function step101(): int {
+		return 101;
+	}
+
+	public function step102(): int {
+		return 102;
+	}
+
+	public function step103(): int {
+		return 103;
+	}
+
+	public function step104(): int {
+		return 104;
+	}
+
+	public function step105(): int {
+		return 105;
+	}
+
+	public function step106(): int {
+		return 106;
+	}
+
+	public function step107(): int {
+		return 107;
+	}
+
+	public function step108(): int {
+		return 108;
+	}
+
+	public function step109(): int {
+		return 109;
+	}
+
+	public function step110(): int {
+		return 110;
+	}
+
+	public function step111(): int {
+		return 111;
+	}
+
+	public function step112(): int {
+		return 112;
+	}
+
+	public function step113(): int {
+		return 113;
+	}
+
+	public function step114(): int {
+		return 114;
+	}
+
+	public function step115(): int {
+		return 115;
+	}
+
+	public function step116(): int {
+		return 116;
+	}
+
+	public function step117(): int {
+		return 117;
+	}
+
+	public function step118(): int {
+		return 118;
+	}
+
+	public function step119(): int {
+		return 119;
+	}
+
+	public function step120(): int {
+		return 120;
+	}
+
+	public function step121(): int {
+		return 121;
+	}
+
+	public function step122(): int {
+		return 122;
+	}
+
+	public function step123(): int {
+		return 123;
+	}
+
+	public function step124(): int {
+		return 124;
+	}
+
+	public function step125(): int {
+		return 125;
+	}
+
+	public function step126(): int {
+		return 126;
+	}
+
+	public function step127(): int {
+		return 127;
+	}
+
+	public function step128(): int {
+		return 128;
+	}
+
+	public function step129(): int {
+		return 129;
+	}
+
+	public function step130(): int {
+		return 130;
+	}
+
+	public function step131(): int {
+		return 131;
+	}
+
+	public function step132(): int {
+		return 132;
+	}
+
+	public function step133(): int {
+		return 133;
+	}
+
+	public function step134(): int {
+		return 134;
+	}
+
+	public function step135(): int {
+		return 135;
+	}
+
+	public function step136(): int {
+		return 136;
+	}
+
+	public function step137(): int {
+		return 137;
+	}
+
+	public function step138(): int {
+		return 138;
+	}
+
+	public function step139(): int {
+		return 139;
+	}
+
+	public function step140(): int {
+		return 140;
+	}
+
+	public function step141(): int {
+		return 141;
+	}
+
+	public function step142(): int {
+		return 142;
+	}
+
+	public function step143(): int {
+		return 143;
+	}
+
+	public function step144(): int {
+		return 144;
+	}
+
+	public function step145(): int {
+		return 145;
+	}
+
+	public function step146(): int {
+		return 146;
+	}
+
+	public function step147(): int {
+		return 147;
+	}
+
+
+
+
+
+
+
+}

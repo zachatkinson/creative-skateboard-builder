@@ -34,6 +34,60 @@ export type Media = ( options: {
 } ) => MediaFrame;
 
 const CHOOSE = '.cbuild-layer__choose';
+const REMOVE = '.cbuild-layer__remove';
+
+/**
+ * The field a button names by its data attribute, where it is one.
+ *
+ * @param doc  The product screen.
+ * @param name The ID the button names.
+ */
+function named(
+	doc: Document,
+	name: string | undefined
+): HTMLInputElement | null {
+	// Stryker disable next-line StringLiteral: no element has an empty ID or Stryker's placeholder for one, so a button that names no field finds none either way.
+	const input = doc.getElementById( name ?? '' );
+	return input instanceof HTMLInputElement ? input : null;
+}
+
+/**
+ * Shows a Remove button while its field holds an image (D-1066).
+ *
+ * @param doc    The product screen.
+ * @param remove The button.
+ */
+function removable( doc: Document, remove: HTMLButtonElement ): void {
+	remove.hidden =
+		'' === ( named( doc, remove.dataset.cbuildRemoveLayer )?.value ?? '' );
+}
+
+/**
+ * Takes a field's image off: the field emptied and sent, its preview and Remove hidden, and focus on its Choose.
+ *
+ * @param doc    The product screen.
+ * @param remove The Remove button pressed.
+ */
+function takeOff( doc: Document, remove: HTMLButtonElement ): void {
+	const input = named( doc, remove.dataset.cbuildRemoveLayer );
+	// A Remove hidden has nothing to take off.
+	if ( ! input || remove.hidden ) {
+		return;
+	}
+	input.disabled = false;
+	input.value = '';
+	input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	const image = doc
+		.getElementById( `${ input.id }-preview` )
+		?.querySelector( 'img' );
+	if ( image ) {
+		image.hidden = true;
+	}
+	remove.hidden = true;
+	doc.querySelector< HTMLElement >(
+		`${ CHOOSE }[data-cbuild-layer="${ input.id }"]`
+	)?.focus();
+}
 
 /**
  * A field's Choose button (spec: Admin, Milestone 7; D-252). Without this script the field takes an attachment's ID
@@ -48,29 +102,45 @@ export function layers( doc: Document, media: Media | undefined ): void {
 	if ( ! media ) {
 		return;
 	}
-	const reveal = () =>
-		doc
-			.querySelectorAll< HTMLButtonElement >( `${ CHOOSE }[hidden]` )
-			.forEach( ( button ) => {
-				button.hidden = false;
-			} );
+	const reveal = () => {
+		doc.querySelectorAll< HTMLButtonElement >(
+			`${ CHOOSE }[hidden]`
+		).forEach( ( button ) => {
+			button.hidden = false;
+			// Part specs' Picture shows the image and its buttons, not the ID's field, which is the page's without a
+			// script (the admin styling research's Should 6, D-1066).
+			const input = named( doc, button.dataset.cbuildLayer );
+			if ( input?.classList.contains( 'cbuild-layer__id' ) ) {
+				( input.closest( 'p' ) as HTMLElement ).hidden = true;
+			}
+		} );
+		doc.querySelectorAll< HTMLButtonElement >(
+			`${ REMOVE }:not([data-cbuild-shown])`
+		).forEach( ( remove ) => {
+			// Stryker disable next-line StringLiteral: the attribute's presence marks the button as seen; its value is never read.
+			remove.dataset.cbuildShown = '';
+			removable( doc, remove );
+		} );
+	};
 	reveal();
 	new MutationObserver( reveal ).observe( doc.body, {
 		childList: true,
 		subtree: true,
 	} );
 	doc.addEventListener( 'click', ( event ) => {
-		const button =
-			event.target instanceof Element
-				? event.target.closest( CHOOSE )
-				: null;
+		const target = event.target instanceof Element ? event.target : null;
+		const remove = target?.closest( REMOVE );
+		if ( remove instanceof HTMLButtonElement ) {
+			takeOff( doc, remove );
+			return;
+		}
+		const button = target?.closest( CHOOSE );
 		if ( ! ( button instanceof HTMLButtonElement ) ) {
 			return;
 		}
 		event.preventDefault();
-		// Stryker disable next-line StringLiteral: no element has an empty ID or Stryker's placeholder for one, so a button that names no field finds none either way.
-		const input = doc.getElementById( button.dataset.cbuildLayer ?? '' );
-		if ( ! ( input instanceof HTMLInputElement ) ) {
+		const input = named( doc, button.dataset.cbuildLayer );
+		if ( ! input ) {
 			return;
 		}
 		const frame = media( {
@@ -99,6 +169,9 @@ export function layers( doc: Document, media: Media | undefined ): void {
 				image.src = chosen.url;
 				image.hidden = false;
 			}
+			doc.querySelectorAll< HTMLButtonElement >(
+				`${ REMOVE }[data-cbuild-remove-layer="${ input.id }"]`
+			).forEach( ( shown ) => removable( doc, shown ) );
 		} );
 		frame.open();
 	} );

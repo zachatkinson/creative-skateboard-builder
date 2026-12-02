@@ -47,6 +47,20 @@ final class Card {
 	private string $help = '';
 
 	/**
+	 * Whether the card can be collapsed: not where it is always open (DataForm's card `isCollapsible`).
+	 *
+	 * @var bool
+	 */
+	private bool $collapsible = true;
+
+	/**
+	 * Pairs of its fields drawn side by side (DataForm's row layout), each where the first of it stands.
+	 *
+	 * @var list<array{string, string}>
+	 */
+	private array $pairs = array();
+
+	/**
 	 * A card.
 	 *
 	 * @param string       $id     Its id.
@@ -85,9 +99,23 @@ final class Card {
 	 * @param string $summary The id of the field shown as its summary while it is closed: a field of the form.
 	 */
 	public function closed( string $summary ): self {
-		$copy          = clone $this;
-		$copy->open    = false;
-		$copy->summary = $summary;
+		$copy              = clone $this;
+		$copy->open        = false;
+		$copy->summary     = $summary;
+		$copy->collapsible = true;
+		return $copy;
+	}
+
+	/**
+	 * The card always open, with no toggle: for a card of one or two fields, where collapsing hides nothing worth
+	 * hiding (the admin styling research's Should 3, D-1063).
+	 *
+	 * @since 1.6.0
+	 */
+	public function alwaysOpen(): self {
+		$copy              = $this->opened();
+		$copy->summary     = '';
+		$copy->collapsible = false;
 		return $copy;
 	}
 
@@ -102,6 +130,21 @@ final class Card {
 	public function help( string $help ): self {
 		$copy       = clone $this;
 		$copy->help = $help;
+		return $copy;
+	}
+
+	/**
+	 * The card with short related fields drawn side by side, such as a deck's width and length: each pair a row of
+	 * DataForm's, where the first of it stands (the admin styling research's Should 6, D-1066). A pair with a field
+	 * the card does not hold is left out, so one list serves a card that holds a part of a group.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param list<array{string, string}> $pairs The pairs, by field id.
+	 */
+	public function paired( array $pairs ): self {
+		$copy        = clone $this;
+		$copy->pairs = array_values( array_filter( $pairs, fn( array $pair ): bool => array() === array_diff( $pair, $this->fields ) ) );
 		return $copy;
 	}
 
@@ -133,8 +176,14 @@ final class Card {
 		if ( ! $this->open ) {
 			$card['summary'] = $this->summary;
 		}
+		if ( ! $this->collapsible ) {
+			$card['collapsible'] = false;
+		}
 		if ( '' !== $this->help ) {
 			$card['description'] = $this->help;
+		}
+		if ( array() !== $this->pairs ) {
+			$card['pairs'] = $this->pairs;
 		}
 		return $card;
 	}

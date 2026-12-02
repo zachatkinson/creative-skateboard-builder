@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,6 +52,8 @@ final class OrderBuilds {
 	 *
 	 * @since 0.5.0
 	 * @since 1.2.0 Takes the assembly time in business days, kept as `lead_days` (#142).
+	 * @since 1.6.0 Keeps who chose assembly, the kit's AssemblyChoice, as `assembly_choice`: the shopper's for a kit
+	 *              that no longer reads, as every kit's was before 1.5.0 (#204).
 	 *
 	 * @param Build                 $build  The build.
 	 * @param array<string, string> $labels Each slot's label, by its key.
@@ -60,10 +63,11 @@ final class OrderBuilds {
 	 * @param string                $notice The kit's returns notice, as the shopper read it.
 	 * @param string                $days   The kit's assembly time in business days, "2" or "2-4", or empty for none
 	 *                                      (from 1.2.0, #142).
-	 * @return array{schema_version: int, kit: int, assembly: bool, picks: array<string, array{label: string, name: string, sku: string, part: int, quantity: int, specs: array<string, string>}>, lead_time: string, returns_notice: string, lead_days: string}
+	 * @return array{schema_version: int, kit: int, assembly: bool, picks: array<string, array{label: string, name: string, sku: string, part: int, quantity: int, specs: array<string, string>}>, lead_time: string, returns_notice: string, lead_days: string, assembly_choice: string}
 	 */
 	public function snapshot( Build $build, array $labels, array $names, array $skus, string $lead, string $notice, string $days = '' ): array {
-		$slots = $this->kits->kit( $build->kit )?->slots;
+		$kit   = $this->kits->kit( $build->kit );
+		$slots = $kit?->slots;
 		$asked = array();
 		foreach ( $build->picks as $key => $part ) {
 			$slot = $slots?->get( $key );
@@ -84,15 +88,18 @@ final class OrderBuilds {
 			);
 		}
 		return array(
-			'schema_version' => self::SNAPSHOT_VERSION,
-			'kit'            => $build->kit,
-			'assembly'       => $build->assembly,
-			'picks'          => $picks,
+			'schema_version'  => self::SNAPSHOT_VERSION,
+			'kit'             => $build->kit,
+			'assembly'        => $build->assembly,
+			'picks'           => $picks,
 			// Both are about assembly, and are kept for a build the shop assembles alone.
-			'lead_time'      => $build->assembly ? $lead : '',
-			'returns_notice' => $build->assembly ? $notice : '',
+			'lead_time'       => $build->assembly ? $lead : '',
+			'returns_notice'  => $build->assembly ? $notice : '',
 			// From 1.2.0, after 1.1.0's keys, and so too about assembly (#142).
-			'lead_days'      => $build->assembly ? $days : '',
+			'lead_days'       => $build->assembly ? $days : '',
+			// From 1.6.0: who chose assembly as the build was sold, so a never-assembled kit's lines say nothing of it
+			// whatever the kit says later (#204).
+			'assembly_choice' => ( $kit->settings->assembly ?? AssemblyChoice::Shopper )->value,
 		);
 	}
 

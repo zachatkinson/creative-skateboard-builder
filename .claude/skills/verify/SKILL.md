@@ -23,11 +23,12 @@ One run a lane: a second run on the same sites refuses. Stopped with Ctrl-C or a
     1. `CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all` (the whole integration suite, and the 95 % floor on both suites together; pcov can only under-count, so it is stricter than CI's Xdebug, D-312)
     2. `composer i18n:check`
     3. `npm run plugin-check`
-    4. The browser tests, chromium-desktop and chromium-phone:
-       - with `--full`, every test;
+    4. With `--full`, the fresh-lane check (`tools/fresh-lane.sh`): the lane's sites cleaned and started again, and the browser tests the push touches run on them once (D-1084).
+    5. The browser tests, chromium-desktop and chromium-phone:
+       - with `--full`, every test, on the sites the fresh-lane check left;
        - before a commit, every test when a change is in `assets/src/builder/`, `templates/`, a stylesheet, `tests/e2e/support/` or `playwright.config.ts`, or `focused.sh` can't map a change;
        - otherwise only the tests that cover the change (`focused.sh --browser-only`).
-    5. With `--full`, `npm run upgrade`: the update from the newest published release, on the lane's browser site (D-880).
+    6. With `--full`, `npm run upgrade`: the update from the newest published release, on the lane's browser site (D-880).
 
 The run ends with `VERIFIED (full)`, `VERIFIED (focused browser step…)`, or `VERIFIED, but wp-env is down…` naming what it skipped. Only report "verified" when it says so, and say which.
 

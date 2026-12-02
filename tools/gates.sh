@@ -22,6 +22,11 @@
 #  22. SQL on WordPress's or WooCommerce's own tables (posts, users, their meta, the orders) in src/Repository/ or
 #      src/Install/, but in a file tools/core-tables-allowed.txt names with its decision (M15's audit).
 #  23. A word written into a field's suffix: a unit after a field is translated, as "in" is "po" in French (M15's audit).
+#  24. In a shell script under pipefail, a command that streams piped into grep -q, grep -m or head (D-1028, D-1035).
+#  27. A class in src/ over 600 lines or a method over 60, but one tools/size-allowed.txt lists with its decision and
+#      no longer than it lists (D-895, D-1062).
+#  28. The user agent or the platform read in the plugin's TypeScript: a device is asked by feature alone (D-903).
+#  29. An HTML <model> element in a template or in src/: one inline renderer, the 3D view's (D-901).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -298,6 +303,92 @@ fi
 hits="$(grep -rnE "suffix\(\s*['\"][^'\"]*[A-Za-z]" "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 23: a word written into a field's suffix; use Labels::sign() or a translated string:"; echo "$hits"; status=1
+fi
+
+# 24. A command that streams, piped into a reader that stops early, under pipefail: grep -q, grep -m and head exit at
+# their match, the writer still writing ends on a broken pipe, and the pipeline fails though the match was found.
+# D-1028's check read a page it had found as missing, and D-1035's left out fr-ca for a large new file. The writers
+# are those whose output can pass a pipe's 64 KB: curl, wget, gh, find, cat, git's listings and docker logs. Read the
+# output whole first (`out="$(cmd)"; grep -q … <<< "$out"`), or use the writer's own stop (`find … -print -quit`). A
+# line that is safe all the same says why in a `# pipe-safe:` comment.
+if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+	shells="$(git ls-files -- '*.sh' '.githooks/*' ':!tests/Fixtures/' 2> /dev/null || true)"
+else
+	shells="$(find . -name '*.sh' -not -path './tests/Fixtures/*' 2> /dev/null || true)"
+fi
+writer='(^|[|;&({`$]|[[:space:]])(curl|wget|gh|find|cat|git[[:space:]]+(diff|log|show|ls-files|ls-tree)|docker[[:space:]]+logs)[[:space:]]'
+reader='\|[[:space:]]*(grep[[:space:]]+(-[a-zA-Z]*[qm]|--quiet|--max-count)|head)([[:space:]]|$|\))'
+hits=""
+while IFS= read -r script; do
+	[ -n "$script" ] && [ -f "$script" ] || continue
+	grep -qE 'set -[a-z]*o pipefail|set -o pipefail' "$script" || continue
+	hits+="$(grep -nE "$reader" "$script" | grep -E "$writer" | grep -vE '^[0-9]+:[[:space:]]*#' | grep -v '# pipe-safe:' | sed "s#^#${script#./}:#" || true)"
+	hits+=$'\n'
+done <<<"$shells"
+hits="$(grep -v '^$' <<<"$hits" || true)"
+if [ -n "$hits" ]; then
+	echo "Gate 24: a command that streams, piped into grep -q, grep -m or head under pipefail; read its output whole first, or say why it is safe in a '# pipe-safe:' comment:"; echo "$hits"; status=1
+fi
+
+# 27. Size (D-895, D-1062): a class, interface, trait or enum in src/ over 600 lines, or a function or method over 60,
+# counted from its keyword to its closing brace (tools/gate-size.php). One that must stay over for now is listed in
+# tools/size-allowed.txt with its lines and the decision that says why; it may shrink and never grow, and its line
+# comes out once it is under its ceiling or gone. In the repository, a listed file that is gone is stale too; the
+# self-test's tree holds a snippet alone.
+if [ -d src ]; then
+	whole=0
+	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then whole=1; fi
+	hits="$(CBUILD_SIZE_WHOLE="$whole" php "$tools/gate-size.php" src "$tools/size-allowed.txt")"
+	if [ -n "$hits" ]; then
+		echo "Gate 27: a class over 600 lines or a method over 60, or tools/size-allowed.txt out of step with src/:"; echo "$hits"; status=1
+	fi
+fi
+
+# 28 and 29 (the milestone 16 review, S13; D-1075). AR is offered by what the device says it can do, never by what it
+# says it is (D-903): no `userAgent`, `userAgentData` or `navigator.platform` in assets/src. And the board has one
+# inline renderer, the 3D view's: no `<model>` element in a template or in src/ (D-901). Comments are left out.
+if [ -d assets/src ]; then
+	hits="$(grep -rnE '\buserAgent(Data)?\b|navigator\??\.platform\b' assets/src --include='*.ts' --include='*.tsx' --include='*.js' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 28: the user agent or the platform read; ask the device by feature (D-903):"; echo "$hits"; status=1
+	fi
+fi
+model_dirs=()
+for dir in templates src; do
+	if [ -d "$dir" ]; then model_dirs+=( "$dir" ); fi
+done
+if [ "${#model_dirs[@]}" -gt 0 ]; then
+	hits="$(grep -rnE '<model([[:space:]>/]|$)' "${model_dirs[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 29: a <model> element; the 3D view is the board's one inline renderer (D-901):"; echo "$hits"; status=1
+	fi
+fi
+
+# 30. A lane's commit carrying the translations' generated files: the POT, a .mo, a .l10n.php or languages/*.json. A
+# lane commits languages/*.po alone, and tools/land-i18n.sh makes the rest once on the landing tree, in a commit whose
+# subject starts "i18n:" (D-922). Every commit since CBUILD_I18N_BASE (origin/main) is read, merges left out, but those
+# up to CBUILD_I18N_FLOOR, M16's lanes' base, made before the rule. Where the base is not in the history, as in CI's
+# one-commit checkout, the gate says so and passes: it holds locally, in /verify and in each lane's composer check.
+# Its paths are globs, so the pre-commit hook's GIT_LITERAL_PATHSPECS is set aside for them.
+if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+	i18n_base="${CBUILD_I18N_BASE:-origin/main}"
+	i18n_floor="${CBUILD_I18N_FLOOR:-04f30a3992fc35ec2f88c3f46cd52304747583ed}"
+	if git rev-parse --verify --quiet "${i18n_base}^{commit}" > /dev/null; then
+		i18n_not=()
+		if git cat-file -e "${i18n_floor}^{commit}" 2> /dev/null; then i18n_not=(--not "$i18n_floor"); fi
+		hits=""
+		while IFS= read -r sha; do
+			[ -n "$sha" ] || continue
+			case "$(git log -1 --format=%s "$sha")" in i18n:*) continue ;; esac
+			made="$(env -u GIT_LITERAL_PATHSPECS git diff-tree --no-commit-id --name-only -r "$sha" -- 'languages/*.pot' 'languages/*.mo' 'languages/*.l10n.php' 'languages/*.json' | tr '\n' ' ')"
+			if [ -n "$made" ]; then hits+="$(git log -1 --format='%h %s' "$sha"): ${made}"$'\n'; fi
+		done <<<"$(git rev-list --no-merges "${i18n_base}..HEAD" ${i18n_not[@]+"${i18n_not[@]}"})"
+		if [ -n "$hits" ]; then
+			echo "Gate 30: a commit not headed \"i18n:\" carries the translations' generated files; commit the .po alone and run tools/land-i18n.sh on the landing tree:"; printf '%s' "$hits"; status=1
+		fi
+	else
+		echo "Gate 30 skipped: ${i18n_base} is not in this history, so no commit can be read against it."
+	fi
 fi
 
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi

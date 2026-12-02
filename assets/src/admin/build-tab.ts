@@ -16,6 +16,7 @@
  * No data is read and no markup is built: every word comes from the page.
  */
 import { mountAll } from './form/draw';
+import { placed, type Speak } from './form/rows';
 import { settle } from './settle';
 import { layers, type Media } from './media';
 
@@ -27,10 +28,7 @@ export interface Query {
 	( ready: () => void ): unknown;
 }
 
-/**
- * Says a sentence to a screen reader, as wp.a11y.speak does.
- */
-export type Speak = ( sentence: string ) => unknown;
+export type { Speak } from './form/rows';
 
 const PANEL = 'cbuild_build';
 const IDS = 'cbuild-kit';
@@ -210,11 +208,37 @@ export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
 			row.querySelector( 'legend' )?.textContent ||
 			'';
 		speak(
-			said
-				.replace( '%1$s', label.trim() )
-				.replace( '%2$d', String( rowsOf( list ).indexOf( row ) + 1 ) )
-				.replace( '%3$d', String( all.length ) )
+			placed(
+				said,
+				label.trim(),
+				rowsOf( list ).indexOf( row ) + 1,
+				all.length
+			)
 		);
+	}
+}
+
+/**
+ * Writes a slot's heading from its fields as they are typed, as a DataForm card's summary follows its field: its label,
+ * or its key where the label is emptied, and how many a build takes in the page's words, hidden with none (the admin
+ * styling research's Should 5, D-1065).
+ *
+ * @param row The slot's row.
+ * @param per The words for how many a build takes, with `%s` for the number.
+ */
+export function heading( row: Element, per: string ): void {
+	const value = ( selector: string ) =>
+		row.querySelector< HTMLInputElement >( selector )?.value.trim() ?? '';
+	const name = row.querySelector( '.cbuild-kit-slot__name' );
+	const count = row.querySelector< HTMLElement >( '.cbuild-kit-slot__count' );
+	const units = value( 'input[id$="-units"]' );
+	if ( name ) {
+		name.textContent =
+			value( 'input[id$="-label"]' ) || value( 'input[name$="[key]"]' );
+	}
+	if ( count ) {
+		count.textContent = units ? per.replace( '%s', units ) : '';
+		count.hidden = ! units;
 	}
 }
 
@@ -233,6 +257,19 @@ export function rows( doc: Document, speak?: Speak, $?: Query ): void {
 			handle: '.cbuild-kit-handle',
 			axis: 'y',
 			update: () => edges( list ),
+		} );
+		list.addEventListener( 'input', ( event ) => {
+			const row =
+				event.target instanceof Element &&
+				event.target.matches( '[id$="-label"], [id$="-units"]' )
+					? event.target.closest( ROW )
+					: null;
+			if ( row ) {
+				heading(
+					row,
+					( list as HTMLElement ).dataset.cbuildPer ?? '%s'
+				);
+			}
 		} );
 		list.addEventListener( 'click', ( event ) => {
 			const pressed =
@@ -357,6 +394,43 @@ export function remove( pressed: HTMLButtonElement, speak?: Speak ): void {
 }
 
 /**
+ * Names each of WooCommerce's searches on the tab by its field's label (#200). selectWoo hides the select, whose label
+ * names it, and draws a box of its own, read by the value it holds or by nothing. A search for one part is named by
+ * the label, then the part; a search for several is a group named by the label, and so is its search box.
+ *
+ * @param doc The product screen, once WooCommerce has drawn its searches.
+ */
+export function searches( doc: Document ): void {
+	doc.querySelectorAll< HTMLSelectElement >(
+		`#${ PANEL } select.select2-hidden-accessible`
+	).forEach( ( select ) => {
+		const label = doc.getElementById( `${ select.id }-label` );
+		const box =
+			select.nextElementSibling?.querySelector< HTMLElement >(
+				'.select2-selection'
+			);
+		if ( null === label || ! box ) {
+			return;
+		}
+		if ( select.multiple ) {
+			box.setAttribute( 'role', 'group' );
+			box.setAttribute( 'aria-labelledby', label.id );
+			box.querySelector( '.select2-search__field' )?.setAttribute(
+				'aria-labelledby',
+				label.id
+			);
+			return;
+		}
+		const value = box.querySelector( '.select2-selection__rendered' );
+		box.setAttribute(
+			'aria-labelledby',
+			value ? `${ label.id } ${ value.id }` : label.id
+		);
+		value?.setAttribute( 'aria-labelledby', label.id );
+	} );
+}
+
+/**
  * Makes each section that adds and removes rows work: its buttons, which wait hidden for this script, are shown.
  *
  * @param doc   The product screen.
@@ -420,6 +494,7 @@ export function start(
 	const ready = () => {
 		rows( doc, win.wp?.a11y?.speak, win.jQuery );
 		adds( doc, win.wp?.a11y?.speak );
+		searches( doc );
 		now();
 	};
 	if ( win.jQuery ) {

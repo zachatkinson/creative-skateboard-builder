@@ -73,8 +73,10 @@ test.describe( 'The admin kit', () => {
 		const kit = page.locator( '.cbuild-form__app' );
 		// Typed, not filled: Firefox and WebKit give a page the user activation a prompt needs only for trusted input.
 		await kit.getByLabel( 'Assembly time' ).click();
+		// A value other than the one saved, whatever an earlier run left: the same value is no change.
+		const was = await kit.getByLabel( 'Assembly time' ).inputValue();
 		await kit.getByLabel( 'Assembly time' ).selectText();
-		await page.keyboard.type( '6' );
+		await page.keyboard.type( '6' === was ? '5' : '6' );
 		await page.close( { runBeforeUnload: true } );
 		await expect.poll( () => prompts ).toEqual( [ 'beforeunload' ] );
 		expect( page.isClosed() ).toBe( false );
@@ -206,6 +208,10 @@ test.describe( 'The admin kit', () => {
 
 		await act( '10', 'Move up' );
 		await expect( sizes() ).toHaveText( [ '10', '8' ] );
+		// The move said, in the list's own words (#203).
+		await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
+			'Shoe size 10 is now row 1 of 2.'
+		);
 
 		await act( '8', 'Remove' );
 		await expect( sizes() ).toHaveText( [ '10' ] );
@@ -275,8 +281,9 @@ test.describe( 'The admin kit', () => {
 	} ) => {
 		test.skip( ! javaScriptEnabled, 'Kept by the script.' );
 		// Core preloads a user's kept preferences with the page; a user who has none (CI's fresh site) has them
-		// fetched instead, and a view set before that GET of users/me returns is never written (D-1027). The
-		// administrator is given a kept record first, as any user who has opened the editor has.
+		// fetched instead, and a view set before that GET of users/me returns is never written, here or in the
+		// browser's own copy, so the reload finds none (D-1027, D-1059). The administrator is given a kept record
+		// first, as any user who has opened the editor has.
 		try {
 			wp( 'user meta get 1 wp_persisted_preferences --format=json' );
 		} catch {
@@ -307,9 +314,9 @@ test.describe( 'The admin kit', () => {
 						.get( where, 'view' ),
 				scope
 			);
-		// The save is core's PUT to users/me, held back 2.5 s (preferences-persistence's requestDebounceMS), which
+		// The save is core's PUT to users/me, sent at once (a write within 2.5 s of another is held back), which
 		// api-fetch may send as a POST with X-HTTP-Method-Override; a GET of users/me?context=edit matches the address
-		// too, so the wait asks for a write, not a read (D-1026).
+		// too, so the wait asks for a write, not a read (D-1026, D-1059).
 		const saved = page.waitForResponse(
 			( response ) =>
 				( response.url().includes( 'users%2Fme' ) ||
@@ -326,11 +333,9 @@ test.describe( 'The admin kit', () => {
 		);
 		await saved;
 		await page.reload();
-		// The store takes what was kept once setPersistenceLayer() has awaited the layer's get(), after the page's
-		// load: Firefox in CI read it before then and found undefined twice (D-1026).
-		await expect
-			.poll( read, { timeout: 10_000 } )
-			.toEqual( { type: 'table', perPage: 50 } );
+		// With a kept record the store holds it by the page's load, from what the page preloads, as a table reads its
+		// view once as it is drawn: so it is read once, not waited for (D-1059).
+		expect( await read() ).toEqual( { type: 'table', perPage: 50 } );
 		await page.evaluate(
 			( where ) =>
 				( window as unknown as Preferences ).wp.data

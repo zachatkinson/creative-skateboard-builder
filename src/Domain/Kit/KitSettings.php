@@ -84,6 +84,9 @@ final readonly class KitSettings {
 	 *                                           default; it matters only with the 3D view on.
 	 * @param string                $view3dOpens Where the 3D view opens, one of `OPENS` (1.5.0, `view_3d_opens`, D-660). The
 	 *                                   build by default; it matters only with the 3D view on.
+	 * @param bool                  $ar          Whether the 3D view offers See it at real size, the board in the room (1.6.0,
+	 *                                           `ar`, D-909). On by default, for a kit saved before 1.6.0 too; it matters only
+	 *                                           with the 3D view on, and the device's own test decides whether it shows.
 	 * @param bool                  $saves       Whether the review offers Save build (1.5.0, `save_build`, S1, D-650). Off, it
 	 *                                           offers neither the form nor the way to sign in, and a save is refused.
 	 * @param bool                  $shares      Whether the review offers the build's link and Copy link (1.5.0, `build_link`,
@@ -93,7 +96,7 @@ final readonly class KitSettings {
 	 * @param array<string, string> $questions Each slot's question as its step's heading asks it, by the slot's key, for
 	 *                                   the slots the owner gave one (1.5.0, `slot_questions`, C1, D-652).
 	 */
-	private function __construct( public bool $startButton, public ?int $builderPage, public SizeGuide $guide, public ?LeadDays $leadDays, public WheelGuide $wheels, public bool $swaps, public bool $guided, public bool $cardPicks, public bool $cardRatings, public BoardView $board, public bool $tricks, public string $view3dOpens, public bool $saves, public bool $shares, public AssemblyChoice $assembly, private array $questions ) {
+	private function __construct( public bool $startButton, public ?int $builderPage, public SizeGuide $guide, public ?LeadDays $leadDays, public WheelGuide $wheels, public bool $swaps, public bool $guided, public bool $cardPicks, public bool $cardRatings, public BoardView $board, public bool $tricks, public string $view3dOpens, public bool $ar, public bool $saves, public bool $shares, public AssemblyChoice $assembly, private array $questions ) {
 		$this->view3d = $board->offers3d();
 	}
 
@@ -120,7 +123,7 @@ final readonly class KitSettings {
 	 */
 	public static function fromDocument( mixed $document ): self {
 		if ( null === $document ) {
-			return new self( true, null, SizeGuide::plugins(), null, WheelGuide::plugins(), true, true, true, true, BoardView::Flat, true, self::OPENS[0], true, true, AssemblyChoice::Shopper, array() );
+			return new self( true, null, SizeGuide::plugins(), null, WheelGuide::plugins(), true, true, true, true, BoardView::Flat, true, self::OPENS[0], true, true, true, AssemblyChoice::Shopper, array() );
 		}
 		$root = Fields::document( $document );
 		// A kit with no start_button shows the button on its parts' pages, as one saved before 1.2.0 did.
@@ -162,8 +165,9 @@ final readonly class KitSettings {
 			$questions[ $slot ] = $asked->text( $slot, self::MAX_QUESTION );
 		}
 		// One with no builder_page has its builder on the kit's own page; one with no save_build or build_link, as every kit
-		// saved before 1.5.0, offers both (D-650).
-		return new self( $starts, $root->idOrNull( 'builder_page' ), $guide, $days, $wheels, $swaps, $shows( 'guide' ), $shows( 'picks' ), $shows( 'ratings' ), $board, $shows( 'tricks' ), $opens, $shows( 'save_build' ), $shows( 'build_link' ), $chooses, $questions );
+		// saved before 1.5.0, offers both (D-650); one with no ar, as every kit saved before 1.6.0, offers See it at real
+		// size with its 3D view (D-909).
+		return new self( $starts, $root->idOrNull( 'builder_page' ), $guide, $days, $wheels, $swaps, $shows( 'guide' ), $shows( 'picks' ), $shows( 'ratings' ), $board, $shows( 'tricks' ), $opens, $shows( 'ar' ), $shows( 'save_build' ), $shows( 'build_link' ), $chooses, $questions );
 	}
 
 	/**

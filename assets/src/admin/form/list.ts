@@ -18,6 +18,8 @@
  * - **Each row's menu is named by its row,** "Actions for 8", where DataViews names every one "Actions": the mount
  *   names them as DataViews draws the rows (mount.ts, D-801).
  * - **A fixed set** (D-608) is only moved: its menu holds Move up and Move down, and it has no Add.
+ * - **A move is said** to a screen reader, as the Build tab's Slots say theirs: the row, named by what its first column
+ *   shows, and its new place, in the list's own words from the server (Field::ordered(), #203).
  * - **A column shown by another** shows in the modal only while that column holds one of its values, and is emptied
  *   on Done once it does not. **Rows kept apart:** Done refuses a row whose kept-apart columns are another row's, and
  *   the modal says why, so the server's refusal of a duplicate is seldom reached (D-608).
@@ -43,16 +45,19 @@ import {
 } from './describe';
 import {
 	added,
+	cell,
 	clashes,
 	laidOut,
 	listView,
 	moved,
+	placed,
 	removed,
 	replaced,
 	restored,
 	reversed,
 	shown,
 	spanned,
+	type Speak,
 } from './rows';
 import { keptView, shownView } from './table';
 import { headed, linksOf, useNarrow } from './table-view';
@@ -69,6 +74,36 @@ type EditProps = {
 	onChange: ( edits: Partial< Data > ) => void;
 	validity?: { custom?: { message?: string } };
 };
+
+/**
+ * The arrow WordPress's icons draw for a move up or down (`@wordpress/icons`' `arrowUp` and `arrowDown`), drawn here
+ * so the kit imports no package of icons for two, as table-view.ts draws Edit's pencil (D-1000, D-1063).
+ *
+ * @param which Which arrow.
+ */
+function arrow( which: 'arrow-up' | 'arrow-down' ) {
+	return createElement(
+		'svg',
+		{
+			xmlns: 'http://www.w3.org/2000/svg',
+			viewBox: '0 0 24 24',
+			width: 24,
+			height: 24,
+			fill: 'none',
+			stroke: 'currentColor',
+			strokeWidth: '1.5',
+			'aria-hidden': true,
+			focusable: false,
+			'data-icon': which,
+		},
+		createElement( 'path', {
+			d:
+				'arrow-up' === which
+					? 'M12 20L12 5M17 10L12 5L7 10'
+					: 'M12 4V19M7 14L12 19L17 14',
+		} )
+	);
+}
 
 /**
  * A blank row: each column's empty value.
@@ -182,37 +217,57 @@ export const listEdit: ListEdit = ( list, words ) => {
 			onChange( { [ list.id ]: next } );
 		};
 		const at = ( item: Item ) => keys.indexOf( item[ KEY ] );
+		// Moves the row at a place one up (-1) or down (1), and says where it is now.
+		const move = ( place: number, by: -1 | 1 ) => {
+			change( moved( rows, place, by ), moved( keys, place, by ) );
+			const speak = ( window as { wp?: { a11y?: { speak?: Speak } } } ).wp
+				?.a11y?.speak;
+			if ( undefined !== list.moved && undefined !== speak ) {
+				speak(
+					placed(
+						list.moved,
+						cell(
+							rows[ place ] as Row,
+							list.columns[ 0 ] as FieldDescription
+						),
+						place + by + 1,
+						rows.length
+					)
+				);
+			}
+		};
 		const items: Item[] = rows.map( ( row, place ) => ( {
 			...row,
 			[ KEY ]: keys[ place ] ?? `${ list.id }-row-${ place }`,
 		} ) );
 
+		// A fixed set's moves are its only actions, so they are its row's own buttons, each an arrow; a list that is
+		// edited too keeps them in its menu beside Edit and Remove (the admin styling research's Should 2, D-1063).
+		const inline = list.fixed
+			? ( which: 'arrow-up' | 'arrow-down' ) => ( {
+					isPrimary: true,
+					icon: arrow( which ),
+				} )
+			: // Stryker disable next-line ArrowFunction: spreading undefined into an action adds nothing, as spreading an empty object does.
+				() => ( {} );
 		const moves = list.ordered
 			? [
 					{
 						id: 'move-up',
+						...inline( 'arrow-up' ),
 						label: words.moveUp,
 						isEligible: ( item: Item ) => at( item ) > 0,
-						callback: ( [ item ]: Item[] ) => {
-							const place = at( item as Item );
-							change(
-								moved( rows, place, -1 ),
-								moved( keys, place, -1 )
-							);
-						},
+						callback: ( [ item ]: Item[] ) =>
+							move( at( item as Item ), -1 ),
 					},
 					{
 						id: 'move-down',
+						...inline( 'arrow-down' ),
 						label: words.moveDown,
 						isEligible: ( item: Item ) =>
 							at( item ) < rows.length - 1,
-						callback: ( [ item ]: Item[] ) => {
-							const place = at( item as Item );
-							change(
-								moved( rows, place, 1 ),
-								moved( keys, place, 1 )
-							);
-						},
+						callback: ( [ item ]: Item[] ) =>
+							move( at( item as Item ), 1 ),
 					},
 				]
 			: [];

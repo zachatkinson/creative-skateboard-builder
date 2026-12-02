@@ -12,10 +12,6 @@ import { login } from './support/login';
 
 const PANEL = '#cbuild_build';
 
-// WooCommerce's own search fields (selectWoo), which the spec asks for: their markup is WooCommerce's to put right
-// (D-107). The select each one stands for is ours and is checked.
-const THEIRS = [ '.select2-container' ];
-
 // The kit is found by its name, which the fixture sets; a kit has no SKU, and its ID differs from site to site.
 async function edit( page: Page ) {
 	await page.goto(
@@ -95,6 +91,28 @@ async function act( page: Page, list: string, first: string, action: string ) {
 	);
 }
 
+// A fixed set's row moved by its own arrow button, which it shows in place of a menu (Should 2, D-1063). At a phone's
+// width DataViews puts every action of a row in its menu, the arrows with them.
+async function move( page: Page, list: string, first: string, action: string ) {
+	const row = kit( page )
+		.getByRole( 'group', { name: list } )
+		.getByRole( 'row' )
+		.filter( {
+			has: page.getByRole( 'cell', { name: first, exact: true } ),
+		} );
+	const menu = row.getByRole( 'button', { name: `Actions for ${ first }` } );
+	if ( ( page.viewportSize()?.width ?? 0 ) < 768 ) {
+		await menu.click();
+		await page.getByRole( 'menuitem', { name: action } ).click();
+		return;
+	}
+	await expect(
+		menu,
+		'a fixed set has no menu: its moves are its buttons'
+	).toHaveCount( 0 );
+	await row.getByRole( 'button', { name: action, exact: true } ).click();
+}
+
 // The slots' labels in the order their rows stand in, the new slot's empty one left out.
 async function slots( page: Page ) {
 	return (
@@ -162,7 +180,7 @@ test.describe( 'The Build tab', () => {
 		await edit( page );
 		await tab( page );
 		await expect(
-			page.locator( `${ PANEL } legend`, { hasText: 'Slot: Trucks' } )
+			page.getByRole( 'group', { name: 'Slot: Trucks' } )
 		).toBeVisible();
 		// The slots in their card, open, as the server drew them; the rest shut, with what they hold.
 		await expect(
@@ -177,7 +195,7 @@ test.describe( 'The Build tab', () => {
 		await expect(
 			kit( page ).getByText( 'The 2D picture', { exact: true } )
 		).toBeVisible();
-		await axe( page, 'the Build tab', PANEL, [], THEIRS );
+		await axe( page, 'the Build tab', PANEL );
 		// The start button's switch says what it shows (M12's audit).
 		await card( page, 'Layout' );
 		await expect(
@@ -193,7 +211,7 @@ test.describe( 'The Build tab', () => {
 		await fold.locator( '> summary' ).focus();
 		await page.keyboard.press( 'Enter' );
 		await expect( fold ).toHaveAttribute( 'open', '' );
-		await axe( page, 'the Build tab with a slot open', PANEL, [], THEIRS );
+		await axe( page, 'the Build tab with a slot open', PANEL );
 		await type( page, '#cbuild-kit-slots-1-units', 'two' );
 		await card( page, 'Assembly' );
 		await type( page, kit( page ).getByLabel( /^Fee/ ), '12' );
@@ -223,13 +241,7 @@ test.describe( 'The Build tab', () => {
 		// The fee saved all the same.
 		await card( page, 'Assembly' );
 		await expect( kit( page ).getByLabel( /^Fee/ ) ).toHaveValue( '12' );
-		await axe(
-			page,
-			'the Build tab with a section not saved',
-			PANEL,
-			[],
-			THEIRS
-		);
+		await axe( page, 'the Build tab with a section not saved', PANEL );
 
 		await type( page, '#cbuild-kit-slots-1-units', '2' );
 		await update( page );
@@ -238,6 +250,70 @@ test.describe( 'The Build tab', () => {
 		await expect( units ).toHaveValue( '2' );
 		await expect( page.locator( `${ PANEL } [aria-invalid]` ) ).toHaveCount(
 			0
+		);
+	} );
+
+	// Cowork's review of 1.5.0, F1 (#200): WooCommerce's searches stand over our selects, and each was read by its
+	// value or by nothing, with every slot's settings and the presets open. Each is named by its select's label now.
+	test( "each search is named by its field's label, with every slot's settings and the presets open", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Presets' );
+		// Every fold of the tab open: each slot's settings and attribute values, and each preset's parts.
+		const folds = page.locator(
+			`${ PANEL } details:not([open]) > summary`
+		);
+		while ( ( await folds.count() ) > 0 ) {
+			await folds.first().click();
+		}
+		const trucks = page.locator( '#cbuild-kit-slots-1' );
+		await expect(
+			trucks.locator( '.select2-container' ).first()
+		).toBeVisible();
+
+		// A search for one part: a combobox named by its label, then the part it holds.
+		await expect(
+			trucks.getByRole( 'combobox', { name: /^Default part/ } )
+		).toBeVisible();
+		// A search for several: its search box named by its label.
+		for ( const label of [ 'Categories', 'Products' ] ) {
+			await expect(
+				trucks.getByRole( 'textbox', { name: label, exact: true } )
+			).toBeAttached();
+		}
+		// And what a search for several holds stays inside its box: WooCommerce's float for the panel's lists let it
+		// spill over the next field at phone width.
+		const spilled = await page
+			.locator( `${ PANEL } .select2-selection--multiple` )
+			.evaluateAll( ( boxes ) =>
+				boxes
+					.filter( ( box ) => {
+						const list = box
+							.querySelector( '.select2-selection__rendered' )
+							?.getBoundingClientRect();
+						const own = box.getBoundingClientRect();
+						return (
+							undefined !== list &&
+							own.height > 0 &&
+							list.bottom > own.bottom + 0.5
+						);
+					} )
+					.map( ( box ) => box.getAttribute( 'aria-labelledby' ) )
+			);
+		expect( spilled ).toEqual( [] );
+		// A preset's part, named by its slot.
+		await expect(
+			page
+				.locator( '#cbuild-kit-presets-0' )
+				.getByRole( 'combobox', { name: /^Deck/ } )
+		).toBeVisible();
+		await axe(
+			page,
+			"the Build tab with every slot's settings and the presets open",
+			PANEL
 		);
 	} );
 
@@ -318,7 +394,7 @@ test.describe( 'The Build tab', () => {
 				.first()
 				.getByRole( 'button', { name: 'Move up' } )
 		).toBeDisabled();
-		await axe( page, 'the Build tab with a row moved', PANEL, [], THEIRS );
+		await axe( page, 'the Build tab with a row moved', PANEL );
 
 		await update( page );
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
@@ -337,6 +413,71 @@ test.describe( 'The Build tab', () => {
 		await update( page );
 		await tab( page );
 		expect( await slots( page ) ).toEqual( before );
+	} );
+
+	// The admin styling research's Should 5 (D-1065): each slot a card closed to one line, headed by its label and how
+	// many a build takes, its moves 24 pixel arrows beside the handle; the heading follows the fields as they are typed.
+	test( 'each slot is a card of one line, its moves 24 pixel arrows, and its heading follows what is typed', async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		const trucks = page.locator( '#cbuild-kit-slots-1' );
+		const heading = trucks.locator( '> details > summary' );
+		await expect( heading ).toHaveText( /^Trucks\s*2 per build$/ );
+		const up = trucks.getByRole( 'button', {
+			name: 'Move up Slot: Trucks',
+		} );
+		const sizes = await page
+			.locator( `${ PANEL } .cbuild-kit-slot` )
+			.evaluateAll( ( cards ) =>
+				cards.map( ( slot ) => {
+					const box = slot.getBoundingClientRect();
+					const moves = Array.from(
+						slot.querySelectorAll( 'button[data-cbuild-move]' )
+					).map( ( button ) => {
+						const own = button.getBoundingClientRect();
+						return [ own.width, own.height ];
+					} );
+					return { height: Math.round( box.height ), moves };
+				} )
+			);
+		// Every slot shut, one line high (two where a phone wraps its label), the row that adds one with it.
+		expect( sizes.length ).toBeGreaterThanOrEqual( 8 );
+		for ( const { height, moves } of sizes ) {
+			expect( height, 'a shut slot is one line' ).toBeLessThanOrEqual(
+				( page.viewportSize()?.width ?? 0 ) < 783 ? 74 : 52
+			);
+			for ( const [ width, tall ] of moves ) {
+				expect(
+					width,
+					'a move is a 24 pixel target'
+				).toBeGreaterThanOrEqual( 24 );
+				expect( tall ).toBeGreaterThanOrEqual( 24 );
+			}
+		}
+		// The arrows sit on the heading's line, inside the card.
+		const line = await heading.boundingBox();
+		const arrow = await up.boundingBox();
+		expect(
+			arrow &&
+				line &&
+				arrow.y >= line.y &&
+				arrow.y + arrow.height <= line.y + line.height
+		).toBe( true );
+		await axe( page, 'the Build tab with its slots as cards', PANEL );
+
+		// Opened, the slot's fields show; typed into, its heading follows them.
+		await heading.click();
+		await expect( trucks.locator( '> details' ) ).toHaveAttribute(
+			'open',
+			''
+		);
+		await type( page, '#cbuild-kit-slots-1-label', 'Hangers' );
+		await type( page, '#cbuild-kit-slots-1-units', '3' );
+		await expect( heading ).toHaveText( /^Hangers\s*3 per build$/ );
+		await axe( page, 'the Build tab with a slot open', PANEL );
 	} );
 
 	// #114: the Width guide, in its card (D-609). The shop's own rows, a list shown while the builder's are not used,
@@ -366,7 +507,7 @@ test.describe( 'The Build tab', () => {
 		await plugins.click();
 		await expect( rows ).toBeVisible();
 		await expect( cells( page, ROWS ).first() ).toHaveText( smallest );
-		await axe( page, 'the Build tab, Width guide', PANEL, [], THEIRS );
+		await axe( page, 'the Build tab, Width guide', PANEL );
 		await act( page, ROWS, smallest, 'Remove' );
 		await expect( cells( page, ROWS ).first() ).toHaveText( '7 to 8' );
 		await rows.getByRole( 'button', { name: 'Add a row' } ).click();
@@ -552,9 +693,7 @@ test.describe( 'The Build tab', () => {
 		await axe(
 			page,
 			'the Build tab with an assembly time not saved',
-			PANEL,
-			[],
-			THEIRS
+			PANEL
 		);
 
 		// Emptied, the kit has none.
@@ -587,7 +726,7 @@ test.describe( 'The Build tab', () => {
 		await expect( wheels ).toBeChecked();
 		await expect( low ).toBeVisible();
 		await expect( kit( page ).getByText( /\bR[1-8]\b/ ) ).toHaveCount( 0 );
-		await axe( page, 'the Build tab, Rules', PANEL, [], THEIRS );
+		await axe( page, 'the Build tab, Rules', PANEL );
 
 		await wheels.click();
 		await expect( low ).toHaveCount( 0 );
@@ -630,14 +769,31 @@ test.describe( 'The Build tab', () => {
 				.getByRole( 'group', { name: LAYERS } )
 				.getByRole( 'button', { name: /^Add/ } )
 		).toHaveCount( 0 );
-		await act( page, LAYERS, 'Wheels', 'Move up' );
+		// The bottom layer has no Move down, the top one no Move up.
+		const layers = kit( page ).getByRole( 'group', { name: LAYERS } );
+		await expect(
+			layers
+				.getByRole( 'row' )
+				.filter( {
+					has: page.getByRole( 'cell', {
+						name: 'Deck',
+						exact: true,
+					} ),
+				} )
+				.getByRole( 'button', { name: 'Move up', exact: true } )
+		).toHaveCount( 0 );
+		await move( page, LAYERS, 'Wheels', 'Move up' );
 		await expect( cells( page, LAYERS ) ).toHaveText( [
 			'Deck',
 			'Grip tape',
 			'Wheels',
 			'Trucks',
 		] );
-		await axe( page, 'the Build tab, Picture', PANEL, [], THEIRS );
+		// Said, as the Slots say a move (#203).
+		await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
+			'Wheels is now layer 3 of 4, from the bottom.'
+		);
+		await axe( page, 'the Build tab, Picture', PANEL );
 		await update( page );
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 		await tab( page );
@@ -649,7 +805,7 @@ test.describe( 'The Build tab', () => {
 			'Trucks',
 		] );
 
-		await act( page, LAYERS, 'Trucks', 'Move up' );
+		await move( page, LAYERS, 'Trucks', 'Move up' );
 		await update( page );
 		await tab( page );
 		await card( page, 'Picture' );
@@ -707,13 +863,7 @@ test.describe( 'The Build tab', () => {
 		await expect(
 			page.locator( '#cbuild-kit-settings-view_3d_opens' )
 		).toHaveValue( 'graphic' );
-		await axe(
-			page,
-			'the Build tab, Layout with the 3D view',
-			PANEL,
-			[],
-			THEIRS
-		);
+		await axe( page, 'the Build tab, Layout with the 3D view', PANEL );
 		await both.check();
 		await expect( tricks ).toBeVisible();
 		await expect( opens ).toBeVisible();
@@ -729,6 +879,54 @@ test.describe( 'The Build tab', () => {
 		await card( page, 'Layout' );
 		await expect( solid ).toBeChecked();
 		await expect( tricks ).toBeVisible();
+		await flat.check();
+		await update( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( flat ).toBeChecked();
+	} );
+
+	// Milestone 16's kit switch (M16.md:121, the review's S14): See it at real size shows with the 3D view, on for a kit
+	// that never set it, and is kept as saved through the admin kit's form.
+	test( 'See it at real size shows with the 3D view, is on for a kit that never set it, and is kept as saved', async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		const board = kit( page ).getByRole( 'radiogroup', {
+			name: 'Board view',
+		} );
+		const flat = board.getByRole( 'radio', {
+			name: '2D picture',
+			exact: true,
+		} );
+		const solid = board.getByRole( 'radio', {
+			name: '3D view: the board opens in 3D',
+		} );
+		const ar = kit( page ).getByLabel( 'See it at real size', {
+			exact: true,
+		} );
+		await expect( flat ).toBeChecked();
+		await expect( ar ).toHaveCount( 0 );
+		await solid.check();
+		await expect( ar ).toBeVisible();
+		await expect( ar ).toBeChecked();
+		await ar.click();
+		await expect( ar ).not.toBeChecked();
+		await update( page );
+		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( solid ).toBeChecked();
+		await expect( ar ).not.toBeChecked();
+		await ar.click();
+		await update( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( ar ).toBeChecked();
+		// Back as the kit's other tests find it: the 2D picture.
 		await flat.check();
 		await update( page );
 		await tab( page );
@@ -796,13 +994,7 @@ test.describe( 'The Build tab', () => {
 			.getByRole( 'radio', { name: 'Always assembled' } )
 			.click();
 		await expect( start ).toHaveCount( 0 );
-		await axe(
-			page,
-			'the Build tab, Assembly with who chooses it',
-			PANEL,
-			[],
-			THEIRS
-		);
+		await axe( page, 'the Build tab, Assembly with who chooses it', PANEL );
 		await update( page );
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 		await tab( page );
@@ -859,13 +1051,7 @@ test.describe( 'The Build tab', () => {
 					{ exact: false }
 				)
 		).toBeVisible();
-		await axe(
-			page,
-			'the Build tab, a slot with its question',
-			PANEL,
-			[],
-			THEIRS
-		);
+		await axe( page, 'the Build tab, a slot with its question', PANEL );
 		await type( page, question, 'Which deck do you ride?' );
 		await update( page );
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
@@ -910,9 +1096,7 @@ test.describe( 'The Build tab', () => {
 		await axe(
 			page,
 			'the Build tab with an assembly time not saved, in French',
-			PANEL,
-			[],
-			THEIRS
+			PANEL
 		);
 
 		await days.fill( '' );

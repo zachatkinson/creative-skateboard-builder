@@ -11,6 +11,23 @@ on:
     # ready_for_review as well as the defaults: marking a draft ready is what starts its full run (D-041).
     types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore: ['docs/**', '**.md', 'LICENSE']
+  # One job by hand, on any branch, so a fix to it is proved in minutes rather than by a full run (D-1082):
+  #   gh workflow run ci.yml --ref <branch> -f job=browsers -f part=visual
+  # It runs the job as a ready pull request's full run would, every project and leg, but no marker is left (D-188), and
+  # `part` keeps only the legs or browser parts whose name holds it (tools/ci-pick.sh). Mutation testing takes the
+  # branch's changes against main, as a pull request into main would.
+  workflow_dispatch:
+    inputs:
+      job:
+        description: The job to run
+        type: choice
+        required: true
+        options: [static, js, mutation, integration, suite, browsers]
+      part:
+        description: For integration or browsers, only the legs or parts whose name holds this
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -18,8 +35,9 @@ permissions:
 # A new push to a pull request cancels the run it replaces; each push to main keeps its own run, which a release
 # waits for. A pull request's queue is its number, never its ref: a run that starts after the merge is given
 # refs/heads/main, and in main's queue it cancelled the merge's own run (CI run 43610439862, issue #41; D-188).
+# A manual run is a queue of its own, so it waits for nothing and cancels nothing.
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  group: ci-${{ github.event_name == 'workflow_dispatch' && format('dispatch-{0}', github.run_id) || github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -49,7 +67,8 @@ jobs:
     outputs:
       full: ${{ steps.scope.outputs.full }}
       browsers: ${{ steps.scope.outputs.browsers }}
-      legs: ${{ steps.scope.outputs.legs }}
+      legs: ${{ steps.pick.outputs.legs }}
+      parts: ${{ steps.pick.outputs.parts }}
       shards: ${{ steps.scope.outputs.shards }}
       heavy: ${{ steps.scope.outputs.heavy }}
     steps:
@@ -116,8 +135,30 @@ jobs:
               "$(leg 'Browser (oldest, draft)' oldest browser browser '--project=chromium-desktop' chromium)"
             )
           fi
+          # The newest pair's other browser work, a job a part beside the newest leg, on its own browser site (D-258):
+          # its name, its engines and its command. Split by project, so a test runs as it would in one job (#76, D-298),
+          # and no job runs much past 20 minutes (D-300). WebKit is the slowest engine, so each of its projects is a job;
+          # Firefox's desktop and tablet, 13 minutes together, stay one; four of Chromium's projects were 21 minutes in
+          # one job, so two each. The updates are from published releases, each with the shop's data made on it
+          # (D-232): those a shop could update from, by the support floor in tools/upgrade-releases.sh, the previous
+          # release alone while it is unset (D-549); `npm run upgrade:all -- --every` runs every release, before a major
+          # and when a migration changes. The visual part runs in Playwright's own Linux image, as locally, so the
+          # baselines are one machine's pictures (D-162).
+          part() { jq -nc --arg part "$1" --arg engines "$2" --arg run "$3" '$ARGS.named'; }
+          parts=(
+            "$(part 'webkit, desktop' webkit 'npm run test:e2e -- --project=webkit-desktop')"
+            "$(part 'webkit, tablet' webkit 'npm run test:e2e -- --project=webkit-tablet')"
+            "$(part 'webkit, phone' webkit 'npm run test:e2e -- --project=webkit-phone')"
+            "$(part 'firefox, desktop and tablet' firefox 'npm run test:e2e -- --project=firefox-desktop --project=firefox-tablet')"
+            "$(part 'firefox, phone' firefox 'npm run test:e2e -- --project=firefox-phone')"
+            "$(part 'no-js, fr-ca' chromium 'npm run test:e2e -- --project=no-js --project=fr-ca')"
+            "$(part 'rtl, chromium tablet' chromium 'npm run test:e2e -- --project=rtl --project=chromium-tablet')"
+            "$(part updates chromium 'npm run upgrade:all')"
+            "$(part visual '' 'bash tools/visual.sh')"
+          )
           {
             echo "legs=$(printf '%s\n' "${legs[@]}" | jq -sc .)"
+            echo "parts=$(printf '%s\n' "${parts[@]}" | jq -sc .)"
             # The newest integration suite's shards, 1 to the count tools/integration-shards.json gives (D-323).
             echo "shards=$(jq -c '[range(1; .shards + 1)]' tools/integration-shards.json)"
             echo "browsers=$browsers"
@@ -134,23 +175,37 @@ jobs:
           if [ "$state" != open ]; then
             echo "Pull request #${PR} is no longer open: this run started after it closed, and runs nothing heavy."
             heavy=false
+          elif [ "${GITHUB_EVENT_NAME}" = workflow_dispatch ]; then
+            echo "A manual run: the job it names runs, whatever an earlier run passed (D-1082)."
           elif passed="$(bash tools/ci-code-passed.sh "$code")"; then
             echo "This code (${code}) passed the full run ${passed}: the legs and mutation testing are not run again."
             heavy=false
           fi
           echo "heavy=$heavy" >> "$GITHUB_OUTPUT"
           # A marker only from a run that does all of it: its run's conclusion says whether it passed.
-          if [ "$heavy" = true ] && [ "$full" = true ] && [ "$browsers" = every ]; then
+          if [ "$heavy" = true ] && [ "$full" = true ] && [ "$browsers" = every ] && [ "${GITHUB_EVENT_NAME}" != workflow_dispatch ]; then
             echo "marker=true" >> "$GITHUB_OUTPUT"
             mkdir -p tmp && echo "$code" > tmp/code-hash.txt
           fi
+      # The legs and browser parts, narrowed to the part a manual run names (tools/ci-pick.sh). A step of its own,
+      # which holds no token: the step above holds one, for gh.
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          JOB: ${{ inputs.job }}
+          PART: ${{ inputs.part }}
+          LEGS: ${{ steps.scope.outputs.legs }}
+          PARTS: ${{ steps.scope.outputs.parts }}
+        run: bash tools/ci-pick.sh >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.scope.outputs.marker == 'true'
         with:
           name: passed-code-${{ steps.scope.outputs.code }}
           path: tmp/code-hash.txt
           retention-days: 30
+      # A manual run proves one job on a branch whose pushes were scanned.
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        if: github.event_name != 'workflow_dispatch'
         env:
           GITHUB_TOKEN: ${{ github.token }}
       # The workflows' own lint (#74, D-299), here beside the secrets scan, for the same reason: seconds, and nothing
@@ -165,6 +220,7 @@ jobs:
 
   static:
     name: Lint, analyse, architecture, gates, unit tests, API snapshot, audits, benchmarks, PHP 7.4 parse
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'static'
     # Pure CPU, measured on both in two runs: about 6 % faster on ARM, every step passing (D-569).
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
@@ -218,6 +274,7 @@ jobs:
 
   js:
     name: TypeScript, JavaScript and CSS standards; generated types; the asset budgets
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'js'
     # Pure CPU, measured on both in two runs: about 6 % faster on ARM, every step passing (D-569).
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
@@ -225,7 +282,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -248,22 +305,26 @@ jobs:
   mutation:
     name: Mutation testing (Infection and StrykerJS), and the release dry run
     needs: scope
-    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.heavy == 'true'
+    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'mutation')
     runs-on: ubuntu-26.04
     # Everything on main takes Infection 11 to 14 minutes on this runner, and Stryker and the dry run two more. At
     # 15 the job was cancelled on 0.3.1's merge with nothing wrong, and the release waited on a second run (D-107).
     # At 25 it was cancelled again at 25:16 on #173, with StrykerJS at 4,103 mutants after the 3D view (D-541). At 40
     # it was cancelled on #180 with StrykerJS alone past 37 minutes, after M15's admin TypeScript (D-1025). At 90 it
     # was cancelled on #180 again with StrykerJS past 86 minutes, where it had taken 66 on the run before: the runner's
-    # speed varies by a third. M16 runs StrykerJS on the changed files alone; until then 150 holds it (D-1029).
-    timeout-minutes: 150
+    # speed varies by a third (D-1029). Since M16 a pull request's StrykerJS mutates its changed lines alone, as its
+    # Infection does, and its limit is 60: on bd5e48b8 Infection's changed lines took 3 minutes and StrykerJS 98 over
+    # all 12,400 lines, and M15's pull request, the largest yet, changed 37 % of them, about 36 minutes of mutants, 48
+    # on a runner a third slower. Main still mutates everything, so it keeps 150; it ran the job on none of its last
+    # ten pushes, each a merge whose code a pull request's full run had passed (D-188, D-1081).
+    timeout-minutes: ${{ github.event_name == 'push' && 150 || 60 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           # A pull request mutates the lines it changes, against its base branch. Quoted: a bare 0 is falsy in an
           # expression, so `&& 0 || 1` would always be 1 and the base branch never fetched.
-          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+          fetch-depth: ${{ github.event_name != 'push' && '0' || '1' }}
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
@@ -272,26 +333,36 @@ jobs:
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
       # The same two configurations and floors either way (98 % outside the domain, 100 % inside it); a pull request
       # applies them to its changed lines, and passes when it changed none they mutate. Main runs everything.
+      # A manual run takes the branch's changes against main, as a pull request into main would (D-1082).
       - name: Infection (a pull request's changed lines; everything on main)
         env:
-          BASE: ${{ github.base_ref }}
+          BASE: ${{ github.base_ref || 'main' }}
         run: |
           # Every core the runner has: nothing else runs beside it here, and Infection's own "max" keeps one back,
           # which left one thread and an 8 to 14 minute run on main (D-107).
           CBUILD_INFECTION_THREADS="$(nproc)"
           export CBUILD_INFECTION_THREADS
-          if [ "${GITHUB_EVENT_NAME}" = pull_request ]; then
+          if [ "${GITHUB_EVENT_NAME}" != push ]; then
             bash tools/infection.sh --git-diff-lines "--git-diff-base=origin/${BASE}" --ignore-msi-with-no-mutations
           else
             composer infection
           fi
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: StrykerJS on the plugin's TypeScript (98 %; skipped while assets/src has no TypeScript)
-        run: npm run mutate:js
+      # The same floor either way (98 %); a pull request applies it to the TypeScript lines it changes, and passes when
+      # it changed none (D-1081). Main runs everything.
+      - name: StrykerJS (a pull request's changed lines; everything on main)
+        env:
+          BASE: ${{ github.base_ref || 'main' }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" != push ]; then
+            npm run mutate:js -- --diff "origin/${BASE}"
+          else
+            npm run mutate:js
+          fi
       # Everything release.yml does short of publishing (tools/release-dry-run.sh): the zip, the SBOMs from their
       # pinned tools, and the manifest read back by the updater's own class. release.yml runs only on a tag, so without
       # this a broken step would first be met by a release. It runs whatever mutation testing found.
@@ -315,8 +386,13 @@ jobs:
   integration:
     name: ${{ matrix.name }}
     needs: scope
-    if: needs.scope.outputs.heavy == 'true'
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'integration'
     runs-on: ubuntu-26.04
+    # A matrix job always starts, so GitHub expands its names and a required check by one is found; on code that
+    # passed the full run already (the scope job's heavy), every step is skipped and the job passes in seconds. A
+    # job skipped whole reports its name unexpanded, which left the merge of #199 blocked (D-1195).
+    env:
+      CBUILD_PASSED: ${{ needs.scope.outputs.heavy != 'true' }}
     # Every browser project is some 790 tests: 45 minutes of the newest leg on a quick runner and 70 on a slow one,
     # after 20 of setup and gates. At 90 the merge of 0.6.0 was cancelled with every test passing, and was run again
     # (CI run 43610439862, D-188); a minute not used is not billed. The other legs, and a draft's newest, take about
@@ -334,64 +410,70 @@ jobs:
         include: ${{ fromJSON(needs.scope.outputs.legs) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.CBUILD_PASSED != 'true'
         with:
           persist-credentials: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        if: env.CBUILD_PASSED != 'true'
         with:
           php-version: '8.5'
           coverage: none
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        if: env.CBUILD_PASSED != 'true'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: env.CBUILD_PASSED != 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+        if: env.CBUILD_PASSED != 'true'
       - run: npm run build
+        if: env.CBUILD_PASSED != 'true'
       - name: Pin the oldest supported WordPress and WooCommerce
-        if: matrix.pair == 'oldest'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.pair == 'oldest') }}
         run: npm run env:oldest
       # The browser site (:8898) and the integration site (:8899) are two wp-env environments (D-047); each half starts
       # its own. The newest pair's integration suite, with Xdebug in coverage mode, is the `suite` job's (D-323).
       - name: The integration site
-        if: matrix.site == 'tests'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.site == 'tests') }}
         run: bash tools/wp-env.sh start --config=.wp-env.tests.json
       - name: The browser site
-        if: matrix.site == 'browser'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.site == 'browser') }}
         run: bash tools/wp-env.sh start
       # The POT is made in the browser site's CLI.
       - name: The i18n check (the POT current, the translations complete)
-        if: matrix.pair == 'newest' && matrix.part == 'browser'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.pair == 'newest' && matrix.part == 'browser') }}
         run: composer i18n:check
       # The oldest pair's integration suite, whole: without coverage it runs in about three minutes, so a split would
       # save less than a shard's setup costs (D-323).
       - run: composer test:integration
-        if: matrix.part == 'integration'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'integration') }}
       # 2,000 parts indexed, exported, checked and dry-run, each inside a request: five minutes, so a job of its own
       # beside the suite (D-300). A shared runner's speed moves from run to run, so here the budgets are scaled by how
       # much slower than the Mac the runner does a fixed piece of work, at most 2.5 times, and the query counts are held
       # as anywhere (D-124, D-171).
       - name: The benchmarks at 2,000 parts (Xdebug off)
-        if: matrix.part == 'benchmarks'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'benchmarks') }}
         env:
           CBUILD_BENCHMARK_SHARED: '1'
         run: composer test:benchmark:integration
       # Two halves, about ten minutes each (D-300): the two database servers and HPOS off; HPOS syncing, the object
       # cache, the Yoast tests and multisite.
       - name: The integration suite's variants
-        if: matrix.pair == 'variants'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.pair == 'variants') }}
         env:
           HALF: ${{ matrix.part }}
         run: bash tools/integration-variants.sh "$HALF"
       - run: npm run plugin-check
-        if: matrix.part == 'browser'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'browser') }}
       - name: The zip installs, upgrades over itself and uninstalls clean
-        if: matrix.part == 'browser'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'browser') }}
         run: npm run zip-lifecycle
       # The browsers are cached by Playwright's version and the engines; the system packages they need are installed
       # each time.
       - uses: ./.github/actions/playwright
-        if: matrix.projects != ''
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.projects != '') }}
         with:
           engines: ${{ matrix.engines }}
       # The previous release, as published, updated to this build through the upload screen's "Replace current with
@@ -399,12 +481,12 @@ jobs:
       # D-208). It needs Playwright's Chromium, so it comes after the install; the browser projects' setup seeds the
       # site again after it, as after the zip's lifecycle.
       - name: The update from the previous release, through the upload screen
-        if: matrix.part == 'browser'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'browser') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: npm run upgrade
       - name: The browser projects
-        if: matrix.projects != ''
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.projects != '') }}
         env:
           PROJECTS: ${{ matrix.projects }}
         run: |
@@ -413,17 +495,17 @@ jobs:
       # A job of its own (D-300): four minutes, and a runner with no browser tests on it before it measures.
       - name: Lighthouse CI (LCP, CLS, TBT, SEO on the mobile profile)
         id: lhci
-        if: matrix.part == 'lighthouse'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'lighthouse') }}
         run: npm run lhci
       # Lighthouse CI prints values only for a gate that failed, so the medians go to the job's summary either way (#74).
       - name: Lighthouse's medians in the job's summary
-        if: ${{ !cancelled() && steps.lhci.outcome != 'skipped' && matrix.part == 'lighthouse' }}
+        if: ${{ env.CBUILD_PASSED != 'true' && (!cancelled() && steps.lhci.outcome != 'skipped' && matrix.part == 'lighthouse') }}
         run: php tools/lhci-summary.php tmp/lhci | tee -a "$GITHUB_STEP_SUMMARY"
       # Milestone 11: a Chromium performance trace of each moment, from the browser test that holds them to INP, no
       # layout shift and the compositor (D-306). Kept on every run, passing or not; open one in Chrome's Performance
       # panel.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: ${{ !cancelled() && contains(matrix.projects, 'chromium') }}
+        if: ${{ env.CBUILD_PASSED != 'true' && (!cancelled() && contains(matrix.projects, 'chromium')) }}
         with:
           retention-days: 14
           name: motion-traces-${{ matrix.pair }}-${{ matrix.part }}
@@ -431,7 +513,7 @@ jobs:
           if-no-files-found: error
       # On a job that ran out of time as well: a cancelled run prints no failure, so the traces are all there is.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: failure() || cancelled()
+        if: ${{ env.CBUILD_PASSED != 'true' && (failure() || cancelled()) }}
         with:
           # Read the day a run fails or the day after; not kept the 90 days GitHub keeps by default (#74).
           retention-days: 14
@@ -440,7 +522,7 @@ jobs:
             test-results
             tmp/lhci
       - name: WordPress's debug log
-        if: failure()
+        if: ${{ env.CBUILD_PASSED != 'true' && (failure()) }}
         env:
           SITE: ${{ matrix.site }}
         run: |
@@ -455,7 +537,7 @@ jobs:
   suite:
     name: Integration (newest, shard ${{ matrix.shard }} of ${{ strategy.job-total }})
     needs: scope
-    if: needs.scope.outputs.heavy == 'true'
+    if: needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'suite')
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
@@ -472,7 +554,7 @@ jobs:
           coverage: none
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -506,7 +588,7 @@ jobs:
   suite-merge:
     name: Integration (newest)
     needs: [scope, suite]
-    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.heavy == 'true' }}
+    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'suite') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -546,84 +628,62 @@ jobs:
   browsers:
     name: Browser (${{ matrix.part }})
     needs: scope
-    if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.full == 'true' && needs.scope.outputs.browsers == 'every'
+    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.browsers == 'every' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers')
     runs-on: ubuntu-26.04
+    # A matrix job always starts, so GitHub expands its names and a required check by one is found; on code that
+    # passed the full run already (the scope job's heavy), every step is skipped and the job passes in seconds. A
+    # job skipped whole reports its name unexpanded, which left the merge of #199 blocked (D-1195).
+    env:
+      CBUILD_PASSED: ${{ needs.scope.outputs.heavy != 'true' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # Split by project, so a test runs as it would in one job (#76, D-298), and no job runs much past 20 minutes
-          # (D-300). WebKit is the slowest engine, so each of its projects is a job; Firefox's desktop and tablet, 13
-          # minutes together, stay one.
-          - part: webkit, desktop
-            engines: webkit
-            run: npm run test:e2e -- --project=webkit-desktop
-          - part: webkit, tablet
-            engines: webkit
-            run: npm run test:e2e -- --project=webkit-tablet
-          - part: webkit, phone
-            engines: webkit
-            run: npm run test:e2e -- --project=webkit-phone
-          - part: firefox, desktop and tablet
-            engines: firefox
-            run: npm run test:e2e -- --project=firefox-desktop --project=firefox-tablet
-          - part: firefox, phone
-            engines: firefox
-            run: npm run test:e2e -- --project=firefox-phone
-          # Four projects were 21 minutes in one job; two each.
-          - part: no-js, fr-ca
-            engines: chromium
-            run: npm run test:e2e -- --project=no-js --project=fr-ca
-          - part: rtl, chromium tablet
-            engines: chromium
-            run: npm run test:e2e -- --project=rtl --project=chromium-tablet
-          # Milestone 9: from published releases, each with the shop's data made on it (D-232): those a shop could
-          # update from, by the support floor in tools/upgrade-releases.sh, the previous release alone while it is
-          # unset (D-549). `npm run upgrade:all -- --every` runs every release, before a major and when a migration
-          # changes.
-          - part: updates
-            engines: chromium
-            run: npm run upgrade:all
-          # In Playwright's own Linux image, as locally, so the baselines are one machine's pictures (D-162).
-          - part: visual
-            engines: ''
-            run: bash tools/visual.sh
+        # The parts are the scope job's list, written there (D-1082), so a manual run can name one.
+        include: ${{ fromJSON(needs.scope.outputs.parts) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.CBUILD_PASSED != 'true'
         with:
           persist-credentials: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        if: env.CBUILD_PASSED != 'true'
         with:
           php-version: '8.5'
           coverage: none
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        if: env.CBUILD_PASSED != 'true'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: env.CBUILD_PASSED != 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+        if: env.CBUILD_PASSED != 'true'
       - run: npm run build
+        if: env.CBUILD_PASSED != 'true'
       - run: npm run env:start
+        if: env.CBUILD_PASSED != 'true'
       # As the legs install them (.github/actions/playwright).
       - uses: ./.github/actions/playwright
-        if: matrix.engines != ''
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.engines != '') }}
         with:
           engines: ${{ matrix.engines }}
       - name: ${{ matrix.part }}
+        if: env.CBUILD_PASSED != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PART_RUN: ${{ matrix.run }}
         # The command is the matrix's own, written above; it is passed by env, not pasted into the script.
         run: bash -c "$PART_RUN"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: failure() || cancelled()
+        if: ${{ env.CBUILD_PASSED != 'true' && (failure() || cancelled()) }}
         with:
           # Read the day a run fails or the day after; not kept the 90 days GitHub keeps by default (#74).
           retention-days: 14
           name: browser-newest-${{ strategy.job-index }}
           path: test-results
       - name: WordPress's debug log
-        if: failure()
+        if: ${{ env.CBUILD_PASSED != 'true' && (failure()) }}
         run: npx wp-env run cli -- bash -c 'cat wp-content/debug.log 2>/dev/null || true'

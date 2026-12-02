@@ -124,6 +124,10 @@ final class PrivacyTest extends CartTestCase {
 		self::assertStringContainsString( 'Creative Skateboard Builder', $text );
 		self::assertStringContainsString( 'We keep each saved build with your account', $text );
 		self::assertStringContainsString( 'kept until you delete them or your account is deleted', $text );
+		// See it at real size (1.6.0, D-913): the camera's picture stays on the phone.
+		self::assertStringContainsString( 'When you use See it at real size, your phone shows the board through its camera.', $text );
+		self::assertStringContainsString( 'this site doesn', $text );
+		self::assertStringContainsString( 't receive, keep or send it.', $text );
 	}
 
 	/**

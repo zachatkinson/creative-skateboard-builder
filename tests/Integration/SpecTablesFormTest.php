@@ -330,6 +330,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( 'cbuild-chart', $form['id'] );
 		self::assertTrue( $form['leave'], 'the page warns before it is left with a change' );
 		self::assertSame( array( array( 'chart', array( 'name' ) ), array( 'sizes', array( 'sizes' ) ) ), array_map( static fn( array $card ): array => array( $card['id'], $card['fields'] ), $form['cards'] ) );
+		self::assertSame( array( false, false ), array_column( $form['cards'], 'collapsible' ), 'a card of one field has no toggle (Should 3)' );
 		self::assertSame( 'Independent', self::field( $form, 'name' )['value'] );
 
 		$sizes = self::field( $form, 'sizes' );

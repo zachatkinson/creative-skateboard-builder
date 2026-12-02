@@ -1051,6 +1051,74 @@ describe( 'stage', () => {
 		expect( paint.color.getHexString() ).toBe( 'ffffff' );
 	} );
 
+	// AR (M16, D-1038): Quick Look's USDZ is made from the stage's own board, once the view has changed: a part's
+	// group swapped, or a texture arrived. A view that changes nothing, a camera move and a trick tell nothing.
+	it( 'lends its renderer to AR, drawing nothing while lent and once given back, and gives it back once only (D-906)', () => {
+		const { shown, frames, renderer } = open();
+		shown.show( scene(), false );
+		frame();
+		expect( frames() ).toBe( 1 );
+		const back = shown.lend();
+		shown.look( 'top' );
+		shown.nudge( 'left' );
+		vi.advanceTimersByTime( 5000 );
+		expect( frames() ).toBe( 1 );
+		// The session sized the canvas for its own layer; given back, the stage sizes it again and draws.
+		const sized = renderer.sizes.length;
+		back();
+		expect( renderer.sizes.length ).toBe( sized + 1 );
+		frame();
+		expect( frames() ).toBe( 2 );
+		back();
+		vi.advanceTimersByTime( 5000 );
+		expect( frames() ).toBe( 2 );
+		expect( renderer.sizes.length ).toBe( sized + 1 );
+		shown.close();
+		const late = shown.lend();
+		late();
+		expect( frames() ).toBe( 2 );
+	} );
+
+	it( 'draws no frame already asked for once its renderer is lent (D-906)', () => {
+		const { shown, frames } = open();
+		shown.show( scene(), false );
+		shown.lend();
+		vi.advanceTimersByTime( 5000 );
+		expect( frames() ).toBe( 0 );
+	} );
+
+	it( 'tells AR when the board changes, a part swapped or a texture arrived, and nothing else', () => {
+		let arrived: ( () => void ) | undefined;
+		const texture = vi.fn( ( _url: string, done: () => void ) => {
+			arrived = done;
+			return new Texture();
+		} );
+		const changed = vi.fn();
+		const { shown, board } = open( { texture, changed } );
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		shown.show( textured, false );
+		frame();
+		expect( changed ).toHaveBeenCalledTimes( 1 );
+		expect( shown.board() ).toBe( board() );
+		expect( shown.board().getObjectByName( 'deck' ) ).toBeDefined();
+		shown.show( textured, false );
+		shown.look( 'top' );
+		shown.nudge( 'left' );
+		frame();
+		expect( changed ).toHaveBeenCalledTimes( 1 );
+		arrived!();
+		expect( changed ).toHaveBeenCalledTimes( 2 );
+		const other = scene();
+		other.deck.texture = { top: null, bottom: '/graphic.png' };
+		other.wheels = null;
+		shown.show( other, false );
+		expect( changed ).toHaveBeenCalledTimes( 3 );
+		shown.close();
+		arrived!();
+		expect( changed ).toHaveBeenCalledTimes( 3 );
+	} );
+
 	it( 'keeps a part’s colour where its image never arrives, and gives the texture back', () => {
 		const pending = new Texture();
 		const given = vi.spyOn( pending, 'dispose' );

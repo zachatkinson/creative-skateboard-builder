@@ -124,6 +124,7 @@ Whatever the picture is, the builder has to draw the board on the server first. 
 - **Trucks and wheels.** Trucks need one model per brand line, scaled to axle width. Wheels need one per shape, scaled from 52 to 58 mm.
 - **Loading.** [model-viewer](https://github.com/google/model-viewer/releases) swaps textures as parts change and can load only when the shopper taps "See it in 3D", so it costs the page nothing until then.
 - **AR adds little:** Android's Scene Viewer shows the file as downloaded, not the shopper's build.
+  - *Note, 1.6.0:* this is about a downloaded model file. The plugin's AR is the shopper's own build, made on the phone from the 3D view's scene, with no file hosted or downloaded (`docs/reviews/M16.md`, D-900).
 - **Shared assets.** If the truck and wheel models are commissioned to render A's layers, B's assets come with them.
 
 ## Module A after 1.0: your own graphic

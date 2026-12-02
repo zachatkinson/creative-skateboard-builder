@@ -49,6 +49,27 @@ enum AssemblyChoice: string {
 	}
 
 	/**
+	 * What a build's line says of assembly, in the builder's summary, the cart and the order: nothing for a kit that
+	 * never assembles, as the review says nothing (Cowork's 1.5.0 review, F5, #204); otherwise not added, free or a
+	 * fee. The one rule each of those places asks.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param bool $on   Whether the build is assembled.
+	 * @param bool $free Whether assembly costs nothing.
+	 * @return 'unsaid'|'none'|'free'|'fee'
+	 */
+	public function said( bool $on, bool $free ): string {
+		if ( self::Never === $this ) {
+			return 'unsaid';
+		}
+		if ( ! $on ) {
+			return 'none';
+		}
+		return $free ? 'free' : 'fee';
+	}
+
+	/**
 	 * Whether the shopper may add or remove it.
 	 *
 	 * @since 1.5.0

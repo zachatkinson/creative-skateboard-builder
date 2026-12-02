@@ -3,11 +3,20 @@
  * it, so the store goes back to the board.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { colour, open, source } from '../../assets/src/builder/three/index';
+import { ar, colour, open, source } from '../../assets/src/builder/three/index';
 
 afterEach( () => {
 	vi.restoreAllMocks();
 	document.documentElement.removeAttribute( 'data-cbuild-probe' );
+} );
+
+// AR's chunk is loaded from this one, so three's modules stay here (M16, D-908).
+describe( 'ar', () => {
+	it( 'loads AR’s chunk, with Quick Look’s half and WebXR’s in it', async () => {
+		const loaded = await ar();
+		expect( typeof loaded.quickLook ).toBe( 'function' );
+		expect( typeof loaded.webXr ).toBe( 'function' );
+	} );
 } );
 
 describe( 'source', () => {

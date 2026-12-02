@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# tools/lane.sh's lock (D-918), with no site started: every command runs `sleep`, `true` or a shell line.
+# - a second command on a held lane, with --no-wait, refuses at once and names the holder's pid and command;
+# - without it, it waits for the holder and then runs;
+# - a dead holder's lock is taken over, and a live one's never is, whatever its age;
+# - lanes 2 and 3 don't hold each other up;
+# - a command already holding a lane runs `lane.sh` on it again without waiting on itself (verify.sh --split);
+# - the command's exit code comes back, and the lock goes when it ends, by itself or by a TERM;
+# - it holds when run inside a held lane, as /verify runs it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+fail=0
+check() {
+	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
+}
+work="$(mktemp -d)"
+export TMPDIR="$work"
+# Run from inside a held lane, as /verify runs it, its own commands would take that lane as theirs already.
+unset CBUILD_LANES_HELD
+holders=()
+cleanup() {
+	local p
+	for p in "${holders[@]:-}"; do kill "$p" 2> /dev/null || true; done
+	wait 2> /dev/null || true
+	rm -rf "$work"
+}
+trap cleanup EXIT
+held() { [ -d "$work/cbuild-lane-$1.lock" ]; }
+until_held() { for _ in $(seq 50); do held "$1" && [ -s "$work/cbuild-lane-$1.lock/pid" ] && return 0; sleep 0.1; done; return 1; }
+
+# A holder on lane 2.
+bash tools/lane.sh 2 sleep 4 &
+holders+=("$!")
+until_held 2 || true
+set +e
+bash tools/lane.sh 2 --no-wait true > "$work/refused.log" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+refused=$?
+set -e
+check "--no-wait on a held lane refuses (exit 75)" '[ "$refused" = 75 ]'
+check "the refusal names the holder's pid and command" 'grep -q "$(cat "$work/cbuild-lane-2.lock/pid")" "$work/refused.log" && grep -q "sleep 4" "$work/refused.log"'
+
+# Lane 3 is not held by lane 2's holder.
+# shellcheck disable=SC2034 # read by check's eval.
+started=$SECONDS
+bash tools/lane.sh 3 --no-wait true
+check "lane 3 runs at once while lane 2 is held" '[ $(( SECONDS - started )) -lt 2 ]'
+
+# Without --no-wait, the second waits and then runs.
+# shellcheck disable=SC2034 # read by check's eval.
+started=$SECONDS
+bash tools/lane.sh 2 bash -c 'echo ran > "$TMPDIR/waited"' 2> "$work/waiting.log"
+check "a second command waits for the holder, then runs" '[ -f "$work/waited" ] && [ $(( SECONDS - started )) -ge 2 ]'
+check "the waiting command says whom it waits for" 'grep -q "waiting for process" "$work/waiting.log"'
+check "the lock goes when its command ends" '! held 2'
+
+# A dead holder's lock is taken over; a live one's is not, however old.
+mkdir "$work/cbuild-lane-2.lock"
+echo 999999 > "$work/cbuild-lane-2.lock/pid"
+check "a dead holder's lock is taken over" 'bash tools/lane.sh 2 --no-wait true'
+sleep 30 &
+live=$!
+holders+=("$live")
+mkdir "$work/cbuild-lane-2.lock"
+echo "$live" > "$work/cbuild-lane-2.lock/pid"
+touch -t 202601010000 "$work/cbuild-lane-2.lock"
+set +e
+bash tools/lane.sh 2 --no-wait true 2> /dev/null
+# shellcheck disable=SC2034 # read by check's eval.
+old=$?
+set -e
+check "a live holder's lock is kept, however old" '[ "$old" = 75 ] && [ "$(cat "$work/cbuild-lane-2.lock/pid")" = "$live" ]'
+kill "$live"
+wait "$live" 2> /dev/null || true
+rm -rf "$work/cbuild-lane-2.lock"
+
+# Re-entry: a command holding lane 2 runs lane.sh 2 again without waiting on itself.
+set +e
+timeout 10 bash tools/lane.sh 2 bash tools/lane.sh 2 --no-wait true
+# shellcheck disable=SC2034 # read by check's eval.
+again=$?
+set -e
+check "a command holding a lane runs lane.sh on it again" '[ "$again" = 0 ]'
+
+# The exit code, and a TERM.
+set +e
+bash tools/lane.sh 2 bash -c 'exit 7'
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "the command's exit code comes back" '[ "$code" = 7 ]'
+bash tools/lane.sh 2 sleep 37 &
+stopped=$!
+until_held 2 || true
+kill -TERM "$stopped"
+wait "$stopped" 2> /dev/null || true
+check "a TERM ends the command and frees the lane" '! held 2 && ! pgrep -f "^sleep 37$" > /dev/null'
+
+# The ports are still the lane's.
+check "the lane still sets its ports" '[ "$(bash tools/lane.sh 3 bash -c "echo \$CBUILD_PORT \$CBUILD_TESTS_PORT")" = "8902 8903" ]'
+
+[ "$fail" -eq 0 ] && echo "lane.sh: every case holds." || exit 1

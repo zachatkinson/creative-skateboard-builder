@@ -85,6 +85,25 @@ final class KitSettingsThreeTest extends TestCase {
 		self::assertFalse( KitSettings::fromDocument( array( 'schema_version' => 1, 'board_view' => 'ar', 'tricks' => false ) )->tricks, 'and the rest is read' );
 	}
 
+	// See it at real size (1.6.0, D-909): on unless the kit turns it off, for a new kit and for one saved before 1.6.0,
+	// whatever its board view; a value not a boolean is refused as the other switches' are.
+	public function test_see_it_at_real_size_is_on_unless_the_kit_turns_it_off(): void {
+		foreach ( array(
+			'a kit with no settings'         => null,
+			'settings saved before 1.4.0'    => array( 'schema_version' => 1, 'guide' => false ),
+			'settings saved by 1.5.0, 2D'    => array( 'schema_version' => 1, 'view_3d' => false, 'board_view' => '2d' ),
+			'settings saved by 1.5.0, 3D'    => array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => '3d' ),
+			'settings saved by 1.5.0, both'  => array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => 'both' ),
+			'turned on'                      => array( 'schema_version' => 1, 'view_3d' => true, 'ar' => true ),
+		) as $case => $document ) {
+			self::assertTrue( KitSettings::fromDocument( $document )->ar, $case );
+		}
+		$off = KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => '3d', 'ar' => false ) );
+		self::assertFalse( $off->ar );
+		self::assertTrue( $off->tricks, 'and nothing else changes' );
+		self::assertSame( BoardView::Solid, $off->board );
+	}
+
 	public function test_each_board_view_says_whether_it_offers_the_3d_view(): void {
 		self::assertSame( array( '2d', '3d', 'both' ), array_map( static fn( BoardView $view ): string => $view->value, BoardView::cases() ) );
 		self::assertFalse( BoardView::Flat->offers3d() );

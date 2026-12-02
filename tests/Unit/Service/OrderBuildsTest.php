@@ -3,8 +3,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\OrderBuilds;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -45,7 +47,7 @@ final class OrderBuildsTest extends TestCase {
 		$build    = new Build( 'a', self::KIT, array( 'deck' => 103, 'trucks' => 149 ), array( 'deck' => 1, 'trucks' => 2 ), true );
 		$snapshot = $this->orders->snapshot( $build, array( 'deck' => 'Deck', 'trucks' => 'Trucks' ), array( 'trucks' => 'Stage 11', 'deck' => 'Eight and a half' ), array( 'trucks' => 'IND-149' ), 'Two days', 'No returns once gripped' );
 		self::assertSame( 1, $this->kits->readings, 'the parts are read in one reading of the shop' );
-		self::assertSame( array( 'schema_version', 'kit', 'assembly', 'picks', 'lead_time', 'returns_notice', 'lead_days' ), array_keys( $snapshot ) );
+		self::assertSame( array( 'schema_version', 'kit', 'assembly', 'picks', 'lead_time', 'returns_notice', 'lead_days', 'assembly_choice' ), array_keys( $snapshot ) );
 		self::assertSame( array( OrderBuilds::SNAPSHOT_VERSION, self::KIT, true ), array( $snapshot['schema_version'], $snapshot['kit'], $snapshot['assembly'] ) );
 		self::assertSame( 1, OrderBuilds::SNAPSHOT_VERSION );
 		self::assertSame( array( 'Two days', 'No returns once gripped' ), array( $snapshot['lead_time'], $snapshot['returns_notice'] ) );
@@ -73,6 +75,20 @@ final class OrderBuildsTest extends TestCase {
 		self::assertSame( '', $this->orders->snapshot( $assembled, array(), array(), array(), 'Two days', '' )['lead_days'], 'no time set' );
 		$loose = new Build( 'a', self::KIT, array( 'deck' => 103 ), array( 'deck' => 1 ), false );
 		self::assertSame( '', $this->orders->snapshot( $loose, array(), array(), array(), 'Two days', '', '2-4' )['lead_days'], 'not said of a build the shop does not assemble' );
+	}
+
+	// Cowork's 1.5.0 review, F5 (#204): who chose assembly when the build was sold, so the order's lines say nothing of
+	// it for a kit that never assembles, whatever the kit says later. A kit that no longer reads is the shopper's, as
+	// every kit before 1.5.0 was.
+	public function test_who_chose_assembly_is_kept_as_sold(): void {
+		$loose = new Build( 'a', self::KIT, array( 'deck' => 103 ), array( 'deck' => 1 ), false );
+		self::assertSame( 'shopper', $this->orders->snapshot( $loose, array(), array(), array(), '', '' )['assembly_choice'] );
+		foreach ( array( 'always', 'never' ) as $choice ) {
+			$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'assembly' => $choice ) ), Shop::parts() );
+			self::assertSame( $choice, $this->orders->snapshot( $loose, array(), array(), array(), '', '' )['assembly_choice'], $choice );
+		}
+		unset( $this->kits->kits[ self::KIT ] );
+		self::assertSame( 'shopper', $this->orders->snapshot( $loose, array(), array(), array(), '', '' )['assembly_choice'], 'a kit that no longer reads' );
 	}
 
 	public function test_a_part_or_a_kit_the_shop_no_longer_reads_is_kept_with_no_specs(): void {

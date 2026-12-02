@@ -5,6 +5,11 @@
  *
  * WooCommerce's Settings warn on their own once a `change` bubbles from a control, which the kit's writes fire, so a
  * form there is described with `leave: false` (`Form::leftToHost()`) and the kit adds no second prompt.
+ *
+ * A Save that a script stops and then sends itself is a Save too. WooCommerce's product screen does it with a
+ * variation changed: it stops the Save, saves the variations, then sends the form with jQuery's `trigger( 'submit' )`,
+ * which calls the form's `submit()` and fires no `submit` event (meta-boxes-product-variation.js, `save_on_submit`).
+ * The form still makes its entries to send, which fires `formdata` (#201).
  */
 
 /**
@@ -18,13 +23,21 @@ export function guard(
 	form: HTMLFormElement | null,
 	changed: () => boolean
 ): () => void {
-	let saving: Event | null = null;
+	// The last Save asked for, and whether the form made its entries to send after it.
+	let saving: { event: Event; sent: boolean } | null = null;
 	const onSubmit = ( event: Event ): void => {
-		saving = event;
+		saving = { event, sent: false };
+	};
+	const onSend = (): void => {
+		if ( null !== saving ) {
+			saving.sent = true;
+		}
 	};
 	const onLeave = ( event: BeforeUnloadEvent ): void => {
-		// Read here, after every listener: a Save that one stopped didn't leave the page.
-		const leavingBySave = null !== saving && ! saving.defaultPrevented;
+		// Read here, after every listener: a Save that one stopped didn't leave the page, unless it was sent after.
+		const leavingBySave =
+			null !== saving &&
+			( saving.sent || ! saving.event.defaultPrevented );
 		if ( leavingBySave || ! changed() ) {
 			return;
 		}
@@ -33,9 +46,11 @@ export function guard(
 		event.returnValue = '';
 	};
 	form?.addEventListener( 'submit', onSubmit );
+	form?.addEventListener( 'formdata', onSend );
 	window.addEventListener( 'beforeunload', onLeave );
 	return () => {
 		form?.removeEventListener( 'submit', onSubmit );
+		form?.removeEventListener( 'formdata', onSend );
 		window.removeEventListener( 'beforeunload', onLeave );
 	};
 }

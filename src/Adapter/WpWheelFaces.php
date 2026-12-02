@@ -26,8 +26,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * whole, into a grid of 64 by 64 samples: by GD, from the file's own bytes, or by Imagick where GD cannot read it. The
  * domain decides from the grid (WheelFace). The answer, a face or a refusal, is kept in a transient named by the file
  * and its time, so a new photo is read again and the old answer is let lapse. A file over `MOST_PIXELS` is not decoded,
- * as it would be inside a shopper's request, and a file refused as too large or unreadable is logged once, with the
- * answer kept for it (M15's audit, D-807).
+ * as it would be inside a shopper's request. Where the file gives no size, the size WordPress listed for the photo
+ * holds the cap, and a photo of no known size is not decoded. A file refused is logged once, with the answer kept for
+ * it (M15's audit, D-807; M16's, D-1090).
  *
  * The face is drawn from the photo at `medium_large`, 768 pixels across, where it was made: the box is in
  * ten-thousandths of the photo, so it holds at every size WordPress makes of it.
@@ -50,6 +51,11 @@ final class WpWheelFaces implements WheelFaces {
 	 * Why a file was not decoded: it holds more than the most pixels.
 	 */
 	public const TOO_LARGE = 'too_large';
+
+	/**
+	 * Why a file was not decoded: neither it nor WordPress gives its size, so the cap can't be held (D-1090).
+	 */
+	public const UNSIZED = 'unsized';
 
 	/**
 	 * Why a file gave no grid: no library could read it.
@@ -115,7 +121,11 @@ final class WpWheelFaces implements WheelFaces {
 		$width  = is_array( $meta ) && isset( $meta['width'] ) && is_int( $meta['width'] ) ? $meta['width'] : 0;
 		$height = is_array( $meta ) && isset( $meta['height'] ) && is_int( $meta['height'] ) ? $meta['height'] : 0;
 		$size   = wp_getimagesize( $file );
-		$pixels = is_array( $size ) ? (int) $size[0] * (int) $size[1] : 0;
+		// Where the file gives no size, the photo's listed size holds the cap: no size WordPress made of it is larger.
+		$pixels = is_array( $size ) ? (int) $size[0] * (int) $size[1] : $width * $height;
+		if ( 0 === $pixels ) {
+			return $this->refused( self::UNSIZED, $attachment, $pixels );
+		}
 		if ( $pixels > $this->most ) {
 			return $this->refused( self::TOO_LARGE, $attachment, $pixels );
 		}
@@ -141,15 +151,18 @@ final class WpWheelFaces implements WheelFaces {
 	/**
 	 * A file refused before the domain reads it, logged: the answer is kept for the file, so it is logged once.
 	 *
-	 * @param string $why        Why: TOO_LARGE or UNREADABLE.
+	 * @param string $why        Why: TOO_LARGE, UNSIZED or UNREADABLE.
 	 * @param int    $attachment The photo's attachment ID.
-	 * @param int    $pixels     The pixels the file holds, or 0 where its size could not be read.
+	 * @param int    $pixels     The pixels the file holds, or 0 where its size is not known.
 	 * @return array{refused: string}
 	 */
 	private function refused( string $why, int $attachment, int $pixels ): array {
 		$this->logger?->log(
 			Logger::WARNING,
-			self::TOO_LARGE === $why ? 'A wheel photo was not read for the 3D view: it holds more pixels than the cap.' : 'A wheel photo could not be read for the 3D view.',
+			array(
+				self::TOO_LARGE => 'A wheel photo was not read for the 3D view: it holds more pixels than the cap.',
+				self::UNSIZED   => 'A wheel photo was not read for the 3D view: its size is not known, so the cap can\'t be held.',
+			)[ $why ] ?? 'A wheel photo could not be read for the 3D view.',
 			array(
 				'refused'    => $why,
 				'attachment' => $attachment,

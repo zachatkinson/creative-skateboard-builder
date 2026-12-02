@@ -2,6 +2,62 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One entry per milestone; `v1.0.0` closes milestone 10 (D-236).
 
+## [1.6.0] - 2026-12-02
+
+### Added
+
+- See it at real size: on an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size in Quick Look. It shows once the device says it can and the model is ready, and the kit's switch turns it off.
+- `cbuild:ar`, a DOM event on `.cbuild` when See it at real size opens or fails, with the kit's ID, the mode and which (D-911).
+- Quick Look's Add to cart banner, where the build can go to the cart: its tap adds the build as Add to cart does. The state route's `view.review.banner` holds its words, the kit's name and the total (D-1044).
+- See it at real size hides while a plugin veils the 3D view's canvas, as one that blurs a part does; `view.three.veiled` says so (D-1045).
+- On a desktop with no AR, See it at real size opens a dialog with the build's link as a QR code to open it on a phone, drawn in the browser by lean-qr 2.7.4 (D-1046).
+- **See it at real size's classes are public API** (the milestone 16 review, S6, D-1070): `cbuild-3d__ar`, its block; `cbuild-3d__ar-button`; `cbuild-3d__ar-note`; `cbuild-3d__ar-failed`; `cbuild-3d__ar-overlay`, WebXR's overlay, named so in place of the plan's draft name; and `cbuild-3d__qr`, the desktop's QR dialog.
+- See it at real size on Android: a shopper who declines the camera keeps the button, and its note says to allow the camera for the site, then try again. No `cbuild:ar` failure is sent (the milestone 16 review, A5, D-1072).
+- Where See it at real size fails on the device, a screen reader hears the failure line once, and the focus a hidden button or overlay had goes to the 3D view. The line stays until the view closes or, in Quick Look, the next model is made, and the button never shows beside it (the milestone 16 review, A3 and A10, D-1071).
+- See it at real size's note says "Opens the board as a 3D model at its real size" where no pointer is coarse, as on a Mac, in place of the camera's line (the options audit's W6, D-1074).
+- The QR dialog's Copy link says "Link copied." in a status inside the dialog, so a screen reader hears it while the dialog is open (the milestone 16 review, A4, D-1073).
+- The Build tab's **See it at real size** in the Layout card, after where the 3D view opens: on by default, for kits saved before too, and shown only with the 3D view (D-909). The state route says it as `view.three.ar` (D-910), and `schema/kit-settings.json` gains `ar`.
+- See it at real size on Android: in Chrome with ARCore, the button opens a WebXR session over the camera. A tap on the floor places the board at its real size, Turn left and Turn right or a drag turn it, and Exit returns to the 3D view (D-906, D-907, D-1049).
+- For developers: CI runs one job by hand, `gh workflow run ci.yml --ref <branch> -f job=<job> [-f part=<text>]`, and `tools/linux-lane.sh` runs a command in OrbStack's Ubuntu 26.04 machine, as CI's runners are (D-1082, D-1083).
+- For developers: `npm run duplication`, in `npm run check`, fails on any copied block of code jscpd finds that is not in `tools/duplication-baseline.json`, and on one in the list that has gone, so the list only shrinks (D-1033).
+- For developers: `bash tools/verify.sh --full` starts its browser step with the fresh-lane check, `tools/fresh-lane.sh`: the lane's sites cleaned and started again, and the browser tests the push touches run on them once (D-1084).
+- For developers: `tools/land-i18n.sh` makes the POT, `.mo`, `.l10n.php` and script JSON again on the landing tree once the lanes' `.po` commits are in, and commits them alone; gate 30 in `composer gates` refuses any other commit that carries them (D-922, D-1080).
+- For developers: gate 24 in `composer gates` refuses a command that streams, piped into `grep -q`, `grep -m` or `head` in a shell script under `pipefail` (D-1035).
+- For developers: `tools/sort-failures.sh <report>` runs each failed test of a Playwright JSON report or a PHPUnit JUnit file again alone, five times, and labels it load or real. It only reports, and exits non-zero whenever the report held a failure (D-920).
+- For developers: `tools/worktree-done.sh` removes a worktree once its work has landed, with its branch and its own wp-env sites, and refuses one with changes or a commit that never landed (D-1047).
+- For developers: `bash tools/phone.sh` lets phones on the same Wi-Fi reach a lane's site over HTTPS, with a certificate from mkcert and a proxy on the Mac's LAN address alone, and serves `tests/ar-proof/`, the AR device pass's page (D-915, D-1036).
+
+### Changed
+
+- The Build tab's slots are cards of one line, each headed by its label and how many a build takes, with its moves as arrow buttons beside the handle; the heading follows the label and units as they are typed (the admin styling research's Should 5, D-1065).
+- Part specs draw paired measurements side by side, such as a deck's width and length, and the Picture is a card like the others, with the image, Choose and a new Remove, not an ID field (Should 6, D-1066).
+- The Catalogue check says its result, when it ran and whether the catalogue has changed since in one notice, not three (the admin styling research's Should 1, D-1063).
+- Settings' Which source wins and the Build tab's layers move by an arrow button on each row, not from a menu; the empty attribute mapping's words line up with its Add button (Should 2).
+- A card of one or two fields, such as a chart's Chart and Sizes, Settings' Where specs come from and Builds, and the import's Choose the file, stays open with no toggle (Should 3).
+- The import's steps are a stepper with the current step's number in the admin's colour, and the file control's button is drawn as a secondary button (Should 4).
+- For developers: the pre-commit hook runs the unit tests and checks that read a staged doc, so a docs-only commit can't break a test unseen (D-921, D-1031).
+- For developers: `tools/focused.sh` adds the browser projects a change needs, each with its reason: Firefox and WebKit for a stylesheet, fr-ca and rtl for a template or a translated string, and fr-ca alone for the French translation (D-919, D-1030).
+- For developers: `tools/lane.sh` holds a lane for one command at a time. A second command waits for it, or with `--no-wait` stops at once and names the command holding the lane (D-918).
+- For developers: `npm run mutate:js -- --diff <base-ref>` mutates only the TypeScript lines changed since the base, as CI's pull request run now does; the pull request's mutation job's limit is 60 minutes (D-1081).
+- For developers: `npm run upgrade` starts from the tree's own version once that version is published, and holds each kit's board view as the old release saved it: a kit saved on 1.5.0 keeps its own, and one saved before has both views with 2D first (D-1037).
+
+### Fixed
+
+- A kit's Build tab names each of WooCommerce's search fields by its label: each slot's Categories, Brands, Products, Default part and attribute values, and each preset's parts. A screen reader read them by their value, or by nothing (#200).
+- At phone width, the products a slot's Products search holds stay inside its box, where they lay over the Default part field (#200).
+- Leaving a product's screen after a change in Part specs, the product's or a variation's, now asks first, as the Build tab does. Update still leaves without a word, also when a variation was changed (#201).
+- **A file the import refuses is named in the form's summary, which takes focus as the page loads, and "Match parts by" keeps the choice that was sent,** as a refused save on Settings does (1.5.0's review, F3, #202, D-1052).
+- **Moving a row in an ordered list is said to a screen reader,** "Wheels is now layer 3 of 4, from the bottom.", as the Build tab's Slots say theirs: Which source wins, the picture's Layers, the riser suggestions and the width guide's rows (1.5.0's review, F4, #203, D-1053).
+- A kit set to Never assembled no longer says "Assembly: not added" on its cart line or its order line, on the order received page, in My account, in the emails or on the order screen, as its review already said nothing of assembly (#204).
+- For developers: `_cbuild_snapshot` gains `assembly_choice` (`@since 1.6.0`), who chose assembly when the build was sold (`shopper`, `always` or `never`), in `schema/order-snapshot.json`. A snapshot made before 1.6.0 has none and reads as `shopper`. A classic cart prints a never-assembled kit's Edit build under "Build" (`raw_key` `cbuild_build_edit`), and the blocks hide such a line's bare price by `cbuild-edit` (#204, D-1054).
+- For developers: docs/HOOKS.md says to set `--cbuild-maple` on `.cbuild`, the builder's root, or above; it named `.cbuild-builder`, a class no element has. A unit test now fails on any class a selector in HOOKS.md or SETTINGS.md names that the plugin does not print (#205, D-1055).
+- The release's npm SBOM lists only the packages the zip bundles, as the build records them, and no longer the ones WordPress provides, such as React, `@wordpress/components` and moment (#206, D-1056).
+- The release's Composer SBOM names the release by its version, as the npm SBOM and `info.json` do, not by Composer's `dev-<commit>` (#207, D-1057).
+- For developers: the pre-commit hook runs the self-tests that read a staged doc without git's variables for the hook, so a self-test's throwaway repository is never the real one (D-1048).
+- For developers: the focused run now runs fr-ca and rtl for a new file larger than 64 KB that changes a translated string; a broken pipe had read it as having none (D-1035).
+- The Build tab's riser suggestions say a moved suggestion's figure with its unit, "The suggestion for 2 mm is now 1 of 3.", where a screen reader heard a bare number (M16's review, A12).
+- A wheel photo whose file doesn't give its size is held to the 3D view's pixel cap by the size WordPress listed for it, and one of no known size is not read and is logged once, so no photo is read whole inside a shopper's request (D-807, D-1090).
+
 ## [1.5.0] - 2026-11-30
 
 ### Added
@@ -1100,6 +1156,7 @@ Milestone 1, the foundation. Nothing a shopper or shop owner sees yet: the skele
   - A weekly canary on WordPress trunk and WooCommerce's pre-release, the release workflow with CycloneDX SBOMs, and Dependabot.
 - Docs: `HOOKS.md`, `SETTINGS.md`, `SECURITY.md`, `PRIVACY.md`, `A11Y.md`, `BENCHMARK.md`, `DECISIONS.md` (D-020 to D-048), `reviews/M1.md`, `README.md` and `readme.txt`; the POT file.
 
+[1.6.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.2.0...v1.3.0

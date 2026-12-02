@@ -130,7 +130,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertSame( add_query_arg( array( 'page' => 'cbuild', 'tab' => 'check' ), admin_url( 'admin.php' ) ), CheckScreen::url() );
 
 		$page = self::checked( $this->screen() );
-		self::assertStringContainsString( '<div class="notice notice-success inline" role="status"><p>The check found nothing to fix.</p></div>', $page );
+		self::assertMatchesRegularExpression( '#<div class="notice notice-success inline" role="status"><p>The check found nothing to fix\.</p>(<p>Last run on [^<]+</p>)?</div>#', $page );
 		self::assertStringContainsString( 'value="Run the check again"', $page );
 		self::assertStringNotContainsString( '<table', $page );
 	}
@@ -711,7 +711,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		unset( $_POST['cbuild_action'], $_REQUEST['_wpnonce'] );
 		$later = self::drawn( $screen() );
 		self::assertStringContainsString( 'value="Run the check again"', $later );
-		self::assertStringContainsString( '<p>Last run on November 29, 2026 at 10:02 am</p>', $later );
+		self::assertMatchesRegularExpression( '#<div class="notice notice-warning inline" role="status">\s*<p>The check found [^<]+</p>\s*<p>Last run on November 29, 2026 at 10:02 am</p>\s*</div>#', $later, 'when it ran, in the result\'s notice' );
 		self::assertStringContainsString( 'The slot &quot;Risers&quot; has no parts.', $later );
 		self::assertSame( 'cbuild-findings', self::table()['id'] ?? null );
 		self::assertStringNotContainsString( 'The catalogue has changed since this run', $later );
@@ -720,7 +720,10 @@ final class CheckScreenTest extends IntegrationTestCase {
 		( new \WC_Product_Simple() )->save();
 		self::assertSame( '0', get_option( Options::CHECK_FRESH ) );
 		$stale = self::drawn( $screen() );
-		self::assertStringContainsString( '<div class="notice notice-info inline"><p>The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now.</p></div>', $stale );
+		// The admin styling research's Should 1 (M16's review, S12): one notice, the result with when it ran and the
+		// stale run's sentence in it, not a notice each.
+		self::assertMatchesRegularExpression( '#<div class="notice notice-warning inline" role="status">\s*<p>The check found [^<]+</p>\s*<p>Last run on November 29, 2026 at 10:02 am</p>\s*<p>The catalogue has changed since this run, so some of what it found may be fixed, or new\. Run the check again to see it as it is now\.</p>\s*</div>#', $stale );
+		self::assertSame( 1, substr_count( $stale, 'class="notice ' ), 'one notice' );
 		self::assertStringContainsString( 'The slot &quot;Risers&quot; has no parts.', $stale, 'still shown, said to be out of date' );
 
 		self::checked( $screen() );
@@ -856,7 +859,9 @@ final class CheckScreenTest extends IntegrationTestCase {
 		};
 		add_filter( 'upload_dir', $cdn );
 		try {
-			self::assertStringContainsString( $said, self::drawn( $this->screen( $kits ) ) );
+			$drawn = self::drawn( $this->screen( $kits ) );
+			self::assertStringContainsString( $said, $drawn );
+			self::assertStringContainsString( 'on the page and at real size', $drawn, 'D-905: See it at real size shows the deck plain too' );
 			$off = new InMemoryKits();
 			$off->add( 5, self::deckKit( false ), array( 'deck' => array() ) );
 			self::assertStringNotContainsString( 'another host', self::drawn( $this->screen( $off ) ), 'no kit offers the 3D view' );

@@ -35,6 +35,12 @@
 	margin: 0;
 }
 
+/* An empty list's words start where its Add button does, not centred over it (Should 2, D-1063). */
+.cbuild-form__list [class~="dataviews-no-results"] {
+	justify-content: flex-start;
+	padding-inline: 0;
+}
+
 .cbuild-form__list-buttons {
 	display: flex;
 	justify-content: flex-end;

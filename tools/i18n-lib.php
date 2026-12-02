@@ -12,7 +12,7 @@ declare( strict_types=1 );
  * Entries of a PO or POT file, keyed by context and msgid.
  *
  * @param string $file The file.
- * @return array<string, array{id: string, plural: ?string, strs: array<int, string>, fuzzy: bool}>
+ * @return array<string, array{id: string, plural: ?string, strs: array<int, string>, fuzzy: bool, refs: list<string>}>
  */
 function cbuild_po_entries( string $file ): array {
 	$lines   = file( $file, FILE_IGNORE_NEW_LINES );
@@ -31,6 +31,7 @@ function cbuild_po_entries( string $file ): array {
 		'plural' => null,
 		'strs'   => array(),
 		'fuzzy'  => false,
+		'refs'   => array(),
 	);
 	foreach ( false === $lines ? array() : $lines as $line ) {
 		if ( '' === trim( $line ) ) {
@@ -41,6 +42,13 @@ function cbuild_po_entries( string $file ): array {
 		if ( str_starts_with( $line, '#,' ) ) {
 			$entry          = $entry ?? $fresh();
 			$entry['fuzzy'] = str_contains( $line, 'fuzzy' );
+			continue;
+		}
+		if ( str_starts_with( $line, '#:' ) ) {
+			$entry = $entry ?? $fresh();
+			foreach ( preg_split( '/\s+/', trim( substr( $line, 2 ) ) ) ?: array() as $ref ) {
+				$entry['refs'][] = (string) preg_replace( '/:\d+$/', '', $ref );
+			}
 			continue;
 		}
 		if ( str_starts_with( $line, '#' ) ) {
@@ -125,4 +133,23 @@ function cbuild_typography( string $locale, string $text ): array {
 		$problems[] = 'has « » without a no-break space inside (fr_CA wants U+00A0 after « and before »)';
 	}
 	return $problems;
+}
+
+/**
+ * Whether only the scripts use an entry: every reference is a .js file. WP-CLI 3's `wp i18n make-php` leaves such a
+ * string out of the .l10n.php, as WordPress gives scripts their words from the JSON alone (D-1096). An entry with no
+ * reference is not script-only.
+ *
+ * @param array{refs: list<string>} $entry The entry, from cbuild_po_entries().
+ */
+function cbuild_po_script_only( array $entry ): bool {
+	if ( array() === $entry['refs'] ) {
+		return false;
+	}
+	foreach ( $entry['refs'] as $ref ) {
+		if ( ! str_ends_with( $ref, '.js' ) ) {
+			return false;
+		}
+	}
+	return true;
 }

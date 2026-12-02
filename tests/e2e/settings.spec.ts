@@ -34,21 +34,26 @@ function cells( page: Page, list: string ) {
 		.locator( 'td:first-of-type' );
 }
 
-// A row's action, from its menu, by the row's first cell.
-async function act( page: Page, list: string, first: string, action: string ) {
-	await page
+// A fixed set's row moved by its own arrow button, which it shows in place of a menu (Should 2, D-1063). At a phone's
+// width DataViews puts every action of a row in its menu, the arrows with them.
+async function move( page: Page, list: string, first: string, action: string ) {
+	const row = page
 		.getByRole( 'group', { name: list } )
 		.getByRole( 'row' )
 		.filter( {
 			has: page.getByRole( 'cell', { name: first, exact: true } ),
-		} )
-		.getByRole( 'button', { name: `Actions for ${ first }`, exact: true } )
-		.click();
-	await page.getByRole( 'menuitem', { name: action } ).click();
+		} );
+	const menu = row.getByRole( 'button', { name: `Actions for ${ first }` } );
+	if ( ( page.viewportSize()?.width ?? 0 ) < 768 ) {
+		await menu.click();
+		await page.getByRole( 'menuitem', { name: action } ).click();
+		return;
+	}
 	await expect(
-		page.getByRole( 'menuitem', { name: action } ),
-		`the row's menu closes after ${ action }`
+		menu,
+		'a fixed set has no menu: its moves are its buttons'
 	).toHaveCount( 0 );
+	await row.getByRole( 'button', { name: action, exact: true } ).click();
 }
 
 test.describe( 'WooCommerce > Settings > Builder', () => {
@@ -66,9 +71,25 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		await page.goto( TAB );
 		const kit = page.locator( '.cbuild-form__app' );
 		await expect( page.locator( '.cbuild-form__server' ) ).toBeHidden();
-		await expect(
-			kit.getByText( 'No attribute feeds a spec yet.', { exact: false } )
-		).toBeVisible();
+		const empty = kit.getByText( 'No attribute feeds a spec yet.', {
+			exact: false,
+		} );
+		await expect( empty ).toBeVisible();
+		// The empty mapping's words start where its Add button does, not centred over it (Should 2, D-1063): their
+		// left edges, or their right edges in a language written right to left.
+		const rtl = await page.evaluate( () => 'rtl' === document.dir );
+		const start = ( box: { x: number; width: number } | null ) =>
+			null === box ? NaN : box.x + ( rtl ? box.width : 0 );
+		const words = start( await empty.boundingBox() );
+		const button = start(
+			await kit
+				.getByRole( 'button', { name: 'Add a mapping' } )
+				.boundingBox()
+		);
+		expect(
+			Math.abs( words - button ),
+			"the empty mapping's words line up with its button"
+		).toBeLessThanOrEqual( 1 );
 		await axe( page, 'the Builder tab on the kit', '#mainform' );
 
 		const add = kit.getByRole( 'button', { name: 'Add a mapping' } );
@@ -111,8 +132,12 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 				.getByRole( 'group', { name: sources } )
 				.getByRole( 'button', { name: /^Add/ } )
 		).toHaveCount( 0 );
-		await act( page, sources, 'A mapped attribute', 'Move up' );
-		await act( page, sources, 'A mapped attribute', 'Move up' );
+		await move( page, sources, 'A mapped attribute', 'Move up' );
+		await move( page, sources, 'A mapped attribute', 'Move up' );
+		// Each move said, as the Build tab's Slots say theirs (#203).
+		await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
+			'A mapped attribute is now source 1 of 3.'
+		);
 
 		await save( page );
 		await expect( page.locator( '#message.updated' ) ).toBeVisible();

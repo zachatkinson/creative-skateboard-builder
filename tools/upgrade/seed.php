@@ -104,13 +104,29 @@ if ( 'kits' === ( $cbuild_args[0] ?? '' ) ) {
 	}
 	$read  = 0;
 	$three = 0;
+	$both  = 0;
+	$solid = 0;
+	$board = false;
 	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => array( 'publish', 'private', 'draft' ) ) ) as $id ) {
 		$kit   = $kits->kit( (int) $id );
 		$read += null === $kit ? 0 : 1;
 		// The 3D view arrived in 1.4.0: a release before it has no such setting, and so no kit with it on (D-605).
-		$three += null !== $kit && isset( $kit->settings ) && true === ( $kit->settings->view3d ?? false ) ? 1 : 0;
+		$on     = null !== $kit && isset( $kit->settings ) && true === ( $kit->settings->view3d ?? false );
+		$three += $on ? 1 : 0;
+		// The board view arrived in 1.5.0 (D-690), read here by its stored value: a kit saved on it keeps its own.
+		$view = null !== $kit && isset( $kit->settings ) && isset( $kit->settings->board ) && $kit->settings->board instanceof BackedEnum ? $kit->settings->board->value : null;
+		if ( null !== $view ) {
+			$board  = true;
+			$both  += 'both' === $view ? 1 : 0;
+			$solid += '3d' === $view ? 1 : 0;
+		}
 	}
-	echo "kits:{$read} 3d:{$three}\n";
+	// Before 1.5.0, each kit with the 3D view on has both views after the update, as it had, and none opens in 3D (D-690).
+	if ( ! $board ) {
+		$both  = $three;
+		$solid = 0;
+	}
+	echo "kits:{$read} 3d:{$three} both:{$both} first:{$solid}\n";
 	return;
 }
 

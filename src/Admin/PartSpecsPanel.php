@@ -67,28 +67,6 @@ final class PartSpecsPanel {
 	public const KEEP = 'keep';
 
 	/**
-	 * The panel's own styles: a group's heading is a target 34 pixels high, past the 24 WCAG 2.2 asks for, where
-	 * the browser's own is 18. Added to WooCommerce's admin style sheet, so the plugin ships no file for a few rules.
-	 */
-	private const STYLES = '.cbuild-part-specs summary{padding:8px 12px;cursor:pointer;font-weight:600}'
-		// The layer's preview: the part's box at the template's scale, on a chequer that shows what is transparent.
-		. '.cbuild-layer__preview{margin:0 12px 12px;display:flex;flex-direction:column;gap:6px}'
-		. '.cbuild-layer__box{box-sizing:content-box;border:1px dashed #757575;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px}'
-		. '.cbuild-layer__box img{display:block;inline-size:100%;block-size:100%;object-fit:contain}'
-		// The Choose button is named for its part, so it wraps inside the panel, where WordPress keeps a button's words
-		// on one line: on a phone "Choose an image for Builder test deck 8.0" ran past the panel's edge (D-1000).
-		. '.cbuild-part-specs .button.cbuild-layer__choose{max-inline-size:100%;block-size:auto;white-space:normal;line-height:1.5;padding-block:4px;text-align:start}'
-		// The admin kit inside WooCommerce's panel (D-621): its labels float out of the box, and its help is padded
-		// as a paragraph of the panel, by WooCommerce's rules for its own fields. DataForm's layout is put back.
-		. '.cbuild-part-specs .cbuild-form__app label,.cbuild-part-specs .cbuild-form__app legend{float:none;width:auto;margin:0}'
-		. '.cbuild-part-specs .cbuild-form__app p{margin:8px 0 0;padding:0;font-size:12px;line-height:18px}'
-		. '.cbuild-part-specs .cbuild-form__app p::after{content:none}'
-		. '.cbuild-part-specs .cbuild-form__app :is(input,select,textarea){float:none}'
-		. '.cbuild-part-specs .cbuild-form__app :is(input:not([type=checkbox],[type=radio]),select){width:100%}'
-		// A box first in its card is held 4 pixels off the card's heading, so each is a target WCAG 2.2 counts apart.
-		. '.cbuild-part-specs .cbuild-form__app .components-checkbox-control{padding-block:4px}';
-
-	/**
 	 * The preview's scale: pixels on the screen to the millimetre of the part, so a 32 in deck is drawn 406 pixels long.
 	 */
 	public const PREVIEW = 0.5;
@@ -235,7 +213,7 @@ final class PartSpecsPanel {
 		// A handle of the plugin's own with no file, not one another enqueues: WordPress prints what is added to it
 		// and asks for nothing (D-450).
 		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, self::STYLES );
+		wp_add_inline_style( self::STYLE, PartSpecsLayout::STYLES );
 		wp_enqueue_style( self::STYLE );
 		// A checkout that was never built has no script; the screen works without it, and the zip is checked for it.
 		$built = is_readable( CBUILD_PATH . self::BUILT . '.asset.php' ) ? require CBUILD_PATH . self::BUILT . '.asset.php' : null;
@@ -285,7 +263,7 @@ final class PartSpecsPanel {
 		$offer   = self::offer( $product_object, $groups, self::FIELDS, self::OFFER );
 		$rank    = self::rank( $product_object, $groups, self::FIELDS, self::RANK );
 		$whole   = true;
-		$kit     = $this->forms( $product_object, '', $groups, $offer, $rank );
+		$kit     = $this->forms( $product_object, '', $groups, $offer, $rank, $layer );
 		$scripts = Assets::addresses( self::KIT, CBUILD_PATH, CBUILD_URL );
 		include CBUILD_PATH . 'templates/admin/part-specs.php';
 	}
@@ -311,7 +289,7 @@ final class PartSpecsPanel {
 		$layer   = array() === $groups ? null : $this->layer( $product, self::FIELDS . '-' . $loop, 'cbuild_variation_layer[' . $loop . ']' );
 		$rank    = self::rank( $product, $groups, self::FIELDS . '-' . $loop, self::VARIATION_RANK . '[' . $loop . ']' );
 		$whole   = false;
-		$kit     = $this->forms( $product, '-' . $loop, $groups, $offer, $rank );
+		$kit     = $this->forms( $product, '-' . $loop, $groups, $offer, $rank, $layer );
 		$scripts = array();
 		include CBUILD_PATH . 'templates/admin/part-specs.php';
 	}
@@ -389,11 +367,12 @@ final class PartSpecsPanel {
 	 * @param list<array{label: string, open: bool, kind: bool, fields: list<array{key: string, id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}> $groups  The panel's groups of fields.
 	 * @param array{id: string, name: string, checked: bool, label: string, note: string}|null                                                                                                                                                                  $offer   Not offered in the builder.
 	 * @param array{id: string, name: string, value: string, open: bool, label: string, note: string}|null                                                                                                                                                      $rank    The rank.
+	 * @param array{id: string, open: bool}|null                                                                                                                                                                                                                $layer   The Layer image field, its control's id and whether its card is open.
 	 * @return array{specs: Form|null, builder: Form|null}
 	 */
-	private function forms( WC_Product $product, string $loop, array $groups, ?array $offer, ?array $rank ): array {
+	private function forms( WC_Product $product, string $loop, array $groups, ?array $offer, ?array $rank, ?array $layer ): array {
 		return array(
-			'specs'   => $this->specsForm( $product, 'cbuild-part-specs' . $loop, $groups, self::refused( $product ) ),
+			'specs'   => $this->specsForm( $product, 'cbuild-part-specs' . $loop, $groups, self::refused( $product ), $layer ),
 			'builder' => self::builderForm( $product, 'cbuild-part-builder' . $loop, $offer, $rank ),
 		);
 	}
@@ -407,11 +386,12 @@ final class PartSpecsPanel {
 	 * @param string                                                                                                                                                                                                                                            $id      The form's id.
 	 * @param list<array{label: string, open: bool, kind: bool, fields: list<array{key: string, id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}> $groups  The panel's groups of fields.
 	 * @param Errors                                                                                                                                                                                                                                            $errors  What the last save refused, by field.
+	 * @param array{id: string, open: bool}|null                                                                                                                                                                                                                $layer   The Layer image field, its control's id and whether its card is open; the Picture card is the server's part around it (D-1066).
 	 */
-	private function specsForm( WC_Product $product, string $id, array $groups, Errors $errors ): ?Form {
+	private function specsForm( WC_Product $product, string $id, array $groups, Errors $errors, ?array $layer ): ?Form {
 		$known = in_array( true, array_column( $groups, 'kind' ), true );
 		$shown = $known ? array_values( array_filter( $groups, static fn( array $group ): bool => $group['open'] ) ) : $groups;
-		if ( array() === $shown ) {
+		if ( array() === $shown && null === $layer ) {
 			return null;
 		}
 		$readings = $this->elsewhere( $product );
@@ -424,10 +404,17 @@ final class PartSpecsPanel {
 				$fields[] = self::kitField( $field, $readings[ $field['key'] ] ?? null, $order );
 				$ids[]    = $field['key'];
 			}
-			$card    = Card::of( 'group_' . $ids[0], $group['label'], $ids );
+			$card    = Card::of( 'group_' . $ids[0], $group['label'], $ids )->paired( PartSpecsLayout::PAIRS );
 			$cards[] = $group['open'] ? $card : $card->closed( '' );
 		}
-		return Form::of( $id, $fields, $cards )->failed( $errors )->leftToHost()->listedByHost();
+		if ( null !== $layer ) {
+			// The Picture, a card of the kit's like the groups, its thumbnail and buttons as the server drew them, since
+			// the Media Library's modal is WordPress's own (the admin styling research's Should 6, D-1066).
+			$fields[] = Field::drawn( 'picture', __( 'Picture', 'creative-skateboard-builder' ), $layer['id'] . '-picture' );
+			$card     = Card::of( 'picture', __( 'Picture', 'creative-skateboard-builder' ), array( 'picture' ) );
+			$cards[]  = $layer['open'] ? $card : $card->closed( '' );
+		}
+		return Form::of( $id, $fields, $cards )->failed( $errors )->listedByHost();
 	}
 
 	/**
@@ -510,7 +497,7 @@ final class PartSpecsPanel {
 			return null;
 		}
 		$card = Card::of( 'builder', __( 'In the builder', 'creative-skateboard-builder' ), array_map( static fn( Field $field ): string => $field->id, $fields ) );
-		return Form::of( $id, $fields, array( $set ? $card : $card->closed( '' ) ) )->leftToHost();
+		return Form::of( $id, $fields, array( $set ? $card : $card->closed( '' ) ) );
 	}
 
 	/**
@@ -794,7 +781,7 @@ final class PartSpecsPanel {
 	 * @param WC_Product $product The product or variation.
 	 * @param string     $prefix  The prefix of the product's or the variation's controls.
 	 * @param string     $name    The name it is sent under.
-	 * @return array{id: string, name: string, value: string, open: bool, note: string, src: string, box: array{int, int}|null, caption: string, choose: string, title: string, types: list<string>}
+	 * @return array{id: string, name: string, value: string, open: bool, note: string, src: string, box: array{int, int}|null, caption: string, choose: string, remove: string, title: string, types: list<string>}
 	 */
 	private function layer( WC_Product $product, string $prefix, string $name ): array {
 		$own   = LayerMeta::own( $product );
@@ -804,12 +791,12 @@ final class PartSpecsPanel {
 		if ( $sheet ) {
 			// A grip's image is its whole sheet, shot flat, not a cut-out (F18, #103).
 			$note = $product->is_type( 'variation' )
-				? __( 'The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the variation takes its parent product\'s, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' )
-				: __( 'The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the picture shows the part\'s labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' );
+				? __( 'The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Left empty, the variation takes its parent product\'s, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' )
+				: __( 'The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Left empty, the picture shows the part\'s labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' );
 		} else {
 			$note = $product->is_type( 'variation' )
-				? __( 'The part\'s cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the variation takes its parent product\'s, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' )
-				: __( 'The part\'s cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Choose one, or type its attachment ID. Left empty, the picture shows the part\'s labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' );
+				? __( 'The part\'s cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Left empty, the variation takes its parent product\'s, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' )
+				: __( 'The part\'s cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Left empty, the picture shows the part\'s labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' );
 		}
 		if ( 0 === $own && $product->is_type( 'variation' ) ) {
 			$whole  = wc_get_product( $product->get_parent_id() );
@@ -840,6 +827,10 @@ final class PartSpecsPanel {
 			// Named for the part: a page of variations has a button each (the auditor's 1.0.0 P5).
 			/* translators: %s: the product's or variation's name. */
 			'choose'  => sprintf( __( 'Choose an image for %s', 'creative-skateboard-builder' ), $product->get_name() ),
+			// And the way to take the image off where the script hides the ID's field (D-1066), as WordPress's Featured
+			// image box has its Remove.
+			/* translators: %s: the product's or variation's name. */
+			'remove'  => sprintf( __( 'Remove the image for %s', 'creative-skateboard-builder' ), $product->get_name() ),
 			'title'   => __( 'Layer image', 'creative-skateboard-builder' ),
 			// The chooser's filter: the domain's one list of layer types (D-210).
 			'types'   => LayerImage::TYPES,

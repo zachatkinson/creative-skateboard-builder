@@ -54,9 +54,18 @@ pin() {
 	sed -n "s#.*${1}\\([0-9][0-9.]*[0-9]\\)\\.zip.*#\\1#p" "$file" | head -n 1
 }
 
-# running <command…>: the version a WP-CLI command prints in the site, the last line that is one.
+# running <command…>: the version a WP-CLI command prints in the site, the last line that is one. Straight after a fresh
+# start the site can print none for a moment, so an empty answer is asked again, up to three times in all, waiting
+# CBUILD_WP_ENV_READ_WAIT seconds between (5; the self-test's 0) (D-1088).
 running() {
-	"${wp_env[@]}" run cli ${site[@]+"${site[@]}"} "$@" 2>/dev/null | tr -d '\r' | grep -E '^[0-9]+(\.[0-9]+)+$' | tail -n 1 || true
+	local tries=0 said=""
+	while [ "$tries" -lt 3 ]; do
+		said="$("${wp_env[@]}" run cli ${site[@]+"${site[@]}"} "$@" 2>/dev/null | tr -d '\r' | grep -E '^[0-9]+(\.[0-9]+)+$' | tail -n 1 || true)"
+		if [ -n "$said" ]; then break; fi
+		tries=$(( tries + 1 ))
+		if [ "$tries" -lt 3 ]; then sleep "${CBUILD_WP_ENV_READ_WAIT:-5}"; fi
+	done
+	echo "$said"
 }
 
 # After a start, the site's WordPress and WooCommerce must be its pins (D-548): in milestone 14 a start straight after

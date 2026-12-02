@@ -165,6 +165,8 @@ ROADMAP.md's "Module B: 3D on a tap" assumed model files and the owner paying US
 
 ## Milestone 15: At real size (1.5.0)
 
+*Renumbered milestone 16 (1.6.0) on 26 November 2026, when the admin became milestone 15; researched in [`ar-2026.md`](ar-2026.md) (29 November 2026).*
+
 - **What:** "See it at real size": the 3D scene in AR at true scale.
   - **Android:** WebXR's AR session, from the same scene, generated on the device.
   - **iOS:** Quick Look needs a USDZ file. Making it on the device (three.js's USDZ exporter, then a blob link) keeps "no model files hosted".

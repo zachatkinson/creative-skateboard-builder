@@ -72,6 +72,8 @@ type Action = {
 	label: string;
 	isEligible?: ( item: Row ) => boolean;
 	callback: ( items: Row[] ) => void;
+	isPrimary?: boolean;
+	icon?: { props: { 'data-icon'?: string } };
 };
 
 /**
@@ -536,6 +538,47 @@ describe( "a row's menu", () => {
 		).toBeUndefined();
 	} );
 
+	// The admin styling research's Should 2 (M16's review, S12): a fixed set's moves are its row's own buttons, each an
+	// arrow, where a list that is edited too keeps them in its menu.
+	it( "shows a fixed set's moves on its row as arrows, and keeps an edited list's in its menu", () => {
+		const fixed = control( { ...rule, fixed: true }, two ).views().actions;
+		expect(
+			fixed.map( ( action ) => [
+				action.id,
+				action.isPrimary,
+				action.icon?.props[ 'data-icon' ],
+			] )
+		).toEqual( [
+			[ 'move-up', true, 'arrow-up' ],
+			[ 'move-down', true, 'arrow-down' ],
+		] );
+		// The arrows WordPress's icons draw, whole, as table-view.ts's pencil is held (D-1000).
+		const svg = ( d: string, which: string ) => ( {
+			type: 'svg',
+			props: {
+				xmlns: 'http://www.w3.org/2000/svg',
+				viewBox: '0 0 24 24',
+				width: 24,
+				height: 24,
+				fill: 'none',
+				stroke: 'currentColor',
+				strokeWidth: '1.5',
+				'aria-hidden': true,
+				focusable: false,
+				'data-icon': which,
+			},
+			children: [ { type: 'path', props: { d }, children: [] } ],
+		} );
+		expect( fixed.map( ( action ) => action.icon ) ).toEqual( [
+			svg( 'M12 20L12 5M17 10L12 5L7 10', 'arrow-up' ),
+			svg( 'M12 4V19M7 14L12 19L17 14', 'arrow-down' ),
+		] );
+		const edited = control( rule, two ).views().actions;
+		expect( edited.map( ( action ) => action.isPrimary ?? false ) ).toEqual(
+			[ false, false, false, false ]
+		);
+	} );
+
 	it( 'moves up any row but the first, and down any but the last', () => {
 		const three = [ ...two, { name: 'Third', on: false } ];
 		const list = control( rule, three );
@@ -555,6 +598,78 @@ describe( "a row's menu", () => {
 			'rules-0',
 			'rules-1',
 		] );
+	} );
+
+	it( "says where a moved row now is, in the list's own words from the server, as the Slots do (#203)", () => {
+		const speak = vi.fn();
+		vi.stubGlobal( 'wp', { a11y: { speak } } );
+		const three = [ ...two, { name: 'Third', on: false } ];
+		const list = control(
+			{ ...rule, moved: '%1$s is now rule %2$d of %3$d.' },
+			three
+		);
+		list.act( 'move-up', 1 );
+		expect( speak ).toHaveBeenLastCalledWith(
+			'Second is now rule 1 of 3.'
+		);
+		list.act( 'move-down', 1 );
+		expect( speak ).toHaveBeenLastCalledWith( 'First is now rule 3 of 3.' );
+		expect( speak ).toHaveBeenCalledTimes( 2 );
+	} );
+
+	it( 'names a moved row by the words its first column shows, a choice by its label', () => {
+		const speak = vi.fn();
+		vi.stubGlobal( 'wp', { a11y: { speak } } );
+		const sources: ListDescription = {
+			...rule,
+			fixed: true,
+			moved: '%1$s is now source %2$d of %3$d.',
+			columns: [
+				{
+					id: 'source',
+					name: '[source]',
+					label: 'Source',
+					type: 'text',
+					value: '',
+					control: 'select',
+					elements: [
+						{ value: 'own', label: "The part's own field" },
+						{ value: 'chart', label: "The maker's chart" },
+					],
+				},
+			],
+		};
+		const list = control( sources, [
+			{ source: 'chart' },
+			{ source: 'own' },
+			{ source: 'gone' },
+		] );
+		list.act( 'move-up', 1 );
+		expect( speak ).toHaveBeenLastCalledWith(
+			"The part's own field is now source 1 of 3."
+		);
+		// A value no choice names is said as it is.
+		list.act( 'move-up', 2 );
+		expect( speak ).toHaveBeenLastCalledWith(
+			'gone is now source 2 of 3.'
+		);
+	} );
+
+	it( 'says nothing where the list has no words for a move, or the page cannot speak', () => {
+		const speak = vi.fn();
+		vi.stubGlobal( 'wp', { a11y: { speak } } );
+		control( rule, two ).act( 'move-up', 1 );
+		expect( speak ).not.toHaveBeenCalled();
+		vi.stubGlobal( 'wp', undefined );
+		const list = control( { ...rule, moved: '%1$s is now %2$d.' }, two );
+		list.act( 'move-up', 1 );
+		expect( list.sent ).toEqual( [ [ two[ 1 ], two[ 0 ] ] ] );
+		vi.stubGlobal( 'wp', { a11y: {} } );
+		list.act( 'move-down', 0 );
+		expect( list.sent[ 1 ] ).toEqual( two );
+		vi.stubGlobal( 'wp', {} );
+		list.act( 'move-up', 1 );
+		expect( list.sent[ 2 ] ).toEqual( [ two[ 1 ], two[ 0 ] ] );
 	} );
 
 	it( 'removes a row, says so with an Undo that puts it back where it was, and its key with it', () => {

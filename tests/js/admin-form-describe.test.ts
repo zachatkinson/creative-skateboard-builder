@@ -277,6 +277,42 @@ describe( 'the form', () => {
 		} );
 	} );
 
+	// The admin styling research's Should 3 (M16's review, S12): a card of one or two fields is not collapsed.
+	it( 'keeps a card the server marks open always from collapsing', () => {
+		const [ main ] = formOf( {
+			...description,
+			cards: [ { ...description.cards[ 0 ]!, collapsible: false } ],
+		} ).fields as { layout: object }[];
+		expect( main?.layout ).toEqual( {
+			type: 'card',
+			isOpened: true,
+			isCollapsible: false,
+		} );
+	} );
+
+	// The admin styling research's Should 6 (D-1066): short related fields drawn side by side, DataForm's row layout,
+	// where the first of the pair stood.
+	it( "draws a card's paired fields side by side, in a row where the first of them stood", () => {
+		const [ main ] = formOf( {
+			...description,
+			cards: [
+				{
+					...description.cards[ 0 ]!,
+					pairs: [ [ 'unit', 'note' ] as [ string, string ] ],
+				},
+			],
+		} ).fields as { children: unknown[] }[];
+		expect( main?.children ).toEqual( [
+			'lead_days',
+			{
+				id: 'unit_and_note',
+				layout: { type: 'row', alignment: 'start' },
+				children: [ 'unit', 'note' ],
+			},
+			'assembly',
+		] );
+	} );
+
 	it( 'is the fields in order where there are no cards', () => {
 		expect( formOf( { ...description, cards: [] } ) ).toEqual( {
 			layout: { type: 'regular' },
@@ -303,6 +339,26 @@ describe( 'the validity', () => {
 	it( "holds the server's message for each field it refused, under the card that holds it, as DataForm reads it", () => {
 		expect( validityOf( description, new Set() ) ).toEqual( {
 			main: { children: { lead_days: refused } },
+		} );
+	} );
+
+	it( 'holds it under the row of a paired field, inside its card, as DataForm reads a row', () => {
+		const paired = {
+			...description,
+			cards: [
+				{
+					...description.cards[ 0 ]!,
+					pairs: [ [ 'unit', 'lead_days' ] as [ string, string ] ],
+				},
+				description.cards[ 1 ]!,
+			],
+		};
+		expect( validityOf( paired, new Set() ) ).toEqual( {
+			main: {
+				children: {
+					unit_and_lead_days: { children: { lead_days: refused } },
+				},
+			},
 		} );
 	} );
 

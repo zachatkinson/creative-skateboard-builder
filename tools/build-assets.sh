@@ -4,7 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build
-if [ -z "$(find assets/src -maxdepth 2 \( -name '*.ts' ! -name '*.d.ts' -o -name '*.js' -o -name '*.scss' -o -name 'block.json' \) 2>/dev/null | head -n 1)" ]; then
+# The packages this build bundles, written afresh by tools/bundled-packages.cjs for the npm SBOM (#206).
+rm -rf tmp/bundled
+if [ -z "$(find assets/src -maxdepth 2 \( -name '*.ts' ! -name '*.d.ts' -o -name '*.js' -o -name '*.scss' -o -name 'block.json' \) -print -quit 2>/dev/null)" ]; then
 	echo "assets/src has no entry yet; build/ is empty."
 	exit 0
 fi

@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Remove a worktree once its work has landed (D-1047): the worktree, its branch and its own wp-env sites.
+#
+#   bash tools/worktree-done.sh [--dry-run] [--into <ref>]... <worktree>
+#
+# It refuses the main checkout, a worktree with changes, and one with any commit whose subject is not on a ref it
+# landed in: origin/main, or each --into given (a milestone's branch). A commit counts by its subject, so one that
+# landed as a cherry-pick or through a lane's merge counts. The wp-env sites removed are those whose docker-compose.yml
+# mounts this worktree's own path, so another checkout's stay. Docker is $CBUILD_DOCKER, wp-env's home $WP_ENV_HOME
+# (wp-env's own variable), each with its usual default.
+set -euo pipefail
+
+dry=0
+into=()
+while [ $# -gt 1 ]; do
+	case "$1" in
+		--dry-run) dry=1; shift ;;
+		--into) into+=("$2"); shift 2 ;;
+		*) break ;;
+	esac
+done
+if [ $# -ne 1 ]; then
+	echo "Usage: bash tools/worktree-done.sh [--dry-run] [--into <ref>]... <worktree>" >&2
+	exit 2
+fi
+[ ${#into[@]} -gt 0 ] || into=(origin/main)
+docker="${CBUILD_DOCKER:-docker}"
+home="${WP_ENV_HOME:-$HOME/.wp-env}"
+
+if ! git -C "$1" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+	echo "Refused: $1 is not a git checkout." >&2
+	exit 1
+fi
+path="$(cd "$1" && pwd -P)"
+# The path as given too: a site may mount it through a symbolic link, as macOS's /var is /private/var.
+shown="$(cd "$1" && pwd -L)"
+common="$(cd "$(git -C "$path" rev-parse --git-common-dir)" && pwd -P)"
+if [ "$(cd "$(git -C "$path" rev-parse --absolute-git-dir)" && pwd -P)" = "$common" ]; then
+	echo "Refused: $path is the main checkout, not a worktree." >&2
+	exit 1
+fi
+if [ -n "$(git -C "$path" status --porcelain)" ]; then
+	echo "Refused: $path has changes. Commit or drop them first." >&2
+	exit 1
+fi
+branch="$(git -C "$path" rev-parse --abbrev-ref HEAD)"
+landed="$(git -C "$path" log "${into[@]}" --format=%s)"
+missing="$(git -C "$path" log --format=%s HEAD --not "${into[@]}" | while IFS= read -r subject; do
+	grep -qxF -- "$subject" <<< "$landed" || echo "  $subject"
+done)"
+if [ -n "$missing" ]; then
+	printf 'Refused: %s has commits on none of %s:\n%s\n' "$path" "${into[*]}" "$missing" >&2
+	exit 1
+fi
+
+sites=()
+if [ -d "$home" ]; then
+	for site in "$home"/wp-env-*; do
+		[ -f "$site/docker-compose.yml" ] || continue
+		if grep -qF -e "${path}:" -e "${path}/" -e "${shown}:" -e "${shown}/" "$site/docker-compose.yml"; then
+			sites+=("$site")
+		fi
+	done
+fi
+
+say() { if [ "$dry" = 1 ]; then echo "Would $1: $2"; else echo "Done, $1: $2"; fi; }
+for site in ${sites[@]+"${sites[@]}"}; do
+	name="$(basename "$site")"
+	say "remove wp-env site" "$name"
+	if [ "$dry" = 0 ]; then
+		"$docker" compose -p "$name" -f "$site/docker-compose.yml" down --volumes --remove-orphans --rmi local > /dev/null 2>&1 || true
+		rm -rf -- "$site"
+	fi
+done
+say "remove worktree" "$path"
+say "delete branch" "$branch"
+if [ "$dry" = 0 ]; then
+	git --git-dir="$common" worktree remove "$path"
+	git --git-dir="$common" branch -D -q "$branch"
+fi

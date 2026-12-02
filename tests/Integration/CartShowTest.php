@@ -285,6 +285,41 @@ final class CartShowTest extends CartTestCase {
 		}
 	}
 
+	// Cowork's 1.5.0 review, F5 (#204): a kit that never assembles says nothing of assembly in any cart, as the review
+	// says nothing. The blocks print Edit build alone; a classic cart prints it under Build, so no colon stands alone.
+	public function test_a_kit_that_never_assembles_says_nothing_of_assembly_in_the_cart(): void {
+		$product = wc_get_product( $this->kit );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
+		$product->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'never' ) );
+		$product->save();
+		[ 'kit' => $kit ] = $this->lines();
+
+		$data = apply_filters( 'woocommerce_get_item_data', array(), $kit[1] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		self::assertSame( array( 'cbuild_edit', 'cbuild_build_edit' ), array_column( $data, 'raw_key' ), 'no entry of assembly' );
+		self::assertStringNotContainsString( 'Assembly', (string) wp_json_encode( $data ) );
+		self::assertStringNotContainsString( 'cbuild-assembly', (string) wp_json_encode( $data ) );
+
+		$flat = wc_get_formatted_cart_item_data( $kit[1], true );
+		self::assertSame( 1, preg_match( '#\ABuild: <a [^>]+>Edit build</a>\n\z#', $flat ), $flat );
+		$listed = wc_get_formatted_cart_item_data( $kit[1] );
+		self::assertSame( 1, substr_count( $listed, '<dt' ), 'one entry in a classic cart' );
+		self::assertStringNotContainsString( '<dt class="variation-">', $listed, 'with a label' );
+
+		$cart = rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/wc/store/v1/cart' ) )->get_data();
+		$seen = false;
+		foreach ( $cart['items'] as $item ) {
+			if ( $item['key'] === $kit[0] ) {
+				$shown = array_values( array_filter( $item['item_data'], static fn( array $data ): bool => ! $data['hidden'] ) );
+				self::assertSame( array( '' ), array_column( $shown, 'key' ), 'the blocks print the link alone' );
+				self::assertSame( array( 'Edit build' ), array_column( $shown, 'value' ) );
+				$seen = true;
+			}
+		}
+		self::assertTrue( $seen );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		self::assertSame( '', apply_filters( 'woocommerce_cart_item_subtotal', '<span>$0.00</span>', $kit[1], $kit[0] ), 'and no bare price' );
+	}
+
 	public function test_a_kits_line_says_what_its_amount_is_in_place_of_a_bare_price(): void {
 		// Cowork's review, should-fix 3, as Zach answered it: "Assembly: free", "Assembly: $15.00", not "$0.00".
 		[ 'kit' => $kit, 'trucks' => $trucks ] = $this->lines();
@@ -310,8 +345,8 @@ final class CartShowTest extends CartTestCase {
 		// phpcs:enable
 		ShowHooks::styles();
 		$styles = implode( '', (array) wp_styles()->get_data( 'cbuild-cart', 'after' ) );
-		self::assertStringContainsString( 'table.wc-block-cart-items .wc-block-cart-items__row:has(.cbuild-assembly) .wc-block-cart-item__prices', $styles, 'nor do the blocks' );
-		self::assertStringContainsString( '.wc-block-components-order-summary-item:has(.cbuild-assembly) .wc-block-components-order-summary-item__total-price', $styles );
+		self::assertStringContainsString( 'table.wc-block-cart-items .wc-block-cart-items__row:has(.cbuild-assembly,.cbuild-edit) .wc-block-cart-item__prices', $styles, 'nor do the blocks' );
+		self::assertStringContainsString( '.wc-block-components-order-summary-item:has(.cbuild-assembly,.cbuild-edit) .wc-block-components-order-summary-item__total-price', $styles );
 		self::assertStringNotContainsString( 'dt.variation-', $styles, 'a classic cart has no entry with no label, so no colon to hide (Cowork\'s recheck, N1)' );
 	}
 

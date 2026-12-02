@@ -22,7 +22,7 @@ M15's screens are built on one kit: a server form, described once in PHP, that D
 2. **The script stands in front of it.** DataForm is drawn before the server's controls, which are hidden but still posted. Each edit is written into the server's control of the same input name, with a bubbling `change`.
 3. **The server decides.** A field's limits are hints. While the kit is mounted the browser's own validation is off, and what the server refuses comes back on its field, shown as the page loads, until that field is edited.
 
-4. **Leaving warns only after a change.** The browser's own prompt shows when something differs from what the page loaded with, so a value changed and changed back asks nothing. A Save leaves without it; a Save that something stopped warns after.
+4. **Leaving warns only after a change.** The browser's own prompt shows when something differs from what the page loaded with, so a value changed and changed back asks nothing. A Save leaves without it; a Save that something stopped warns after, unless a script sends the form itself once it is done, as WooCommerce's product screen does after saving a changed variation (#201).
 
 ## A screen, in PHP
 
@@ -70,8 +70,8 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
 - **A list:** `Field::rows( id, name, label, columns, max )` for rows of columns, at most 100 (a maker's chart's sizes, D-640). Each column is a field whose name is what follows a row's place, such as `[size]`, so a row posts as `cbuild[guide][0][size]`. Then:
   - `words( add, edit, empty, full )`: the Add button, the modal's title for a row, what it says with no rows (what a row is for, and the first step), and what it says once full;
   - `listed( rows )`: the rows, each a value by column id;
-  - `ordered()`: Move up and Move down, where order matters;
-  - `fixed()`: a set of rows that is only moved, with no Add, Edit or Remove, such as an order of sources;
+  - `ordered( moved )`: Move up and Move down, where order matters. `moved` is where a moved row now is, translated, which a screen reader hears: `%1$s` the words its first column shows, `%2$d` its place from 1 and `%3$d` how many rows there are, such as "%1$s is now layer %2$d of %3$d." (#203, D-1053);
+  - `fixed( moved )`: a set of rows that is only moved, with no Add, Edit or Remove, such as an order of sources; `moved` as `ordered()` takes it;
   - `distinct( columns, message )`: the modal refuses a row whose values in those columns are another row's, and says the message.
   - `carries( columns )`: columns a row posts as it was given them, shown neither in the table nor the modal, such as a figure a chart holds that none of its columns shows. A carried column posts only where it holds a value (D-640);
   - `narrow( title, columns )`: what the table shows at a phone's width, 782 pixels and under: the title column, as DataViews' primary column, and the columns beside it. A row's Edit shows the rest. Without it, every column is shown (D-792);
@@ -84,8 +84,8 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
 - **A date** (`'date'` with no control of its own) is the browser's own date field, as the server's form draws it with no script, kept as YYYY-MM-DD (`date.ts`). DataForm's own date control is a range's calendar, always open under its presets, and it widened a list's modal as it loaded; a control named for the field, such as `datetime`, is still DataForm's (D-793).
 - **A list shown by another field:** `visibleWhen()` on the list itself, as on any field.
 - **A column shown by another:** `visibleWhen()` on a column names another column of its row. The modal shows it only while that column holds one of the values, and Done empties it once it does not, so a row never posts what was hidden.
-- **Card:** `of( id, label, fields )`, then `closed( summaryFieldId )` to start it shut with a field's value in its header, and `help( sentence )` for a sentence under its heading that belongs to none of its fields, held to 140 characters as a field's help is, with the comment `/* translators: A card's help, under its heading, 140 characters at most. */`.
-- **Form:** refuses a duplicate id, and a condition, card or summary that names an unknown field. `failed( $errors )` opens the cards that hold an error. `listedByHost()` prints the summary hidden, where the page's own notice lists the refusals (D-772). `leftToHost()` is for a page that warns before it is left by itself, as WooCommerce's Settings do: the kit adds no second warning.
+- **Card:** `of( id, label, fields )`, then `closed( summaryFieldId )` to start it shut with a field's value in its header, `paired( pairs )` for short related fields drawn side by side, DataForm's row layout, each pair where its first field stands and a pair the card does not hold whole left out (a deck's width and length, D-1066), and `help( sentence )` for a sentence under its heading that belongs to none of its fields, held to 140 characters as a field's help is, with the comment `/* translators: A card's help, under its heading, 140 characters at most. */`.
+- **Form:** refuses a duplicate id, and a condition, card or summary that names an unknown field. `failed( $errors )` opens the cards that hold an error. `listedByHost()` prints the summary hidden, where the page's own notice lists the refusals (D-772). `leftToHost()` is for a page that warns before it is left by itself, as WooCommerce's Settings do: the kit adds no second warning. The product screen is not one: WordPress warns there only for the title and the description, so the Build tab and Part specs keep the kit's warning (#201).
 
 ## A screen, in the browser
 
@@ -97,7 +97,7 @@ A list announces its change from the server's own control for it, which still di
 
 `watchVariations( within, ready )` takes a test of whether a kit is to be mounted yet: the product page's Part specs mount a variation's kits once its row is opened, by its heading's class or by Expand's style, not when WooCommerce loads it, and keep them mounted until the row is emptied. The watcher hears both.
 
-A page whose links name the server's controls by their ids (`Field::at()`), as the Catalogue check's do, moves to DataForm's control for the same field with `reach( control )` (`reach.ts`): it finds the control by the field's label, opens a shut card or a folded `details` that holds it, waits a few frames for a card's fields to be drawn, and moves focus there.
+A page whose links name the server's controls by their ids (`Field::at()`), as the Catalogue check's do, moves to DataForm's control for the same field with `reach( control )` (`reach.ts`): it finds the control by the field's label, opens a shut card or a folded `details` that holds it, waits a few frames for a card's fields to be drawn, and moves focus there. A control inside a part the server drew is reached in that part, once its card has drawn it: the control, or where a script hides it, the part's first control shown, as Part specs' Picture hides its ID field behind Choose and Remove (D-1066).
 
 Several kits may share one form, as the variations do. The form's own checks stay off until the last gives it back. A list posts its rows as it mounts without a `change`, so a variation loaded is not a variation changed, and after an edit it fires one from an input, which is what WooCommerce listens for.
 

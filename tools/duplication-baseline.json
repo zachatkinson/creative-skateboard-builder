@@ -1,0 +1,23 @@
+{
+	"clones": [
+		"assets/src/builder/style.scss <-> assets/src/builder/style.scss (10 lines)",
+		"assets/src/builder/three/tricks.ts <-> assets/src/builder/three/tricks.ts (18 lines)",
+		"src/Adapter/WooPartCards.php <-> src/Adapter/WooPartLooks.php (15 lines)",
+		"src/Adapter/WooPartSpecs.php <-> src/Admin/PartSpecsPanel.php (12 lines)",
+		"src/Adapter/WpLayerRenditions.php <-> src/Adapter/WpPictureFiles.php (11 lines)",
+		"src/Admin/PartSpecsPanel.php <-> src/Admin/SpecTablesScreen.php (17 lines)",
+		"src/Container.php <-> src/Container.php (15 lines)",
+		"src/Container.php <-> src/Container.php (8 lines)",
+		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/ClosestPart.php (16 lines)",
+		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/Recommender.php (16 lines)",
+		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/RiserClearance.php (16 lines)",
+		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/SizePicker.php (16 lines)",
+		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/Swapper.php (16 lines)",
+		"src/Domain/Fit/Recommender.php <-> src/Domain/Fit/Swapper.php (11 lines)",
+		"src/Domain/Fit/RiserClearance.php <-> src/Domain/Fit/SizePicker.php (17 lines)",
+		"src/Domain/Fit/SizePicker.php <-> src/Domain/Guide/ReadyBuilds.php (9 lines)",
+		"src/Domain/Picture/Board.php <-> src/Domain/Picture/Layout.php (16 lines)",
+		"src/Front/BuilderView.php <-> src/Front/BuilderView.php (6 lines)",
+		"src/Service/SpecTableEditor.php <-> src/Service/SpecWriter.php (18 lines)"
+	]
+}

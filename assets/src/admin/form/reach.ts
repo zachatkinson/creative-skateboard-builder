@@ -43,18 +43,48 @@ export function reach(
 		return Promise.resolve( null );
 	}
 	const description = describe( kit );
-	const field = description.fields.find(
-		( one ) => one.name === server.getAttribute( 'name' )
+	const doc = kit.ownerDocument;
+	// A control inside a part the server drew (`Field::drawn()`) is reached in its part, once its card has drawn it
+	// there: the control, or where a script hides it, the part's first control shown (D-1066).
+	const part = description.fields.find(
+		( one ) =>
+			// Stryker disable next-line ConditionalExpression,LogicalOperator: a field with no part is looked up as the ID "undefined", which no element of the kit has, so it is never taken for one.
+			undefined !== one.drawn &&
+			true === doc.getElementById( one.drawn )?.contains( server )
 	);
+	const field =
+		part ??
+		description.fields.find(
+			( one ) => one.name === server.getAttribute( 'name' )
+		);
 	if ( ! field ) {
 		return Promise.resolve( null );
 	}
 	const card = description.cards.find( ( one ) =>
 		one.fields.includes( field.id )
 	);
+	const inPart = ( drawn: string ): HTMLElement | null => {
+		const element = doc.getElementById( drawn );
+		if ( ! element || ! app.contains( element ) ) {
+			return null;
+		}
+		return (
+			[
+				server as HTMLElement,
+				...Array.from(
+					element.querySelectorAll< HTMLElement >(
+						'input:not([type="hidden"]), select, textarea, button'
+					)
+				),
+			].find( ( one ) => null === one.closest( '[hidden]' ) ) ?? null
+		);
+	};
 	return new Promise( ( done ) => {
 		const look = ( left: number ) => {
-			const found = control( app, field.label );
+			const found =
+				undefined === part?.drawn
+					? control( app, field.label )
+					: inPart( part.drawn );
 			if ( found ) {
 				// A group folded shut holds its controls out of reach of focus.
 				for (

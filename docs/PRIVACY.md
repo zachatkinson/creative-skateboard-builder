@@ -48,6 +48,15 @@ The plugin sets no cookie of its own, sends nothing about a shopper anywhere, an
 - **`cbuild:3d-failed`** (D-481), sent where the view can't be shown, carries the kit's ID and one of four reason codes, and goes only to scripts on the same page, as the builder's other events do; the reason is also warned in the browser's own console. The plugin sends it nowhere, logs it nowhere and keeps no count of it.
 - **No browser storage.** A search of `assets/src` for `localStorage`, `sessionStorage`, `indexedDB` and `document.cookie` finds none on 27 November 2026: the 3D view, like the rest of the builder's script, keeps nothing in the browser. The camera's place and the view's being open last for that page view alone.
 
+**1.6.0's See it at real size stores nothing about a person, and the camera's picture never reaches the page.** (D-913)
+
+- **The camera.** Quick Look, on an iPhone or iPad, runs outside the page: the page hands it a model and sees nothing of the room. In WebXR, on Android, the session asks for `hit-test` and the DOM overlay, and offers `anchors`; it never asks for `camera-access` or `light-estimation`, so the browser gives the page no camera image and no light (D-906). The poses of the floor and of the board last for the session alone and are kept nowhere.
+- **The model.** Quick Look's USDZ is a `Blob` in the page's memory, made from the 3D view's board, never sent or stored, and its address is revoked when the next replaces it and when the view closes (D-905). WebXR draws the same board in memory and gives it back when the session ends (D-1049).
+- **The QR code** on a desktop is drawn in the browser from the build's link, which holds the parts picked and nothing of the shopper (D-1046).
+- **`cbuild:ar`** (D-911), sent when See it at real size opens or fails, carries the kit's ID, the mode and which of the two, and nothing else, and goes only to scripts on the same page. The plugin sends it nowhere, logs it nowhere and keeps no count of it.
+- **No request is added**, and the kit's switch, `ar`, is the shop's own choice in `_cbuild_settings` (D-909).
+- **The suggested policy text** gains one paragraph: "When you use See it at real size, your phone shows the board through its camera. The camera's picture stays on your phone: this site doesn't receive, keep or send it."
+
 **1.5.0's wheel faces store nothing about a person.**
 
 - **The wheels' faces** (M15, D-572) are read from each wheel part's featured photo, the shop's own image on its own origin, and kept in a transient a photo (the table below): the face's box in the photo and the tread's colour, or why the photo gave none. The photo's address goes to the page in the scene's `wheels.face`, as any product image's does.
@@ -64,6 +73,10 @@ The plugin sets no cookie of its own, sends nothing about a shopper anywhere, an
 - **A table's view** on the admin's screens (D-580): the columns, sort, filters and page size a user chose, kept in core's preferences, which core saves to that user's `{prefix}persisted_preferences` meta on every admin page. The plugin adds a scope there, `creative-skateboard-builder/<screen>`, and nothing else: no table, option or meta key of its own. The page the user was on and what they searched are not kept. It is about the user's own screen, not a customer, and holds nothing of anyone else. Uninstall takes the plugin's scopes out of every user's meta on every site, and leaves the editor's (the table below).
 - **Core's browser copy.** Core's preferences script also keeps a copy of a user's whole preferences, the plugin's views among them, in that browser's `localStorage` under `WP_PREFERENCES_USER_<id>` (`wp-includes/js/dist/preferences-persistence.js`, line 491, in WordPress 7.1.5), and reads the newer of it and the meta when a screen loads. It is core's, for every plugin's and the editor's preferences alike; uninstall, which runs on the server, can't reach it. It holds the same columns, sorts and filters, nothing of a customer. The plugin's own scripts keep nothing in the browser: a search of `assets/src` for `localStorage`, `sessionStorage`, `indexedDB` and `document.cookie` finds none on 30 November 2026.
 - **The Catalogue check's last run** (D-790) and **a part's refused Part specs** (D-621) are in the table below: products' IDs and specs, and, for an hour, what a user typed that was refused.
+
+**1.6.0's order snapshot stores nothing new about a person.**
+
+- **The order's snapshot** gains `assembly_choice` (#204), the kit's Who chooses assembly as sold (`shopper`, `always` or `never`), in `_cbuild_snapshot` with the rest of the build: the shop's own choice, about no one, and kept with the order as the snapshot is.
 
 ## Personal data
 

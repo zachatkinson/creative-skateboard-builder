@@ -162,6 +162,20 @@ final class ThreeViewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'The 3D view can’t be shown here, so the board is drawn flat.', $html );
 	}
 
+	// See it at real size (1.6.0, D-909, D-910): view.three.ar is the kit's switch with its 3D view, on for a kit saved
+	// by 1.5.0 with each board view that offers 3D, off where the kit turns it off, and never with the 2D picture.
+	public function test_view_three_ar_is_the_kits_switch_with_its_3d_view(): void {
+		foreach ( array(
+			'1.5.0, the 3D view'    => array( array( 'view_3d' => true, 'board_view' => '3d' ), true ),
+			'1.5.0, both'           => array( array( 'view_3d' => true, 'board_view' => 'both' ), true ),
+			'1.5.0, the 2D picture' => array( array( 'view_3d' => false, 'board_view' => '2d' ), false ),
+			'3D, turned off'        => array( array( 'view_3d' => true, 'board_view' => '3d', 'ar' => false ), false ),
+			'2D, turned on'         => array( array( 'view_3d' => false, 'board_view' => '2d', 'ar' => true ), false ),
+		) as $case => [ $settings, $ar ] ) {
+			self::assertSame( $ar, $this->view( $settings, array( 'deck' => (string) $this->deck ) )['three']['ar'], $case );
+		}
+	}
+
 	// Board view (1.5.0, #156, D-690): each view in the server's view and its templates. The 3D view is offered for the
 	// 3D view and both; only the 3D view opens first, with no View in 3D, its stage laid out from the first paint and
 	// gone only where the view has fallen back, and its picture marked so the stylesheet lays it out for the view.
@@ -175,7 +189,7 @@ final class ThreeViewTest extends IntegrationTestCase {
 			'the 3D view, rolled back' => array( array( 'view_3d' => false, 'board_view' => '3d' ), false, false ),
 		) as $case => [ $settings, $shown, $first ] ) {
 			$view = $this->view( $settings, array( 'deck' => (string) $this->deck ) );
-			self::assertSame( array( $shown, $first, $shown ), array( $view['three']['shown'], $view['three']['first'], $view['three']['tricks'] ), $case );
+			self::assertSame( array( $shown, $first, $shown, $shown ), array( $view['three']['shown'], $view['three']['first'], $view['three']['tricks'], $view['three']['ar'] ), $case );
 			self::assertSame( $shown, isset( $view['scene'] ), $case . ': the scene' );
 			$html = self::rendered( $view );
 			self::assertSame( $shown && ! $first, str_contains( $html, '>View in 3D</button>' ), $case . ': View in 3D' );

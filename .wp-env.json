@@ -15,10 +15,11 @@
 		"WP_DEBUG_LOG": true,
 		"WP_DEBUG_DISPLAY": false,
 		"SCRIPT_DEBUG": true,
-		"AUTOMATIC_UPDATER_DISABLED": true
+		"AUTOMATIC_UPDATER_DISABLED": true,
+		"WP_MEMORY_LIMIT": "256M"
 	},
 	"lifecycleScripts": {
-		"afterStart": "wp-env run cli wp plugin activate woocommerce plugin-check creative-skateboard-builder && wp-env run cli wp language core install fr_CA he_IL"
+		"afterStart": "wp-env run cli wp plugin activate woocommerce plugin-check creative-skateboard-builder && wp-env run cli php -d memory_limit=512M /usr/local/bin/wp language core install fr_CA he_IL"
 	},
 	"themes": [
 		"https://downloads.wordpress.org/theme/storefront.4.6.2.zip",

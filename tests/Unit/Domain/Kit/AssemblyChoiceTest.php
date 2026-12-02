@@ -35,6 +35,19 @@ final class AssemblyChoiceTest extends TestCase {
 		self::assertSame( array( true, false, false ), array( AssemblyChoice::Shopper->shopperChooses(), AssemblyChoice::Always->shopperChooses(), AssemblyChoice::Never->shopperChooses() ) );
 	}
 
+	// Cowork's 1.5.0 review, F5 (#204): a build's line in the cart and on the order says nothing of assembly for a kit
+	// that never assembles, as the review does; for any other kit, not added, free or a fee.
+	public function test_a_line_says_nothing_of_assembly_for_a_kit_that_never_assembles(): void {
+		foreach ( array(
+			'shopper' => array( 'none', 'none', 'free', 'fee' ),
+			'always'  => array( 'none', 'none', 'free', 'fee' ),
+			'never'   => array( 'unsaid', 'unsaid', 'unsaid', 'unsaid' ),
+		) as $choice => $expected ) {
+			$said = AssemblyChoice::from( $choice );
+			self::assertSame( $expected, array( $said->said( false, false ), $said->said( false, true ), $said->said( true, true ), $said->said( true, false ) ), $choice );
+		}
+	}
+
 	public function test_a_kit_saved_before_leaves_it_to_the_shopper_and_one_that_says_decides_it(): void {
 		self::assertSame( AssemblyChoice::Shopper, KitSettings::fromDocument( null )->assembly, 'a kit with no settings' );
 		self::assertSame( AssemblyChoice::Shopper, KitSettings::fromDocument( array( 'schema_version' => 1, 'save_build' => false ) )->assembly, 'settings saved before 1.5.0' );

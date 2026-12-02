@@ -88,6 +88,8 @@ final class SettingsFormTest extends IntegrationTestCase {
 			),
 			$cards
 		);
+		// The admin styling research's Should 3 (M16's review, S12): an open card has no toggle; a shut one has.
+		self::assertSame( array( false, false, null, null ), array_map( static fn( array $card ): ?bool => $card['collapsible'] ?? null, $form['cards'] ) );
 		foreach ( $form['fields'] as $field ) {
 			self::assertLessThanOrEqual( 140, mb_strlen( (string) ( $field['description'] ?? '' ) ), "{$field['id']}'s help is 140 characters at most" );
 		}
@@ -147,6 +149,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 
 		self::assertSame( 'cbuild_order', $order['name'] );
 		self::assertTrue( $order['fixed'], 'only moved, so no source can be named twice' );
+		self::assertSame( '%1$s is now source %2$d of %3$d.', $order['moved'] ?? null, 'a move is said, as the Build tab\'s Slots say theirs (#203)' );
 		self::assertSame( array( array( 'source' => 'field' ), array( 'source' => 'attribute' ), array( 'source' => 'table' ) ), $order['rows'] );
 		self::assertSame( 3, $order['max'] );
 	}

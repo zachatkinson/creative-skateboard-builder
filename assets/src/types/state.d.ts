@@ -631,6 +631,10 @@ export interface CbuildState {
 			 */
 			link: string;
 			/**
+			 * Whether the kit offers the build's link (1.5.0). Without it, AR's Share sends the builder page's address (1.6.0, D-902).
+			 */
+			shares?: boolean;
+			/**
 			 * What the status says once the link is copied.
 			 */
 			copied: string;
@@ -638,6 +642,14 @@ export interface CbuildState {
 			 * What the builder says once the build is in the cart.
 			 */
 			added: string;
+			/**
+			 * From 1.6.0, Quick Look's Add to cart banner, each part plain text: the add's words, the kit's name and the build's total. Only where the kit offers See it at real size and the build can go to the cart; null otherwise (D-1039, D-1044).
+			 */
+			banner: null | {
+				action: string;
+				title: string;
+				price: string;
+			};
 			[k: string]: unknown;
 		};
 		picture?: {
@@ -886,9 +898,17 @@ export interface CbuildState {
 			 */
 			tricks: boolean;
 			/**
+			 * From 1.6.0 (D-910): whether the kit offers See it at real size, the board in the room: its `ar` on and its Board view the 3D view or both. It says what the kit offers, not what the device can do, which the browser's own test decides.
+			 */
+			ar: boolean;
+			/**
 			 * The canvas's classes.
 			 */
 			canvas: string;
+			/**
+			 * From 1.6.0 (the options audit's N2, D-1045): whether a plugin gives the canvas classes of its own, as one that blurs a part does. See it at real size hides while it is, since the model would show the part sharp.
+			 */
+			veiled: boolean;
 			/**
 			 * From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know.
 			 */

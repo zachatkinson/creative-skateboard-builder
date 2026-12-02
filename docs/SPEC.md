@@ -478,6 +478,7 @@ The board as it's built (P6). It heads every step and the review, and is redrawn
 - **A written description.** The board has one written description in the page's language ("An 8.25″ Rascals deck with Independent 149 trucks, 54 mm Retna wheels and black grip"). It changes with the build, and the status region announces the change once.
 - **The largest paint.** The deck layer is the page's largest paint: an explicit size, `fetchpriority="high"`, and AVIF or WebP at the size shown. A pick swaps one layer in place.
 - **Ready for 3D.** Both renderers sit behind one interface, so a 3D view that loads on a tap can be added after 1.0. It came in 1.4.0 (milestone 14), drawn with three.js from the sizes the domain gives each part, with no model files (`docs/research/plan-after-1-2.md`).
+- **At real size, from 1.6.0 (milestone 16, #140).** In the open 3D view, See it at real size shows the shopper's own build in the room at its real size. The model is built on the phone from the 3D view's own scene, with no model file hosted or downloaded: a USDZ made in the page for Apple's AR Quick Look, and a WebXR session on Android (D-900). The inline view stays the three.js view in every browser (D-901). The button shows only where a feature test says AR works (D-903), and on a desktop with no AR it shows the build's link as a QR code to open on a phone (D-1046).
 
 ### Review and add to cart
 
@@ -601,6 +602,7 @@ Everything sits in WooCommerce's own screens, built from WordPress's admin marku
 - **Rules:** R1 to R8, each with a switch and its settings: R1's tolerances, R3's riser suggestions and R6's length check. The attribute mapping and which source wins when two disagree are the shop's, under Settings (D-026).
 - **Presets:** a name, a line of description and a pick per slot, saved only when the rules accept them.
 - **Assembly:** on or off by default, the fee, the lead time and the returns notice.
+- **Board view:** the 2D picture, the 3D view or both, with the 3D view's settings under it (D-690). From 1.6.0 these include See it at real size (`ar`), on by default and for kits saved before 1.6.0, and shown only where the board view includes 3D (D-909).
 - **Saving:** each setting is checked against its schema. One that fails isn't saved, the rest of the product saves as usual, and the notice after saving lists each problem with a link to its field.
 
 **Part specs.** A Part specs panel on simple products, and inside each variation (`woocommerce_product_after_variable_attributes`, saved in `woocommerce_admin_process_variation_object`).
@@ -682,7 +684,8 @@ The builder needs almost nothing personal, and keeps it that way. `docs/PRIVACY.
 - **No cookies of its own, and nothing sent anywhere.**
   - The builder keeps its state in the URL and the page.
   - It sends no request to another host and loads nothing from one.
-  - It fires DOM events (`cbuild:pick`, `cbuild:added`) that a shop's own analytics can listen to, under the shop's own consent.
+  - It fires DOM events (`cbuild:pick`, `cbuild:added`, and from 1.6.0 `cbuild:ar`) that a shop's own analytics can listen to, under the shop's own consent. `cbuild:ar` carries the kit, the mode and whether AR opened or failed, nothing more (D-911).
+- **At real size, from 1.6.0.** The camera stays with the browser and the system, and nothing leaves the device. The page never asks for the camera's images or light; the USDZ is a `Blob` in the page's memory, never sent or stored; and the session's poses last for the session alone. `docs/PRIVACY.md` and the suggested policy text say so (D-913).
 - **Logs** hold part, kit and order IDs, never names, emails or addresses.
 - **Policy text.** The plugin suggests a paragraph for the shop's privacy policy through `wp_add_privacy_policy_content()`, in English and French.
 - **Privacy by default,** as Quebec's Law 25 asks and PIPEDA's principles expect: nothing that identifies or profiles a shopper is on unless the shop turns it on.
@@ -701,6 +704,7 @@ The builder needs almost nothing personal, and keeps it that way. `docs/PRIVACY.
 - **Generated files.** Composed pictures are made only for builds that pass validation, from a capped queue, and named by a hash of their layers and size, never by anything a visitor sends.
 - **Supply chain and updates.** Lock files committed, `composer audit` and `npm audit` clean, a secrets scan, every GitHub Action pinned to a commit SHA, and a CycloneDX SBOM with each release. The updater reads only the agency's release manifest, over HTTPS, and checks the zip's SHA-256 before installing it.
 - **Switched off safely.** The kit keeps its fee in `_cbuild_assembly`, never in WooCommerce's price fields. With the plugin switched off, WooCommerce treats a kit as a simple product with no price, which it won't sell, and the parts stay ordinary products. Orders keep every line, so their records still read correctly; only the grouping and the ticket go.
+- **At real size, from 1.6.0.** WebXR needs a secure context (HTTPS), so on a page served over plain HTTP Android's test says no and the button doesn't show. Quick Look opens a `blob:` address made in the page and needs none (D-903).
 - **Uninstall** removes the tables (saved builds with them), options, scheduled actions, product meta, spec tables and composed pictures, and keeps order item meta, which is part of the shop's order records.
 
 **Performance.** The budgets are under Quality bar.
@@ -714,6 +718,7 @@ The builder needs almost nothing personal, and keeps it that way. `docs/PRIVACY.
 - The budgets hold without a persistent object cache, and run faster with one.
 - The picture's deck layer is the page's largest paint, sized and prioritised. Composed pictures are made in Action Scheduler, so no page waits on one.
 - A pick paints its own selected state before the state route answers, so the interaction stays within its budget on a slow phone.
+- **At real size, from 1.6.0.** AR's code is a chunk of its own, `build/builder/ar.js`, loaded from the 3D chunk once the device's test says yes, and held with the 3D chunk under the 3D line of 200 kB gzipped (D-908, D-1043). The model is made when the view settles, never on a frame or inside the press, so the press waits for nothing and stays within INP's 200 ms (D-905, D-1038).
 
 ### Compatibility
 
@@ -723,6 +728,7 @@ The builder needs almost nothing personal, and keeps it that way. `docs/PRIVACY.
 - **Cart line filters in the Mini-Cart.** It applies `itemName`, `cartItemClass` and `showRemoveItemLink` only when WooCommerce's `wc-blocks-checkout` script is on the page, and on Skatehouse's home page it isn't. Loading it brings React and WooCommerce's block data scripts with it, about 140 kB compressed on the demo's cart page, so 1.0 doesn't load it for the Mini-Cart (open question 6); item data and CSS group a build there instead.
 - **Express payment buttons** (Apple Pay and Google Pay through WooPayments or Stripe) can add a product to the cart around the builder. They're hidden on kit pages where those plugins allow it, and validation refuses a kit that arrives without a build either way. On Skatehouse they're Stripe's since 30 Oct, on the cart and checkout only.
 - **The agency's plugins.** Creative Stockroom needs nothing (Stock). The kit stays out of Creative Search's results, as it stays out of the catalogue, and the Build a complete page is suggested by its title; a slot's own filters don't call Search. Skatehouse Core 2.x brings Skatehouse's rule settings, copy and the "Make it a complete" link through the builder's hooks. Creative Checkout, Mature Content, Creative Shipment Tracking and Creative Reviews meet the builder as What changed since 22 Oct says.
+- **Mature Content and See it at real size.** AR shows what the 3D scene holds, so the `'3d'` answer of `cbuild_composed_layer` governs it too: a part baked blurred or left out is so in the room. A part only veiled on the page can't be veiled in Quick Look, so the button hides while the canvas carries a plugin's class (D-1045).
 - **Everything else** is in the Quality bar's matrix: PHP 8.5; Kadence, Storefront and Twenty Twenty-Five; page caches (the kit's page caches, the state route doesn't); a persistent object cache; multisite, activated per site; Yoast SEO; and the oldest and newest supported WordPress and WooCommerce.
 
 ### Upgrades and the public API
@@ -739,6 +745,8 @@ The builder needs almost nothing personal, and keeps it that way. `docs/PRIVACY.
   - the DOM events;
   - the state route's arguments: `picks[<slot key>]`, `previous[<slot key>]` (for the change list), `step`, `assembly` and `locale`;
   - the build link's format: `cbuild[<slot key>]=<part ID>`, with `cbuild[step]`, `cbuild[assembly]` and `cbuild[preset]`. A link made by any 1.x release opens in every later one.
+
+  From 1.6.0 these include See it at real size's kit setting `ar`, the state route's `view.three.ar` and the `cbuild:ar` event (D-909 to D-911).
 
   The Interactivity API store is private (locked), so nothing can come to depend on it.
 - **From 1.0, nothing public breaks in a minor or patch release.**
@@ -796,12 +804,14 @@ The floors are under Quality bar; this is what the suites cover. The test cases 
 - The build grouped and locked in the Cart block, the Mini-Cart and a classic checkout (Storefront's in CI; Shop Kit's is checked by Claude in Cowork).
 - The whole flow again with JavaScript off, once in French and once right to left.
 - A change that breaks later picks, accepted and undone; the picture's description after each pick; the phone bar never covering focus; the state route forced to fail; the SEO tags on the clean page and on a build link; visual snapshots of the main states on three themes, dark and light.
+- See it at real size, from 1.6.0, against a hand-written `navigator.xr` stub: the session's features, the overlay and its live region, the Turn buttons, Exit, and each way a session ends (D-914). Quick Look's anchor is checked to be clicked, not followed.
 
 ### Accessibility
 
 - axe on every step, the error summary, the three carts and every admin screen.
 - A whole build by keyboard alone, from the first step to a placed order; focus on each step's heading; the status region's announcements read from the page; 24 px targets measured; reflow at 320 px wide (WCAG 1.4.10); forced colours; text spacing (WCAG 1.4.12); no animation running under reduced motion.
 - The manual VoiceOver and NVDA script each release, in `docs/A11Y.md`.
+- From 1.6.0, axe on See it at real size's overlay and its QR code dialog. AR on real phones is checked by hand in the device passes, recorded with screenshots and the ruler check as manual evidence (`docs/reviews/M16.md`, D-916).
 
 ### Also
 

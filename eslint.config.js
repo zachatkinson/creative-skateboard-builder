@@ -41,6 +41,35 @@ module.exports = [
 		},
 	},
 	{
+		// three.js stays out of the builder's own script, the modules directly under assets/src/builder/: the 3D chunk
+		// under three/ loads it on the press, and AR's chunk from inside it (D-908, the milestone 16 review's S13). A
+		// type's import is erased from the build, so it is allowed.
+		files: [ 'assets/src/builder/*.ts' ],
+		rules: {
+			'@typescript-eslint/no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: 'three',
+							allowTypeImports: true,
+							message:
+								'three.js is the 3D chunk’s: import it under assets/src/builder/three/ (D-908).',
+						},
+					],
+					patterns: [
+						{
+							group: [ 'three/*' ],
+							allowTypeImports: true,
+							message:
+								'three.js is the 3D chunk’s: import it under assets/src/builder/three/ (D-908).',
+						},
+					],
+				},
+			],
+		},
+	},
+	{
 		// Command-line scripts report on the console.
 		files: [ 'tools/*.mjs' ],
 		rules: { 'no-console': 'off' },

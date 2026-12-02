@@ -703,6 +703,29 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-880 · The Catalogue check keeps a constructor 1.4.0 can build and takes its last run through withRuns(), and the unit suite asks 1.4.0's container for every service](#d-880--the-catalogue-check-keeps-a-constructor-140-can-build-and-takes-its-last-run-through-withruns-and-the-unit-suite-asks-140s-container-for-every-service--2026-11-30)
 - [D-890 · A draft pull request runs the oldest pair too, in its lighter form](#d-890--a-draft-pull-request-runs-the-oldest-pair-too-in-its-lighter-form--2026-11-30)
 - [D-895 · BuildTab.php's size is a should-fix, deferred to M16 with a size gate](#d-895--buildtabphps-size-is-a-should-fix-deferred-to-m16-with-a-size-gate--2026-11-30)
+- [D-900 · AR is made from the 3D view's own scene: a USDZ on the device for Apple, WebXR on Android, and no new dependency](#d-900--ar-is-made-from-the-3d-views-own-scene-a-usdz-on-the-device-for-apple-webxr-on-android-and-no-new-dependency--2026-11-30)
+- [D-901 · The three.js view stays the inline view in every browser, and the model element is a later option](#d-901--the-threejs-view-stays-the-inline-view-in-every-browser-and-the-model-element-is-a-later-option--2026-11-30)
+- [D-902 · Quick Look opens through a hidden ar anchor holding one img, on every Apple system the feature test admits](#d-902--quick-look-opens-through-a-hidden-ar-anchor-holding-one-img-on-every-apple-system-the-feature-test-admits--2026-11-30)
+- [D-903 · The AR button shows only where a feature test says AR works, WebXR's asked first](#d-903--the-ar-button-shows-only-where-a-feature-test-says-ar-works-webxrs-asked-first--2026-11-30)
+- [D-904 · One export root: the board at rest, in metres, standing on its lowest point](#d-904--one-export-root-the-board-at-rest-in-metres-standing-on-its-lowest-point--2026-11-30)
+- [D-905 · The USDZ is made ahead when the view settles, with 2048-pixel textures, the ply stripes replaced and a plain deck for an unreadable graphic](#d-905--the-usdz-is-made-ahead-when-the-view-settles-with-2048-pixel-textures-the-ply-stripes-replaced-and-a-plain-deck-for-an-unreadable-graphic--2026-11-30)
+- [D-906 · The WebXR session asks for hit-test and the DOM overlay, anchors where offered, and never the camera's images or light](#d-906--the-webxr-session-asks-for-hit-test-and-the-dom-overlay-anchors-where-offered-and-never-the-cameras-images-or-light--2026-11-30)
+- [D-907 · In WebXR the board is placed at once and turned by Turn left and Turn right beside the drag, with no pinch to scale](#d-907--in-webxr-the-board-is-placed-at-once-and-turned-by-turn-left-and-turn-right-beside-the-drag-with-no-pinch-to-scale--2026-11-30)
+- [D-908 · AR's code is a chunk of its own, loaded once a test says yes, and held with the 3D chunk to its 200 kB](#d-908--ars-code-is-a-chunk-of-its-own-loaded-once-a-test-says-yes-and-held-with-the-3d-chunk-to-its-200-kb--2026-11-30)
+- [D-909 · The kit's switch, See it at real size, is on by default and for kits saved before 1.6.0, and shown with the 3D view's settings](#d-909--the-kits-switch-see-it-at-real-size-is-on-by-default-and-for-kits-saved-before-160-and-shown-with-the-3d-views-settings--2026-11-30)
+- [D-910 · The state route says whether AR is offered in view.three.ar](#d-910--the-state-route-says-whether-ar-is-offered-in-viewthreear--2026-11-30)
+- [D-911 · cbuild:ar is sent on open and on failure with the kit, the mode and which of the two](#d-911--cbuildar-is-sent-on-open-and-on-failure-with-the-kit-the-mode-and-which-of-the-two--2026-11-30)
+- [D-912 · The button carries words, not Apple's AR glyph, and says when usual sizes or a plain deck are shown](#d-912--the-button-carries-words-not-apples-ar-glyph-and-says-when-usual-sizes-or-a-plain-deck-are-shown--2026-11-30)
+- [D-913 · The privacy text says the camera's picture stays on the phone](#d-913--the-privacy-text-says-the-cameras-picture-stays-on-the-phone--2026-11-30)
+- [D-914 · The browser tests drive a hand-written navigator.xr stub, not IWER](#d-914--the-browser-tests-drive-a-hand-written-navigatorxr-stub-not-iwer--2026-11-30)
+- [D-915 · Phones reach the dev site over HTTPS from mkcert and a local proxy, never a public tunnel](#d-915--phones-reach-the-dev-site-over-https-from-mkcert-and-a-local-proxy-never-a-public-tunnel--2026-11-30)
+- [D-916 · The ruler check holds each device to 1 %, with screenshots kept](#d-916--the-ruler-check-holds-each-device-to-1--with-screenshots-kept--2026-11-30)
+- [D-917 · The options audit of AR's fixed values comes after the proof, as #170's did](#d-917--the-options-audit-of-ars-fixed-values-comes-after-the-proof-as-170s-did--2026-11-30)
+- [D-918 · A lane holds a lock while a command runs in it, so a second command waits or is refused](#d-918--a-lane-holds-a-lock-while-a-command-runs-in-it-so-a-second-command-waits-or-is-refused--2026-11-30)
+- [D-919 · The focused run picks the browser projects a change needs: every engine for a stylesheet, fr-ca and rtl for words](#d-919--the-focused-run-picks-the-browser-projects-a-change-needs-every-engine-for-a-stylesheet-fr-ca-and-rtl-for-words--2026-11-30)
+- [D-920 · A script sorts a run's failures into load and real by rerunning each alone five times, and only reports](#d-920--a-script-sorts-a-runs-failures-into-load-and-real-by-rerunning-each-alone-five-times-and-only-reports--2026-11-30)
+- [D-921 · A commit that touches a doc a test reads runs that test before it is made](#d-921--a-commit-that-touches-a-doc-a-test-reads-runs-that-test-before-it-is-made--2026-11-30)
+- [D-922 · Lanes commit only the .po, and one script makes the POT, .mo, .l10n.php and JSON again when commits land](#d-922--lanes-commit-only-the-po-and-one-script-makes-the-pot-mo-l10nphp-and-json-again-when-commits-land--2026-11-30)
 - [D-1000 · The admin kit's tables put the title column first at every width, with core's alignment, links and headings](#d-1000--the-admin-kits-tables-put-the-title-column-first-at-every-width-with-cores-alignment-links-and-headings--2026-11-30)
 - [D-1020 · WooCommerce > Builder has one header in core 7.x's style, with its tabs as underlined links](#d-1020--woocommerce--builder-has-one-header-in-core-7xs-style-with-its-tabs-as-underlined-links--2026-11-30)
 - [D-1021 · Spec tables' Add chart opens a modal that sends the server's own form](#d-1021--spec-tables-add-chart-opens-a-modal-that-sends-the-servers-own-form--2026-11-30)
@@ -714,7 +737,75 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1027 · The saved view's test gives the administrator a kept preferences record first](#d-1027--the-saved-views-test-gives-the-administrator-a-kept-preferences-record-first--2026-12-01)
 - [D-1028 · The visual run makes the ready builds' pictures before it takes any](#d-1028--the-visual-run-makes-the-ready-builds-pictures-before-it-takes-any--2026-12-01)
 - [D-1029 · The mutation job's limit is 150 minutes until StrykerJS runs on the changed files](#d-1029--the-mutation-jobs-limit-is-150-minutes-until-strykerjs-runs-on-the-changed-files--2026-12-01)
+- [D-1030 · The French translation alone runs fr-ca over every spec, and D-919's check is the stylesheet's commit](#d-1030--the-french-translation-alone-runs-fr-ca-over-every-spec-and-d-919s-check-is-the-stylesheets-commit--2026-12-01)
+- [D-1031 · The pre-commit hook runs a doc's readers by their own scripts, never the composite ones](#d-1031--the-pre-commit-hook-runs-a-docs-readers-by-their-own-scripts-never-the-composite-ones--2026-12-01)
 - [D-1032 · The browser legs' limit is 100 minutes](#d-1032--the-browser-legs-limit-is-100-minutes--2026-12-01)
+- [D-1033 · The duplication gate holds jscpd's clones to a list that only shrinks](#d-1033--the-duplication-gate-holds-jscpds-clones-to-a-list-that-only-shrinks--2026-12-01)
+- [D-1034 · The pre-commit hook never runs itself: its self-test is no reader, and readers run marked](#d-1034--the-pre-commit-hook-never-runs-itself-its-self-test-is-no-reader-and-readers-run-marked--2026-12-01)
+- [D-1035 · Gate 24 refuses a streaming command piped into an early reader under pipefail](#d-1035--gate-24-refuses-a-streaming-command-piped-into-an-early-reader-under-pipefail--2026-12-01)
+- [D-1036 · The phones' WordPress address is given for a token, not for loopback](#d-1036--the-phones-wordpress-address-is-given-for-a-token-not-for-loopback--2026-12-01)
+- [D-1037 · The update starts from the published release the tree is on, and keeps each kit's board view as saved](#d-1037--the-update-starts-from-the-published-release-the-tree-is-on-and-keeps-each-kits-board-view-as-saved--2026-12-01)
+- [D-1038 · Quick Look's USDZ is made once the view has been still for the camera's move, one export at a time](#d-1038--quick-looks-usdz-is-made-once-the-view-has-been-still-for-the-cameras-move-one-export-at-a-time--2026-12-01)
+- [D-1039 · Quick Look's banner is Apple's fragment, its tap the anchor's message event, the price plain text](#d-1039--quick-looks-banner-is-apples-fragment-its-tap-the-anchors-message-event-the-price-plain-text--2026-12-01)
+- [D-1040 · AR's script makes no element: the plies on an OffscreenCanvas, the test asking the template's anchor, the click left to WebKit](#d-1040--ars-script-makes-no-element-the-plies-on-an-offscreencanvas-the-test-asking-the-templates-anchor-the-click-left-to-webkit--2026-12-01)
+- [D-1041 · The pre-commit hook's self-test is skipped where the hook's tools are not installed, as on CI's static job](#d-1041--the-pre-commit-hooks-self-test-is-skipped-where-the-hooks-tools-are-not-installed-as-on-cis-static-job--2026-12-01)
+- [D-1042 · The kits that copy the builder's test kit come after it by menu order, so a deck's page never depends on IDs](#d-1042--the-kits-that-copy-the-builders-test-kit-come-after-it-by-menu-order-so-a-decks-page-never-depends-on-ids--2026-12-01)
+- [D-1043 · The button is the template's, unseen in its place until the first model is ready; AR's chunk comes from the 3D chunk and is measured with it](#d-1043--the-button-is-the-templates-unseen-in-its-place-until-the-first-model-is-ready-ars-chunk-comes-from-the-3d-chunk-and-is-measured-with-it--2026-12-01)
+- [D-1044 · Quick Look's banner comes with the review: the add's words, the kit's name and the total, and its tap sends the review's form](#d-1044--quick-looks-banner-comes-with-the-review-the-adds-words-the-kits-name-and-the-total-and-its-tap-sends-the-reviews-form--2026-12-01)
+- [D-1045 · See it at real size hides while a plugin veils the 3D canvas](#d-1045--see-it-at-real-size-hides-while-a-plugin-veils-the-3d-canvas--2026-12-01)
+- [D-1046 · On a desktop with no AR, See it at real size opens a dialog with the build's link as a QR code](#d-1046--on-a-desktop-with-no-ar-see-it-at-real-size-opens-a-dialog-with-the-builds-link-as-a-qr-code--2026-12-01)
+- [D-1047 · A worktree goes, with its branch and its own wp-env sites, the day its work lands](#d-1047--a-worktree-goes-with-its-branch-and-its-own-wp-env-sites-the-day-its-work-lands--2026-12-01)
+- [D-1048 · The pre-commit hook's readers, and the self-tests that make a repository, run without git's variables for the hook](#d-1048--the-pre-commit-hooks-readers-and-the-self-tests-that-make-a-repository-run-without-gits-variables-for-the-hook--2026-12-01)
+- [D-1049 · WebXR's session draws the export's root on the 3D view's renderer, lent by the stage, with an overlay the browser shows](#d-1049--webxrs-session-draws-the-exports-root-on-the-3d-views-renderer-lent-by-the-stage-with-an-overlay-the-browser-shows--2026-12-01)
+- [D-1050 · The Build tab names WooCommerce's searches by their labels, and its axe runs check them](#d-1050--the-build-tab-names-woocommerces-searches-by-their-labels-and-its-axe-runs-check-them--2026-12-01)
+- [D-1051 · Part specs keep the admin kit's leaving warning, and a Save a script sends after stopping it leaves without one](#d-1051--part-specs-keep-the-admin-kits-leaving-warning-and-a-save-a-script-sends-after-stopping-it-leaves-without-one--2026-12-01)
+- [D-1052 · A refused import file is the admin kit's refusal on the file field, beside the page's own notice](#d-1052--a-refused-import-file-is-the-admin-kits-refusal-on-the-file-field-beside-the-pages-own-notice--2026-12-01)
+- [D-1053 · Every ordered list in the admin kit says where a moved row went, in its own words from the server](#d-1053--every-ordered-list-in-the-admin-kit-says-where-a-moved-row-went-in-its-own-words-from-the-server--2026-12-01)
+- [D-1054 · A never-assembled kit's lines say nothing of assembly, by one rule kept with the order](#d-1054--a-never-assembled-kits-lines-say-nothing-of-assembly-by-one-rule-kept-with-the-order--2026-12-01)
+- [D-1055 · A class the docs name in a selector must be one the plugin prints](#d-1055--a-class-the-docs-name-in-a-selector-must-be-one-the-plugin-prints--2026-12-01)
+- [D-1056 · The npm SBOM lists the packages the build bundled, as the build records them](#d-1056--the-npm-sbom-lists-the-packages-the-build-bundled-as-the-build-records-them--2026-12-01)
+- [D-1057 · The Composer SBOM is given the release's version](#d-1057--the-composer-sbom-is-given-the-releases-version--2026-12-01)
+- [D-1058 · The fixture gives the Build tab test kit every document it lacks, so the kit reads on a site no Build tab test has saved](#d-1058--the-fixture-gives-the-build-tab-test-kit-every-document-it-lacks-so-the-kit-reads-on-a-site-no-build-tab-test-has-saved--2026-12-01)
+- [D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached](#d-1059--the-saved-views-test-reads-the-store-once-after-the-reload-what-failed-was-a-view-set-before-cores-persistence-layer-was-attached--2026-12-01)
+- [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
+- [D-1061 · The Build tab is a class a card, with its save and its wording apart](#d-1061--the-build-tab-is-a-class-a-card-with-its-save-and-its-wording-apart--2026-12-01)
+- [D-1062 · Gate 27 holds a class to 600 lines and a method to 60, with the ones over listed to shrink](#d-1062--gate-27-holds-a-class-to-600-lines-and-a-method-to-60-with-the-ones-over-listed-to-shrink--2026-12-01)
+- [D-1063 · The admin styling research's Should items 1 to 4, as built](#d-1063--the-admin-styling-researchs-should-items-1-to-4-as-built--2026-12-01)
+- [D-1064 · The admin styling research's Could items 1 to 3 are not built in M16](#d-1064--the-admin-styling-researchs-could-items-1-to-3-are-not-built-in-m16--2026-12-01)
+- [D-1065 · The Build tab's slots are cards of one line, headed by their label and how many a build takes](#d-1065--the-build-tabs-slots-are-cards-of-one-line-headed-by-their-label-and-how-many-a-build-takes--2026-12-01)
+- [D-1066 · Part specs pair short measurements side by side, and its Picture is a card with the image, Choose and Remove](#d-1066--part-specs-pair-short-measurements-side-by-side-and-its-picture-is-a-card-with-the-image-choose-and-remove--2026-12-01)
+- [D-1070 · AR's overlay is cbuild-3d__ar-overlay, and six of AR's classes are public from 1.6.0](#d-1070--ars-overlay-is-cbuild-3d__ar-overlay-and-six-of-ars-classes-are-public-from-160--2026-12-01)
+- [D-1071 · A failed See it at real size is heard through the status, gives the focus to the canvas, warns why, and is forgotten when the view closes](#d-1071--a-failed-see-it-at-real-size-is-heard-through-the-status-gives-the-focus-to-the-canvas-warns-why-and-is-forgotten-when-the-view-closes--2026-12-01)
+- [D-1072 · A shopper who declines the camera keeps the button and is told to allow it; Chrome's refusal is read through the camera's permission](#d-1072--a-shopper-who-declines-the-camera-keeps-the-button-and-is-told-to-allow-it-chromes-refusal-is-read-through-the-cameras-permission--2026-12-01)
+- [D-1073 · The QR dialog's Copy link says so in a status inside the dialog](#d-1073--the-qr-dialogs-copy-link-says-so-in-a-status-inside-the-dialog--2026-12-01)
+- [D-1074 · Where no pointer is coarse, the note says Quick Look opens the board as a 3D model, not the camera](#d-1074--where-no-pointer-is-coarse-the-note-says-quick-look-opens-the-board-as-a-3d-model-not-the-camera--2026-12-01)
+- [D-1075 · three is kept out of the builder's own script by ESLint, and gates 28 and 29 refuse the user agent and a model element](#d-1075--three-is-kept-out-of-the-builders-own-script-by-eslint-and-gates-28-and-29-refuse-the-user-agent-and-a-model-element--2026-12-01)
+- [D-1076 · See it at real size's browser cases: the same requests, nothing moving, French, right to left and the kit's switch](#d-1076--see-it-at-real-sizes-browser-cases-the-same-requests-nothing-moving-french-right-to-left-and-the-kits-switch--2026-12-01)
+- [D-1080 · Gate 30 reads each commit since origin/main from M16's lanes' base, and says so where a checkout has no base](#d-1080--gate-30-reads-each-commit-since-originmain-from-m16s-lanes-base-and-says-so-where-a-checkout-has-no-base--2026-12-01)
+- [D-1081 · A pull request's StrykerJS mutates the lines it changes, and its mutation job's limit is 60 minutes](#d-1081--a-pull-requests-strykerjs-mutates-the-lines-it-changes-and-its-mutation-jobs-limit-is-60-minutes--2026-12-01)
+- [D-1082 · A manual CI run names one job, and a part of its matrix, and the browser parts are the scope job's list](#d-1082--a-manual-ci-run-names-one-job-and-a-part-of-its-matrix-and-the-browser-parts-are-the-scope-jobs-list--2026-12-01)
+- [D-1083 · The Linux lane is OrbStack's Ubuntu 26.04 machine on x86-64, a clean clone of the commit, inside the Mac's lane](#d-1083--the-linux-lane-is-orbstacks-ubuntu-2604-machine-on-x86-64-a-clean-clone-of-the-commit-inside-the-macs-lane--2026-12-01)
+- [D-1084 · The fresh-lane check is the first part of verify.sh --full's browser step, on what the push adds](#d-1084--the-fresh-lane-check-is-the-first-part-of-verifysh---fulls-browser-step-on-what-the-push-adds--2026-12-01)
+- [D-1085 · The auditor grades DRY and SOLID by measurement first, and size and duplication are should-fixes by default](#d-1085--the-auditor-grades-dry-and-solid-by-measurement-first-and-size-and-duplication-are-should-fixes-by-default--2026-12-01)
+- [D-1086 · A chart's Read on test waits for the admin kit's chunks, not for the network to go quiet](#d-1086--a-charts-read-on-test-waits-for-the-admin-kits-chunks-not-for-the-network-to-go-quiet--2026-12-01)
+- [D-1087 · The browser site installs its languages with 512 MB, as make-pot runs with more than WP-CLI's default](#d-1087--the-browser-site-installs-its-languages-with-512-mb-as-make-pot-runs-with-more-than-wp-clis-default--2026-12-01)
+- [D-1088 · The pin check reads a site's versions again when a fresh start prints none](#d-1088--the-pin-check-reads-a-sites-versions-again-when-a-fresh-start-prints-none--2026-12-01)
+- [D-1090 · A wheel photo the file gives no size for is held to the cap by the size WordPress listed, and one of no known size is not read](#d-1090--a-wheel-photo-the-file-gives-no-size-for-is-held-to-the-cap-by-the-size-wordpress-listed-and-one-of-no-known-size-is-not-read--2026-12-01)
+- [D-1091 · Release audits read the whole codebase, and milestone 17 is the 1.6.0 audit's fixes alone](#d-1091--release-audits-read-the-whole-codebase-and-milestone-17-is-the-160-audits-fixes-alone--2026-12-01)
+- [D-1092 · M16 built AR ahead of its first device pass, against the plan's order](#d-1092--m16-built-ar-ahead-of-its-first-device-pass-against-the-plans-order--2026-12-01)
+- [D-1093 · The Linux lane unpacks Node with Python, as GNU tar can open no file under Rosetta](#d-1093--the-linux-lane-unpacks-node-with-python-as-gnu-tar-can-open-no-file-under-rosetta--2026-12-01)
+- [D-1094 · The classes a theme may style move from Options to their own class, ThemeClasses](#d-1094--the-classes-a-theme-may-style-move-from-options-to-their-own-class-themeclasses--2026-12-01)
+- [D-1095 · The Linux lane's self-test clears a lane's variables, as /verify runs the gates inside one](#d-1095--the-linux-lanes-self-test-clears-a-lanes-variables-as-verify-runs-the-gates-inside-one--2026-12-01)
+- [D-1096 · Both sites set WP_MEMORY_LIMIT to 256M, as WP-CLI 3 no longer lifts PHP's limit](#d-1096--both-sites-set-wp_memory_limit-to-256m-as-wp-cli-3-no-longer-lifts-phps-limit--2026-12-02)
+- [D-1097 · 1.6.0 releases before the device pass, which Zach makes on the demo after the tag](#d-1097--160-releases-before-the-device-pass-which-zach-makes-on-the-demo-after-the-tag--2026-12-02)
+- [D-1098 · The clean builder page keeps the width first and lists no decks before it, a recorded departure from the spec's SEO line](#d-1098--the-clean-builder-page-keeps-the-width-first-and-lists-no-decks-before-it-a-recorded-departure-from-the-specs-seo-line--2026-12-02)
+- [D-1099 · The manual screen reader passes stay waived for 1.1.0 to 1.6.0](#d-1099--the-manual-screen-reader-passes-stay-waived-for-110-to-160--2026-12-02)
+- [D-1100 · The update manifest is signed, set up with Zach on 3 December](#d-1100--the-update-manifest-is-signed-set-up-with-zach-on-3-december--2026-12-02)
+- [D-1101 · The build abilities are rate limited per signed-in user, as the state route is per visitor](#d-1101--the-build-abilities-are-rate-limited-per-signed-in-user-as-the-state-route-is-per-visitor--2026-12-02)
+- [D-1102 · Milestone 17 splits every class D-1062 allowed by size](#d-1102--milestone-17-splits-every-class-d-1062-allowed-by-size--2026-12-02)
+- [D-1103 · The duplication gate reads templates/](#d-1103--the-duplication-gate-reads-templates--2026-12-02)
+- [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
+- [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 
 ## The decisions
 
@@ -9689,6 +9780,303 @@ Splitting it the day before the release would rework the tab's save and notice p
 
 Nothing measured size, so nothing stopped it. M16's pipeline item adds a gate to `tools/gates.sh`, a ceiling for each class in `src/` (about 600 lines) and each method (about 60), with an allow-list whose entries cite a decision, as gate 22's do (D-800). Its first run lists every class over the line, not only this one.
 
+### D-900 · AR is made from the 3D view's own scene: a USDZ on the device for Apple, WebXR on Android, and no new dependency · 2026-11-30
+
+**Context.** #140 asks to see the build at its real size in the shopper's room, with no model file hosted and nothing leaving the device (`docs/research/ar-2026.md`, sections 1, 6 and 7). Zach decided the routes on 29 and 30 November.
+
+**Decision.**
+
+- **Apple:** AR Quick Look, opening a USDZ made in the page by three's `USDZExporter`, which ships in the approved `three` 0.187.0 (D-447), as a `Blob`.
+- **Android:** WebXR's `immersive-ar` on the 3D view's own three.js renderer and scene.
+- **Not used:**
+  - model-viewer (a run-time dependency of 144 kB gzipped without three, a user-agent regex, and its own markup);
+  - Scene Viewer, which needs a hosted file and can't read a `blob:`;
+  - `GLTFExporter`, whose only consumer would be Scene Viewer;
+  - three's `ARButton`, which builds its button and overlay in JavaScript.
+- No new run-time dependency is added.
+
+**Status:** Accepted (Zach, 29 and 30 November).
+
+### D-901 · The three.js view stays the inline view in every browser, and the model element is a later option · 2026-11-30
+
+**Context.** Safari 27 (14 September 2026) brings the HTML `<model>` element to iOS, iPadOS and macOS (WebKit, 17 September). It could draw the board inline in Safari in place of WebGL (`ar-2026.md`, section 3).
+
+**Decision.** The 3D view stays the inline view everywhere, Safari 27 included, and AR is a step out of it. An inline `<model>` would be a second renderer to keep in step, with its own lighting and materials and split visual baselines. It would lose the trick buttons, the named camera places (D-660), the reduced-motion handling and the written description, and the W3C draft has no accessibility mapping yet. It is a later option, looked at again if Chrome or Firefox ship `<model>` or the draft gains an accessibility mapping and camera control. A gate holds `<model` out of the templates and `assets/src`.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-902 · Quick Look opens through a hidden ar anchor holding one img, on every Apple system the feature test admits · 2026-11-30
+
+**Context.** Safari 27 adds a second Quick Look entry, `<a rel="ar">` around a `<model>`, which shows the AR badge on a visible model and enters "without extra steps" (release notes, 176410897). The documented entry since 2018 is `<a rel="ar">` whose one child is an `img` (WebKit).
+
+**Decision.**
+
+- **The `<img>` form on every version,** with no switch by `'HTMLModelElement' in window`. It is the only one that works on iOS 26 and earlier, and it costs nothing on 27. The `<model>` form's gains are for a visible model, which D-901 rules out. A hidden `<model>` would load the board a second time, and its behaviour is undocumented.
+- **The markup:** the server renders `<a rel="ar" hidden>` with one `<img alt="">` beside the visible `<button>`, and the button clicks the anchor. Its `href` is `blob:…#allowsContentScaling=0&canonicalWebPageURL=<link>`, so the board can't be pinched off its size. The link is the build's where the kit offers Link to this build (D-650), and the builder page's otherwise.
+- **The proof decides it on evidence.** Device pass 1 tries both forms on iOS 27. Only if the `<img>` form fails there and the `<model>` form works does the feature test pick the `<model>` form on 27 alone, recorded here.
+
+**Status:** Accepted, pending device pass 1 (`docs/reviews/M16.md`).
+
+### D-903 · The AR button shows only where a feature test says AR works, WebXR's asked first · 2026-11-30
+
+**Context.** The project's rule forbids reading the user agent, and both platforms document a feature test (`ar-2026.md`, section 9). Zach's route list (30 November) names iOS, iPadOS and macOS Safari and visionOS for Quick Look.
+
+**Decision.**
+
+- **The order:** `navigator.xr?.isSessionSupported('immersive-ar')`, then `document.createElement('a').relList.supports('ar')`. A rejection, such as `SecurityError` under a Permissions Policy without `xr-spatial-tracking`, reads as no. Where neither says yes, the button keeps its place hidden (D-495).
+- **Who gets it:** every system and browser the tests admit. That covers iOS and iPadOS from 15.5 (earlier ignores the fragment on a `blob:`, WebKit 226265, under 1 % of iPhones), visionOS's Safari (whose WebXR says no to `immersive-ar` and whose Quick Look says yes), and macOS Safari if Safari 27 answers yes there. iOS 27 and 26 are proved on Zach's phones; the rest is shown on the evidence of model-viewer's shipped path.
+- **The known false answers, accepted:**
+  - Chrome on iOS says no to `ar` where Quick Look would open (Chromium 40884087);
+  - some in-app browsers say yes and can't open a USDZ (WebKit 239135);
+  - a headset may say yes to `immersive-ar` and refuse the DOM overlay D-906 requires, which then fails with its line.
+
+  Device pass 1 records each, and SETTINGS.md states them.
+
+**Status:** Accepted.
+
+### D-904 · One export root: the board at rest, in metres, standing on its lowest point · 2026-11-30
+
+**Context.** The scene is in millimetres, z up, with its origin on the deck's top face (`stage.ts`, `shapes.ts`). USD's stage from three says `metersPerUnit = 1` and `upAxis = "Y"` (`USDZExporter.js:456`), and every WebXR reference space is in metres.
+
+**Decision.** One function in the AR chunk, `exportRoot()`, takes the stage's board at rest: no trick pose, and the shopper's camera place left as it is. It wraps the board in a group scaled 0.001, in three's y up, lifted by the board's lowest point (the wheels' bottom, or the deck's with no wheels) so that point is the floor. Quick Look and WebXR both take it. A Vitest case reads it back from the USDZ: the board within 0.5 mm of the scene's sizes, and its floor at 0. The research's probe measured an error of 1.5 × 10⁻⁶ %.
+
+**Status:** Accepted.
+
+### D-905 · The USDZ is made ahead when the view settles, with 2048-pixel textures, the ply stripes replaced and a plain deck for an unreadable graphic · 2026-11-30
+
+**Context.** Quick Look must open from the shopper's tap, and an export awaited inside it may outlast Safari's user activation on an old iPhone. The exporter can't run in a Worker, since it makes its canvases with `document.createElement` (`USDZExporter.js:407`), and it throws on a `DataTexture` (`imageToCanvas()`). A deck graphic from a host without CORS is never drawn on a material (D-592).
+
+**Decision.**
+
+- **When:** the USDZ is made each time the open view settles after a change, only where the Quick Look test said yes, on the main thread, after the chunk has loaded. The previous `blob:` is revoked when the next is made and when the view closes. The button shows once the first is ready.
+- **The exporter's options:** `quickLookCompatible: true`, `maxTextureSize: 2048` (the deck's rendition, about 419 by 1,626 pixels, D-475, stays whole), and the anchoring left at `plane` and `horizontal`.
+- **The ply stripes** take the maple colour for the export. A texture still loading is left out, as in the 3D view. *Amended (M16, the options audit's Q9):* the export draws a canvas copy of the stripes instead, so the edge in AR keeps its plies as the view's does (`HOOKS.md:941`). A part whose texture was asked for and isn't drawn is named in the export's `missing`, and the deck's line about another site is said from that and `source()`'s `foreign`: under D-592 a refused graphic never loads, so no tainted image ever reaches a material, and the part already shows its colour. Held by `tests/js/three-ar-export.test.ts`.
+- **Another host's graphic:** the deck is plain, and the line "The graphic isn't shown at real size, as its image is on another site." shows beside the button (Zach, 29 November). The Catalogue check's sentence about another host (D-633) gains "and at real size". The alternative, no button at all, is not taken.
+- **Its long task** is measured on each iPhone in device pass 1. Over 50 ms, the textures are made one per task in idle time.
+
+**Status:** Accepted.
+
+### D-906 · The WebXR session asks for hit-test and the DOM overlay, anchors where offered, and never the camera's images or light · 2026-11-30
+
+**Context.** The WebXR Device API (CRD, 9 November 2026) grants an immersive session only with transient activation. The research's draft had `dom-overlay` optional. Zach's route list (30 November) names hit-test, anchors as optional, and the DOM overlay with the Turn buttons. The overlay holds every control WCAG asks for (D-907), and the AR Module keeps the camera's images from the page unless asked.
+
+**Decision.**
+
+- **The session:** `requestSession('immersive-ar', { requiredFeatures: ['hit-test', 'dom-overlay'], optionalFeatures: ['anchors'], domOverlay: { root } })`, called in the press handler with nothing awaited before it. The root is the server's overlay template.
+- **Never asked for:** `camera-access` or `light-estimation`. The board is lit by the scene's own lights.
+- **The lifecycle:**
+  - the stage's on-demand loop is paused and frames come from `renderer.setAnimationLoop()`;
+  - while `visibilityState` isn't `visible`, the controls do nothing and placement waits;
+  - `end`, from Exit, the system's Back or the browser, gives the loop back to the stage, closes the overlay and returns focus to the button;
+  - `webglcontextlost` ends the session and leaves the 3D view's own fallback (D-494).
+- **A device that grants no overlay** (headsets, as far as is documented) refuses the session, which says the failure line and sends `cbuild:ar` `failed` (D-911). A session without its controls would fail WCAG 2.5.7 and 4.1.3.
+
+**Status:** Accepted.
+
+### D-907 · In WebXR the board is placed at once and turned by Turn left and Turn right beside the drag, with no pinch to scale · 2026-11-30
+
+**Context.** WCAG 2.2's 2.5.7 asks that anything done by dragging can be done with a single pointer without dragging. Apple's HIG asks that a placed object appear at once and be refined as surfaces improve. The point of the feature is the real size.
+
+**Decision.** A reticle shows where the floor is hit. A tap places the board at once, and an anchor holds it where the device offers one. A drag turns it, and so do **Turn left** and **Turn right** in the overlay, each by 15°, at 44 px on a phone. There is no pinch to scale and nothing moves by itself. The overlay shows the instruction, the Turn buttons and Exit, and a live region says "Point your phone at the floor", "Placed" and the failure line (4.1.3). Quick Look keeps Apple's own gestures, with scaling off by the fragment (D-902).
+
+**Status:** Accepted.
+
+### D-908 · AR's code is a chunk of its own, loaded once a test says yes, and held with the 3D chunk to its 200 kB · 2026-11-30
+
+**Context.** The exporter adds about 9.9 kB gzipped and the session code about 1 kB (`ar-2026.md`, "Measured sizes"). The 3D chunk is 143.6 kB of its 200 kB line. Most desktops and every browser without AR would download it for nothing. WebXR's `requestSession()` must run inside the press, so the code can't be fetched then.
+
+**Decision.** The AR code is `build/builder/ar.js`, imported from inside the 3D chunk (`webpackChunkName: "builder/ar"`), so three's modules stay in the parent chunk. It is loaded as soon as the open view's feature test says yes, before any press, and the button shows only once it has loaded. `tools/budget.mjs` holds `three.js` and `ar.js` together to the 3D line's 200 kB gzipped, as the admin's line adds the shared script and a screen's. No line is moved. A chunk that fails to load hides the button and sends `cbuild:ar` `failed`.
+
+**Status:** Accepted.
+
+### D-909 · The kit's switch, See it at real size, is on by default and for kits saved before 1.6.0, and shown with the 3D view's settings · 2026-11-30
+
+**Context.** Every optional shopper feature is a Build tab checkbox, on by default (`feature-switches-per-kit`). D-476 turned the 3D view off for kits saved before 1.4.0, so that no update changes a live page by itself.
+
+**Decision.**
+
+- **The key:** `ar` in `_cbuild_settings`, a boolean. Left out, it is true, for a new kit and for a kit saved before 1.6.0 (Zach, 29 November). This departs from D-476's pattern on purpose: AR shows nothing until the 3D view is open, which a kit must already have chosen (D-476, D-690). On a kit that chose 3D, the update adds a button on devices that can use it and no request.
+- **The Build tab:** "See it at real size" in the Layout card, after **The 3D view opens on**, with `visibleWhen( 'board_view', self::SOLID )`. The help: "On phones that can, a button in the 3D view shows the board in the room at its real size." Without a script, it is drawn hidden until the kit is saved with 3D, as Trick buttons is (D-609, D-690). The server decides every save: only a boolean is stored, and a form without the field keeps the kit's.
+- **The options audit** (D-917) may add settings beside it, each on the admin kit and its no-script form.
+
+**Status:** Accepted (Zach, 29 November).
+
+### D-910 · The state route says whether AR is offered in view.three.ar · 2026-11-30
+
+**Context.** `view.three` is public from 1.4.0 (D-487), and the store reads the kit's 3D settings from it.
+
+**Decision.** `view.three.ar` is a required boolean in `schema/state.json`. It is true only where the kit's `ar` is on and its board view includes 3D, and false otherwise. It says the kit offers AR, not that the device can use it, which the browser's test decides. It is an addition: nothing in `view.three` is renamed, and `npm run types` regenerates the types.
+
+**Status:** Accepted.
+
+### D-911 · cbuild:ar is sent on open and on failure with the kit, the mode and which of the two · 2026-11-30
+
+**Context.** Zach, 30 November: a DOM CustomEvent on open and on fail, carrying the kit and the mode only, no personal data, and the plugin sends nothing out. With only the kit and the mode, a listener couldn't tell an open from a failure.
+
+**Decision.** `cbuild:ar` is sent on `.cbuild` and bubbles, as `cbuild:3d-failed` does. Its `detail` is `{ kit: number, mode: 'quick-look' | 'webxr', outcome: 'opened' | 'failed' }`, and nothing else: no reason, no pose and no device. It is sent once when Quick Look's anchor is clicked or the session starts, and once when the AR chunk, the export or the session fails. A failure of the 3D view itself stays `cbuild:3d-failed`. `outcome` is the one field beyond Zach's two, since without it the event can't say which it is; it names no one. If two event names were meant, `cbuild:ar` and `cbuild:ar-failed`, the change is made before 1.6.0 is tagged.
+
+**Status:** Accepted; `outcome` flagged to Zach.
+
+### D-912 · The button carries words, not Apple's AR glyph, and says when usual sizes or a plain deck are shown · 2026-11-30
+
+**Context.** Apple's HIG reserves the AR glyph and badges for ARKit experiences. The same button opens ARCore on Android.
+
+**Decision.**
+
+- **The button:** "See it at real size", in words.
+- **Its note:** "Opens your camera to place the board in the room. Nothing leaves your device." Where the scene assumed a size (`scene.assumed`), the note adds the usual-sizes sentence, as the 3D view's note does. The other-host line comes from D-905. *Amended 1 December (M16's /verify): the note leaves the usual-sizes sentence to the 3D view's own note, just above the button. With it, a desktop's note took a second line, and the open view's rows ran past the picture's place: the canvas covered Underside. The camera's line and the desktop's share one place, so nothing moves as the view opens.*
+- **The failure line:** "The board can't be shown at real size on this device."
+- **The overlay:** its instruction, its live region's words, Turn left, Turn right and Exit.
+- **Rules:** every word goes through the text domain, in whole sentences, with no unit attached, in English and French. The options audit may move the button's words into `cbuild_kit_text` (D-917).
+
+**Status:** Accepted.
+
+### D-913 · The privacy text says the camera's picture stays on the phone · 2026-11-30
+
+**Context.** The AR Module says the page gets no camera images or real-world geometry unless it asks, and D-906 never asks. Quick Look runs outside the page altogether. GDPR Articles 4(2) and 25 and PIPEDA Principles 4 and 8 ask that a site say what it does and collect only what it needs.
+
+**Decision.** `docs/PRIVACY.md` gains a paragraph:
+
+- the USDZ is a `Blob` in the page's memory, never sent or stored, and revoked as D-905 says;
+- the session's poses last for the session alone;
+- `cbuild:ar` carries the kit and the mode;
+- no request is added.
+
+The suggested policy text (`wp_add_privacy_policy_content()`) gains one sentence, in English and French: "When you use See it at real size, your phone shows the board through its camera. The camera's picture stays on your phone: this site doesn't receive, keep or send it."
+
+**Status:** Accepted.
+
+### D-914 · The browser tests drive a hand-written navigator.xr stub, not IWER · 2026-11-30
+
+**Context.** No CI runner has a camera or ARCore. Meta's Immersive Web Emulation Runtime (`iwer` 2.8.0, MIT) could drive a fuller session, but it is a dev tool these docs don't name. The WebXR Test API exists only in the browsers' own test builds.
+
+**Decision.** The tests use a hand-written stub, added with `page.addInitScript()` in `tests/e2e/support/xr.ts`. Its `isSessionSupported` answers true, false or rejects. Its `requestSession` grants, refuses or refuses the overlay. Its session fires `visibilitychange` and `end` on command, gives a fixed hit pose, and records the features asked for. `relList.supports` is stubbed the same way, and the anchor's click is caught, not followed. The stub holds detection, presence and absence, focus, the live region, the Turn buttons under axe, the loop's hand-back and the event. What it can't hold (Quick Look opening, a real floor, the scale in the room) is the device passes'. IWER stays the recorded alternative if the stub proves thin, and adding it would need Zach (Zach, 30 November).
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-915 · Phones reach the dev site over HTTPS from mkcert and a local proxy, never a public tunnel · 2026-11-30
+
+**Context.** WebXR and `<model>` need a secure context, and a phone reaches the Mac's wp-env site by its LAN address, which isn't one. Zach approved mkcert on 30 November and ruled out a public tunnel.
+
+**Decision.**
+
+- **`tools/phone.sh`** checks mkcert is installed and its root is trusted. It makes a certificate for the Mac's `.local` name and LAN address in `tmp/phone/`, which is git-ignored. Then it starts an HTTPS proxy written with Node's own `https` and `http` modules, so no package is added. The proxy listens on the LAN at 8920, outside every lane's ports, and forwards to the lane's browser site. It also serves `tests/ar-proof/`.
+- **The address:** `tests/e2e/mu-plugins/cbuild-e2e-phone.php` gives WordPress the proxy's origin as home and site address, only for requests carrying the proxy's header from the loopback address, so Playwright's runs are unchanged.
+- **Mobile setup:** the root certificate goes to each device by hand, as mkcert's README says, and comes off after the milestone.
+- **Never:** the demo, a tunnel or any public address.
+- **Not in CI:** neither file runs there, and `.distignore` leaves both out of the zip.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-916 · The ruler check holds each device to 1 %, with screenshots kept · 2026-11-30
+
+**Context.** Zach, 30 November: the AR board is measured against a real deck or a printed ruler, within 1 % (about 8 mm on a 32-inch deck), on each device, with screenshots kept. Published studies put a phone's own distance error at 0.9 % to 9 % (`ar-2026.md`, section 16).
+
+**Decision.**
+
+- **The limit:** on the iOS 27 iPhone and the Android phone, three placements each beside a real deck or a checked printed ruler. Every reading is within 1 % of the deck's length and width: 8.1 mm on 812.8 mm, and 2.1 mm on 209.55 mm.
+- **The control:** the phone's own Measure reading of the real deck is recorded beside each, as information. It doesn't widen the limit.
+- **The evidence:** the screenshots go in `docs/reviews/M16/devices/`, shrunk by `tools/review-images.sh`.
+- **A miss:** one miss is recorded with its control. A miss on both phones is a defect fixed before the audit. The file's own scale is held to 0.5 mm by the unit test (D-904).
+
+The protocol is in `docs/reviews/M16.md`.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-917 · The options audit of AR's fixed values comes after the proof, as #170's did · 2026-11-30
+
+**Context.** Zach asked for M16's own options audit of AR's fixed values, as #170 was for M15. The research lists the candidates and a first guess for each (`ar-2026.md`, section 14). Some guesses depend on what the proof finds, such as the texture size against the export's long task, and whether a Mac's Quick Look window suits the button's words.
+
+**Decision.**
+
+- **Order:** it runs after device pass 1 and before the switch and the words are built.
+- **Method:** inventory, benchmark against 2026's configurators and AR viewers (with the date each source was read), and the sort by `docs/research/options-audit-2026.md`'s three-part test. It is written in `docs/research/ar-options-audit-2026.md`.
+- **Outcomes:** each item is decided on researched practice, recorded with a decision of its own where it changes something, and flagged to Zach (`trust-researched-best-practice`). A new key or hook is public API with its HOOKS.md entry, on by default where it is a switch, and on the admin kit with its no-script form.
+
+**Status:** Accepted.
+
+### D-918 · A lane holds a lock while a command runs in it, so a second command waits or is refused · 2026-11-30
+
+**Context.** In M15 an agent edited lane 2's tree while that lane's gates ran, and four integration variants failed falsely. `tools/lane.sh` set the ports and nothing else, so nothing stopped two runs sharing a lane's sites and tree. Zach approved a lock on 30 November, the first of five pipeline changes for M16.
+
+**Decision.**
+
+- **The lock:** `tools/lane.sh` takes its lane's lock before the command and frees it when the command exits, on any exit or signal.
+- **Its form:** a directory, `tmp/lanes/<n>.lock`, made with `mkdir`, holding the pid and the command. macOS has no `flock`.
+- **A second command** waits by default and says whose lock it waits on. With `--no-wait` it refuses at once, naming the holder.
+- **A stale lock** is one whose pid is gone, and only that is taken over: never on age, as the browser tests' lock (D-550).
+- **Scope:** lanes don't block each other.
+
+**Check.** `tools/lane-selftest.sh`, red before the lock: a slow holder and a second command, with and without `--no-wait`; a dead holder's lock taken over; a live one's kept; lanes 2 and 3 apart.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-919 · The focused run picks the browser projects a change needs: every engine for a stylesheet, fr-ca and rtl for words · 2026-11-30
+
+**Context.** `tools/focused.sh` picks the tests that cover a change (D-324), but always on the default projects. In M15 the tables' measure that failed only in Firefox (D-860) was found at the audit. Zach approved this on 30 November.
+
+**Decision.**
+
+- **A stylesheet:** a change to an admin or builder stylesheet adds `firefox-desktop`, `firefox-phone`, `webkit-desktop` and `webkit-phone`.
+- **Words:** a change to a template, a translatable string (a new or changed `__()`, `_n()`, `_x()` or `esc_html__()` family call in PHP or TypeScript) or a `.po` file adds `fr-ca` and `rtl`.
+- **Reasons:** each project added prints its reason, as each test does. Browser runs still keep to two lanes at most, with WebKit and Firefox apart (D-551).
+
+**Check.** Cases in `tools/focused-selftest.sh` for each kind of change, red first. A `--dry-run` against D-860's commit lists `firefox-desktop`.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-920 · A script sorts a run's failures into load and real by rerunning each alone five times, and only reports · 2026-11-30
+
+**Context.** In M15, 9 of the audit's 10 failures were load, each sorted by hand with a quiet rerun. Zach approved a script on 30 November, with one condition: it reports and never passes a test.
+
+**Decision.**
+
+- **The script:** `tools/sort-failures.sh <report>` reads a Playwright JSON report or a PHPUnit JUnit file. It reruns each failed test alone, with one worker, five times, and labels it **load** if all five pass, or **real** otherwise.
+- **The output:** a table with the test, its first failure line, the label and the five results. Its exit code is non-zero whenever the report held a failure.
+- **What it never does:** retry a test into passing, quarantine it or change the run it read. The original failure stands.
+- **What a load label means:** the next step is a quiet rerun of the whole set (`full-project-set-before-push`), never a pass.
+
+**Check.** `tools/sort-failures-selftest.sh` with a fixture report: one always-failing test (real), one failing only beside a busy loop (load), one failing one time in five (real), and the exit code.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-921 · A commit that touches a doc a test reads runs that test before it is made · 2026-11-30
+
+**Context.** In M15, d49f4179, a docs-only commit, broke `OptionsTest`, which reads `docs/HOOKS.md` (`tests/Unit/Support/OptionsTest.php:68`). A docs-only commit skips /verify. The readers found on 30 November:
+
+- `docs/HOOKS.md`: `OptionsTest` and `tools/api-surface.php:520`;
+- `CHANGELOG.md`: `api-surface.php:535` and `composer changelog:check`;
+- `readme.txt`: `api-surface.php:545` and `tools/release-manifest.php:25`;
+- `changelog.d/`: `changelog:check`;
+- `docs/DECISIONS.md` and `languages/*.po`: the merge drivers' self-test.
+
+No test reads `docs/SETTINGS.md`.
+
+**Decision.**
+
+- **The hook:** `.githooks/pre-commit` finds each staged doc's readers by searching `tests/` and `tools/` for its path in code lines, leaving out comments, and runs those tests and checks before the commit. The map stays current by itself.
+- **What runs:** a PHPUnit test runs by its file through `composer test:unit -- <file>`, and a tool by its composer script.
+- **When:** a doc no test reads runs nothing. /verify's rule for docs-only commits is otherwise unchanged (D-567).
+
+**Check.** A hook self-test in a scratch repository: d49f4179's break staged is refused with `OptionsTest`'s failure; a doc no test reads commits with nothing run.
+
+**Status:** Accepted (Zach, 30 November).
+
+### D-922 · Lanes commit only the .po, and one script makes the POT, .mo, .l10n.php and JSON again when commits land · 2026-11-30
+
+**Context.** In M15 every cherry-pick of a lane's commits conflicted on the generated translation files: the POT, `.mo`, `.l10n.php` and script JSON. Only the `.po` has a merge driver (D-463). Zach approved this on 30 November.
+
+**Decision.**
+
+- **Lanes:** a lane commits `languages/*.po` alone.
+- **The script:** `tools/land-i18n.sh` runs on the landing tree once the lanes' commits are in. It runs `composer i18n:pot`, `i18n:po`, `i18n:compile` and `i18n:check`, in the integration site's container as those scripts do, and commits the generated files alone as "i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes".
+- **The gate:** `composer gates` fails a commit that changes the POT, a `.mo`, a `.l10n.php` or `languages/*.json` unless its subject starts `i18n:`.
+- **CLAUDE.md:** its Commands list the script, and its "How each milestone runs" says it runs at each landing.
+
+**Check.** A `tools/landing-selftest.sh` case: two lane commits that each changed the `.po` land with no conflict, and the script's files match a fresh `i18n:compile`. The gate's self-test refuses a lane commit carrying a `.mo`.
+
+**Status:** Accepted (Zach, 30 November).
+
 ### D-1000 · The admin kit's tables put the title column first at every width, with core's alignment, links and headings · 2026-11-30
 
 **Context.** `docs/research/admin-styling-2026.md`'s Must list measured the kit's tables against core's Posts and Plugins lists and the four most popular plugins' screens. The Catalogue check's part name carried its SKU in brackets, drew as a blue underlined link, took no more width than the other columns, and showed What to fix in a column as wide as its longest sentence. Numbers sat at the start of their cells. The spec tables list's Parts using it heading wrapped over a column of one figure. A chart's Sizes table used the field labels, such as "Largest wheel without risers (mm)", as headings, wrapping each over three lines, and showed each source's whole address. The M15 walkthrough's should-fix 1, should-fix 2 and minor 9 were in the same tables.
@@ -9842,6 +10230,36 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 
 **Status:** Accepted.
 
+### D-1030 · The French translation alone runs fr-ca over every spec, and D-919's check is the stylesheet's commit · 2026-12-01
+
+**Context.** D-919 adds fr-ca and rtl for a template, a translated string or a `.po` file. The plugin has one translation, `languages/creative-skateboard-builder-fr_CA.po`; the rtl project runs he_IL, which has none, so it shows the English words right to left. A change to the French translation alone maps to no spec (`languages/*` runs no suite), so the projects would have had nothing to run. D-919's check named D-860's commit, 990f365f, which changed only `tests/e2e/admin-tables.spec.ts`: the change that needed Firefox was the stylesheet's before it, 2eac50b2.
+
+**Decision.**
+
+- **A template or a translated string:** fr-ca and rtl, as D-919 says, beside the specs the change maps to. A string's length moves a layout in either direction.
+- **The French translation, and nothing that maps to a test:** fr-ca alone, over every spec, without Chromium's two. rtl is left out: no French word reaches it.
+- **A translated string** is a changed line, added or removed, holding a call of the `__()`, `_e()`, `_n()`, `_x()`, `_nx()`, `_ex()` or `esc_html__()` family, in PHP or TypeScript; a new file is read whole.
+- **D-919's check** is a dry run against 2eac50b2: it lists `firefox-desktop`, "assets/src/admin/form/style.css is a stylesheet".
+
+**Tests.** Red: `tools/focused-selftest.sh`'s new cases failed on the old script, the first "did not print '  browser project firefox-desktop  (assets/src/builder/style.scss is a stylesheet)'". After: 32 cases. The dry run against 2eac50b2 prints `--project=firefox-desktop`.
+
+**Status:** Accepted.
+
+### D-1031 · The pre-commit hook runs a doc's readers by their own scripts, never the composite ones · 2026-12-01
+
+**Context.** D-921 runs each staged doc's readers, a tool "by its composer script". Measured on 1 December, the readers by D-921's rule are: `docs/HOOKS.md`, `OptionsTest` and `tools/api-surface.php`; `CHANGELOG.md` and `changelog.d/`, `tools/changelog.php`, `tools/api-surface.php` and `tools/landing-selftest.sh`; `readme.txt`, those and `tools/gates.sh`, `tools/build-zip.sh`, `tools/release-manifest.php` and `tools/ci-code-hash-selftest.sh`; the French `.po`, `tools/focused-selftest.sh`, whose fixture names it; `docs/SETTINGS.md` and the reviews, none. Several are named only by `composer gates`, `check` or `build`, which would hold a commit for minutes, and the `.po`, committed by every lane, would have run all of `gates`.
+
+**Decision.**
+
+- **A tool's own script:** each composer script that names it runs, but never `gates`, `check` or `build`.
+- **A self-test only those name** runs alone, `bash tools/<name>-selftest.sh`, in seconds.
+- **Any other tool only those name** (`gates.sh`, `build-zip.sh`, `release-manifest.php`) is printed as left to /verify, so nothing is skipped unseen.
+- **A unit test** runs by its file, `composer test:unit -- <file>`, which runs that file alone (6 tests for `OptionsTest`).
+
+**Tests.** Red: `tools/pre-commit-selftest.sh` on the old hook, "FAILED: a HOOKS.md row OptionsTest refuses stops the commit". After: 5 cases, in a throwaway worktree sharing `vendor/` and `node_modules/`: M15's break refused naming `OptionsTest`, `docs/SETTINGS.md` let through with no reader run, and a fragment under a heading Keep a Changelog does not name refused by `composer changelog:check`. The self-test copies the hook in before each case: a reset had put the worktree's copy back to the commit's, and the first draft tested the old hook from its second case on.
+
+**Status:** Accepted.
+
 ### D-1032 · The browser legs' limit is 100 minutes · 2026-12-01
 
 **Context.** #180's run on b9fc79c4 cancelled "Plugin Check, the zip, browser (oldest)" at its 80-minute limit (D-544), from 08:47:23 to 10:07:37, with 931 of its 942 browser tests done and none failed; the last ran on webkit-phone. The same job took 66 minutes on 880e9d73. As with D-1029, its time is the runner's speed, which varies by a fifth or more between runs of the same code.
@@ -9851,3 +10269,829 @@ The same run's oldest leg, the first to run the update on the oldest pair (D-890
 **Tests.** Red: the run on b9fc79c4, cancelled at 10:07:37. After: the next run's oldest leg.
 
 **Status:** Accepted.
+
+### D-1033 · The duplication gate holds jscpd's clones to a list that only shrinks · 2026-12-01
+
+**Context.** D-895 approved jscpd as a gate (Zach, 30 November) and M16's plan measured its baseline: 0.37 % of lines and 20 clones in `--mode weak`, against 11.69 % counting comments, most of that an interface's doc comments repeated on its implementation by design. Measured again on 1 December, `src` and `assets/src` give 0.49 % and 21 clones; the extra one is 101 lines of `assets/src/types/state.d.ts`, which `npm run types` makes from the JSON Schema. Leaving `assets/src/types/` out gives the baseline again.
+
+**Decision.**
+
+- **The tool:** jscpd `^5.4.3`, a dev dependency, MIT, with no run-time part.
+- **The run:** `node tools/duplication.mjs` (`npm run duplication`, inside `npm run check`, so /verify and CI's js job run it): weak mode, 70 tokens, `src` and `assets/src`, the generated types left out.
+- **The gate holds a list, not a percentage:** `tools/duplication-baseline.json` names each clone by its two files and its length. A clone not in the list fails, named with its lines. A listed clone that has gone fails too, until `--update` takes it off, so the list never grows back. New code would dilute a percentage, and a list names what to cut.
+- **The order of the cuts** is the plan's: the fit engine's first, then `Container.php`, then `BuildTab.php` with its split.
+
+**Tests.** Red: the gate on an empty list, "New clone: assets/src/builder/style.scss:1737 and assets/src/builder/style.scss:3195 (10 lines)", exit 1. A copy of `Swapper.php` beside it is refused with 3 clones named; a listed clone that is not in the code is named as gone; the tree with the list passes.
+
+**Status:** Accepted.
+
+### D-1034 · The pre-commit hook never runs itself: its self-test is no reader, and readers run marked · 2026-12-01
+
+**Context.** D-921's hook runs each staged doc's readers, found by searching `tests/` and `tools/` for the doc's path. `tools/pre-commit-selftest.sh` writes `changelog.d` in code, to stage a fragment, so once it was committed (c86f8a04) the hook counted it as a fragment's reader and ran it, and it ran the hook again in a fresh worktree, without end. /verify before that commit passed, as the self-test's worktree was made from HEAD, which did not hold it yet. The next /verify stopped at composer's 1,800-second limit in `composer gates`, with 34 worktrees left behind, removed by hand.
+
+**Decision.**
+
+- **The hook's own self-test is no reader:** its lines are left out of the search beside `tests/Fixtures/` and `.githooks/`.
+- **Readers run marked:** each runs with `CBUILD_PRE_COMMIT_READERS=1`, and the hook skips its readers when the mark is set, so a reader that commits can't start the loop again. The self-test clears the mark for the hook runs it makes, as `tools/lane-selftest.sh` clears `CBUILD_LANES_HELD`.
+
+**Tests.** Red: `bash tools/verify.sh` on lane 2 with c86f8a04 committed, "The process "bash tools/pre-commit-selftest.sh" exceeded the timeout of 1800 seconds". After: the self-test's 6 cases in 5.5 seconds, the new one "the hook's own self-test is no reader, so the hook never runs itself (D-1034)", and no worktree left.
+
+**Status:** Accepted.
+
+### D-1035 · Gate 24 refuses a streaming command piped into an early reader under pipefail · 2026-12-01
+
+**Context.** D-1028's visual run read a page it had found as missing: under `pipefail`, `curl | grep -q` fails when grep stops at its match while curl is still writing. M16's plan made that a gate. Searching the tracked scripts on 1 December found 29 pipes into `grep -q`, `grep -m` or `head` under `pipefail`. Most can't break: a writer whose whole output fits a pipe's 64 KB buffer has finished before the reader stops. One could: `tools/focused.sh` (D-1030) read a new, untracked file with `cat "$file" | grep -qE "$calls"`, so a new file over 64 KB that opens with a translated string was read as having none, and fr-ca and rtl were left out. A tracked file escaped it, as the `||` after the failed `git diff` ran `git ls-files`, which succeeded.
+
+**Decision.**
+
+- **`tools/focused.sh`** reads the change whole into a variable and searches that.
+- **Gate 24** fails a line in a tracked shell script under `pipefail` where a writer whose output can pass 64 KB (`curl`, `wget`, `gh`, `find`, `cat`, `git diff|log|show|ls-files|ls-tree`, `docker logs`) is piped into `grep -q`, `grep -m` or `head`. The writers are named, not every command: of the 29 pipes, the gate flagged five, `focused.sh`'s among them, and none of the 24 short outputs.
+- **The fixes:** `tools/build-assets.sh` and `tools/mutate-js.sh` take `find … -print -quit` for their `find | head -n 1`. A line that is safe all the same carries `# pipe-safe:` and its reason: `tools/upgrade.sh:27`, where `sort` reads all of `gh`'s output before anything can stop early, and `tools/visual.sh`'s diagnostic, whose status is ignored.
+
+**Tests.** Red: `tools/focused-selftest.sh`'s new case, a new 220 KB `assets/src/builder/picked.ts` opening with `__( 'Picked', … )`, "did not print '+ npx playwright test … --project=fr-ca --project=rtl …'"; `tools/gates-selftest.sh` with the two fixtures and no gate, "gate 24 did not reject 24-curl-into-grep-q.sh". After: 33 focused cases, 86 gate snippets, and `composer gates` clean on the tree.
+
+**Status:** Accepted.
+
+### D-1036 · The phones' WordPress address is given for a token, not for loopback · 2026-12-01
+
+**Context.** D-915 has `tests/e2e/mu-plugins/cbuild-e2e-phone.php` give WordPress the proxy's origin only for requests carrying the proxy's header "from the loopback address". Checked on 1 December: a request from the Mac to lane 1's site (`curl http://localhost:8898/?cbuild_addr_probe=1`) reaches the WordPress container from `192.168.165.1`, OrbStack's bridge, not loopback, in the container's access log. A loopback check would never match, and any address check would trust whatever else reaches the bridge.
+
+**Decision.**
+
+- **A token:** `tools/phone.sh` writes 24 random bytes, as 48 hex characters, to `tmp/phone/token` at each start, readable by its owner alone. The proxy sends it as `X-Cbuild-Phone`, with the origin as `X-Cbuild-Phone-Origin`.
+- **The check:** the must-use plugin reads the file through the plugin's own mount (`wp-content/plugins/creative-skateboard-builder`, `.wp-env.json`). It compares with `hash_equals()` and takes an origin only of the form `https://<name>.local:<port>` or `https://<address>:<port>`. Only then do `home` and `siteurl` become the origin, with `HTTPS` on. Every other request, Playwright's among them, is unchanged.
+- **The rest of D-915 holds:**
+  - the proxy is Node's own `https` and `http`, with no package added;
+  - it listens on the Mac's LAN address alone, and refuses `0.0.0.0` and `::`;
+  - it serves `tests/ar-proof/` and three from `node_modules`, and forwards the rest to the lane's site;
+  - nothing runs in CI.
+- **The proxy's folder check** refuses a path that decodes out of `tests/ar-proof/` or `node_modules/three`, as `..%2f`. The URL parser folds a plain `../` first, so that goes to the site.
+- **The phone's own host:** the proxy forwards the origin's host, not the site's. With the site's host, WordPress's canonical redirect sent the first live request to `https://localhost:8920/`.
+- **Links made before must-use plugins load:** `WP_CONTENT_URL` and `WP_PLUGIN_URL` are fixed from the site's own address first, so the fixture moves the content, plugin, theme, upload, attachment, script and style links to the origin through their filters. Addresses stored as text, such as a menu's link or a picture's URL saved in a kit, reach no filter, so a proxied answer's body is rewritten last, in its plain and JSON-escaped forms.
+
+**Tests.** Red: `tools/phone-selftest.sh` with no `phone.sh`, "FAILED: without mkcert it stops and says to install it". After: 16 cases, with a throwaway mkcert root and a stand-in site. Live, on lane 2 through `bash tools/lane.sh 2 bash tools/phone.sh` and `curl --resolve` to the Mac's LAN address: the home page, the builder page, the shop and `/wp-json/` answer 200 with 68, 118, 309 and 418 links on the proxy's origin and none on `localhost:8900`; the builder's stylesheet and an upload load through it; and a direct request to `localhost:8900` afterwards has no link to the origin. The proof page, loaded in Chromium through the proxy, makes its USDZ with no error: 169 KB, made in 64 ms, `metersPerUnit = 1`, `upAxis = "Y"`, a horizontal plane anchor, and five textures (the graphic and four wheel faces).
+
+**Status:** Accepted.
+
+### D-1037 · The update starts from the published release the tree is on, and keeps each kit's board view as saved · 2026-12-01
+
+**Context.** M16's step 0 refreshes `tests/Fixtures/previous-release/` to 1.5.0 (D-880), the first commit after the tag. Two things stood in its way on 1 December:
+
+- **The release chosen.** `tools/upgrade.sh`, given no zip, took the newest release below the tree's version. The M16 tree still says 1.5.0, as M15's did until its first public change moved it (b524a85e), so with 1.5.0 published it updated from 1.4.0: "1.4.0 updates to 1.5.0 through the upload screen". CLAUDE.md says the update is "from the newest published release".
+- **The board view's check.** Given 1.5.0's zip, the update went through and its container built every service, then failed: "after the update, 1.5.0's kits had the 3D view on 4 times, and now: … kits with 3D on 4, both 3, in 3D first 1". The check held D-690's rule for every release: each kit with the 3D view on has both views, and none opens in 3D. That rule is for kits saved before 1.5.0, which had no board view. 1.5.0's own fixture saves one kit that opens in 3D, and the update must keep it.
+
+**Decision.**
+
+- **The release:** with no zip given, the update starts from the tree's own version when that version is published, and from the newest below it otherwise, as before a release's tag.
+- **The check:** `tools/upgrade/seed.php` counts, on the old release before the update, the kits with 3D on and, where the release has a board view (1.5.0 on), how many show both views and how many open in 3D, by each setting's stored value. A release before 1.5.0 is counted by D-690's rule. After the update the counts must match.
+- **The fixture:** `Container.php.txt` and `services.json` are 1.5.0's, from `tmp/upgrade/`, and `PreviousContainerTest` builds every service 1.5.0's container lists from this tree's classes.
+
+**Tests.** Red: `npm run upgrade -- tmp/releases/creative-skateboard-builder-1.5.0.zip` on lane 2, the failure above. After: the update from 1.5.0's zip passes, and so does the one from 1.4.0, the default before the change. `npm run upgrade` with no zip picks 1.5.0 and stops at the old fixture, "tests/Fixtures/previous-release/ is not 1.5.0's", as D-880 meant, then passes once it is refreshed. `PreviousContainerTest` passes on 1.5.0's container.
+
+**Status:** Accepted.
+
+### D-1038 · Quick Look's USDZ is made once the view has been still for the camera's move, one export at a time · 2026-12-01
+
+**Context.** D-905 makes the USDZ ahead, when the open view settles, so the press never waits on an export. It left open what settling is, and what a change during an export does.
+
+**Decision.** The USDZ is made `QUIET` after the view opens or last changes, where `QUIET` is the camera's move, `MOVE` (500 ms, `stage.ts`), so an export never cuts into a move. One export runs at a time: a change during one starts the next once it ends. The one that is ready stays the one the press opens until the next replaces it, and its `blob:` is revoked then; a failed export keeps it and tells the store, which sends `cbuild:ar` with the failure (D-911). Held by `tests/js/three-ar-quicklook.test.ts`.
+
+**Why.** A press always opens a board, at worst one change behind, for under a second; a second export queued behind the first would only redo the same work.
+
+**Status:** Accepted.
+
+### D-1039 · Quick Look's banner is Apple's fragment, its tap the anchor's message event, the price plain text · 2026-12-01
+
+**Context.** Zach approved Quick Look's Add to cart banner (1 December). The options audit's Q12 (`ar-options-audit-2026.md:91`) was written before that, with no banner.
+
+**Decision.** The fragment after the USDZ's address is `allowsContentScaling=0`, `canonicalWebPageURL` (the build's link, D-902), and where the build can go to the cart `callToAction`, `checkoutTitle`, an optional `checkoutSubtitle` and `price`, each value through `encodeURIComponent`. The tap reaches the anchor as a `message` event whose data is `_apple_ar_quicklook_button_tapped`, handed to the store. A new offer rewrites the fragment without a new export. The price and the words come from the server, translated, the price as plain text, not `wc_price()`'s HTML. Whether the banner shows over a `blob:` address is checked in device pass 1; if not, the banner is left off and the button keeps working.
+
+**Sources.** Apple, "Adding an Apple Pay Button or a Custom Action in AR Quick Look" (developer.apple.com, read 1 December 2026); WebKit `HTMLAnchorElement.cpp`.
+
+**Status:** Accepted.
+
+### D-1040 · AR's script makes no element: the plies on an OffscreenCanvas, the test asking the template's anchor, the click left to WebKit · 2026-12-01
+
+**Context.** Gate 14 refuses `createElement` in the builder's script, as no markup is built in JavaScript. The export drew the plies on a made canvas, and the feature test asked a made anchor's `relList`. D-902's plan had the anchor's click "caught, not followed".
+
+**Decision.**
+
+- **The plies** are drawn on an `OffscreenCanvas`, which three's exporter takes (`USDZExporter.js:401`) and Safari has had with a 2D context since 16.4. Where a browser has none, the edge is in its maple, as where it gives no context. Gate 14 is not loosened.
+- **The feature test** asks `relList.supports( 'ar' )` of the template's own hidden `rel="ar"` anchor; a page without it offers no Quick Look.
+- **The click is never stopped in the page's script.** WebKit opens Quick Look from the anchor's own click handling, skipped once a listener calls `preventDefault()` (`HTMLAnchorElement::handleClick`, WebKit PR 64440), so only the browser tests' stub catches it (D-914).
+
+**Status:** Accepted.
+
+### D-1041 · The pre-commit hook's self-test is skipped where the hook's tools are not installed, as on CI's static job · 2026-12-01
+
+**Context.** M16's first CI run (job 142697038647) failed three of the self-test's cases: CI's static job installs Composer's packages and not npm's, so the hook stopped at "markdownlint-cli2 is missing" before any reader ran. Locally every case held.
+
+**Decision.** `tools/pre-commit-selftest.sh` checks for Prettier, markdownlint-cli2 and PHPUnit first, and where one is missing it says so and exits clean, as `tools/phone-selftest.sh` does without mkcert. A failed case now prints the hook's last lines. The hook is a developer's tool: CI never commits, and `/verify` runs every case locally. Installing npm's packages in the static job only for this would add about a minute to every run.
+
+**Status:** Accepted.
+
+### D-1042 · The kits that copy the builder's test kit come after it by menu order, so a deck's page never depends on IDs · 2026-12-01
+
+**Context.** M16's `/verify` on lane 3 failed `builder.spec.ts:10702` (a deck's page sends a shopper to the kit's Builder page) on both widths, with the AR changes stashed as well. "Build a complete with this deck" takes the first kit offering the deck by menu order, then by ID (`StartButton.php`). Every kit had menu order 0, and on lane 3's older site `three-graphic-kit` had ID 28, below `builder-test-kit`'s 46, so the deck went to the copy. A fresh site makes the copies after the main kit, which hid the bug, as `fresh-site-hides-from-lanes` describes the other way round.
+
+**Decision.** The four kits in `tests/e2e/fixtures/shop.php` that copy the builder's test kit's parts (`three-test-kit`, `three-quiet-kit`, `three-graphic-kit`, `three-first-kit`) get menu order 1, so the builder's test kit comes first on any site. Checked on lane 3: the test, `build-tab.spec.ts` and `3d.spec.ts` pass (61 passed, 7 skipped).
+
+**Status:** Accepted.
+
+### D-1043 · The button is the template's, unseen in its place until the first model is ready; AR's chunk comes from the 3D chunk and is measured with it · 2026-12-01
+
+**Context.** Step 7 puts See it at real size in the open 3D view. The rules allow no markup made in script (gate 14), and nothing on the page should move when the button shows (D-903). D-908 has AR's chunk loaded from the 3D chunk and held with it to the 3D line, and asks that a press waits for nothing (D-1038).
+
+**Decision.**
+
+- `templates/builder/three-ar.php`, in the 3D stage after the camera's moves, renders only where `view.three.ar` is true. It holds the button, its note, Quick Look's hidden `rel="ar"` anchor with a one-pixel blank GIF as its one image, and a failure line after the block.
+- The block keeps its place with `visibility: hidden` until `state.ar.ready`, so it is out of the tab order and of the accessibility tree, and showing it moves nothing. In the opens-in-3D layout it takes grid row 9; the picture's controls move to row 10.
+- The store asks `offered()` once the view has opened, with the template's anchor. On `quicklook` it loads `chunk.ar()`, which imports `three/ar/index` as `builder/ar`, and starts Quick Look on the stage's own board, which the 3D chunk now returns through `board()`. The stage calls `changed` when a part's group swaps or a texture arrives, and Quick Look remakes the model after its quiet half second. `ready` shows the button; `plain` shows the graphic's line only where the deck's texture is missing and its address is on another origin (`source()`'s `foreign`).
+- Closing the view, or a fall back to the board, closes Quick Look: its address is revoked, its listener removed and the button hidden. `reset()` does the same for the tests.
+- `tools/budget.mjs` measures `ar.js` only together with `three.js`, gzipped, to the 3D line, not alone against the builder's 15 kB. Measured on the first build: 145,965 B alone and 156,942 B with AR, of 204,800 B.
+- The POT's `make-pot` skips `build/builder/ar.js`, as it skips `three.js`: neither holds a string.
+- The e2e fixture's 3D kit without tricks also has See it at real size off, so the spec has a kit without the button.
+
+**Status:** Accepted.
+
+### D-1044 · Quick Look's banner comes with the review: the add's words, the kit's name and the total, and its tap sends the review's form · 2026-12-01
+
+**Context.** D-1039 sets the banner's fragment and has its words and price come from the server, translated and plain. It left open where they sit in the state and what a tap does.
+
+**Decision.**
+
+- `view.review.banner` holds `{action, title, price}` where the kit offers See it at real size (`view3d` and `ar`) and the answer says the build can go to the cart; it is null otherwise.
+  - `action` is the add's own words: Add to cart, or a plugin's through `cbuild_kit_text`, or Save changes from Edit build.
+  - `title` is the kit product's title.
+  - `price` is the summary's total as the shop writes money.
+  - Each is stripped of markup and its entities decoded, since the values go in the model's address, not on the page.
+  - No subtitle is sent; Apple's is optional.
+- The schema says `review.banner` and `review.shares`, which the store now reads, and the types are generated from it.
+- The store gives Quick Look the banner with the link, and gives each new view's offer again, so the fragment follows the total and the cart's readiness without a new export.
+- A tap calls `requestSubmit()` on the review's form, `#cbuild-review-form`, which is on the page at every step. It goes through the same `actions.add` as Add to cart: the same fields, the same Store API request, the same fallback to a page load, and the same `cbuild:added` event.
+
+**Status:** Accepted. Device pass 1 checks the banner over a `blob:` address (D-1039).
+
+### D-1045 · See it at real size hides while a plugin veils the 3D canvas · 2026-12-01
+
+**Context.** The options audit's N2: a plugin that lets the shopper reveal a part blurs `.cbuild-3d__canvas` by the classes `cbuild_part_classes` gives it (D-468, D-584). The model the button hands Quick Look is made from the board's own textures, sharp, and nothing on the page can veil it there.
+
+**Decision.** `view.three.veiled` is true where any of the canvas's parts carries a class a plugin gave it, worked out where the canvas's classes are. The store's `arShown` is the model's readiness and not `veiled`, and the block's ready class binds to it, so the button stays unseen in its place while the canvas is veiled and shows again once the view's parts carry none. The model is still made, so a pick that lifts the veil shows the button at once. HOOKS.md says so beside the 3D view's classes, and the schema describes `veiled`. A plugin whose shopper has revealed the part and wants the button back stops giving the class, as its reveal would.
+
+**Status:** Accepted.
+
+### D-1046 · On a desktop with no AR, See it at real size opens a dialog with the build's link as a QR code · 2026-12-01
+
+**Context.** Zach approved the options audit's N1 on 1 December, with lean-qr as a run-time dependency. The plan (`reviews/M16.md`, step 4) gives the words and has the code drawn in the browser from the link the page has, in a chunk of its own.
+
+**Decision.**
+
+- **Where.** Where the kit offers AR, the device's own test says no, and the device's primary pointer is fine (`(pointer: fine)`, a mouse's), the button shows with the note "Shows a code to open this build on your phone." A phone with no AR offers nothing, since scanning its own screen helps no one. A veiled canvas hides it as it hides Quick Look's (D-1045), since the phone would hide its button too. AR's chunk is never loaded for it.
+- **The dialog.** The template's `<dialog>`, opened with `showModal()` on the press: a heading, "Scan with your phone to see this board at real size.", the code as an `<img>` bound to an SVG data address, the link in a read-only field labelled "Link to this build", Copy link, and Close as the dialog's own form. Escape closes it and focus goes back to the button, as the browser does for a modal dialog. No markup is made in script.
+- **The link** is AR's Share link (D-902): the build's where the kit offers it, the builder page's otherwise.
+- **The code.** `assets/src/builder/qr.ts`, the chunk `build/builder/qr.js` (3.75 kB with Brotli, under the scripts' 15 kB), loaded on the press: lean-qr's `generate` at correction level M or above, which a phone reads from a screen, drawn by `toSvgDataURL` black on white with the standard's four-module quiet zone. A code that can't be made, or a chunk that doesn't load, leaves the link and Copy link.
+- **Copy link** copies the link and says "Link copied." in the status, as the review's does; where the browser refuses it, the link is focused and selected for the shopper to copy.
+- **No event.** `cbuild:ar` stays Quick Look's and WebXR's (D-911): the dialog opens no AR.
+- **The licence** is in `licenses/lean-qr.txt` and named in the readme's third-party code.
+
+**Status:** Accepted.
+
+### D-1047 · A worktree goes, with its branch and its own wp-env sites, the day its work lands · 2026-12-01
+
+**Context.** Zach asked on 1 December for a rule that cleans up worktrees once they are done. That day's sweep found five agent worktrees and 79 local branches whose work had all landed, and fourteen wp-env sites of checkouts deleted weeks before, about 9.6 GB in all. One branch, `m15-walkthrough-shots`, held work that never landed (M15's walkthrough screenshots), so a sweep that trusts names or dates would lose work.
+
+**Decision.** `tools/worktree-done.sh` removes one worktree once its work has landed: its wp-env sites (those whose `docker-compose.yml` mounts the worktree's own path, with their containers, volumes and images), the worktree, and its branch. It refuses a folder that is no checkout, the main checkout, a worktree with changes, and one with any commit whose subject is on none of `origin/main` and the `--into` refs, naming each. A commit counts by its subject, since lanes land by cherry-pick and merge. `--dry-run` says what it would remove. CLAUDE.md's milestone steps gain step 5: each landed worktree goes through it the day it lands. `tools/worktree-done-selftest.sh` holds it in a throwaway repository with a stand-in for Docker, and runs in `composer gates`.
+
+**Status:** Accepted.
+
+### D-1048 · The pre-commit hook's readers, and the self-tests that make a repository, run without git's variables for the hook · 2026-12-01
+
+**Context.** On 1 December a commit in csb-g ran the pre-commit hook, which ran `tools/landing-selftest.sh` because a doc it reads was staged (D-921). Git gives a hook `GIT_DIR` and `GIT_INDEX_FILE`; the self-test inherited them, so its `git init`, commits, branches and `git config` worked on the real repository, not its throwaway one. It moved `m16-export` and `m16-cowork-d` to a commit named "base", made branches `one` and `two`, wrote `user.name=selftest`, `user.email=selftest@example.com` and `commit.gpgsign=false` into the shared config, set `core.bare=true`, and pointed the merge drivers at one worktree's path. The working files were never touched. Each was put back by hand: the branches to c1ad1479, the stray branches deleted, the config restored to `composer hooks`' values and the global identity. `main` never moved.
+
+**Decision.** The hook's `readers_run` runs each reader under `env -u` for `GIT_DIR`, `GIT_INDEX_FILE`, `GIT_WORK_TREE`, `GIT_PREFIX`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY` and `GIT_ALTERNATE_OBJECT_DIRECTORIES`. Each self-test that makes a repository (`ci-code-hash`, `focused`, `landing`, `worktree-done`) also unsets them first, so it is safe however it is run. `tools/hook-env-selftest.sh` runs each such self-test with `GIT_DIR` and `GIT_INDEX_FILE` aimed at a sacrificial repository, whose refs, HEAD and config must not move, and checks the hook clears the variables; it finds new repository-making self-tests by their `git init`, and runs in `composer gates`.
+
+**Status:** Accepted.
+
+### D-1049 · WebXR's session draws the export's root on the 3D view's renderer, lent by the stage, with an overlay the browser shows · 2026-12-01
+
+**Context.** D-906 and D-907 settle what the session asks for, its lifecycle and its controls. Building it left these open: where its frames are drawn, what is drawn, how the overlay shows only during the session, how far a drag turns, and what a second tap does.
+
+**Decision.**
+
+- **The renderer** is the 3D view's own WebGL renderer, so the phone keeps one context. The stage gains `lend()`: while lent it draws nothing, and the function it gives back sizes the canvas again once three has restored it. The session's frames come from `setAnimationLoop()`.
+- **What is drawn** is AR's export root (D-904), the board at rest in metres on its lowest point, in a holder the tap places and the turns turn, with a hemisphere light and one directional light. The copy's own materials and the plies' canvas are given back on the end; the geometries and the drawn textures stay the 3D view's.
+- **The overlay** is the server's `.cbuild-3d__xr`, inside AR's block: `display: none`, and shown only by `:xr-overlay`, which the browser sets on the DOM overlay's root during the session. Its words, the instruction, the two status lines, Turn left, Turn right and Exit, are the template's, and the store toggles which status line shows.
+- **A tap** on the floor places the board where the reticle stands, and a later tap moves it there; a tap on one of the overlay's buttons is kept from the floor by `beforexrselect`. **A drag** turns the board by 0.5° per CSS pixel once it passes 10 px, about half a turn across a phone, and places nothing.
+- **The anchor** is asked for at each placement where the hit offers one; the one before is given back, as is one that arrives after a later tap. A refused anchor leaves the board where it was put.
+- **No board, or no hit test,** ends the session and says the failure line, as a refused overlay does.
+
+**Status:** Accepted.
+
+### D-1050 · The Build tab names WooCommerce's searches by their labels, and its axe runs check them · 2026-12-01
+
+**Context.** Cowork's review of 1.5.0, F1 (#200): on a kit's Build tab, WooCommerce's selectWoo searches (each slot's Categories, Brands, Products, Default part and attribute values, each preset's parts) were read by their value or by nothing. selectWoo 1.0 in WooCommerce 11.3.1 hides the select, whose `<label for>` names it, and draws a box of its own (`assets/js/selectWoo/selectWoo.full.js`): a search for one part is a `combobox` named by its value (`aria-labelledby` to its rendered value, :1576) with that value a `textbox` of no name (:1568); a search for several is a span with `aria-expanded` and no role (:1369), around a search box with `role="textbox"` and no name (:1959). Its `label` option names a search for one part with `aria-label`, but nothing names a search for several. Every axe run on the tab left `.select2-container` out, so CI never saw it.
+
+**Decision.**
+
+- **The label has an ID.** The template gives a search field's `<label>` the ID `<field>-label`.
+- **The tab's script names each box,** once the page is ready, after WooCommerce's own ready callback has drawn the searches (`wc-enhanced-select` is now named among the scripts it runs after, where it came in before through `wc-admin-product-meta-boxes`): a search for one part is `aria-labelledby` its label, then its value, and the value inside it its label; a search for several is `role="group"`, which takes the `aria-expanded` selectWoo keeps on it, named by its label, and its search box by its label. selectWoo writes these attributes only as it binds, so a choice made later keeps them. No markup is built.
+- **A search for several keeps what it holds inside its box.** With the boxes checked, axe's `target-size` found the Products search of the kit's last slot covered by its Default part on WebKit at phone width: WooCommerce floats every list in a fieldset of the panel (`assets/css/admin.css`, `.woocommerce_options_panel .options_group fieldset ul{float:left;width:50%}`), and so the list of a search for several, which left its box and lay over the next field at phone width (seen on Chromium and WebKit). The tab's styles take the float off that list (`.cbuild-kit p.form-field .select2-selection__rendered{float:none}`), and the test checks that no such list ends below its box.
+- **The axe runs check WooCommerce's markup with ours.** The tab's exclusion is gone, with no rule left out: with every slot's settings, attribute values and the presets open, axe (WCAG 2.0 to 2.2, A and AA) finds nothing on Chromium, Firefox and WebKit.
+
+**Status:** Accepted.
+
+### D-1051 · Part specs keep the admin kit's leaving warning, and a Save a script sends after stopping it leaves without one · 2026-12-01
+
+**Context.** Cowork's review of 1.5.0, F2 (#201): a Part specs change, the product's or a variation's, was lost with no prompt. Both forms were `leftToHost()`, which is for a page that warns by itself, as WooCommerce's Settings do; the product screen warns only for the title and the description (`wp-admin/js/post.js`, `wp.autosave.server.postChanged()`). The Build tab on the same screen uses the kit's own warning (`assets/src/admin/form/leaving.ts`).
+
+With that warning on, Update with a variation changed asked "Leave site?" too: WooCommerce 11.3.1 stops the Save, saves the variations by Ajax, then sends the form with jQuery's `trigger( 'submit' )` (`assets/js/admin/meta-boxes-product-variation.js`, `save_on_submit` :937 and `save_on_submit_done` :956), which calls the form's `submit()`. That fires no `submit` event, so the warning took the stopped Save as the last word.
+
+**Decision.**
+
+- **Part specs' two forms drop `leftToHost()`,** and take the kit's warning, as the Build tab does. No second mechanism.
+- **The warning counts a stopped Save that is sent after as a Save.** A form's `submit()` fires no `submit` event, but it still makes the form's entries, which fires `formdata` (HTML, "constructing the entry list"; Chrome 77, Firefox 72, Safari 15). `guard()` listens for it on the form: after a Save was asked for, a `formdata` means the form was sent. A new Save starts the count again, and `formdata` with no Save asked for counts for nothing, so a script that reads the form with `new FormData()` before any Save changes nothing. One case is given up: a Save stopped, then the form read with `new FormData()` by a script, then the page left by a link, leaves without a prompt. No admin script of WooCommerce 11.3.1 reads a form that way, and WordPress 7.1.5 does only in a list's bulk actions (`wp-admin/js/common.js:1337`), not on the product screen.
+- `Form::leftToHost()` stays, for the Settings page (public since 1.5.0).
+
+**Status:** Accepted.
+
+### D-1052 · A refused import file is the admin kit's refusal on the file field, beside the page's own notice · 2026-12-01
+
+**Context.** 1.5.0's review, F3 (#202): when Import refused a file, no summary took focus, and "Match parts by" went back to Product ID. `ImportScreen::form()` never called `failed()`, so `Mount::open()` printed no summary, and the key field's value was always `id`. The server's select had no `selected` either.
+
+**Decision.**
+
+- **The refusal:** `ImportScreen::form()` takes what parts are matched by and why the file was refused, and gives the reasons to the `file` field through `Errors` and `failed()`, as the chart and Settings forms do. The kit prints its summary first in the mount, and `summarise()` gives it focus as the page loads.
+- **The summary's link:** the file field is drawn (`Field::drawn()`) around a `<div>`; `->at( 'cbuild-file' )` points the summary's link, with no script, at the file's own input. With a script the link finds the input by its label, which the drawn part carries into the card.
+- **The choice kept:** `handle()` keeps the key it read, `sku` or `id` as `SpecImport::read()` reads it, and the form and the server's select both show it.
+- **The page's notice stays:** "The file was not read. Nothing has changed." stays at the top, as WooCommerce's "The settings were not saved" does above Settings' summary: it says nothing was changed, which the summary does not. The reasons stay inside the file's part too, since DataForm draws no message for a drawn field.
+
+**Status:** Accepted.
+
+### D-1053 · Every ordered list in the admin kit says where a moved row went, in its own words from the server · 2026-12-01
+
+**Context.** 1.5.0's review, F4 (#203): Move up and Move down in the kit's lists (Which source wins, Layers) moved the row and said nothing, where the Build tab's Slots, drawn by the server, say "Deck is now slot 2 of 7." (WCAG 4.1.3). The same was true of the two other ordered lists, the riser suggestions and the width guide's rows.
+
+**Decision.**
+
+- **The words are the list's:** `Field::ordered()` and `Field::fixed()` take the sentence, translated, with the Slots' placeholders: `%1$s` the row, `%2$d` its new place from 1, `%3$d` how many rows. It is required, so no ordered list can be drawn silent. `Field` is not in the public API (`tests/Fixtures/api-surface.json`), so the signature changes with no rename.
+- **One mechanism:** `placed()` in `assets/src/admin/form/rows.ts` fills the sentence for both the Slots (`build-tab.ts`) and the lists, in one pass, putting a row's words in as they are (a row named "$&" is no replacement pattern any more). Both speak through `wp.a11y.speak`, which the page has wherever `wp-components` loads.
+- **The row's name** is what its first column shows: a choice's label ("The part's own field", "Deck"), or the value as it is, as each row's menu is named (D-801).
+- **The sentences:** "%1$s is now source %2$d of %3$d.", "%1$s is now layer %2$d of %3$d, from the bottom.", "The suggestion for %1$s is now %2$d of %3$d." and "Shoe size %1$s is now row %2$d of %3$d.".
+
+**Status:** Accepted.
+
+### D-1054 · A never-assembled kit's lines say nothing of assembly, by one rule kept with the order · 2026-12-01
+
+**Context.** Cowork's 1.5.0 review, F5 (#204): with Who chooses assembly set to Never assembled (B6, D-651), the review says nothing of assembly, but the cart's kit line said "Assembly: not added", and so did the order line's subtotal on the order received page, in My account and in the emails, as if the shopper had turned it down. The condition was read in one place, the review's `$never` in `BuilderView`; the summary, the cart (`ShowHooks::assembly()`) and the order (`OrderHooks::subtotal()` and `meta()`) each had their own "not added, free or a fee" with no way to say nothing. The order snapshot kept whether the build was assembled, not who chose, so an order could not tell a kit that never assembles from a shopper who declined.
+
+**Decision.**
+
+- **One rule.** `AssemblyChoice::said( $on, $free )` in the domain answers a code: `unsaid` for a kit that never assembles, otherwise `none`, `free` or `fee`. The builder's summary (and through it the review's `hasAssembly` and notice), the cart and the order all ask it; each words the code its own way, as before.
+- **The cart.** For `unsaid` the line has no Assembly entry. The blocks print Edit build alone, as before. A classic cart prints it under the label "Build", an existing string, so no colon stands alone (Cowork's recheck, N1). The blocks hid the kit line's bare price by `:has(.cbuild-assembly)`, which a never kit no longer has, so the rule also matches `.cbuild-edit`, which every kit line has.
+- **The order.** The snapshot gains `assembly_choice` (the kit's choice as sold), so a kit changed later is not the order's. For `unsaid` the line's subtotal is empty and the order screen leaves Assembly out; the Assembly meta is still written, for the workshop and the REST API. A key added after the others, as 1.2.0's `lead_days`, so `schema_version` stays 1 and the published schema, open since 1.2.0, lets it through.
+- **Orders placed before the fix.** A snapshot with no `assembly_choice` reads as `shopper`. That is exact for every order before 1.5.0, when every kit was the shopper's; an order a never kit took on 1.5.0 keeps "Assembly: not added", which is still true, rather than guessing from the kit's setting today, which may have changed.
+
+**Status:** Accepted.
+
+### D-1055 · A class the docs name in a selector must be one the plugin prints · 2026-12-01
+
+**Context.** Cowork's 1.5.0 review, F6 (#205): docs/HOOKS.md told a theme to set `--cbuild-maple` on `.cbuild-builder`. No element has that class (`cbuild-builder` is only the admin's style handle); the builder's root is `.cbuild`, which the same page's "Styling the builder" names, and a rule on `.cbuild-builder` changed nothing. The docs test only held the classes in HOOKS.md's Class tables against the API's list, not the ones prose names in a selector. SETTINGS.md names none.
+
+**Decision.** HOOKS.md names `.cbuild`. `OptionsTest` reads every backticked selector that starts with a dot in HOOKS.md and SETTINGS.md and fails on a `cbuild` class in it that the plugin does not print: one in a `class="…"` in a template or `src/`, a `data-wp-class--` directive, a template's class variable (the root's `$cbuild_class = 'cbuild'`), or `Options::cssClasses()`. It reads files alone, so it runs in the unit suite. A class the builder's script alone adds would need adding to that list; none is named today.
+
+**Status:** Accepted.
+
+### D-1056 · The npm SBOM lists the packages the build bundled, as the build records them · 2026-12-01
+
+**Context.** Cowork's 1.5.0 review (#206, F7): the release's `.npm.cdx.json` listed 112 components, React, `@wordpress/components`, `@wordpress/data`, moment and the rest of their trees among them. `cyclonedx-npm --omit dev` lists every production dependency of `@wordpress/dataviews`, but webpack leaves those packages to WordPress (`@wordpress/dependency-extraction-webpack-plugin` makes them externals, and `build/admin/*.asset.php` names their handles), so the SBOM claimed the zip shipped code it doesn't. A hand list of what is bundled would drift: lean-qr joins `dependencies` on another branch.
+
+**Decision.**
+
+- **The build records what it bundled.** `tools/bundled-packages.cjs`, a webpack plugin on both of `webpack.config.js`'s configurations, writes `tmp/bundled/scripts.json` and `tmp/bundled/modules.json` once each build is done: every package with a module in a chunk webpack emitted, concatenated modules opened, by the name and version of its `package.json`. An external has no module in a chunk, so it is never recorded, and a new bundled package is recorded with no edit. `tools/build-assets.sh` empties `tmp/bundled/` before each build. Nothing is added to `build/` or the zip.
+- **The SBOM is cut to that record.** `tools/sbom.sh` still runs `cyclonedx-npm`, then `tools/sbom-bundled.mjs`, which keeps the recorded packages and takes the rest out, rather than marking them `"scope": "excluded"`: CycloneDX's `excluded` is for components used outside run time, such as tests, and these are run-time code that the site gets from WordPress. A bundled package nested under one taken out moves up to its place, and the dependency graph keeps an edge to a bundled package reached through one taken out.
+- **It fails rather than shortens.** A recorded package the SBOM does not hold (one only a dev dependency brings in, say) or a build that recorded nothing fails `sbom.sh`, and so the release dry run.
+- **Checked on 1 December:** the 1.5.0 tree's build records 32 packages, 31 for the scripts and three.js for the modules: the 27 third-party ones `licenses/` names, plus `@wordpress/dataviews`, `icons`, `kebab-case`, `react-inert-value` and `ui`. The tree's npm SBOM goes from 117 components to those 32, with no React, moment or `@wordpress/components`.
+
+**Tests.** Red: `tools/sbom-selftest.sh` on the fixture SBOM, "FAILED: the npm SBOM lists the bundled packages, a nested one included", and five more. Deliberate break: the cut taken out of `sbom.sh`, seven cases failed.
+
+**Status:** Accepted.
+
+### D-1057 · The Composer SBOM is given the release's version · 2026-12-01
+
+**Context.** Cowork's 1.5.0 review (#207, F8): the release's `.composer.cdx.json` named its main component `dev-596605919000cc64abb2753b8fc02214dea9ec99`, the v1.5.0 commit, where the npm SBOM and `info.json` say 1.5.0. `cyclonedx-php-composer` takes the root package's version from Composer, which has none for a tag checked out in CI, so a tool that matches an SBOM to a release by its version saw two products.
+
+**Decision.** `tools/sbom.sh` passes `--mc-version` (checked in `composer help CycloneDX:make-sbom` on the pinned 6.2.0: "Version of the main component. This will override auto-detection") with the version it is given, which `tools/release-dry-run.sh` reads from the zip's name, and `tools/build-zip.sh` from the plugin header after checking it against `CBUILD_VERSION`, `readme.txt` and `package.json`. `tools/sbom-selftest.sh` runs `sbom.sh` with stand-ins for Composer and npx, so `composer gates` needs no network, and the Composer stand-in answers as the plugin does: `--mc-version`'s value, or `dev-<sha>` without it.
+
+**Tests.** Red: `tools/sbom-selftest.sh`, "FAILED: the Composer SBOM names the release 1.5.0, the plugin header's version (got dev-596605919000cc64abb2753b8fc02214dea9ec99)". Deliberate break: the option taken out again, the same line.
+
+**Status:** Accepted.
+
+### D-1058 · The fixture gives the Build tab test kit every document it lacks, so the kit reads on a site no Build tab test has saved · 2026-12-01
+
+**Context.** #194: `admin-layout.spec.ts`, "on a part's Part specs, each label lies inside its card and over none of its controls", failed once in lane 2's release `verify.sh --full` at 4f5c5424 with "element(s) not found" for `#cbuild_part_specs .cbuild-form__app`, its screenshot the Part specs tab chosen and its panel empty; alone it passed 25 of 25. No race: the panel was empty because no kit took the part. The test then opened the smoke test deck, which only the Build tab test kit takes (its Extras slot names it). `tests/e2e/fixtures/shop.php` writes that kit's slots alone, and `WooKits::read()` gives null for a kit without its rules, presets and assembly, so the kit read only once a Build tab test had saved it. Where none had (a fresh or remade site), `PartSpecsPanel::groups()` found the shop's kits, no slot for the deck, and drew nothing. In a full run `admin-layout` comes before `build-tab`, so it failed; once that run's Build tab tests had saved the kit, it passed every time after. D-1024 moved this test to Builder test deck 8.25, but the dependency stayed for every other test of the smoke test deck and the panel test trucks: on lane 1's site with the kit unsaved, `part-specs.spec.ts` alone failed six of its tests.
+
+**Decision.** The fixture writes the Build tab test kit's rules (`RuleSettings::DEFAULTS`), presets (none) and assembly (not chosen at the start, no fee, no lead time or notice) where the kit has none, so it reads as the fixture makes it, as every other kit does. A document the kit already holds is kept, so what a Build tab test saved on a lane stays as it was; only a site where none has saved the kit changes, and it now starts where a saved one does. No product code changes: a kit missing a document is not one the shop can make.
+
+**Tests.** Red, on lane 1 with the kit never saved: the #194 test on the smoke test deck, `admin-layout.spec.ts:199`, "expect(locator).toBeVisible() failed … element(s) not found" for `#cbuild_part_specs .cbuild-form__app`, its screenshot the issue's; and `part-specs.spec.ts` alone, six failed (`:96` "locator.getAttribute: Test timeout of 60000ms exceeded", `:261` "element(s) not found"). With the fixture's change and no Build tab test run, both passed.
+
+**Status:** Accepted.
+
+### D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached · 2026-12-01
+
+**Context.** #196's first item: `admin-kit.spec.ts:271` failed on firefox-phone in CI on 84c36bf7, "Expected: {"perPage": 50, "type": "table"}, Received: undefined" straight after the reload. D-1026 read it as the store being read before it had loaded what was kept, added a 10 s poll, and said the write is held back 2.5 s; D-1027 then gave the administrator a kept record. Read again in WordPress 7.1.5's `wp-includes/js/dist/preferences-persistence.js`:
+
+- `__unstableCreatePersistenceLayer()` (:490) chooses, as the page loads, between the record the page preloads (`wp-includes/script-loader.php:384`) and the browser's own copy (`WP_PREFERENCES_USER_<id>`), so a user with either has the store filled before the page's load event. Only a user with neither (CI's fresh site, a fresh browser) has `get()` (:99) fetch `users/me`, and that fetch can only bring back nothing.
+- `debounceAsync()` (:53) sends the first write at once; only a write within 2.5 s of another is held back.
+- `preferences.js:171`: until `setPersistenceLayer()` has its data, a value set is written nowhere, and the data replaces it.
+
+So the reload could not be read too early. The test set the view before the fetch returned, nothing was written, the wait for `users/me` took the fetch, and the reload found nothing. The plugin is not at fault: a table reads its view once as it is drawn (`assets/src/admin/form/table-view.ts`), and the store then holds all a user has kept, since a late fetch never brings a view. A view a user with no record changes in the moment before that fetch returns is lost, which no person is quick enough to meet; the next change keeps the whole view.
+
+**Decision.** The test keeps D-1027's kept record and D-1026's wait for a write, and reads the store once after the reload instead of polling it, which holds the page to what the table relies on. The test's comments and D-1026's reasons give way to this entry.
+
+**Tests.** Red: the test as it was on 84c36bf7, with the administrator's record deleted before each run, failed 6 of 10 on firefox-phone on lane 2 with "Expected: {"perPage": 50, "type": "table"}, Received: undefined" at the read after the reload; the traces of the failures hold two `GET`s of `users/me?context=edit` and no write, the passes a `POST` within 0.5 s of the first. With a record kept, the same test, no poll, passed 10 of 10. After: 10 of 10 on firefox-phone, once each on chromium-desktop and webkit-phone, and 3 of 3 on firefox-phone with the record deleted before each. Deliberate break: without the kept record, from no record, 2 of 3 failed with "page.waitForResponse: Test timeout of 60000ms exceeded".
+
+**Status:** Accepted. Replaces D-1026's poll and its reading of the failure.
+
+### D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce · 2026-12-01
+
+**Context.** M16's audit ran `composer infection` in full, and it stopped while processing the source with "PHP Fatal error: Uncaught Error: Interface "Automattic\WooCommerce\Blocks\Integrations\IntegrationInterface" not found in src/Cart/LinesIntegration.php:22". M15's full run at 128956d3 had no such failure. Since then `PreviousContainerTest` (10f07f32) has named `Cart\LinesIntegration` among the classes that cannot load without WooCommerce, which puts the file in the unit suite's coverage, so Infection now tries to load it. The interface is WooCommerce's own and is in no stub Composer autoloads.
+
+**Decision.** `infection.json5` leaves out `Cart/LinesIntegration.php`, beside the cart's other hook classes (D-137, D-138). It registers a script handle and says which data WooCommerce's blocks get; what that data says is decided in services that are mutated. Infection never mutated the file before 10f07f32 either, so no floor moves. `CartShowTest` proves it in wp-env.
+
+**Status:** Accepted.
+
+### D-1061 · The Build tab is a class a card, with its save and its wording apart · 2026-12-01
+
+**Context.** D-895 made `src/Admin/BuildTab.php` (2,668 lines at 04f30a39) a should-fix for M16: one class drew the tab, held its refusal wording and handled its saves. M16's plan mapped the seams (`docs/reviews/M16.md`, "Its seams, mapped 1 December 2026") and asked for the split before AR's switch, behind `BuildTabFormTest` and a byte-for-byte comparison of what a kit saves.
+
+**Decision.** `Admin\BuildTab` keeps its public face (`PANEL`, `FIELD`, `END`, the constructor, `withPlace()`, `styles()`, `tab()`, `panel()`, `save()`) and puts the cards in order; 509 lines. Each card is a class in `src/Admin/BuildTab/` that gives both the form with no script (`groups()`) and the admin kit's fields and card (`form()`):
+
+- `Slots`, `Rules`, `Presets`, `Assembly`, `Picture`, `Layout` (with `Page`, the Builder page, and `Switches`, what the builder shows, AR's switch among them) and `Guides` (the width and wheel guides);
+- `Save`, the save path apart from the drawing, and `Refusals`, the wording of what was not saved and where each notice leads;
+- `Cards`, the names, IDs and value helpers more than one card reads, and `Fields`, which draws a field with what was not saved of it.
+
+Where it differs from the plan's map, and why:
+
+- **Assembly, Layout and Guides are classes of their own,** not parts of `Picture` and `Switches`: the plan grouped them by their line ranges, and together they would have put `Picture` over the size gate's 600 lines. Each is one card, as the rest are.
+- **`Cards` is a final class of static helpers and `Fields` an object, not a trait or a base class.** `field()` reads what was not saved, which is the request's; the rest read nothing. Composition keeps each card final and its state one object.
+- **AR's switch has one expression for its value.** `Switches::on()` gives every switch that is on where the kit says nothing its value, with a script and without, where the old class wrote `false === ( $settings['ar'] ?? true ) ? '' : '1'` twice (:1223 and :1864), and the same for the six switches beside it.
+- Two tests that reached into the old class by reflection now name the class that holds the method: `BuildTabNoticesTest` (`Refusals::refused()` and `refusedField()`) and `BuildTabTest`'s query count (`Cards::products()` and `terms()`). Their assertions are unchanged.
+- `infection.json5` leaves out `Admin/BuildTab` beside `Admin/BuildTab.php`, for the same reason: fields, transients and WooCommerce's notices, proven in wp-env.
+- jscpd's baseline loses its two `BuildTab.php` pairs and gains `PartSpecsPanel.php <-> SpecTablesScreen.php (17 lines)`: the same `use` block at the top of the three files, which jscpd paired with `BuildTab.php` while it had it. It is the clone the baseline held, under its other pair, not a new one; 20 clones become 19.
+
+**Tests.** `BuildTabFormTest`, `BuildTabTest`, `BuildTabNoticesTest`, `RollbackTest` and the Build tab's browser specs run unchanged. A throwaway integration test drew a kit's panel and saved it five ways (whole, three sections refused, the settings refused for one field, rows typed over the builder's, and a post cut short), and wrote each save's notices, the kit's meta and the panel drawn after it: 1,178,393 bytes, the same MD5 (`cb288463a80f61810713dadd68bd2f8e`) at 04f30a39 and after the split.
+
+**Status:** Accepted.
+
+### D-1062 · Gate 27 holds a class to 600 lines and a method to 60, with the ones over listed to shrink · 2026-12-01
+
+**Context.** D-895 asked M16 for a gate that measures size, so that no class grows as `BuildTab.php` did unnoticed: a ceiling for each class in `src/` of about 600 lines and each method of about 60, an allow-list whose entries cite a decision, and a first run that lists every one over, not only the Build tab.
+
+**Decision.** Gate 27 in `tools/gates.sh` runs `tools/gate-size.php` over `src/`. It reads PHP's tokens, not the text, and counts a class, interface, trait or enum, and a named function or method, from the line of its keyword to the line of its closing brace; a closure and an anonymous class count toward the method that holds them. The ceilings are 600 and 60 lines, D-895's figures.
+
+- **The first run found 58 over:** 12 classes and 46 methods, after the Build tab's split (D-1061), which left none of its own. Each is listed in `tools/size-allowed.txt` with its lines as measured and this decision. Splitting them now would rework, in one milestone, code the suites cover and that works; each is split when next changed for its own reason.
+- **A listed one may shrink and never grow:** the gate fails when one is longer than the lines listed, so a change to it either splits it or holds it to its size. It also fails on a listed one that is under its ceiling or gone, so the list only shrinks, as jscpd's baseline does (D-895).
+- **A line that is malformed fails:** `<file>::<Class>[::<method>] <lines> D-<n> <reason>`. A later entry cites the decision that lets that one stay over.
+
+**Tests.** Two snippets in `tests/Fixtures/gates/`, a method of 61 lines and a class of 601, each rejected by gate 27 in `tools/gates-selftest.sh`, and the clean snippet still passes. Before the gate, the self-test said "gate 27 did not reject" each.
+
+**Status:** Accepted.
+
+### D-1063 · The admin styling research's Should items 1 to 4, as built · 2026-12-01
+
+**Context.** M16's review, S12, asks for the Should items of `docs/research/admin-styling-2026.md` ("What to change"). Items 1 to 4 are small; where the build differs from the research's words, it is said here.
+
+**Decision.**
+
+- **Should 1, one notice on the Catalogue check.** The result's notice holds the result, "Last run on ..." and, where the catalogue changed since, the stale run's sentence, a paragraph each. Run the check again was already in the header (D-1020).
+- **Should 2, Which source wins.** A fixed set's moves (`Field::fixed()`: Which source wins, and the Build tab's layers) are DataViews primary actions with WordPress's `arrowUp` and `arrowDown` icons, drawn in `list.ts` as `table-view.ts` draws Edit's pencil, so no package of icons is added. **At the ends the arrow is hidden, not disabled:** DataViews' `disabled` is one value for an action on every row, and `isEligible` hides it for one row; a disabled arrow would need a fork of its table. An ordered list that is also edited keeps its moves in the row's menu beside Edit and Remove, where four inline buttons would crowd the row. The empty list's words start where its Add button does.
+- **Should 3, cards that don't collapse.** `Card::alwaysOpen()` gives DataForm's card `isCollapsible: false`: Settings' Where specs come from (two fields) and Builds (the research names it), a chart's Chart and Sizes, and the import's Choose the file.
+- **Should 4, the import's file control.** The steps are a stepper, each number in a ring and the current one filled in the admin's theme colour; the file control's `::file-selector-button` is a secondary button in it. **The limits stay in the field's label**, "CSV file, 2 MB and 5,000 rows at most", where a screen reader already reads them with the control; moving them to a description would change two translated strings for no difference in what is read.
+
+**Tests.** `CheckScreenTest`, `FormTest`, `admin-form-describe.test.ts`, `admin-form-list.test.ts`, `SettingsFormTest`, `SpecTablesFormTest`, `ImportScreenTest`, and `settings.spec.ts`, `import.spec.ts` and `build-tab.spec.ts` in the browser.
+
+**Status:** Accepted.
+
+### D-1064 · The admin styling research's Could items 1 to 3 are not built in M16 · 2026-12-01
+
+**Context.** M16's review, S12, asks for the research's Could items 1 to 3 to be built where small, or each recorded with its reason. Could 4, `admin-ui`'s own `Page`, needs Zach and is not among them.
+
+**Decision.**
+
+- **Could 1, tokens in our stylesheet: not now.** The `--wpds-*` tokens come from core's `wp-theme` stylesheet, which WordPress 7.0, the oldest release the plugin supports, does not have, so each token needs its fixed fallback beside it; the fixed values are core's own today, so the swap changes nothing a shop sees. It is worth doing when core ships a dark scheme or a `ThemeProvider` that changes them; the Builder page's header already reads them, with fallbacks (D-1020).
+- **Could 2, the user's density: already so.** DataViews' view config offers density on each table by default, and the kit's saved views (`views.ts`, D-580) keep the whole view the user chose but its page and search, density with it.
+- **Could 3, a centred column for Settings: not built.** The Builder tab is one of WooCommerce's settings tabs, drawn in its `#mainform` beside its other tabs, which run full width; a 960 px column would set this tab apart from the screen it sits in. The Builder page's own screens are where a centred column would belong, and they are tables, which use the width.
+
+**Status:** Accepted.
+
+### D-1065 · The Build tab's slots are cards of one line, headed by their label and how many a build takes · 2026-12-01
+
+**Context.** M16's review, S12, asks for the admin styling research's Should 5 (`docs/research/admin-styling-2026.md`, "What to change"): each slot a DataForm card with `isOpened: false` and a summary of its name and part count, the moves as 24 px icon buttons beside the drag handle. Each slot was a fieldset with its legend on a line, two full-size Move up and Move down buttons on the next, and a "Settings" fold on a third, about 150 px a slot.
+
+**Decision.** Each slot is a card drawn by the server, shut, one line: the handle and two arrows at the heading's start, the slot's label, and "2 per build" at its end with DataForm's chevron. Where it differs from the research's words, and why:
+
+- **A card the server draws, not a DataForm card.** A slot's fields are WooCommerce's own searches, which the admin kit shows as the server drew them (`Field::drawn()`, D-609), so DataForm cannot hold them. The card is the slot's `<details>`, styled as DataForm's (1 px #dbdbdb border, 8 px radius, the summary's grey words and a chevron at the end) and shut unless a field in it was refused, as DataForm's card is with `isOpened: false`. It opens with no script, as the server's form must (D-830). A native `<details>` is the disclosure the W3C's pattern describes, keyboard and screen reader included ([WAI-ARIA APG, Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)).
+- **The moves sit beside the summary, not in it.** A `<summary>` takes phrasing content and is itself the control, so buttons inside it would be controls inside a control ([HTML, the summary element](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-summary-element)). The handle and arrows are placed over the heading's start, before the summary in the tab order, and the summary is padded to clear them.
+- **"Part count" is how many a build takes.** The research's summary of "name and part count" is read as the slot's units, the number a shop sets and the builder adds by, not how many products the slot can draw from, which would cost the tab a query of the catalogue per slot (`BuildTabTest`'s query count holds the tab to queries that do not grow with its lists). "%s per build" needs no plural, the number standing alone. The tab's script writes the label and the count as they are typed, as DataForm's summary follows its field; the legend, "Slot: Trucks", stays as the group's name for a screen reader, hidden.
+- **The arrows are WordPress's `arrowUp` and `arrowDown`,** as the admin kit's lists draw them (D-1063), 24 pixels square: WCAG 2.2's target size minimum ([Understanding 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)). Each keeps its name, "Move up Slot: Trucks", in hidden words (D-120), and the one at an end is turned off as before.
+- **At 782 pixels and under the handle goes.** jQuery UI's sortable hears mouse events alone, so a phone cannot drag by it ([jQuery UI Touch Punch](https://github.com/furf/jquery-ui-touch-punch), which exists to add them), and the label has the room; the arrows are the phone's moves.
+- **The "Settings" string goes:** no slot uses it, so the POT and the French `.po` lose it, and gain "%s per build", "%s par montage".
+
+**Tests.** `BuildTabTest::test_each_slot_is_a_card_headed_by_its_label_and_units_and_moved_by_icon_buttons_named_with_it` and the new kit's case, `build-tab.test.ts`' `heading` cases, and `build-tab.spec.ts`' "each slot is a card of one line, its moves 24 pixel arrows, and its heading follows what is typed", with its axe checks shut and open. A kit's form sent as the tab draws it saves the same meta before and after (the controls posted and the stored documents' MD5 are the same: `62911027…` and `acac56d3…`).
+
+**Status:** Accepted.
+
+### D-1066 · Part specs pair short measurements side by side, and its Picture is a card with the image, Choose and Remove · 2026-12-01
+
+**Context.** M16's review, S12, asks for the admin styling research's Should 6 (`docs/research/admin-styling-2026.md`, "What to change"): DataForm's `row` layout for paired measurements (width and length; nose and tail; axle and hanger), and the Picture section as a DataForm card with the image's thumbnail and a Choose image button, not an ID field in a classic row.
+
+**Decision.**
+
+- **The admin kit pairs fields: `Card::paired( pairs )`.** A pair becomes one of DataForm's rows where its first field stands (`describe.ts`), and a refusal of a paired field is put under its row inside the card, where DataForm's row layout reads it. A pair the card does not hold whole is left out, so one list serves a variation's card or a part whose card holds a part of its group. Part specs pairs a deck's width and length and its nose and tail, the deck widths a truck fits (smallest and largest), a truck's height and its height class, a wheel's diameter and width, and a grip sheet's width and length. **The research's "axle and hanger" names no two of our fields**: a truck's hanger width is its axle width, one spec; the pairs a truck has are the deck range it fits and its height with the class that names it. Each pair is two short fields with a unit or a short list, which fit side by side at a phone's width as well (390 pixels, checked on chromium-phone). Grouping related short fields on one line follows GOV.UK's date input and the US Web Design System's memorable date, which keep the parts of one answer together ([GOV.UK Design System, Date input](https://design-system.service.gov.uk/components/date-input/)); a field stays one a line otherwise, as long forms read best ([Baymard, single-column forms](https://baymard.com/blog/avoid-multi-column-forms)), which is why only pairs are put side by side.
+- **The Picture is a card of the specs' form, drawn by the server** (`Field::drawn()`, D-609): its thumbnail (the preview at the picture's scale, as before), Choose and Remove, and the note. The Media Library's modal is WordPress's own, so DataForm cannot draw it. The card is open where the part is drawn or has an image, as the group was (#16).
+- **With the script, the ID field is hidden, and Remove is added.** The research asks for no ID field; with it gone a shop needs a way to take the image off, so the card has Remove, as WordPress's Featured image box has "Remove featured image" beside its image, a text button under Choose. Remove empties the field, sends a change, hides the image and moves focus to Choose. Without a script the ID field is the page, as before, with a short note of what it takes; the notes no longer say "Choose one, or type its attachment ID", which the field's own note says where it is shown. The four notes' French loses the same sentence.
+- **An address that names the hidden field lands on the card.** The kit's `reach()` finds a control inside a drawn part by the part, opens its card and moves to the control, or where the script hid it, to the part's first control shown: Choose. `part-specs.ts` hands the kit every field inside its mount, not only those in the server's hidden form, since the drawn part is in the card once drawn.
+- **An address that names a variation lands on its first card's heading.** The Picture's summary sat outside the kit and took focus where a variation's cards were all shut; now that it is a card, focus goes to the kit's first heading (a `div` with the button role, as DataForm draws it), and waits up to 30 frames for a variation's kit to be drawn, as the kit mounts a moment after its script loads.
+- **A preview image the script hides is hidden.** `.cbuild-layer__box img` set `display: block`, which outranks `[hidden]`, so an image taken off stayed shown; `img[hidden]` is now `display: none`.
+
+**Tests.** `FormTest::test_a_cards_paired_fields_are_drawn_side_by_side_and_only_its_own`, `PartSpecsFormTest` (the kind's cards and pairs, the Picture card, the drawn part inside the specs' form, and a drawn field posting nothing of its own), `LayerImageFieldTest`, `admin-form-describe.test.ts`, `admin-form-reach.test.ts`, `part-specs.test.ts`' Picture card cases, and `part-specs.spec.ts`' "a deck's paired measurements sit side by side, and its Picture is a card with the image and its buttons", with its axe checks.
+
+**Status:** Accepted.
+
+### D-1070 · AR's overlay is cbuild-3d__ar-overlay, and six of AR's classes are public from 1.6.0 · 2026-12-01
+
+**Context.** The milestone 16 review (S6, A8): AR's block, note and overlay were printed with no HOOKS.md row, no `Options::cssClasses()` entry and no snapshot line, though the plan (`M16.md:85-88`) and the options audit (`ar-options-audit-2026.md:39`) made them public in 1.6.0. The overlay shipped as `cbuild-3d__xr`, where the plan named it `cbuild-3d__ar-overlay`. No release has printed either name, so the name is free to choose.
+
+**Decision.**
+
+- **The overlay is `cbuild-3d__ar-overlay`,** the plan's name, so every piece of See it at real size a theme styles starts `cbuild-3d__ar`, and the class says what the shopper sees, not the API behind it. Its pieces follow: `cbuild-3d__ar-tip`, `cbuild-3d__ar-live` (the live region) and `cbuild-3d__ar-controls`.
+- **Public from 1.6.0,** each in HOOKS.md's 3D table, `Options::cssClasses()` and the snapshot: `cbuild-3d__ar`, `cbuild-3d__ar-button`, `cbuild-3d__ar-note`, `cbuild-3d__ar-failed`, `cbuild-3d__ar-overlay` and `cbuild-3d__qr`. The button and the failure line join the three the plan named, as the 3D view's own button (`cbuild-3d__open`) and failure line (`cbuild-3d__failed`) are public; the QR dialog, as a theme styles a dialog as a whole.
+- **The rest are the builder's own:** the note's two wordings, the hidden anchor, the overlay's and the dialog's pieces, and the 3D view's `__note`, `__keys` and `__moves` from 1.4.0, which were never public.
+- **A unit test holds it** (`OptionsTest::test_every_3d_class_a_template_prints_has_a_hooks_md_row_or_is_named_the_builders_own`): every `cbuild-3d__` class a builder template prints is a HOOKS.md row or is in the test's list of the builder's own, each with its reason, and the list names nothing no template prints. A new class can't be printed without someone deciding which it is.
+
+**Status:** Accepted.
+
+### D-1071 · A failed See it at real size is heard through the status, gives the focus to the canvas, warns why, and is forgotten when the view closes · 2026-12-01
+
+**Context.** The milestone 16 review: after a press, a refused WebXR session or one granted without its overlay called the store's `failed()`, which hid the button that had the focus and said nothing to a screen reader (A3); on the overlay path the session was ended before its `end` listener was attached, so the focus never came back. `failed` dropped its reason, where the 3D view's own failure warns with it (A11). And `state.ar.failed` was never cleared, so once AR had failed a part's change showed the button again beside "can't be shown" (A10).
+
+**Decision.** One function, `unrealised()` in `view.ts`, takes every failure: the export's, the chunk's load and WebXR's.
+
+- **Heard:** the status region says the failure line once, in the server's words (`.cbuild-3d__ar-failed`), as the 3D view's own failure does (`fell()`, D-480, D-481). WCAG 2.2's 4.1.3 Status Messages: a message that appears without a change of context is announced without taking the focus.
+- **The focus:** where it was in AR's block, on the button or in WebXR's overlay, both now hidden, it goes to the canvas, the open view the button belongs to and the nearest thing still shown. WCAG 2.2's 2.4.3 Focus Order and 2.4.11 Focus Not Obscured: a control that hides must not leave the focus on nothing, and the page's focus must stay where the shopper was working. The failure line is not focused: the status says it, and focusing it too would say it twice. A session's later `end` leaves the focus there.
+- **Warned:** ``console.warn( `See it at real size failed (${ mode }).`, why )``, as `fell()` warns.
+- **Cleared:** closing the view forgets the failure, as it forgets everything else of AR's; the button never shows beside the line (`arShown` is false while `failed`). Quick Look's next model, once one is made, clears it: an export that failed on one build may not on the next. A session the device refused stays refused until the view closes, since the next change won't change the device.
+- **Tested:** the store's Vitest cases, and in `ar.spec.ts` the status and the canvas's focus after a keyboard press, where the session is refused and where it comes without its overlay, and the status where AR's chunk doesn't load. A mouse press in Chromium on macOS leaves the focus where it was, outside the block, so the browser test presses from the keyboard.
+
+**Status:** Accepted.
+
+### D-1072 · A shopper who declines the camera keeps the button and is told to allow it; Chrome's refusal is read through the camera's permission · 2026-12-01
+
+**Context.** The milestone 16 review, A5: a shopper who declined the camera at WebXR's prompt was told "The board can't be shown at real size on this device", the button went, and `cbuild:ar` said `failed`, though the device could show it. The review assumed the browser refuses with `NotAllowedError`. It does not: Chrome rejects every refused `requestSession()` with `NotSupportedError`, a declined consent among them (`third_party/blink/renderer/modules/xr/xr_system.cc`, `RequestSessionError::USER_DENIED_CONSENT` says "The user denied some part of the requested configuration" to the console, and `OnRequestSessionReturned` rejects with `kNotSupportedError`), as the WebXR Device API says for a required feature not granted. The page can't read the console's reason. Chrome's AR session asks for the camera, whose permission the Permissions API can read (`permission_utils.cc` maps `camera`; its `ar` permission is not exposed to pages).
+
+**Decision.**
+
+- **Declined, not failed,** where the refusal is a `NotAllowedError` (a browser that names the user's refusal so), or a `NotSupportedError` while `navigator.permissions.query( { name: 'camera' } )` says `denied` (`declined()` in `webxr.ts`). Anything else, and any browser that can't say the camera's state, is a failure, as before.
+- **What the shopper sees:** the button stays, with its focus, and its note gains one line, "Allow this site to use the camera to see the board at real size, then try again.", which the status region also says once. No `cbuild:ar` is sent: nothing failed on the device. The next press asks again and hides the line; closing the view forgets it.
+- **The words:** what happened is implied, and the line says what to do and why, in the shopper's terms: Chrome's guidance on permission UX says to explain the value of a permission and how to grant it after a refusal, not to blame (developer.chrome.com, "Permissions best practices for the web"); Material's error guidance says to say how to fix it. "This site" names where the setting is, since a blocked camera is changed in the browser's settings for the site, and a dismissed prompt asks again on the next press. French: "Autorisez ce site à utiliser la caméra pour voir la planche en vraie grandeur, puis réessayez." (`caméra`, as the note's line has it).
+- **Tested:** Vitest on `declined()` and the press (each refusal name and permission state, a throw, no Permissions API, a close while it asks) and on the store; `tests/e2e/support/xr.ts` gains a `deny` mode that refuses as Chrome does and answers the camera `denied`, and `ar.spec.ts` checks the line, the status, the button and its focus, no event, and a second request on the next press.
+- **What the stub can't hold:** whether Chrome on Android sets the camera's permission to `denied` when the shopper blocks AR's prompt, as against dismissing it. Device pass 2 checks it on Zach's Android phone: block the prompt, then press again. If Chrome leaves the camera `prompt`, the failure line shows as before, which is no worse than 1.6.0's draft.
+
+**Status:** Accepted.
+
+### D-1073 · The QR dialog's Copy link says so in a status inside the dialog · 2026-12-01
+
+**Context.** The milestone 16 review, A4: the QR dialog's Copy link wrote "Link copied." to the builder's status region, `.cbuild__status`, which is outside the `<dialog>`. `showModal()` makes everything outside a modal dialog inert (HTML, "Modal dialogs": the dialog is the only part of the document a user can reach, and the rest is inert), and an inert element's live region is not announced, so a screen reader heard nothing.
+
+**Decision.** The dialog has a status of its own, in the server's markup: `<p class="cbuild-3d__qr-said" role="status">` after Copy link, its text bound to `state.ar.copied`. Copy link writes the review's own words, `view.review.copied`, there and not to the builder's status. Opening the dialog empties it, and so does closing the view. It is the builder's own class (D-1070). A live region must be in the page before its text changes for a screen reader to hear the change (WAI-ARIA 1.2, `status`; WCAG 2.2's technique ARIA22), so it is the template's, not made when the copy happens. Tested in Vitest and in `ar.spec.ts` on the desktop projects, where Copy link's status inside the dialog says "Link copied.".
+
+**Status:** Accepted.
+
+### D-1074 · Where no pointer is coarse, the note says Quick Look opens the board as a 3D model, not the camera · 2026-12-01
+
+**Context.** The options audit's W6 and the milestone 16 review: on a Mac with Quick Look the note would say "Opens your camera to place the board in the room", which is false there. Apple's AR Quick Look gallery says to "click a model on Mac to download the USDZ file" (developer.apple.com/quick-look-gallery). Device pass 1 has not run, so what macOS Safari answers was unrecorded. WebKit's source answers it: the `ar` token is compiled only where `USE(SYSTEM_PREVIEW)` is set, which is iOS (iPadOS with it) and visionOS (`Source/WTF/wtf/PlatformUse.h:155`), and `relList.supports( 'ar' )` says no on a Mac today, which then takes the desktop's QR code (D-1046). A Mac, or a future system, that does say yes would still have been told about a camera.
+
+**Decision.** A second wording in the camera's place, chosen as the 3D view's keys line is (D-589), by the pointer, with no user agent read (D-903): where any pointer is coarse, a phone's or a tablet's, the camera's line; where none is, "Opens the board as a 3D model at its real size. Nothing leaves your device." `any-pointer` rather than `pointer`, so an iPad with a trackpad, whose camera Quick Look opens, keeps the camera's line. Both lines and the desktop's share one grid cell (`cbuild-3d__ar-says`), so nothing moves when the store or the stylesheet picks one, and the unseen one is unheard (`visibility: hidden`). The words say what opens, not "download", since what a Mac does with it isn't settled; "real size" holds, as the model is in metres (D-904). French: "Ouvre la planche en modèle 3D, en vraie grandeur. Rien ne quitte votre appareil." Tested on every project with the `rel="ar"` stub: the desktop projects show the model's line and the phone projects the camera's. Device pass 2 records what a Mac's Safari answers.
+
+**Status:** Accepted.
+
+### D-1075 · three is kept out of the builder's own script by ESLint, and gates 28 and 29 refuse the user agent and a model element · 2026-12-01
+
+**Context.** The milestone 16 review, S13: the plan's risks (`M16.md`, DRY and SOLID, and Anti-patterns) named three guards that were never built: an ESLint `no-restricted-imports` rule keeping `three` out of `view.ts`, and a gate failing on `navigator.userAgent` or `navigator.platform` in `assets/src` and on `<model>` in any template (D-901, D-903).
+
+**Decision.**
+
+- **ESLint:** `@typescript-eslint/no-restricted-imports` on every module of the builder's own script, the files directly under `assets/src/builder/` (`view.ts` and what it imports, the block's `index.ts` too), refuses `three` and `three/*`. The 3D chunk under `three/` imports it freely. A type's import is allowed (`allowTypeImports`), as the build erases it: `picture.ts` names `Object3D` that way. The core rule has no such option, so the TypeScript one, already in wp-scripts' config, is used. `tests/js/lint-guards.test.ts` lints snippets through ESLint's API, as each file: a value import of three or its addons is refused in `view.ts`, `ar-offered.ts` and `index.ts`, a type import is not, and the 3D chunk's is not.
+- **Gate 28:** `userAgent`, `userAgentData` or `navigator.platform` (with `?.` too) in any TypeScript or JavaScript under `assets/src`, comments aside. A device is asked what it can do, never what it is (D-903).
+- **Gate 29:** a `<model>` element in a template or a PHP file under `src/`, comments aside: the 3D view is the board's one inline renderer (D-901).
+- **Numbered 28 and 29,** leaving 25 to 27 for the gates other lanes add on the same day, so the landing joins them without renumbering. Each has fixtures in `tests/Fixtures/gates/` that `tools/gates-selftest.sh` must see rejected: the user agent read, the platform read, `userAgentData` destructured, and a `<model>` in a template.
+
+**Status:** Accepted.
+
+### D-1076 · See it at real size's browser cases: the same requests, nothing moving, French, right to left and the kit's switch · 2026-12-01
+
+**Context.** The milestone 16 review, S14: the plan's browser cases for See it at real size (`M16.md`:118-121, 202-203, 209-215) were not all written. Three of them needed a choice of what "the same" and "nothing moves" mean.
+
+**Decision.**
+
+- **The same requests:** the page is loaded twice, each time in a fresh context so nothing comes from the cache. Once the device says no (WebXR) or nothing is stubbed (Quick Look), and once it says yes and AR is used: the model is made and opened, or a session runs and is exited. Every request with AR must be a GET or HEAD to the site's own origin, and no path may be new but `build/builder/ar.js`. `blob:` and `data:` addresses are left out, since they are read from the page's memory (the USDZ, the deck's picture as a texture) and never leave the device.
+- **Nothing moves:** Chromium's `layout-shift` entries are read from the press of View in 3D until half a second after the button shows. A shift within half a second of the shopper's input is left out, as Cumulative Layout Shift leaves it out. Only Chromium reports shifts, so the other engines skip. A deliberate break (`display: none` in place of `visibility: hidden` on the unready block) fails it.
+- **fr-ca:** the button, its block and the overlay are tested in French in `french.spec.ts`, with axe on each, because that spec asks for the plugin's translation. **rtl:** the overlay's Turn left keeps `actions.arTurnLeft`. Its turn's sign is Vitest's (three-ar-webxr), since a stubbed session has no room in which to see a turn.
+- **The switch:** `build-tab.spec.ts` saves See it at real size off and on through the admin kit's form, then puts the Build tab test kit back to the 2D picture, as the kit's other tests expect.
+
+**Status:** Accepted.
+
+### D-1080 · Gate 30 reads each commit since origin/main from M16's lanes' base, and says so where a checkout has no base · 2026-12-01
+
+**Context.** D-922 asks `composer gates` to fail a lane commit that changes the POT, a `.mo`, a `.l10n.php` or `languages/*.json` unless its subject starts `i18n:`. A gate on files cannot see a commit's subject, and the history already holds such commits from before the rule: `ef28a2ee` (AR's switch) carries the POT and the French `.mo`. CI's static job checks out one commit, with no `origin/main` to read against.
+
+**Decision.**
+
+- **What it reads:** `git rev-list --no-merges origin/main..HEAD` (`CBUILD_I18N_BASE`), each commit's own files by `git diff-tree`, so a merge of `main` into a branch is not judged for `main`'s commits.
+- **The floor:** commits up to `04f30a39`, the base M16's lanes started from on 1 December, are left out (`CBUILD_I18N_FLOOR`). Once M16 is on `main` the floor is behind the base and changes nothing.
+- **No base:** where the base is not in the history, the gate prints "Gate 30 skipped: … is not in this history" and passes. A gate that failed there would fail CI's static job on every run; it holds where lanes work: each lane's `composer check`, /verify and the landing tree.
+- **Its number:** 30, not 25. Other M16 work adds gates to `tools/gates.sh` at the same time, and a gap is easier to land than two gates with one number.
+- **The script:** `tools/land-i18n.sh`, as D-922 says. It refuses a tree with changes, stops at the first script that fails, refuses to commit when a script changed a file outside `languages/`, and commits nothing when the files already match. It runs the scripts in the browser site's container, as `composer i18n:*` do, so it runs in the landing tree's lane.
+
+**Tests.** Red, before the gate and the script: `tools/gates-selftest.sh`'s new case, "gate 30 did not reject a lane commit carrying a .mo"; `tools/landing-selftest.sh` stopped at "cp: …/tools/land-i18n.sh: No such file or directory". After: both pass; the landing case cherry-picks two lanes' `.po` commits with no conflict, and the script's files match a fresh compile of the landed `.po` with a stand-in for Composer. Deliberate breaks: the gate reading every subject as `i18n:` fails the gate's self-test; the gate reading none as `i18n:` fails the landing case. Live, once, on the landing tree in a lane: `bash tools/lane.sh <n> bash tools/land-i18n.sh`.
+
+**Status:** Accepted.
+
+### D-1081 · A pull request's StrykerJS mutates the lines it changes, and its mutation job's limit is 60 minutes · 2026-12-01
+
+**Context.** D-1025 and D-1029 raised the mutation job's limit to 90 and then 150 minutes, because StrykerJS mutated all of the plugin's TypeScript on every run: on #180's last run (bd5e48b8) Infection's changed lines took 3 minutes and StrykerJS 98, over some 12,400 lines. Both said M16 would run StrykerJS on a pull request's changed files alone, as Infection is (D-465), and bring the limit back down.
+
+**Decision.**
+
+- **`tools/mutate-js.sh --diff <base-ref>`** (`npm run mutate:js -- --diff <base-ref>`) hands StrykerJS each hunk changed since the base's merge base with HEAD, the working tree included, as a mutation range (`--mutate file:first-last`), and each new file whole. Type declarations, removals and files outside `assets/src` are left out. With no TypeScript line changed it runs nothing and passes, as `--ignore-msi-with-no-mutations` does for Infection. Lines, not files: a file's untouched lines were mutated on the pull request that changed them, and lines are what Infection takes.
+- **CI:** a pull request's StrykerJS runs `--diff origin/<base>`; main still mutates everything, as Infection does there.
+- **The limit:** 60 minutes for a pull request, 150 kept for main (`timeout-minutes` by event). M15's pull request, the largest yet, changed 4,546 TypeScript lines (`v1.4.0...v1.5.0`), 37 % of today's: about 36 minutes of mutants at bd5e48b8's speed, 48 on a runner a third slower (D-1029), with Infection and the setup in the rest. M16's changes 1,395 lines so far. Main ran the job on none of its last ten pushes: each was a merge whose code a full pull request run had passed (D-188). When main does run it, it mutates everything, which took up to 98 minutes.
+- No floor moves: the 98 % applies to the mutants in the changed lines.
+
+**Tests.** `tools/mutate-js-selftest.sh` (in `composer gates`), a throwaway repository and a stand-in for StrykerJS. Red, on the old script: "FAILED: --diff passes" and "FAILED: each changed hunk is a range, a new file whole, and a removal, a .d.ts and PHP are left out". After: 10 cases, among them a commit on the base branch after the fork left out, StrykerJS's options passed through, and a base that is not a commit refused. StrykerJS itself took two ranges of `assets/src/builder/bar.ts` (`:40-80,…:120-130`): "Found 1 of 801 file(s) to be mutated", 37 mutants, 100 %, 9 seconds; and ranges holding no mutant: "Final mutation score of NaN is greater than or equal to break threshold 98", exit 0. Live: the next pull request's mutation job.
+
+**Status:** Accepted.
+
+### D-1082 · A manual CI run names one job, and a part of its matrix, and the browser parts are the scope job's list · 2026-12-01
+
+**Context.** M16's plan (1 December) asks for a manual run of one CI job, so a fix to one job is proved in minutes rather than by a full run of 75 minutes or more: D-1028's visual fix took four pushes of the whole pull request to prove.
+
+**Decision.**
+
+- **The trigger:** `workflow_dispatch` on `ci.yml`, with `job` (a choice: `static`, `js`, `mutation`, `integration`, `suite`, `browsers`) and an optional `part`. `gh workflow run ci.yml --ref <branch> -f job=browsers -f part=visual` runs the visual part alone on that branch's workflow.
+- **The jobs:** each job's `if:` runs it on a manual run only when it is the one named; `suite-merge` runs with `suite`, since it is the suite's required check. The scope job always runs, as everything needs it: a manual run is a full run (every project), always heavy, whatever an earlier run passed, and it uploads no passed-code marker (D-188), since one job proves nothing about the rest. gitleaks is left out of a manual run: the branch's pushes were scanned.
+- **The part:** `tools/ci-pick.sh` keeps the legs (integration) or browser parts (browsers) whose name holds the text, and fails, listing them, when none does or when a job with no matrix is given one. It runs in a step of its own that holds no token; the scope step, which holds one for `gh`, is unchanged in what it runs.
+- **The browser parts** move from the `browsers` job's YAML into the scope step's list, beside the legs, with their comments: a static matrix cannot be narrowed by an input.
+- **Mutation testing** on a manual run takes the branch's changes against `main`, Infection's and StrykerJS's (D-1081), as a pull request into `main` would; the whole run stays main's.
+- **Concurrency:** a manual run is a queue of its own (`dispatch-<run id>`), so it never waits for or cancels a pull request's run.
+
+**Tests.** `tools/ci-pick-selftest.sh` (in `composer gates`): the lists pass through on a pull request, a part keeps the legs or parts whose name holds it, a part that matches nothing fails naming them, and `ci.yml` gives each of the six jobs the guard and offers it. Red, on the old workflow: "FAILED: ci.yml's static job runs alone on a manual run that names it". The scope step's list, run by hand through the script, keeps `{"part":"visual","engines":"","run":"bash tools/visual.sh"}` for `part=visual`. actionlint and zizmor pass. Live, once, after the push: `gh workflow run ci.yml --ref <branch> -f job=browsers -f part=visual`, and one of `-f job=static`.
+
+**Status:** Accepted.
+
+### D-1083 · The Linux lane is OrbStack's Ubuntu 26.04 machine on x86-64, a clean clone of the commit, inside the Mac's lane · 2026-12-01
+
+**Context.** M16's plan (1 December) asks for a lane that matches CI's runner, for what the Mac's lanes hide: D-1024's fixture-order bugs and D-1028's slow page passed on every Mac lane and failed on CI's Ubuntu runners. Docker on the Mac is OrbStack (CLAUDE.md's quirks), whose `orb` makes Linux machines (OrbStack 2.2.5: `orb create -a amd64 ubuntu:26.04`).
+
+**Decision.**
+
+- **The machine:** `cbuild-ci`, Ubuntu 26.04 on `amd64`, as the browser jobs' `ubuntu-26.04` runners, emulated on Apple silicon and so slower, which is part of the point. `CBUILD_LINUX_ARCH=arm64` makes `cbuild-ci-arm64`, as the static and js jobs' runners (D-569).
+- **Its setup:** `tools/linux-lane-setup.sh`, as root, once, when the machine is made: Docker with Compose, git, PHP 8.5 and Composer from Ubuntu 26.04's own packages (8.5.4 in resolute's main), and Node at `.nvmrc`'s major from nodejs.org, its tarball checked against the release's `SHASUMS256.txt`, as setup-node gets it. No new tool: these are what CI's runner has. Playwright's browsers and their packages are the command's to install, as CI's jobs do.
+- **The checkout:** a clone in the machine's own file system (`~/cbuild-lanes/lane<n>`), moved to HEAD's commit and cleaned of all git doesn't ignore, so wp-env mounts a Linux path owned by a Linux user, as on CI. The tree must be clean, as `--split`'s partner (D-570). Composer's and npm's packages are installed again when a lock file changed.
+- **The lane:** it runs inside `tools/lane.sh <n>`, holding the Mac's lane lock and passing its ports in: OrbStack forwards a machine's ports to the Mac's localhost, so lane 2 on Linux and lane 2 on the Mac would meet.
+
+**Tests.** `tools/linux-lane-selftest.sh` (in `composer gates`), with a stand-in for `orb` that runs each command on the Mac with the machine's home in a folder: 17 cases, among them the machine made once with the setup script and `.nvmrc`'s major, the command run in a clone at the commit on lane 2's ports inside its lock, what a run left cleaned, packages installed again only for a changed lock, and the command's exit code kept. Red: the self-test before the script, "cp: …/tools/linux-lane.sh: No such file or directory". No machine was made: making one needs the lane and some minutes of setup. Live, once: `bash tools/linux-lane.sh 3 bash -c 'npm run env:start && npx playwright install --with-deps chromium && npx playwright test --project=chromium-desktop tests/e2e/admin-layout.spec.ts'`.
+
+**Status:** Accepted.
+
+### D-1084 · The fresh-lane check is the first part of verify.sh --full's browser step, on what the push adds · 2026-12-01
+
+**Context.** D-1024: two browser tests passed on every lane and failed on CI, whose sites are new each run: one leaned on a kit an earlier run had left, one on the order IDs fell in. M16's plan asks for a check before a release push: the specs a change touches, run once on a lane cleaned and started through its own script.
+
+**Decision.**
+
+- **`tools/fresh-lane.sh [<base-ref>]`:** `npm run env:clean`, `npm run env:start` (through `tools/wp-env.sh`, so with the lane's ports; never `npx wp-env clean`), then `tools/focused.sh --browser-only` on what changed since the base's merge base. The base is the one given, else `CBUILD_FRESH_BASE`, else the branch's upstream, else `origin/main`: what the push adds, not the whole milestone, so it stays a few specs.
+- **In `verify.sh --full`:** after Plugin Check, before the whole browser step, so every push makes it, not only a release's: a lane's old kits hide a bug on any push. The whole step then runs on the same fresh sites, which also catches what a test's place in the full order hides. With `--split`, the check runs in this lane; the other lane's half keeps its own sites.
+- **A change focused.sh can't map** (exit 3) passes the check with a line saying so: the whole step that follows is the fresh run.
+- Cleaning drops whatever a lane's site held; a lane's sites are the test suites', and the fixture seeds them again.
+
+**Tests.** `tools/fresh-lane-selftest.sh` (in `composer gates`), a throwaway repository and stand-ins for npm and focused.sh: 12 cases, among them the order clean, start, tests on the lane's port, the base from the upstream or `origin/main`, a failed clean starting nothing, and `verify.sh --full` running it before either whole browser step and only with `--full`. Red: before the script, "cp: …/tools/fresh-lane.sh: No such file or directory"; with the script and the old verify.sh, "FAILED: verify.sh --full runs it before either whole browser step". Live, once, in a lane: `bash tools/lane.sh <n> bash tools/fresh-lane.sh origin/main` on the milestone branch, then a `verify.sh --full` before the push.
+
+**Status:** Accepted.
+
+### D-1085 · The auditor grades DRY and SOLID by measurement first, and size and duplication are should-fixes by default · 2026-12-01
+
+**Context.** D-895: a 2,622-line `BuildTab.php` passed DRY and SOLID "with notes" in M15, and Zach called the audit lazy (30 November): it read the diff, not the files, and nothing measured size. M16's plan gives the auditor a harder brief beside the size gate and jscpd (D-1033).
+
+**Decision.** `.claude/agents/auditor.md` and AUDIT.md's dimension 1:
+
+- **Whole files:** the auditor reads every file the diff touches whole, not its hunks.
+- **Measures first:** it runs `composer gates` (the size gate, D-895) and `npm run duplication`, and quotes them; where one is missing it measures by hand (`wc -l`, each method's span).
+- **One sentence a class:** each class or module added or touched is written as one sentence of its job; one that needs "and" between two concerns is a finding.
+- **One home per rule:** each rule, constant, message or pattern the diff adds is searched for across `src/`, `assets/src/` and `templates/`, for the copies jscpd cannot see.
+- **Severity:** a class or method over the ceiling, a new clone, a rule with two homes and a class with two jobs are should-fixes by default; a minor only with its reason in the row. DRY and SOLID is **Fail**, never **Pass with notes**, while the size or duplication gate is red or such a should-fix stands.
+- **Evidence:** the measures' output and a table of each class touched, its lines, its longest method and its sentence; a release audit's covers every class, which is the whole-codebase sweep.
+
+**Tests.** None run: a reviewer's brief. Its first use is M16's next `/audit-milestone`.
+
+**Status:** Accepted.
+
+### D-1086 · A chart's Read on test waits for the admin kit's chunks, not for the network to go quiet · 2026-12-01
+
+**Context.** M16's audit ran every other engine and width on lane 2 at 969bb7ec: 3,512 passed, 886 skipped and one failed, `admin-tables.spec.ts:209` on firefox-phone, "Error: page.waitForLoadState: Test timeout of 60000ms exceeded." at :241, `await page.waitForLoadState( 'networkidle' )`. The wait was there so a chunk loaded once drawn (D-680) could come and widen the modal before its width was read again. wp-admin keeps asking the server for things, so on a slow engine the network never went quiet for long enough.
+
+**Decision.** The test keeps every request for the admin kit's chunks (`build/admin/kit-*.js`) from before the page loads, waits for each to come, then two frames, and reads the width. Since D-793 the field is a plain date input and asks for no chunk: a run with an assertion that the list was empty passed, so today the wait is on nothing, and it holds the width if a chunk comes back. Playwright's own documentation discourages `networkidle` for tests.
+
+**Tests.** Red: the run above. Green: the test on firefox-phone, chromium-desktop and webkit-phone, `--repeat-each=5 --retries=0`, 15 passed.
+
+**Status:** Accepted.
+
+### D-1087 · The browser site installs its languages with 512 MB, as make-pot runs with more than WP-CLI's default · 2026-12-01
+
+**Context.** On 1 Dec two of M16's review agents reported `npm run env:start` failing in the browser site's afterStart, `wp language core install fr_CA he_IL`, on WP-CLI's 128 MB (agent D on lane 2: "Allowed memory size of 134217728 bytes exhausted"; agent B on lane 3, who raised the limit by hand in that lane's containers). I could not make it fail: lane 2 cleaned through its own script and started again installed both languages. A site starts fresh in every fresh-lane check (D-1084), so a start that fails now and then stops `verify.sh --full`.
+
+**Decision.** `.wp-env.json`'s afterStart runs that install as `php -d memory_limit=512M /usr/local/bin/wp`, as `composer i18n:pot` runs make-pot with 1G. Nothing else in the start changes. If a start fails on memory again, the cause is looked for, not the limit raised.
+
+**Tests.** None can be red on demand; the next fresh-lane checks are its evidence.
+
+**Status:** Accepted.
+
+### D-1088 · The pin check reads a site's versions again when a fresh start prints none · 2026-12-01
+
+**Context.** Lane 2, cleaned through its own script and started again at 461b8391, finished its start ("✔ Done! (in 38s 332ms)") and then failed D-548's pin check: "The site runs WooCommerce of no version, not 11.3.1, the pin in force." A moment later `wp plugin get woocommerce --field=version` on the same site printed 11.3.1. Agent D met the same message on lane 2's integration site the same day. Straight after a fresh start the site can answer nothing for a moment, and every fresh-lane check (D-1084) starts one, so the check failed starts that had run the right pins.
+
+**Decision.** `tools/wp-env.sh`'s version read asks again when it reads no version, up to three times in all, five seconds apart. A wrong version still fails at once: only an empty answer is asked again.
+
+**Tests.** `tools/wp-env-retry-selftest.sh` gains a stand-in whose first WooCommerce read prints nothing. Red before the change: "FAILED: a version that reads nothing straight after a start is read again (D-1088)". Green: 13 of 13. Live: lane 2 cleaned and started again with the change, exit 0.
+
+**Status:** Accepted.
+
+### D-1090 · A wheel photo the file gives no size for is held to the cap by the size WordPress listed, and one of no known size is not read · 2026-12-01
+
+**Context.** M16's review, S11: D-807 caps a wheel photo at `MOST_PIXELS` by the size `wp_getimagesize()` reads from the file. Where it reads none, `$pixels` was 0, under any cap, and the whole photo was decoded inside the shopper's request (`src/Adapter/WpWheelFaces.php:116-118` at 04f30a39). A JPEG with an empty APP1 segment is one such file: PHP's `getimagesize()` gives up on the segment's length, and libjpeg skips it and decodes the picture. WordPress can't size it either, so it makes no `medium` size, and the whole photo is the file read.
+
+**Decision.**
+
+- Where the file gives no size, the width and height WordPress listed in the photo's metadata hold the cap. They are the whole photo's, which no size WordPress made of it exceeds, so the cap is never held by less than the file read.
+- Where neither gives a size, the photo is not decoded. It is refused as `unsized`, a third reason beside `too_large` and `unreadable`, and logged once at warning with the attachment and 0 pixels, its answer kept for the file as the others are.
+- The reasons stay the adapter's: they are kept in a transient and logged, and nothing public names them.
+
+**Tests.** `WheelFacesTest::test_a_photo_the_file_gives_no_size_for_is_held_to_the_cap_by_its_listed_size`, in wp-env, on such a JPEG; `WpWheelFacesTest`'s cap cases in the unit suite, through shims of `wp_get_attachment_metadata()` and `wp_getimagesize()`, so Infection reaches the lines.
+
+**Status:** Accepted.
+
+### D-1091 · Release audits read the whole codebase, and milestone 17 is the 1.6.0 audit's fixes alone · 2026-12-01
+
+**Context.** `docs/AUDIT.md` asks for an audit of the whole codebase at every release from 1.0, written to `docs/AUDIT-<version>.md`. Only `AUDIT-0.9.0.md` and `AUDIT-1.0.0.md` exist: 1.1.0 to 1.5.0 shipped with the milestone audits alone, which read a milestone's diff, and no decision changed that. Drift between milestones went unseen: `BuildTab.php` reached 2,668 lines one milestone at a time (D-895). Zach, 1 Dec 2026: "the next 12 dimension audit should be holistic instead of just comparing between two milestones", and "i hope it goes very in depth".
+
+**Decision.**
+
+- The 1.6.0 audit reads the whole codebase, in about fourteen scopes split by dimension and by area, each auditor reading every file in its scope whole and marking every rule of its dimensions with evidence. Every finding is checked by a second agent told to disprove it. Open items from 0.9.0 and 1.0.0 are checked one by one.
+- It runs on milestone 16's landed code before the v1.6.0 tag. Its blockers (security, data loss, a broken update) are fixed in milestone 16. Its should-fixes and minors are open items for milestone 17 (1.7.0), which builds nothing else and ends with another whole-codebase audit. Zach: "makes sense to me, then m17 can be more focused and m16 can remain at its objectives." This is his deferral of those findings.
+- Every release audit after reads the whole codebase the same way, and the milestone audit still reads the diff.
+
+**Status:** Accepted.
+
+### D-1092 · M16 built AR ahead of its first device pass, against the plan's order · 2026-12-01
+
+**Context.** `docs/reviews/M16.md` put the proof on Zach's phones before any of the milestone's code (:27), to settle D-902 and D-903. Under Zach's overnight authority of 1 Dec (build, test and commit, decide owner calls on researched best practice), the export, Quick Look, WebXR and the QR code were built first, on emulated tests: the stubbed `navigator.xr` (D-914) and Quick Look's anchor. The spec review named it a blocker.
+
+**Decision.** The code stays. The device passes run before the v1.6.0 tag and their tables go in `docs/reviews/M16/devices/`. D-902 and D-903 stay "pending device pass 1" until then, with the items that hang on it: Quick Look's banner on a `blob:` address, the export's long task on a phone (Q1), the anchor (Q6), the Mac's answer to `relList.supports('ar')` and Chrome's camera permission after a refusal (D-1072, D-1074). A device finding is fixed in milestone 16 like any blocker; one that changes the approach is Zach's call.
+
+**Status:** Accepted, pending the device passes.
+
+### D-1093 · The Linux lane unpacks Node with Python, as GNU tar can open no file under Rosetta · 2026-12-01
+
+**Context.** The Linux lane's machine (D-1083), made for the first time on 1 Dec, is amd64 to match CI's runner, so on this Apple silicon Mac it runs under Rosetta. Its setup stopped at Node: the tarball passed its checksum ("node-v24.23.0-linux-x64.tar.xz: OK"), then `tar -xJf … -C /usr/local` failed on every entry, "tar: share/doc: Cannot mkdir: Function not implemented", and exited with status 2. In the same machine `mkdir` made that folder, and GNU tar 1.35 failed on a one-file archive made there ("tar: t/a: Cannot open: Function not implemented"), where Python's `tarfile` unpacked the same archive. Rosetta implements no call tar makes to open what it extracts.
+
+**Decision.** `tools/linux-lane-setup.sh` unpacks Node with Python's `tarfile`, with the `data` filter, dropping the top folder and the Markdown and LICENSE files as `--strip-components=1` and `--exclude` did. The checksum check is unchanged. Docker, npm and Playwright unpack with their own code, not GNU tar.
+
+**Tests.** Red: the first setup, above. Green: the setup run again, "linux-lane-setup: 8.5.4, Composer 2.9.5, Node v24.23.0, Docker version 29.1.3", and `node --version` and `npm --version` in the machine.
+
+**Status:** Accepted.
+
+### D-1094 · The classes a theme may style move from Options to their own class, ThemeClasses · 2026-12-01
+
+**Context.** Landing M16's lanes, gate 27 (D-1062) failed on their joined tree: "src/Support/Options.php::Options: 683 lines, more than the 664 listed; a listed one may only shrink". Agent A listed Options at its size on its own branch; agent B, on another, added the six public AR classes (D-1070) to it. Options names what the plugin stores (options, meta, jobs, transients) and also held the 45 classes it promises a theme: two jobs in one class. The same landing also found agent C's gate 30 self-test, made before gate 27 existed, making an empty `src/Support` in its throwaway repository, so gate 27 read every listed class as gone.
+
+**Decision.**
+
+- `Support\ThemeClasses` holds the 45 `CLASS_*` constants, each group with its comment as it was, and `all()`, their list in HOOKS.md's order. `Options::cssClasses()` (`@since 0.6.0`) keeps its name and returns `ThemeClasses::all()`. The constants were never in the API snapshot; their three users (`ShowHooks`, `BuilderView`, `BuilderPageTest`) now name `ThemeClasses`. Past decisions that name `Options::CLASS_*` stay as written.
+- Options is 467 lines, under the ceiling, so its line leaves `tools/size-allowed.txt`.
+- `tools/api-surface.php` reads the class list from `ThemeClasses::all()`, as it loads each class's file alone.
+- `uninstall.php`, which loads its class files by hand when there is no `vendor/` folder, loads `ThemeClasses.php` after `Options.php`, as `UninstallTest` requires of every class a loaded file calls.
+- The gate 30 self-test's repository makes `languages/` only.
+- The holistic audit (D-1091) judges whether Options' other lists belong together.
+
+**Tests.** Red: gate 27 above, and the gates self-test, "Gates self-test: gate 30 rejected the .po alone, a merge, the floor's commit or the i18n: commit" with gate 27's list of every allowed class "listed, and gone". Green: `composer check`; "API surface: 327 items match the snapshot, docs/HOOKS.md and CHANGELOG.md."; the self-test's 95 snippets; Infection on both classes, 27 of 27 killed.
+
+**Status:** Accepted.
+
+### D-1095 · The Linux lane's self-test clears a lane's variables, as /verify runs the gates inside one · 2026-12-01
+
+**Context.** The full /verify on M16's landed stack, run as `bash tools/lane.sh 3 bash tools/verify.sh --full …`, stopped at its gates: "FAILED: the command runs on lane 2's ports, inside its lock, in a clone at this commit". Run by hand outside a lane, the self-test passed. Its stub lane read lane 3's `CBUILD_PORT` and held-lock list from the environment /verify ran in. Agent C wrote and ran the self-test outside a lane.
+
+**Decision.** `tools/linux-lane-selftest.sh` unsets `CBUILD_PORT`, `CBUILD_TESTS_PORT`, `CBUILD_MYSQL_PORT`, `CBUILD_TESTS_MYSQL_PORT`, `CBUILD_LANES_HELD` and `CBUILD_LINUX_LANE` before its cases, as it unsets git's variables (D-1048).
+
+**Tests.** Red: `bash tools/lane.sh 3 bash tools/linux-lane-selftest.sh`, "FAILED: the command runs on lane 2's ports, inside its lock, in a clone at this commit". Green: the same command, "linux-lane selftest: every case holds.", and `composer gates` in lane 3.
+
+**Status:** Accepted.
+
+### D-1096 · Both sites set WP_MEMORY_LIMIT to 256M, as WP-CLI 3 no longer lifts PHP's limit · 2026-12-02
+
+**Context.** CI run 46812328896 (bee4b1e0) failed in the integration shards, both legs, Lighthouse and the browser jobs: "PHP Fatal error: Allowed memory size of 134217728 bytes exhausted", in WooCommerce's files and WordPress's REST server, and "Error: There has been a critical error on this website." from every real `wp` process. Run 46765726085 (969bb7ec) had passed the same jobs. The plugin's own cost is unchanged between the two heads, measured in one site: 139.7 and 139.6 MB at peak with it, 131.1 MB without it, 2,280 files either way. What changed is `wordpress:cli-php8.5`, published 1 Dec at 23:07 UTC with WP-CLI 3.0.1 in place of 2.12.0. Its release notes (make.wordpress.org/cli/2026/12/01/wp-cli-v3-0-0-release-notes/): "Forced infinite `memory_limit` removed. WP-CLI no longer forces PHP's `memory_limit` to `-1`." Under 2.12, `wp eval` read `memory_limit` as `-1`; under 3.0.1 every `wp` process runs inside PHP's 128M, and WordPress with WooCommerce alone takes more than that in these sites. CI pulls the image fresh each run; the lanes had built theirs before it was published, so they passed.
+
+**Decision.**
+
+- `.wp-env.json` and `.wp-env.tests.json` set `WP_MEMORY_LIMIT` to `256M`. WordPress raises PHP's limit to it at start (`wp_initial_constants()`), for WP-CLI and web requests alike. 256 MB is WooCommerce's stated server requirement, so the sites match what a shop runs.
+- wp-env runs `wp rewrite structure` before it writes the config's constants (`node_modules/@wordpress/env/lib/runtime/docker/wordpress.js:82` and `:129`). On a site whose WooCommerce is already active that first call dies under 128M, before 256M is written. So a lane's sites made under WP-CLI 2 are cleaned once through `tools/wp-env.sh clean all` and started again; after that, the constant stays in their `wp-config.php`. CI's sites are new each run.
+- The new extractor also finds a plural string 2.12 never took, `Sentences.php`'s "%s background job of the builder has failed.", so it has never been in the POT or the French. It goes in now, with its translation.
+- WP-CLI 3's `wp i18n make-json` has no `--purge` flag ("Error: Parameter errors: unknown --purge parameter") and leaves the `.po` as it was, as `--no-purge` did: a copy's MD5 is the same before and after. `composer i18n:compile` drops the flag.
+- WP-CLI 3's `wp i18n make-php` leaves out of the `.l10n.php` a string whose every reference is a script (two of the block editor's, in `build/builder/index.js` alone); WordPress gives scripts their words from the JSON, which holds them. `tools/i18n-check.php` reads each entry's `#:` references (`cbuild_po_entries()`'s `refs`) and looks for such a string in the JSON's place, not the `.l10n.php` (`cbuild_po_script_only()`). Red: "languages/creative-skateboard-builder-fr_CA.l10n.php: \"Choose the kit this block sells.\" is not compiled as languages/creative-skateboard-builder-fr_CA.po translates it"; `ScriptOnlyStringsTest`, "Call to undefined function …cbuild_po_script_only()". Green: "i18n: 1280 strings, the POT current, 1 translation(s) complete." Broken once (`.php` for `.js`): "Failed asserting that false is true. ScriptOnlyStringsTest.php:57".
+- The holistic audit (D-1091) weighs the plugin's own 8 MB a request.
+
+**Tests.** Red: lane 3's test site rebuilt on the new image, `bash tools/lane.sh 3 bash tools/wp-env.sh start --config=.wp-env.tests.json --update`, "PHP Fatal error: Allowed memory size of 134217728 bytes exhausted (tried to allocate 2097152 bytes) in …/woocommerce/includes/rest-api/Controllers/Version2/…", start exit 1; and `composer i18n:check`, "languages/creative-skateboard-builder.pot: missing \"%s background job of the builder has failed.\" (run composer i18n:pot)". Green: the site cleaned and started, `wp eval` "3.0.1 256M"; CliTest, UpdaterTest, MigrationTest and UninstallTest, 50 tests OK.
+
+**Status:** Accepted.
+
+### D-1097 · 1.6.0 releases before the device pass, which Zach makes on the demo after the tag · 2026-12-02
+
+**Context.** Milestone 16's plan held the device passes (iPhone with Quick Look, Android with WebXR, and the screen readers on both) as See it at real size's manual evidence, made on Zach's phones before the tag. The browser suites run the feature on a stubbed `navigator.xr` and a stubbed Quick Look, in every engine and width, with axe; no real device has opened it.
+
+**Decision.** Zach, 2 Dec 2026: "i want to release without doing my phone tests, i think it will be easier for me to do on the live demo". v1.6.0 merges and tags on a green CI run without the device pass. Zach makes it on the demo once the release is installed there; what it finds goes into milestone 17 with the audit's findings. A11Y.md's 1.6.0 row says the pass is owed.
+
+**Why.** The demo runs over HTTPS on a public address, which Quick Look and WebXR need and a lane's site has only through mkcert and a tunnel; the release is installed there anyway. The feature shows only where the device says it can open it, and fails to a line that says so, so a device that can't place the board gets no broken button.
+
+**Risk.** A fault only a real device shows (a model Quick Look refuses, an ARCore session that never places) ships in 1.6.0 and is fixed in 1.7.0. This repository still never touches the demo: Zach tests it, and the findings come back as issues.
+
+### D-1098 · The clean builder page keeps the width first and lists no decks before it, a recorded departure from the spec's SEO line · 2026-12-02
+
+**Context.** The 1.6.0 audit's S10-1: SPEC.md:656 and AUDIT.md:184 ask for the first step's options, with names, prices and links, in the page's HTML. Since D-241 the deck step asks the width first and lists none. The audit offered a closed "All decks" list under the width question.
+
+**Decision.** Zach, 2 Dec 2026: "this takes away options from the user though and may confuse them, i dont like it". The page stays as D-241 made it: the width question first, no decks listed before it. This is a departure from SPEC.md:656 and AUDIT.md:184, recorded here so the audit does not raise it again.
+
+**Why.** A list beside the width question offers two ways to start where D-241 chose one, and the shopper who picks a deck from the list skips the width guide that keeps them from a deck that doesn't suit them. The decks' own product pages carry their names, prices and structured data for search engines.
+
+**Risk.** The builder page ranks on its own words alone, not on the decks it sells. SEO's Lighthouse score holds at 0.92.
+
+### D-1099 · The manual screen reader passes stay waived for 1.1.0 to 1.6.0 · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-10 and S14-10: A11Y.md's rows for 1.1.0 to 1.6.0 read "Not yet run", and only 1.0.0 was waived in writing (D-291).
+
+**Decision.** Zach, 2 Dec 2026: "still waived". The VoiceOver and NVDA passes are waived for 1.1.0 to 1.6.0, as for 1.0.0. The automated runs (axe in every engine's project, the keyboard and focus tests) stand as the evidence. A11Y.md's rows say so.
+
+**Why.** Zach's call; the audit can't arrange a tester.
+
+**Risk.** A fault only a screen reader shows (an announcement said twice, an order that reads wrong) ships until a person makes the pass. The audit's open item O4, the hallway test, is the same kind and stays open.
+
+### D-1100 · The update manifest is signed, set up with Zach on 3 December · 2026-12-02
+
+**Context.** The 1.6.0 audit's S8-3: the manifest isn't signed and shares one GitHub repository with the zips. AUDIT.md's bar (HTTPS and the zip's SHA-256) is met without it.
+
+**Decision.** Zach, 2 Dec 2026: "ok, we can set it up tomorow". Milestone 17 signs the manifest with an Ed25519 key (`sodium_crypto_sign_verify_detached`, in PHP since 7.2): the public key in the plugin, the private key in GitHub's secrets, set by Zach, and `release.yml` signing the manifest it publishes. The updater refuses a manifest whose signature doesn't verify. Zach makes the key with me on 3 December; no key is written into the repository.
+
+**Why.** A signature holds the update even if the releases repository's write access is taken, which the SHA-256 alone doesn't: whoever can replace the zip can replace its hash beside it.
+
+**Risk.** A lost private key stops updates until a release carries a new public key, which only a manual install can bring. The key's backup is Zach's.
+
+### D-1101 · The build abilities are rate limited per signed-in user, as the state route is per visitor · 2026-12-02
+
+**Context.** The 1.6.0 audit's S7-4: D-121 kept the build abilities to signed-in users, uncounted. Any account, a customer's included, can drive the state computation without the route's limit.
+
+**Decision.** Zach, 2 Dec 2026: "do whatever is best practice". OWASP's API Security Top 10 (2023), API4 "Unrestricted resource consumption", asks for a limit on every client of an operation that costs the server, signed in or not. Milestone 17 counts each ability call under the same `RateLimit` the state route uses, keyed by the user's ID, under the shop's own Rate limit setting (`rate_limit`, `BuildTerms::RATE`), the one the route reads; a user with `manage_woocommerce` is not counted, so the shop's own tools are never refused. Over the limit, an ability answers WordPress's `rest_too_many_requests` error, as the route does.
+
+**Why.** The abilities run the same work as the route; a limit on one and not the other leaves the cheaper door open. Keying by user, not address, holds behind a shared proxy.
+
+**Risk.** A shop's own integration running as a customer account is refused past the limit; the Rate limit setting raises it for both.
+
+### D-1102 · Milestone 17 splits every class D-1062 allowed by size · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-8, S14-1, S1-6 and S2-2: the classes and methods in `tools/size-allowed.txt` pass gate 27 only through D-1062's "split when next changed". D-1085 makes size a should-fix, and deferring one is Zach's.
+
+**Decision.** Zach, 2 Dec 2026: "slipt them". Milestone 17 splits each listed class and method along its seams, test-first, and removes its line from the allow-list; the list ends empty or each line left carries a decision of Zach's. `Container` (S2-2) is split too.
+
+**Why.** The splits carry most of the audit's duplication findings with them: a rule moved into one home as its class is split.
+
+### D-1103 · The duplication gate reads templates/ · 2026-12-02
+
+**Context.** The 1.6.0 audit's S6-9: `tools/duplication.mjs` reads `src` and `assets/src`, so markup copied between templates is never seen.
+
+**Decision.** Zach, 2 Dec 2026, on the audit's recommendation: milestone 17 adds `templates/` to the gate. The clones it finds on the day are fixed with S6-5's work where they are copies, and the baseline that remains is recorded in the same commit with a reason per clone.
+
+**Why.** The templates are a third of the shopper's markup and have repeated field rows already (S6-5).
+
+### D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix · 2026-12-02
+
+**Context.** The 1.6.0 audit's S7-1: a signed-in customer can save a build of a kit that isn't public, and so learn its slot labels and assembly fee. The verifier kept it a should-fix unless a password-protected kit can carry a private price for a private group.
+
+**Decision.** Zach, 2 Dec 2026, on the audit's recommendation: a kit's settings are not confidential. S7-1 stays a should-fix, fixed early in milestone 17: `SavedBuilds::save()` refuses a kit that isn't public with the generic notice, as D-112 has a non-public kit answer, and builds saved before a kit went private stay listed.
+
+### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
+
+**Context.** #199, milestone 16's pull request, passed the full CI run on 75b367d0. Its last push, 03443714, held docs alone, and D-188's scope job found the code had passed already, so it ran nothing heavy: the `integration` and `browsers` jobs were skipped whole. A matrix job skipped whole reports one check under its unexpanded name, `Browser (${{ matrix.part }})`, never the names its matrix would give, so 14 of main's 22 required checks (`Browser (firefox, phone)`, `Integration (oldest)`, `Plugin Check, the zip, browser (newest)` and the rest) never appeared, and the ruleset held the merge ("the base branch policy prohibits the merge"). Manual runs of each job on the same commit don't help: their checks are on the commit but not in the pull request's own suites, which is what the ruleset reads (`statusCheckRollup` listed five required checks, none of the matrix's).
+
+**Decision.** The `integration` and `browsers` jobs no longer test `heavy` at the job level. Each starts, so its matrix expands and every check by its name is reported, and each step is skipped where the scope job found the code passed (`env.CBUILD_PASSED`, from `needs.scope.outputs.heavy`), so the job passes in seconds. A plain job skipped by its condition already counts as passing a required check (GitHub's "Handling skipped but required checks"), so `mutation` and `suite-merge` are unchanged.
+
+**Why.** D-188's saving holds, a docs push after a full run still costs minutes, and a pull request whose code passed can merge without a run that repeats it.
+
+**Risk.** The step conditions are now two terms each; actionlint and zizmor read them. A step added later without `env.CBUILD_PASSED` in its condition would run on passed code: it costs time, not a false pass.

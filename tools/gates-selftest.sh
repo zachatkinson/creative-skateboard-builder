@@ -22,9 +22,12 @@ for fixture in "$fixtures"/*.fixture; do
 		22-*) mkdir -p "$root/src/Repository"; cp "$fixture" "$root/src/Repository/Probe.php" ;;
 		14-*|15-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
 		16-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/block.json" ;;
+		28-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
+		29-*) mkdir -p "$root/templates/builder"; cp "$fixture" "$root/templates/builder/probe.php" ;;
 		*.gitattributes) cp "$fixture" "$root/.gitattributes" ;;
 		*.distignore) cp "$fixture" "$root/.distignore" ;;
 		*.readme.txt) cp "$fixture" "$root/readme.txt" ;;
+		*.sh) mkdir -p "$root/tools"; cp "$fixture" "$root/tools/probe.sh" ;;
 		*) cp "$fixture" "$root/src/Support/Probe.php" ;;
 	esac
 	code=0
@@ -75,5 +78,55 @@ if CBUILD_INFECTION="bash $stub/writes.sh" CBUILD_STUB_REPORT="$stub/unlisted.js
 fi
 count=$((count + 3))
 rm -rf "$stub"
+# Gate 30 reads commits, not files (D-922), so its snippets are commits in a throwaway repository: a lane's commit
+# carrying a .mo is refused, by its subject; the i18n: commit carrying the same, a commit of the .po alone, a merge, and
+# a commit up to the floor are not.
+# A hook's git variables would point it at the checkout that runs it, not at the throwaway repository (D-1048).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+i18n_repo="$(mktemp -d)"
+(
+	cd "$i18n_repo"
+	git init -q -b main .
+	git config user.email selftest@example.com
+	git config user.name selftest
+	git config commit.gpgsign false
+	mkdir -p languages
+	printf '<?php\ndeclare( strict_types=1 );\n' > creative-skateboard-builder.php
+	printf '<?php\ndeclare( strict_types=1 );\n' > uninstall.php
+	echo po > languages/fr.po
+	git add -A && git commit -qm base
+	echo old > languages/fr.mo
+	git add -A && git commit -qm "Before the rule: a .mo by hand"
+	git rev-parse HEAD > ../"$(basename "$i18n_repo")-floor"
+	git switch -qc lane
+	echo po2 > languages/fr.po
+	git commit -qam "Lane: the .po alone"
+	git switch -qc side main
+	echo side > side.txt
+	git add -A && git commit -qm "Side"
+	git switch -q lane
+	git merge -q --no-edit side
+	echo new > languages/fr.mo
+	git commit -qam "i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes"
+) > /dev/null 2>&1
+i18n_floor="$(cat "${i18n_repo}-floor")"
+gate30() { CBUILD_GATES_ROOT="$i18n_repo" CBUILD_I18N_BASE=main CBUILD_I18N_FLOOR="$i18n_floor" bash "$tools/gates.sh" 2>&1 || true; }
+out="$(gate30)"
+if grep -q '^Gate 30' <<<"$out" || ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 30 rejected the .po alone, a merge, the floor's commit or the i18n: commit:"; echo "$out"; status=1
+fi
+git -C "$i18n_repo" -c user.email=selftest@example.com -c user.name=selftest -c commit.gpgsign=false commit -q --allow-empty -m "Lane: an empty commit" > /dev/null 2>&1
+echo lane > "$i18n_repo/languages/fr.mo"
+git -C "$i18n_repo" -c user.email=selftest@example.com -c user.name=selftest -c commit.gpgsign=false commit -qam "Lane: the words, with the .mo" > /dev/null 2>&1
+out="$(gate30)"
+if ! grep -q '^Gate 30: ' <<<"$out" || ! grep -q 'Lane: the words, with the .mo: languages/fr.mo' <<<"$out"; then
+	echo "Gates self-test: gate 30 did not reject a lane commit carrying a .mo."; echo "$out"; status=1
+fi
+out="$(CBUILD_GATES_ROOT="$i18n_repo" CBUILD_I18N_BASE=no-such-ref bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gate 30 skipped: no-such-ref' <<<"$out"; then
+	echo "Gates self-test: gate 30 did not say it was skipped with no base to read against."; status=1
+fi
+count=$((count + 3))
+rm -rf "$i18n_repo" "${i18n_repo}-floor"
 if [ "$status" -eq 0 ]; then echo "Gates self-test: ${count} snippets, each rejected by its gate (and the clean one passed)."; fi
 exit "$status"

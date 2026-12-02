@@ -13,11 +13,13 @@ import {
 	adds,
 	edges,
 	field,
+	heading,
 	find,
 	move,
 	open,
 	remove,
 	rows,
+	searches,
 	start,
 } from '../../assets/src/admin/build-tab';
 import type { Query } from '../../assets/src/admin/build-tab';
@@ -37,7 +39,7 @@ function row( at: number, label: string ) {
 			<button type="button" data-cbuild-move="up">Move up</button>
 			<button type="button" data-cbuild-move="down">Move down</button>
 		</p>
-		<details class="cbuild-kit-fold"><summary>Settings</summary>
+		<details class="cbuild-kit-fold"><summary><span class="cbuild-kit-slot__name">${ label }</span> <span class="cbuild-kit-slot__count">1 per build</span></summary>
 			<input type="hidden" name="cbuild_kit[slots][${ at }][key]" value="k${ at }">
 			<input id="cbuild-kit-slots-${ at }-label" name="cbuild_kit[slots][${ at }][label]" value="${ label }">
 			<input id="cbuild-kit-slots-${ at }-units" name="cbuild_kit[slots][${ at }][units]" value="1">
@@ -53,7 +55,7 @@ function screen( labels = [ 'Deck', 'Trucks', 'Wheels' ] ) {
 		<form><div id="cbuild_build">
 			<div id="cbuild-kit-slots">
 				<h3>Slots</h3>
-				<div class="cbuild-kit-rows" data-cbuild-moved="%1$s is now slot %2$d of %3$d.">
+				<div class="cbuild-kit-rows" data-cbuild-moved="%1$s is now slot %2$d of %3$d." data-cbuild-per="%s per build">
 					${ labels.map( ( label, at ) => row( at, label ) ).join( '' ) }
 				</div>
 			</div>
@@ -581,6 +583,211 @@ describe( 'rows', () => {
 		screen();
 		const $ = ( () => ( {} ) ) as unknown as Query;
 		expect( () => rows( document, undefined, $ ) ).not.toThrow();
+	} );
+} );
+
+// The admin styling research's Should 5 (D-1065): a slot's heading shows its label and how many a build takes, and
+// follows them as they are typed, as a DataForm card's summary follows its field.
+describe( 'heading', () => {
+	function slot( at: number ) {
+		return document.getElementById(
+			`cbuild-kit-slots-${ at }`
+		) as HTMLElement;
+	}
+	function headed( at: number ) {
+		const count = slot( at ).querySelector< HTMLElement >(
+			'.cbuild-kit-slot__count'
+		) as HTMLElement;
+		return [
+			slot( at ).querySelector( '.cbuild-kit-slot__name' )?.textContent,
+			count.hidden ? null : count.textContent,
+		];
+	}
+	function typed( at: number, name: string, value: string ) {
+		const input = document.getElementById(
+			`cbuild-kit-slots-${ at }-${ name }`
+		) as HTMLInputElement;
+		input.value = value;
+		input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+	}
+
+	it( 'writes the label and the units, in the words the page gives, as they are typed', () => {
+		screen();
+		rows( document );
+		typed( 1, 'label', '  Hangers ' );
+		typed( 1, 'units', ' 4 ' );
+		expect( headed( 1 ) ).toEqual( [ 'Hangers', '4 per build' ] );
+		expect( headed( 0 ) ).toEqual( [ 'Deck', '1 per build' ] );
+	} );
+
+	it( 'names a slot with its label emptied by its key, and hides the count with no units', () => {
+		screen();
+		rows( document );
+		typed( 2, 'label', ' ' );
+		typed( 2, 'units', '' );
+		expect( headed( 2 ) ).toEqual( [ 'k2', null ] );
+		typed( 2, 'units', '2' );
+		expect( headed( 2 ) ).toEqual( [ 'k2', '2 per build' ] );
+	} );
+
+	it( 'leaves the heading alone for typing elsewhere, and a row with no heading or fields', () => {
+		const { list } = screen();
+		rows( document );
+		const brands = document.getElementById(
+			'cbuild-kit-slots-0-sources-brands'
+		) as HTMLElement;
+		(
+			slot( 0 ).querySelector( '.cbuild-kit-slot__name' ) as HTMLElement
+		 ).textContent = 'Kept';
+		brands.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		expect( headed( 0 ) ).toEqual( [ 'Kept', '1 per build' ] );
+		list.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		const bare = document.createElement( 'fieldset' );
+		bare.className = 'cbuild-kit-row';
+		expect( () => heading( bare, '%s per build' ) ).not.toThrow();
+		// A heading with no fields to read is emptied, its count hidden with no words left in it.
+		bare.innerHTML =
+			'<summary><span class="cbuild-kit-slot__name">Old</span><span class="cbuild-kit-slot__count">2 per build</span></summary>';
+		heading( bare, '%s per build' );
+		expect(
+			Array.from( bare.querySelectorAll< HTMLElement >( 'span' ) ).map(
+				( span ) => [ span.textContent, span.hidden ]
+			)
+		).toEqual( [
+			[ '', false ],
+			[ '', true ],
+		] );
+	} );
+
+	it( 'shows the units alone where the page gives no words for them', () => {
+		const { list } = screen();
+		delete list.dataset.cbuildPer;
+		rows( document );
+		typed( 0, 'units', '3' );
+		expect( headed( 0 ) ).toEqual( [ 'Deck', '3' ] );
+	} );
+} );
+
+describe( 'searches', () => {
+	// WooCommerce's searches as selectWoo draws them: the select hidden, and its box after it.
+	function drawn( id: string, multiple: boolean, labelled = true, box = '' ) {
+		const label = labelled
+			? `<label for="${ id }" id="${ id }-label">Label of ${ id }</label>`
+			: `<label for="${ id }">Label of ${ id }</label>`;
+		const inner = multiple
+			? '<span class="select2-selection select2-selection--multiple" aria-haspopup="true" aria-expanded="false"><ul class="select2-selection__rendered"><li class="select2-search"><input class="select2-search__field" role="textbox"></li></ul></span>'
+			: `<span class="select2-selection select2-selection--single" role="combobox" aria-labelledby="select2-${ id }-container"><span class="select2-selection__rendered" id="select2-${ id }-container" role="textbox">None</span></span>`;
+		return `${ label }<select id="${ id }" class="select2-hidden-accessible"${
+			multiple ? ' multiple' : ''
+		}></select><span class="select2-container">${ box || inner }</span>`;
+	}
+	const box = ( id: string ) =>
+		document.querySelector(
+			`#${ id } + .select2-container .select2-selection`
+		);
+	const search = ( id: string ) =>
+		document.querySelector(
+			`#${ id } + .select2-container .select2-search__field`
+		);
+	const value = ( id: string ) =>
+		document.querySelector(
+			`#${ id } + .select2-container .select2-selection__rendered`
+		);
+
+	it( 'names a search for one part by its label, then the part, on the box and on the value inside it', () => {
+		document.body.innerHTML = `<div id="cbuild_build">${ drawn(
+			'one',
+			false
+		) }</div>`;
+		searches( document );
+		expect( box( 'one' )?.getAttribute( 'aria-labelledby' ) ).toBe(
+			'one-label select2-one-container'
+		);
+		expect( box( 'one' )?.getAttribute( 'role' ) ).toBe( 'combobox' );
+		expect( value( 'one' )?.getAttribute( 'aria-labelledby' ) ).toBe(
+			'one-label'
+		);
+	} );
+
+	it( 'names a search for several, and its search box, by its label, and makes its box a group', () => {
+		document.body.innerHTML = `<div id="cbuild_build">${ drawn(
+			'several',
+			true
+		) }</div>`;
+		searches( document );
+		expect( box( 'several' )?.getAttribute( 'role' ) ).toBe( 'group' );
+		expect( box( 'several' )?.getAttribute( 'aria-labelledby' ) ).toBe(
+			'several-label'
+		);
+		expect( search( 'several' )?.getAttribute( 'aria-labelledby' ) ).toBe(
+			'several-label'
+		);
+	} );
+
+	it( 'names a box with no value or search inside it by its label alone', () => {
+		document.body.innerHTML = `<div id="cbuild_build">${ drawn(
+			'bare',
+			false,
+			true,
+			'<span class="select2-selection"></span>'
+		) }${ drawn(
+			'empty',
+			true,
+			true,
+			'<span class="select2-selection"></span>'
+		) }</div>`;
+		searches( document );
+		expect( box( 'bare' )?.getAttribute( 'aria-labelledby' ) ).toBe(
+			'bare-label'
+		);
+		expect( box( 'empty' )?.getAttribute( 'aria-labelledby' ) ).toBe(
+			'empty-label'
+		);
+	} );
+
+	it( 'leaves alone a search with no label of its own, one not drawn yet, and one outside the tab', () => {
+		document.body.innerHTML = `<div id="cbuild_build">${ drawn(
+			'unlabelled',
+			false,
+			false
+		) }<label for="plain" id="plain-label">Plain</label><select id="plain"></select><span class="select2-container"><span class="select2-selection"></span></span><label for="alone" id="alone-label">Alone</label><select id="alone" class="select2-hidden-accessible"></select></div>${ drawn(
+			'elsewhere',
+			true
+		) }`;
+		expect( () => searches( document ) ).not.toThrow();
+		expect( box( 'unlabelled' )?.getAttribute( 'aria-labelledby' ) ).toBe(
+			'select2-unlabelled-container'
+		);
+		expect( box( 'plain' )?.hasAttribute( 'aria-labelledby' ) ).toBe(
+			false
+		);
+		expect( box( 'elsewhere' )?.hasAttribute( 'role' ) ).toBe( false );
+		expect( search( 'elsewhere' )?.hasAttribute( 'aria-labelledby' ) ).toBe(
+			false
+		);
+	} );
+
+	it( 'is run once the page is ready, after WooCommerce has drawn its searches', () => {
+		document.body.innerHTML = `<div id="cbuild_build">${ drawn(
+			'ready',
+			true
+		) }</div>`;
+		const ready: Array< () => void > = [];
+		const jQuery = ( ( target: Element | ( () => void ) ) => {
+			if ( typeof target === 'function' ) {
+				ready.push( target );
+			}
+			return {};
+		} ) as Query;
+		start( {
+			document,
+			location: { hash: '' },
+			addEventListener: () => undefined,
+			jQuery,
+		} as unknown as Window & { jQuery?: Query } );
+		expect( box( 'ready' )?.hasAttribute( 'role' ) ).toBe( false );
+		ready[ 0 ]?.();
+		expect( box( 'ready' )?.getAttribute( 'role' ) ).toBe( 'group' );
 	} );
 } );
 

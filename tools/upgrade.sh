@@ -23,9 +23,17 @@ schema="$(sed -n "s/.*const VERSION = '\([0-9]*\)';.*/\1/p" src/Install/Migratio
 
 previous="${1:-}"
 if [ -z "$previous" ]; then
-	# The newest release whose version sorts below this one's, by version, not by date.
-	tag="$(gh release list -R "$releases" --limit 100 --json tagName --jq '.[].tagName' | sed -n "s/^$slug-//p" | { cat; echo "$version"; } | sort -V | uniq | grep -B1 -x "$version" | head -n 1)"
-	[ -n "$tag" ] && [ "$tag" != "$version" ] || { echo "upgrade: no release below $version" >&2; exit 1; }
+	# The newest published release a shop could be on: this version itself once it is published, as the tree after a
+	# release's tag is past it until the next milestone moves the version (D-1037), and otherwise the newest below it, by
+	# version, not by date.
+	published="$(gh release list -R "$releases" --limit 100 --json tagName --jq '.[].tagName')"
+	published="$(sed -n "s/^$slug-//p" <<< "$published")"
+	if grep -qx "$version" <<< "$published"; then
+		tag="$version"
+	else
+		tag="$(printf '%s\n%s\n' "$published" "$version" | sort -V | uniq | grep -B1 -x "$version" | head -n 1)"
+		[ -n "$tag" ] && [ "$tag" != "$version" ] || { echo "upgrade: no release below $version" >&2; exit 1; }
+	fi
 	mkdir -p tmp/releases
 	gh release download "$slug-$tag" -R "$releases" -p "$slug-$tag.zip" -D tmp/releases --clobber
 	previous="tmp/releases/$slug-$tag.zip"
@@ -206,8 +214,12 @@ if git cat-file -e "v$from:tests/e2e/fixtures/shop.php" 2>/dev/null; then
 	case "$said" in *"Fatal error"*|*"Error:"*) echo "$said" | sed 's/^/   /'; fail "$from's own fixture did not run" ;; esac
 fi
 kits="$(wp eval-file "$here/tools/upgrade/seed.php" kits | tail -n 1)"
-# The kits the old release reads, and how many of them have the 3D view on ("kits:6 3d:2").
-three="${kits##* 3d:}"
+# The kits the old release reads, how many have the 3D view on, and how many of those show both views or open in 3D
+# ("kits:8 3d:4 both:3 first:1"). A release before 1.5.0 has no board view, and seed.php counts its kits as D-690
+# reads them: both views for each with 3D on, none in 3D first (D-1037).
+first="${kits##* first:}"
+both="${kits##* both:}"; both="${both%% *}"
+three="${kits##* 3d:}"; three="${three%% *}"
 kits="${kits%% *}"
 kits="${kits#kits:}"
 # A release from 0.4.0 on whose own fixture made no kit fails here, with what the fixture said, not later at the grip
@@ -259,9 +271,10 @@ kitsread="$(sed -n 's/.*; kits \([0-9]*\) of [0-9]*,.*/\1/p' <<<"$read")"
 presets="$(sed -n 's/.*presets \([0-9]*\) of \([0-9]*\) priced.*/\1 \2/p' <<<"$read")"
 [ "${presets% *}" = "${presets#* }" ] || fail "after the update, not every preset was priced: $read"
 # Every kit keeps its 3D view as the old release saved it: off for one saved before 1.4.0 (D-476), and as it was for
-# one saved since, on where the shop turned it on (D-605). From 1.5.0 each with it on has both views, the 2D picture with
-# View in 3D, as it had, and none opens in 3D, so no live page changes (D-690).
-case "$read" in *"kits with 3D on $three, both $three, in 3D first 0;"*) ;; *) fail "after the update, $from's kits had the 3D view on $three times, and now: $read" ;; esac
+# one saved since, on where the shop turned it on (D-605). A kit saved before 1.5.0 with it on has both views, the 2D
+# picture with View in 3D, as it had, and none opens in 3D, so no live page changes (D-690); one saved on 1.5.0 or
+# later keeps the board view it was saved with (D-1037).
+case "$read" in *"kits with 3D on $three, both $both, in 3D first $first;"*) ;; *) fail "after the update, $from's kits had the 3D view on $three times, both views $both and 3D first $first, and now: $read" ;; esac
 [ "$user" = 0 ] || case "$read" in *"saved builds 1"*) ;; *) fail "after the update, $from's saved build was not listed: $read" ;; esac
 # A build saved before 1.0.0 kept no prices; one saved by 1.0.0 or later kept them, and shows the total it kept (D-254).
 if [ "$(printf '%s\n' 1.0.0 "$from" | sort -V | head -n 1)" = 1.0.0 ]; then

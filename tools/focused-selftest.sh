@@ -3,6 +3,8 @@
 # the dry run must print, and the ones it must not. A map that missed a test would let an early failure wait for the
 # full /verify; one that chose everything would make the focused run pointless. Part of composer gates.
 set -euo pipefail
+# A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -51,6 +53,9 @@ test_class CheckScreenTest 'Admin\CheckScreen'
 test_class ThingsTest 'Service\UsesThings'
 test_class StateRouteTest 'Rest\StateRoute'
 for name in OneTest TwoTest ThreeTest FourTest; do test_class "$name"; done
+file assets/src/builder/style.scss '.cbuild { color: red; }'
+file assets/src/admin/form/style.css '.cbuild-admin { color: red; }'
+file languages/creative-skateboard-builder-fr_CA.po 'msgid "Deck"'
 file tests/e2e/support/test.ts "export { test } from '@playwright/test';"
 file tests/e2e/support/login.ts 'export const login = 1;'
 file tests/e2e/support/global-setup.ts 'export default () => {};'
@@ -96,6 +101,8 @@ status=0
 count=0
 pw='+ npx playwright test --project=chromium-desktop --project=chromium-phone'
 builder="$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts"
+engines='--project=firefox-desktop --project=firefox-phone --project=webkit-desktop --project=webkit-phone'
+words='--project=fr-ca --project=rtl'
 # Each case: a change made by the shell words in $1, then lines the dry run must print (a line) and must not (!line).
 check() {
 	local change="$1" out line
@@ -125,9 +132,10 @@ check 'edit src/Front/BuilderPage.php "// changed"' \
 check 'edit src/Front/Helper.php "// changed"' \
 	'+ bash tools/integration.sh --filter BuilderPageTest' "$builder"
 check 'edit templates/builder/step.php "<p></p>"' \
-	'+ bash tools/integration.sh --filter BuilderPageTest' "$builder" '!npm run build'
+	'+ bash tools/integration.sh --filter BuilderPageTest' "$pw $words tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts" \
+	'  browser project fr-ca  (templates/builder/step.php is a template)' '!npm run build' '!firefox'
 check 'edit templates/admin/check.php "<p></p>"' \
-	'+ bash tools/integration.sh --filter CheckScreenTest' "$pw tests/e2e/check.spec.ts"
+	'+ bash tools/integration.sh --filter CheckScreenTest' "$pw $words tests/e2e/check.spec.ts"
 check 'edit assets/src/builder/view.ts "// changed"' \
 	'+ npm run build' "$builder" '!tools/integration.sh'
 check 'edit assets/src/admin/settle.ts "// changed"' \
@@ -155,6 +163,24 @@ check 'sed -i.bak "s/BOUND = array(/BOUND = array( Port\\\\Things::class => Adap
 	'+ bash tools/integration.sh --filter ThingsTest'
 check 'edit schema/state.json " "' \
 	'+ bash tools/integration.sh --filter StateRouteTest' "$builder" '!npm run build'
+# D-919: a stylesheet adds every engine; words add fr-ca and rtl; the French .po alone runs fr-ca on every spec.
+check 'edit assets/src/builder/style.scss ".x { color: blue; }"' \
+	'+ npm run build' "$pw $engines tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts" \
+	'  browser project firefox-desktop  (assets/src/builder/style.scss is a stylesheet)' '!fr-ca'
+check 'edit assets/src/admin/form/style.css ".y { color: blue; }"' \
+	"$pw $engines" '!fr-ca'
+check 'edit assets/src/builder/view.ts "const said = __( '"'"'Picked'"'"', '"'"'creative-skateboard-builder'"'"' );"' \
+	"$pw $words tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts" '  browser project rtl  (assets/src/builder/view.ts changes a translated string)' '!firefox'
+check 'edit src/Front/Helper.php "// esc_html__( '"'"'Picked'"'"', '"'"'creative-skateboard-builder'"'"' );"' \
+	"$pw $words tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts"
+check 'edit languages/creative-skateboard-builder-fr_CA.po "msgstr \"Planche\""' \
+	'+ npx playwright test --project=fr-ca' '  browser project fr-ca  (languages/creative-skateboard-builder-fr_CA.po is the French translation)' '!chromium' '!rtl'
+# D-1035: a new file larger than a pipe holds, its translated string first. `cat file | grep -q` stopped at the string
+# while cat was still writing, and under pipefail the broken pipe read as no words, so fr-ca and rtl were left out.
+check 'edit assets/src/builder/picked.ts "const said = __( '"'"'Picked'"'"', '"'"'creative-skateboard-builder'"'"' );"; awk '"'"'BEGIN { for ( i = 0; i < 4000; i++ ) print "// filler, so the file is larger than a pipe holds" }'"'"' >> assets/src/builder/picked.ts' \
+	"$pw $words tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts"
+check 'edit src/Front/Helper.php "// no words"' \
+	"$builder" '!fr-ca' '!firefox'
 check 'edit composer.json " "' \
 	"Not run: a change above can't be mapped to some of the tests. Run the full /verify." '!+ '
 check 'edit tools/integration.sh "# changed"' \

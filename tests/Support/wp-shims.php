@@ -93,6 +93,13 @@ if ( ! function_exists( 'wc_get_price_decimal_separator' ) ) {
 	}
 }
 
+// A post's title as WordPress gives it, with its entities and any markup: a test sets it by ID.
+if ( ! function_exists( 'get_the_title' ) ) {
+	function get_the_title( int $post = 0 ): string {
+		return $GLOBALS['cbuild_test_titles'][ $post ] ?? '';
+	}
+}
+
 // What the builder's answer reaches for: a text with its markup taken out. A list is joined by Words::joined() in the
 // plugin's own words, so no wp_sprintf() here (D-460).
 if ( ! function_exists( 'wp_strip_all_tags' ) ) {
@@ -141,5 +148,17 @@ if ( ! function_exists( 'wp_add_inline_style' ) ) {
 if ( ! function_exists( 'wp_enqueue_style' ) ) {
 	function wp_enqueue_style( string $handle ): void {
 		$GLOBALS['cbuild_test_style_calls'][] = array( 'enqueue', $handle );
+	}
+}
+
+// A photo's metadata and a file's size, for Adapter\WpWheelFaces' cap: a test sets them by attachment and by file.
+if ( ! function_exists( 'wp_get_attachment_metadata' ) ) {
+	function wp_get_attachment_metadata( int $attachment = 0, bool $unfiltered = false ) {
+		return $GLOBALS['cbuild_test_attachment_meta'][ $attachment ] ?? false;
+	}
+}
+if ( ! function_exists( 'wp_getimagesize' ) ) {
+	function wp_getimagesize( string $filename, ?array &$image_info = null ) {
+		return $GLOBALS['cbuild_test_image_sizes'][ $filename ] ?? false;
 	}
 }

@@ -22,6 +22,13 @@ import { TRICKS } from './tricks';
 
 export { TRICKS as tricks };
 
+/**
+ * AR's chunk, loaded from here so that it shares three's modules with this one (M16, D-908): asked for once the open
+ * view's feature test says yes, before any press.
+ */
+export const ar = (): Promise< typeof import( './ar/index' ) > =>
+	import( /* webpackChunkName: "builder/ar" */ './ar/index' );
+
 /** What the store gives the view. */
 export interface Opening {
 	canvas: HTMLCanvasElement;
@@ -31,7 +38,19 @@ export interface Opening {
 	opens?: Place;
 	/** Told once, when the view fails and has closed itself. */
 	failed: ( why: unknown ) => void;
+	/** Told when the board changes, for AR's export (M16, D-1038). */
+	changed?: () => void;
 }
+
+/**
+ * The 3D view's renderer, with its board for AR's export (M16, D-904), and for WebXR's session its WebGL renderer and
+ * the stage's lend of it (D-906).
+ */
+export type Opened = Renderer & {
+	board: () => Object3D;
+	lend: () => () => void;
+	gl: WebGLRenderer;
+};
 
 /**
  * How a texture's address is loaded: the scene's are the plugin's renditions, on the shop's origin, or on an image
@@ -95,7 +114,7 @@ export function colour(
  * @param  opening The canvas, and what the view asks the store.
  * @throws {Error} Where the browser cannot draw WebGL 2.
  */
-export function open( opening: Opening ): Renderer {
+export function open( opening: Opening ): Opened {
 	const { canvas } = opening;
 	const view = canvas.ownerDocument.defaultView ?? window;
 	const reader = view.document.createElement( 'canvas' ).getContext( '2d' );
@@ -122,6 +141,7 @@ export function open( opening: Opening ): Renderer {
 		opens: opening.opens,
 		maple,
 		failed: opening.failed,
+		changed: opening.changed,
 		memory: ( view.navigator as Navigator & { deviceMemory?: number } )
 			.deviceMemory,
 		texture( url, arrived, under ) {
@@ -184,5 +204,5 @@ export function open( opening: Opening ): Renderer {
 		( view as Window & { cbuildProbe?: unknown } ).cbuildProbe =
 			Object.assign( shown, { tricks: TRICKS } );
 	}
-	return shown;
+	return Object.assign( shown, { gl: renderer } );
 }

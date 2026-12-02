@@ -1207,6 +1207,50 @@ final class BuilderViewTest extends TestCase {
 		self::assertTrue( $view['changes']['hasPrices'] );
 	}
 
+	// Milestone 16 (D-1039, D-1044): Quick Look's Add to cart banner, where the kit offers See it at real size and the
+	// build can go to the cart: the add's own words, the kit's name and the total, each plain text for a URL's fragment.
+	public function test_quick_looks_banner_is_the_adds_words_the_kits_name_and_the_total_where_the_build_can_go_to_the_cart(): void {
+		$banner = function ( ?array $settings, array $answer, ?BuildLink $link = null ): mixed {
+			$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
+			$this->kits->add( self::KIT, $kit, Shop::parts() );
+			$link ??= new BuildLink( array( SlotKey::DECK => 101 ), null, State::REVIEW );
+			$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, State::REVIEW );
+			self::assertNotNull( $state );
+			$view = ( new BuilderView() )->of( $state->at( State::REVIEW ), $answer + array( 'steps' => self::steps() ), $link, self::BASE, $state->kit->slots->keys(), null );
+			self::assertIsArray( $view['review'] );
+			return $view['review']['banner'];
+		};
+		// The title as WordPress gives it: entities, a quote among them, and tags.
+		$GLOBALS['cbuild_test_titles'] = array( self::KIT => 'Kim&#039;s rock &amp; roll <em>complete</em>' );
+		$ready                         = array(
+			'ready' => true,
+			'total' => array( 'total' => array( 'text' => '$184.00' ) ),
+		);
+		self::assertSame(
+			array(
+				'action' => 'Add to cart',
+				'title'  => "Kim's rock & roll complete",
+				'price'  => '$184.00',
+			),
+			$banner( array( 'view_3d' => true ), $ready )
+		);
+		// From Edit build the add saves the cart's build, and says so.
+		self::assertSame( 'Save changes', $banner( array( 'view_3d' => true ), $ready, new BuildLink( array( SlotKey::DECK => 101 ), null, State::REVIEW, replace: 'abc123' ) )['action'] ?? null );
+		self::assertNull( $banner( array( 'view_3d' => true ), array( 'ready' => false ) + $ready ), 'a build that can not go to the cart has none' );
+		self::assertNull(
+			$banner(
+				array(
+					'view_3d' => true,
+					'ar'      => false,
+				),
+				$ready
+			),
+			'none where the kit offers no AR'
+		);
+		self::assertNull( $banner( array( 'view_3d' => false ), $ready ), 'none without the 3D view' );
+		unset( $GLOBALS['cbuild_test_titles'] );
+	}
+
 	// Milestone 14 (#139, D-497): the view says whether the kit offers the 3D view, the trick buttons only with it, and
 	// the canvas's classes, with what a plugin gives the deck picked, as the board's layers have them.
 	public function test_the_3d_view_is_offered_by_the_kits_switches_and_its_canvas_takes_the_decks_classes(): void {
@@ -1286,6 +1330,40 @@ final class BuilderViewTest extends TestCase {
 				false,
 				false,
 			),
+			// From 1.6.0 See it at real size (D-909, D-910): offered with the 3D view unless the kit turns it off, and never
+			// with the 2D picture, whatever the kit says.
+			'3D, AR off'     => array(
+				array(
+					'view_3d'    => true,
+					'board_view' => '3d',
+					'ar'         => false,
+				),
+				true,
+				true,
+				'reset',
+				true,
+				false,
+			),
+			'both, AR off'   => array(
+				array(
+					'view_3d' => true,
+					'ar'      => false,
+				),
+				true,
+				true,
+				'reset',
+				false,
+				false,
+			),
+			'2D, AR on'      => array(
+				array(
+					'view_3d'    => false,
+					'board_view' => '2d',
+					'ar'         => true,
+				),
+				false,
+				false,
+			),
 		) as $case => $expected ) {
 			[ $settings, $shown, $tricks ] = $expected;
 			self::assertSame(
@@ -1293,8 +1371,10 @@ final class BuilderViewTest extends TestCase {
 					'shown'  => $shown,
 					'first'  => $expected[4] ?? false,
 					'tricks' => $tricks,
+					'ar'     => $expected[5] ?? $shown,
 					'canvas' => 'cbuild-3d__canvas',
 					'opens'  => $expected[3] ?? 'reset',
+					'veiled' => false,
 				),
 				$three( $settings, $start ),
 				$case
@@ -1302,6 +1382,9 @@ final class BuilderViewTest extends TestCase {
 		}
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part, string $slot ): array => 102 === $part && SlotKey::DECK === $slot ? array( 'is-flagged' ) : $classes;
 		self::assertSame( 'cbuild-3d__canvas is-flagged', $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 102 ), null, SlotKey::TRUCKS ) )['canvas'] );
+		// The options audit's N2 (M16): a canvas a plugin veils is not shown sharp at real size, so the view says so.
+		self::assertTrue( $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 102 ), null, SlotKey::TRUCKS ) )['veiled'] );
+		self::assertFalse( $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::TRUCKS ) )['veiled'] );
 		self::assertSame( 'cbuild-3d__canvas', $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::TRUCKS ) )['canvas'] );
 		// Each part the canvas draws gives its classes, the deck's first, the grip's and the wheels' after (D-584).
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part ): array => array( 102 => array( 'is-flagged' ), 701 => array( 'is-grip' ), 301 => array( 'is-wheel' ) )[ $part ] ?? $classes;

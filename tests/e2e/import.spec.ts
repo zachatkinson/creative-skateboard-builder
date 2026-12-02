@@ -132,6 +132,36 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		await expect( steps.locator( '[aria-current="step"]' ) ).toHaveText(
 			'Choose the file'
 		);
+		// The admin styling research's Should 4 (M16's review, S12): a stepper whose current step's number is in the
+		// admin's theme colour, and the file control's button drawn as a secondary button in it.
+		const theme = await page.evaluate( () =>
+			getComputedStyle( document.body )
+				.getPropertyValue( '--wp-admin-theme-color' )
+				.trim()
+		);
+		const colour = ( hex: string ) =>
+			`rgb(${ [ 1, 3, 5 ]
+				.map( ( at ) => parseInt( hex.slice( at, at + 2 ), 16 ) )
+				.join( ', ' ) })`;
+		expect(
+			await steps
+				.locator( '[aria-current="step"]' )
+				.evaluate(
+					( step ) =>
+						getComputedStyle( step, '::before' ).backgroundColor
+				),
+			"the current step's number, in the theme colour"
+		).toBe( colour( theme ) );
+		expect(
+			await page.locator( '#cbuild-file' ).evaluate( ( input ) => {
+				const button = getComputedStyle(
+					input,
+					'::file-selector-button'
+				);
+				return [ button.borderTopColor, button.color ];
+			} ),
+			"the file control's button, a secondary button"
+		).toEqual( [ colour( theme ), colour( theme ) ] );
 		if ( javaScriptEnabled ) {
 			// The kit's card holds the file as the server drew it, and the two ways to match parts.
 			await expect(
@@ -155,14 +185,39 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 			new RegExp( `\\d+,${ SKU },Smoke test deck,` )
 		);
 
-		// No file chosen: refused beside the field.
+		// No file chosen: refused beside the field, and named in the kit's summary, which takes focus as the page
+		// loads; what parts are matched by is kept (#202).
 		await page.goto( TAB );
+		if ( scripted ) {
+			await page
+				.getByRole( 'radio', { name: 'SKU, the sku column' } )
+				.check();
+		} else {
+			await page.getByLabel( 'Match parts by' ).selectOption( 'sku' );
+		}
 		await submit( page, 'Check the file' );
 		const file = page.getByLabel( /^CSV file/ );
 		await expect( file ).toHaveAttribute( 'aria-invalid', 'true' );
 		await expect( file ).toHaveAccessibleDescription(
 			'Choose a CSV file first.'
 		);
+		const summary = page.locator( '.cbuild-form__summary' );
+		await expect( summary ).toContainText(
+			'CSV file, 2 MB and 5,000 rows at most: Choose a CSV file first.'
+		);
+		if ( scripted ) {
+			await expect( summary ).toBeFocused();
+			await expect(
+				page.getByRole( 'radio', { name: 'SKU, the sku column' } )
+			).toBeChecked();
+			// The summary's link moves focus to the file's own control.
+			await summary.getByRole( 'link' ).click();
+			await expect( file ).toBeFocused();
+		} else {
+			await expect( page.getByLabel( 'Match parts by' ) ).toHaveValue(
+				'sku'
+			);
+		}
 		await clean( 'the import tab, no file' );
 
 		// A file that is not a CSV, and one with nothing to import.
@@ -176,9 +231,10 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		await expect(
 			page.getByText( 'The file was not read. Nothing has changed.' )
 		).toBeVisible();
+		// Said beside the file, and in the summary.
 		await expect(
-			page.getByText( 'The file has no spec columns' )
-		).toBeVisible();
+			page.getByLabel( /^CSV file/ )
+		).toHaveAccessibleDescription( /The file has no spec columns/ );
 
 		// A file with a row to write and a row it cannot read: shown first, with nothing written.
 		await check(

@@ -458,6 +458,85 @@ describe( 'focus', () => {
 	} );
 } );
 
+// D-1066: a variation's kit is drawn some frames after its script loads, and may show only its cards' headings.
+describe( 'focus in the admin kit', () => {
+	const frames: FrameRequestCallback[] = [];
+	const panel = ( app: string, mounted = true ) => {
+		screen();
+		document.getElementById( 'cbuild_part_specs' )!.innerHTML = mounted
+			? `<div class="cbuild-form"><div class="cbuild-form__server" hidden><input id="server"></div><div class="cbuild-form__app">${ app }</div></div>`
+			: `<div hidden><input id="server"></div>${ app }`;
+	};
+	const run = () => frames.splice( 0 ).forEach( ( one ) => one( 0 ) );
+
+	beforeEach( () => {
+		frames.length = 0;
+		vi.stubGlobal( 'requestAnimationFrame', ( one: FrameRequestCallback ) =>
+			frames.push( one )
+		);
+		return () => vi.unstubAllGlobals();
+	} );
+
+	it( 'waits a frame at a time for the kit to draw a control, scrolled to once, and gives up after 30', () => {
+		panel( '' );
+		const { $ } = jQuery();
+		open( document, '#cbuild_part_specs', $ );
+		let waited = 0;
+		while ( frames.length > 0 && waited < 100 ) {
+			run();
+			waited++;
+		}
+		expect( [ waited, scrolled.length, focus() ] ).toEqual( [
+			30,
+			1,
+			document.body,
+		] );
+	} );
+
+	it( 'moves to the control the kit draws, once drawn', () => {
+		panel( '' );
+		const { $ } = jQuery();
+		open( document, '#cbuild_part_specs', $ );
+		run();
+		document.querySelector( '.cbuild-form__app' )!.innerHTML =
+			'<div role="button" tabindex="0" id="heading">Deck</div>';
+		run();
+		// The one frame asked for now is what was scrolled to being checked (settle.ts), not another wait.
+		expect( [ focus()?.id, frames.length, scrolled.length ] ).toEqual( [
+			'heading',
+			1,
+			1,
+		] );
+	} );
+
+	it( 'does not wait where the kit shows a control already, or where there is no kit', () => {
+		panel( '<div role="button" tabindex="0" id="heading">Deck</div>' );
+		const { $ } = jQuery();
+		open( document, '#cbuild_part_specs', $ );
+		// One frame, for what was scrolled to to be checked (settle.ts), not a wait.
+		expect( [ focus()?.id, frames.length ] ).toEqual( [ 'heading', 1 ] );
+		frames.length = 0;
+		panel( '', false );
+		open( document, '#cbuild_part_specs', $ );
+		expect( frames ).toHaveLength( 0 );
+	} );
+
+	it( 'stops waiting once what it waits for leaves the page, and has no frames to wait for with no window', () => {
+		panel( '' );
+		const { $ } = jQuery();
+		open( document, '#cbuild_part_specs', $ );
+		expect( frames ).toHaveLength( 1 );
+		document.getElementById( 'cbuild_part_specs' )!.remove();
+		run();
+		expect( frames ).toHaveLength( 0 );
+		const page = document.implementation.createHTMLDocument( '' );
+		panel( '' );
+		page.body.innerHTML = document.body.innerHTML;
+		expect( () => open( page, '#cbuild_part_specs', $ ) ).not.toThrow();
+		expect( frames ).toHaveLength( 0 );
+	} );
+} );
+
 describe( 'the script', () => {
 	it( 'waits for the page, then opens what the address names', () => {
 		screen();
@@ -935,6 +1014,126 @@ describe( 'the Layer image field', () => {
 } );
 
 // D-621: the admin kit for the panel is an entry of its own, loaded the first time the panel or a variation is opened.
+// The admin styling research's Should 6 (D-1066): where the Media Library's modal opens, the Picture card shows the
+// image, Choose and Remove, not the ID's field, which stays the page's without a script.
+describe( 'the Picture card', () => {
+	function markup( value = '45' ): string {
+		return `<div id="cbuild-spec-layer-picture">
+			<p class="cbuild-layer__field"><input class="short cbuild-layer__id" id="cbuild-spec-layer" name="cbuild_layer" value="${ value }" disabled></p>
+			<figure id="cbuild-spec-layer-preview"><div><img alt="" src="https://example.com/old.png"${
+				value ? '' : ' hidden'
+			}></div></figure>
+			<p><button type="button" class="cbuild-layer__choose" data-cbuild-layer="cbuild-spec-layer" data-cbuild-types="image/png" hidden>Choose</button>
+			<button type="button" class="cbuild-layer__remove" data-cbuild-remove-layer="cbuild-spec-layer" hidden>Remove</button></p>
+		</div>
+		<button type="button" class="cbuild-layer__choose" hidden>Names no field</button>
+		<p><input class="short" id="preset-image" value="9"><button type="button" class="cbuild-layer__choose" data-cbuild-layer="preset-image" hidden>Choose a photo</button></p>`;
+	}
+	const media: Media = () => ( {
+		on: ( _event, heard ) => heard(),
+		open: () => undefined,
+		state: () => ( {
+			get: () => ( {
+				first: () => ( {
+					toJSON: () => ( {
+						id: 7,
+						url: 'https://example.com/new.png',
+					} ),
+				} ),
+			} ),
+		} ),
+	} );
+	const one = < T extends HTMLElement >( selector: string ) =>
+		document.querySelector< T >( selector ) as T;
+
+	it( "hides the ID's field and shows Remove for an image, where the modal opens; leaves other fields alone", () => {
+		document.body.innerHTML = markup();
+		layers( document, media );
+		expect( one( '.cbuild-layer__field' ).hidden ).toBe( true );
+		expect( one( '.cbuild-layer__remove' ).hidden ).toBe( false );
+		expect( one( '#preset-image' ).closest( 'p' )?.hidden ).toBe( false );
+	} );
+
+	it( 'keeps Remove hidden with no image, and shows nothing of it with no modal', () => {
+		document.body.innerHTML = markup( '' );
+		layers( document, media );
+		expect( one( '.cbuild-layer__remove' ).hidden ).toBe( true );
+		document.body.innerHTML = markup();
+		layers( document, undefined );
+		expect( one( '.cbuild-layer__field' ).hidden ).toBe( false );
+		expect( one( '.cbuild-layer__remove' ).hidden ).toBe( true );
+	} );
+
+	it( 'shows Remove once an image is chosen', () => {
+		document.body.innerHTML = markup( '' );
+		layers( document, media );
+		one< HTMLButtonElement >( '.cbuild-layer__choose' ).click();
+		expect( one< HTMLInputElement >( '#cbuild-spec-layer' ).value ).toBe(
+			'7'
+		);
+		expect( one( '.cbuild-layer__remove' ).hidden ).toBe( false );
+	} );
+
+	it( 'takes the image off: the field emptied, sent and said changed, the preview and Remove hidden, focus on Choose', () => {
+		document.body.innerHTML = markup();
+		layers( document, media );
+		const changed = vi.fn();
+		document.body.addEventListener( 'change', changed );
+		one< HTMLButtonElement >( '.cbuild-layer__remove' ).click();
+		document.body.removeEventListener( 'change', changed );
+		const input = one< HTMLInputElement >( '#cbuild-spec-layer' );
+		expect( [ input.value, input.disabled ] ).toEqual( [ '', false ] );
+		expect( changed ).toHaveBeenCalledOnce();
+		expect( one( 'img' ).hidden ).toBe( true );
+		expect( one( '.cbuild-layer__remove' ).hidden ).toBe( true );
+		expect( input.ownerDocument.activeElement ).toBe(
+			one( '.cbuild-layer__choose' )
+		);
+	} );
+
+	it( 'hears a click on what is not an element, and does nothing', () => {
+		document.body.innerHTML = markup();
+		layers( document, media );
+		const failed = vi.fn();
+		window.addEventListener( 'error', failed );
+		document.body.firstChild?.dispatchEvent(
+			new Event( 'click', { bubbles: true } )
+		);
+		document.dispatchEvent( new Event( 'click' ) );
+		window.removeEventListener( 'error', failed );
+		expect( failed ).not.toHaveBeenCalled();
+		expect( one< HTMLInputElement >( '#cbuild-spec-layer' ).value ).toBe(
+			'45'
+		);
+	} );
+
+	it( 'shows a Remove that arrives later, and leaves one that names no field, or a field with no preview or Choose', () => {
+		document.body.innerHTML = '';
+		layers( document, media );
+		document.body.innerHTML = markup();
+		return Promise.resolve().then( () => {
+			expect( one( '.cbuild-layer__remove' ).hidden ).toBe( false );
+			one( 'figure' ).remove();
+			one( '.cbuild-layer__choose' ).remove();
+			one< HTMLButtonElement >( '.cbuild-layer__remove' ).click();
+			expect(
+				one< HTMLInputElement >( '#cbuild-spec-layer' ).value
+			).toBe( '' );
+			const stray = Object.assign( document.createElement( 'button' ), {
+				className: 'cbuild-layer__remove',
+			} );
+			document.body.append( stray );
+			expect( () => stray.click() ).not.toThrow();
+			return Promise.resolve().then( () =>
+				expect(
+					stray.hidden,
+					'a Remove that names no field has no image to take off'
+				).toBe( true )
+			);
+		} );
+	} );
+} );
+
 describe( 'the admin kit', () => {
 	// A window of its own, whose document is a copy of the page, with frames run at once: each loads the kit once.
 	function host(): Window {
@@ -1094,6 +1293,52 @@ describe( 'the admin kit', () => {
 		expect( handed ).toEqual( [] );
 		await vi.waitFor( () => expect( handed ).toHaveLength( 1 ) );
 		expect( handed[ 0 ]?.id ).toBe( 'cbuild-spec-deck-length' );
+	} );
+
+	// D-1066: the Picture's field is in a part the server drew, which the kit has moved into its card.
+	it( 'is handed a field of a part the server drew, which it holds in its card', async () => {
+		drawn();
+		document
+			.querySelector( '.cbuild-form' )
+			?.insertAdjacentHTML(
+				'afterbegin',
+				'<div class="cbuild-form__app"><input id="cbuild-spec-layer"></div>'
+			);
+		const handed: Element[] = [];
+		document.addEventListener( REACH, ( event ) =>
+			handed.push( event.target as Element )
+		);
+		const { $ } = jQuery();
+		open( document, '#cbuild-spec-layer', $, () =>
+			Promise.resolve( true )
+		);
+		await vi.waitFor( () => expect( handed ).toHaveLength( 1 ) );
+		expect( handed[ 0 ]?.id ).toBe( 'cbuild-spec-layer' );
+	} );
+
+	// D-1066: with the Picture a card of the kit, a variation whose cards are all shut shows no field, only the
+	// cards' headings, which are buttons; focus goes to the first.
+	it( "moves focus to the first card's heading, where every card of the kit is shut", async () => {
+		document.body.innerHTML = `
+			<div id="${ 'cbuild_part_specs' }"><div class="cbuild-form">
+				<div class="cbuild-form__server" hidden><input id="cbuild-spec-deck-width"></div>
+				<div class="cbuild-form__app">
+					<div role="button" tabindex="0" id="heading-deck" aria-expanded="false">Deck</div>
+					<div hidden><input id="kit-deck-width"></div>
+				</div>
+			</div></div>`;
+		const app = document.querySelector( '.cbuild-form__app' )!;
+		const drawnLater = app.innerHTML;
+		app.innerHTML = '';
+		const { $ } = jQuery();
+		open( document, '#cbuild_part_specs', $, () =>
+			Promise.resolve( true )
+		);
+		// The kit draws its cards some frames after its script loads.
+		await new Promise( ( done ) => setTimeout( done, 60 ) );
+		expect( focus()?.id ).not.toBe( 'heading-deck' );
+		app.innerHTML = drawnLater;
+		await vi.waitFor( () => expect( focus()?.id ).toBe( 'heading-deck' ) );
 	} );
 
 	it( "that did not load leaves the field to the server's control, as before", async () => {

@@ -79,6 +79,29 @@ $cbuild_kit->setDocument(
 		'slots'          => $cbuild_slots,
 	)
 );
+// A kit reads only with every document (D-1058, #194). Without its rules, presets and assembly it read only once a
+// Build tab test had saved it, so on a site where none had, no kit took the two products above and their Part specs
+// panel was empty: the tests on it passed in a full run, where build-tab.spec.ts comes first, and failed alone. What
+// a Build tab test saved is kept: only a document the kit lacks is written.
+$cbuild_held = $cbuild_kit->documents();
+foreach ( array(
+	'_cbuild_rules'    => CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS,
+	'_cbuild_presets'  => array(
+		'schema_version' => 1,
+		'presets'        => array(),
+	),
+	'_cbuild_assembly' => array(
+		'schema_version' => 1,
+		'default_on'     => false,
+		'fee'            => '0',
+		'lead_time'      => '',
+		'returns_notice' => '',
+	),
+) as $cbuild_key => $cbuild_document ) {
+	if ( null === $cbuild_held[ $cbuild_key ] ) {
+		$cbuild_kit->setDocument( $cbuild_key, $cbuild_document );
+	}
+}
 $cbuild_kit->save();
 
 // A kit a visitor can buy, with one part that fits in each slot, for the carts (milestone 5). Each part is found by its
@@ -643,6 +666,9 @@ $cbuild_three_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $
 $cbuild_three_kit->set_name( '3D test kit' );
 $cbuild_three_kit->set_slug( 'three-test-kit' );
 $cbuild_three_kit->set_status( 'publish' );
+// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
+// does on a fresh site, where the copies are made after it (D-1042).
+$cbuild_three_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
 		$cbuild_three_kit->setDocument( $cbuild_key, $cbuild_document );
@@ -676,6 +702,9 @@ $cbuild_quiet_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $
 $cbuild_quiet_kit->set_name( '3D test kit without tricks' );
 $cbuild_quiet_kit->set_slug( 'three-quiet-kit' );
 $cbuild_quiet_kit->set_status( 'publish' );
+// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
+// does on a fresh site, where the copies are made after it (D-1042).
+$cbuild_quiet_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
 		$cbuild_quiet_kit->setDocument( $cbuild_key, $cbuild_document );
@@ -688,6 +717,8 @@ $cbuild_quiet_kit->setDocument(
 		'view_3d'        => true,
 		'tricks'         => false,
 		'view_3d_opens'  => 'top',
+		// See it at real size off (1.6.0, M16): the AR spec's kit without the button.
+		'ar'             => false,
 	)
 );
 $cbuild_quiet_kit->save();
@@ -709,6 +740,9 @@ $cbuild_graphic_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct(
 $cbuild_graphic_kit->set_name( '3D test kit opening on the graphic' );
 $cbuild_graphic_kit->set_slug( 'three-graphic-kit' );
 $cbuild_graphic_kit->set_status( 'publish' );
+// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
+// does on a fresh site, where the copies are made after it (D-1042).
+$cbuild_graphic_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
 		$cbuild_graphic_kit->setDocument( $cbuild_key, $cbuild_document );
@@ -741,6 +775,9 @@ $cbuild_first_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $
 $cbuild_first_kit->set_name( '3D test kit opening in 3D' );
 $cbuild_first_kit->set_slug( 'three-first-kit' );
 $cbuild_first_kit->set_status( 'publish' );
+// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
+// does on a fresh site, where the copies are made after it (D-1042).
+$cbuild_first_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
 		$cbuild_first_kit->setDocument( $cbuild_key, $cbuild_document );

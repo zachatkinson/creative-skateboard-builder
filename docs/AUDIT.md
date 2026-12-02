@@ -85,9 +85,9 @@ The commands are in `CLAUDE.md`. The fast gates run on every commit through `ver
 - Classes with one reason to change. Dependencies come in through interfaces (catalogue, stock, prices, clock, cache, logger), so tests swap them. No static state outside the bootstrap and the container.
 - Names from the spec's Vocabulary, in code, tables, settings and docs alike.
 
-**Checked automatically:** deptrac's layers; PHPStan; the grep gate for WordPress calls in the domain.
+**Checked automatically:** deptrac's layers; PHPStan; the grep gate for WordPress calls in the domain; the size gate (a class over about 600 lines, a method over about 60, D-895) and jscpd's clones against their baseline (`npm run duplication`, D-1033).
 
-**Checked by hand:** logic repeated in PHP and JavaScript; a rule or message written twice; a class that knows about two concerns; a long method or class (no hard limit, but over about 40 lines or 300 lines it gets a second look).
+**Checked by hand:** every touched file read whole; logic repeated in PHP and JavaScript; a rule or message written twice; a class that knows about two concerns, found by writing each class's job in one sentence; a long method or class (below the gate's ceilings, over about 40 lines or 300 lines it gets a second look). Size and duplication findings are should-fixes by default, and this dimension is never "Pass with notes" while a gate it rests on is red (D-1085).
 
 **Evidence:** deptrac's output; the classes the milestone added, each with its one job in a line.
 
