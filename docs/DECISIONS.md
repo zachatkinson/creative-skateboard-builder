@@ -814,6 +814,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
 - [D-1105 · An erasure stops Undo through a per-user time, not by deleting the session's copy](#d-1105--an-erasure-stops-undo-through-a-per-user-time-not-by-deleting-the-sessions-copy--2026-12-02)
 - [D-1106 · The state route and the build abilities read picks alike](#d-1106--the-state-route-and-the-build-abilities-read-picks-alike--2026-12-02)
+- [D-1107 · The build abilities' limit is the Rate limit setting, counted for each user apart](#d-1107--the-build-abilities-limit-is-the-rate-limit-setting-counted-for-each-user-apart--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -11323,6 +11324,14 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Why.** D-188's saving holds, a docs push after a full run still costs minutes, and a pull request whose code passed can merge without a run that repeats it.
 
 **Risk.** The step conditions are now two terms each; actionlint and zizmor read them. A step added later without `env.CBUILD_PASSED` in its condition would run on passed code: it costs time, not a false pass.
+
+### D-1107 · The build abilities' limit is the Rate limit setting, counted for each user apart · 2026-12-02
+
+**Context.** D-1101 has the build abilities counted under the state route's `RateLimit`, keyed by the user, with "the shop's own Rate limit setting". The audit's wording spoke of a filter; this records what was built.
+
+**Decision.** The limit is the setting (`rate_limit`, `BuildTerms::RATE`), read by `RateLimit` as the route reads it; there is no filter of its own. `RateLimit::waitFor( $user )` counts under the key `user|<ID>`, hashed with the tally's salt as an address is, so a user's calls and an address's requests are never one count. `BuildAbility::withLimit()` gives the abilities the limit (D-208: the constructor keeps 1.6.0's signature), and the container gives it through its additions, as D-208's other `with…()` methods, with a lazy `RateLimit`. A user with `manage_woocommerce` is not counted. Past the limit an ability returns `rest_too_many_requests` with status 429 and the route's own sentence, `StateRoute::tooMany()`.
+
+**Tests.** `BuildAbilitiesTest::test_a_customer_past_the_rate_limit_is_refused_and_a_shop_manager_is_not` (and the route still answers the same address after); `RateLimitTest::test_a_user_has_a_count_of_their_own_apart_from_the_addresses`.
 
 ### D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings · 2026-12-02
 

@@ -12,8 +12,11 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Abilities\CheckBuildAbility;
 use CreativeBranding\SkateboardBuilder\Abilities\PriceBuildAbility;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -119,6 +122,29 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 		$response = rest_get_server()->dispatch( $request );
 		self::assertSame( 200, $response->get_status() );
 		return $response->get_data();
+	}
+
+	// D-1101 (the 1.6.0 audit's S7-4): each ability call is counted for its user under the shop's Rate limit, apart
+	// from the route's count for an address; a shop manager is not counted.
+	public function test_a_customer_past_the_rate_limit_is_refused_and_a_shop_manager_is_not(): void {
+		$settings = $this->service( ShopSettings::class );
+		$settings->save( $settings->attributeMapping(), $settings->sourceOrder(), BuildTerms::read( array( BuildTerms::RATE => BuildTerms::RATE_MIN ) ) );
+		$runs = function ( string $name, int $times ): array {
+			$codes = array();
+			for ( $run = 1; $run <= $times; $run++ ) {
+				$answer  = self::ability( $name )->execute( array( 'kit' => $this->kit ) );
+				$codes[] = $answer instanceof WP_Error ? $answer->get_error_code() . ' ' . Cast::int( Cast::map( $answer->get_error_data() )['status'] ?? 0 ) : 'ok';
+			}
+			return $codes;
+		};
+		// The clock is the real one: 25 calls cross at most one turn of the minute, and pass ten on one side of it.
+		$codes = $runs( 'creative-skateboard-builder/check-build', 25 );
+		self::assertSame( array_fill( 0, 10, 'ok' ), array_slice( $codes, 0, 10 ), 'the first ten are answered' );
+		self::assertContains( 'rest_too_many_requests 429', $codes, 'and past ten the user is told to wait' );
+		$this->route( array() );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		self::assertSame( array_fill( 0, 25, 'ok' ), $runs( 'creative-skateboard-builder/price-build', 25 ), 'the shop\'s own tools are never counted' );
 	}
 
 	public function test_both_are_registered_read_only_in_the_plugins_category_and_take_a_kit_and_its_picks(): void {

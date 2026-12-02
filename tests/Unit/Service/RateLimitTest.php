@@ -88,6 +88,18 @@ final class RateLimitTest extends TestCase {
 		self::assertSame( 0, $this->limit->wait( '203.0.113.8' ) );
 	}
 
+	// D-1101: a user's calls are counted under the same limit, apart from any address's and any other user's.
+	public function test_a_user_has_a_count_of_their_own_apart_from_the_addresses(): void {
+		$this->terms( 10 );
+		$this->clock->advance( 17 );
+		for ( $request = 1; $request <= 10; $request++ ) {
+			self::assertSame( 0, $this->limit->waitFor( 7 ), "Call {$request} is within the limit." );
+		}
+		self::assertSame( 43, $this->limit->waitFor( 7 ) );
+		self::assertSame( 0, $this->limit->waitFor( 8 ), 'another user' );
+		self::assertSame( 0, $this->limit->wait( '203.0.113.7' ), 'an address' );
+	}
+
 	public function test_what_is_kept_is_a_salted_hash_for_two_minutes_and_never_the_address(): void {
 		$this->limit->wait( '203.0.113.7' );
 		$key = (string) array_key_first( $this->tally->counts );

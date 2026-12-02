@@ -177,6 +177,18 @@ final class StateRoute implements Hookable {
 	}
 
 	/**
+	 * What a sender over the rate limit is told: the route's and the build abilities' words (D-1101).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $wait The seconds until they can try again.
+	 */
+	public static function tooMany( int $wait ): string {
+		/* translators: %s: how many seconds until the shopper can try again. */
+		return sprintf( _n( 'Too many requests. Try again in %s second.', 'Too many requests. Try again in %s seconds.', $wait, 'creative-skateboard-builder' ), number_format_i18n( $wait ) );
+	}
+
+	/**
 	 * The refusal of a slot key the kit does not have, the first named, or null when each is one of its slots or the
 	 * kit does not read (which the state service logs). The build abilities refuse it the same way (S3-5, D-1106).
 	 *
@@ -360,8 +372,7 @@ final class StateRoute implements Hookable {
 			$refusal = new WP_REST_Response(
 				array(
 					'code'    => 'cbuild_rate_limited',
-					/* translators: %s: how many seconds until the shopper can try again. */
-					'message' => sprintf( _n( 'Too many requests. Try again in %s second.', 'Too many requests. Try again in %s seconds.', $wait, 'creative-skateboard-builder' ), number_format_i18n( $wait ) ),
+					'message' => self::tooMany( $wait ),
 					'data'    => array( 'status' => 429 ),
 				),
 				429
