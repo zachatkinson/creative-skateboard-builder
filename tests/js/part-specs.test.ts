@@ -1,18 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { REACH } from '../../assets/src/admin/reach-event';
+import { layers, type Chosen, type Media } from '../../assets/src/admin/media';
 import {
-	enable,
 	field,
-	groups,
-	kit,
-	layers,
 	named,
 	open,
-	opens,
-	settle,
-	start,
-} from '../../assets/src/admin/part-specs';
-import type { Chosen, Media, Query } from '../../assets/src/admin/part-specs';
+	type Query,
+} from '../../assets/src/admin/part-link';
+import { kit, opens } from '../../assets/src/admin/part-kit';
+import { start } from '../../assets/src/admin/part-specs';
+import { settle } from '../../assets/src/admin/settle';
+import { enable, groups } from '../../assets/src/admin/spec-groups';
 
 /**
  * The product screen's script (D-083, D-086): the Catalogue check's links open the tab or the variation they name.
@@ -1419,6 +1417,21 @@ describe( 'the admin kit', () => {
 
 	it( 'is named by the event the kit listens for', () => {
 		expect( REACH ).toBe( 'cbuild-reach' );
+	} );
+
+	it( 'is not asked for by the script on a page with no panel, which it still starts on', () => {
+		const { $, ready } = jQuery();
+		const heard: string[] = [];
+		const win = {
+			document: document.implementation.createHTMLDocument( '' ),
+			jQuery: $,
+			location: { hash: '#cbuild_part_specs' },
+			addEventListener: ( type: string ) => heard.push( type ),
+		} as unknown as Window & { jQuery?: Query };
+		start( win );
+		ready[ 0 ]?.();
+		expect( heard ).toEqual( [ 'hashchange' ] );
+		expect( scripts( win.document ) ).toEqual( [] );
 	} );
 
 	it( 'is not loaded on a page with no panel', async () => {
