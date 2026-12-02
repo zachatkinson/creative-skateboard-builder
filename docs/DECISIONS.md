@@ -11476,3 +11476,15 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Tests.** Before: StrykerJS on `assets/src/builder/press-fold.ts` stopped at its first run with the error above. After: it runs.
 
 **Status:** Accepted.
+
+### D-1209 · The layer field's arrival test binds a page of its own, and the binding's key is an equivalent mutant · 2026-12-02
+
+**Context.** Splitting `layers()` in `assets/src/admin/media.ts` to functions under 60 lines left three StrykerJS survivors: the watch for fields that arrive later, with no callback or without `subtree`, and the binding's `Symbol.for()` key as an empty string. The arrival tests bound the test file's own document, which an earlier test had already bound, so the watch they relied on was another test's, and StrykerJS, running only the tests that cover a line, ran none of them on the watch.
+
+**Decision.** "shows the button of a variation that arrives deep inside a row already on the page" binds a page of its own (`createHTMLDocument()`), so its watch is its own. The key's mutant is marked equivalent: any one key is shared by every copy of the module alike, and no other script asks for an empty one.
+
+**Why:** a test that leans on another's state is the shared-state fault the brief warns of (Search's `reviews/M1.md`), and the key's value is never read.
+
+**Tests.** With `subtree: false`, the test fails: "expected true to be false". StrykerJS on media.ts: 100 %.
+
+**Status:** Accepted.

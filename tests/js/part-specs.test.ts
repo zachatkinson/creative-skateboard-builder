@@ -959,20 +959,21 @@ describe( 'the Layer image field', () => {
 		expect( opened ).not.toHaveBeenCalled();
 	} );
 
+	// On a page of its own, which no earlier test has bound, so its own watch is the one that hears the arrival.
 	it( 'shows the button of a variation that arrives deep inside a row already on the page', async () => {
-		document.body.innerHTML =
-			'<div id="variations"><div id="row"></div></div>';
+		const page = document.implementation.createHTMLDocument( '' );
+		page.body.innerHTML = '<div id="variations"><div id="row"></div></div>';
 		// What the page held before is settled first, so only the variation's arrival is heard.
 		await Promise.resolve();
-		layers( document, modal( undefined ).media );
-		document
-			.getElementById( 'row' )
-			?.insertAdjacentHTML( 'beforeend', markup() );
+		layers( page, modal( undefined ).media );
+		page.getElementById( 'row' )?.insertAdjacentHTML(
+			'beforeend',
+			markup()
+		);
 		await Promise.resolve();
 		expect(
-			document.querySelector< HTMLButtonElement >(
-				'.cbuild-layer__choose'
-			)?.hidden
+			page.querySelector< HTMLButtonElement >( '.cbuild-layer__choose' )
+				?.hidden
 		).toBe( false );
 	} );
 
