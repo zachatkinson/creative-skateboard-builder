@@ -8,6 +8,7 @@ import {
 	HemisphereLight,
 	PerspectiveCamera,
 	Scene as World,
+	type Object3D,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { FOV } from './aim';
@@ -34,10 +35,7 @@ export function world( canvas: HTMLCanvasElement ): {
 	// The board in the scene's axes, z up, turned into three's, y up; a trick moves this group.
 	const board = new Group();
 	board.name = 'board';
-	const axes = new Group();
-	axes.rotation.x = -Math.PI / 2;
-	axes.add( board );
-	made.add( axes );
+	made.add( upright( board ) );
 	const controls = new OrbitControls( camera, canvas );
 	// A vertical swipe on a phone scrolls the page: the controls take a sideways drag and a pinch.
 	canvas.style.touchAction = 'pan-y';
@@ -45,4 +43,17 @@ export function world( canvas: HTMLCanvasElement ): {
 	controls.minDistance = 150;
 	controls.maxDistance = 4000;
 	return { world: made, camera, board, controls };
+}
+
+/**
+ * A group in the scene's axes, z up, turned into three's, y up.
+ *
+ * @param object What is in the scene's axes.
+ * @return The group that turns it.
+ */
+export function upright( object: Object3D ): Group {
+	const axes = new Group();
+	axes.rotation.x = -Math.PI / 2;
+	axes.add( object );
+	return axes;
 }
