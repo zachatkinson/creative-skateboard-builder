@@ -874,6 +874,8 @@ describe( 'stage', () => {
 		shown.look( 'top' );
 		frame();
 		expect( frames() ).toBeGreaterThan( 1 );
+		shown.show( scene(), true );
+		frame();
 		expect( compile ).toHaveBeenCalledTimes( 1 );
 		expect( renderer.disposed ).toBe( 0 );
 	} );
