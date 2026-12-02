@@ -810,6 +810,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
 - [D-1168 · One rule for a thing to fix: background work that failed counts everywhere, a part kept out nowhere](#d-1168--one-rule-for-a-thing-to-fix-background-work-that-failed-counts-everywhere-a-part-kept-out-nowhere--2026-12-02)
 - [D-1169 · A fixed set's arrows name their row](#d-1169--a-fixed-sets-arrows-name-their-row--2026-12-02)
+- [D-1170 · Two admin tests wait for their own event: the kit's scripts, and this write of a preference](#d-1170--two-admin-tests-wait-for-their-own-event-the-kits-scripts-and-this-write-of-a-preference--2026-12-02)
 
 ## The decisions
 
@@ -11129,3 +11130,11 @@ Where it differs from the plan's map, and why:
 **Decision.** A fixed set's arrows are named "Move up %s" and "Move down %s", with the row's first column as the list shows it, from two new words in `Mount::words()` (`moveUpNamed`, `moveDownNamed`). The row is put in by splitting and joining, so a "$" in it is kept (S6-7). A list that is edited too keeps "Move up" and "Move down" in its menu, which its row already names (D-801).
 
 **Why.** WCAG 2.4.6 and 2.5.3: a control's name says what it acts on, and the visible arrow is in the name's words.
+
+### D-1170 · Two admin tests wait for their own event: the kit's scripts, and this write of a preference · 2026-12-02
+
+**Context.** #194 and #196 (part 1). `admin-layout.spec.ts`'s Part specs case looked for the admin kit 5 s after the tab was pressed, though the tab loads the kit's scripts only then (`part-specs.ts`), and a heavy run found the panel before them. `admin-kit.spec.ts`'s saved view waited for any write to `users/me`: core's persistence holds a write back 2.5 s after another (`preferences-persistence.js`, `create()`, `requestDebounceMS`), and its cache is the page's preloaded copy, so where the page wrote a preference of its own first, the wait matched that write and the reload read a server without the view. Reproduced once in ten on firefox-phone with two workers; `tools/sort-failures.sh` labelled it load (five of five alone). D-801's and D-870's observers were checked: they start after the mount has put the kit's box in and observe no attribute, so neither delays the first draw.
+
+**Decision.** The Part specs case waits for each of the kit's scripts, read from the panel's `data-cbuild-kit`, before it looks. The saved view's wait matches the write whose body holds the scope's view with its 50 a page. No timeout is longer and no retry is added.
+
+**Why.** Each waits for the event its next step depends on, which no amount of time stands in for.
