@@ -373,4 +373,13 @@ final class SavedBuildsTest extends TestCase {
 		$this->store->markErased( 0, 5 );
 		self::assertFalse( $this->builds->erasedSince( 0, 0 ), 'user 0 owns nothing' );
 	}
+
+	// The 1.6.0 audit's S7-1 (D-1104): a kit no visitor may see takes no saved build, saved again or new.
+	public function test_a_kit_that_is_not_public_takes_no_saved_build(): void {
+		$saved = $this->builds->save( self::ANA, self::KIT, self::COMPLETE, true, 'Street' );
+		$this->kits->hidden[] = self::KIT;
+		self::assertSame( array( 'code' => SavedBuilds::NOT_READY, 'uuid' => '' ), $this->builds->save( self::ANA, self::KIT, self::COMPLETE, true, 'Park' ) );
+		self::assertSame( SavedBuilds::NOT_READY, $this->builds->save( self::ANA, self::KIT, self::COMPLETE, true, 'Again', $saved['uuid'] )['code'], 'nor saved again' );
+		self::assertSame( array( 'Street' ), array_map( static fn( $build ): string => $build->name, $this->builds->of( self::ANA ) ), 'the build saved before stays' );
+	}
 }

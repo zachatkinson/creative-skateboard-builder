@@ -102,6 +102,7 @@ final class SavedBuilds {
 	 *
 	 * @since 0.8.0
 	 * @since 1.5.0 NOT_OFFERED, for a kit whose Save build is off (D-650).
+	 * @since 1.7.0 NOT_READY for a kit that is not public: a draft, private or password-protected (S7-1, D-1104).
 	 *
 	 * @param int          $user     The customer's user ID, 0 when no one is signed in.
 	 * @param int          $kit      The kit product's ID.
@@ -114,6 +115,10 @@ final class SavedBuilds {
 	public function save( int $user, int $kit, array $picks, bool $assembly, string $name, string $uuid = '' ): array {
 		if ( $user < 1 ) {
 			return self::said( self::SIGNED_OUT );
+		}
+		// A kit no visitor may see is absent here as everywhere (D-112), and its build is not ready (S7-1, D-1104).
+		if ( ! $this->builds->isPublic( $kit ) ) {
+			return self::said( self::NOT_READY );
 		}
 		$state = $this->counted( $kit, $picks, $assembly );
 		if ( null === $state ) {
