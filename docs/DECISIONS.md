@@ -772,6 +772,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1081 · A pull request's StrykerJS mutates the lines it changes, and its mutation job's limit is 60 minutes](#d-1081--a-pull-requests-strykerjs-mutates-the-lines-it-changes-and-its-mutation-jobs-limit-is-60-minutes--2026-12-01)
 - [D-1082 · A manual CI run names one job, and a part of its matrix, and the browser parts are the scope job's list](#d-1082--a-manual-ci-run-names-one-job-and-a-part-of-its-matrix-and-the-browser-parts-are-the-scope-jobs-list--2026-12-01)
 - [D-1083 · The Linux lane is OrbStack's Ubuntu 26.04 machine on x86-64, a clean clone of the commit, inside the Mac's lane](#d-1083--the-linux-lane-is-orbstacks-ubuntu-2604-machine-on-x86-64-a-clean-clone-of-the-commit-inside-the-macs-lane--2026-12-01)
+- [D-1084 · The fresh-lane check is the first part of verify.sh --full's browser step, on what the push adds](#d-1084--the-fresh-lane-check-is-the-first-part-of-verifysh---fulls-browser-step-on-what-the-push-adds--2026-12-01)
 
 ## The decisions
 
@@ -10646,5 +10647,20 @@ So the reload could not be read too early. The test set the view before the fetc
 - **The lane:** it runs inside `tools/lane.sh <n>`, holding the Mac's lane lock and passing its ports in: OrbStack forwards a machine's ports to the Mac's localhost, so lane 2 on Linux and lane 2 on the Mac would meet.
 
 **Tests.** `tools/linux-lane-selftest.sh` (in `composer gates`), with a stand-in for `orb` that runs each command on the Mac with the machine's home in a folder: 17 cases, among them the machine made once with the setup script and `.nvmrc`'s major, the command run in a clone at the commit on lane 2's ports inside its lock, what a run left cleaned, packages installed again only for a changed lock, and the command's exit code kept. Red: the self-test before the script, "cp: …/tools/linux-lane.sh: No such file or directory". No machine was made: making one needs the lane and some minutes of setup. Live, once: `bash tools/linux-lane.sh 3 bash -c 'npm run env:start && npx playwright install --with-deps chromium && npx playwright test --project=chromium-desktop tests/e2e/admin-layout.spec.ts'`.
+
+**Status:** Accepted.
+
+### D-1084 · The fresh-lane check is the first part of verify.sh --full's browser step, on what the push adds · 2026-12-01
+
+**Context.** D-1024: two browser tests passed on every lane and failed on CI, whose sites are new each run: one leaned on a kit an earlier run had left, one on the order IDs fell in. M16's plan asks for a check before a release push: the specs a change touches, run once on a lane cleaned and started through its own script.
+
+**Decision.**
+
+- **`tools/fresh-lane.sh [<base-ref>]`:** `npm run env:clean`, `npm run env:start` (through `tools/wp-env.sh`, so with the lane's ports; never `npx wp-env clean`), then `tools/focused.sh --browser-only` on what changed since the base's merge base. The base is the one given, else `CBUILD_FRESH_BASE`, else the branch's upstream, else `origin/main`: what the push adds, not the whole milestone, so it stays a few specs.
+- **In `verify.sh --full`:** after Plugin Check, before the whole browser step, so every push makes it, not only a release's: a lane's old kits hide a bug on any push. The whole step then runs on the same fresh sites, which also catches what a test's place in the full order hides. With `--split`, the check runs in this lane; the other lane's half keeps its own sites.
+- **A change focused.sh can't map** (exit 3) passes the check with a line saying so: the whole step that follows is the fresh run.
+- Cleaning drops whatever a lane's site held; a lane's sites are the test suites', and the fixture seeds them again.
+
+**Tests.** `tools/fresh-lane-selftest.sh` (in `composer gates`), a throwaway repository and stand-ins for npm and focused.sh: 12 cases, among them the order clean, start, tests on the lane's port, the base from the upstream or `origin/main`, a failed clean starting nothing, and `verify.sh --full` running it before either whole browser step and only with `--full`. Red: before the script, "cp: …/tools/fresh-lane.sh: No such file or directory"; with the script and the old verify.sh, "FAILED: verify.sh --full runs it before either whole browser step". Live, once, in a lane: `bash tools/lane.sh <n> bash tools/fresh-lane.sh origin/main` on the milestone branch, then a `verify.sh --full` before the push.
 
 **Status:** Accepted.

@@ -71,6 +71,7 @@
 			"bash tools/mutate-js-selftest.sh",
 			"bash tools/ci-pick-selftest.sh",
 			"bash tools/linux-lane-selftest.sh",
+			"bash tools/fresh-lane-selftest.sh",
 			"bash tools/shellcheck.sh",
 			"@php tools/changelog.php --check"
 		],

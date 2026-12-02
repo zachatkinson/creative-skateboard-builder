@@ -17,6 +17,10 @@
 # browser step (D-880): a class that release's container builds from these files is checked by the unit suite with no
 # site (tests/Unit/PreviousContainerTest.php), and the update itself before every push, not first in CI.
 #
+# --full's browser step starts with the fresh-lane check (tools/fresh-lane.sh, D-1084): this lane's sites cleaned and
+# started again, and the browser tests the push touches run on them once, so a test that leans on what an earlier run
+# left fails here, not first on CI's new sites (D-1024). The whole browser step then runs on those fresh sites.
+#
 # --split (D-570) halves a push's browser step: the other lane's checkout, which must be clean, is moved to this
 # commit (a worktree of the same repository), installs and builds as this run does, and runs chromium-phone on its own
 # sites, while this run takes the other steps and chromium-desktop. The run passes only if both halves do. This tree
@@ -184,6 +188,9 @@ fi
 step env CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all
 step composer -q i18n:check
 step npm run -s plugin-check
+if [ "$full" -eq 1 ]; then
+	step bash tools/fresh-lane.sh
+fi
 
 whole=(npx playwright test --project=chromium-desktop --project=chromium-phone --workers=1 --reporter=line)
 if [ -n "$other" ]; then
