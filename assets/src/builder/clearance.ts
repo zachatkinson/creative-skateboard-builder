@@ -2,7 +2,7 @@
  * Keeps the control in focus clear of the phone bar at the foot and the stage that sticks on top (D-160, D-383).
  */
 import { root } from './root';
-import { size, stage } from './bar';
+import { OVER, above, size, stage } from './bar';
 
 /**
  * Keep the bar's height on the page as its lines change, for the scroll padding that keeps focus clear of it (D-272).
@@ -28,34 +28,14 @@ export function measure( element: HTMLElement ): void {
 		sized.observe( bar );
 		// What a press of the dimmed Next says, and the limit's line, sit over the bar, outside its box: their
 		// heights count as the bar's (D-383).
-		bar.querySelectorAll(
-			'.cbuild-bar__missing, .cbuild__limited'
-		).forEach( ( said ) => sized.observe( said ) );
+		bar.querySelectorAll( OVER ).forEach( ( said ) =>
+			sized.observe( said )
+		);
 	}
 	// The stage sticks on top, or stands beside the panel, as the builder's width changes its size.
 	if ( shown ) {
 		new window.ResizeObserver( () => stage( element ) ).observe( shown );
 	}
-}
-
-/**
- * The top of what the bar covers: its own top, or the top of what it says over itself while it says something, what
- * a press of the dimmed Next says (#100) and the limit's line (D-383), as `size()` counts them for the page's scroll
- * padding (D-388). Empty or hidden, each has no height.
- *
- * @param bar The bar.
- */
-function covers( bar: HTMLElement ): number {
-	let at = bar.getBoundingClientRect().top;
-	for ( const line of bar.querySelectorAll(
-		'.cbuild-bar__missing, .cbuild__limited'
-	) ) {
-		const said = line.getBoundingClientRect();
-		if ( said.height > 0 ) {
-			at = Math.min( at, said.top );
-		}
-	}
-	return at;
 }
 
 /**
@@ -87,7 +67,7 @@ function clear( target: EventTarget | null ): void {
 		!! bar &&
 		0 !== bar.getClientRects().length &&
 		! bar.contains( target ) &&
-		place.bottom > covers( bar );
+		place.bottom > bar.getBoundingClientRect().top - above( bar );
 	const behind =
 		!! shown &&
 		! shown.contains( target ) &&
