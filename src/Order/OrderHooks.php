@@ -287,11 +287,14 @@ final class OrderHooks implements Hookable {
 		}
 		$order = $item->get_order();
 		$kit   = $order instanceof WC_Order ? $order->get_item( Cast::int( $item->get_meta( Options::ORDER_PARENT ) ) ) : false;
-		$picks = $kit instanceof WC_Order_Item_Product ? Cast::map( Cast::map( $kit->get_meta( Options::ORDER_SNAPSHOT ) )['picks'] ?? null ) : array();
-		$label = Cast::str( Cast::map( $picks[ Cast::str( $item->get_meta( Options::ORDER_SLOT ) ) ] ?? null )['label'] ?? null );
+		$sold  = $kit instanceof WC_Order_Item_Product ? Cast::map( $kit->get_meta( Options::ORDER_SNAPSHOT ) ) : array();
+		$slot  = Cast::str( $item->get_meta( Options::ORDER_SLOT ) );
+		$label = Cast::str( Cast::map( Cast::map( $sold['picks'] ?? null )[ $slot ] ?? null )['label'] ?? null );
 		if ( '' === $label ) {
 			return $name;
 		}
+		// The label the build's description gives the slot, in the language the order is shown in (S4-1).
+		$label = WorkshopView::label( ( $this->kits )(), Cast::int( $sold['kit'] ?? null ), $slot, $label );
 		/* translators: 1: a slot's label, such as Deck; 2: the product's name, which may be a link. */
 		return sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), esc_html( $label ), $name );
 	}
