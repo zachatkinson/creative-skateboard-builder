@@ -3797,6 +3797,10 @@ msgstr "Pointure (É.-U.)"
 msgid "What width do you ride?"
 msgstr "Quelle largeur roulez-vous ?"
 
+#: src/Front/StateAnswer.php
+msgid "Bore"
+msgstr "Alésage"
+
 #: src/Front/BuilderView.php:1424
 #: src/Front/StateAnswer.php:868
 msgid "Width"
