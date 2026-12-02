@@ -311,6 +311,31 @@ describe( 'the brand chips in one row', () => {
 		expect( state.rests ).toBe( false );
 	} );
 
+	// A directive outside a chip group, a group the server sends without "N more", a chip with no value and a button
+	// with no words of its own read as nothing to hide, lay out or say, and throw nothing.
+	it( 'reads a context with no group, a group with no "N more", a chip with no value and a button with no words as nothing', () => {
+		for ( const context of [ {}, { group: { inputs: [] } } ] ) {
+			setContext( context );
+			expect( state.past ).toBe( false );
+			expect( state.rests ).toBe( false );
+			expect( state.laying ).toBe( false );
+			expect( state.rest ).toBe( '' );
+		}
+		// A chip with no value is the empty value: past the row only where the row shuts that.
+		state.shut = [ '' ];
+		setContext( { group: BRAND } );
+		expect( state.past ).toBe( true );
+		state.shut = [ 'acme' ];
+		expect( state.past ).toBe( false );
+		// A button the server gives no words, folded or open.
+		setContext( { group: { more: { shown: true } } } );
+		expect( state.rest ).toBe( '' );
+		state.opened = 'deck';
+		expect( state.rest ).toBe( '' );
+		setContext( {} );
+		expect( state.rest ).toBe( '' );
+	} );
+
 	it( 'measures which chips fit and hides the rest, keeping a chosen one in view', () => {
 		const { options } = rendered( [ 100, 100, 100, 100 ], 400 );
 		setElement( options );

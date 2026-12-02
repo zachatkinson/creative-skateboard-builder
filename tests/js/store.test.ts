@@ -7,7 +7,9 @@ import { setConfig, setElement, stores } from './support/interactivity';
 import { browser } from '../../assets/src/builder/forms';
 import { NAME } from '../../assets/src/builder/name';
 import { SETTLE } from '../../assets/src/builder/say';
-import { INTENT, reset } from '../../assets/src/builder/view';
+import { INTENT } from '../../assets/src/builder/card-actions';
+import { reset } from '../../assets/src/builder/reset';
+import '../../assets/src/builder/view';
 import { HOLD, SLOW, WAIT } from '../../assets/src/builder/navigate';
 
 interface Actions {

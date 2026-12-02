@@ -1,0 +1,103 @@
+/**
+ * A part's card in the store: a pointer resting on a deck's card fetches its board image, and a pick is marked,
+ * foretold and asked at once (D-308).
+ */
+/**
+ * How long, in ms, a pointer rests on a deck's card before its board's image is fetched: one passing over the shelf
+ * fetches nothing (D-308).
+ */
+import { chosen, foretell, swap } from './foretell';
+import { cut } from './motion';
+import { fetchBoard, pointedAt } from './board-image';
+import { fields } from './forms';
+import { narrows, nav, picks } from './nav';
+import { root } from './root';
+import { state } from './store-state';
+export const INTENT = 80;
+
+/** How long after a press on a card the pick it makes counts as pressed, and is asked at once. */
+const PRESSED = 1000;
+
+/** The pointer resting on a card, waiting out INTENT. */
+let resting: number | undefined;
+
+/** When a card was last pressed. */
+let pressed = Number.NEGATIVE_INFINITY;
+
+export const cardActions = {
+	/**
+	 * A pointer on a deck's card: resting on it, its board's image is fetched after INTENT; pressing it, at
+	 * once, and the pick it makes is asked at once (D-308).
+	 *
+	 * @param event The pointer's event.
+	 */
+	point( event: PointerEvent ): void {
+		window.clearTimeout( resting );
+		const preload = pointedAt( state );
+		if ( 'pointerdown' === event.type ) {
+			pressed = performance.now();
+			fetchBoard( preload );
+			return;
+		}
+		resting = window.setTimeout( () => fetchBoard( preload ), INTENT );
+	},
+	/**
+	 * The pointer has left the card before INTENT: nothing is fetched.
+	 */
+	leave(): void {
+		window.clearTimeout( resting );
+	},
+	pick( event: Event ): void {
+		const input = event.target;
+		if (
+			! ( input instanceof HTMLInputElement ) ||
+			'radio' !== input.type ||
+			null === input.form
+		) {
+			return;
+		}
+		cut();
+		narrows( false );
+		chosen( state.view, input.value );
+		foretell( state.view, input.value );
+		// The stylesheet settles the card picked under this mark alone, never as a page or a step is drawn. The
+		// phone's stage does not stick at this mark: it starts to stick at the answer (D-303, D-356).
+		root?.setAttribute( 'data-picked', '' );
+		swap( state.view, input.value );
+		state.missing = '';
+		root?.dispatchEvent(
+			new CustomEvent( 'cbuild:pick', {
+				bubbles: true,
+				detail: {
+					kit: state.view.kit,
+					slot: state.view.step.slot,
+					part: Number( input.value ),
+				},
+			} )
+		);
+		picks();
+		// A press, a tap or a click is one pick, asked at once; the arrows wait for the last (D-308).
+		const byPress = performance.now() - pressed < PRESSED;
+		pressed = Number.NEGATIVE_INFINITY;
+		nav( state ).pick(
+			{
+				fields: [
+					...fields( input.form ),
+					[ 'cbuild[step]', state.view.step.slot ],
+				],
+				history: 'replace',
+				// The radio stays picked, and the form's Next sends it.
+				fallback: () => undefined,
+			},
+			byPress
+		);
+	},
+};
+
+/**
+ * Forget the card pressed and the pointer resting: for tests, which give each its own page.
+ */
+export function resetCards(): void {
+	pressed = Number.NEGATIVE_INFINITY;
+	window.clearTimeout( resting );
+}
