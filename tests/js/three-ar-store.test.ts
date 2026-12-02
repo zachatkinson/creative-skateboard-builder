@@ -75,7 +75,7 @@ interface Needs {
 	board: () => unknown;
 	offer: { link: string; banner: unknown };
 	ready: ( missing: string[] ) => void;
-	failed: () => void;
+	failed: ( why?: unknown ) => void;
 	tapped: () => void;
 }
 
@@ -88,7 +88,7 @@ interface XrNeeds {
 	ready: ( missing: string[] ) => void;
 	opened: () => void;
 	said: ( said: 'floor' | 'placed' | null ) => void;
-	failed: () => void;
+	failed: ( why?: unknown ) => void;
 	ended: () => void;
 }
 
@@ -140,9 +140,12 @@ function page( anchor = true ): HTMLAnchorElement | null {
 			<button type="button" class="cbuild-3d__open">View in 3D</button>
 			<div class="cbuild-3d__stage">
 				<canvas class="cbuild-3d__canvas" tabindex="0"></canvas>
-				<button type="button" class="cbuild-3d__ar-button">See it at real size</button>
-				${ anchor ? '<a class="cbuild-3d__ar-anchor" rel="ar" hidden><img alt=""></a>' : '' }
-				<div class="cbuild-3d__ar-overlay"></div>
+				<div class="cbuild-3d__ar">
+					<button type="button" class="cbuild-3d__ar-button">See it at real size</button>
+					${ anchor ? '<a class="cbuild-3d__ar-anchor" rel="ar" hidden><img alt=""></a>' : '' }
+					<div class="cbuild-3d__ar-overlay"><button type="button">Exit</button></div>
+				</div>
+				<p class="cbuild-3d__ar-failed" hidden> The board can’t be shown at real size on this device. </p>
 			</div>
 			<p class="cbuild-3d__failed">The 3D view can’t be shown here.</p>
 			<form id="cbuild-review-form"></form>
@@ -365,11 +368,96 @@ describe( 'See it at real size', () => {
 		} );
 	} );
 
-	it( 'says so, with no button, where AR’s chunk does not load (D-908)', async () => {
+	// The milestone 16 review, A3 and A11: the failure line was only seen, its reason dropped, and the focus left on a
+	// button that hid.
+	it( 'says the failure line through the status, warns why, and takes the focus from the button to the canvas', async () => {
+		const warn = vi
+			.spyOn( console, 'warn' )
+			.mockImplementation( () => undefined );
 		page();
-		opened.ar.mockRejectedValue( new Error( 'offline' ) );
 		await actions.three();
 		await settle();
+		needs().ready( [] );
+		document
+			.querySelector< HTMLElement >( '.cbuild-3d__ar-button' )!
+			.focus();
+		const why = new Error( 'export' );
+		needs().failed( why );
+		expect( state.status ).toBe(
+			'The board can’t be shown at real size on this device.'
+		);
+		expect( warn ).toHaveBeenCalledWith(
+			'See it at real size failed (quick-look).',
+			why
+		);
+		const canvas = document.querySelector( '.cbuild-3d__canvas' )!;
+		expect( canvas.ownerDocument.activeElement ).toBe( canvas );
+	} );
+
+	it( 'leaves the focus where it is when it was not in AR’s block', async () => {
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+		page();
+		await actions.three();
+		await settle();
+		const other =
+			document.querySelector< HTMLElement >( '.cbuild-3d__open' )!;
+		other.focus();
+		needs().failed( new Error( 'export' ) );
+		expect( other.ownerDocument.activeElement ).toBe( other );
+	} );
+
+	it( 'says nothing and moves nothing where the page has no failure line or no canvas', async () => {
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+		page();
+		await actions.three();
+		await settle();
+		document.querySelector( '.cbuild-3d__ar-failed' )!.remove();
+		document.querySelector( '.cbuild-3d__canvas' )!.remove();
+		const button = document.querySelector< HTMLElement >(
+			'.cbuild-3d__ar-button'
+		)!;
+		button.focus();
+		state.status = 'Before.';
+		expect( () => needs().failed() ).not.toThrow();
+		expect( state.status ).toBe( '' );
+		expect( state.ar.failed ).toBe( true );
+	} );
+
+	// The milestone 16 review, A10: once failed, a part's change showed the button beside "can't be shown".
+	it( 'shows no button while it has failed, and forgets the failure once a model is ready or the view closes', async () => {
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+		page();
+		await actions.three();
+		await settle();
+		needs().ready( [] );
+		needs().failed();
+		expect( state.arShown ).toBe( false );
+		state.ar.ready = true;
+		expect( state.arShown ).toBe( false );
+		needs().ready( [] );
+		expect( state.ar ).toMatchObject( { ready: true, failed: false } );
+		expect( state.arShown ).toBe( true );
+		needs().failed();
+		await actions.three();
+		expect( state.ar.failed ).toBe( false );
+	} );
+
+	it( 'says so, with no button, where AR’s chunk does not load (D-908)', async () => {
+		const warn = vi
+			.spyOn( console, 'warn' )
+			.mockImplementation( () => undefined );
+		page();
+		const offline = new Error( 'offline' );
+		opened.ar.mockRejectedValue( offline );
+		await actions.three();
+		await settle();
+		expect( warn ).toHaveBeenCalledWith(
+			'See it at real size failed (quick-look).',
+			offline
+		);
+		expect( state.status ).toBe(
+			'The board can’t be shown at real size on this device.'
+		);
 		expect( state.ar ).toMatchObject( {
 			ready: false,
 			plain: false,
@@ -858,6 +946,38 @@ describe( 'See it at real size', () => {
 			expect( state.ar ).toMatchObject( { ready: false, failed: true } );
 		} );
 
+		it( 'keeps the failure through the next change, as the device refused the session, until the view closes', async () => {
+			vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+			page();
+			await actions.three();
+			await settle();
+			xrNeeds().ready( [] );
+			xrNeeds().failed( new Error( 'refused' ) );
+			xrNeeds().ready( [] );
+			expect( state.ar.failed ).toBe( true );
+			expect( state.arShown ).toBe( false );
+			await actions.three();
+			expect( state.ar.failed ).toBe( false );
+		} );
+
+		it( 'takes the focus from the overlay to the canvas where the session fails, and the end that follows leaves it there', async () => {
+			vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+			page();
+			await actions.three();
+			await settle();
+			xrNeeds().ready( [] );
+			document
+				.querySelector< HTMLElement >(
+					'.cbuild-3d__ar-overlay button'
+				)!
+				.focus();
+			xrNeeds().failed( new Error( 'cbuild-ar-hit-test' ) );
+			const canvas = document.querySelector( '.cbuild-3d__canvas' )!;
+			expect( canvas.ownerDocument.activeElement ).toBe( canvas );
+			xrNeeds().ended();
+			expect( canvas.ownerDocument.activeElement ).toBe( canvas );
+		} );
+
 		it( 'gives the focus back to the button when the session ends', async () => {
 			page();
 			await actions.three();
@@ -865,6 +985,17 @@ describe( 'See it at real size', () => {
 			xrNeeds().ended();
 			const button = document.querySelector( '.cbuild-3d__ar-button' )!;
 			expect( button.ownerDocument.activeElement ).toBe( button );
+		} );
+
+		it( 'gives the focus to nothing once the builder or its button has gone', async () => {
+			page();
+			await actions.three();
+			await settle();
+			const { ended } = xrNeeds();
+			document.querySelector( '.cbuild-3d__ar-button' )!.remove();
+			expect( () => ended() ).not.toThrow();
+			reset();
+			expect( () => ended() ).not.toThrow();
 		} );
 
 		it( 'closes WebXR when the view closes, and answers nothing from it after', async () => {

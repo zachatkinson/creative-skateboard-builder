@@ -1721,6 +1721,38 @@ async function copied( link: string, field: string ): Promise< boolean > {
 }
 
 /**
+ * AR failed on the device (D-912): its button hides, its line shows, the status region says the line once, in the
+ * server's words, and `cbuild:ar` tells the page (D-911). The reason goes to the console, as the 3D view's does. Focus
+ * that was in AR's block, on the button or in WebXR's overlay, both now hidden, goes to the canvas, the view the
+ * button belongs to (the milestone 16 review, A3 and A11; D-1071).
+ *
+ * @param state The store's state.
+ * @param mode  Quick Look or WebXR.
+ * @param why   What failed, for the console.
+ */
+function unrealised(
+	state: State,
+	mode: 'quick-look' | 'webxr',
+	why: unknown
+): void {
+	const block = root?.querySelector( '.cbuild-3d__ar' );
+	const within =
+		true === block?.contains( block.ownerDocument.activeElement );
+	state.ar.failed = true;
+	state.ar.ready = false;
+	state.status = (
+		root?.querySelector( '.cbuild-3d__ar-failed' )?.textContent ?? ''
+	).trim();
+	// eslint-disable-next-line no-console
+	console.warn( `See it at real size failed (${ mode }).`, why );
+	realised( state, 'failed', mode );
+	if ( within ) {
+		// Stryker disable next-line OptionalChaining: equivalent, as the focus was found in AR's block under root.
+		root?.querySelector< HTMLElement >( '.cbuild-3d__canvas' )?.focus();
+	}
+}
+
+/**
  * Close AR, giving its address and its listener back, and hide its button.
  *
  * @param state The store's state.
@@ -1733,6 +1765,7 @@ function unreal( state: State ): void {
 	threeBoard = null;
 	state.ar.ready = false;
 	state.ar.plain = false;
+	state.ar.failed = false;
 	state.ar.desk = false;
 	state.ar.qr = '';
 	state.ar.link = '';
@@ -1783,9 +1816,8 @@ async function real(
 	let loaded: typeof import( './three/ar/index' );
 	try {
 		loaded = await chunk.ar();
-	} catch {
-		state.ar.failed = true;
-		realised( state, 'failed', mode );
+	} catch ( why ) {
+		unrealised( state, mode, why );
 		return;
 	}
 	if ( ticket !== opening ) {
@@ -1798,17 +1830,17 @@ async function real(
 	};
 	threeBoard = shown.board ?? null;
 	const made = ( missing: string[] ): void => {
+		// A model made after one failed is shown; a session the device refused stays refused until the view closes.
+		if ( 'quick-look' === mode ) {
+			state.ar.failed = false;
+		}
 		state.ar.ready = true;
 		const graphic = scened( state.view )?.deck.texture.bottom;
 		state.ar.plain =
 			missing.includes( 'deck' ) &&
 			true === chunk.source( graphic, window.location.href )?.foreign;
 	};
-	const failed = (): void => {
-		state.ar.failed = true;
-		state.ar.ready = false;
-		realised( state, 'failed', mode );
-	};
+	const failed = ( why: unknown ): void => unrealised( state, mode, why );
 	const drawn = () => threeBoard?.() ?? null;
 	if ( overlay && 'webxr' === route ) {
 		session = loaded.webXr( {
@@ -1825,9 +1857,12 @@ async function real(
 			},
 			failed,
 			ended: () => {
-				root?.querySelector< HTMLElement >(
-					'.cbuild-3d__ar-button'
-				)?.focus();
+				// A session that failed has given the focus to the canvas already, its button hidden.
+				if ( ! state.ar.failed ) {
+					root?.querySelector< HTMLElement >(
+						'.cbuild-3d__ar-button'
+					)?.focus();
+				}
 			},
 		} );
 		return;
@@ -2185,6 +2220,7 @@ const { state } = store(
 			get arShown(): boolean {
 				return (
 					( state.ar.ready || state.ar.desk ) &&
+					! state.ar.failed &&
 					true !== state.view.three?.veiled
 				);
 			},

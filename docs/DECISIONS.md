@@ -769,6 +769,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached](#d-1059--the-saved-views-test-reads-the-store-once-after-the-reload-what-failed-was-a-view-set-before-cores-persistence-layer-was-attached--2026-12-01)
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
 - [D-1070 · AR's overlay is cbuild-3d__ar-overlay, and six of AR's classes are public from 1.6.0](#d-1070--ars-overlay-is-cbuild-3d__ar-overlay-and-six-of-ars-classes-are-public-from-160--2026-12-01)
+- [D-1071 · A failed See it at real size is heard through the status, gives the focus to the canvas, warns why, and is forgotten when the view closes](#d-1071--a-failed-see-it-at-real-size-is-heard-through-the-status-gives-the-focus-to-the-canvas-warns-why-and-is-forgotten-when-the-view-closes--2026-12-01)
 - [D-1080 · Gate 30 reads each commit since origin/main from M16's lanes' base, and says so where a checkout has no base](#d-1080--gate-30-reads-each-commit-since-originmain-from-m16s-lanes-base-and-says-so-where-a-checkout-has-no-base--2026-12-01)
 - [D-1081 · A pull request's StrykerJS mutates the lines it changes, and its mutation job's limit is 60 minutes](#d-1081--a-pull-requests-strykerjs-mutates-the-lines-it-changes-and-its-mutation-jobs-limit-is-60-minutes--2026-12-01)
 - [D-1082 · A manual CI run names one job, and a part of its matrix, and the browser parts are the scope job's list](#d-1082--a-manual-ci-run-names-one-job-and-a-part-of-its-matrix-and-the-browser-parts-are-the-scope-jobs-list--2026-12-01)
@@ -10599,6 +10600,20 @@ So the reload could not be read too early. The test set the view before the fetc
 - **Public from 1.6.0,** each in HOOKS.md's 3D table, `Options::cssClasses()` and the snapshot: `cbuild-3d__ar`, `cbuild-3d__ar-button`, `cbuild-3d__ar-note`, `cbuild-3d__ar-failed`, `cbuild-3d__ar-overlay` and `cbuild-3d__qr`. The button and the failure line join the three the plan named, as the 3D view's own button (`cbuild-3d__open`) and failure line (`cbuild-3d__failed`) are public; the QR dialog, as a theme styles a dialog as a whole.
 - **The rest are the builder's own:** the note's two wordings, the hidden anchor, the overlay's and the dialog's pieces, and the 3D view's `__note`, `__keys` and `__moves` from 1.4.0, which were never public.
 - **A unit test holds it** (`OptionsTest::test_every_3d_class_a_template_prints_has_a_hooks_md_row_or_is_named_the_builders_own`): every `cbuild-3d__` class a builder template prints is a HOOKS.md row or is in the test's list of the builder's own, each with its reason, and the list names nothing no template prints. A new class can't be printed without someone deciding which it is.
+
+**Status:** Accepted.
+
+### D-1071 · A failed See it at real size is heard through the status, gives the focus to the canvas, warns why, and is forgotten when the view closes · 2026-12-01
+
+**Context.** The milestone 16 review: after a press, a refused WebXR session or one granted without its overlay called the store's `failed()`, which hid the button that had the focus and said nothing to a screen reader (A3); on the overlay path the session was ended before its `end` listener was attached, so the focus never came back. `failed` dropped its reason, where the 3D view's own failure warns with it (A11). And `state.ar.failed` was never cleared, so once AR had failed a part's change showed the button again beside "can't be shown" (A10).
+
+**Decision.** One function, `unrealised()` in `view.ts`, takes every failure: the export's, the chunk's load and WebXR's.
+
+- **Heard:** the status region says the failure line once, in the server's words (`.cbuild-3d__ar-failed`), as the 3D view's own failure does (`fell()`, D-480, D-481). WCAG 2.2's 4.1.3 Status Messages: a message that appears without a change of context is announced without taking the focus.
+- **The focus:** where it was in AR's block, on the button or in WebXR's overlay, both now hidden, it goes to the canvas, the open view the button belongs to and the nearest thing still shown. WCAG 2.2's 2.4.3 Focus Order and 2.4.11 Focus Not Obscured: a control that hides must not leave the focus on nothing, and the page's focus must stay where the shopper was working. The failure line is not focused: the status says it, and focusing it too would say it twice. A session's later `end` leaves the focus there.
+- **Warned:** ``console.warn( `See it at real size failed (${ mode }).`, why )``, as `fell()` warns.
+- **Cleared:** closing the view forgets the failure, as it forgets everything else of AR's; the button never shows beside the line (`arShown` is false while `failed`). Quick Look's next model, once one is made, clears it: an export that failed on one build may not on the next. A session the device refused stays refused until the view closes, since the next change won't change the device.
+- **Tested:** the store's Vitest cases, and in `ar.spec.ts` the status and the canvas's focus after a keyboard press, where the session is refused and where it comes without its overlay, and the status where AR's chunk doesn't load. A mouse press in Chromium on macOS leaves the focus where it was, outside the block, so the browser test presses from the keyboard.
 
 **Status:** Accepted.
 

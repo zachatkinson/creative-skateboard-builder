@@ -222,6 +222,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			'The board can’t be shown at real size on this device.'
 		);
 		await expect( button( page ) ).toBeHidden();
+		await expect( page.locator( '.cbuild__status' ) ).toHaveText(
+			'The board can’t be shown at real size on this device.'
+		);
 	} );
 
 	// The options audit's N2 (D-1045): a canvas a plugin veils would be handed to Quick Look sharp.
@@ -379,13 +382,22 @@ test.describe( 'See it at real size (milestone 16)', () => {
 				} );
 				await hear( page );
 				await open( page, fixture().three.page );
-				await button( page ).click();
+				// Pressed from the keyboard, so the focus is on the button that then hides.
+				await button( page ).focus();
+				await page.keyboard.press( 'Enter' );
 				await expect(
 					page.locator( '.cbuild-3d__ar-failed' )
 				).toHaveText(
 					'The board can’t be shown at real size on this device.'
 				);
 				await expect( button( page ) ).toBeHidden();
+				// Heard once, and the focus on the view the hidden button belonged to (the review's A3).
+				await expect( page.locator( '.cbuild__status' ) ).toHaveText(
+					'The board can’t be shown at real size on this device.'
+				);
+				await expect(
+					page.locator( '.cbuild-3d__canvas' )
+				).toBeFocused();
 				expect( await heard( page ) ).toEqual( [
 					{
 						kit: fixture().three.kit,
