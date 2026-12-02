@@ -741,6 +741,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1026 · The saved view's test waits for core's write and the store's load, and readme.txt's 1.5.0 entry holds no code](#d-1026--the-saved-views-test-waits-for-cores-write-and-the-stores-load-and-readmetxts-150-entry-holds-no-code--2026-11-30)
 - [D-1027 · The saved view's test gives the administrator a kept preferences record first](#d-1027--the-saved-views-test-gives-the-administrator-a-kept-preferences-record-first--2026-12-01)
 - [D-1028 · The visual run makes the ready builds' pictures before it takes any](#d-1028--the-visual-run-makes-the-ready-builds-pictures-before-it-takes-any--2026-12-01)
+- [D-1140 · The 3D page's comparison makes every missing layer copy before it loads either page](#d-1140--the-3d-pages-comparison-makes-every-missing-layer-copy-before-it-loads-either-page--2026-12-02)
 - [D-1029 · The mutation job's limit is 150 minutes until StrykerJS runs on the changed files](#d-1029--the-mutation-jobs-limit-is-150-minutes-until-strykerjs-runs-on-the-changed-files--2026-12-01)
 - [D-1030 · The French translation alone runs fr-ca over every spec, and D-919's check is the stylesheet's commit](#d-1030--the-french-translation-alone-runs-fr-ca-over-every-spec-and-d-919s-check-is-the-stylesheets-commit--2026-12-01)
 - [D-1031 · The pre-commit hook runs a doc's readers by their own scripts, never the composite ones](#d-1031--the-pre-commit-hook-runs-a-docs-readers-by-their-own-scripts-never-the-composite-ones--2026-12-01)
@@ -11149,3 +11150,13 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Tests.** `BuilderPageTest::test_the_board_is_served_as_layers_with_their_renditions_and_the_rest_keep_their_photos` asserts no board in the bar's markup and no `board` in the state's bar; the top's test asserts no top in the bar; `BuilderTest`'s and `builder.spec.ts`'s checks of the bar's board now assert it is absent. The audit asked for lane 3's dead-class sweep, extended to classes only ever hidden; that tool is L3-27 and does not exist in this lane yet, so the served markup is tested directly. **Red run:** `the bar draws no board`, `Failed asserting that 9 is identical to 0.` at BuilderPageTest.php:376.
 
 **Status:** Accepted. The link and `cbuild-bar__photo` wait for Zach.
+
+### D-1140 · The 3D page's comparison makes every missing layer copy before it loads either page · 2026-12-02
+
+**Context.** Issue #196, part 2: `3d.spec.ts`, "with 3D on, the page before the press is the page with it off", failed in CI on fr-ca and then on chromium-desktop, with a layer copy (`layers/…-102x401.webp`) among one page's files and not the other's. A part's layer copies are made by its index job in the background (D-214), and an update's jobs are due 300 seconds on (D-378), so a copy finished between the two loads changes the board's sources and so the files fetched, which says nothing of the 3D view.
+
+**Decision.** The test makes every missing copy, through `PartRenditions::make( ...unrenderedParts() )` in WP-CLI, before it loads either page, so both are read with the same copies. A queue run (`wp action-scheduler run`) is not enough: it leaves a job that is not yet due. No retry and no longer wait.
+
+**Tests.** Proved on lane 1 with a reproduction not committed: the deck's copies taken away (`PartRenditions::forget()`) and its job queued before the first load, and the job run between the two loads. **Red run** (the test as it stood, chromium-desktop): `expect(received).toEqual(expected)` at 3d.spec.ts:2303, the page with 3D on fetching `layers/47-…-204x801.avif` and the page with it off the deck's own PNG. With the fix and the same reproduction it passed; without the reproduction it passed 6 of 6 on chromium-desktop and fr-ca (`--repeat-each=3 --retries=0`).
+
+**Status:** Accepted.
