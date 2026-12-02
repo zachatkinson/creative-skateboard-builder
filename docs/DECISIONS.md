@@ -842,6 +842,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1183 · A list of the admin kit is its own description: what it holds, how it is edited and how its table draws it](#d-1183--a-list-of-the-admin-kit-is-its-own-description-what-it-holds-how-it-is-edited-and-how-its-table-draws-it--2026-12-02)
 - [D-1184 · The Catalogue check's screen answers WordPress alone, its lists, rows, table, last run and offer each a class of their own](#d-1184--the-catalogue-checks-screen-answers-wordpress-alone-its-lists-rows-table-last-run-and-offer-each-a-class-of-their-own--2026-12-02)
 - [D-1185 · The Spec tables screen answers WordPress alone, its list, words, refusal, rows and forms each a class of their own](#d-1185--the-spec-tables-screen-answers-wordpress-alone-its-list-words-refusal-rows-and-forms-each-a-class-of-their-own--2026-12-02)
+- [D-1186 · A chart's typed rows are read apart from where the chart is saved](#d-1186--a-charts-typed-rows-are-read-apart-from-where-the-chart-is-saved--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11530,6 +11531,16 @@ Deliberate breaks, each restored:
 - The list reading the charts again: `Failed asserting that 2 is identical to 1.`
 
 Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Table` has no row actions with a confirm and no empty state yet, so the list keeps its own script.
+
+### D-1186 · A chart's typed rows are read apart from where the chart is saved · 2026-12-02
+
+**Context.** M17's L2-23 and the cohesion rule (Zach, 2 Dec). `SpecTableEditor::save()` (74 lines, on `tools/size-allowed.txt`) both read a chart's typed rows, figure by figure, and saved the chart.
+
+**Decision.** `Service\TypedChart` reads a chart's typed rows into the rows a chart holds and the problems, by row from 1 and field, with `SpecTableEditor`'s codes: each figure as the index reads it, a row with nothing in it no row, and the most rows checked. `SpecTableEditor::save()` (12 lines) checks the name, saves the chart whole when nothing is wrong, and returns the draft. Its `isDay()` moves with the rows. The size line leaves the list.
+
+**Reason.** One sentence a class: the editor saves charts whole or not at all, and the typed chart is read apart from where it is saved.
+
+**Evidence.** Red runs, before the class: `TypedChartTest::test_a_chart_typed_is_read_into_its_rows_and_what_is_wrong_by_row_and_field`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\TypedChart" not found`; and with its line off the list, `tools/gate-size.php`: `src/Service/SpecTableEditor.php::SpecTableEditor::save: 74 lines, over the 60 a method may have`. Deliberate break, the duplicate size not checked: the test's problems lose `size_duplicate`. The integration suites for the Spec tables and the import pass unchanged (38 tests).
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
