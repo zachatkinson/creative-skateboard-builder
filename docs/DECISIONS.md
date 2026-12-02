@@ -830,6 +830,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1177 · The kit's order lines for people are stored under codes and worded as they are shown](#d-1177--the-kits-order-lines-for-people-are-stored-under-codes-and-worded-as-they-are-shown--2026-12-02)
 - [D-1178 · An import's new layer images are looked up together, and the kits read once for them](#d-1178--an-imports-new-layer-images-are-looked-up-together-and-the-kits-read-once-for-them--2026-12-02)
 - [D-1179 · The import's SKUs are looked up a few dozen a query, as WooCommerce finds one](#d-1179--the-imports-skus-are-looked-up-a-few-dozen-a-query-as-woocommerce-finds-one--2026-12-02)
+- [D-1180 · The Part specs panel only answers hooks, and each of its pieces has one job](#d-1180--the-part-specs-panel-only-answers-hooks-and-each-of-its-pieces-has-one-job--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11356,6 +11357,25 @@ The plan also lists the two keys in the public `order_item_keys` (`Options::orde
 **Decision.** `bySku()` asks a `WP_Query` for 99 SKUs at a time against `_sku`, which WooCommerce's CRUD writes beside its lookup table, among products and variations in any status but the bin, as `wc_get_product_id_by_sku()` does (WooCommerce 11.3.1, `includes/data-stores/class-wc-product-data-store-cpt.php:1406-1427`, confirmed). The products found are read through WooCommerce (`Products::load()`), never `get_post_meta()`; where two share a SKU the lowest ID is taken. Each SKU's answer then passes through `woocommerce_get_product_id_by_sku`, the filter WooCommerce's own look-up applies, so an extension that maps SKUs is still heard. A page holds 100, one more than the SKUs asked, so a page that fills means a SKU is shared and its query's SKUs are asked one at a time through `wc_get_product_id_by_sku()`. `wc_get_products()` was not used: it drops a `meta_query` it is given (`class-wc-data-store-wp.php:285`), and its own `sku` argument is one `LIKE`.
 
 **Tests.** `SpecsBenchmarkTest`'s file matched by SKU: red before the change ("the SKUs looked up a few dozen a query, not one a SKU", "Failed asserting that 2007 is less than 200."); now 115 queries to read 2,000 rows.
+
+### D-1180 · The Part specs panel only answers hooks, and each of its pieces has one job · 2026-12-02
+
+**Context.** A fresh reviewer read M17's first Part specs split (D-1176) for one job per class (`m17-cohesion-review-1.md`, §1.2, §1.13 and §2). The panel still held its assets, both draws, both saves and their reading of the POST, the admin kit's specs form, the kept refusals and the problems' words. The product's tab and a variation's row were parallel copies, the refusal notice was written in the panel and in `Layer`, `Chart` and `Layer` read the panel's `KEEP` and `PREVIEW` while the panel built them, `Chart` also wrote every "in use" sentence, `InBuilder` drew and stored two features and held a general help helper, and `Part` was named for nothing it did.
+
+**Decision.** `PartSpecsPanel` answers WordPress's and WooCommerce's hooks and holds nothing else; it is 265 lines. The tab and a variation's row are drawn by one `draw()` and saved by one `store()`, each through its own `PartSpecs\Inputs`, which names the fields, reads what they posted and says whether the form was sent. The pieces, each one job:
+
+- `Assets`: loads the panel's style and script.
+- `SpecsForm`: the specs as the admin kit describes them. `SpecsSave`: the specs and chart as they are saved.
+- `Refusals`: what a save refused, kept for the next draw. `RefusalNotice`: the one notice, for the specs and the Layer image alike. `ProblemWords`: a refused value in words.
+- `Chart`: the maker's chart field, with `KEEP`. `InUseNotes`: where each value in use comes from.
+- `InBuilderForm` and `InBuilderSave`: "In the builder" drawn and saved; the rank's help is written once, the variation's note being its own help.
+- `Layer`: the Layer image field, with its preview scale. `LayerNeeds`: the size the picture draws a part at and whether its image is a cut-out, which the field and the save both ask. `LayerSave`: the image checked and stored, with a check only where the container gave the images (D-208).
+- `NoteAsHelp`: a note as its field's help where it fits. It stays beside the notes it serves, not on `Admin\Form\Field`, since a note written for the page is this panel's notion.
+- `PanelLookups` (was `Part`): the lookups, with one kits loader; `inSets()` no longer relies on `slots()` running first, and its members are private.
+
+**Where this differs from the review.** The POST is read by `Inputs`, not `SpecsSave`, since all five fields are read alike for the tab and a row; `SpecsSave` stores what it is given. The kept specs and chart are still written to the part's meta in `SpecsSave` and in `WooPartSpecs::write()`, a 12-line clone the duplication baseline names: their one home is a writer in `Support`, which is lane 3's folder, so it is left for the landing tree.
+
+**Tests.** `PartSpecsPanelTest::test_the_tab_and_each_variations_row_read_only_their_own_names`: with a row reading the tab's names it failed ("row 2 sent nothing; row 3 and the tab are not its", "Failed asserting that Array &0 ( 'deck_width' => '8.2500' ) is identical to ''."). `SentencesTest` calls `ProblemWords::of()` in place of the panel's private method. The panel's 62 integration tests and the form's pass unchanged.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
