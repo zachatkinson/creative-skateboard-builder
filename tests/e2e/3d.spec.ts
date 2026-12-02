@@ -1209,10 +1209,17 @@ test.describe( '3D view (milestone 14)', () => {
 		for ( const one of await tricks.getByRole( 'button' ).all() ) {
 			await expect( one ).toHaveAttribute( 'aria-disabled', 'false' );
 		}
-		// The press and the landing, timed in the page: from the click to the buttons free again.
+		// The press, the take-off and the landing, timed in the page by the clock the stage poses a trick by
+		// (`performance.now()`): from the click to the first frame with the board in the air, to the first with it at
+		// rest again, and to the buttons free again. Frames are not counted: a loaded machine draws few (#222).
 		const timed = page.evaluate(
 			() =>
-				new Promise< { took: number; high: number } >( ( done ) => {
+				new Promise< {
+					took: number;
+					high: number;
+					up: number;
+					down: number;
+				} >( ( done ) => {
 					const button = document.querySelector< HTMLButtonElement >(
 						'.cbuild-3d__tricks [value="kickflip"]'
 					)!;
@@ -1224,13 +1231,24 @@ test.describe( '3D view (milestone 14)', () => {
 						}
 					 ).cbuildProbe!;
 					let high = 0;
+					let up = -1;
+					let down = -1;
 					const start = performance.now();
 					const watch = () => {
-						high = Math.max( high, probed.probe().board[ 2 ]! );
+						const board = probed.probe().board;
+						const at = performance.now() - start;
+						const flying = board.some( ( value ) => 0 !== value );
+						high = Math.max( high, board[ 2 ]! );
+						if ( flying && up < 0 ) {
+							up = at;
+						}
+						if ( ! flying && up >= 0 && down < 0 ) {
+							down = at;
+						}
 						if (
 							'false' === button.getAttribute( 'aria-disabled' )
 						) {
-							done( { took: performance.now() - start, high } );
+							done( { took: at, high, up, down } );
 							return;
 						}
 						requestAnimationFrame( watch );
@@ -1242,16 +1260,21 @@ test.describe( '3D view (milestone 14)', () => {
 		await expect(
 			tricks.getByRole( 'button', { name: 'Ollie' } )
 		).toHaveAttribute( 'aria-disabled', 'true' );
-		const { took, high } = await timed;
+		const { took, high, up, down } = await timed;
 		// A kickflip is 1,200 ms; a frame either side, and a slow machine's late frames, are allowed for.
 		expect( took ).toBeGreaterThanOrEqual( 1150 );
 		expect( took ).toBeLessThan( 3000 );
 		expect( high ).toBeGreaterThan( 100 );
+		// It played over its duration: the board took off, and was not back at rest until the trick's 1,200 ms had
+		// passed by the stage's clock, landing no later than the buttons came free. How many frames that took is the
+		// machine's: a loaded one draws a handful (#222).
+		expect( up ).toBeGreaterThanOrEqual( 0 );
+		expect( down ).toBeGreaterThan( up );
+		expect( down ).toBeGreaterThanOrEqual( 1150 );
+		expect( down ).toBeLessThanOrEqual( took );
 		const landed = await probe( page );
 		expect( landed!.board ).toEqual( [ 0, 0, 0, 0, 0, 0 ] );
 		expect( landed!.playing ).toBe( false );
-		// Some 70 frames at 60 a second; at least a frame for every 100 ms on a loaded machine.
-		expect( landed!.frames - rest!.frames ).toBeGreaterThan( 12 );
 		for ( const one of await tricks.getByRole( 'button' ).all() ) {
 			await expect( one ).toHaveAttribute( 'aria-disabled', 'false' );
 		}
