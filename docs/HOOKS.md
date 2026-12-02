@@ -853,7 +853,8 @@ The kit's own product page shows the same builder:
 A page that holds a builder and carries a `cbuild` query, whatever it holds, says `noindex, follow` through `wp_robots`, and through `wpseo_robots_array` where Yoast SEO prints its own robots tag.
 
 - **Its canonical** through `get_canonical_url` is the page without `cbuild`, so a canonical another filter wrote with the build in it is made clean. Yoast SEO prints no canonical on a noindex page.
-- **An SEO plugin that reads neither filter** is asked to do the same through its own (D-147).
+- **From 1.7.0, Rank Math, SEOPress and All in One SEO** are told the same through their own filters (D-1135): `rank_math/frontend/robots` and `rank_math/frontend/canonical`; `seopress_titles_noindex_bypass` and `seopress_titles_canonical`; `aioseo_robots_meta` and `aioseo_canonical_url`. Each keeps its own rule on a noindex page's canonical. Before 1.7.0 a build's page was indexable under Rank Math and All in One SEO, which take WordPress's robots away.
+- **Another SEO plugin that reads none of these filters** is asked to do the same through its own (D-147).
 
 **From 0.7.0, such a page carries a share card:** Open Graph and X card tags with the build's name, its total, the build link as `og:url`, its brackets encoded as `%5B` and `%5D`, and the build's composed picture, or the deck's photo or else its layer image until the picture is made.
 
