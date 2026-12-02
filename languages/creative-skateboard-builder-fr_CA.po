@@ -3653,7 +3653,9 @@ msgstr "Filtrer les pièces"
 #: src/Front/BuilderView.php:1302
 #, php-format
 msgid "Show %s more"
-msgstr "Afficher %s de plus"
+msgid_plural "Show %s more"
+msgstr[0] "Afficher %s de plus"
+msgstr[1] "Afficher %s de plus"
 
 #. translators: 1: how many parts are listed. 2: how many match.
 #: src/Front/BuilderView.php:1277
