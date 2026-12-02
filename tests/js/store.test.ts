@@ -4776,9 +4776,10 @@ describe( 'what a press foretells', () => {
 		await vi.advanceTimersByTimeAsync( 50 );
 		vi.advanceTimersToNextFrame();
 		expect( state.limited ).toBe( 'Later.' );
-		expect( document.activeElement, 'focus stays where it was' ).toBe(
-			elsewhere
-		);
+		expect(
+			root.ownerDocument.activeElement,
+			'focus stays where it was'
+		).toBe( elsewhere );
 	} );
 
 	it( 'opens a fold whose line is hidden after an answer', async () => {
