@@ -2,6 +2,7 @@
  * Gives a mouse press on the builder's controls the click the browser drops while the regions hydrate or a step crosses
  * over (#80, #178). Its listeners go on the document as the script runs, before the store's.
  */
+import { PRESSABLE } from './held-control';
 import { crossingOver, cut } from './motion';
 
 /**
@@ -21,10 +22,9 @@ let early: {
 } | null = null;
 
 /**
- * The builder's controls a press can land on.
+ * The builder's controls a press can land on: the ones a press is noted on, and the inputs a click reaches itself.
  */
-const CONTROLS =
-	'.cbuild :is(button, a, summary, label, input[type="radio"], input[type="checkbox"], input[type="submit"])';
+const CONTROLS = `.cbuild :is(${ PRESSABLE }, input[type="radio"], input[type="checkbox"], input[type="submit"])`;
 
 /**
  * Notes the control a mouse press goes down on, inside the builder.

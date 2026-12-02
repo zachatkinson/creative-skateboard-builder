@@ -177,7 +177,7 @@ export const SETTLE = 2000;
  *
  * @param focused The element with focus.
  */
-function taken( focused: Element | null ): boolean {
+function elsewhere( focused: Element | null ): boolean {
 	return (
 		null !== focused &&
 		null !== root &&
@@ -200,7 +200,7 @@ export function told( state: State, page: Document ): void {
 		state.status = state.view.review.added;
 	};
 	window.requestAnimationFrame( () => {
-		if ( taken( page.activeElement ) ) {
+		if ( elsewhere( page.activeElement ) ) {
 			announce();
 			return;
 		}
@@ -210,7 +210,7 @@ export function told( state: State, page: Document ): void {
 		page.addEventListener(
 			'focusin',
 			( event: FocusEvent ): void => {
-				if ( taken( event.target as Element | null ) ) {
+				if ( elsewhere( event.target as Element | null ) ) {
 					watching.abort();
 					announce();
 				}

@@ -150,7 +150,7 @@ class Stage {
 			this.nudge( which )
 		);
 		canvas.addEventListener( 'webglcontextlost', this.lost );
-		this.controls.addEventListener( 'start', this.director.taken );
+		this.controls.addEventListener( 'start', this.director.yields );
 		this.controls.addEventListener( 'change', this.invalidate );
 		this.untouch = fingers( canvas, this.controls, this.view );
 		this.size();
@@ -426,7 +426,7 @@ class Stage {
 		view.document.removeEventListener( 'visibilitychange', this.shows );
 		this.unkey();
 		canvas.removeEventListener( 'webglcontextlost', this.lost );
-		controls.removeEventListener( 'start', this.director.taken );
+		controls.removeEventListener( 'start', this.director.yields );
 		controls.removeEventListener( 'change', this.invalidate );
 		this.untouch();
 		controls.dispose();

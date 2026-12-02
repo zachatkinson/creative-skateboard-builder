@@ -146,14 +146,14 @@ export class Director {
 	 * @param which The step.
 	 */
 	nudge( which: Step ): void {
-		this.taken();
+		this.yields();
 		this.steps[ which ]();
 	}
 
 	/**
 	 * The shopper's own move ends the camera's.
 	 */
-	readonly taken = (): void => {
+	readonly yields = (): void => {
 		this.move = undefined;
 		this.touched = true;
 	};
