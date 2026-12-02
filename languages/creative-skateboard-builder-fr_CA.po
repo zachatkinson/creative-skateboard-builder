@@ -7013,18 +7013,6 @@ msgstr ""
 "sont peut-être corrigés, ou nouveaux. Relancez la vérification pour voir où "
 "il en est."
 
-#. translators: %s: a host name, such as cdn.example.com.
-#: templates/admin/check.php:75
-#, php-format
-msgid ""
-"The 3D view's images are on another host, %s. The view draws them only where "
-"that host allows this shop to, and draws each part in its colour where it "
-"does not."
-msgstr ""
-"Les images de la vue 3D sont sur un autre hôte, %s. La vue ne les dessine "
-"que si cet hôte le permet à cette boutique, et dessine sinon chaque pièce "
-"dans sa couleur."
-
 #: templates/admin/check.php:83
 msgid "None of the parts picked was kept out, so nothing changed."
 msgstr ""
@@ -7774,3 +7762,15 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: %s: a host name, such as cdn.example.com.
+#: templates/admin/check.php:75
+#, php-format
+msgid ""
+"The 3D view's images are on another host, %s. The view draws them, on the "
+"page and at real size, only where that host allows this shop to, and draws "
+"each part in its colour where it does not."
+msgstr ""
+"Les images de la vue 3D sont sur un autre hôte, %s. La vue ne les dessine, "
+"sur la page et en vraie grandeur, que si cet hôte le permet à cette "
+"boutique, et dessine sinon chaque pièce dans sa couleur."

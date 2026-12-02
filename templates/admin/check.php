@@ -72,7 +72,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<p>
 				<?php
 				/* translators: %s: a host name, such as cdn.example.com. */
-				echo esc_html( sprintf( __( 'The 3D view\'s images are on another host, %s. The view draws them only where that host allows this shop to, and draws each part in its colour where it does not.', 'creative-skateboard-builder' ), $elsewhere ) );
+				echo esc_html( sprintf( __( 'The 3D view\'s images are on another host, %s. The view draws them, on the page and at real size, only where that host allows this shop to, and draws each part in its colour where it does not.', 'creative-skateboard-builder' ), $elsewhere ) );
 				?>
 			</p>
 		</div>

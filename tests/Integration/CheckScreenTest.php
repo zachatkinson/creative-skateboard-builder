@@ -856,7 +856,9 @@ final class CheckScreenTest extends IntegrationTestCase {
 		};
 		add_filter( 'upload_dir', $cdn );
 		try {
-			self::assertStringContainsString( $said, self::drawn( $this->screen( $kits ) ) );
+			$drawn = self::drawn( $this->screen( $kits ) );
+			self::assertStringContainsString( $said, $drawn );
+			self::assertStringContainsString( 'on the page and at real size', $drawn, 'D-905: See it at real size shows the deck plain too' );
 			$off = new InMemoryKits();
 			$off->add( 5, self::deckKit( false ), array( 'deck' => array() ) );
 			self::assertStringNotContainsString( 'another host', self::drawn( $this->screen( $off ) ), 'no kit offers the 3D view' );
