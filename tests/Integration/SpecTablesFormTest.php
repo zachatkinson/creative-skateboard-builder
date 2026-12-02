@@ -167,12 +167,46 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		return $list;
 	}
 
+	/**
+	 * The charts the list's description holds, as the page prints it.
+	 *
+	 * @param SpecTablesScreen $screen The screen.
+	 * @return list<array<string, mixed>>
+	 */
+	private static function charts( SpecTablesScreen $screen ): array {
+		$charts = self::listed( self::drawn( $screen ) )['charts'];
+		self::assertIsArray( $charts );
+		return array_values( $charts );
+	}
+
+	/**
+	 * A form's description as the page prints it for the admin kit, or null where the page has no such form.
+	 *
+	 * @param SpecTablesScreen          $screen The screen.
+	 * @param string                    $id     The form's id.
+	 * @param array<string, int|string> $query  The address's arguments.
+	 * @return array<string, mixed>|null
+	 */
+	private static function described( SpecTablesScreen $screen, string $id, array $query = array() ): ?array {
+		$dom = new \DOMDocument();
+		$dom->loadHTML( '<!doctype html><html><body>' . self::drawn( $screen, $query ) . '</body></html>', LIBXML_NOERROR );
+		foreach ( ( new \DOMXPath( $dom ) )->query( '//script[@class="cbuild-form__description"]' ) ?: array() as $script ) {
+			$json = json_decode( (string) $script->textContent, true );
+			if ( is_array( $json ) && $id === ( $json['id'] ?? null ) ) {
+				return $json;
+			}
+		}
+		return null;
+	}
+
 	public function test_the_list_names_each_chart_with_its_sizes_the_parts_that_name_it_and_the_last_day_it_was_read(): void {
 		$this->as( 'shop_manager' );
 		$indy    = $this->independent();
 		$thunder = $this->chart( 'Thunder </script><b>', array( array( 'size' => '147' ) ) );
 		$this->naming( $indy, 3 );
 		$this->naming( $thunder, 1 );
+		// Ten hours behind UTC: a day read at midnight UTC would be said as the day before.
+		update_option( 'timezone_string', 'Pacific/Honolulu' );
 
 		$page = self::drawn( $this->screen() );
 		$list = self::listed( $page );
@@ -184,6 +218,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 				'sizes'    => 2,
 				'parts'    => 3,
 				'read_on'  => '2026-11-12',
+				'read'     => 'November 12, 2026',
 				'url'      => admin_url( 'admin.php?page=cbuild&table=' . $indy ),
 				'delete'   => admin_url( 'admin.php?page=cbuild&table=' . $indy . '&delete=1' ),
 				'question' => 'Delete the chart Independent?',
@@ -201,13 +236,17 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		);
 		self::assertSame( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $list['words']['empty'] );
 		self::assertSame( 'Parts', $list['words']['partsShort'], 'Parts using it, headed short (D-1000)' );
+		self::assertSame( $list['charts'], $this->screen()->charts(), "the previous release's container reads the same list (D-208)" );
 		self::assertSame( 'Actions for %s', $list['words']['actions'], "each row's menu, named by its chart (D-801)" );
 
 		// With no script the server's table is the list, with the same columns and a way to delete each chart.
 		self::assertStringContainsString( '<th scope="col">Parts using it</th>', $page );
 		self::assertStringContainsString( '<th scope="col">Read on</th>', $page );
 		self::assertStringContainsString( '<td>3</td>', $page );
-		self::assertStringContainsString( '<td>2026-11-12</td>', $page );
+		// With no script the day is said as the site writes dates (the 1.6.0 audit's S6-24); the script's table formats
+		// the day it is sent as it is stored.
+		self::assertStringContainsString( '<td>November 12, 2026</td>', $page );
+		self::assertStringNotContainsString( '<td>2026-11-12</td>', $page );
 		self::assertStringContainsString( 'href="' . esc_url( admin_url( 'admin.php?page=cbuild&table=' . $indy . '&delete=1' ) ) . '"', $page );
 		self::assertMatchesRegularExpression( '#<form method="post" action="[^"]*" class="cbuild-charts__delete" hidden>\s*<input type="hidden" name="_wpnonce" value="[0-9a-f]{10}" />#', $page, "the script sends the server's own delete form" );
 		self::assertSame( 1, substr_count( $page, 'id="_wpnonce"' ), 'one nonce has an id: the add form\'s' );
@@ -216,10 +255,64 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( '', self::drawn( $this->screen() ), 'nothing for who cannot manage the shop' );
 	}
 
+	// The 1.6.0 audit's S3-28: the list reads the charts once, not again for its description.
+	public function test_the_list_reads_the_charts_once(): void {
+		$this->as( 'shop_manager' );
+		$this->independent();
+		$tables  = $this->service( SpecTables::class );
+		$counted = new class( $tables ) implements SpecTables {
+			/**
+			 * How many times all() was asked.
+			 *
+			 * @var int
+			 */
+			public int $reads = 0;
+
+			/**
+			 * Counts the reads of another store.
+			 *
+			 * @param SpecTables $inner The store.
+			 */
+			public function __construct( private SpecTables $inner ) {}
+
+			public function find( int ...$ids ): array {
+				return $this->inner->find( ...$ids );
+			}
+
+			public function create( string $name, SpecTable $table, string $seed = '' ): int {
+				return $this->inner->create( $name, $table, $seed );
+			}
+
+			public function hasSeed( string $seed ): bool {
+				return $this->inner->hasSeed( $seed );
+			}
+
+			public function seeded( string $seed ): ?array {
+				return $this->inner->seeded( $seed );
+			}
+
+			public function all(): array {
+				++$this->reads;
+				return $this->inner->all();
+			}
+
+			public function update( int $id, string $name, SpecTable $table ): void {
+				$this->inner->update( $id, $name, $table );
+			}
+
+			public function delete( int $id ): void {
+				$this->inner->delete( $id );
+			}
+		};
+		$page    = self::drawn( ( new SpecTablesScreen( $counted, $this->service( SpecTableEditor::class ) ) )->withNames( $this->service( ChartNames::class ) ) );
+		self::assertStringContainsString( 'Independent', $page );
+		self::assertSame( 1, $counted->reads );
+	}
+
 	public function test_delete_asks_once_saying_how_many_parts_name_the_chart(): void {
 		$this->as( 'shop_manager' );
 		$id = $this->independent();
-		self::assertSame( 'No part names this chart.', $this->screen()->charts()[0]['lose'] );
+		self::assertSame( 'No part names this chart.', self::charts( $this->screen() )[0]['lose'] );
 
 		$this->naming( $id, 12 );
 		$ask = self::drawn( $this->screen(), array( 'table' => $id, 'delete' => 1 ) );
@@ -237,7 +330,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		$this->naming( $id, 12 );
 		$before = new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) );
 
-		$charts = $before->charts();
+		$charts = self::charts( $before );
 		self::assertSame( array( $id ), array_column( $charts, 'id' ) );
 		self::assertSame( 0, $charts[0]['parts'] );
 		self::assertSame( '', $charts[0]['lose'], 'no count it did not make, and no "No part names this chart."' );
@@ -249,10 +342,10 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 
 		$counted = $before->withNames( $this->service( ChartNames::class ) );
 		self::assertNotSame( $before, $counted, 'a copy, the one built before untouched' );
-		self::assertSame( '', $before->charts()[0]['lose'] );
-		self::assertSame( 12, $counted->charts()[0]['parts'] );
-		self::assertSame( '12 parts name this chart and will lose its figures.', $counted->charts()[0]['lose'] );
-		self::assertSame( 12, $this->service( SpecTablesScreen::class )->charts()[0]['parts'], "this release's container gives it the count" );
+		self::assertSame( '', self::charts( $before )[0]['lose'] );
+		self::assertSame( 12, self::charts( $counted )[0]['parts'] );
+		self::assertSame( '12 parts name this chart and will lose its figures.', self::charts( $counted )[0]['lose'] );
+		self::assertSame( 12, self::charts( $this->service( SpecTablesScreen::class ) )[0]['parts'], "this release's container gives it the count" );
 	}
 
 	// Zach, 29 November (D-654): "Parts using it" counts every part that names the chart in its own Part specs, from
@@ -290,20 +383,22 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		$sized->update_meta_data( Options::META_SPEC_TABLE, array( 'table' => 0, 'size' => '149' ) );
 		$sized->save();
 
-		$parts = array_column( $this->screen()->charts(), 'parts', 'id' );
+		$parts = array_column( self::charts( $this->screen() ), 'parts', 'id' );
 		self::assertSame( 3, $parts[ $id ] ?? null, 'the simple truck, the variable truck and the variation that names it' );
 		self::assertSame( 2, $parts[ $other ] ?? null );
 	}
 
 	public function test_the_add_form_is_the_makers_name_with_its_refusal_on_the_field(): void {
 		$this->as( 'shop_manager' );
-		$form = $this->screen()->adding()->toArray();
+		$form = self::described( $this->screen(), 'cbuild-chart-add' );
+		self::assertNotNull( $form );
 		self::assertSame( 'cbuild-chart-add', $form['id'] );
 		self::assertSame( array(), $form['cards'], "no card: the page's heading is the form's" );
 		$name = self::field( $form, 'name' );
 		self::assertSame( 'cbuild_name', $name['name'] );
 		self::assertSame( array( 'required' => true, 'maxLength' => 190 ), $name['rules'] );
 		self::assertSame( array(), $form['errors'] );
+		self::assertSame( $form, json_decode( (string) wp_json_encode( $this->screen()->adding()->toArray() ), true ), "the previous release's container reads the same form (D-208)" );
 
 		[ $screen ] = $this->send(
 			array(
@@ -311,7 +406,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 				'cbuild_name'   => ' ',
 			)
 		);
-		self::assertSame( array( 'name' => "Type the maker's name." ), $screen->adding()->toArray()['errors'] );
+		self::assertSame( array( 'name' => "Type the maker's name." ), self::described( $screen, 'cbuild-chart-add' )['errors'] ?? null );
 		$page = self::drawn( $screen );
 		self::assertStringContainsString( 'cbuild-form__summary', $page, "the kit's summary names the refusal" );
 		self::assertStringContainsString( '<a href="#cbuild-name" data-cbuild-field="name">Maker&#039;s name: Type the maker&#039;s name.</a>', $page );
@@ -322,10 +417,12 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		update_option( 'woocommerce_price_decimal_sep', ',' );
 		$this->as( 'shop_manager' );
 		$id   = $this->independent();
-		$form = $this->screen()->form( $id );
+		$form = self::described( $this->screen(), 'cbuild-chart', array( 'table' => $id ) );
 		self::assertNotNull( $form );
-		$form = $form->toArray();
-		self::assertNull( $this->screen()->form( $id + 999 ), 'no form for a chart that is not there' );
+		self::assertNull( self::described( $this->screen(), 'cbuild-chart', array( 'table' => $id + 999 ) ), 'no form for a chart that is not there' );
+		// The page adds the kit's own words to a form with a list (Mount); the form is the same.
+		self::assertSame( array_diff_key( $form, array( 'kit' => true ) ), json_decode( (string) wp_json_encode( $this->screen()->form( $id )?->toArray() ), true ), "the previous release's container reads the same form (D-208)" );
+		self::assertNull( $this->screen()->form( $id + 999 ) );
 
 		self::assertSame( 'cbuild-chart', $form['id'] );
 		self::assertTrue( $form['leave'], 'the page warns before it is left with a change' );
@@ -512,9 +609,8 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 			)
 		);
 		self::assertNull( $next );
-		$form = $screen->form( $id );
+		$form = self::described( $screen, 'cbuild-chart', array( 'table' => $id ) );
 		self::assertNotNull( $form );
-		$form = $form->toArray();
 		self::assertSame( 'Another chart has this name. Give this one a name of its own.', $form['errors']['name'] );
 		self::assertSame(
 			'Row 1: The narrowest deck is wider than the widest deck. Check the two figures on this row. Row 2: Axle width: "wide" is not a measurement. Use a number, or a fraction such as 8 1/4. Row 2: This size is on a row above. Clear one of the two.',
@@ -541,7 +637,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 				'cbuild_rows'   => $many,
 			)
 		);
-		self::assertSame( 'A chart holds 100 sizes at most. Clear some rows.', $screen->form( $id )?->toArray()['errors']['sizes'], 'the 101st size, on the list' );
+		self::assertSame( 'A chart holds 100 sizes at most. Clear some rows.', self::described( $screen, 'cbuild-chart', array( 'table' => $id ) )['errors']['sizes'] ?? null, 'the 101st size, on the list' );
 	}
 
 	public function test_a_hostile_post_saves_nothing_and_echoes_nothing_unescaped(): void {

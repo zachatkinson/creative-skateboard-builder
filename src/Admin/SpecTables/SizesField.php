@@ -137,6 +137,29 @@ final class SizesField {
 	}
 
 	/**
+	 * The figures as the server's own form draws its columns, with no script: each one's label and, for a choice, its
+	 * choices, by spec key.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return array<string, array{label: string, choices: array<string, string>}>
+	 */
+	public static function drawn(): array {
+		$columns = array();
+		foreach ( self::KEYS as $key ) {
+			$choices = array();
+			foreach ( $key->choices() as $choice ) {
+				$choices[ $choice ] = Labels::choice( $choice );
+			}
+			$columns[ $key->value ] = array(
+				'label'   => Labels::field( $key ),
+				'choices' => $choices,
+			);
+		}
+		return $columns;
+	}
+
+	/**
 	 * How the shop owner changes a chart's sizes: added and edited, each size on one row.
 	 */
 	private static function edits(): RowEdits {
@@ -145,7 +168,8 @@ final class SizesField {
 				__( 'Add a size', 'creative-skateboard-builder' ),
 				__( 'Edit the size', 'creative-skateboard-builder' ),
 				__( 'This chart has no sizes yet. Add a size for each truck the maker lists, with its figures.', 'creative-skateboard-builder' ),
-				__( 'A chart holds 100 sizes at most.', 'creative-skateboard-builder' )
+				/* translators: %d: the most sizes a maker's chart holds, 100. */
+				sprintf( __( 'A chart holds %d sizes at most.', 'creative-skateboard-builder' ), SpecTableEditor::MAX_ROWS )
 			)
 			->distinct( array( 'size' ), __( 'Another row has this size. Give each size one row.', 'creative-skateboard-builder' ) );
 	}

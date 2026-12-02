@@ -114,7 +114,10 @@ export async function toName( page: Document = document ): Promise< void > {
 	const found = await reach( server );
 	if ( null === found ) {
 		( server as HTMLElement ).focus();
+		return;
 	}
+	// reach() focuses without scrolling: the name is brought into view, as Part specs does (S9-13).
+	found.scrollIntoView( { block: 'center' } );
 }
 
 /**

@@ -2424,8 +2424,9 @@ msgstr "Le tableau n’a pas de taille « %s »."
 
 #: src/Admin/Sentences.php:199
 #: src/Admin/SpecTablesScreen.php:666
-msgid "The size is too long. Use 40 characters or fewer."
-msgstr "La taille est trop longue. Utilisez 40 caractères ou moins."
+#, php-format
+msgid "The size is too long. Use %d characters or fewer."
+msgstr "La taille est trop longue. Utilisez %d caractères ou moins."
 
 #. translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in.
 #: src/Admin/Sentences.php:201
@@ -3061,8 +3062,9 @@ msgid "This chart has no sizes yet. Add a size for each truck the maker lists, w
 msgstr "Ce tableau n’a pas encore de tailles. Ajoutez une taille pour chaque truck que le fabricant liste, avec ses valeurs."
 
 #: src/Admin/SpecTablesScreen.php:488
-msgid "A chart holds 100 sizes at most."
-msgstr "Un tableau contient au plus 100 tailles."
+#, php-format
+msgid "A chart holds %d sizes at most."
+msgstr "Un tableau contient au plus %d tailles."
 
 #: src/Admin/SpecTablesScreen.php:490
 msgid "Another row has this size. Give each size one row."
@@ -3154,8 +3156,9 @@ msgid "Type the maker's name."
 msgstr "Tapez le nom du fabricant."
 
 #: src/Admin/SpecTablesScreen.php:662
-msgid "The maker's name is too long. Use 190 characters or fewer."
-msgstr "Le nom du fabricant est trop long. Utilisez 190 caractères ou moins."
+#, php-format
+msgid "The maker's name is too long. Use %d characters or fewer."
+msgstr "Le nom du fabricant est trop long. Utilisez %d caractères ou moins."
 
 #: src/Admin/SpecTablesScreen.php:663
 msgid "Another chart has this name. Give this one a name of its own."
@@ -3170,16 +3173,18 @@ msgid "This size is on a row above. Clear one of the two."
 msgstr "Cette taille figure sur une ligne plus haut. Effacez l’une des deux."
 
 #: src/Admin/SpecTablesScreen.php:668
-msgid "The source is too long. Use 200 characters or fewer."
-msgstr "La source est trop longue. Utilisez 200 caractères ou moins."
+#, php-format
+msgid "The source is too long. Use %d characters or fewer."
+msgstr "La source est trop longue. Utilisez %d caractères ou moins."
 
 #: src/Admin/SpecTablesScreen.php:669
 msgid "The day it was read is not a date. Choose one, or clear it."
 msgstr "Le jour de la lecture n’est pas une date. Choisissez-en une, ou effacez le champ."
 
 #: src/Admin/SpecTablesScreen.php:670
-msgid "A chart holds 100 sizes at most. Clear some rows."
-msgstr "Un tableau contient 100 tailles au plus. Effacez des lignes."
+#, php-format
+msgid "A chart holds %d sizes at most. Clear some rows."
+msgstr "Un tableau contient %d tailles au plus. Effacez des lignes."
 
 #: src/Admin/SpecTablesScreen.php:684
 msgid "The narrowest deck is wider than the widest deck. Check the two figures on this row."

@@ -835,6 +835,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1182 · The kit editor drives the draft alone, and its pieces read one list of codes](#d-1182--the-kit-editor-drives-the-draft-alone-and-its-pieces-read-one-list-of-codes--2026-12-02)
 - [D-1183 · A list of the admin kit is its own description: what it holds, how it is edited and how its table draws it](#d-1183--a-list-of-the-admin-kit-is-its-own-description-what-it-holds-how-it-is-edited-and-how-its-table-draws-it--2026-12-02)
 - [D-1184 · The Catalogue check's screen answers WordPress alone, its lists, rows, table, last run and offer each a class of their own](#d-1184--the-catalogue-checks-screen-answers-wordpress-alone-its-lists-rows-table-last-run-and-offer-each-a-class-of-their-own--2026-12-02)
+- [D-1185 · The Spec tables screen answers WordPress alone, its list, words, refusal, rows and forms each a class of their own](#d-1185--the-spec-tables-screen-answers-wordpress-alone-its-list-words-refusal-rows-and-forms-each-a-class-of-their-own--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11457,6 +11458,40 @@ The Build tab's Guides, Picture and Rules import the kit's form classes as one g
 **Tests.** `OfferTest` (new): 40 parts picked, half of them variations, are offered in fewer than 20 queries, and an ID with anything after its last digit is no part. Without `Owners::prime()` it fails ("Failed asserting that 203 is less than 20", `OfferTest.php:60`), and with the old `^…$` pattern it fails on `"12\n"`. `CheckScreen::kinds()` stays as an `@api` delegate, since the previous release's container reads it (`PreviousContainerTest`). `CheckScreenTest` reads the rows through `FindingRows` and the kinds through `FindingsTable`; its other 23 tests pass unchanged.
 
 `tools/api-surface.php` reads the offer form's fields from `CheckScreen.php` and `src/Admin/Check/`, where `Check\FindingsTable::OFFER` and `cbuild_parts[]` now are. Read from the screen alone, `composer api:check` lost them: `admin_fields: ["cbuild-offer","cbuild_action=offer","cbuild_check","cbuild_parts[]"] -> ["cbuild_action=offer","cbuild_check"]`. The fields themselves are unchanged.
+
+### D-1185 · The Spec tables screen answers WordPress alone, its list, words, refusal, rows and forms each a class of their own · 2026-12-02
+
+**Context.** M17's L2-20 and the cohesion rule (Zach, 2 Dec). After D-1183 took the sizes list out, `Admin\SpecTablesScreen` still answered the tab's requests and also described the list of charts, worded the editor's codes, kept a refused save and routed its problems to the fields, turned a chart's rows into text and back, and described both forms. `render()` (72 lines) was on `tools/size-allowed.txt`, and `form()` on the dead-code baseline: only the tests read it, with `charts()` and `adding()`. With it four findings of the 1.6.0 audit: S3-28 (`render()` read every chart twice, once itself and again through `charts()`), S3-26 (the limits 190, 40, 200 and 100 written into four sentences), S6-24 (the list with no script printed "Read on" as stored, 2026-11-12) and S9-13 (Add a chart focused the name in DataForm without scrolling to it).
+
+**Decision.** `SpecTablesScreen` answers WordPress's requests for the tab: it acts on what was sent and draws the list, a chart or the question before a delete, each from its own method under 30 lines. Its pieces, under `Admin\SpecTables\`:
+
+- `ChartList` describes the charts as the list shows them, from the charts the screen read once, and words what a delete loses.
+- `ChartWords` words the editor's codes: notices, problems and a figure's problem. Each limit is the constant that holds it, through `%d`: `SpecTableEditor::MAX_NAME` and `MAX_ROWS`, `TableRow::MAX_SIZE` and `MAX_SOURCE`. The import's "The size is too long." (`Sentences::rowProblem()`) and the list's "A chart holds %d sizes at most." (`SizesField`) say theirs the same way, so the size's sentence stays one msgid. The French is moved to the new msgids in `languages/creative-skateboard-builder-fr_CA.po`.
+- `Refusal` keeps a refused add or save as it was typed and routes its problems to the form's fields.
+- `TypedRows` turns a chart's rows into text as a person types them, and what the form posted back into rows.
+- `ChartForms` describes the two forms for the admin kit. `SizesField::drawn()` gives the server's own form its columns.
+
+The list's rows carry `read`, the day said in the site's date format through `SiteTime::day()`, which the template prints. The day is read at the site's midnight, so no zone says the day before. The script's table keeps `read_on` as stored and formats it itself. `toName()` in `spec-tables-list.ts` scrolls DataForm's name into view after `reach()`, as Part specs does.
+
+`charts()`, `adding()` and `form()` (public since 1.5.0) stay as `@api` delegates, since the previous release's container reads them (`PreviousContainerTest`). The tests read the list and the forms from the descriptions the page prints, as the script does, and check once that each delegate gives the same. `form()` leaves the dead-code baseline and `render()`'s line leaves `tools/size-allowed.txt`. `SentencesTest` reads a figure's sentence from `ChartWords::figure()`, not by reflection on the screen.
+
+**Reason.** One sentence a class. The tests read what the page prints, not methods only they called.
+
+**Evidence.** Red runs, before the pieces were written:
+
+- `ChartWordsTest::test_a_limit_is_said_from_the_constant_that_holds_it`, four sets: `Error: Class "CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords" not found`.
+- `ChartWordsTest::test_the_imports_size_says_the_same_limit_through_the_same_sentence`: `Failed asserting that an array contains 'The size is too long. Use %d characters or fewer.'.`
+- `SpecTablesFormTest::test_the_list_names_each_chart_with_its_sizes_the_parts_that_name_it_and_the_last_day_it_was_read`: `Failed asserting that two arrays are identical.` (no `read`).
+- `SpecTablesFormTest::test_the_list_reads_the_charts_once`: `Failed asserting that 2 is identical to 1.`
+- `spec-tables-list.test.ts` › moves to the maker's name in DataForm where the kit is mounted: `AssertionError: expected "vi.fn()" to be called with arguments: [ { block: 'center' } ]`.
+
+Deliberate breaks, each restored:
+
+- A day read at midnight UTC: `-    'read' => 'November 12, 2026'` `+    'read' => 'November 11, 2026'` in Honolulu.
+- The source's limit written as 200: `Failed asserting that an array contains 'The source is too long. Use %d characters or fewer.'.`
+- The list reading the charts again: `Failed asserting that 2 is identical to 1.`
+
+Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Table` has no row actions with a confirm and no empty state yet, so the list keeps its own script.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 

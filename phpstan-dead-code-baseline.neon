@@ -49,12 +49,6 @@ parameters:
 			path: src/Admin/Form/Table.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Admin\\SpecTablesScreen\:\:form$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Admin/SpecTablesScreen.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Container\:\:has$#'
 			identifier: shipmonk.deadMethod
 			count: 1
