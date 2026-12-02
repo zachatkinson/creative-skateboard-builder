@@ -3,7 +3,7 @@
  */
 import { getConfig } from '@wordpress/interactivity';
 import { ready } from './board-image';
-import { fields, send } from './forms';
+import { browser, fields } from './forms';
 import { NAME } from './name';
 import { Navigator } from './navigate';
 import { unfolded } from './press-fold';
@@ -110,7 +110,7 @@ export function narrowed( state: State, form: HTMLFormElement ): void {
 	nav( state ).go( {
 		fields: [ ...fields( form ), [ 'cbuild[step]', state.view.step.slot ] ],
 		history: 'replace',
-		fallback: () => send( form ),
+		fallback: () => browser.submit( form, null ),
 	} );
 }
 

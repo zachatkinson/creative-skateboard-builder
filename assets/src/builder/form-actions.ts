@@ -2,16 +2,17 @@
  * The step's forms in the store: Next and the step's other buttons, the shelf's filters and its search, sent to the
  * route; and whether Next is dimmed (#100).
  */
-/**
- * How long search waits after the last key, in milliseconds.
- */
 import { type Move } from './navigate';
-import { fields, leaving, send } from './forms';
+import { browser, fields, leaving } from './forms';
 import { folding, onward } from './press-fold';
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
 import { narrowed, narrows, nav } from './nav';
 import { state } from './store-state';
 import { steady } from './steady';
+
+/**
+ * How long search waits after the last key, in milliseconds.
+ */
 const SEARCH_WAIT = 150;
 
 /**
@@ -79,7 +80,7 @@ export const formActions = {
 		const move: Move = {
 			fields: fields( form, event.submitter ),
 			history: 'push',
-			fallback: () => send( form, event.submitter ),
+			fallback: () => browser.submit( form, event.submitter ),
 		};
 		if ( form.classList.contains( 'cbuild-guide__form' ) ) {
 			move.press = 'show';

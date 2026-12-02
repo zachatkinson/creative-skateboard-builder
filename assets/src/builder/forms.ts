@@ -50,16 +50,3 @@ export function fields(
 		( field ): field is [ string, string ] => typeof field[ 1 ] === 'string'
 	);
 }
-
-/**
- * Send a form as the browser would without JavaScript, the button pressed among its fields.
- *
- * @param form      The form.
- * @param submitter The button pressed, if any.
- */
-export function send(
-	form: HTMLFormElement,
-	submitter?: HTMLElement | null
-): void {
-	browser.submit( form, submitter ?? null );
-}

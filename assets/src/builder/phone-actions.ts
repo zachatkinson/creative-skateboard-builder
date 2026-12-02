@@ -22,7 +22,8 @@ export const phoneActions = {
 			size( root );
 		}
 	},
-	reveal( event: FocusEvent ): void {
-		reveal( event );
-	},
+	/**
+	 * A control took focus: kept clear of the phone bar.
+	 */
+	reveal,
 };

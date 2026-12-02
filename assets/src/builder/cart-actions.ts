@@ -1,18 +1,19 @@
 /**
  * Add to cart in the store: the build posted to the Store API, the carts told, and the add said (D-155).
  */
-/**
- * Whether an add is on its way: a second press while it is would put a second build in the cart.
- */
 import { type Config } from './shape';
 import { NAME } from './name';
 import { add, body } from './cart';
 import { board, root } from './root';
 import { calm, carted } from './motion';
-import { fields, leaving, send } from './forms';
+import { browser, fields, leaving } from './forms';
 import { getConfig, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { state } from './store-state';
 import { told } from './say';
+
+/**
+ * Whether an add is on its way: a second press while it is would put a second build in the cart.
+ */
 let adding = false;
 
 export const cartActions = {
@@ -40,7 +41,7 @@ export const cartActions = {
 		state.pending = false;
 		adding = false;
 		if ( ! added ) {
-			send( form, event.submitter );
+			browser.submit( form, event.submitter );
 			return;
 		}
 		const item = body( sent );

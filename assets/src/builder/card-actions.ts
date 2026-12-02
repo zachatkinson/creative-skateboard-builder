@@ -2,10 +2,6 @@
  * A part's card in the store: a pointer resting on a deck's card fetches its board image, and a pick is marked,
  * foretold and asked at once (D-308).
  */
-/**
- * How long, in ms, a pointer rests on a deck's card before its board's image is fetched: one passing over the shelf
- * fetches nothing (D-308).
- */
 import { chosen, foretell } from './pick-mark';
 import { swap } from './board-swap';
 import { cut } from './motion';
@@ -14,6 +10,11 @@ import { fields } from './forms';
 import { narrows, nav, picks } from './nav';
 import { root } from './root';
 import { state } from './store-state';
+
+/**
+ * How long, in ms, a pointer rests on a deck's card before its board's image is fetched: one passing over the shelf
+ * fetches nothing (D-308).
+ */
 export const INTENT = 80;
 
 /** How long after a press on a card the pick it makes counts as pressed, and is asked at once. */
