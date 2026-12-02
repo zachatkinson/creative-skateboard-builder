@@ -91,13 +91,24 @@ final class Typed {
 	 */
 	public static function ids( mixed $value ): array {
 		$ids = array();
-		foreach ( self::map( $value ) as $id ) {
-			if ( is_string( $id ) && 1 === preg_match( '/\A[1-9]\d{0,17}\z/', $id ) ) {
-				$id         = (int) $id;
+		foreach ( self::map( $value ) as $sent ) {
+			$id = is_string( $sent ) ? self::id( $sent ) : null;
+			if ( null !== $id ) {
 				$ids[ $id ] = $id;
 			}
 		}
 		return array_values( $ids );
+	}
+
+	/**
+	 * An ID as typed: a whole number of one or more, 18 digits at most; null where the text is not one.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $text What was typed.
+	 */
+	public static function id( string $text ): ?int {
+		return 1 === preg_match( '/\A[1-9]\d{0,17}\z/', $text ) ? (int) $text : null;
 	}
 
 	/**

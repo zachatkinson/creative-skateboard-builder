@@ -832,6 +832,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1179 · The import's SKUs are looked up a few dozen a query, as WooCommerce finds one](#d-1179--the-imports-skus-are-looked-up-a-few-dozen-a-query-as-woocommerce-finds-one--2026-12-02)
 - [D-1180 · The Part specs panel only answers hooks, and each of its pieces has one job](#d-1180--the-part-specs-panel-only-answers-hooks-and-each-of-its-pieces-has-one-job--2026-12-02)
 - [D-1181 · The Settings tab's page answers WooCommerce alone, and each card and refusal is said once](#d-1181--the-settings-tabs-page-answers-woocommerce-alone-and-each-card-and-refusal-is-said-once--2026-12-02)
+- [D-1182 · The kit editor drives the draft alone, and its pieces read one list of codes](#d-1182--the-kit-editor-drives-the-draft-alone-and-its-pieces-read-one-list-of-codes--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11396,6 +11397,25 @@ The page reads the shown lines, order and terms once each, as refused or as stor
 **Behaviour.** A term with two problems showed the last on the page and the first in the kit; both now show the first. `SettingsEditor` finds one problem a term, so no shop sees the difference. The order's problem is still read from the order the save could not read (`SettingsDraft::$order`), as the page's field read it.
 
 **Tests.** `SettingsFormTest::test_the_page_and_the_kit_hold_the_same_terms_per_card_and_say_each_refusal_alike`, red before the change ("Undefined array key \"pricing\"": the card the page calls `pricing` was the kit's `builds`); with the terms' refusals routed to the mapping it fails ("Failed asserting that two arrays are identical", `rate` and `fee` missing). `SettingsFormTest`'s four-cards test names the card `pricing`.
+
+### D-1182 · The kit editor drives the draft alone, and its pieces read one list of codes · 2026-12-02
+
+**Context.** The cohesion review's §1.4, §1.5, §2, §3 and §6 (`m17-cohesion-review-1.md`). `KitEditor` drove the draft, but it also held the documents' names and every problem's code, merged the slots' questions into the settings, and checked that slots leave the stored presets reading. Each of `Reading`, `Notes`, `PresetCheck` and `SlotsDocument` reached back into `KitEditor` for its constants, while `KitEditor` built them. A scratch kit with the default rules and a stand-in assembly was made three times. `Reading` found what was wrong with each document and also decided which settings are saved, and its name clashed with `Domain\Spec\Reading`. `SettingsDocument` wrote "keep the kit's unless sent" five times, the ID pattern was written in it and in `Typed`, `LayoutDocument` trimmed its fields by hand, `PresetCheck` built every slot's ID list again for each preset, and presets alone were translated inside the check.
+
+**Decision.**
+
+- `KitEditor\Codes` holds the documents' names, the problem codes and `fieldOf()`. Every piece of the editor and the Build tab reads them there, so none reaches back into `KitEditor`. `KitEditor::fieldOf()` and `keyFrom()` stay as `@api` delegates, since the previous release has them. `KINDS` moves to `SlotsDocument`, which makes a new slot's key from it.
+- `KitEditor` drives the draft. Every document, the presets among them, is made by its translator in one place, and `PresetCheck::check()` takes the presets document.
+- `SlotQuestions` merges the slots' questions into the settings and keeps the kit's where the slots are refused.
+- `PresetCheck::leaving()` (was `KitEditor::leaving()`) holds the slots against the stored presets. The slot ID lists are built once, before the presets.
+- `ScratchKit::of()` is the one scratch kit, for the preset check, `leaving()` and the notes. `PresetCheck::NO_ASSEMBLY` is gone.
+- `Reading` becomes `DocumentProblems` (what the domain and the schema find wrong) and `SettingsAcceptance` (which settings are saved, with the fields refused alone).
+- `SettingsDocument` keeps the kit's value by one rule, `field()`, for the boxes, where the 3D view opens, who decides assembly, the Builder page and the assembly time. `Typed::id()` is the one ID pattern, and `LayoutDocument` reads through `Typed::text()`.
+- `GuideDocument` and `WheelsDocument` are `WidthGuideSection` and `WheelGuideSection`, sections of the settings document.
+
+**Not done here.** The assembly translator, `Service\AssemblyFields`, stays outside the folder: it is lane 3's file, and `SettingsEditor` reads it too, for the shop's assembly terms.
+
+**Tests.** `SettingsDocumentTest::test_each_field_a_form_may_leave_out_keeps_the_kits_and_one_sent_empty_is_left_out` holds the one rule; it passed before the change, and with every field keeping the kit's whatever was sent it fails ("sent empty: left out, but assembly", `view_3d_opens`, `builder_page` and `lead_days` kept). `KitEditorTest`'s 45 tests pass unchanged but for the constants' class. `DocumentKeysTest` reads the names from `Codes` and `BuildTabNoticesTest` the fields refused alone from `SettingsAcceptance`. `AssemblyFieldsTest`, lane 3's, reads `Codes::ASSEMBLY`: one line, the constant's new class.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 

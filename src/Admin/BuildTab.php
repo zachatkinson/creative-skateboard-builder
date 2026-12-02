@@ -28,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 use WC_Product;
@@ -303,14 +304,14 @@ final class BuildTab {
 
 		// A kit never saved as one, with no slots stored, is new: its 3D view starts ticked (D-476). Every kit a shop sells
 		// has its slots stored, so one saved before 1.4.0 keeps the 3D view off, settings row or none.
-		$unsaved = ! isset( $stored[ KitEditor::SLOTS ] );
+		$unsaved = ! isset( $stored[ Codes::SLOTS ] );
 		$shown   = array();
 		foreach ( array_keys( Options::kitDocumentNames() ) as $name ) {
 			$typed          = $refused[ $name ] ?? null;
 			$shown[ $name ] = is_array( $typed ) ? $typed : ( $stored[ $name ] ?? $this->fresh( $name, $unsaved ) );
 		}
 		$this->shown = $shown;
-		$known       = array_column( Cards::rows( $stored[ KitEditor::SLOTS ] ?? null, 'slots' ), 'key' );
+		$known       = array_column( Cards::rows( $stored[ Codes::SLOTS ] ?? null, 'slots' ), 'key' );
 
 		$sections = array();
 		foreach ( $this->groups( $shown, $known, $product->get_id(), new Fields( $errors ) ) as $name => $section ) {
@@ -320,10 +321,10 @@ final class BuildTab {
 			$own      = Cards::GUIDE === $name || Cards::WHEELS === $name;
 			$problems = $own ? array() : ( $listed[ $name ] ?? array() );
 			$typed    = isset( $refused[ $name ] );
-			if ( KitEditor::LAYOUT === $name || $own || KitEditor::ASSEMBLY === $name ) {
-				$own      = array_values( array_filter( $listed[ KitEditor::SETTINGS ] ?? array(), static fn( array $problem ): bool => Cards::home( $problem['field'] ) === $name ) );
+			if ( Codes::LAYOUT === $name || $own || Codes::ASSEMBLY === $name ) {
+				$own      = array_values( array_filter( $listed[ Codes::SETTINGS ] ?? array(), static fn( array $problem ): bool => Cards::home( $problem['field'] ) === $name ) );
 				$problems = array( ...$problems, ...$own );
-				$typed    = $typed || ( isset( $refused[ KitEditor::SETTINGS ] ) && array() !== $own );
+				$typed    = $typed || ( isset( $refused[ Codes::SETTINGS ] ) && array() !== $own );
 			}
 			$sections[] = array(
 				'id'       => Cards::IDS . '-' . $name,
@@ -378,45 +379,45 @@ final class BuildTab {
 	 * @return array<string, array{string, string, list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string}>}>
 	 */
 	private function groups( array $shown, array $known, int $kit, Fields $fields ): array {
-		$settings = $shown[ KitEditor::SETTINGS ];
+		$settings = $shown[ Codes::SETTINGS ];
 		$guides   = new Guides( $fields );
 		return array(
-			KitEditor::SLOTS    => array(
+			Codes::SLOTS    => array(
 				__( 'Slots', 'creative-skateboard-builder' ),
 				__( 'The parts a build is made of, in the order the builder asks for them. The deck comes first, since every other part is checked against it. What may fill a slot: a product in every category and brand named here that also has each attribute value named, and any product named itself. A slot\'s key is made when it is first saved and does not change, since builds and orders store it.', 'creative-skateboard-builder' ),
-				( new Slots( $fields ) )->groups( $shown[ KitEditor::SLOTS ], $known, Presets::naming( $shown[ KitEditor::PRESETS ] ), self::questions( $settings ) ),
+				( new Slots( $fields ) )->groups( $shown[ Codes::SLOTS ], $known, Presets::naming( $shown[ Codes::PRESETS ] ), self::questions( $settings ) ),
 			),
-			KitEditor::RULES    => array(
+			Codes::RULES    => array(
 				__( 'Rules', 'creative-skateboard-builder' ),
 				__( 'What the builder checks before it offers a part. A rule that is off checks nothing. A measurement takes a decimal or a fraction: 0.25 or 1/4.', 'creative-skateboard-builder' ),
-				( new Rules( $fields ) )->groups( $shown[ KitEditor::RULES ] ),
+				( new Rules( $fields ) )->groups( $shown[ Codes::RULES ] ),
 			),
-			KitEditor::PRESETS  => array(
+			Codes::PRESETS  => array(
 				__( 'Presets', 'creative-skateboard-builder' ),
 				__( 'Up to six builds a shopper can start from. Each is saved only when its parts are ones its slots take and the rules let them go together. Leave a preset\'s name and parts empty to have none.', 'creative-skateboard-builder' ),
-				( new Presets( $fields ) )->groups( $shown[ KitEditor::PRESETS ], $shown[ KitEditor::SLOTS ], $shown[ KitEditor::LAYOUT ] ),
+				( new Presets( $fields ) )->groups( $shown[ Codes::PRESETS ], $shown[ Codes::SLOTS ], $shown[ Codes::LAYOUT ] ),
 			),
-			KitEditor::ASSEMBLY => array(
+			Codes::ASSEMBLY => array(
 				__( 'Assembly', 'creative-skateboard-builder' ),
 				__( 'What the shop charges to put a build together, and what the shopper is told of it.', 'creative-skateboard-builder' ),
-				( new Assembly( $fields ) )->groups( $shown[ KitEditor::ASSEMBLY ], $settings ),
+				( new Assembly( $fields ) )->groups( $shown[ Codes::ASSEMBLY ], $settings ),
 			),
-			KitEditor::PICTURE  => array(
+			Codes::PICTURE  => array(
 				__( 'Picture', 'creative-skateboard-builder' ),
 				__( 'How the picture of a build stacks its parts, seen from underneath with the nose up. Layer 1 is drawn first, at the bottom. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ),
-				( new Picture( $fields ) )->groups( $shown[ KitEditor::PICTURE ], $shown[ KitEditor::SLOTS ] ),
+				( new Picture( $fields ) )->groups( $shown[ Codes::PICTURE ], $shown[ Codes::SLOTS ] ),
 			),
-			KitEditor::LAYOUT   => array(
+			Codes::LAYOUT   => array(
 				__( 'Layout', 'creative-skateboard-builder' ),
 				__( 'How the builder is laid out on a desktop, which search its steps use, and where shoppers find it. A phone always shows the board above the step.', 'creative-skateboard-builder' ),
-				$this->layout( $fields )->groups( $shown[ KitEditor::LAYOUT ], $settings, $kit ),
+				$this->layout( $fields )->groups( $shown[ Codes::LAYOUT ], $settings, $kit ),
 			),
-			Cards::GUIDE        => array(
+			Cards::GUIDE    => array(
 				__( 'Width guide', 'creative-skateboard-builder' ),
 				__( 'Under the deck step\'s question "What width do you ride?", "Not sure of your width?" opens a table of shoe sizes and the deck widths each rides.', 'creative-skateboard-builder' ),
 				$guides->width( $settings ),
 			),
-			Cards::WHEELS       => array(
+			Cards::WHEELS   => array(
 				__( 'Wheel guide', 'creative-skateboard-builder' ),
 				__( 'Before the first step, "Help me choose" asks where the shopper skates and recommends wheels in these sizes, and its ready builds have them. Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ),
 				$guides->wheels( $settings ),
@@ -444,14 +445,14 @@ final class BuildTab {
 	 */
 	private function form( int $kit ): Form {
 		$shown    = $this->shown;
-		$settings = $shown[ KitEditor::SETTINGS ] ?? array();
+		$settings = $shown[ Codes::SETTINGS ] ?? array();
 		$cards    = array(
 			Slots::form(),
-			Rules::form( $shown[ KitEditor::RULES ] ?? array() ),
-			Presets::form( $shown[ KitEditor::PRESETS ] ?? null ),
-			Assembly::form( $shown[ KitEditor::ASSEMBLY ] ?? array(), $settings ),
-			Picture::form( $shown[ KitEditor::PICTURE ] ?? array(), $shown[ KitEditor::SLOTS ] ?? array() ),
-			$this->layout( new Fields() )->form( $shown[ KitEditor::LAYOUT ] ?? array(), $settings, $kit ),
+			Rules::form( $shown[ Codes::RULES ] ?? array() ),
+			Presets::form( $shown[ Codes::PRESETS ] ?? null ),
+			Assembly::form( $shown[ Codes::ASSEMBLY ] ?? array(), $settings ),
+			Picture::form( $shown[ Codes::PICTURE ] ?? array(), $shown[ Codes::SLOTS ] ?? array() ),
+			$this->layout( new Fields() )->form( $shown[ Codes::LAYOUT ] ?? array(), $settings, $kit ),
 			Guides::widthForm( $settings ),
 			Guides::wheelsForm( $settings ),
 		);
@@ -473,15 +474,15 @@ final class BuildTab {
 	 */
 	private function fresh( string $name, bool $unsaved = false ): array {
 		return match ( true ) {
-			KitEditor::RULES === $name    => RuleSettings::DEFAULTS,
-			KitEditor::ASSEMBLY === $name => $this->settings->terms()->assembly,
+			Codes::RULES === $name    => RuleSettings::DEFAULTS,
+			Codes::ASSEMBLY === $name => $this->settings->terms()->assembly,
 			// On for new kits, Zach said on 26 Nov (D-476).
-			KitEditor::SETTINGS === $name && $unsaved => array(
+			Codes::SETTINGS === $name && $unsaved => array(
 				'schema_version' => 1,
 				'view_3d'        => true,
 			),
-			in_array( $name, array( KitEditor::PICTURE, KitEditor::LAYOUT, KitEditor::SETTINGS ), true ) => array( 'schema_version' => 1 ),
-			KitEditor::SLOTS === $name    => Slots::fresh(),
+			in_array( $name, array( Codes::PICTURE, Codes::LAYOUT, Codes::SETTINGS ), true ) => array( 'schema_version' => 1 ),
+			Codes::SLOTS === $name    => Slots::fresh(),
 			default                       => array(),
 		};
 	}
