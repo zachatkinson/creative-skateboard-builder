@@ -401,15 +401,12 @@ final class BuilderTest extends TestCase {
 		// deck's layer. A drawn deck's photo waits, and the layer alone is fetched first.
 		self::assertSame( array( 'lazy', 'auto' ), array( $view['picture']['items'][0]['loading'], $view['picture']['items'][0]['priority'] ), 'the drawn deck\'s hidden photo' );
 
-		$bar = $view['bar']['board'];
+		self::assertArrayNotHasKey( 'board', $view['bar'], 'the bar draws no board: the stage stays in view (S6-3)' );
 		self::assertTrue( $view['bar']['seen'] );
-		self::assertSame( array_column( $board['layers'], 'style' ), array_column( $bar['layers'], 'style' ), 'the same board' );
-		self::assertMatchesRegularExpression( '#^\d+px$#', $bar['layers'][0]['sizes'], 'at the bar\'s size' );
-		self::assertSame( array( 'auto', 'auto', 'auto' ), array_column( $bar['layers'], 'priority' ) );
 	}
 
 	// The arithmetic of each layer's place and the sizes it is fetched at, where a share is not a whole number of
-	// pixels: the board and the bar round each width up, so a rendition is never fetched smaller than it is drawn.
+	// pixels: the board rounds each width up, so a rendition is never fetched smaller than it is drawn.
 	public function test_each_layer_is_placed_and_sized_by_its_share_of_the_board_rounded_up(): void {
 		$this->layers->attachments = array(
 			102 => 11,
@@ -450,7 +447,6 @@ final class BuilderTest extends TestCase {
 			array_column( $board['layers'], 'style' ),
 			'each place a share of the board\'s width across and its length along'
 		);
-		self::assertSame( array( '12px', '11px', '11px', '2px', '2px', '2px', '2px' ), array_column( $view['bar']['board']['layers'], 'sizes' ), 'at the bar\'s 44 pixels: 11.3 and 1.7 are 12 and 2' );
 	}
 
 	/**
@@ -560,7 +556,6 @@ final class BuilderTest extends TestCase {
 		);
 		self::assertSame( 'https://shop.test/149.jpg', $picture['items'][1]['src'], 'the rest as the review shows them' );
 		self::assertSame( 'https://shop.test/101.jpg', $view['bar']['photo']['src'], 'the bar\'s small picture keeps the thumbnail' );
-		self::assertFalse( $view['bar']['board']['shown'], 'the bar shows the deck\'s photo too' );
 		self::assertTrue( $view['bar']['seen'] );
 
 		$this->layers->attachments = array( 101 => 11 );
@@ -888,7 +883,6 @@ final class BuilderTest extends TestCase {
 		self::assertSame( 'See the picture', $view['bar']['picture'] );
 		self::assertFalse( $this->show( new BuildLink() )['view']['bar']['photo']['hasImage'], 'nothing picked, no photo' );
 		self::assertFalse( $this->show( new BuildLink() )['view']['bar']['seen'], 'and no picture to link to' );
-		self::assertFalse( $view['bar']['board']['shown'], 'no part has a layer image' );
 
 		$review = $this->show( new BuildLink( self::STREET, null, BuildLink::REVIEW ) )['view']['bar']['next'];
 		self::assertSame(

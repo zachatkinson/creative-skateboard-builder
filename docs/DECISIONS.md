@@ -273,6 +273,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-268 · On desktop the step rail is a row across the top](#d-268--on-desktop-the-step-rail-is-a-row-across-the-top--2026-11-19)
 - [D-270 · On a phone the rail shows the step before, the step shown and the step after](#d-270--on-a-phone-the-rail-shows-the-step-before-the-step-shown-and-the-step-after--2026-11-19)
 - [D-271 · The prototype's layout: a stage, a panel and a footer](#d-271--the-prototypes-layout-a-stage-a-panel-and-a-footer--2026-11-19)
+- [D-1139 · The bar draws no board, and its hidden link with the deck's photo waits for Zach](#d-1139--the-bar-draws-no-board-and-its-hidden-link-with-the-decks-photo-waits-for-zach--2026-12-02)
 - [D-273 · A card names its product, and its look by what tells it from the product's others](#d-273--a-card-names-its-product-and-its-look-by-what-tells-it-from-the-products-others--2026-11-19)
 - [D-274 · Where the builder renders: the kit template, before a classic summary, and the panel's head](#d-274--where-the-builder-renders-the-kit-template-before-a-classic-summary-and-the-panels-head--2026-11-19)
 - [D-276 · Add risers is a link that names the step; a step's form naming it still gives way](#d-276--add-risers-is-a-link-that-names-the-step-a-steps-form-naming-it-still-gives-way--2026-11-19)
@@ -4210,7 +4211,7 @@ The redesign's layout, made from the prototype's frames (`docs/reviews/redesign/
 
 - The summary's sidebar is gone. The bar is the footer at every width: the total, the estimate, the parts list, Back and Next, or Add to cart on the review. From 64rem it is pinned under the panel, which scrolls on its own. The step's own Back and Next and the review's own submit are hidden; the footer's buttons send the same forms.
 - The assembly switch moved from the summary to the review, still a GET form with its button (milestone 6's audit 29).
-- The bar's small picture of the board is gone: the stage stays in view on a phone, sticky above the step.
+- The bar's small picture of the board is gone: the stage stays in view on a phone, sticky above the step. Corrected by D-1139: the stylesheet hid it, and the page still drew it; from 1.7.0 the bar draws no board.
 - The picture is headed "Your board" with the side it shows, and says "Pick a deck to start" over a dashed place-holder until a deck is picked. Its written description is visually hidden at every width; a screen reader reads it as before.
 - The presets come after the step, as the prototype's "ways in" do.
 - Each row of the review shows its slot, the part with its fit under it, its price, and a "Change" button read as "Change trucks".
@@ -11138,3 +11139,13 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Tests.** `CompareBuildsTest::test_a_build_the_shop_cannot_price_is_said_so_not_said_to_be_gone`, with the shop set to nine decimals as `CartAddTest` does. The audit asked for a unit case with a `Money` double that throws; the column reads `BuildState`, whose price is worked out in the domain from the shop's settings, so no double reaches the throw without a shim, and the integration case makes the real failure. **Red run:** `Failed asserting that '<p class="cbuild-compare__back">…' contains "This build cannot be priced at the moment."` at CompareBuildsTest.php:222, the page saying "The shop no longer sells this kit." twice.
 
 **Status:** Accepted.
+
+### D-1139 · The bar draws no board, and its hidden link with the deck's photo waits for Zach · 2026-12-02
+
+**Context.** The 1.6.0 audit's S6-3. D-271 says the bar's small picture of the board is gone, but only the stylesheet hid it (`.cbuild .cbuild-bar__picture { display: none; }`): `bar.php` still drew the board, its top and the deck's photo, and every render and state answer carried `bar.board`, a second set of layer URLs and srcsets at 44 pixels, for markup no width shows. The audit asks for the markup, the key and the rule to go.
+
+**Decision.** The bar's board and its top are gone from `bar.php`, with `bar.board`, `BuilderView::BAR_SIZE`, the `.cbuild-board--bar` rule and the bar's half of the one-side-at-a-time rule; `bar.seen` now says whether the deck has a photo. The link with the deck's photo stays, hidden as before, because its image carries `cbuild-bar__photo`, a class a theme may style, listed in HOOKS.md since 0.6.0 and in the API snapshot's `css_classes`. Removing something public is Zach's call (CLAUDE.md, "Ask Zach before"), and M17's leave covers renames with a deprecation, not removals; so the link, its photo and the `display: none` rule wait for him. The `:not(.cbuild-board--bar)` selectors elsewhere in the stylesheet are left as they are: they match every board now, and taking them out would change their specificity. HOOKS.md drops "in the bar" from `cbuild-board__layer` and `cbuild_part_classes`. No schema change: `bar.board` was never in `schema/state.json`.
+
+**Tests.** `BuilderPageTest::test_the_board_is_served_as_layers_with_their_renditions_and_the_rest_keep_their_photos` asserts no board in the bar's markup and no `board` in the state's bar; the top's test asserts no top in the bar; `BuilderTest`'s and `builder.spec.ts`'s checks of the bar's board now assert it is absent. The audit asked for lane 3's dead-class sweep, extended to classes only ever hidden; that tool is L3-27 and does not exist in this lane yet, so the served markup is tested directly. **Red run:** `the bar draws no board`, `Failed asserting that 9 is identical to 0.` at BuilderPageTest.php:376.
+
+**Status:** Accepted. The link and `cbuild-bar__photo` wait for Zach.

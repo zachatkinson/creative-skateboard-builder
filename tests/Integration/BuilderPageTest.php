@@ -372,8 +372,9 @@ final class BuilderPageTest extends IntegrationTestCase {
 
 		$hidden = $dom->query( '//ul[@class="cbuild-picture__items"]/li[@hidden]' );
 		self::assertSame( 2, $hidden->length, 'the deck and the trucks are drawn, so their labelled photos are not shown' );
-		self::assertSame( 3, $dom->query( '//div[contains(@class,"cbuild-bar")]//span[contains(@class,"cbuild-board--bar")]/picture' )->length, 'the bar shows the same board' );
-		self::assertNotNull( $dom->query( '//div[contains(@class,"cbuild-bar")]//img[contains(@class,"cbuild-bar__photo") and @hidden]' )->item( 0 ) );
+		// S6-3: the stage stays in view at every width, so the bar draws no second board, in the markup or the state.
+		self::assertSame( 0, $dom->query( '//div[contains(@class,"cbuild-bar")]//*[contains(@class,"cbuild-board")]' )->length, 'the bar draws no board' );
+		self::assertArrayNotHasKey( 'board', wp_interactivity_state( BuilderPage::STORE )['view']['bar'], 'nor carries a second set of layers' );
 	}
 
 	// Issue #46: the top from the deck's own layer image, a button by the board with aria-pressed, and the description
@@ -393,7 +394,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertSame( 1, $top->length, 'the deck\'s top, plain maple' );
 		self::assertSame( 'cbuild-board__layer cbuild-board__layer--deck', $top->item( 0 )->getAttribute( 'class' ) );
 		self::assertMatchesRegularExpression( '#;--cbuild-mask:url\("[^"]+/creative-skateboard-builder/layers/[0-9]+-[0-9a-f]{20}-432x1626\.webp"\)$#', $top->item( 0 )->getAttribute( 'style' ), 'its outline is the deck\'s largest WebP rendition' );
-		self::assertSame( 1, $dom->query( '//div[contains(@class,"cbuild-bar")]//span[contains(@class,"cbuild-board--top")]/span' )->length, 'the bar has the same top' );
+		self::assertSame( 0, $dom->query( '//div[contains(@class,"cbuild-bar")]//*[contains(@class,"cbuild-board--top")]' )->length, 'the bar draws no top: the stage shows it (S6-3)' );
 
 		// F28 (#128): a button a side, Underside and Top, the side shown pressed, in a group the picture's heading names.
 		$group = $dom->query( '//div[@class="cbuild-picture__turn"][not(@hidden)]/div[@class="cbuild-picture__sides"][@hidden]' )->item( 0 );
