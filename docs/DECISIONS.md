@@ -816,6 +816,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1106 · The state route and the build abilities read picks alike](#d-1106--the-state-route-and-the-build-abilities-read-picks-alike--2026-12-02)
 - [D-1107 · The build abilities' limit is the Rate limit setting, counted for each user apart](#d-1107--the-build-abilities-limit-is-the-rate-limit-setting-counted-for-each-user-apart--2026-12-02)
 - [D-1109 · The single homes: an ID, a size's name, a UUID and the kit type](#d-1109--the-single-homes-an-id-a-sizes-name-a-uuid-and-the-kit-type--2026-12-02)
+- [D-1110 · Before WooCommerce 11.3, a batch's variations are named from one read of their parents' terms](#d-1110--before-woocommerce-113-a-batchs-variations-are-named-from-one-read-of-their-parents-terms--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -11346,6 +11347,14 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 - **The kit type, `Support\KitType::is()`.** It takes a product or an ID and checks it against `Options::productTypes()`. `WpBuilderPosts` and `WooKits`' part filter ask it. `WooKits`' `instanceof KitProduct` checks stay, since they also narrow the type for the calls after them. Lane 2's cart and order hooks adopt `KitType::is()` in their splits.
 
 **Tests.** `CastTest::test_an_id_is_a_positive_whole_number_or_its_digits_and_nothing_else` (with `"12\n"`), `ShelfTest::test_a_size_named_reads_back_as_itself_and_nothing_else_reads`, `UuidsTest`, `KitTypeTest`.
+
+### D-1110 · Before WooCommerce 11.3, a batch's variations are named from one read of their parents' terms · 2026-12-02
+
+**Context.** CI's oldest leg (WordPress 7.0, WooCommerce 11.2.0), run 46944600536: `WooKitsTest::test_a_slot_narrowed_by_an_attribute_reads_its_values_once_however_many_variations_hold_them` asked 36 queries for eight variations where two asked 30. On 11.2 the variation data store names each variation as it reads it (`includes/data-stores/class-wc-product-variation-data-store-cpt.php:94`, `generate_product_title()`). Through `wc_get_formatted_variation()` (`includes/wc-product-functions.php:541`) that asks `get_term_by( 'slug', … )` for each attribute, and WordPress 7.0's `get_term_by()` (`wp-includes/taxonomy.php:1123-1147`) runs a term query for each slug it has not yet cached. 11.3 reads the same variations without them.
+
+**Decision.** On WooCommerce before 11.3, `Adapter\Products::load()` first reads the attribute terms (the `pa_` taxonomies) of the batch's variations' parents in one `wp_get_object_terms()` query. While the batch loads, a `terms_pre_query` filter answers `get_term_by()`'s own shape from those terms: one taxonomy, one slug, every field, one term. Any other query, or a slug it does not hold, runs as before, and the filter is removed when the batch is loaded. On 11.3 and later nothing changes, and the version check goes when the floor reaches 11.3.
+
+**Tests.** The same test, red on the oldest pair as above and green on both pairs; the WooKits, catalogue and state route suites on both.
 
 ### D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings · 2026-12-02
 
