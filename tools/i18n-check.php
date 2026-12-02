@@ -89,7 +89,8 @@ foreach ( $cbuild_pos as $cbuild_po ) {
 	}
 	foreach ( $cbuild_entries as $cbuild_entry ) {
 		$cbuild_name = '"' . $cbuild_entry['id'] . '"';
-		if ( null !== $cbuild_messages && ! $cbuild_entry['fuzzy'] ) {
+		// A string only the scripts use is in the JSON, not the .l10n.php (D-1096).
+		if ( null !== $cbuild_messages && ! $cbuild_entry['fuzzy'] && ! cbuild_po_script_only( $cbuild_entry ) ) {
 			$cbuild_compiled_key = ( '' === $cbuild_entry['ctx'] ? '' : $cbuild_entry['ctx'] . "\4" ) . $cbuild_entry['id'];
 			$cbuild_strs         = $cbuild_entry['strs'];
 			ksort( $cbuild_strs );
