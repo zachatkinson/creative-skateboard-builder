@@ -117,9 +117,9 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<summary>Picture</summary>', $group );
 		self::assertMatchesRegularExpression( '#<label for="cbuild-spec-layer">Layer image</label>\s*<input\s+type="text"\s+inputmode="numeric"\s+class="short cbuild-layer__id"\s+id="cbuild-spec-layer"\s+name="cbuild_layer"\s+value=""#', $group );
 		self::assertStringNotContainsString( 'disabled', $group, 'an open group\'s field is sent' );
-		self::assertStringContainsString( 'aria-describedby="cbuild-spec-layer-note cbuild-spec-layer-caption"', $group, 'the note, then the size the caption gives (Cowork\'s M7 review, M5)' );
+		self::assertStringContainsString( 'aria-describedby="cbuild-spec-layer-id-note cbuild-spec-layer-note cbuild-spec-layer-caption"', $group, 'what the field takes, the note, then the size the caption gives (Cowork\'s M7 review, M5; D-1066)' );
 		self::assertStringContainsString( 'Left empty, the picture shows the part&#039;s labelled photo.', $group );
-		self::assertMatchesRegularExpression( '#<button type="button" class="button cbuild-layer__choose" data-cbuild-layer="cbuild-spec-layer" data-cbuild-title="Layer image" data-cbuild-types="image/png,image/webp,image/avif" hidden>Choose an image for Part</button>#', $group, 'without the script, the ID is typed; the button names the part, as a page of variations has one each (the auditor\'s 1.0.0 P5)' );
+		self::assertMatchesRegularExpression( '#<button type="button" class="button cbuild-layer__choose" data-cbuild-layer="cbuild-spec-layer" data-cbuild-title="Layer image" data-cbuild-types="image/png,image/webp,image/avif" aria-describedby="cbuild-spec-layer-note" hidden>Choose an image for Part</button>#', $group, 'without the script, the ID is typed; the button names the part, as a page of variations has one each (the auditor\'s 1.0.0 P5)' );
 		// 209.55 by 812.8 mm, at half a pixel to the millimetre, rounded up.
 		self::assertStringContainsString( '<div class="cbuild-layer__box" style="inline-size:105px;block-size:407px">', $group );
 		self::assertMatchesRegularExpression( '#<img alt="" src="" hidden>#', $group, 'nothing to show yet' );
@@ -297,7 +297,7 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 		$html = $this->panel( $deck );
 		self::assertStringContainsString( 'data-cbuild-types="' . implode( ',', LayerImage::TYPES ) . '"', $html );
 		self::assertSame( array( 'image/png', 'image/webp', 'image/avif' ), LayerImage::TYPES );
-		self::assertMatchesRegularExpression( '/aria-describedby="cbuild-spec-layer-note cbuild-spec-layer-caption"/', $html );
+		self::assertMatchesRegularExpression( '/aria-describedby="cbuild-spec-layer-id-note cbuild-spec-layer-note cbuild-spec-layer-caption"/', $html );
 		self::assertMatchesRegularExpression( '/<figcaption class="description" id="cbuild-spec-layer-caption">Drawn /', $html );
 	}
 

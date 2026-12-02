@@ -7,7 +7,12 @@
  * The limits are hints. The server's check decides, and what it refused comes back as `errors`, each to its field
  * (M15's principles 1 to 3, D-553).
  */
-import type { Field, Form, FormValidity } from '@wordpress/dataviews';
+import type {
+	Field,
+	Form,
+	FormField,
+	FormValidity,
+} from '@wordpress/dataviews';
 import { PlainDate } from './date';
 
 /** A value as DataForm's data holds it. */
@@ -113,6 +118,8 @@ export type CardDescription = {
 	collapsible?: false;
 	/** From D-609: a sentence under the card's heading. */
 	description?: string;
+	/** From D-1066: pairs of its fields drawn side by side, each where the first of it stands. */
+	pairs?: [ string, string ][];
 };
 
 /** A form, as src/Admin/Form/Form.php describes it. */
@@ -380,9 +387,41 @@ export function formOf( description: Description ): Form {
 					? { isCollapsible: false }
 					: {} ),
 			},
-			children: card.fields,
+			children: paired( card ),
 		} ) ),
 	};
+}
+
+/**
+ * The id of the row a paired field is drawn in, from its pair (D-1066).
+ *
+ * @param pair The pair.
+ */
+function rowOf( pair: [ string, string ] ): string {
+	return `${ pair[ 0 ] }_and_${ pair[ 1 ] }`;
+}
+
+/**
+ * A card's children: its fields in order, each pair as one of DataForm's rows where the first of it stands, the two
+ * side by side (the admin styling research's Should 6, D-1066).
+ *
+ * @param card The card.
+ */
+function paired( card: CardDescription ): Array< string | FormField > {
+	const children: Array< string | FormField > = [];
+	for ( const id of card.fields ) {
+		const pair = card.pairs?.find( ( one ) => one.includes( id ) );
+		if ( undefined === pair ) {
+			children.push( id );
+		} else if ( id === pair[ 0 ] ) {
+			children.push( {
+				id: rowOf( pair ),
+				layout: { type: 'row', alignment: 'start' },
+				children: [ ...pair ],
+			} );
+		}
+	}
+	return children;
 }
 
 /**
@@ -416,7 +455,17 @@ export function validityOf(
 		const held = ( validity[ card.id ] ?? { children: {} } ) as {
 			children: Record< string, unknown >;
 		};
-		held.children[ id ] = refused;
+		// A paired field is read under its row, inside the card (D-1066).
+		const pair = card.pairs?.find( ( one ) => one.includes( id ) );
+		if ( undefined === pair ) {
+			held.children[ id ] = refused;
+		} else {
+			const row = ( held.children[ rowOf( pair ) ] ?? {
+				children: {},
+			} ) as { children: Record< string, unknown > };
+			row.children[ id ] = refused;
+			held.children[ rowOf( pair ) ] = row;
+		}
 		validity[ card.id ] = held;
 	}
 	return validity as FormValidity;

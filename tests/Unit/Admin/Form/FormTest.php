@@ -179,6 +179,19 @@ final class FormTest extends TestCase {
 		self::assertArrayNotHasKey( 'collapsible', $card->alwaysOpen()->closed( 'maker' )->toArray(), 'a card closed collapses' );
 	}
 
+	// The admin styling research's Should 6 (D-1066): short related fields of a card drawn side by side.
+	public function test_a_cards_paired_fields_are_drawn_side_by_side_and_only_its_own(): void {
+		$card = Card::of( 'deck', 'Deck', array( 'width', 'length', 'wheelbase', 'nose', 'tail' ) );
+		$both = $card->paired( array( array( 'width', 'length' ), array( 'nose', 'tail' ) ) );
+		self::assertSame( array( array( 'width', 'length' ), array( 'nose', 'tail' ) ), $both->toArray()['pairs'] );
+		self::assertArrayNotHasKey( 'pairs', $card->toArray(), 'the card it was called on is as it was, and a card with none says nothing' );
+		self::assertSame( $both->toArray()['pairs'], $both->closed( '' )->toArray()['pairs'], 'kept when the card is closed' );
+		// A pair with a field the card does not hold is left out, so one description serves a card that shows a part of a
+		// group: the variation's, or a part whose kind lacks a field.
+		self::assertSame( array( array( 'width', 'length' ) ), Card::of( 'deck', 'Deck', array( 'width', 'length', 'nose' ) )->paired( array( array( 'width', 'length' ), array( 'nose', 'tail' ) ) )->toArray()['pairs'] );
+		self::assertArrayNotHasKey( 'pairs', Card::of( 'deck', 'Deck', array( 'width' ) )->paired( array( array( 'width', 'length' ) ) )->toArray(), 'none left' );
+	}
+
 	public function test_the_servers_errors_go_to_their_fields_and_a_card_with_one_opens(): void {
 		$form   = Form::of(
 			'f',

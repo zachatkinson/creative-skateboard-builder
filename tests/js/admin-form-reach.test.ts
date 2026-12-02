@@ -182,3 +182,95 @@ describe( 'reaching a field an address names', () => {
 		).toBeNull();
 	} );
 } );
+
+// The admin styling research's Should 6 (D-1066): Part specs' Picture is a card of the kit holding a part the server
+// drew, whose ID field the script hides where it opens the Media Library. An address that names the field opens the
+// card and lands on the field, or on the part's first control shown where the field is hidden.
+describe( 'reaching a control inside a part the server drew', () => {
+	beforeEach( () => {
+		const drawn = {
+			...description,
+			fields: [
+				...description.fields,
+				{
+					id: 'picture',
+					name: '',
+					label: 'Picture',
+					type: 'text',
+					value: '',
+					control: 'drawn',
+					drawn: 'cbuild-spec-layer-picture',
+				},
+			],
+			cards: [
+				...description.cards,
+				{
+					id: 'picture',
+					label: 'Picture',
+					fields: [ 'picture' ],
+					open: false,
+				},
+			],
+		};
+		document.querySelector( 'script' )!.textContent =
+			JSON.stringify( drawn );
+		document.querySelector( '.cbuild-form__server' )!.insertAdjacentHTML(
+			'beforeend',
+			`<div id="cbuild-spec-layer-picture">
+					<p class="field"><input id="cbuild-spec-layer" name="cbuild_layer"></p>
+					<p><button type="button" class="choose" hidden>Choose</button><button type="button" class="remove">Remove</button></p>
+				</div>`
+		);
+		const app = document.querySelector( '.cbuild-form__app' )!;
+		app.insertAdjacentHTML(
+			'beforeend',
+			'<div class="card picture"><button type="button" aria-expanded="false">Picture</button></div>'
+		);
+		const toggle =
+			app.querySelector< HTMLButtonElement >( '.picture button' )!;
+		// The card moves the part in once it is drawn, a frame after it opens, as drawn.ts does.
+		toggle.addEventListener( 'click', () => {
+			toggle.setAttribute( 'aria-expanded', 'true' );
+			requestAnimationFrame( () =>
+				toggle.after( named( 'cbuild-spec-layer-picture' ) )
+			);
+		} );
+	} );
+
+	it( 'opens its card and moves focus to the control, once the part is in the card', async () => {
+		const found = await reach( named( 'cbuild-spec-layer' ) );
+		expect( found?.id ).toBe( 'cbuild-spec-layer' );
+		expect( found?.closest( '.cbuild-form__app' ) ).not.toBeNull();
+		expect( found?.ownerDocument.activeElement ).toBe( found );
+	} );
+
+	it( "moves to the part's first control shown where the control is hidden", async () => {
+		named( 'cbuild-spec-layer' ).closest( 'p' )!.hidden = true;
+		const found = await reach( named( 'cbuild-spec-layer' ) );
+		expect( found?.className ).toBe( 'remove' );
+		expect( found?.ownerDocument.activeElement ).toBe( found );
+	} );
+
+	it( 'reaches a field of another card as before, whatever parts the description has', async () => {
+		expect( ( await reach( named( 'cbuild-spec-deck-width' ) ) )?.id ).toBe(
+			'dataform-1'
+		);
+		named( 'cbuild-spec-layer-picture' ).remove();
+		expect( ( await reach( named( 'cbuild-spec-deck-width' ) ) )?.id ).toBe(
+			'dataform-1'
+		);
+	} );
+
+	it( 'gives up where the card never draws the part', async () => {
+		document.querySelector( '.picture button' )!.replaceWith(
+			Object.assign( document.createElement( 'button' ), {
+				textContent: 'Picture',
+			} )
+		);
+		// Not while the part is still in the server's form, shown or not.
+		document.querySelector< HTMLElement >(
+			'.cbuild-form__server'
+		)!.hidden = false;
+		expect( await reach( named( 'cbuild-spec-layer' ), 2 ) ).toBeNull();
+	} );
+} );

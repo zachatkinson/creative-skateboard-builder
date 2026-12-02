@@ -2442,62 +2442,6 @@ msgstr ""
 msgid "Variation #%1$d: %2$s"
 msgstr "Variation #%1$d : %2$s"
 
-#: src/Admin/PartSpecsPanel.php:807
-msgid ""
-"The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the "
-"Media Library. Choose one, or type its attachment ID. Left empty, the "
-"variation takes its parent product's, or the picture shows its labelled "
-"photo. The product image and gallery stay as they are: only the builder's "
-"picture uses this image."
-msgstr ""
-"La feuille de grip entière, photographiée à plat vue de dessus, un PNG, WebP "
-"ou AVIF de la médiathèque. Choisissez-en un, ou saisissez l’ID de son "
-"fichier joint. Si le champ reste vide, la variation prend celui du produit "
-"parent, ou l’illustration affiche sa photo étiquetée. L’image du produit et "
-"la galerie restent telles quelles : seule l’illustration du configurateur "
-"utilise cette image."
-
-#: src/Admin/PartSpecsPanel.php:808
-msgid ""
-"The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the "
-"Media Library. Choose one, or type its attachment ID. Left empty, the "
-"picture shows the part's labelled photo. The product image and gallery stay "
-"as they are: only the builder's picture uses this image."
-msgstr ""
-"La feuille de grip entière, photographiée à plat vue de dessus, un PNG, WebP "
-"ou AVIF de la médiathèque. Choisissez-en un, ou saisissez l’ID de son "
-"fichier joint. Si le champ reste vide, l’illustration affiche la photo "
-"étiquetée de la pièce. L’image du produit et la galerie restent telles "
-"quelles : seule l’illustration du configurateur utilise cette image."
-
-#: src/Admin/PartSpecsPanel.php:811
-msgid ""
-"The part's cut-out on a transparent background, a PNG, WebP or AVIF from the "
-"Media Library. Choose one, or type its attachment ID. Left empty, the "
-"variation takes its parent product's, or the picture shows its labelled "
-"photo. The product image and gallery stay as they are: only the builder's "
-"picture uses this image."
-msgstr ""
-"Le détourage de la pièce sur fond transparent, un PNG, WebP ou AVIF de la "
-"médiathèque. Choisissez-en un, ou saisissez l’ID de son fichier joint. Si le "
-"champ reste vide, la variation prend celui du produit parent, ou "
-"l’illustration affiche sa photo étiquetée. L’image du produit et la galerie "
-"restent telles quelles : seule l’illustration du configurateur utilise cette "
-"image."
-
-#: src/Admin/PartSpecsPanel.php:812
-msgid ""
-"The part's cut-out on a transparent background, a PNG, WebP or AVIF from the "
-"Media Library. Choose one, or type its attachment ID. Left empty, the "
-"picture shows the part's labelled photo. The product image and gallery stay "
-"as they are: only the builder's picture uses this image."
-msgstr ""
-"Le détourage de la pièce sur fond transparent, un PNG, WebP ou AVIF de la "
-"médiathèque. Choisissez-en un, ou saisissez l’ID de son fichier joint. Si le "
-"champ reste vide, l’illustration affiche la photo étiquetée de la pièce. "
-"L’image du produit et la galerie restent telles quelles : seule "
-"l’illustration du configurateur utilise cette image."
-
 #. translators: %d: an attachment's ID.
 #: src/Admin/PartSpecsPanel.php:820
 #, php-format
@@ -7777,3 +7721,63 @@ msgstr ""
 #, php-format
 msgid "%s per build"
 msgstr "%s par montage"
+
+#: src/Admin/PartSpecsPanel.php:807
+msgid ""
+"The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the "
+"Media Library. Left empty, the variation takes its parent product's, or the "
+"picture shows its labelled photo. The product image and gallery stay as they "
+"are: only the builder's picture uses this image."
+msgstr ""
+"La feuille de grip entière, photographiée à plat vue de dessus, un PNG, WebP "
+"ou AVIF de la médiathèque. Si le champ reste vide, la variation prend celui "
+"du produit parent, ou l’illustration affiche sa photo étiquetée. L’image du "
+"produit et la galerie restent telles quelles : seule l’illustration du "
+"configurateur utilise cette image."
+
+#: src/Admin/PartSpecsPanel.php:808
+msgid ""
+"The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the "
+"Media Library. Left empty, the picture shows the part's labelled photo. The "
+"product image and gallery stay as they are: only the builder's picture uses "
+"this image."
+msgstr ""
+"La feuille de grip entière, photographiée à plat vue de dessus, un PNG, WebP "
+"ou AVIF de la médiathèque. Si le champ reste vide, l’illustration affiche la "
+"photo étiquetée de la pièce. L’image du produit et la galerie restent telles "
+"quelles : seule l’illustration du configurateur utilise cette image."
+
+#: src/Admin/PartSpecsPanel.php:811
+msgid ""
+"The part's cut-out on a transparent background, a PNG, WebP or AVIF from the "
+"Media Library. Left empty, the variation takes its parent product's, or the "
+"picture shows its labelled photo. The product image and gallery stay as they "
+"are: only the builder's picture uses this image."
+msgstr ""
+"Le détourage de la pièce sur fond transparent, un PNG, WebP ou AVIF de la "
+"médiathèque. Si le champ reste vide, la variation prend celui du produit "
+"parent, ou l’illustration affiche sa photo étiquetée. L’image du produit et "
+"la galerie restent telles quelles : seule l’illustration du configurateur "
+"utilise cette image."
+
+#: src/Admin/PartSpecsPanel.php:812
+msgid ""
+"The part's cut-out on a transparent background, a PNG, WebP or AVIF from the "
+"Media Library. Left empty, the picture shows the part's labelled photo. The "
+"product image and gallery stay as they are: only the builder's picture uses "
+"this image."
+msgstr ""
+"Le détourage de la pièce sur fond transparent, un PNG, WebP ou AVIF de la "
+"médiathèque. Si le champ reste vide, l’illustration affiche la photo "
+"étiquetée de la pièce. L’image du produit et la galerie restent telles "
+"quelles : seule l’illustration du configurateur utilise cette image."
+
+#. translators: %s: the product's or variation's name.
+#: src/Admin/PartSpecsPanel.php:862
+#, php-format
+msgid "Remove the image for %s"
+msgstr "Retirer l’image de %s"
+
+#: templates/admin/part-specs.php:120
+msgid "The image's attachment ID in the Media Library."
+msgstr "L’ID du fichier joint de l’image dans la médiathèque."

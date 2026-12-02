@@ -52,12 +52,16 @@ export { settle };
 
 const PANEL = 'cbuild_part_specs';
 const VARIATIONS = 'variable_product_options';
+// How many frames focus waits for a field to be drawn: half a second at 60 a second.
+const FRAMES = 30;
 const STOCK = 'cbuild_stock';
 const INVENTORY = 'inventory_product_data';
 /** The part's stock, in the order it is set: its quantity where managed, its status, whether it is managed. */
 const STOCKS = [ '#_stock', '[name="_stock_status"]', '#_manage_stock' ];
-// A group of fields opens from its summary, so that comes first where the fields are grouped.
-const CONTROLS = 'summary, input:not([type="hidden"]), select, textarea';
+// A group of fields opens from its summary, or in the kit from its card's heading, a div with the button role
+// (D-1066), so that comes first where the fields are grouped.
+const CONTROLS =
+	'summary, [role="button"], input:not([type="hidden"]), select, textarea';
 
 const FIELDS = '.cbuild-part-specs';
 
@@ -265,12 +269,28 @@ export function open(
 ): void {
 	// Scrolled to, and focus moved to its first control that is shown, so a keyboard or a screen reader lands where
 	// the eye does. The kit hides the server's controls it stands in front of.
-	const now = ( element: Element | null ) => {
-		element?.scrollIntoView( { block: 'start' } );
+	// A variation's kit is drawn a few frames after its script loads, and with every card shut its headings are
+	// all it shows (D-1066): where the kit shows nothing yet, focus waits a frame at a time, up to FRAMES,
+	// while the element is on the page.
+	const now = ( element: Element | null, left = FRAMES ) => {
+		if ( left === FRAMES ) {
+			element?.scrollIntoView( { block: 'start' } );
+		}
 		const control =
 			Array.from(
 				element?.querySelectorAll< HTMLElement >( CONTROLS ) ?? []
 			).find( ( one ) => null === one.closest( '[hidden]' ) ) ?? null;
+		const frame = doc.defaultView?.requestAnimationFrame;
+		if (
+			null === control &&
+			left > 0 &&
+			frame &&
+			true === element?.isConnected &&
+			null !== element.querySelector( '.cbuild-form' )
+		) {
+			frame.call( doc.defaultView, () => now( element, left - 1 ) );
+			return;
+		}
 		control?.focus( { preventScroll: true } );
 		settle( doc.defaultView, control );
 	};
@@ -288,7 +308,7 @@ export function open(
 
 	// The field's ID is the address without its #, where the address names a field.
 	const own = field( hash ) && doc.getElementById( hash.slice( 1 ) );
-	if ( own && load && own.closest( '.cbuild-form__server' ) ) {
+	if ( own && load && own.closest( '.cbuild-form' ) ) {
 		// A field the kit stands in front of: the kit moves to its own control for it, once drawn. Where the kit
 		// did not load, the server's control is the field, as before.
 		tab( PANEL );

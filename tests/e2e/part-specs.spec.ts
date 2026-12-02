@@ -526,6 +526,78 @@ test.describe( 'The Part specs panel', () => {
 			'cbuild_specs[bearings_included]',
 		] );
 	} );
+
+	// The admin styling research's Should 6 (D-1066): paired measurements side by side, and the Picture a card of the
+	// kit with the image, Choose and Remove, not an ID field in a classic row.
+	test( "a deck's paired measurements sit side by side, and its Picture is a card with the image and its buttons", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit(
+			page,
+			encodeURIComponent( 'Builder test deck 8.0' ),
+			'Builder test deck 8.0'
+		);
+		await tab( page, '#cbuild_part_specs' );
+		const app = kit( page, '#cbuild_part_specs' );
+		await open( page, '#cbuild_part_specs', 'Deck' );
+		const width = app.getByLabel( 'Deck width', { exact: true } );
+		const length = app.getByLabel( 'Deck length', { exact: true } );
+		const [ left, right ] = await Promise.all( [
+			width.boundingBox(),
+			length.boundingBox(),
+		] );
+		expect(
+			Math.abs( left!.y - right!.y ),
+			'on one line'
+		).toBeLessThanOrEqual( 1 );
+		expect( Math.abs( right!.x - left!.x ) ).toBeGreaterThan(
+			left!.width - 1
+		);
+
+		await open( page, '#cbuild_part_specs', 'Picture' );
+		const choose = app.getByRole( 'button', {
+			name: 'Choose an image for Builder test deck 8.0',
+		} );
+		const remove = app.getByRole( 'button', {
+			name: 'Remove the image for Builder test deck 8.0',
+		} );
+		const field = page.locator( '#cbuild-spec-layer' );
+		await expect( choose ).toBeVisible();
+		await expect( remove ).toBeVisible();
+		await expect(
+			app.locator( '.cbuild-layer__preview img' )
+		).toBeVisible();
+		await expect(
+			field,
+			"the ID is the page's without a script"
+		).toBeHidden();
+		await expect( app.locator( '.cbuild-layer__body' ) ).toContainText(
+			'from the Media Library'
+		);
+		await axe(
+			page,
+			'Part specs with the Picture card',
+			'#cbuild_part_specs'
+		);
+
+		// Remove takes the image off: the field emptied for the save, the image gone, focus on Choose.
+		const was = await field.inputValue();
+		expect( was ).not.toBe( '' );
+		await remove.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( field ).toHaveValue( '' );
+		await expect(
+			app.locator( '.cbuild-layer__preview img' )
+		).toBeHidden();
+		await expect( remove ).toBeHidden();
+		await expect( choose ).toBeFocused();
+		await axe(
+			page,
+			'Part specs with the image taken off',
+			'#cbuild_part_specs'
+		);
+	} );
 } );
 
 test.describe( 'The Part specs panel with no script', () => {

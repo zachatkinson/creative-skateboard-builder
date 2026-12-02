@@ -54,6 +54,13 @@ final class Card {
 	private bool $collapsible = true;
 
 	/**
+	 * Pairs of its fields drawn side by side (DataForm's row layout), each where the first of it stands.
+	 *
+	 * @var list<array{string, string}>
+	 */
+	private array $pairs = array();
+
+	/**
 	 * A card.
 	 *
 	 * @param string       $id     Its id.
@@ -127,6 +134,21 @@ final class Card {
 	}
 
 	/**
+	 * The card with short related fields drawn side by side, such as a deck's width and length: each pair a row of
+	 * DataForm's, where the first of it stands (the admin styling research's Should 6, D-1066). A pair with a field
+	 * the card does not hold is left out, so one list serves a card that holds a part of a group.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param list<array{string, string}> $pairs The pairs, by field id.
+	 */
+	public function paired( array $pairs ): self {
+		$copy        = clone $this;
+		$copy->pairs = array_values( array_filter( $pairs, fn( array $pair ): bool => array() === array_diff( $pair, $this->fields ) ) );
+		return $copy;
+	}
+
+	/**
 	 * The card, open.
 	 *
 	 * @since 1.5.0
@@ -159,6 +181,9 @@ final class Card {
 		}
 		if ( '' !== $this->help ) {
 			$card['description'] = $this->help;
+		}
+		if ( array() !== $this->pairs ) {
+			$card['pairs'] = $this->pairs;
 		}
 		return $card;
 	}
