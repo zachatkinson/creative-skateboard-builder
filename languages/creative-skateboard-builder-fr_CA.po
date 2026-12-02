@@ -5615,6 +5615,21 @@ msgstr "Montages enregistrés"
 msgid "Builds saved under My builds."
 msgstr "Montages enregistrés sous Mes montages."
 
+#: src/Privacy/PrivacyHooks.php
+msgid "Prices when saved"
+msgstr "Prix à l’enregistrement"
+
+#: src/Privacy/PrivacyHooks.php
+msgid "Total when saved"
+msgstr "Total à l’enregistrement"
+
+#. translators: 1: a part's name, such as Indy 139. 2: what it cost when the build was saved, such as $54.00.
+#: src/Privacy/PrivacyHooks.php
+#, php-format
+msgctxt "a part and what it cost"
+msgid "%1$s: %2$s"
+msgstr "%1$s : %2$s"
+
 #: src/Privacy/PrivacyHooks.php:148
 msgid "Saved first"
 msgstr "Premier enregistrement"
@@ -5624,8 +5639,8 @@ msgid "Saved last"
 msgstr "Dernier enregistrement"
 
 #: src/Privacy/PrivacyHooks.php:229
-msgid "When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, and when you saved it. You find them under My builds in your account, where you can rename or delete them."
-msgstr "Lorsque vous êtes connecté, vous pouvez enregistrer un montage de planche à roulettes à partir du configurateur. Nous gardons chaque montage enregistré avec votre compte : les pièces que vous avez choisies, si vous avez demandé l’assemblage, le nom que vous lui avez donné et la date de l’enregistrement. Vous les trouvez sous Mes montages dans votre compte, où vous pouvez les renommer ou les supprimer."
+msgid "When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them."
+msgstr "Lorsque vous êtes connecté, vous pouvez enregistrer un montage de planche à roulettes à partir du configurateur. Nous gardons chaque montage enregistré avec votre compte : les pièces que vous avez choisies, si vous avez demandé l’assemblage, le nom que vous lui avez donné, la date de l’enregistrement et ce que coûtaient alors les pièces et le montage. Vous les trouvez sous Mes montages dans votre compte, où vous pouvez les renommer ou les supprimer."
 
 #: src/Privacy/PrivacyHooks.php:230
 msgid "Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it."

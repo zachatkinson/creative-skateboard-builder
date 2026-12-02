@@ -78,6 +78,27 @@ final class PrivacyTest extends CartTestCase {
 		self::assertSame( array(), call_user_func( $exporters['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 2 )['data'], 'all on the first page' );
 	}
 
+	// The 1.6.0 audit's S9-2: the export gives what the account's record holds, the prices a build was saved at too, in
+	// the currency it was saved in, though the shop shows another now.
+	public function test_the_exporter_gives_the_prices_a_build_was_saved_at_in_its_own_currency(): void {
+		$euros = static fn(): string => 'EUR';
+		add_filter( 'woocommerce_currency', $euros );
+		try {
+			$this->save( $this->ana, 'Street' );
+		} finally {
+			remove_filter( 'woocommerce_currency', $euros );
+		}
+		$build = $this->service( SavedBuilds::class )->of( $this->ana )[0];
+		self::assertSame( 'EUR', $build->prices?->currency );
+		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
+		$data      = array_column( call_user_func( $exporters['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 )['data'][0]['data'], 'value', 'name' );
+		self::assertSame( html_entity_decode( wp_strip_all_tags( wc_price( $build->prices->total / 100, array( 'currency' => 'EUR' ) ) ), ENT_QUOTES, 'UTF-8' ), $data['Total when saved'] ?? null );
+		self::assertStringContainsString( '€', $data['Total when saved'] );
+		self::assertStringStartsWith( wc_get_product( $build->picks['deck'] )->get_name() . ': €', $data['Prices when saved'] ?? '', 'each part by name, at its price then' );
+		self::assertSame( count( $build->prices->lines ), substr_count( $data['Prices when saved'], '€' ) );
+		self::assertSame( array( 'Name', 'Kit', 'Parts', 'Assembly', 'Prices when saved', 'Total when saved', 'Saved first', 'Saved last' ), array_keys( $data ) );
+	}
+
 	public function test_the_eraser_deletes_the_accounts_builds_and_keeps_no_one_elses(): void {
 		$this->save( $this->ana, 'Street' );
 		$this->save( $this->ana, 'Park' );
