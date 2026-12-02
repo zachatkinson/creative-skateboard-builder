@@ -190,6 +190,8 @@ final class FormTest extends TestCase {
 		// group: the variation's, or a part whose kind lacks a field.
 		self::assertSame( array( array( 'width', 'length' ) ), Card::of( 'deck', 'Deck', array( 'width', 'length', 'nose' ) )->paired( array( array( 'width', 'length' ), array( 'nose', 'tail' ) ) )->toArray()['pairs'] );
 		self::assertArrayNotHasKey( 'pairs', Card::of( 'deck', 'Deck', array( 'width' ) )->paired( array( array( 'width', 'length' ) ) )->toArray(), 'none left' );
+		// What is left is a list, as the script reads an array, not an object keyed by where each pair stood.
+		self::assertSame( array( array( 'nose', 'tail' ) ), Card::of( 'deck', 'Deck', array( 'nose', 'tail' ) )->paired( array( array( 'width', 'length' ), array( 'nose', 'tail' ) ) )->toArray()['pairs'] );
 	}
 
 	public function test_the_servers_errors_go_to_their_fields_and_a_card_with_one_opens(): void {
