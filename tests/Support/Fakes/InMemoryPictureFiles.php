@@ -102,4 +102,17 @@ final class InMemoryPictureFiles implements PictureFiles {
 	public function writable(): bool {
 		return $this->writable;
 	}
+
+	/**
+	 * Why the last picture could not be drawn.
+	 */
+	public string $failure = '';
+
+	public function failure(): string {
+		return $this->failure;
+	}
+
+	public function failed( string $reason ): void {
+		$this->failure = $reason;
+	}
 }

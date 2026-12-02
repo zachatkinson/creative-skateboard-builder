@@ -195,6 +195,34 @@ final class WpPictureFiles implements PictureFiles {
 	}
 
 	/**
+	 * Why the last picture could not be drawn, or an empty string.
+	 *
+	 * @since 1.7.0
+	 */
+	public function failure(): string {
+		$kept = get_option( Options::PICTURE_FAILED, '' );
+		return is_string( $kept ) ? $kept : '';
+	}
+
+	/**
+	 * Keeps why a picture could not be drawn, or forgets it once one is drawn; written only when it changes.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $reason One of the reasons, or an empty string.
+	 */
+	public function failed( string $reason ): void {
+		if ( $this->failure() === $reason ) {
+			return;
+		}
+		if ( '' === $reason ) {
+			delete_option( Options::PICTURE_FAILED );
+			return;
+		}
+		update_option( Options::PICTURE_FAILED, $reason, false );
+	}
+
+	/**
 	 * Whether pictures can be written.
 	 *
 	 * @since 0.7.0

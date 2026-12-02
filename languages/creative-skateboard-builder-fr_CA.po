@@ -9,7 +9,7 @@ msgstr ""
 "PO-Revision-Date: 2026-12-02T21:50:20+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"Project-Id-Version: Creative Skateboard Builder 1.6.0\n"
+"Project-Id-Version: Creative Skateboard Builder 1.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
 
@@ -5244,6 +5244,14 @@ msgstr "Le configurateur de planches à roulettes ne peut pas enregistrer les im
 #: src/Health/SiteHealth.php:257
 msgid "The uploads folder cannot be written, so carts and share cards show the deck's photo instead of the built board. Your host can make wp-content/uploads writable by the web server."
 msgstr "Le dossier des téléversements n’est pas accessible en écriture, alors les paniers et les cartes de partage montrent la photo de la planche au lieu de la planche montée. Votre hébergeur peut rendre wp-content/uploads accessible en écriture au serveur Web."
+
+#: src/Health/SiteHealth.php:260
+msgid "The skateboard builder could not draw a picture"
+msgstr "Le configurateur de planches à roulettes n’a pas pu dessiner une image"
+
+#: src/Health/SiteHealth.php:260
+msgid "The last composed picture could not be drawn, so its cart and share card show the deck's photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn."
+msgstr "La dernière image composée n’a pas pu être dessinée, alors son panier et sa carte de partage montrent la photo de la planche au lieu de la planche montée. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder. Cet avis disparaît dès qu’une image est dessinée."
 
 #. translators: %s: a number of parts.
 #: src/Health/SiteHealth.php:264

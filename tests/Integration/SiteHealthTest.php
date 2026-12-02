@@ -11,11 +11,13 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
+use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
@@ -179,6 +181,69 @@ final class SiteHealthTest extends IntegrationTestCase {
 		foreach ( array( $result, $none, $locked ) as $said ) {
 			self::assertStringNotContainsStringIgnoringCase( 'email', $said['description'] );
 		}
+	}
+
+	// The 1.6.0 audit's S12-2: a host that has a library and a writable folder but fails to draw was told it could
+	// compose pictures. The last failure is kept until a draw succeeds, and Site Health says so meanwhile.
+	public function test_a_picture_that_failed_to_draw_is_reported_until_one_is_drawn(): void {
+		$kits = new InMemoryKits();
+		$kits->add( 77, Shop::kit(), Shop::parts() );
+		$layers              = new InMemoryLayerImages();
+		$layers->attachments = array( 101 => 10 );
+		$layers->images      = array( 10 => new ImageFacts( 'image/png', 420, 1626, true ) );
+		$files               = new class( new WpPictureFiles() ) implements PictureFiles {
+			public ?string $refuse = PictureFiles::DRAW_FAILED;
+			public function __construct( private PictureFiles $real ) {}
+			public function draw( Composition $composition ): ?string {
+				return $this->refuse;
+			}
+			public function url( string $name ): ?string {
+				return $this->real->url( $name );
+			}
+			public function library( string $type ): ?string {
+				return $this->real->library( $type );
+			}
+			public function used( string $name, int $now ): void {
+				$this->real->used( $name, $now );
+			}
+			public function prune( int $before, int $mostBytes ): int {
+				return 0;
+			}
+			public function writable(): bool {
+				return $this->real->writable();
+			}
+			public function failure(): string {
+				return $this->real->failure();
+			}
+			public function failed( string $reason ): void {
+				$this->real->failed( $reason );
+			}
+		};
+		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ) ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ) );
+		$health              = new SiteHealth(
+			fn (): Health => $this->service( Health::class ),
+			fn (): ShopSettings => $this->service( ShopSettings::class ),
+			fn (): MigrationStore => $this->service( MigrationStore::class ),
+			fn (): CatalogueCheck => $this->service( CatalogueCheck::class ),
+			fn (): ComposedPictures => $pictures
+		);
+		$street              = array(
+			'deck'     => 101,
+			'trucks'   => 139,
+			'wheels'   => 301,
+			'bearings' => 501,
+			'hardware' => 601,
+			'grip'     => 701,
+		);
+
+		self::assertSame( 0, $pictures->compose( 77, $street ) );
+		$failed = $health->pictures();
+		self::assertSame( array( 'recommended', 'The skateboard builder could not draw a picture' ), array( $failed['status'], $failed['label'] ) );
+		self::assertStringContainsString( 'WooCommerce &gt; Status &gt; Logs has the reason', $failed['description'] );
+
+		$files->refuse = null;
+		self::assertSame( 3, $pictures->compose( 77, $street ) );
+		self::assertSame( array( 'good', 'The skateboard builder can compose pictures' ), array( $health->pictures()['status'], $health->pictures()['label'] ), 'a picture drawn clears it' );
 	}
 
 	public function test_parts_whose_layer_images_have_no_resized_copies_are_counted_in_the_pictures_test(): void {

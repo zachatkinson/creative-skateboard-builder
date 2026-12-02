@@ -331,6 +331,14 @@ final class Options {
 	public const CHECK_FRESH = 'cbuild_check_fresh';
 
 	/**
+	 * Why the last composed picture could not be drawn, one of PictureFiles' reasons, until one is drawn (S12-2,
+	 * D-1108). Not autoloaded; it names no shopper.
+	 *
+	 * @since 1.7.0
+	 */
+	public const PICTURE_FAILED = 'cbuild_picture_failed';
+
+	/**
 	 * Every fixed-name option, per site.
 	 *
 	 * @since 0.1.0
@@ -338,7 +346,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function names(): array {
-		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH );
+		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, self::PICTURE_FAILED );
 	}
 
 	/**

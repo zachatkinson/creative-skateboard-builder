@@ -76,13 +76,15 @@ final class ComposedPictures {
 	public const int MOST_BYTES = 200 * 1024 * 1024;
 
 	/**
-	 * What the pictures' test finds: pictures can be made, the host has no library, or the folder cannot be written.
+	 * What the pictures' test finds: pictures can be made, the host has no library, the folder cannot be written, or,
+	 * from 1.7.0, the last picture could not be drawn (S12-2).
 	 *
 	 * @since 0.7.0
 	 */
 	public const string HEALTH_FINE       = 'pictures_fine';
 	public const string HEALTH_NO_LIBRARY = 'pictures_no_library';
 	public const string HEALTH_UNWRITABLE = 'pictures_unwritable';
+	public const string HEALTH_FAILED     = 'pictures_failed';
 
 	/**
 	 * The cart's thumbnail.
@@ -264,12 +266,14 @@ final class ComposedPictures {
 			$this->prune();
 		}
 		$there = 0;
+		$last  = '';
 		foreach ( $compositions as $composition ) {
 			$failed = $this->files->draw( $composition );
 			if ( null === $failed ) {
 				++$there;
 				continue;
 			}
+			$last = $failed;
 			$this->logger->hourly(
 				'picture_failed_' . $kit,
 				Logger::WARNING,
@@ -279,6 +283,10 @@ final class ComposedPictures {
 					'reason' => $failed,
 				) 
 			);
+		}
+		// Site Health reports the last failure until a job draws every picture it has (S12-2).
+		if ( '' !== $last || $there > 0 ) {
+			$this->files->failed( $last );
 		}
 		if ( $there > 0 ) {
 			// The pruning starts with the first picture, and runs daily from then; deactivation unschedules it.
@@ -447,6 +455,9 @@ final class ComposedPictures {
 		}
 		if ( self::HEALTH_FINE === $code && ! $this->files->writable() ) {
 			$code = self::HEALTH_UNWRITABLE;
+		}
+		if ( self::HEALTH_FINE === $code && '' !== $this->files->failure() ) {
+			$code = self::HEALTH_FAILED;
 		}
 		return array(
 			'status' => self::HEALTH_FINE === $code ? Health::GOOD : Health::RECOMMENDED,

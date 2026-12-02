@@ -48,6 +48,7 @@
         "cbuild_import_state",
         "cbuild_migration_lock",
         "cbuild_migrations",
+        "cbuild_picture_failed",
         "cbuild_reindex_owed",
         "cbuild_reindex_state",
         "cbuild_settings"

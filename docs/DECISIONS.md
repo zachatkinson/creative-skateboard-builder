@@ -816,6 +816,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1105 · An erasure stops Undo through a per-user time, not by deleting the session's copy](#d-1105--an-erasure-stops-undo-through-a-per-user-time-not-by-deleting-the-sessions-copy--2026-12-02)
 - [D-1106 · The state route and the build abilities read picks alike](#d-1106--the-state-route-and-the-build-abilities-read-picks-alike--2026-12-02)
 - [D-1107 · The build abilities' limit is the Rate limit setting, counted for each user apart](#d-1107--the-build-abilities-limit-is-the-rate-limit-setting-counted-for-each-user-apart--2026-12-02)
+- [D-1108 · A picture that failed to draw is kept in an option until one is drawn](#d-1108--a-picture-that-failed-to-draw-is-kept-in-an-option-until-one-is-drawn--2026-12-02)
 - [D-1109 · The single homes: an ID, a size's name, a UUID and the kit type](#d-1109--the-single-homes-an-id-a-sizes-name-a-uuid-and-the-kit-type--2026-12-02)
 - [D-1110 · Before WooCommerce 11.3, a batch's variations are named from one read of their parents' terms](#d-1110--before-woocommerce-113-a-batchs-variations-are-named-from-one-read-of-their-parents-terms--2026-12-02)
 - [D-1111 · Every log line of the integration suite is checked for an email or IP address](#d-1111--every-log-line-of-the-integration-suite-is-checked-for-an-email-or-ip-address--2026-12-02)
@@ -11582,3 +11583,13 @@ The plan also lists the two keys in the public `order_item_keys` (`Options::orde
 - **One difference, at the edges.** A swap whose answer a later move overtakes no longer lends its press to that later answer, and a stale press no longer outlives a replaced entry. Both were the leak the review named, not behaviour any test or spec asks for.
 
 **Tests.** `tests/js/store.test.ts` "puts focus on a swap's notice, and after its Undo back on the swap pressed" passes unchanged. With `say()` not noting the swap's ID, it fails with "the swap pressed: expected <h2 class="cbuild__heading" …(1)></h2> to be <a id="cbuild-swap-7" …(3)></a>".
+
+### D-1108 · A picture that failed to draw is kept in an option until one is drawn · 2026-12-02
+
+**Context.** The 1.6.0 audit's S12-2: Site Health's pictures test checked only for a library and a writable folder. A host that had both but could not draw (a layer file it could not read, a library that failed, a move that failed) was told it could compose pictures, and the only trace was an hourly log line.
+
+**Decision.** `ComposedPictures::compose()` keeps the last failure's reason through `PictureFiles::failed()`, and clears it when a job draws its pictures with none failing. `WpPictureFiles` keeps it in the option `cbuild_picture_failed`, not autoloaded and written only when it changes, so a run of good jobs writes nothing. `health()` answers `HEALTH_FAILED` after the library and the folder, which say a cause the host can fix first. Site Health then says the last picture could not be drawn, that the logs have the reason, and that it clears once a picture is drawn. The option is in `Options::names()`, so uninstall deletes it, and in PRIVACY.md: it holds a reason code, never a user. A job with nothing to draw changes nothing.
+
+**Why an option, not a transient.** A transient could expire while the host still fails, and Site Health would say all is well; the failure should stand until a draw shows it is gone.
+
+**Tests.** `SiteHealthTest::test_a_picture_that_failed_to_draw_is_reported_until_one_is_drawn`; `ComposedPicturesTest::test_the_last_picture_that_failed_is_reported_until_a_job_draws_its_pictures`.
