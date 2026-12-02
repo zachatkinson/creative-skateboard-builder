@@ -1,0 +1,6 @@
+# Public items removed with no deprecation call, each with the decision that removes it (the 1.6.0 audit's S13-4).
+# `composer api:check` compares the code's API with the last release's snapshot, read from its tag, and fails on an
+# item that is gone unless a `_deprecated` call in the plugin names it, a new major drops it, or it is listed here.
+# A CSS class, an option or a setting key has no deprecation call to make, so its removal is listed instead.
+# One item a line: the snapshot's group, the item, the decision, then why.
+css_classes cbuild-bar__photo D-1141 the bar's hidden deck photo, shown at no width since the stage stays in view

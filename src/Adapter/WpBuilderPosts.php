@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\BuilderPosts;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use WC_Product_Factory;
+use CreativeBranding\SkateboardBuilder\Support\KitType;
 use WP_Post;
 use WP_Query;
 
@@ -53,7 +53,7 @@ final class WpBuilderPosts implements BuilderPosts {
 	 * @param int $post The post's ID.
 	 */
 	public function isKit( int $post ): bool {
-		return $post > 0 && Options::PRODUCT_TYPE_KIT === WC_Product_Factory::get_product_type( $post );
+		return KitType::is( $post );
 	}
 
 	/**

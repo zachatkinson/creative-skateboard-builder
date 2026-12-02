@@ -829,7 +829,7 @@ final class SpecImportTest extends TestCase {
 	/**
 	 * The import with the `layer_image` column read: part 7 a product with image 11 its own, 9 a variation with 12.
 	 *
-	 * @return array{0: SpecImport, 1: InMemoryPartLayers, 2: InMemoryLayerImages}
+	 * @return array{0: SpecImport, 1: InMemoryPartLayers, 2: InMemoryLayerImages, 3: InMemoryKits}
 	 */
 	private function layered(): array {
 		$layers             = new InMemoryPartLayers();
@@ -869,7 +869,22 @@ final class SpecImportTest extends TestCase {
 		);
 		$check         = new LayerCheck( $images, new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source ), $kits );
 		$this->import  = ( new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger ) )->withLayers( $check, $layers );
-		return array( $this->import, $layers, $images );
+		return array( $this->import, $layers, $images, $kits );
+	}
+
+	// The 1.6.0 audit's S2-4: a page's new images are looked up by name together, and the kits read once for the
+	// page, not each once a row. A part's own image is neither looked up nor checked (P1).
+	public function test_a_pages_new_images_are_looked_up_together_and_the_kits_read_once(): void {
+		[ , $layers, , $kits ] = $this->layered();
+		$this->parts->add( 8, 'GR-1', array(), 0, '', 'Grip' );
+		$layers->own[8] = 0;
+		self::assertSame( array(), $this->import->read( "id,layer_image\n7,kelly.webp\n9,stage.webp\n8,katie.png\n" ) );
+		$kits->read = 0;
+		$plan       = $this->plan();
+		self::assertSame( array( array() ), array_unique( array_column( $plan, 'problems' ), SORT_REGULAR ) );
+		self::assertSame( array( 13, SpecImport::KEEP_LAYER, 11 ), array_column( $plan, 'layer' ) );
+		self::assertSame( array( array( 'kelly.webp', 'katie.png' ) ), $layers->lookedUp, 'the names once, together, and not the part\'s own' );
+		self::assertSame( 1, $kits->read, 'the kits once for the page' );
 	}
 
 	// Cowork's 1.0.0 request (D-287): the column takes an attachment's ID or an image's file name, and the change

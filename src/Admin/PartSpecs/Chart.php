@@ -1,6 +1,6 @@
 <?php
 /**
- * The Part specs panel's maker's chart, and where each value in use comes from.
+ * The Part specs panel's maker's chart field.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -9,12 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
-use CreativeBranding\SkateboardBuilder\Admin\Labels;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
-use CreativeBranding\SkateboardBuilder\Port\SpecSource;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 
@@ -23,12 +18,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The field that names a maker's chart and a size in it, and the sentence under a field whose value in use comes
- * from elsewhere: a mapped attribute, a maker's chart or the parent product (D-1176).
+ * The field that names a maker's chart and a size in it: one list, a group of sizes per chart, and what it sends
+ * read back (D-1176, D-1180).
  *
  * @since 1.7.0
  */
 final class Chart {
+
+	/**
+	 * The field's value for "leave what is stored": what is stored is not something the list can show.
+	 *
+	 * @since 1.7.0 From 0.3.0 to 1.6.0, `PartSpecsPanel::KEEP`.
+	 */
+	public const KEEP = 'keep';
 
 	/**
 	 * The maker's chart field's id in the kit's form.
@@ -42,9 +44,9 @@ final class Chart {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Part $part What the panel knows of the parts it draws.
+	 * @param PanelLookups $part What the panel looks up for the parts it draws.
 	 */
-	public function __construct( private Part $part ) {}
+	public function __construct( private PanelLookups $part ) {}
 
 	/**
 	 * The table and the size the chart field names, or null to leave what is stored.
@@ -55,7 +57,7 @@ final class Chart {
 	 * @return array{table: int, size: string}|null
 	 */
 	public static function named( mixed $chart ): ?array {
-		if ( ! is_string( $chart ) || PartSpecsPanel::KEEP === $chart ) {
+		if ( ! is_string( $chart ) || self::KEEP === $chart ) {
 			return null;
 		}
 		$parts = explode( ':', sanitize_text_field( $chart ), 2 );
@@ -89,8 +91,8 @@ final class Chart {
 		$options = array( '' => __( 'None', 'creative-skateboard-builder' ) );
 		if ( ! $listed ) {
 			// A table alone, a size alone, or a name that leads nowhere: an import can store each, and the list cannot show it.
-			$options[ PartSpecsPanel::KEEP ] = __( 'Leave as it is', 'creative-skateboard-builder' );
-			$value                           = PartSpecsPanel::KEEP;
+			$options[ self::KEEP ] = __( 'Leave as it is', 'creative-skateboard-builder' );
+			$value                 = self::KEEP;
 		}
 		return array(
 			'key'     => self::KEY,
@@ -102,45 +104,5 @@ final class Chart {
 			'options' => $options,
 			'charts'  => $charts,
 		);
-	}
-
-	/**
-	 * For each spec whose value in use is not the part's own field: the value and where it comes from, as a
-	 * sentence.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param WC_Product $product The product or variation; one not saved yet has nothing in use.
-	 * @return array<string, string>
-	 */
-	public function inUse( WC_Product $product ): array {
-		return array_map( fn( Reading $reading ): string => $this->source( $reading ), $this->part->elsewhere( $product ) );
-	}
-
-	/**
-	 * Where a value in use comes from.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param Reading $reading The value kept.
-	 */
-	private function source( Reading $reading ): string {
-		$value = Labels::value( $reading->key, $reading->text );
-		if ( Origin::Attribute === $reading->origin ) {
-			if ( str_starts_with( $reading->ref, SpecSource::PARENT_ATTRIBUTE ) ) {
-				/* translators: 1: a spec's value with its unit, such as 32 in. 2: a product attribute's name, such as Length. */
-				return sprintf( __( 'In use: %1$s, from the parent product\'s %2$s attribute.', 'creative-skateboard-builder' ), $value, wc_attribute_label( substr( $reading->ref, strlen( SpecSource::PARENT_ATTRIBUTE ) ) ) );
-			}
-			/* translators: 1: a spec's value with its unit, such as 8.25 in. 2: a product attribute's name, such as Width. */
-			return sprintf( __( 'In use: %1$s, from the %2$s attribute.', 'creative-skateboard-builder' ), $value, wc_attribute_label( $reading->ref ) );
-		}
-		if ( Origin::Table === $reading->origin ) {
-			$parts = explode( ':', $reading->ref, 2 );
-			$chart = $this->part->tables()[ (int) $parts[0] ]['name'] ?? $parts[0];
-			/* translators: 1: a spec's value with its unit, such as 8.5 in. 2: a truck maker's name, such as Independent. 3: a size in the maker's chart, such as 149. */
-			return sprintf( __( 'In use: %1$s, from %2$s\'s chart, size %3$s.', 'creative-skateboard-builder' ), $value, $chart, $parts[1] ?? '' );
-		}
-		/* translators: %s: a spec's value with its unit, such as 8.25 in. */
-		return sprintf( __( 'In use: %s, from the parent product.', 'creative-skateboard-builder' ), $value );
 	}
 }

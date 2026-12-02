@@ -14,9 +14,12 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
@@ -175,7 +178,7 @@ final class Builder {
 				return null;
 			}
 			$panel           = $this->writer->reopened( $reopened );
-			$shown['view']   = $this->view->reopened( $shown['view'], $panel, $shown['state'], $reopened->build->assembly );
+			$shown['view']   = ChangesView::reopened( $shown['view'], $panel, $shown['state'], $reopened->build->assembly );
 			$shown['answer'] = $shown['answer'] + array( 'reopened' => $panel );
 			return $shown;
 		}
@@ -242,7 +245,7 @@ final class Builder {
 			$shown = $shown->after( $link->was );
 		}
 		// The guided start's answers stay in the address of the start they were given at, and in no other (#134).
-		if ( BuilderView::atStart( $state, $shown ) ) {
+		if ( PresetsView::atStart( $state, $shown ) ) {
 			$shown = $shown->guided( $link->guide );
 		}
 		if ( null === $state->changes && array() !== $link->undo ) {
@@ -252,8 +255,8 @@ final class Builder {
 		$link   = $shown;
 		$answer = $this->writer->of( $state, $link );
 		$view   = $this->view->of( $state, $answer, $link, $base, $steps, $stopped, $moved['said'] ?? '' );
-		if ( null !== $this->guided && $link->guide->asked && BuilderView::atStart( $state, $link ) && Shown::guide( $state->id, $state->kit->settings ) ) {
-			$view['guide'] = BuilderView::guide( $state, $answer, $link, $base, $this->guided->of( $state, $link->guide ) );
+		if ( null !== $this->guided && $link->guide->asked && PresetsView::atStart( $state, $link ) && Shown::guide( $state->id, $state->kit->settings ) ) {
+			$view['guide'] = GuideView::guide( $state, $answer, $link, $base, $this->guided->of( $state, $link->guide ) );
 		}
 		// The 3D view's scene, only where the kit's 3D view is on (#139, D-470): null before a deck with a width, as
 		// HOOKS.md and the schema promise, not left out (F47, D-586). A builder given no scene, as an earlier release's

@@ -94,6 +94,16 @@ tests_naming() {
 builder_specs() {
 	grep -lF 'cbuild__' tests/e2e/*.spec.ts 2> /dev/null | grep -v '/visual\.spec\.ts$' || true
 }
+# The builder's 3D view and AR, apart from the rest of its script since view.ts was split (D-1199): their specs, and
+# smoke's, which loads the builder and so finds a module that breaks the bundle it shares.
+three_pattern='^assets/src/builder/(three/|three-view\.ts$|three-actions\.ts$|ar-view\.ts$|ar-actions\.ts$|qr-dialog\.ts$)'
+pick_three_specs() {
+	local spec
+	for spec in tests/e2e/3d.spec.ts tests/e2e/ar.spec.ts tests/e2e/board-view.spec.ts tests/e2e/smoke.spec.ts; do
+		[ -f "$spec" ] && pick e2e "$spec" "$1"
+	done
+	return 0
+}
 pick_builder_specs() {
 	local spec
 	for spec in $(builder_specs); do pick e2e "$spec" "$1"; done
@@ -183,7 +193,14 @@ map_script() {
 	name="$(basename "$file")"
 	name="${name%%.*}"
 	case "$file" in
-		assets/src/builder/*) pick_builder_specs "$file is the builder's script or style"; return 0 ;;
+		assets/src/builder/*)
+			if printf '%s\n' "$file" | grep -qE "$three_pattern"; then
+				pick_three_specs "$file is the builder's 3D view or AR"
+			else
+				pick_builder_specs "$file is the builder's script or style"
+			fi
+			return 0
+			;;
 	esac
 	# No importer is a fine answer: grep's 1 must not end the run under pipefail (D-581).
 	entries="$name $({ grep -rlE "from '\.{1,2}/([a-z]+/)?${name}'" assets/src 2> /dev/null || true; } | sed 's|.*/||; s|\..*$||' | tr '\n' ' ')"

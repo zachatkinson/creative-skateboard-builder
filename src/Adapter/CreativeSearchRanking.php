@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\Ranking;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -59,10 +60,11 @@ final class CreativeSearchRanking implements Ranking {
 			return null;
 		}
 		$ids = array();
-		foreach ( $answer['ids'] as $id ) {
-			// From 1.7.1 an id may come as a string of digits.
-			if ( ( is_int( $id ) && $id > 0 ) || ( is_string( $id ) && 1 === preg_match( '/\A[1-9][0-9]{0,18}\z/', $id ) ) ) {
-				$ids[] = (int) $id;
+		foreach ( $answer['ids'] as $given ) {
+			// From 1.7.1 an id may come as a string of digits (Cast::id, S2-14).
+			$id = Cast::id( $given );
+			if ( $id > 0 ) {
+				$ids[] = $id;
 			}
 		}
 		$corrected = $answer['corrected'] ?? null;

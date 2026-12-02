@@ -314,7 +314,7 @@
         "SpecsCommand::import": "<file> [--dry-run] [--key=<key>] [--format=<format>]"
     },
     "rest_route_args": {
-        "cbuild/v1/kits/(?P<id>[1-9][0-9]{0,17})/state": "assembly cbuild chips from id locale page picks previous q sort step width 4e843753b29ddbcce4ed63dfdbd49c19ee82cee850b037f94efa5e5862580d33"
+        "cbuild/v1/kits/(?P<id>[1-9][0-9]{0,17})/state": "assembly cbuild chips from id locale page picks previous q sort step width 8ff0bbbcf63da1299a2238cabe6e4a078e845a03bde40afc7486cb78d05ef64d"
     },
     "csv_columns": [
         "id",
@@ -552,5 +552,22 @@
         "cbuild_no_price",
         "cbuild_not_added",
         "cbuild_part_locked"
+    ],
+    "check_codes": [
+        "import_failed",
+        "jobs_failed",
+        "kit_unread",
+        "layer_missing",
+        "look_shared",
+        "part_not_offered",
+        "preset_broken",
+        "reindex_failed",
+        "scene_assumed",
+        "slot_empty",
+        "slot_out_of_stock",
+        "sources_disagree",
+        "spec_assumed",
+        "spec_missing",
+        "value_unread"
     ]
 }

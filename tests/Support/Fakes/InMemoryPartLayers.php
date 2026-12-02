@@ -71,6 +71,22 @@ final class InMemoryPartLayers implements PartLayers {
 		return $found;
 	}
 
+	/**
+	 * Each look-up of names together, as it was asked.
+	 *
+	 * @var list<list<string>>
+	 */
+	public array $lookedUp = array();
+
+	public function allNamed( string ...$files ): array {
+		$this->lookedUp[] = $files;
+		$named            = array();
+		foreach ( $files as $file ) {
+			$named[ $file ] = $this->named( $file );
+		}
+		return $named;
+	}
+
 	public function fileName( int $attachment ): string {
 		return $this->files[ $attachment ] ?? '';
 	}
