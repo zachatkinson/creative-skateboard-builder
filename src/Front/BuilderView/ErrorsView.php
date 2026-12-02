@@ -1,7 +1,6 @@
 <?php
 /**
- * What keeps the build from where the shopper asked to go, or from the cart: each with a link to the step that puts
- * it right (S14-1, D-1142).
+ * What keeps the build from going on, each with a link to the step that puts it right (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -22,8 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * What keeps the build from where the shopper asked to go, or from the cart: each with a link to the step that puts
- * it right.
+ * What keeps the build from going on, each with a link to the step that puts it right.
  *
  * @since 1.7.0
  */

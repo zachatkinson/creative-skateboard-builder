@@ -1,7 +1,6 @@
 <?php
 /**
- * A part's classes in the builder: the builder's own, then what another plugin adds through cbuild_part_classes, each
- * once (S14-1, D-1142).
+ * A part's classes in the builder, with what another plugin adds through cbuild_part_classes (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -15,8 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A part's classes in the builder: the builder's own, then what another plugin adds through cbuild_part_classes, each
- * once (S14-1, D-1142).
+ * A part's classes in the builder, with what another plugin adds through cbuild_part_classes.
+ *
+ * The builder's own come first, each class once.
  *
  * @since 1.7.0
  */

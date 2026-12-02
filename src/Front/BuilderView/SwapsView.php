@@ -1,7 +1,6 @@
 <?php
 /**
- * The smart swaps: the same board for less at the review's top, each slot's swap on its row and card, and after a swap
- * what it changed with its Undo (S14-1, D-1142).
+ * The smart swaps (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -20,8 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The smart swaps: the same board for less at the review's top, each slot's swap on its row and card, and after a swap
- * what it changed with its Undo.
+ * The smart swaps.
+ *
+ * The same board for less at the review's top, each slot's swap on its row and card, and after a swap what it changed
+ * with its Undo.
  *
  * @since 1.7.0
  */
@@ -73,7 +74,24 @@ final class SwapsView {
 				$slots[ $slot ][] = $control;
 			}
 		}
-		// What the swap before changed: each slot of the kit whose pick the Undo would put back.
+		return array(
+			'board'   => $board,
+			'slots'   => $slots,
+			'swapped' => self::swapped( $state, $link, $here, $url, $label ),
+		);
+	}
+
+	/**
+	 * After a swap, what it changed: each slot of the kit whose pick the Undo would put back, and the Undo.
+	 *
+	 * @param State                       $state The build's state.
+	 * @param BuildLink                   $link  The address of what is shown.
+	 * @param BuildLink                   $here  The address at the step shown.
+	 * @param callable(BuildLink): string $url   Makes an address.
+	 * @param callable(string): string    $label A slot's label.
+	 * @return array{shown: bool, text: string, undo: array{url: string, text: string}}
+	 */
+	private static function swapped( State $state, BuildLink $link, BuildLink $here, callable $url, callable $label ): array {
 		$back    = $here;
 		$changed = array();
 		foreach ( $state->kit->slots->keys() as $slot ) {
@@ -84,15 +102,11 @@ final class SwapsView {
 			}
 		}
 		return array(
-			'board'   => $board,
-			'slots'   => $slots,
-			'swapped' => array(
-				'shown' => array() !== $changed,
-				'text'  => array() === $changed ? '' : Words::swapped( $changed ),
-				'undo'  => array(
-					'url'  => array() === $changed ? '' : $url( $back ),
-					'text' => __( 'Undo swap', 'creative-skateboard-builder' ),
-				),
+			'shown' => array() !== $changed,
+			'text'  => array() === $changed ? '' : Words::swapped( $changed ),
+			'undo'  => array(
+				'url'  => array() === $changed ? '' : $url( $back ),
+				'text' => __( 'Undo swap', 'creative-skateboard-builder' ),
 			),
 		);
 	}

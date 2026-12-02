@@ -1,6 +1,6 @@
 <?php
 /**
- * The build's summary: a line a part with its price, and the total with its estimate (S14-1, D-1142).
+ * The build's summary (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -19,7 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The build's summary: a line a part with its price, and the total with its estimate.
+ * The build's summary.
+ *
+ * A line a part with its price, assembly, the total with its estimate, and the total's one line.
  *
  * @since 1.7.0
  */
@@ -43,34 +45,14 @@ final class SummaryView {
 		$saved    = Cast::map( $total['saved'] ?? null );
 		$delivery = Cast::map( $answer['delivery'] ?? null );
 		$on       = Cast::bool( $total['assembly'] ?? null );
-		$rows     = array();
-		foreach ( $lines as $slot => $line ) {
-			$quantity = Cast::int( $line['quantity'] ?? null );
-			$rows[]   = array(
-				'key'    => $slot,
-				'label'  => $label( $slot ),
-				'name'   => Cast::str( $line['name'] ?? null ),
-				/* translators: %s: how many of a part a build takes. */
-				'count'  => $quantity > 1 ? sprintf( __( '× %s', 'creative-skateboard-builder' ), number_format_i18n( $quantity ) ) : '',
-				'amount' => Cast::str( $line['amount'] ?? null ),
-			);
-		}
-		$notes = array();
+		$rows     = self::rows( $lines, $label );
+		$notes    = array();
 		foreach ( Cast::strings( $answer['notes'] ?? null ) as $note ) {
 			$notes[] = array( 'text' => $note );
 		}
-		// A kit that never assembles says nothing of it, here as in the cart and on the order (B6, D-651; #204).
-		$free     = 0 === Cast::int( $fee['amount'] ?? null );
-		$said     = $state->kit->settings->assembly->said( $on, $free );
-		$assembly = match ( $said ) {
-			'unsaid' => '',
-			'none'   => __( 'Assembly: not added', 'creative-skateboard-builder' ),
-			'free'   => __( 'Assembly: free', 'creative-skateboard-builder' ),
-			/* translators: %s: the assembly fee, such as $15.00. */
-			'fee'    => sprintf( __( 'Assembly: %s', 'creative-skateboard-builder' ), Cast::str( $fee['text'] ?? null ) ),
-		};
-		$arrival = Cast::str( $delivery['arrival'] ?? null );
-		$ships   = Cast::str( $delivery['line'] ?? null );
+		[ $said, $assembly ] = self::assembly( $state, $on, $fee );
+		$arrival             = Cast::str( $delivery['arrival'] ?? null );
+		$ships               = Cast::str( $delivery['line'] ?? null );
 		return array(
 			'heading'        => __( 'Your build', 'creative-skateboard-builder' ),
 			'rows'           => $rows,
@@ -103,5 +85,62 @@ final class SummaryView {
 			'notes'          => $notes,
 			'kit'            => $state->id,
 		);
+	}
+
+	/**
+	 * A line a part with its price, and how many the build takes where it takes more than one.
+	 *
+	 * @param array<string, array<string, mixed>> $lines The total's lines, by slot.
+	 * @param callable(string): string            $label A slot's label.
+	 * @return list<array{key: string, label: string, name: string, count: string, amount: string}>
+	 */
+	private static function rows( array $lines, callable $label ): array {
+		$rows = array();
+		foreach ( $lines as $slot => $line ) {
+			$quantity = Cast::int( $line['quantity'] ?? null );
+			$rows[]   = array(
+				'key'    => $slot,
+				'label'  => $label( $slot ),
+				'name'   => Cast::str( $line['name'] ?? null ),
+				/* translators: %s: how many of a part a build takes. */
+				'count'  => $quantity > 1 ? sprintf( __( '× %s', 'creative-skateboard-builder' ), number_format_i18n( $quantity ) ) : '',
+				'amount' => Cast::str( $line['amount'] ?? null ),
+			);
+		}
+		return $rows;
+	}
+
+	/**
+	 * Assembly's line, as the kit's rule says it. A kit that never assembles says nothing of it, here as in the cart
+	 * and on the order (B6, D-651; #204).
+	 *
+	 * @param State                $state The build's state.
+	 * @param bool                 $on    Whether the build has assembly.
+	 * @param array<string, mixed> $fee   The total's fee.
+	 * @return array{0: string, 1: string} How the rule says it, and the line.
+	 */
+	private static function assembly( State $state, bool $on, array $fee ): array {
+		$free = 0 === Cast::int( $fee['amount'] ?? null );
+		$said = $state->kit->settings->assembly->said( $on, $free );
+		return array(
+			$said,
+			match ( $said ) {
+				'unsaid' => '',
+				'none'   => __( 'Assembly: not added', 'creative-skateboard-builder' ),
+				'free'   => __( 'Assembly: free', 'creative-skateboard-builder' ),
+				/* translators: %s: the assembly fee, such as $15.00. */
+				'fee'    => sprintf( __( 'Assembly: %s', 'creative-skateboard-builder' ), Cast::str( $fee['text'] ?? null ) ),
+			},
+		);
+	}
+
+	/**
+	 * The summary's total in a line, as the review and the phone's bar say it.
+	 *
+	 * @param array<string, mixed> $summary The build's summary.
+	 */
+	public static function total( array $summary ): string {
+		/* translators: %s: the build's total, such as $184.00. */
+		return sprintf( __( 'Total: %s', 'creative-skateboard-builder' ), Cast::str( $summary['total'] ?? null ) );
 	}
 }

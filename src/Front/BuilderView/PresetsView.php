@@ -1,7 +1,6 @@
 <?php
 /**
- * The ready builds at the builder's start, the guide's questions and the builds it recommends, and the rail's places
- * (S14-1, D-1142).
+ * The ready builds' tiles at the builder's start (spec: Presets; S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -11,17 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
-use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
-use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
-use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
-use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
-use CreativeBranding\SkateboardBuilder\Front\Shown;
-use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use CreativeBranding\SkateboardBuilder\Front\Words;
-use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
@@ -31,8 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The ready builds at the builder's start, the guide's questions and the builds it recommends, and the rail's places
- * (S14-1, D-1142).
+ * The ready builds' tiles at the builder's start (spec: Presets).
+ *
+ * A Help me choose build is drawn as the same tile.
  *
  * @since 1.7.0
  */
@@ -70,22 +61,8 @@ final class PresetsView {
 					$pick                                        = Cast::map( $pick );
 					$picks[ Cast::str( $pick['slot'] ?? null ) ] = Cast::int( $pick['part'] ?? null );
 				}
-				// One line a slot: a part refused comes first and leaves its slot empty, which says the same again. From
-				// 1.1.0 the answer shows only presets with nothing keeping them from the cart (#104), so a tile has none.
-				$notes = array();
-				$whole = true;
-				foreach ( Cast::items( $preset['problems'] ?? null ) as $problem ) {
-					$problem = Cast::map( $problem );
-					$code    = Problem::tryFrom( Cast::str( $problem['code'] ?? null ) );
-					$slot    = Cast::str( $problem['slot'] ?? null );
-					// A slot left without its part leaves the build short of it, and its total short with it.
-					$whole = $whole && Problem::SlotEmpty !== $code && Problem::PartNotInSlot !== $code;
-					if ( isset( $notes[ $slot ] ) ) {
-						continue;
-					}
-					$notes[ $slot ] = array( 'text' => null === $code ? Cast::str( $problem['message'] ?? null ) : Words::named( $code, $label( $slot ), Cast::str( $problem['name'] ?? null ) ) );
-				}
-				$tiles[] = self::tile( $state, new BuildLink( $picks, null, State::REVIEW, null, $at ), $preset['image'] ?? null, Cast::str( $preset['name'] ?? null ), Cast::str( $preset['description'] ?? null ), $whole ? Cast::str( Cast::map( $preset['total'] ?? null )['text'] ?? null ) : '', array_values( $notes ), Cast::bool( $preset['drawn'] ?? null ) );
+				[ $notes, $whole ] = self::notes( $preset, $label );
+				$tiles[]           = self::tile( $state, new BuildLink( $picks, null, State::REVIEW, null, $at ), $preset['image'] ?? null, Cast::str( $preset['name'] ?? null ), Cast::str( $preset['description'] ?? null ), $whole ? Cast::str( Cast::map( $preset['total'] ?? null )['text'] ?? null ) : '', $notes, Cast::bool( $preset['drawn'] ?? null ) );
 			}
 		}
 		return array(
@@ -96,194 +73,28 @@ final class PresetsView {
 	}
 
 	/**
-	 * The guided start (#134): "Help me choose", optional questions at the builder's start, as a GET form, and once
-	 * it is sent the builds they recommend, each a tile that starts it at the review, with why in plain words. Skip
-	 * goes to the builder's start with no answers, from the questions or the builds. With the kit's width guide hidden
-	 * there is no shoe question. The answers travel in the link alone (D-402).
+	 * A preset's notes, one line a slot: a part refused comes first and leaves its slot empty, which says the same
+	 * again. From 1.1.0 the answer shows only presets with nothing keeping them from the cart (#104), so a tile has
+	 * none. And whether the build is whole: a slot left without its part leaves the build short of it, and its total
+	 * short with it.
 	 *
-	 * @since 1.3.0
-	 *
-	 * @param State                     $state       The build's state.
-	 * @param array<string, mixed>      $answer      The state's answer, for the shop's currency.
-	 * @param BuildLink                 $link        The address.
-	 * @param string                    $base        The address of the page the builder is on, with no build in it.
-	 * @param array<string, mixed>|null $recommended What `GuidedStart` recommends from the answers, or null where
-	 *                                               they were not asked for.
-	 * @return array<string, mixed>
+	 * @param array<string, mixed>     $preset The preset, as the answer lists it.
+	 * @param callable(string): string $label  A slot's label.
+	 * @return array{0: list<array{text: string}>, 1: bool}
 	 */
-	public static function guide( State $state, array $answer, BuildLink $link, string $base, ?array $recommended ): array {
-		$answers = $link->guide;
-		$rows    = WidthGuide::structured( $state->id, $state->kit->settings->guide );
-		$shoes   = array();
-		foreach ( $rows as $at => $row ) {
-			$shoes[] = array(
-				'value'   => (string) $at,
-				'label'   => $row['shoe'],
-				'checked' => $at === $answers->shoe,
-			);
-		}
-		$styles = array();
-		foreach ( RidingStyle::cases() as $style ) {
-			$styles[] = array(
-				'value'   => $style->value,
-				'label'   => Words::style( $style ),
-				'checked' => $style === $answers->style,
-			);
-		}
-		$none     = static fn( bool $checked ): array => array(
-			'value'   => '',
-			'label'   => __( 'Not sure', 'creative-skateboard-builder' ),
-			'checked' => $checked,
-		);
-		$name     = BuildLink::PARAM . '[_guide]';
-		$results  = null === $recommended ? array() : self::recommended( $state, $recommended, $answers, $base );
-		$currency = Cast::str( Cast::map( $answer['currency'] ?? null )['symbol'] ?? null );
-		// The kit's Help me choose, and a plugin's answer (D-409): off, the page draws none of it.
-		$offered = Shown::guide( $state->id, $state->kit->settings );
-		return array(
-			'offered' => $offered,
-			// At the start, until a width is pressed: that is the shopper's own answer, and the decks need the room.
-			// Builds asked for stay with the width they bring (D-404).
-			'shown'   => $offered && self::atStart( $state, $link ) && ( '' === $link->shelf->width || null !== $recommended ),
-			'asked'   => $offered && null !== $recommended,
-			'summary' => null === $recommended ? __( 'Help me choose', 'creative-skateboard-builder' ) : __( 'Change your answers', 'creative-skateboard-builder' ),
-			'intro'   => __( 'Answer what you know and leave the rest. Each answer is optional.', 'creative-skateboard-builder' ),
-			'shoe'    => array(
-				'shown'   => array() !== $shoes,
-				// The plugin's rows are US sizes; a shop's own say which sizes they are in their own words, as the width
-				// guide's heading does.
-				'legend'  => null === $state->kit->settings->guide->rows ? __( 'Your shoe size (US)', 'creative-skateboard-builder' ) : __( 'Your shoe size', 'creative-skateboard-builder' ),
-				'name'    => $name . '[shoe]',
-				'choices' => array( $none( null === $answers->shoe ), ...$shoes ),
-			),
-			'style'   => array(
-				'legend'  => __( 'Where do you skate?', 'creative-skateboard-builder' ),
-				'name'    => $name . '[style]',
-				'choices' => array( $none( null === $answers->style ), ...$styles ),
-			),
-			'budget'  => array(
-				/* translators: %s: the shop's currency symbol, such as $. */
-				'label' => sprintf( __( 'Your budget (%s)', 'creative-skateboard-builder' ), $currency ),
-				'hint'  => __( 'A whole amount. Leave it empty for any.', 'creative-skateboard-builder' ),
-				'name'  => $name . '[budget]',
-				'value' => null === $answers->budget ? '' : (string) $answers->budget,
-			),
-			'asks'    => array(
-				'name'  => $name . '[asked]',
-				'value' => '1',
-			),
-			'submit'  => __( 'Show builds', 'creative-skateboard-builder' ),
-			'skip'    => array(
-				'url'  => $base,
-				'text' => __( 'Skip to the builder', 'creative-skateboard-builder' ),
-			),
-			'heading' => __( 'Builds for you', 'creative-skateboard-builder' ),
-			'reasons' => $results['reasons'] ?? array(),
-			'tiles'   => $results['tiles'] ?? array(),
-			'hasNone' => null !== $recommended && array() === ( $results['tiles'] ?? array() ),
-			'none'    => __( 'The shop cannot make a build from these answers right now. Leave one blank, or skip to the builder.', 'creative-skateboard-builder' ),
-			'width'   => $results['width'] ?? array(
-				'shown' => false,
-				'url'   => '',
-				'text'  => '',
-			),
-		);
-	}
-
-	/**
-	 * The builds the guided start recommends, as tiles, with why: the deck width and the shoe size it is for, the wheel
-	 * sizes and where they suit, the budget, and how many builds, each one translatable sentence (#134).
-	 *
-	 * @param State                $state       The build's state.
-	 * @param array<string, mixed> $recommended What `GuidedStart` recommends.
-	 * @param GuideAnswers         $answers     The answers.
-	 * @param string               $base        The address of the page the builder is on, with no build in it.
-	 * @return array{reasons: list<array{text: string}>, tiles: list<array<string, mixed>>, width: array{shown: bool, url: string, text: string}}
-	 */
-	public static function recommended( State $state, array $recommended, GuideAnswers $answers, string $base ): array {
-		$reasons = array();
-		$width   = $recommended['width'] ?? null;
-		$shoe    = Cast::str( $recommended['shoe'] ?? null );
-		if ( $width instanceof Measure ) {
-			$reasons[] = '' === $shoe
-				/* translators: %s: a deck width, such as 8.25″. */
-				? sprintf( __( 'Deck width %s.', 'creative-skateboard-builder' ), Words::measure( $width ) )
-				/* translators: 1: a deck width, such as 8.25″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. */
-				: sprintf( __( 'Deck width %1$s, for shoe size %2$s.', 'creative-skateboard-builder' ), Words::measure( $width ), $shoe );
-		} elseif ( Cast::bool( $recommended['noDeck'] ?? null ) ) {
-			/* translators: %s: a shoe size from the kit's width guide, such as 8.5 to 9. */
-			$reasons[] = sprintf( __( 'No deck for shoe size %s is in stock right now, so the builds take any width.', 'creative-skateboard-builder' ), $shoe );
-		}
-		$wheels = $recommended['wheels'] ?? null;
-		if ( $wheels instanceof Span ) {
-			$reasons[] = null === $answers->style
-				/* translators: %s: wheel sizes, such as 50 mm to 54 mm. */
-				? sprintf( __( 'Wheels of %s.', 'creative-skateboard-builder' ), Words::span( $wheels ) )
-				: Words::wheelsFor( $answers->style, $wheels );
-		}
-		if ( $answers->budgetLeftOut ) {
-			// What was typed is no amount even forgiven (D-433): said, with the fix, so the builds are not taken for
-			// builds within it.
-			/* translators: %s: an example amount, such as 150. */
-			$reasons[] = sprintf( __( 'Your budget was left out: type an amount, such as %s.', 'creative-skateboard-builder' ), number_format_i18n( 150 ) );
-		}
-		$builds = Cast::items( $recommended['builds'] ?? null );
-		$budget = $recommended['budget'] ?? null;
-		if ( is_int( $budget ) && array() !== $builds ) {
-			$amount    = Cast::str( Cast::map( $builds[0] )['total'] ?? null );
-			$reasons[] = Cast::bool( $recommended['over'] ?? null )
-				/* translators: %s: the cheapest build's total, such as $184.00. */
-				? sprintf( __( 'No build comes within your budget. The closest is %s.', 'creative-skateboard-builder' ), $amount )
-				: __( 'Every build here is within your budget.', 'creative-skateboard-builder' );
-		}
-		if ( array() !== $builds ) {
-			// Over the budget the closest is shown alone; the count is still of every build that fits (F40, #163).
-			$fit = Cast::bool( $recommended['over'] ?? null ) ? max( count( $builds ), Cast::int( $recommended['fit'] ?? null ) ) : count( $builds );
-			/* translators: %s: how many builds, such as 3. */
-			$reasons[] = sprintf( _n( '%s build fits and is in stock.', '%s builds fit and are in stock.', $fit, 'creative-skateboard-builder' ), number_format_i18n( $fit ) );
-		}
-		$tiles = array();
-		foreach ( $builds as $build ) {
-			$build = Cast::map( $build );
-			$tier  = $build['tier'] ?? null;
-			if ( ! $tier instanceof Tier ) {
-				continue;
+	private static function notes( array $preset, callable $label ): array {
+		$notes = array();
+		$whole = true;
+		foreach ( Cast::items( $preset['problems'] ?? null ) as $problem ) {
+			$problem = Cast::map( $problem );
+			$code    = Problem::tryFrom( Cast::str( $problem['code'] ?? null ) );
+			$slot    = Cast::str( $problem['slot'] ?? null );
+			$whole   = $whole && Problem::SlotEmpty !== $code && Problem::PartNotInSlot !== $code;
+			if ( ! isset( $notes[ $slot ] ) ) {
+				$notes[ $slot ] = array( 'text' => null === $code ? Cast::str( $problem['message'] ?? null ) : Words::named( $code, $label( $slot ), Cast::str( $problem['name'] ?? null ) ) );
 			}
-			$picks = array();
-			foreach ( Cast::map( $build['picks'] ?? null ) as $slot => $part ) {
-				$picks[ $slot ] = Cast::int( $part );
-			}
-			$over    = Cast::str( $build['over'] ?? null );
-			$tiles[] = self::tile(
-				$state,
-				new BuildLink( $picks, null, State::REVIEW ),
-				$build['image'] ?? null,
-				Words::tier( $tier ),
-				Words::tierLine( $tier ),
-				Cast::str( $build['total'] ?? null ),
-				/* translators: %s: an amount of money, such as $12.00. */
-				'' === $over ? array() : array( array( 'text' => sprintf( __( 'Over your budget by %s.', 'creative-skateboard-builder' ), $over ) ) ),
-				Cast::bool( $build['drawn'] ?? null )
-			);
 		}
-		$start = null;
-		if ( $width instanceof Measure ) {
-			$start = array(
-				'shown' => true,
-				'url'   => ( new BuildLink() )->shelved( new ShelfQuery( Shelf::named( $width ) ) )->address( $base, $state->kit->slots ),
-				/* translators: %s: a deck width, such as 8.25″. */
-				'text'  => sprintf( __( 'Build your own at %s', 'creative-skateboard-builder' ), Words::measure( $width ) ),
-			);
-		}
-		return array(
-			'reasons' => array_map( static fn( string $text ): array => array( 'text' => $text ), $reasons ),
-			'tiles'   => $tiles,
-			'width'   => $start ?? array(
-				'shown' => false,
-				'url'   => '',
-				'text'  => '',
-			),
-		);
+		return array( array_values( $notes ), $whole );
 	}
 
 	/**
@@ -321,13 +132,6 @@ final class PresetsView {
 		foreach ( $start->picks as $slot => $part ) {
 			$photo = array_merge( $photo, explode( ' ', PartClasses::flagged( array(), $state->id, $slot, $part ) ) );
 		}
-		$fields = array();
-		foreach ( $start->query( $state->kit->slots ) as $key => $value ) {
-			$fields[] = array(
-				'name'  => BuildLink::PARAM . '[' . $key . ']',
-				'value' => Cast::str( $value ),
-			);
-		}
 		return CardImage::image( $image ) + array(
 			'name'           => $name,
 			'description'    => $description,
@@ -335,7 +139,7 @@ final class PresetsView {
 			'total'          => $total,
 			'hasTotal'       => '' !== $total,
 			'notes'          => $notes,
-			'fields'         => $fields,
+			'fields'         => FormFields::flat( $start->query( $state->kit->slots ) ),
 			'photoClasses'   => implode( ' ', array_unique( array_filter( $photo, static fn( string $name ): bool => '' !== $name ) ) ),
 			/* translators: %s: a preset's name, such as Street. */
 			'button'         => sprintf( __( 'Start from %s', 'creative-skateboard-builder' ), $name ),

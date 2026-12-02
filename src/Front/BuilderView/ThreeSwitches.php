@@ -1,7 +1,6 @@
 <?php
 /**
- * What the kit offers of the 3D view: the view, its trick buttons, AR, where it opens, and its canvas's classes
- * (S14-1, D-1142).
+ * What the kit offers of the 3D view (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -20,8 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * What the kit offers of the 3D view: the view, its trick buttons, AR, where it opens, and its canvas's classes
- * .
+ * What the kit offers of the 3D view.
+ *
+ * The view, its trick buttons, AR, where it opens, and its canvas's classes.
  *
  * @since 1.7.0
  */

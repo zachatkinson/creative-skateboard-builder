@@ -1,6 +1,6 @@
 <?php
 /**
- * The board as the picture draws it: its layers, their sources and sizes, its top, and a card's image (S14-1, D-1142).
+ * The board as the picture draws it (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -18,7 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The board as the picture draws it: its layers, their sources and sizes, its top, and a card's image (S14-1, D-1142).
+ * The board as the picture draws it.
+ *
+ * Its layers with their sources and sizes, its top, and the deck's image a card or a row shows small.
  *
  * @since 1.7.0
  */
@@ -69,9 +71,7 @@ final class BoardPicture {
 			$share         = Cast::int( $layer['width'] ?? null ) / $height;
 			$sizes         = self::sizes( $share, $fixed );
 			$seen[ $slot ] = ( $seen[ $slot ] ?? 0 ) + 1;
-			$layers[]      = array(
-				'key'      => $slot . '-' . $seen[ $slot ],
-				'classes'  => PartClasses::flagged( array( ThemeClasses::CLASS_LAYER, ThemeClasses::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
+			$layers[]      = self::layer( $slot, $seen[ $slot ], $kit, $layer ) + array(
 				'style'    => self::placed( $layer, $width, $height ),
 				'src'      => Cast::str( $image['src'] ?? null ),
 				'width'    => Cast::int( $image['width'] ?? null ),
@@ -88,11 +88,7 @@ final class BoardPicture {
 				'priority' => SlotKey::DECK === $slot && null === $fixed ? 'high' : 'auto',
 			);
 		}
-		return array(
-			'shown'  => array() !== $layers,
-			'style'  => array() === $layers ? '' : '--cbuild-board-ratio:' . $width . ' / ' . $height,
-			'layers' => $layers,
-		);
+		return self::framed( $layers, $width, $height );
 	}
 
 	/**
@@ -130,7 +126,7 @@ final class BoardPicture {
 				'sizes' => '',
 			);
 		}
-		$sets = array_column( array_map( static fn( mixed $source ): array => Cast::map( $source ), Cast::items( $image['sources'] ?? null ) ), 'srcset', 'type' );
+		$sets = self::sets( $image );
 		return array(
 			'shown' => true,
 			'src'   => $src,
@@ -154,7 +150,7 @@ final class BoardPicture {
 		$image  = Cast::map( Cast::map( Cast::items( $board['layers'] ?? null )[0] ?? null )['image'] ?? null );
 		$width  = Cast::int( $image['width'] ?? null );
 		$height = Cast::int( $image['height'] ?? null );
-		$sets   = array_column( array_map( static fn( mixed $source ): array => Cast::map( $source ), Cast::items( $image['sources'] ?? null ) ), 'srcset', 'type' );
+		$sets   = self::sets( $image );
 		$srcset = Cast::str( $sets['image/webp'] ?? null );
 		if ( '' === $srcset || $width <= 0 || $height <= 0 ) {
 			return null;
@@ -206,17 +202,11 @@ final class BoardPicture {
 			$style[]       = SlotKey::DECK === $slot ? '' : '--cbuild-image:' . self::url( self::address( Cast::map( $layer['image'] ?? null ) ) );
 			$style[]       = SlotKey::GRIP === $slot ? self::sheet( $layer, $deck ) : '';
 			$seen[ $slot ] = ( $seen[ $slot ] ?? 0 ) + 1;
-			$layers[]      = array(
-				'key'     => $slot . '-' . $seen[ $slot ],
-				'classes' => PartClasses::flagged( array( ThemeClasses::CLASS_LAYER, ThemeClasses::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
-				'style'   => implode( ';', array_filter( $style, static fn( string $part ): bool => '' !== $part ) ),
+			$layers[]      = self::layer( $slot, $seen[ $slot ], $kit, $layer ) + array(
+				'style' => implode( ';', array_filter( $style, static fn( string $part ): bool => '' !== $part ) ),
 			);
 		}
-		return array(
-			'shown'  => array() !== $layers,
-			'style'  => array() === $layers ? '' : '--cbuild-board-ratio:' . $width . ' / ' . $height,
-			'layers' => $layers,
-		);
+		return self::framed( $layers, $width, $height );
 	}
 
 	/**
@@ -265,7 +255,7 @@ final class BoardPicture {
 	 * @param array<string, mixed> $image The layer's image.
 	 */
 	public static function address( array $image ): string {
-		$sets = array_column( array_map( static fn( mixed $source ): array => Cast::map( $source ), Cast::items( $image['sources'] ?? null ) ), 'srcset', 'type' );
+		$sets = self::sets( $image );
 		foreach ( array( 'image/webp', 'image/avif' ) as $type ) {
 			$files = explode( ', ', Cast::str( $sets[ $type ] ?? '' ) );
 			$last  = explode( ' ', (string) end( $files ) )[0];
@@ -293,5 +283,49 @@ final class BoardPicture {
 	 */
 	public static function decimal( float $number ): string {
 		return rtrim( rtrim( sprintf( '%.4F', $number ), '0' ), '.' );
+	}
+
+	/**
+	 * A board's layers in their frame, at the picture's ratio, or nothing shown where there are none.
+	 *
+	 * @template T of array<string, mixed>
+	 * @param list<T> $layers The layers.
+	 * @param int     $width  The picture's width.
+	 * @param int     $height The picture's height.
+	 * @return array{shown: bool, style: string, layers: list<T>}
+	 */
+	private static function framed( array $layers, int $width, int $height ): array {
+		return array(
+			'shown'  => array() !== $layers,
+			'style'  => array() === $layers ? '' : '--cbuild-board-ratio:' . $width . ' / ' . $height,
+			'layers' => $layers,
+		);
+	}
+
+	/**
+	 * A layer's key, its slot with how many of the slot came before it, and its classes, with what another plugin adds
+	 * for its part.
+	 *
+	 * @param string               $slot  The layer's slot.
+	 * @param int                  $times Which of the slot's layers it is, from 1.
+	 * @param int                  $kit   The kit product's ID.
+	 * @param array<string, mixed> $layer The layer, as the picture has it.
+	 * @return array{key: string, classes: string}
+	 */
+	private static function layer( string $slot, int $times, int $kit, array $layer ): array {
+		return array(
+			'key'     => $slot . '-' . $times,
+			'classes' => PartClasses::flagged( array( ThemeClasses::CLASS_LAYER, ThemeClasses::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
+		);
+	}
+
+	/**
+	 * An image's sources, each srcset by its type.
+	 *
+	 * @param array<string, mixed> $image The image, as the answer has it.
+	 * @return array<array-key, mixed>
+	 */
+	private static function sets( array $image ): array {
+		return array_column( array_map( static fn( mixed $source ): array => Cast::map( $source ), Cast::items( $image['sources'] ?? null ) ), 'srcset', 'type' );
 	}
 }

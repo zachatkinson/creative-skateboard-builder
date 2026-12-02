@@ -17,8 +17,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\ReopenedView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -326,7 +327,7 @@ final class BuilderViewTest extends TestCase {
 		);
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part ): array => 31 === $part ? array( 'is-flagged' ) : $classes;
 		try {
-			$guide = PresetsView::guide(
+			$guide = GuideView::guide(
 				$state,
 				array(),
 				new BuildLink(),
@@ -728,7 +729,7 @@ final class BuilderViewTest extends TestCase {
 			'isReview'  => true,
 			'isChanges' => false,
 		);
-		return ReopenedView::reopened(
+		return ChangesView::reopened(
 			$view,
 			array(
 				'changes' => $changes,
@@ -797,7 +798,7 @@ final class BuilderViewTest extends TestCase {
 		}
 		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, $link->step );
 		self::assertNotNull( $state );
-		return PresetsView::guide( $state, array( 'currency' => array( 'symbol' => '$' ) ), $link, self::BASE, $recommended );
+		return GuideView::guide( $state, array( 'currency' => array( 'symbol' => '$' ) ), $link, self::BASE, $recommended );
 	}
 
 	/**
@@ -1193,11 +1194,11 @@ final class BuilderViewTest extends TestCase {
 				),
 				'totals'  => 'Total: $184.00 when you saved, $189.00 now',
 			),
-			ReopenedView::changedWords( $reopened )
+			ChangesView::changedWords( $reopened )
 		);
 		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
-		$view = ReopenedView::reopened(
+		$view = ChangesView::reopened(
 			array(),
 			$reopened + array(
 				'picks' => array( SlotKey::DECK => 101 ),

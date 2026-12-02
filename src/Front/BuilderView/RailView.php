@@ -1,7 +1,6 @@
 <?php
 /**
- * Where the shopper is in the build: the step rail, each step's place on it, and the step's count in the heading and
- * the title (S14-1, D-1142).
+ * Where the shopper is in the build (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -19,8 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Where the shopper is in the build: the step rail, each step's place on it, and the step's count in the heading and
- * the title.
+ * Where the shopper is in the build.
+ *
+ * The step rail, each step's place on it, and the step's count in the heading and the title.
  *
  * @since 1.7.0
  */

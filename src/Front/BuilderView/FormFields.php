@@ -1,6 +1,6 @@
 <?php
 /**
- * The step's and the review's forms with no script: their hidden fields and the build's query, flat (S14-1, D-1142).
+ * The hidden fields of the step's and the review's forms, which work with no script (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -17,11 +17,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The step's and the review's forms with no script: their hidden fields and the build's query, flat (S14-1, D-1142).
+ * The hidden fields of the step's and the review's forms, which work with no script.
+ *
+ * The forms' IDs, the picks before and after a step, the step's own tail, and a build link's query, flat.
  *
  * @since 1.7.0
  */
 final class FormFields {
+
+	/**
+	 * The step's form's ID, by which the phone bar's button sends it. A page holds one builder.
+	 *
+	 * @since 0.6.0, on BuilderView until 1.7.0 (D-1142)
+	 */
+	public const string STEP_FORM = 'cbuild-step-form';
+
+	/**
+	 * The review's form's ID, as the step's.
+	 *
+	 * @since 0.6.0, on BuilderView until 1.7.0 (D-1142)
+	 */
+	public const string REVIEW_FORM = 'cbuild-review-form';
 
 	/**
 	 * A GET form's address and the fields that carry the page's own query: a page at `?page_id=5` is still that
@@ -86,51 +102,53 @@ final class FormFields {
 	}
 
 	/**
-	 * The parts a step keeps out of its list, out of the list but not out of sight (spec: A step, "Nothing vanishes
-	 * silently"): how many and why, said in one line, and each part with its reasons.
+	 * The step's fields after its own: where it has filters or Show more, the step the form is on, so that they keep the
+	 * shopper on it and Next, which names the next, leaves them behind (D-150); the shelf's brand, size and width; the
+	 * assembly and the ready build; the picks as they are, for the server to say what the step's pick does to the ones
+	 * after it; and the part a search replaces.
 	 *
-	 * @param array<string, mixed> $answer The state's answer.
-	 * @param array<string, mixed> $step   The answer's step.
-	 * @return array{shown: bool, summary: string, groups: list<array{text: string}>, items: list<array<string, mixed>>}
+	 * @param BuildLink    $link  The address of what is shown.
+	 * @param string       $slot  The step's slot.
+	 * @param bool         $on    Whether the form keeps the shopper on the step.
+	 * @param string       $width The width the deck step's shelf lists, or empty.
+	 * @param list<string> $keys  The kit's slots.
+	 * @return list<array{name: string, value: string}>
 	 */
-	public static function hidden( array $answer, array $step ): array {
-		$groups = array();
-		foreach ( Cast::items( $step['groups'] ?? null ) as $group ) {
-			$groups[] = array( 'text' => Cast::str( Cast::map( $group )['message'] ?? null ) );
+	public static function tail( BuildLink $link, string $slot, bool $on, string $width, array $keys ): array {
+		$values = array(
+			'_on'    => $on ? $slot : '',
+			'_brand' => $link->brand,
+			'_size'  => $link->size,
+			// The width every step keeps (D-242), before the deck step's width buttons, so one pressed comes after it.
+			'_width' => '' !== $link->shelf->width ? $link->shelf->width : $width,
+		);
+		if ( null !== $link->assembly ) {
+			$values['assembly'] = $link->assembly ? '1' : '0';
 		}
-		$count = Cast::int( $step['hidden'] ?? null );
-		$items = array();
-		foreach ( Cast::items( $answer['hidden'] ?? null ) as $part ) {
-			$part    = Cast::map( $part );
-			$card    = Cast::map( $part['card'] ?? null );
-			$reasons = array();
-			foreach ( Cast::items( $part['messages'] ?? null ) as $message ) {
-				$reasons[] = array( 'text' => Cast::str( Cast::map( $message )['text'] ?? null ) );
+		if ( null !== $link->preset ) {
+			$values['preset'] = (string) $link->preset;
+		}
+		$tail = array();
+		foreach ( $values as $key => $value ) {
+			if ( '' !== $value ) {
+				$tail[] = self::field( $key, $value );
 			}
-			$items[] = array(
-				'id'      => Cast::int( $part['id'] ?? null ),
-				'name'    => Cast::str( $card['name'] ?? null ),
-				'url'     => Cast::str( $card['url'] ?? null ),
-				'reasons' => $reasons,
-			);
 		}
-		if ( 1 === count( $groups ) ) {
-			// One reason is said once: its own sentence is the summary.
-			return array(
-				'shown'   => true,
-				'summary' => $groups[0]['text'],
-				'groups'  => array(),
-				'items'   => $items,
-			);
-		}
+		$tail = array_merge( $tail, self::fields( BuildLink::PARAM . '[_was]', $link->picks, array(), $keys ) );
+		return '' === $link->replace ? $tail : array_merge( $tail, array( self::field( '_replace', $link->replace ) ) );
+	}
+
+	/**
+	 * A field of the build's own.
+	 *
+	 * @param string $key   The field's key under the build's parameter.
+	 * @param string $value Its value.
+	 * @return array{name: string, value: string}
+	 */
+	private static function field( string $key, string $value ): array {
 		return array(
-			'shown'   => $count > 0,
-			'summary' => $count > 0
-				/* translators: %s: a number of parts. */
-				? sprintf( _n( '%s part hidden: it does not fit the parts before this step.', '%s parts hidden: they do not fit the parts before this step.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) )
-				: '',
-			'groups'  => $groups,
-			'items'   => $items,
+			'name'  => BuildLink::PARAM . '[' . $key . ']',
+			'value' => $value,
 		);
 	}
 }

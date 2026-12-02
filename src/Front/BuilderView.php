@@ -15,9 +15,9 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ErrorsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PictureView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\ReopenedView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\RailView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ReviewView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShelfView;
@@ -51,21 +51,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class BuilderView {
 
 	/**
-	 * The step's form's ID, by which the phone bar's button sends it. A page holds one builder.
-	 *
-	 * @since 0.6.0
-	 */
-	public const string STEP_FORM = 'cbuild-step-form';
-
-	/**
-	 * The review's form's ID, as the step's.
-	 *
-	 * @since 0.6.0
-	 */
-	public const string REVIEW_FORM = 'cbuild-review-form';
-
-	/**
-	 * The guide's questions and the builds it recommends, as `PresetsView::guide()` gives them.
+	 * The guide's questions and the builds it recommends, as `GuideView::guide()` gives them.
 	 *
 	 * @since 1.3.0
 	 * @api The previous release's container builds this class during an update and keeps its public methods
@@ -79,7 +65,7 @@ final class BuilderView {
 	 * @return array<string, mixed>
 	 */
 	public static function guide( State $state, array $answer, BuildLink $link, string $base, ?array $recommended ): array {
-		return PresetsView::guide( $state, $answer, $link, $base, $recommended );
+		return GuideView::guide( $state, $answer, $link, $base, $recommended );
 	}
 
 	/**
@@ -126,43 +112,71 @@ final class BuilderView {
 		// alone, so a screen reader does not hear the swap twice (D-432).
 		$swaps              = SwapsView::swaps( $state, $answer, $link, $url, $label );
 		[ $action, $carry ] = FormFields::form( $base );
-		$step               = $review ? ShelfView::none( $state->id ) : StepView::step( $state, $answer, $link, $url, $steps, $counted, $lines, $about, $swaps['slots'] );
+		$step               = $review ? StepView::none( $state->id ) : StepView::step( $state, $answer, $link, $url, $steps, $counted, $lines, $about, $swaps['slots'] );
 		$summary            = SummaryView::summary( $state, $answer, $link, $url, $lines, $label );
 		$shown              = ReviewView::review( $state, $answer, $link, $url, $steps, $counted, $lines, $label, $summary, $review ? $swaps['slots'] : array() );
 		return array(
-			'kit'       => $state->id,
-			'url'       => $url( $link ),
-			'clean'     => $base,
-			'action'    => $action,
-			'carry'     => $carry,
-			'heading'   => $review ? __( 'Check your build', 'creative-skateboard-builder' ) : StepWords::asked( $state, $rail['name'] ),
-			'count'     => $rail['count'],
+			'kit'    => $state->id,
+			'url'    => $url( $link ),
+			'clean'  => $base,
+			'action' => $action,
+			'carry'  => $carry,
+		) + self::titled( $state, $rail, $review, array() !== $errors ) + self::shows( $panel, $review ) + array(
+			'layout'   => self::layout( $state ),
+			'status'   => $status,
+			'errors'   => ErrorsView::shown( $errors ),
+			'progress' => $rail['progress'],
+			'presets'  => PresetsView::presets( $answer, $link, $state, $label ),
+			// The guided start's questions, before the first step (#134); Builder adds its builds once it is asked.
+			'guide'    => GuideView::guide( $state, $answer, $link, $base, null ),
+			'step'     => $step,
+			'changes'  => ChangesView::changes( $state, $changes, $link, $lines, $label ),
+			'summary'  => $summary,
+			// Smart swaps (#135, D-397): the same board for less at the review's top, and after a swap what it changed
+			// with its Undo. Each slot's are on its review row and on its picked card.
+			'board'    => $swaps['board'],
+			'swapped'  => $panel ? array( 'shown' => false ) + $swaps['swapped'] : $swaps['swapped'],
+			'money'    => self::money( $answer ),
+			// The 3D view (1.4.0, #139): whether the kit offers it and its trick buttons, and its canvas's classes, with
+			// what another plugin adds for the deck picked, so a flagged deck's graphic blurs there too.
+			'three'    => ThreeSwitches::three( $state, $counted ),
+			'bar'      => BarView::bar( $summary, $step, $shown, $review, $panel, BarView::back( $review, $step, $steps, $link, $url, $label ) ),
+			'picture'  => $picture,
+			'review'   => $shown,
+		);
+	}
+
+	/**
+	 * The page's heading, the step's count, and the document's title, which says Error first where something keeps
+	 * the build from going on.
+	 *
+	 * @param State                                               $state  The build's state.
+	 * @param array{name: string, heading: string, count: string} $rail The step rail's words.
+	 * @param bool                                                $review Whether the review is shown.
+	 * @param bool                                                $wrong  Whether there are errors.
+	 * @return array{heading: string, count: string, title: string}
+	 */
+	private static function titled( State $state, array $rail, bool $review, bool $wrong ): array {
+		return array(
+			'heading' => $review ? __( 'Check your build', 'creative-skateboard-builder' ) : StepWords::asked( $state, $rail['name'] ),
+			'count'   => $rail['count'],
 			/* translators: %s: the page's heading, such as "Step 2 of 7: Trucks". */
-			'title'     => array() === $errors ? $rail['heading'] : sprintf( __( 'Error: %s', 'creative-skateboard-builder' ), $rail['heading'] ),
+			'title'   => $wrong ? sprintf( __( 'Error: %s', 'creative-skateboard-builder' ), $rail['heading'] ) : $rail['heading'],
+		);
+	}
+
+	/**
+	 * Which of the step, the change panel and the review the page shows.
+	 *
+	 * @param bool $panel  Whether the change panel shows.
+	 * @param bool $review Whether the state is at the review.
+	 * @return array{isStep: bool, isChanges: bool, isReview: bool}
+	 */
+	private static function shows( bool $panel, bool $review ): array {
+		return array(
 			'isStep'    => ! $panel && ! $review,
 			'isChanges' => $panel,
 			'isReview'  => ! $panel && $review,
-			'layout'    => self::layout( $state ),
-			'status'    => $status,
-			'errors'    => ErrorsView::shown( $errors ),
-			'progress'  => $rail['progress'],
-			'presets'   => PresetsView::presets( $answer, $link, $state, $label ),
-			// The guided start's questions, before the first step (#134); Builder adds its builds once it is asked.
-			'guide'     => PresetsView::guide( $state, $answer, $link, $base, null ),
-			'step'      => $step,
-			'changes'   => ChangesView::changes( $state, $changes, $link, $lines, $label ),
-			'summary'   => $summary,
-			// Smart swaps (#135, D-397): the same board for less at the review's top, and after a swap what it changed
-			// with its Undo. Each slot's are on its review row and on its picked card.
-			'board'     => $swaps['board'],
-			'swapped'   => $panel ? array( 'shown' => false ) + $swaps['swapped'] : $swaps['swapped'],
-			'money'     => self::money( $answer ),
-			// The 3D view (1.4.0, #139): whether the kit offers it and its trick buttons, and its canvas's classes, with
-			// what another plugin adds for the deck picked, so a flagged deck's graphic blurs there too.
-			'three'     => ThreeSwitches::three( $state, $counted ),
-			'bar'       => BarView::bar( $summary, $step, $shown, $review, $panel, BarView::back( $review, $step, $steps, $link, $url, $label ) ),
-			'picture'   => $picture,
-			'review'    => $shown,
 		);
 	}
 
@@ -231,7 +245,7 @@ final class BuilderView {
 	}
 
 	/**
-	 * What changed in a saved build, in words, as `ReopenedView::changedWords()` says it.
+	 * What changed in a saved build, in words, as `ChangesView::changedWords()` says it.
 	 *
 	 * @since 1.3.0
 	 * @api The previous release's container keeps this public method (PreviousContainerTest, D-208; D-1142).
@@ -240,11 +254,11 @@ final class BuilderView {
 	 * @return array{changes: list<array{slot: string, text: string, closest: string}>, prices: list<array{slot: string, text: string}>, totals: string}
 	 */
 	public static function changedWords( array $reopened ): array {
-		return ReopenedView::changedWords( $reopened );
+		return ChangesView::changedWords( $reopened );
 	}
 
 	/**
-	 * The view of a saved build that changed since it was saved, as `ReopenedView::reopened()` gives it.
+	 * The view of a saved build that changed since it was saved, as `ChangesView::reopened()` gives it.
 	 *
 	 * @since 1.0.0
 	 * @api The previous release's container keeps this public method (PreviousContainerTest, D-208; D-1142).
@@ -256,6 +270,6 @@ final class BuilderView {
 	 * @return array<string, mixed>
 	 */
 	public function reopened( array $view, array $reopened, State $state, ?bool $assembly ): array {
-		return ReopenedView::reopened( $view, $reopened, $state, $assembly );
+		return ChangesView::reopened( $view, $reopened, $state, $assembly );
 	}
 }

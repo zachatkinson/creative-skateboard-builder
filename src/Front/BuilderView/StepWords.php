@@ -1,7 +1,6 @@
 <?php
 /**
- * What a step says: its question, what is missing, what a search found or did not, and the search's label (S14-1,
- * D-1142).
+ * What a step says in words (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -22,8 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * What a step says: its question, what is missing, what a search found or did not, and the search's label (S14-1,
- * D-1142).
+ * What a step says in words.
+ *
+ * Its question, what is missing, what a search found or did not, the search's label, and Back.
  *
  * @since 1.7.0
  */
@@ -125,13 +125,7 @@ final class StepWords {
 				'label' => sprintf( __( 'Show %s decks', 'creative-skateboard-builder' ), Cast::str( $width['text'] ?? null ) ),
 			);
 		}
-		$asked = '';
-		foreach ( Cast::items( $shelf['widths'] ?? null ) as $width ) {
-			$width = Cast::map( $width );
-			if ( true === ( $width['selected'] ?? null ) ) {
-				$asked = Cast::str( $width['text'] ?? null );
-			}
-		}
+		$asked  = ShelfView::shown( $shelf, 'text' );
 		$hidden = Cast::int( $shelf['hidden_matching'] ?? null );
 		// Parts that match but don't fit are said only where no other width has the search's matches.
 		$why = $shown && array() === $elsewhere && $hidden > 0;
@@ -214,5 +208,15 @@ final class StepWords {
 			SlotKey::GRIP     => __( 'Search grip tape', 'creative-skateboard-builder' ),
 			default           => __( 'Search parts', 'creative-skateboard-builder' ),
 		};
+	}
+
+	/**
+	 * Back to a step, by its name.
+	 *
+	 * @param string $name The step's name, such as Deck.
+	 */
+	public static function back( string $name ): string {
+		/* translators: %s: a step's name, such as Deck. */
+		return sprintf( __( 'Back: %s', 'creative-skateboard-builder' ), $name );
 	}
 }

@@ -1,7 +1,6 @@
 <?php
 /**
- * The stage's picture of the build: the board and its top, the side shown, and each part's labelled photo (S14-1,
- * D-1142).
+ * The stage's picture of the build (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -21,7 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The stage's picture of the build: the board and its top, the side shown, and each part's labelled photo.
+ * The stage's picture of the build.
+ *
+ * The board, its top, the side shown, and each part's labelled photo.
  *
  * @since 1.7.0
  */

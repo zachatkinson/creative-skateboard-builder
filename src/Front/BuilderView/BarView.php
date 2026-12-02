@@ -1,7 +1,6 @@
 <?php
 /**
- * The footer's bar and its Back: the total, the parts it opens, and the step's Next or the review's Add to cart
- * (S14-1, D-1142).
+ * The bar at the foot of the builder (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -11,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,8 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The footer's bar and its Back: the total, the parts it opens, and the step's Next or the review's Add to cart
- * (S14-1, D-1142).
+ * The bar at the foot of the builder.
+ *
+ * It holds the total, the parts it opens, Back, and the step's Next or the review's Add to cart.
  *
  * @since 1.7.0
  */
@@ -50,11 +49,11 @@ final class BarView {
 			'url'   => null === $last ? Cast::str( $own['url'] ?? null ) : $url( $link->at( $last ) ),
 			'text'  => __( 'Back', 'creative-skateboard-builder' ),
 			/* translators: %s: a step's name, such as Deck. */
-			'label' => null === $last ? Cast::str( $own['text'] ?? null ) : sprintf( __( 'Back: %s', 'creative-skateboard-builder' ), $label( $last ) ),
+			'label' => null === $last ? Cast::str( $own['text'] ?? null ) : StepWords::back( $label( $last ) ),
 			'ahead' => array(
 				'url'   => $ahead ? $url( $link->at( $slot ) ) : '',
 				/* translators: %s: a step's name, such as Deck. */
-				'label' => $ahead ? sprintf( __( 'Back: %s', 'creative-skateboard-builder' ), $label( $slot ) ) : '',
+				'label' => $ahead ? StepWords::back( $label( $slot ) ) : '',
 			),
 		);
 	}
@@ -78,8 +77,7 @@ final class BarView {
 		// The bar has no picture of the board, nor a link to it: the stage stays in view (S6-3, D-1139, D-1141).
 		return array(
 			'shown'       => true,
-			/* translators: %s: the build's total, such as $184.00. */
-			'total'       => sprintf( __( 'Total: %s', 'creative-skateboard-builder' ), Cast::str( $summary['total'] ?? null ) ),
+			'total'       => SummaryView::total( $summary ),
 			// The amount alone is shown and the sentence read: beside the board's picture "Total:" broke the line at
 			// 412 pixels, and the bar grew under the thumb (D-207).
 			'amount'      => Cast::str( $summary['total'] ?? null ),
@@ -103,7 +101,7 @@ final class BarView {
 				'onStep'   => ! $panel && ! $review,
 				'onReview' => ! $panel && $review,
 				'text'     => $review ? Cast::str( $shown['add'] ?? null ) : Cast::str( $next['text'] ?? null ),
-				'form'     => $review ? BuilderView::REVIEW_FORM : BuilderView::STEP_FORM,
+				'form'     => $review ? FormFields::REVIEW_FORM : FormFields::STEP_FORM,
 				'name'     => $review ? '' : Cast::str( $step['stepName'] ?? null ),
 				'value'    => $review ? '' : Cast::str( $next['value'] ?? null ),
 				'disabled' => $review && ! Cast::bool( $shown['ready'] ?? null ),

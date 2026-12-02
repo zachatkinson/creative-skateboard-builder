@@ -1,7 +1,6 @@
 <?php
 /**
- * The review and the summary: each line with its photo, the total, Add to cart, Quick Look's banner and the 3D view's
- * switches (S14-1, D-1142).
+ * The review before the cart (spec: Review and add to cart; S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -12,21 +11,19 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * The review and the summary: each line with its photo, the total, Add to cart, Quick Look's banner and the 3D view's
- * switches (S14-1, D-1142).
+ * The review before the cart (spec: Review and add to cart).
+ *
+ * The build's rows, what is said before Add to cart, the form that adds it, and the ways to keep it.
  *
  * @since 1.7.0
  */
@@ -50,185 +47,115 @@ final class ReviewView {
 	 * @return array<string, mixed>
 	 */
 	public static function review( State $state, array $answer, BuildLink $link, callable $url, array $steps, array $counted, array $lines, callable $label, array $summary, array $swaps = array() ): array {
-		$wrong = array();
-		foreach ( Cast::items( $answer['problems'] ?? null ) as $problem ) {
-			$problem                                      = Cast::map( $problem );
-			$wrong[ Cast::str( $problem['slot'] ?? '' ) ] = Cast::str( $problem['message'] ?? null );
-		}
-		$items      = array();
-		$included   = Builder::bearingsIncluded( $state );
-		$thumbnails = self::thumbnails( Cast::map( $answer['picture'] ?? null ) );
-		// A row with no picture of its own keeps the thumbnail's place, empty (#132).
-		$none = array( 'photoClasses' => ThemeClasses::CLASS_REVIEW_PHOTO ) + CardImage::image( null );
-		foreach ( $state->kit->slots->keys() as $slot ) {
-			if ( ! in_array( $slot, $steps, true ) ) {
-				if ( SlotKey::BEARINGS === $slot && $included ) {
-					// Wheels sold with their bearings fill the slot (spec: Bearings, D-246): said, and changed with the wheels.
-					$items[] = array(
-						'key'      => $slot,
-						'classes'  => ThemeClasses::CLASS_REVIEW_ITEM,
-						'label'    => $label( $slot ),
-						'name'     => __( 'Included with your wheels', 'creative-skateboard-builder' ),
-						'fits'     => true,
-						'fit'      => '',
-						'amount'   => '',
-						'url'      => $url( $link->at( SlotKey::WHEELS ) ),
-						'text'     => __( 'Change', 'creative-skateboard-builder' ),
-						/* translators: %s: a slot's label, such as Trucks. */
-						'change'   => sprintf( __( 'Change %s', 'creative-skateboard-builder' ), Words::inSentence( $label( SlotKey::WHEELS ) ) ),
-						'swaps'    => array(),
-						'hasSwaps' => false,
-					) + $none;
-				}
-				continue;
-			}
-			$own = isset( $wrong[ $slot ] ) ? array( ThemeClasses::CLASS_REVIEW_ITEM, ThemeClasses::CLASS_REVIEW_ITEM . '--wrong' ) : array( ThemeClasses::CLASS_REVIEW_ITEM );
-			// What another plugin adds lands on the row and on its thumbnail, so a flagged part blurs here too (#132).
-			$added = isset( $counted[ $slot ] ) ? PartClasses::added( $state->id, $slot, $counted[ $slot ] ) : array();
-			$photo = isset( $counted[ $slot ], $thumbnails[ $slot ] ) ? $thumbnails[ $slot ] : CardImage::image( null );
-			// The deck's layer image is marked as its card's is, so a plugin that flags only a layer image blurs it and
-			// leaves a photo sharp (D-398).
-			$marks = true === ( $photo['drawn'] ?? null ) ? array( ThemeClasses::CLASS_REVIEW_PHOTO, ThemeClasses::CLASS_REVIEW_DRAWN ) : array( ThemeClasses::CLASS_REVIEW_PHOTO );
-			unset( $photo['drawn'] );
-			$items[] = array(
-				'key'          => $slot,
-				'classes'      => PartClasses::joined( $own, $added ),
-				'photoClasses' => PartClasses::joined( $marks, $added ),
-				'label'        => $label( $slot ),
-				'name'         => isset( $counted[ $slot ] ) ? Cast::str( $lines[ $slot ]['name'] ?? null ) : __( 'None', 'creative-skateboard-builder' ),
-				'fits'         => ! isset( $wrong[ $slot ] ),
-				'fit'          => $wrong[ $slot ] ?? ( isset( $counted[ $slot ] ) ? __( 'Fits', 'creative-skateboard-builder' ) : '' ),
-				'amount'       => isset( $counted[ $slot ] ) ? Cast::str( $lines[ $slot ]['amount'] ?? null ) : '',
-				'url'          => $url( $link->at( $slot ) ),
-				// "Change" to the eye, as the prototype has it, and read with the slot it changes.
-				'text'         => __( 'Change', 'creative-skateboard-builder' ),
-				/* translators: %s: a slot's label, such as Trucks. */
-				'change'       => sprintf( __( 'Change %s', 'creative-skateboard-builder' ), Words::inSentence( $label( $slot ) ) ),
-				// The slot's smart swaps, under its row (#135, D-397).
-				'swaps'        => $swaps[ $slot ] ?? array(),
-				'hasSwaps'     => array() !== ( $swaps[ $slot ] ?? array() ),
-			) + $photo;
-		}
-		$texts = Cast::map( $answer['texts'] ?? null );
-		$on    = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
-		$lead  = $on ? Cast::str( $texts['lead_time'] ?? null ) : '';
-		/* translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days. */
-		$lead = '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
-		// A kit that never assembles says nothing of assembly at the review: no line, no fee, no notice (B6, D-651). The
-		// summary asked the kit's rule (#204).
-		$said   = Cast::bool( $summary['hasAssembly'] ?? null );
-		$notice = $said ? Cast::str( $texts['returns_notice'] ?? null ) : '';
-		$fields = array(
-			array(
-				'name'  => 'add-to-cart',
-				'value' => (string) $state->id,
-			),
-		);
-		$fields = array_merge( $fields, FormFields::fields( BuildLink::PARAM . '[picks]', $counted, array(), $state->kit->slots->keys() ) );
-		$fields = array_merge(
-			$fields,
-			array(
-				array(
-					'name'  => BuildLink::PARAM . '[assembly]',
-					'value' => $on ? '1' : '0',
-				),
-			)
-		);
-		// Save build's fields: the build alone, with nothing of the cart's (D-217). The kit goes under the plugin's own name:
-		// WooCommerce adds `add-to-cart` to the cart on any request it comes with (includes/class-wc-form-handler.php).
-		$saving    = $fields;
-		$saving[0] = array(
-			'name'  => SavedBuildHooks::KIT,
-			'value' => (string) $state->id,
-		);
-		$replacing = '' !== $link->replace;
-		$add       = $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id );
-		if ( $replacing ) {
-			// From Edit build: the add takes the place of the build in the cart it came from (D-157).
-			$fields[] = array(
-				'name'  => BuildLink::PARAM . '[replace]',
-				'value' => $link->replace,
-			);
-		}
 		return array(
-			'heading'     => __( 'Check your build', 'creative-skateboard-builder' ),
-			'items'       => $items,
+			'heading'   => __( 'Check your build', 'creative-skateboard-builder' ),
+			'items'     => ReviewRows::rows( $state, $answer, $link, $url, $steps, $counted, $lines, $label, $swaps ),
 			// Under the parts, for a rider who wants risers when nothing asks for them (spec: The review, D-246).
-			'addRisers'   => array(
+			'addRisers' => array(
 				'shown' => in_array( SlotKey::RISERS, $state->kit->slots->keys(), true ) && ! in_array( SlotKey::RISERS, $steps, true ),
 				'text'  => __( 'Add risers', 'creative-skateboard-builder' ),
 				'url'   => $url( $link->at( SlotKey::RISERS ) ),
 			),
-			// All before Add to cart (spec: Review and add to cart), in the summary's own words.
+		) + self::before( $answer, $summary ) + self::cart( $state, $answer, $link, $url, $counted, $summary ) + self::keep( $state, $link, $url );
+	}
+
+	/**
+	 * All said before Add to cart (spec: Review and add to cart), in the summary's own words: assembly with its lead
+	 * time, the arrival, the total and the returns notice. A kit that never assembles says nothing of assembly at the
+	 * review: no line, no fee, no notice (B6, D-651). The summary asked the kit's rule (#204).
+	 *
+	 * @param array<string, mixed> $answer  The state's answer.
+	 * @param array<string, mixed> $summary The summary.
+	 * @return array<string, mixed>
+	 */
+	private static function before( array $answer, array $summary ): array {
+		$texts = Cast::map( $answer['texts'] ?? null );
+		$lead  = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null ) ? Cast::str( $texts['lead_time'] ?? null ) : '';
+		/* translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days. */
+		$lead   = '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
+		$said   = Cast::bool( $summary['hasAssembly'] ?? null );
+		$notice = $said ? Cast::str( $texts['returns_notice'] ?? null ) : '';
+		return array(
 			'assembly'    => Cast::str( $summary['assembly'] ?? null ),
 			'hasAssembly' => $said,
 			'hasArrival'  => Cast::bool( $summary['hasArrival'] ?? null ),
 			'arrival'     => Cast::str( $summary['arrival'] ?? null ),
-			/* translators: %s: the build's total, such as $184.00. */
-			'total'       => sprintf( __( 'Total: %s', 'creative-skateboard-builder' ), Cast::str( $summary['total'] ?? null ) ),
+			'total'       => SummaryView::total( $summary ),
 			'hasLead'     => '' !== $lead,
 			'lead'        => $lead,
 			'hasNotice'   => '' !== $notice,
 			'notice'      => $notice,
-			'ready'       => Cast::bool( $answer['ready'] ?? null ),
-			'action'      => $url( $link ),
-			'fields'      => $fields,
-			'saveFields'  => $saving,
-			// From Edit build the add takes the place of the build in the cart, and says so (spec: Review and add to
-			// cart, "Saving there replaces the build"; Cowork's review, should-fix 7).
-			// From 1.5.0 a plugin words Add to cart through `cbuild_kit_text`'s `add_to_cart`; Save changes keeps its words,
-			// which say the cart's build is replaced (options audit C2, D-599).
-			'add'         => $add,
-			'replacing'   => $replacing,
-			// From 1.6.0 Quick Look's Add to cart banner, where the kit offers See it at real size and the build can go to
-			// the cart (D-1039, D-1044): its tap submits this form, as Add to cart does.
-			'banner'      => $state->kit->settings->view3d && $state->kit->settings->ar && Cast::bool( $answer['ready'] ?? null ) ? self::banner( $add, $state->id, Cast::str( $summary['total'] ?? null ) ) : null,
-			'replaces'    => __( 'Saving replaces the build in your cart.', 'creative-skateboard-builder' ),
-			// Said, and focused, once an add without a page load is done (D-155).
-			'added'       => $replacing ? __( 'Your cart has the changed build.', 'creative-skateboard-builder' ) : __( 'The build is in your cart.', 'creative-skateboard-builder' ),
-			// The build's link needs no account to open (P12, D-156). It is BuildLink::shared(): the parts, the step
-			// and assembly, and nothing of the shopper's cart or the builder's own keys (spec: Share links; D-157).
-			'link'        => $url( $link->shared()->at( State::REVIEW ) ),
-			// From 1.5.0 a kit may offer neither (D-650); AR then sends the page's own address, `?page_id=N` too (D-1136).
-			'shares'      => $state->kit->settings->shares,
-			'page'        => $url( new BuildLink() ),
-			'share'       => __( 'Link to this build', 'creative-skateboard-builder' ),
-			'copy'        => __( 'Copy link', 'creative-skateboard-builder' ),
-			'copied'      => __( 'Link copied.', 'creative-skateboard-builder' ),
-			// Save build (D-217): for a signed-in customer, a form to My builds; for anyone else, the way to sign in
-			// that brings them back to this build. From 1.5.0 a kit may offer neither (S1, D-650).
-			'saves'       => $state->kit->settings->saves,
-			'save'        => __( 'Save build', 'creative-skateboard-builder' ),
-			'saveName'    => __( 'Name it (optional)', 'creative-skateboard-builder' ),
-			'signIn'      => wp_login_url( $url( $link->shared()->at( State::REVIEW ) ) ),
-			'signInText'  => __( 'Sign in to save this build', 'creative-skateboard-builder' ),
 		);
 	}
 
 	/**
-	 * Each picked part's thumbnail for its line in the review, by slot (#132, D-403): the picture its card shows, in
-	 * the same rendition, so a part already seen loads nothing new. A deck whose card draws its layer image small (#99)
-	 * has that, from the picture's own deck layer; any other part, its card's photo. Read from the answer's picture,
-	 * which holds each counted part's card image, so nothing is asked for again.
+	 * The form that posts the build to WooCommerce's own add-to-cart handler, and Save build's fields: the build alone,
+	 * with nothing of the cart's (D-217). The kit goes there under the plugin's own name: WooCommerce adds `add-to-cart`
+	 * to the cart on any request it comes with (includes/class-wc-form-handler.php).
 	 *
-	 * @param array<string, mixed> $picture The answer's picture, before the stage puts a large photo in the board's place.
-	 * @return array<string, array<string, mixed>>
+	 * @param State                       $state   The build's state.
+	 * @param array<string, mixed>        $answer  The state's answer.
+	 * @param BuildLink                   $link    The address of what is shown.
+	 * @param callable(BuildLink): string $url     Makes an address.
+	 * @param array<string, int>          $counted The part the total counts in each slot.
+	 * @param array<string, mixed>        $summary The summary.
+	 * @return array<string, mixed>
 	 */
-	public static function thumbnails( array $picture ): array {
-		$thumbnails = array();
-		foreach ( Cast::items( $picture['items'] ?? null ) as $item ) {
-			$item = Cast::map( $item );
-			$thumbnails[ Cast::str( $item['slot'] ?? null ) ] = CardImage::image( $item['image'] ?? null );
-		}
-		foreach ( Cast::items( $picture['layers'] ?? null ) as $layer ) {
-			$layer = Cast::map( $layer );
-			$drawn = SlotKey::DECK === Cast::str( $layer['slot'] ?? null ) ? BoardPicture::drawn( array( 'layers' => array( $layer ) ) ) : null;
-			if ( null !== $drawn ) {
-				// Kept, so the row marks it drawn as the card is (D-398).
-				$thumbnails[ SlotKey::DECK ] = $drawn;
-			}
-		}
-		return $thumbnails;
+	private static function cart( State $state, array $answer, BuildLink $link, callable $url, array $counted, array $summary ): array {
+		$on        = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
+		$picks     = array_merge( FormFields::fields( BuildLink::PARAM . '[picks]', $counted, array(), $state->kit->slots->keys() ), array( self::field( BuildLink::PARAM . '[assembly]', $on ? '1' : '0' ) ) );
+		$fields    = array_merge( array( self::field( 'add-to-cart', (string) $state->id ) ), $picks );
+		$replacing = '' !== $link->replace;
+		$add       = $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id );
+		$ready     = Cast::bool( $answer['ready'] ?? null );
+		return array(
+			'ready'      => $ready,
+			'action'     => $url( $link ),
+			// From Edit build: the add takes the place of the build in the cart it came from (D-157).
+			'fields'     => $replacing ? array_merge( $fields, array( self::field( BuildLink::PARAM . '[replace]', $link->replace ) ) ) : $fields,
+			'saveFields' => array_merge( array( self::field( SavedBuildHooks::KIT, (string) $state->id ) ), $picks ),
+			// From Edit build the add takes the place of the build in the cart, and says so (spec: Review and add to
+			// cart, "Saving there replaces the build"; Cowork's review, should-fix 7).
+			// From 1.5.0 a plugin words Add to cart through `cbuild_kit_text`'s `add_to_cart`; Save changes keeps its words,
+			// which say the cart's build is replaced (options audit C2, D-599).
+			'add'        => $add,
+			'replacing'  => $replacing,
+			// From 1.6.0 Quick Look's Add to cart banner, where the kit offers See it at real size and the build can go to
+			// the cart (D-1039, D-1044): its tap submits this form, as Add to cart does.
+			'banner'     => $state->kit->settings->view3d && $state->kit->settings->ar && $ready ? self::banner( $add, $state->id, Cast::str( $summary['total'] ?? null ) ) : null,
+			'replaces'   => __( 'Saving replaces the build in your cart.', 'creative-skateboard-builder' ),
+			// Said, and focused, once an add without a page load is done (D-155).
+			'added'      => $replacing ? __( 'Your cart has the changed build.', 'creative-skateboard-builder' ) : __( 'The build is in your cart.', 'creative-skateboard-builder' ),
+		);
+	}
+
+	/**
+	 * The ways to keep the build: its link, and Save build.
+	 *
+	 * @param State                       $state The build's state.
+	 * @param BuildLink                   $link  The address of what is shown.
+	 * @param callable(BuildLink): string $url   Makes an address.
+	 * @return array<string, mixed>
+	 */
+	private static function keep( State $state, BuildLink $link, callable $url ): array {
+		return array(
+			// The build's link needs no account to open (P12, D-156). It is BuildLink::shared(): the parts, the step
+			// and assembly, and nothing of the shopper's cart or the builder's own keys (spec: Share links; D-157).
+			'link'       => $url( $link->shared()->at( State::REVIEW ) ),
+			// From 1.5.0 a kit may offer neither (D-650); AR then sends the page's own address, `?page_id=N` too (D-1136).
+			'shares'     => $state->kit->settings->shares,
+			'page'       => $url( new BuildLink() ),
+			'share'      => __( 'Link to this build', 'creative-skateboard-builder' ),
+			'copy'       => __( 'Copy link', 'creative-skateboard-builder' ),
+			'copied'     => __( 'Link copied.', 'creative-skateboard-builder' ),
+			// Save build (D-217): for a signed-in customer, a form to My builds; for anyone else, the way to sign in
+			// that brings them back to this build. From 1.5.0 a kit may offer neither (S1, D-650).
+			'saves'      => $state->kit->settings->saves,
+			'save'       => __( 'Save build', 'creative-skateboard-builder' ),
+			'saveName'   => __( 'Name it (optional)', 'creative-skateboard-builder' ),
+			'signIn'     => wp_login_url( $url( $link->shared()->at( State::REVIEW ) ) ),
+			'signInText' => __( 'Sign in to save this build', 'creative-skateboard-builder' ),
+		);
 	}
 
 	/**
@@ -246,6 +173,20 @@ final class ReviewView {
 			'action' => $plain( $add ),
 			'title'  => $plain( get_the_title( $kit ) ),
 			'price'  => $plain( $total ),
+		);
+	}
+
+	/**
+	 * A field of the form.
+	 *
+	 * @param string $name  Its name.
+	 * @param string $value Its value.
+	 * @return array{name: string, value: string}
+	 */
+	private static function field( string $name, string $value ): array {
+		return array(
+			'name'  => $name,
+			'value' => $value,
 		);
 	}
 }

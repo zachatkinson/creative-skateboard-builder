@@ -1,7 +1,6 @@
 <?php
 /**
- * An image from the state's answer as an img's fields: its file, its sources, its size and whether there is one
- * (S14-1, D-1142).
+ * An image from the state's answer, as an img's fields (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -17,8 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * An image from the state's answer as an img's fields: its file, its sources, its size and whether there is one
- * .
+ * An image from the state's answer, as an img's fields.
+ *
+ * Its file, its sources, its size, and whether there is one.
  *
  * @since 1.7.0
  */

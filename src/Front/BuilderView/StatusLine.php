@@ -1,7 +1,6 @@
 <?php
 /**
- * What the builder's status region says of the build: its picture's description, its total and its estimate (S14-1,
- * D-1142).
+ * What the builder's status region says of the build (S14-1, D-1142).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -17,7 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * What the builder's status region says of the build: its picture's description, its total and its estimate.
+ * What the builder's status region says of the build.
+ *
+ * Its picture's description, its total and its estimate, or how many parts a change left behind.
  *
  * @since 1.7.0
  */
