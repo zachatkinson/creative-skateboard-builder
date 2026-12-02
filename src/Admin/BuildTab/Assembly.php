@@ -59,7 +59,7 @@ final class Assembly {
 						self::decides( $settings ),
 						array(
 							'options' => self::deciders(),
-							'note'    => __( 'Always adds the fee to every build. Never leaves out assembly, its fee, the lead time and the returns notice.', 'creative-skateboard-builder' ),
+							'note'    => self::note(),
 						)
 					),
 					$this->fields->field( $id . '-default_on', $name . '[default_on]', __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ), 'checkbox', true === ( $document['default_on'] ?? false ) ? '1' : '' ),
@@ -68,7 +68,7 @@ final class Assembly {
 					$this->fields->field(
 						$id . '-lead_time',
 						$name . '[lead_time]',
-						__( 'Lead time', 'creative-skateboard-builder' ),
+						self::timeLabel(),
 						'text',
 						Cards::text( $document, 'lead_time' ),
 						array(
@@ -110,13 +110,13 @@ final class Assembly {
 			Field::of( 'assembly', Cards::name( 'settings.assembly' ), __( 'Who chooses assembly', 'creative-skateboard-builder' ), 'text' )
 				->control( 'radio' )
 				->choices( self::deciders() )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'Always adds the fee to every build. Never leaves out assembly, its fee, the lead time and the returns notice.', 'creative-skateboard-builder' ) )
+				->help( self::note() )
 				->value( $decides )
 				->at( Cards::IDS . '-settings-assembly' ),
 			Cards::toggle( 'default_on', 'assembly.default_on', __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ), Cards::ticked( $assembly['default_on'] ?? false ) )->visibleWhen( 'assembly', array( 'shopper' ) ),
 			/* translators: %s: the shop's currency symbol. */
 			Cards::typed( 'fee', 'assembly.fee', sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), $symbol ), $assembly['fee'] ?? '' )->help( /* translators: A field's help, 140 characters at most. */ __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) ),
-			Cards::typed( 'lead_time', 'assembly.lead_time', __( 'Lead time', 'creative-skateboard-builder' ), Cards::text( $assembly, 'lead_time' ) )
+			Cards::typed( 'lead_time', 'assembly.lead_time', self::timeLabel(), Cards::text( $assembly, 'lead_time' ) )
 				->rules( maxLength: KitAssembly::MAX_LEAD_TIME )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ) ),
 			Field::of( 'lead_days', Cards::name( 'settings.lead_days' ), __( 'Assembly time in business days', 'creative-skateboard-builder' ), 'text' )
@@ -165,6 +165,27 @@ final class Assembly {
 	private static function decides( array $settings ): string {
 		$decides = $settings['assembly'] ?? null;
 		return is_string( $decides ) && isset( self::deciders()[ $decides ] ) ? $decides : 'shopper';
+	}
+
+	/**
+	 * The note under Who chooses assembly: each choice it speaks of named by its label, so read alone it cannot be
+	 * taken the wrong way round (the 1.6.0 audit's S11-5).
+	 *
+	 * @since 1.7.0
+	 */
+	public static function note(): string {
+		/* translators: A field's help, 140 characters at most. Always assembled and Never assembled are the field's choices. */
+		return __( 'Always assembled adds the fee to every build. Never assembled leaves out assembly, its fee, the assembly time and the returns notice.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The label of the time putting a build together takes, as the shopper reads it after "Assembly time:" (the 1.6.0
+	 * audit's S11-20). Was "Lead time".
+	 *
+	 * @since 1.7.0
+	 */
+	public static function timeLabel(): string {
+		return __( 'Assembly time', 'creative-skateboard-builder' );
 	}
 
 	/**

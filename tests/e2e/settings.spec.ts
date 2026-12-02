@@ -227,7 +227,9 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 			.getByRole( 'radio', { name: "The shop's own order" } )
 			.check();
 		await kit.getByRole( 'button', { name: 'New kits' } ).click();
-		await kit.getByLabel( 'Lead time' ).fill( '2 business days' );
+		await kit
+			.getByLabel( 'Assembly time', { exact: true } )
+			.fill( '2 business days' );
 		await save( page );
 		await expect( page.locator( '#message.updated' ) ).toBeVisible();
 
@@ -239,8 +241,8 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 			order.getByRole( 'radio', { name: "The shop's own order" } )
 		).toBeChecked();
 		await kit.getByRole( 'button', { name: 'New kits' } ).click();
-		await expect( kit.getByLabel( 'Lead time' ) ).toHaveValue(
-			'2 business days'
-		);
+		await expect(
+			kit.getByLabel( 'Assembly time', { exact: true } )
+		).toHaveValue( '2 business days' );
 	} );
 } );

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly as AssemblyCard;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
@@ -472,7 +473,7 @@ final class SettingsPage extends WC_Settings_Page {
 			),
 			'lead_time'      => array(
 				'group' => 'kits',
-				'label' => __( 'Lead time', 'creative-skateboard-builder' ),
+				'label' => AssemblyCard::timeLabel(),
 				'type'  => 'text',
 				'value' => $shown['lead_time'] ?? '',
 				'note'  => __( 'How long putting a build together takes, such as 2 business days. The review says it after "Assembly time:".', 'creative-skateboard-builder' ),

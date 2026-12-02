@@ -677,7 +677,7 @@ test.describe( 'The Build tab', () => {
 				all.map( ( one ) => one.textContent?.trim() ?? '' )
 			);
 		expect( labels.indexOf( 'Assembly time in business days' ) ).toBe(
-			labels.indexOf( 'Lead time' ) + 1
+			labels.indexOf( 'Assembly time' ) + 1
 		);
 
 		await type( page, days, '2 - 4' );

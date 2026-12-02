@@ -300,11 +300,11 @@ msgstr "Avant la première étape, « Aidez-moi à choisir » demande où le c
 msgid "Who chooses assembly"
 msgstr "Qui choisit l’assemblage"
 
-#. translators: A field's help, 140 characters at most.
+#. translators: A field's help, 140 characters at most. Always assembled and Never assembled are the field's choices.
 #: src/Admin/BuildTab/Assembly.php:62
 #: src/Admin/BuildTab/Assembly.php:113
-msgid "Always adds the fee to every build. Never leaves out assembly, its fee, the lead time and the returns notice."
-msgstr "Toujours : les frais s’ajoutent à chaque montage. Jamais : l’assemblage, ses frais, le délai et l’avis sur les retours sont retirés."
+msgid "Always assembled adds the fee to every build. Never assembled leaves out assembly, its fee, the assembly time and the returns notice."
+msgstr "Toujours assemblé ajoute les frais à chaque montage. Jamais assemblé retire l’assemblage, ses frais, son délai et l’avis de retour."
 
 #: src/Admin/BuildTab/Assembly.php:65
 #: src/Admin/BuildTab/Assembly.php:116
@@ -333,8 +333,8 @@ msgstr "Facturés une fois pour un montage assemblé. 0 pour aucuns frais."
 #: src/Admin/BuildTab/Assembly.php:119
 #: src/Admin/BuildTab/Refusals.php:346
 #: src/Admin/SettingsPage.php:475
-msgid "Lead time"
-msgstr "Délai"
+msgid "Assembly time"
+msgstr "Délai d’assemblage"
 
 #: src/Admin/BuildTab/Assembly.php:76
 #: src/Admin/SettingsPage.php:478
