@@ -806,6 +806,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1103 · The duplication gate reads templates/](#d-1103--the-duplication-gate-reads-templates--2026-12-02)
 - [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
+- [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 
 ## The decisions
 
@@ -8964,7 +8965,7 @@ D-244's line naming both constants was what the code was to do and did not. This
 - **Slots and Presets are shown as the server draws them**, with WooCommerce's selectWoo searches, the Move buttons and the media modal: a new kit field, `Field::drawn( id, label, controlId )`, moves the server's element into its card as the kit mounts and back as it unmounts, the same element, so its scripts keep working. A change inside it counts as a change of the form for the leaving warning, and the tab's Move buttons dispatch a bubbling `change`. The tables and modals wait for a DataForm combobox that searches.
 - **The rest are DataForm's fields**, each writing into the tab's control by its name and keeping its id with `Field::at()`. A problem is put on the field whose control is the one it names or holds it (a list's row, a drawn part, a section's first field); on the field's own control it is said without the field's name, which the summary says. A WooCommerce notice's link to a control the kit hides follows the kit's own link for it, which opens the card (`build-tab.ts`'s `open()`).
 - **The kit gains three things, none public API:** `Field::says()`, a read-only field for a summary; `Card::help()`, a sentence under a card's heading, 140 characters at most; and `visibleWhen()` on a list. `Assets::enqueue()` takes the page's own handles to load after.
-- **Rules are named by what they check**, on the page with no script too, and in the notices: "Wheels clear the trucks, Largest wheel on a low truck: …" in place of "R3, …". Quantities and Wheelbase and deck length are the Rules card's help. The presets' fit sentences keep "rule R3": they come from the domain's codes shared with the Catalogue check, and are left for its screen.
+- **Rules are named by what they check**, on the page with no script too, and in the notices: "Wheels clear the trucks, Largest wheel on a low truck: …" in place of "R3, …". Quantities and Wheelbase and deck length are the Rules card's help. The presets' fit sentences keep "rule R3": they come from the domain's codes shared with the Catalogue check, and are left for its screen. Corrected by D-1166: the sentences have one caller, the Build tab, and name the rule as the Rules card does.
 - **A slot a preset names can't be removed:** its Remove box is replaced by a sentence that names the preset or presets, with a script or without. The save's refusal (`KitEditor::LEAVE_PRESETS`) stays for a post that removes it anyway.
 - **The layers are a fixed list**, posted as rows (`cbuild_kit[picture][layers][0][slot]`); `save()` turns them into the number by slot the editor reads, a slot sent twice keeping its first place and anything that is not a row with a slot left out. The page with no script posts the numbers by slot as before.
 - **F53:** the trick buttons' box is always drawn, inside a `hidden` line while the 3D view is off, so the page with no script looks as it did, and the kit's switch shows while **3D view** is on. The Layout card's summary says "3D view on" or "3D view off", which tells an updated shop the view is there.
@@ -11093,3 +11094,11 @@ Where it differs from the plan's map, and why:
 **Decision.** Nothing is copied. The plugin's filter clones the coupon, clears its lists of the products and categories it takes, and asks the clone's `is_valid_for_product()` of the kit and of the part: false is "left out". The clone's call runs the whole filter, `woocommerce_coupon_is_valid_for_product` (`class-wc-coupon.php:1060`), so every plugin's exclusion counts; the plugin's own callback answers its input unchanged while it asks. A kit WooCommerce leaves out for any reason, being on sale under a coupon for full-price items among them, now leaves its parts out, as the docblock of `BuildCart::couponTakes()` always said.
 
 **Why.** A rule that decides money is called, not copied (AUDIT.md's dimension 1). Clearing the lists leaves the exclusions alone in WooCommerce's answer, which is what the build needs to ask.
+
+### D-1166 · A preset's fit sentences name the rule as the Rules card does · 2026-12-02
+
+**Context.** The 1.6.0 audit's S11-3. D-609 named the rules by what they check on the Build tab but kept "rule R3" in a preset's fit sentences (`Sentences::kit()`, `KitEditor::BLOCKED`), with the reason that they were shared with the Catalogue check. They have one caller, `BuildTab\Refusals`, and no label on the tab says R3.
+
+**Decision.** `Sentences::kit()` takes the rule's key, r1 to r6, and says its name through `BuildTab\Rules::name()`, in quotes: "The rule "Wheels clear the trucks" does not let them go together." `BuildTab\Refusals` passes the key as the editor gives it, not upper-cased. D-609's reason is corrected in place.
+
+**Why.** One name for a rule wherever the owner reads it.

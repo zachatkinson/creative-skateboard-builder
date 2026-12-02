@@ -2659,13 +2659,13 @@ msgstr "%1$s : %2$s n’est pas une pièce que l’emplacement %3$s accepte, ou
 
 #: src/Admin/Sentences.php:294
 #, php-format
-msgid "%1$s: %2$s lacks a spec that rule %3$s reads, so the builder does not offer it. Fill it in on its Part specs."
-msgstr "%1$s : il manque à %2$s une caractéristique que la règle %3$s lit, donc le configurateur ne la propose pas. Remplissez-la dans ses caractéristiques de pièce."
+msgid "%1$s: %2$s lacks a spec that the rule \"%3$s\" reads, so the builder does not offer it. Fill it in on its Part specs."
+msgstr "%1$s : il manque à %2$s une caractéristique que la règle « %3$s » lit, donc le configurateur ne la propose pas. Remplissez-la dans ses caractéristiques de pièce."
 
 #: src/Admin/Sentences.php:296
 #, php-format
-msgid "%1$s: %2$s does not fit the other parts of \"%4$s\". Rule %3$s does not let them go together."
-msgstr "%1$s : %2$s n’est pas compatible avec les autres pièces de « %4$s ». La règle %3$s ne permet pas de les assembler."
+msgid "%1$s: %2$s does not fit the other parts of \"%4$s\". The rule \"%3$s\" does not let them go together."
+msgstr "%1$s : %2$s n’est pas compatible avec les autres pièces de « %4$s ». La règle « %3$s » ne permet pas de les assembler."
 
 #. translators: %s: a field's name.
 #: src/Admin/Sentences.php:298

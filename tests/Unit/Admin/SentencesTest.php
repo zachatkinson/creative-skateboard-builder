@@ -332,7 +332,7 @@ final class SentencesTest extends TestCase {
 			'settings_lead_days_form'     => 'The Trucks slot, Units per build: type a number of business days, such as 2, or a range with the fewer first, such as 2-4.',
 			'settings_lead_days_range'    => 'The Trucks slot, Units per build: type business days from 0 to 60, such as 2 or 2-4.',
 			'preset_part_not_in_slot'     => 'The Trucks slot, Units per build: Indy 144 is not a part the Trucks slot takes, or it cannot be bought now.',
-			'preset_part_blocked'         => 'The Trucks slot, Units per build: Indy 144 does not fit the other parts of "Street". Rule R1 does not let them go together.',
+			'preset_part_blocked'         => 'The Trucks slot, Units per build: Indy 144 does not fit the other parts of "Street". The rule "Truck fits the deck\'s width" does not let them go together.',
 			'document_wrong_type'         => 'The Trucks slot, Units per build: this is not a value the field takes.',
 			'document_schema'             => 'The Trucks slot, Units per build: what was sent could not be read. Load the page again and try once more.',
 			'document_bad_key'            => 'The Trucks slot, Units per build: what was sent could not be read. Load the page again and try once more.',
@@ -343,27 +343,29 @@ final class SentencesTest extends TestCase {
 			'preset'  => 'Street',
 			'slot'    => 'Trucks',
 			'part'    => 'Indy 144',
-			'rule'    => 'R1',
+			'rule'    => 'r1',
 			'message' => 'deck_below_range',
 		);
 		foreach ( $sentences as $code => $sentence ) {
 			self::assertSame( $sentence, Sentences::kit( $code, $field, $values ), $code );
+			// The 1.6.0 audit's S11-3: a rule is named as the Rules card names it, never by its number.
+			self::assertDoesNotMatchRegularExpression( '/\bR[1-6]\b/', Sentences::kit( $code, $field, $values ), $code );
 		}
 		self::assertSame(
-			'Preset 1, Deck: Plain deck lacks a spec that rule R6 reads, so the builder does not offer it. Fill it in on its Part specs.',
+			'Preset 1, Deck: Plain deck lacks a spec that the rule "Grip tape covers the deck" reads, so the builder does not offer it. Fill it in on its Part specs.',
 			Sentences::kit(
 				'preset_part_blocked',
 				'Preset 1, Deck',
 				array(
 					'part'    => 'Plain deck',
-					'rule'    => 'R6',
+					'rule'    => 'r6',
 					'message' => 'spec_missing',
 				)
 			)
 		);
 		// With nothing to name, the words still stand.
 		self::assertSame( 'Preset 1:  is not a part the  slot takes, or it cannot be bought now.', Sentences::kit( 'preset_part_not_in_slot', 'Preset 1' ) );
-		self::assertSame( 'Preset 1:  does not fit the other parts of "". Rule  does not let them go together.', Sentences::kit( 'preset_part_blocked', 'Preset 1' ) );
-		self::assertSame( 'Preset 1:  lacks a spec that rule  reads, so the builder does not offer it. Fill it in on its Part specs.', Sentences::kit( 'preset_part_blocked', 'Preset 1', array( 'message' => 'spec_missing' ) ) );
+		self::assertSame( 'Preset 1:  does not fit the other parts of "". The rule "" does not let them go together.', Sentences::kit( 'preset_part_blocked', 'Preset 1' ) );
+		self::assertSame( 'Preset 1:  lacks a spec that the rule "" reads, so the builder does not offer it. Fill it in on its Part specs.', Sentences::kit( 'preset_part_blocked', 'Preset 1', array( 'message' => 'spec_missing' ) ) );
 	}
 }

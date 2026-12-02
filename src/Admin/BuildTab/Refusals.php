@@ -99,7 +99,7 @@ final class Refusals {
 				'preset'  => $values['preset'] ?? '',
 				'slot'    => Cards::slotLabel( $shown, $values['slot'] ?? '' ),
 				'part'    => $part > 0 ? ( Cards::products( array( $part ) )[ $part ] ?? '' ) : '',
-				'rule'    => strtoupper( $values['rule'] ?? '' ),
+				'rule'    => $values['rule'] ?? '',
 				'message' => $values['message'] ?? '',
 			)
 		);

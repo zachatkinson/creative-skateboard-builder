@@ -541,7 +541,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		$sent['slots'][0]['products']          = array( (string) $deck->get_id() );
 		$this->send( $kit, $sent );
-		self::assertSame( '<a href="#cbuild-kit-presets-0-picks-deck">Preset 1, Deck: Plain deck (#' . $deck->get_id() . ') lacks a spec that rule R6 reads, so the builder does not offer it. Fill it in on its Part specs.</a>', self::notices()[1] );
+		self::assertSame( '<a href="#cbuild-kit-presets-0-picks-deck">Preset 1, Deck: Plain deck (#' . $deck->get_id() . ') lacks a spec that the rule &quot;Grip tape covers the deck&quot; reads, so the builder does not offer it. Fill it in on its Part specs.</a>', self::notices()[1] );
 		self::assertSame( array(), self::stored( $kit->get_id() )[ Options::META_KIT_PRESETS ]['presets'] );
 
 		// With its specs, the preset saves.

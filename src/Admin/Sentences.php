@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
@@ -243,15 +244,17 @@ final class Sentences {
 	 * What was wrong with a kit's setting, as a sentence that starts with the field's name.
 	 *
 	 * @since 0.4.0
+	 * @since 1.7.0 A rule is named as the Rules card names it, from its key, never by its number (the 1.6.0 audit's S11-3, D-1166).
 	 *
 	 * @param string                $code   The problem's code: a `DocumentError`, or one of `KitEditor`'s.
 	 * @param string                $field  The field's name, such as "The Trucks slot, Units per build".
-	 * @param array<string, string> $values What the words need: `preset`, `slot`, `part`, `rule` and `message`, where the code has them.
+	 * @param array<string, string> $values What the words need: `preset`, `slot`, `part`, `rule` (a rule's key, r1 to r6) and `message`, where the code has them.
 	 */
 	public static function kit( string $code, string $field, array $values = array() ): string {
 		$preset = $values['preset'] ?? '';
 		$slot   = $values['slot'] ?? '';
 		$part   = $values['part'] ?? '';
+		$rule   = '' === ( $values['rule'] ?? '' ) ? '' : Rules::name( strtolower( $values['rule'] ) );
 		return match ( $code ) {
 			/* translators: %s: a field's name. */
 			DocumentError::Missing->value => sprintf( __( '%s: fill this in.', 'creative-skateboard-builder' ), $field ),
@@ -290,10 +293,10 @@ final class Sentences {
 			/* translators: 1: a field's name. 2: a product's name. 3: a slot's label. */
 			KitEditor::NOT_IN_SLOT => sprintf( __( '%1$s: %2$s is not a part the %3$s slot takes, or it cannot be bought now.', 'creative-skateboard-builder' ), $field, $part, $slot ),
 			KitEditor::BLOCKED => MessageCode::SpecMissing->value === ( $values['message'] ?? '' )
-				/* translators: 1: a field's name. 2: a product's name. 3: a rule's number, such as R1. */
-				? sprintf( __( '%1$s: %2$s lacks a spec that rule %3$s reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field, $part, $values['rule'] ?? '' )
-				/* translators: 1: a field's name. 2: a product's name. 3: a rule's number, such as R1. 4: a preset's name. */
-				: sprintf( __( '%1$s: %2$s does not fit the other parts of "%4$s". Rule %3$s does not let them go together.', 'creative-skateboard-builder' ), $field, $part, $values['rule'] ?? '', $preset ),
+				/* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. */
+				? sprintf( __( '%1$s: %2$s lacks a spec that the rule "%3$s" reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field, $part, $rule )
+				/* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. 4: a preset's name. */
+				: sprintf( __( '%1$s: %2$s does not fit the other parts of "%4$s". The rule "%3$s" does not let them go together.', 'creative-skateboard-builder' ), $field, $part, $rule, $preset ),
 			/* translators: %s: a field's name. */
 			DocumentError::WrongType->value => sprintf( __( '%s: this is not a value the field takes.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a section's name. */
