@@ -824,6 +824,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1173 · Part specs runs axe's target-size again](#d-1173--part-specs-runs-axes-target-size-again--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class](#d-1200--the-admins-undo-stands-past-the-admin-menu-as-wordpresss-editor-places-its-own-and-the-kits-tables-share-one-class--2026-12-02)
+- [D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price](#d-1201--a-parts-cost-to-a-build-is-worked-out-by-the-price-alone-and-the-swapper-finds-swaps-at-the-discounted-price--2026-12-02)
 
 ## The decisions
 
@@ -11287,3 +11288,11 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Why.** Reading the menu's width in script would need a listener for every fold and resize; WordPress's body classes already say which width the menu has, and its own editor reads them so. A class the kit sets is one name to write rules under, where a list of three had to be kept the same nine times.
 
 **Tests.** `admin-kit.spec.ts` measures the snackbar against `#adminmenuwrap`'s width, open and folded, and in right-to-left from the right; it is not run here (no site), and the lead's /verify runs it. The vitest cases for each box's class were red first.
+
+### D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-2: `Swapper::cost()` and `ReadyBuilds::cost()` each worked out what a part costs a build, undiscounted, beside `Pricer`. `BuildSwaps` prices each swap again with the discount and drops one for less that saves nothing (D-397), so no shopper saw the difference, but the swapper could take a part that ties the pick once discounted as its swap for less.
+
+**Decision.** `Pricer::cost( Option, discount )` is the one place a part's cost to a build is worked out: its discounted price, rounded half up, times its quantity, or null with no quantity. `Pricer::change()` reads it. The swapper takes the build discount in its constructor, required, and `BuildSwaps` passes the state's, so a part is for less only where it is less as the build pays for it. `ReadyBuilds` ranks its tiers at the shelf price, through the same method with no discount named: its ready builds are chosen before any discount applies, and a uniform discount keeps the order.
+
+**Why.** One rule for a price, as D-1085 asks of each rule; the swapper then offers no swap the route would only drop.

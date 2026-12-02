@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -305,13 +306,13 @@ final readonly class ReadyBuilds {
 	}
 
 	/**
-	 * What a build pays for an option: its price for as many as it takes.
+	 * What a build pays for an option at the shelf price, as the price works it out (the 1.6.0 audit's S1-2).
 	 *
 	 * @param Option $option The option.
 	 */
 	private static function cost( Option $option ): int {
 		// An offered part always has a quantity: one that gives no set size where the slot takes more is blocked (R7).
-		return $option->part->price * (int) $option->quantity;
+		return (int) Pricer::cost( $option );
 	}
 
 	/**
