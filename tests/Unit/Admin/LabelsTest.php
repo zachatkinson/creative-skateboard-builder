@@ -118,6 +118,12 @@ final class LabelsTest extends TestCase {
 		self::assertSame( $shown, Labels::value( $key, $stored ) );
 	}
 
+	// M16's review, A12: a number given as words, or a placeholder a script fills, with its unit's pattern.
+	public function test_a_number_given_as_words_is_said_with_its_unit(): void {
+		self::assertSame( '%1$s mm', Labels::measured( Unit::Millimetre, '%1$s' ) );
+		self::assertSame( '1¼ in', Labels::measured( Unit::Inch, '1¼' ) );
+	}
+
 	public function test_a_number_is_written_as_the_shops_locale_writes_it(): void {
 		$GLOBALS['cbuild_test_decimal'] = ',';
 		self::assertSame( '8,25 in', Labels::value( SpecKey::DeckWidth, '8.25' ) );
