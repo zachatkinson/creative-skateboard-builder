@@ -1,9 +1,10 @@
 /**
  * See it at real size (1.6.0, M16): AR's half of the open 3D view, Quick Look's or WebXR's, offered where the kit and
- * the device allow it, with the QR code a desktop offers for a phone and the link it shares.
+ * the device allow it, from its opening to its close.
  */
 import { offered } from './ar-offered';
 import type { Renderer } from './picture';
+import { failed, focusIn, words } from './failure';
 import { root } from './root';
 import { scened, type State } from './shape';
 import type { Offer, QuickLook } from './three/ar/quicklook';
@@ -13,10 +14,10 @@ import type { WebXr } from './three/ar/webxr';
 let threeBoard: ( () => import( 'three' ).Object3D ) | null = null;
 
 /** Quick Look's half of AR, while the open view offers it (M16, D-902). */
-export let quick: QuickLook | null = null;
+let quick: QuickLook | null = null;
 
 /** WebXR's half of AR, while the open view offers it (M16, D-906). */
-export let session: WebXr | null = null;
+let session: WebXr | null = null;
 
 /**
  * The link AR's Share sends (D-902): the build's where the kit offers Link to this build, and the builder page's
@@ -24,7 +25,7 @@ export let session: WebXr | null = null;
  *
  * @param state The store's state.
  */
-function shareable( state: State ): string {
+export function shareable( state: State ): string {
 	const review = state.view.review;
 	if ( ! review ) {
 		return window.location.href;
@@ -78,64 +79,6 @@ export function realised(
 }
 
 /**
- * Open the QR dialog on a desktop (D-1046): the link at once, then its code once the encoder's chunk is in. A code that
- * can't be made, or a chunk that doesn't load, leaves the link and Copy link, which carry the build as well.
- *
- * @param state The store's state.
- */
-export async function coded( state: State ): Promise< void > {
-	const dialog = root?.querySelector< HTMLDialogElement >( '.cbuild-3d__qr' );
-	if ( ! dialog ) {
-		return;
-	}
-	state.ar.link = shareable( state );
-	state.ar.copied = '';
-	// The focus goes back to the button on close: a browser gives it back to what had it, and Safari never gave it the
-	// button on its press.
-	dialog.addEventListener(
-		'close',
-		() =>
-			// Stryker disable next-line OptionalChaining: equivalent, as the dialog was found under root and the button's own press opened it.
-			root
-				?.querySelector< HTMLElement >( '.cbuild-3d__ar-button' )
-				?.focus(),
-		{ once: true }
-	);
-	dialog.showModal();
-	try {
-		const { qr } = await import(
-			/* webpackChunkName: "builder/qr" */ './qr'
-		);
-		state.ar.qr = qr( state.ar.link );
-	} catch {
-		state.ar.qr = '';
-	}
-}
-
-/**
- * Copy a link, for the review's Copy link and the QR dialog's (the milestone 16 review, A2): where the browser refuses,
- * as one may without a secure page or the shopper's leave, the link is selected in its field for the shopper to copy.
- *
- * @param link  The link.
- * @param field The selector of the field that shows it.
- * @return Whether it was copied.
- */
-export async function copied(
-	link: string,
-	field: string
-): Promise< boolean > {
-	try {
-		await window.navigator.clipboard.writeText( link );
-		return true;
-	} catch {
-		const shown = root?.querySelector< HTMLInputElement >( field );
-		shown?.focus();
-		shown?.select();
-		return false;
-	}
-}
-
-/**
  * AR failed on the device (D-912): its button hides, its line shows, the status region says the line once, in the
  * server's words, and `cbuild:ar` tells the page (D-911). The reason goes to the console, as the 3D view's does. Focus
  * that was in AR's block, on the button or in WebXR's overlay, both now hidden, goes to the canvas, the view the
@@ -150,16 +93,15 @@ function unrealised(
 	mode: 'quick-look' | 'webxr',
 	why: unknown
 ): void {
-	const block = root?.querySelector( '.cbuild-3d__ar' );
-	const within =
-		true === block?.contains( block.ownerDocument.activeElement );
+	const within = focusIn( '.cbuild-3d__ar' );
 	state.ar.failed = true;
 	state.ar.ready = false;
-	state.status = (
-		root?.querySelector( '.cbuild-3d__ar-failed' )?.textContent ?? ''
-	).trim();
-	// eslint-disable-next-line no-console
-	console.warn( `See it at real size failed (${ mode }).`, why );
+	failed(
+		state,
+		'.cbuild-3d__ar-failed',
+		`See it at real size failed (${ mode }).`,
+		why
+	);
 	realised( state, 'failed', mode );
 	if ( within ) {
 		// Stryker disable next-line OptionalChaining: equivalent, as the focus was found in AR's block under root.
@@ -168,25 +110,30 @@ function unrealised(
 }
 
 /**
+ * AR's state at rest: no model made, nothing failed or refused, and no link, code or line shown.
+ */
+export function arAtRest(): State[ 'ar' ] {
+	return {
+		ready: false,
+		plain: false,
+		failed: false,
+		desk: false,
+		denied: false,
+		copied: '',
+		qr: '',
+		link: '',
+		said: '',
+	};
+}
+
+/**
  * Close AR, giving its address and its listener back, and hide its button.
  *
  * @param state The store's state.
  */
 export function unreal( state: State ): void {
-	quick?.close();
-	quick = null;
-	session?.close();
-	session = null;
-	threeBoard = null;
-	state.ar.ready = false;
-	state.ar.plain = false;
-	state.ar.failed = false;
-	state.ar.desk = false;
-	state.ar.denied = false;
-	state.ar.copied = '';
-	state.ar.qr = '';
-	state.ar.link = '';
-	state.ar.said = '';
+	resetAr();
+	Object.assign( state.ar, arAtRest() );
 }
 
 /**
@@ -269,7 +216,7 @@ export async function real(
 	const shown = renderer as Lent;
 	threeBoard = shown.board ?? null;
 	const made = modelled( state, chunk, mode );
-	const failed = ( why: unknown ): void => unrealised( state, mode, why );
+	const refused = ( why: unknown ): void => unrealised( state, mode, why );
 	const drawn = () => threeBoard?.() ?? null;
 	if ( overlay && 'webxr' === route ) {
 		session = loaded.webXr(
@@ -277,7 +224,7 @@ export async function real(
 				overlay,
 				board: drawn,
 				ready: made,
-				failed,
+				failed: refused,
 			} )
 		);
 		return;
@@ -287,7 +234,7 @@ export async function real(
 		board: drawn,
 		offer: offering( state ),
 		ready: made,
-		failed,
+		failed: refused,
 		tapped,
 	} );
 }
@@ -362,10 +309,7 @@ function immersed(
 		// (D-1072). No failure is told: the device can show the board.
 		denied: () => {
 			state.ar.denied = true;
-			state.status = (
-				root?.querySelector( '.cbuild-3d__ar-denied' )?.textContent ??
-				''
-			).trim();
+			state.status = words( '.cbuild-3d__ar-denied' );
 		},
 		permissions: window.navigator.permissions,
 		ended: () => {
@@ -380,7 +324,7 @@ function immersed(
 }
 
 /**
- * Give AR's models, its session and its listener back: for tests, which give each its own page.
+ * Give AR's models, its session and its listener back: as the view closes, and for tests, which give each its own page.
  */
 export function resetAr(): void {
 	quick?.close();
@@ -388,4 +332,63 @@ export function resetAr(): void {
 	session?.close();
 	session = null;
 	threeBoard = null;
+}
+
+/**
+ * The 3D view's board changed: AR's model is made again from it, where AR is offered.
+ */
+export function arChanged(): void {
+	quick?.changed();
+	session?.changed();
+}
+
+/**
+ * A new view may bring a new total, a build now ready for the cart, or another link (D-1044): Quick Look is offered it.
+ *
+ * @param state The store's state.
+ */
+export function offerAgain( state: State ): void {
+	quick?.offer( offering( state ) );
+}
+
+/**
+ * See it at real size pressed (D-902, D-906, D-1046): WebXR's session asked for, before anything is awaited; on a
+ * desktop, the QR code; or what is ready opened in Quick Look, inside the press, so the browser counts it the shopper's
+ * own.
+ *
+ * @param state The store's state.
+ * @param coded What opens the QR dialog.
+ */
+export async function pressAr(
+	state: State,
+	coded: ( state: State ) => Promise< void >
+): Promise< void > {
+	if ( session ) {
+		state.ar.denied = false;
+		session.press();
+		return;
+	}
+	if ( state.ar.desk ) {
+		await coded( state );
+		return;
+	}
+	if ( quick?.press() ) {
+		realised( state, 'opened' );
+	}
+}
+
+/**
+ * Turn the board WebXR placed by a step (D-907).
+ *
+ * @param by The step: 1 to the left, -1 to the right.
+ */
+export function turnAr( by: 1 | -1 ): void {
+	session?.turn( by );
+}
+
+/**
+ * End WebXR's session (D-907).
+ */
+export function exitAr(): void {
+	session?.exit();
 }

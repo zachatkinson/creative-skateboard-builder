@@ -36,16 +36,17 @@ import { store } from '@wordpress/interactivity';
 // Its listeners go on the document as the script runs, before the store's.
 import './early-press';
 import { arActions, arState } from './ar-actions';
+import { arAtRest } from './ar-view';
 import { builderCallbacks } from './builder-callbacks';
 import { cardActions } from './card-actions';
 import { cartActions } from './cart-actions';
+import { copyActions } from './copy-actions';
 import { chipActions, chipCallbacks, chipState } from './chip-actions';
 import { formActions, formState } from './form-actions';
 import { linkActions } from './link-actions';
 import { NAME } from './name';
 import { phoneActions } from './phone-actions';
 import type { State } from './shape';
-import { shareActions } from './share-actions';
 import { hold } from './store-state';
 import { threeActions, threeCallbacks } from './three-actions';
 import { turnActions, turnState } from './turn-actions';
@@ -86,17 +87,7 @@ const { state } = store(
 					failed: false,
 					playing: false,
 				},
-				ar: {
-					ready: false,
-					plain: false,
-					failed: false,
-					desk: false,
-					denied: false,
-					copied: '',
-					qr: '',
-					link: '',
-					said: '',
-				},
+				ar: arAtRest(),
 				missing: '',
 				shut: [] as string[],
 				opened: '',
@@ -121,7 +112,7 @@ const { state } = store(
 			...turnActions,
 			...threeActions,
 			...arActions,
-			...shareActions,
+			...copyActions,
 			...linkActions,
 		},
 	},

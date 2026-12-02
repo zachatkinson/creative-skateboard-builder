@@ -4,7 +4,7 @@
 import { flatten, renderer, rise, solid, soon, tricks } from './three-view';
 import { getElement } from '@wordpress/interactivity';
 import { nudgeOf, placeOf, trickOf } from './picture';
-import { offering, quick } from './ar-view';
+import { offerAgain } from './ar-view';
 import { scened } from './shape';
 import { state } from './store-state';
 export const threeActions = {
@@ -87,6 +87,6 @@ export const threeCallbacks = {
 		}
 		renderer.show( shown, true === state.view.picture?.turned );
 		// A new view may bring a new total, a build now ready for the cart, or another link (D-1044).
-		quick?.offer( offering( state ) );
+		offerAgain( state );
 	},
 };

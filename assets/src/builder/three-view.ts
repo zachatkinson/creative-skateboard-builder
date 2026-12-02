@@ -6,7 +6,8 @@ import { calm } from './motion';
 import { flat, type Renderer, type Trick, type TrickName } from './picture';
 import { root } from './root';
 import { scened, type State } from './shape';
-import { quick, real, resetAr, session, unreal } from './ar-view';
+import { arChanged, real, resetAr, unreal } from './ar-view';
+import { failed, focusIn } from './failure';
 
 /**
  * The picture's renderer (SPEC: Ready for 3D): the 2D board's, which the template draws, until the 3D view opens.
@@ -51,16 +52,15 @@ export type Fall = 'load' | 'webgl' | 'lost' | 'error';
  * @param why    What failed, for the console.
  */
 function fell( state: State, reason: Fall, why: unknown ): void {
-	const view3d = root?.querySelector( '.cbuild-3d__stage' );
-	const within =
-		view3d?.contains( view3d.ownerDocument.activeElement ) ?? false;
+	const within = focusIn( '.cbuild-3d__stage' );
 	flatten( state );
 	state.three.failed = true;
-	const said = root?.querySelector( '.cbuild-3d__failed' );
-	// An element's words are never null.
-	state.status = ( said?.textContent ?? '' ).trim();
-	// eslint-disable-next-line no-console
-	console.warn( `The 3D view stopped (${ reason }).`, why );
+	failed(
+		state,
+		'.cbuild-3d__failed',
+		`The 3D view stopped (${ reason }).`,
+		why
+	);
 	root?.dispatchEvent(
 		new CustomEvent( 'cbuild:3d-failed', {
 			bubbles: true,
@@ -175,10 +175,7 @@ function drawn(
 			canvas,
 			reduced: () => calm( root ),
 			opens: state.view.three?.opens ?? 'reset',
-			changed: () => {
-				quick?.changed();
-				session?.changed();
-			},
+			changed: arChanged,
 			failed: ( why ) =>
 				fell(
 					state,

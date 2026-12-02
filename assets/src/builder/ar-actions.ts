@@ -1,8 +1,8 @@
 /**
- * See it at real size in the store (1.6.0, M16): its button, WebXR's overlay, the QR dialog's Copy link, and what its
- * button and live region show.
+ * See it at real size in the store (1.6.0, M16): what its button and WebXR's overlay show, and what their presses do.
  */
-import { coded, copied, quick, realised, session } from './ar-view';
+import { exitAr, pressAr, turnAr } from './ar-view';
+import { coded } from './qr-dialog';
 import { state } from './store-state';
 export const arState = {
 	get arShown(): boolean {
@@ -26,41 +26,19 @@ export const arActions = {
 	 * press, so the browser counts it the shopper's own (D-902, D-906); on a desktop, opens the QR code (D-1046).
 	 */
 	async ar(): Promise< void > {
-		// WebXR's session is asked for first, before anything is awaited (D-906).
-		if ( session ) {
-			state.ar.denied = false;
-			session.press();
-			return;
-		}
-		if ( state.ar.desk ) {
-			await coded( state );
-			return;
-		}
-		if ( quick?.press() ) {
-			realised( state, 'opened' );
-		}
+		await pressAr( state, coded );
 	},
 	/**
 	 * WebXR's overlay: Turn left and Turn right turn the placed board by a step, and Exit ends the session
 	 * (D-907).
 	 */
 	arTurnLeft(): void {
-		session?.turn( 1 );
+		turnAr( 1 );
 	},
 	arTurnRight(): void {
-		session?.turn( -1 );
+		turnAr( -1 );
 	},
 	arExit(): void {
-		session?.exit();
-	},
-	/**
-	 * The QR dialog's Copy link: the link it carries, or, where the browser refuses, the link selected in its
-	 * field for the shopper to copy (D-1046).
-	 */
-	async arCopy(): Promise< void > {
-		// Said in the dialog's own status: showModal() makes the builder's, outside it, inert (D-1073).
-		if ( await copied( state.ar.link, '.cbuild-3d__qr-link' ) ) {
-			state.ar.copied = state.view.review.copied;
-		}
+		exitAr();
 	},
 };
