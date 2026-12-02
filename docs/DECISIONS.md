@@ -823,6 +823,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1172 · The Build tab's cards that read no WordPress data are mutated](#d-1172--the-build-tabs-cards-that-read-no-wordpress-data-are-mutated--2026-12-02)
 - [D-1173 · Part specs runs axe's target-size again](#d-1173--part-specs-runs-axes-target-size-again--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
+- [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 
 ## The decisions
 
@@ -11276,3 +11277,18 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Why.** D-188's saving holds, a docs push after a full run still costs minutes, and a pull request whose code passed can merge without a run that repeats it.
 
 **Risk.** The step conditions are now two terms each; actionlint and zizmor read them. A step added later without `env.CBUILD_PASSED` in its condition would run on passed code: it costs time, not a false pass.
+
+### D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings · 2026-12-02
+
+**Context.** M17's wave 3 splits the largest classes, which leaves public members nothing calls. PHPStan finds unused private members but not public ones, and the coverage floors count a member a test calls as covered even when no production code does. The 1.6.0 audit found five unused public methods by reading (S1-10). Zach approved a dead-code check on 2 December: "yes please, sounds like its time for us to add it and it is going to be helpful".
+
+**Decision.** `shipmonk/dead-code-detector` ^1.4 (1.4.2, MIT), a PHPStan extension loaded by the extension installer, runs in `composer analyse:src`. It reports unused methods, constants, enum cases and properties never read, across `src/`.
+
+- **Tests don't count as use.** `tests/` stays outside the analysed paths, so a member only a test calls reads as dead. That is the point: a test of dead code is dead too.
+- **One provider off:** the provider for PHPStan's own extensions loads each class natively, which the WordPress and WooCommerce stubs can't satisfy (`Class "WC_Settings_Page" not found`). The plugin ships no PHPStan extension.
+- **The domain's separate level-10 run ignores the detector's identifiers.** It analyses `src/Domain` alone, so every member the services call read as unused there (200 false findings). The main run covers the domain with its callers.
+- **A baseline,** `phpstan-dead-code-baseline.neon`, holds today's 61 findings (40 methods, 11 properties never read, 10 constants), so no lane goes red mid-milestone. M17's wave 5 clears it: each finding is deleted with its tests, or, where it is used by name (WP-CLI's command methods, the Logger's PSR-3 levels, public API in docs/HOOKS.md), marked `@api` with the reason. The baseline is then kept empty.
+
+**Deliberate break.** An unused public method added to `Front\BuildLink` failed the analysis ("Found 1 error", naming `BuildLink::neverCalled`). Removed, the run is clean.
+
+**Why this tool.** It is PHPStan-native (no new runner), maintained, and the standard choice for PHP dead-code detection. It understands callables, enums and inheritance, and lets the code mark intended entry points with `@api`.

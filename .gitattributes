@@ -61,6 +61,7 @@ package-lock.json export-ignore
 phpcs.xml export-ignore
 phpstan.neon export-ignore
 phpstan-domain.neon export-ignore
+phpstan-dead-code-baseline.neon export-ignore
 phpunit.xml.dist export-ignore
 phpunit-domain.xml.dist export-ignore
 phpunit-integration.xml.dist export-ignore
