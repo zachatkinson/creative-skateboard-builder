@@ -7,7 +7,7 @@ import { getElement } from '@wordpress/interactivity';
 import { measure, reveal } from './clearance';
 import { press, release, steadyPress } from './held-control';
 import { scrollReady } from './early-scroll';
-import { rendered } from './nav';
+import { rendered } from './show';
 import { root, rooted } from './root';
 import { state } from './store-state';
 export const builderCallbacks = {
