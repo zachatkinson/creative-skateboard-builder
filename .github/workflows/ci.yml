@@ -122,7 +122,11 @@ jobs:
           if [ "$full" = true ]; then
             legs+=(
               "$(leg 'Integration (oldest)' oldest integration tests)"
-              "$(leg 'Plugin Check, the zip, browser (oldest)' oldest browser browser '--project=chromium-desktop --project=webkit-phone' 'chromium webkit')"
+              "$(leg 'Plugin Check, the zip, browser (oldest)' oldest browser browser '--project=chromium-desktop' chromium)"
+              # The oldest pair's phone engine in a job of its own, as the newest leg's (D-1197): with both projects
+              # after Plugin Check, the zip and the update, this leg was the full run's longest job, 72 minutes on
+              # 5a254102, where every other finished inside 52.
+              "$(leg 'Browser (oldest, webkit phone)' oldest phone browser '--project=webkit-phone' webkit)"
               "$(leg 'Integration (variants: MySQL 8.4, MariaDB 10.11, HPOS off)' variants databases tests)"
               "$(leg 'Integration (variants: HPOS syncing, object cache, Yoast, multisite)' variants the-rest tests)"
             )
@@ -152,7 +156,9 @@ jobs:
             "$(part 'firefox, desktop and tablet' firefox 'npm run test:e2e -- --project=firefox-desktop --project=firefox-tablet')"
             "$(part 'firefox, phone' firefox 'npm run test:e2e -- --project=firefox-phone')"
             "$(part 'no-js, fr-ca' chromium 'npm run test:e2e -- --project=no-js --project=fr-ca')"
-            "$(part 'rtl, chromium tablet' chromium 'npm run test:e2e -- --project=rtl --project=chromium-tablet')"
+            # Apart since D-1197: together they were 52 minutes on 5a254102, the full run's second longest job.
+            "$(part rtl chromium 'npm run test:e2e -- --project=rtl')"
+            "$(part 'chromium tablet' chromium 'npm run test:e2e -- --project=chromium-tablet')"
             "$(part updates chromium 'npm run upgrade:all')"
             "$(part visual '' 'bash tools/visual.sh')"
           )

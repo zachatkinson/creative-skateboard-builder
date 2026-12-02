@@ -824,6 +824,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1173 · Part specs runs axe's target-size again](#d-1173--part-specs-runs-axes-target-size-again--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
+- [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
 
 ## The decisions
 
@@ -11292,3 +11293,17 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Deliberate break.** An unused public method added to `Front\BuildLink` failed the analysis ("Found 1 error", naming `BuildLink::neverCalled`). Removed, the run is clean.
 
 **Why this tool.** It is PHPStan-native (no new runner), maintained, and the standard choice for PHP dead-code detection. It understands callables, enums and inheritance, and lets the code mark intended entry points with `@api`.
+
+### D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet · 2026-12-02
+
+**Context.** A full run takes as long as its longest job, since every job starts together. On 5a254102 (#199) the setup was cheap, about a minute to start a site, but `Plugin Check, the zip, browser (oldest)` took 72 minutes. It runs Plugin Check, the zip's lifecycle, the update and then two browser projects in turn. The next longest, `Browser (rtl, chromium tablet)`, took 52. Every other job finished inside 52. Zach asked on 2 December what CI could still gain, and approved this.
+
+**Decision.**
+
+- **The oldest leg** keeps Plugin Check, the zip and the update with Chromium's desktop project. Its WebKit phone project is a leg of its own, `Browser (oldest, webkit phone)`, as the newest pair's phone has been since D-258.
+- **rtl and Chromium's tablet** are two browser parts: `Browser (rtl)` and `Browser (chromium tablet)`.
+- **A draft's run is unchanged:** its oldest leg was Chromium's desktop project alone.
+
+**The required checks.** Main's ruleset names `Browser (rtl, chromium tablet)`, which no longer runs. Just before M17's pull request is marked ready, the ruleset's list is changed: that name comes out, and `Browser (rtl)`, `Browser (chromium tablet)` and `Browser (oldest, webkit phone)` go in. Otherwise a required check is never reported and the merge is held, as #199's was (D-1195).
+
+**Expected.** The full run takes about the length of the newest leg and the longest browser part, some 50 minutes, where it took about 75. The two new jobs each cost a minute's setup.
