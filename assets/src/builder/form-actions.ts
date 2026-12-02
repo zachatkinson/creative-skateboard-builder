@@ -25,6 +25,30 @@ export const formState = {
 	},
 };
 
+/**
+ * Say what is missing beside the step's Next, pressed before the step has a pick (#100).
+ */
+function missed(): void {
+	// Dimmed, the view has its bar; a bar from before 1.1.0 says nothing of what is missing.
+	const missing =
+		( state.view.bar as NonNullable< typeof state.view.bar > ).next
+			.missing ?? '';
+	state.missing = missing;
+	// Heard once, in the builder's one status region; the words beside Next are its description. A second press would
+	// set the words the region already holds, which a polite region does not say again: it is emptied, and the words
+	// come back on the next frame unless something else has spoken.
+	if ( state.status !== missing ) {
+		state.status = missing;
+		return;
+	}
+	state.status = '';
+	window.requestAnimationFrame( () => {
+		if ( '' === state.status ) {
+			state.status = missing;
+		}
+	} );
+}
+
 export const formActions = {
 	submit: withSyncEvent( ( event: SubmitEvent ): void => {
 		const form = getElement().ref;
@@ -38,24 +62,7 @@ export const formActions = {
 			event.submitter?.hasAttribute( 'aria-disabled' ) &&
 			state.dimmed
 		) {
-			// Dimmed, the view has its bar; a bar from before 1.1.0 says nothing of what is missing.
-			const missing =
-				( state.view.bar as NonNullable< typeof state.view.bar > ).next
-					.missing ?? '';
-			state.missing = missing;
-			// Heard once, in the builder's one status region; the words beside Next are its description. A second
-			// press would set the words the region already holds, which a polite region does not say again: it is
-			// emptied, and the words come back on the next frame unless something else has spoken.
-			if ( state.status !== missing ) {
-				state.status = missing;
-				return;
-			}
-			state.status = '';
-			window.requestAnimationFrame( () => {
-				if ( '' === state.status ) {
-					state.status = missing;
-				}
-			} );
+			missed();
 			return;
 		}
 		// A search still waiting from the keys typed would go out after this and undo it, as Clear search was.

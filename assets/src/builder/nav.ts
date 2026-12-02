@@ -2,20 +2,19 @@
  * The builder's navigator: made once from the page's config, it asks the state route and shows each view it answers
  * with, and asks ahead for the step's Next (D-355).
  */
-import { Navigator } from './navigate';
-import { moments, motion, priced, removes } from './moments';
-import { ready } from './board-image';
-import { forgetSide, sided } from './turn';
-import { steady } from './steady';
-import { answered, unfolded } from './foretell';
-
-import { type Config, type Shown, type State } from './shape';
-import { NAME } from './name';
-import { cut, measured } from './motion';
-import { fields, send } from './forms';
 import { getConfig } from '@wordpress/interactivity';
+import { ready } from './board-image';
+import { answered, unfolded } from './foretell';
+import { fields, send } from './forms';
+import { moments, motion, priced, removes } from './moments';
+import { cut, measured } from './motion';
+import { NAME } from './name';
+import { Navigator, type Move } from './navigate';
 import { root } from './root';
 import { say } from './say';
+import type { Config, Shown, State } from './shape';
+import { steady } from './steady';
+import { forgetSide, sided } from './turn';
 
 let navigator: Navigator | undefined;
 
@@ -92,74 +91,12 @@ export function nav( state: State ): Navigator {
 			locale: String( config.locale ?? '' ),
 			late: String( config.late ?? '' ),
 			fetch: ( input, init ) => window.fetch( input, init ),
-			show: ( view, history, guided ) => {
-				const shown = view as Shown;
-				// A pick that opens the change panel is a step: an entry of its own, which Back leaves for the step
-				// the pick was made on, with focus on the panel's heading, as Next would have it (D-152).
-				const turned =
-					'replace' === history &&
-					shown.isChanges &&
-					! state.view.isChanges
-						? 'push'
-						: history;
-				const before = state.view;
-				// A new answer ends whatever moment the last one started.
-				cut();
-				const moved =
-					shown.step.slot !== before.step.slot ||
-					shown.isChanges !== before.isChanges;
-				// A new step opens on its own side: the shopper's turn was the last step's (F27, #127).
-				if ( moved ) {
-					forgetSide();
-				}
-				sided( shown );
-				// A side shown that was not is a turn the shopper sees, where motion is allowed; the same side ends the
-				// last turn, so a board shown again later is not turned.
-				state.turning =
-					undefined !== shown.picture &&
-					undefined !== before.picture &&
-					shown.picture.turned !== before.picture.turned;
-				// Where a part comes off the stage, its photos are measured before, to close the gap after.
-				const was =
-					root && removes( before, shown )
-						? measured( [
-								...root.querySelectorAll(
-									'.cbuild-picture .cbuild-picture__item'
-								),
-							] )
-						: undefined;
-				// A deck drawn at its press is the view's to confirm or put back from now (D-357).
-				answered();
-				const ahead = ! narrowing;
-				const change = () => {
-					state.view = shown;
-					state.added = false;
-					state.limited = '';
-					state.missing = '';
-					say( state, shown, turned, config, before, guided );
-					priced( state, before, shown );
-					// The Interactivity API draws the view in a microtask queued as it is set, so one queued after it finds the
-					// view drawn, in the same task: what another plugin adds on the event is laid out with the answer, not a
-					// frame after it, where it would move the cards (F39, D-517).
-					void Promise.resolve()
-						.then( () => undefined )
-						.then( () => rendered( root, shown ) );
-					window.requestAnimationFrame( () => {
-						moments( state, before, shown, was );
-						if ( ahead ) {
-							foresee( state );
-						}
-					} );
-				};
-				// Only a new step crosses over (spec: Motion): a transition takes the screen's taps while it
-				// runs, so one for a view on the same step would lose a Next tapped straight after a pick.
-				if ( moved ) {
-					motion( change, before, shown );
-				} else {
-					steady( change );
-				}
-				return turned;
-			},
+			show: ( view, history, guided ) =>
+				show( state, config, {
+					shown: view as Shown,
+					history,
+					guided,
+				} ),
 			pending: ( on ) => {
 				state.pending = on;
 				state.drawing = on && picking;
@@ -181,6 +118,143 @@ export function nav( state: State ): Navigator {
 		} );
 	}
 	return navigator;
+}
+
+/** A view the route answered with, as the navigator hands it over. */
+interface Answer {
+	/** The view. */
+	shown: Shown;
+	/** How the move that brought it treats history. */
+	history: Move[ 'history' ];
+	/** Help me choose's press that made the move, if one did (D-479). */
+	guided: Move[ 'press' ];
+}
+
+/**
+ * Show a view the route answered with: crossed over where it is a new step, and kept in place where it is the same.
+ *
+ * @param state  The store's state.
+ * @param config The page's config.
+ * @param answer The view, and the move that brought it.
+ * @return How history treats the view as shown.
+ */
+function show(
+	state: State,
+	config: Partial< Config >,
+	answer: Answer
+): Move[ 'history' ] {
+	const { shown, history } = answer;
+	// A pick that opens the change panel is a step: an entry of its own, which Back leaves for the step the pick was
+	// made on, with focus on the panel's heading, as Next would have it (D-152).
+	const turned =
+		'replace' === history && shown.isChanges && ! state.view.isChanges
+			? 'push'
+			: history;
+	const before = state.view;
+	// A new answer ends whatever moment the last one started.
+	cut();
+	const moved =
+		shown.step.slot !== before.step.slot ||
+		shown.isChanges !== before.isChanges;
+	// A new step opens on its own side: the shopper's turn was the last step's (F27, #127).
+	if ( moved ) {
+		forgetSide();
+	}
+	sided( shown );
+	// A side shown that was not is a turn the shopper sees, where motion is allowed; the same side ends the last turn,
+	// so a board shown again later is not turned.
+	state.turning =
+		undefined !== shown.picture &&
+		undefined !== before.picture &&
+		shown.picture.turned !== before.picture.turned;
+	const was = photos( before, shown );
+	// A deck drawn at its press is the view's to confirm or put back from now (D-357).
+	answered();
+	const change = changing(
+		state,
+		config,
+		{ ...answer, history: turned },
+		{
+			before,
+			was,
+			ahead: ! narrowing,
+		}
+	);
+	// Only a new step crosses over (spec: Motion): a transition takes the screen's taps while it runs, so one for a view
+	// on the same step would lose a Next tapped straight after a pick.
+	if ( moved ) {
+		motion( change, before, shown );
+	} else {
+		steady( change );
+	}
+	return turned;
+}
+
+/**
+ * Where a part comes off the stage, its photos measured before the view changes, to close the gap after.
+ *
+ * @param before The view before.
+ * @param after  The view now.
+ */
+function photos(
+	before: Shown,
+	after: Shown
+): Map< Element, DOMRect > | undefined {
+	return root && removes( before, after )
+		? measured( [
+				...root.querySelectorAll(
+					'.cbuild-picture .cbuild-picture__item'
+				),
+			] )
+		: undefined;
+}
+
+/** What a view's change keeps from before it. */
+interface Then {
+	/** The view before. */
+	before: Shown;
+	/** Where the stage's photos were, where a part comes off. */
+	was: Map< Element, DOMRect > | undefined;
+	/** Whether to ask ahead for Next: not after a move that narrowed the shelf. */
+	ahead: boolean;
+}
+
+/**
+ * What changes the store to a view, says it and plays its moments once it is drawn.
+ *
+ * @param state  The store's state.
+ * @param config The page's config.
+ * @param answer The view, how history treats it as shown, and the move's press.
+ * @param then   The view before, its photos where a part comes off, and whether to ask ahead for Next.
+ */
+function changing(
+	state: State,
+	config: Partial< Config >,
+	answer: Answer,
+	then: Then
+): () => void {
+	const { shown, history, guided } = answer;
+	const { before, was, ahead } = then;
+	return () => {
+		state.view = shown;
+		state.added = false;
+		state.limited = '';
+		state.missing = '';
+		say( state, shown, history, config, before, guided );
+		priced( state, before, shown );
+		// The Interactivity API draws the view in a microtask queued as it is set, so one queued after it finds the view
+		// drawn, in the same task: what another plugin adds on the event is laid out with the answer, not a frame after
+		// it, where it would move the cards (F39, D-517).
+		void Promise.resolve()
+			.then( () => undefined )
+			.then( () => rendered( root, shown ) );
+		window.requestAnimationFrame( () => {
+			moments( state, before, shown, was );
+			if ( ahead ) {
+				foresee( state );
+			}
+		} );
+	};
 }
 
 /**

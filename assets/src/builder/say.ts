@@ -63,69 +63,17 @@ export function say(
 		! view.errors.shown &&
 		view.step.slot === before.step.slot;
 	if ( undefined !== guided ) {
-		// The heading is read as focus comes to it; the region would say the build and its total over it.
-		state.status = '';
-		if ( 'skip' === guided ) {
-			root?.querySelector( '.cbuild-guide__ask' )?.removeAttribute(
-				'open'
-			);
-		}
-		const asked =
-			true === ( view as { guide?: { asked?: boolean } } ).guide?.asked;
-		const target =
-			'show' === guided && asked && ! view.errors.shown
-				? '.cbuild-guide__heading'
-				: first( view );
-		window.requestAnimationFrame( () => {
-			root?.querySelector< HTMLElement >( target )?.focus();
-		} );
+		guide( state, view, guided );
 		return;
 	}
-	// A swap stays on the step, and the control pressed may be gone: focus goes to the notice, which says the swap and
-	// holds Undo, and after Undo back to the control that made it (#135, D-397). The region says the build and total.
 	const swapped = swapPress.pressed;
 	swapPress.pressed = false;
 	if ( stays && swapped ) {
-		state.status = view.status;
-		const undone = swapPress.undo && ! view.swapped.shown;
-		window.requestAnimationFrame( () => {
-			const control = undone
-				? root?.querySelector< HTMLElement >(
-						`[id="${ swapPress.from }"]`
-					)
-				: null;
-			( view.swapped.shown
-				? root?.querySelector< HTMLElement >( '.cbuild-swapped' )
-				: ( control ??
-					root?.querySelector< HTMLElement >( first( view ) ) )
-			)?.focus();
-		} );
+		swap( state, view );
 		return;
 	}
 	if ( stays ) {
-		const was = before.step.options ?? [];
-		// A view with no list lists no more than the one before.
-		const now = view.step.options ?? was;
-		const shown = was.length;
-		// Show more keeps the list and adds to it. A width, a chip or a search that lists more is no Show more: focus
-		// stays on the control used. Each card asked for is in the longer list.
-		const more =
-			shown > 0 &&
-			now.length > shown &&
-			was.every(
-				( option, at ) =>
-					( option as { id?: unknown } ).id ===
-					( now[ at ] as { id?: unknown } ).id
-			);
-		// After Show more the region says how many it added, and the card focus goes to is read with it.
-		state.status = more ? ( view.step.more?.added ?? '' ) : view.status;
-		if ( more ) {
-			window.requestAnimationFrame( () => {
-				root?.querySelector< HTMLElement >(
-					`.cbuild-cards > li:nth-child(${ shown + 1 }) input`
-				)?.focus();
-			} );
-		}
+		stay( state, view, before );
 		return;
 	}
 	// The change panel says how many parts changed; a step is read from its heading, so the region says nothing.
@@ -137,6 +85,91 @@ export function say(
 	window.requestAnimationFrame( () => {
 		root?.querySelector< HTMLElement >( target )?.focus();
 	} );
+}
+
+/**
+ * Says a view Help me choose's press brought (F35, D-516): focus goes to the builds by their heading after Show builds,
+ * or to the step's heading after Skip, which shuts the questions.
+ *
+ * @param state  The store's state.
+ * @param view   The view now shown.
+ * @param guided The press.
+ */
+function guide(
+	state: State,
+	view: Shown,
+	guided: NonNullable< Move[ 'press' ] >
+): void {
+	// The heading is read as focus comes to it; the region would say the build and its total over it.
+	state.status = '';
+	if ( 'skip' === guided ) {
+		root?.querySelector( '.cbuild-guide__ask' )?.removeAttribute( 'open' );
+	}
+	const asked =
+		true === ( view as { guide?: { asked?: boolean } } ).guide?.asked;
+	const target =
+		'show' === guided && asked && ! view.errors.shown
+			? '.cbuild-guide__heading'
+			: first( view );
+	window.requestAnimationFrame( () => {
+		root?.querySelector< HTMLElement >( target )?.focus();
+	} );
+}
+
+/**
+ * Says a swap, which stays on the step, and the control pressed may be gone: focus goes to the notice, which says the
+ * swap and holds Undo, and after Undo back to the control that made it (#135, D-397). The region says the build and
+ * total.
+ *
+ * @param state The store's state.
+ * @param view  The view now shown.
+ */
+function swap( state: State, view: Shown ): void {
+	state.status = view.status;
+	const undone = swapPress.undo && ! view.swapped.shown;
+	window.requestAnimationFrame( () => {
+		const control = undone
+			? root?.querySelector< HTMLElement >( `[id="${ swapPress.from }"]` )
+			: null;
+		( view.swapped.shown
+			? root?.querySelector< HTMLElement >( '.cbuild-swapped' )
+			: ( control ?? root?.querySelector< HTMLElement >( first( view ) ) )
+		)?.focus();
+	} );
+}
+
+/**
+ * Says a move that stays on the step: the total, with focus left on the control used; after Show more, how many it
+ * added, with focus on the first new card.
+ *
+ * @param state  The store's state.
+ * @param view   The view now shown.
+ * @param before The view it takes the place of.
+ */
+function stay( state: State, view: Shown, before: Shown ): void {
+	const was = before.step.options ?? [];
+	// A view with no list lists no more than the one before.
+	const now = view.step.options ?? was;
+	const shown = was.length;
+	// Show more keeps the list and adds to it. A width, a chip or a search that lists more is no Show more: focus stays
+	// on the control used. Each card asked for is in the longer list.
+	const more =
+		shown > 0 &&
+		now.length > shown &&
+		was.every(
+			( option, at ) =>
+				( option as { id?: unknown } ).id ===
+				( now[ at ] as { id?: unknown } ).id
+		);
+	// After Show more the region says how many it added, and the card focus goes to is read with it.
+	state.status = more ? ( view.step.more?.added ?? '' ) : view.status;
+	if ( more ) {
+		window.requestAnimationFrame( () => {
+			root?.querySelector< HTMLElement >(
+				`.cbuild-cards > li:nth-child(${ shown + 1 }) input`
+			)?.focus();
+		} );
+	}
 }
 
 /**

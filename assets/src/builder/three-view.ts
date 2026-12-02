@@ -140,6 +140,36 @@ export async function rise( state: State, asked = true ): Promise< void > {
 		return;
 	}
 	state.three.open = true;
+	if ( ! drawn( state, chunk, canvas ) ) {
+		return;
+	}
+	state.three.loading = false;
+	void real( state, chunk, () => ticket === opening, renderer );
+	// The stage stops sticking as the view opens and grows by the view's height, above the cards: on a phone the
+	// browser's scroll anchoring then kept the cards where they were and left the canvas above the screen (M14's
+	// walkthrough, D-523). Once the open view is laid out, its canvas comes on to the screen by the least scroll, its
+	// top first where it is above, and nothing moves where it is already shown. A view that opens itself, in the
+	// picture's own place, scrolls nothing (D-690).
+	window.requestAnimationFrame( () => {
+		if ( asked && ticket === opening ) {
+			canvas.scrollIntoView( { block: 'nearest' } );
+		}
+	} );
+}
+
+/**
+ * Draw the view's scene on the canvas with the 3D view's renderer, which replaces the board's.
+ *
+ * @param state  The store's state.
+ * @param chunk  The 3D view's chunk.
+ * @param canvas The canvas the server rendered.
+ * @return Whether it is drawn: no WebGL 2, or anything thrown, goes back to the board.
+ */
+function drawn(
+	state: State,
+	chunk: typeof import( './three/index' ),
+	canvas: HTMLCanvasElement
+): boolean {
 	try {
 		renderer = chunk.open( {
 			canvas,
@@ -160,7 +190,7 @@ export async function rise( state: State, asked = true ): Promise< void > {
 		} );
 	} catch ( error ) {
 		fell( state, 'webgl', error );
-		return;
+		return false;
 	}
 	try {
 		renderer.show(
@@ -169,20 +199,9 @@ export async function rise( state: State, asked = true ): Promise< void > {
 		);
 	} catch ( error ) {
 		fell( state, 'error', error );
-		return;
+		return false;
 	}
-	state.three.loading = false;
-	void real( state, chunk, () => ticket === opening, renderer );
-	// The stage stops sticking as the view opens and grows by the view's height, above the cards: on a phone the
-	// browser's scroll anchoring then kept the cards where they were and left the canvas above the screen (M14's
-	// walkthrough, D-523). Once the open view is laid out, its canvas comes on to the screen by the least scroll, its
-	// top first where it is above, and nothing moves where it is already shown. A view that opens itself, in the
-	// picture's own place, scrolls nothing (D-690).
-	window.requestAnimationFrame( () => {
-		if ( asked && ticket === opening ) {
-			canvas.scrollIntoView( { block: 'nearest' } );
-		}
-	} );
+	return true;
 }
 
 /**

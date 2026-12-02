@@ -2,7 +2,6 @@
  * Keeps the control the shopper is on where it was on the screen while a view on the same step is shown (D-185).
  */
 import { foldedAtPress } from './foretell';
-
 import { held } from './press';
 import { root } from './root';
 
@@ -45,50 +44,71 @@ export function steady( change: () => void ): void {
 	// own fold sets it.
 	const kept = foldedAtPress();
 	change();
-	window.requestAnimationFrame( () => {
-		// Once a width is chosen the widths fold behind its line after every answer. Change opens them natively, and
-		// the server's `asking` stays false throughout, so the bound `open` never changes and would leave them open.
-		builder
-			.querySelectorAll< HTMLDetailsElement >(
-				'details.cbuild-width__pick'
-			)
-			.forEach( ( fold ) => {
-				const line =
-					fold.querySelector< HTMLElement >( ':scope > summary' );
-				if ( line && ! ( kept && fold.open ) ) {
-					fold.open = true === line.hidden;
-				}
-			} );
-	} );
+	window.requestAnimationFrame( () => refold( builder, kept ) );
 	if ( ! anchor ) {
 		return;
 	}
-	window.requestAnimationFrame( () => {
-		// A control the view folds away, as a width once chosen is, hands focus to its fold's summary: the line that
-		// now says the width, with Change (the spec reviewer's M10 minor M1). Not where the view has put focus elsewhere
-		// already, as Skip in Help me choose's questions does (F35, D-516).
-		const now = builder.ownerDocument.activeElement;
-		const fold =
-			anchor === focused &&
-			( now === anchor || now === builder.ownerDocument.body )
-				? anchor.closest( 'details:not([open])' )
-				: null;
-		const summary =
-			fold?.querySelector< HTMLElement >( ':scope > summary' );
-		if ( summary && ! summary.hidden ) {
-			summary.focus();
-		}
-		// A control in the phone bar moves as the bar does: stuck at the foot of the screen, then, once the scroll
-		// brings the builder's end into view, at that end. So the scroll is measured again, a few times at most, until
-		// the control is back; each pass lays the page out, and none paints (D-267).
-		for ( let pass = 0; pass < SETTLE_PASSES; pass++ ) {
-			const moved = anchor.isConnected
-				? anchor.getBoundingClientRect().top - before
-				: 0;
-			if ( Math.abs( moved ) < 1 ) {
-				return;
+	window.requestAnimationFrame( () =>
+		hold( builder, anchor, anchor === focused, before )
+	);
+}
+
+/**
+ * Fold the widths behind the chosen one's line again. Once a width is chosen the widths fold behind its line after
+ * every answer. Change opens them natively, and the server's `asking` stays false throughout, so the bound `open`
+ * never changes and would leave them open.
+ *
+ * @param builder The builder's element.
+ * @param kept    Whether the view answers a width folded at its press, whose widths the shopper may have opened since.
+ */
+function refold( builder: HTMLElement, kept: boolean ): void {
+	builder
+		.querySelectorAll< HTMLDetailsElement >( 'details.cbuild-width__pick' )
+		.forEach( ( fold ) => {
+			const line =
+				fold.querySelector< HTMLElement >( ':scope > summary' );
+			if ( line && ! ( kept && fold.open ) ) {
+				fold.open = true === line.hidden;
 			}
-			window.scrollBy( 0, moved );
+		} );
+}
+
+/**
+ * Bring the control the shopper is on back where it was, once the view is drawn.
+ *
+ * @param builder The builder's element.
+ * @param anchor  The control.
+ * @param focused Whether it had focus before the view changed.
+ * @param before  Where its top was, in pixels from the top of the screen.
+ */
+function hold(
+	builder: HTMLElement,
+	anchor: HTMLElement,
+	focused: boolean,
+	before: number
+): void {
+	// A control the view folds away, as a width once chosen is, hands focus to its fold's summary: the line that now
+	// says the width, with Change (the spec reviewer's M10 minor M1). Not where the view has put focus elsewhere
+	// already, as Skip in Help me choose's questions does (F35, D-516).
+	const now = builder.ownerDocument.activeElement;
+	const fold =
+		focused && ( now === anchor || now === builder.ownerDocument.body )
+			? anchor.closest( 'details:not([open])' )
+			: null;
+	const summary = fold?.querySelector< HTMLElement >( ':scope > summary' );
+	if ( summary && ! summary.hidden ) {
+		summary.focus();
+	}
+	// A control in the phone bar moves as the bar does: stuck at the foot of the screen, then, once the scroll brings
+	// the builder's end into view, at that end. So the scroll is measured again, a few times at most, until the control
+	// is back; each pass lays the page out, and none paints (D-267).
+	for ( let pass = 0; pass < SETTLE_PASSES; pass++ ) {
+		const moved = anchor.isConnected
+			? anchor.getBoundingClientRect().top - before
+			: 0;
+		if ( Math.abs( moved ) < 1 ) {
+			return;
 		}
-	} );
+		window.scrollBy( 0, moved );
+	}
 }

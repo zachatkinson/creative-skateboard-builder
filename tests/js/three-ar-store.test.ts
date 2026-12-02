@@ -652,6 +652,16 @@ describe( 'See it at real size', () => {
 		await actions.three();
 		await settle();
 		expect( heard ).toEqual( [] );
+		// Nor is the device asked about AR for a view that never drew.
+		expect( route.offered ).not.toHaveBeenCalled();
+		drawn.show.mockImplementationOnce( () => {
+			throw new Error( 'lost' );
+		} );
+		opened.open.mockImplementation( () => drawn );
+		await actions.three();
+		await settle();
+		expect( state.three.failed ).toBe( true );
+		expect( route.offered ).not.toHaveBeenCalled();
 	} );
 
 	// The options audit's N2 (D-1045): a canvas a plugin veils would be shown sharp at real size.

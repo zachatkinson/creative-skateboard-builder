@@ -190,6 +190,49 @@ export function unreal( state: State ): void {
 }
 
 /**
+ * The way the device shows AR, with the server's anchor and overlay: null where the kit offers no AR, the device
+ * shows none, the opening is no longer the 3D view's, or WebXR's overlay is gone.
+ *
+ * @param state   The store's state.
+ * @param current Whether the opening this belongs to is still the 3D view's.
+ */
+async function routed(
+	state: State,
+	current: () => boolean
+): Promise< {
+	anchor: HTMLAnchorElement;
+	route: NonNullable< Awaited< ReturnType< typeof offered > > >;
+	overlay: HTMLElement | null | undefined;
+} | null > {
+	// Stryker disable next-line OptionalChaining: equivalent, as rise() found the canvas under root in this same task.
+	const anchor = root?.querySelector< HTMLAnchorElement >(
+		'.cbuild-3d__ar-anchor'
+	);
+	if ( true !== state.view.three?.ar || ! anchor ) {
+		return null;
+	}
+	const route = await offered( window.navigator as never, anchor );
+	if ( ! current() ) {
+		return null;
+	}
+	// A desktop, where a mouse points, offers the build's link as a QR code for a phone (Zach's N1, D-1046); a phone
+	// with no AR offers nothing.
+	if ( null === route ) {
+		state.ar.desk = window.matchMedia( '(pointer: fine)' ).matches;
+		return null;
+	}
+	// WebXR's overlay is the server's; a page a theme has changed without it offers no session.
+	// Stryker disable next-line OptionalChaining: equivalent, as the anchor was found under root above.
+	const overlay = root?.querySelector< HTMLElement >(
+		'.cbuild-3d__ar-overlay'
+	);
+	if ( 'webxr' === route && ! overlay ) {
+		return null;
+	}
+	return { anchor, route, overlay };
+}
+
+/**
  * Offer See it at real size once the 3D view is open (M16): where the kit offers it (D-910) and the device's own test
  * says Quick Look works (D-903), AR's chunk is loaded and the first USDZ made before the button shows, so its press
  * waits for nothing. Where it says WebXR, the chunk's WebXR half is given the server's overlay and the 3D view's
@@ -207,32 +250,12 @@ export async function real(
 	current: () => boolean,
 	renderer: Renderer
 ): Promise< void > {
-	// Stryker disable next-line OptionalChaining: equivalent, as rise() found the canvas under root in this same task.
-	const anchor = root?.querySelector< HTMLAnchorElement >(
-		'.cbuild-3d__ar-anchor'
-	);
-	if ( true !== state.view.three?.ar || ! anchor ) {
+	const found = await routed( state, current );
+	if ( ! found ) {
 		return;
 	}
-	const route = await offered( window.navigator as never, anchor );
-	if ( ! current() ) {
-		return;
-	}
-	// A desktop, where a mouse points, offers the build's link as a QR code for a phone (Zach's N1, D-1046); a phone
-	// with no AR offers nothing.
-	if ( null === route ) {
-		state.ar.desk = window.matchMedia( '(pointer: fine)' ).matches;
-		return;
-	}
+	const { anchor, route, overlay } = found;
 	const mode = 'webxr' === route ? 'webxr' : 'quick-look';
-	// WebXR's overlay is the server's; a page a theme has changed without it offers no session.
-	// Stryker disable next-line OptionalChaining: equivalent, as the anchor was found under root above.
-	const overlay = root?.querySelector< HTMLElement >(
-		'.cbuild-3d__ar-overlay'
-	);
-	if ( 'webxr' === route && ! overlay ) {
-		return;
-	}
 	let loaded: typeof import( './three/ar/index' );
 	try {
 		loaded = await chunk.ar();
@@ -243,64 +266,20 @@ export async function real(
 	if ( ! current() ) {
 		return;
 	}
-	const shown = renderer as Renderer & {
-		board?: () => import( 'three' ).Object3D;
-		lend?: () => () => void;
-		gl?: unknown;
-	};
+	const shown = renderer as Lent;
 	threeBoard = shown.board ?? null;
-	const made = ( missing: string[] ): void => {
-		// A model made after one failed is shown; a session the device refused stays refused until the view closes.
-		if ( 'quick-look' === mode ) {
-			state.ar.failed = false;
-		}
-		state.ar.ready = true;
-		const graphic = scened( state.view )?.deck.texture.bottom;
-		state.ar.plain =
-			missing.includes( 'deck' ) &&
-			true === chunk.source( graphic, window.location.href )?.foreign;
-	};
+	const made = modelled( state, chunk, mode );
 	const failed = ( why: unknown ): void => unrealised( state, mode, why );
 	const drawn = () => threeBoard?.() ?? null;
 	if ( overlay && 'webxr' === route ) {
-		session = loaded.webXr( {
-			xr: ( window.navigator as unknown as { xr: XRSystem } ).xr,
-			overlay,
-			renderer: shown.gl as never,
-			board: drawn,
-			// Stryker disable next-line OptionalChaining,ArrowFunction: the 3D view's chunk always lends; a renderer without it, a test's, draws nothing to hold.
-			lend: () => shown.lend?.() ?? ( () => undefined ),
-			ready: made,
-			opened: () => {
-				realised( state, 'opened', mode );
-				// The overlay the browser now shows takes the focus, on its first line, so nothing hidden holds it (S9-8).
-				overlay
-					.querySelector< HTMLElement >( '.cbuild-3d__ar-tip' )
-					?.focus();
-			},
-			said: ( said ) => {
-				state.ar.said = said ?? '';
-			},
-			failed,
-			// The shopper declined the camera: the button stays, its line says to allow it, and the status says it once
-			// (D-1072). No failure is told: the device can show the board.
-			denied: () => {
-				state.ar.denied = true;
-				state.status = (
-					root?.querySelector( '.cbuild-3d__ar-denied' )
-						?.textContent ?? ''
-				).trim();
-			},
-			permissions: window.navigator.permissions,
-			ended: () => {
-				// A session that failed has given the focus to the canvas already, its button hidden.
-				if ( ! state.ar.failed ) {
-					root?.querySelector< HTMLElement >(
-						'.cbuild-3d__ar-button'
-					)?.focus();
-				}
-			},
-		} );
+		session = loaded.webXr(
+			immersed( state, shown, {
+				overlay,
+				board: drawn,
+				ready: made,
+				failed,
+			} )
+		);
 		return;
 	}
 	quick = loaded.quickLook( {
@@ -311,6 +290,93 @@ export async function real(
 		failed,
 		tapped,
 	} );
+}
+
+/** The 3D view's renderer as AR borrows it: its board for the export, and three's own renderer for WebXR (D-906). */
+type Lent = Renderer & {
+	board?: () => import( 'three' ).Object3D;
+	lend?: () => () => void;
+	gl?: unknown;
+};
+
+/** What WebXR's half of AR is given. */
+type Immersion = Parameters< typeof import( './three/ar/index' ).webXr >[ 0 ];
+
+/**
+ * What says a model is made (D-1038): the button shows, and whether the deck is plain in it, its graphic on another
+ * site (D-905).
+ *
+ * @param state The store's state.
+ * @param chunk The 3D view's chunk.
+ * @param mode  Quick Look's or WebXR's.
+ */
+function modelled(
+	state: State,
+	chunk: typeof import( './three/index' ),
+	mode: 'quick-look' | 'webxr'
+): ( missing: string[] ) => void {
+	return ( missing ) => {
+		// A model made after one failed is shown; a session the device refused stays refused until the view closes.
+		if ( 'quick-look' === mode ) {
+			state.ar.failed = false;
+		}
+		state.ar.ready = true;
+		const graphic = scened( state.view )?.deck.texture.bottom;
+		state.ar.plain =
+			missing.includes( 'deck' ) &&
+			true === chunk.source( graphic, window.location.href )?.foreign;
+	};
+}
+
+/**
+ * What WebXR's session is given (D-906, D-907): the device's XR, the server's overlay, the 3D view's renderer and
+ * board, and what it tells the store.
+ *
+ * @param state The store's state.
+ * @param shown The 3D view's renderer.
+ * @param given The overlay, the board, and what says a model is made or failed.
+ */
+function immersed(
+	state: State,
+	shown: Lent,
+	given: Pick< Immersion, 'overlay' | 'board' | 'ready' | 'failed' >
+): Immersion {
+	const { overlay } = given;
+	return {
+		...given,
+		xr: ( window.navigator as unknown as { xr: XRSystem } ).xr,
+		renderer: shown.gl as never,
+		// Stryker disable next-line OptionalChaining,ArrowFunction: the 3D view's chunk always lends; a renderer without it, a test's, draws nothing to hold.
+		lend: () => shown.lend?.() ?? ( () => undefined ),
+		opened: () => {
+			realised( state, 'opened', 'webxr' );
+			// The overlay the browser now shows takes the focus, on its first line, so nothing hidden holds it (S9-8).
+			overlay
+				.querySelector< HTMLElement >( '.cbuild-3d__ar-tip' )
+				?.focus();
+		},
+		said: ( said ) => {
+			state.ar.said = said ?? '';
+		},
+		// The shopper declined the camera: the button stays, its line says to allow it, and the status says it once
+		// (D-1072). No failure is told: the device can show the board.
+		denied: () => {
+			state.ar.denied = true;
+			state.status = (
+				root?.querySelector( '.cbuild-3d__ar-denied' )?.textContent ??
+				''
+			).trim();
+		},
+		permissions: window.navigator.permissions,
+		ended: () => {
+			// A session that failed has given the focus to the canvas already, its button hidden.
+			if ( ! state.ar.failed ) {
+				root?.querySelector< HTMLElement >(
+					'.cbuild-3d__ar-button'
+				)?.focus();
+			}
+		},
+	};
 }
 
 /**
