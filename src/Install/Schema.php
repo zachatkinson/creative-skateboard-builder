@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Creates and upgrades the two tables with dbDelta() (spec: Data model), from `Install\Migrations\SchemaMigration`.
+ * Creates and upgrades the plugin's tables with dbDelta() (spec: Data model), from `Install\Migrations\SchemaMigration`.
  *
  * Keys are written exactly as dbDelta() parses them (two spaces after PRIMARY KEY, `UNIQUE KEY name (cols)`,
  * `KEY name (cols)`). Integer types carry the display width SHOW COLUMNS reports (bigint(20) unsigned, tinyint(1))

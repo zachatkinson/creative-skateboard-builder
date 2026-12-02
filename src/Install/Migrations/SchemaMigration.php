@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Creates the two tables through `dbDelta()`, in one batch, and fails when either is not there afterwards, so the
+ * Creates the plugin's tables through `dbDelta()`, in one batch, and fails when any is not there afterwards, so the
  * runner logs it and tries again. Idempotent: a second run reports no change. A later
  * schema adds columns or keys through a `schema_<n>` migration that calls the same `Schema::install()`.
  */

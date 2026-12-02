@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Runs the migrations, which create the two tables and seed nothing (docs/ROADMAP.md, milestone 1). On a network
+ * Runs the migrations, which create the plugin's tables and seed nothing (docs/ROADMAP.md, milestone 1). On a network
  * activation every site gets the same (D-025). Activation is an admin action, so the run is inline, under the lock.
  * Then every part is asked to be read again: a new install has an empty index, and while the plugin was switched off
  * its jobs were cancelled and no save was heard (D-082).

@@ -826,6 +826,12 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
 - [D-1198 · SECURITY.md ships in the zip, so Scorecard and the repository's archive find it](#d-1198--securitymd-ships-in-the-zip-so-scorecard-and-the-repositorys-archive-find-it--2026-12-02)
+- [D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class](#d-1200--the-admins-undo-stands-past-the-admin-menu-as-wordpresss-editor-places-its-own-and-the-kits-tables-share-one-class--2026-12-02)
+- [D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price](#d-1201--a-parts-cost-to-a-build-is-worked-out-by-the-price-alone-and-the-swapper-finds-swaps-at-the-discounted-price--2026-12-02)
+- [D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception](#d-1202--the-start-button-follows-woocommerces-variation-form-through-jquery-the-front-ends-one-exception--2026-12-02)
+- [D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both](#d-1203--french-puts-a-no-break-space-before--and--and-a-curly-apostrophe-and-the-check-holds-both--2026-12-02)
+- [D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it](#d-1204--vitest-runs-its-tests-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
+- [D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it](#d-1205--phpunits-unit-suite-runs-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
 
 ## The decisions
 
@@ -11316,3 +11322,72 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Decision.** `SECURITY.md` is in neither list. The repository's archive and the release zip both hold it, and gate D-346 still holds the two lists equal.
 
 **Why.** A security policy is for anyone who runs the plugin, so the zip is a right place for it as well: a shop that installs the plugin finds how to report a problem without looking for the repository. Plugin Check doesn't object to a Markdown file. Private vulnerability reporting, which the policy names, is on.
+
+### D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class · 2026-12-02
+
+**Context.** The 1.6.0 audit's S6-14: the admin kit's Undo snackbar stood 184 pixels from the screen's edge, 160 for WordPress's admin menu and 24 past it, and 60 under 961 pixels. With the menu folded by hand on a wide screen (`body.folded`, 36 pixels) it stood 148 pixels off the menu. And `:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)` began nine rules of the kit's stylesheet.
+
+**Decision.** The snackbar's offset is the menu's width plus 24 pixels, and the width is a custom property, `--cbuild-menu-width`: 160 pixels, and 36 under `.folded`, or under `.auto-fold` up to 960 pixels, as WordPress places the editor's own snackbar (`@wordpress/base-styles`, `_mixins.scss:192-218`, the `editor-left` mixin). Under 783 pixels, where the menu is gone, it keeps 16 pixels each side. The three boxes that hold a table of the kit (a form's, a screen's and Spec tables' list) carry one more class, `cbuild-views`, and the nine rules are written under it, at the same weight. The modal that adds a chart holds no table and keeps its own two classes. The kit's three margins on the block axis are written as logical properties.
+
+**Why.** Reading the menu's width in script would need a listener for every fold and resize; WordPress's body classes already say which width the menu has, and its own editor reads them so. A class the kit sets is one name to write rules under, where a list of three had to be kept the same nine times.
+
+**Tests.** `admin-kit.spec.ts` measures the snackbar against `#adminmenuwrap`'s width, open and folded, and in right-to-left from the right; it is not run here (no site), and the lead's /verify runs it. The vitest cases for each box's class were red first.
+
+### D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-2: `Swapper::cost()` and `ReadyBuilds::cost()` each worked out what a part costs a build, undiscounted, beside `Pricer`. `BuildSwaps` prices each swap again with the discount and drops one for less that saves nothing (D-397), so no shopper saw the difference, but the swapper could take a part that ties the pick once discounted as its swap for less.
+
+**Decision.** `Pricer::cost( Option, discount )` is the one place a part's cost to a build is worked out: its discounted price, rounded half up, times its quantity, or null with no quantity. `Pricer::change()` reads it. The swapper takes the build discount in its constructor, required, and `BuildSwaps` passes the state's, so a part is for less only where it is less as the build pays for it. `ReadyBuilds` ranks its tiers at the shelf price, through the same method with no discount named: its ready builds are chosen before any discount applies, and a uniform discount keeps the order.
+
+**Why.** One rule for a price, as D-1085 asks of each rule; the swapper then offers no swap the route would only drop.
+
+### D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception · 2026-12-02
+
+**Context.** AUDIT.md's dimension 2 forbids jQuery on the front end, and no decision recorded the one place the plugin uses it: on a variable part's product page, the Start button follows the variation chosen through WooCommerce's `found_variation` and `reset_data` events (`StartButton::FOLLOW`, added in M10 with the 1.0.0 audit's fixes). The 1.6.0 audit's S7-5 found the exception unrecorded.
+
+**Decision.** The exception stays, and is named in AUDIT.md's dimension 2.
+
+- **Why jQuery.** WooCommerce's variation form (`assets/js/frontend/add-to-cart-variation.js` in 11.3.1) sends `found_variation` and `reset_data` through jQuery's `trigger()` alone, with no DOM event, so a plain `addEventListener` never hears them. Reading the variation's ID from the form's hidden input instead would mean polling it or watching it with a `MutationObserver`, which hears less: WooCommerce sets the input's value, which no mutation reports.
+- **How little.** One inline script of a few lines, added to WooCommerce's own `wc-add-to-cart-variation` handle (which loads jQuery already), only where the page's Start button has variations to follow. The links it swaps in are the server's, from the button's `data-cbuild-starts`; the script decides nothing. The builder's own script has no jQuery.
+- **When it goes.** If WooCommerce's variation form sends DOM events, the script moves to them.
+
+**Tests.** `StartButtonTest::test_a_variable_decks_button_carries_each_variations_link_for_the_one_chosen` (integration) holds the variations' links on the button and the script after WooCommerce's `wc-add-to-cart-variation`. No browser test chooses a variation; none is added here (no site).
+
+### D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both · 2026-12-02
+
+**Context.** The 1.6.0 audit's S10-6 and S10-7: two « largeur? » without the no-break space the other four questions have, and four straight apostrophes among the curly ones. `tools/i18n-lib.php` said "no space before ; ! ?", against the shipped French, which put U+00A0 before every other question mark and every semicolon, and checked neither. S10-8: the `.po` header named 0.9.0, and both headers sent bug reports to wordpress.org, where the plugin is not listed.
+
+**Decision.**
+
+- **A no-break space (U+00A0) before ? and ;, as before a colon.** The Office québécois de la langue française allows a fine space or none before them; the file's own practice, nine to two, is U+00A0, which every font has and which keeps the mark off the start of a line, as D-233 (after Creative Search's D-158) does for the colon. The audit asked for the same.
+- **The curly apostrophe alone,** as the rest of the file.
+- **`cbuild_typography()` checks both,** so `composer i18n:check` refuses a slip, and `FrenchTypographyTest` runs the same rules on the shipped `.po` in the unit suite, without a site. A ? or ; followed by no space, as in an address's query, is not checked.
+- **The header** names the plugin's version and sends bug reports to the public repository's issues. `composer i18n:pot` passes the same address to `wp i18n make-pot` with `--headers`. `FrenchTypographyTest` holds the `.po`'s version to `CBUILD_VERSION`, so the release that changes the version changes the header with it, as gate 16 holds `block.json`'s.
+
+**Tests.** `FrenchTypographyTest`: its rules' cases, red before the check had them ("Failed asserting that two arrays are identical"); the shipped French, whose run before the fix named the six strings the audit found; and the header, red against the old one.
+
+### D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it · 2026-12-02
+
+**Context.** #219 and #220: three tests passed in the suite's written order and failed in another. Two inherited an earlier test's listener (a focus watch left open under fake timers, a click listener left on the file's document); one ran past its limit under load. Each was found only by chance or by running `--sequence.shuffle` by hand.
+
+**Decision.** Vitest shuffles files and tests on every run (`sequence.shuffle` in `vitest.config.mts`), with a new seed each time.
+
+- **Replayable.** Vitest prints the seed at the top of every run, local and in CI: `Running tests with seed "1796233660464"`. `npm run test:js -- --sequence.seed=<seed>` runs that order again, so a red run in CI is a red run here.
+- **A random seed, not a fixed one.** A fixed seed tests one order for ever and finds nothing new; a new seed each run tries another order every time /verify, the pre-commit checks or CI run the suite.
+- **Not under StrykerJS.** Stryker's workers set `STRYKER_MUTATOR_WORKER`, and the config keeps the written order there. A mutant is then killed or not by its own tests, never by the order a run happened to take, so the 98 % floor reads the same run to run.
+- **What a red shuffled run means.** It is a test that leans on another, not a flake: it is fixed as #220 was, with the seed that failed it as its red run, never quarantined or rerun until green.
+
+**Tests.** Seeds 1 to 10 and the written order each pass all 1,332 tests (after #220's fix). `npm run check`: 0, with its seed printed. StrykerJS on `assets/src/admin/form/filled.ts`: 10 killed of 10, so the runner still loads the config.
+
+### D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it · 2026-12-02
+
+**Context.** D-1204 put Vitest's tests in a new order each run after #219 and #220. The unit suite (PHPUnit 13, `phpunit.xml.dist`) always ran in the written order, so a test that leaned on another's leftovers would pass until someone reordered it.
+
+**Decision.** `phpunit.xml.dist` and `phpunit-domain.xml.dist` set `executionOrder="random"`.
+
+- **Nothing to fix first.** `phpunit --order-by=random` with seeds 1 to 10 passed all 2,715 tests each time, so no issue was opened.
+- **Replayable.** PHPUnit prints the order's seed at the top of every run (`Random Seed:   1796233952`). `--order-by=random --random-order-seed=<seed>` runs it again; the seed option alone draws PHPUnit's runner warning ("only used when execution order is random"), which `failOnWarning` turns red.
+- **Infection keeps its own order.** It writes its own copy of the configuration: its first run keeps the file's `random`, and each mutant's run is set to `defects`, the tests that failed before going first (Infection's `XmlConfigurationManipulator::handleResultCacheAndExecutionOrder()`). That is Infection's choice for speed, and a mutant's fate does not hang on the order of tests that pass.
+- **The integration suite is left as it is** (`tools/integration/`, PHPUnit 9.6 inside WordPress): it needs a site, and WordPress's suite keeps state between tests (globals, the object cache, Action Scheduler's tables it never reinstalls). A shuffled run there is worth trying later as a one-off on a lane, before any permanent switch.
+
+**Tests.** Seeds 1 to 10 green. `composer test:coverage`: 100 % of lines (2,155) and branches (2,118) in `src/Domain`. Infection with `infection-domain.json5` on `Fields.php` (202 mutants) and with `infection.json5` on `Support/Options.php` (25), each 100 %.

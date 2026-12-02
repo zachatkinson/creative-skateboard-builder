@@ -165,7 +165,7 @@ final class KitSchemasTest extends IntegrationTestCase {
 		$this->assertTrue( self::accepts( array( 'schema_version' => 1, 'wheel_guide' => $wheels ), 'kit-settings' ), 'the wheel guide, from 1.3.0 (#134)' );
 		$this->assertTrue( self::accepts( array( 'schema_version' => 1, 'wheel_guide' => array() ), 'kit-settings' ), 'the plugin\'s sizes' );
 		$this->assertTrue( self::accepts( array( 'schema_version' => 1, 'wheel_guide' => array( 'rows' => array() ) ), 'kit-settings' ), 'no rows, the plugin\'s sizes' );
-		$this->assertTrue( Kit::fromDocuments( KitDocuments::slots(), RuleSettings::DEFAULTS, KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'wheel_guide' => $wheels ) )->settings->wheels->isOwn( \CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle::Cruising ) );
+		$this->assertSame( '89.9999', Kit::fromDocuments( KitDocuments::slots(), RuleSettings::DEFAULTS, KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'wheel_guide' => $wheels ) )->settings->wheels->span( \CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle::Cruising )->from->decimal() );
 
 		$kit = Kit::fromDocuments( $slots, RuleSettings::DEFAULTS, self::presets(), $assembly, $picture );
 		$this->assertSame( array( 'grip', 'deck', 'wheels', 'trucks' ), $kit->picture->order );

@@ -218,6 +218,28 @@ test.describe( 'The admin kit', () => {
 		const snackbar = page.locator( '.cbuild-form__snackbar' );
 		await expect( snackbar ).toContainText( 'Row removed.' );
 		await expect( add ).toBeFocused();
+		// It stands 24 px past the admin menu, open or folded, and 16 px in where the menu is gone (the 1.6.0 audit's
+		// S6-14: 184 px from the edge, with the menu folded to 36).
+		const placed = () =>
+			snackbar.evaluate( ( bar ) => {
+				const box = bar.getBoundingClientRect();
+				const menu = document
+					.getElementById( 'adminmenuwrap' )
+					?.getBoundingClientRect().width;
+				return {
+					start:
+						'rtl' === document.documentElement.dir
+							? window.innerWidth - box.right
+							: box.left,
+					wanted: menu ? menu + 24 : 16,
+				};
+			} );
+		let at = await placed();
+		expect( at.start ).toBe( at.wanted );
+		await page.evaluate( () => document.body.classList.add( 'folded' ) );
+		at = await placed();
+		expect( at.start ).toBe( at.wanted );
+		await page.evaluate( () => document.body.classList.remove( 'folded' ) );
 		await snackbar.getByRole( 'button', { name: 'Undo' } ).click();
 		await expect( sizes() ).toHaveText( [ '10', '8' ] );
 		await expect( snackbar ).toHaveCount( 0 );
