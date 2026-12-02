@@ -60,12 +60,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php if ( $none ) : ?>
 		<p><?php esc_html_e( 'The shop has no kit yet. Once it has one, the check also lists each kit\'s parts that lack a spec, presets that no longer fit and slots with nothing in stock.', 'creative-skateboard-builder' ); ?></p>
 	<?php endif; ?>
-	<?php if ( '' !== $when ) : ?>
-		<p><?php echo esc_html( $when ); ?></p>
-	<?php endif; ?>
-	<?php if ( $stale ) : ?>
-		<div class="notice notice-info inline"><p><?php esc_html_e( 'The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now.', 'creative-skateboard-builder' ); ?></p></div>
-	<?php endif; ?>
 
 	<?php if ( '' !== $elsewhere ) : ?>
 		<div class="notice notice-info inline">
@@ -98,25 +92,39 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php if ( $asked ) : ?>
 		<div class="notice notice-success inline" role="status"><p><?php esc_html_e( 'Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is.', 'creative-skateboard-builder' ); ?></p></div>
 	<?php endif; ?>
-	<?php if ( $ran && 0 === $count && 0 === $unlaid && array() === $alike && array() === $scene ) : ?>
-		<div class="notice notice-success inline" role="status"><p><?php esc_html_e( 'The check found nothing to fix.', 'creative-skateboard-builder' ); ?></p></div>
-	<?php elseif ( $ran && 0 === $count ) : ?>
-		<div class="notice notice-success inline" role="status"><p><?php esc_html_e( 'Nothing the check found keeps a part out of the builder.', 'creative-skateboard-builder' ); ?></p></div>
-	<?php elseif ( $ran ) : ?>
-		<div class="notice notice-warning inline" role="status">
-			<p>
-				<?php
-				/* translators: %s: a number of findings. */
-				echo esc_html( sprintf( _n( 'The check found %s thing to fix.', 'The check found %s things to fix.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) ) );
-				if ( $others > 0 ) {
-					echo ' ';
+	<?php
+	// The admin styling research's Should 1 (D-1063): one notice, the result with when it ran and, where the catalogue
+	// changed since, the stale run's sentence, not a notice each.
+	if ( $ran ) {
+		if ( 0 === $count && 0 === $unlaid && array() === $alike && array() === $scene ) {
+			$cbuild_kind   = 'success';
+			$cbuild_result = __( 'The check found nothing to fix.', 'creative-skateboard-builder' );
+		} elseif ( 0 === $count ) {
+			$cbuild_kind   = 'success';
+			$cbuild_result = __( 'Nothing the check found keeps a part out of the builder.', 'creative-skateboard-builder' );
+		} else {
+			$cbuild_kind = 'warning';
+			/* translators: %s: a number of findings. */
+			$cbuild_result = sprintf( _n( 'The check found %s thing to fix.', 'The check found %s things to fix.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) );
+			if ( $others > 0 ) {
+				$cbuild_result .= ' ' . sprintf(
 					/* translators: %s: a number of findings. */
-					echo esc_html( sprintf( _n( 'It also found %s note that keeps no part out, such as a part with no layer image.', 'It also found %s notes that keep no part out, such as parts with no layer image.', $others, 'creative-skateboard-builder' ), number_format_i18n( $others ) ) );
-				}
-				?>
-			</p>
-		</div>
-	<?php endif; ?>
+					_n( 'It also found %s note that keeps no part out, such as a part with no layer image.', 'It also found %s notes that keep no part out, such as parts with no layer image.', $others, 'creative-skateboard-builder' ),
+					number_format_i18n( $others )
+				);
+			}
+		}
+		$cbuild_said = array( $cbuild_result, $when );
+		if ( $stale ) {
+			$cbuild_said[] = __( 'The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now.', 'creative-skateboard-builder' );
+		}
+		echo '<div class="notice notice-' . esc_attr( $cbuild_kind ) . ' inline" role="status">';
+		foreach ( array_filter( $cbuild_said, static fn( string $said ): bool => '' !== $said ) as $cbuild_line ) {
+			echo '<p>' . esc_html( $cbuild_line ) . '</p>';
+		}
+		echo '</div>';
+	}
+	?>
 	<?php
 	$cbuild_fix   = __( 'What to fix', 'creative-skateboard-builder' );
 	$cbuild_lists = array(
