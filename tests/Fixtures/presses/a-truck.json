@@ -317,7 +317,7 @@
                 }
             },
             "empty": false,
-            "emptyText": "Nothing the shop has fits the parts before this step.",
+            "emptyText": "Nothing the shop has fits the parts before this step. Change an earlier pick to see more.",
             "found": {
                 "shown": false,
                 "text": "",
@@ -713,7 +713,7 @@
                 }
             },
             "empty": false,
-            "emptyText": "Nothing the shop has fits the parts before this step.",
+            "emptyText": "Nothing the shop has fits the parts before this step. Change an earlier pick to see more.",
             "found": {
                 "shown": false,
                 "text": "",
