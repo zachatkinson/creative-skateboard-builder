@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -87,15 +88,16 @@ final readonly class ReadyBuilds {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param Span       $row   The row's widths.
-	 * @param list<Part> $decks The kit's decks.
+	 * @param Span         $row   The row's widths.
+	 * @param list<Option> $decks The kit's decks, as the engine finds them: in stock where the shop holds as many as a
+	 *                            build takes (R7).
 	 */
 	public static function width( Span $row, array $decks ): ?Measure {
 		$best = null;
 		$rank = array();
 		foreach ( $decks as $deck ) {
-			$width = $deck->specs->measure( SpecKey::DeckWidth );
-			if ( null === $width || ! $deck->covers( 1 ) || ! $row->holds( $width ) ) {
+			$width = $deck->part->specs->measure( SpecKey::DeckWidth );
+			if ( null === $width || ! $deck->available() || ! $row->holds( $width ) ) {
 				continue;
 			}
 			$ranked = array( $row->fromMiddle( $width ), $width->to( Unit::Inch )->tenThousandths );
@@ -192,7 +194,7 @@ final readonly class ReadyBuilds {
 			$key = $slot->key;
 			// Wheels sold with their bearings fill the Bearings slot (D-246), and a slot the kit does not require is
 			// filled only where the build asks for it.
-			if ( ( SlotKey::BEARINGS === $key && BearingRule::included( $picks ) ) || ( ! $slot->required && array() === $this->asking->findings( $kit, $key, $picks ) ) ) {
+			if ( BearingRule::fills( $key, $picks ) || ( ! $slot->required && array() === $this->asking->findings( $kit, $key, $picks ) ) ) {
 				continue;
 			}
 			$usable = $this->usable( $kit, $key, $picks, self::wanted( $key, $candidates[ $key ] ?? array(), $width, $wheels ) );
@@ -304,13 +306,13 @@ final readonly class ReadyBuilds {
 	}
 
 	/**
-	 * What a build pays for an option: its price for as many as it takes.
+	 * What a build pays for an option at the shelf price, as the price works it out (the 1.6.0 audit's S1-2).
 	 *
 	 * @param Option $option The option.
 	 */
 	private static function cost( Option $option ): int {
 		// An offered part always has a quantity: one that gives no set size where the slot takes more is blocked (R7).
-		return $option->part->price * (int) $option->quantity;
+		return (int) Pricer::cost( $option );
 	}
 
 	/**

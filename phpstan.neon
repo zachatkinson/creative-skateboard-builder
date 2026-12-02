@@ -1,5 +1,9 @@
 # Level 9 on everything the plugin ships (docs/STANDARDS.md). src/Domain runs again at level 10 from phpstan-domain.neon.
 # The strict, deprecation and disallowed-calls rules and szepeviktor/phpstan-wordpress load through phpstan/extension-installer.
+includes:
+    # Today's unused code, written down when the detector came in (D-1196): cleared in M17's wave 5, then kept empty.
+    - phpstan-dead-code-baseline.neon
+
 parameters:
     level: 9
     phpVersion: 80500
@@ -23,6 +27,13 @@ parameters:
         - vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
         - tools/wp-cli-stubs.php
     treatPhpDocTypesAsCertain: false
+    # Unused public code (shipmonk/dead-code-detector, approved by Zach 2 Dec 2026, D-1196). tests/ is outside the
+    # paths, so a member only a test calls reads as dead. The provider for PHPStan's own extensions loads each class
+    # for real, which the WordPress and WooCommerce stubs can't give; the plugin ships no PHPStan extension.
+    shipmonkDeadCode:
+        usageProviders:
+            phpstan:
+                enabled: false
     reportUnmatchedIgnoredErrors: true
     # The banned calls (CLAUDE.md: Rules), as tools/gates.sh also checks them by grep. Time goes through Port\Clock;
     # the one outbound request is the update manifest's (Updates\HttpManifestSource).

@@ -61,13 +61,8 @@ final readonly class TableRow {
 		if ( '' === $size || strlen( $size ) > self::MAX_SIZE ) {
 			return null;
 		}
-		$specs  = $row['specs'] ?? null;
-		$values = array();
-		foreach ( is_array( $specs ) ? $specs : array() as $key => $value ) {
-			if ( is_string( $key ) && is_string( $value ) && '' !== trim( $value ) ) {
-				$values[ $key ] = trim( $value );
-			}
-		}
+		// The row's values read as a part's own are (the 1.6.0 audit's S1-13).
+		$values = StoredSpecs::fields( $row['specs'] ?? null );
 		$source = $row['source'] ?? null;
 		$source = is_string( $source ) && strlen( trim( $source ) ) <= self::MAX_SOURCE ? trim( $source ) : '';
 		$readOn = $row['read_on'] ?? null;

@@ -630,6 +630,14 @@ describe( 'heading', () => {
 		expect( headed( 2 ) ).toEqual( [ 'k2', '2 per build' ] );
 	} );
 
+	// The 1.6.0 audit's S6-7: a string replace() read "$&" in what was typed as the match.
+	it( 'writes the units in as they are typed', () => {
+		screen();
+		rows( document );
+		typed( 1, 'units', '$&' );
+		expect( headed( 1 ) ).toEqual( [ 'Trucks', '$& per build' ] );
+	} );
+
 	it( 'leaves the heading alone for typing elsewhere, and a row with no heading or fields', () => {
 		const { list } = screen();
 		rows( document );
@@ -1107,6 +1115,18 @@ describe( 'adds', () => {
 		( document.getElementById( 'g0-remove' ) as HTMLButtonElement ).click();
 		expect( speak.mock.calls ).toEqual( [
 			[ 'Row 1 removed. The rows after it moved up.' ],
+		] );
+	} );
+
+	// The 1.6.0 audit's S6-7: a string replace() read "$&" in the legend as the match.
+	it( 'says the legend as it is', () => {
+		const section = guide( [ [ 'a', '7', '' ] ] );
+		section.querySelector( 'legend' )!.textContent = 'Row $&';
+		const speak = vi.fn();
+		adds( document, speak );
+		( document.getElementById( 'g0-remove' ) as HTMLButtonElement ).click();
+		expect( speak.mock.calls ).toEqual( [
+			[ 'Row $& removed. The rows after it moved up.' ],
 		] );
 	} );
 

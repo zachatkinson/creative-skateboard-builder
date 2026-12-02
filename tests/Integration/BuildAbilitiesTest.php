@@ -12,8 +12,11 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Abilities\CheckBuildAbility;
 use CreativeBranding\SkateboardBuilder\Abilities\PriceBuildAbility;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -121,6 +124,29 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 		return $response->get_data();
 	}
 
+	// D-1101 (the 1.6.0 audit's S7-4): each ability call is counted for its user under the shop's Rate limit, apart
+	// from the route's count for an address; a shop manager is not counted.
+	public function test_a_customer_past_the_rate_limit_is_refused_and_a_shop_manager_is_not(): void {
+		$settings = $this->service( ShopSettings::class );
+		$settings->save( $settings->attributeMapping(), $settings->sourceOrder(), BuildTerms::read( array( BuildTerms::RATE => BuildTerms::RATE_MIN ) ) );
+		$runs = function ( string $name, int $times ): array {
+			$codes = array();
+			for ( $run = 1; $run <= $times; $run++ ) {
+				$answer  = self::ability( $name )->execute( array( 'kit' => $this->kit ) );
+				$codes[] = $answer instanceof WP_Error ? $answer->get_error_code() . ' ' . Cast::int( Cast::map( $answer->get_error_data() )['status'] ?? 0 ) : 'ok';
+			}
+			return $codes;
+		};
+		// The clock is the real one: 25 calls cross at most one turn of the minute, and pass ten on one side of it.
+		$codes = $runs( 'creative-skateboard-builder/check-build', 25 );
+		self::assertSame( array_fill( 0, 10, 'ok' ), array_slice( $codes, 0, 10 ), 'the first ten are answered' );
+		self::assertContains( 'rest_too_many_requests 429', $codes, 'and past ten the user is told to wait' );
+		$this->route( array() );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		self::assertSame( array_fill( 0, 25, 'ok' ), $runs( 'creative-skateboard-builder/price-build', 25 ), 'the shop\'s own tools are never counted' );
+	}
+
 	public function test_both_are_registered_read_only_in_the_plugins_category_and_take_a_kit_and_its_picks(): void {
 		foreach ( array(
 			CheckBuildAbility::NAME => array( 'Check a build', array( 'kit', 'ready', 'refused', 'problems' ) ),
@@ -199,6 +225,42 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 		self::assertSame( '$85.00', $priced['total']['parts']['text'] );
 	}
 
+	// The 1.6.0 audit's S3-5 (D-1106): the route and the abilities take the same picks and refuse the same way, a slot
+	// the kit does not have among them.
+	public function test_the_route_and_each_ability_answer_the_same_picks_alike(): void {
+		foreach ( array(
+			'a slot the kit lacks'      => array(
+				'deck' => $this->parts['deck 8.0'],
+				'sail' => 5,
+			),
+			'a key no slot could have' => array( 'Deck!' => 5 ),
+			'a part of another slot'   => array( 'deck' => $this->parts['truck 139'] ),
+		) as $what => $picks ) {
+			$request = new WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $this->kit . '/state' );
+			$request->set_query_params( array( 'picks' => $picks ) );
+			$route = rest_get_server()->dispatch( $request );
+			foreach ( array( CheckBuildAbility::NAME, PriceBuildAbility::NAME ) as $name ) {
+				$answer = self::ability( $name )->execute(
+					array(
+						'kit'   => $this->kit,
+						'picks' => $picks,
+					)
+				);
+				if ( 200 === $route->get_status() ) {
+					self::assertIsArray( $answer, $what );
+					continue;
+				}
+				self::assertWPError( $answer, $what . ' ' . $name );
+				$data = $route->get_data();
+				if ( 'rest_invalid_param' === $data['code'] && 'Invalid parameter(s): picks' !== $data['message'] ) {
+					self::assertSame( array( $data['code'], $data['message'], 400 ), array( $answer->get_error_code(), $answer->get_error_message(), $answer->get_error_data()['status'] ?? null ), $what );
+				} else {
+					self::assertSame( 'ability_invalid_input', $answer->get_error_code(), $what . ': refused by the schema, as the route\'s schema refuses it' );
+				}
+			}
+		}
+	}
+
 	public function test_each_answer_is_its_own_output_schemas(): void {
 		// WordPress holds an ability's answer against its output schema, and gives an error for one that fails.
 		foreach ( array( CheckBuildAbility::NAME, PriceBuildAbility::NAME ) as $name ) {
@@ -208,7 +270,6 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 					'picks' => array(
 						'deck'   => $this->parts['deck 8.5'],
 						'trucks' => $this->parts['truck 139'],
-						'sail'   => 5,
 					),
 				)
 			);

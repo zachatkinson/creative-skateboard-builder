@@ -47,6 +47,28 @@ export type FieldDescription = {
 	drawn?: string;
 };
 
+/**
+ * A description the server printed as JSON in a box's own script element: a form's, a table's or Spec tables' list
+ * (the 1.6.0 audit's S6-20: read once, here).
+ *
+ * @param  box      The box.
+ * @param  selector The script element's class, as a selector.
+ * @param  what     What the description is of, to name in the error: "The form settings".
+ * @throws {Error} A description that can't be read: the server's controls are left as they are.
+ */
+export function described< T >(
+	box: HTMLElement,
+	selector: string,
+	what: string
+): T {
+	const json = box.querySelector( `:scope > ${ selector }` );
+	try {
+		return JSON.parse( json?.textContent ?? '' ) as T;
+	} catch {
+		throw new Error( `${ what } has no description the script can read.` );
+	}
+}
+
 /** A row: each column's value, by column id. */
 export type Row = Record< string, Value >;
 

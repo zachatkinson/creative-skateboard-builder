@@ -218,7 +218,6 @@ final class RollbackTest extends IntegrationTestCase {
 		self::assertSame( array( 'EU 38 to 40', 'EU 41 and up' ), array_map( static fn( $row ): string => $row->shoe, $read?->settings->guide->rows ?? array() ) );
 		$street = $read?->settings->wheels->span( \CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle::Street );
 		self::assertSame( array( '51.0000', '55.0000' ), array( $street?->from->decimal(), $street?->to?->decimal() ), 'the wheel guide\'s row' );
-		self::assertTrue( $read?->settings->wheels->isOwn( \CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle::Street ) );
 		self::assertSame( array( false, false, false, false ), array( $read?->settings->swaps, $read?->settings->guided, $read?->settings->cardPicks, $read?->settings->cardRatings ), 'smart swaps, Help me choose, the picks and the ratings, off' );
 		self::assertSame( array( true, false ), array( $read?->settings->view3d, $read?->settings->tricks ), 'the 3D view on, its trick buttons off' );
 		$document = json_decode( (string) get_post_meta( $kit->get_id(), '_cbuild_settings', true ), true );

@@ -327,4 +327,20 @@ final class UninstallTest extends IntegrationTestCase {
 		$left = array_keys( array_filter( $many, static fn( int $user ): bool => '' !== get_user_meta( $user, $key, true ) ) );
 		self::assertSame( array(), $left, 'every user\'s saved views out, past the first page of 200' );
 	}
+
+	// The 1.6.0 audit's S9-1 (D-1105): the time each customer's builds were erased, a user option on the site, goes too.
+	public function test_uninstall_takes_out_each_users_erasure_time(): void {
+		global $wpdb;
+		// An address no other test of the class takes: the network's test commits its users.
+		$shopper = self::factory()->user->create( array( 'user_email' => 'shopper+301@example.com' ) );
+		self::assertIsInt( $shopper );
+		update_user_option( $shopper, Options::ERASED, 1764633600 );
+		update_user_meta( $shopper, 'cbuild_erased_elsewhere', 'kept' );
+		self::assertSame( '1764633600', (string) get_user_meta( $shopper, $wpdb->get_blog_prefix() . Options::ERASED, true ) );
+
+		$this->withRealTables( static fn() => Uninstaller::site() );
+
+		self::assertFalse( get_user_option( Options::ERASED, $shopper ) );
+		self::assertSame( 'kept', get_user_meta( $shopper, 'cbuild_erased_elsewhere', true ), 'another key left alone' );
+	}
 }

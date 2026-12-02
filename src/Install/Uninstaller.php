@@ -100,6 +100,7 @@ final class Uninstaller {
 			delete_post_meta_by_key( $key );
 		}
 
+		self::deleteErased();
 		self::deletePreferences();
 		self::deleteJobs();
 		self::deleteUploads();
@@ -108,6 +109,16 @@ final class Uninstaller {
 		if ( wp_cache_supports( 'flush_group' ) ) {
 			wp_cache_flush_group( Options::CACHE_GROUP );
 		}
+	}
+
+	/**
+	 * Take out the time each customer's builds were last erased on this site, a user option (S9-1, D-1105).
+	 *
+	 * @since 1.7.0
+	 */
+	public static function deleteErased(): void {
+		global $wpdb;
+		delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . Options::ERASED, '', true );
 	}
 
 	/**
@@ -146,7 +157,8 @@ final class Uninstaller {
 			if ( ! is_array( $saved ) ) {
 				continue;
 			}
-			$kept = array_filter( $saved, static fn( mixed $scope ): bool => ! is_string( $scope ) || ! str_starts_with( $scope, $mine ), ARRAY_FILTER_USE_KEY );
+			// No `mixed`: PHP 7.4 reads it as a class, and the uninstall runs there too (S13-1).
+			$kept = array_filter( $saved, static fn( $scope ): bool => ! is_string( $scope ) || ! str_starts_with( $scope, $mine ), ARRAY_FILTER_USE_KEY );
 			if ( count( $kept ) === count( $saved ) ) {
 				continue;
 			}

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Abilities;
 
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -62,7 +63,7 @@ final class CheckBuildAbility extends BuildAbility {
 				'properties'           => array(
 					'code'     => array(
 						'type' => 'string',
-						'enum' => array( 'slot_unknown', 'slot_empty', 'part_not_in_slot', 'part_sold_out', 'part_short', 'part_blocked' ),
+						'enum' => array_map( static fn( Problem $problem ): string => $problem->value, Problem::cases() ),
 					),
 					'slot'     => $text,
 					'part'     => array( 'type' => array( 'integer', 'null' ) ),

@@ -98,6 +98,28 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertStringContainsString( 'my-builds', SavedBuildHooks::url() );
 	}
 
+	// The 1.6.0 audit's S7-1 (D-1104): a kit no visitor may see takes no saved build, and says no more than a build
+	// that is not ready does. A build saved while the kit was public stays listed after.
+	public function test_a_draft_private_or_password_kit_saves_nothing_and_its_earlier_builds_stay_listed(): void {
+		wp_set_current_user( $this->ana );
+		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Before' ) );
+		self::assertCount( 1, $this->service( SavedBuilds::class )->of( $this->ana ) );
+		$kit = wc_get_product( $this->kit );
+		self::assertInstanceOf( \WC_Product::class, $kit );
+		foreach ( array( 'draft' => array( 'draft', '' ), 'private' => array( 'private', '' ), 'password' => array( 'publish', 'secret' ) ) as $case => [ $status, $password ] ) {
+			$kit->set_status( $status );
+			$kit->set_post_password( $password );
+			$kit->save();
+			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'After' ) );
+			self::assertSame( array( 'This build could not be saved: a part is missing or no longer fits. Open it in the builder to check it.' ), self::notices( 'error' ), $case );
+			self::assertSame( array( 'Before' ), array_map( static fn( $build ): string => $build->name, $this->service( SavedBuilds::class )->of( $this->ana ) ), $case . ': nothing saved, the earlier build kept' );
+		}
+		self::assertStringContainsString( 'Before', wp_strip_all_tags( $this->page() ), 'listed under My builds' );
+		$kit->set_status( 'publish' );
+		$kit->set_post_password( '' );
+		$kit->save();
+	}
+
 	public function test_a_signed_in_customer_saves_the_review_with_its_nonce_and_lands_on_my_builds(): void {
 		wp_set_current_user( $this->ana );
 		$to = $this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Street <b>board</b>' ) );

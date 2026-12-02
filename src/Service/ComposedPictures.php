@@ -346,19 +346,16 @@ final class ComposedPictures {
 
 	/**
 	 * A preset's tile picture: the cart's square, once made; until then null, and it is asked for as a page asks
-	 * (D-252).
+	 * (D-252): once a request, and not on a host that can draw nothing (D-212, S2-3).
 	 *
 	 * @since 1.0.0
+	 * @since 1.7.0 Asked for through wanted().
 	 *
 	 * @param int                $kit   The kit product's ID.
 	 * @param array<string, int> $picks The preset's picks.
 	 */
 	public function tile( int $kit, array $picks ): ?string {
-		$url = $this->url( $kit, $picks, self::CART );
-		if ( null === $url ) {
-			$this->ask( $kit, $picks, self::FROM_PAGE );
-		}
-		return $url;
+		return $this->wanted( $kit, $picks, self::CART );
 	}
 
 	/**

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
@@ -79,18 +80,6 @@ final class StateAnswer {
 	 * @since 0.6.0
 	 */
 	public const int NOTES = 6;
-
-	/**
-	 * The spec a slot's parts are sized by, as a shopper names a size: a deck by its width, wheels by their
-	 * diameter. A slot with a key of the owner's own has none.
-	 */
-	private const array SIZES = array(
-		SlotKey::DECK     => SpecKey::DeckWidth,
-		SlotKey::TRUCKS   => SpecKey::AxleWidth,
-		SlotKey::WHEELS   => SpecKey::WheelDiameter,
-		SlotKey::RISERS   => SpecKey::RiserThickness,
-		SlotKey::HARDWARE => SpecKey::BoltLength,
-	);
 
 	/**
 	 * Constructor.
@@ -612,7 +601,7 @@ final class StateAnswer {
 	 * @return array{sized?: list<array{part: int, value: string, text: string, in_stock: bool, picked: bool}>}
 	 */
 	private static function sizesOf( ShelfLook $shelved, string $slot, StateStep $current, callable $size ): array {
-		$spec   = self::SIZES[ $slot ] ?? null;
+		$spec   = self::ownSize( $slot );
 		$picked = $current->picked?->part;
 		if ( null === $spec || null === $picked || SizePicker::decides( $slot ) ) {
 			return array();
@@ -680,7 +669,7 @@ final class StateAnswer {
 	 * @return array<string, mixed>
 	 */
 	private static function shelf( ShelfView $view, string $slot, callable $option, StateStep $current ): array {
-		$fraction = in_array( self::SIZES[ $slot ] ?? null, array( SpecKey::RiserThickness, SpecKey::BoltLength ), true );
+		$fraction = in_array( SlotSize::spec( $slot ), array( SpecKey::RiserThickness, SpecKey::BoltLength ), true );
 		$size     = static fn( Measure $measure ): array => array(
 			'value' => Shelf::named( $measure ),
 			'text'  => Words::measure( $measure, $fraction ),
@@ -712,7 +701,7 @@ final class StateAnswer {
 				'choices' => (object) $choices,
 			) + self::sizesOf( $shelved, $slot, $current, $size );
 		};
-		$sized    = self::SIZES[ $slot ]->value ?? null;
+		$sized    = SlotSize::spec( $slot )?->value;
 		$groups   = array();
 		foreach ( $view->listing->groups as $group ) {
 			$chips = array();
@@ -869,9 +858,20 @@ final class StateAnswer {
 			SlotKey::TRUCKS   => __( 'Axle width', 'creative-skateboard-builder' ),
 			SlotKey::WHEELS   => __( 'Diameter', 'creative-skateboard-builder' ),
 			SlotKey::RISERS   => __( 'Thickness', 'creative-skateboard-builder' ),
+			SlotKey::BEARINGS => __( 'Bore', 'creative-skateboard-builder' ),
 			SlotKey::HARDWARE => __( 'Length', 'creative-skateboard-builder' ),
+			SlotKey::GRIP     => __( 'Width', 'creative-skateboard-builder' ),
 			default           => __( 'Size', 'creative-skateboard-builder' ),
 		};
+	}
+
+	/**
+	 * The spec a part's own label is sized by: the domain's, but none for bearings and grip, named by brand (S3-2).
+	 *
+	 * @param string $slot The slot's key.
+	 */
+	private static function ownSize( string $slot ): ?SpecKey {
+		return in_array( $slot, array( SlotKey::BEARINGS, SlotKey::GRIP ), true ) ? null : SlotSize::spec( $slot );
 	}
 
 	/**
@@ -884,13 +884,13 @@ final class StateAnswer {
 	 *         `8.25in` or `54mm`; `text` is how a person reads it.
 	 */
 	private static function sized( string $slot, Part $part ): ?array {
-		$key     = self::SIZES[ $slot ] ?? null;
+		$key     = self::ownSize( $slot );
 		$measure = null === $key ? null : $part->specs->measure( $key );
 		if ( null === $measure ) {
 			return null;
 		}
 		return array(
-			'value'   => rtrim( rtrim( $measure->decimal(), '0' ), '.' ) . $measure->unit->value,
+			'value'   => Shelf::named( $measure ),
 			// Bolts and risers are said in fractions (spec: Numbers and units).
 			'text'    => Words::measure( $measure, SpecKey::RiserThickness === $key || SpecKey::BoltLength === $key ),
 			'measure' => $measure,

@@ -368,9 +368,16 @@ export function webXr( needs: Needs ): WebXr {
 		}
 		session.addEventListener( 'end', () => found.cancel() );
 		session.addEventListener( 'select', place );
+		// The first line is said at the session's first frame, once the overlay shows: a live region's words are read
+		// when they change while it is shown (S9-8).
+		let told = false;
 		renderer.setAnimationLoop( ( _time, frame ) => {
 			if ( ! frame ) {
 				return;
+			}
+			if ( ! told ) {
+				told = true;
+				needs.said( 'floor' );
 			}
 			// A hit is read only while the session is seen: placement waits otherwise (D-906).
 			const floor = renderer.xr.getReferenceSpace();
@@ -393,7 +400,6 @@ export function webXr( needs: Needs ): WebXr {
 			}
 			renderer.render( scene, camera );
 		} );
-		needs.said( 'floor' );
 		needs.opened();
 	};
 

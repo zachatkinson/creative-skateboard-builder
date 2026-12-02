@@ -953,6 +953,32 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( 200, $this->ask()->get_status() );
 	}
 
+	// The 1.6.0 audit's S10-4: the limit's refusal is worded in the language asked for, as every other answer is.
+	public function test_a_request_over_the_limit_is_refused_in_the_language_asked_for(): void {
+		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+		$during = array();
+		$spy    = static function ( string $translation ) use ( &$during ): string {
+			$during[ determine_locale() ] = true;
+			return $translation;
+		};
+		$this->terms( 10 );
+		$this->statuses( 21 );
+		// The refusal counts its seconds, so it is worded through _n().
+		add_filter( 'ngettext_creative-skateboard-builder', $spy );
+		$refused = $this->ask( array( 'locale' => 'fr_CA' ) );
+		if ( 429 !== $refused->get_status() ) {
+			$this->statuses( 10 );
+			$during  = array();
+			$refused = $this->ask( array( 'locale' => 'fr_CA' ) );
+		}
+		remove_filter( 'ngettext_creative-skateboard-builder', $spy );
+		self::assertSame( 429, $refused->get_status() );
+		self::assertSame( array( 'fr_CA' ), array_keys( $during ), 'the refusal was worded in French' );
+		self::assertFalse( is_locale_switched(), 'and the request is handed back in the language it came in' );
+	}
+
 	public function test_a_request_over_the_limit_reads_no_kit(): void {
 		$this->terms( 10 );
 		$this->statuses( 21 );

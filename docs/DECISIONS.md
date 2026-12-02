@@ -273,6 +273,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-268 · On desktop the step rail is a row across the top](#d-268--on-desktop-the-step-rail-is-a-row-across-the-top--2026-11-19)
 - [D-270 · On a phone the rail shows the step before, the step shown and the step after](#d-270--on-a-phone-the-rail-shows-the-step-before-the-step-shown-and-the-step-after--2026-11-19)
 - [D-271 · The prototype's layout: a stage, a panel and a footer](#d-271--the-prototypes-layout-a-stage-a-panel-and-a-footer--2026-11-19)
+- [D-1139 · The bar draws no board, and its hidden link with the deck's photo waits for Zach](#d-1139--the-bar-draws-no-board-and-its-hidden-link-with-the-decks-photo-waits-for-zach--2026-12-02)
+- [D-1141 · The bar's hidden link to the picture and the cbuild-bar__photo class are removed](#d-1141--the-bars-hidden-link-to-the-picture-and-the-cbuild-bar__photo-class-are-removed--2026-12-02)
 - [D-273 · A card names its product, and its look by what tells it from the product's others](#d-273--a-card-names-its-product-and-its-look-by-what-tells-it-from-the-products-others--2026-11-19)
 - [D-274 · Where the builder renders: the kit template, before a classic summary, and the panel's head](#d-274--where-the-builder-renders-the-kit-template-before-a-classic-summary-and-the-panels-head--2026-11-19)
 - [D-276 · Add risers is a link that names the step; a step's form naming it still gives way](#d-276--add-risers-is-a-link-that-names-the-step-a-steps-form-naming-it-still-gives-way--2026-11-19)
@@ -483,6 +485,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-412 · My builds names each build on a phone too](#d-412--my-builds-names-each-build-on-a-phone-too--2026-11-25)
 - [D-450 · My builds' and an order page's rules print on a style handle of the plugin's own](#d-450--my-builds-and-an-order-pages-rules-print-on-a-style-handle-of-the-plugins-own--2026-11-26)
 - [D-515 · The compare's row headers stay at the region's start on a phone](#d-515--the-compares-row-headers-stay-at-the-regions-start-on-a-phone--2026-11-26)
+- [D-1138 · A saved build the shop cannot price says so in the compare, and My builds and the compare read their parts through one prime()](#d-1138--a-saved-build-the-shop-cannot-price-says-so-in-the-compare-and-my-builds-and-the-compare-read-their-parts-through-one-prime--2026-12-02)
 - [D-528 · My builds stays in the account's column: its rows stack where the column is narrow](#d-528--my-builds-stays-in-the-accounts-column-its-rows-stack-where-the-column-is-narrow--2026-11-27)
 
 ### SEO and sharing
@@ -494,6 +497,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-212 · The share card names what it shows, and stays out of page caches while it falls back](#d-212--the-share-card-names-what-it-shows-and-stays-out-of-page-caches-while-it-falls-back--2026-11-16)
 - [D-215 · Yoast's `og:url` is handed the build link in the form its urldecode() gives back](#d-215--yoasts-ogurl-is-handed-the-build-link-in-the-form-its-urldecode-gives-back--2026-11-17)
 - [D-410 · A kit's page and the Builder page print no Product markup, with WooCommerce's or Yoast's, and need no new filter](#d-410--a-kits-page-and-the-builder-page-print-no-product-markup-with-woocommerces-or-yoasts-and-need-no-new-filter--2026-11-25)
+- [D-1135 · A build's page says noindex through Rank Math's, SEOPress's and All in One SEO's own filters](#d-1135--a-builds-page-says-noindex-through-rank-maths-seopresss-and-all-in-one-seos-own-filters--2026-12-02)
 
 ### Languages
 
@@ -706,11 +710,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-900 · AR is made from the 3D view's own scene: a USDZ on the device for Apple, WebXR on Android, and no new dependency](#d-900--ar-is-made-from-the-3d-views-own-scene-a-usdz-on-the-device-for-apple-webxr-on-android-and-no-new-dependency--2026-11-30)
 - [D-901 · The three.js view stays the inline view in every browser, and the model element is a later option](#d-901--the-threejs-view-stays-the-inline-view-in-every-browser-and-the-model-element-is-a-later-option--2026-11-30)
 - [D-902 · Quick Look opens through a hidden ar anchor holding one img, on every Apple system the feature test admits](#d-902--quick-look-opens-through-a-hidden-ar-anchor-holding-one-img-on-every-apple-system-the-feature-test-admits--2026-11-30)
+- [D-1136 · Where a kit offers no build link, AR and the QR code send the builder page's address as the server writes it](#d-1136--where-a-kit-offers-no-build-link-ar-and-the-qr-code-send-the-builder-pages-address-as-the-server-writes-it--2026-12-02)
 - [D-903 · The AR button shows only where a feature test says AR works, WebXR's asked first](#d-903--the-ar-button-shows-only-where-a-feature-test-says-ar-works-webxrs-asked-first--2026-11-30)
 - [D-904 · One export root: the board at rest, in metres, standing on its lowest point](#d-904--one-export-root-the-board-at-rest-in-metres-standing-on-its-lowest-point--2026-11-30)
 - [D-905 · The USDZ is made ahead when the view settles, with 2048-pixel textures, the ply stripes replaced and a plain deck for an unreadable graphic](#d-905--the-usdz-is-made-ahead-when-the-view-settles-with-2048-pixel-textures-the-ply-stripes-replaced-and-a-plain-deck-for-an-unreadable-graphic--2026-11-30)
 - [D-906 · The WebXR session asks for hit-test and the DOM overlay, anchors where offered, and never the camera's images or light](#d-906--the-webxr-session-asks-for-hit-test-and-the-dom-overlay-anchors-where-offered-and-never-the-cameras-images-or-light--2026-11-30)
 - [D-907 · In WebXR the board is placed at once and turned by Turn left and Turn right beside the drag, with no pinch to scale](#d-907--in-webxr-the-board-is-placed-at-once-and-turned-by-turn-left-and-turn-right-beside-the-drag-with-no-pinch-to-scale--2026-11-30)
+- [D-1137 · In WebXR the overlay takes the focus on its first line, and the first line is said at the session's first frame](#d-1137--in-webxr-the-overlay-takes-the-focus-on-its-first-line-and-the-first-line-is-said-at-the-sessions-first-frame--2026-12-02)
 - [D-908 · AR's code is a chunk of its own, loaded once a test says yes, and held with the 3D chunk to its 200 kB](#d-908--ars-code-is-a-chunk-of-its-own-loaded-once-a-test-says-yes-and-held-with-the-3d-chunk-to-its-200-kb--2026-11-30)
 - [D-909 · The kit's switch, See it at real size, is on by default and for kits saved before 1.6.0, and shown with the 3D view's settings](#d-909--the-kits-switch-see-it-at-real-size-is-on-by-default-and-for-kits-saved-before-160-and-shown-with-the-3d-views-settings--2026-11-30)
 - [D-910 · The state route says whether AR is offered in view.three.ar](#d-910--the-state-route-says-whether-ar-is-offered-in-viewthreear--2026-11-30)
@@ -736,6 +742,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1026 · The saved view's test waits for core's write and the store's load, and readme.txt's 1.5.0 entry holds no code](#d-1026--the-saved-views-test-waits-for-cores-write-and-the-stores-load-and-readmetxts-150-entry-holds-no-code--2026-11-30)
 - [D-1027 · The saved view's test gives the administrator a kept preferences record first](#d-1027--the-saved-views-test-gives-the-administrator-a-kept-preferences-record-first--2026-12-01)
 - [D-1028 · The visual run makes the ready builds' pictures before it takes any](#d-1028--the-visual-run-makes-the-ready-builds-pictures-before-it-takes-any--2026-12-01)
+- [D-1140 · The 3D page's comparison makes every missing layer copy before it loads either page](#d-1140--the-3d-pages-comparison-makes-every-missing-layer-copy-before-it-loads-either-page--2026-12-02)
 - [D-1029 · The mutation job's limit is 150 minutes until StrykerJS runs on the changed files](#d-1029--the-mutation-jobs-limit-is-150-minutes-until-strykerjs-runs-on-the-changed-files--2026-12-01)
 - [D-1030 · The French translation alone runs fr-ca over every spec, and D-919's check is the stylesheet's commit](#d-1030--the-french-translation-alone-runs-fr-ca-over-every-spec-and-d-919s-check-is-the-stylesheets-commit--2026-12-01)
 - [D-1031 · The pre-commit hook runs a doc's readers by their own scripts, never the composite ones](#d-1031--the-pre-commit-hook-runs-a-docs-readers-by-their-own-scripts-never-the-composite-ones--2026-12-01)
@@ -805,6 +812,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1102 · Milestone 17 splits every class D-1062 allowed by size](#d-1102--milestone-17-splits-every-class-d-1062-allowed-by-size--2026-12-02)
 - [D-1103 · The duplication gate reads templates/](#d-1103--the-duplication-gate-reads-templates--2026-12-02)
 - [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
+- [D-1105 · An erasure stops Undo through a per-user time, not by deleting the session's copy](#d-1105--an-erasure-stops-undo-through-a-per-user-time-not-by-deleting-the-sessions-copy--2026-12-02)
+- [D-1106 · The state route and the build abilities read picks alike](#d-1106--the-state-route-and-the-build-abilities-read-picks-alike--2026-12-02)
+- [D-1107 · The build abilities' limit is the Rate limit setting, counted for each user apart](#d-1107--the-build-abilities-limit-is-the-rate-limit-setting-counted-for-each-user-apart--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -818,6 +828,16 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1175 · The Settings tab's terms and the Assembly card are each described once](#d-1175--the-settings-tabs-terms-and-the-assembly-card-are-each-described-once--2026-12-02)
 - [D-1176 · The part's specs panel is split by what each piece reads, and a label's unit is drawn in one place](#d-1176--the-parts-specs-panel-is-split-by-what-each-piece-reads-and-a-labels-unit-is-drawn-in-one-place--2026-12-02)
 - [D-1177 · The kit's order lines for people are stored under codes and worded as they are shown](#d-1177--the-kits-order-lines-for-people-are-stored-under-codes-and-worded-as-they-are-shown--2026-12-02)
+- [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
+- [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
+- [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
+- [D-1198 · SECURITY.md ships in the zip, so Scorecard and the repository's archive find it](#d-1198--securitymd-ships-in-the-zip-so-scorecard-and-the-repositorys-archive-find-it--2026-12-02)
+- [D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class](#d-1200--the-admins-undo-stands-past-the-admin-menu-as-wordpresss-editor-places-its-own-and-the-kits-tables-share-one-class--2026-12-02)
+- [D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price](#d-1201--a-parts-cost-to-a-build-is-worked-out-by-the-price-alone-and-the-swapper-finds-swaps-at-the-discounted-price--2026-12-02)
+- [D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception](#d-1202--the-start-button-follows-woocommerces-variation-form-through-jquery-the-front-ends-one-exception--2026-12-02)
+- [D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both](#d-1203--french-puts-a-no-break-space-before--and--and-a-curly-apostrophe-and-the-check-holds-both--2026-12-02)
+- [D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it](#d-1204--vitest-runs-its-tests-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
+- [D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it](#d-1205--phpunits-unit-suite-runs-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
 
 ## The decisions
 
@@ -2299,7 +2319,7 @@ Zach's answer on 10 November 2026 to whether `Rest/StateRoute.php`, `Adapter/Cac
 - **Open to whoever may run an ability** (`__return_true`), as Creative Reviews' read-only abilities are (`creative-reviews-for-woocommerce/src/Abilities/Abilities.php:119`) and as the route is open to whoever asks. WordPress serves an ability over REST to a signed-in user alone. What it says is what the kit's page says, and a kit a visitor may not see is `cbuild_kit_not_found` to everyone, an administrator included, through the same `Port\Kits::isPublic()`. The deliberate break below is why that check is in the ability and not left to the service: the service reads drafts.
 - **No rate limit.** An ability is run by code on the site or by a signed-in user through WordPress's own route; the limit is for the route anyone can reach. For Zach at the review, with the limit's other questions.
 - **One class to an ability.** `composer api:check` reads each ability's `outputSchema()` from the class that registers it, so the two are two classes over a shared one. The output schemas are written out in PHP, with no `$ref`, since WordPress holds an ability's answer against its schema with a validator that reads none; `BuildAbilitiesTest` shows an answer with a blocked pair and a refused pick passing.
-- **A slot key the kit lacks is not a refusal here,** where it is a 400 on the route: an ability's input schema is fixed when it is registered and knows no kit, and the answer's `refused` already says `slot_unknown`.
+- **A slot key the kit lacks is not a refusal here,** where it is a 400 on the route: an ability's input schema is fixed when it is registered and knows no kit, and the answer's `refused` already says `slot_unknown`. Corrected by D-1106: from 1.7.0 the abilities refuse it as the route does.
 - **Both stay out of the mutation run** with the rest of `Abilities`, which the list has held since D-087.
 
 **Deliberate breaks.** With the public check taken out, `BuildAbilitiesTest::test_a_kit_a_visitor_may_not_see_is_not_there_for_an_ability_either` fails, "Failed asserting that Array (...) is an instance of class \"WP_Error\""; with `assembly` not passed on, `test_what_an_ability_says_of_a_build_is_what_the_state_route_says_of_it` fails, "Failed asserting that two arrays are identical." The tests passed on their first run, so there is no red run to quote beside these.
@@ -3515,7 +3535,7 @@ Spec, Data model: `_cbuild_picture`, "the slots' layer order, and any anchor the
 - **`og:url` is the build link,** in place of D-147's clean page, as the spec asks: the build link at the review step with its picks, made by `BuildLink::address()` as the builder's own share link is. The canonical stays the clean page, and the page stays `noindex, follow`.
 - **With no SEO plugin**, `Front\ShareHooks` prints `og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:image` with its width, height and type, and `twitter:card` (`summary_large_image`), title, description and image, in `wp_head` at priority 5.
 - **With Yoast**, the title, description and URL go through its three filters, and the card's image replaces the presentation's `open_graph_images`, since Yoast's image filters can only add one beside the product's photo. Each is at priority 20, after Yoast's own, and before an answer the shop adds later.
-- **With Rank Math, SEOPress or All in One SEO**, the plugin prints nothing, rather than a second set beside theirs: a crawler reading two `og:image` tags picks the first, and that would be theirs. Their filters are not used, since they are not installed in this repository's environments and could not be tested. The page still has its robots and canonical (D-147). The constants are a list the hooks take, so a test can name its own.
+- **With Rank Math, SEOPress or All in One SEO**, the plugin prints nothing, rather than a second set beside theirs: a crawler reading two `og:image` tags picks the first, and that would be theirs. Their filters are not used, since they are not installed in this repository's environments and could not be tested. The page still has its robots and canonical (D-147). Corrected by D-1135: Rank Math and All in One SEO take WordPress's robots away and SEOPress prints its own, so each is now answered through its own filters. The constants are a list the hooks take, so a test can name its own.
 - **The name** is the deck's width, then the deck's brand, the trucks' and the wheels' brands each with its size, joined as the site's language joins a list (`wp_sprintf( '%l' )`): "8.25″ complete: Rascals, Independent 8.5″ and Retna 54 mm". Three choices differ from the spec's example. There is no "An", since whether a number takes "a" or "an" depends on how it is said, and no pattern a translator fills can know. The trucks are named by their axle width, since the plugin holds no model number: Independent's "149" is the product's name, which the shop may write in any way. The list ends with "and", as WordPress's lists do. A part with no brand is named by its size alone, and a part with neither is left out. The total is "Total: %s", with the shop's own price format.
 - **The image** is the build's composed picture for share cards, 1200 by 630 WebP, once it is made. Until then it is the deck's layer image, or else the deck's photo, which are files in the Media Library, with their width, height and type. A build that could go to the cart asks for its picture when its link is opened, capped as every ask is (D-197), so a link shared before anyone has added the build gets its picture from the first crawler's visit.
 - **The card costs no second fit.** It is read from the state the page already worked out for the builder, cached for the request, and `StateAnswer::size()` is public so the card names sizes as the builder does.
@@ -3893,7 +3913,7 @@ Cowork's 0.8.0 review, F3 (#55), which replaces D-222's "no confirmation before 
 - **Back as it was.** `SavedBuilds::restore()` writes the copy back under its own UUID and dates. It is not checked again: a build whose part went since comes back with that part among its picks, and Open names it, as for any saved build. Checking it, as a save does, would have lost it for good, since My builds lists such builds (both reviews of 1.0.0, S1). The 100 a customer keeps still holds.
 - **Once.** Sent twice, by a second press or Back, the build is there already and nothing more is made. The offer is for the next view of My builds alone: a later view forgets the copy, and the old page's form then says "That build can no longer be brought back." Corrected by D-275: the copy stays in the session until that later view, an Undo, sign-out or the session's end, not one page view, and from 1.0.0 for 15 minutes at most.
 - **Focus** goes where WooCommerce puts it after every action in My account: on its notice, which says "The build is back in My builds." (`woocommerce/assets/js/frontend/woocommerce.js:266-292`, `focus_populate_live_region`, 500 ms after load). The plan said the restored row's name; WooCommerce's script takes focus from it half a second later, and an `autofocus` is skipped on an address with a fragment, so a second focus target would only make focus jump. WooCommerce focuses the notice twice, as the page loads and again from that timer (`woocommerce.js:243`), so the browser test waits for the timer before it reaches Undo by keyboard (`noticeFocusDone()` in `tests/e2e/support/test.ts`; CI run 44307517356).
-- **The session** is WooCommerce's, cleared at sign-out and expired by WooCommerce. The copy lasts from the Delete to the next view of My builds, or to Undo. WordPress's eraser cannot reach another person's session without reading WooCommerce's sessions table, which the plugin does not touch; the copy is the customer's own build, held for one page view, and `docs/PRIVACY.md` lists it. Uninstall leaves it to the session's end.
+- **The session** is WooCommerce's, cleared at sign-out and expired by WooCommerce. The copy lasts from the Delete to the next view of My builds, or to Undo. WordPress's eraser cannot reach another person's session without reading WooCommerce's sessions table, which the plugin does not touch; the copy is the customer's own build, held for one page view, and `docs/PRIVACY.md` lists it. Uninstall leaves it to the session's end. Corrected by D-1105: not one page view but up to 15 minutes for Undo, and in the session until it ends, 7 days for a signed-in customer in WooCommerce 11.3.1, renewed while they visit; and an erasure stops Undo.
 
 **Red runs** (the tests first, on the form that posted the build back):
 
@@ -4219,7 +4239,7 @@ The redesign's layout, made from the prototype's frames (`docs/reviews/redesign/
 
 - The summary's sidebar is gone. The bar is the footer at every width: the total, the estimate, the parts list, Back and Next, or Add to cart on the review. From 64rem it is pinned under the panel, which scrolls on its own. The step's own Back and Next and the review's own submit are hidden; the footer's buttons send the same forms.
 - The assembly switch moved from the summary to the review, still a GET form with its button (milestone 6's audit 29).
-- The bar's small picture of the board is gone: the stage stays in view on a phone, sticky above the step.
+- The bar's small picture of the board is gone: the stage stays in view on a phone, sticky above the step. Corrected by D-1139: the stylesheet hid it, and the page still drew it; from 1.7.0 the bar draws no board.
 - The picture is headed "Your board" with the side it shows, and says "Pick a deck to start" over a dashed place-holder until a deck is picked. Its written description is visually hidden at every width; a screen reader reads it as before.
 - The presets come after the step, as the prototype's "ways in" do.
 - Each row of the review shows its slot, the part with its fit under it, its price, and a "Change" button read as "Change trucks".
@@ -11098,6 +11118,108 @@ Where it differs from the plan's map, and why:
 
 **Decision.** Zach, 2 Dec 2026, on the audit's recommendation: a kit's settings are not confidential. S7-1 stays a should-fix, fixed early in milestone 17: `SavedBuilds::save()` refuses a kit that isn't public with the generic notice, as D-112 has a non-public kit answer, and builds saved before a kit went private stay listed.
 
+### D-1105 · An erasure stops Undo through a per-user time, not by deleting the session's copy · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-1, with S14-11, O18 and S14-12. A build deleted under My builds is kept whole in the customer's WooCommerce session for 15 minutes of Undo (D-231, D-275). Erase Personal Data deleted the table's rows only, so within those 15 minutes the customer's Undo could put an erased build back. D-231 said the copy is held "for one page view" and PRIVACY.md said the session ends after 48 hours; in WooCommerce 11.3.1 a signed-in customer's session lasts 7 days and is renewed while they visit (`includes/class-wc-session-handler.php:409`, `set_session_expiration()`, and :203-205).
+
+**Decision.** `SavedBuilds::erase()` deletes the rows and notes the time in the user option `{prefix}cbuild_erased` (`Options::ERASED`, per site, as the builds are). When Undo or My builds reads a copy, `SavedBuilds::erasedSince()` compares that time with the copy's Delete: at or after it, the copy is dropped and Undo says "That build can no longer be brought back."; before it, the time can matter to no copy kept then or later, so it is deleted as it is read. Uninstall deletes the option on each site, and a deleted account takes it with its user meta.
+
+**Why not the session row or a transient.** Deleting the row from the eraser races: an active session writes its `_data` back with `ON DUPLICATE KEY UPDATE` the next time it changes (`class-wc-session-handler.php:587-599`), and it would end the customer's cart too. Moving the copy to a per-user transient would rest Undo on storage WordPress may drop at any time, against STANDARDS.md ("transients are for caches that can vanish, never for state"). The verifier's note on S9-1 named the per-user time as the fix that holds.
+
+**What the eraser reports.** What it removed: the rows. The session's copy stays until it is next read or the session ends, but can't be brought back, so it is not reported retained. PRIVACY.md:86, :89 and the `cbuild_deleted` row say so, and add the option's row. D-231 carries a "Corrected by" line.
+
+**Tests.** `PrivacyTest::test_an_erasure_stops_undo_bringing_back_a_build_deleted_before_it`: delete, erase, send Undo; nothing comes back and the copy is out of the session; a build deleted after the erasure still comes back.
+
+### D-1106 · The state route and the build abilities read picks alike · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-5. The state route refused a slot key the kit lacks with `rest_invalid_param` and a 400, while `check-build` and `price-build` took it and answered `slot_unknown` in `refused` (D-115). The abilities' picks schema took any key, where the route's takes only a slot key's pattern, and `check-build`'s output listed the problem codes by hand.
+
+**Decision.** One picks schema, `StateRoute::picks()`, which the abilities take with their own description, and one refusal, `StateRoute::unknownSlot()`, over the domain's `Slots::unknown()`: the first key the kit lacks, in the route's sentence. The abilities refuse such a key before they ask the state service. `check-build`'s problem codes come from `Problem::cases()`, so a new code cannot be missed. D-115's line on this carries a "Corrected by" note, and HOOKS.md says what changed in 1.7.0.
+
+**Why a refusal and not `slot_unknown`.** The two answer from one service so that they cannot disagree (D-138); a build one refuses and the other prices is such a disagreement. A kit is read when the ability runs, so the reason D-115 gave, that the schema is fixed before any kit, no longer stands in the way.
+
+**Tests.** `BuildAbilitiesTest::test_the_route_and_each_ability_answer_the_same_picks_alike` sends the same inputs, an unknown slot among them, to the route and to each ability and compares the answers; `SlotsTest` holds `unknown()`.
+
+### D-1135 · A build's page says noindex through Rank Math's, SEOPress's and All in One SEO's own filters · 2026-12-02
+
+**Context.** The 1.6.0 audit's S10-2. D-147 answered WordPress's `wp_robots` and `get_canonical_url` and Yoast's `wpseo_robots_array`, and said another SEO plugin "is asked to do the same through its own". D-200 then said that with Rank Math, SEOPress or All in One SEO "the page still has its robots and canonical (D-147)". Neither was checked in those plugins' source, and for two of them it is false: they take WordPress's robots away, so every `?cbuild[…]` address of a shop running them was indexable, the crawl trap the spec's SEO section exists to stop. Read in each plugin's zip from wordpress.org (2 December 2026), none installed here:
+
+- **Rank Math 1.0.283** runs `remove_all_filters( 'wp_robots' )` (`includes/frontend/class-head.php:83`) and removes `rel_canonical` (:174). It prints its own robots from `Paper::get_robots()`, filtered through `rank_math/frontend/robots` (`includes/frontend/paper/class-paper.php:228`), an array in Yoast's shape (`index` => `noindex`, `follow` => `nofollow`), and its canonical through `rank_math/frontend/canonical` (:403), a string. On a noindex page it prints no canonical (`class-head.php:237-240`).
+- **SEOPress 10.4** keeps `wp_robots` but removes `rel_canonical` (`seopress-functions.php:130`) and prints a robots tag of its own (`inc/functions/options-titles-metas.php:1088-1109`), loaded at `wp_head` priority 0 (`inc/functions/options.php:113`). Its noindex is whatever `seopress_titles_noindex_bypass` answers (:863): anything not empty adds `noindex`, and `follow` beside it where nothing said nofollow (:1078-1081). A noindex of `1` or `yes` leaves the canonical out unless the shop answers `seopress_titles_canonical_on_noindex` (:1179); its canonical is a whole `<link>` tag through `seopress_titles_canonical` (:1189, :1203, :1216, :1282).
+- **All in One SEO 5.0.6.1** runs `remove_all_filters( 'wp_robots' )` at `wp_head` -1 (`app/Common/Meta/Robots.php:82`, hooked at :58) and prints its own from `aioseo_robots_meta` (:219), each directive keyed by itself and '' where it is off, with no `follow` key: leaving `nofollow` off is `follow`. Its canonical goes through `aioseo_canonical_url` (`app/Common/Traits/Helpers/WpUri.php:104`, :127, :172).
+
+**Decision.** `Front\SeoHooks` answers each plugin's own filters at 20, on a page that holds a builder with `cbuild` in its address, as it answers WordPress's and Yoast's:
+
+- **Rank Math**: `rank_math/frontend/robots` by `yoastRobots()`, the same shape; `rank_math/frontend/canonical` by `canonical()`.
+- **SEOPress**: `seopress_titles_noindex_bypass` answers `yes`, the value its own per-post noindex gives (:811-815), so SEOPress treats a build's page as a page the shop marked noindex. A noindex the shop set stays as it was. `seopress_titles_canonical` takes `cbuild` out of the tag's `href`, escaped as SEOPress escapes it, for a shop that asks for a canonical on noindex pages.
+- **All in One SEO**: `aioseo_robots_meta` sets `noindex` and leaves `nofollow` as it was (#88); `aioseo_canonical_url` by `canonical()`.
+
+Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yoast's: Rank Math and SEOPress print none by default, which Google's guidance prefers to a mixed signal. D-200's sentence "The page still has its robots and canonical (D-147)" is corrected by this decision; its share card choice stands.
+
+**Tests.** `BuilderSeoTest`, one case per plugin, each applying that plugin's filters by name: a clean page left alone, a build's page `noindex` (and `follow` where the plugin's shape holds it), another source's `nofollow` kept, and the canonical clean. **Red run:** "Failed asserting that two arrays are identical." at BuilderSeoTest.php:202 (Rank Math), "Failed asserting that two strings are identical." at :216 (SEOPress) and "Failed asserting that two arrays are identical." at :234 (All in One SEO). **Deliberate break:** the six new `add_filter()` lines taken out, the same three failures.
+
+**Status:** Accepted.
+
+### D-1136 · Where a kit offers no build link, AR and the QR code send the builder page's address as the server writes it · 2026-12-02
+
+**Context.** The 1.6.0 audit's S5-6. D-902 has AR's Share send the builder page's address where the kit's Link to this build is off, and the store worked it out from the build's link as its origin and path. On plain permalinks the page is its query (`?page_id=N`, `BuildLink::address()`), so Share, Quick Look's page and the desktop's QR code sent a phone to the shop's front page.
+
+**Decision.** The review in the state's `view` carries `page`, the builder page's own address with no build in it, made by the same `$url` as the review's `link` from an empty `BuildLink`, so it is the base the page was rendered on. `shareable()` sends it where `shares` is false, the build's link otherwise, and the page's own address where the view has no review. `view.review` is the builder's own and no part of the public API (HOOKS.md, "What the state route's answer gains"), so `schema/state.json` gains the field, required, and the snapshot its digest; HOOKS.md is unchanged.
+
+**Tests.** `three-ar-store.test.ts`, "sends the builder page as the server wrote it on plain permalinks, ?page_id=42"; `BuilderPageTest::test_the_review_holds_the_builder_pages_own_address_as_the_server_writes_it`; `ar.spec.ts`, "on plain permalinks, with no build link, the QR code opens the builder page itself", which turns the 3D kit's link off and the site's permalinks plain for the test, and back. **Red runs:** `expected 'https://shop.test/' to be 'https://shop.test/?page_id=42'` at three-ar-store.test.ts:301; `Failed asserting that null is identical to 'http://localhost:8899/?page_id=42'.` at BuilderPageTest.php:674; and on the old script, `toHaveValue` expected `http://localhost:8898/?page_id=168` and received `http://localhost:8898/` at ar.spec.ts:332.
+
+**Status:** Accepted.
+
+### D-1137 · In WebXR the overlay takes the focus on its first line, and the first line is said at the session's first frame · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-8. When a WebXR session starts, the browser shows the DOM overlay and hides the page under it, and the focus stayed on the 3D view's See it at real size button, which no longer shows (WCAG 2.4.3, Focus Order). The live region's first line, "Point your phone at the floor.", was set before the session ran, while the overlay was still hidden, so a screen reader did not read it: a live region is read when its words change while it is shown.
+
+**Decision.** When the session opens, the store moves the focus to the overlay's first line, its tip (`cbuild-3d__ar-tip`, "Tap the floor to place the board…"), which the template gives `tabindex="-1"` so it takes the focus without joining the tab order. `webxr.ts` says the first line at the session's first frame, once, when the overlay shows, not before the session runs. Exit still gives the focus back to the button (D-907).
+
+**Tests.** `three-ar-webxr.test.ts`, "says to point at the floor at the first frame, once, after the overlay shows"; `ar.spec.ts`, WebXR's "asks for the session inside the press…", which now expects the tip focused once the overlay shows. **Red runs:** `expected "vi.fn()" to not be called with arguments: [ 'floor' ]` at three-ar-webxr.test.ts:494; `expect(locator).toBeFocused() failed`, Expected focused, Received inactive at ar.spec.ts:546.
+
+**Status:** Accepted.
+
+### D-1138 · A saved build the shop cannot price says so in the compare, and My builds and the compare read their parts through one prime() · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-12. `CompareView::column()` turned `InvalidMoney`, a build that can't be priced in the shop's currency settings, into a null state, and said it as "The shop no longer sells this kit.": a currency failure told a shopper the kit was gone. Its `prime()` was a copy of My builds'.
+
+**Decision.** A build that can't be priced says "This build cannot be priced at the moment.", the cart's own words for the same failure without their second sentence; a kit no longer sold keeps its sentence. `MyBuildsView::prime()` is the one body, public and static, given the page's `ProductMeta` or none, and the compare calls it with its own; the compare's wiring is unchanged, as the container is another lane's file.
+
+**Tests.** `CompareBuildsTest::test_a_build_the_shop_cannot_price_is_said_so_not_said_to_be_gone`, with the shop set to nine decimals as `CartAddTest` does. The audit asked for a unit case with a `Money` double that throws; the column reads `BuildState`, whose price is worked out in the domain from the shop's settings, so no double reaches the throw without a shim, and the integration case makes the real failure. **Red run:** `Failed asserting that '<p class="cbuild-compare__back">…' contains "This build cannot be priced at the moment."` at CompareBuildsTest.php:222, the page saying "The shop no longer sells this kit." twice.
+
+**Status:** Accepted.
+
+### D-1139 · The bar draws no board, and its hidden link with the deck's photo waits for Zach · 2026-12-02
+
+**Context.** The 1.6.0 audit's S6-3. D-271 says the bar's small picture of the board is gone, but only the stylesheet hid it (`.cbuild .cbuild-bar__picture { display: none; }`): `bar.php` still drew the board, its top and the deck's photo, and every render and state answer carried `bar.board`, a second set of layer URLs and srcsets at 44 pixels, for markup no width shows. The audit asks for the markup, the key and the rule to go.
+
+**Decision.** The bar's board and its top are gone from `bar.php`, with `bar.board`, `BuilderView::BAR_SIZE`, the `.cbuild-board--bar` rule and the bar's half of the one-side-at-a-time rule; `bar.seen` now says whether the deck has a photo. The link with the deck's photo stays, hidden as before, because its image carries `cbuild-bar__photo`, a class a theme may style, listed in HOOKS.md since 0.6.0 and in the API snapshot's `css_classes`. Removing something public is Zach's call (CLAUDE.md, "Ask Zach before"), and M17's leave covers renames with a deprecation, not removals; so the link, its photo and the `display: none` rule wait for him. The `:not(.cbuild-board--bar)` selectors elsewhere in the stylesheet are left as they are: they match every board now, and taking them out would change their specificity. HOOKS.md drops "in the bar" from `cbuild-board__layer` and `cbuild_part_classes`. No schema change: `bar.board` was never in `schema/state.json`.
+
+**Tests.** `BuilderPageTest::test_the_board_is_served_as_layers_with_their_renditions_and_the_rest_keep_their_photos` asserts no board in the bar's markup and no `board` in the state's bar; the top's test asserts no top in the bar; `BuilderTest`'s and `builder.spec.ts`'s checks of the bar's board now assert it is absent. The audit asked for lane 3's dead-class sweep, extended to classes only ever hidden; that tool is L3-27 and does not exist in this lane yet, so the served markup is tested directly. **Red run:** `the bar draws no board`, `Failed asserting that 9 is identical to 0.` at BuilderPageTest.php:376.
+
+**Status:** Accepted. Corrected by D-1141: the link and `cbuild-bar__photo` are gone too.
+
+### D-1140 · The 3D page's comparison makes every missing layer copy before it loads either page · 2026-12-02
+
+**Context.** Issue #196, part 2: `3d.spec.ts`, "with 3D on, the page before the press is the page with it off", failed in CI on fr-ca and then on chromium-desktop, with a layer copy (`layers/…-102x401.webp`) among one page's files and not the other's. A part's layer copies are made by its index job in the background (D-214), and an update's jobs are due 300 seconds on (D-378), so a copy finished between the two loads changes the board's sources and so the files fetched, which says nothing of the 3D view.
+
+**Decision.** The test makes every missing copy, through `PartRenditions::make( ...unrenderedParts() )` in WP-CLI, before it loads either page, so both are read with the same copies. A queue run (`wp action-scheduler run`) is not enough: it leaves a job that is not yet due. No retry and no longer wait.
+
+**Tests.** Proved on lane 1 with a reproduction not committed: the deck's copies taken away (`PartRenditions::forget()`) and its job queued before the first load, and the job run between the two loads. **Red run** (the test as it stood, chromium-desktop): `expect(received).toEqual(expected)` at 3d.spec.ts:2303, the page with 3D on fetching `layers/47-…-204x801.avif` and the page with it off the deck's own PNG. With the fix and the same reproduction it passed; without the reproduction it passed 6 of 6 on chromium-desktop and fr-ca (`--repeat-each=3 --retries=0`).
+
+**Status:** Accepted.
+
+### D-1141 · The bar's hidden link to the picture and the cbuild-bar__photo class are removed · 2026-12-02
+
+**Context.** D-1139 removed the bar's board and left its hidden link to the picture, with the deck's photo, for Zach, because the photo's class `cbuild-bar__photo` is public (HOOKS.md since 0.6.0, the API snapshot's `css_classes`). Zach, 2 December: "since the plugin isnt officially public/released yet i dont see the problem". No outside shop runs the plugin yet, so removing a public item needs no deprecation while that holds.
+
+**Decision.** The link (`cbuild-bar__picture`), its photo, its "See the picture" words, the state's `bar.seen`, `bar.photo` and `bar.picture`, `ThemeClasses::CLASS_BAR_PHOTO` and their styles are gone. HOOKS.md lists `cbuild-bar__photo` as removed in 1.7.0 and drops the bar from `cbuild_part_classes` and the board's top; the snapshot loses the class; the French for "See the picture" leaves the `.po`. `ThemeClasses.php` is lane 3's file; the change is its two lines for this class, flagged for the landing. Three render-failure tests made `cbuild_part_classes` throw with nothing picked, which only the bar's photo then asked; they now pick a deck, so the picture's item asks it, and their assertions are unchanged.
+
+**Tests.** `BuilderPageTest::test_the_phone_bar_sends_the_steps_form_and_links_to_the_picture` finds no link and no photo in the bar; `test_the_board_is_served_as_layers…` finds no `board`, `seen`, `photo` or `picture` in the state's bar; `BuilderTest`'s bar array has none of them. **Red runs:** `no link to the picture in the bar`, `Failed asserting that 2 is identical to 0.` at BuilderPageTest.php:696; `Failed asserting that two arrays are identical.` at BuilderPageTest.php:377 and BuilderTest.php:832.
+
+**Status:** Accepted.
+
 ### D-1165 · WooCommerce says what a coupon leaves out of a build · 2026-12-02
 
 **Context.** The 1.6.0 audit's S4-2. `PriceHooks::barred()` copied `WC_Coupon::is_valid_for_product()`'s exclusion lines (`includes/class-wc-coupon.php:1045-1058` in WooCommerce 11.3.1), so a part another plugin left out at a priority below 10 kept the discount through its kit. The kit's own exclusion read `get_category_ids()` (`includes/abstracts/abstract-wc-product.php:639`), without the parent categories `wc_get_product_cat_ids()` adds (`includes/wc-product-functions.php:1251-1258`) and WooCommerce reads (`class-wc-coupon.php:1027`).
@@ -11194,6 +11316,14 @@ Where it differs from the plan's map, and why:
 
 **Why.** A class split by what it reads can be read and tested a piece at a time, and a unit's sign written in one place is translated once.
 
+### D-1107 · The build abilities' limit is the Rate limit setting, counted for each user apart · 2026-12-02
+
+**Context.** D-1101 has the build abilities counted under the state route's `RateLimit`, keyed by the user, with "the shop's own Rate limit setting". The audit's wording spoke of a filter; this records what was built.
+
+**Decision.** The limit is the setting (`rate_limit`, `BuildTerms::RATE`), read by `RateLimit` as the route reads it; there is no filter of its own. `RateLimit::waitFor( $user )` counts under the key `user|<ID>`, hashed with the tally's salt as an address is, so a user's calls and an address's requests are never one count. `BuildAbility::withLimit()` gives the abilities the limit (D-208: the constructor keeps 1.6.0's signature), and the container gives it through its additions, as D-208's other `with…()` methods, with a lazy `RateLimit`. A user with `manage_woocommerce` is not counted. Past the limit an ability returns `rest_too_many_requests` with status 429 and the route's own sentence, `StateRoute::tooMany()`.
+
+**Tests.** `BuildAbilitiesTest::test_a_customer_past_the_rate_limit_is_refused_and_a_shop_manager_is_not` (and the route still answers the same address after); `RateLimitTest::test_a_user_has_a_count_of_their_own_apart_from_the_addresses`.
+
 ### D-1177 · The kit's order lines for people are stored under codes and worded as they are shown · 2026-12-02
 
 **Context.** The 1.6.0 audit's S10-5: `OrderHooks::kit()` stored the kit's item's Assembly and Build under their words in the shop's language as the order was placed, with Yes or No as the value. An order placed under fr_CA kept "Assemblage" and "Montage", which `named()` no longer knew once the shop's language was English: the order screen listed "Assemblage: Oui" in place of the fee, and the Build line beside the workshop's. The keys were translated words, so they could not be found by code either.
@@ -11203,3 +11333,119 @@ Where it differs from the plan's map, and why:
 The plan also lists the two keys in the public `order_item_keys` (`Options::orderItemKeys()`). That list is what the order screen hides, so they would need a second list it leaves shown, and an item dated 1.7.0 there needs the plugin header at 1.7.0 (`tools/api-surface.php`'s fourth check), which is lane 3's release work. The keys are documented in HOOKS.md's table; their place in `order_item_keys`, and PRIVACY.md's line (lane 3's file), wait for the version move.
 
 **Why.** A key that is a code reads the same in every language; its words belong to whoever reads it.
+
+### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
+
+**Context.** #199, milestone 16's pull request, passed the full CI run on 75b367d0. Its last push, 03443714, held docs alone, and D-188's scope job found the code had passed already, so it ran nothing heavy: the `integration` and `browsers` jobs were skipped whole. A matrix job skipped whole reports one check under its unexpanded name, `Browser (${{ matrix.part }})`, never the names its matrix would give, so 14 of main's 22 required checks (`Browser (firefox, phone)`, `Integration (oldest)`, `Plugin Check, the zip, browser (newest)` and the rest) never appeared, and the ruleset held the merge ("the base branch policy prohibits the merge"). Manual runs of each job on the same commit don't help: their checks are on the commit but not in the pull request's own suites, which is what the ruleset reads (`statusCheckRollup` listed five required checks, none of the matrix's).
+
+**Decision.** The `integration` and `browsers` jobs no longer test `heavy` at the job level. Each starts, so its matrix expands and every check by its name is reported, and each step is skipped where the scope job found the code passed (`env.CBUILD_PASSED`, from `needs.scope.outputs.heavy`), so the job passes in seconds. A plain job skipped by its condition already counts as passing a required check (GitHub's "Handling skipped but required checks"), so `mutation` and `suite-merge` are unchanged.
+
+**Why.** D-188's saving holds, a docs push after a full run still costs minutes, and a pull request whose code passed can merge without a run that repeats it.
+
+**Risk.** The step conditions are now two terms each; actionlint and zizmor read them. A step added later without `env.CBUILD_PASSED` in its condition would run on passed code: it costs time, not a false pass.
+
+### D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings · 2026-12-02
+
+**Context.** M17's wave 3 splits the largest classes, which leaves public members nothing calls. PHPStan finds unused private members but not public ones, and the coverage floors count a member a test calls as covered even when no production code does. The 1.6.0 audit found five unused public methods by reading (S1-10). Zach approved a dead-code check on 2 December: "yes please, sounds like its time for us to add it and it is going to be helpful".
+
+**Decision.** `shipmonk/dead-code-detector` ^1.4 (1.4.2, MIT), a PHPStan extension loaded by the extension installer, runs in `composer analyse:src`. It reports unused methods, constants, enum cases and properties never read, across `src/`.
+
+- **Tests don't count as use.** `tests/` stays outside the analysed paths, so a member only a test calls reads as dead. That is the point: a test of dead code is dead too.
+- **One provider off:** the provider for PHPStan's own extensions loads each class natively, which the WordPress and WooCommerce stubs can't satisfy (`Class "WC_Settings_Page" not found`). The plugin ships no PHPStan extension.
+- **The domain's separate level-10 run ignores the detector's identifiers.** It analyses `src/Domain` alone, so every member the services call read as unused there (200 false findings). The main run covers the domain with its callers.
+- **A baseline,** `phpstan-dead-code-baseline.neon`, holds today's 61 findings (40 methods, 11 properties never read, 10 constants), so no lane goes red mid-milestone. M17's wave 5 clears it: each finding is deleted with its tests, or, where it is used by name (WP-CLI's command methods, the Logger's PSR-3 levels, public API in docs/HOOKS.md), marked `@api` with the reason. The baseline is then kept empty.
+
+**Deliberate break.** An unused public method added to `Front\BuildLink` failed the analysis ("Found 1 error", naming `BuildLink::neverCalled`). Removed, the run is clean.
+
+**Why this tool.** It is PHPStan-native (no new runner), maintained, and the standard choice for PHP dead-code detection. It understands callables, enums and inheritance, and lets the code mark intended entry points with `@api`.
+
+### D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet · 2026-12-02
+
+**Context.** A full run takes as long as its longest job, since every job starts together. On 5a254102 (#199) the setup was cheap, about a minute to start a site, but `Plugin Check, the zip, browser (oldest)` took 72 minutes. It runs Plugin Check, the zip's lifecycle, the update and then two browser projects in turn. The next longest, `Browser (rtl, chromium tablet)`, took 52. Every other job finished inside 52. Zach asked on 2 December what CI could still gain, and approved this.
+
+**Decision.**
+
+- **The oldest leg** keeps Plugin Check, the zip and the update with Chromium's desktop project. Its WebKit phone project is a leg of its own, `Browser (oldest, webkit phone)`, as the newest pair's phone has been since D-258.
+- **rtl and Chromium's tablet** are two browser parts: `Browser (rtl)` and `Browser (chromium tablet)`.
+- **A draft's run is unchanged:** its oldest leg was Chromium's desktop project alone.
+
+**The required checks.** Main's ruleset names `Browser (rtl, chromium tablet)`, which no longer runs. Just before M17's pull request is marked ready, the ruleset's list is changed: that name comes out, and `Browser (rtl)`, `Browser (chromium tablet)` and `Browser (oldest, webkit phone)` go in. Otherwise a required check is never reported and the merge is held, as #199's was (D-1195).
+
+**Expected.** The full run takes about the length of the newest leg and the longest browser part, some 50 minutes, where it took about 75. The two new jobs each cost a minute's setup.
+
+### D-1198 · SECURITY.md ships in the zip, so Scorecard and the repository's archive find it · 2026-12-02
+
+**Context.** Scorecard's code-scanning alert #8, "security policy file not detected", has been open since 1 December, though `SECURITY.md` has been at the repository's top since milestone 10 (a7e14ba9). Scorecard reads the repository through GitHub's archive, and `.gitattributes` marked `SECURITY.md` export-ignore, so the archive left it out. D-346 keeps `.gitattributes`' export-ignore lines and `.distignore` the same, so the release zip left it out too.
+
+**Decision.** `SECURITY.md` is in neither list. The repository's archive and the release zip both hold it, and gate D-346 still holds the two lists equal.
+
+**Why.** A security policy is for anyone who runs the plugin, so the zip is a right place for it as well: a shop that installs the plugin finds how to report a problem without looking for the repository. Plugin Check doesn't object to a Markdown file. Private vulnerability reporting, which the policy names, is on.
+
+### D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class · 2026-12-02
+
+**Context.** The 1.6.0 audit's S6-14: the admin kit's Undo snackbar stood 184 pixels from the screen's edge, 160 for WordPress's admin menu and 24 past it, and 60 under 961 pixels. With the menu folded by hand on a wide screen (`body.folded`, 36 pixels) it stood 148 pixels off the menu. And `:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)` began nine rules of the kit's stylesheet.
+
+**Decision.** The snackbar's offset is the menu's width plus 24 pixels, and the width is a custom property, `--cbuild-menu-width`: 160 pixels, and 36 under `.folded`, or under `.auto-fold` up to 960 pixels, as WordPress places the editor's own snackbar (`@wordpress/base-styles`, `_mixins.scss:192-218`, the `editor-left` mixin). Under 783 pixels, where the menu is gone, it keeps 16 pixels each side. The three boxes that hold a table of the kit (a form's, a screen's and Spec tables' list) carry one more class, `cbuild-views`, and the nine rules are written under it, at the same weight. The modal that adds a chart holds no table and keeps its own two classes. The kit's three margins on the block axis are written as logical properties.
+
+**Why.** Reading the menu's width in script would need a listener for every fold and resize; WordPress's body classes already say which width the menu has, and its own editor reads them so. A class the kit sets is one name to write rules under, where a list of three had to be kept the same nine times.
+
+**Tests.** `admin-kit.spec.ts` measures the snackbar against `#adminmenuwrap`'s width, open and folded, and in right-to-left from the right; it is not run here (no site), and the lead's /verify runs it. The vitest cases for each box's class were red first.
+
+### D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-2: `Swapper::cost()` and `ReadyBuilds::cost()` each worked out what a part costs a build, undiscounted, beside `Pricer`. `BuildSwaps` prices each swap again with the discount and drops one for less that saves nothing (D-397), so no shopper saw the difference, but the swapper could take a part that ties the pick once discounted as its swap for less.
+
+**Decision.** `Pricer::cost( Option, discount )` is the one place a part's cost to a build is worked out: its discounted price, rounded half up, times its quantity, or null with no quantity. `Pricer::change()` reads it. The swapper takes the build discount in its constructor, required, and `BuildSwaps` passes the state's, so a part is for less only where it is less as the build pays for it. `ReadyBuilds` ranks its tiers at the shelf price, through the same method with no discount named: its ready builds are chosen before any discount applies, and a uniform discount keeps the order.
+
+**Why.** One rule for a price, as D-1085 asks of each rule; the swapper then offers no swap the route would only drop.
+
+### D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception · 2026-12-02
+
+**Context.** AUDIT.md's dimension 2 forbids jQuery on the front end, and no decision recorded the one place the plugin uses it: on a variable part's product page, the Start button follows the variation chosen through WooCommerce's `found_variation` and `reset_data` events (`StartButton::FOLLOW`, added in M10 with the 1.0.0 audit's fixes). The 1.6.0 audit's S7-5 found the exception unrecorded.
+
+**Decision.** The exception stays, and is named in AUDIT.md's dimension 2.
+
+- **Why jQuery.** WooCommerce's variation form (`assets/js/frontend/add-to-cart-variation.js` in 11.3.1) sends `found_variation` and `reset_data` through jQuery's `trigger()` alone, with no DOM event, so a plain `addEventListener` never hears them. Reading the variation's ID from the form's hidden input instead would mean polling it or watching it with a `MutationObserver`, which hears less: WooCommerce sets the input's value, which no mutation reports.
+- **How little.** One inline script of a few lines, added to WooCommerce's own `wc-add-to-cart-variation` handle (which loads jQuery already), only where the page's Start button has variations to follow. The links it swaps in are the server's, from the button's `data-cbuild-starts`; the script decides nothing. The builder's own script has no jQuery.
+- **When it goes.** If WooCommerce's variation form sends DOM events, the script moves to them.
+
+**Tests.** `StartButtonTest::test_a_variable_decks_button_carries_each_variations_link_for_the_one_chosen` (integration) holds the variations' links on the button and the script after WooCommerce's `wc-add-to-cart-variation`. No browser test chooses a variation; none is added here (no site).
+
+### D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both · 2026-12-02
+
+**Context.** The 1.6.0 audit's S10-6 and S10-7: two « largeur? » without the no-break space the other four questions have, and four straight apostrophes among the curly ones. `tools/i18n-lib.php` said "no space before ; ! ?", against the shipped French, which put U+00A0 before every other question mark and every semicolon, and checked neither. S10-8: the `.po` header named 0.9.0, and both headers sent bug reports to wordpress.org, where the plugin is not listed.
+
+**Decision.**
+
+- **A no-break space (U+00A0) before ? and ;, as before a colon.** The Office québécois de la langue française allows a fine space or none before them; the file's own practice, nine to two, is U+00A0, which every font has and which keeps the mark off the start of a line, as D-233 (after Creative Search's D-158) does for the colon. The audit asked for the same.
+- **The curly apostrophe alone,** as the rest of the file.
+- **`cbuild_typography()` checks both,** so `composer i18n:check` refuses a slip, and `FrenchTypographyTest` runs the same rules on the shipped `.po` in the unit suite, without a site. A ? or ; followed by no space, as in an address's query, is not checked.
+- **The header** names the plugin's version and sends bug reports to the public repository's issues. `composer i18n:pot` passes the same address to `wp i18n make-pot` with `--headers`. `FrenchTypographyTest` holds the `.po`'s version to `CBUILD_VERSION`, so the release that changes the version changes the header with it, as gate 16 holds `block.json`'s.
+
+**Tests.** `FrenchTypographyTest`: its rules' cases, red before the check had them ("Failed asserting that two arrays are identical"); the shipped French, whose run before the fix named the six strings the audit found; and the header, red against the old one.
+
+### D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it · 2026-12-02
+
+**Context.** #219 and #220: three tests passed in the suite's written order and failed in another. Two inherited an earlier test's listener (a focus watch left open under fake timers, a click listener left on the file's document); one ran past its limit under load. Each was found only by chance or by running `--sequence.shuffle` by hand.
+
+**Decision.** Vitest shuffles files and tests on every run (`sequence.shuffle` in `vitest.config.mts`), with a new seed each time.
+
+- **Replayable.** Vitest prints the seed at the top of every run, local and in CI: `Running tests with seed "1796233660464"`. `npm run test:js -- --sequence.seed=<seed>` runs that order again, so a red run in CI is a red run here.
+- **A random seed, not a fixed one.** A fixed seed tests one order for ever and finds nothing new; a new seed each run tries another order every time /verify, the pre-commit checks or CI run the suite.
+- **Not under StrykerJS.** Stryker's workers set `STRYKER_MUTATOR_WORKER`, and the config keeps the written order there. A mutant is then killed or not by its own tests, never by the order a run happened to take, so the 98 % floor reads the same run to run.
+- **What a red shuffled run means.** It is a test that leans on another, not a flake: it is fixed as #220 was, with the seed that failed it as its red run, never quarantined or rerun until green.
+
+**Tests.** Seeds 1 to 10 and the written order each pass all 1,332 tests (after #220's fix). `npm run check`: 0, with its seed printed. StrykerJS on `assets/src/admin/form/filled.ts`: 10 killed of 10, so the runner still loads the config.
+
+### D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it · 2026-12-02
+
+**Context.** D-1204 put Vitest's tests in a new order each run after #219 and #220. The unit suite (PHPUnit 13, `phpunit.xml.dist`) always ran in the written order, so a test that leaned on another's leftovers would pass until someone reordered it.
+
+**Decision.** `phpunit.xml.dist` and `phpunit-domain.xml.dist` set `executionOrder="random"`.
+
+- **Nothing to fix first.** `phpunit --order-by=random` with seeds 1 to 10 passed all 2,715 tests each time, so no issue was opened.
+- **Replayable.** PHPUnit prints the order's seed at the top of every run (`Random Seed:   1796233952`). `--order-by=random --random-order-seed=<seed>` runs it again; the seed option alone draws PHPUnit's runner warning ("only used when execution order is random"), which `failOnWarning` turns red.
+- **Infection keeps its own order.** It writes its own copy of the configuration: its first run keeps the file's `random`, and each mutant's run is set to `defects`, the tests that failed before going first (Infection's `XmlConfigurationManipulator::handleResultCacheAndExecutionOrder()`). That is Infection's choice for speed, and a mutant's fate does not hang on the order of tests that pass.
+- **The integration suite is left as it is** (`tools/integration/`, PHPUnit 9.6 inside WordPress): it needs a site, and WordPress's suite keeps state between tests (globals, the object cache, Action Scheduler's tables it never reinstalls). A shuffled run there is worth trying later as a one-off on a lane, before any permanent switch.
+
+**Tests.** Seeds 1 to 10 green. `composer test:coverage`: 100 % of lines (2,155) and branches (2,118) in `src/Domain`. Infection with `infection-domain.json5` on `Fields.php` (202 mutants) and with `infection.json5` on `Support/Options.php` (25), each 100 %.

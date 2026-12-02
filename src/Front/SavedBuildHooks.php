@@ -135,7 +135,8 @@ final class SavedBuildHooks implements Hookable {
 	/**
 	 * The customer's session key that holds a build just deleted, whole, for Undo. The form carries its UUID alone. It
 	 * goes when My builds is next shown after its Undo, when Undo brings it back, at sign-out, when the session ends,
-	 * or UNDO_MINUTES after the Delete, whichever comes first (Cowork's review of 0.9.0, F2; D-275).
+	 * or UNDO_MINUTES after the Delete, whichever comes first (Cowork's review of 0.9.0, F2; D-275). An erasure of the
+	 * customer's builds after the Delete stops Undo, and the copy goes as it is next read (S9-1, D-1105).
 	 */
 	private const string DELETED = 'cbuild_deleted';
 
@@ -463,6 +464,11 @@ final class SavedBuildHooks implements Hookable {
 			if ( null !== $session->get( self::DELETED ) ) {
 				self::drop();
 			}
+			return null;
+		}
+		// Erased since the Delete, through WordPress's eraser: the copy is not brought back (S9-1, D-1105).
+		if ( ( $this->saved )()->erasedSince( Cast::int( $kept['user'] ?? null ), Cast::int( $kept['deleted'] ?? null ) ) ) {
+			self::drop();
 			return null;
 		}
 		$picks = array();

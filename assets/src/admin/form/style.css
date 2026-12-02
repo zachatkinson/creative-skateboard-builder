@@ -7,7 +7,7 @@
 
 /* A list (list.ts): its label as DataForm writes a field's, the Add button under the table, the Undo at the foot. */
 .cbuild-form__list-label {
-	margin-bottom: 8px;
+	margin-block-end: 8px;
 	font-size: 11px;
 	font-weight: 500;
 	line-height: 1.4;
@@ -28,7 +28,7 @@
 	flex-wrap: wrap;
 	gap: 8px 12px;
 	align-items: center;
-	margin-top: 12px;
+	margin-block-start: 12px;
 }
 
 .cbuild-form__list-add > p {
@@ -45,19 +45,30 @@
 	display: flex;
 	justify-content: flex-end;
 	gap: 8px;
-	margin-top: 24px;
+	margin-block-start: 24px;
 }
 
+/*
+ * The Undo stands 24 pixels past WordPress's admin menu: 160 pixels wide, or 36 folded, by hand (`.folded`) or under
+ * 961 pixels (`.auto-fold`), as WordPress's own editor-left mixin places the editor's snackbar
+ * (@wordpress/base-styles, _mixins.scss:192-218). The menu's width is said once, so a folded menu moves it too (the
+ * 1.6.0 audit's S6-14). Under 783 pixels the menu is gone.
+ */
 .cbuild-form__snackbar {
+	--cbuild-menu-width: 160px;
 	position: fixed;
 	inset-block-end: 24px;
-	inset-inline-start: 184px;
+	inset-inline-start: calc(var(--cbuild-menu-width) + 24px);
 	z-index: 100000;
 }
 
+[class~="folded"] .cbuild-form__snackbar {
+	--cbuild-menu-width: 36px;
+}
+
 @media (max-width: 960px) {
-	.cbuild-form__snackbar {
-		inset-inline-start: 60px;
+	[class~="auto-fold"] .cbuild-form__snackbar {
+		--cbuild-menu-width: 36px;
 	}
 }
 
@@ -149,12 +160,11 @@
  * title wraps here, at a space or a hyphen where one is, and so does a column of sentences the table holds between
  * two widths (Table::sized(), drawn by DataViews on the cell): such a column made the Catalogue check's table 1,621
  * pixels wide in a 1,238-pixel box. The other columns keep to one line on a desktop, each as wide as its words, so
- * the title has the room. DataViews' classes are its own, so they are matched as words of the class.
+ * the title has the room. DataViews' classes are its own, so they are matched as words of the class. Each table's
+ * box, a form's, a screen's and Spec tables' list, carries `cbuild-views`, and these rules are written under it.
  */
-:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
-	[class~="dataviews-view-table"]
-	[class~="dataviews-title-field"],
-:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+.cbuild-views [class~="dataviews-view-table"] [class~="dataviews-title-field"],
+.cbuild-views
 	[class~="dataviews-view-table"]
 	[class~="dataviews-title-field"]
 	a {
@@ -164,14 +174,14 @@
 }
 
 /* A cell's wrapper is let shrink to its words, under DataViews' 15 characters, so short columns leave the title room. */
-:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+.cbuild-views
 	[class~="dataviews-view-table"]
 	tbody
 	[class~="dataviews-view-table__cell-content-wrapper"] {
 	min-width: 0;
 }
 
-:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+.cbuild-views
 	[class~="dataviews-view-table"]
 	tbody
 	td[style*="max-width"]
@@ -183,7 +193,7 @@
 }
 
 /* A title opens its row as core's do: bold, in the text's colour, with no underline until it is hovered (D-1000). */
-:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+.cbuild-views
 	[class~="dataviews-view-table"]
 	a[class~="dataviews-title-field--clickable"] {
 	text-decoration: none;
@@ -193,7 +203,7 @@
  * A row's primary action, such as the Catalogue check's Fix, is always shown: DataViews draws it with no opacity until
  * its row is hovered, which left the Actions column looking empty (D-1000).
  */
-:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+.cbuild-views
 	[class~="dataviews-view-table"]
 	tr
 	[class~="dataviews-item-actions"]
@@ -207,7 +217,7 @@
  * phone's 358 pixels cannot spare beside two more.
  */
 @media (max-width: 782px) {
-	:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+	.cbuild-views
 		[class~="dataviews-view-table"]
 		tbody
 		[class~="dataviews-view-table__cell-content-wrapper"] {
@@ -216,13 +226,12 @@
 		overflow-wrap: break-word;
 	}
 
-	:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
-		[class~="dataviews-view-table__primary-column-content"] {
+	.cbuild-views [class~="dataviews-view-table__primary-column-content"] {
 		min-width: 0;
 	}
 
 	/* A heading wraps too, at a phone's width alone: on a desktop each is short, as core's are, and keeps to a line. */
-	:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)
+	.cbuild-views
 		[class~="dataviews-view-table"]
 		thead
 		[class~="dataviews-view-table-header-button"] {

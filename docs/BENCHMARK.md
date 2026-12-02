@@ -118,6 +118,8 @@ The query counts are one a product and a page's own:
 - **A batch late in the reindex's first pass** asks what an early one does: that pass walks the index's rows by ID, not by offset, and the test holds the last full batch to the second's count.
 - **The second pass** pages the shop's products by offset, through WooCommerce's own query (D-071).
 
+From 1.7.0 the update step that queues the renditions' jobs (`RenditionsMigration`) reads 200 parts a run and saves its place (S14-2). On 2 December 2026, on the same machine with WordPress 7.1.5 and WooCommerce 11.3.1, `test_the_renditions_update_queues_two_thousand_parts_a_batch_a_request` queued 2,000 drawn parts' jobs in 10 runs, 6.49 s in all, a run 680 ms and 830 queries at its most: each run is well inside a request, and the test holds it under 10 s.
+
 The test's limits were each broken on purpose and seen to fail: see `docs/reviews/M3.md`.
 
 ## v0.4.0

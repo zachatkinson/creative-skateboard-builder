@@ -59,6 +59,17 @@ final class BuildState {
 	public function __construct( private Kits $kits, private ShopSettings $settings, private Logger $logger ) {}
 
 	/**
+	 * Whether a visitor may see this kit: published, with no password (D-112).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $kit A product's ID.
+	 */
+	public function isPublic( int $kit ): bool {
+		return $this->kits->isPublic( $kit );
+	}
+
+	/**
 	 * The state of a build of a kit, or null when the shop has no such kit.
 	 *
 	 * @since 0.4.0

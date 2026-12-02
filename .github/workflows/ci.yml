@@ -122,7 +122,11 @@ jobs:
           if [ "$full" = true ]; then
             legs+=(
               "$(leg 'Integration (oldest)' oldest integration tests)"
-              "$(leg 'Plugin Check, the zip, browser (oldest)' oldest browser browser '--project=chromium-desktop --project=webkit-phone' 'chromium webkit')"
+              "$(leg 'Plugin Check, the zip, browser (oldest)' oldest browser browser '--project=chromium-desktop' chromium)"
+              # The oldest pair's phone engine in a job of its own, as the newest leg's (D-1197): with both projects
+              # after Plugin Check, the zip and the update, this leg was the full run's longest job, 72 minutes on
+              # 5a254102, where every other finished inside 52.
+              "$(leg 'Browser (oldest, webkit phone)' oldest phone browser '--project=webkit-phone' webkit)"
               "$(leg 'Integration (variants: MySQL 8.4, MariaDB 10.11, HPOS off)' variants databases tests)"
               "$(leg 'Integration (variants: HPOS syncing, object cache, Yoast, multisite)' variants the-rest tests)"
             )
@@ -152,7 +156,9 @@ jobs:
             "$(part 'firefox, desktop and tablet' firefox 'npm run test:e2e -- --project=firefox-desktop --project=firefox-tablet')"
             "$(part 'firefox, phone' firefox 'npm run test:e2e -- --project=firefox-phone')"
             "$(part 'no-js, fr-ca' chromium 'npm run test:e2e -- --project=no-js --project=fr-ca')"
-            "$(part 'rtl, chromium tablet' chromium 'npm run test:e2e -- --project=rtl --project=chromium-tablet')"
+            # Apart since D-1197: together they were 52 minutes on 5a254102, the full run's second longest job.
+            "$(part rtl chromium 'npm run test:e2e -- --project=rtl')"
+            "$(part 'chromium tablet' chromium 'npm run test:e2e -- --project=chromium-tablet')"
             "$(part updates chromium 'npm run upgrade:all')"
             "$(part visual '' 'bash tools/visual.sh')"
           )
@@ -263,6 +269,8 @@ jobs:
           php -l src/Support/Options.php
           php -l src/Support/Tables.php
           php -l src/Install/Uninstaller.php
+          php -l src/Support/ThemeClasses.php
+          php -l src/Install/NetworkFile.php
           # The e2e must-use plugins load on every request to the test sites, the zip lifecycle's WP-CLI run on PHP 7.4
           # among them, so they parse there too (D-574).
           for fixture in tests/e2e/mu-plugins/*.php tests/e2e/mu-plugins/*/*.php; do php -l "$fixture"; done
@@ -386,8 +394,13 @@ jobs:
   integration:
     name: ${{ matrix.name }}
     needs: scope
-    if: needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'integration')
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'integration'
     runs-on: ubuntu-26.04
+    # A matrix job always starts, so GitHub expands its names and a required check by one is found; on code that
+    # passed the full run already (the scope job's heavy), every step is skipped and the job passes in seconds. A
+    # job skipped whole reports its name unexpanded, which left the merge of #199 blocked (D-1195).
+    env:
+      CBUILD_PASSED: ${{ needs.scope.outputs.heavy != 'true' }}
     # Every browser project is some 790 tests: 45 minutes of the newest leg on a quick runner and 70 on a slow one,
     # after 20 of setup and gates. At 90 the merge of 0.6.0 was cancelled with every test passing, and was run again
     # (CI run 43610439862, D-188); a minute not used is not billed. The other legs, and a draft's newest, take about
@@ -405,64 +418,70 @@ jobs:
         include: ${{ fromJSON(needs.scope.outputs.legs) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.CBUILD_PASSED != 'true'
         with:
           persist-credentials: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        if: env.CBUILD_PASSED != 'true'
         with:
           php-version: '8.5'
           coverage: none
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        if: env.CBUILD_PASSED != 'true'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: env.CBUILD_PASSED != 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+        if: env.CBUILD_PASSED != 'true'
       - run: npm run build
+        if: env.CBUILD_PASSED != 'true'
       - name: Pin the oldest supported WordPress and WooCommerce
-        if: matrix.pair == 'oldest'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.pair == 'oldest') }}
         run: npm run env:oldest
       # The browser site (:8898) and the integration site (:8899) are two wp-env environments (D-047); each half starts
       # its own. The newest pair's integration suite, with Xdebug in coverage mode, is the `suite` job's (D-323).
       - name: The integration site
-        if: matrix.site == 'tests'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.site == 'tests') }}
         run: bash tools/wp-env.sh start --config=.wp-env.tests.json
       - name: The browser site
-        if: matrix.site == 'browser'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.site == 'browser') }}
         run: bash tools/wp-env.sh start
       # The POT is made in the browser site's CLI.
       - name: The i18n check (the POT current, the translations complete)
-        if: matrix.pair == 'newest' && matrix.part == 'browser'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.pair == 'newest' && matrix.part == 'browser') }}
         run: composer i18n:check
       # The oldest pair's integration suite, whole: without coverage it runs in about three minutes, so a split would
       # save less than a shard's setup costs (D-323).
       - run: composer test:integration
-        if: matrix.part == 'integration'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'integration') }}
       # 2,000 parts indexed, exported, checked and dry-run, each inside a request: five minutes, so a job of its own
       # beside the suite (D-300). A shared runner's speed moves from run to run, so here the budgets are scaled by how
       # much slower than the Mac the runner does a fixed piece of work, at most 2.5 times, and the query counts are held
       # as anywhere (D-124, D-171).
       - name: The benchmarks at 2,000 parts (Xdebug off)
-        if: matrix.part == 'benchmarks'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'benchmarks') }}
         env:
           CBUILD_BENCHMARK_SHARED: '1'
         run: composer test:benchmark:integration
       # Two halves, about ten minutes each (D-300): the two database servers and HPOS off; HPOS syncing, the object
       # cache, the Yoast tests and multisite.
       - name: The integration suite's variants
-        if: matrix.pair == 'variants'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.pair == 'variants') }}
         env:
           HALF: ${{ matrix.part }}
         run: bash tools/integration-variants.sh "$HALF"
       - run: npm run plugin-check
-        if: matrix.part == 'browser'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'browser') }}
       - name: The zip installs, upgrades over itself and uninstalls clean
-        if: matrix.part == 'browser'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'browser') }}
         run: npm run zip-lifecycle
       # The browsers are cached by Playwright's version and the engines; the system packages they need are installed
       # each time.
       - uses: ./.github/actions/playwright
-        if: matrix.projects != ''
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.projects != '') }}
         with:
           engines: ${{ matrix.engines }}
       # The previous release, as published, updated to this build through the upload screen's "Replace current with
@@ -470,12 +489,12 @@ jobs:
       # D-208). It needs Playwright's Chromium, so it comes after the install; the browser projects' setup seeds the
       # site again after it, as after the zip's lifecycle.
       - name: The update from the previous release, through the upload screen
-        if: matrix.part == 'browser'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'browser') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: npm run upgrade
       - name: The browser projects
-        if: matrix.projects != ''
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.projects != '') }}
         env:
           PROJECTS: ${{ matrix.projects }}
         run: |
@@ -484,17 +503,17 @@ jobs:
       # A job of its own (D-300): four minutes, and a runner with no browser tests on it before it measures.
       - name: Lighthouse CI (LCP, CLS, TBT, SEO on the mobile profile)
         id: lhci
-        if: matrix.part == 'lighthouse'
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'lighthouse') }}
         run: npm run lhci
       # Lighthouse CI prints values only for a gate that failed, so the medians go to the job's summary either way (#74).
       - name: Lighthouse's medians in the job's summary
-        if: ${{ !cancelled() && steps.lhci.outcome != 'skipped' && matrix.part == 'lighthouse' }}
+        if: ${{ env.CBUILD_PASSED != 'true' && (!cancelled() && steps.lhci.outcome != 'skipped' && matrix.part == 'lighthouse') }}
         run: php tools/lhci-summary.php tmp/lhci | tee -a "$GITHUB_STEP_SUMMARY"
       # Milestone 11: a Chromium performance trace of each moment, from the browser test that holds them to INP, no
       # layout shift and the compositor (D-306). Kept on every run, passing or not; open one in Chrome's Performance
       # panel.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: ${{ !cancelled() && contains(matrix.projects, 'chromium') }}
+        if: ${{ env.CBUILD_PASSED != 'true' && (!cancelled() && contains(matrix.projects, 'chromium')) }}
         with:
           retention-days: 14
           name: motion-traces-${{ matrix.pair }}-${{ matrix.part }}
@@ -502,7 +521,7 @@ jobs:
           if-no-files-found: error
       # On a job that ran out of time as well: a cancelled run prints no failure, so the traces are all there is.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: failure() || cancelled()
+        if: ${{ env.CBUILD_PASSED != 'true' && (failure() || cancelled()) }}
         with:
           # Read the day a run fails or the day after; not kept the 90 days GitHub keeps by default (#74).
           retention-days: 14
@@ -511,7 +530,7 @@ jobs:
             test-results
             tmp/lhci
       - name: WordPress's debug log
-        if: failure()
+        if: ${{ env.CBUILD_PASSED != 'true' && (failure()) }}
         env:
           SITE: ${{ matrix.site }}
         run: |
@@ -617,8 +636,13 @@ jobs:
   browsers:
     name: Browser (${{ matrix.part }})
     needs: scope
-    if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.full == 'true' && needs.scope.outputs.browsers == 'every' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers')
+    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.browsers == 'every' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers')
     runs-on: ubuntu-26.04
+    # A matrix job always starts, so GitHub expands its names and a required check by one is found; on code that
+    # passed the full run already (the scope job's heavy), every step is skipped and the job passes in seconds. A
+    # job skipped whole reports its name unexpanded, which left the merge of #199 blocked (D-1195).
+    env:
+      CBUILD_PASSED: ${{ needs.scope.outputs.heavy != 'true' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -627,39 +651,47 @@ jobs:
         include: ${{ fromJSON(needs.scope.outputs.parts) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.CBUILD_PASSED != 'true'
         with:
           persist-credentials: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        if: env.CBUILD_PASSED != 'true'
         with:
           php-version: '8.5'
           coverage: none
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        if: env.CBUILD_PASSED != 'true'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: env.CBUILD_PASSED != 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+        if: env.CBUILD_PASSED != 'true'
       - run: npm run build
+        if: env.CBUILD_PASSED != 'true'
       - run: npm run env:start
+        if: env.CBUILD_PASSED != 'true'
       # As the legs install them (.github/actions/playwright).
       - uses: ./.github/actions/playwright
-        if: matrix.engines != ''
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.engines != '') }}
         with:
           engines: ${{ matrix.engines }}
       - name: ${{ matrix.part }}
+        if: env.CBUILD_PASSED != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PART_RUN: ${{ matrix.run }}
         # The command is the matrix's own, written above; it is passed by env, not pasted into the script.
         run: bash -c "$PART_RUN"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: failure() || cancelled()
+        if: ${{ env.CBUILD_PASSED != 'true' && (failure() || cancelled()) }}
         with:
           # Read the day a run fails or the day after; not kept the 90 days GitHub keeps by default (#74).
           retention-days: 14
           name: browser-newest-${{ strategy.job-index }}
           path: test-results
       - name: WordPress's debug log
-        if: failure()
+        if: ${{ env.CBUILD_PASSED != 'true' && (failure()) }}
         run: npx wp-env run cli -- bash -c 'cat wp-content/debug.log 2>/dev/null || true'

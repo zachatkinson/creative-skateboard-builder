@@ -2372,6 +2372,412 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Assembly": {
+        "groups": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "array"
+            ]
+        },
+        "form": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "array"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Cards": {
+        "group": {
+            "needs": 2,
+            "takes": [
+                "string",
+                "array",
+                "string"
+            ]
+        },
+        "name": {
+            "needs": 1,
+            "takes": [
+                "string"
+            ]
+        },
+        "at": {
+            "needs": 1,
+            "takes": [
+                "string"
+            ]
+        },
+        "typed": {
+            "needs": 4,
+            "takes": [
+                "string",
+                "string",
+                "string",
+                "mixed"
+            ]
+        },
+        "toggle": {
+            "needs": 4,
+            "takes": [
+                "string",
+                "string",
+                "string",
+                "string"
+            ]
+        },
+        "when": {
+            "needs": 2,
+            "takes": [
+                "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Field",
+                "string"
+            ]
+        },
+        "ticked": {
+            "needs": 1,
+            "takes": [
+                "mixed"
+            ]
+        },
+        "id": {
+            "needs": 2,
+            "takes": [
+                "string",
+                "string"
+            ]
+        },
+        "home": {
+            "needs": 1,
+            "takes": [
+                "string"
+            ]
+        },
+        "kinds": {
+            "needs": 0,
+            "takes": []
+        },
+        "slotLabel": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "string"
+            ]
+        },
+        "rows": {
+            "needs": 2,
+            "takes": [
+                "mixed",
+                "string"
+            ]
+        },
+        "text": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "string"
+            ]
+        },
+        "measure": {
+            "needs": 1,
+            "takes": [
+                "mixed"
+            ]
+        },
+        "terms": {
+            "needs": 1,
+            "takes": [
+                "mixed"
+            ]
+        },
+        "products": {
+            "needs": 1,
+            "takes": [
+                "mixed"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Fields": {
+        "field": {
+            "needs": 5,
+            "takes": [
+                "string",
+                "string",
+                "string",
+                "string",
+                "array|string",
+                "array"
+            ]
+        },
+        "wrong": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Guides": {
+        "width": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        },
+        "wheels": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        },
+        "widthForm": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        },
+        "wheelsForm": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        },
+        "typedOver": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Layout": {
+        "groups": {
+            "needs": 3,
+            "takes": [
+                "array",
+                "array",
+                "int"
+            ]
+        },
+        "form": {
+            "needs": 3,
+            "takes": [
+                "array",
+                "array",
+                "int"
+            ]
+        },
+        "label": {
+            "needs": 1,
+            "takes": [
+                "string"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Page": {
+        "field": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "int"
+            ]
+        },
+        "form": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "int"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Picture": {
+        "groups": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "array"
+            ]
+        },
+        "form": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "array"
+            ]
+        },
+        "layers": {
+            "needs": 1,
+            "takes": [
+                "mixed"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Presets": {
+        "groups": {
+            "needs": 3,
+            "takes": [
+                "array",
+                "array",
+                "array"
+            ]
+        },
+        "form": {
+            "needs": 1,
+            "takes": [
+                "mixed"
+            ]
+        },
+        "naming": {
+            "needs": 1,
+            "takes": [
+                "mixed"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Refusals": {
+        "onForm": {
+            "needs": 2,
+            "takes": [
+                "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Form",
+                "array"
+            ]
+        },
+        "problem": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "array"
+            ]
+        },
+        "said": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "array"
+            ]
+        },
+        "refused": {
+            "needs": 1,
+            "takes": [
+                "string"
+            ]
+        },
+        "refusedFields": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        },
+        "refusedField": {
+            "needs": 1,
+            "takes": [
+                "string"
+            ]
+        },
+        "section": {
+            "needs": 1,
+            "takes": [
+                "string",
+                "array"
+            ]
+        },
+        "first": {
+            "needs": 2,
+            "takes": [
+                "string",
+                "array"
+            ]
+        },
+        "notice": {
+            "needs": 2,
+            "takes": [
+                "string",
+                "string"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Rules": {
+        "groups": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        },
+        "form": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        },
+        "name": {
+            "needs": 1,
+            "takes": [
+                "string"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Save": {
+        "save": {
+            "needs": 2,
+            "takes": [
+                "WC_Product",
+                "array"
+            ]
+        },
+        "transient": {
+            "needs": 1,
+            "takes": [
+                "int"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Slots": {
+        "groups": {
+            "needs": 4,
+            "takes": [
+                "array",
+                "array",
+                "array",
+                "array"
+            ]
+        },
+        "form": {
+            "needs": 0,
+            "takes": []
+        },
+        "fresh": {
+            "needs": 0,
+            "takes": []
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Switches": {
+        "groups": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        },
+        "form": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        },
+        "ids": {
+            "needs": 0,
+            "takes": []
+        },
+        "board": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        },
+        "label": {
+            "needs": 1,
+            "takes": [
+                "string"
+            ]
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks": {
         "tabs": {
             "needs": 1,
@@ -2512,7 +2918,10 @@
         },
         "form": {
             "needs": 0,
-            "takes": []
+            "takes": [
+                "string",
+                "string"
+            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\Labels": {
@@ -2571,6 +2980,13 @@
                 "string"
             ]
         },
+        "measured": {
+            "needs": 2,
+            "takes": [
+                "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\Unit",
+                "string"
+            ]
+        },
         "typed": {
             "needs": 1,
             "takes": [
@@ -2619,6 +3035,7 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecsLayout": [],
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecsPanel": {
         "withImages": {
             "needs": 1,
@@ -7997,6 +8414,12 @@
             "takes": []
         },
         "parts": {
+            "needs": 0,
+            "takes": []
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\ThemeClasses": {
+        "all": {
             "needs": 0,
             "takes": []
         }

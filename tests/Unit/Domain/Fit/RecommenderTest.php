@@ -57,7 +57,7 @@ final class RecommenderTest extends TestCase {
 	 * @param list<Part> $candidates The slot's parts.
 	 */
 	private static function recommend( Kit $kit, string $slot, Picks $picks, array $candidates ): ?int {
-		return ( new Recommender( FitEngine::standard() ) )->recommend( $kit, $slot, $picks, $candidates )?->part->id;
+		return ( new Recommender( FitEngine::standard() ) )->among( $kit, $slot, $picks, FitEngine::standard()->options( $kit, $slot, $picks, $candidates ) )?->part->id;
 	}
 
 	/**
@@ -93,7 +93,7 @@ final class RecommenderTest extends TestCase {
 	}
 
 	public function test_the_recommendation_comes_as_the_slot_offers_it(): void {
-		$option = ( new Recommender( FitEngine::standard() ) )->recommend( self::kit(), SlotKey::TRUCKS, self::deckPicked(), array( self::truck( 1, 2000 ) ) );
+		$option = ( new Recommender( FitEngine::standard() ) )->among( self::kit(), SlotKey::TRUCKS, self::deckPicked(), FitEngine::standard()->options( self::kit(), SlotKey::TRUCKS, self::deckPicked(), array( self::truck( 1, 2000 ) ) ) );
 		self::assertSame( Severity::Fits, $option?->severity );
 		self::assertSame( 1, $option?->quantity, 'so the total can count it from the start' );
 		self::assertSame( array(), $option?->findings );
@@ -208,7 +208,9 @@ final class RecommenderTest extends TestCase {
 				return $found;
 			}
 		};
-		$recommend = static fn( array $risers ): ?int => ( new Recommender( new FitEngine( new RuleSet( array( $asks ) ) ) ) )->recommend( self::kit(), SlotKey::RISERS, Parts::picks( array( SlotKey::WHEELS => Builds::wheel( '58' ) ) ), $risers )?->part->id;
+		$engine    = new FitEngine( new RuleSet( array( $asks ) ) );
+		$picks     = Parts::picks( array( SlotKey::WHEELS => Builds::wheel( '58' ) ) );
+		$recommend = static fn( array $risers ): ?int => ( new Recommender( $engine ) )->among( self::kit(), SlotKey::RISERS, $picks, $engine->options( self::kit(), SlotKey::RISERS, $picks, $risers ) )?->part->id;
 		$riser     = static fn( string $thickness, int $id, int $price ): Part => Parts::of( array( 'riser_thickness' => $thickness, 'set_size' => 2 ), $id, $price );
 		$unsized   = Parts::of( array( 'set_size' => 2 ), 409, 800 );
 		self::assertSame( 403, $recommend( array( $riser( '3/16', 401, 800 ), $riser( '1/2', 403, 800 ) ) ), 'a sixteenth under is nearer, and a quarter over covers it' );

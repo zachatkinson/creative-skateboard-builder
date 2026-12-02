@@ -49,11 +49,12 @@ final class UnsizedRenditionsMigration implements Migration {
 	}
 
 	/**
-	 * Queue the jobs, in one run, as 0.8.0's step does.
+	 * Queue one batch's jobs, as 0.8.0's step does, from where the run before stopped (S14-2).
 	 *
 	 * @since 1.2.0
+	 * @since 1.7.0 In batches, by the cursor.
 	 *
-	 * @param Cursor $cursor Unused: one run does it.
+	 * @param Cursor $cursor The last part ID read, or the start.
 	 */
 	public function run( Cursor $cursor ): Cursor {
 		return ( new RenditionsMigration( $this->index, $this->logger ) )->run( $cursor );

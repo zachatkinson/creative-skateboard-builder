@@ -295,8 +295,8 @@ final class StateAnswerDetailTest extends TestCase {
 
 	public function test_each_slot_names_its_size_and_one_of_the_owners_own_says_size(): void {
 		self::assertSame(
-			array( 'Width', 'Axle width', 'Diameter', 'Thickness', 'Length', 'Size', 'Size' ),
-			array_map( StateAnswer::sizeName( ... ), array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::RISERS, SlotKey::HARDWARE, SlotKey::BEARINGS, 'sail' ) )
+			array( 'Width', 'Axle width', 'Diameter', 'Thickness', 'Length', 'Bore', 'Width', 'Size' ),
+			array_map( StateAnswer::sizeName( ... ), array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::RISERS, SlotKey::HARDWARE, SlotKey::BEARINGS, SlotKey::GRIP, 'sail' ) )
 		);
 	}
 

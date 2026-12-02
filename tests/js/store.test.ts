@@ -159,6 +159,11 @@ beforeEach( () => {
 } );
 
 afterEach( () => {
+	// An add watches the page for a drawer taking focus until SETTLE has passed (told() in view.ts). With fake timers
+	// that end never comes unless a test waits it out, and the watch stayed on the document into the next test, where
+	// a focus announced that test's add (#220). Every watch ends here: one begins on the frame after its add.
+	vi.advanceTimersToNextFrame();
+	vi.advanceTimersByTime( SETTLE );
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();

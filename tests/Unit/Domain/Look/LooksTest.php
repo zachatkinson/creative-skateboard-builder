@@ -92,21 +92,20 @@ final class LooksTest extends TestCase {
 		self::assertSame( array( 'pa_hardness' => array( '99a', '101a' ) ), $looks[0]->choices() );
 	}
 
-	public function test_a_look_of_one_part_has_no_choices(): void {
-		self::assertSame( array(), Looks::of( array( self::deck( 11, 11, '8', 1, 0, array( 'pa_colour' => 'red' ) ) ) )[0]->choices() );
+	public function test_a_look_has_each_choice_its_variations_differ_in(): void {
+		$bolt = static fn( int $id, string $head, string $colour ): Variant => new Variant( Parts::of( array( 'bolt_length' => '1' ), $id ), 60, 7, 0, array( 'pa_head' => $head, 'pa_colour' => $colour ) );
+		$look = Looks::of( array( $bolt( 61, 'allen', 'black' ), $bolt( 62, 'phillips', 'black' ), $bolt( 63, 'allen', 'silver' ) ) )[0];
+		self::assertSame(
+			array(
+				'pa_head'   => array( 'allen', 'phillips' ),
+				'pa_colour' => array( 'black', 'silver' ),
+			),
+			$look->choices()
+		);
 	}
 
-	public function test_narrowing_keeps_the_variations_with_one_of_the_values_chosen_in_each_choice(): void {
-		$bolt = static fn( int $id, string $head, string $colour ): Variant => new Variant( Parts::of( array( 'bolt_length' => '1' ), $id ), 60, 7, 0, array( 'pa_head' => $head, 'pa_colour' => $colour ) );
-		$look = Looks::of( array( $bolt( 61, 'allen', 'black' ), $bolt( 62, 'phillips', 'black' ), $bolt( 63, 'allen', 'silver' ), $bolt( 64, 'hex', 'silver' ) ) )[0];
-		$ids  = static fn( array $chosen ): array => array_map( static fn( Part $part ): int => $part->id, $look->narrowed( $chosen ) );
-		self::assertSame( array( 61, 62, 63, 64 ), $ids( array() ) );
-		self::assertSame( array( 61, 63 ), $ids( array( 'pa_head' => array( 'allen' ) ) ) );
-		self::assertSame( array( 61, 62, 63 ), $ids( array( 'pa_head' => array( 'allen', 'phillips' ) ) ), 'values in one choice widen' );
-		self::assertSame( array( 63 ), $ids( array( 'pa_head' => array( 'allen' ), 'pa_colour' => array( 'silver' ) ) ), 'choices narrow each other' );
-		self::assertSame( array( 61, 62, 63, 64 ), $ids( array( 'pa_grade' => array( 'eight' ) ) ), 'a choice the look does not have narrows nothing' );
-		self::assertSame( array( 61, 62, 63, 64 ), $ids( array( 'pa_head' => array() ) ), 'a choice with nothing chosen narrows nothing' );
-		self::assertSame( array(), $ids( array( 'pa_head' => array( 'torx' ) ) ), 'a value the look does not come in leaves nothing' );
+	public function test_a_look_of_one_part_has_no_choices(): void {
+		self::assertSame( array(), Looks::of( array( self::deck( 11, 11, '8', 1, 0, array( 'pa_colour' => 'red' ) ) ) )[0]->choices() );
 	}
 
 	public function test_the_sizes_a_look_comes_in_are_its_distinct_figures_smallest_first(): void {

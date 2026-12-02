@@ -70,10 +70,6 @@ final class BuilderView {
 
 	private const int BOARD_SHARE = 60;
 
-	/**
-	 * The board's height in the phone bar, in CSS pixels: the bar's target, `--cbuild-target`'s 2.75rem.
-	 */
-	private const int BAR_SIZE = 44;
 
 	/**
 	 * A deck's height on its compact card, in CSS pixels: the stylesheet's 7rem (F14, #99).
@@ -278,7 +274,7 @@ final class BuilderView {
 			// The 3D view (1.4.0, #139): whether the kit offers it and its trick buttons, and its canvas's classes, with
 			// what another plugin adds for the deck picked, so a flagged deck's graphic blurs there too.
 			'three'     => self::three( $state, $counted ),
-			'bar'       => self::bar( $summary, $step, $shown, $review, $panel, $first, $state->id, self::board( $picture, $state->id, self::BAR_SIZE ), self::back( $review, $step, $steps, $link, $url, $label ) ),
+			'bar'       => self::bar( $summary, $step, $shown, $review, $panel, self::back( $review, $step, $steps, $link, $url, $label ) ),
 			'picture'   => array(
 				'heading'     => __( 'Your board', 'creative-skateboard-builder' ),
 				'description' => Cast::str( $picture['description'] ?? null ),
@@ -379,25 +375,14 @@ final class BuilderView {
 	 * @param array<string, mixed>                                                                                   $shown   The review.
 	 * @param bool                                                                                                   $review  Whether the review is shown.
 	 * @param bool                                                                                                   $panel   Whether the change panel is shown.
-	 * @param array<string, mixed>                                                                                   $first   The picture's first part, if it has one: its slot, its ID and its photo.
-	 * @param int                                                                                                    $kit     The kit product's ID.
-	 * @param array<string, mixed>                                                                                   $board   The board, drawn at the bar's size.
 	 * @param array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}} $back The footer's Back.
-	 * @return array{shown: bool, seen: bool, board: array<string, mixed>, photo: array{hasImage: bool, src: string, srcset: string, sizes: string, width: int, height: int, classes: string}, picture: string, total: string, amount: string, parts: string, hide: string, started: bool, back: array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}}, next: array{shown: bool, onStep: bool, onReview: bool, text: string, form: string, name: string, value: string, disabled: bool, ready: bool, missing: string}}
+	 * @return array{shown: bool, total: string, amount: string, parts: string, hide: string, started: bool, back: array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}}, next: array{shown: bool, onStep: bool, onReview: bool, text: string, form: string, name: string, value: string, disabled: bool, ready: bool, missing: string}}
 	 */
-	private static function bar( array $summary, array $step, array $shown, bool $review, bool $panel, array $first, int $kit, array $board, array $back ): array {
-		$next  = Cast::map( $step['next'] ?? null );
-		$photo = self::image( $first['image'] ?? null );
+	private static function bar( array $summary, array $step, array $shown, bool $review, bool $panel, array $back ): array {
+		$next = Cast::map( $step['next'] ?? null );
+		// The bar has no picture of the board, nor a link to it: the stage stays in view (S6-3, D-1139, D-1141).
 		return array(
 			'shown'       => true,
-			// A small picture of the board, which links to the picture: the board itself once it draws a layer, and
-			// until then the picture's first photo, the deck's.
-			'seen'        => Cast::bool( $board['shown'] ?? null ) || $photo['hasImage'],
-			'board'       => $board,
-			'photo'       => $photo + array(
-				'classes' => self::flagged( array( ThemeClasses::CLASS_BAR_PHOTO ), $kit, Cast::str( $first['slot'] ?? null ), Cast::int( $first['part'] ?? null ) ),
-			),
-			'picture'     => __( 'See the picture', 'creative-skateboard-builder' ),
 			/* translators: %s: the build's total, such as $184.00. */
 			'total'       => sprintf( __( 'Total: %s', 'creative-skateboard-builder' ), Cast::str( $summary['total'] ?? null ) ),
 			// The amount alone is shown and the sentence read: beside the board's picture "Total:" broke the line at
@@ -2769,9 +2754,9 @@ final class BuilderView {
 			// The build's link needs no account to open (P12, D-156). It is BuildLink::shared(): the parts, the step
 			// and assembly, and nothing of the shopper's cart or the builder's own keys (spec: Share links; D-157).
 			'link'        => $url( $link->shared()->at( State::REVIEW ) ),
-			// From 1.5.0 a kit may offer neither the link nor Copy link (the options audit's S2, D-650); a link already
-			// shared still opens, since the page itself works through it.
+			// From 1.5.0 a kit may offer neither (D-650); AR then sends the page's own address, `?page_id=N` too (D-1136).
 			'shares'      => $state->kit->settings->shares,
+			'page'        => $url( new BuildLink() ),
 			'share'       => __( 'Link to this build', 'creative-skateboard-builder' ),
 			'copy'        => __( 'Copy link', 'creative-skateboard-builder' ),
 			'copied'      => __( 'Link copied.', 'creative-skateboard-builder' ),

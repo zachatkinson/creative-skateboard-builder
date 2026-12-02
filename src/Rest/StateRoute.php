@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Chips;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
@@ -176,14 +177,41 @@ final class StateRoute implements Hookable {
 	}
 
 	/**
-	 * The route's arguments, each with its schema. Public API: `composer api:check` holds their names and schemas.
+	 * What a sender over the rate limit is told: the route's and the build abilities' words (D-1101).
 	 *
-	 * @since 0.4.0
+	 * @since 1.7.0
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @param int $wait The seconds until they can try again.
 	 */
-	public static function arguments(): array {
-		$picks = array(
+	public static function tooMany( int $wait ): string {
+		/* translators: %s: how many seconds until the shopper can try again. */
+		return sprintf( _n( 'Too many requests. Try again in %s second.', 'Too many requests. Try again in %s seconds.', $wait, 'creative-skateboard-builder' ), number_format_i18n( $wait ) );
+	}
+
+	/**
+	 * The refusal of a slot key the kit does not have, the first named, or null when each is one of its slots or the
+	 * kit does not read (which the state service logs). The build abilities refuse it the same way (S3-5, D-1106).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param Kit|null   $kit     The kit, as read.
+	 * @param int|string ...$keys The slot keys named.
+	 */
+	public static function unknownSlot( ?Kit $kit, int|string ...$keys ): ?WP_Error {
+		$key = $kit?->slots->unknown( ...array_map( 'strval', $keys ) );
+		return null === $key ? null : new WP_Error( 'rest_invalid_param', Words::problem( Problem::SlotUnknown, $key ), array( 'status' => 400 ) );
+	}
+
+	/**
+	 * The picks' schema: each slot key to a part's ID, as many as a kit has slots at most. The route and the build
+	 * abilities take the same (S3-5, D-1106).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function picks(): array {
+		return array(
 			'type'                 => 'object',
 			'maxProperties'        => Slots::MAX,
 			'patternProperties'    => array(
@@ -194,6 +222,17 @@ final class StateRoute implements Hookable {
 			),
 			'additionalProperties' => false,
 		);
+	}
+
+	/**
+	 * The route's arguments, each with its schema. Public API: `composer api:check` holds their names and schemas.
+	 *
+	 * @since 0.4.0
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function arguments(): array {
+		$picks = self::picks();
 		return array(
 			'id'       => array(
 				'description' => __( 'The kit product\'s ID.', 'creative-skateboard-builder' ),
@@ -301,6 +340,24 @@ final class StateRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	private function limited( WP_REST_Request $request ) {
+		// Everything said from here on is in the language asked for, the limit's refusal included (S10-4).
+		$switched = null !== $request['locale'] && switch_to_locale( Cast::str( $request['locale'] ) );
+		try {
+			return $this->within( $request );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
+	 * The answer, or the refusal of a request past the limit.
+	 *
+	 * @param WP_REST_Request<array<string, mixed>> $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function within( WP_REST_Request $request ) {
 		$limit  = ( $this->limit )();
 		$header = $limit->header();
 		// The connection's own address, which counts requests and is never kept (Service\RateLimit). The route's answers
@@ -315,8 +372,7 @@ final class StateRoute implements Hookable {
 			$refusal = new WP_REST_Response(
 				array(
 					'code'    => 'cbuild_rate_limited',
-					/* translators: %s: how many seconds until the shopper can try again. */
-					'message' => sprintf( _n( 'Too many requests. Try again in %s second.', 'Too many requests. Try again in %s seconds.', $wait, 'creative-skateboard-builder' ), number_format_i18n( $wait ) ),
+					'message' => self::tooMany( $wait ),
 					'data'    => array( 'status' => 429 ),
 				),
 				429
@@ -324,16 +380,7 @@ final class StateRoute implements Hookable {
 			$refusal->header( 'Retry-After', (string) $wait );
 			return $refusal;
 		}
-
-		// Everything said from here on is in the language asked for, a refusal included.
-		$switched = null !== $request['locale'] && switch_to_locale( Cast::str( $request['locale'] ) );
-		try {
-			return $this->answer( $request );
-		} finally {
-			if ( $switched ) {
-				restore_previous_locale();
-			}
-		}
+		return $this->answer( $request );
 	}
 
 	/**
@@ -358,15 +405,9 @@ final class StateRoute implements Hookable {
 		$step     = null === $request['step'] ? null : Cast::str( $request['step'] );
 		// A slot the kit does not have is refused before anything is worked out: the kit alone is read for it. A kit
 		// that does not read is left to the state service, which logs it.
-		$kit = $this->kits->kit( $id );
-		foreach ( array_merge( array_keys( $picks ), array_keys( $previous ?? array() ), null === $step ? array() : array( $step ) ) as $key ) {
-			if ( null !== $kit && null === $kit->slots->get( (string) $key ) ) {
-				return new WP_Error(
-					'rest_invalid_param',
-					Words::problem( Problem::SlotUnknown, (string) $key ),
-					array( 'status' => 400 )
-				);
-			}
+		$refused = self::unknownSlot( $this->kits->kit( $id ), ...array_keys( $picks ), ...array_keys( $previous ?? array() ), ...( null === $step ? array() : array( $step ) ) );
+		if ( null !== $refused ) {
+			return $refused;
 		}
 		try {
 			$state = ( $this->state )()->of( $id, $picks, $previous, $step, null === $request['assembly'] ? null : Cast::bool( $request['assembly'] ) );

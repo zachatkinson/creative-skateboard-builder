@@ -161,7 +161,9 @@ final class BuilderPage {
 		try {
 			$shown = $this->shown( $kit, $link, $base );
 			if ( null === $shown ) {
-				return '';
+				// A published kit whose settings do not read: the state has logged it, and the page has already given the
+				// builder the theme's title and form (PageHooks::kitLayout()), so it says so here (spec: Resilience, S12-1).
+				return self::failed( $titled ? get_the_title( $kit ) : '', __( 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.', 'creative-skateboard-builder' ) );
 			}
 			wp_interactivity_state(
 				self::STORE,
@@ -238,14 +240,26 @@ final class BuilderPage {
 					'error' => $failure->getMessage(),
 				)
 			);
-			$html = '<p class="cbuild-failed">' . esc_html__( 'This builder isn\'t available right now.', 'creative-skateboard-builder' ) . '</p>';
-			if ( current_user_can( 'manage_woocommerce' ) ) {
-				// A signed-in page is not served from a page cache, so no visitor is shown this.
-				/* translators: %s: why the builder could not be shown, as the error said it. */
-				$html .= '<p class="cbuild-failed__why">' . esc_html( sprintf( __( 'Shown to shop managers only: %s', 'creative-skateboard-builder' ), $failure->getMessage() ) ) . '</p>';
-			}
-			return $html;
+			return self::failed( $titled ? get_the_title( $kit ) : '', $failure->getMessage() );
 		}
+	}
+
+	/**
+	 * What the page says where the builder cannot be shown: the h1 where the builder holds it, one sentence, and why
+	 * for a shop manager (spec: Resilience).
+	 *
+	 * @param string $title The h1, or '' where the theme prints its own.
+	 * @param string $why   Why, for a shop manager.
+	 */
+	private static function failed( string $title, string $why ): string {
+		$html  = '' === $title ? '' : '<h1 class="cbuild__title">' . esc_html( $title ) . '</h1>';
+		$html .= '<p class="cbuild-failed">' . esc_html__( 'This builder isn\'t available right now.', 'creative-skateboard-builder' ) . '</p>';
+		if ( current_user_can( 'manage_woocommerce' ) ) {
+			// A signed-in page is not served from a page cache, so no visitor is shown this.
+			/* translators: %s: why the builder could not be shown, as the error said it. */
+			$html .= '<p class="cbuild-failed__why">' . esc_html( sprintf( __( 'Shown to shop managers only: %s', 'creative-skateboard-builder' ), $why ) ) . '</p>';
+		}
+		return $html;
 	}
 
 	/**

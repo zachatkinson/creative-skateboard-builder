@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Install\Activator;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
@@ -77,6 +78,27 @@ final class PrivacyTest extends CartTestCase {
 		self::assertSame( array(), call_user_func( $exporters['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 2 )['data'], 'all on the first page' );
 	}
 
+	// The 1.6.0 audit's S9-2: the export gives what the account's record holds, the prices a build was saved at too, in
+	// the currency it was saved in, though the shop shows another now.
+	public function test_the_exporter_gives_the_prices_a_build_was_saved_at_in_its_own_currency(): void {
+		$euros = static fn(): string => 'EUR';
+		add_filter( 'woocommerce_currency', $euros );
+		try {
+			$this->save( $this->ana, 'Street' );
+		} finally {
+			remove_filter( 'woocommerce_currency', $euros );
+		}
+		$build = $this->service( SavedBuilds::class )->of( $this->ana )[0];
+		self::assertSame( 'EUR', $build->prices?->currency );
+		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
+		$data      = array_column( call_user_func( $exporters['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 )['data'][0]['data'], 'value', 'name' );
+		self::assertSame( html_entity_decode( wp_strip_all_tags( wc_price( $build->prices->total / 100, array( 'currency' => 'EUR' ) ) ), ENT_QUOTES, 'UTF-8' ), $data['Total when saved'] ?? null );
+		self::assertStringContainsString( '€', $data['Total when saved'] );
+		self::assertStringStartsWith( wc_get_product( $build->picks['deck'] )->get_name() . ': €', $data['Prices when saved'] ?? '', 'each part by name, at its price then' );
+		self::assertSame( count( $build->prices->lines ), substr_count( $data['Prices when saved'], '€' ) );
+		self::assertSame( array( 'Name', 'Kit', 'Parts', 'Assembly', 'Prices when saved', 'Total when saved', 'Saved first', 'Saved last' ), array_keys( $data ) );
+	}
+
 	public function test_the_eraser_deletes_the_accounts_builds_and_keeps_no_one_elses(): void {
 		$this->save( $this->ana, 'Street' );
 		$this->save( $this->ana, 'Park' );
@@ -96,6 +118,62 @@ final class PrivacyTest extends CartTestCase {
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 		self::assertCount( 1, $this->service( SavedBuilds::class )->of( $this->ben ) );
 		self::assertFalse( call_user_func( $erasers['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 )['items_removed'], 'nothing left the second time' );
+	}
+
+	/**
+	 * Send one of My builds' forms as the signed-in customer, and give back its error notices.
+	 *
+	 * @param string $form  The form: delete or Undo.
+	 * @param string $uuid  The build's UUID.
+	 * @return list<string>
+	 */
+	private function send( string $form, string $uuid ): array {
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$_POST                     = array(
+			SavedBuildHooks::FIELD => $form,
+			SavedBuildHooks::UUID  => $uuid,
+			SavedBuildHooks::NONCE => wp_create_nonce( $form . '_' . $uuid ),
+		);
+		wc_clear_notices();
+		try {
+			$this->service( SavedBuildHooks::class )->answer();
+		} finally {
+			$_POST = array();
+			unset( $_SERVER['REQUEST_METHOD'] );
+		}
+		return array_map( static fn( array $notice ): string => wp_strip_all_tags( (string) $notice['notice'] ), wc_get_notices( 'error' ) );
+	}
+
+	// The 1.6.0 audit's S9-1 (with S14-11, O18): the eraser reaches the copy a Delete keeps for Undo (D-1105).
+	public function test_an_erasure_stops_undo_bringing_back_a_build_deleted_before_it(): void {
+		WC()->initialize_session();
+		wp_set_current_user( $this->ana );
+		try {
+			$street = $this->save( $this->ana, 'Street' );
+			$this->save( $this->ana, 'Park' );
+			self::assertSame( array(), $this->send( SavedBuildHooks::DELETE, $street ) );
+			self::assertNotNull( WC()->session->get( 'cbuild_deleted' ), 'kept for Undo' );
+
+			$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
+			$erased  = call_user_func( $erasers['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 );
+			self::assertTrue( $erased['items_removed'], 'Park' );
+			self::assertFalse( $erased['items_retained'], 'nothing kept can be brought back' );
+
+			self::assertSame( array( 'That build can no longer be brought back.' ), $this->send( SavedBuildHooks::RESTORE, $street ) );
+			self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ), 'nothing comes back' );
+			self::assertNull( WC()->session->get( 'cbuild_deleted' ), 'and the copy is out of the session' );
+
+			// A build saved and deleted after the erasure, a minute on, comes back as before, and the erasure's time is
+			// forgotten.
+			update_user_option( $this->ana, 'cbuild_erased', time() - 60 );
+			$later = $this->save( $this->ana, 'Later' );
+			self::assertSame( array(), $this->send( SavedBuildHooks::DELETE, $later ) );
+			self::assertSame( array(), $this->send( SavedBuildHooks::RESTORE, $later ) );
+			self::assertCount( 1, $this->service( SavedBuilds::class )->of( $this->ana ) );
+			self::assertFalse( get_user_option( 'cbuild_erased', $this->ana ), 'forgotten once no copy can predate it' );
+		} finally {
+			wp_set_current_user( 0 );
+		}
 	}
 
 	public function test_a_deleted_account_takes_its_builds_with_it(): void {

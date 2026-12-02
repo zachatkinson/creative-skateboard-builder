@@ -150,6 +150,8 @@ final class StateAnswerTest extends TestCase {
 				$facts->facts[ $part->id ] = $looks[ $part->id ] ?? new LookFact( $part->id, $part->id, 0, 'Part ' . $part->id, array(), array(), false, 0, 0 );
 			}
 		}
+		// A part of the test's own, beside the usual.
+		$facts->facts += $looks;
 		$folding = new class() implements TextFolding {
 			public function fold( string $text ): string {
 				return strtolower( $text );
@@ -1766,5 +1768,19 @@ final class StateAnswerTest extends TestCase {
 		self::assertNotSame( array(), $this->swapping( self::COMPLETE, State::REVIEW )['swaps'] );
 		$GLOBALS['cbuild_test_filters']['cbuild_swaps'] = static fn( bool $offers, int $kit ): bool => ! ( $offers && self::KIT === $kit );
 		self::assertSame( array(), $this->swapping( self::COMPLETE, State::REVIEW )['swaps'] );
+	}
+
+	// The 1.6.0 audit's S3-2: a step's size chips are headed and worded by its slot's size spec, bearings and grip too.
+	public function test_a_bearings_step_with_two_bores_heads_its_chips_with_the_bore(): void {
+		$parts                      = Shop::parts();
+		$parts[ SlotKey::BEARINGS ] = array( Shop::priced( Builds::bearings( '8', 501 ), 1500 ), Shop::priced( Builds::bearings( '10', 502 ), 1600 ) );
+		$this->kits                 = new InMemoryKits();
+		$this->kits->add( self::KIT, Shop::kit(), $parts );
+		$shelf = $this->shelf( array(), SlotKey::BEARINGS, null, array( 502 => new LookFact( 502, 502, 0, 'Part 502', array(), array(), false, 0, 0 ) ) );
+		self::assertNotNull( $shelf );
+		$sizes = array_values( array_filter( $shelf['chips'], static fn( array $group ): bool => 'bearing_bore' === $group['name'] ) );
+		self::assertCount( 1, $sizes );
+		self::assertSame( 'Bore', $sizes[0]['label'], 'the spec\'s name, not its key' );
+		self::assertSame( array( "8\u{a0}mm", "10\u{a0}mm" ), array_column( $sizes[0]['chips'], 'label' ), 'each in the unit pattern' );
 	}
 }

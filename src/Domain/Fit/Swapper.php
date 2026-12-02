@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 
 use function array_keys;
@@ -47,9 +48,11 @@ final readonly class Swapper {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param FitEngine $engine The engine.
+	 * @param FitEngine $engine   The engine.
+	 * @param int       $discount The build discount in basis points, so each part is priced as the build pays for it
+	 *                            (from 1.7.0, the 1.6.0 audit's S1-2). 0 is none.
 	 */
-	public function __construct( private FitEngine $engine ) {
+	public function __construct( private FitEngine $engine, private int $discount ) {
 		$this->validator = new BuildValidator( $engine );
 	}
 
@@ -139,16 +142,16 @@ final readonly class Swapper {
 	}
 
 	/**
-	 * What a part costs a build in a slot: its price times as many as the build takes, or null for a part with no set
-	 * size where the slot takes more than one, which the engine blocks and the price leaves out.
+	 * What a part costs a build in a slot, as the price works it out: its discounted price times as many as the build
+	 * takes, or null for a part with no set size where the slot takes more than one, which the engine blocks and the
+	 * price leaves out.
 	 *
 	 * @param Kit    $kit  The kit.
 	 * @param string $slot The slot's key.
 	 * @param Part   $part The part.
 	 */
 	private function cost( Kit $kit, string $slot, Part $part ): ?int {
-		$quantity = $this->engine->quantity( $kit, $slot, $part );
-		return null === $quantity ? null : $quantity * $part->price;
+		return Pricer::cost( new Option( $part, array(), $this->engine->quantity( $kit, $slot, $part ) ), $this->discount );
 	}
 
 	/**

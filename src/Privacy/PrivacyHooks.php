@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Sites;
@@ -144,6 +145,7 @@ final class PrivacyHooks implements Hookable {
 						'name'  => __( 'Assembly', 'creative-skateboard-builder' ),
 						'value' => $build->assembly ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' ),
 					),
+					...self::prices( $build ),
 					array(
 						'name'  => __( 'Saved first', 'creative-skateboard-builder' ),
 						'value' => $build->created->format( 'Y-m-d H:i:s' ) . ' UTC',
@@ -162,7 +164,8 @@ final class PrivacyHooks implements Hookable {
 	}
 
 	/**
-	 * Delete the saved builds of the account with this email address. Nothing is kept.
+	 * Delete the saved builds of the account with this email address, and stop Undo bringing back one deleted before
+	 * (S9-1, D-1105). Nothing is kept that can be brought back.
 	 *
 	 * @since 0.8.0
 	 *
@@ -172,7 +175,7 @@ final class PrivacyHooks implements Hookable {
 	 */
 	public function erase( string $email, int $page = 1 ): array {
 		$user    = get_user_by( 'email', $email );
-		$removed = $user instanceof WP_User && $page < 2 && ( $this->saved )()->forget( $user->ID ) > 0;
+		$removed = $user instanceof WP_User && $page < 2 && ( $this->saved )()->erase( $user->ID ) > 0;
 		return array(
 			'items_removed'  => $removed,
 			'items_retained' => false,
@@ -226,11 +229,43 @@ final class PrivacyHooks implements Hookable {
 		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
 			return;
 		}
-		$text = '<p>' . esc_html__( 'When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, and when you saved it. You find them under My builds in your account, where you can rename or delete them.', 'creative-skateboard-builder' ) . '</p>'
+		$text = '<p>' . esc_html__( 'When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'A link to a build holds only the parts picked, and nothing about you. A picture of a build holds only the parts\' images.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'When you use See it at real size, your phone shows the board through its camera. The camera’s picture stays on your phone: this site doesn’t receive, keep or send it.', 'creative-skateboard-builder' ) . '</p>';
 		wp_add_privacy_policy_content( __( 'Creative Skateboard Builder', 'creative-skateboard-builder' ), wp_kses_post( $text ) );
+	}
+
+	/**
+	 * What each part and the build cost when it was saved, in the currency it was saved in (D-278, S9-2). Nothing for
+	 * a build saved before 1.0.0, which kept no prices.
+	 *
+	 * @param SavedBuild $build The build.
+	 * @return list<array{name: string, value: string}>
+	 */
+	private static function prices( SavedBuild $build ): array {
+		$prices = $build->prices;
+		if ( null === $prices ) {
+			return array();
+		}
+		$decimals = max( 0, wc_get_price_decimals() );
+		$money    = static fn( int $amount ): string => html_entity_decode( wp_strip_all_tags( wc_price( $amount / 10 ** $decimals, array( 'currency' => $prices->currency ) ) ), ENT_QUOTES, 'UTF-8' );
+		$lines    = array();
+		foreach ( $prices->lines as $slot => $amount ) {
+			$part = $build->picks[ $slot ] ?? null;
+			/* translators: 1: a part's name, such as Indy 139. 2: what it cost when the build was saved, such as $54.00. */
+			$lines[] = sprintf( _x( '%1$s: %2$s', 'a part and what it cost', 'creative-skateboard-builder' ), null === $part ? $slot : self::title( $part ), $money( $amount ) );
+		}
+		return array(
+			array(
+				'name'  => __( 'Prices when saved', 'creative-skateboard-builder' ),
+				'value' => Words::joined( $lines ),
+			),
+			array(
+				'name'  => __( 'Total when saved', 'creative-skateboard-builder' ),
+				'value' => $money( $prices->total ),
+			),
+		);
 	}
 
 	/**

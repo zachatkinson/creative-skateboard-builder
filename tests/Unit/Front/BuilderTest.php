@@ -401,15 +401,11 @@ final class BuilderTest extends TestCase {
 		// deck's layer. A drawn deck's photo waits, and the layer alone is fetched first.
 		self::assertSame( array( 'lazy', 'auto' ), array( $view['picture']['items'][0]['loading'], $view['picture']['items'][0]['priority'] ), 'the drawn deck\'s hidden photo' );
 
-		$bar = $view['bar']['board'];
-		self::assertTrue( $view['bar']['seen'] );
-		self::assertSame( array_column( $board['layers'], 'style' ), array_column( $bar['layers'], 'style' ), 'the same board' );
-		self::assertMatchesRegularExpression( '#^\d+px$#', $bar['layers'][0]['sizes'], 'at the bar\'s size' );
-		self::assertSame( array( 'auto', 'auto', 'auto' ), array_column( $bar['layers'], 'priority' ) );
+		self::assertArrayNotHasKey( 'board', $view['bar'], 'the bar draws no board: the stage stays in view (S6-3)' );
 	}
 
 	// The arithmetic of each layer's place and the sizes it is fetched at, where a share is not a whole number of
-	// pixels: the board and the bar round each width up, so a rendition is never fetched smaller than it is drawn.
+	// pixels: the board rounds each width up, so a rendition is never fetched smaller than it is drawn.
 	public function test_each_layer_is_placed_and_sized_by_its_share_of_the_board_rounded_up(): void {
 		$this->layers->attachments = array(
 			102 => 11,
@@ -450,7 +446,6 @@ final class BuilderTest extends TestCase {
 			array_column( $board['layers'], 'style' ),
 			'each place a share of the board\'s width across and its length along'
 		);
-		self::assertSame( array( '12px', '11px', '11px', '2px', '2px', '2px', '2px' ), array_column( $view['bar']['board']['layers'], 'sizes' ), 'at the bar\'s 44 pixels: 11.3 and 1.7 are 12 and 2' );
 	}
 
 	/**
@@ -559,9 +554,6 @@ final class BuilderTest extends TestCase {
 			'at the board\'s size, uncropped: the card\'s thumbnail may be a square crop'
 		);
 		self::assertSame( 'https://shop.test/149.jpg', $picture['items'][1]['src'], 'the rest as the review shows them' );
-		self::assertSame( 'https://shop.test/101.jpg', $view['bar']['photo']['src'], 'the bar\'s small picture keeps the thumbnail' );
-		self::assertFalse( $view['bar']['board']['shown'], 'the bar shows the deck\'s photo too' );
-		self::assertTrue( $view['bar']['seen'] );
 
 		$this->layers->attachments = array( 101 => 11 );
 		$this->layers->images      = array( 11 => new ImageFacts( 'image/png', 420, 1626, true ) );
@@ -840,7 +832,6 @@ final class BuilderTest extends TestCase {
 		self::assertSame(
 			array(
 				'shown' => true,
-				'seen'  => true,
 				'total'  => 'Total: ' . $view['summary']['total'],
 				// The bar shows the amount alone, and reads the sentence to a screen reader: beside the board's
 				// picture "Total:" broke the line at 412 pixels, and the bar grew under the thumb (Zach, 16 Nov).
@@ -875,20 +866,9 @@ final class BuilderTest extends TestCase {
 				),
 			),
 			// The estimate has a test of its own, below.
-			array_diff_key( $view['bar'], array_flip( array( 'photo', 'picture', 'board', 'hasEstimate', 'estimate' ) ) )
+			array_diff_key( $view['bar'], array_flip( array( 'hasEstimate', 'estimate' ) ) )
 		);
 		self::assertSame( $view['step']['next']['text'], $view['bar']['next']['text'], "the step's own Next, sent from its form" );
-		// The deck's thumbnail: the stage shows its large photo in the board's place (#82), which the bar's small
-		// picture has no use for.
-		$thumbnail = InMemoryPartCards::card( 101 )['image'];
-		self::assertNotNull( $thumbnail );
-		self::assertSame( array( true, $thumbnail['src'], $thumbnail['width'], $thumbnail['height'] ), array( $view['bar']['photo']['hasImage'], $view['bar']['photo']['src'], $view['bar']['photo']['width'], $view['bar']['photo']['height'] ), 'a small picture of the board: for now, the first part\'s photo' );
-		self::assertSame( 'cbuild-bar__photo', $view['bar']['photo']['classes'] );
-		self::assertTrue( $view['bar']['photo']['hasImage'] );
-		self::assertSame( 'See the picture', $view['bar']['picture'] );
-		self::assertFalse( $this->show( new BuildLink() )['view']['bar']['photo']['hasImage'], 'nothing picked, no photo' );
-		self::assertFalse( $this->show( new BuildLink() )['view']['bar']['seen'], 'and no picture to link to' );
-		self::assertFalse( $view['bar']['board']['shown'], 'no part has a layer image' );
 
 		$review = $this->show( new BuildLink( self::STREET, null, BuildLink::REVIEW ) )['view']['bar']['next'];
 		self::assertSame(
@@ -2122,7 +2102,7 @@ final class BuilderTest extends TestCase {
 
 	// Audit, spec review S8. The spec: "A flagged part blurs on its card in a step, in the parts picture and in the
 	// review", by cbuild_part_classes: the same answer reaches every place the part is shown.
-	public function test_another_plugins_classes_reach_the_part_in_the_picture_the_bar_and_the_review(): void {
+	public function test_another_plugins_classes_reach_the_part_in_the_picture_and_the_review(): void {
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static function ( array $classes, int $part, string $slot, int $kit ): array {
 			return 101 === $part && SlotKey::DECK === $slot && self::KIT === $kit ? array( 'is-flagged', 'bad class"' ) : array();
 		};
@@ -2130,7 +2110,6 @@ final class BuilderTest extends TestCase {
 
 		self::assertSame( 'cbuild-picture__item is-flagged badclass', $view['picture']['items'][0]['classes'] );
 		self::assertSame( 'cbuild-picture__item', $view['picture']['items'][1]['classes'] );
-		self::assertSame( 'cbuild-bar__photo is-flagged badclass', $view['bar']['photo']['classes'] );
 		$review = array_column( $view['review']['items'], 'classes', 'key' );
 		self::assertSame( 'cbuild-review__item is-flagged badclass', $review[ SlotKey::DECK ] );
 		self::assertSame( 'cbuild-review__item', $review[ SlotKey::TRUCKS ] );

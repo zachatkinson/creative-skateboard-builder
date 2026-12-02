@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Domain\Fit;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
@@ -46,22 +45,8 @@ final readonly class Recommender {
 	 *
 	 * @param FitEngine $engine The engine.
 	 */
-	public function __construct( private FitEngine $engine ) {
+	public function __construct( FitEngine $engine ) {
 		$this->asking = new Asking( $engine );
-	}
-
-	/**
-	 * The option a slot starts on, or null when the shopper is left to pick.
-	 *
-	 * @since 0.2.0
-	 *
-	 * @param Kit        $kit        The kit.
-	 * @param string     $slot       The slot's key.
-	 * @param Picks      $picks      The picks so far.
-	 * @param list<Part> $candidates The slot's parts, as the server found them.
-	 */
-	public function recommend( Kit $kit, string $slot, Picks $picks, array $candidates ): ?Option {
-		return $this->among( $kit, $slot, $picks, $this->engine->options( $kit, $slot, $picks, $candidates ) );
 	}
 
 	/**

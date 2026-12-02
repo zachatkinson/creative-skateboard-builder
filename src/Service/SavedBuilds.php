@@ -102,6 +102,7 @@ final class SavedBuilds {
 	 *
 	 * @since 0.8.0
 	 * @since 1.5.0 NOT_OFFERED, for a kit whose Save build is off (D-650).
+	 * @since 1.7.0 NOT_READY for a kit that is not public: a draft, private or password-protected (S7-1, D-1104).
 	 *
 	 * @param int          $user     The customer's user ID, 0 when no one is signed in.
 	 * @param int          $kit      The kit product's ID.
@@ -114,6 +115,10 @@ final class SavedBuilds {
 	public function save( int $user, int $kit, array $picks, bool $assembly, string $name, string $uuid = '' ): array {
 		if ( $user < 1 ) {
 			return self::said( self::SIGNED_OUT );
+		}
+		// A kit no visitor may see is absent here as everywhere (D-112), and its build is not ready (S7-1, D-1104).
+		if ( ! $this->builds->isPublic( $kit ) ) {
+			return self::said( self::NOT_READY );
 		}
 		$state = $this->counted( $kit, $picks, $assembly );
 		if ( null === $state ) {
@@ -295,6 +300,43 @@ final class SavedBuilds {
 	 */
 	public function forget( int $user ): int {
 		return $user > 0 ? $this->store->forget( $user ) : 0;
+	}
+
+	/**
+	 * Erase every build of a customer's, at their request through WordPress's eraser, and note the time, so a copy
+	 * kept for Undo from before it can no longer be brought back (S9-1). How many builds there were.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $user The customer's user ID.
+	 */
+	public function erase( int $user ): int {
+		if ( $user < 1 ) {
+			return 0;
+		}
+		$this->store->markErased( $user, $this->clock->now()->getTimestamp() );
+		return $this->store->forget( $user );
+	}
+
+	/**
+	 * Whether a customer's builds were erased at or after a time, such as a build's Delete. An erasure before it can
+	 * matter to no copy kept then or later, so its time is forgotten as it is read.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $user The customer's user ID.
+	 * @param int $time The time, in UTC seconds.
+	 */
+	public function erasedSince( int $user, int $time ): bool {
+		$at = $user > 0 ? $this->store->erased( $user ) : null;
+		if ( null === $at ) {
+			return false;
+		}
+		if ( $at < $time ) {
+			$this->store->markErased( $user, null );
+			return false;
+		}
+		return true;
 	}
 
 	/**

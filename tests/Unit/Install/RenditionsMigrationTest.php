@@ -119,6 +119,41 @@ final class RenditionsMigrationTest extends TestCase {
 		self::assertSame( array(), $silent->lines );
 	}
 
+	// The 1.6.0 audit's S14-2 (O6): the step reads a batch a run and keeps its place, so a run cut short starts again
+	// where the last one stopped, and each part's job is asked for once.
+	public function test_the_update_queues_the_jobs_a_batch_at_a_time_from_where_the_last_run_stopped(): void {
+		$kits  = new InMemoryKits();
+		$decks = array();
+		$index = new InMemorySpecIndex();
+		$layers = new InMemoryLayerImages();
+		foreach ( range( 101, 105 ) as $at => $id ) {
+			$decks[]                    = Builds::deck( '8.25', $id );
+			$kits->slotsOf[ $id ]       = array( 'deck' );
+			$layers->attachments[ $id ] = 10 + $at;
+			$layers->images[ 10 + $at ] = new ImageFacts( 'image/png', 420, 1626, true );
+			$index->replace( $id, array( new IndexedSpec( SpecKey::DeckWidth, '8.2500', Origin::Field ) ), new \DateTimeImmutable( '2026-12-02' ) );
+		}
+		$kits->add( 7, KitDocuments::kit(), array( 'deck' => array_reverse( $decks ) ) );
+		$parts     = new PartRenditions( $kits, $index, $layers, new InMemoryLayerRenditions() );
+		$queue     = new FakeQueue();
+		$logger    = new FakeLogger();
+		$migration = new RenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $queue )->withRenditions( $parts ), $logger, 2 );
+		$queued    = static fn(): array => array_map( static fn( array $job ): int => $job[1]['part'], $queue->scheduledDistinct );
+
+		$first = $migration->run( Cursor::start() );
+		self::assertSame( 102, $first->position, 'the first batch, in ID order' );
+		self::assertSame( array( 101, 102 ), $queued() );
+		$second = $migration->run( $first );
+		self::assertSame( array( 104, array( 101, 102, 103, 104 ) ), array( $second->position, $queued() ) );
+		// The run that read the second batch is cut short before its place is kept: the next starts from the first's.
+		self::assertSame( 104, $migration->run( $first )->position );
+		self::assertSame( array( 101, 102, 103, 104 ), $queued(), 'nothing asked for twice' );
+		self::assertTrue( $migration->run( $second )->done, 'the last batch, with nothing after it' );
+		self::assertSame( array( 101, 102, 103, 104, 105 ), $queued() );
+		self::assertSame( array( 2, 2, 2, 1 ), array_column( array_column( $logger->lines, 'context' ), 'parts' ), 'each run logs the batch it read, the one run again too' );
+		self::assertSame( 200, RenditionsMigration::BATCH );
+	}
+
 	/**
 	 * The index's jobs, over these fakes.
 	 *

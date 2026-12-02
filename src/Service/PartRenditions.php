@@ -102,6 +102,26 @@ final class PartRenditions {
 	}
 
 	/**
+	 * The same, for one batch: of the parts offered after an ID, in ID order, up to so many read, those with not one
+	 * rendition, and the last ID read, or null when no part is left after the batch (S14-2).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $after The last part ID read before, or 0.
+	 * @param int $most  How many parts to read.
+	 * @return array{parts: list<int>, last: int|null}
+	 */
+	public function unrenderedAfter( int $after, int $most ): array {
+		$offered = array_values( array_filter( $this->offered(), static fn( int $part ): bool => $part > $after ) );
+		sort( $offered );
+		$batch = array_slice( $offered, 0, max( 1, $most ) );
+		return array(
+			'parts' => array() === $batch ? array() : $this->missing( ...$batch ),
+			'last'  => count( $offered ) > count( $batch ) ? $batch[ count( $batch ) - 1 ] : null,
+		);
+	}
+
+	/**
 	 * Which of these parts have a layer image with not one rendition of it, at the sizes the picture draws them. It
 	 * reads each image's stored pixels and opens no file, so a batch of the reindex can ask it of every part it reads.
 	 *
