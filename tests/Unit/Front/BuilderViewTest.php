@@ -1220,7 +1220,8 @@ final class BuilderViewTest extends TestCase {
 			self::assertIsArray( $view['review'] );
 			return $view['review']['banner'];
 		};
-		$GLOBALS['cbuild_test_titles'] = array( self::KIT => 'Rock &amp; roll <em>complete</em>' );
+		// The title as WordPress gives it: entities, a quote among them, and tags.
+		$GLOBALS['cbuild_test_titles'] = array( self::KIT => 'Kim&#039;s rock &amp; roll <em>complete</em>' );
 		$ready                         = array(
 			'ready' => true,
 			'total' => array( 'total' => array( 'text' => '$184.00' ) ),
@@ -1228,7 +1229,7 @@ final class BuilderViewTest extends TestCase {
 		self::assertSame(
 			array(
 				'action' => 'Add to cart',
-				'title'  => 'Rock & roll complete',
+				'title'  => "Kim's rock & roll complete",
 				'price'  => '$184.00',
 			),
 			$banner( array( 'view_3d' => true ), $ready )

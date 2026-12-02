@@ -99,7 +99,7 @@ final class OrderBuilds {
 			'lead_days'       => $build->assembly ? $days : '',
 			// From 1.6.0: who chose assembly as the build was sold, so a never-assembled kit's lines say nothing of it
 			// whatever the kit says later (#204).
-			'assembly_choice' => ( $kit?->settings->assembly ?? AssemblyChoice::Shopper )->value,
+			'assembly_choice' => ( $kit->settings->assembly ?? AssemblyChoice::Shopper )->value,
 		);
 	}
 

@@ -62,6 +62,9 @@
 			"Cart/PriceHooks.php",
 			"Cart/ShipHooks.php",
 			"Cart/ShowHooks.php",
+			// WooCommerce's Blocks integration: implements its interface, which loads only with WooCommerce. Nothing
+			// mutated it until PreviousContainerTest named it, and then Infection could not load it (D-1060).
+			"Cart/LinesIntegration.php",
 			"Order/OrderHooks.php",
 			// The workshop's screens (D-219): the order's lines through WooCommerce's CRUD, add_meta_box(), the orders
 			// lists' hooks, and a nonce and a capability before the ticket prints. Each is proven by BuildBoxTest and

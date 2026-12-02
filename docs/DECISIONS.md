@@ -767,6 +767,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1057 · The Composer SBOM is given the release's version](#d-1057--the-composer-sbom-is-given-the-releases-version--2026-12-01)
 - [D-1058 · The fixture gives the Build tab test kit every document it lacks, so the kit reads on a site no Build tab test has saved](#d-1058--the-fixture-gives-the-build-tab-test-kit-every-document-it-lacks-so-the-kit-reads-on-a-site-no-build-tab-test-has-saved--2026-12-01)
 - [D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached](#d-1059--the-saved-views-test-reads-the-store-once-after-the-reload-what-failed-was-a-view-set-before-cores-persistence-layer-was-attached--2026-12-01)
+- [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
 
 ## The decisions
 
@@ -10572,3 +10573,11 @@ So the reload could not be read too early. The test set the view before the fetc
 **Tests.** Red: the test as it was on 84c36bf7, with the administrator's record deleted before each run, failed 6 of 10 on firefox-phone on lane 2 with "Expected: {"perPage": 50, "type": "table"}, Received: undefined" at the read after the reload; the traces of the failures hold two `GET`s of `users/me?context=edit` and no write, the passes a `POST` within 0.5 s of the first. With a record kept, the same test, no poll, passed 10 of 10. After: 10 of 10 on firefox-phone, once each on chromium-desktop and webkit-phone, and 3 of 3 on firefox-phone with the record deleted before each. Deliberate break: without the kept record, from no record, 2 of 3 failed with "page.waitForResponse: Test timeout of 60000ms exceeded".
 
 **Status:** Accepted. Replaces D-1026's poll and its reading of the failure.
+
+### D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce · 2026-12-01
+
+**Context.** M16's audit ran `composer infection` in full, and it stopped while processing the source with "PHP Fatal error: Uncaught Error: Interface "Automattic\WooCommerce\Blocks\Integrations\IntegrationInterface" not found in src/Cart/LinesIntegration.php:22". M15's full run at 128956d3 had no such failure. Since then `PreviousContainerTest` (10f07f32) has named `Cart\LinesIntegration` among the classes that cannot load without WooCommerce, which puts the file in the unit suite's coverage, so Infection now tries to load it. The interface is WooCommerce's own and is in no stub Composer autoloads.
+
+**Decision.** `infection.json5` leaves out `Cart/LinesIntegration.php`, beside the cart's other hook classes (D-137, D-138). It registers a script handle and says which data WooCommerce's blocks get; what that data says is decided in services that are mutated. Infection never mutated the file before 10f07f32 either, so no floor moves. `CartShowTest` proves it in wp-env.
+
+**Status:** Accepted.
