@@ -825,6 +825,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
+- [D-1198 · SECURITY.md ships in the zip, so Scorecard and the repository's archive find it](#d-1198--securitymd-ships-in-the-zip-so-scorecard-and-the-repositorys-archive-find-it--2026-12-02)
 
 ## The decisions
 
@@ -11307,3 +11308,11 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **The required checks.** Main's ruleset names `Browser (rtl, chromium tablet)`, which no longer runs. Just before M17's pull request is marked ready, the ruleset's list is changed: that name comes out, and `Browser (rtl)`, `Browser (chromium tablet)` and `Browser (oldest, webkit phone)` go in. Otherwise a required check is never reported and the merge is held, as #199's was (D-1195).
 
 **Expected.** The full run takes about the length of the newest leg and the longest browser part, some 50 minutes, where it took about 75. The two new jobs each cost a minute's setup.
+
+### D-1198 · SECURITY.md ships in the zip, so Scorecard and the repository's archive find it · 2026-12-02
+
+**Context.** Scorecard's code-scanning alert #8, "security policy file not detected", has been open since 1 December, though `SECURITY.md` has been at the repository's top since milestone 10 (a7e14ba9). Scorecard reads the repository through GitHub's archive, and `.gitattributes` marked `SECURITY.md` export-ignore, so the archive left it out. D-346 keeps `.gitattributes`' export-ignore lines and `.distignore` the same, so the release zip left it out too.
+
+**Decision.** `SECURITY.md` is in neither list. The repository's archive and the release zip both hold it, and gate D-346 still holds the two lists equal.
+
+**Why.** A security policy is for anyone who runs the plugin, so the zip is a right place for it as well: a shop that installs the plugin finds how to report a problem without looking for the repository. Plugin Check doesn't object to a Markdown file. Private vulnerability reporting, which the policy names, is on.
