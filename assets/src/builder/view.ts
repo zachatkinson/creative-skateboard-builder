@@ -1,6 +1,6 @@
 /**
- * The builder's store, `creative-skateboard-builder`: private and locked, so nothing can come to depend on it (spec:
- * Upgrades and the public API). The server renders the page, and the same template re-renders from the view the
+ * Registers the builder's store, `creative-skateboard-builder`, from the modules that do its work: private and locked,
+ * so nothing can come to depend on it (spec: Upgrades and the public API). The server renders the page, and the same template re-renders from the view the
  * state route answers with (D-148). The store holds that view and whether a request is out; every word and address in
  * it is the server's, and the script carries none.
  *
@@ -32,6 +32,23 @@
  *   can draw it, until the step changes. The picture and the phone bar show the same side, and the stylesheet turns
  *   the board only where motion is allowed.
  */
+import { fetchBoard, pointedAt, resetBoards } from './board-image';
+import {
+	chosen,
+	folding,
+	foretell,
+	onward,
+	resetForetell,
+	swap,
+} from './foretell';
+import { laid, lay, marked, opened, rowWatchers } from './chips';
+import { measure, reveal } from './clearance';
+import { narrowed, narrows, nav, picks, rendered, resetNav } from './nav';
+import { steady } from './steady';
+import { forgetSide, turnTo } from './turn';
+import { NAME } from './name';
+import { browser, fields, leaving, send } from './forms';
+import { swapPress, told } from './say';
 import {
 	getConfig,
 	getContext,
@@ -39,33 +56,14 @@ import {
 	store,
 	withSyncEvent,
 } from '@wordpress/interactivity';
-import { fit, size, stage } from './bar';
-import { shut } from './row';
-import { Navigator, type Move, type View } from './navigate';
-import {
-	build,
-	calm,
-	carted,
-	close,
-	count,
-	cross,
-	cut,
-	measured,
-	outline,
-	play,
-	type Currency,
-} from './motion';
+import { fit, size } from './bar';
+import { type Move } from './navigate';
+import { calm, carted, cut } from './motion';
 import { add, body } from './cart';
 import { nudgeOf, placeOf, trickOf } from './picture';
 import { board, root, rooted } from './root';
-import { held, press, release, scrollReady, steadyPress } from './press';
-import {
-	scened,
-	type Chipped,
-	type Config,
-	type Shown,
-	type State,
-} from './shape';
+import { press, release, scrollReady, steadyPress } from './press';
+import { scened, type Chipped, type Config, type State } from './shape';
 import { coded, copied, offering, quick, realised, session } from './ar-view';
 import {
 	flatten,
@@ -77,981 +75,10 @@ import {
 	tricks,
 } from './three-view';
 
-export const NAME = 'creative-skateboard-builder';
-
-let navigator: Navigator | undefined;
-
-/**
- * Whether the shopper turned the board to its top with the button, once they have on the step shown: it then holds
- * over the step's own side until the step changes (F27, #127).
- */
-let top: boolean | undefined;
-
-/**
- * Show a view on the side the shopper chose, where it can draw it; a view whose board has no top shows its underside.
- *
- * @param view The view to be shown.
- */
-function sided( view: Shown ): void {
-	if ( view.picture && undefined !== top ) {
-		view.picture.turned = view.picture.turnable && top;
-	}
-}
-
-/**
- * Tell the page the builder has drawn a view (#143, D-376): `cbuild:rendered`, bubbling, with the kit and the step as
- * the build link names it, the review as `review`.
- *
- * @param builder The builder's element.
- * @param view    The view drawn.
- */
-function rendered( builder: Element | null, view: Shown ): void {
-	builder?.dispatchEvent(
-		new CustomEvent( 'cbuild:rendered', {
-			bubbles: true,
-			detail: {
-				kit: view.kit,
-				step: true === view.isReview ? 'review' : view.step.slot,
-			},
-		} )
-	);
-}
-
 /**
  * Whether an add is on its way: a second press while it is would put a second build in the cart.
  */
 let adding = false;
-
-/**
- * A smart swap's press (#135, D-397): the swap control pressed, by its ID, and whether the press was its Undo. After a
- * swap focus goes to the notice that says it, which holds Undo; after Undo, back to the control that made the swap.
- */
-// Stryker disable next-line ObjectLiteral: a press not yet made is no swap's, as a false one is.
-const swapPress: { from: string; undo: boolean; pressed: boolean } = {
-	// Stryker disable next-line StringLiteral: set by a swap's press, and read only after an Undo's, which follows one.
-	from: '',
-	// Stryker disable next-line BooleanLiteral: set with the press, before it is read.
-	undo: false,
-	pressed: false,
-};
-
-/**
- * What the shopper reads first after a step changes, by the template's classes.
- *
- * @param view The view now shown.
- */
-function first( view: Shown ): string {
-	if ( view.errors.shown ) {
-		return '.cbuild-errors';
-	}
-	return view.isChanges ? '.cbuild-changes__heading' : '.cbuild__heading';
-}
-
-/**
- * Says a view: the status region after a pick; after a step, the page's title, and focus once the page shows it. A
- * move that stays on the step (assembly, a filter, Show more) is no step: focus stays on the control used and the
- * region says the total, and after Show more focus goes to the first new card (spec: Keyboard and screen readers).
- *
- * @param state   The store's state.
- * @param view    The view now shown.
- * @param history How the move treats history.
- * @param config  The page's config.
- * @param before  The view it takes the place of.
- * @param guided  Help me choose's press that made the move (F35, D-516): Show builds, whose builds focus goes to by
- *                their heading, or Skip, which shuts the questions and takes focus to the step's heading, as the page
- *                that answers without the script has them. The move's own, so a later answer never takes it (D-479).
- */
-function say(
-	state: State,
-	view: Shown,
-	history: Move[ 'history' ],
-	config: Partial< Config >,
-	before: Shown,
-	guided: Move[ 'press' ]
-): void {
-	if ( 'replace' === history ) {
-		state.status = view.status;
-		return;
-	}
-	const stays =
-		! view.isChanges &&
-		! before.isChanges &&
-		! view.errors.shown &&
-		view.step.slot === before.step.slot;
-	if ( undefined !== guided ) {
-		// The heading is read as focus comes to it; the region would say the build and its total over it.
-		state.status = '';
-		if ( 'skip' === guided ) {
-			root?.querySelector( '.cbuild-guide__ask' )?.removeAttribute(
-				'open'
-			);
-		}
-		const asked =
-			true === ( view as { guide?: { asked?: boolean } } ).guide?.asked;
-		const target =
-			'show' === guided && asked && ! view.errors.shown
-				? '.cbuild-guide__heading'
-				: first( view );
-		window.requestAnimationFrame( () => {
-			root?.querySelector< HTMLElement >( target )?.focus();
-		} );
-		return;
-	}
-	// A swap stays on the step, and the control pressed may be gone: focus goes to the notice, which says the swap and
-	// holds Undo, and after Undo back to the control that made it (#135, D-397). The region says the build and total.
-	const swapped = swapPress.pressed;
-	swapPress.pressed = false;
-	if ( stays && swapped ) {
-		state.status = view.status;
-		const undone = swapPress.undo && ! view.swapped.shown;
-		window.requestAnimationFrame( () => {
-			const control = undone
-				? root?.querySelector< HTMLElement >(
-						`[id="${ swapPress.from }"]`
-					)
-				: null;
-			( view.swapped.shown
-				? root?.querySelector< HTMLElement >( '.cbuild-swapped' )
-				: ( control ??
-					root?.querySelector< HTMLElement >( first( view ) ) )
-			)?.focus();
-		} );
-		return;
-	}
-	if ( stays ) {
-		const was = before.step.options ?? [];
-		// A view with no list lists no more than the one before.
-		const now = view.step.options ?? was;
-		const shown = was.length;
-		// Show more keeps the list and adds to it. A width, a chip or a search that lists more is no Show more: focus
-		// stays on the control used. Each card asked for is in the longer list.
-		const more =
-			shown > 0 &&
-			now.length > shown &&
-			was.every(
-				( option, at ) =>
-					( option as { id?: unknown } ).id ===
-					( now[ at ] as { id?: unknown } ).id
-			);
-		// After Show more the region says how many it added, and the card focus goes to is read with it.
-		state.status = more ? ( view.step.more?.added ?? '' ) : view.status;
-		if ( more ) {
-			window.requestAnimationFrame( () => {
-				root?.querySelector< HTMLElement >(
-					`.cbuild-cards > li:nth-child(${ shown + 1 }) input`
-				)?.focus();
-			} );
-		}
-		return;
-	}
-	// The change panel says how many parts changed; a step is read from its heading, so the region says nothing.
-	state.status = view.isChanges ? view.status : '';
-	const around = config.title ?? { before: '', after: '' };
-	document.title = around.before + view.title + around.after;
-	const target = first( view );
-	// The page shows the new view once the Interactivity API has rendered it, before the next frame.
-	window.requestAnimationFrame( () => {
-		root?.querySelector< HTMLElement >( target )?.focus();
-	} );
-}
-
-/**
- * How long after an add a cart drawer that opens on it may still take focus, in milliseconds. The Mini-Cart opens on
- * the add's event and moves focus into its drawer once it has drawn it, which may come after the builder's next
- * frame (Cowork's recheck, finding 10; D-183).
- */
-export const SETTLE = 2000;
-
-/**
- * Whether focus is somewhere a drawer or another part of the page took it: not in the builder, and not an element the
- * builder is inside, such as the page's body or what a theme may focus on a click (Storefront's content, in WebKit).
- *
- * @param focused The element with focus.
- */
-function taken( focused: Element | null ): boolean {
-	return (
-		null !== focused &&
-		null !== root &&
-		! root.contains( focused ) &&
-		! focused.contains( root )
-	);
-}
-
-/**
- * Say an add once, the same way whichever comes first, the builder's next frame or a cart drawer that opens on the
- * add and takes focus (Cowork's review, minor 10; recheck, finding 10). With no drawer, the notice takes focus and is
- * read, and the status says nothing more. Where a drawer has focus, or takes it within SETTLE, focus is left there
- * and the status says the add.
- *
- * @param state The store's state.
- * @param page  The page.
- */
-function told( state: State, page: Document ): void {
-	const announce = (): void => {
-		state.status = state.view.review.added;
-	};
-	window.requestAnimationFrame( () => {
-		if ( taken( page.activeElement ) ) {
-			announce();
-			return;
-		}
-		root?.querySelector< HTMLElement >( '.cbuild-review__added' )?.focus();
-		// Watched until a drawer takes focus or the add has settled, whichever comes first.
-		const watching = new AbortController();
-		page.addEventListener(
-			'focusin',
-			( event: FocusEvent ): void => {
-				if ( taken( event.target as Element | null ) ) {
-					watching.abort();
-					announce();
-				}
-			},
-			{ signal: watching.signal }
-		);
-		window.setTimeout( () => watching.abort(), SETTLE );
-	} );
-}
-
-/**
- * Whether the browser is sending a form the store let go: its submit handlers then leave the event alone.
- */
-let leaving = false;
-
-/**
- * What the builder does without JavaScript's help, named so that a test can see it done.
- */
-export const browser = {
-	assign: ( url: string ): void => window.location.assign( url ),
-	reload: window.location.reload.bind( window.location ),
-	/**
-	 * Send a form as the browser would without JavaScript, the button pressed among its fields: the browser's own
-	 * submit, which the store's handlers stand aside for, so no field is made to carry the button (no markup is
-	 * built in the script).
-	 *
-	 * @param form      The form.
-	 * @param submitter The button pressed, if any: sent only where it is the form's own.
-	 */
-	submit: ( form: HTMLFormElement, submitter?: HTMLElement | null ): void => {
-		const own =
-			( submitter instanceof HTMLButtonElement ||
-				submitter instanceof HTMLInputElement ) &&
-			submitter.form === form
-				? submitter
-				: undefined;
-		leaving = true;
-		try {
-			form.requestSubmit( own );
-		} finally {
-			leaving = false;
-		}
-	},
-};
-
-/**
- * Where a view is among the steps: the current step's place on the rail, or -1 with none.
- *
- * @param view The view.
- */
-function railPlace( view: Shown ): number {
-	const rail = ( view as { progress?: Array< { current?: boolean } > } )
-		.progress;
-	// Stryker disable next-line ArrayDeclaration: a word is no step, so a list of one finds none, as an empty one.
-	return ( rail ?? [] ).findIndex( ( step ) => true === step.current );
-}
-
-/**
- * Show a new step: crossed over with a view transition, the panel sliding the way the shopper is going, or faded where
- * moments only fade (D-256); at once where the browser has none. The transition waits for the Interactivity API's
- * render, which runs on a microtask, before it takes the new picture; the stylesheet sets its timing.
- *
- * @param change What changes the view.
- * @param before The view before.
- * @param after  The view now.
- */
-function motion( change: () => void, before: Shown, after: Shown ): void {
-	// A step drawn with a part already picked shows it as it is: the card settles at a pick alone.
-	root?.removeAttribute( 'data-picked' );
-	cross( change, railPlace( after ) >= railPlace( before ), calm( root ) );
-}
-
-/**
- * The board turns over like a card, to the side now shown (spec: Milestone 11, Show the top).
- *
- * @param toTop Whether the top is now shown.
- */
-function turnOver( toTop: boolean ): void {
-	const shown = board( toTop );
-	if ( shown ) {
-		play(
-			shown,
-			'turn',
-			[ { transform: 'scaleX(0.1)' }, { transform: 'none' } ],
-			calm( root )
-		);
-	}
-}
-
-/**
- * Turn the board to a side, from the buttons by it (#46, F28): the side the shopper chose is kept until the step
- * changes (F27, #127). The side already shown, or a board with no top, is left as it is.
- *
- * @param toTop Whether the top is to be shown.
- */
-function turnTo( toTop: boolean ): void {
-	const picture = state.view.picture;
-	if ( ! picture?.turnable || picture.turned === toTop ) {
-		return;
-	}
-	top = toTop;
-	state.turning = true;
-	picture.turned = toTop;
-	window.requestAnimationFrame( () => turnOver( toTop ) );
-}
-
-/**
- * Whether a view takes a part off the stage that the last one had.
- *
- * @param before The view before.
- * @param after  The view now.
- */
-function removes( before: Shown, after: Shown ): boolean {
-	const now = new Set( after.picture?.items?.map( ( item ) => item.key ) );
-	return ( before.picture?.items ?? [] ).some(
-		( item ) => ! now.has( item.key )
-	);
-}
-
-/**
- * Play what a new view shows on the stage, once it is drawn: each part new to the board or swapped, the grip on its
- * top, the photos closing over a part removed, and the board turning to a side shown that was not.
- *
- * @param before The view before.
- * @param after  The view now.
- * @param was    Where the stage's photos were, where a part was removed.
- */
-function moments(
-	before: Shown,
-	after: Shown,
-	was: Map< Element, DOMRect > | undefined
-): void {
-	const quiet = calm( root );
-	// The side shown alone: the top has a deck and wheels of its own, keyed as the underside's are.
-	const upper = true === after.picture?.turned;
-	const side = upper ? 'top' : 'board';
-	const from =
-		before.picture?.turned === after.picture?.turned ? before : after;
-	// Stryker disable next-line ArrayDeclaration: a word is no layer, so a list of one cues nothing, as an empty one.
-	const then = from.picture?.[ side ]?.layers ?? [];
-	const now = after.picture?.[ side ]?.layers ?? [];
-	build( board( upper ), then, now, quiet );
-	// The part picked, outlined on the board for the eye (#138, D-413).
-	outline( board( upper ), then, now, quiet );
-	if ( was ) {
-		close( was, quiet );
-	}
-	if ( state.turning ) {
-		turnOver( upper );
-	}
-}
-
-/**
- * The total counts from the old amount to the new, each frame in the bar, and ends on the server's string; the
- * estimate under it fades in when it changes (spec: Milestone 11, Price changes; D-257). The status region says the
- * total once, as before: the bar's amount is hidden from screen readers.
- *
- * @param before The view before.
- * @param after  The view now, just shown.
- */
-function priced( before: Shown, after: Shown ): void {
-	const quiet = calm( root );
-	if ( before.money && after.money && after.bar ) {
-		const bar = after.bar;
-		count(
-			before.money.amount,
-			after.money.amount,
-			bar.amount,
-			after.money.currency as unknown as Currency,
-			( text ) => {
-				state.view.bar!.amount = text;
-			},
-			quiet
-		);
-	}
-	const estimate = root?.querySelector( '.cbuild-bar__estimate' );
-	const was = ( before.bar as { estimate?: string } | undefined )?.estimate;
-	const now = ( after.bar as { estimate?: string } | undefined )?.estimate;
-	if ( estimate && was !== now ) {
-		play(
-			estimate,
-			'total',
-			[ { opacity: 0 }, { opacity: 1 } ],
-			quiet,
-			0,
-			'none'
-		);
-	}
-}
-
-/**
- * How many times the page is scrolled to bring a control back where it was after a view on the same step: the bar's
- * stuck and unstuck places take two; the third is spare.
- */
-const SETTLE_PASSES = 3;
-
-/**
- * Show a view on the same step with the control the shopper is on where it was on the screen: the one with focus in
- * the builder, or else the part picked on the step, as WebKit gives a pressed radio no focus. The first deck's answer
- * starts every later slot on its recommendation, so the picture comes in and the presets go above the step, and Next
- * moved by 166 pixels; WebKit drops a press that starts on a button and ends off it, so a Next pressed as the answer
- * came was lost (CI run 43520699158). The page is scrolled by what the view moved the control, once the Interactivity
- * API has drawn it and before the browser paints, as a browser's own scroll anchoring does where it has one (D-185).
- *
- * @param change What changes the view.
- */
-function steady( change: () => void ): void {
-	// With no builder found, there is nothing on it to keep in place.
-	const builder = root;
-	if ( ! builder ) {
-		change();
-		return;
-	}
-	const focused = builder.ownerDocument.activeElement;
-	const anchor =
-		held ??
-		( focused instanceof HTMLElement &&
-		focused !== builder &&
-		builder.contains( focused )
-			? focused
-			: builder.querySelector< HTMLElement >(
-					'.cbuild-step input[type="radio"]:checked'
-				) );
-	const before = anchor?.getBoundingClientRect().top ?? 0;
-	// The view that answers a width folded at its press leaves the widths as they are: the press closed them, so they
-	// are open only where the shopper pressed Change before the answer came. Read before the change, since the press's
-	// own fold sets it.
-	const kept = pressFolded;
-	pressFolded = false;
-	change();
-	window.requestAnimationFrame( () => {
-		// Once a width is chosen the widths fold behind its line after every answer. Change opens them natively, and
-		// the server's `asking` stays false throughout, so the bound `open` never changes and would leave them open.
-		builder
-			.querySelectorAll< HTMLDetailsElement >(
-				'details.cbuild-width__pick'
-			)
-			.forEach( ( fold ) => {
-				const line =
-					fold.querySelector< HTMLElement >( ':scope > summary' );
-				if ( line && ! ( kept && fold.open ) ) {
-					fold.open = true === line.hidden;
-				}
-			} );
-	} );
-	if ( ! anchor ) {
-		return;
-	}
-	window.requestAnimationFrame( () => {
-		// A control the view folds away, as a width once chosen is, hands focus to its fold's summary: the line that
-		// now says the width, with Change (the spec reviewer's M10 minor M1). Not where the view has put focus elsewhere
-		// already, as Skip in Help me choose's questions does (F35, D-516).
-		const now = builder.ownerDocument.activeElement;
-		const fold =
-			anchor === focused &&
-			( now === anchor || now === builder.ownerDocument.body )
-				? anchor.closest( 'details:not([open])' )
-				: null;
-		const summary =
-			fold?.querySelector< HTMLElement >( ':scope > summary' );
-		if ( summary && ! summary.hidden ) {
-			summary.focus();
-		}
-		// A control in the phone bar moves as the bar does: stuck at the foot of the screen, then, once the scroll
-		// brings the builder's end into view, at that end. So the scroll is measured again, a few times at most, until
-		// the control is back; each pass lays the page out, and none paints (D-267).
-		for ( let pass = 0; pass < SETTLE_PASSES; pass++ ) {
-			const moved = anchor.isConnected
-				? anchor.getBoundingClientRect().top - before
-				: 0;
-			if ( Math.abs( moved ) < 1 ) {
-				return;
-			}
-			window.scrollBy( 0, moved );
-		}
-	} );
-}
-
-/**
- * Keep the bar's height on the page as its lines change, for the scroll padding that keeps focus clear of it (D-272).
- * A browser with no resize observer keeps the stylesheet's room for two rows.
- *
- * @param element The builder's element.
- */
-function measure( element: HTMLElement ): void {
-	size( element );
-	stage( element );
-	if ( 'function' !== typeof window.ResizeObserver ) {
-		return;
-	}
-	const bar = element.querySelector( '.cbuild-bar' );
-	const shown = element.querySelector( '.cbuild__stage' );
-	if ( bar ) {
-		// The control in focus keeps it while the bar or a line over it grows: the limit's line comes 10 s after a
-		// press, over a card picked with Space just above the bar, and nothing else scrolls it clear (D-383).
-		const sized = new window.ResizeObserver( () => {
-			size( element );
-			clear( element.ownerDocument.activeElement );
-		} );
-		sized.observe( bar );
-		// What a press of the dimmed Next says, and the limit's line, sit over the bar, outside its box: their
-		// heights count as the bar's (D-383).
-		bar.querySelectorAll(
-			'.cbuild-bar__missing, .cbuild__limited'
-		).forEach( ( said ) => sized.observe( said ) );
-	}
-	// The stage sticks on top, or stands beside the panel, as the builder's width changes its size.
-	if ( shown ) {
-		new window.ResizeObserver( () => stage( element ) ).observe( shown );
-	}
-}
-
-/**
- * How many frames a row is measured in at most: the button's words change with how many it holds, so its width is
- * measured again once it says them, and only ever taken as wider, so the row settles.
- */
-const ROW_PASSES = 3;
-
-/**
- * The frame the row waits for.
- */
-let frame = 0;
-
-/**
- * The chips each row was last laid out for, so a view that changes none of them leaves the row as it is.
- */
-const laid = new WeakMap< Element, string >();
-
-/**
- * What a row of chips is laid out for: each chip's value, count and whether it is chosen. A view that changes any of
- * them lays the row out again.
- *
- * @param group The chips' group.
- */
-function marked( group: NonNullable< Chipped[ 'group' ] > ): string {
-	return ( group.inputs ?? [] )
-		.map( ( chip ) => [ chip.value, chip.count, chip.checked ].join( ':' ) )
-		.join( ' ' );
-}
-
-/**
- * Each row's watcher for a change of size, its own or a chip's.
- */
-const rowWatchers = new WeakMap< Element, ResizeObserver >();
-
-/**
- * Lay out a row of brand chips (#98): in the next frame, the values that don't fit beside "N more", measured again
- * until they settle.
- *
- * @param options The group's row of chips.
- * @param least   The button's width at least.
- * @param passes  How many frames it may still take.
- */
-function lay( options: HTMLElement, least = 0, passes = ROW_PASSES ): void {
-	window.cancelAnimationFrame( frame );
-	frame = window.requestAnimationFrame( () => {
-		const found = shut( options, least );
-		// The row's marks, which row() notes before it lays the row out.
-		if ( found.values.join( '\n' ) === state.shut.join( '\n' ) ) {
-			state.laid = laid.get( options ) as string;
-			return;
-		}
-		state.shut = found.values;
-		if ( passes > 1 ) {
-			lay( options, found.button, passes - 1 );
-			return;
-		}
-		state.laid = laid.get( options ) as string;
-	} );
-}
-
-/**
- * Whether the shopper opened the rest of the step's chips.
- */
-function opened(): boolean {
-	// No step's slot is empty, so the rest of none is opened.
-	return state.opened === state.view.step.slot;
-}
-
-/**
- * Mark a pick in the store at once: the step's cards bind their radios' checked to it, so a card drawn again while the
- * route is asked would otherwise put the pick back as it was until the answer came (#47). The answer then says the
- * same, or what the server found instead.
- *
- * @param view  The view shown.
- * @param value The radio's value: a part's ID, a size's (which is a part's ID too), or "0" for leaving the slot empty.
- */
-function chosen( view: Shown, value: string ): void {
-	const step = view.step as {
-		options?: unknown;
-		leave?: unknown;
-	};
-	if ( Array.isArray( step.options ) ) {
-		for ( const option of step.options as unknown[] ) {
-			if ( option instanceof Object ) {
-				const card = option as {
-					value?: unknown;
-					checked?: boolean;
-					sizeGroup?: {
-						inputs?: { value?: unknown; checked?: boolean }[];
-					};
-				};
-				// A size picked after its card is a part of the card's look: the card stays picked (D-279).
-				const sizes = card.sizeGroup?.inputs ?? [];
-				let sized = false;
-				for ( const input of sizes ) {
-					input.checked = input.value === value;
-					sized = sized || input.checked;
-				}
-				card.checked = card.value === value || sized;
-			}
-		}
-	}
-	if ( step.leave instanceof Object ) {
-		( step.leave as { checked?: boolean } ).checked = '0' === value;
-	}
-	// A radio of the step is checked, a part or No risers, so Next sends a pick: lit before the route answers, as the
-	// card is, so that a Next pressed straight after the pick goes on (#100). The answer then says the same.
-	if ( view.bar ) {
-		view.bar.next.ready = true;
-	}
-}
-
-/**
- * Make at a pick what the store already knows its answer will show, so that the answer, which on a real host comes
- * after the 500 ms CLS leaves out after a press, moves nothing on the page (F20, #118; D-356). The answer then says
- * the same, or what the server found instead.
- *
- * - The ready builds are offered at the start alone: a build begun is the shopper's own.
- * - The deck step's line ("Start with a width") goes once its deck is chosen.
- * - Once the step has a part picked, each card says its price against it under its own (D-249): the line is kept,
- *   empty, for the server's words. Left empty, as by No risers, the step says no such prices.
- * - A step recommends a part only while it has none picked.
- * - The bar keeps the estimate's line once the build has a part, so the estimate the answer brings moves nothing.
- *
- * @param view  The view shown.
- * @param value The radio's value: a part's ID, or "0" for leaving the slot empty.
- */
-function foretell( view: Shown, value: string ): void {
-	const known = view as {
-		presets?: { shown?: boolean };
-		bar?: { started?: boolean };
-		step: { slot: string; hasLead?: boolean; options?: unknown };
-	};
-	if ( known.presets ) {
-		known.presets.shown = false;
-	}
-	const part = '0' !== value;
-	// The build has a part: the bar keeps the line for the estimate its answer brings (D-374).
-	if ( known.bar && part ) {
-		known.bar.started = true;
-	}
-	if ( 'deck' === known.step.slot && part ) {
-		known.step.hasLead = false;
-	}
-	if ( Array.isArray( known.step.options ) ) {
-		for ( const option of known.step.options as unknown[] ) {
-			if ( option instanceof Object ) {
-				const card = option as {
-					hasDelta?: boolean;
-					recommended?: boolean;
-				};
-				card.hasDelta = part;
-				// A step recommends a part only while it has none picked.
-				card.recommended = true === card.recommended && ! part;
-			}
-		}
-	}
-}
-
-/**
- * Fold the width question to its chosen line at the press of a width, as its answer will: the widths behind the line
- * that says the one pressed, with Change, and the step's list, which the answer fills, under it (F20, #118; D-356).
- * The ready builds wait for the answer out of sight, in their place (`data-folded`), so the decks it brings take it
- * rather than push them down, and the page under the builder does not move twice. The step's lead, the guided
- * start and a smart swap's notice go at the press too, as the answer takes them (F30, D-405). Null where the press is
- * no width the step asks for.
- *
- * @param view   The view shown.
- * @param button The button pressed.
- */
-function folding(
-	view: Shown,
-	button: HTMLElement | null | undefined
-): ( () => void ) | null {
-	const known = view as {
-		guide?: { shown?: boolean; asked?: boolean };
-		swapped?: { shown?: boolean };
-		step: {
-			hasLead?: boolean;
-			more?: { count?: string };
-			shelf?: {
-				width?: {
-					name?: string;
-					asking?: boolean;
-					chosen?: string;
-					options: {
-						value: string;
-						text: string;
-						pressed: string;
-					}[];
-				};
-			};
-		};
-	};
-	const width = known.step.shelf?.width;
-	if (
-		! button ||
-		true !== width?.asking ||
-		button.getAttribute( 'name' ) !== width.name
-	) {
-		return null;
-	}
-	const value = button.getAttribute( 'value' );
-	const pressed = width.options.find( ( option ) => option.value === value );
-	if ( ! pressed ) {
-		return null;
-	}
-	return () => {
-		const said = width.chosen ?? '';
-		const was = width.options.map( ( option ) => option.pressed );
-		const more = known.step.more;
-		const counted = more?.count ?? '';
-		const step = known.step;
-		const led = true === step.hasLead;
-		const guide = known.guide;
-		const guided = true === guide?.shown;
-		const notice = known.swapped;
-		const noticed = true === notice?.shown;
-		// A press the rate limit or the store's limit stops asks the question again, with the width it pressed (D-364).
-		unfold = () => {
-			pressFolded = false;
-			width.asking = true;
-			width.chosen = said;
-			width.options.forEach( ( option, at ) => {
-				option.pressed = was[ at ] ?? 'false';
-			} );
-			if ( more ) {
-				more.count = counted;
-			}
-			step.hasLead = led;
-			if ( guide ) {
-				guide.shown = guided;
-			}
-			if ( notice ) {
-				notice.shown = noticed;
-			}
-			window.requestAnimationFrame( () => button.focus() );
-		};
-		width.asking = false;
-		width.chosen = pressed.text;
-		for ( const option of width.options ) {
-			option.pressed = option === pressed ? 'true' : 'false';
-		}
-		root?.setAttribute( 'data-folded', '' );
-		pressFolded = true;
-		// The step's lead and the guided start go with a width, as the answer will take them (D-360, D-404): gone at
-		// the press, within the 500 ms CLS leaves out, they leave the late answer nothing to move up (F30, D-405).
-		// Builds the guide was asked for stay, as the answer keeps them.
-		step.hasLead = false;
-		if ( guide && true !== guide.asked ) {
-			guide.shown = false;
-		}
-		// A smart swap's notice lasts until the next move, which this is, so the answer takes it too (#135, D-397).
-		if ( notice ) {
-			notice.shown = false;
-		}
-		// "Showing 0 of 0" until the answer lists the decks: a line the cards would push down.
-		if ( more ) {
-			more.count = '';
-		}
-	};
-}
-
-/**
- * What Next's press to another step can show before its answer, as the answer will (D-406, D-408, D-512):
- * - the deck step's width line goes, as no later step asks the width, with the "Showing" line, as the answer lists the
- *   next step's own. It otherwise stayed until the answer, a second late on a real host, took it and moved the cards up
- *   under the heading;
- * - on the first step, which has no Back, the bar's Back comes, as the next step's: the view gives its words. It
- *   otherwise came in with the answer, narrowed the total and moved Next.
- *
- * Null where the press is no Next to another step, or there is nothing to show.
- *
- * @param view   The view shown.
- * @param button The button pressed.
- */
-function onward(
-	view: Shown,
-	button: HTMLElement | null | undefined
-): ( () => void ) | null {
-	const known = view as {
-		step: {
-			slot?: string;
-			stepName?: string;
-			next?: { value?: string };
-			more?: { count?: string };
-			shelf?: { width?: { shown?: boolean } };
-		};
-	};
-	const step = known.step;
-	const to = step.next?.value;
-	if (
-		! button ||
-		! to ||
-		to === step.slot ||
-		button.getAttribute( 'name' ) !== step.stepName ||
-		button.getAttribute( 'value' ) !== to
-	) {
-		return null;
-	}
-	const width = true === step.shelf?.width?.shown ? step.shelf.width : null;
-	const back = view.bar?.back;
-	const ahead = back && ! back.shown && '' !== back.ahead.url ? back : null;
-	if ( ! width && ! ahead ) {
-		return null;
-	}
-	return () => {
-		const more = step.more;
-		const counted = more?.count ?? '';
-		const was = ahead
-			? { back: ahead, url: ahead.url, label: ahead.label }
-			: null;
-		// A press the rate limit or the store's limit stops leaves the step as it was (D-364).
-		unfold = () => {
-			if ( width ) {
-				width.shown = true;
-				if ( more ) {
-					more.count = counted;
-				}
-			}
-			if ( was ) {
-				was.back.shown = false;
-				was.back.url = was.url;
-				was.back.label = was.label;
-			}
-		};
-		if ( width ) {
-			width.shown = false;
-			if ( more ) {
-				more.count = '';
-			}
-		}
-		if ( ahead ) {
-			ahead.shown = true;
-			ahead.url = ahead.ahead.url;
-			ahead.label = ahead.ahead.label;
-		}
-	};
-}
-
-/** Undo a width's fold made at its press, until the answer comes. */
-let unfold: ( () => void ) | undefined;
-
-/** Whether the next view shown answers a width folded at its press, whose widths the shopper may have opened since. */
-let pressFolded = false;
-
-/** The pick whose board is being drawn at its press, until a view is shown, so one decoded late draws over nothing. */
-let swapping: object | undefined;
-
-/**
- * Draw the pressed deck's board at the press, from its card's image, which pointing at the card fetched (F23, #121;
- * D-357), once it is decoded, so the board never shows half drawn. The rest of the picture keeps the cue that its
- * answer is on its way. The answer then confirms the deck, or brings the change panel or a refusal, and the board is
- * drawn as it says: put back, where the server refused the deck. The server still decides fit and price; this shows.
- *
- * @param view  The view shown.
- * @param value The radio's value.
- */
-function swap( view: Shown, value: string ): void {
-	const now = {};
-	swapping = now;
-	// Anything in the list that is not a card is no deck.
-	const options = ( view.step.options ?? [] ) as Array< {
-		id?: number;
-		preload?: Preload;
-	} | null >;
-	const preload = options.find(
-		( option ) => String( option?.id ) === value
-	)?.preload;
-	// Stryker disable next-line ArrayDeclaration: a word is no deck, so a list of one finds none, as an empty one.
-	const layers = view.picture?.board?.layers ?? [];
-	const deck = layers.find( ( layer ) => 'deck-1' === layer.key );
-	if (
-		! preload?.shown ||
-		true === view.picture?.turned ||
-		! deck ||
-		deck.src === preload.src
-	) {
-		return;
-	}
-	const image = fetchBoard( preload );
-	void image?.decode().then(
-		() => {
-			if ( now !== swapping ) {
-				return;
-			}
-			const before = layers.map( ( layer ) => ( { ...layer } ) );
-			deck.src = preload.src;
-			deck.sizes = preload.sizes;
-			for ( const source of deck.sources ?? [] ) {
-				source.srcset =
-					'image/avif' === source.type ? preload.avif : preload.webp;
-				source.sizes = preload.sizes;
-			}
-			root?.setAttribute( 'data-swapped', '' );
-			window.requestAnimationFrame( () => {
-				build( board( false ), before, layers, calm( root ) );
-				outline( board( false ), before, layers, calm( root ) );
-			} );
-		},
-		// Not decoded: the old board stays whole until the answer.
-		() => undefined
-	);
-}
-
-/**
- * Ask ahead for the step's Next once it is lit, so the next step can be shown at the press of it (F20, #118; D-355):
- * on a real host its answer comes after the 500 ms CLS leaves out after a press, and the new step it brings would be
- * counted as layout shift. Its fields are the form's, sent by the bar's Next, as a press of it sends them. Not on a
- * view a search, a chip or Sort brought: a shopper narrowing the shelf asks often, and the route counts each request.
- */
-function foresee(): void {
-	const view = state.view;
-	const next = view.bar?.next as
-		| { ready?: boolean; onStep?: boolean; name?: string; value?: string }
-		| undefined;
-	const form = root?.querySelector< HTMLFormElement >( 'form.cbuild-step' );
-	if (
-		true !== next?.ready ||
-		true !== next.onStep ||
-		view.isChanges ||
-		! form
-	) {
-		return;
-	}
-	const button = [ ...form.elements ].find(
-		( control ): control is HTMLButtonElement =>
-			control instanceof HTMLButtonElement &&
-			control.classList.contains( 'cbuild-bar__next' ) &&
-			control.name === next.name &&
-			control.value === next.value
-	);
-	if ( button ) {
-		nav( state ).prefetch( fields( form, button ) );
-	}
-}
-
-/** Whether the last move narrowed the shelf: its answer asks nothing ahead. */
-let narrowing: boolean | undefined;
 
 /**
  * How long, in ms, a pointer rests on a deck's card before its board's image is fetched: one passing over the shelf
@@ -1068,237 +95,19 @@ let resting: number | undefined;
 /** When a card was last pressed. */
 let pressed = Number.NEGATIVE_INFINITY;
 
-/** Whether a pick waits for its answer: only that wait says the picture is being drawn. */
-let picking = false;
-
-/** The board images fetched, by their files, each once. */
-const boards = new Map< string, HTMLImageElement >();
-
-/** A deck's board image, as its card carries it and as a view's deck layer gives it. */
-interface Preload {
-	shown: boolean;
-	src: string;
-	avif: string;
-	webp: string;
-	sizes: string;
-}
-
-/**
- * Fetch a board's image in the type the stage draws, once, as the stage will ask for it: the same files and sizes,
- * so the browser chooses the same one and has it in its cache. Where nothing is drawn yet, WebP, which every browser
- * the builder supports reads.
- *
- * @param preload The image.
- */
-function fetchBoard( preload: Preload | undefined ): HTMLImageElement | null {
-	if ( ! preload?.shown || '' === preload.src ) {
-		return null;
-	}
-	const avif =
-		true ===
-		( root ?? document )
-			.querySelector< HTMLImageElement >(
-				'.cbuild-picture .cbuild-board:not(.cbuild-board--top) .cbuild-board__image'
-			)
-			?.currentSrc.endsWith( '.avif' );
-	const srcset = ( avif && preload.avif ) || preload.webp;
-	const key = srcset || preload.src;
-	let image = boards.get( key );
-	if ( undefined === image ) {
-		image = new Image();
-		image.decoding = 'async';
-		if ( '' !== srcset ) {
-			// Sizes before the files, so the browser chooses once.
-			image.sizes = preload.sizes;
-			image.srcset = srcset;
-		}
-		image.src = preload.src;
-		boards.set( key, image );
-	}
-	return image;
-}
-
-/**
- * The board image of the deck whose card the element is, as the step's options carry it.
- */
-function pointedAt(): Preload | undefined {
-	const value =
-		getElement().ref?.querySelector< HTMLInputElement >(
-			'input[type=radio]'
-		)?.value;
-	const options = ( state.view.step.options ?? [] ) as Array< {
-		id?: number;
-		preload?: Preload;
-	} >;
-	return options.find( ( option ) => String( option.id ) === value )?.preload;
-}
-
-/**
- * Ready a view before it is shown: where it draws another deck, that deck's board image fetched and decoded, so the
- * old board stays whole until the new one takes its place (D-308). The navigator holds it at most HOLD.
- *
- * @param view The view to show.
- */
-function ready( view: View ): Promise< void > | null {
-	const deck = ( view as Shown ).picture?.board?.layers.find(
-		( layer ) => 'deck-1' === layer.key
-	);
-	const now = state.view.picture?.board?.layers.find(
-		( layer ) => 'deck-1' === layer.key
-	);
-	// A deck with no image fetches none: fetchBoard() gives back none for it.
-	if ( undefined === deck?.src || deck.src === now?.src ) {
-		return null;
-	}
-	const of = ( type: string ): string =>
-		deck.sources?.find( ( source ) => type === source.type )?.srcset ?? '';
-	const image = fetchBoard( {
-		shown: true,
-		src: deck.src,
-		avif: of( 'image/avif' ),
-		webp: of( 'image/webp' ),
-		sizes: deck.sizes ?? '',
-	} );
-	return image?.decode() ?? null;
-}
-
-/**
- * The navigator, made on first use from the page's config.
- *
- * @param state The store's state.
- */
-function nav( state: State ): Navigator {
-	if ( undefined === navigator ) {
-		const config = getConfig( NAME ) as Partial< Config >;
-		navigator = new Navigator( {
-			endpoint: String( config.endpoint ),
-			page: Number( config.page ?? 0 ),
-			locale: String( config.locale ?? '' ),
-			late: String( config.late ?? '' ),
-			fetch: ( input, init ) => window.fetch( input, init ),
-			show: ( view, history, guided ) => {
-				const shown = view as Shown;
-				// A pick that opens the change panel is a step: an entry of its own, which Back leaves for the step
-				// the pick was made on, with focus on the panel's heading, as Next would have it (D-152).
-				const turned =
-					'replace' === history &&
-					shown.isChanges &&
-					! state.view.isChanges
-						? 'push'
-						: history;
-				const before = state.view;
-				// A new answer ends whatever moment the last one started.
-				cut();
-				const moved =
-					shown.step.slot !== before.step.slot ||
-					shown.isChanges !== before.isChanges;
-				// A new step opens on its own side: the shopper's turn was the last step's (F27, #127).
-				if ( moved ) {
-					top = undefined;
-				}
-				sided( shown );
-				// A side shown that was not is a turn the shopper sees, where motion is allowed; the same side ends the
-				// last turn, so a board shown again later is not turned.
-				state.turning =
-					undefined !== shown.picture &&
-					undefined !== before.picture &&
-					shown.picture.turned !== before.picture.turned;
-				// Where a part comes off the stage, its photos are measured before, to close the gap after.
-				const was =
-					root && removes( before, shown )
-						? measured( [
-								...root.querySelectorAll(
-									'.cbuild-picture .cbuild-picture__item'
-								),
-							] )
-						: undefined;
-				// A deck drawn at its press is the view's to confirm or put back from now (D-357).
-				swapping = undefined;
-				unfold = undefined;
-				const ahead = ! narrowing;
-				const change = () => {
-					state.view = shown;
-					state.added = false;
-					state.limited = '';
-					state.missing = '';
-					say( state, shown, turned, config, before, guided );
-					priced( before, shown );
-					// The Interactivity API draws the view in a microtask queued as it is set, so one queued after it finds the
-					// view drawn, in the same task: what another plugin adds on the event is laid out with the answer, not a
-					// frame after it, where it would move the cards (F39, D-517).
-					void Promise.resolve()
-						.then( () => undefined )
-						.then( () => rendered( root, shown ) );
-					window.requestAnimationFrame( () => {
-						moments( before, shown, was );
-						if ( ahead ) {
-							foresee();
-						}
-					} );
-				};
-				// Only a new step crosses over (spec: Motion): a transition takes the screen's taps while it
-				// runs, so one for a view on the same step would lose a Next tapped straight after a pick.
-				if ( moved ) {
-					motion( change, before, shown );
-				} else {
-					steady( change );
-				}
-				return turned;
-			},
-			pending: ( on ) => {
-				state.pending = on;
-				state.drawing = on && picking;
-				if ( ! on ) {
-					picking = false;
-					// The answer is in, or failed: what the press foretold gives way to it.
-					root?.removeAttribute( 'data-folded' );
-					root?.removeAttribute( 'data-swapped' );
-				}
-			},
-			settle: ( view ) => ready( view ),
-			limited: ( message ) => {
-				unfold?.();
-				unfold = undefined;
-				state.limited = message;
-				state.status = message;
-			},
-			push: ( url ) => window.history.pushState( null, '', url ),
-			replace: ( url ) => window.history.replaceState( null, '', url ),
-		} );
-	}
-	return navigator;
-}
-
 /**
  * Forget the navigator: for tests, which give each its own page.
  */
 export function reset(): void {
-	navigator = undefined;
+	resetNav();
 	rooted( null );
 	release();
-	top = undefined;
-	boards.clear();
+	forgetSide();
+	resetBoards();
 	resetThree();
 	pressed = Number.NEGATIVE_INFINITY;
-	picking = false;
-	narrowing = undefined;
-	swapping = undefined;
+	resetForetell();
 	window.clearTimeout( resting );
-}
-
-/**
- * A form's fields as text, the button pressed among them.
- *
- * @param form      The form.
- * @param submitter The button pressed, if any.
- */
-function fields(
-	form: HTMLFormElement,
-	submitter?: HTMLElement | null
-): Array< [ string, string ] > {
-	return [ ...new FormData( form, submitter ?? null ) ].filter(
-		( field ): field is [ string, string ] => typeof field[ 1 ] === 'string'
-	);
 }
 
 /**
@@ -1310,91 +119,6 @@ const SEARCH_WAIT = 150;
  * The search waiting to be sent.
  */
 let typing: number | undefined;
-
-/**
- * Lists the step again as its shelf's fields now ask: its search, chips and sort, on the step it is on. The
- * address is replaced, not pushed, so Back leaves the step rather than undoing each chip.
- *
- * @param form The step's form.
- */
-function narrowed( form: HTMLFormElement ): void {
-	narrowing = true;
-	nav( state ).go( {
-		fields: [ ...fields( form ), [ 'cbuild[step]', state.view.step.slot ] ],
-		history: 'replace',
-		fallback: () => send( form ),
-	} );
-}
-
-/**
- * Send a form as the browser would without JavaScript, the button pressed among its fields.
- *
- * @param form      The form.
- * @param submitter The button pressed, if any.
- */
-function send( form: HTMLFormElement, submitter?: HTMLElement | null ): void {
-	browser.submit( form, submitter ?? null );
-}
-
-/**
- * The top of what the bar covers: its own top, or the top of what it says over itself while it says something, what
- * a press of the dimmed Next says (#100) and the limit's line (D-383), as `size()` counts them for the page's scroll
- * padding (D-388). Empty or hidden, each has no height.
- *
- * @param bar The bar.
- */
-function covers( bar: HTMLElement ): number {
-	let at = bar.getBoundingClientRect().top;
-	for ( const line of bar.querySelectorAll(
-		'.cbuild-bar__missing, .cbuild__limited'
-	) ) {
-		const said = line.getBoundingClientRect();
-		if ( said.height > 0 ) {
-			at = Math.min( at, said.top );
-		}
-	}
-	return at;
-}
-
-/**
- * Keep a focused control clear of the phone bar at the foot and the stage that sticks on top: the builder's focusin.
- *
- * @param event The focus that came in.
- */
-function reveal( event: FocusEvent ): void {
-	clear( event.target );
-}
-
-/**
- * Bring a control clear of the bar and the stage where either covers it: the one focus comes to, or the one that keeps
- * it while the bar grows or says something over itself (D-383).
- *
- * @param target The control.
- */
-function clear( target: EventTarget | null ): void {
-	if ( ! ( target instanceof HTMLElement ) || ! root?.contains( target ) ) {
-		return;
-	}
-	const bar = root.querySelector< HTMLElement >( '.cbuild-bar' );
-	const shown = root.querySelector< HTMLElement >( '.cbuild__stage' );
-	const place = target.getBoundingClientRect();
-	// A browser that scrolls a focused control only when it leaves the screen (Firefox, WebKit) leaves it under
-	// the bar at the foot, or the stage that sticks on top; scrolling it into view honours the page's scroll
-	// padding, which clears both (D-160; the auditor's M10 review, 1).
-	const under =
-		!! bar &&
-		0 !== bar.getClientRects().length &&
-		! bar.contains( target ) &&
-		place.bottom > covers( bar );
-	const behind =
-		!! shown &&
-		! shown.contains( target ) &&
-		'sticky' === window.getComputedStyle( shown ).position &&
-		place.top < shown.getBoundingClientRect().bottom;
-	if ( under || behind ) {
-		target.scrollIntoView( { block: 'nearest' } );
-	}
-}
 
 const { state } = store(
 	NAME,
@@ -1458,7 +182,7 @@ const { state } = store(
 				const { group, chip } = getContext< Chipped >();
 				return (
 					true === group?.more?.shown &&
-					! opened() &&
+					! opened( state ) &&
 					state.shut.includes( chip?.value ?? '' )
 				);
 			},
@@ -1476,16 +200,16 @@ const { state } = store(
 				const { group } = getContext< Chipped >();
 				return (
 					true === group?.more?.shown &&
-					! opened() &&
+					! opened( state ) &&
 					marked( group ) !== state.laid
 				);
 			},
 			get open(): boolean {
-				return opened();
+				return opened( state );
 			},
 			get rest(): string {
 				const more = getContext< Chipped >().group?.more;
-				return opened()
+				return opened( state )
 					? ( more?.fewer ?? '' )
 					: ( more?.texts?.[ Math.max( state.shut.length, 1 ) - 1 ] ??
 							'' );
@@ -1508,7 +232,7 @@ const { state } = store(
 					let watcher = rowWatchers.get( options );
 					if ( ! watcher ) {
 						watcher = new window.ResizeObserver( () =>
-							lay( options )
+							lay( state, options )
 						);
 						rowWatchers.set( options, watcher );
 						watcher.observe( options );
@@ -1523,7 +247,7 @@ const { state } = store(
 				}
 				if ( marks !== laid.get( options ) ) {
 					laid.set( options, marks );
-					lay( options );
+					lay( state, options );
 				}
 			},
 			/**
@@ -1635,7 +359,7 @@ const { state } = store(
 				// A search still waiting from the keys typed would go out after this and undo it, as Clear search was.
 				// The form carries the box as it is, so nothing typed is lost.
 				window.clearTimeout( typing );
-				narrowing = false;
+				narrows( false );
 				// The width pressed folds behind its line, which takes focus from it as an answer's fold does.
 				const fold = folding( state.view, event.submitter );
 				if ( fold ) {
@@ -1664,7 +388,7 @@ const { state } = store(
 				) {
 					return;
 				}
-				narrowed( control.form );
+				narrowed( state, control.form );
 			},
 			search( event: Event ): void {
 				const input = event.target;
@@ -1679,7 +403,7 @@ const { state } = store(
 				nav( state ).drop();
 				// 150 ms after the last key (SPEC-CONFIGURATOR, Search); the navigator drops an answer a later one overtakes.
 				typing = window.setTimeout(
-					() => narrowed( form ),
+					() => narrowed( state, form ),
 					SEARCH_WAIT
 				);
 			},
@@ -1691,7 +415,7 @@ const { state } = store(
 			 */
 			point( event: PointerEvent ): void {
 				window.clearTimeout( resting );
-				const preload = pointedAt();
+				const preload = pointedAt( state );
 				if ( 'pointerdown' === event.type ) {
 					pressed = performance.now();
 					fetchBoard( preload );
@@ -1718,7 +442,7 @@ const { state } = store(
 					return;
 				}
 				cut();
-				narrowing = false;
+				narrows( false );
 				chosen( state.view, input.value );
 				foretell( state.view, input.value );
 				// The stylesheet settles the card picked under this mark alone, never as a page or a step is drawn. The
@@ -1736,7 +460,7 @@ const { state } = store(
 						},
 					} )
 				);
-				picking = true;
+				picks();
 				// A press, a tap or a click is one pick, asked at once; the arrows wait for the last (D-308).
 				const byPress = performance.now() - pressed < PRESSED;
 				pressed = Number.NEGATIVE_INFINITY;
@@ -1818,7 +542,7 @@ const { state } = store(
 			 * Open the brand chips past the row in place, with focus on the first of them, or fold them again (#98).
 			 */
 			more(): void {
-				if ( opened() ) {
+				if ( opened( state ) ) {
 					state.opened = '';
 					return;
 				}
@@ -1835,13 +559,13 @@ const { state } = store(
 			 * Show the underside: its button by the board, pressed while it is shown (F28, #128).
 			 */
 			under(): void {
-				turnTo( false );
+				turnTo( state, false );
 			},
 			/**
 			 * Show the top: its button by the board, pressed while it is shown (F28, #128).
 			 */
 			over(): void {
-				turnTo( true );
+				turnTo( state, true );
 			},
 			/**
 			 * View in 3D (1.4.0, #139): open the 3D view, or close it and show the board again. A press while its
@@ -1981,7 +705,7 @@ const { state } = store(
 					return;
 				}
 				event.preventDefault();
-				narrowing = false;
+				narrows( false );
 				// A smart swap or its Undo, for where focus goes after it (#135, D-397).
 				swapPress.pressed =
 					link.classList.contains( 'cbuild-swap' ) ||
@@ -2002,7 +726,7 @@ const { state } = store(
 				} );
 			} ),
 			back(): void {
-				narrowing = false;
+				narrows( false );
 				nav( state ).go( {
 					fields: [
 						...new URLSearchParams( window.location.search ),

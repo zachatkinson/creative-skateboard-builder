@@ -5,7 +5,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setElement, stores } from './support/interactivity';
-import { NAME, reset } from '../../assets/src/builder/view';
+import { NAME } from '../../assets/src/builder/name';
+import { reset } from '../../assets/src/builder/view';
 import {
 	flat,
 	NUDGES,

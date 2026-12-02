@@ -5,7 +5,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setContext, setElement, stores } from './support/interactivity';
-import { NAME } from '../../assets/src/builder/view';
+import { NAME } from '../../assets/src/builder/name';
+import '../../assets/src/builder/view';
 import { fitting, shut } from '../../assets/src/builder/row';
 
 interface Group {

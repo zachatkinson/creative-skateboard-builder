@@ -4,13 +4,10 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setConfig, setElement, stores } from './support/interactivity';
-import {
-	INTENT,
-	NAME,
-	SETTLE,
-	browser,
-	reset,
-} from '../../assets/src/builder/view';
+import { browser } from '../../assets/src/builder/forms';
+import { NAME } from '../../assets/src/builder/name';
+import { SETTLE } from '../../assets/src/builder/say';
+import { INTENT, reset } from '../../assets/src/builder/view';
 import { HOLD, SLOW, WAIT } from '../../assets/src/builder/navigate';
 
 interface Actions {
@@ -759,6 +756,16 @@ describe( 'the store', () => {
 				await settle();
 				expect( state.view.url ).toBe( START.url + '&again' );
 				expect( root.hasAttribute( 'data-swapped' ) ).toBe( false );
+			} );
+
+			it( 'draws nothing for an image decoded once the page is given up', async () => {
+				const { radio, deck } = started();
+				reply = () => new Promise< Response >( () => undefined );
+				actions.pick( { target: radio } as unknown as Event );
+				reset();
+				made[ 0 ]!.decoded();
+				await settle();
+				expect( deck.src ).toBe( 'https://shop.example/11.png' );
 			} );
 
 			it( 'draws nothing for a deck with no board image, one already drawn, a board turned over, no deck on the board, or an image never decoded', async () => {
