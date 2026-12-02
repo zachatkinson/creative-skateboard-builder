@@ -1,5 +1,5 @@
 /**
- * The admin kit's list (docs/ADMIN-KIT.md): a field of rows, drawn in DataForm as a DataViews table, with an Add button,
+ * Draws the admin kit's list (docs/ADMIN-KIT.md), a field of rows, in DataForm as a DataViews table, with an Add button,
  * a modal that holds DataForm for one row, and an Undo after a removal (M15's plan; docs/research/admin-ux-2026.md,
  * pattern 5). Every change goes to DataForm's `onChange` as the whole list, and the mount posts it (rows.ts); nothing is
  * saved until the page's own Save.
@@ -28,25 +28,28 @@
  *   browser keeps the modal open, and Done refuses it as well. **A carried column** is in neither, and rides with its
  *   row as it was given.
  */
-import { Button, Modal, Snackbar } from '@wordpress/components';
-import { DataForm, DataViews, type View } from '@wordpress/dataviews';
+import { Button, Snackbar } from '@wordpress/components';
+import { DataViews, type View } from '@wordpress/dataviews';
 import {
 	createElement,
 	useRef,
 	useState,
 	type FormEvent,
 } from '@wordpress/element';
-import {
-	fieldsOf,
-	type Data,
-	type FieldDescription,
-	type ListEdit,
-	type Row,
+import type {
+	Data,
+	FieldDescription,
+	KitWords,
+	ListDescription,
+	ListEdit,
+	Row,
 } from './describe';
+import { KEY, rowActions, type Acts, type Item } from './list-actions';
+import { columnsOf, shapedOf, type Column } from './list-columns';
+import { checked, listModal, type Editing } from './list-modal';
 import {
 	added,
 	cell,
-	clashes,
 	laidOut,
 	listView,
 	moved,
@@ -54,19 +57,10 @@ import {
 	removed,
 	replaced,
 	restored,
-	reversed,
-	shown,
-	spanned,
 	type Speak,
 } from './rows';
 import { keptView, shownView } from './phone-view';
-import { headed, linksOf, useNarrow } from './table-view';
-
-/** A row as the table holds it: the row's values, and its key. */
-type Item = Row & { [ KEY ]: string };
-
-/** The key's name, which no column id can be: ids are slugs. */
-const KEY = '#';
+import { useNarrow } from './table-view';
 
 /** What DataForm gives a field's control. */
 type EditProps = {
@@ -75,35 +69,8 @@ type EditProps = {
 	validity?: { custom?: { message?: string } };
 };
 
-/**
- * The arrow WordPress's icons draw for a move up or down (`@wordpress/icons`' `arrowUp` and `arrowDown`), drawn here
- * so the kit imports no package of icons for two, as table-view.ts draws Edit's pencil (D-1000, D-1063).
- *
- * @param which Which arrow.
- */
-function arrow( which: 'arrow-up' | 'arrow-down' ) {
-	return createElement(
-		'svg',
-		{
-			xmlns: 'http://www.w3.org/2000/svg',
-			viewBox: '0 0 24 24',
-			width: 24,
-			height: 24,
-			fill: 'none',
-			stroke: 'currentColor',
-			strokeWidth: '1.5',
-			'aria-hidden': true,
-			focusable: false,
-			'data-icon': which,
-		},
-		createElement( 'path', {
-			d:
-				'arrow-up' === which
-					? 'M12 20L12 5M17 10L12 5L7 10'
-					: 'M12 4V19M7 14L12 19L17 14',
-		} )
-	);
-}
+/** A row removed, which Undo puts back where it was. */
+type Removed = { row: Row; key: string; at: number };
 
 /**
  * A blank row: each column's empty value.
@@ -120,238 +87,347 @@ function blank( columns: FieldDescription[] ): Row {
 }
 
 /**
- * Draws a list: the control its field is given in DataForm.
+ * Say a move to a screen reader, as the Build tab's Slots say theirs: the row, named by what its first column shows,
+ * and its new place, in the list's own words (Field::ordered(), #203).
  *
  * @param list  The list.
- * @param words The kit's own words.
+ * @param rows  The rows before the move.
+ * @param place The row's place before it.
+ * @param by    One up (-1) or down (1).
  */
-export const listEdit: ListEdit = ( list, words ) => {
-	const columns = fieldsOf( {
-		id: list.id,
-		fields: list.columns,
-		// Stryker disable next-line ArrayDeclaration: fieldsOf() reads a form's fields alone, never its cards.
-		cards: [],
-		errors: {},
-	} ).map( ( field ) => ( {
-		...field,
-		enableSorting: false,
-		enableHiding: false,
-		filterBy: false as const,
-	} ) );
-	const { range } = list;
-	if ( undefined !== range ) {
-		columns.push( {
-			id: range.id,
-			label: range.label,
-			type: 'text',
-			getValue: ( { item }: { item: Row } ) => spanned( item, range ),
-			enableSorting: false,
-			enableHiding: false,
-			filterBy: false as const,
-		} as ( typeof columns )[ number ] );
+function sayMove(
+	list: ListDescription,
+	rows: Row[],
+	place: number,
+	by: -1 | 1
+): void {
+	const speak = ( window as { wp?: { a11y?: { speak?: Speak } } } ).wp?.a11y
+		?.speak;
+	if ( undefined !== list.moved && undefined !== speak ) {
+		speak(
+			placed(
+				list.moved,
+				cell(
+					rows[ place ] as Row,
+					list.columns[ 0 ] as FieldDescription
+				),
+				place + by + 1,
+				rows.length
+			)
+		);
 	}
-	// Each column's heading short where the list says, and a column of addresses drawn as links (D-1000).
-	const shaped = columns.map( ( column ) => {
-		const short = list.headed?.[ column.id ];
-		const links = true === list.linking?.includes( column.id );
-		return {
-			...column,
-			...( undefined === short
-				? {}
-				: { header: headed( short, column.label ?? column.id ) } ),
-			...( links
-				? {
-						render: ( { item }: { item: Row } ) =>
-							linksOf( String( item[ column.id ] ?? '' ) ),
-					}
-				: {} ),
-		};
-	} );
-	const { modal } = laidOut( list );
-	const form = { layout: { type: 'regular' as const }, fields: modal };
-	// The range's first control held invalid with its message while the range runs backwards (D-640).
-	const backwards = ( row: Row ) =>
-		undefined !== range && reversed( row, range )
-			? {
-					[ range.id ]: {
-						children: {
-							[ range.from ]: {
-								custom: {
-									type: 'invalid' as const,
-									message: range.message,
-								},
-							},
-						},
-					},
-				}
-			: undefined;
-	let made = 0;
-	const key = () => `${ list.id }-${ made++ }`;
+}
 
-	return function ListControl( { data, onChange, validity }: EditProps ) {
-		const rows = ( data[ list.id ] ?? [] ) as Row[];
-		const [ keys, setKeys ] = useState< string[] >( () => rows.map( key ) );
-		const [ view, setView ] = useState< View >( () => listView( list ) );
-		// At a phone's width, the columns the list names for it; a row's Edit shows the rest (D-792).
-		const narrow = useNarrow();
-		const [ editing, setEditing ] = useState< {
-			at: number | null;
-			row: Row;
-		} | null >( null );
-		const [ clash, setClash ] = useState< string | null >( null );
-		const [ undo, setUndo ] = useState< {
-			row: Row;
-			key: string;
-			at: number;
-		} | null >( null );
-		const add = useRef< HTMLButtonElement >( null );
+/**
+ * The list's label, and its help where it has some.
+ *
+ * @param list The list.
+ */
+function labelled( list: ListDescription ) {
+	return [
+		createElement(
+			'div',
+			{ className: 'cbuild-form__list-label', id: `${ list.id }-label` },
+			list.label
+		),
+		undefined !== list.description &&
+			createElement(
+				'p',
+				{ className: 'cbuild-form__list-help' },
+				list.description
+			),
+	];
+}
+
+/**
+ * What the server refused of the list, under its table.
+ *
+ * @param list    The list.
+ * @param message Why.
+ */
+function erred( list: ListDescription, message: string ) {
+	return createElement(
+		'p',
+		{ className: 'cbuild-form__list-error', id: `${ list.id }-error` },
+		message
+	);
+}
+
+/**
+ * The Add button, held when the list is full and saying why.
+ *
+ * @param list The list.
+ * @param full Whether it is full.
+ * @param add  The button's ref, for focus after a removal.
+ * @param open Open a blank row in the modal.
+ */
+function adding(
+	list: ListDescription,
+	full: boolean,
+	add: ReturnType< typeof useRef< HTMLButtonElement > >,
+	open: () => void
+) {
+	return createElement(
+		'div',
+		{ className: 'cbuild-form__list-add' },
+		createElement(
+			Button,
+			{
+				ref: add,
+				variant: 'secondary',
+				disabled: full,
+				accessibleWhenDisabled: true,
+				'aria-describedby': full ? `${ list.id }-full` : undefined,
+				onClick: open,
+			},
+			list.words.add
+		),
+		full &&
+			createElement( 'p', { id: `${ list.id }-full` }, list.words.full )
+	);
+}
+
+/**
+ * The snackbar a removal speaks in, with Undo: it stays until it is closed or the list changes again, since a list
+ * waits for its Save (WCAG 2.2.1).
+ *
+ * @param words  The kit's own words.
+ * @param closed It was closed.
+ * @param undone Undo was pressed.
+ */
+function undoing( words: KitWords, closed: () => void, undone: () => void ) {
+	return createElement(
+		'div',
+		{ className: 'cbuild-form__snackbar' },
+		createElement(
+			Snackbar,
+			{
+				explicitDismiss: true,
+				onRemove: closed,
+				actions: [ { label: words.undo, onClick: undone } ],
+			},
+			words.removed
+		)
+	);
+}
+
+/**
+ * The list's rows as DataViews' table, at a phone's width with the columns the list names for it (D-792).
+ *
+ * @param list         The list.
+ * @param shaped       Its columns as the table shows them.
+ * @param items        The rows, each with its key.
+ * @param actions      The rows' actions.
+ * @param shown        The view, and what keeps a change to it.
+ * @param shown.view   The view.
+ * @param shown.narrow Whether the screen is a phone's width.
+ * @param shown.set    Keep a view.
+ */
+function table(
+	list: ListDescription,
+	shaped: Column[],
+	items: Item[],
+	actions: ReturnType< typeof rowActions >,
+	shown: { view: View; narrow: boolean; set: ( view: View ) => void }
+) {
+	const { view, narrow, set } = shown;
+	return createElement(
+		DataViews< Item >,
+		{
+			view: shownView( list.narrow, view, narrow ),
+			onChangeView: ( next: View ) =>
+				set( keptView( list.narrow, view, next, narrow ) ),
+			fields: shaped as never,
+			data: items,
+			getItemId: ( item: Item ) => item[ KEY ],
+			actions: actions as never,
+			search: false,
+			paginationInfo: { totalItems: items.length, totalPages: 1 },
+			defaultLayouts: { table: {} },
+			empty: createElement( 'p', null, list.words.empty ),
+		},
+		createElement( DataViews.Layout )
+	);
+}
+
+/**
+ * The list's state: its rows from DataForm's data and their keys, the view, the row the modal holds, why Done refused
+ * it, the row removed, and the Add button; with what changes the rows, which posts them through DataForm's `onChange`.
+ *
+ * @param list     The list.
+ * @param key      A new row's key.
+ * @param data     DataForm's data.
+ * @param onChange DataForm's `onChange`.
+ */
+function useList(
+	list: ListDescription,
+	key: () => string,
+	data: Data,
+	onChange: EditProps[ 'onChange' ]
+) {
+	const rows = ( data[ list.id ] ?? [] ) as Row[];
+	const [ keys, setKeys ] = useState< string[] >( () => rows.map( key ) );
+	const [ view, setView ] = useState< View >( () => listView( list ) );
+	// At a phone's width, the columns the list names for it; a row's Edit shows the rest (D-792).
+	const narrow = useNarrow();
+	const [ editing, setEditing ] = useState< Editing | null >( null );
+	const [ clash, setClash ] = useState< string | null >( null );
+	const [ undo, setUndo ] = useState< Removed | null >( null );
+	const add = useRef< HTMLButtonElement >( null );
+	return {
+		rows,
+		keys,
+		view,
+		setView,
+		narrow,
+		editing,
+		setEditing,
+		clash,
+		setClash,
+		undo,
+		setUndo,
+		add,
 		// Two frames on, once the row's menu has closed and handed focus back to its button, which a removal takes away.
-		const toAdd = () =>
+		toAdd: () =>
 			requestAnimationFrame( () =>
 				requestAnimationFrame( () => add.current?.focus() )
-			);
-
-		const change = ( next: Row[], nextKeys: string[] ) => {
+			),
+		change: ( next: Row[], nextKeys: string[] ) => {
 			setKeys( nextKeys );
 			setUndo( null );
 			onChange( { [ list.id ]: next } );
-		};
-		const at = ( item: Item ) => keys.indexOf( item[ KEY ] );
-		// Moves the row at a place one up (-1) or down (1), and says where it is now.
-		const move = ( place: number, by: -1 | 1 ) => {
+		},
+	};
+}
+
+/** The list's state, as useList() gives it. */
+type Listed = ReturnType< typeof useList >;
+
+/**
+ * What the rows' actions do: a move said to a screen reader, Edit opening the row in the modal, and Remove with its
+ * Undo, focus going to Add.
+ *
+ * @param list  The list.
+ * @param state The list's state.
+ */
+function actsOf( list: ListDescription, state: Listed ): Acts {
+	const { rows, keys, change } = state;
+	return {
+		at: ( item: Item ) => keys.indexOf( item[ KEY ] ),
+		count: rows.length,
+		move: ( place, by ) => {
 			change( moved( rows, place, by ), moved( keys, place, by ) );
-			const speak = ( window as { wp?: { a11y?: { speak?: Speak } } } ).wp
-				?.a11y?.speak;
-			if ( undefined !== list.moved && undefined !== speak ) {
-				speak(
-					placed(
-						list.moved,
-						cell(
-							rows[ place ] as Row,
-							list.columns[ 0 ] as FieldDescription
-						),
-						place + by + 1,
-						rows.length
-					)
-				);
-			}
-		};
+			sayMove( list, rows, place, by );
+		},
+		edit: ( place ) =>
+			state.setEditing( { at: place, row: rows[ place ] as Row } ),
+		remove: ( place ) => {
+			change( removed( rows, place ), removed( keys, place ) );
+			state.setUndo( {
+				row: rows[ place ] as Row,
+				key: keys[ place ] as string,
+				at: place,
+			} );
+			state.toAdd();
+		},
+	};
+}
+
+/**
+ * Done: the row kept, added or put in its place, and the modal closed; or the modal kept open, saying why it refused
+ * the row.
+ *
+ * @param list  The list.
+ * @param state The list's state.
+ * @param key   A new row's key.
+ * @param event The modal form's submit.
+ * @param held  The row the modal holds.
+ */
+function done(
+	list: ListDescription,
+	state: Listed,
+	key: () => string,
+	event: FormEvent< HTMLFormElement >,
+	held: Editing
+): void {
+	const { rows, keys, change } = state;
+	event.preventDefault();
+	const kept = checked( list, rows, held );
+	if ( 'refused' in kept ) {
+		state.setClash( kept.refused );
+		return;
+	}
+	state.setClash( null );
+	if ( null === held.at ) {
+		change(
+			added( rows, kept.row, list.max ),
+			added( keys, key(), list.max )
+		);
+	} else {
+		change( replaced( rows, held.at, kept.row ), keys );
+	}
+	state.setEditing( null );
+}
+
+/**
+ * The modal, while it holds a row.
+ *
+ * @param list  The list.
+ * @param words The kit's own words.
+ * @param drawn The modal's columns, and its form.
+ * @param state The list's state.
+ * @param key   A new row's key.
+ */
+function modalOf(
+	list: ListDescription,
+	words: KitWords,
+	drawn: Parameters< typeof listModal >[ 2 ],
+	state: Listed,
+	key: () => string
+) {
+	const { editing, setClash, setEditing } = state;
+	if ( null === editing ) {
+		return null;
+	}
+	return listModal( list, words, drawn, editing, state.clash, {
+		edited: ( edits ) => {
+			setClash( null );
+			setEditing( {
+				...editing,
+				row: { ...editing.row, ...edits } as Row,
+			} );
+		},
+		// Given the row the modal holds, so it is there only while the modal is.
+		done: ( event ) => done( list, state, key, event, editing ),
+		cancelled: () => {
+			setClash( null );
+			setEditing( null );
+		},
+	} );
+}
+
+/**
+ * The list's control, once its columns are known.
+ *
+ * @param list  The list.
+ * @param words The kit's own words.
+ * @param drawn Its columns, as the table and the modal take them, and the modal's form.
+ * @param key   A new row's key.
+ */
+function control(
+	list: ListDescription,
+	words: KitWords,
+	drawn: Parameters< typeof listModal >[ 2 ] & { shaped: Column[] },
+	key: () => string
+) {
+	return function ListControl( { data, onChange, validity }: EditProps ) {
+		const state = useList( list, key, data, onChange );
+		const { rows, keys, undo } = state;
 		const items: Item[] = rows.map( ( row, place ) => ( {
 			...row,
 			[ KEY ]: keys[ place ] ?? `${ list.id }-row-${ place }`,
 		} ) );
-
-		// A fixed set's moves are its only actions, so they are its row's own buttons, each an arrow; a list that is
-		// edited too keeps them in its menu beside Edit and Remove (the admin styling research's Should 2, D-1063).
-		const inline = list.fixed
-			? ( which: 'arrow-up' | 'arrow-down' ) => ( {
-					isPrimary: true,
-					icon: arrow( which ),
-				} )
-			: // Stryker disable next-line ArrowFunction: spreading undefined into an action adds nothing, as spreading an empty object does.
-				() => ( {} );
-		// A fixed set's arrows stand one pair a row, so each names its row, "Move up Wheels", as the Slots' arrows do; an
-		// edited list's sit in a menu its row already names (D-801). Split and joined, so a "$" in a row is kept (S9-7).
-		const named = ( plain: string, withRow: string ) =>
-			list.fixed
-				? ( [ item ]: Item[] ) =>
-						withRow
-							.split( '%s' )
-							.join(
-								cell(
-									item as Item,
-									list.columns[ 0 ] as FieldDescription
-								)
-							)
-				: plain;
-		const moves = list.ordered
-			? [
-					{
-						id: 'move-up',
-						...inline( 'arrow-up' ),
-						label: named( words.moveUp, words.moveUpNamed ),
-						isEligible: ( item: Item ) => at( item ) > 0,
-						callback: ( [ item ]: Item[] ) =>
-							move( at( item as Item ), -1 ),
-					},
-					{
-						id: 'move-down',
-						...inline( 'arrow-down' ),
-						label: named( words.moveDown, words.moveDownNamed ),
-						isEligible: ( item: Item ) =>
-							at( item ) < rows.length - 1,
-						callback: ( [ item ]: Item[] ) =>
-							move( at( item as Item ), 1 ),
-					},
-				]
-			: [];
-		const actions = list.fixed
-			? moves
-			: [
-					{
-						id: 'edit',
-						label: words.edit,
-						callback: ( [ item ]: Item[] ) => {
-							const place = at( item as Item );
-							setEditing( {
-								at: place,
-								row: rows[ place ] as Row,
-							} );
-						},
-					},
-					...moves,
-					{
-						id: 'remove',
-						label: words.remove,
-						callback: ( [ item ]: Item[] ) => {
-							const place = at( item as Item );
-							change(
-								removed( rows, place ),
-								removed( keys, place )
-							);
-							setUndo( {
-								row: rows[ place ] as Row,
-								key: keys[ place ] as string,
-								at: place,
-							} );
-							toAdd();
-						},
-					},
-				];
-
-		// Given the row the modal holds, so it is there only while the modal is.
-		const done = (
-			event: FormEvent< HTMLFormElement >,
-			held: { at: number | null; row: Row }
-		) => {
-			event.preventDefault();
-			const row = shown( held.row, list.columns );
-			const { distinct } = list;
-			if (
-				undefined !== distinct &&
-				clashes( rows, row, held.at, distinct.columns )
-			) {
-				setClash( distinct.message );
-				return;
-			}
-			if ( undefined !== range && reversed( row, range ) ) {
-				setClash( range.message );
-				return;
-			}
-			setClash( null );
-			if ( null === held.at ) {
-				change(
-					added( rows, row, list.max ),
-					added( keys, key(), list.max )
-				);
-			} else {
-				change( replaced( rows, held.at, row ), keys );
-			}
-			setEditing( null );
-		};
-		const full = rows.length >= list.max;
 		const message = validity?.custom?.message;
-
 		return createElement(
 			'div',
 			{
@@ -363,167 +439,57 @@ export const listEdit: ListEdit = ( list, words ) => {
 				// The summary's link moves focus here (summary.ts).
 				tabIndex: -1,
 			},
-			createElement(
-				'div',
+			...labelled( list ),
+			table(
+				list,
+				drawn.shaped,
+				items,
+				rowActions( list, words, actsOf( list, state ) ),
 				{
-					className: 'cbuild-form__list-label',
-					id: `${ list.id }-label`,
-				},
-				list.label
+					view: state.view,
+					narrow: state.narrow,
+					set: state.setView,
+				}
 			),
-			undefined !== list.description &&
-				createElement(
-					'p',
-					{ className: 'cbuild-form__list-help' },
-					list.description
-				),
-			createElement(
-				DataViews< Item >,
-				{
-					view: shownView( list.narrow, view, narrow ),
-					onChangeView: ( next: View ) =>
-						setView( keptView( list.narrow, view, next, narrow ) ),
-					fields: shaped as never,
-					data: items,
-					getItemId: ( item: Item ) => item[ KEY ],
-					actions: actions as never,
-					search: false,
-					paginationInfo: {
-						totalItems: rows.length,
-						totalPages: 1,
-					},
-					defaultLayouts: { table: {} },
-					empty: createElement( 'p', null, list.words.empty ),
-				},
-				createElement( DataViews.Layout )
-			),
-			undefined !== message &&
-				createElement(
-					'p',
-					{
-						className: 'cbuild-form__list-error',
-						id: `${ list.id }-error`,
-					},
-					message
-				),
+			undefined !== message && erred( list, message ),
 			! list.fixed &&
-				createElement(
-					'div',
-					{ className: 'cbuild-form__list-add' },
-					createElement(
-						Button,
-						{
-							ref: add,
-							variant: 'secondary',
-							disabled: full,
-							accessibleWhenDisabled: true,
-							'aria-describedby': full
-								? `${ list.id }-full`
-								: undefined,
-							onClick: () =>
-								setEditing( {
-									at: null,
-									row: blank( list.columns ),
-								} ),
-						},
-						list.words.add
-					),
-					full &&
-						createElement(
-							'p',
-							{ id: `${ list.id }-full` },
-							list.words.full
-						)
+				adding( list, rows.length >= list.max, state.add, () =>
+					state.setEditing( { at: null, row: blank( list.columns ) } )
 				),
-			null !== editing &&
-				createElement(
-					Modal,
-					{
-						title:
-							null === editing.at
-								? list.words.add
-								: list.words.edit,
-						onRequestClose: () => {
-							setClash( null );
-							setEditing( null );
-						},
-					},
-					createElement(
-						'form',
-						{
-							className: 'cbuild-form__list-modal',
-							onSubmit: ( event: FormEvent< HTMLFormElement > ) =>
-								done( event, editing ),
-						},
-						createElement( DataForm< Row >, {
-							data: editing.row,
-							fields: columns as never,
-							form,
-							validity: backwards( editing.row ) as never,
-							onChange: ( edits: Partial< Row > ) => {
-								setClash( null );
-								setEditing( {
-									...editing,
-									row: { ...editing.row, ...edits } as Row,
-								} );
-							},
-						} ),
-						null !== clash &&
-							createElement(
-								'p',
-								{
-									className: 'cbuild-form__list-clash',
-									role: 'alert',
-								},
-								clash
-							),
-						createElement(
-							'div',
-							{ className: 'cbuild-form__list-buttons' },
-							createElement(
-								Button,
-								{
-									variant: 'tertiary',
-									onClick: () => {
-										setClash( null );
-										setEditing( null );
-									},
-								},
-								words.cancel
-							),
-							createElement(
-								Button,
-								{ variant: 'primary', type: 'submit' },
-								words.done
-							)
-						)
-					)
-				),
+			modalOf( list, words, drawn, state, key ),
 			null !== undo &&
-				createElement(
-					'div',
-					{ className: 'cbuild-form__snackbar' },
-					createElement(
-						Snackbar,
-						{
-							explicitDismiss: true,
-							onRemove: () => setUndo( null ),
-							actions: [
-								{
-									label: words.undo,
-									onClick: () => {
-										change(
-											restored( rows, undo.row, undo.at ),
-											restored( keys, undo.key, undo.at )
-										);
-										toAdd();
-									},
-								},
-							],
-						},
-						words.removed
-					)
+				undoing(
+					words,
+					() => state.setUndo( null ),
+					() => {
+						state.change(
+							restored( rows, undo.row, undo.at ),
+							restored( keys, undo.key, undo.at )
+						);
+						state.toAdd();
+					}
 				)
 		);
 	};
+}
+
+/**
+ * Draws a list: the control its field is given in DataForm.
+ *
+ * @param list  The list.
+ * @param words The kit's own words.
+ */
+export const listEdit: ListEdit = ( list, words ) => {
+	const columns = columnsOf( list );
+	const form = {
+		layout: { type: 'regular' as const },
+		fields: laidOut( list ).modal,
+	};
+	let made = 0;
+	return control(
+		list,
+		words,
+		{ columns, form, shaped: shapedOf( list, columns ) },
+		() => `${ list.id }-${ made++ }`
+	);
 };
