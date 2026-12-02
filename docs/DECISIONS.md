@@ -843,6 +843,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1184 · The Catalogue check's screen answers WordPress alone, its lists, rows, table, last run and offer each a class of their own](#d-1184--the-catalogue-checks-screen-answers-wordpress-alone-its-lists-rows-table-last-run-and-offer-each-a-class-of-their-own--2026-12-02)
 - [D-1185 · The Spec tables screen answers WordPress alone, its list, words, refusal, rows and forms each a class of their own](#d-1185--the-spec-tables-screen-answers-wordpress-alone-its-list-words-refusal-rows-and-forms-each-a-class-of-their-own--2026-12-02)
 - [D-1186 · A chart's typed rows are read apart from where the chart is saved](#d-1186--a-charts-typed-rows-are-read-apart-from-where-the-chart-is-saved--2026-12-02)
+- [D-1187 · A part's draft is read in three steps: its figures, its range and the chart it names](#d-1187--a-parts-draft-is-read-in-three-steps-its-figures-its-range-and-the-chart-it-names--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11541,6 +11542,16 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 **Reason.** One sentence a class: the editor saves charts whole or not at all, and the typed chart is read apart from where it is saved.
 
 **Evidence.** Red runs, before the class: `TypedChartTest::test_a_chart_typed_is_read_into_its_rows_and_what_is_wrong_by_row_and_field`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\TypedChart" not found`; and with its line off the list, `tools/gate-size.php`: `src/Service/SpecTableEditor.php::SpecTableEditor::save: 74 lines, over the 60 a method may have`. Deliberate break, the duplicate size not checked: the test's problems lose `size_duplicate`. The integration suites for the Spec tables and the import pass unchanged (38 tests).
+
+### D-1187 · A part's draft is read in three steps: its figures, its range and the chart it names · 2026-12-02
+
+**Context.** M17's L2-23. `SpecWriter::draft()` (69 lines, on `tools/size-allowed.txt`) read the figures sent, put a reversed deck range back, and checked the chart and size a part names, in one method. The class has one job: it checks what is sent for one part.
+
+**Decision.** `draft()` (13 lines) puts three private steps together: `figures()` reads the figures sent and keeps the keys a newer version wrote, `range()` puts both ends of a reversed range back to what was stored with its problem, and `named()` gives the chart and size asked for under the chart's own name, or the problem. The draft is the same for every input. The size line leaves the list.
+
+**Reason.** Each step is one thing the class checks, and each reads apart.
+
+**Evidence.** Red run, its line off the list: `tools/gate-size.php`, `src/Service/SpecWriter.php::SpecWriter::draft: 69 lines, over the 60 a method may have`. Deliberate break, a refused chart not keeping the one the part named: `SpecWriterTest::test_a_name_that_leads_nowhere_is_refused_and_the_old_one_kept` fails with `-    0 => 1,` `+    0 => 0,`. Restored: the unit suites for the writer, the import and Part specs (68 tests) and the integration suites for Part specs and the import (50 tests) pass unchanged.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
