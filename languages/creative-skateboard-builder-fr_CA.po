@@ -1259,8 +1259,8 @@ msgstr "L’onglet Montage n’a pas été enregistré, car une partie seulement
 #. translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks.
 #: src/Admin/BuildTab/Save.php:199
 #, php-format
-msgid "%1$s holds %2$s, which the %3$s slot doesn't offer now. The preset is kept as it is, and its tile says so until the part is offered again."
-msgstr "%1$s contient %2$s, que l’emplacement %3$s n’offre pas en ce moment. Le modèle prêt est gardé tel quel, et sa vignette l’indique jusqu’à ce que la pièce soit offerte de nouveau."
+msgid "%1$s holds %2$s, which the %3$s slot doesn't offer now. The preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it."
+msgstr "%1$s contient %2$s, que l’emplacement %3$s n’offre pas en ce moment. Le modèle prêt est gardé, caché aux clients jusqu’à ce que la pièce soit offerte de nouveau, et la vérification du catalogue l’indique."
 
 #. translators: 1: a number of parts. 2: a slot's label, such as Wheels.
 #: src/Admin/BuildTab/Save.php:221

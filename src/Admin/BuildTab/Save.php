@@ -196,7 +196,7 @@ final class Save {
 				Cards::id( KitEditor::PRESETS, $kept['path'] ),
 				sprintf(
 					/* translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks. */
-					__( '%1$s holds %2$s, which the %3$s slot doesn\'t offer now. The preset is kept as it is, and its tile says so until the part is offered again.', 'creative-skateboard-builder' ),
+					__( '%1$s holds %2$s, which the %3$s slot doesn\'t offer now. The preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it.', 'creative-skateboard-builder' ),
 					$kept['values']['preset'] ?? '',
 					Cards::products( array( $part ) )[ $part ] ?? '',
 					Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' )
