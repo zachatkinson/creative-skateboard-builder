@@ -1,0 +1,227 @@
+<?php
+/**
+ * The Build tab's Layout card.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
+
+use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KitLayout;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The Layout section (D-255): the stage's side and the board's size on a desktop, the steps' search, from 1.1.0 the
+ * motion, and from 1.2.0 where shoppers find the builder, kept in the settings document (D-354): the Builder page (#113,
+ * D-348) and whether the kit's parts' pages show "Build a complete with this deck" (#115, D-349), then smart swaps and
+ * what the builder shows (`Switches`). A kit saved before 1.2.0 has no settings, and shows the button.
+ *
+ * @since 1.6.0
+ */
+final class Layout {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param Fields    $fields Draws the fields.
+	 * @param Page|null $page   The Builder page; none in a copy an earlier release's container built (D-208).
+	 */
+	public function __construct( private Fields $fields, private ?Page $page ) {}
+
+	/**
+	 * The Layout section's groups: how it is laid out, where shoppers find it, and what it shows.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param array<mixed> $document The layout document to show.
+	 * @param array<mixed> $settings The settings document to show.
+	 * @param int          $kit      The kit's ID.
+	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>}>
+	 */
+	public function groups( array $document, array $settings, int $kit ): array {
+		$id      = Cards::IDS . '-layout';
+		$fields  = array();
+		$choices = self::choices();
+		foreach ( self::notes() as $key => $note ) {
+			$fields[] = $this->fields->field(
+				$id . '-' . str_replace( '_', '-', $key ),
+				Cards::FIELD . '[layout][' . $key . ']',
+				self::label( $key ),
+				'select',
+				self::chosen( $document, $key ),
+				array( 'options' => $choices[ $key ] ) + ( '' === $note ? array() : array( 'note' => $note ) )
+			);
+		}
+		$found   = null === $this->page ? array() : array( $this->page->field( $settings, $kit ) );
+		$found[] = $this->fields->field(
+			Cards::IDS . '-settings-start_button',
+			Cards::FIELD . '[settings][start_button]',
+			self::label( 'start_button' ),
+			'checkbox',
+			false !== ( $settings['start_button'] ?? true ) ? '1' : '',
+			array( 'note' => __( 'Puts "Build a complete with this deck" on the page of each part the kit\'s first slot offers. Where several kits offer a part, the one with the lowest menu order shows it, and the Products screen\'s Sorting sets that order. Off, the next of them shows it.', 'creative-skateboard-builder' ) )
+		);
+		// Smart swaps (#135, D-397): an unticked box sends 0, so a form that sends nothing keeps the kit's.
+		$found[] = $this->fields->field(
+			Cards::IDS . '-settings-swaps',
+			Cards::FIELD . '[settings][swaps]',
+			self::label( 'swaps' ),
+			'checkbox',
+			false !== ( $settings['swaps'] ?? true ) ? '1' : '',
+			array(
+				'note'     => __( 'On the review and on the chosen card, offers the same board for less and a part for less or a better one in each slot, each checked to fit the build. Off, the builder offers none.', 'creative-skateboard-builder' ),
+				'unticked' => '0',
+			)
+		);
+		return array(
+			Cards::group( $id . '-fields', $fields ),
+			Cards::group( $id . '-found', $found, __( 'Where shoppers find it', 'creative-skateboard-builder' ) ),
+			Cards::group( $id . '-shown', ( new Switches( $this->fields ) )->groups( $settings ), __( 'Shown in the builder', 'creative-skateboard-builder' ) ),
+		);
+	}
+
+	/**
+	 * The Layout card: where shoppers find the builder, and what it shows.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param array<mixed> $document The layout document to show.
+	 * @param array<mixed> $settings The settings document to show.
+	 * @param int          $kit      The kit's ID.
+	 * @return array{fields: list<Field>, card: Card}
+	 */
+	public function form( array $document, array $settings, int $kit ): array {
+		$fields  = array();
+		$choices = self::choices();
+		foreach ( self::helps() as $key => $help ) {
+			$field = Field::of( $key, Cards::name( 'layout.' . $key ), self::label( $key ), 'text' )
+				->control( 'search' === $key || 'motion' === $key ? 'select' : 'radio' )
+				->choices( $choices[ $key ] );
+			if ( '' !== $help ) {
+				$field = $field->help( $help );
+			}
+			$fields[] = $field->value( self::chosen( $document, $key ) )->at( Cards::IDS . '-layout-' . str_replace( '_', '-', $key ) );
+		}
+		$ids = array_keys( self::helps() );
+		if ( null !== $this->page ) {
+			$fields[] = $this->page->form( $settings, $kit );
+			$ids[]    = 'builder_page';
+		}
+		$fields[] = Cards::toggle( 'start_button', 'settings.start_button', self::label( 'start_button' ), false !== ( $settings['start_button'] ?? true ) ? '1' : '' )
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'On the page of each part the kit\'s first slot offers.', 'creative-skateboard-builder' ) );
+		$fields[] = Cards::toggle( 'swaps', 'settings.swaps', self::label( 'swaps' ), false !== ( $settings['swaps'] ?? true ) ? '1' : '' )
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'Offers the same board for less, and a part for less or a better one, each checked to fit the build.', 'creative-skateboard-builder' ) );
+		$fields   = array( ...$fields, ...Switches::form( $settings ) );
+		$fields[] = Field::says(
+			'layout_said',
+			__( 'Layout', 'creative-skateboard-builder' ),
+			match ( Switches::board( $settings ) ) {
+				BoardView::Flat  => __( 'The 2D picture', 'creative-skateboard-builder' ),
+				BoardView::Solid => __( 'Opens in 3D', 'creative-skateboard-builder' ),
+				BoardView::Both  => __( 'The 2D picture and View in 3D', 'creative-skateboard-builder' ),
+			}
+		);
+		return array(
+			'fields' => $fields,
+			'card'   => Card::of( 'layout_card', __( 'Layout', 'creative-skateboard-builder' ), array( ...$ids, 'start_button', 'swaps', ...Switches::ids() ) )->closed( 'layout_said' ),
+		);
+	}
+
+	/**
+	 * A layout field's label, or a settings field's the Layout card shows, the same with a script and without.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param string $key The field's key in its document.
+	 */
+	public static function label( string $key ): string {
+		return match ( $key ) {
+			'stage_side'   => __( 'Stage side on a desktop', 'creative-skateboard-builder' ),
+			'board_size'   => __( 'Board size on a desktop', 'creative-skateboard-builder' ),
+			'search'       => __( 'Search in the steps', 'creative-skateboard-builder' ),
+			'motion'       => __( 'Motion', 'creative-skateboard-builder' ),
+			'start_button' => __( 'Show "Build a complete with this deck" on its parts\' pages', 'creative-skateboard-builder' ),
+			default        => __( 'Offer smart swaps', 'creative-skateboard-builder' ),
+		};
+	}
+
+	/**
+	 * A layout field's value: the one the kit has, or the first of its choices.
+	 *
+	 * @param array<mixed> $document The layout document to show.
+	 * @param string       $key      The field's key.
+	 */
+	private static function chosen( array $document, string $key ): string {
+		$choices = array(
+			'stage_side' => KitLayout::SIDES,
+			'board_size' => KitLayout::SIZES,
+			'search'     => KitLayout::SEARCHES,
+			'motion'     => KitLayout::MOTIONS,
+		)[ $key ] ?? array( '' );
+		return is_string( $document[ $key ] ?? null ) ? $document[ $key ] : $choices[0];
+	}
+
+	/**
+	 * Each layout field's choices, by its key.
+	 *
+	 * @return array<string, array<string, string>>
+	 */
+	private static function choices(): array {
+		return array(
+			'stage_side' => array(
+				'left'  => __( 'Left', 'creative-skateboard-builder' ),
+				'right' => __( 'Right', 'creative-skateboard-builder' ),
+			),
+			'board_size' => array(
+				'large'    => __( 'Large, 60% of the width', 'creative-skateboard-builder' ),
+				'balanced' => __( 'Balanced, 50% of the width', 'creative-skateboard-builder' ),
+			),
+			'search'     => array(
+				'creative_search' => __( 'Creative Search where it is active, the builder\'s own otherwise', 'creative-skateboard-builder' ),
+				'own'             => __( 'The builder\'s own always', 'creative-skateboard-builder' ),
+			),
+			'motion'     => array(
+				'playful' => __( 'Playful: parts move onto the board', 'creative-skateboard-builder' ),
+				'subtle'  => __( 'Subtle: parts fade in, for every shopper', 'creative-skateboard-builder' ),
+			),
+		);
+	}
+
+	/**
+	 * What each layout field does, as the form with no script says it; none for the stage and the board.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function notes(): array {
+		return array(
+			'stage_side' => '',
+			'board_size' => '',
+			'search'     => __( 'Creative Search corrects typing errors and ranks matches by how well they match. The builder\'s own search matches the words as typed.', 'creative-skateboard-builder' ),
+			'motion'     => __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' ),
+		);
+	}
+
+	/**
+	 * What each layout field does, as the admin kit's help says it, 140 characters at most.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function helps(): array {
+		return array(
+			'stage_side' => '',
+			'board_size' => '',
+			'search'     => /* translators: A field's help, 140 characters at most. */ __( 'Creative Search corrects typing errors and ranks matches. The builder\'s own matches the words as typed.', 'creative-skateboard-builder' ),
+			'motion'     => /* translators: A field's help, 140 characters at most. */ __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' ),
+		);
+	}
+}

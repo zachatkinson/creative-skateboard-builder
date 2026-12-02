@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Refusals;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use PHPUnit\Framework\TestCase;
 use ReflectionClassConstant;
@@ -45,7 +45,7 @@ final class BuildTabNoticesTest extends TestCase {
 	 * @param string $key    Its document or field.
 	 */
 	private static function call( string $method, string $key ): string {
-		$sentence = ( new ReflectionMethod( BuildTab::class, $method ) )->invoke( null, $key );
+		$sentence = ( new ReflectionMethod( Refusals::class, $method ) )->invoke( null, $key );
 		self::assertIsString( $sentence );
 		return $sentence;
 	}

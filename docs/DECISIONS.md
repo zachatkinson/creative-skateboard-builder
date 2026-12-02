@@ -768,6 +768,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1058 · The fixture gives the Build tab test kit every document it lacks, so the kit reads on a site no Build tab test has saved](#d-1058--the-fixture-gives-the-build-tab-test-kit-every-document-it-lacks-so-the-kit-reads-on-a-site-no-build-tab-test-has-saved--2026-12-01)
 - [D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached](#d-1059--the-saved-views-test-reads-the-store-once-after-the-reload-what-failed-was-a-view-set-before-cores-persistence-layer-was-attached--2026-12-01)
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
+- [D-1061 · The Build tab is a class a card, with its save and its wording apart](#d-1061--the-build-tab-is-a-class-a-card-with-its-save-and-its-wording-apart--2026-12-01)
 - [D-1070 · AR's overlay is cbuild-3d__ar-overlay, and six of AR's classes are public from 1.6.0](#d-1070--ars-overlay-is-cbuild-3d__ar-overlay-and-six-of-ars-classes-are-public-from-160--2026-12-01)
 - [D-1071 · A failed See it at real size is heard through the status, gives the focus to the canvas, warns why, and is forgotten when the view closes](#d-1071--a-failed-see-it-at-real-size-is-heard-through-the-status-gives-the-focus-to-the-canvas-warns-why-and-is-forgotten-when-the-view-closes--2026-12-01)
 - [D-1072 · A shopper who declines the camera keeps the button and is told to allow it; Chrome's refusal is read through the camera's permission](#d-1072--a-shopper-who-declines-the-camera-keeps-the-button-and-is-told-to-allow-it-chromes-refusal-is-read-through-the-cameras-permission--2026-12-01)
@@ -10602,6 +10603,29 @@ So the reload could not be read too early. The test set the view before the fetc
 
 **Status:** Accepted.
 
+### D-1061 · The Build tab is a class a card, with its save and its wording apart · 2026-12-01
+
+**Context.** D-895 made `src/Admin/BuildTab.php` (2,668 lines at 04f30a39) a should-fix for M16: one class drew the tab, held its refusal wording and handled its saves. M16's plan mapped the seams (`docs/reviews/M16.md`, "Its seams, mapped 1 December 2026") and asked for the split before AR's switch, behind `BuildTabFormTest` and a byte-for-byte comparison of what a kit saves.
+
+**Decision.** `Admin\BuildTab` keeps its public face (`PANEL`, `FIELD`, `END`, the constructor, `withPlace()`, `styles()`, `tab()`, `panel()`, `save()`) and puts the cards in order; 509 lines. Each card is a class in `src/Admin/BuildTab/` that gives both the form with no script (`groups()`) and the admin kit's fields and card (`form()`):
+
+- `Slots`, `Rules`, `Presets`, `Assembly`, `Picture`, `Layout` (with `Page`, the Builder page, and `Switches`, what the builder shows, AR's switch among them) and `Guides` (the width and wheel guides);
+- `Save`, the save path apart from the drawing, and `Refusals`, the wording of what was not saved and where each notice leads;
+- `Cards`, the names, IDs and value helpers more than one card reads, and `Fields`, which draws a field with what was not saved of it.
+
+Where it differs from the plan's map, and why:
+
+- **Assembly, Layout and Guides are classes of their own,** not parts of `Picture` and `Switches`: the plan grouped them by their line ranges, and together they would have put `Picture` over the size gate's 600 lines. Each is one card, as the rest are.
+- **`Cards` is a final class of static helpers and `Fields` an object, not a trait or a base class.** `field()` reads what was not saved, which is the request's; the rest read nothing. Composition keeps each card final and its state one object.
+- **AR's switch has one expression for its value.** `Switches::on()` gives every switch that is on where the kit says nothing its value, with a script and without, where the old class wrote `false === ( $settings['ar'] ?? true ) ? '' : '1'` twice (:1223 and :1864), and the same for the six switches beside it.
+- Two tests that reached into the old class by reflection now name the class that holds the method: `BuildTabNoticesTest` (`Refusals::refused()` and `refusedField()`) and `BuildTabTest`'s query count (`Cards::products()` and `terms()`). Their assertions are unchanged.
+- `infection.json5` leaves out `Admin/BuildTab` beside `Admin/BuildTab.php`, for the same reason: fields, transients and WooCommerce's notices, proven in wp-env.
+- jscpd's baseline loses its two `BuildTab.php` pairs and gains `PartSpecsPanel.php <-> SpecTablesScreen.php (17 lines)`: the same `use` block at the top of the three files, which jscpd paired with `BuildTab.php` while it had it. It is the clone the baseline held, under its other pair, not a new one; 20 clones become 19.
+
+**Tests.** `BuildTabFormTest`, `BuildTabTest`, `BuildTabNoticesTest`, `RollbackTest` and the Build tab's browser specs run unchanged. A throwaway integration test drew a kit's panel and saved it five ways (whole, three sections refused, the settings refused for one field, rows typed over the builder's, and a post cut short), and wrote each save's notices, the kit's meta and the panel drawn after it: 1,178,393 bytes, the same MD5 (`cb288463a80f61810713dadd68bd2f8e`) at 04f30a39 and after the split.
+
+**Status:** Accepted.
+
 ### D-1070 · AR's overlay is cbuild-3d__ar-overlay, and six of AR's classes are public from 1.6.0 · 2026-12-01
 
 **Context.** The milestone 16 review (S6, A8): AR's block, note and overlay were printed with no HOOKS.md row, no `Options::cssClasses()` entry and no snapshot line, though the plan (`M16.md:85-88`) and the options audit (`ar-options-audit-2026.md:39`) made them public in 1.6.0. The overlay shipped as `cbuild-3d__xr`, where the plan named it `cbuild-3d__ar-overlay`. No release has printed either name, so the name is free to choose.
@@ -10790,20 +10814,6 @@ So the reload could not be read too early. The test set the view before the fetc
 
 **Status:** Accepted.
 
-### D-1090 · A wheel photo the file gives no size for is held to the cap by the size WordPress listed, and one of no known size is not read · 2026-12-01
-
-**Context.** M16's review, S11: D-807 caps a wheel photo at `MOST_PIXELS` by the size `wp_getimagesize()` reads from the file. Where it reads none, `$pixels` was 0, under any cap, and the whole photo was decoded inside the shopper's request (`src/Adapter/WpWheelFaces.php:116-118` at 04f30a39). A JPEG with an empty APP1 segment is one such file: PHP's `getimagesize()` gives up on the segment's length, and libjpeg skips it and decodes the picture. WordPress can't size it either, so it makes no `medium` size, and the whole photo is the file read.
-
-**Decision.**
-
-- Where the file gives no size, the width and height WordPress listed in the photo's metadata hold the cap. They are the whole photo's, which no size WordPress made of it exceeds, so the cap is never held by less than the file read.
-- Where neither gives a size, the photo is not decoded. It is refused as `unsized`, a third reason beside `too_large` and `unreadable`, and logged once at warning with the attachment and 0 pixels, its answer kept for the file as the others are.
-- The reasons stay the adapter's: they are kept in a transient and logged, and nothing public names them.
-
-**Tests.** `WheelFacesTest::test_a_photo_the_file_gives_no_size_for_is_held_to_the_cap_by_its_listed_size`, in wp-env, on such a JPEG; `WpWheelFacesTest`'s cap cases in the unit suite, through shims of `wp_get_attachment_metadata()` and `wp_getimagesize()`, so Infection reaches the lines.
-
-**Status:** Accepted.
-
 ### D-1087 · The browser site installs its languages with 512 MB, as make-pot runs with more than WP-CLI's default · 2026-12-01
 
 **Context.** On 1 Dec two of M16's review agents reported `npm run env:start` failing in the browser site's afterStart, `wp language core install fr_CA he_IL`, on WP-CLI's 128 MB (agent D on lane 2: "Allowed memory size of 134217728 bytes exhausted"; agent B on lane 3, who raised the limit by hand in that lane's containers). I could not make it fail: lane 2 cleaned through its own script and started again installed both languages. A site starts fresh in every fresh-lane check (D-1084), so a start that fails now and then stops `verify.sh --full`.
@@ -10821,6 +10831,20 @@ So the reload could not be read too early. The test set the view before the fetc
 **Decision.** `tools/wp-env.sh`'s version read asks again when it reads no version, up to three times in all, five seconds apart. A wrong version still fails at once: only an empty answer is asked again.
 
 **Tests.** `tools/wp-env-retry-selftest.sh` gains a stand-in whose first WooCommerce read prints nothing. Red before the change: "FAILED: a version that reads nothing straight after a start is read again (D-1088)". Green: 13 of 13. Live: lane 2 cleaned and started again with the change, exit 0.
+
+**Status:** Accepted.
+
+### D-1090 · A wheel photo the file gives no size for is held to the cap by the size WordPress listed, and one of no known size is not read · 2026-12-01
+
+**Context.** M16's review, S11: D-807 caps a wheel photo at `MOST_PIXELS` by the size `wp_getimagesize()` reads from the file. Where it reads none, `$pixels` was 0, under any cap, and the whole photo was decoded inside the shopper's request (`src/Adapter/WpWheelFaces.php:116-118` at 04f30a39). A JPEG with an empty APP1 segment is one such file: PHP's `getimagesize()` gives up on the segment's length, and libjpeg skips it and decodes the picture. WordPress can't size it either, so it makes no `medium` size, and the whole photo is the file read.
+
+**Decision.**
+
+- Where the file gives no size, the width and height WordPress listed in the photo's metadata hold the cap. They are the whole photo's, which no size WordPress made of it exceeds, so the cap is never held by less than the file read.
+- Where neither gives a size, the photo is not decoded. It is refused as `unsized`, a third reason beside `too_large` and `unreadable`, and logged once at warning with the attachment and 0 pixels, its answer kept for the file as the others are.
+- The reasons stay the adapter's: they are kept in a transient and logged, and nothing public names them.
+
+**Tests.** `WheelFacesTest::test_a_photo_the_file_gives_no_size_for_is_held_to_the_cap_by_its_listed_size`, in wp-env, on such a JPEG; `WpWheelFacesTest`'s cap cases in the unit suite, through shims of `wp_get_attachment_metadata()` and `wp_getimagesize()`, so Infection reaches the lines.
 
 **Status:** Accepted.
 

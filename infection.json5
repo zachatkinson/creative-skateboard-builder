@@ -20,6 +20,8 @@
 			"Admin/ImportScreen.php",
 			"Admin/CheckScreen.php",
 			"Admin/BuildTab.php",
+			// The Build tab's cards, its save and its wording, split out of it (D-1061): its fields, transients and notices.
+			"Admin/BuildTab",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",
 			"Abilities",

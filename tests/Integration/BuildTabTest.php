@@ -1804,7 +1804,7 @@ final class BuildTabTest extends IntegrationTestCase {
 			$terms[]    = (int) wp_insert_term( 'Category ' . $n, 'product_cat' )['term_id'];
 		}
 		foreach ( array( 'products' => $products, 'terms' => $terms ) as $method => $ids ) {
-			$named   = new \ReflectionMethod( \CreativeBranding\SkateboardBuilder\Admin\BuildTab::class, $method );
+			$named   = new \ReflectionMethod( \CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards::class, $method );
 			$queries = static function ( array $some ) use ( $named ): int {
 				global $wpdb;
 				wp_cache_flush();
