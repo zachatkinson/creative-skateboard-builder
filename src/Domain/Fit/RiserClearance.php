@@ -26,8 +26,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
  * R3 only warns that wheels over the trucks' limit need a riser; a step hides them when the kit can't supply one.
  * Wheels stay offered only when a riser in stock at least as thick as R3 asks has bolts in stock that R4 allows for
  * it, and a riser stays offered only when it has such bolts, so a shopper who takes one always has hardware to pick
- * (SPEC-CONFIGURATOR, Only what fits; Risers; D-245). A kit with no Hardware slot needs no bolts. It asks the engine
- * what fits and decides nothing about fit itself.
+ * (SPEC-CONFIGURATOR, Only what fits; Risers; D-245). A kit with no Hardware slot needs no bolts.
+ *
+ * It asks the engine what fits, and is the one place outside the engine's rules that makes a Block finding: R3's for
+ * the wheels and R4's for a riser, each a reason to hide the part from the step. The validator asks the engine alone,
+ * so it accepts what this hides, with R3's warning; InvariantTest names the exception (D-245).
  */
 final readonly class RiserClearance {
 
