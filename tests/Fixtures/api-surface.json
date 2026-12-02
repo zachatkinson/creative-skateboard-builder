@@ -552,5 +552,22 @@
         "cbuild_no_price",
         "cbuild_not_added",
         "cbuild_part_locked"
+    ],
+    "check_codes": [
+        "import_failed",
+        "jobs_failed",
+        "kit_unread",
+        "layer_missing",
+        "look_shared",
+        "part_not_offered",
+        "preset_broken",
+        "reindex_failed",
+        "scene_assumed",
+        "slot_empty",
+        "slot_out_of_stock",
+        "sources_disagree",
+        "spec_assumed",
+        "spec_missing",
+        "value_unread"
     ]
 }

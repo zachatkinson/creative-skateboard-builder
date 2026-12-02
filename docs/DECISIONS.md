@@ -818,6 +818,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1109 · The single homes: an ID, a size's name, a UUID and the kit type](#d-1109--the-single-homes-an-id-a-sizes-name-a-uuid-and-the-kit-type--2026-12-02)
 - [D-1110 · Before WooCommerce 11.3, a batch's variations are named from one read of their parents' terms](#d-1110--before-woocommerce-113-a-batchs-variations-are-named-from-one-read-of-their-parents-terms--2026-12-02)
 - [D-1111 · Every log line of the integration suite is checked for an email or IP address](#d-1111--every-log-line-of-the-integration-suite-is-checked-for-an-email-or-ip-address--2026-12-02)
+- [D-1112 · api:check compares the API with the last release's, and holds the Catalogue check's codes](#d-1112--apicheck-compares-the-api-with-the-last-releases-and-holds-the-catalogue-checks-codes--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -11364,6 +11365,17 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Decision.** `tests/bootstrap-integration.php` adds `Tests\Support\LogCollector` to WooCommerce's log handlers (`woocommerce_register_log_handlers`), beside the site's own. It keeps each line of the plugin's source with its context. `IntegrationTestCase::tear_down()` then asserts that no line kept during the test holds an email address, an IPv4 address or an IPv6 address of three groups or more, and clears them. A test that puts its own logger in place (`woocommerce_logging_class`) is not seen, which is why the migration's new case uses the real one. `MigrationRunner` logs the exception's class and code in place of its message. The migration's stored state still keeps the message, as before; it is not a log line. The other log calls that carry a message (`IndexJobs`, `WpLayerRenditions`, lane 2's `SpecImport`, lane 1's `BuilderPage`) pass the guard in every test today. The guard holds them from here on.
 
 **Tests.** `MigrationTest::test_a_failure_whose_message_quotes_an_address_logs_its_class_and_code_and_not_the_message`, red at `tests/Integration/MigrationTest.php:522` with the address in the line. The whole integration suite is green under the guard (951 tests). Deliberate break: with the runner at HEAD and the case's own assertions taken out, `tear_down()` failed at `tests/Support/IntegrationTestCase.php:79`, "A log line of the plugin's names a person."
+
+### D-1112 · api:check compares the API with the last release's, and holds the Catalogue check's codes · 2026-12-02
+
+**Context.** The 1.6.0 audit's S13-4 and S13-6. `api:check` compared the API only with the committed snapshot, which `api:snapshot` rewrites, so a hook, a class or a key could go in one green commit. AUDIT.md says that from 1.0 a removal needs a deprecation first. The Catalogue check's finding codes are public in HOOKS.md and were not in the snapshot.
+
+**Decision.**
+
+- **Removals.** `api:check` reads the last release's snapshot from its tag (`git describe --tags --abbrev=0 --match "v[0-9]*"`, then `git show <tag>:tests/Fixtures/api-surface.json`), or from the file `CBUILD_API_BASE` names. Each item it had must still be in the code's API. An item that is gone passes only in three cases: a `_deprecated…()` call in `src/` names it, `tools/api-removed.txt` lists it with its decision, or the plugin's major is above the release's. A list group is compared by item and a keyed group by key, so a changed schema digest is a change, not a removal. Without a tag in the clone, the check says so and passes. CI's static job, which runs it, now clones with its tags (`fetch-depth: 0`). The list exists because a CSS class, an option or a setting key has no deprecation call. Removals need no ask while no outside shop runs the plugin (Zach, 2 Dec), and each is still recorded. Its first line is lane 1's `cbuild-bar__photo` (D-1141), which the check found when it was added.
+- **Check codes.** The snapshot gains `check_codes`: each public string constant of `Service\CatalogueCheck`, read from its source, including the note `scene_assumed`. The codes shipped before the group existed, so `$cbuild_joined` dates the group to 1.7.0. Items older than that skip only the changelog check, and released entries are left as they were. HOOKS.md and the snapshot hold every code.
+
+**Tests.** `ApiRemovalTest` runs the check against the committed snapshot with an extra filter, red at `tests/Unit/Tools/ApiRemovalTest.php:54` (exit 0) before the comparison existed, and against the snapshot as it is (exit 0).
 
 ### D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings · 2026-12-02
 
