@@ -11449,3 +11449,18 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 - **One difference, at the edges.** A swap whose answer a later move overtakes no longer lends its press to that later answer, and a stale press no longer outlives a replaced entry. Both were the leak the review named, not behaviour any test or spec asks for.
 
 **Tests.** `tests/js/store.test.ts` "puts focus on a swap's notice, and after its Undo back on the swap pressed" passes unchanged. With `say()` not noting the swap's ID, it fails with "the swap pressed: expected <h2 class="cbuild__heading" …(1)></h2> to be <a id="cbuild-swap-7" …(3)></a>".
+
+### D-1207 · What a press makes before its answer is held to the server's answer by shared JSON fixtures · 2026-12-02
+
+**Context.** The 1.6.0 audit's S5-2: at a press the store copies display rules the server's answer then sets again (D-356): the ready builds, the bar's estimate line and Next, the deck step's lead, each card's pick, price line and recommendation, the width question's fold and the guided start, and Next's width line and Back. Nothing held the two copies together. `builder.spec.ts` holds the layout shift at 0 on the paths it presses, so a rule changed on one side alone would shift the page with every test green.
+
+**Decision.** A contract test over JSON fixtures, one per kind of press: a width, a deck, a truck, No risers and Next from the deck.
+
+- `tests/Unit/Front/PressContractTest.php` writes each fixture from the server's own views, with no WordPress: the press, the view it is pressed on and the view that answers it, the view's `presets`, `guide`, `swapped`, `bar` and `step`. It fails where the server's views no longer match the file. `CBUILD_WRITE_PRESSES=1` writes them again, on purpose only.
+- `tests/js/press-contract.test.ts` makes each press on its view with the store's own functions (`chosen()` and `foretell()`, `folding()`, `onward()`) and holds every field they set to the answer's. It also checks that the press changed something, so a fixture whose view already says the answer proves nothing. "Showing N of M" is left out: the fold empties it until the answer counts the decks.
+
+**Why:** a fixture both sides read is the narrowest check that the server and the store agree, and it runs in the unit and Vitest suites, without a site.
+
+**Tests.** The store's recommendation kept at a pick failed "makes on the view what the server answers: a-truck.json"; the width's fold leaving the guided start failed "a-width.json". The server's bar `started` always true failed the PHP test's "a deck" and "a width" cases: "Failed asserting that two strings are identical".
+
+**Status:** Accepted.

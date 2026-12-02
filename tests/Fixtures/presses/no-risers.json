@@ -1,0 +1,869 @@
+{
+    "press": {
+        "pick": "0"
+    },
+    "view": {
+        "presets": {
+            "shown": false,
+            "heading": "Start from a ready build",
+            "tiles": []
+        },
+        "guide": {
+            "offered": true,
+            "shown": false,
+            "asked": false,
+            "summary": "Help me choose",
+            "intro": "Answer what you know and leave the rest. Each answer is optional.",
+            "shoe": {
+                "shown": true,
+                "legend": "Your shoe size (US)",
+                "name": "cbuild[_guide][shoe]",
+                "choices": [
+                    {
+                        "value": "",
+                        "label": "Not sure",
+                        "checked": true
+                    },
+                    {
+                        "value": "0",
+                        "label": "6.5 or smaller",
+                        "checked": false
+                    },
+                    {
+                        "value": "1",
+                        "label": "7 to 8",
+                        "checked": false
+                    },
+                    {
+                        "value": "2",
+                        "label": "8.5 to 9",
+                        "checked": false
+                    },
+                    {
+                        "value": "3",
+                        "label": "9.5 and larger",
+                        "checked": false
+                    }
+                ]
+            },
+            "style": {
+                "legend": "Where do you skate?",
+                "name": "cbuild[_guide][style]",
+                "choices": [
+                    {
+                        "value": "",
+                        "label": "Not sure",
+                        "checked": true
+                    },
+                    {
+                        "value": "street",
+                        "label": "Street",
+                        "checked": false
+                    },
+                    {
+                        "value": "park",
+                        "label": "Skatepark",
+                        "checked": false
+                    },
+                    {
+                        "value": "bowl",
+                        "label": "Bowl and transition",
+                        "checked": false
+                    },
+                    {
+                        "value": "cruising",
+                        "label": "Cruising",
+                        "checked": false
+                    }
+                ]
+            },
+            "budget": {
+                "label": "Your budget ($)",
+                "hint": "A whole amount. Leave it empty for any.",
+                "name": "cbuild[_guide][budget]",
+                "value": ""
+            },
+            "asks": {
+                "name": "cbuild[_guide][asked]",
+                "value": "1"
+            },
+            "submit": "Show builds",
+            "skip": {
+                "url": "https://shop.test/kit/",
+                "text": "Skip to the builder"
+            },
+            "heading": "Builds for you",
+            "reasons": [],
+            "tiles": [],
+            "hasNone": false,
+            "none": "The shop cannot make a build from these answers right now. Leave one blank, or skip to the builder.",
+            "width": {
+                "shown": false,
+                "url": "",
+                "text": ""
+            }
+        },
+        "step": {
+            "slot": "risers",
+            "legend": "Risers",
+            "help": "",
+            "hasHelp": false,
+            "lead": "Start with a width. Every later step offers only what fits the deck you choose.",
+            "hasLead": false,
+            "name": "cbuild[risers]",
+            "before": [
+                {
+                    "name": "cbuild[deck]",
+                    "value": "102"
+                },
+                {
+                    "name": "cbuild[trucks]",
+                    "value": "144"
+                },
+                {
+                    "name": "cbuild[wheels]",
+                    "value": "301"
+                }
+            ],
+            "after": [],
+            "tail": [
+                {
+                    "name": "cbuild[_on]",
+                    "value": "risers"
+                },
+                {
+                    "name": "cbuild[_was][deck]",
+                    "value": "102"
+                },
+                {
+                    "name": "cbuild[_was][trucks]",
+                    "value": "144"
+                },
+                {
+                    "name": "cbuild[_was][wheels]",
+                    "value": "301"
+                },
+                {
+                    "name": "cbuild[_was][risers]",
+                    "value": "401"
+                }
+            ],
+            "compact": false,
+            "options": [
+                {
+                    "id": 401,
+                    "input": "cbuild-77-401",
+                    "about": "cbuild-77-401-about",
+                    "notesId": "cbuild-77-401-notes",
+                    "brandId": "cbuild-77-401-brand",
+                    "describedby": "cbuild-77-401-about cbuild-77-401-notes",
+                    "value": "401",
+                    "brand": "",
+                    "hasBrand": false,
+                    "name": "Part 401",
+                    "look": "",
+                    "hasLook": false,
+                    "price": "$401",
+                    "choose": "Choose Part 401",
+                    "checked": true,
+                    "field": "cbuild[risers]",
+                    "hasSizes": false,
+                    "sizeGroup": {
+                        "legend": "Size for Part 401",
+                        "inputs": []
+                    },
+                    "swaps": [],
+                    "hasSwaps": false,
+                    "disabled": false,
+                    "soldOut": false,
+                    "url": "https://shop.test/?p=401",
+                    "page": "See the page for Part 401",
+                    "delta": "Included",
+                    "hasDelta": true,
+                    "also": "",
+                    "hasAlso": false,
+                    "stock": "In stock",
+                    "stockClass": "cbuild-card__stock cbuild-card__stock--in-stock",
+                    "fit": "Fits your trucks and wheels",
+                    "fitClass": "cbuild-card__fit cbuild-card__fit--fits",
+                    "notes": [],
+                    "recommended": false,
+                    "recommendedAs": "Recommended for your trucks and wheels",
+                    "pickedFor": "",
+                    "hasPickedFor": false,
+                    "rated": "",
+                    "score": "",
+                    "hasRating": false,
+                    "classes": "cbuild-card cbuild-card--fits cbuild-card--chosen",
+                    "preload": {
+                        "shown": false,
+                        "src": "",
+                        "avif": "",
+                        "webp": "",
+                        "sizes": ""
+                    },
+                    "drawn": false,
+                    "hasImage": true,
+                    "src": "https://shop.test/401.jpg",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 300,
+                    "height": 300
+                },
+                {
+                    "id": 402,
+                    "input": "cbuild-77-402",
+                    "about": "cbuild-77-402-about",
+                    "notesId": "cbuild-77-402-notes",
+                    "brandId": "cbuild-77-402-brand",
+                    "describedby": "cbuild-77-402-about cbuild-77-402-notes",
+                    "value": "402",
+                    "brand": "",
+                    "hasBrand": false,
+                    "name": "Part 402",
+                    "look": "",
+                    "hasLook": false,
+                    "price": "$402",
+                    "choose": "Choose Part 402",
+                    "checked": false,
+                    "field": "cbuild[risers]",
+                    "hasSizes": false,
+                    "sizeGroup": {
+                        "legend": "Size for Part 402",
+                        "inputs": []
+                    },
+                    "swaps": [],
+                    "hasSwaps": false,
+                    "disabled": false,
+                    "soldOut": false,
+                    "url": "https://shop.test/?p=402",
+                    "page": "See the page for Part 402",
+                    "delta": "+$1.00 over your pick",
+                    "hasDelta": true,
+                    "also": "",
+                    "hasAlso": false,
+                    "stock": "In stock",
+                    "stockClass": "cbuild-card__stock cbuild-card__stock--in-stock",
+                    "fit": "Fits your trucks and wheels",
+                    "fitClass": "cbuild-card__fit cbuild-card__fit--fits",
+                    "notes": [],
+                    "recommended": false,
+                    "recommendedAs": "Recommended for your trucks and wheels",
+                    "pickedFor": "",
+                    "hasPickedFor": false,
+                    "rated": "",
+                    "score": "",
+                    "hasRating": false,
+                    "classes": "cbuild-card cbuild-card--fits",
+                    "preload": {
+                        "shown": false,
+                        "src": "",
+                        "avif": "",
+                        "webp": "",
+                        "sizes": ""
+                    },
+                    "drawn": false,
+                    "hasImage": false,
+                    "src": "",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 0,
+                    "height": 0
+                }
+            ],
+            "hidden": {
+                "shown": false,
+                "summary": "",
+                "groups": [],
+                "items": []
+            },
+            "filters": {
+                "shown": false,
+                "open": false,
+                "heading": "Filter the parts",
+                "groups": []
+            },
+            "more": {
+                "shown": false,
+                "name": "cbuild[_shown]",
+                "value": "",
+                "text": "",
+                "count": "Showing 2 of 2",
+                "added": ""
+            },
+            "shelf": {
+                "width": {
+                    "shown": false,
+                    "asking": false,
+                    "legend": "Width",
+                    "chosen": "",
+                    "change": "Change",
+                    "name": "cbuild[_width]",
+                    "options": [],
+                    "hasNone": false,
+                    "none": "",
+                    "guide": {
+                        "shown": false,
+                        "summary": "",
+                        "caption": "",
+                        "shoe": "",
+                        "width": "",
+                        "rows": []
+                    }
+                },
+                "search": {
+                    "shown": false,
+                    "label": "Search risers",
+                    "hint": "Brand or name",
+                    "name": "cbuild[_q]",
+                    "value": "",
+                    "button": "Search"
+                },
+                "chips": {
+                    "shown": false,
+                    "groups": [],
+                    "apply": "Apply",
+                    "toggle": "Filters"
+                },
+                "sort": {
+                    "shown": false,
+                    "label": "Sort",
+                    "name": "cbuild[_sort]",
+                    "options": [
+                        {
+                            "value": "recommended",
+                            "text": "Recommended",
+                            "selected": true
+                        },
+                        {
+                            "value": "price-asc",
+                            "text": "Price low to high",
+                            "selected": false
+                        },
+                        {
+                            "value": "price-desc",
+                            "text": "Price high to low",
+                            "selected": false
+                        },
+                        {
+                            "value": "newest",
+                            "text": "Newest",
+                            "selected": false
+                        }
+                    ]
+                },
+                "soldOut": {
+                    "shown": false,
+                    "summary": "Show 0 sold out",
+                    "options": []
+                }
+            },
+            "empty": false,
+            "emptyText": "Nothing the shop has fits the parts before this step.",
+            "found": {
+                "shown": false,
+                "text": "",
+                "widths": [],
+                "hasWidths": false,
+                "why": {
+                    "shown": false,
+                    "text": "See why"
+                },
+                "clear": {
+                    "shown": false,
+                    "text": "Clear search",
+                    "name": "cbuild[_q]"
+                }
+            },
+            "leave": {
+                "shown": true,
+                "id": "cbuild-77-risers-none",
+                "label": "No risers",
+                "checked": false,
+                "delta": "−$5.00"
+            },
+            "back": {
+                "shown": true,
+                "url": "https://shop.test/kit/?cbuild%5Bdeck%5D=102&cbuild%5Btrucks%5D=144&cbuild%5Bwheels%5D=301&cbuild%5Brisers%5D=401&cbuild%5Bstep%5D=wheels",
+                "text": "Back: Wheels"
+            },
+            "next": {
+                "value": "bearings",
+                "text": "Next: Bearings",
+                "ready": true,
+                "missing": "Choose your risers first."
+            },
+            "stepName": "cbuild[step]"
+        },
+        "swapped": {
+            "shown": false,
+            "text": "",
+            "undo": {
+                "url": "",
+                "text": "Undo swap"
+            }
+        },
+        "bar": {
+            "shown": true,
+            "total": "Total: $152.00",
+            "amount": "$152.00",
+            "hasEstimate": true,
+            "started": true,
+            "estimate": "Complete from about $179.00",
+            "parts": "Show the parts",
+            "hide": "Hide the parts",
+            "back": {
+                "shown": true,
+                "url": "https://shop.test/kit/?cbuild%5Bdeck%5D=102&cbuild%5Btrucks%5D=144&cbuild%5Bwheels%5D=301&cbuild%5Brisers%5D=401&cbuild%5Bstep%5D=wheels",
+                "text": "Back",
+                "label": "Back: Wheels",
+                "ahead": {
+                    "url": "",
+                    "label": ""
+                }
+            },
+            "next": {
+                "shown": true,
+                "onStep": true,
+                "onReview": false,
+                "text": "Next: Bearings",
+                "form": "cbuild-step-form",
+                "name": "cbuild[step]",
+                "value": "bearings",
+                "disabled": false,
+                "ready": true,
+                "missing": "Choose your risers first."
+            }
+        }
+    },
+    "answer": {
+        "presets": {
+            "shown": false,
+            "heading": "Start from a ready build",
+            "tiles": []
+        },
+        "guide": {
+            "offered": true,
+            "shown": false,
+            "asked": false,
+            "summary": "Help me choose",
+            "intro": "Answer what you know and leave the rest. Each answer is optional.",
+            "shoe": {
+                "shown": true,
+                "legend": "Your shoe size (US)",
+                "name": "cbuild[_guide][shoe]",
+                "choices": [
+                    {
+                        "value": "",
+                        "label": "Not sure",
+                        "checked": true
+                    },
+                    {
+                        "value": "0",
+                        "label": "6.5 or smaller",
+                        "checked": false
+                    },
+                    {
+                        "value": "1",
+                        "label": "7 to 8",
+                        "checked": false
+                    },
+                    {
+                        "value": "2",
+                        "label": "8.5 to 9",
+                        "checked": false
+                    },
+                    {
+                        "value": "3",
+                        "label": "9.5 and larger",
+                        "checked": false
+                    }
+                ]
+            },
+            "style": {
+                "legend": "Where do you skate?",
+                "name": "cbuild[_guide][style]",
+                "choices": [
+                    {
+                        "value": "",
+                        "label": "Not sure",
+                        "checked": true
+                    },
+                    {
+                        "value": "street",
+                        "label": "Street",
+                        "checked": false
+                    },
+                    {
+                        "value": "park",
+                        "label": "Skatepark",
+                        "checked": false
+                    },
+                    {
+                        "value": "bowl",
+                        "label": "Bowl and transition",
+                        "checked": false
+                    },
+                    {
+                        "value": "cruising",
+                        "label": "Cruising",
+                        "checked": false
+                    }
+                ]
+            },
+            "budget": {
+                "label": "Your budget ($)",
+                "hint": "A whole amount. Leave it empty for any.",
+                "name": "cbuild[_guide][budget]",
+                "value": ""
+            },
+            "asks": {
+                "name": "cbuild[_guide][asked]",
+                "value": "1"
+            },
+            "submit": "Show builds",
+            "skip": {
+                "url": "https://shop.test/kit/",
+                "text": "Skip to the builder"
+            },
+            "heading": "Builds for you",
+            "reasons": [],
+            "tiles": [],
+            "hasNone": false,
+            "none": "The shop cannot make a build from these answers right now. Leave one blank, or skip to the builder.",
+            "width": {
+                "shown": false,
+                "url": "",
+                "text": ""
+            }
+        },
+        "step": {
+            "slot": "risers",
+            "legend": "Risers",
+            "help": "",
+            "hasHelp": false,
+            "lead": "Start with a width. Every later step offers only what fits the deck you choose.",
+            "hasLead": false,
+            "name": "cbuild[risers]",
+            "before": [
+                {
+                    "name": "cbuild[deck]",
+                    "value": "102"
+                },
+                {
+                    "name": "cbuild[trucks]",
+                    "value": "144"
+                },
+                {
+                    "name": "cbuild[wheels]",
+                    "value": "301"
+                }
+            ],
+            "after": [],
+            "tail": [
+                {
+                    "name": "cbuild[_on]",
+                    "value": "risers"
+                },
+                {
+                    "name": "cbuild[_was][deck]",
+                    "value": "102"
+                },
+                {
+                    "name": "cbuild[_was][trucks]",
+                    "value": "144"
+                },
+                {
+                    "name": "cbuild[_was][wheels]",
+                    "value": "301"
+                }
+            ],
+            "compact": false,
+            "options": [
+                {
+                    "id": 401,
+                    "input": "cbuild-77-401",
+                    "about": "cbuild-77-401-about",
+                    "notesId": "cbuild-77-401-notes",
+                    "brandId": "cbuild-77-401-brand",
+                    "describedby": "cbuild-77-401-about cbuild-77-401-notes",
+                    "value": "401",
+                    "brand": "",
+                    "hasBrand": false,
+                    "name": "Part 401",
+                    "look": "",
+                    "hasLook": false,
+                    "price": "$401",
+                    "choose": "Choose Part 401",
+                    "checked": false,
+                    "field": "cbuild[risers]",
+                    "hasSizes": false,
+                    "sizeGroup": {
+                        "legend": "Size for Part 401",
+                        "inputs": []
+                    },
+                    "swaps": [],
+                    "hasSwaps": false,
+                    "disabled": false,
+                    "soldOut": false,
+                    "url": "https://shop.test/?p=401",
+                    "page": "See the page for Part 401",
+                    "delta": "",
+                    "hasDelta": false,
+                    "also": "",
+                    "hasAlso": false,
+                    "stock": "In stock",
+                    "stockClass": "cbuild-card__stock cbuild-card__stock--in-stock",
+                    "fit": "Fits your trucks and wheels",
+                    "fitClass": "cbuild-card__fit cbuild-card__fit--fits",
+                    "notes": [],
+                    "recommended": false,
+                    "recommendedAs": "Recommended for your trucks and wheels",
+                    "pickedFor": "",
+                    "hasPickedFor": false,
+                    "rated": "",
+                    "score": "",
+                    "hasRating": false,
+                    "classes": "cbuild-card cbuild-card--fits",
+                    "preload": {
+                        "shown": false,
+                        "src": "",
+                        "avif": "",
+                        "webp": "",
+                        "sizes": ""
+                    },
+                    "drawn": false,
+                    "hasImage": true,
+                    "src": "https://shop.test/401.jpg",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 300,
+                    "height": 300
+                },
+                {
+                    "id": 402,
+                    "input": "cbuild-77-402",
+                    "about": "cbuild-77-402-about",
+                    "notesId": "cbuild-77-402-notes",
+                    "brandId": "cbuild-77-402-brand",
+                    "describedby": "cbuild-77-402-about cbuild-77-402-notes",
+                    "value": "402",
+                    "brand": "",
+                    "hasBrand": false,
+                    "name": "Part 402",
+                    "look": "",
+                    "hasLook": false,
+                    "price": "$402",
+                    "choose": "Choose Part 402",
+                    "checked": false,
+                    "field": "cbuild[risers]",
+                    "hasSizes": false,
+                    "sizeGroup": {
+                        "legend": "Size for Part 402",
+                        "inputs": []
+                    },
+                    "swaps": [],
+                    "hasSwaps": false,
+                    "disabled": false,
+                    "soldOut": false,
+                    "url": "https://shop.test/?p=402",
+                    "page": "See the page for Part 402",
+                    "delta": "",
+                    "hasDelta": false,
+                    "also": "",
+                    "hasAlso": false,
+                    "stock": "In stock",
+                    "stockClass": "cbuild-card__stock cbuild-card__stock--in-stock",
+                    "fit": "Fits your trucks and wheels",
+                    "fitClass": "cbuild-card__fit cbuild-card__fit--fits",
+                    "notes": [],
+                    "recommended": false,
+                    "recommendedAs": "Recommended for your trucks and wheels",
+                    "pickedFor": "",
+                    "hasPickedFor": false,
+                    "rated": "",
+                    "score": "",
+                    "hasRating": false,
+                    "classes": "cbuild-card cbuild-card--fits",
+                    "preload": {
+                        "shown": false,
+                        "src": "",
+                        "avif": "",
+                        "webp": "",
+                        "sizes": ""
+                    },
+                    "drawn": false,
+                    "hasImage": false,
+                    "src": "",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 0,
+                    "height": 0
+                }
+            ],
+            "hidden": {
+                "shown": false,
+                "summary": "",
+                "groups": [],
+                "items": []
+            },
+            "filters": {
+                "shown": false,
+                "open": false,
+                "heading": "Filter the parts",
+                "groups": []
+            },
+            "more": {
+                "shown": false,
+                "name": "cbuild[_shown]",
+                "value": "",
+                "text": "",
+                "count": "Showing 2 of 2",
+                "added": ""
+            },
+            "shelf": {
+                "width": {
+                    "shown": false,
+                    "asking": false,
+                    "legend": "Width",
+                    "chosen": "",
+                    "change": "Change",
+                    "name": "cbuild[_width]",
+                    "options": [],
+                    "hasNone": false,
+                    "none": "",
+                    "guide": {
+                        "shown": false,
+                        "summary": "",
+                        "caption": "",
+                        "shoe": "",
+                        "width": "",
+                        "rows": []
+                    }
+                },
+                "search": {
+                    "shown": false,
+                    "label": "Search risers",
+                    "hint": "Brand or name",
+                    "name": "cbuild[_q]",
+                    "value": "",
+                    "button": "Search"
+                },
+                "chips": {
+                    "shown": false,
+                    "groups": [],
+                    "apply": "Apply",
+                    "toggle": "Filters"
+                },
+                "sort": {
+                    "shown": false,
+                    "label": "Sort",
+                    "name": "cbuild[_sort]",
+                    "options": [
+                        {
+                            "value": "recommended",
+                            "text": "Recommended",
+                            "selected": true
+                        },
+                        {
+                            "value": "price-asc",
+                            "text": "Price low to high",
+                            "selected": false
+                        },
+                        {
+                            "value": "price-desc",
+                            "text": "Price high to low",
+                            "selected": false
+                        },
+                        {
+                            "value": "newest",
+                            "text": "Newest",
+                            "selected": false
+                        }
+                    ]
+                },
+                "soldOut": {
+                    "shown": false,
+                    "summary": "Show 0 sold out",
+                    "options": []
+                }
+            },
+            "empty": false,
+            "emptyText": "Nothing the shop has fits the parts before this step.",
+            "found": {
+                "shown": false,
+                "text": "",
+                "widths": [],
+                "hasWidths": false,
+                "why": {
+                    "shown": false,
+                    "text": "See why"
+                },
+                "clear": {
+                    "shown": false,
+                    "text": "Clear search",
+                    "name": "cbuild[_q]"
+                }
+            },
+            "leave": {
+                "shown": true,
+                "id": "cbuild-77-risers-none",
+                "label": "No risers",
+                "checked": true,
+                "delta": "Included"
+            },
+            "back": {
+                "shown": true,
+                "url": "https://shop.test/kit/?cbuild%5Bdeck%5D=102&cbuild%5Btrucks%5D=144&cbuild%5Bwheels%5D=301&cbuild%5Brisers%5D=0&cbuild%5Bstep%5D=wheels",
+                "text": "Back: Wheels"
+            },
+            "next": {
+                "value": "bearings",
+                "text": "Next: Bearings",
+                "ready": true,
+                "missing": "Choose your risers first."
+            },
+            "stepName": "cbuild[step]"
+        },
+        "swapped": {
+            "shown": false,
+            "text": "",
+            "undo": {
+                "url": "",
+                "text": "Undo swap"
+            }
+        },
+        "bar": {
+            "shown": true,
+            "total": "Total: $147.00",
+            "amount": "$147.00",
+            "hasEstimate": true,
+            "started": true,
+            "estimate": "Complete from about $174.00",
+            "parts": "Show the parts",
+            "hide": "Hide the parts",
+            "back": {
+                "shown": true,
+                "url": "https://shop.test/kit/?cbuild%5Bdeck%5D=102&cbuild%5Btrucks%5D=144&cbuild%5Bwheels%5D=301&cbuild%5Brisers%5D=0&cbuild%5Bstep%5D=wheels",
+                "text": "Back",
+                "label": "Back: Wheels",
+                "ahead": {
+                    "url": "",
+                    "label": ""
+                }
+            },
+            "next": {
+                "shown": true,
+                "onStep": true,
+                "onReview": false,
+                "text": "Next: Bearings",
+                "form": "cbuild-step-form",
+                "name": "cbuild[step]",
+                "value": "bearings",
+                "disabled": false,
+                "ready": true,
+                "missing": "Choose your risers first."
+            }
+        }
+    }
+}
