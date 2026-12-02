@@ -19,28 +19,20 @@ import {
 	useEffect,
 	useState,
 } from '@wordpress/element';
+import { addresses } from './addresses';
+import { isNarrow, keptView, NARROW, shownView } from './phone-view';
+import { counted, send, takes } from './picked';
+import { keepNamed, nameButtons, nameMenus } from './row-names';
 import {
-	addresses,
-	counted,
 	fieldsOfTable,
-	isNarrow,
-	keepNamed,
-	keptView,
-	mountTable,
-	nameButtons,
-	nameMenus,
-	NARROW,
-	send,
 	shownAs,
-	shownView,
-	takes,
 	titledView,
 	viewOf,
 	type Record_,
 	type TableColumn,
 	type TableDescription,
-	type TableDraw,
 } from './table';
+import { mountTable, type TableDraw } from './table-mount';
 
 /**
  * What draws a column's value: a link where the row holds an address for it, its words otherwise.

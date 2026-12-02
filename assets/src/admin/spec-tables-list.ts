@@ -12,7 +12,8 @@ import { DataViews, type View } from '@wordpress/dataviews';
 import { createElement, createRoot, useState } from '@wordpress/element';
 import { described } from './form/describe';
 import { reach } from './form/reach';
-import { keepMenusNamed, keptView, shownView } from './form/table';
+import { keptView, shownView } from './form/phone-view';
+import { keepMenusNamed } from './form/row-names';
 import { headed, useNarrow } from './form/table-view';
 
 /** A chart, as the server describes it. */

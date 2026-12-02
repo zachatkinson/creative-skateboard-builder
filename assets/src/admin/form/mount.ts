@@ -28,7 +28,7 @@ import { takeOver, write } from './inputs';
 import { guard } from './leaving';
 import { grouped } from './radios';
 import { summarise } from './summary';
-import { keepMenusNamed } from './table';
+import { keepMenusNamed } from './row-names';
 
 /** What DataForm is drawn with. */
 export type Drawn = {

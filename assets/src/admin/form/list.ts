@@ -59,7 +59,7 @@ import {
 	spanned,
 	type Speak,
 } from './rows';
-import { keptView, shownView } from './table';
+import { keptView, shownView } from './phone-view';
 import { headed, linksOf, useNarrow } from './table-view';
 
 /** A row as the table holds it: the row's values, and its key. */

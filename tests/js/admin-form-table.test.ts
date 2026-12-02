@@ -5,29 +5,33 @@
  */
 import { filterSortAndPaginate, type View } from '@wordpress/dataviews';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { addresses } from '../../assets/src/admin/form/addresses';
 import {
-	addresses,
-	counted,
-	describeTable,
-	fieldsOfTable,
 	isNarrow,
 	keptView,
-	mountTable,
+	NARROW,
+	shownView,
+} from '../../assets/src/admin/form/phone-view';
+import { counted, send, takes } from '../../assets/src/admin/form/picked';
+import {
 	keepMenusNamed,
 	nameButtons,
 	nameMenus,
-	NARROW,
-	send,
+} from '../../assets/src/admin/form/row-names';
+import {
+	describeTable,
+	fieldsOfTable,
 	shownAs,
-	shownView,
-	takes,
 	titledView,
 	viewOf,
 	written,
 	type Record_,
 	type TableDescription,
-	type TableDraw,
 } from '../../assets/src/admin/form/table';
+import {
+	mountTable,
+	type TableDraw,
+} from '../../assets/src/admin/form/table-mount';
 
 const picked = {
 	name: 'cbuild_parts[]',
