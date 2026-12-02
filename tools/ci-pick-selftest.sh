@@ -2,6 +2,7 @@
 # tools/ci-pick.sh, held to what it promises (D-1082): a push or a pull request keeps every leg and browser part; a
 # manual run with a part keeps the legs or parts whose name holds it; a part that matches nothing, or one given to a
 # job with no matrix, fails and names what there is. And ci.yml gives each job the manual run's guard.
+# shellcheck disable=SC2034 # $out is read by check's eval.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fail=0

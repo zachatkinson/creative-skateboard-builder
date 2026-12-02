@@ -70,6 +70,7 @@ git add -A && git commit -qm base
 
 out="$work/out"
 lane() { bash tools/linux-lane.sh "$@" > "$out" 2>&1; }
+# shellcheck disable=SC2034 # read by check's eval.
 probe=(bash -c 'echo "$CBUILD_PORT $CBUILD_TESTS_PORT $CBUILD_MYSQL_PORT $CBUILD_LINUX_LANE|$CBUILD_LANES_HELD|$(git rev-parse HEAD)|$PWD" > "$0"' "$stub/probe")
 
 check "it refuses with no orb, and makes nothing" "! CBUILD_ORB=/no/such/orb lane 2 true && grep -q \"OrbStack's orb is not installed\" '$out' && [ ! -s '$stub/orb.log' ]"

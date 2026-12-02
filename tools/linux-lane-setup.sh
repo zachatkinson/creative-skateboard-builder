@@ -9,7 +9,7 @@
 # browsers and their system packages are the lane's to install, as CI's jobs do (`npx playwright install --with-deps`).
 set -euo pipefail
 major="${1:?the Node major version, from .nvmrc}"
-user="${2:?the machine's user, who runs the lane}"
+user="${2:?the user who runs the lane}"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get install -y -q ca-certificates curl git unzip xz-utils docker.io docker-compose-v2 \
