@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_Error;
@@ -107,15 +108,7 @@ abstract class BuildAbility implements Hookable {
 					'minimum'     => 1,
 					'description' => __( 'The kit product\'s ID.', 'creative-skateboard-builder' ),
 				),
-				'picks'    => array(
-					'type'                 => 'object',
-					'description'          => __( 'The picks: each of the kit\'s slot keys to a part\'s ID.', 'creative-skateboard-builder' ),
-					'maxProperties'        => Slots::MAX,
-					'additionalProperties' => array(
-						'type'    => 'integer',
-						'minimum' => 1,
-					),
-				),
+				'picks'    => array( 'description' => __( 'The picks: each of the kit\'s slot keys to a part\'s ID.', 'creative-skateboard-builder' ) ) + StateRoute::picks(),
 				'assembly' => array(
 					'type'        => 'boolean',
 					'description' => __( 'Whether the shop assembles the build. Left out, the kit\'s own default.', 'creative-skateboard-builder' ),
@@ -141,10 +134,16 @@ abstract class BuildAbility implements Hookable {
 		if ( ! ( $this->kits )()->isPublic( $id ) ) {
 			return $missing;
 		}
+		// A slot the kit does not have is refused as the state route refuses it (S3-5, D-1106).
+		$picks   = Cast::map( $input['picks'] ?? array() );
+		$refused = StateRoute::unknownSlot( ( $this->kits )()->kit( $id ), ...array_keys( $picks ) );
+		if ( null !== $refused ) {
+			return $refused;
+		}
 		// The prices are for whoever asks, as the state route's are (D-135, D-137).
 		( $this->cart )()->shopper();
 		try {
-			$state = ( $this->state )()->of( $id, Cast::map( $input['picks'] ?? array() ), null, null, isset( $input['assembly'] ) ? Cast::bool( $input['assembly'] ) : null );
+			$state = ( $this->state )()->of( $id, $picks, null, null, isset( $input['assembly'] ) ? Cast::bool( $input['assembly'] ) : null );
 		} catch ( InvalidMoney ) {
 			return new WP_Error( 'cbuild_no_price', __( 'This build cannot be priced in the shop\'s currency settings.', 'creative-skateboard-builder' ), array( 'status' => 500 ) );
 		}

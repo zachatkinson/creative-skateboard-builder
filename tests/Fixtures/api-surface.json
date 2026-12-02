@@ -353,8 +353,8 @@
     ],
     "ability_schemas": {
         "creative-skateboard-builder/catalogue-check": "3419ea03a7f81096029e2247d2914dc5a7132729e9c34b442d4e911a49e15c32",
-        "creative-skateboard-builder/check-build": "6fbad3491aa7dd2f426b244a2fd70f33fb834396c8dcb3ca1f8a75bdd1f76354",
-        "creative-skateboard-builder/price-build": "6e678afe2fcd4d6f1427a0883892211494c70c3f4a876e24f8bbb96247f31a09"
+        "creative-skateboard-builder/check-build": "7c91aa19b94a74a74fc4308e6cd4a4f3f2f81277cd88e9a84f76a90a3b2fbacb",
+        "creative-skateboard-builder/price-build": "176fe6a81ba73958eded2b32a55c32600290e956b5c1507ab98c3db668b4d8a8"
     },
     "schemas": [
         "schema/kit-assembly.json",

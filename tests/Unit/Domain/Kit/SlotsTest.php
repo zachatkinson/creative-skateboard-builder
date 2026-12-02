@@ -56,6 +56,14 @@ final class SlotsTest extends TestCase {
 		self::assertNull( $slots->get( 'spacers' ) );
 	}
 
+	// The 1.6.0 audit's S3-5: one rule for a slot key the kit lacks, the state route's and the abilities'.
+	public function test_the_first_key_that_is_no_slots_is_named(): void {
+		$slots = Slots::fromDocument( KitDocuments::slots() );
+		self::assertNull( $slots->unknown(), 'none named' );
+		self::assertNull( $slots->unknown( 'deck', 'grip' ) );
+		self::assertSame( 'sail', $slots->unknown( 'deck', 'sail', 'mast' ), 'the first' );
+	}
+
 	public function test_a_slot_carries_everything_the_owner_set(): void {
 		$document          = KitDocuments::slots();
 		$document['slots'] = array(

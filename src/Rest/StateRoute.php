@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Chips;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
@@ -176,14 +177,29 @@ final class StateRoute implements Hookable {
 	}
 
 	/**
-	 * The route's arguments, each with its schema. Public API: `composer api:check` holds their names and schemas.
+	 * The refusal of a slot key the kit does not have, the first named, or null when each is one of its slots or the
+	 * kit does not read (which the state service logs). The build abilities refuse it the same way (S3-5, D-1106).
 	 *
-	 * @since 0.4.0
+	 * @since 1.7.0
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @param Kit|null   $kit     The kit, as read.
+	 * @param int|string ...$keys The slot keys named.
 	 */
-	public static function arguments(): array {
-		$picks = array(
+	public static function unknownSlot( ?Kit $kit, int|string ...$keys ): ?WP_Error {
+		$key = $kit?->slots->unknown( ...array_map( 'strval', $keys ) );
+		return null === $key ? null : new WP_Error( 'rest_invalid_param', Words::problem( Problem::SlotUnknown, $key ), array( 'status' => 400 ) );
+	}
+
+	/**
+	 * The picks' schema: each slot key to a part's ID, as many as a kit has slots at most. The route and the build
+	 * abilities take the same (S3-5, D-1106).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function picks(): array {
+		return array(
 			'type'                 => 'object',
 			'maxProperties'        => Slots::MAX,
 			'patternProperties'    => array(
@@ -194,6 +210,17 @@ final class StateRoute implements Hookable {
 			),
 			'additionalProperties' => false,
 		);
+	}
+
+	/**
+	 * The route's arguments, each with its schema. Public API: `composer api:check` holds their names and schemas.
+	 *
+	 * @since 0.4.0
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function arguments(): array {
+		$picks = self::picks();
 		return array(
 			'id'       => array(
 				'description' => __( 'The kit product\'s ID.', 'creative-skateboard-builder' ),
@@ -358,15 +385,9 @@ final class StateRoute implements Hookable {
 		$step     = null === $request['step'] ? null : Cast::str( $request['step'] );
 		// A slot the kit does not have is refused before anything is worked out: the kit alone is read for it. A kit
 		// that does not read is left to the state service, which logs it.
-		$kit = $this->kits->kit( $id );
-		foreach ( array_merge( array_keys( $picks ), array_keys( $previous ?? array() ), null === $step ? array() : array( $step ) ) as $key ) {
-			if ( null !== $kit && null === $kit->slots->get( (string) $key ) ) {
-				return new WP_Error(
-					'rest_invalid_param',
-					Words::problem( Problem::SlotUnknown, (string) $key ),
-					array( 'status' => 400 )
-				);
-			}
+		$refused = self::unknownSlot( $this->kits->kit( $id ), ...array_keys( $picks ), ...array_keys( $previous ?? array() ), ...( null === $step ? array() : array( $step ) ) );
+		if ( null !== $refused ) {
+			return $refused;
 		}
 		try {
 			$state = ( $this->state )()->of( $id, $picks, $previous, $step, null === $request['assembly'] ? null : Cast::bool( $request['assembly'] ) );

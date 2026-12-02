@@ -575,7 +575,7 @@ Both are annotated read-only and idempotent and shown in REST, so WordPress serv
 
 - **Who.** Each answers to a signed-in user alone, over REST and when run in PHP (D-118), and refuses a `POST` with 405.
 - **One answer with the route.** They ask the state route's own service, for the shopper WooCommerce knows the signed-in user as (from 0.5.0, D-138), and give parts of its answer, so the two cannot disagree: from 0.8.0 a slot with no pick is counted empty, as the route counts it (D-213); before, it was counted with the part the builder started it on.
-- **Refusals.** A kit a visitor may not see is `cbuild_kit_not_found` to everyone, as it is on the route. Input that is not the schema's is refused by WordPress as `ability_invalid_input`; a slot key the kit lacks is not refused, and comes back in `refused` as `slot_unknown`.
+- **Refusals.** A kit a visitor may not see is `cbuild_kit_not_found` to everyone, as it is on the route. Input that is not the schema's is refused by WordPress as `ability_invalid_input`. From 1.7.0 the picks take the route's schema, and a slot key the kit lacks is refused as the route refuses it, `rest_invalid_param` with a 400 and the same sentence (D-1106); before, it came back in `refused` as `slot_unknown`.
 - **The rate limit.** Neither is counted against the route's rate limit.
 
 ## Milestone 5: cart and checkout (0.5.0)

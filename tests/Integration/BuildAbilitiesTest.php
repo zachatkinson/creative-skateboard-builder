@@ -199,6 +199,42 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 		self::assertSame( '$85.00', $priced['total']['parts']['text'] );
 	}
 
+	// The 1.6.0 audit's S3-5 (D-1106): the route and the abilities take the same picks and refuse the same way, a slot
+	// the kit does not have among them.
+	public function test_the_route_and_each_ability_answer_the_same_picks_alike(): void {
+		foreach ( array(
+			'a slot the kit lacks'      => array(
+				'deck' => $this->parts['deck 8.0'],
+				'sail' => 5,
+			),
+			'a key no slot could have' => array( 'Deck!' => 5 ),
+			'a part of another slot'   => array( 'deck' => $this->parts['truck 139'] ),
+		) as $what => $picks ) {
+			$request = new WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $this->kit . '/state' );
+			$request->set_query_params( array( 'picks' => $picks ) );
+			$route = rest_get_server()->dispatch( $request );
+			foreach ( array( CheckBuildAbility::NAME, PriceBuildAbility::NAME ) as $name ) {
+				$answer = self::ability( $name )->execute(
+					array(
+						'kit'   => $this->kit,
+						'picks' => $picks,
+					)
+				);
+				if ( 200 === $route->get_status() ) {
+					self::assertIsArray( $answer, $what );
+					continue;
+				}
+				self::assertWPError( $answer, $what . ' ' . $name );
+				$data = $route->get_data();
+				if ( 'rest_invalid_param' === $data['code'] && 'Invalid parameter(s): picks' !== $data['message'] ) {
+					self::assertSame( array( $data['code'], $data['message'], 400 ), array( $answer->get_error_code(), $answer->get_error_message(), $answer->get_error_data()['status'] ?? null ), $what );
+				} else {
+					self::assertSame( 'ability_invalid_input', $answer->get_error_code(), $what . ': refused by the schema, as the route\'s schema refuses it' );
+				}
+			}
+		}
+	}
+
 	public function test_each_answer_is_its_own_output_schemas(): void {
 		// WordPress holds an ability's answer against its output schema, and gives an error for one that fails.
 		foreach ( array( CheckBuildAbility::NAME, PriceBuildAbility::NAME ) as $name ) {
@@ -208,7 +244,6 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 					'picks' => array(
 						'deck'   => $this->parts['deck 8.5'],
 						'trucks' => $this->parts['truck 139'],
-						'sail'   => 5,
 					),
 				)
 			);

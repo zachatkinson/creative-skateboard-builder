@@ -806,6 +806,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1103 · The duplication gate reads templates/](#d-1103--the-duplication-gate-reads-templates--2026-12-02)
 - [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
 - [D-1105 · An erasure stops Undo through a per-user time, not by deleting the session's copy](#d-1105--an-erasure-stops-undo-through-a-per-user-time-not-by-deleting-the-sessions-copy--2026-12-02)
+- [D-1106 · The state route and the build abilities read picks alike](#d-1106--the-state-route-and-the-build-abilities-read-picks-alike--2026-12-02)
 
 ## The decisions
 
@@ -2287,7 +2288,7 @@ Zach's answer on 10 November 2026 to whether `Rest/StateRoute.php`, `Adapter/Cac
 - **Open to whoever may run an ability** (`__return_true`), as Creative Reviews' read-only abilities are (`creative-reviews-for-woocommerce/src/Abilities/Abilities.php:119`) and as the route is open to whoever asks. WordPress serves an ability over REST to a signed-in user alone. What it says is what the kit's page says, and a kit a visitor may not see is `cbuild_kit_not_found` to everyone, an administrator included, through the same `Port\Kits::isPublic()`. The deliberate break below is why that check is in the ability and not left to the service: the service reads drafts.
 - **No rate limit.** An ability is run by code on the site or by a signed-in user through WordPress's own route; the limit is for the route anyone can reach. For Zach at the review, with the limit's other questions.
 - **One class to an ability.** `composer api:check` reads each ability's `outputSchema()` from the class that registers it, so the two are two classes over a shared one. The output schemas are written out in PHP, with no `$ref`, since WordPress holds an ability's answer against its schema with a validator that reads none; `BuildAbilitiesTest` shows an answer with a blocked pair and a refused pick passing.
-- **A slot key the kit lacks is not a refusal here,** where it is a 400 on the route: an ability's input schema is fixed when it is registered and knows no kit, and the answer's `refused` already says `slot_unknown`.
+- **A slot key the kit lacks is not a refusal here,** where it is a 400 on the route: an ability's input schema is fixed when it is registered and knows no kit, and the answer's `refused` already says `slot_unknown`. Corrected by D-1106: from 1.7.0 the abilities refuse it as the route does.
 - **Both stay out of the mutation run** with the rest of `Abilities`, which the list has held since D-087.
 
 **Deliberate breaks.** With the public check taken out, `BuildAbilitiesTest::test_a_kit_a_visitor_may_not_see_is_not_there_for_an_ability_either` fails, "Failed asserting that Array (...) is an instance of class \"WP_Error\""; with `assembly` not passed on, `test_what_an_ability_says_of_a_build_is_what_the_state_route_says_of_it` fails, "Failed asserting that two arrays are identical." The tests passed on their first run, so there is no red run to quote beside these.
@@ -11097,3 +11098,13 @@ Where it differs from the plan's map, and why:
 **What the eraser reports.** What it removed: the rows. The session's copy stays until it is next read or the session ends, but can't be brought back, so it is not reported retained. PRIVACY.md:86, :89 and the `cbuild_deleted` row say so, and add the option's row. D-231 carries a "Corrected by" line.
 
 **Tests.** `PrivacyTest::test_an_erasure_stops_undo_bringing_back_a_build_deleted_before_it`: delete, erase, send Undo; nothing comes back and the copy is out of the session; a build deleted after the erasure still comes back.
+
+### D-1106 · The state route and the build abilities read picks alike · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-5. The state route refused a slot key the kit lacks with `rest_invalid_param` and a 400, while `check-build` and `price-build` took it and answered `slot_unknown` in `refused` (D-115). The abilities' picks schema took any key, where the route's takes only a slot key's pattern, and `check-build`'s output listed the problem codes by hand.
+
+**Decision.** One picks schema, `StateRoute::picks()`, which the abilities take with their own description, and one refusal, `StateRoute::unknownSlot()`, over the domain's `Slots::unknown()`: the first key the kit lacks, in the route's sentence. The abilities refuse such a key before they ask the state service. `check-build`'s problem codes come from `Problem::cases()`, so a new code cannot be missed. D-115's line on this carries a "Corrected by" note, and HOOKS.md says what changed in 1.7.0.
+
+**Why a refusal and not `slot_unknown`.** The two answer from one service so that they cannot disagree (D-138); a build one refuses and the other prices is such a disagreement. A kit is read when the ability runs, so the reason D-115 gave, that the schema is fixed before any kit, no longer stands in the way.
+
+**Tests.** `BuildAbilitiesTest::test_the_route_and_each_ability_answer_the_same_picks_alike` sends the same inputs, an unknown slot among them, to the route and to each ability and compares the answers; `SlotsTest` holds `unknown()`.
