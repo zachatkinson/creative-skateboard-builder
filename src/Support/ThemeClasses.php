@@ -33,7 +33,7 @@ final class ThemeClasses {
 	/**
 	 * The other classes docs/HOOKS.md promises a theme: in the cart, what a kit's line charges for assembly, the
 	 * slot's label in a part's Part of words, and a kit's composed picture; in the builder, the places
-	 * `cbuild_part_classes` reaches: a part's place in the picture, its layer on the board, the bar's photo, its
+	 * `cbuild_part_classes` reaches: a part's place in the picture, its layer on the board, its
 	 * line in the review and, from 1.1.0, a ready build's tile picture, with its parts' classes merged.
 	 */
 	public const CLASS_ASSEMBLY     = 'cbuild-assembly';
@@ -41,7 +41,6 @@ final class ThemeClasses {
 	public const CLASS_CART_PICTURE = 'cbuild-cart-picture';
 	public const CLASS_PICTURE_ITEM = 'cbuild-picture__item';
 	public const CLASS_LAYER        = 'cbuild-board__layer';
-	public const CLASS_BAR_PHOTO    = 'cbuild-bar__photo';
 	public const CLASS_REVIEW_ITEM  = 'cbuild-review__item';
 	public const CLASS_PRESET_PHOTO = 'cbuild-preset__photo';
 
@@ -227,7 +226,6 @@ final class ThemeClasses {
 			self::CLASS_CART_PICTURE,
 			self::CLASS_PICTURE_ITEM,
 			self::CLASS_LAYER,
-			self::CLASS_BAR_PHOTO,
 			self::CLASS_REVIEW_ITEM,
 			self::CLASS_PRESET_PHOTO,
 			self::CLASS_CHIPS_MORE,

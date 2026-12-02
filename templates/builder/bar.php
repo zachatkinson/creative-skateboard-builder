@@ -3,8 +3,8 @@
  * The footer (spec: The layout, Footer): the total and the estimate, which open the parts list above it; the delivery
  * line and the notes; Back; and the step's own Next, or the review's Add to cart, each a button of its form by the
  * form's ID. Pinned under the panel on a desktop; on a tablet or a phone, the bar at the foot of the screen, sticky so
- * it stops where the builder ends (D-160), and the delivery line and notes at the review alone (D-250). The link to
- * the picture with the deck's photo is hidden at every width, and the bar draws no board (S6-3, D-1139). The step's
+ * it stops where the builder ends (D-160), and the delivery line and notes at the review alone (D-250). The bar has
+ * no picture of the board: the stage stays in view at every width (S6-3, D-1139, D-1141). The step's
  * Next is dimmed until the step has a pick, and a press then says what is missing beside it (#100).
  *
  * @package CreativeBranding\SkateboardBuilder
@@ -15,10 +15,6 @@ defined( 'ABSPATH' ) || exit;
 <div class="cbuild-bar" data-wp-interactive="creative-skateboard-builder" data-wp-init="callbacks.ready" data-wp-bind--hidden="!state.view.bar.shown" data-wp-class--cbuild-bar--review="state.view.isReview" data-wp-class--cbuild-bar--started="state.view.bar.started">
 	<?php // Past the route's rate limit, or when it has not answered in time (D-364), the step keeps what it shows and says when to try again, over the bar where a shopper at a card sees it (D-383); the status region reads it out. ?>
 	<p class="cbuild__limited" hidden data-wp-bind--hidden="!state.limited" data-wp-text="state.limited"></p>
-	<a class="cbuild-bar__picture" href="#cbuild-picture" data-wp-bind--hidden="!state.view.bar.seen">
-		<img data-wp-bind--class="state.view.bar.photo.classes" alt="" width="48" height="48" sizes="48px" loading="lazy" decoding="async" data-wp-bind--src="state.view.bar.photo.src" data-wp-bind--srcset="state.view.bar.photo.srcset">
-		<span class="screen-reader-text" data-wp-text="state.view.bar.picture"></span>
-	</a>
 	<details class="cbuild-bar__parts">
 		<summary class="cbuild-bar__total"><span class="cbuild-bar__label" aria-hidden="true"><?php esc_html_e( 'Total', 'creative-skateboard-builder' ); ?></span><span class="screen-reader-text" data-wp-text="state.view.bar.total"></span><span class="cbuild-bar__amount" aria-hidden="true"><span data-wp-text="state.view.bar.amount"></span><span class="cbuild-bar__estimate" data-wp-bind--hidden="!state.view.bar.hasEstimate" data-wp-text="state.view.bar.estimate"></span></span> <span class="cbuild-bar__more cbuild-bar__more--show" data-wp-text="state.view.bar.parts"></span><span class="cbuild-bar__more cbuild-bar__more--hide" data-wp-text="state.view.bar.hide"></span></summary>
 		<dl class="cbuild-bar__lines">

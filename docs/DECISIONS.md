@@ -274,6 +274,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-270 · On a phone the rail shows the step before, the step shown and the step after](#d-270--on-a-phone-the-rail-shows-the-step-before-the-step-shown-and-the-step-after--2026-11-19)
 - [D-271 · The prototype's layout: a stage, a panel and a footer](#d-271--the-prototypes-layout-a-stage-a-panel-and-a-footer--2026-11-19)
 - [D-1139 · The bar draws no board, and its hidden link with the deck's photo waits for Zach](#d-1139--the-bar-draws-no-board-and-its-hidden-link-with-the-decks-photo-waits-for-zach--2026-12-02)
+- [D-1141 · The bar's hidden link to the picture and the cbuild-bar__photo class are removed](#d-1141--the-bars-hidden-link-to-the-picture-and-the-cbuild-bar__photo-class-are-removed--2026-12-02)
 - [D-273 · A card names its product, and its look by what tells it from the product's others](#d-273--a-card-names-its-product-and-its-look-by-what-tells-it-from-the-products-others--2026-11-19)
 - [D-274 · Where the builder renders: the kit template, before a classic summary, and the panel's head](#d-274--where-the-builder-renders-the-kit-template-before-a-classic-summary-and-the-panels-head--2026-11-19)
 - [D-276 · Add risers is a link that names the step; a step's form naming it still gives way](#d-276--add-risers-is-a-link-that-names-the-step-a-steps-form-naming-it-still-gives-way--2026-11-19)
@@ -11183,7 +11184,7 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 
 **Tests.** `BuilderPageTest::test_the_board_is_served_as_layers_with_their_renditions_and_the_rest_keep_their_photos` asserts no board in the bar's markup and no `board` in the state's bar; the top's test asserts no top in the bar; `BuilderTest`'s and `builder.spec.ts`'s checks of the bar's board now assert it is absent. The audit asked for lane 3's dead-class sweep, extended to classes only ever hidden; that tool is L3-27 and does not exist in this lane yet, so the served markup is tested directly. **Red run:** `the bar draws no board`, `Failed asserting that 9 is identical to 0.` at BuilderPageTest.php:376.
 
-**Status:** Accepted. The link and `cbuild-bar__photo` wait for Zach.
+**Status:** Accepted. Corrected by D-1141: the link and `cbuild-bar__photo` are gone too.
 
 ### D-1140 · The 3D page's comparison makes every missing layer copy before it loads either page · 2026-12-02
 
@@ -11192,6 +11193,16 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Decision.** The test makes every missing copy, through `PartRenditions::make( ...unrenderedParts() )` in WP-CLI, before it loads either page, so both are read with the same copies. A queue run (`wp action-scheduler run`) is not enough: it leaves a job that is not yet due. No retry and no longer wait.
 
 **Tests.** Proved on lane 1 with a reproduction not committed: the deck's copies taken away (`PartRenditions::forget()`) and its job queued before the first load, and the job run between the two loads. **Red run** (the test as it stood, chromium-desktop): `expect(received).toEqual(expected)` at 3d.spec.ts:2303, the page with 3D on fetching `layers/47-…-204x801.avif` and the page with it off the deck's own PNG. With the fix and the same reproduction it passed; without the reproduction it passed 6 of 6 on chromium-desktop and fr-ca (`--repeat-each=3 --retries=0`).
+
+**Status:** Accepted.
+
+### D-1141 · The bar's hidden link to the picture and the cbuild-bar__photo class are removed · 2026-12-02
+
+**Context.** D-1139 removed the bar's board and left its hidden link to the picture, with the deck's photo, for Zach, because the photo's class `cbuild-bar__photo` is public (HOOKS.md since 0.6.0, the API snapshot's `css_classes`). Zach, 2 December: "since the plugin isnt officially public/released yet i dont see the problem". No outside shop runs the plugin yet, so removing a public item needs no deprecation while that holds.
+
+**Decision.** The link (`cbuild-bar__picture`), its photo, its "See the picture" words, the state's `bar.seen`, `bar.photo` and `bar.picture`, `ThemeClasses::CLASS_BAR_PHOTO` and their styles are gone. HOOKS.md lists `cbuild-bar__photo` as removed in 1.7.0 and drops the bar from `cbuild_part_classes` and the board's top; the snapshot loses the class; the French for "See the picture" leaves the `.po`. `ThemeClasses.php` is lane 3's file; the change is its two lines for this class, flagged for the landing. Three render-failure tests made `cbuild_part_classes` throw with nothing picked, which only the bar's photo then asked; they now pick a deck, so the picture's item asks it, and their assertions are unchanged.
+
+**Tests.** `BuilderPageTest::test_the_phone_bar_sends_the_steps_form_and_links_to_the_picture` finds no link and no photo in the bar; `test_the_board_is_served_as_layers…` finds no `board`, `seen`, `photo` or `picture` in the state's bar; `BuilderTest`'s bar array has none of them. **Red runs:** `no link to the picture in the bar`, `Failed asserting that 2 is identical to 0.` at BuilderPageTest.php:696; `Failed asserting that two arrays are identical.` at BuilderPageTest.php:377 and BuilderTest.php:832.
 
 **Status:** Accepted.
 
