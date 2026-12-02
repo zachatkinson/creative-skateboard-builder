@@ -296,7 +296,7 @@ final class FormTest extends TestCase {
 			'by one column at least',
 		);
 		yield 'rows kept apart on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->distinct( array( 'a' ), 'Twice.' ), 'not a list' );
-		yield 'a fixed set on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->fixed( 'Moved.' ), 'not a list' );
+		yield 'a fixed set on a field that is no list' => array( static fn(): Field => Field::of( 'a', 'a', 'A', 'text' )->fixed( 'Moved.' ), 'not a list, so it takes no a fixed set' );
 		yield 'a row with a column the list has not' => array(
 			static fn(): Field => Field::rows( 'g', 'g', 'G', self::columns(), 3 )->listed( array( array( 'size' => '8', 'colour' => 'red' ) ) ),
 			'no column &quot;colour&quot;',
