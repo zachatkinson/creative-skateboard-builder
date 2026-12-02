@@ -18,7 +18,7 @@
 		"AUTOMATIC_UPDATER_DISABLED": true
 	},
 	"lifecycleScripts": {
-		"afterStart": "wp-env run cli wp plugin activate woocommerce plugin-check creative-skateboard-builder && wp-env run cli wp language core install fr_CA he_IL"
+		"afterStart": "wp-env run cli wp plugin activate woocommerce plugin-check creative-skateboard-builder && wp-env run cli php -d memory_limit=512M /usr/local/bin/wp language core install fr_CA he_IL"
 	},
 	"themes": [
 		"https://downloads.wordpress.org/theme/storefront.4.6.2.zip",

@@ -782,6 +782,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1084 · The fresh-lane check is the first part of verify.sh --full's browser step, on what the push adds](#d-1084--the-fresh-lane-check-is-the-first-part-of-verifysh---fulls-browser-step-on-what-the-push-adds--2026-12-01)
 - [D-1085 · The auditor grades DRY and SOLID by measurement first, and size and duplication are should-fixes by default](#d-1085--the-auditor-grades-dry-and-solid-by-measurement-first-and-size-and-duplication-are-should-fixes-by-default--2026-12-01)
 - [D-1086 · A chart's Read on test waits for the admin kit's chunks, not for the network to go quiet](#d-1086--a-charts-read-on-test-waits-for-the-admin-kits-chunks-not-for-the-network-to-go-quiet--2026-12-01)
+- [D-1087 · The browser site installs its languages with 512 MB, as make-pot runs with more than WP-CLI's default](#d-1087--the-browser-site-installs-its-languages-with-512-mb-as-make-pot-runs-with-more-than-wp-clis-default--2026-12-01)
 - [D-1090 · A wheel photo the file gives no size for is held to the cap by the size WordPress listed, and one of no known size is not read](#d-1090--a-wheel-photo-the-file-gives-no-size-for-is-held-to-the-cap-by-the-size-wordpress-listed-and-one-of-no-known-size-is-not-read--2026-12-01)
 
 ## The decisions
@@ -10796,5 +10797,15 @@ So the reload could not be read too early. The test set the view before the fetc
 - The reasons stay the adapter's: they are kept in a transient and logged, and nothing public names them.
 
 **Tests.** `WheelFacesTest::test_a_photo_the_file_gives_no_size_for_is_held_to_the_cap_by_its_listed_size`, in wp-env, on such a JPEG; `WpWheelFacesTest`'s cap cases in the unit suite, through shims of `wp_get_attachment_metadata()` and `wp_getimagesize()`, so Infection reaches the lines.
+
+**Status:** Accepted.
+
+### D-1087 · The browser site installs its languages with 512 MB, as make-pot runs with more than WP-CLI's default · 2026-12-01
+
+**Context.** On 1 Dec two of M16's review agents reported `npm run env:start` failing in the browser site's afterStart, `wp language core install fr_CA he_IL`, on WP-CLI's 128 MB (agent D on lane 2: "Allowed memory size of 134217728 bytes exhausted"; agent B on lane 3, who raised the limit by hand in that lane's containers). I could not make it fail: lane 2 cleaned through its own script and started again installed both languages. A site starts fresh in every fresh-lane check (D-1084), so a start that fails now and then stops `verify.sh --full`.
+
+**Decision.** `.wp-env.json`'s afterStart runs that install as `php -d memory_limit=512M /usr/local/bin/wp`, as `composer i18n:pot` runs make-pot with 1G. Nothing else in the start changes. If a start fails on memory again, the cause is looked for, not the limit raised.
+
+**Tests.** None can be red on demand; the next fresh-lane checks are its evidence.
 
 **Status:** Accepted.
