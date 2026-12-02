@@ -510,6 +510,18 @@ final class MigrationTest extends IntegrationTestCase {
 		self::assertSame( array(), self::pendingJobs( Options::JOB_MIGRATE ) );
 	}
 
+	// The 1.6.0 audit's S13-2: an exception's message may quote what it was given. The log names the exception's
+	// class and code, and the suite's collecting handler checks every line after each test (tear_down()).
+	public function test_a_failure_whose_message_quotes_an_address_logs_its_class_and_code_and_not_the_message(): void {
+		delete_option( Options::DB_VERSION );
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		self::assertSame( RunResult::Failed, $this->runner( new ThrowingMigration( 'no row for shopper+1@example.com from 203.0.113.7' ) )->run() );
+		$lines = \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines;
+		self::assertCount( 1, $lines, 'the failure is logged' );
+		self::assertStringContainsString( 'RuntimeException', $lines[0] );
+		self::assertStringContainsString( 'code 28', $lines[0] );
+	}
+
 	public function test_a_failure_is_logged_under_the_plugin_source_and_leaves_the_version_behind(): void {
 		delete_option( Options::DB_VERSION );
 		$entries = array();
@@ -539,7 +551,7 @@ final class MigrationTest extends IntegrationTestCase {
 		self::assertSame( 'error', $logger->entries[0]['level'] );
 		self::assertSame( Options::LOG_SOURCE, $logger->entries[0]['context']['source'], 'wc_get_logger() source' );
 		self::assertSame( 'throwing_1', $logger->entries[0]['context']['migration'] );
-		self::assertStringContainsString( 'the disk is full', $logger->entries[0]['message'] );
+		self::assertStringContainsString( 'RuntimeException, code 28', $logger->entries[0]['message'], 'the class and code, not the message (S13-2)' );
 		self::assertFalse( get_option( Options::DB_VERSION ), 'left behind' );
 		self::assertSame( 'failed', get_option( Options::MIGRATIONS )['throwing_1']['status'] );
 		self::assertNull( $this->store->lockValue(), 'released' );

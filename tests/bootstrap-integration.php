@@ -101,6 +101,12 @@ tests_add_filter(
 // WooCommerce keeps its product visibility term ids in a static unless its own test bootstrap is loaded. The core
 // suite deletes every term after each test class, so a later class would read ids that no longer exist. Declaring the
 // class turns that cache off, as WooCommerce's own suite does (Creative Search).
+// Every log line of the plugin's is kept, and checked after each test for an email or IP address (S9-3, S13-2).
+tests_add_filter(
+	'woocommerce_register_log_handlers',
+	static fn ( array $handlers ): array => array_merge( $handlers, array( new \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector() ) )
+);
+
 if ( ! class_exists( 'WC_Unit_Tests_Bootstrap' ) ) {
 	final class WC_Unit_Tests_Bootstrap {} // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound, Squiz.Classes.ClassFileName.NoMatch, Generic.Classes.OpeningBraceSameLine.ContentAfterBrace
 }
