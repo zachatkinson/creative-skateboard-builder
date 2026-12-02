@@ -76,11 +76,6 @@ final class StateRoute implements Hookable {
 	private const string LOCALE = '^[a-z]{2,3}(_[A-Z]{2})?(_[a-z0-9]+)?(?!\n)$';
 
 	/**
-	 * A deck width as the shelf names it.
-	 */
-	private const string WIDTH = '^[0-9]{1,3}(\\.[0-9]{1,4})?(in|mm)(?!\n)$';
-
-	/**
 	 * A chip's value: a slug, or a size as the shelf names it.
 	 */
 	private const string CHIP = '^[a-z0-9_%.-]{1,200}(?!\n)$';
@@ -269,7 +264,7 @@ final class StateRoute implements Hookable {
 			'width'    => array(
 				'description' => __( 'The deck width the shelf lists, as its widths name one: 8.25in.', 'creative-skateboard-builder' ),
 				'type'        => 'string',
-				'pattern'     => self::WIDTH,
+				'pattern'     => Shelf::NAMED,
 			),
 			'chips'    => array(
 				'description'          => __( 'The chips chosen: each group\'s name to the values chosen in it.', 'creative-skateboard-builder' ),

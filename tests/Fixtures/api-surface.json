@@ -315,7 +315,7 @@
         "SpecsCommand::import": "<file> [--dry-run] [--key=<key>] [--format=<format>]"
     },
     "rest_route_args": {
-        "cbuild/v1/kits/(?P<id>[1-9][0-9]{0,17})/state": "assembly cbuild chips from id locale page picks previous q sort step width 4e843753b29ddbcce4ed63dfdbd49c19ee82cee850b037f94efa5e5862580d33"
+        "cbuild/v1/kits/(?P<id>[1-9][0-9]{0,17})/state": "assembly cbuild chips from id locale page picks previous q sort step width 8ff0bbbcf63da1299a2238cabe6e4a078e845a03bde40afc7486cb78d05ef64d"
     },
     "csv_columns": [
         "id",

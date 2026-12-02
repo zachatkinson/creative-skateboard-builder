@@ -481,4 +481,19 @@ final class ShelfTest extends TestCase {
 		unset( $shelved[304] );
 		self::assertArrayNotHasKey( '20:3:0', self::cards( self::list( SlotKey::WHEELS, $parts, $shelved )->looks ) );
 	}
+
+	// The 1.6.0 audit's S3-3: a size's name is read where it is written, so the two never drift.
+	public function test_a_size_named_reads_back_as_itself_and_nothing_else_reads(): void {
+		foreach ( array( Measure::inches( 82500 ), Measure::inches( 80000 ), Measure::millimetres( 540000 ), Measure::millimetres( 2160000 ) ) as $size ) {
+			$read = Shelf::read( Shelf::named( $size ) );
+			self::assertNotNull( $read );
+			self::assertTrue( $size->equals( $read ), Shelf::named( $size ) );
+			self::assertSame( $size->unit, $read->unit );
+		}
+		foreach ( array( "8.25in\n", '8.25', '8.25 in', 'in', '1234in', '8.12345in', '8.25cm', '', '-8in' ) as $not ) {
+			self::assertNull( Shelf::read( $not ), var_export( $not, true ) );
+		}
+		self::assertSame( 1, preg_match( '/' . Shelf::NAMED . '/', '8.25in' ) );
+		self::assertSame( 0, preg_match( '/' . Shelf::NAMED . '/', "8.25in\n" ) );
+	}
 }

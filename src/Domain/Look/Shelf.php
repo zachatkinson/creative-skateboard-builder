@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 use function array_filter;
@@ -26,8 +27,11 @@ use function array_map;
 use function array_values;
 use function array_slice;
 use function count;
+use function explode;
 use function in_array;
+use function preg_match;
 use function rtrim;
+use function str_pad;
 use function strnatcasecmp;
 use function usort;
 
@@ -76,6 +80,14 @@ final class Shelf {
 	public function __construct( private SizePicker $sizes, private string $order ) {}
 
 	/**
+	 * A size's name as named() writes it and read() reads it, anchored, with no trailing newline: the state route's
+	 * `width` pattern is this (S3-3).
+	 *
+	 * @since 1.7.0
+	 */
+	public const string NAMED = '^([0-9]{1,3}(?:\\.[0-9]{1,4})?)(in|mm)(?!\n)$';
+
+	/**
 	 * A size as the chips and the route name it: `8.25in`, `54mm`.
 	 *
 	 * @since 1.0.0
@@ -84,6 +96,22 @@ final class Shelf {
 	 */
 	public static function named( Measure $size ): string {
 		return rtrim( rtrim( $size->decimal(), '0' ), '.' ) . $size->unit->value;
+	}
+
+	/**
+	 * A size from its name, as named() writes it, or null when the text is not one (S3-3).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $named The name: `8.25in`, `54mm`.
+	 */
+	public static function read( string $named ): ?Measure {
+		if ( 1 !== preg_match( '/' . self::NAMED . '/', $named, $parts ) ) {
+			return null;
+		}
+		// Digits alone, so the length is whole ten-thousandths and never negative.
+		[ $whole, $fraction ] = explode( '.', $parts[1] . '.' );
+		return Measure::of( (int) $whole * 10000 + (int) str_pad( $fraction, 4, '0' ), Unit::from( $parts[2] ) );
 	}
 
 	/**

@@ -814,6 +814,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1105 · An erasure stops Undo through a per-user time, not by deleting the session's copy](#d-1105--an-erasure-stops-undo-through-a-per-user-time-not-by-deleting-the-sessions-copy--2026-12-02)
 - [D-1106 · The state route and the build abilities read picks alike](#d-1106--the-state-route-and-the-build-abilities-read-picks-alike--2026-12-02)
 - [D-1107 · The build abilities' limit is the Rate limit setting, counted for each user apart](#d-1107--the-build-abilities-limit-is-the-rate-limit-setting-counted-for-each-user-apart--2026-12-02)
+- [D-1109 · The single homes: an ID, a size's name, a UUID and the kit type](#d-1109--the-single-homes-an-id-a-sizes-name-a-uuid-and-the-kit-type--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -11285,3 +11286,16 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Decision.** The limit is the setting (`rate_limit`, `BuildTerms::RATE`), read by `RateLimit` as the route reads it; there is no filter of its own. `RateLimit::waitFor( $user )` counts under the key `user|<ID>`, hashed with the tally's salt as an address is, so a user's calls and an address's requests are never one count. `BuildAbility::withLimit()` gives the abilities the limit (D-208: the constructor keeps 1.6.0's signature), and the container gives it through its additions, as D-208's other `with…()` methods, with a lazy `RateLimit`. A user with `manage_woocommerce` is not counted. Past the limit an ability returns `rest_too_many_requests` with status 429 and the route's own sentence, `StateRoute::tooMany()`.
 
 **Tests.** `BuildAbilitiesTest::test_a_customer_past_the_rate_limit_is_refused_and_a_shop_manager_is_not` (and the route still answers the same address after); `RateLimitTest::test_a_user_has_a_count_of_their_own_apart_from_the_addresses`.
+
+### D-1109 · The single homes: an ID, a size's name, a UUID and the kit type · 2026-12-02
+
+**Context.** The 1.6.0 audit found four rules written more than once (S2-14, S3-3, S3-15, S4-12). Milestone 17's L3-16 gives each one home in lane 3's files and moves lane 3's own copies now; lanes 1 and 2 adopt them in their splits, and X-1 removes what is left.
+
+**Decision.**
+
+- **An ID, `Support\Cast::id()`.** A positive whole number, or a string of up to 18 digits with no leading zero and nothing after, read with `\z`. Creative Search's ranking reads its IDs through it; its own copy allowed 19 digits, which can pass `PHP_INT_MAX`, so it now takes 18 as KitEditor's copy does.
+- **A size's name, `Domain\Look\Shelf::read()` and `Shelf::NAMED`.** `read()` undoes `named()` and works the length out from the digits, so it cannot fail once the pattern matches. `NAMED` is anchored and refuses a trailing newline, and it is the state route's `width` pattern. `StepShelf` reads widths through `read()`. `StateAnswer` already wrote sizes through `named()`.
+- **A UUID, `Port\Uuids::PATTERN`.** It sits beside the port that makes UUIDs. `SavedBuildHooks` reads through it, and lane 1's `CompareView` adopts it. `Kit::MAX_PRESETS` was already the constant: lane 3's files hold no copy, and lane 1's `BuildLink` adopts it.
+- **The kit type, `Support\KitType::is()`.** It takes a product or an ID and checks it against `Options::productTypes()`. `WpBuilderPosts` and `WooKits`' part filter ask it. `WooKits`' `instanceof KitProduct` checks stay, since they also narrow the type for the calls after them. Lane 2's cart and order hooks adopt `KitType::is()` in their splits.
+
+**Tests.** `CastTest::test_an_id_is_a_positive_whole_number_or_its_digits_and_nothing_else` (with `"12\n"`), `ShelfTest::test_a_size_named_reads_back_as_itself_and_nothing_else_reads`, `UuidsTest`, `KitTypeTest`.
