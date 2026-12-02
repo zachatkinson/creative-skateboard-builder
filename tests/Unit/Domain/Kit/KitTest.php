@@ -226,7 +226,6 @@ final class KitTest extends TestCase {
 			Assembly::fromDocument( KitDocuments::assembly() )->fee( 9 );
 			self::fail( 'accepted' );
 		} catch ( \CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney $e ) {
-			self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError::TooManyDecimals, $e->reason );
 			self::assertSame( 'price_decimals_over_eight', $e->getMessage() );
 		}
 	}

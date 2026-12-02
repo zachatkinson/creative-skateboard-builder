@@ -244,7 +244,6 @@ final class InvariantTest extends TestCase {
 			}
 			$decks = array_values( array_filter( $engine->options( $kit, SlotKey::DECK, Picks::none(), $catalogue[ SlotKey::DECK ] )->offered, static fn( Option $option ): bool => $option->part->inStock ) );
 			$list  = $planner->plan( $kit, $before, SlotKey::DECK, Catalogue::pick( $random, $decks )->part, $catalogue );
-			self::assertSame( $before, $list->before, 'seed ' . $seed );
 			$changed += $list->isClean() ? 0 : 1;
 			foreach ( $list->changes as $change ) {
 				self::assertNotSame( array(), $change->findings, 'seed ' . $seed );

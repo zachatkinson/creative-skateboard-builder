@@ -56,7 +56,7 @@ final readonly class ChangePlanner {
 	public function plan( Kit $kit, Picks $before, string $slot, Part $part, array $candidates ): ChangeList {
 		if ( null === $kit->slots->get( $slot ) ) {
 			// A slot the kit lacks has nothing before or after it: the build stands as it is.
-			return new ChangeList( $before, $before, $before->slots(), array() );
+			return new ChangeList( $before, $before->slots(), array() );
 		}
 		$earlier  = $kit->slots->before( $slot );
 		$proposed = $before->only( $earlier )->with( $slot, $part );
@@ -84,6 +84,6 @@ final readonly class ChangePlanner {
 				$proposed = $proposed->with( $later, $closest->part );
 			}
 		}
-		return new ChangeList( $before, $proposed, $kept, $changes );
+		return new ChangeList( $proposed, $kept, $changes );
 	}
 }

@@ -125,9 +125,6 @@ final class FitEngineTest extends TestCase {
 			array_map( static fn( $group ): array => array( $group->rule->value, $group->code->value, $group->count, self::ids( $group->options ) ), $groups )
 		);
 		self::assertSame( count( $options->hidden ), array_sum( array_column( $groups, 'count' ) ), 'every hidden part is in one group' );
-		self::assertEquals( Parts::inches( '8.5' ), $groups[0]->example->values['deck_width'], 'the heading can name the deck' );
-		self::assertEquals( Parts::inches( '8.2' ), $groups[0]->example->values['deck_max'], 'from the first part in the group' );
-		self::assertSame( $options->hidden[0]->reason(), $groups[0]->example );
 	}
 
 	public function test_a_part_blocked_twice_is_counted_once_under_its_first_reason(): void {

@@ -22,7 +22,7 @@ final class InvalidPart extends InvalidArgumentException {
 	 *
 	 * @param PartError $reason Why.
 	 */
-	private function __construct( public readonly PartError $reason ) {
+	private function __construct( PartError $reason ) {
 		parent::__construct( $reason->value );
 	}
 

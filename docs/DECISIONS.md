@@ -11621,3 +11621,21 @@ The plan also lists the two keys in the public `order_item_keys` (`Options::orde
 **Tests.** With `subtree: false`, the test fails: "expected true to be false". StrykerJS on media.ts: 100 %.
 
 **Status:** Accepted.
+
+### D-1210 · Six of the domain's dead-code baseline entries go with their members; Layout's waits for the integration suite · 2026-12-02
+
+**Context.** The dead-code baseline (D-1196) held seven entries in `src/Domain`, each a member only the unit tests read.
+
+**Decision.**
+
+- `ChangeList::$before` goes. Undo goes back to the build link's picks as they were (`ChangesView::moves()`), never to this copy.
+- `HiddenGroup::$example` goes. The step's hidden groups are said by their code and count alone (`StateAnswer`), and nothing names the first part's values.
+- `RuleSettings::defaults()` goes. Its one line, `fromDocument( DEFAULTS )`, is what the tests now call, and the plugin reads `DEFAULTS` itself.
+- `InvalidMoney::$reason`, `InvalidPart::$reason` and `InvalidCanvas::$reason` go. Each exception's message is its reason's code, which every caller reads and each test already held, so the typed copy was never read. The reason stays a typed argument of the named constructor. `@api` would not keep them: the detector honours it on methods and classes, not properties.
+- `Layout::$assumed` stays in the baseline. Taking it out changes `Layout`'s constructor, which `tests/Integration/PictureFilesTest.php` calls, and this lane runs no integration suite.
+
+**Why:** a member only a test reads is a member nothing needs, and its test holds nothing the shopper or the shop sees.
+
+**Tests.** The unit suite passes, the domain's coverage is 100 % of its lines and branches, and Infection holds 100 % MSI on every changed domain file.
+
+**Status:** Accepted.
