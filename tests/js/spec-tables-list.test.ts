@@ -48,7 +48,7 @@ describe( 'the list of charts', () => {
 
 	it( "leaves the server's table as it is where the description can't be read", () => {
 		expect( () => chartsOf( list( '{not json' ) ) ).toThrow(
-			'no description the script can read'
+			/^The list of charts has no description the script can read\.$/
 		);
 	} );
 

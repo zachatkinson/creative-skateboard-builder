@@ -6,6 +6,7 @@
  * own form. Nothing here draws, so the whole of it is tested without React; table-view.ts draws it.
  */
 import type { Field, View } from '@wordpress/dataviews';
+import { described } from './describe';
 import { filled } from './filled';
 import { savedView } from './views';
 
@@ -85,14 +86,11 @@ export type TableDraw = (
  * @throws {Error} A description that can't be read: the server's table is left as it is.
  */
 export function describeTable( kit: HTMLElement ): TableDescription {
-	const json = kit.querySelector( ':scope > .cbuild-table__description' );
-	try {
-		return JSON.parse( json?.textContent ?? '' ) as TableDescription;
-	} catch {
-		throw new Error(
-			`The table ${ kit.dataset.cbuildTable ?? '' } has no description the script can read.`
-		);
-	}
+	return described< TableDescription >(
+		kit,
+		'.cbuild-table__description',
+		`The table ${ kit.dataset.cbuildTable ?? '' }`
+	);
 }
 
 /**
@@ -290,8 +288,20 @@ export function nameMenus( box: ParentNode, named: string ): void {
  * @return What stops it.
  */
 export function keepMenusNamed( box: HTMLElement, named: string ): () => void {
-	nameMenus( box, named );
-	const names = new MutationObserver( () => nameMenus( box, named ) );
+	return keepNamed( box, () => nameMenus( box, named ) );
+}
+
+/**
+ * Names a table's rows' buttons now, and again each time DataViews draws its rows or their words change: the one
+ * watch every table's names keep to (the 1.6.0 audit's S6-20).
+ *
+ * @param box  What holds the table.
+ * @param name What names them.
+ * @return What stops it.
+ */
+export function keepNamed( box: HTMLElement, name: () => void ): () => void {
+	name();
+	const names = new MutationObserver( () => name() );
 	names.observe( box, {
 		childList: true,
 		subtree: true,
@@ -340,7 +350,10 @@ export function addresses( text: string ): Piece[] {
  * @param column The column.
  * @param value  The value.
  */
-export function shownAs( column: TableColumn, value: string ): string {
+export function shownAs(
+	column: Pick< TableColumn, 'elements' >,
+	value: string
+): string {
 	return (
 		column.elements?.find( ( element ) => element.value === value )
 			?.label ?? value

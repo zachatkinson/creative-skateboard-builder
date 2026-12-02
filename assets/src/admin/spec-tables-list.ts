@@ -10,6 +10,7 @@
 import { Button } from '@wordpress/components';
 import { DataViews, type View } from '@wordpress/dataviews';
 import { createElement, createRoot, useState } from '@wordpress/element';
+import { described } from './form/describe';
 import { reach } from './form/reach';
 import { keepMenusNamed, keptView, shownView } from './form/table';
 import { headed, useNarrow } from './form/table-view';
@@ -62,14 +63,11 @@ export type Charts = {
  * @throws {Error} A description that can't be read: the server's table is left as it is.
  */
 export function chartsOf( list: HTMLElement ): Charts {
-	const json = list.querySelector( ':scope > .cbuild-charts__description' );
-	try {
-		return JSON.parse( json?.textContent ?? '' ) as Charts;
-	} catch {
-		throw new Error(
-			'The list of charts has no description the script can read.'
-		);
-	}
+	return described< Charts >(
+		list,
+		'.cbuild-charts__description',
+		'The list of charts'
+	);
 }
 
 /**

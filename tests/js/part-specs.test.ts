@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { REACH } from '../../assets/src/admin/reach-event';
 import {
-	REACH,
 	enable,
 	field,
 	groups,

@@ -17,6 +17,7 @@ import type {
 	Value,
 } from './describe';
 import { filled } from './filled';
+import { shownAs } from './table';
 
 export {
 	isList,
@@ -70,10 +71,7 @@ export function placed(
  * @param column The column.
  */
 export function cell( row: Row, column: FieldDescription ): string {
-	const value = String( row[ column.id ] ?? '' );
-	return (
-		column.elements?.find( ( one ) => one.value === value )?.label ?? value
-	);
+	return shownAs( column, String( row[ column.id ] ?? '' ) );
 }
 
 /**
