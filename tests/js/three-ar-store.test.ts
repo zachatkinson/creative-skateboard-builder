@@ -89,6 +89,8 @@ interface XrNeeds {
 	opened: () => void;
 	said: ( said: 'floor' | 'placed' | null ) => void;
 	failed: ( why?: unknown ) => void;
+	denied: () => void;
+	permissions?: unknown;
 	ended: () => void;
 }
 
@@ -107,6 +109,7 @@ interface Defined {
 			plain: boolean;
 			failed: boolean;
 			desk: boolean;
+			denied: boolean;
 			qr: string;
 			link: string;
 			said: string;
@@ -145,6 +148,7 @@ function page( anchor = true ): HTMLAnchorElement | null {
 					${ anchor ? '<a class="cbuild-3d__ar-anchor" rel="ar" hidden><img alt=""></a>' : '' }
 					<div class="cbuild-3d__ar-overlay"><button type="button">Exit</button></div>
 				</div>
+				<p class="cbuild-3d__ar-note"><span class="cbuild-3d__ar-denied" hidden> Allow this site to use the camera to see the board at real size, then try again. </span></p>
 				<p class="cbuild-3d__ar-failed" hidden> The board can’t be shown at real size on this device. </p>
 			</div>
 			<p class="cbuild-3d__failed">The 3D view can’t be shown here.</p>
@@ -195,6 +199,7 @@ beforeEach( () => {
 		plain: false,
 		failed: false,
 		desk: false,
+		denied: false,
 		qr: '',
 		link: '',
 		said: '',
@@ -976,6 +981,59 @@ describe( 'See it at real size', () => {
 			expect( canvas.ownerDocument.activeElement ).toBe( canvas );
 			xrNeeds().ended();
 			expect( canvas.ownerDocument.activeElement ).toBe( canvas );
+		} );
+
+		// The milestone 16 review, A5: a shopper who declines the camera keeps the button, and is told how to go on.
+		it( 'says to allow the camera where the shopper declined it, keeps the button, tells the page nothing, and forgets it on the next press', async () => {
+			const heard = hear();
+			page();
+			const permissions = { query: vi.fn() };
+			Object.defineProperty( window.navigator, 'permissions', {
+				configurable: true,
+				value: permissions,
+			} );
+			await actions.three();
+			await settle();
+			expect( xrNeeds().permissions ).toBe( permissions );
+			xrNeeds().ready( [] );
+			const button = document.querySelector< HTMLElement >(
+				'.cbuild-3d__ar-button'
+			)!;
+			button.focus();
+			xrNeeds().denied();
+			expect( state.ar ).toMatchObject( {
+				denied: true,
+				failed: false,
+				ready: true,
+			} );
+			expect( state.arShown ).toBe( true );
+			expect( state.status ).toBe(
+				'Allow this site to use the camera to see the board at real size, then try again.'
+			);
+			expect( button.ownerDocument.activeElement ).toBe( button );
+			expect( heard ).toEqual( [] );
+			await actions.ar();
+			expect( state.ar.denied ).toBe( false );
+			expect( session.press ).toHaveBeenCalledTimes( 1 );
+			xrNeeds().denied();
+			await actions.three();
+			expect( state.ar.denied ).toBe( false );
+			delete ( window.navigator as { permissions?: unknown } )
+				.permissions;
+		} );
+
+		it( 'says nothing where the page has no line for a declined camera', async () => {
+			page();
+			await actions.three();
+			await settle();
+			document.querySelector( '.cbuild-3d__ar-denied' )!.remove();
+			state.status = 'Before.';
+			xrNeeds().denied();
+			expect( state.status ).toBe( '' );
+			expect( state.ar.denied ).toBe( true );
+			// Told once the builder has gone, it throws nothing.
+			reset();
+			expect( () => xrNeeds().denied() ).not.toThrow();
 		} );
 
 		it( 'gives the focus back to the button when the session ends', async () => {

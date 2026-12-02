@@ -79,6 +79,10 @@ export interface Needs {
 	said: ( said: Said | null ) => void;
 	/** Told when the session is refused or fails. */
 	failed: ( why: unknown ) => void;
+	/** Told when the shopper declined the camera, so the session can be asked for again (the milestone 16 review, A5). */
+	denied: () => void;
+	/** The browser's Permissions API, which says whether the camera is denied; none where the browser has none. */
+	permissions?: Pick< Permissions, 'query' >;
 	/** Told once a session that started has ended, for the focus. */
 	ended: () => void;
 }
@@ -125,6 +129,39 @@ function ring(): Mesh< RingGeometry, MeshBasicMaterial > {
 	reticle.name = 'cbuild-ar-reticle';
 	reticle.matrixAutoUpdate = false;
 	return reticle;
+}
+
+/**
+ * Whether a refused session is the shopper's refusal of the camera (D-1072). A `NotAllowedError` says so, as a browser
+ * may name a user's refusal. Chrome names every refusal `NotSupportedError`, the user's among them
+ * (`xr_system.cc`, `RequestSessionError::USER_DENIED_CONSENT`), as the WebXR spec does for a required feature not
+ * granted; there, the camera's own permission being denied says it was the shopper's. Anything else is a failure.
+ *
+ * @param why         What the request was refused with.
+ * @param permissions The browser's Permissions API, if it has one.
+ */
+export async function declined(
+	why: unknown,
+	permissions?: Pick< Permissions, 'query' >
+): Promise< boolean > {
+	if ( ! ( why instanceof DOMException ) ) {
+		return false;
+	}
+	if ( 'NotAllowedError' === why.name ) {
+		return true;
+	}
+	if ( 'NotSupportedError' !== why.name || ! permissions ) {
+		return false;
+	}
+	try {
+		const camera = await permissions.query( {
+			name: 'camera' as PermissionName,
+		} );
+		return 'denied' === camera.state;
+	} catch {
+		// A browser that can't say the camera's state: the refusal is a failure.
+		return false;
+	}
 }
 
 /**
@@ -390,9 +427,16 @@ export function webXr( needs: Needs ): WebXr {
 				return false;
 			}
 			asking = true;
-			request.then( begin, ( why: unknown ) => {
+			request.then( begin, async ( why: unknown ) => {
+				const shoppers =
+					! closed && ( await declined( why, needs.permissions ) );
 				asking = false;
-				if ( ! closed ) {
+				if ( closed ) {
+					return;
+				}
+				if ( shoppers ) {
+					needs.denied();
+				} else {
 					needs.failed( why );
 				}
 			} );

@@ -3,7 +3,8 @@
  * API is only in the browsers' own test builds. It is added before the page's scripts run.
  *
  * - **The answer:** `isSessionSupported( 'immersive-ar' )` says yes, no, or rejects as a Permissions Policy would.
- * - **The session:** `requestSession()` grants, refuses, or grants without the DOM overlay. It records each call's
+ * - **The session:** `requestSession()` grants, refuses, grants without the DOM overlay, or is declined by the shopper,
+ *   as Chrome reports it: refused as `NotSupportedError`, with the camera's permission then `denied` (D-1072). It records each call's
  *   mode and features, and whether the call came inside the shopper's activation. A granted session's frames find
  *   the floor at a fixed pose, and it fires `select`, `visibilitychange` and `end` on the test's command.
  * - **The overlay:** a browser shows the overlay's root while the session runs and marks it `:xr-overlay`, which no
@@ -19,7 +20,7 @@ import type { Page } from '@playwright/test';
 /** How the stub answers: whether the device says yes, and what a request for a session gets. */
 export interface Answers {
 	supported: 'yes' | 'no' | 'reject';
-	session: 'grant' | 'refuse' | 'no-overlay';
+	session: 'grant' | 'refuse' | 'no-overlay' | 'deny';
 }
 
 /** What the stub records, read through `recorded()`. */
@@ -190,7 +191,10 @@ export async function immersive(
 						active: navigator.userActivation?.isActive ?? true,
 						root: init.domOverlay?.root?.className ?? '',
 					} );
-					if ( 'refuse' === given.session ) {
+					if (
+						'refuse' === given.session ||
+						'deny' === given.session
+					) {
 						return Promise.reject(
 							new DOMException( 'refused', 'NotSupportedError' )
 						);
@@ -206,6 +210,20 @@ export async function immersive(
 				},
 			},
 		} );
+
+		// The shopper who declined: the camera's permission reads denied, as the browser keeps it after a refusal.
+		if ( 'deny' === given.session ) {
+			const query = navigator.permissions.query.bind(
+				navigator.permissions
+			);
+			navigator.permissions.query = ( ( asked: PermissionDescriptor ) =>
+				'camera' === asked.name
+					? Promise.resolve( {
+							name: 'camera',
+							state: 'denied',
+						} )
+					: query( asked ) ) as typeof navigator.permissions.query;
+		}
 
 		class Layer {
 			framebuffer = null;

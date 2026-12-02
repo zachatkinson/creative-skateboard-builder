@@ -127,6 +127,8 @@ interface State {
 		failed: boolean;
 		/** Whether the button offers the build's link as a QR code: a desktop's, where the device has no AR (D-1046). */
 		desk: boolean;
+		/** Whether the shopper declined the camera at the last press, so its line says to allow it (D-1072). */
+		denied: boolean;
 		/** The QR code, an SVG image's address, once made; empty otherwise. */
 		qr: string;
 		/** The link the QR code carries, shown in its dialog to copy. */
@@ -1767,6 +1769,7 @@ function unreal( state: State ): void {
 	state.ar.plain = false;
 	state.ar.failed = false;
 	state.ar.desk = false;
+	state.ar.denied = false;
 	state.ar.qr = '';
 	state.ar.link = '';
 	state.ar.said = '';
@@ -1856,6 +1859,16 @@ async function real(
 				state.ar.said = said ?? '';
 			},
 			failed,
+			// The shopper declined the camera: the button stays, its line says to allow it, and the status says it once
+			// (D-1072). No failure is told: the device can show the board.
+			denied: () => {
+				state.ar.denied = true;
+				state.status = (
+					root?.querySelector( '.cbuild-3d__ar-denied' )
+						?.textContent ?? ''
+				).trim();
+			},
+			permissions: window.navigator.permissions,
 			ended: () => {
 				// A session that failed has given the focus to the canvas already, its button hidden.
 				if ( ! state.ar.failed ) {
@@ -2212,6 +2225,7 @@ const { state } = store(
 				plain: false,
 				failed: false,
 				desk: false,
+				denied: false,
 				qr: '',
 				link: '',
 				said: '',
@@ -2695,6 +2709,7 @@ const { state } = store(
 			async ar(): Promise< void > {
 				// WebXR's session is asked for first, before anything is awaited (D-906).
 				if ( session ) {
+					state.ar.denied = false;
 					session.press();
 					return;
 				}

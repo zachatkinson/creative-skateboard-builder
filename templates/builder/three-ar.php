@@ -10,7 +10,8 @@
  * never builds markup. The note says the camera's picture stays on the device (D-913), and that the deck is plain where
  * its graphic is on another site (D-905); the 3D view's own note, just above, says where usual sizes stand in (D-912,
  * amended). The camera's line and the desktop's share one place, and the store shows one, so the view's rows don't move
- * as it opens. Where AR fails on the device, one line says so. On a desktop with no AR the button opens a dialog with
+ * as it opens. Where the shopper declined the camera, the note says to allow it, and the button stays (D-1072). Where AR
+ * fails on the device, one line says so. On a desktop with no AR the button opens a dialog with
  * the build's link as a QR code for a phone, and Copy link (D-1046).
  *
  * Where the device offers WebXR, the session shows the overlay below over the camera (D-906, D-907): the instruction,
@@ -28,7 +29,7 @@ if ( true !== ( $shown['view']['three']['ar'] ?? false ) ) {
 ?>
 <div class="cbuild-3d__ar" data-wp-class--cbuild-3d__ar--ready="state.arShown">
 	<button class="cbuild-button cbuild-3d__ar-button" type="button" aria-describedby="cbuild-3d-ar-note" data-wp-on--click="actions.ar"><?php esc_html_e( 'See it at real size', 'creative-skateboard-builder' ); ?></button>
-	<p class="cbuild-3d__ar-note" id="cbuild-3d-ar-note"><span class="cbuild-3d__ar-says"><span data-wp-class--cbuild-3d__ar-unsaid="state.ar.desk"><?php esc_html_e( 'Opens your camera to place the board in the room. Nothing leaves your device.', 'creative-skateboard-builder' ); ?></span><span class="cbuild-3d__ar-unsaid" data-wp-class--cbuild-3d__ar-unsaid="!state.ar.desk"><?php esc_html_e( 'Shows a code to open this build on your phone.', 'creative-skateboard-builder' ); ?></span></span> <span hidden data-wp-bind--hidden="!state.ar.plain"><?php esc_html_e( 'The graphic isn’t shown at real size, as its image is on another site.', 'creative-skateboard-builder' ); ?></span></p>
+	<p class="cbuild-3d__ar-note" id="cbuild-3d-ar-note"><span class="cbuild-3d__ar-says"><span data-wp-class--cbuild-3d__ar-unsaid="state.ar.desk"><?php esc_html_e( 'Opens your camera to place the board in the room. Nothing leaves your device.', 'creative-skateboard-builder' ); ?></span><span class="cbuild-3d__ar-unsaid" data-wp-class--cbuild-3d__ar-unsaid="!state.ar.desk"><?php esc_html_e( 'Shows a code to open this build on your phone.', 'creative-skateboard-builder' ); ?></span></span> <span hidden data-wp-bind--hidden="!state.ar.plain"><?php esc_html_e( 'The graphic isn’t shown at real size, as its image is on another site.', 'creative-skateboard-builder' ); ?></span> <span class="cbuild-3d__ar-denied" hidden data-wp-bind--hidden="!state.ar.denied"><?php esc_html_e( 'Allow this site to use the camera to see the board at real size, then try again.', 'creative-skateboard-builder' ); ?></span></p>
 	<?php // Quick Look opens from an anchor whose one child is an image (D-902): a blank one, drawn nowhere. ?>
 	<?php // On a desktop, the build's link as a QR code for a phone (D-1046): the code is an image the store points at, and the dialog closes by its own form. ?>
 	<dialog class="cbuild-3d__qr" aria-labelledby="cbuild-3d-qr-heading">

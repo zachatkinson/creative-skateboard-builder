@@ -20,6 +20,7 @@ import {
 import {
 	DRAG,
 	SLOP,
+	declined,
 	webXr,
 	type Needs,
 	type WebXr,
@@ -203,6 +204,7 @@ function open( more: Partial< Needs > = {} ) {
 		opened: vi.fn(),
 		said: vi.fn(),
 		failed: vi.fn(),
+		denied: vi.fn(),
 		ended: vi.fn(),
 		...more,
 	};
@@ -312,6 +314,126 @@ describe( 'WebXR', () => {
 		expect( lend ).not.toHaveBeenCalled();
 		expect( xr.press() ).toBe( true );
 		expect( requestSession ).toHaveBeenCalledTimes( 2 );
+	} );
+
+	// The milestone 16 review, A5: a shopper who declines the camera was told the device can't show the board.
+	describe( 'where the shopper declines the camera', () => {
+		/**
+		 * The browser's Permissions API, answering the camera's state.
+		 *
+		 * @param state What it answers, or a throw.
+		 */
+		const permissions = ( state: PermissionState | Error ) => ( {
+			query: vi.fn( async ( asked: { name: string } ) => {
+				if ( state instanceof Error ) {
+					throw state;
+				}
+				return { name: asked.name, state };
+			} ),
+		} );
+
+		it( 'says declined, not failed, where the browser refuses with NotAllowedError, and lets the shopper ask again', async () => {
+			const { xr, needs, refuse, requestSession } = open();
+			xr.press();
+			await refuse( new DOMException( 'denied', 'NotAllowedError' ) );
+			expect( needs.denied ).toHaveBeenCalledTimes( 1 );
+			expect( needs.failed ).not.toHaveBeenCalled();
+			expect( xr.press() ).toBe( true );
+			expect( requestSession ).toHaveBeenCalledTimes( 2 );
+		} );
+
+		it( 'says declined where the session is refused as not supported and the camera is denied, as Chrome reports a refusal', async () => {
+			const asked = permissions( 'denied' );
+			const { xr, needs, refuse } = open( {
+				permissions: asked,
+			} as unknown as unknown as Partial< Needs > );
+			xr.press();
+			await refuse( new DOMException( 'no', 'NotSupportedError' ) );
+			expect( asked.query ).toHaveBeenCalledWith( { name: 'camera' } );
+			expect( needs.denied ).toHaveBeenCalledTimes( 1 );
+			expect( needs.failed ).not.toHaveBeenCalled();
+		} );
+
+		for ( const state of [
+			'granted',
+			'prompt',
+			new Error( 'no camera permission here' ),
+		] as const ) {
+			it( `says failed where the session is refused as not supported and the camera reads ${
+				state instanceof Error ? 'as a throw' : state
+			}`, async () => {
+				const { xr, needs, refuse } = open( {
+					permissions: permissions( state ),
+				} as unknown as unknown as Partial< Needs > );
+				xr.press();
+				const why = new DOMException( 'no', 'NotSupportedError' );
+				await refuse( why );
+				expect( needs.failed ).toHaveBeenCalledWith( why );
+				expect( needs.denied ).not.toHaveBeenCalled();
+			} );
+		}
+
+		it( 'asks the camera only of a refusal as not supported, and says failed for another', async () => {
+			const asked = permissions( 'denied' );
+			const { xr, needs, refuse } = open( {
+				permissions: asked,
+			} as unknown as unknown as Partial< Needs > );
+			xr.press();
+			const why = new DOMException( 'policy', 'SecurityError' );
+			await refuse( why );
+			expect( asked.query ).not.toHaveBeenCalled();
+			expect( needs.failed ).toHaveBeenCalledWith( why );
+			expect( needs.denied ).not.toHaveBeenCalled();
+		} );
+
+		it( 'says failed where the browser has no Permissions API, or a refusal is no DOMException', async () => {
+			const bare = open();
+			bare.xr.press();
+			const why = new DOMException( 'no', 'NotSupportedError' );
+			await bare.refuse( why );
+			expect( bare.needs.failed ).toHaveBeenCalledWith( why );
+			const odd = open( {
+				permissions: permissions( 'denied' ),
+			} as unknown as unknown as Partial< Needs > );
+			odd.xr.press();
+			const thrown = { name: 'NotSupportedError' };
+			await odd.refuse( thrown );
+			expect( odd.needs.failed ).toHaveBeenCalledWith( thrown );
+			expect( odd.needs.denied ).not.toHaveBeenCalled();
+		} );
+
+		it( 'answers false, not nothing, where the browser can’t say the camera’s state', async () => {
+			await expect(
+				declined(
+					new DOMException( 'no', 'NotSupportedError' ),
+					permissions(
+						new Error( 'no camera permission here' )
+					) as unknown as Pick< Permissions, 'query' >
+				)
+			).resolves.toBe( false );
+		} );
+
+		it( 'says nothing once closed while the camera was asked', async () => {
+			let answer: ( state: { state: PermissionState } ) => void = () =>
+				undefined;
+			const { xr, needs, refuse } = open( {
+				permissions: {
+					query: vi.fn(
+						() =>
+							new Promise( ( done ) => {
+								answer = done;
+							} )
+					),
+				},
+			} as unknown as unknown as Partial< Needs > );
+			xr.press();
+			await refuse( new DOMException( 'no', 'NotSupportedError' ) );
+			xr.close();
+			answer( { state: 'denied' } );
+			await flush();
+			expect( needs.denied ).not.toHaveBeenCalled();
+			expect( needs.failed ).not.toHaveBeenCalled();
+		} );
 	} );
 
 	it( 'says a session asked for where the system throws failed, and lets the shopper ask again', () => {

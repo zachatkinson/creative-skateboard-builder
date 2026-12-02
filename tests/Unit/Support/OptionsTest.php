@@ -129,6 +129,7 @@ final class OptionsTest extends TestCase {
 			'cbuild-3d__ar-says', // The note's two wordings, and which is unsaid.
 			'cbuild-3d__ar-unsaid',
 			'cbuild-3d__ar-anchor', // Quick Look's hidden anchor (D-902).
+			'cbuild-3d__ar-denied', // The note's line for a declined camera (D-1072).
 			'cbuild-3d__ar-tip', // The overlay's pieces: a theme styles the overlay.
 			'cbuild-3d__ar-live',
 			'cbuild-3d__ar-controls',

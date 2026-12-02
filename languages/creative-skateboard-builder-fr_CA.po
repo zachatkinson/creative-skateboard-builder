@@ -7572,6 +7572,14 @@ msgstr ""
 "Le graphisme n’est pas montré en vraie grandeur, car son image est sur un "
 "autre site."
 
+#: templates/builder/three-ar.php:32
+msgid ""
+"Allow this site to use the camera to see the board at real size, then try "
+"again."
+msgstr ""
+"Autorisez ce site à utiliser la caméra pour voir la planche en vraie "
+"grandeur, puis réessayez."
+
 #: templates/builder/three-ar.php:35
 msgid "See it at real size on your phone"
 msgstr "La voir en vraie grandeur sur votre téléphone"

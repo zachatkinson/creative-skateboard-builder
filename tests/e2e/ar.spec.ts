@@ -408,6 +408,36 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			} );
 		}
 
+		// The milestone 16 review, A5: a shopper who declines the camera is told how to go on, and keeps the button.
+		test( 'says to allow the camera where the shopper declined it, keeps the button and its focus, and tells the page nothing', async ( {
+			page,
+		} ) => {
+			await immersive( page, { supported: 'yes', session: 'deny' } );
+			await hear( page );
+			await open( page, fixture().three.page );
+			await button( page ).focus();
+			await page.keyboard.press( 'Enter' );
+			const line =
+				'Allow this site to use the camera to see the board at real size, then try again.';
+			await expect( page.locator( '.cbuild-3d__ar-denied' ) ).toHaveText(
+				line
+			);
+			await expect( page.locator( '.cbuild__status' ) ).toHaveText(
+				line
+			);
+			await expect( button( page ) ).toBeVisible();
+			await expect( button( page ) ).toBeFocused();
+			await expect(
+				page.locator( '.cbuild-3d__ar-failed' )
+			).toBeHidden();
+			expect( await heard( page ) ).toEqual( [] );
+			// Asked again on the next press, the line gone until the answer.
+			await page.keyboard.press( 'Enter' );
+			await expect
+				.poll( async () => ( await recorded( page ) ).asked.length )
+				.toBe( 2 );
+		} );
+
 		test( 'reads a rejected answer as no', async ( { page } ) => {
 			await immersive( page, { supported: 'reject', session: 'grant' } );
 			await open( page, fixture().three.page );
