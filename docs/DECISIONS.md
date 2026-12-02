@@ -773,6 +773,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1082 · A manual CI run names one job, and a part of its matrix, and the browser parts are the scope job's list](#d-1082--a-manual-ci-run-names-one-job-and-a-part-of-its-matrix-and-the-browser-parts-are-the-scope-jobs-list--2026-12-01)
 - [D-1083 · The Linux lane is OrbStack's Ubuntu 26.04 machine on x86-64, a clean clone of the commit, inside the Mac's lane](#d-1083--the-linux-lane-is-orbstacks-ubuntu-2604-machine-on-x86-64-a-clean-clone-of-the-commit-inside-the-macs-lane--2026-12-01)
 - [D-1084 · The fresh-lane check is the first part of verify.sh --full's browser step, on what the push adds](#d-1084--the-fresh-lane-check-is-the-first-part-of-verifysh---fulls-browser-step-on-what-the-push-adds--2026-12-01)
+- [D-1085 · The auditor grades DRY and SOLID by measurement first, and size and duplication are should-fixes by default](#d-1085--the-auditor-grades-dry-and-solid-by-measurement-first-and-size-and-duplication-are-should-fixes-by-default--2026-12-01)
 
 ## The decisions
 
@@ -10662,5 +10663,22 @@ So the reload could not be read too early. The test set the view before the fetc
 - Cleaning drops whatever a lane's site held; a lane's sites are the test suites', and the fixture seeds them again.
 
 **Tests.** `tools/fresh-lane-selftest.sh` (in `composer gates`), a throwaway repository and stand-ins for npm and focused.sh: 12 cases, among them the order clean, start, tests on the lane's port, the base from the upstream or `origin/main`, a failed clean starting nothing, and `verify.sh --full` running it before either whole browser step and only with `--full`. Red: before the script, "cp: …/tools/fresh-lane.sh: No such file or directory"; with the script and the old verify.sh, "FAILED: verify.sh --full runs it before either whole browser step". Live, once, in a lane: `bash tools/lane.sh <n> bash tools/fresh-lane.sh origin/main` on the milestone branch, then a `verify.sh --full` before the push.
+
+**Status:** Accepted.
+
+### D-1085 · The auditor grades DRY and SOLID by measurement first, and size and duplication are should-fixes by default · 2026-12-01
+
+**Context.** D-895: a 2,622-line `BuildTab.php` passed DRY and SOLID "with notes" in M15, and Zach called the audit lazy (30 November): it read the diff, not the files, and nothing measured size. M16's plan gives the auditor a harder brief beside the size gate and jscpd (D-1033).
+
+**Decision.** `.claude/agents/auditor.md` and AUDIT.md's dimension 1:
+
+- **Whole files:** the auditor reads every file the diff touches whole, not its hunks.
+- **Measures first:** it runs `composer gates` (the size gate, D-895) and `npm run duplication`, and quotes them; where one is missing it measures by hand (`wc -l`, each method's span).
+- **One sentence a class:** each class or module added or touched is written as one sentence of its job; one that needs "and" between two concerns is a finding.
+- **One home per rule:** each rule, constant, message or pattern the diff adds is searched for across `src/`, `assets/src/` and `templates/`, for the copies jscpd cannot see.
+- **Severity:** a class or method over the ceiling, a new clone, a rule with two homes and a class with two jobs are should-fixes by default; a minor only with its reason in the row. DRY and SOLID is **Fail**, never **Pass with notes**, while the size or duplication gate is red or such a should-fix stands.
+- **Evidence:** the measures' output and a table of each class touched, its lines, its longest method and its sentence; a release audit's covers every class, which is the whole-codebase sweep.
+
+**Tests.** None run: a reviewer's brief. Its first use is M16's next `/audit-milestone`.
 
 **Status:** Accepted.
