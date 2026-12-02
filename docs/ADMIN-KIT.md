@@ -70,8 +70,8 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
 - **A list:** `Field::rows( id, name, label, columns, max )` for rows of columns, at most 100 (a maker's chart's sizes, D-640). Each column is a field whose name is what follows a row's place, such as `[size]`, so a row posts as `cbuild[guide][0][size]`. Then:
   - `words( add, edit, empty, full )`: the Add button, the modal's title for a row, what it says with no rows (what a row is for, and the first step), and what it says once full;
   - `listed( rows )`: the rows, each a value by column id;
-  - `ordered()`: Move up and Move down, where order matters;
-  - `fixed()`: a set of rows that is only moved, with no Add, Edit or Remove, such as an order of sources;
+  - `ordered( moved )`: Move up and Move down, where order matters. `moved` is where a moved row now is, translated, which a screen reader hears: `%1$s` the words its first column shows, `%2$d` its place from 1 and `%3$d` how many rows there are, such as "%1$s is now layer %2$d of %3$d." (#203, D-1053);
+  - `fixed( moved )`: a set of rows that is only moved, with no Add, Edit or Remove, such as an order of sources; `moved` as `ordered()` takes it;
   - `distinct( columns, message )`: the modal refuses a row whose values in those columns are another row's, and says the message.
   - `carries( columns )`: columns a row posts as it was given them, shown neither in the table nor the modal, such as a figure a chart holds that none of its columns shows. A carried column posts only where it holds a value (D-640);
   - `narrow( title, columns )`: what the table shows at a phone's width, 782 pixels and under: the title column, as DataViews' primary column, and the columns beside it. A row's Edit shows the rest. Without it, every column is shown (D-792);
