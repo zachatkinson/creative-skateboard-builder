@@ -844,6 +844,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1185 · The Spec tables screen answers WordPress alone, its list, words, refusal, rows and forms each a class of their own](#d-1185--the-spec-tables-screen-answers-wordpress-alone-its-list-words-refusal-rows-and-forms-each-a-class-of-their-own--2026-12-02)
 - [D-1186 · A chart's typed rows are read apart from where the chart is saved](#d-1186--a-charts-typed-rows-are-read-apart-from-where-the-chart-is-saved--2026-12-02)
 - [D-1187 · A part's draft is read in three steps: its figures, its range and the chart it names](#d-1187--a-parts-draft-is-read-in-three-steps-its-figures-its-range-and-the-chart-it-names--2026-12-02)
+- [D-1188 · The Info tab's section is written from the settings and the plugin's state apart](#d-1188--the-info-tabs-section-is-written-from-the-settings-and-the-plugins-state-apart--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11552,6 +11553,18 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 **Reason.** Each step is one thing the class checks, and each reads apart.
 
 **Evidence.** Red run, its line off the list: `tools/gate-size.php`, `src/Service/SpecWriter.php::SpecWriter::draft: 69 lines, over the 60 a method may have`. Deliberate break, a refused chart not keeping the one the part named: `SpecWriterTest::test_a_name_that_leads_nowhere_is_refused_and_the_old_one_kept` fails with `-    0 => 1,` `+    0 => 0,`. Restored: the unit suites for the writer, the import and Part specs (68 tests) and the integration suites for Part specs and the import (50 tests) pass unchanged.
+
+### D-1188 · The Info tab's section is written from the settings and the plugin's state apart · 2026-12-02
+
+**Context.** M17's L2-23. `SiteHealth::info()` (70 lines, on `tools/size-allowed.txt`) read the settings, the index and the jobs, and wrote every field of the Info tab's section in one method.
+
+**Decision.** `info()` (19 lines) writes the section: the version and the database version, then `settingsInfo()` (the shop's settings) and `stateInfo()` (the specs index and the failed jobs). The fields, their order and their values are unchanged. The size line leaves the list.
+
+S3-18's adoption, the Catalogue check's sentences joined through L1-9's translatable joiner (`SiteHealth.php:330`, `:339`), waits for that joiner: L1-9 is not on this branch.
+
+**Reason.** Each method says one part of the section.
+
+**Evidence.** Red run, its line off the list: `tools/gate-size.php`, `src/Health/SiteHealth.php::SiteHealth::info: 70 lines, over the 60 a method may have`. Deliberate break, `stateInfo()` left out: `SiteHealthTest::test_the_info_tab_lists_the_versions_and_settings_and_nothing_private` fails with `Failed asserting that two arrays are identical.`, SiteHealthTest.php:418. Restored: the 14 Site Health tests pass.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
