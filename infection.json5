@@ -20,8 +20,17 @@
 			"Admin/ImportScreen.php",
 			"Admin/CheckScreen.php",
 			"Admin/BuildTab.php",
-			// The Build tab's cards, its save and its wording, split out of it (D-1061): its fields, transients and notices.
-			"Admin/BuildTab",
+			// The Build tab's save, its notices and its cards' drawing (D-1061): the request, transients and templates. The
+			// cards that read WooCommerce's or WordPress's own data are left out with them: the currency (Assembly), the
+			// builder's pages (Page), the attribute taxonomies (Slots) and a preset's image (Presets). The rest, Rules,
+			// Guides, Switches, Picture, Layout and Fields, are mutated, with unit tests of their own (S13-3, D-1172).
+			"Admin/BuildTab/Save.php",
+			"Admin/BuildTab/Refusals.php",
+			"Admin/BuildTab/Cards.php",
+			"Admin/BuildTab/Assembly.php",
+			"Admin/BuildTab/Page.php",
+			"Admin/BuildTab/Presets.php",
+			"Admin/BuildTab/Slots.php",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",
 			"Abilities",

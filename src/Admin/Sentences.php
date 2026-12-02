@@ -275,7 +275,7 @@ final class Sentences {
 		$preset = $values['preset'] ?? '';
 		$slot   = $values['slot'] ?? '';
 		$part   = $values['part'] ?? '';
-		$rule   = '' === ( $values['rule'] ?? '' ) ? '' : Rules::name( strtolower( $values['rule'] ) );
+		$rule   = '' === ( $values['rule'] ?? '' ) ? '' : Rules::name( $values['rule'] );
 		return match ( $code ) {
 			/* translators: %s: a field's name. */
 			DocumentError::Missing->value => sprintf( __( '%s: fill this in.', 'creative-skateboard-builder' ), $field ),

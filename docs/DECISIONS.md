@@ -812,6 +812,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1169 · A fixed set's arrows name their row](#d-1169--a-fixed-sets-arrows-name-their-row--2026-12-02)
 - [D-1170 · Two admin tests wait for their own event: the kit's scripts, and this write of a preference](#d-1170--two-admin-tests-wait-for-their-own-event-the-kits-scripts-and-this-write-of-a-preference--2026-12-02)
 - [D-1171 · Each clone the duplication gate allows carries its reason](#d-1171--each-clone-the-duplication-gate-allows-carries-its-reason--2026-12-02)
+- [D-1172 · The Build tab's cards that read no WordPress data are mutated](#d-1172--the-build-tabs-cards-that-read-no-wordpress-data-are-mutated--2026-12-02)
 
 ## The decisions
 
@@ -11147,3 +11148,11 @@ Where it differs from the plan's map, and why:
 **Decision.** `tools/duplication-baseline.json` holds a `reasons` object beside `clones`, one sentence per clone: why it stays, and the item that cuts it where one does. The gate fails on a baseline clone with no reason, and `--update` keeps the reasons of the clones that remain, so a clone let in by `--update` fails until someone says why. Eleven of the 25 are a file's head (the strict_types line, the namespace and the same `use` statements), which no code can share. The six in templates are cut by L1-6, L1-14 and L2-25.
 
 **Why.** A baseline without reasons reads as a list of things nobody looked at; with one, each line is a decision someone can check.
+
+### D-1172 · The Build tab's cards that read no WordPress data are mutated · 2026-12-02
+
+**Context.** The 1.6.0 audit's S13-3: `infection.json5` left out all of `src/Admin/BuildTab`, so the six cards that only describe fields (Rules, Guides, Switches, Picture, Layout and Fields) were never mutated, and no unit test held them. The plan narrows the exclusion to Save, Refusals and Cards. Four more of the folder's classes read WooCommerce's or WordPress's own data in the code they draw: Assembly the shop's currency (`get_woocommerce_currency_symbol()`, `wc_price()`), Page the builder's pages (`get_post()`), Slots the attribute taxonomies (`wc_get_attribute_taxonomies()`) and Presets a preset's image (`wp_get_attachment_image_url()`).
+
+**Decision.** The exclusion lists Save, Refusals, Cards, Assembly, Page, Presets and Slots, each by file, under the file's own rule that a class is left out only when it cannot run without WordPress or WooCommerce. The six are mutated, each with a unit test in `tests/Unit/Admin/BuildTab/`, and each kills every mutant (100 % in a run filtered to it). Five mutants that changed nothing were removed at their source: a count's plural read from the rules' list, not a literal 6; the riser rows read in one loop; the Layout's choices by `match`; the Picture's places counted from 1 to the layers it has; and the width guide's comparison of the builder's rows without a `trim()` the sent rows never had, so a translated size with a space at either end no longer reads as typed over.
+
+**Why.** The plan's three left the four WordPress-bound classes in a run without WordPress, where their drawing cannot be covered; the rule the file already states draws the line, and the classes that hold the card's logic are the ones now held.

@@ -83,7 +83,11 @@ final class Rules {
 				array( $this->fields->field( $id . '-r8', '', '', 'static', __( 'No rule. These change how a board turns, not whether its parts fit. The builder shows them on a deck where they are known.', 'creative-skateboard-builder' ) ) ),
 			),
 		);
-		return array_values( array_map( static fn( array $group ): array => Cards::group( $id . '-' . $group[1], $group[2], $group[0] ), $groups ) );
+		$drawn  = array();
+		foreach ( $groups as $group ) {
+			$drawn[] = Cards::group( $id . '-' . $group[1], $group[2], $group[0] );
+		}
+		return $drawn;
 	}
 
 	/**
@@ -107,7 +111,7 @@ final class Rules {
 			'rules_said',
 			__( 'Rules', 'creative-skateboard-builder' ),
 			/* translators: 1: how many of the rules are checked. 2: how many rules there are, 6. */
-			sprintf( _n( '%1$d of %2$d rule checked', '%1$d of %2$d rules checked', 6, 'creative-skateboard-builder' ), $on, 6 )
+			sprintf( _n( '%1$d of %2$d rule checked', '%1$d of %2$d rules checked', count( self::KEYS ), 'creative-skateboard-builder' ), $on, count( self::KEYS ) )
 		);
 		$card = Card::of( 'rules_card', __( 'Rules', 'creative-skateboard-builder' ), array( 'r1_on', 'r1_range', 'r1_fit', 'r1_warn', 'r2_on', 'r3_on', 'r3_low', 'r3_mid', 'r3_high', 'r3_risers', 'r4_on', 'r5_on', 'r6_on', 'r6_length' ) )
 			->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.', 'creative-skateboard-builder' ) )
@@ -235,13 +239,16 @@ final class Rules {
 	 */
 	private static function clearance( array $r3, string $inches, string $millimetres ): array {
 		$limits = is_array( $r3['limits'] ?? null ) ? $r3['limits'] : array();
-		$risers = array_map(
-			static fn( array $row ): array => array(
-				'over'  => Cards::measure( $row['over'] ?? '' ),
-				'riser' => Cards::measure( $row['riser'] ?? '' ),
-			),
-			array_values( array_filter( Cards::rows( $r3, 'risers' ), static fn( array $row ): bool => '' !== Cards::text( $row, 'over' ) . Cards::text( $row, 'riser' ) ) )
-		);
+		// The rows that say something; one left empty in the form with no script is no row.
+		$risers = array();
+		foreach ( Cards::rows( $r3, 'risers' ) as $row ) {
+			if ( '' !== Cards::text( $row, 'over' ) || '' !== Cards::text( $row, 'riser' ) ) {
+				$risers[] = array(
+					'over'  => Cards::measure( $row['over'] ?? '' ),
+					'riser' => Cards::measure( $row['riser'] ?? '' ),
+				);
+			}
+		}
 		return array(
 			Cards::when( Cards::typed( 'r3_low', 'rules.r3.limits.low', __( 'Largest wheel on a low truck', 'creative-skateboard-builder' ), $limits['low'] ?? '' )->suffix( $millimetres )->help( /* translators: A field's help, 140 characters at most. */ __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ), 'r3_on' ),
 			Cards::when( Cards::typed( 'r3_mid', 'rules.r3.limits.mid', __( 'Largest wheel on a mid truck', 'creative-skateboard-builder' ), $limits['mid'] ?? '' )->suffix( $millimetres ), 'r3_on' ),

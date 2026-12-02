@@ -271,5 +271,7 @@ final class HealthTest extends TestCase {
 		self::assertSame( 3, Health::catalogue( $work )['findings'] );
 		self::assertSame( 0, Health::catalogue( $work )['parts'], 'background work names no part' );
 		self::assertSame( $work, Health::toFix( $work ) );
+		$kept = new CheckFinding( CatalogueCheck::NOT_OFFERED, 21 );
+		self::assertSame( array( $work[0] ), Health::toFix( array( $kept, $work[0] ) ), 'a list, what is not to fix taken out before it' );
 	}
 }

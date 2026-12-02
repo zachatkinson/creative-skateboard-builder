@@ -54,8 +54,9 @@ final class Picture {
 		$order   = $layers['order'];
 		$labels  = $layers['labels'];
 		$numbers = array();
-		foreach ( range( 1, max( 1, count( $order ) ) ) as $number ) {
-			$numbers[ (string) $number ] = 1 === $number ? __( '1, the bottom', 'creative-skateboard-builder' ) : number_format_i18n( $number );
+		$count   = count( $order );
+		for ( $number = 1; $number <= $count; ++$number ) {
+			$numbers[ $number ] = 1 === $number ? __( '1, the bottom', 'creative-skateboard-builder' ) : number_format_i18n( $number );
 		}
 		$fields = array();
 		foreach ( $order as $at => $key ) {

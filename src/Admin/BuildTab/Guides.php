@@ -227,7 +227,7 @@ final class Guides {
 				$typed[] = $fields;
 			}
 		}
-		$drawn = array_map( static fn( array $row ): array => array( trim( $row['shoe'] ), Cards::measure( $row['from'] ), Cards::measure( $row['to'] ) ), self::pluginRows() );
+		$drawn = array_map( static fn( array $row ): array => array( $row['shoe'], Cards::measure( $row['from'] ), Cards::measure( $row['to'] ) ), self::pluginRows() );
 		return $typed !== $drawn;
 	}
 
