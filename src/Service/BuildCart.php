@@ -247,16 +247,16 @@ final class BuildCart {
 	 * Whether a coupon takes a part of a build. The part answers with its kit: a coupon that leaves the kit out
 	 * leaves its parts out; a fixed product coupon stays on the kit's line unless the shop's setting sends it to
 	 * the parts; any other takes a part it would take alone, or whose kit it takes. A part the coupon itself
-	 * leaves out, by its ID, its category or its being on sale, stays left out: being in a build earns it nothing
-	 * the shop's coupon denies it.
+	 * leaves out, by its ID, its category, its being on sale or another plugin's say, stays left out: being in a
+	 * build earns it nothing the shop's coupon denies it. WooCommerce answers both exclusions (D-1165).
 	 *
 	 * @since 0.5.0
 	 *
 	 * @param bool $fixed  Whether it is a fixed product coupon, whose amount comes off each item.
 	 * @param bool $part   Whether it takes the part as a product of its own.
 	 * @param bool $kit    Whether it takes the kit.
-	 * @param bool $left   Whether it names the kit, or a category of the kit's, as left out.
-	 * @param bool $barred Whether it leaves the part itself out.
+	 * @param bool $left   Whether it leaves the kit out, its lists of what it takes aside.
+	 * @param bool $barred Whether it leaves the part itself out, its lists of what it takes aside.
 	 */
 	public function couponTakes( bool $fixed, bool $part, bool $kit, bool $left, bool $barred ): bool {
 		if ( $left || $barred || ( $fixed && BuildTerms::ON_PARTS !== $this->settings->terms()->fixedCoupons ) ) {

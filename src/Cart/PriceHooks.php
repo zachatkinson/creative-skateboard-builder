@@ -45,6 +45,13 @@ final class PriceHooks implements Hookable {
 	private WeakMap $given;
 
 	/**
+	 * Whether the plugin is asking WooCommerce of a coupon, so its own filter stays out of the answer.
+	 *
+	 * @var bool
+	 */
+	private bool $asking = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.5.0
@@ -102,7 +109,9 @@ final class PriceHooks implements Hookable {
 	/**
 	 * Whether a coupon takes a part of a build. A part's line answers with its kit's line: a coupon that takes
 	 * the kit takes its parts, one that leaves the kit out leaves them out, and a fixed product coupon lands
-	 * where the shop's setting says.
+	 * where the shop's setting says. What a coupon leaves out is WooCommerce's to say: the coupon, its lists of
+	 * products and categories it takes cleared, is asked of the kit and of the part, so every exclusion it and
+	 * other plugins make counts (D-1165).
 	 *
 	 * @since 0.5.0
 	 *
@@ -112,6 +121,9 @@ final class PriceHooks implements Hookable {
 	 * @param mixed $values  The cart item, or an order's item.
 	 */
 	public function coupon( mixed $valid, mixed $product = null, mixed $coupon = null, mixed $values = null ): mixed {
+		if ( $this->asking ) {
+			return $valid;
+		}
 		if ( $values instanceof WC_Order_Item_Product ) {
 			// An order's coupons worked out again, when a manager adds or removes one: the kit is the part's kit's
 			// item (includes/class-wc-discounts.php:115, includes/abstracts/abstract-wc-order.php:1950).
@@ -128,9 +140,17 @@ final class PriceHooks implements Hookable {
 		if ( ! $coupon instanceof WC_Coupon || ! $kit instanceof WC_Product ) {
 			return $valid;
 		}
-		$left = in_array( $kit->get_id(), $coupon->get_excluded_product_ids(), true )
-			|| array() !== array_intersect( $kit->get_category_ids(), $coupon->get_excluded_product_categories() );
-		return ( $this->builds )()->couponTakes( $coupon->is_type( 'fixed_product' ), true === $valid, $coupon->is_valid_for_product( $kit, $line ), $left, $product instanceof WC_Product && self::barred( $coupon, $product ) );
+		$open = clone $coupon;
+		$open->set_product_ids( array() );
+		$open->set_product_categories( array() );
+		$this->asking = true;
+		try {
+			$left   = ! $open->is_valid_for_product( $kit, $line );
+			$barred = $product instanceof WC_Product && ! $open->is_valid_for_product( $product, is_array( $values ) ? $values : array() );
+		} finally {
+			$this->asking = false;
+		}
+		return ( $this->builds )()->couponTakes( $coupon->is_type( 'fixed_product' ), true === $valid, $coupon->is_valid_for_product( $kit, $line ), $left, $barred );
 	}
 
 	/**
@@ -152,20 +172,6 @@ final class PriceHooks implements Hookable {
 			}
 		}
 		return null;
-	}
-
-	/**
-	 * Whether a coupon leaves a product out by name: its ID or its parent's, a category of its own, or its being
-	 * on sale where the coupon is not for sale items (includes/class-wc-coupon.php:1045 to :1058).
-	 *
-	 * @param WC_Coupon  $coupon  The coupon.
-	 * @param WC_Product $product The product.
-	 */
-	private static function barred( WC_Coupon $coupon, WC_Product $product ): bool {
-		$owner = $product->get_parent_id() > 0 ? $product->get_parent_id() : $product->get_id();
-		return array() !== array_intersect( array( $product->get_id(), $owner ), $coupon->get_excluded_product_ids() )
-			|| array() !== array_intersect( wc_get_product_cat_ids( $owner ), $coupon->get_excluded_product_categories() )
-			|| ( $coupon->get_exclude_sale_items() && $product->is_on_sale() );
 	}
 
 	/**

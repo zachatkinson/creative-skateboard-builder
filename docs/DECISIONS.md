@@ -805,6 +805,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1102 · Milestone 17 splits every class D-1062 allowed by size](#d-1102--milestone-17-splits-every-class-d-1062-allowed-by-size--2026-12-02)
 - [D-1103 · The duplication gate reads templates/](#d-1103--the-duplication-gate-reads-templates--2026-12-02)
 - [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
+- [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 
 ## The decisions
 
@@ -11084,3 +11085,11 @@ Where it differs from the plan's map, and why:
 **Context.** The 1.6.0 audit's S7-1: a signed-in customer can save a build of a kit that isn't public, and so learn its slot labels and assembly fee. The verifier kept it a should-fix unless a password-protected kit can carry a private price for a private group.
 
 **Decision.** Zach, 2 Dec 2026, on the audit's recommendation: a kit's settings are not confidential. S7-1 stays a should-fix, fixed early in milestone 17: `SavedBuilds::save()` refuses a kit that isn't public with the generic notice, as D-112 has a non-public kit answer, and builds saved before a kit went private stay listed.
+
+### D-1165 · WooCommerce says what a coupon leaves out of a build · 2026-12-02
+
+**Context.** The 1.6.0 audit's S4-2. `PriceHooks::barred()` copied `WC_Coupon::is_valid_for_product()`'s exclusion lines (`includes/class-wc-coupon.php:1045-1058` in WooCommerce 11.3.1), so a part another plugin left out at a priority below 10 kept the discount through its kit. The kit's own exclusion read `get_category_ids()` (`includes/abstracts/abstract-wc-product.php:639`), without the parent categories `wc_get_product_cat_ids()` adds (`includes/wc-product-functions.php:1251-1258`) and WooCommerce reads (`class-wc-coupon.php:1027`).
+
+**Decision.** Nothing is copied. The plugin's filter clones the coupon, clears its lists of the products and categories it takes, and asks the clone's `is_valid_for_product()` of the kit and of the part: false is "left out". The clone's call runs the whole filter, `woocommerce_coupon_is_valid_for_product` (`class-wc-coupon.php:1060`), so every plugin's exclusion counts; the plugin's own callback answers its input unchanged while it asks. A kit WooCommerce leaves out for any reason, being on sale under a coupon for full-price items among them, now leaves its parts out, as the docblock of `BuildCart::couponTakes()` always said.
+
+**Why.** A rule that decides money is called, not copied (AUDIT.md's dimension 1). Clearing the lists leaves the exclusions alone in WooCommerce's answer, which is what the build needs to ask.
