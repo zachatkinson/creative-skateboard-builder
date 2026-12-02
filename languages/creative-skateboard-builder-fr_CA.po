@@ -3790,8 +3790,8 @@ msgid "No part matches these filters."
 msgstr "Aucune pièce ne correspond à ces filtres."
 
 #: src/Front/BuilderView.php:1508
-msgid "Nothing the shop has fits the parts before this step."
-msgstr "Rien dans le magasin n’est compatible avec les pièces des étapes précédentes."
+msgid "Nothing the shop has fits the parts before this step. Change an earlier pick to see more."
+msgstr "Rien dans le magasin n’est compatible avec les pièces des étapes précédentes. Changez un choix précédent pour en voir plus."
 
 #: src/Front/BuilderView.php:1510
 #, php-format
