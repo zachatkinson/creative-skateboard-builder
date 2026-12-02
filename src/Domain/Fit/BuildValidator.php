@@ -57,7 +57,7 @@ final readonly class BuildValidator {
 			$option = $build[ $slot->key ] ?? null;
 			if ( null === $option ) {
 				// Wheels sold with their bearings fill the Bearings slot (D-246).
-				if ( $slot->required && ! ( SlotKey::BEARINGS === $slot->key && BearingRule::included( $picks ) ) ) {
+				if ( $slot->required && ! BearingRule::fills( $slot->key, $picks ) ) {
 					$problems[] = new BuildProblem( Problem::SlotEmpty, $slot->key );
 				}
 				continue;

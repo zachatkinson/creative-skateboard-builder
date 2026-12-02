@@ -194,7 +194,7 @@ final readonly class ReadyBuilds {
 			$key = $slot->key;
 			// Wheels sold with their bearings fill the Bearings slot (D-246), and a slot the kit does not require is
 			// filled only where the build asks for it.
-			if ( ( SlotKey::BEARINGS === $key && BearingRule::included( $picks ) ) || ( ! $slot->required && array() === $this->asking->findings( $kit, $key, $picks ) ) ) {
+			if ( BearingRule::fills( $key, $picks ) || ( ! $slot->required && array() === $this->asking->findings( $kit, $key, $picks ) ) ) {
 				continue;
 			}
 			$usable = $this->usable( $kit, $key, $picks, self::wanted( $key, $candidates[ $key ] ?? array(), $width, $wheels ) );
