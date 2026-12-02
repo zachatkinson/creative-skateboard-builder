@@ -265,6 +265,16 @@ describe( 'See it at real size', () => {
 		expect( quick.changed ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	// WebXR's overlay is WebXR's alone: a page a theme has changed without it still offers Quick Look.
+	it( 'offers Quick Look where the page has no WebXR overlay', async () => {
+		const anchor = page();
+		document.querySelector( '.cbuild-3d__ar-overlay' )!.remove();
+		await actions.three();
+		await settle();
+		expect( opened.ar ).toHaveBeenCalledTimes( 1 );
+		expect( needs().anchor ).toBe( anchor );
+	} );
+
 	it( 'tells nothing when the view changes before AR is ready', async () => {
 		page();
 		route.offered.mockResolvedValue( null );
