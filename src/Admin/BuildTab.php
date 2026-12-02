@@ -101,11 +101,11 @@ final class BuildTab {
 	/**
 	 * The tab's styles, on a handle of the plugin's own beside WooCommerce's admin style sheet. WooCommerce floats a field's label into a column
 	 * 150 pixels wide, which these labels do not fit, least of all at phone width or in translation, so each label
-	 * stands above its field. Then a row's outline, its buttons in a line with targets 30 pixels high, a group's
-	 * heading 34 pixels high, and the list of what was not saved.
+	 * stands above its field. Then a row's outline, a slot's card with its 24 pixel moves, a group's heading 34 pixels
+	 * high, and the list of what was not saved.
 	 */
 	private const STYLES = '.cbuild-kit .cbuild-kit-group{margin:0 12px 12px;padding:0 0 8px;border:1px solid #c3c4c7}'
-		. '.cbuild-kit .cbuild-kit-group>legend{float:none;width:auto;margin:0;margin-inline-start:8px;padding:0 4px;font-weight:600}'
+		. '.cbuild-kit .cbuild-kit-group>legend:not(.screen-reader-text){float:none;width:auto;margin:0;margin-inline-start:8px;padding:0 4px;font-weight:600}'
 		. '.cbuild-kit h3{margin:0;padding:12px}'
 		. '.cbuild-kit p.form-field{margin:0;padding:6px 12px!important}'
 		. '.cbuild-kit p.form-field label{float:none;display:block;width:auto;margin:0 0 4px}'
@@ -122,9 +122,26 @@ final class BuildTab {
 		// search for several holds, which then spilled out of its box over the next field (#200).
 		. '.cbuild-kit p.form-field .select2-selection__rendered{float:none}'
 		. '.cbuild-kit p.form-field .description{display:block;clear:both;margin:4px 0 0}'
-		. '.cbuild-kit-moves{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:8px 12px}'
-		. '.cbuild-kit-moves .button{min-height:30px}'
-		. '.cbuild-kit-handle{cursor:move;padding:6px}'
+		// A slot is a card as DataForm draws one, closed to one line: the handle and its two arrows, 24 pixel targets
+		// (WCAG 2.5.8), at the heading's start, and the heading itself the fold's summary, its label and how many a build
+		// takes, with DataForm's chevron at its end (the admin styling research's Should 5, D-1065).
+		. '.cbuild-kit .options_group fieldset.cbuild-kit-slot{position:relative;margin:0 12px 8px;padding:0;border:1px solid #dbdbdb;border-radius:8px;min-inline-size:0}'
+		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-moves{position:absolute;inset-block-start:0;inset-inline-start:0;z-index:1;display:flex;gap:4px;align-items:center;block-size:48px;margin:0;padding:0 8px}'
+		. '.cbuild-kit-handle{cursor:move;inline-size:24px;block-size:24px;font-size:20px;line-height:24px;text-align:center;color:#757575}'
+		. '.cbuild-kit-move{display:inline-flex;align-items:center;justify-content:center;inline-size:24px;block-size:24px;margin:0;padding:0;border:0;border-radius:2px;background:none;color:var(--wp-admin-theme-color,#3858e9);cursor:pointer}'
+		. '.cbuild-kit-move:hover:not(:disabled){background:#f0f0f0}'
+		. '.cbuild-kit-move:focus-visible{outline:2px solid var(--wp-admin-theme-color,#3858e9);outline-offset:0}'
+		. '.cbuild-kit-move:disabled{color:#949494;cursor:default}'
+		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-fold>summary{display:flex;align-items:center;gap:8px;min-block-size:48px;box-sizing:border-box;padding:12px 16px;list-style:none}'
+		. '.cbuild-kit .cbuild-kit-row>.cbuild-kit-fold>summary{padding-inline-start:104px}'
+		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-fold>summary::-webkit-details-marker{display:none}'
+		. '.cbuild-kit-slot__name{flex:1 1 auto;min-inline-size:0}'
+		. '.cbuild-kit-slot__count{font-weight:400;color:#757575;white-space:nowrap}'
+		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-fold>summary::after{content:"";flex:none;inline-size:8px;block-size:8px;margin-inline:4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}'
+		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-fold[open]>summary::after{transform:translateY(2px) rotate(-135deg)}'
+		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-fold[open]>summary{border-block-end:1px solid #dbdbdb}'
+		// A phone drags nothing with jQuery UI, which hears no touch, so the handle goes and the label has its room.
+		. '@media (max-width:782px){.cbuild-kit .cbuild-kit-slot .cbuild-kit-handle{display:none}.cbuild-kit .cbuild-kit-row>.cbuild-kit-fold>summary{padding-inline-start:76px}}'
 		. '.cbuild-kit-problems{margin:0 12px 12px;padding:8px 12px;border-inline-start:4px solid #d63638;background:#fcf0f1}'
 		// A field not saved is marked where it is, in WordPress's error red and twice as thick, so it is seen apart from
 		// the fields that saved by its border's weight as well as its colour (WCAG 1.4.1, 3.3.1; D-386). Focus keeps

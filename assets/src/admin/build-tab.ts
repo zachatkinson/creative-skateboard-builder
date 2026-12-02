@@ -219,6 +219,30 @@ export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
 }
 
 /**
+ * Writes a slot's heading from its fields as they are typed, as a DataForm card's summary follows its field: its label,
+ * or its key where the label is emptied, and how many a build takes in the page's words, hidden with none (the admin
+ * styling research's Should 5, D-1065).
+ *
+ * @param row The slot's row.
+ * @param per The words for how many a build takes, with `%s` for the number.
+ */
+export function heading( row: Element, per: string ): void {
+	const value = ( selector: string ) =>
+		row.querySelector< HTMLInputElement >( selector )?.value.trim() ?? '';
+	const name = row.querySelector( '.cbuild-kit-slot__name' );
+	const count = row.querySelector< HTMLElement >( '.cbuild-kit-slot__count' );
+	const units = value( 'input[id$="-units"]' );
+	if ( name ) {
+		name.textContent =
+			value( 'input[id$="-label"]' ) || value( 'input[name$="[key]"]' );
+	}
+	if ( count ) {
+		count.textContent = units ? per.replace( '%s', units ) : '';
+		count.hidden = ! units;
+	}
+}
+
+/**
  * Makes each list's rows move: by their buttons, and by dragging where jQuery UI is loaded.
  *
  * @param doc   The product screen.
@@ -233,6 +257,19 @@ export function rows( doc: Document, speak?: Speak, $?: Query ): void {
 			handle: '.cbuild-kit-handle',
 			axis: 'y',
 			update: () => edges( list ),
+		} );
+		list.addEventListener( 'input', ( event ) => {
+			const row =
+				event.target instanceof Element &&
+				event.target.matches( '[id$="-label"], [id$="-units"]' )
+					? event.target.closest( ROW )
+					: null;
+			if ( row ) {
+				heading(
+					row,
+					( list as HTMLElement ).dataset.cbuildPer ?? '%s'
+				);
+			}
 		} );
 		list.addEventListener( 'click', ( event ) => {
 			const pressed =

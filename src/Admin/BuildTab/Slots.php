@@ -49,7 +49,7 @@ final class Slots {
 	 * @param list<mixed>                 $known    The keys the stored kit's slots have.
 	 * @param array<string, list<string>> $named    The names of the presets that name each slot, by its key.
 	 * @param array<string, string>       $asked    Each slot's question, by its key, from the settings (C1, D-652).
-	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>}>
+	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, card: array{count: string}}>
 	 */
 	public function groups( array $document, array $known, array $named, array $asked ): array {
 		$rows = Cards::rows( $document, 'slots' );
@@ -71,6 +71,7 @@ final class Slots {
 				...$this->kept( $id, $name, $named[ $key ] ?? array(), $new ),
 			);
 			$more     = $this->attributes( $id, $name, $sources );
+			$units    = Cards::text( $row, 'units' );
 			$groups[] = array(
 				'id'     => $id,
 				// The empty row is the way to add a slot, so it says so, and stays last with no Move buttons (the walkthrough
@@ -78,10 +79,14 @@ final class Slots {
 				/* translators: %s: a slot's label, such as Trucks. */
 				'legend' => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : sprintf( __( 'Slot: %s', 'creative-skateboard-builder' ), '' === $label ? $key : $label ),
 				'moves'  => ! $new,
-				'fold'   => __( 'Settings', 'creative-skateboard-builder' ),
+				// Each slot is a closed card headed by its label and how many a build takes (the admin styling research's
+				// Should 5, D-1065).
+				'fold'   => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : ( '' === $label ? $key : $label ),
 				'open'   => Fields::wrong( array( ...$fields, ...$more ) ),
 				'fields' => $fields,
 				'more'   => $more,
+				/* translators: %s: how many of a slot's part a build takes, such as 4. */
+				'card'   => array( 'count' => $new || '' === $units ? '' : sprintf( __( '%s per build', 'creative-skateboard-builder' ), $units ) ),
 			);
 		}
 		return $groups;
@@ -340,7 +345,7 @@ final class Slots {
 
 	/**
 	 * The attribute values a slot's parts must have, a search for each of the shop's attributes, under the row's
-	 * Settings fold.
+	 * card's fold.
 	 *
 	 * @param string       $id      The row's ID.
 	 * @param string       $name    The name its fields are sent under.

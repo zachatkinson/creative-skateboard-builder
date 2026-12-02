@@ -246,7 +246,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( 6, preg_match_all( '/<legend id="[^"]+">Preset /', $panel ), 'up to six presets' );
 		// The walkthrough of M15, finding 15: the empty row is the way to add a slot, not a slot waiting to be saved, so it
 		// says so and has no Move buttons: it stays last, and the slots' count and moves leave it out (D-774).
-		self::assertMatchesRegularExpression( '/<fieldset id="cbuild-kit-slots-7" class="cbuild-kit-group">\s*<legend id="[^"]+">Add a slot<\/legend>/', $panel );
+		self::assertMatchesRegularExpression( '/<fieldset id="cbuild-kit-slots-7" class="cbuild-kit-group cbuild-kit-slot">\s*<legend id="[^"]+" class="screen-reader-text">Add a slot<\/legend>/', $panel );
 		self::assertStringNotContainsString( 'id="cbuild-kit-slots-7-up"', $panel );
 		// Named by what they hold, not R7 and R8 (D-609).
 		self::assertStringContainsString( '>Quantities</legend>', $panel );
@@ -710,7 +710,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'id="cbuild_build"', $this->panel( $kit ) );
 	}
 
-	public function test_each_rows_buttons_and_fold_are_named_with_the_row(): void {
+	public function test_each_slot_is_a_card_headed_by_its_label_and_units_and_moved_by_icon_buttons_named_with_it(): void {
 		$this->as( 'shop_manager' );
 		// A slot has its attribute fold once the shop has an attribute. The row is rolled back after the test; the
 		// taxonomy registered in this process is not, and WooCommerce refuses a slug whose taxonomy is registered.
@@ -720,17 +720,26 @@ final class BuildTabTest extends IntegrationTestCase {
 		}
 		$panel = $this->panel( KitFactory::kit() );
 		// The buttons carry the row's name as hidden text, not by aria-labelledby: Firefox's page crashed under axe when a
-		// button named from the legend had been moved (D-120).
+		// button named from the legend had been moved (D-120). From 1.6.0 each is a 24 pixel icon button, WordPress's
+		// arrow drawn and its words hidden (the admin styling research's Should 5, D-1065).
 		foreach ( array( 'up' => 'Move up', 'down' => 'Move down' ) as $control => $name ) {
-			self::assertSame( 1, preg_match_all( '/id="cbuild-kit-slots-1-' . $control . '">' . $name . ' <span class="screen-reader-text">Slot: Trucks<\/span><\/button>/', $panel ), $control );
+			self::assertSame( 1, preg_match_all( '/<button type="button" class="cbuild-kit-move" data-cbuild-move="' . $control . '" id="cbuild-kit-slots-1-' . $control . '"><svg[^>]*aria-hidden="true"[^>]*><path d="[^"]+"\s*\/><\/svg><span class="screen-reader-text">' . $name . ' Slot: Trucks<\/span><\/button>/', $panel ), $control );
 		}
-		self::assertSame( 1, preg_match_all( '/id="cbuild-kit-slots-1-fold"\s+aria-labelledby="cbuild-kit-slots-1-fold cbuild-kit-slots-1-legend"/', $panel ), 'fold' );
+		// Each slot is a closed card: its legend names the group for a screen reader, and its heading, the fold's summary,
+		// shows the slot's label and how many a build takes, on the line its moves are on.
+		self::assertSame( 1, preg_match_all( '/<legend id="cbuild-kit-slots-1-legend" class="screen-reader-text">Slot: Trucks<\/legend>/', $panel ) );
+		self::assertSame( 1, preg_match_all( '/<details class="cbuild-kit-fold">\s*<summary id="cbuild-kit-slots-1-fold"><span class="cbuild-kit-slot__name">Trucks<\/span> <span class="cbuild-kit-slot__count">2 per build<\/span><\/summary>/', $panel ), 'fold' );
+		self::assertSame( 7, preg_match_all( '/<fieldset id="cbuild-kit-slots-\d+" class="cbuild-kit-group cbuild-kit-row cbuild-kit-slot">/', $panel ), 'every saved slot is a card' );
+		// The row that adds a slot is a card too, named for what it does, with no moves and nothing to count.
+		self::assertSame( 1, preg_match_all( '/<fieldset id="cbuild-kit-slots-7" class="cbuild-kit-group cbuild-kit-slot">/', $panel ), 'the new slot' );
+		self::assertSame( 1, preg_match_all( '/<summary id="cbuild-kit-slots-7-fold"><span class="cbuild-kit-slot__name">Add a slot<\/span><\/summary>/', $panel ), 'the new slot\'s heading' );
+		// The words the tab's script writes the count in as the units are typed.
+		self::assertSame( 1, preg_match_all( '/data-cbuild-per="%s per build"/', $panel ), 'the count\'s words' );
 		// Minor 3 of Claude in Cowork's review: the fold of a slot's attribute values had the same name in every row.
 		self::assertSame( 1, preg_match_all( '/id="cbuild-kit-slots-1-more"\s+aria-labelledby="cbuild-kit-slots-1-more cbuild-kit-slots-1-legend"/', $panel ), 'more' );
-		self::assertSame( 1, preg_match_all( '/<legend id="cbuild-kit-slots-1-legend">Slot: Trucks<\/legend>/', $panel ) );
 		self::assertSame( 0, preg_match_all( '/<button[^>]*data-cbuild-move[^>]*>[^<]*<\/button>/', $panel ), 'no button is left with the bare name' );
 		self::assertSame( 0, preg_match_all( '/<button[^>]*data-cbuild-move[^>]*aria-labelledby/', $panel ), 'and none is named from the legend' );
-		self::assertSame( 0, preg_match_all( '/<summary(?![^>]*aria-labelledby)[^>]*id="cbuild-kit-(?:slots|presets)-\d+-fold"/', $panel ), 'no fold is left with the bare name' );
+		self::assertSame( 0, preg_match_all( '/<summary(?![^>]*aria-labelledby)[^>]*id="cbuild-kit-presets-\d+-fold"/', $panel ), 'no preset\'s fold is left with the bare name' );
 	}
 
 	// Cowork's review of 1.5.0, F1 (#200): each search's label has an ID, which the tab's script names WooCommerce's

@@ -180,7 +180,7 @@ test.describe( 'The Build tab', () => {
 		await edit( page );
 		await tab( page );
 		await expect(
-			page.locator( `${ PANEL } legend`, { hasText: 'Slot: Trucks' } )
+			page.getByRole( 'group', { name: 'Slot: Trucks' } )
 		).toBeVisible();
 		// The slots in their card, open, as the server drew them; the rest shut, with what they hold.
 		await expect(
@@ -413,6 +413,71 @@ test.describe( 'The Build tab', () => {
 		await update( page );
 		await tab( page );
 		expect( await slots( page ) ).toEqual( before );
+	} );
+
+	// The admin styling research's Should 5 (D-1065): each slot a card closed to one line, headed by its label and how
+	// many a build takes, its moves 24 pixel arrows beside the handle; the heading follows the fields as they are typed.
+	test( 'each slot is a card of one line, its moves 24 pixel arrows, and its heading follows what is typed', async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		const trucks = page.locator( '#cbuild-kit-slots-1' );
+		const heading = trucks.locator( '> details > summary' );
+		await expect( heading ).toHaveText( /^Trucks\s*2 per build$/ );
+		const up = trucks.getByRole( 'button', {
+			name: 'Move up Slot: Trucks',
+		} );
+		const sizes = await page
+			.locator( `${ PANEL } .cbuild-kit-slot` )
+			.evaluateAll( ( cards ) =>
+				cards.map( ( slot ) => {
+					const box = slot.getBoundingClientRect();
+					const moves = Array.from(
+						slot.querySelectorAll( 'button[data-cbuild-move]' )
+					).map( ( button ) => {
+						const own = button.getBoundingClientRect();
+						return [ own.width, own.height ];
+					} );
+					return { height: Math.round( box.height ), moves };
+				} )
+			);
+		// Every slot shut, one line high (two where a phone wraps its label), the row that adds one with it.
+		expect( sizes.length ).toBeGreaterThanOrEqual( 8 );
+		for ( const { height, moves } of sizes ) {
+			expect( height, 'a shut slot is one line' ).toBeLessThanOrEqual(
+				( page.viewportSize()?.width ?? 0 ) < 783 ? 74 : 52
+			);
+			for ( const [ width, tall ] of moves ) {
+				expect(
+					width,
+					'a move is a 24 pixel target'
+				).toBeGreaterThanOrEqual( 24 );
+				expect( tall ).toBeGreaterThanOrEqual( 24 );
+			}
+		}
+		// The arrows sit on the heading's line, inside the card.
+		const line = await heading.boundingBox();
+		const arrow = await up.boundingBox();
+		expect(
+			arrow &&
+				line &&
+				arrow.y >= line.y &&
+				arrow.y + arrow.height <= line.y + line.height
+		).toBe( true );
+		await axe( page, 'the Build tab with its slots as cards', PANEL );
+
+		// Opened, the slot's fields show; typed into, its heading follows them.
+		await heading.click();
+		await expect( trucks.locator( '> details' ) ).toHaveAttribute(
+			'open',
+			''
+		);
+		await type( page, '#cbuild-kit-slots-1-label', 'Hangers' );
+		await type( page, '#cbuild-kit-slots-1-units', '3' );
+		await expect( heading ).toHaveText( /^Hangers\s*3 per build$/ );
+		await axe( page, 'the Build tab with a slot open', PANEL );
 	} );
 
 	// #114: the Width guide, in its card (D-609). The shop's own rows, a list shown while the builder's are not used,

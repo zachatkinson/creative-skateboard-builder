@@ -561,10 +561,6 @@ msgstr "Ajouter un emplacement"
 msgid "Slot: %s"
 msgstr "Emplacement : %s"
 
-#: src/Admin/BuildTab.php:758
-msgid "Settings"
-msgstr "Réglages"
-
 #: src/Admin/BuildTab.php:777
 msgid "Check this rule"
 msgstr "Vérifier cette règle"
@@ -7774,3 +7770,10 @@ msgstr ""
 "Les images de la vue 3D sont sur un autre hôte, %s. La vue ne les dessine, "
 "sur la page et en vraie grandeur, que si cet hôte le permet à cette "
 "boutique, et dessine sinon chaque pièce dans sa couleur."
+
+#. translators: %s: how many of a slot's part a build takes, such as 4.
+#: src/Admin/BuildTab/Slots.php:89
+#: templates/admin/build-tab.php:47
+#, php-format
+msgid "%s per build"
+msgstr "%s par montage"
