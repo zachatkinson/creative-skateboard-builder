@@ -3,7 +3,7 @@
  * page once drawn.
  */
 import { forgetSwap } from './board-swap';
-import { moments, motion, priced, removes } from './moments';
+import { crossOver, moments, priced, removes } from './moments';
 import { cut, measured } from './motion';
 import type { Move } from './navigate';
 import { forgetFold } from './press-fold';
@@ -98,7 +98,7 @@ export function show(
 	// Only a new step crosses over (spec: Motion): a transition takes the screen's taps while it runs, so one for a view
 	// on the same step would lose a Next tapped straight after a pick.
 	if ( moved ) {
-		motion( change, before, shown );
+		crossOver( change, before, shown );
 	} else {
 		steady( change );
 	}

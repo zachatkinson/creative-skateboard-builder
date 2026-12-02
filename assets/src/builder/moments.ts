@@ -3,7 +3,6 @@
  * closing over a part removed, the board's turn, and the total counting to its new amount (spec: Milestone 11).
  */
 import { turnOver } from './turn';
-
 import {
 	type Currency,
 	build,
@@ -38,7 +37,7 @@ function railPlace( view: Shown ): number {
  * @param before The view before.
  * @param after  The view now.
  */
-export function motion(
+export function crossOver(
 	change: () => void,
 	before: Shown,
 	after: Shown
