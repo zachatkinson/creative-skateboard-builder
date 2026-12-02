@@ -96,6 +96,14 @@ final class Options {
 	public const SETTINGS = 'cbuild_settings';
 
 	/**
+	 * The user option, on each site, that holds when the customer's saved builds were last erased, in UTC seconds, so
+	 * Undo can refuse a build deleted before (S9-1, D-1105). Forgotten once no copy kept for Undo can predate it.
+	 *
+	 * @since 1.7.0
+	 */
+	public const ERASED = 'cbuild_erased';
+
+	/**
 	 * Settings keys: which attribute feeds which spec, and which source wins where two disagree (D-026).
 	 *
 	 * @since 0.3.0

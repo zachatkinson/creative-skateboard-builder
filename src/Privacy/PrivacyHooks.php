@@ -162,7 +162,8 @@ final class PrivacyHooks implements Hookable {
 	}
 
 	/**
-	 * Delete the saved builds of the account with this email address. Nothing is kept.
+	 * Delete the saved builds of the account with this email address, and stop Undo bringing back one deleted before
+	 * (S9-1, D-1105). Nothing is kept that can be brought back.
 	 *
 	 * @since 0.8.0
 	 *
@@ -172,7 +173,7 @@ final class PrivacyHooks implements Hookable {
 	 */
 	public function erase( string $email, int $page = 1 ): array {
 		$user    = get_user_by( 'email', $email );
-		$removed = $user instanceof WP_User && $page < 2 && ( $this->saved )()->forget( $user->ID ) > 0;
+		$removed = $user instanceof WP_User && $page < 2 && ( $this->saved )()->erase( $user->ID ) > 0;
 		return array(
 			'items_removed'  => $removed,
 			'items_retained' => false,

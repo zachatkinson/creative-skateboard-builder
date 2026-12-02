@@ -805,6 +805,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1102 · Milestone 17 splits every class D-1062 allowed by size](#d-1102--milestone-17-splits-every-class-d-1062-allowed-by-size--2026-12-02)
 - [D-1103 · The duplication gate reads templates/](#d-1103--the-duplication-gate-reads-templates--2026-12-02)
 - [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
+- [D-1105 · An erasure stops Undo through a per-user time, not by deleting the session's copy](#d-1105--an-erasure-stops-undo-through-a-per-user-time-not-by-deleting-the-sessions-copy--2026-12-02)
 
 ## The decisions
 
@@ -3880,7 +3881,7 @@ Cowork's 0.8.0 review, F3 (#55), which replaces D-222's "no confirmation before 
 - **Back as it was.** `SavedBuilds::restore()` writes the copy back under its own UUID and dates. It is not checked again: a build whose part went since comes back with that part among its picks, and Open names it, as for any saved build. Checking it, as a save does, would have lost it for good, since My builds lists such builds (both reviews of 1.0.0, S1). The 100 a customer keeps still holds.
 - **Once.** Sent twice, by a second press or Back, the build is there already and nothing more is made. The offer is for the next view of My builds alone: a later view forgets the copy, and the old page's form then says "That build can no longer be brought back." Corrected by D-275: the copy stays in the session until that later view, an Undo, sign-out or the session's end, not one page view, and from 1.0.0 for 15 minutes at most.
 - **Focus** goes where WooCommerce puts it after every action in My account: on its notice, which says "The build is back in My builds." (`woocommerce/assets/js/frontend/woocommerce.js:266-292`, `focus_populate_live_region`, 500 ms after load). The plan said the restored row's name; WooCommerce's script takes focus from it half a second later, and an `autofocus` is skipped on an address with a fragment, so a second focus target would only make focus jump. WooCommerce focuses the notice twice, as the page loads and again from that timer (`woocommerce.js:243`), so the browser test waits for the timer before it reaches Undo by keyboard (`noticeFocusDone()` in `tests/e2e/support/test.ts`; CI run 44307517356).
-- **The session** is WooCommerce's, cleared at sign-out and expired by WooCommerce. The copy lasts from the Delete to the next view of My builds, or to Undo. WordPress's eraser cannot reach another person's session without reading WooCommerce's sessions table, which the plugin does not touch; the copy is the customer's own build, held for one page view, and `docs/PRIVACY.md` lists it. Uninstall leaves it to the session's end.
+- **The session** is WooCommerce's, cleared at sign-out and expired by WooCommerce. The copy lasts from the Delete to the next view of My builds, or to Undo. WordPress's eraser cannot reach another person's session without reading WooCommerce's sessions table, which the plugin does not touch; the copy is the customer's own build, held for one page view, and `docs/PRIVACY.md` lists it. Uninstall leaves it to the session's end. Corrected by D-1105: not one page view but up to 15 minutes for Undo, and in the session until it ends, 7 days for a signed-in customer in WooCommerce 11.3.1, renewed while they visit; and an erasure stops Undo.
 
 **Red runs** (the tests first, on the form that posted the build back):
 
@@ -11084,3 +11085,15 @@ Where it differs from the plan's map, and why:
 **Context.** The 1.6.0 audit's S7-1: a signed-in customer can save a build of a kit that isn't public, and so learn its slot labels and assembly fee. The verifier kept it a should-fix unless a password-protected kit can carry a private price for a private group.
 
 **Decision.** Zach, 2 Dec 2026, on the audit's recommendation: a kit's settings are not confidential. S7-1 stays a should-fix, fixed early in milestone 17: `SavedBuilds::save()` refuses a kit that isn't public with the generic notice, as D-112 has a non-public kit answer, and builds saved before a kit went private stay listed.
+
+### D-1105 · An erasure stops Undo through a per-user time, not by deleting the session's copy · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-1, with S14-11, O18 and S14-12. A build deleted under My builds is kept whole in the customer's WooCommerce session for 15 minutes of Undo (D-231, D-275). Erase Personal Data deleted the table's rows only, so within those 15 minutes the customer's Undo could put an erased build back. D-231 said the copy is held "for one page view" and PRIVACY.md said the session ends after 48 hours; in WooCommerce 11.3.1 a signed-in customer's session lasts 7 days and is renewed while they visit (`includes/class-wc-session-handler.php:409`, `set_session_expiration()`, and :203-205).
+
+**Decision.** `SavedBuilds::erase()` deletes the rows and notes the time in the user option `{prefix}cbuild_erased` (`Options::ERASED`, per site, as the builds are). When Undo or My builds reads a copy, `SavedBuilds::erasedSince()` compares that time with the copy's Delete: at or after it, the copy is dropped and Undo says "That build can no longer be brought back."; before it, the time can matter to no copy kept then or later, so it is deleted as it is read. Uninstall deletes the option on each site, and a deleted account takes it with its user meta.
+
+**Why not the session row or a transient.** Deleting the row from the eraser races: an active session writes its `_data` back with `ON DUPLICATE KEY UPDATE` the next time it changes (`class-wc-session-handler.php:587-599`), and it would end the customer's cart too. Moving the copy to a per-user transient would rest Undo on storage WordPress may drop at any time, against STANDARDS.md ("transients are for caches that can vanish, never for state"). The verifier's note on S9-1 named the per-user time as the fix that holds.
+
+**What the eraser reports.** What it removed: the rows. The session's copy stays until it is next read or the session ends, but can't be brought back, so it is not reported retained. PRIVACY.md:86, :89 and the `cbuild_deleted` row say so, and add the option's row. D-231 carries a "Corrected by" line.
+
+**Tests.** `PrivacyTest::test_an_erasure_stops_undo_bringing_back_a_build_deleted_before_it`: delete, erase, send Undo; nothing comes back and the copy is out of the session; a build deleted after the erasure still comes back.

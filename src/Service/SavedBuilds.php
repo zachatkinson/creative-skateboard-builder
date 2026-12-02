@@ -298,6 +298,43 @@ final class SavedBuilds {
 	}
 
 	/**
+	 * Erase every build of a customer's, at their request through WordPress's eraser, and note the time, so a copy
+	 * kept for Undo from before it can no longer be brought back (S9-1). How many builds there were.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $user The customer's user ID.
+	 */
+	public function erase( int $user ): int {
+		if ( $user < 1 ) {
+			return 0;
+		}
+		$this->store->markErased( $user, $this->clock->now()->getTimestamp() );
+		return $this->store->forget( $user );
+	}
+
+	/**
+	 * Whether a customer's builds were erased at or after a time, such as a build's Delete. An erasure before it can
+	 * matter to no copy kept then or later, so its time is forgotten as it is read.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $user The customer's user ID.
+	 * @param int $time The time, in UTC seconds.
+	 */
+	public function erasedSince( int $user, int $time ): bool {
+		$at = $user > 0 ? $this->store->erased( $user ) : null;
+		if ( null === $at ) {
+			return false;
+		}
+		if ( $at < $time ) {
+			$this->store->markErased( $user, null );
+			return false;
+		}
+		return true;
+	}
+
+	/**
 	 * The build's state where the builder would send it to the cart, or null when it would send none.
 	 *
 	 * @param int          $kit      The kit.

@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -133,6 +134,34 @@ final class SavedBuildRepository implements SavedBuildStore {
 	public function forget( int $user ): int {
 		global $wpdb;
 		return Cast::int( $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', Tables::builds(), $user ) ) );
+	}
+
+	/**
+	 * When a customer's saved builds were last erased on this site: the user's option `{prefix}cbuild_erased`.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $user The customer's user ID.
+	 */
+	public function erased( int $user ): ?int {
+		$at = get_user_option( Options::ERASED, $user );
+		return is_numeric( $at ) ? (int) $at : null;
+	}
+
+	/**
+	 * Note when a customer's saved builds were erased on this site, or forget the time with null.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int      $user The customer's user ID.
+	 * @param int|null $at   The time, in UTC seconds, or null.
+	 */
+	public function markErased( int $user, ?int $at ): void {
+		if ( null === $at ) {
+			delete_user_option( $user, Options::ERASED );
+			return;
+		}
+		update_user_option( $user, Options::ERASED, $at );
 	}
 
 	/**

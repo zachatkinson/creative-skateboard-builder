@@ -87,4 +87,24 @@ interface SavedBuildStore {
 	 * @param int $user The customer's user ID.
 	 */
 	public function forget( int $user ): int;
+
+	/**
+	 * When a customer's saved builds were last erased, in UTC seconds, or null when they never were or the time was
+	 * forgotten (S9-1).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $user The customer's user ID.
+	 */
+	public function erased( int $user ): ?int;
+
+	/**
+	 * Note when a customer's saved builds were erased, or forget the time with null.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int      $user The customer's user ID.
+	 * @param int|null $at   The time, in UTC seconds, or null.
+	 */
+	public function markErased( int $user, ?int $at ): void;
 }

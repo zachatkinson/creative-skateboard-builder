@@ -68,4 +68,23 @@ final class InMemorySavedBuilds implements SavedBuildStore {
 		}
 		return count( $mine );
 	}
+
+	/**
+	 * When each customer's builds were last erased, by user ID.
+	 *
+	 * @var array<int, int>
+	 */
+	private array $erased = array();
+
+	public function erased( int $user ): ?int {
+		return $this->erased[ $user ] ?? null;
+	}
+
+	public function markErased( int $user, ?int $at ): void {
+		if ( null === $at ) {
+			unset( $this->erased[ $user ] );
+			return;
+		}
+		$this->erased[ $user ] = $at;
+	}
 }
