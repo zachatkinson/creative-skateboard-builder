@@ -170,6 +170,15 @@ final class FormTest extends TestCase {
 		self::assertSame( array(), $array['errors'] );
 	}
 
+	// The admin styling research's Should 3 (M16's review, S12): a card of one or two fields stays open, with nothing to
+	// collapse; a card closed after it collapses again.
+	public function test_a_card_can_stay_open_with_nothing_to_collapse(): void {
+		$card = Card::of( 'chart', 'Chart', array( 'maker' ) );
+		self::assertSame( array( 'id' => 'chart', 'label' => 'Chart', 'fields' => array( 'maker' ), 'open' => true, 'collapsible' => false ), $card->closed( 'maker' )->alwaysOpen()->toArray() );
+		self::assertArrayNotHasKey( 'collapsible', $card->toArray(), 'the card it was called on is as it was' );
+		self::assertArrayNotHasKey( 'collapsible', $card->alwaysOpen()->closed( 'maker' )->toArray(), 'a card closed collapses' );
+	}
+
 	public function test_the_servers_errors_go_to_their_fields_and_a_card_with_one_opens(): void {
 		$form   = Form::of(
 			'f',

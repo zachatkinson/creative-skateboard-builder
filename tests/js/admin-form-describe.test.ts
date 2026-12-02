@@ -277,6 +277,19 @@ describe( 'the form', () => {
 		} );
 	} );
 
+	// The admin styling research's Should 3 (M16's review, S12): a card of one or two fields is not collapsed.
+	it( 'keeps a card the server marks open always from collapsing', () => {
+		const [ main ] = formOf( {
+			...description,
+			cards: [ { ...description.cards[ 0 ]!, collapsible: false } ],
+		} ).fields as { layout: object }[];
+		expect( main?.layout ).toEqual( {
+			type: 'card',
+			isOpened: true,
+			isCollapsible: false,
+		} );
+	} );
+
 	it( 'is the fields in order where there are no cards', () => {
 		expect( formOf( { ...description, cards: [] } ) ).toEqual( {
 			layout: { type: 'regular' },

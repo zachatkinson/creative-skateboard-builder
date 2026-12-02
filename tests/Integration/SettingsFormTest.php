@@ -88,6 +88,8 @@ final class SettingsFormTest extends IntegrationTestCase {
 			),
 			$cards
 		);
+		// The admin styling research's Should 3 (M16's review, S12): an open card has no toggle; a shut one has.
+		self::assertSame( array( false, false, null, null ), array_map( static fn( array $card ): ?bool => $card['collapsible'] ?? null, $form['cards'] ) );
 		foreach ( $form['fields'] as $field ) {
 			self::assertLessThanOrEqual( 140, mb_strlen( (string) ( $field['description'] ?? '' ) ), "{$field['id']}'s help is 140 characters at most" );
 		}

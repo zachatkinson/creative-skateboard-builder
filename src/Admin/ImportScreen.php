@@ -349,7 +349,7 @@ final class ImportScreen {
 					->at( 'cbuild-key' ),
 			),
 			array(
-				Card::of( 'choose', __( 'Choose the file', 'creative-skateboard-builder' ), array( 'file', 'key' ) )
+				Card::of( 'choose', __( 'Choose the file', 'creative-skateboard-builder' ), array( 'file', 'key' ) )->alwaysOpen()
 					->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'A row for each part and a column for each spec. Start from the export, which has a row for every part.', 'creative-skateboard-builder' ) ),
 			)
 		)->failed( $errors );

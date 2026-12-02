@@ -109,6 +109,8 @@ export type CardDescription = {
 	fields: string[];
 	open: boolean;
 	summary?: string;
+	/** From D-1063: false for a card always open, with no toggle. */
+	collapsible?: false;
 	/** From D-609: a sentence under the card's heading. */
 	description?: string;
 };
@@ -374,6 +376,9 @@ export function formOf( description: Description ): Form {
 				type: 'card' as const,
 				isOpened: card.open,
 				...( card.summary ? { summary: card.summary } : {} ),
+				...( false === card.collapsible
+					? { isCollapsible: false }
+					: {} ),
 			},
 			children: card.fields,
 		} ) ),

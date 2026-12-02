@@ -263,6 +263,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 					'label'  => 'Choose the file',
 					'fields' => array( 'file', 'key' ),
 					'open'   => true,
+					'collapsible' => false,
 					'description' => 'A row for each part and a column for each spec. Start from the export, which has a row for every part.',
 				),
 			),

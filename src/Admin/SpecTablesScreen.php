@@ -523,8 +523,8 @@ final class SpecTablesScreen {
 			'cbuild-chart',
 			array( self::name( $name ), $sizes ),
 			array(
-				Card::of( 'chart', __( 'Chart', 'creative-skateboard-builder' ), array( 'name' ) ),
-				Card::of( 'sizes', __( 'Sizes', 'creative-skateboard-builder' ), array( 'sizes' ) )
+				Card::of( 'chart', __( 'Chart', 'creative-skateboard-builder' ), array( 'name' ) )->alwaysOpen(),
+				Card::of( 'sizes', __( 'Sizes', 'creative-skateboard-builder' ), array( 'sizes' ) )->alwaysOpen()
 					->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'A row a size, from the maker\'s chart. Leave a figure blank where the maker gives none.', 'creative-skateboard-builder' ) ),
 			)
 		)->failed( $this->errors( $sent ) );

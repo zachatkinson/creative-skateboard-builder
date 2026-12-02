@@ -301,8 +301,8 @@ final class SettingsPage extends WC_Settings_Page {
 			'cbuild-settings',
 			$fields,
 			array(
-				Card::of( 'specs', __( 'Where specs come from', 'creative-skateboard-builder' ), array( 'mapping', 'order' ) ),
-				Card::of( 'builds', __( 'Builds', 'creative-skateboard-builder' ), array( 'discount', 'coupons', 'recommended' ) ),
+				Card::of( 'specs', __( 'Where specs come from', 'creative-skateboard-builder' ), array( 'mapping', 'order' ) )->alwaysOpen(),
+				Card::of( 'builds', __( 'Builds', 'creative-skateboard-builder' ), array( 'discount', 'coupons', 'recommended' ) )->alwaysOpen(),
 				Card::of( 'kits', __( 'New kits', 'creative-skateboard-builder' ), array( 'default_on', 'fee', 'lead_time', 'returns_notice' ) )->closed( 'kits_said' ),
 				Card::of( 'requests', __( 'Advanced: visitor requests', 'creative-skateboard-builder' ), array( 'rate', 'header' ) )->closed( 'requests_said' ),
 			)
