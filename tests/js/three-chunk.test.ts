@@ -3,7 +3,9 @@
  * it, so the store goes back to the board.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ar, colour, open, source } from '../../assets/src/builder/three/index';
+import { ar, open } from '../../assets/src/builder/three/index';
+import { source } from '../../assets/src/builder/three/images';
+import { colour } from '../../assets/src/builder/three/maple';
 
 afterEach( () => {
 	vi.restoreAllMocks();

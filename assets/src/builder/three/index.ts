@@ -6,22 +6,24 @@
  * A browser without WebGL 2 throws from here, and the store goes back to the 2D board.
  */
 import {
-	ImageLoader,
 	NeutralToneMapping,
 	type Object3D,
 	type PerspectiveCamera,
-	PMREMGenerator,
 	SRGBColorSpace,
-	Texture,
 	WebGLRenderer,
 } from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Place, Renderer } from '../picture';
-import type { Drawing } from './needs';
+import { environment } from './environment';
+import { images } from './images';
+import { maple } from './maple';
+import type { Drawing, Needs } from './needs';
 import { stage } from './stage';
 import { TRICKS } from './tricks';
 
 export { TRICKS as tricks };
+
+// The store reads an image's origin through the chunk, once the 3D view is open (D-592).
+export { source } from './images';
 
 /**
  * AR's chunk, loaded from here so that it shares three's modules with this one (M16, D-908): asked for once the open
@@ -54,75 +56,11 @@ export type Opened = Renderer & {
 };
 
 /**
- * How a texture's address is loaded: the scene's are the plugin's renditions, on the shop's origin, or on an image
- * CDN's host where a plugin moves the uploads there (F54, D-592). Another host's image is asked for anonymously, as a
- * CORS request with no credentials, so it is drawn where the host allows it and fails, leaving the part's colour,
- * where it does not; WebGL draws no image a host has not allowed. Only `http:` and `https:` addresses load.
+ * A WebGL 2 renderer on the canvas, transparent, in sRGB, and tone mapped so a graphic keeps its colours.
  *
- * @param url  The address.
- * @param page The page's own address.
- * @return The address to load and whether it is another origin's, or null where nothing loads.
+ * @param canvas The 3D view's canvas.
  */
-export function source(
-	url: string | null | undefined,
-	page: string
-): { url: string; foreign: boolean } | null {
-	if ( ! url ) {
-		return null;
-	}
-	try {
-		const at = new URL( url, page );
-		if ( 'http:' !== at.protocol && 'https:' !== at.protocol ) {
-			return null;
-		}
-		return { url: at.href, foreign: at.origin !== new URL( page ).origin };
-	} catch {
-		return null;
-	}
-}
-
-/**
- * A colour a shop set in CSS, as `#rrggbb`, or none where it set none, or one no canvas can paint, or one that is not
- * opaque: the board's maple is a wood's (options audit L3, D-601). A canvas's pen says any CSS colour back as
- * `#rrggbb` when it is opaque, and keeps what it had for one it can't read, so it is asked over two grounds.
- *
- * @param said What the property holds.
- * @param pen  A canvas's 2D context, or none.
- */
-export function colour(
-	said: string,
-	pen: Pick< CanvasRenderingContext2D, 'fillStyle' > | null
-): string | undefined {
-	if ( ! pen ) {
-		return undefined;
-	}
-	// An empty colour is one no pen reads: it keeps what it had.
-	const asked = said.trim();
-	const over = ( ground: string ): string => {
-		pen.fillStyle = ground;
-		pen.fillStyle = asked;
-		return String( pen.fillStyle );
-	};
-	const read = over( '#000000' );
-	return read === over( '#ffffff' ) && /^#[0-9a-f]{6}$/.test( read )
-		? read
-		: undefined;
-}
-
-/**
- * Open the 3D view on a canvas.
- *
- * @param  opening The canvas, and what the view asks the store.
- * @throws {Error} Where the browser cannot draw WebGL 2.
- */
-export function open( opening: Opening ): Opened {
-	const { canvas } = opening;
-	const view = canvas.ownerDocument.defaultView ?? window;
-	const reader = view.document.createElement( 'canvas' ).getContext( '2d' );
-	const maple = colour(
-		view.getComputedStyle( canvas ).getPropertyValue( '--cbuild-maple' ),
-		reader
-	);
+function webgl( canvas: HTMLCanvasElement ): WebGLRenderer {
 	const renderer = new WebGLRenderer( {
 		canvas,
 		antialias: true,
@@ -134,69 +72,51 @@ export function open( opening: Opening ): Opened {
 	renderer.outputColorSpace = SRGBColorSpace;
 	// Khronos's neutral tone mapping keeps a graphic's colours as they are, where a filmic one would shift them.
 	renderer.toneMapping = NeutralToneMapping;
-	const loader = new ImageLoader();
-	const page = view.location.href;
+	return renderer;
+}
+
+/**
+ * How the stage compiles a scene's shaders ahead: only where the browser compiles them in parallel, since otherwise
+ * three's compileAsync compiles on the main thread all the same, and the first frame would wait for nothing (F48,
+ * D-593).
+ *
+ * @param renderer The 3D view's renderer.
+ */
+function compiling( renderer: WebGLRenderer ): Pick< Needs, 'compile' > {
+	return renderer.extensions.has( 'KHR_parallel_shader_compile' )
+		? {
+				compile: ( scene: Object3D, camera: PerspectiveCamera ) =>
+					renderer.compileAsync( scene, camera ),
+			}
+		: {};
+}
+
+/**
+ * Open the 3D view on a canvas.
+ *
+ * @param  opening The canvas, and what the view asks the store.
+ * @throws {Error} Where the browser cannot draw WebGL 2.
+ */
+export function open( opening: Opening ): Opened {
+	const { canvas } = opening;
+	const view = canvas.ownerDocument.defaultView ?? window;
+	// Canvases off the page, to read a colour with and to draw images on: the chunk's own, made here (gate 14).
+	const sheet = (): HTMLCanvasElement =>
+		view.document.createElement( 'canvas' );
+	const shade = maple( canvas, view, sheet() );
+	const renderer = webgl( canvas );
 	const shown = stage( {
 		renderer: renderer as unknown as Drawing,
 		reduced: opening.reduced,
 		opens: opening.opens,
-		maple,
+		maple: shade,
 		failed: opening.failed,
 		changed: opening.changed,
 		memory: ( view.navigator as Navigator & { deviceMemory?: number } )
 			.deviceMemory,
-		texture( url, arrived, under ) {
-			const from = source( url, page );
-			if ( ! from ) {
-				return null;
-			}
-			// An image of the shop's own origin is asked for as before; another host's anonymously (F54).
-			loader.setCrossOrigin( from.foreign ? 'anonymous' : '' );
-			// Only an image that loads is put on its part; one that fails leaves the part in its colour (F1). It is
-			// drawn over the part's colour, so its transparent ground shows the part, where a map would draw the
-			// colour those pixels store, near black, as slivers inside the deck's edge (F46, D-588).
-			const texture = new Texture();
-			texture.colorSpace = SRGBColorSpace;
-			texture.anisotropy = 4;
-			loader.load( from.url, ( image ) => {
-				const sheet = view.document.createElement( 'canvas' );
-				sheet.width = image.naturalWidth || image.width;
-				sheet.height = image.naturalHeight || image.height;
-				const pen = sheet.getContext( '2d' );
-				if ( pen ) {
-					pen.fillStyle = under;
-					pen.fillRect( 0, 0, sheet.width, sheet.height );
-					pen.drawImage( image, 0, 0, sheet.width, sheet.height );
-				}
-				texture.image = pen ? sheet : image;
-				texture.needsUpdate = true;
-				arrived();
-			} );
-			return texture;
-		},
-		// Only where the browser compiles shaders in parallel: otherwise three's compileAsync compiles on the main
-		// thread all the same, and the first frame would wait for nothing (F48, D-593).
-		...( renderer.extensions.has( 'KHR_parallel_shader_compile' )
-			? {
-					compile: ( scene: Object3D, camera: PerspectiveCamera ) =>
-						renderer.compileAsync( scene, camera ),
-				}
-			: {} ),
-		environment( drawing ) {
-			const generator = new PMREMGenerator(
-				drawing as unknown as WebGLRenderer
-			);
-			const room = new RoomEnvironment();
-			const target = generator.fromScene( room, 0.04 );
-			room.dispose();
-			return {
-				texture: target.texture,
-				dispose: () => {
-					target.dispose();
-					generator.dispose();
-				},
-			};
-		},
+		texture: images( view, sheet ),
+		...compiling( renderer ),
+		environment,
 	} );
 	// A test reads the frames and the memory through the page's probe, which only a browser test turns on.
 	if (
