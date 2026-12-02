@@ -132,7 +132,7 @@ test.describe( 'The Part specs panel', () => {
 		// In WooCommerce's notice, whole, and in the kit's summary after the field's label.
 		await expect(
 			page.getByRole( 'link', {
-				name: 'Deck length was not saved: "long" is not a measurement. Type a number, or a fraction such as 8 1/4.',
+				name: 'Deck length was not saved: "long" is not a measurement. Use a number, or a fraction such as 8 1/4.',
 				exact: true,
 			} )
 		).toBeVisible();

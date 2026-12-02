@@ -14,13 +14,11 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
@@ -1122,21 +1120,11 @@ final class PartSpecsPanel {
 		}
 		$spec  = SpecKey::tryFrom( $key );
 		$label = null === $spec ? $key : Labels::spec( $spec );
-		return match ( $code ) {
+		if ( SpecWriter::RANGE === $code ) {
 			/* translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in. */
-			SpecWriter::RANGE => sprintf( __( 'Narrowest deck and Widest deck were not saved: the narrowest, %1$s, is wider than the widest, %2$s.', 'creative-skateboard-builder' ), ...Sentences::ends( $text ) ),
-			/* translators: 1: a spec's name. 2: what was typed. */
-			MeasureError::Malformed->value => sprintf( __( '%1$s was not saved: "%2$s" is not a measurement. Type a number, or a fraction such as 8 1/4.', 'creative-skateboard-builder' ), $label, $text ),
-			/* translators: 1: a spec's name. 2: what was typed. */
-			MeasureError::ZeroDenominator->value => sprintf( __( '%1$s was not saved: the fraction in "%2$s" divides by zero.', 'creative-skateboard-builder' ), $label, $text ),
-			/* translators: 1: a spec's name. 2: what was typed. */
-			MeasureError::Negative->value => sprintf( __( '%1$s was not saved: "%2$s" is below zero.', 'creative-skateboard-builder' ), $label, $text ),
-			/* translators: 1: a spec's name. 2: what was typed. */
-			SpecError::NotPositive->value => sprintf( __( '%1$s was not saved: "%2$s" must be more than zero.', 'creative-skateboard-builder' ), $label, $text ),
-			/* translators: 1: a spec's name. 2: what was typed. */
-			SpecError::TooMany->value => sprintf( __( '%1$s was not saved: "%2$s" is too large a number.', 'creative-skateboard-builder' ), $label, $text ),
-			/* translators: 1: a spec's name. 2: what was typed. */
-			default => sprintf( __( '%1$s was not saved: "%2$s" is not a value it takes.', 'creative-skateboard-builder' ), $label, $text ),
-		};
+			return sprintf( __( 'Narrowest deck and Widest deck were not saved: the narrowest, %1$s, is wider than the widest, %2$s.', 'creative-skateboard-builder' ), ...Sentences::ends( $text ) );
+		}
+		/* translators: 1: a spec's name. 2: why what was sent was refused, a sentence. */
+		return sprintf( __( '%1$s was not saved: %2$s', 'creative-skateboard-builder' ), $label, Sentences::specProblem( $code, $text ) );
 	}
 }

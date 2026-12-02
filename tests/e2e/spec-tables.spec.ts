@@ -130,7 +130,7 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await expect( wrong ).toHaveValue( 'wide' );
 		await expect( wrong ).toHaveAttribute( 'aria-invalid', 'true' );
 		await expect( wrong ).toHaveAccessibleDescription(
-			'Narrowest deck: "wide" is not a measurement. Type a number, or a fraction such as 8 1/4.'
+			'Narrowest deck: "wide" is not a measurement. Use a number, or a fraction such as 8 1/4.'
 		);
 		await expect( field( page, 1, 'Size' ) ).not.toHaveAttribute(
 			'aria-invalid',

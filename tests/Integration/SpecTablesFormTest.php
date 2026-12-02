@@ -517,7 +517,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		$form = $form->toArray();
 		self::assertSame( 'Another chart has this name. Give this one a name of its own.', $form['errors']['name'] );
 		self::assertSame(
-			'Row 1: The narrowest deck is wider than the widest deck. Check the two figures on this row. Row 2: Axle width: "wide" is not a measurement. Type a number, or a fraction such as 8 1/4. Row 2: This size is on a row above. Clear one of the two.',
+			'Row 1: The narrowest deck is wider than the widest deck. Check the two figures on this row. Row 2: Axle width: "wide" is not a measurement. Use a number, or a fraction such as 8 1/4. Row 2: This size is on a row above. Clear one of the two.',
 			$form['errors']['sizes'],
 			"each row by its place in the table, which holds no blank row"
 		);

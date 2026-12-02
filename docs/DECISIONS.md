@@ -807,6 +807,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
+- [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
 
 ## The decisions
 
@@ -11102,3 +11103,11 @@ Where it differs from the plan's map, and why:
 **Decision.** `Sentences::kit()` takes the rule's key, r1 to r6, and says its name through `BuildTab\Rules::name()`, in quotes: "The rule "Wheels clear the trucks" does not let them go together." `BuildTab\Refusals` passes the key as the editor gives it, not upper-cased. D-609's reason is corrected in place.
 
 **Why.** One name for a rule wherever the owner reads it.
+
+### D-1167 · One sentence for a spec's refused value, framed by each surface · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-6. Part specs (`PartSpecsPanel::problem()`), the import and WP-CLI (`Sentences::rowProblem()`) and Spec tables (`SpecTablesScreen::figure()`) each worded a refused measurement their own way, and only Part specs knew `SpecError::NotPositive` and `TooMany`, so a CSV set size of 0 was "not a value this column takes".
+
+**Decision.** `Sentences::specProblem( code, text )` says why, naming what was sent: "is not a measurement. Use a number, or a fraction such as 8 1/4.", "has a fraction that divides by zero.", "is below zero.", "must be more than 0.", "is too large a number." and "is not a value this field takes.". The import and WP-CLI say it alone, beside their column; Spec tables put the figure's name before it ("%1$s: %2$s"), and Part specs "%1$s was not saved: %2$s", each a translated pattern that holds a whole sentence. "Use a number" is kept from the import over "Type a number", since it reads for a file and a field alike; "The fraction in … divides by zero" becomes "… has a fraction that divides by zero", so the sentence starts with what was sent after either frame. The deck range keeps its own words on each surface, which name different things.
+
+**Why.** One rule, one wording; a new spec error is said everywhere when it is added once.

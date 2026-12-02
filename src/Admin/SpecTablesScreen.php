@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
@@ -681,16 +680,10 @@ final class SpecTablesScreen {
 	 * @param string $code  The domain's code.
 	 */
 	private static function figure( string $label, string $typed, string $code ): string {
-		return match ( $code ) {
-			SpecTableEditor::RANGE => __( 'The narrowest deck is wider than the widest deck. Check the two figures on this row.', 'creative-skateboard-builder' ),
-			/* translators: 1: a spec's name. 2: what was typed. */
-			MeasureError::Malformed->value => sprintf( __( '%1$s: "%2$s" is not a measurement. Type a number, or a fraction such as 8 1/4.', 'creative-skateboard-builder' ), $label, $typed ),
-			/* translators: 1: a spec's name. 2: what was typed. */
-			MeasureError::ZeroDenominator->value => sprintf( __( '%1$s: the fraction in "%2$s" divides by zero.', 'creative-skateboard-builder' ), $label, $typed ),
-			/* translators: 1: a spec's name. 2: what was typed. */
-			MeasureError::Negative->value => sprintf( __( '%1$s: "%2$s" is below zero.', 'creative-skateboard-builder' ), $label, $typed ),
-			/* translators: 1: a spec's name. 2: what was typed. */
-			default => sprintf( __( '%1$s: "%2$s" is not a value it takes.', 'creative-skateboard-builder' ), $label, $typed ),
-		};
+		if ( SpecTableEditor::RANGE === $code ) {
+			return __( 'The narrowest deck is wider than the widest deck. Check the two figures on this row.', 'creative-skateboard-builder' );
+		}
+		/* translators: 1: a spec's name. 2: why what was typed was refused, a sentence. */
+		return sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, Sentences::specProblem( $code, $typed ) );
 	}
 }

@@ -2251,14 +2251,14 @@ msgstr "%1$s : la valeur n’a pas été enregistrée. « %2$s » est inféri
 #. translators: 1: a spec's name. 2: what was typed.
 #: src/Admin/PartSpecsPanel.php:1135
 #, php-format
-msgid "%1$s was not saved: \"%2$s\" must be more than zero."
-msgstr "%1$s : la valeur n’a pas été enregistrée. « %2$s » doit être supérieur à zéro."
+msgid "\"%s\" must be more than 0."
+msgstr "« %s » doit être supérieur à 0."
 
 #. translators: 1: a spec's name. 2: what was typed.
 #: src/Admin/PartSpecsPanel.php:1137
 #, php-format
-msgid "%1$s was not saved: \"%2$s\" is too large a number."
-msgstr "%1$s : la valeur n’a pas été enregistrée. « %2$s » est un nombre trop grand."
+msgid "\"%s\" is too large a number."
+msgstr "« %s » est un nombre trop grand."
 
 #. translators: 1: a spec's name. 2: what was typed.
 #: src/Admin/PartSpecsPanel.php:1139
@@ -2492,8 +2492,8 @@ msgstr "« %s » n’est pas une mesure. Utilisez un nombre, ou une fraction c
 #. translators: %s: what a cell held.
 #: src/Admin/Sentences.php:204
 #, php-format
-msgid "The fraction in \"%s\" divides by zero."
-msgstr "La fraction dans « %s » divise par zéro."
+msgid "\"%s\" has a fraction that divides by zero."
+msgstr "« %s » contient une fraction qui divise par zéro."
 
 #. translators: %s: what a cell held.
 #: src/Admin/Sentences.php:206
@@ -2504,8 +2504,8 @@ msgstr "« %s » est inférieur à zéro."
 #. translators: %s: what a cell held.
 #: src/Admin/Sentences.php:208
 #, php-format
-msgid "\"%s\" is not a value this column takes."
-msgstr "« %s » n’est pas une valeur que cette colonne accepte."
+msgid "\"%s\" is not a value this field takes."
+msgstr "« %s » n’est pas une valeur que ce champ accepte."
 
 #. translators: %s: what was typed in the Layer image field.
 #: src/Admin/Sentences.php:226
@@ -6458,3 +6458,8 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: 1: a spec's name. 2: why what was sent was refused, a sentence.
+#, php-format
+msgid "%1$s was not saved: %2$s"
+msgstr "%1$s : la valeur n’a pas été enregistrée. %2$s"
