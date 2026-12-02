@@ -7,3 +7,21 @@ parameters:
         - src/Domain
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: true
+    # The dead-code detector (D-1196) reads usage from the whole plugin, which phpstan.neon analyses with src/Domain
+    # in it; here the domain is alone, so every member the services call would read as unused.
+    ignoreErrors:
+        -
+            identifier: shipmonk.deadMethod
+            reportUnmatched: false
+        -
+            identifier: shipmonk.deadConstant
+            reportUnmatched: false
+        -
+            identifier: shipmonk.deadProperty.neverRead
+            reportUnmatched: false
+        -
+            identifier: shipmonk.deadEnumCase
+            reportUnmatched: false
+        -
+            identifier: shipmonk.deadProperty.neverWritten
+            reportUnmatched: false

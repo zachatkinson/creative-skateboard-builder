@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -307,7 +308,7 @@ final class SceneTest extends TestCase {
 
 	public function test_without_risers_the_axle_is_the_trucks_height_under_the_deck(): void {
 		$picks = self::whole();
-		$scene = self::scene( $picks->without( SlotKey::RISERS ) );
+		$scene = self::scene( Builds::without( $picks, SlotKey::RISERS ) );
 
 		self::assertNull( $scene['risers'] );
 		self::assertSame( -63000, self::part( $scene, 'wheels' )['places'][0][2] );

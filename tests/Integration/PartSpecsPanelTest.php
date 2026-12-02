@@ -424,7 +424,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$panel->product();
 		ob_end_clean();
 		self::assertSame( array( $ids, array( $parent->get_id() ) ), $counting->asked );
-		self::assertSame( 50, PartSpecsPanel::TOGETHER );
+		self::assertSame( 50, \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Part::TOGETHER );
 	}
 
 	public function test_the_charts_are_asked_for_once_however_many_variations_are_drawn(): void {

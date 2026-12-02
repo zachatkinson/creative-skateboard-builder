@@ -60,6 +60,7 @@ final class SpecsCommand {
 	 * 0 when the sheet was written or printed, 1 when the file could not be written.
 	 *
 	 * @since 0.3.0
+	 * @api WP-CLI calls it by name as `wp cbuild specs export`, the command CliHooks registers (src/Hooks/CliHooks.php:50).
 	 *
 	 * @param array<int, string>   $args  Positional arguments.
 	 * @param array<string, mixed> $assoc Flags.
@@ -128,6 +129,7 @@ final class SpecsCommand {
 	 * read, or a batch failed.
 	 *
 	 * @since 0.3.0
+	 * @api WP-CLI calls it by name as `wp cbuild specs import`, the command CliHooks registers (src/Hooks/CliHooks.php:50).
 	 *
 	 * @param array<int, string>   $args  Positional arguments.
 	 * @param array<string, mixed> $assoc Flags.

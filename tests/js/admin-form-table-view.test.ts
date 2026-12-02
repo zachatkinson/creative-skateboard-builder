@@ -285,8 +285,9 @@ describe( 'drawing and giving back', () => {
 		) }${ kit( 'b' ) }</section>${ kit( 'c' ) }`;
 		const back = mountTables( document.getElementById( 'one' )! );
 		expect( back ).toHaveLength( 2 );
+		// The kit's tables share one class their rules are written under (the 1.6.0 audit's S6-14).
 		expect(
-			document.querySelectorAll( '.cbuild-table__app' )
+			document.querySelectorAll( '.cbuild-table__app.cbuild-views' )
 		).toHaveLength( 2 );
 		back.forEach( ( one ) => one() );
 		expect(

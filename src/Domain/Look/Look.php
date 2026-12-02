@@ -75,29 +75,6 @@ final readonly class Look {
 	}
 
 	/**
-	 * Its parts with one of the values chosen in each of its choices: values in one choice widen, and choices narrow
-	 * each other. A choice it doesn't have, or one with nothing chosen, narrows nothing.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param array<string, list<string>> $chosen The values chosen, by attribute.
-	 * @return list<Part>
-	 */
-	public function narrowed( array $chosen ): array {
-		$names = array_keys( $this->choices() );
-		$parts = array();
-		foreach ( $this->variants as $variant ) {
-			foreach ( $chosen as $name => $values ) {
-				if ( array() !== $values && in_array( $name, $names, true ) && ! in_array( $variant->choices[ $name ] ?? null, $values, true ) ) {
-					continue 2;
-				}
-			}
-			$parts[] = $variant->part;
-		}
-		return $parts;
-	}
-
-	/**
 	 * The sizes it comes in on a spec: each distinct figure once, smallest first. A part with no figure adds none.
 	 *
 	 * @since 1.0.0

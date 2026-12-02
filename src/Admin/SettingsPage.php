@@ -9,22 +9,17 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly as AssemblyCard;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Choices;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\TabForm;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\SettingsDraft;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WC_Admin_Settings;
 use WC_Settings_Page;
 
@@ -103,69 +98,78 @@ final class SettingsPage extends WC_Settings_Page {
 	protected function get_settings_for_section_core( $section_id ) {
 		unset( $section_id );
 		return array(
+			...self::section(
+				'cbuild_specs_settings',
+				__( 'Where specs come from', 'creative-skateboard-builder' ),
+				__( 'Where the builder reads each part\'s specs. Saving a change here reads every part again, in the background.', 'creative-skateboard-builder' ),
+				array(
+					array(
+						'type' => 'cbuild_mapping',
+						'id'   => 'cbuild_mapping',
+					),
+					array(
+						'type' => 'cbuild_order',
+						'id'   => 'cbuild_order',
+					),
+				)
+			),
+			...self::section(
+				'cbuild_pricing_settings',
+				__( 'Builds', 'creative-skateboard-builder' ),
+				__( 'What every build is sold on, and the order each step lists its parts in.', 'creative-skateboard-builder' ),
+				array( self::terms( 'pricing' ) )
+			),
+			...self::section(
+				'cbuild_kits_settings',
+				__( 'New kits', 'creative-skateboard-builder' ),
+				__( 'What the assembly settings of a new kit start from. A kit that is already set up keeps its own.', 'creative-skateboard-builder' ),
+				array( self::terms( 'kits' ) )
+			),
+			...self::section(
+				'cbuild_requests_settings',
+				__( 'Advanced: visitor requests', 'creative-skateboard-builder' ),
+				__( 'The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in.', 'creative-skateboard-builder' ),
+				array( self::terms( 'requests' ) )
+			),
+		);
+	}
+
+	/**
+	 * One section of the tab: its heading, its fields and its end.
+	 *
+	 * @param string                      $id     The section's ID.
+	 * @param string                      $title  Its heading.
+	 * @param string                      $desc   What it says under the heading.
+	 * @param list<array<string, string>> $fields The fields the plugin draws in it.
+	 * @return list<array<string, string>>
+	 */
+	private static function section( string $id, string $title, string $desc, array $fields ): array {
+		return array(
 			array(
-				'title' => __( 'Where specs come from', 'creative-skateboard-builder' ),
+				'title' => $title,
 				'type'  => 'title',
-				'desc'  => __( 'Where the builder reads each part\'s specs. Saving a change here reads every part again, in the background.', 'creative-skateboard-builder' ),
-				'id'    => 'cbuild_specs_settings',
+				'desc'  => $desc,
+				'id'    => $id,
 			),
-			array(
-				'type' => 'cbuild_mapping',
-				'id'   => 'cbuild_mapping',
-			),
-			array(
-				'type' => 'cbuild_order',
-				'id'   => 'cbuild_order',
-			),
+			...$fields,
 			array(
 				'type' => 'sectionend',
-				'id'   => 'cbuild_specs_settings',
+				'id'   => $id,
 			),
-			array(
-				'title' => __( 'Builds', 'creative-skateboard-builder' ),
-				'type'  => 'title',
-				'desc'  => __( 'What every build is sold on, and the order each step lists its parts in.', 'creative-skateboard-builder' ),
-				'id'    => 'cbuild_pricing_settings',
-			),
-			array(
-				'type'  => 'cbuild_terms',
-				'id'    => 'cbuild_terms_pricing',
-				'group' => 'pricing',
-			),
-			array(
-				'type' => 'sectionend',
-				'id'   => 'cbuild_pricing_settings',
-			),
-			array(
-				'title' => __( 'New kits', 'creative-skateboard-builder' ),
-				'type'  => 'title',
-				'desc'  => __( 'What the assembly settings of a new kit start from. A kit that is already set up keeps its own.', 'creative-skateboard-builder' ),
-				'id'    => 'cbuild_kits_settings',
-			),
-			array(
-				'type'  => 'cbuild_terms',
-				'id'    => 'cbuild_terms_kits',
-				'group' => 'kits',
-			),
-			array(
-				'type' => 'sectionend',
-				'id'   => 'cbuild_kits_settings',
-			),
-			array(
-				'title' => __( 'Advanced: visitor requests', 'creative-skateboard-builder' ),
-				'type'  => 'title',
-				'desc'  => __( 'The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in.', 'creative-skateboard-builder' ),
-				'id'    => 'cbuild_requests_settings',
-			),
-			array(
-				'type'  => 'cbuild_terms',
-				'id'    => 'cbuild_terms_requests',
-				'group' => 'requests',
-			),
-			array(
-				'type' => 'sectionend',
-				'id'   => 'cbuild_requests_settings',
-			),
+		);
+	}
+
+	/**
+	 * The field that draws one group of the terms.
+	 *
+	 * @param string $group The group: `pricing`, `kits` or `requests`.
+	 * @return array<string, string>
+	 */
+	private static function terms( string $group ): array {
+		return array(
+			'type'  => 'cbuild_terms',
+			'id'    => 'cbuild_terms_' . $group,
+			'group' => $group,
 		);
 	}
 
@@ -187,17 +191,6 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @since 1.5.0
 	 */
 	public function form(): Form {
-		$typed = $this->refused['terms'] ?? null;
-		$terms = $typed ?? self::typed( $this->settings->terms() );
-		$rows  = $this->rows( $terms );
-		$term  = static function ( string $name, string $type, string $help ) use ( $rows ): Field {
-			$row = $rows[ $name ];
-			return Field::of( $name, 'cbuild_terms[' . $name . ']', Cast::str( $row['label'] ), $type )
-				->value( Cast::str( $row['value'] ) )
-				->help( $help )
-				->at( 'cbuild-terms-' . $name );
-		};
-
 		$lines = array();
 		if ( null !== $this->refused ) {
 			foreach ( $this->refused['lines'] as $line ) {
@@ -210,136 +203,8 @@ final class SettingsPage extends WC_Settings_Page {
 				$lines[] = $map->toArray();
 			}
 		}
-		$specs   = array();
-		$lengths = array();
-		foreach ( SpecKey::cases() as $key ) {
-			$specs[ $key->value ] = Labels::spec( $key );
-			if ( null !== $key->unit() ) {
-				$lengths[] = $key->value;
-			}
-		}
-		$units = array( '' => __( 'The spec\'s own', 'creative-skateboard-builder' ) );
-		foreach ( Unit::cases() as $unit ) {
-			$units[ $unit->value ] = Labels::unit( $unit );
-		}
-		$sources = array();
-		foreach ( Origin::cases() as $origin ) {
-			$sources[ $origin->value ] = Labels::source( $origin );
-		}
 		$order = null !== $this->refused ? $this->refused['order'] : $this->settings->sourceOrder()->names();
-
-		$fields = array(
-			Field::rows(
-				'mapping',
-				'cbuild_mapping',
-				__( 'Attribute mapping', 'creative-skateboard-builder' ),
-				array(
-					Field::of( 'attribute', '[attribute]', __( 'Attribute', 'creative-skateboard-builder' ), 'text' )
-						->rules( required: true, maxLength: AttributeMap::MAX_NAME )
-						->help( /* translators: A field's help, 140 characters at most. */ __( 'One of the shop\'s attributes, such as pa_width, or the name of an attribute a product has of its own.', 'creative-skateboard-builder' ) ),
-					Field::of( 'spec', '[spec]', __( 'Spec', 'creative-skateboard-builder' ), 'text' )
-						->control( 'select' )
-						->choices( $specs )
-						->rules( required: true ),
-					Field::of( 'unit', '[unit]', __( 'Unit', 'creative-skateboard-builder' ), 'text' )
-						->control( 'select' )
-						->choices( $units )
-						->help( /* translators: A field's help, 140 characters at most. */ __( 'What a value with no unit of its own is in.', 'creative-skateboard-builder' ) )
-						->visibleWhen( 'spec', $lengths ),
-				),
-				SettingsEditor::MAX_LINES
-			)
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent\'s.', 'creative-skateboard-builder' ) )
-				->words(
-					__( 'Add a mapping', 'creative-skateboard-builder' ),
-					__( 'Edit the mapping', 'creative-skateboard-builder' ),
-					__( 'No attribute feeds a spec yet. Parts take their specs from their own fields and the makers\' charts. Add a mapping to read a spec, such as the deck\'s width, from an attribute.', 'creative-skateboard-builder' ),
-					__( 'The mapping holds 50 lines at most.', 'creative-skateboard-builder' )
-				)
-				->distinct( array( 'attribute', 'spec' ), __( 'This attribute already feeds this spec.', 'creative-skateboard-builder' ) )
-				->listed( $lines )
-				->at( 'cbuild-mapping-1-attribute' ),
-			Field::rows(
-				'order',
-				'cbuild_order',
-				__( 'Which source wins', 'creative-skateboard-builder' ),
-				array( Field::of( 'source', '[source]', __( 'Source', 'creative-skateboard-builder' ), 'text' )->control( 'select' )->choices( $sources ) ),
-				count( $sources )
-			)
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'Where two sources say different things, the one placed first is used, and the Catalogue check lists the part.', 'creative-skateboard-builder' ) )
-				->words( '', '', '', '' )
-				/* translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are. */
-				->fixed( __( '%1$s is now source %2$d of %3$d.', 'creative-skateboard-builder' ) )
-				->listed( array_map( static fn( string $name ): array => array( 'source' => $name ), $order ) )
-				->at( 'cbuild-order-0' ),
-			$term( 'discount', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Taken off each part of a build. 0 for none.', 'creative-skateboard-builder' ) )
-				->suffix( '%' )
-				->rules( maxLength: 5 ),
-			$term( 'coupons', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Where a coupon that takes a fixed amount off a product comes off, when the kit is one of its products.', 'creative-skateboard-builder' ) )
-				->control( 'radio' )
-				->choices( self::coupons() ),
-			$term( 'recommended', 'text', /* translators: A field's help, 140 characters at most. */ __( 'How a step lists its parts until a shopper sorts them. The step\'s recommended part comes first either way.', 'creative-skateboard-builder' ) )
-				->control( 'radio' )
-				->choices( self::orders() ),
-			$term( 'default_on', 'boolean', '' ),
-			$term( 'fee', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) )
-				->rules( maxLength: 14 ),
-			$term( 'lead_time', 'text', /* translators: A field's help, 140 characters at most. */ __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ) )
-				->rules( maxLength: Assembly::MAX_LEAD_TIME ),
-			$term( 'returns_notice', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ) )
-				->control( 'textarea' )
-				->rules( maxLength: Assembly::MAX_RETURNS_NOTICE ),
-			$term( 'rate', 'integer', /* translators: A field's help, 140 characters at most. */ __( 'An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ) )
-				->rules( required: true, min: 10, max: 6000 ),
-			$term( 'header', 'text', /* translators: A field's help, 140 characters at most. */ __( 'Only behind a proxy that names the visitor\'s address, such as X-Forwarded-For. A visitor who can send it can get past the limit.', 'creative-skateboard-builder' ) )
-				->rules( maxLength: 64 ),
-			// What a shut card says it holds, in words with their units (the walkthrough of M15, finding 10).
-			Field::says( 'kits_said', __( 'New kits', 'creative-skateboard-builder' ), self::kits( $rows ) ),
-			Field::says( 'requests_said', __( 'Advanced: visitor requests', 'creative-skateboard-builder' ), self::requests( Cast::str( $rows['rate']['value'] ) ) ),
-		);
-
-		return Form::of(
-			'cbuild-settings',
-			$fields,
-			array(
-				Card::of( 'specs', __( 'Where specs come from', 'creative-skateboard-builder' ), array( 'mapping', 'order' ) )->alwaysOpen(),
-				Card::of( 'builds', __( 'Builds', 'creative-skateboard-builder' ), array( 'discount', 'coupons', 'recommended' ) )->alwaysOpen(),
-				Card::of( 'kits', __( 'New kits', 'creative-skateboard-builder' ), array( 'default_on', 'fee', 'lead_time', 'returns_notice' ) )->closed( 'kits_said' ),
-				Card::of( 'requests', __( 'Advanced: visitor requests', 'creative-skateboard-builder' ), array( 'rate', 'header' ) )->closed( 'requests_said' ),
-			)
-		)->failed( $this->errors() )->leftToHost();
-	}
-
-	/**
-	 * What New kits holds, as its shut card says it: the fee, and whether assembly is chosen at the start.
-	 *
-	 * @param array<string, array<string, mixed>> $rows The terms' rows, as shown.
-	 */
-	private static function kits( array $rows ): string {
-		$fee   = Cast::str( $rows['fee']['value'] );
-		$plain = str_replace( wc_get_price_decimal_separator(), '.', $fee );
-		$price = is_numeric( $plain ) ? html_entity_decode( wp_strip_all_tags( wc_price( (float) $plain ) ), ENT_QUOTES, 'UTF-8' ) : $fee;
-		return '1' === Cast::str( $rows['default_on']['value'] )
-			/* translators: %s: the assembly fee, such as $15.00. */
-			? sprintf( __( 'Chosen at the start, %s fee', 'creative-skateboard-builder' ), $price )
-			/* translators: %s: the assembly fee, such as $15.00. */
-			: sprintf( __( '%s fee', 'creative-skateboard-builder' ), $price );
-	}
-
-	/**
-	 * What Advanced: visitor requests holds, as its shut card says it: the limit, with its unit.
-	 *
-	 * @param string $rate The limit, as shown.
-	 */
-	private static function requests( string $rate ): string {
-		if ( 1 !== preg_match( '/\A\d{1,9}\z/', $rate ) ) {
-			return $rate;
-		}
-		return sprintf(
-			/* translators: %s: how many requests one address may make in a minute, such as 120. */
-			_n( '%s request a minute from one address', '%s requests a minute from one address', (int) $rate, 'creative-skateboard-builder' ),
-			number_format_i18n( (int) $rate )
-		);
+		return TabForm::of( $this->refused['terms'] ?? self::typed( $this->settings->terms() ), $lines, $order, $this->errors() );
 	}
 
 	/**
@@ -392,11 +257,11 @@ final class SettingsPage extends WC_Settings_Page {
 			}
 		}
 		$rows = array();
-		foreach ( $this->rows( $typed ?? self::typed( $this->settings->terms() ) ) as $name => $row ) {
+		foreach ( Terms::rows( $typed ?? self::typed( $this->settings->terms() ) ) as $name => $row ) {
 			if ( $row['group'] === $group ) {
 				$rows[] = $row + array(
-					'id'      => 'cbuild-terms-' . $name,
-					'name'    => 'cbuild_terms[' . $name . ']',
+					'id'      => Terms::id( $name ),
+					'name'    => Terms::name( $name ),
 					'problem' => $wrong[ $name ] ?? '',
 				);
 			}
@@ -404,114 +269,6 @@ final class SettingsPage extends WC_Settings_Page {
 		if ( array() !== $rows ) {
 			require CBUILD_PATH . 'templates/admin/settings-terms.php';
 		}
-	}
-
-	/**
-	 * The terms' fields, by name, each with its group, its label, its kind of control and what it shows.
-	 *
-	 * @param array<string, string> $shown What each field shows.
-	 * @return array<string, array<string, mixed>>
-	 */
-	private function rows( array $shown ): array {
-		return array(
-			'discount'       => array(
-				'group' => 'pricing',
-				'label' => __( 'Build discount (%)', 'creative-skateboard-builder' ),
-				'type'  => 'text',
-				'value' => $shown['discount'] ?? '',
-				'note'  => __( 'A percentage taken off each part of a build. 0 for none. Below 100, with up to two decimals.', 'creative-skateboard-builder' ),
-				'max'   => 5,
-			),
-			'coupons'        => array(
-				'group'   => 'pricing',
-				'label'   => __( 'A fixed product discount coupon applies to', 'creative-skateboard-builder' ),
-				'type'    => 'select',
-				'value'   => $shown['coupons'] ?? '',
-				'note'    => __( 'A coupon that takes a fixed amount off a product, where the kit is one of its products. On every part, the amount comes off each part of the build as well.', 'creative-skateboard-builder' ),
-				'options' => self::coupons(),
-			),
-			'recommended'    => array(
-				'group'   => 'pricing',
-				'label'   => __( 'Recommended order', 'creative-skateboard-builder' ),
-				'type'    => 'select',
-				'value'   => $shown['recommended'] ?? '',
-				'note'    => __( 'How each step of the builder lists its parts until a shopper sorts them. The step\'s recommended part comes first either way. The shop\'s own order is the one the Products screen\'s Sorting sets.', 'creative-skateboard-builder' ),
-				'options' => self::orders(),
-			),
-			'rate'           => array(
-				'group' => 'requests',
-				'label' => __( 'Requests a minute from one address', 'creative-skateboard-builder' ),
-				'type'  => 'text',
-				'value' => $shown['rate'] ?? '',
-				'note'  => __( 'A whole number from 10 to 6000. An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ),
-				'max'   => 4,
-				'mode'  => 'numeric',
-			),
-			'header'         => array(
-				'group' => 'requests',
-				'label' => __( 'Trusted proxy header', 'creative-skateboard-builder' ),
-				'type'  => 'text',
-				'value' => $shown['header'] ?? '',
-				'note'  => __( 'Leave this empty unless the shop is behind a proxy or a content delivery network that puts the visitor\'s address in a request header, such as X-Forwarded-For. Name the header only when every request passes through that proxy: a visitor who can send the header themselves can get past the limit.', 'creative-skateboard-builder' ),
-				'max'   => 64,
-			),
-			'default_on'     => array(
-				'group' => 'kits',
-				'label' => __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ),
-				'type'  => 'checkbox',
-				'value' => $shown['default_on'] ?? '',
-				'note'  => '',
-			),
-			'fee'            => array(
-				'group' => 'kits',
-				/* translators: %s: the shop's currency symbol. */
-				'label' => sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ),
-				'type'  => 'text',
-				'value' => $shown['fee'] ?? '',
-				'note'  => __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ),
-				'max'   => 14,
-			),
-			'lead_time'      => array(
-				'group' => 'kits',
-				'label' => AssemblyCard::timeLabel(),
-				'type'  => 'text',
-				'value' => $shown['lead_time'] ?? '',
-				'note'  => __( 'How long putting a build together takes, such as 2 business days. The review says it after "Assembly time:".', 'creative-skateboard-builder' ),
-				'max'   => Assembly::MAX_LEAD_TIME,
-			),
-			'returns_notice' => array(
-				'group' => 'kits',
-				'label' => __( 'Returns notice', 'creative-skateboard-builder' ),
-				'type'  => 'textarea',
-				'value' => $shown['returns_notice'] ?? '',
-				'note'  => '',
-				'max'   => Assembly::MAX_RETURNS_NOTICE,
-			),
-		);
-	}
-
-	/**
-	 * Where a fixed product discount coupon may apply, and each choice's words.
-	 *
-	 * @return array<string, string>
-	 */
-	private static function coupons(): array {
-		return array(
-			BuildTerms::ON_KIT   => __( 'The kit alone', 'creative-skateboard-builder' ),
-			BuildTerms::ON_PARTS => __( 'The kit and every part', 'creative-skateboard-builder' ),
-		);
-	}
-
-	/**
-	 * The Recommended orders a shop may choose, and each choice's words (D-661).
-	 *
-	 * @return array<string, string>
-	 */
-	private static function orders(): array {
-		return array(
-			BuildTerms::ORDERS[0] => __( 'Featured, then by popularity', 'creative-skateboard-builder' ),
-			BuildTerms::ORDERS[1] => __( 'The shop\'s own order', 'creative-skateboard-builder' ),
-		);
 	}
 
 	/**
@@ -575,15 +332,9 @@ final class SettingsPage extends WC_Settings_Page {
 		foreach ( wc_get_attribute_taxonomies() as $taxonomy ) {
 			$attributes[ wc_attribute_taxonomy_name( $taxonomy->attribute_name ) ] = $taxonomy->attribute_label;
 		}
-		$specs = array();
-		foreach ( SpecKey::cases() as $key ) {
-			$specs[ $key->value ] = Labels::spec( $key );
-		}
-		$units = array();
-		foreach ( Unit::cases() as $unit ) {
-			$units[ $unit->value ] = Labels::unit( $unit );
-		}
-		$max = AttributeMap::MAX_NAME;
+		$specs = Choices::specs();
+		$units = Choices::units();
+		$max   = AttributeMap::MAX_NAME;
 		require CBUILD_PATH . 'templates/admin/settings-mapping.php';
 	}
 
@@ -595,11 +346,8 @@ final class SettingsPage extends WC_Settings_Page {
 	public function orderField(): void {
 		$order   = null !== $this->refused ? $this->refused['order'] : $this->settings->sourceOrder()->names();
 		$problem = null !== $this->refused && null === $this->refused['draft']->order ? self::problem( SettingsEditor::ORDER_INVALID ) : '';
-		$sources = array();
-		foreach ( Origin::cases() as $origin ) {
-			$sources[ $origin->value ] = Labels::source( $origin );
-		}
-		$places = array(
+		$sources = Choices::sources();
+		$places  = array(
 			__( 'First', 'creative-skateboard-builder' ),
 			__( 'Second', 'creative-skateboard-builder' ),
 			__( 'Third', 'creative-skateboard-builder' ),
@@ -640,7 +388,7 @@ final class SettingsPage extends WC_Settings_Page {
 		$typed = isset( $_POST['cbuild_terms'] ) && is_array( $_POST['cbuild_terms'] ) ? wp_unslash( $_POST['cbuild_terms'] ) : null;
 		if ( null !== $typed ) {
 			$terms = array();
-			foreach ( array_keys( $this->rows( array() ) ) as $name ) {
+			foreach ( array_keys( Terms::described() ) as $name ) {
 				$value          = $typed[ $name ] ?? '';
 				$value          = is_string( $value ) ? $value : '';
 				$terms[ $name ] = 'returns_notice' === $name ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
@@ -692,7 +440,8 @@ final class SettingsPage extends WC_Settings_Page {
 			SettingsEditor::DISCOUNT_INVALID  => __( 'Enter a percentage below 100 with up to two decimals, or 0 for none.', 'creative-skateboard-builder' ),
 			SettingsEditor::COUPONS_INVALID   => __( 'Choose where the coupon applies from the list.', 'creative-skateboard-builder' ),
 			SettingsEditor::ORDER_UNKNOWN     => __( 'Choose the Recommended order from the list.', 'creative-skateboard-builder' ),
-			SettingsEditor::RATE_INVALID      => __( 'Enter a whole number from 10 to 6000.', 'creative-skateboard-builder' ),
+			/* translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000. */
+			SettingsEditor::RATE_INVALID      => sprintf( __( 'Enter a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), BuildTerms::RATE_MIN, BuildTerms::RATE_MAX ),
 			SettingsEditor::HEADER_INVALID    => __( 'Enter the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.', 'creative-skateboard-builder' ),
 			SettingsEditor::FEE_INVALID       => __( 'Enter an amount with up to four decimals, or 0 for none.', 'creative-skateboard-builder' ),
 			SettingsEditor::LEAD_TIME_LONG    => __( 'The lead time is too long. Use 200 characters or fewer.', 'creative-skateboard-builder' ),

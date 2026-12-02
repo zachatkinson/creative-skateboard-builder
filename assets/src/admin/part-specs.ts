@@ -45,6 +45,7 @@ export interface Query {
 	( ready: () => void ): unknown;
 }
 
+import { REACH } from './reach-event';
 import { settle } from './settle';
 import { layers, type Media } from './media';
 
@@ -67,9 +68,6 @@ const FIELDS = '.cbuild-part-specs';
 
 /** What opens the panel: its tab, a variation's heading, or the variations' Expand. */
 const OPENS = `a[href="#${ PANEL }"], #${ VARIATIONS } .wc-metabox > h3, #${ VARIATIONS } .expand_all`;
-
-/** The event that hands a server's control the address names to the kit (part-specs-form.ts). */
-export const REACH = 'cbuild-reach';
 
 /** Each window's load of the kit: one, however often it is asked for. */
 const loads = new WeakMap< Window, Promise< boolean > >();

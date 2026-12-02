@@ -7,10 +7,8 @@
  */
 import { mountAll, watchVariations } from './form/draw';
 import { reach } from './form/reach';
+import { REACH } from './reach-event';
 import { settle } from './settle';
-
-/** The event part-specs.ts hands a server's control the address names with. */
-const REACH = 'cbuild-reach';
 
 /**
  * Whether a kit is ready to mount: one outside a variation is, and one in a variation once its row is opened by its

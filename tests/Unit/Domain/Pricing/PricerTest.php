@@ -244,6 +244,15 @@ final class PricerTest extends TestCase {
 		self::assertSame( 167, Pricer::change( new Option( Parts::of( array(), 4, 667 ), array(), 1 ), new Option( Parts::of( array(), 5, 333 ), array(), 1 ), 5000 ) );
 	}
 
+	// The 1.6.0 audit's S1-2: what a build pays for a part, worked out in one place.
+	public function test_what_a_build_pays_for_an_option_is_its_discounted_price_times_its_quantity(): void {
+		self::assertSame( 4 * 1999, Pricer::cost( new Option( Parts::of( array(), 1, 1999 ), array(), 4 ), 0 ) );
+		self::assertSame( 10000, Pricer::cost( new Option( Parts::of( array(), 1, 10000 ), array(), 1 ) ), 'the shelf price, with no discount named' );
+		self::assertSame( 4 * 1799, Pricer::cost( new Option( Parts::of( array(), 1, 1999 ), array(), 4 ), 1000 ), 'each discounted and rounded, then times the quantity' );
+		self::assertSame( 2 * 500, Pricer::cost( new Option( Parts::of( array(), 1, 999 ), array(), 2 ), 5000 ), '4.995 rounded half up' );
+		self::assertNull( Pricer::cost( new Option( Parts::of( array(), 1, 1999 ), array(), null ), 0 ), 'no set size, no price in a build' );
+	}
+
 	public function test_a_part_with_no_set_size_changes_nothing_and_one_counted_without_a_quantity_counts_for_nothing(): void {
 		$sized = new Option( Parts::of( array(), 1, 1000 ), array(), 2 );
 		$loose = new Option( Parts::of( array(), 2, 1250 ), array(), null );

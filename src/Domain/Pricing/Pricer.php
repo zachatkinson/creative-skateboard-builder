@@ -73,11 +73,25 @@ final readonly class Pricer {
 	 * @param int         $discount The build discount in basis points.
 	 */
 	public static function change( Option $to, ?Option $from, int $discount ): ?int {
-		if ( null === $to->quantity ) {
+		$cost = self::cost( $to, $discount );
+		if ( null === $cost ) {
 			return null;
 		}
-		$counted = null === $from ? 0 : ( $from->quantity ?? 0 ) * self::discounted( $from->part->price, $discount );
-		return $to->quantity * self::discounted( $to->part->price, $discount ) - $counted;
+		return $cost - ( null === $from ? 0 : self::cost( $from, $discount ) ?? 0 );
+	}
+
+	/**
+	 * What a build pays for an option: its price for one with the discount off, rounded half up, times as many as the
+	 * build takes. Null for a part with no set size where the slot takes more than one, which has no quantity and so
+	 * no price in a build. The one place a part's cost to a build is worked out (the 1.6.0 audit's S1-2).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param Option $option   The option.
+	 * @param int    $discount The build discount in basis points; none, the shelf price, where it is left out.
+	 */
+	public static function cost( Option $option, int $discount = 0 ): ?int {
+		return null === $option->quantity ? null : $option->quantity * self::discounted( $option->part->price, $discount );
 	}
 
 	/**

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -110,6 +111,38 @@ final class OptionsTest extends TestCase {
 		}
 		self::assertArrayHasKey( 'cbuild__stage', $named, 'the selectors are read from the docs' );
 		self::assertSame( array(), array_diff_key( $named, $printed ), 'a class the docs name that no element has' );
+	}
+
+	// The 1.6.0 audit's S6-19: the test above seeds what is printed with ThemeClasses' own list, so a class the list
+	// promises a theme and nothing prints passed. Each is found here where the plugin prints it, without the list: as
+	// a word in templates/, src/ or assets/src/ (a class attribute, an Interactivity class directive, the store's
+	// script), or as its constant, `ThemeClasses::NAME`, anywhere but in ThemeClasses itself.
+	public function test_every_class_promised_a_theme_is_printed_somewhere_but_its_own_list(): void {
+		$root  = dirname( __DIR__, 3 );
+		$found = '';
+		foreach ( array( 'templates', 'src', 'assets/src' ) as $folder ) {
+			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				$path = (string) $file;
+				if ( str_ends_with( $path, '/Support/ThemeClasses.php' ) || ! preg_match( '/\.(php|ts)$/', $path ) ) {
+					continue;
+				}
+				$found .= (string) file_get_contents( $path ) . "\n";
+			}
+		}
+		$printed = array();
+		foreach ( ( new \ReflectionClass( ThemeClasses::class ) )->getReflectionConstants() as $constant ) {
+			$class = $constant->getValue();
+			if ( ! is_string( $class ) ) {
+				continue;
+			}
+			// A word of its own, or an Interactivity class directive's name (`data-wp-class--cbuild-cards--compact`).
+			$literal = 1 === preg_match( '/(?:(?<![a-z0-9_-])|(?<=data-wp-class--))' . preg_quote( $class, '/' ) . '(?![a-z0-9_-])/', $found );
+			if ( $literal || str_contains( $found, 'ThemeClasses::' . $constant->getName() ) ) {
+				$printed[] = $class;
+			}
+		}
+		self::assertContains( 'cbuild-quantity', $printed, 'a class printed only through its constant is found' );
+		self::assertSame( array(), array_values( array_diff( ThemeClasses::all(), $printed ) ), 'a class promised a theme that nothing prints' );
 	}
 
 	// The milestone 16 review, S6 and A8: AR's classes were printed with no HOOKS.md row, so nothing said which a theme

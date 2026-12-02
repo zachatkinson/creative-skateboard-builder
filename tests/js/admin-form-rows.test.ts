@@ -604,6 +604,16 @@ describe( 'a range and a carried column, to the letter', () => {
 		);
 	} );
 
+	// The 1.6.0 audit's S6-7: a string replace() read "$&" in a value as the match, and the second end's mark in the
+	// first end's value was filled in turn.
+	it( 'puts each end in as it is', () => {
+		expect( spanned( { deck_min: '$&', deck_max: '%2$s' }, range ) ).toBe(
+			'$& to %2$s'
+		);
+		expect( spanned( { deck_min: "$'" }, range ) ).toBe( "From $'" );
+		expect( spanned( { deck_max: '$$' }, range ) ).toBe( 'Up to $$' );
+	} );
+
 	it( 'posts no carried column a row lacks', () => {
 		document.body.innerHTML = '<div id="server"></div>';
 		const server = document.getElementById( 'server' )!;

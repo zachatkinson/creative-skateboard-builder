@@ -61,6 +61,7 @@ package-lock.json export-ignore
 phpcs.xml export-ignore
 phpstan.neon export-ignore
 phpstan-domain.neon export-ignore
+phpstan-dead-code-baseline.neon export-ignore
 phpunit.xml.dist export-ignore
 phpunit-domain.xml.dist export-ignore
 phpunit-integration.xml.dist export-ignore
@@ -80,7 +81,6 @@ vendor export-ignore
 assets/src export-ignore
 CONTRIBUTING.md export-ignore
 CODE_OF_CONDUCT.md export-ignore
-SECURITY.md export-ignore
 
 # Merge drivers (D-462, D-463), which `composer hooks` registers: lanes' decisions and translations join by entry, not
 # by line, so two lanes that each add some never conflict. A clone without the drivers merges these as git always has.

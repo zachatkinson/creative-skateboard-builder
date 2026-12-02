@@ -32,7 +32,7 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
 
 - `composer install && npm ci`
 - `composer lint`: PHPCS with WordPress-Extra, WordPress-Docs, WordPress-VIP-Go and PHPCompatibilityWP (8.5-), zero warnings
-- `composer analyse`: PHPStan 2, level 9 on `src/` and level 10 on `src/Domain`, with the WordPress and WooCommerce stubs and the strict, deprecation and disallowed-calls rules
+- `composer analyse`: PHPStan 2, level 9 on `src/` and level 10 on `src/Domain`, with the WordPress and WooCommerce stubs, the strict, deprecation and disallowed-calls rules, and ShipMonk's dead-code detector, which fails on unused public code, its baseline (`phpstan-dead-code-baseline.neon`) to be cleared in M17 and kept empty (D-1196)
 - `composer arch`: deptrac's layers
 - `composer gates`: `tools/gates.sh`. It checks:
   - SQL outside repositories;

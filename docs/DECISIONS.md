@@ -815,6 +815,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
 - [D-1105 · An erasure stops Undo through a per-user time, not by deleting the session's copy](#d-1105--an-erasure-stops-undo-through-a-per-user-time-not-by-deleting-the-sessions-copy--2026-12-02)
 - [D-1106 · The state route and the build abilities read picks alike](#d-1106--the-state-route-and-the-build-abilities-read-picks-alike--2026-12-02)
+- [D-1107 · The build abilities' limit is the Rate limit setting, counted for each user apart](#d-1107--the-build-abilities-limit-is-the-rate-limit-setting-counted-for-each-user-apart--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -824,7 +825,19 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1171 · Each clone the duplication gate allows carries its reason](#d-1171--each-clone-the-duplication-gate-allows-carries-its-reason--2026-12-02)
 - [D-1172 · The Build tab's cards that read no WordPress data are mutated](#d-1172--the-build-tabs-cards-that-read-no-wordpress-data-are-mutated--2026-12-02)
 - [D-1173 · Part specs runs axe's target-size again](#d-1173--part-specs-runs-axes-target-size-again--2026-12-02)
+- [D-1174 · The kit editor's documents each have a translator of their own](#d-1174--the-kit-editors-documents-each-have-a-translator-of-their-own--2026-12-02)
+- [D-1175 · The Settings tab's terms and the Assembly card are each described once](#d-1175--the-settings-tabs-terms-and-the-assembly-card-are-each-described-once--2026-12-02)
+- [D-1176 · The part's specs panel is split by what each piece reads, and a label's unit is drawn in one place](#d-1176--the-parts-specs-panel-is-split-by-what-each-piece-reads-and-a-labels-unit-is-drawn-in-one-place--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
+- [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
+- [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
+- [D-1198 · SECURITY.md ships in the zip, so Scorecard and the repository's archive find it](#d-1198--securitymd-ships-in-the-zip-so-scorecard-and-the-repositorys-archive-find-it--2026-12-02)
+- [D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class](#d-1200--the-admins-undo-stands-past-the-admin-menu-as-wordpresss-editor-places-its-own-and-the-kits-tables-share-one-class--2026-12-02)
+- [D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price](#d-1201--a-parts-cost-to-a-build-is-worked-out-by-the-price-alone-and-the-swapper-finds-swaps-at-the-discounted-price--2026-12-02)
+- [D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception](#d-1202--the-start-button-follows-woocommerces-variation-form-through-jquery-the-front-ends-one-exception--2026-12-02)
+- [D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both](#d-1203--french-puts-a-no-break-space-before--and--and-a-curly-apostrophe-and-the-check-holds-both--2026-12-02)
+- [D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it](#d-1204--vitest-runs-its-tests-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
+- [D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it](#d-1205--phpunits-unit-suite-runs-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
 
 ## The decisions
 
@@ -11295,6 +11308,30 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 
 **Why.** Each engine and width passed it three times running on lane 2, and the rule a quarantine holds back is one the admin needs.
 
+### D-1174 · The kit editor's documents each have a translator of their own · 2026-12-02
+
+**Context.** The 1.6.0 audit's S2-1: `Service/KitEditor.php` was 1,153 lines with five jobs, and its `draft` (121), `settings` (79) and `slots` (74) were over gate 27's ceilings. With it S2-5 (`settings()` named the assembly choices again beside `AssemblyChoice`), S2-6 (the assembly fields and fee read twice, in it and in `SettingsEditor`), S2-21 (three loops repeated) and S2-27 (the document names tied by no test). S2-14's adoption, `Cast::id()`, waits for lane 3's `Cast` (L3-16): the two ID patterns stay as they are, each already ending at `\z`.
+
+**Decision.** `KitEditor` keeps its constants, its constructor's signature, `draft()`, `fieldOf()` and `keyFrom()` (now `SlotsDocument`'s), and only sorts what it is sent. Each document has a translator in `Service/KitEditor/` (`SlotsDocument`, `RulesDocument`, `PresetsDocument`, `PictureDocument`, `LayoutDocument`, `SettingsDocument`, `GuideDocument`, `WheelsDocument`), reading fields through `Typed`; the domain's and the schemas' reading is `Reading`'s, the presets' check `PresetCheck`'s and the notes `Notes`'. `Service\AssemblyFields` is the one reader of the assembly fields, which both editors call. Who decides assembly is held to `AssemblyChoice::tryFrom()`. The swaps box joins the other boxes' loop, and `Typed::filled()` is the guides' one helper. `DocumentKeysTest` ties the editor's seven names to `Options::kitDocumentNames()` and to `schema/kit-*.json`. The four `KitEditor` lines leave `tools/size-allowed.txt`.
+
+**Why.** A translator per document can be read and tested alone, and the shop's default and a kit's own assembly cannot drift when one reader makes both. Every draft the unit suite makes (238) was replayed through the old class and the new one, and each `KitDraft` and each document's stored JSON was the same byte for byte.
+
+### D-1175 · The Settings tab's terms and the Assembly card are each described once · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-1: the Settings tab's terms and the Build tab's Assembly card were each described twice, once for the page with no script and once for the admin kit, with a third set of labels in `Refusals::labels()`, and the rate's 10 and 6000 written into the form and into two sentences beside `BuildTerms::RATE_MIN` and `RATE_MAX`. S6-6: the tab's lists of specs, units and sources were built twice, and the mapping's `at()` named the template's ID by hand. S3-26: limits written into copy. `SettingsPage` (655 lines, `form` 123, `rows` 77, `get_settings_for_section_core` 68) was over gate 27's ceilings.
+
+**Decision.** `Admin\Settings\Terms` describes each term once: its card, label, control, the page's note, the kit's help and its limits; the page's rows and the kit's fields are both drawn from it, and the rate's limits come from `BuildTerms`, in its note and its refusal too (`%1$d` and `%2$d`, translated in fr_CA). `Choices` builds the lists once, `Ids` gives the mapping's and the order's IDs to the templates and to the form, `TabForm` draws the kit's form, `Said` the shut cards' words. The Assembly card has one private description its tab and its kit field both read, and `Assembly::label()` gives `Refusals::labels()` its labels. The pairing found one drift, now gone: the returns notice had help in the kit and no note on the page, on both tabs; the page now shows the same sentence. `AdminFormPairsTest` holds each pair alike (ID, name, label, help, limits, choices) and finds every kit field's control in the page's markup. Terms, TabForm and Said read the currency or `wc_price()` and leave Infection with the screens; Choices and Ids are mutated. The four `SettingsPage` lines leave `tools/size-allowed.txt`.
+
+**Why.** A field described once cannot be limited, named or helped differently in its two forms, and an ID the template and the form take from one helper cannot drift apart.
+
+### D-1176 · The part's specs panel is split by what each piece reads, and a label's unit is drawn in one place · 2026-12-02
+
+**Context.** The 1.6.0 audit's split list: `Admin\PartSpecsPanel` (1,130 lines, 551 now) drew the panel, saved it, kept the builder's two fields, the Layer image field, the size chart's field and the groups' layout, and was over gate 27's ceiling. S3-30: thirteen Build tab labels wrote their unit into the msgid ("Smallest wheel (mm)"), so a translation named a unit apart from `Labels::sign()`, which every spec field's label uses.
+
+**Decision.** The panel keeps its hooks, its constructor and `withImages()`, and hands its work to `Admin\PartSpecs`: `Part` (the product, its variations, its kits and slots, what a save forgets), `Ids` (the fields' IDs), `InBuilder` (the builder's form, its rank and its offer), `Layer` (the Layer image field and its check), `Chart` (the size chart's field) and `Groups` (the groups' layout). Nothing public changes: `PartSpecsPanel::TOGETHER` and `KEEP` stay, `TOGETHER` read from `Part`. `Labels::labelled()` draws every label with a unit through the one `%1$s (%2$s)` pattern, with `sign()`'s sign: the Rules, Guides and Picture cards' labels, `Labels::unit()` and `Labels::field()`; their msgids lose the unit, and the fr_CA entries follow (most already existed, for the Refusals' labels). Every class of `PartSpecs` but `Ids` reads or writes the product through WooCommerce's CRUD and leaves Infection with the screen; `Ids` is mutated. The panel's line leaves `tools/size-allowed.txt`.
+
+**Why.** A class split by what it reads can be read and tested a piece at a time, and a unit's sign written in one place is translated once.
+
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
 **Context.** #199, milestone 16's pull request, passed the full CI run on 75b367d0. Its last push, 03443714, held docs alone, and D-188's scope job found the code had passed already, so it ran nothing heavy: the `integration` and `browsers` jobs were skipped whole. A matrix job skipped whole reports one check under its unexpanded name, `Browser (${{ matrix.part }})`, never the names its matrix would give, so 14 of main's 22 required checks (`Browser (firefox, phone)`, `Integration (oldest)`, `Plugin Check, the zip, browser (newest)` and the rest) never appeared, and the ruleset held the merge ("the base branch policy prohibits the merge"). Manual runs of each job on the same commit don't help: their checks are on the commit but not in the pull request's own suites, which is what the ruleset reads (`statusCheckRollup` listed five required checks, none of the matrix's).
@@ -11304,3 +11341,117 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Why.** D-188's saving holds, a docs push after a full run still costs minutes, and a pull request whose code passed can merge without a run that repeats it.
 
 **Risk.** The step conditions are now two terms each; actionlint and zizmor read them. A step added later without `env.CBUILD_PASSED` in its condition would run on passed code: it costs time, not a false pass.
+
+### D-1107 · The build abilities' limit is the Rate limit setting, counted for each user apart · 2026-12-02
+
+**Context.** D-1101 has the build abilities counted under the state route's `RateLimit`, keyed by the user, with "the shop's own Rate limit setting". The audit's wording spoke of a filter; this records what was built.
+
+**Decision.** The limit is the setting (`rate_limit`, `BuildTerms::RATE`), read by `RateLimit` as the route reads it; there is no filter of its own. `RateLimit::waitFor( $user )` counts under the key `user|<ID>`, hashed with the tally's salt as an address is, so a user's calls and an address's requests are never one count. `BuildAbility::withLimit()` gives the abilities the limit (D-208: the constructor keeps 1.6.0's signature), and the container gives it through its additions, as D-208's other `with…()` methods, with a lazy `RateLimit`. A user with `manage_woocommerce` is not counted. Past the limit an ability returns `rest_too_many_requests` with status 429 and the route's own sentence, `StateRoute::tooMany()`.
+
+**Tests.** `BuildAbilitiesTest::test_a_customer_past_the_rate_limit_is_refused_and_a_shop_manager_is_not` (and the route still answers the same address after); `RateLimitTest::test_a_user_has_a_count_of_their_own_apart_from_the_addresses`.
+
+### D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings · 2026-12-02
+
+**Context.** M17's wave 3 splits the largest classes, which leaves public members nothing calls. PHPStan finds unused private members but not public ones, and the coverage floors count a member a test calls as covered even when no production code does. The 1.6.0 audit found five unused public methods by reading (S1-10). Zach approved a dead-code check on 2 December: "yes please, sounds like its time for us to add it and it is going to be helpful".
+
+**Decision.** `shipmonk/dead-code-detector` ^1.4 (1.4.2, MIT), a PHPStan extension loaded by the extension installer, runs in `composer analyse:src`. It reports unused methods, constants, enum cases and properties never read, across `src/`.
+
+- **Tests don't count as use.** `tests/` stays outside the analysed paths, so a member only a test calls reads as dead. That is the point: a test of dead code is dead too.
+- **One provider off:** the provider for PHPStan's own extensions loads each class natively, which the WordPress and WooCommerce stubs can't satisfy (`Class "WC_Settings_Page" not found`). The plugin ships no PHPStan extension.
+- **The domain's separate level-10 run ignores the detector's identifiers.** It analyses `src/Domain` alone, so every member the services call read as unused there (200 false findings). The main run covers the domain with its callers.
+- **A baseline,** `phpstan-dead-code-baseline.neon`, holds today's 61 findings (40 methods, 11 properties never read, 10 constants), so no lane goes red mid-milestone. M17's wave 5 clears it: each finding is deleted with its tests, or, where it is used by name (WP-CLI's command methods, the Logger's PSR-3 levels, public API in docs/HOOKS.md), marked `@api` with the reason. The baseline is then kept empty.
+
+**Deliberate break.** An unused public method added to `Front\BuildLink` failed the analysis ("Found 1 error", naming `BuildLink::neverCalled`). Removed, the run is clean.
+
+**Why this tool.** It is PHPStan-native (no new runner), maintained, and the standard choice for PHP dead-code detection. It understands callables, enums and inheritance, and lets the code mark intended entry points with `@api`.
+
+### D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet · 2026-12-02
+
+**Context.** A full run takes as long as its longest job, since every job starts together. On 5a254102 (#199) the setup was cheap, about a minute to start a site, but `Plugin Check, the zip, browser (oldest)` took 72 minutes. It runs Plugin Check, the zip's lifecycle, the update and then two browser projects in turn. The next longest, `Browser (rtl, chromium tablet)`, took 52. Every other job finished inside 52. Zach asked on 2 December what CI could still gain, and approved this.
+
+**Decision.**
+
+- **The oldest leg** keeps Plugin Check, the zip and the update with Chromium's desktop project. Its WebKit phone project is a leg of its own, `Browser (oldest, webkit phone)`, as the newest pair's phone has been since D-258.
+- **rtl and Chromium's tablet** are two browser parts: `Browser (rtl)` and `Browser (chromium tablet)`.
+- **A draft's run is unchanged:** its oldest leg was Chromium's desktop project alone.
+
+**The required checks.** Main's ruleset names `Browser (rtl, chromium tablet)`, which no longer runs. Just before M17's pull request is marked ready, the ruleset's list is changed: that name comes out, and `Browser (rtl)`, `Browser (chromium tablet)` and `Browser (oldest, webkit phone)` go in. Otherwise a required check is never reported and the merge is held, as #199's was (D-1195).
+
+**Expected.** The full run takes about the length of the newest leg and the longest browser part, some 50 minutes, where it took about 75. The two new jobs each cost a minute's setup.
+
+### D-1198 · SECURITY.md ships in the zip, so Scorecard and the repository's archive find it · 2026-12-02
+
+**Context.** Scorecard's code-scanning alert #8, "security policy file not detected", has been open since 1 December, though `SECURITY.md` has been at the repository's top since milestone 10 (a7e14ba9). Scorecard reads the repository through GitHub's archive, and `.gitattributes` marked `SECURITY.md` export-ignore, so the archive left it out. D-346 keeps `.gitattributes`' export-ignore lines and `.distignore` the same, so the release zip left it out too.
+
+**Decision.** `SECURITY.md` is in neither list. The repository's archive and the release zip both hold it, and gate D-346 still holds the two lists equal.
+
+**Why.** A security policy is for anyone who runs the plugin, so the zip is a right place for it as well: a shop that installs the plugin finds how to report a problem without looking for the repository. Plugin Check doesn't object to a Markdown file. Private vulnerability reporting, which the policy names, is on.
+
+### D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class · 2026-12-02
+
+**Context.** The 1.6.0 audit's S6-14: the admin kit's Undo snackbar stood 184 pixels from the screen's edge, 160 for WordPress's admin menu and 24 past it, and 60 under 961 pixels. With the menu folded by hand on a wide screen (`body.folded`, 36 pixels) it stood 148 pixels off the menu. And `:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)` began nine rules of the kit's stylesheet.
+
+**Decision.** The snackbar's offset is the menu's width plus 24 pixels, and the width is a custom property, `--cbuild-menu-width`: 160 pixels, and 36 under `.folded`, or under `.auto-fold` up to 960 pixels, as WordPress places the editor's own snackbar (`@wordpress/base-styles`, `_mixins.scss:192-218`, the `editor-left` mixin). Under 783 pixels, where the menu is gone, it keeps 16 pixels each side. The three boxes that hold a table of the kit (a form's, a screen's and Spec tables' list) carry one more class, `cbuild-views`, and the nine rules are written under it, at the same weight. The modal that adds a chart holds no table and keeps its own two classes. The kit's three margins on the block axis are written as logical properties.
+
+**Why.** Reading the menu's width in script would need a listener for every fold and resize; WordPress's body classes already say which width the menu has, and its own editor reads them so. A class the kit sets is one name to write rules under, where a list of three had to be kept the same nine times.
+
+**Tests.** `admin-kit.spec.ts` measures the snackbar against `#adminmenuwrap`'s width, open and folded, and in right-to-left from the right; it is not run here (no site), and the lead's /verify runs it. The vitest cases for each box's class were red first.
+
+### D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-2: `Swapper::cost()` and `ReadyBuilds::cost()` each worked out what a part costs a build, undiscounted, beside `Pricer`. `BuildSwaps` prices each swap again with the discount and drops one for less that saves nothing (D-397), so no shopper saw the difference, but the swapper could take a part that ties the pick once discounted as its swap for less.
+
+**Decision.** `Pricer::cost( Option, discount )` is the one place a part's cost to a build is worked out: its discounted price, rounded half up, times its quantity, or null with no quantity. `Pricer::change()` reads it. The swapper takes the build discount in its constructor, required, and `BuildSwaps` passes the state's, so a part is for less only where it is less as the build pays for it. `ReadyBuilds` ranks its tiers at the shelf price, through the same method with no discount named: its ready builds are chosen before any discount applies, and a uniform discount keeps the order.
+
+**Why.** One rule for a price, as D-1085 asks of each rule; the swapper then offers no swap the route would only drop.
+
+### D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception · 2026-12-02
+
+**Context.** AUDIT.md's dimension 2 forbids jQuery on the front end, and no decision recorded the one place the plugin uses it: on a variable part's product page, the Start button follows the variation chosen through WooCommerce's `found_variation` and `reset_data` events (`StartButton::FOLLOW`, added in M10 with the 1.0.0 audit's fixes). The 1.6.0 audit's S7-5 found the exception unrecorded.
+
+**Decision.** The exception stays, and is named in AUDIT.md's dimension 2.
+
+- **Why jQuery.** WooCommerce's variation form (`assets/js/frontend/add-to-cart-variation.js` in 11.3.1) sends `found_variation` and `reset_data` through jQuery's `trigger()` alone, with no DOM event, so a plain `addEventListener` never hears them. Reading the variation's ID from the form's hidden input instead would mean polling it or watching it with a `MutationObserver`, which hears less: WooCommerce sets the input's value, which no mutation reports.
+- **How little.** One inline script of a few lines, added to WooCommerce's own `wc-add-to-cart-variation` handle (which loads jQuery already), only where the page's Start button has variations to follow. The links it swaps in are the server's, from the button's `data-cbuild-starts`; the script decides nothing. The builder's own script has no jQuery.
+- **When it goes.** If WooCommerce's variation form sends DOM events, the script moves to them.
+
+**Tests.** `StartButtonTest::test_a_variable_decks_button_carries_each_variations_link_for_the_one_chosen` (integration) holds the variations' links on the button and the script after WooCommerce's `wc-add-to-cart-variation`. No browser test chooses a variation; none is added here (no site).
+
+### D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both · 2026-12-02
+
+**Context.** The 1.6.0 audit's S10-6 and S10-7: two « largeur? » without the no-break space the other four questions have, and four straight apostrophes among the curly ones. `tools/i18n-lib.php` said "no space before ; ! ?", against the shipped French, which put U+00A0 before every other question mark and every semicolon, and checked neither. S10-8: the `.po` header named 0.9.0, and both headers sent bug reports to wordpress.org, where the plugin is not listed.
+
+**Decision.**
+
+- **A no-break space (U+00A0) before ? and ;, as before a colon.** The Office québécois de la langue française allows a fine space or none before them; the file's own practice, nine to two, is U+00A0, which every font has and which keeps the mark off the start of a line, as D-233 (after Creative Search's D-158) does for the colon. The audit asked for the same.
+- **The curly apostrophe alone,** as the rest of the file.
+- **`cbuild_typography()` checks both,** so `composer i18n:check` refuses a slip, and `FrenchTypographyTest` runs the same rules on the shipped `.po` in the unit suite, without a site. A ? or ; followed by no space, as in an address's query, is not checked.
+- **The header** names the plugin's version and sends bug reports to the public repository's issues. `composer i18n:pot` passes the same address to `wp i18n make-pot` with `--headers`. `FrenchTypographyTest` holds the `.po`'s version to `CBUILD_VERSION`, so the release that changes the version changes the header with it, as gate 16 holds `block.json`'s.
+
+**Tests.** `FrenchTypographyTest`: its rules' cases, red before the check had them ("Failed asserting that two arrays are identical"); the shipped French, whose run before the fix named the six strings the audit found; and the header, red against the old one.
+
+### D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it · 2026-12-02
+
+**Context.** #219 and #220: three tests passed in the suite's written order and failed in another. Two inherited an earlier test's listener (a focus watch left open under fake timers, a click listener left on the file's document); one ran past its limit under load. Each was found only by chance or by running `--sequence.shuffle` by hand.
+
+**Decision.** Vitest shuffles files and tests on every run (`sequence.shuffle` in `vitest.config.mts`), with a new seed each time.
+
+- **Replayable.** Vitest prints the seed at the top of every run, local and in CI: `Running tests with seed "1796233660464"`. `npm run test:js -- --sequence.seed=<seed>` runs that order again, so a red run in CI is a red run here.
+- **A random seed, not a fixed one.** A fixed seed tests one order for ever and finds nothing new; a new seed each run tries another order every time /verify, the pre-commit checks or CI run the suite.
+- **Not under StrykerJS.** Stryker's workers set `STRYKER_MUTATOR_WORKER`, and the config keeps the written order there. A mutant is then killed or not by its own tests, never by the order a run happened to take, so the 98 % floor reads the same run to run.
+- **What a red shuffled run means.** It is a test that leans on another, not a flake: it is fixed as #220 was, with the seed that failed it as its red run, never quarantined or rerun until green.
+
+**Tests.** Seeds 1 to 10 and the written order each pass all 1,332 tests (after #220's fix). `npm run check`: 0, with its seed printed. StrykerJS on `assets/src/admin/form/filled.ts`: 10 killed of 10, so the runner still loads the config.
+
+### D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it · 2026-12-02
+
+**Context.** D-1204 put Vitest's tests in a new order each run after #219 and #220. The unit suite (PHPUnit 13, `phpunit.xml.dist`) always ran in the written order, so a test that leaned on another's leftovers would pass until someone reordered it.
+
+**Decision.** `phpunit.xml.dist` and `phpunit-domain.xml.dist` set `executionOrder="random"`.
+
+- **Nothing to fix first.** `phpunit --order-by=random` with seeds 1 to 10 passed all 2,715 tests each time, so no issue was opened.
+- **Replayable.** PHPUnit prints the order's seed at the top of every run (`Random Seed:   1796233952`). `--order-by=random --random-order-seed=<seed>` runs it again; the seed option alone draws PHPUnit's runner warning ("only used when execution order is random"), which `failOnWarning` turns red.
+- **Infection keeps its own order.** It writes its own copy of the configuration: its first run keeps the file's `random`, and each mutant's run is set to `defects`, the tests that failed before going first (Infection's `XmlConfigurationManipulator::handleResultCacheAndExecutionOrder()`). That is Infection's choice for speed, and a mutant's fate does not hang on the order of tests that pass.
+- **The integration suite is left as it is** (`tools/integration/`, PHPUnit 9.6 inside WordPress): it needs a site, and WordPress's suite keeps state between tests (globals, the object cache, Action Scheduler's tables it never reinstalls). A shuffled run there is worth trying later as a one-off on a lane, before any permanent switch.
+
+**Tests.** Seeds 1 to 10 green. `composer test:coverage`: 100 % of lines (2,155) and branches (2,118) in `src/Domain`. Infection with `infection-domain.json5` on `Fields.php` (202 mutants) and with `infection.json5` on `Support/Options.php` (25), each 100 %.

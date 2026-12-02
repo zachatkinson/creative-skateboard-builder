@@ -10,6 +10,7 @@
 import type { Field, Form, FormValidity } from '@wordpress/dataviews';
 import {
 	dataOf,
+	described,
 	fieldsOf,
 	formOf,
 	validityOf,
@@ -54,14 +55,11 @@ export type Draw = ( where: HTMLElement, props: Drawn ) => Drawing;
  * @throws {Error} A description that can't be read: the server form is left as it is.
  */
 export function describe( kit: HTMLElement ): Description {
-	const json = kit.querySelector( ':scope > .cbuild-form__description' );
-	try {
-		return JSON.parse( json?.textContent ?? '' ) as Description;
-	} catch {
-		throw new Error(
-			`The form ${ kit.dataset.cbuildForm ?? '' } has no description the script can read.`
-		);
-	}
+	return described< Description >(
+		kit,
+		'.cbuild-form__description',
+		`The form ${ kit.dataset.cbuildForm ?? '' }`
+	);
 }
 
 /**
@@ -115,7 +113,7 @@ export function mount(
 			? () => {}
 			: guard( host, () => touched || JSON.stringify( data ) !== loaded );
 	const app = document.createElement( 'div' );
-	app.className = 'cbuild-form__app';
+	app.className = 'cbuild-form__app cbuild-views';
 	kit.insertBefore( app, server );
 	server.hidden = true;
 	for ( const list of lists.values() ) {

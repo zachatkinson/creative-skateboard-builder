@@ -745,6 +745,30 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( 0, preg_match_all( '/<summary(?![^>]*aria-labelledby)[^>]*id="cbuild-kit-presets-\d+-fold"/', $panel ), 'no preset\'s fold is left with the bare name' );
 	}
 
+	// The 1.6.0 audit's S3-30 (D-1176): a label with a unit takes the unit's sign from one place, so a translation that
+	// writes a sign its own way writes it so in every label, the Rules, Guides and Picture cards' among them.
+	public function test_every_label_with_a_unit_takes_the_units_sign_as_it_is_translated(): void {
+		$this->as( 'shop_manager' );
+		$signs = static function ( string $translation, string $text, string $context ): string {
+			$ours = array(
+				'inches, in the label of a field'      => 'IN-SIGN',
+				'millimetres, in the label of a field' => 'MM-SIGN',
+			);
+			return $ours[ $context ] ?? $translation;
+		};
+		add_filter( 'gettext_with_context_creative-skateboard-builder', $signs, 10, 3 );
+		try {
+			$panel = $this->panel( KitFactory::kit() );
+		} finally {
+			remove_filter( 'gettext_with_context_creative-skateboard-builder', $signs, 10 );
+		}
+		self::assertGreaterThan( 0, preg_match_all( '#<label\b[^>]*>([^<]*)</label>#', $panel, $labels ) );
+		self::assertSame( array(), preg_grep( '#\((?:in|mm)\)\s*$#', $labels[1] ), 'no label keeps a sign of its own' );
+		foreach ( array( 'Smallest wheel (MM-SIGN)', 'Largest wheel (MM-SIGN)', 'Deck width from (IN-SIGN)', 'Deck width to (IN-SIGN)', 'Wheelbase where a deck gives none (IN-SIGN)', 'Largest wheel on a low truck (MM-SIGN)', 'Allowed outside the maker&#039;s deck range (IN-SIGN)', 'Suggestion 1: the riser to suggest (IN-SIGN)' ) as $label ) {
+			self::assertContains( $label, $labels[1], $label );
+		}
+	}
+
 	// Cowork's review of 1.5.0, F1 (#200): each search's label has an ID, which the tab's script names WooCommerce's
 	// box by, and no other field's label has one.
 	public function test_each_searchs_label_has_an_id_that_names_the_box_woocommerce_draws(): void {

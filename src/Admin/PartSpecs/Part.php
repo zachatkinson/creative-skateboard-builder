@@ -1,0 +1,178 @@
+<?php
+/**
+ * What the Part specs panel knows of the parts it draws, asked for once a request.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
+
+use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\SpecTables;
+use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use WC_Product;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The slots that take a part, the values its sources give and the makers' charts, each read once for a screen of
+ * variations: the panel's fields, its Layer image and its chart field all ask here (S2-1's seams, D-1176).
+ *
+ * @since 1.7.0
+ */
+final class Part {
+
+	/**
+	 * How many variations of one product the sources are asked for together.
+	 *
+	 * @since 1.7.0
+	 */
+	public const TOGETHER = 50;
+
+	/**
+	 * What the sources come to for the parts drawn so far, by part. Emptied by a save.
+	 *
+	 * @var array<int, \CreativeBranding\SkateboardBuilder\Service\Sourced>
+	 */
+	private array $sourced = array();
+
+	/**
+	 * The tables, asked for once per request.
+	 *
+	 * @var array<int, array{name: string, table: \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable}>|null
+	 */
+	private ?array $tables = null;
+
+	/**
+	 * The shop's kits, once read.
+	 *
+	 * @var list<\CreativeBranding\SkateboardBuilder\Domain\Kit\Kit>|null
+	 */
+	private ?array $read = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param SpecIndexer $indexer Says which value is in use, and from where.
+	 * @param SpecTables  $charts  The makers' charts.
+	 * @param Kits        $kits    The kits, for the slot a product fills.
+	 */
+	public function __construct( public readonly SpecIndexer $indexer, private SpecTables $charts, public readonly Kits $kits ) {}
+
+	/**
+	 * Forget what the sources gave: a save changes it.
+	 *
+	 * @since 1.7.0
+	 */
+	public function forget(): void {
+		$this->sourced = array();
+	}
+
+	/**
+	 * Whether the shop has no kits, so there is no telling what a part is.
+	 *
+	 * @since 1.7.0
+	 */
+	public function noKits(): bool {
+		$this->read ??= array_values( array_column( $this->kits->all(), 'kit' ) );
+		return array() === $this->read;
+	}
+
+	/**
+	 * The slots, in any kit, that take this product. The kits are read once for a screen of variations.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $product The product's or variation's ID.
+	 * @return list<string>
+	 */
+	public function slots( int $product ): array {
+		$this->read ??= array_values( array_column( $this->kits->all(), 'kit' ) );
+		return $this->kits->slotsOf( $product, ...$this->read );
+	}
+
+	/**
+	 * Whether a kit slot that takes the part takes more than one unit of it, so R7 needs its Number in a set.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param list<string> $slots The keys of the slots that take the part.
+	 */
+	public function inSets( array $slots ): bool {
+		foreach ( $this->read ?? array() as $kit ) {
+			foreach ( $kit->slots->all() as $slot ) {
+				if ( $slot->units > 1 && in_array( $slot->key, $slots, true ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * What the sources come to for one part, resolved alone where the page's batch did not hold it.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $id The product's or variation's ID.
+	 */
+	public function sourced( int $id ): \CreativeBranding\SkateboardBuilder\Service\Sourced {
+		$this->sourced[ $id ] ??= $this->indexer->resolve( $id )[ $id ];
+		return $this->sourced[ $id ];
+	}
+
+	/**
+	 * For each spec whose value in use is not the part's own field: the reading kept.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param WC_Product $product The product or variation; one not saved yet has nothing in use.
+	 * @return array<string, Reading>
+	 */
+	public function elsewhere( WC_Product $product ): array {
+		$id = $product->get_id();
+		if ( $id <= 0 ) {
+			return array();
+		}
+		if ( ! isset( $this->sourced[ $id ] ) ) {
+			// WooCommerce draws a page of variations one after another. The first one asks the sources for it and
+			// its siblings together, so each source loads the batch once and not once per variation.
+			$together = array( $id );
+			$parent   = $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : null;
+			foreach ( array_chunk( $parent instanceof WC_Product ? Cast::ints( $parent->get_children() ) : array(), self::TOGETHER ) as $siblings ) {
+				if ( in_array( $id, $siblings, true ) ) {
+					$together = $siblings;
+				}
+			}
+			$this->sourced = array_replace( $this->sourced, $this->indexer->resolve( ...$together ) );
+		}
+		$found = array();
+		foreach ( $this->sourced[ $id ]->resolution->kept as $reading ) {
+			if ( Origin::Field !== $reading->origin || '' !== $reading->ref ) {
+				$found[ $reading->key->value ] = $reading;
+			}
+		}
+		return $found;
+	}
+
+	/**
+	 * The makers' charts, asked for once however many variations are drawn.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return array<int, array{name: string, table: \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable}>
+	 */
+	public function tables(): array {
+		$this->tables ??= $this->charts->all();
+		return $this->tables;
+	}
+}
