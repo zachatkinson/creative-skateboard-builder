@@ -831,6 +831,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception](#d-1202--the-start-button-follows-woocommerces-variation-form-through-jquery-the-front-ends-one-exception--2026-12-02)
 - [D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both](#d-1203--french-puts-a-no-break-space-before--and--and-a-curly-apostrophe-and-the-check-holds-both--2026-12-02)
 - [D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it](#d-1204--vitest-runs-its-tests-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
+- [D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it](#d-1205--phpunits-unit-suite-runs-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
 
 ## The decisions
 
@@ -11377,3 +11378,16 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 - **What a red shuffled run means.** It is a test that leans on another, not a flake: it is fixed as #220 was, with the seed that failed it as its red run, never quarantined or rerun until green.
 
 **Tests.** Seeds 1 to 10 and the written order each pass all 1,332 tests (after #220's fix). `npm run check`: 0, with its seed printed. StrykerJS on `assets/src/admin/form/filled.ts`: 10 killed of 10, so the runner still loads the config.
+
+### D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it · 2026-12-02
+
+**Context.** D-1204 put Vitest's tests in a new order each run after #219 and #220. The unit suite (PHPUnit 13, `phpunit.xml.dist`) always ran in the written order, so a test that leaned on another's leftovers would pass until someone reordered it.
+
+**Decision.** `phpunit.xml.dist` and `phpunit-domain.xml.dist` set `executionOrder="random"`.
+
+- **Nothing to fix first.** `phpunit --order-by=random` with seeds 1 to 10 passed all 2,715 tests each time, so no issue was opened.
+- **Replayable.** PHPUnit prints the order's seed at the top of every run (`Random Seed:   1796233952`). `--order-by=random --random-order-seed=<seed>` runs it again; the seed option alone draws PHPUnit's runner warning ("only used when execution order is random"), which `failOnWarning` turns red.
+- **Infection keeps its own order.** It writes its own copy of the configuration: its first run keeps the file's `random`, and each mutant's run is set to `defects`, the tests that failed before going first (Infection's `XmlConfigurationManipulator::handleResultCacheAndExecutionOrder()`). That is Infection's choice for speed, and a mutant's fate does not hang on the order of tests that pass.
+- **The integration suite is left as it is** (`tools/integration/`, PHPUnit 9.6 inside WordPress): it needs a site, and WordPress's suite keeps state between tests (globals, the object cache, Action Scheduler's tables it never reinstalls). A shuffled run there is worth trying later as a one-off on a lane, before any permanent switch.
+
+**Tests.** Seeds 1 to 10 green. `composer test:coverage`: 100 % of lines (2,155) and branches (2,118) in `src/Domain`. Infection with `infection-domain.json5` on `Fields.php` (202 mutants) and with `infection.json5` on `Support/Options.php` (25), each 100 %.
