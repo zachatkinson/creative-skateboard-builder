@@ -798,6 +798,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1095 · The Linux lane's self-test clears a lane's variables, as /verify runs the gates inside one](#d-1095--the-linux-lanes-self-test-clears-a-lanes-variables-as-verify-runs-the-gates-inside-one--2026-12-01)
 - [D-1096 · Both sites set WP_MEMORY_LIMIT to 256M, as WP-CLI 3 no longer lifts PHP's limit](#d-1096--both-sites-set-wp_memory_limit-to-256m-as-wp-cli-3-no-longer-lifts-phps-limit--2026-12-02)
 - [D-1097 · 1.6.0 releases before the device pass, which Zach makes on the demo after the tag](#d-1097--160-releases-before-the-device-pass-which-zach-makes-on-the-demo-after-the-tag--2026-12-02)
+- [D-1098 · The clean builder page keeps the width first and lists no decks before it, a recorded departure from the spec's SEO line](#d-1098--the-clean-builder-page-keeps-the-width-first-and-lists-no-decks-before-it-a-recorded-departure-from-the-specs-seo-line--2026-12-02)
+- [D-1099 · The manual screen reader passes stay waived for 1.1.0 to 1.6.0](#d-1099--the-manual-screen-reader-passes-stay-waived-for-110-to-160--2026-12-02)
+- [D-1100 · The update manifest is signed, set up with Zach on 3 December](#d-1100--the-update-manifest-is-signed-set-up-with-zach-on-3-december--2026-12-02)
+- [D-1101 · The build abilities are rate limited per signed-in user, as the state route is per visitor](#d-1101--the-build-abilities-are-rate-limited-per-signed-in-user-as-the-state-route-is-per-visitor--2026-12-02)
+- [D-1102 · Milestone 17 splits every class D-1062 allowed by size](#d-1102--milestone-17-splits-every-class-d-1062-allowed-by-size--2026-12-02)
+- [D-1103 · The duplication gate reads templates/](#d-1103--the-duplication-gate-reads-templates--2026-12-02)
+- [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
 
 ## The decisions
 
@@ -11015,3 +11022,65 @@ Where it differs from the plan's map, and why:
 **Why.** The demo runs over HTTPS on a public address, which Quick Look and WebXR need and a lane's site has only through mkcert and a tunnel; the release is installed there anyway. The feature shows only where the device says it can open it, and fails to a line that says so, so a device that can't place the board gets no broken button.
 
 **Risk.** A fault only a real device shows (a model Quick Look refuses, an ARCore session that never places) ships in 1.6.0 and is fixed in 1.7.0. This repository still never touches the demo: Zach tests it, and the findings come back as issues.
+
+### D-1098 · The clean builder page keeps the width first and lists no decks before it, a recorded departure from the spec's SEO line · 2026-12-02
+
+**Context.** The 1.6.0 audit's S10-1: SPEC.md:656 and AUDIT.md:184 ask for the first step's options, with names, prices and links, in the page's HTML. Since D-241 the deck step asks the width first and lists none. The audit offered a closed "All decks" list under the width question.
+
+**Decision.** Zach, 2 Dec 2026: "this takes away options from the user though and may confuse them, i dont like it". The page stays as D-241 made it: the width question first, no decks listed before it. This is a departure from SPEC.md:656 and AUDIT.md:184, recorded here so the audit does not raise it again.
+
+**Why.** A list beside the width question offers two ways to start where D-241 chose one, and the shopper who picks a deck from the list skips the width guide that keeps them from a deck that doesn't suit them. The decks' own product pages carry their names, prices and structured data for search engines.
+
+**Risk.** The builder page ranks on its own words alone, not on the decks it sells. SEO's Lighthouse score holds at 0.92.
+
+### D-1099 · The manual screen reader passes stay waived for 1.1.0 to 1.6.0 · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-10 and S14-10: A11Y.md's rows for 1.1.0 to 1.6.0 read "Not yet run", and only 1.0.0 was waived in writing (D-291).
+
+**Decision.** Zach, 2 Dec 2026: "still waived". The VoiceOver and NVDA passes are waived for 1.1.0 to 1.6.0, as for 1.0.0. The automated runs (axe in every engine's project, the keyboard and focus tests) stand as the evidence. A11Y.md's rows say so.
+
+**Why.** Zach's call; the audit can't arrange a tester.
+
+**Risk.** A fault only a screen reader shows (an announcement said twice, an order that reads wrong) ships until a person makes the pass. The audit's open item O4, the hallway test, is the same kind and stays open.
+
+### D-1100 · The update manifest is signed, set up with Zach on 3 December · 2026-12-02
+
+**Context.** The 1.6.0 audit's S8-3: the manifest isn't signed and shares one GitHub repository with the zips. AUDIT.md's bar (HTTPS and the zip's SHA-256) is met without it.
+
+**Decision.** Zach, 2 Dec 2026: "ok, we can set it up tomorow". Milestone 17 signs the manifest with an Ed25519 key (`sodium_crypto_sign_verify_detached`, in PHP since 7.2): the public key in the plugin, the private key in GitHub's secrets, set by Zach, and `release.yml` signing the manifest it publishes. The updater refuses a manifest whose signature doesn't verify. Zach makes the key with me on 3 December; no key is written into the repository.
+
+**Why.** A signature holds the update even if the releases repository's write access is taken, which the SHA-256 alone doesn't: whoever can replace the zip can replace its hash beside it.
+
+**Risk.** A lost private key stops updates until a release carries a new public key, which only a manual install can bring. The key's backup is Zach's.
+
+### D-1101 · The build abilities are rate limited per signed-in user, as the state route is per visitor · 2026-12-02
+
+**Context.** The 1.6.0 audit's S7-4: D-121 kept the build abilities to signed-in users, uncounted. Any account, a customer's included, can drive the state computation without the route's limit.
+
+**Decision.** Zach, 2 Dec 2026: "do whatever is best practice". OWASP's API Security Top 10 (2023), API4 "Unrestricted resource consumption", asks for a limit on every client of an operation that costs the server, signed in or not. Milestone 17 counts each ability call under the same `RateLimit` the state route uses, keyed by the user's ID, under the shop's own Rate limit setting (`rate_limit`, `BuildTerms::RATE`), the one the route reads; a user with `manage_woocommerce` is not counted, so the shop's own tools are never refused. Over the limit, an ability answers WordPress's `rest_too_many_requests` error, as the route does.
+
+**Why.** The abilities run the same work as the route; a limit on one and not the other leaves the cheaper door open. Keying by user, not address, holds behind a shared proxy.
+
+**Risk.** A shop's own integration running as a customer account is refused past the limit; the Rate limit setting raises it for both.
+
+### D-1102 · Milestone 17 splits every class D-1062 allowed by size · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-8, S14-1, S1-6 and S2-2: the classes and methods in `tools/size-allowed.txt` pass gate 27 only through D-1062's "split when next changed". D-1085 makes size a should-fix, and deferring one is Zach's.
+
+**Decision.** Zach, 2 Dec 2026: "slipt them". Milestone 17 splits each listed class and method along its seams, test-first, and removes its line from the allow-list; the list ends empty or each line left carries a decision of Zach's. `Container` (S2-2) is split too.
+
+**Why.** The splits carry most of the audit's duplication findings with them: a rule moved into one home as its class is split.
+
+### D-1103 · The duplication gate reads templates/ · 2026-12-02
+
+**Context.** The 1.6.0 audit's S6-9: `tools/duplication.mjs` reads `src` and `assets/src`, so markup copied between templates is never seen.
+
+**Decision.** Zach, 2 Dec 2026, on the audit's recommendation: milestone 17 adds `templates/` to the gate. The clones it finds on the day are fixed with S6-5's work where they are copies, and the baseline that remains is recorded in the same commit with a reason per clone.
+
+**Why.** The templates are a third of the shopper's markup and have repeated field rows already (S6-5).
+
+### D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix · 2026-12-02
+
+**Context.** The 1.6.0 audit's S7-1: a signed-in customer can save a build of a kit that isn't public, and so learn its slot labels and assembly fee. The verifier kept it a should-fix unless a password-protected kit can carry a private price for a private group.
+
+**Decision.** Zach, 2 Dec 2026, on the audit's recommendation: a kit's settings are not confidential. S7-1 stays a should-fix, fixed early in milestone 17: `SavedBuilds::save()` refuses a kit that isn't public with the generic notice, as D-112 has a non-public kit answer, and builds saved before a kit went private stay listed.
