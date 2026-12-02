@@ -263,6 +263,8 @@ jobs:
           php -l src/Support/Options.php
           php -l src/Support/Tables.php
           php -l src/Install/Uninstaller.php
+          php -l src/Support/ThemeClasses.php
+          php -l src/Install/NetworkFile.php
           # The e2e must-use plugins load on every request to the test sites, the zip lifecycle's WP-CLI run on PHP 7.4
           # among them, so they parse there too (D-574).
           for fixture in tests/e2e/mu-plugins/*.php tests/e2e/mu-plugins/*/*.php; do php -l "$fixture"; done

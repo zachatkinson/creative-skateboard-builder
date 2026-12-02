@@ -157,7 +157,8 @@ final class Uninstaller {
 			if ( ! is_array( $saved ) ) {
 				continue;
 			}
-			$kept = array_filter( $saved, static fn( mixed $scope ): bool => ! is_string( $scope ) || ! str_starts_with( $scope, $mine ), ARRAY_FILTER_USE_KEY );
+			// No `mixed`: PHP 7.4 reads it as a class, and the uninstall runs there too (S13-1).
+			$kept = array_filter( $saved, static fn( $scope ): bool => ! is_string( $scope ) || ! str_starts_with( $scope, $mine ), ARRAY_FILTER_USE_KEY );
 			if ( count( $kept ) === count( $saved ) ) {
 				continue;
 			}
