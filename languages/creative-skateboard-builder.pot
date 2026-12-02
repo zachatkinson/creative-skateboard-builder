@@ -2,20 +2,20 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-02T05:17:24+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/creative-skateboard-builder\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T04:46:06+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: creative-skateboard-builder\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: creative-skateboard-builder.php
+#: creative-skateboard-builder.php:3
 #: src/Abilities/CatalogueCheckAbility.php:65
 #: src/Health/SiteHealth.php:364
 #: src/Privacy/PrivacyHooks.php:233
@@ -23,22 +23,22 @@ msgid "Creative Skateboard Builder"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: creative-skateboard-builder.php
+#: creative-skateboard-builder.php:4
 msgid "https://creativebranding.ca"
 msgstr ""
 
 #. Description of the plugin
-#: creative-skateboard-builder.php
+#: creative-skateboard-builder.php:5
 msgid "Sells complete skateboards built from parts the shop stocks, with fit checked from specs and each part on its own cart and order line."
 msgstr ""
 
 #. Author of the plugin
-#: creative-skateboard-builder.php
+#: creative-skateboard-builder.php:10
 msgid "Creative Branding"
 msgstr ""
 
 #. Author URI of the plugin
-#: creative-skateboard-builder.php
+#: creative-skateboard-builder.php:11
 msgid "https://zachatkinson.com"
 msgstr ""
 
@@ -321,7 +321,6 @@ msgstr ""
 msgid "Fee (%s)"
 msgstr ""
 
-#. translators: %s: the shop's currency symbol.
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Assembly.php:67
 #: src/Admin/BuildTab/Assembly.php:118
@@ -523,7 +522,6 @@ msgstr ""
 msgid "The builder's sizes"
 msgstr ""
 
-#. translators: %d: how many riding styles have wheel sizes of the kit's own.
 #: src/Admin/BuildTab/Guides.php:196
 #, php-format
 msgid "Your own sizes for %d style"
@@ -597,7 +595,6 @@ msgstr ""
 msgid "The guide holds %d rows at most."
 msgstr ""
 
-#. translators: 1: a US shoe size, such as 9. 2: the row's new place in the guide. 3: how many rows the guide has.
 #: src/Admin/BuildTab/Guides.php:294
 #, php-format
 msgid "Shoe size %1$s is now row %2$d of %3$d."
@@ -782,7 +779,6 @@ msgstr ""
 msgid "No slot the picture draws yet. Add a deck, trucks, wheels or grip tape to the slots, and save."
 msgstr ""
 
-#. translators: 1: a slot's label, such as Deck. 2: its new place among the picture's layers, from the bottom. 3: how many layers there are.
 #: src/Admin/BuildTab/Picture.php:105
 #, php-format
 msgid "%1$s is now layer %2$d of %3$d, from the bottom."
@@ -803,7 +799,6 @@ msgstr ""
 msgid "None yet"
 msgstr ""
 
-#. translators: %s: the slots the picture draws, bottom first, such as "Grip tape, Deck and Trucks".
 #: src/Admin/BuildTab/Picture.php:117
 #, php-format
 msgid "From the bottom: %s"
@@ -830,7 +825,6 @@ msgstr ""
 msgid "Name and parts"
 msgstr ""
 
-#. translators: %d: how many presets the kit has, 1 to 6.
 #: src/Admin/BuildTab/Presets.php:106
 #, php-format
 msgid "%d preset"
@@ -1283,7 +1277,6 @@ msgstr[1] ""
 msgid "Add a slot"
 msgstr ""
 
-#. translators: %s: a slot's label, such as Trucks.
 #: src/Admin/BuildTab/Slots.php:80
 #, php-format
 msgid "Slot: %s"
@@ -1662,7 +1655,6 @@ msgstr ""
 msgid "Row removed."
 msgstr ""
 
-#. translators: %s: the deleted build's name.
 #: src/Admin/Form/Mount.php:68
 #: src/Front/BuilderView.php:2290
 #: templates/account/my-builds.php:43
@@ -2305,6 +2297,14 @@ msgstr ""
 msgid "The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason."
 msgstr ""
 
+#. translators: %s: a number of jobs.
+#: src/Admin/Sentences.php:82
+#, php-format
+msgid "%s background job of the builder has failed."
+msgid_plural "%s background jobs of the builder have failed."
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/Admin/Sentences.php:84
 msgid "The builder cannot read this kit's settings, so no shopper can open it. Open its Build tab, put right what it names, and save."
 msgstr ""
@@ -2658,13 +2658,11 @@ msgstr ""
 msgid "%1$s: %2$s is not a part the %3$s slot takes, or it cannot be bought now."
 msgstr ""
 
-#. translators: 1: a field's name. 2: a product's name. 3: a rule's number, such as R1.
 #: src/Admin/Sentences.php:294
 #, php-format
 msgid "%1$s: %2$s lacks a spec that rule %3$s reads, so the builder does not offer it. Fill it in on its Part specs."
 msgstr ""
 
-#. translators: 1: a field's name. 2: a product's name. 3: a rule's number, such as R1. 4: a preset's name.
 #: src/Admin/Sentences.php:296
 #, php-format
 msgid "%1$s: %2$s does not fit the other parts of \"%4$s\". Rule %3$s does not let them go together."
@@ -2793,7 +2791,6 @@ msgstr ""
 msgid "Where two sources say different things, the one placed first is used, and the Catalogue check lists the part."
 msgstr ""
 
-#. translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are.
 #: src/Admin/SettingsPage.php:271
 #, php-format
 msgid "%1$s is now source %2$d of %3$d."
@@ -2832,7 +2829,6 @@ msgid_plural "%s requests a minute from one address"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: 1: the line's number in the attribute mapping, 2: what is wrong with it.
 #: src/Admin/SettingsPage.php:365
 #, php-format
 msgid "Line %1$d: %2$s"
@@ -3023,7 +3019,6 @@ msgstr ""
 msgid "Read on"
 msgstr ""
 
-#. translators: %s: the saved build's name.
 #: src/Admin/SpecTablesScreen.php:354
 #: templates/account/my-builds.php:108
 msgid "Delete"
@@ -3251,13 +3246,11 @@ msgstr ""
 msgid "A build from that order cannot be bought as it was, so none of it was added. Build it again to order it."
 msgstr ""
 
-#. translators: %s: a kit's name, such as Build a complete.
 #: src/Cart/Refusals.php:76
 #, php-format
 msgid "%s is no longer sold. Remove it from your cart to check out."
 msgstr ""
 
-#. translators: %s: a kit's name, such as Build a complete.
 #: src/Cart/Refusals.php:78
 #, php-format
 msgid "%s cannot be bought as it is now. Remove it from your cart to check out."
@@ -3428,7 +3421,6 @@ msgstr ""
 msgid "Shown to shop managers only: %s"
 msgstr ""
 
-#. translators: %s: the next step's name, such as Wheels.
 #: src/Front/BuilderView.php:135
 #: src/Front/BuilderView.php:186
 #: src/Front/BuilderView.php:1981
@@ -3447,7 +3439,6 @@ msgstr ""
 msgid "Step %1$s of %2$s:"
 msgstr ""
 
-#. translators: %s: a number of parts.
 #: src/Front/BuilderView.php:218
 #, php-format
 msgid "%s part no longer fits."
@@ -3602,13 +3593,11 @@ msgstr ""
 msgid "The shop cannot make a build from these answers right now. Leave one blank, or skip to the builder."
 msgstr ""
 
-#. translators: %s: a deck width, such as 8.25″.
 #: src/Front/BuilderView.php:607
 #, php-format
 msgid "Deck width %s."
 msgstr ""
 
-#. translators: 1: a deck width, such as 8.25″. 2: a shoe size from the kit's width guide, such as 8.5 to 9.
 #: src/Front/BuilderView.php:609
 #, php-format
 msgid "Deck width %1$s, for shoe size %2$s."
@@ -3620,7 +3609,6 @@ msgstr ""
 msgid "No deck for shoe size %s is in stock right now, so the builds take any width."
 msgstr ""
 
-#. translators: %s: wheel sizes, such as 50 mm to 54 mm.
 #: src/Front/BuilderView.php:618
 #, php-format
 msgid "Wheels of %s."
@@ -3632,7 +3620,6 @@ msgstr ""
 msgid "Your budget was left out: type an amount, such as %s."
 msgstr ""
 
-#. translators: %s: the cheapest build's total, such as $184.00.
 #: src/Front/BuilderView.php:633
 #, php-format
 msgid "No build comes within your budget. The closest is %s."
@@ -3668,31 +3655,26 @@ msgstr ""
 msgid "Start from %s"
 msgstr ""
 
-#. translators: %s: a step's label, such as Risers, done with nothing picked.
 #: src/Front/BuilderView.php:754
 #, php-format
 msgid "%s, done"
 msgstr ""
 
-#. translators: 1: a step's label, such as Deck. 2: the part picked in it.
 #: src/Front/BuilderView.php:756
 #, php-format
 msgid "%1$s, done: %2$s"
 msgstr ""
 
-#. translators: %s: a step's label, such as Trucks.
 #: src/Front/BuilderView.php:760
 #, php-format
 msgid "%s, current step"
 msgstr ""
 
-#. translators: %s: a step's label, such as Wheels.
 #: src/Front/BuilderView.php:762
 #, php-format
 msgid "%s, to come"
 msgstr ""
 
-#. translators: %s: a number of parts.
 #: src/Front/BuilderView.php:1186
 #, php-format
 msgid "%s part hidden: it does not fit the parts before this step."
@@ -3766,13 +3748,11 @@ msgstr ""
 msgid "Brand or name"
 msgstr ""
 
-#. translators: %s: a brand the step sells, such as Rascals.
 #: src/Front/BuilderView.php:1336
 #, php-format
 msgid "Brand or graphic, like %s"
 msgstr ""
 
-#. translators: %s: a brand the step sells, such as Bones.
 #: src/Front/BuilderView.php:1338
 #, php-format
 msgid "Brand or name, like %s"
@@ -3871,7 +3851,6 @@ msgstr ""
 msgid "Nothing the shop has fits the parts before this step."
 msgstr ""
 
-#. translators: %s: a deck width, such as 8.25″.
 #: src/Front/BuilderView.php:1516
 #, php-format
 msgid "No %s deck is in stock right now."
@@ -3952,7 +3931,6 @@ msgstr ""
 msgid "No %1$s decks match %2$s."
 msgstr ""
 
-#. translators: 1: what the shopper searched for. 2: deck widths, such as 8″ or 8.5″.
 #: src/Front/BuilderView.php:1614
 #, php-format
 msgid "%1$s comes in %2$s."
@@ -4148,7 +4126,6 @@ msgstr ""
 msgid "Nothing the shop has fits here, so this slot would be left for you to choose again."
 msgstr ""
 
-#. translators: %s: a part's name.
 #: src/Front/BuilderView.php:2249
 #: src/Front/BuilderView.php:2366
 #, php-format
@@ -4224,13 +4201,11 @@ msgstr ""
 msgid "%1$s: %2$s when you saved, %3$s now"
 msgstr ""
 
-#. translators: %s: the build's total now.
 #: src/Front/BuilderView.php:2382
 #, php-format
 msgid "Total now: %s"
 msgstr ""
 
-#. translators: 1: the build's total when it was saved. 2: its total now.
 #: src/Front/BuilderView.php:2384
 #, php-format
 msgid "Total: %1$s when you saved, %2$s now"
@@ -5100,13 +5075,11 @@ msgstr ""
 msgid "Step up: %1$s, %2$s more"
 msgstr ""
 
-#. translators: 1: a part's name. 2: an amount of money, such as $2.00.
 #: src/Front/Words.php:684
 #, php-format
 msgid "Step up: %1$s, %2$s less"
 msgstr ""
 
-#. translators: %s: a part's name.
 #: src/Front/Words.php:686
 #, php-format
 msgid "Step up: %s, same price"
@@ -5540,7 +5513,6 @@ msgstr ""
 msgid "The build's kit line is on the order twice."
 msgstr ""
 
-#. translators: %s: a slot's label, such as Trucks.
 #: src/Order/WorkshopWords.php:83
 #, php-format
 msgid "The %s line is on the order twice."
@@ -5604,7 +5576,6 @@ msgstr ""
 msgid "The build: %s."
 msgstr ""
 
-#. translators: %s: a number of boards.
 #: src/Order/WorkshopWords.php:271
 #, php-format
 msgid "%s board, assembled by the shop."
@@ -5612,7 +5583,6 @@ msgid_plural "%s boards, assembled by the shop."
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %s: a number of boards.
 #: src/Order/WorkshopWords.php:273
 #, php-format
 msgid "%s board, not assembled. The parts ship as they are."
@@ -5761,7 +5731,6 @@ msgstr ""
 msgid "Open %s"
 msgstr ""
 
-#. translators: %s: the saved build's name.
 #: templates/account/compare.php:30
 #: templates/account/my-builds.php:90
 msgid "Open"
@@ -5822,7 +5791,6 @@ msgstr ""
 msgid "Compare %s"
 msgstr ""
 
-#. translators: %s: the saved build's name.
 #: templates/account/my-builds.php:86
 msgid "Compare"
 msgstr ""
@@ -5839,7 +5807,6 @@ msgstr ""
 msgid "Rename %s"
 msgstr ""
 
-#. translators: %s: the saved build's name.
 #: templates/account/my-builds.php:101
 msgid "Rename"
 msgstr ""
@@ -5916,7 +5883,6 @@ msgstr ""
 msgid "None of the parts picked was kept out, so nothing changed."
 msgstr ""
 
-#. translators: %s: a number of parts.
 #: templates/admin/check.php:79
 #, php-format
 msgid "%s part is offered in the builder again."
