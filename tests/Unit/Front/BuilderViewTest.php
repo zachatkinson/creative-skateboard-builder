@@ -744,7 +744,34 @@ final class BuilderViewTest extends TestCase {
 		);
 	}
 
-	// Spec: A saved build that has changed (D-254). Each changed part is named with why, one with no name as a part.
+	/**
+	 * The 1.6.0 audit's S11-10: a part with no name is said by a sentence of its own for each reason, not by "a part"
+	 * put in the named sentence's slot, which a language with gender and agreement cannot word.
+	 */
+	public function test_a_changed_part_with_no_name_is_said_by_a_sentence_of_its_own(): void {
+		$change = static fn( string $reason ): array => array(
+			'slot'    => 'wheels',
+			'label'   => 'Wheels',
+			'was'     => 1,
+			'name'    => '',
+			'reason'  => $reason,
+			'closest' => null,
+		);
+		$words  = ChangesView::changedWords(
+			array(
+				'changes' => array( $change( 'gone' ), $change( 'sold_out' ), $change( 'blocked' ) ),
+				'prices'  => array(),
+				'then'    => null,
+				'now'     => '$100.00',
+			)
+		);
+		self::assertSame(
+			array( 'Wheels: the part chosen is no longer in the shop.', 'Wheels: the part chosen is sold out.', 'Wheels: the part chosen no longer fits.' ),
+			array_column( $words['changes'], 'text' )
+		);
+	}
+
+	// Spec: A saved build that has changed (D-254). Each changed part is named with why, one with no name in a sentence of its own.
 	public function test_a_reopened_build_says_why_each_part_changed_and_its_total_now(): void {
 		$change = static fn( string $slot, string $name, string $reason, ?array $closest ): array => array(
 			'slot'    => $slot,
@@ -768,7 +795,7 @@ final class BuilderViewTest extends TestCase {
 				),
 			)
 		);
-		self::assertSame( array( 'Wheels: a part is no longer in the shop.', 'Trucks: Indy no longer fits.' ), array_column( $view['changes']['items'], 'text' ) );
+		self::assertSame( array( 'Wheels: the part chosen is no longer in the shop.', 'Trucks: Indy no longer fits.' ), array_column( $view['changes']['items'], 'text' ) );
 		self::assertSame( array( false, true, false, true ), array( $view['changes']['hasKept'], $view['changes']['hasItems'], $view['changes']['hasPrices'], $view['changes']['hasTotals'] ) );
 		self::assertSame( 'Total now: $100.00', $view['changes']['totals'] );
 		self::assertSame( array( false, false, true ), array( $view['isStep'], $view['isReview'], $view['isChanges'] ) );

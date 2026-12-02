@@ -3867,7 +3867,9 @@ msgstr[1] "%1$s de plus affichés, %2$s sur %3$s."
 #: src/Front/BuilderView/ShelfView.php:190
 #, php-format
 msgid "Show %s more"
-msgstr "Afficher %s de plus"
+msgid_plural "Show %s more"
+msgstr[0] "Afficher %s de plus"
+msgstr[1] "Afficher %s de plus"
 
 #: src/Front/BuilderView/ShelfView.php:211
 msgid "Brand or graphic"
@@ -6404,3 +6406,19 @@ msgstr "La source est trop longue. Utilisez %d caractères ou moins."
 #, php-format
 msgid "A chart holds %d sizes at most. Clear some rows."
 msgstr "Un tableau contient %d tailles au plus. Effacez des lignes."
+
+#: src/Front/BuilderView.php:1508
+msgid "Nothing the shop has fits the parts before this step. Change an earlier pick to see more."
+msgstr "Rien dans le magasin n’est compatible avec les pièces des étapes précédentes. Changez un choix précédent pour en voir plus."
+
+#. translators: %s: a slot's label, such as Wheels.
+#: src/Front/BuilderView/ChangesView.php
+#, php-format
+msgid "%s: the part chosen is no longer in the shop."
+msgstr "%s : la pièce choisie n’est plus en boutique."
+
+#. translators: %s: a slot's label, such as Trucks.
+#: src/Front/BuilderView/ChangesView.php
+#, php-format
+msgid "%s: the part chosen no longer fits."
+msgstr "%s : la pièce choisie n’est plus compatible."

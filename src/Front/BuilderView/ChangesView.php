@@ -76,10 +76,9 @@ final class ChangesView {
 	public static function changedWords( array $reopened ): array {
 		$changes = array();
 		foreach ( $reopened['changes'] as $change ) {
-			$named     = '' === $change['name'] ? __( 'a part', 'creative-skateboard-builder' ) : $change['name'];
 			$changes[] = array(
 				'slot'    => $change['slot'],
-				'text'    => self::reason( $change['reason'], $change['label'], $named ),
+				'text'    => self::reason( $change['reason'], $change['label'], $change['name'] ),
 				'closest' => self::closest( $change['closest']['name'] ?? null ),
 			);
 		}
@@ -169,13 +168,17 @@ final class ChangesView {
 	}
 
 	/**
-	 * Why a pick was left behind, in a sentence with its slot and its part.
+	 * Why a pick was left behind, in a sentence with its slot and its part. The change list after a pick and a saved
+	 * build that changed both say it here, so their words cannot drift apart (S3-11, D-1143).
 	 *
 	 * @param string $reason `gone`, `sold_out`, or anything else for no longer fitting.
 	 * @param string $label  The slot's label, such as Wheels.
-	 * @param string $name   The part's name.
+	 * @param string $name   The part's name, or empty.
 	 */
 	private static function reason( string $reason, string $label, string $name ): string {
+		if ( '' === $name ) {
+			return self::unnamed( $reason, $label );
+		}
 		return match ( $reason ) {
 			/* translators: 1: a slot's label, such as Wheels. 2: a part's name. */
 			'gone'     => sprintf( __( '%1$s: %2$s is no longer in the shop.', 'creative-skateboard-builder' ), $label, $name ),
@@ -183,6 +186,24 @@ final class ChangesView {
 			'sold_out' => sprintf( __( '%1$s: %2$s is sold out.', 'creative-skateboard-builder' ), $label, $name ),
 			/* translators: 1: a slot's label, such as Trucks. 2: a part's name. */
 			default    => sprintf( __( '%1$s: %2$s no longer fits.', 'creative-skateboard-builder' ), $label, $name ),
+		};
+	}
+
+	/**
+	 * Why a pick with no name was left behind: a sentence of its own for each reason, as `Words::problem()` says a
+	 * part chosen, not "a part" in the named sentence's slot (S11-10, D-1143).
+	 *
+	 * @param string $reason `gone`, `sold_out`, or anything else for no longer fitting.
+	 * @param string $label  The slot's label, such as Wheels.
+	 */
+	private static function unnamed( string $reason, string $label ): string {
+		return match ( $reason ) {
+			/* translators: %s: a slot's label, such as Wheels. */
+			'gone'     => sprintf( __( '%s: the part chosen is no longer in the shop.', 'creative-skateboard-builder' ), $label ),
+			/* translators: %s: a slot's label, such as Wheels. */
+			'sold_out' => sprintf( __( '%s: the part chosen is sold out.', 'creative-skateboard-builder' ), $label ),
+			/* translators: %s: a slot's label, such as Trucks. */
+			default    => sprintf( __( '%s: the part chosen no longer fits.', 'creative-skateboard-builder' ), $label ),
 		};
 	}
 

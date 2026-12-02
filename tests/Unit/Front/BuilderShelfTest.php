@@ -551,7 +551,7 @@ final class BuilderShelfTest extends TestCase {
 		$this->stock( $parts );
 		$ruled = $this->step( BuildLink::read( array( 'deck' => '101', 'step' => 'trucks', '_on' => 'trucks' ) ) );
 		self::assertTrue( $ruled['empty'] );
-		self::assertSame( 'Nothing the shop has fits the parts before this step.', $ruled['emptyText'] );
+		self::assertSame( 'Nothing the shop has fits the parts before this step. Change an earlier pick to see more.', $ruled['emptyText'] );
 	}
 
 	// Spec (configurator): Search, "When nothing is found, the step says why and offers the way on".

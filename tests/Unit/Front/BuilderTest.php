@@ -2067,6 +2067,10 @@ final class BuilderTest extends TestCase {
 		self::assertSame( self::url( array( 'step' => 'deck' ) ), $this->show( $link )['view']['url'], 'Stopped on the deck, the trucks\' filters go.' );
 	}
 
+	/**
+	 * A step with nothing to offer says why, and from 1.7.0 the way on: an earlier pick to change (the 1.6.0 audit's
+	 * S11-12, P1).
+	 */
 	public function test_a_step_with_nothing_to_offer_says_why(): void {
 		$parts                    = Shop::parts();
 		$parts[ SlotKey::TRUCKS ] = array( $parts[ SlotKey::TRUCKS ][3] );
@@ -2075,7 +2079,7 @@ final class BuilderTest extends TestCase {
 		$step = $this->show( new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::TRUCKS ) )['view']['step'];
 		self::assertTrue( $step['empty'], 'The 169s do not fit an 8″ deck.' );
 		self::assertFalse( $step['hasLead'], 'Only the deck step says to start with a width.' );
-		self::assertSame( 'Nothing the shop has fits the parts before this step.', $step['emptyText'] );
+		self::assertSame( 'Nothing the shop has fits the parts before this step. Change an earlier pick to see more.', $step['emptyText'] );
 
 		$step = $this->show( new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::TRUCKS, brand: 'independent' ) )['view']['step'];
 		self::assertSame( 'No part matches these filters.', $step['emptyText'] );
