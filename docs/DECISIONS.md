@@ -830,6 +830,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price](#d-1201--a-parts-cost-to-a-build-is-worked-out-by-the-price-alone-and-the-swapper-finds-swaps-at-the-discounted-price--2026-12-02)
 - [D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception](#d-1202--the-start-button-follows-woocommerces-variation-form-through-jquery-the-front-ends-one-exception--2026-12-02)
 - [D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both](#d-1203--french-puts-a-no-break-space-before--and--and-a-curly-apostrophe-and-the-check-holds-both--2026-12-02)
+- [D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it](#d-1204--vitest-runs-its-tests-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
 
 ## The decisions
 
@@ -11363,3 +11364,16 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 - **The header** names the plugin's version and sends bug reports to the public repository's issues. `composer i18n:pot` passes the same address to `wp i18n make-pot` with `--headers`. `FrenchTypographyTest` holds the `.po`'s version to `CBUILD_VERSION`, so the release that changes the version changes the header with it, as gate 16 holds `block.json`'s.
 
 **Tests.** `FrenchTypographyTest`: its rules' cases, red before the check had them ("Failed asserting that two arrays are identical"); the shipped French, whose run before the fix named the six strings the audit found; and the header, red against the old one.
+
+### D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it · 2026-12-02
+
+**Context.** #219 and #220: three tests passed in the suite's written order and failed in another. Two inherited an earlier test's listener (a focus watch left open under fake timers, a click listener left on the file's document); one ran past its limit under load. Each was found only by chance or by running `--sequence.shuffle` by hand.
+
+**Decision.** Vitest shuffles files and tests on every run (`sequence.shuffle` in `vitest.config.mts`), with a new seed each time.
+
+- **Replayable.** Vitest prints the seed at the top of every run, local and in CI: `Running tests with seed "1796233660464"`. `npm run test:js -- --sequence.seed=<seed>` runs that order again, so a red run in CI is a red run here.
+- **A random seed, not a fixed one.** A fixed seed tests one order for ever and finds nothing new; a new seed each run tries another order every time /verify, the pre-commit checks or CI run the suite.
+- **Not under StrykerJS.** Stryker's workers set `STRYKER_MUTATOR_WORKER`, and the config keeps the written order there. A mutant is then killed or not by its own tests, never by the order a run happened to take, so the 98 % floor reads the same run to run.
+- **What a red shuffled run means.** It is a test that leans on another, not a flake: it is fixed as #220 was, with the seed that failed it as its red run, never quarantined or rerun until green.
+
+**Tests.** Seeds 1 to 10 and the written order each pass all 1,332 tests (after #220's fix). `npm run check`: 0, with its seed printed. StrykerJS on `assets/src/admin/form/filled.ts`: 10 killed of 10, so the runner still loads the config.

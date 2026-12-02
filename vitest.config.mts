@@ -33,5 +33,10 @@ export default defineConfig( {
 	test: {
 		include: [ 'tests/js/**/*.test.ts' ],
 		environment: 'jsdom',
+		// Files and tests in a new order each run, so a test that leans on another's leftovers fails at once
+		// (#220, D-1204). Vitest prints the order's seed at the top of the run ("Running tests with seed"), and
+		// `npm run test:js -- --sequence.seed=<seed>` runs that order again. StrykerJS keeps the written order, so
+		// a mutant is killed or not by its own tests alone.
+		sequence: { shuffle: undefined === process.env.STRYKER_MUTATOR_WORKER },
 	},
 } );
