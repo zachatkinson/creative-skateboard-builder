@@ -29,8 +29,8 @@ src/Front/BuilderView/PresetsView.php::PresetsView::guide 78 D-1142 moved from B
 src/Front/BuilderView.php::BuilderView::of 226 D-1062 over its ceiling as the gate began
 src/Front/BuilderView/PresetsView.php::PresetsView::recommended 85 D-1142 moved from BuilderView as it was
 src/Front/BuilderView.php::BuilderView::review 155 D-1062 over its ceiling as the gate began
-src/Front/BuilderView.php::BuilderView::shelf 132 D-1062 over its ceiling as the gate began
-src/Front/BuilderView.php::BuilderView::step 287 D-1062 over its ceiling as the gate began
+src/Front/BuilderView/ShelfView.php::ShelfView::shelf 132 D-1142 moved from BuilderView as it was
+src/Front/BuilderView/StepView.php::StepView::step 287 D-1142 moved from BuilderView as it was
 src/Front/BuilderView.php::BuilderView::summary 67 D-1062 over its ceiling as the gate began
 src/Front/CompareView.php::CompareView::of 81 D-1062 over its ceiling as the gate began
 src/Front/SceneView.php::SceneView::of 61 D-1062 over its ceiling as the gate began
