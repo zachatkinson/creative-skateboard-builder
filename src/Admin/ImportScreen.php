@@ -56,14 +56,18 @@ final class ImportScreen {
 	private const STYLE = 'cbuild-import';
 
 	/**
-	 * The screen's styles: a wide table scrolls inside its own box, not the page; the steps are a row of named places,
-	 * the current one bold; and the export is a card beside the steps where the screen is wide enough (D-631).
+	 * The screen's styles: a wide table scrolls inside its own box, not the page; the steps are a stepper, each a number
+	 * in a ring, the current one bold and its number in the admin's colour; the file control's button is a secondary
+	 * button (the admin styling research's Should 4, D-1063); and the export is a card beside the steps where the
+	 * screen is wide enough (D-631).
 	 */
 	private const STYLES = '.cbuild-scroll{overflow-x:auto;margin:0 0 16px}'
 		. '.cbuild-steps{display:flex;flex-wrap:wrap;gap:8px 24px;margin:16px 0;padding:0;list-style:none;counter-reset:cbuild-step}'
-		. '.cbuild-steps li{margin:0;counter-increment:cbuild-step;color:#50575e}'
-		. '.cbuild-steps li::before{content:counter(cbuild-step) ". "}'
+		. '.cbuild-steps li{display:flex;align-items:center;gap:8px;margin:0;counter-increment:cbuild-step;color:#50575e}'
+		. '.cbuild-steps li::before{content:counter(cbuild-step);display:inline-grid;place-items:center;box-sizing:border-box;width:24px;height:24px;border:1px solid #949494;border-radius:50%;font-size:12px}'
 		. '.cbuild-steps [aria-current]{font-weight:600;color:#1e1e1e}'
+		. '.cbuild-steps [aria-current]::before{border-color:var(--wp-admin-theme-color,#3858e9);background:var(--wp-admin-theme-color,#3858e9);color:#fff}'
+		. '#cbuild-file::file-selector-button{margin-inline-end:12px;padding:6px 12px;border:1px solid var(--wp-admin-theme-color,#3858e9);border-radius:2px;background:transparent;color:var(--wp-admin-theme-color,#3858e9);font:inherit;cursor:pointer}'
 		. '.cbuild-import{display:grid;gap:0 32px;grid-template-columns:minmax(0,1fr)}'
 		. '.cbuild-import__export.card{max-width:none;margin-top:16px;box-sizing:border-box}'
 		. '.cbuild-import progress{display:block;width:100%;max-width:40rem;height:1.25rem}'

@@ -770,6 +770,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
 - [D-1061 · The Build tab is a class a card, with its save and its wording apart](#d-1061--the-build-tab-is-a-class-a-card-with-its-save-and-its-wording-apart--2026-12-01)
 - [D-1062 · Gate 27 holds a class to 600 lines and a method to 60, with the ones over listed to shrink](#d-1062--gate-27-holds-a-class-to-600-lines-and-a-method-to-60-with-the-ones-over-listed-to-shrink--2026-12-01)
+- [D-1063 · The admin styling research's Should items 1 to 4, as built](#d-1063--the-admin-styling-researchs-should-items-1-to-4-as-built--2026-12-01)
+- [D-1064 · The admin styling research's Could items 1 to 3 are not built in M16](#d-1064--the-admin-styling-researchs-could-items-1-to-3-are-not-built-in-m16--2026-12-01)
 - [D-1070 · AR's overlay is cbuild-3d__ar-overlay, and six of AR's classes are public from 1.6.0](#d-1070--ars-overlay-is-cbuild-3d__ar-overlay-and-six-of-ars-classes-are-public-from-160--2026-12-01)
 - [D-1071 · A failed See it at real size is heard through the status, gives the focus to the canvas, warns why, and is forgotten when the view closes](#d-1071--a-failed-see-it-at-real-size-is-heard-through-the-status-gives-the-focus-to-the-canvas-warns-why-and-is-forgotten-when-the-view-closes--2026-12-01)
 - [D-1072 · A shopper who declines the camera keeps the button and is told to allow it; Chrome's refusal is read through the camera's permission](#d-1072--a-shopper-who-declines-the-camera-keeps-the-button-and-is-told-to-allow-it-chromes-refusal-is-read-through-the-cameras-permission--2026-12-01)
@@ -10638,6 +10640,33 @@ Where it differs from the plan's map, and why:
 - **A line that is malformed fails:** `<file>::<Class>[::<method>] <lines> D-<n> <reason>`. A later entry cites the decision that lets that one stay over.
 
 **Tests.** Two snippets in `tests/Fixtures/gates/`, a method of 61 lines and a class of 601, each rejected by gate 27 in `tools/gates-selftest.sh`, and the clean snippet still passes. Before the gate, the self-test said "gate 27 did not reject" each.
+
+**Status:** Accepted.
+
+### D-1063 · The admin styling research's Should items 1 to 4, as built · 2026-12-01
+
+**Context.** M16's review, S12, asks for the Should items of `docs/research/admin-styling-2026.md` ("What to change"). Items 1 to 4 are small; where the build differs from the research's words, it is said here.
+
+**Decision.**
+
+- **Should 1, one notice on the Catalogue check.** The result's notice holds the result, "Last run on ..." and, where the catalogue changed since, the stale run's sentence, a paragraph each. Run the check again was already in the header (D-1020).
+- **Should 2, Which source wins.** A fixed set's moves (`Field::fixed()`: Which source wins, and the Build tab's layers) are DataViews primary actions with WordPress's `arrowUp` and `arrowDown` icons, drawn in `list.ts` as `table-view.ts` draws Edit's pencil, so no package of icons is added. **At the ends the arrow is hidden, not disabled:** DataViews' `disabled` is one value for an action on every row, and `isEligible` hides it for one row; a disabled arrow would need a fork of its table. An ordered list that is also edited keeps its moves in the row's menu beside Edit and Remove, where four inline buttons would crowd the row. The empty list's words start where its Add button does.
+- **Should 3, cards that don't collapse.** `Card::alwaysOpen()` gives DataForm's card `isCollapsible: false`: Settings' Where specs come from (two fields) and Builds (the research names it), a chart's Chart and Sizes, and the import's Choose the file.
+- **Should 4, the import's file control.** The steps are a stepper, each number in a ring and the current one filled in the admin's theme colour; the file control's `::file-selector-button` is a secondary button in it. **The limits stay in the field's label**, "CSV file, 2 MB and 5,000 rows at most", where a screen reader already reads them with the control; moving them to a description would change two translated strings for no difference in what is read.
+
+**Tests.** `CheckScreenTest`, `FormTest`, `admin-form-describe.test.ts`, `admin-form-list.test.ts`, `SettingsFormTest`, `SpecTablesFormTest`, `ImportScreenTest`, and `settings.spec.ts`, `import.spec.ts` and `build-tab.spec.ts` in the browser.
+
+**Status:** Accepted.
+
+### D-1064 · The admin styling research's Could items 1 to 3 are not built in M16 · 2026-12-01
+
+**Context.** M16's review, S12, asks for the research's Could items 1 to 3 to be built where small, or each recorded with its reason. Could 4, `admin-ui`'s own `Page`, needs Zach and is not among them.
+
+**Decision.**
+
+- **Could 1, tokens in our stylesheet: not now.** The `--wpds-*` tokens come from core's `wp-theme` stylesheet, which WordPress 7.0, the oldest release the plugin supports, does not have, so each token needs its fixed fallback beside it; the fixed values are core's own today, so the swap changes nothing a shop sees. It is worth doing when core ships a dark scheme or a `ThemeProvider` that changes them; the Builder page's header already reads them, with fallbacks (D-1020).
+- **Could 2, the user's density: already so.** DataViews' view config offers density on each table by default, and the kit's saved views (`views.ts`, D-580) keep the whole view the user chose but its page and search, density with it.
+- **Could 3, a centred column for Settings: not built.** The Builder tab is one of WooCommerce's settings tabs, drawn in its `#mainform` beside its other tabs, which run full width; a 960 px column would set this tab apart from the screen it sits in. The Builder page's own screens are where a centred column would belong, and they are tables, which use the width.
 
 **Status:** Accepted.
 
