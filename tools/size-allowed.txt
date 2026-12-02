@@ -13,10 +13,6 @@ src/Admin/Form/Field.php::Field 743 D-1062 over its ceiling as the gate began
 src/Admin/ImportScreen.php::ImportScreen::render 102 D-1062 over its ceiling as the gate began
 src/Admin/PartSpecsPanel.php::PartSpecsPanel 1090 D-1062 over its ceiling as the gate began
 src/Admin/Sentences.php::Sentences::finding 83 D-1062 over its ceiling as the gate began
-src/Admin/SettingsPage.php::SettingsPage 655 D-1062 over its ceiling as the gate began
-src/Admin/SettingsPage.php::SettingsPage::form 123 D-1062 over its ceiling as the gate began
-src/Admin/SettingsPage.php::SettingsPage::get_settings_for_section_core 68 D-1062 over its ceiling as the gate began
-src/Admin/SettingsPage.php::SettingsPage::rows 77 D-1062 over its ceiling as the gate began
 src/Admin/SpecTablesScreen.php::SpecTablesScreen 653 D-1062 over its ceiling as the gate began
 src/Admin/SpecTablesScreen.php::SpecTablesScreen::chartForm 99 D-1062 over its ceiling as the gate began
 src/Admin/SpecTablesScreen.php::SpecTablesScreen::render 72 D-1062 over its ceiling as the gate began

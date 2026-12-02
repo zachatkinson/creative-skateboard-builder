@@ -29,9 +29,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php endif; ?>
 			<?php foreach ( $places as $cbuild_place => $cbuild_name ) : ?>
 				<p>
-					<label for="cbuild-order-<?php echo esc_attr( (string) $cbuild_place ); ?>"><?php echo esc_html( $cbuild_name ); ?></label><br />
+					<label for="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Ids::order( (int) $cbuild_place ) ); ?>"><?php echo esc_html( $cbuild_name ); ?></label><br />
 					<select
-						id="cbuild-order-<?php echo esc_attr( (string) $cbuild_place ); ?>"
+						id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Ids::order( (int) $cbuild_place ) ); ?>"
 						name="cbuild_order[<?php echo esc_attr( (string) $cbuild_place ); ?>]"
 						aria-describedby="<?php echo esc_attr( '' !== $problem ? 'cbuild-order-problem' : 'cbuild-order-help' ); ?>"
 						<?php if ( '' !== $problem ) : ?>

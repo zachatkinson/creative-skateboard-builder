@@ -31,6 +31,11 @@
 			"Admin/BuildTab/Page.php",
 			"Admin/BuildTab/Presets.php",
 			"Admin/BuildTab/Slots.php",
+			// The Settings tab's terms and its form (D-1175): the currency symbol and wc_price() in the words they describe.
+			// Its lists and its IDs, Choices and Ids, are mutated.
+			"Admin/Settings/Terms.php",
+			"Admin/Settings/TabForm.php",
+			"Admin/Settings/Said.php",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",
 			"Abilities",

@@ -2874,9 +2874,11 @@ msgstr "Comment chaque étape du configurateur liste ses pièces tant qu’un cl
 msgid "Requests a minute from one address"
 msgstr "Demandes par minute d’une même adresse"
 
-#: src/Admin/SettingsPage.php:445
-msgid "A whole number from 10 to 6000. An address that asks more often is told to wait until its minute ends."
-msgstr "Un nombre entier de 10 à 6000. Une adresse qui fait plus de demandes doit attendre la fin de sa minute."
+#. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
+#: src/Admin/Settings/Terms.php
+#, php-format
+msgid "A whole number from %1$d to %2$d. An address that asks more often is told to wait until its minute ends."
+msgstr "Un nombre entier de %1$d à %2$d. Une adresse qui fait plus de demandes doit attendre la fin de sa minute."
 
 #: src/Admin/SettingsPage.php:451
 #: src/Health/SiteHealth.php:398
@@ -2969,9 +2971,11 @@ msgstr "Choisissez dans la liste où le code promo s’applique."
 msgid "Choose the Recommended order from the list."
 msgstr "Choisissez l’ordre recommandé dans la liste."
 
-#: src/Admin/SettingsPage.php:694
-msgid "Enter a whole number from 10 to 6000."
-msgstr "Entrez un nombre entier de 10 à 6000."
+#. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
+#: src/Admin/SettingsPage.php
+#, php-format
+msgid "Enter a whole number from %1$d to %2$d."
+msgstr "Entrez un nombre entier de %1$d à %2$d."
 
 #: src/Admin/SettingsPage.php:695
 msgid "Enter the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most."
