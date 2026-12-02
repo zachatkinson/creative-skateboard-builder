@@ -8,21 +8,17 @@ vi.mock( '../../assets/src/admin/form/draw', () => ( {
 		return [];
 	},
 } ) );
+import { add, adds, remove } from '../../assets/src/admin/build-adds';
+import { field, find, open } from '../../assets/src/admin/build-link';
 import {
-	add,
-	adds,
 	edges,
-	field,
 	heading,
-	find,
 	move,
-	open,
-	remove,
 	rows,
-	searches,
-	start,
-} from '../../assets/src/admin/build-tab';
-import type { Query } from '../../assets/src/admin/build-tab';
+	type Query,
+} from '../../assets/src/admin/build-rows';
+import { searches } from '../../assets/src/admin/build-searches';
+import { start } from '../../assets/src/admin/build-tab';
 
 /**
  * The Build tab's script (spec: Admin, The kit's Build tab): a slot's row moves by its buttons as well as by
