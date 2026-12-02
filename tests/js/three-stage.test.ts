@@ -29,8 +29,8 @@ import {
 } from '../../assets/src/builder/three/aim';
 import { RATIO, ratio } from '../../assets/src/builder/three/pixels';
 import { release } from '../../assets/src/builder/three/release';
+import { SWIPE } from '../../assets/src/builder/three/touch';
 import {
-	SWIPE,
 	stage,
 	type Drawing,
 	type Needs,

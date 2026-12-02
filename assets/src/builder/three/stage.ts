@@ -17,23 +17,23 @@
  *   comes back.
  */
 import {
-	DirectionalLight,
 	Group,
-	HemisphereLight,
 	PerspectiveCamera,
-	Scene as World,
 	Vector3,
 	type Object3D,
 	type Texture,
 } from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { Nudge, Place, Renderer, Trick } from '../picture';
+import type { Place, Renderer, Trick } from '../picture';
 import { COLOURS, drawnFrom, part, type Textures } from './parts';
 import { ends, mm } from './shapes';
 import { SLOTS, type Slot } from './scene';
-import { FOV, KEYS, MOVE, aim, distance, ease } from './aim';
+import { MOVE, aim, distance, ease } from './aim';
 import { ratio } from './pixels';
 import { release } from './release';
+import { keyed, steps, type Step } from './keys';
+import { lighting } from './lighting';
+import { fingers } from './touch';
+import { world as made } from './world';
 
 /** What the stage needs of a renderer: three's WebGLRenderer, or a test's double. */
 export interface Drawing {
@@ -86,9 +86,6 @@ export interface Needs {
 /** How long a trick asked out of sight waits for the canvas to come into view before it lands unplayed, in ms (D-602). */
 export const SHOWN = 1500;
 
-/** How far, in CSS pixels, one finger's drag goes before it is a turn of the board or the page's swipe (F14). */
-export const SWIPE = 8;
-
 /**
  * Open the stage on a renderer's canvas.
  *
@@ -124,27 +121,7 @@ export function stage( needs: Needs ): Renderer & {
 	const { renderer, reduced } = needs;
 	const canvas = renderer.domElement;
 	const view = canvas.ownerDocument.defaultView ?? window;
-	// No ground of its own: the canvas is clear, and the frame's ground, the builder's, shows through it.
-	const world = new World();
-	const camera = new PerspectiveCamera( FOV, 1, 10, 20000 );
-	// The key light follows the camera, so the side looked at is lit.
-	const key = new DirectionalLight( 0xffffff, 1.1 );
-	key.position.set( 0.4, 1, 0.6 );
-	camera.add( key );
-	world.add( new HemisphereLight( 0xffffff, 0x8a8780, 0.7 ), camera );
-	// The board in the scene's axes, z up, turned into three's, y up; a trick moves this group.
-	const board = new Group();
-	board.name = 'board';
-	const axes = new Group();
-	axes.rotation.x = -Math.PI / 2;
-	axes.add( board );
-	world.add( axes );
-	const controls = new OrbitControls( camera, canvas );
-	// A vertical swipe on a phone scrolls the page: the controls take a sideways drag and a pinch.
-	canvas.style.touchAction = 'pan-y';
-	controls.enablePan = false;
-	controls.minDistance = 150;
-	controls.maxDistance = 4000;
+	const { world, camera, board, controls } = made( canvas );
 
 	const drawn = new Map< Slot, { from: string; group: Group | null } >();
 	// A texture is drawn once it has arrived; until then, and where it fails, the part's colour shows.
@@ -179,9 +156,6 @@ export function stage( needs: Needs ): Renderer & {
 	let frame = 0;
 	let visible = true;
 	let waiting = false;
-	let lit: { texture: Texture; dispose: () => void } | null = null;
-	let lighting = 0;
-	let idle = false;
 	// Frames wait for the first compile, where there is one.
 	let ready = ! needs.compile;
 	const maple = needs.maple ?? COLOURS.maple;
@@ -244,6 +218,18 @@ export function stage( needs: Needs ): Renderer & {
 		}
 	};
 
+	const { light, close: unlight } = lighting(
+		needs,
+		renderer,
+		world,
+		camera,
+		{
+			closed: () => closed,
+			invalidate: () => invalidate(),
+			fail: ( why ) => fail( why ),
+		}
+	);
+
 	/**
 	 * Draw one frame, and ask for the next while a move or a trick is still playing.
 	 *
@@ -264,46 +250,6 @@ export function stage( needs: Needs ): Renderer & {
 		} catch ( error ) {
 			fail( error );
 		}
-	};
-
-	/**
-	 * Light the room once the first frame is drawn, in an idle moment where the browser has them, or else on a task of
-	 * its own, since its first build takes a while (D-492, F48). Where shaders compile in parallel, the lit scene's are
-	 * compiled before the lighting goes on, so no frame stops to compile them.
-	 */
-	const light = (): void => {
-		const { environment } = needs;
-		if ( 0 !== lighting || ! environment ) {
-			return;
-		}
-		const run = (): void => {
-			// None runs once closed: close() takes the waiting run away.
-			try {
-				lit = environment( renderer ) ?? null;
-				const texture = lit?.texture ?? null;
-				const on = (): void => {
-					if ( ! closed ) {
-						world.environment = texture;
-						invalidate();
-					}
-				};
-				if ( needs.compile && texture ) {
-					// The compile reads the scene as it is called, so the scene is lit for the call alone.
-					world.environment = texture;
-					const compiled = needs.compile( world, camera );
-					world.environment = null;
-					compiled.then( on, on );
-				} else {
-					on();
-				}
-			} catch ( error ) {
-				fail( error );
-			}
-		};
-		idle = 'function' === typeof view.requestIdleCallback;
-		lighting = idle
-			? view.requestIdleCallback( run, { timeout: 1000 } )
-			: view.setTimeout( run, 0 );
 	};
 
 	/**
@@ -451,17 +397,8 @@ export function stage( needs: Needs ): Renderer & {
 		invalidate();
 	};
 
-	// The camera's steps, the keys' and the turn and zoom buttons' alike (F49, D-589). The controls' dolly out brings
-	// the camera in (examples/jsm/controls/OrbitControls.js, `_dollyOut`).
-	const steps: Record< Nudge | 'up' | 'down', () => void > = {
-		left: () => controls.rotateLeft( KEYS.turn ),
-		right: () => controls.rotateLeft( -KEYS.turn ),
-		up: () => controls.rotateUp( KEYS.tilt ),
-		down: () => controls.rotateUp( -KEYS.tilt ),
-		in: () => controls.dollyOut( KEYS.zoom ),
-		out: () => controls.dollyIn( KEYS.zoom ),
-	};
-	const nudged = ( which: keyof typeof steps ): void => {
+	const step3 = steps( controls );
+	const nudged = ( which: Step ): void => {
 		// The camera holds still while a trick plays.
 		if ( closed || trick ) {
 			return;
@@ -469,40 +406,8 @@ export function stage( needs: Needs ): Renderer & {
 		move = undefined;
 		touched = true;
 		// The controls' own steps update them, and say a camera that moved has changed, which asks for the frame.
-		steps[ which ]();
+		step3[ which ]();
 	};
-	const KEYED: Record< string, keyof typeof steps > = {
-		ArrowLeft: 'left',
-		ArrowRight: 'right',
-		ArrowUp: 'up',
-		ArrowDown: 'down',
-		'+': 'in',
-		'=': 'in',
-		'-': 'out',
-		'−': 'out',
-	};
-	const keys = ( event: KeyboardEvent ): void => {
-		const which = KEYED[ event.key ];
-		if ( ! which || event.altKey || event.ctrlKey || event.metaKey ) {
-			return;
-		}
-		event.preventDefault();
-		nudged( which );
-	};
-
-	// The wheel zooms once the canvas has focus, or with Ctrl or ⌘ held, as an embedded map does; otherwise it is kept
-	// from the controls, which listen on the canvas after this, and the page scrolls (F51, D-589). A pinch is touch,
-	// not the wheel, and still zooms.
-	const wheel = ( event: WheelEvent ): void => {
-		if (
-			view.document.activeElement !== canvas &&
-			! event.ctrlKey &&
-			! event.metaKey
-		) {
-			event.stopImmediatePropagation();
-		}
-	};
-
 	/**
 	 * A trick asked from a button the canvas is out of sight of, as on a phone where the buttons run below the
 	 * screen's height: the canvas brought into view, since a trick is over once played. A turn or a zoom stays where
@@ -547,8 +452,7 @@ export function stage( needs: Needs ): Renderer & {
 			: null;
 	sized?.observe( canvas );
 	view.document.addEventListener( 'visibilitychange', shows );
-	canvas.addEventListener( 'keydown', keys );
-	canvas.addEventListener( 'wheel', wheel, { capture: true } );
+	const unkey = keyed( canvas, view, nudged );
 	canvas.addEventListener( 'webglcontextlost', lost );
 	// The shopper's own move ends the camera's.
 	const taken = (): void => {
@@ -557,54 +461,7 @@ export function stage( needs: Needs ): Renderer & {
 	};
 	controls.addEventListener( 'start', taken );
 	controls.addEventListener( 'change', invalidate );
-	// A finger on the canvas turns the board about its upright alone (F14): Chrome hands the controls a swipe's first
-	// moves before it takes the page's pan, which turned the camera as the page scrolled. So under one finger the pitch
-	// is held, and a drag is the controls' only once it has gone further sideways than up or down: until it has gone
-	// `SWIPE` pixels it is no one's, and one that goes up or down is the page's to the end. Two fingers pinch as before;
-	// the buttons and the keys are the stage's own and unchanged.
-	const fingers = new Map< number, { x: number; y: number } >();
-	// Whether one finger's drag turns the board: not known until it has gone `SWIPE` pixels.
-	let turning: boolean | undefined;
-	const pitch = (): void => {
-		const one = 1 === fingers.size;
-		controls.minPolarAngle = one ? controls.getPolarAngle() : 0;
-		controls.maxPolarAngle = one ? controls.getPolarAngle() : Math.PI;
-		turning = undefined;
-	};
-	const down = ( event: PointerEvent ): void => {
-		if ( 'touch' === event.pointerType ) {
-			fingers.set( event.pointerId, {
-				x: event.clientX,
-				y: event.clientY,
-			} );
-			pitch();
-		}
-	};
-	const up = ( event: PointerEvent ): void => {
-		if ( fingers.delete( event.pointerId ) ) {
-			pitch();
-		}
-	};
-	// Ahead of the controls, which listen on the canvas itself: a move held here never reaches them.
-	const sideways = ( event: PointerEvent ): void => {
-		const from = fingers.get( event.pointerId );
-		if ( ! from || 1 !== fingers.size ) {
-			return;
-		}
-		const across = Math.abs( event.clientX - from.x );
-		const along = Math.abs( event.clientY - from.y );
-		if ( undefined === turning && Math.max( across, along ) >= SWIPE ) {
-			turning = across > along;
-		}
-		if ( ! turning ) {
-			event.stopPropagation();
-		}
-	};
-	canvas.addEventListener( 'pointerdown', down );
-	for ( const ended of [ 'pointerup', 'pointercancel' ] as const ) {
-		canvas.addEventListener( ended, up );
-	}
-	view.addEventListener( 'pointermove', sideways, { capture: true } );
+	const untouch = fingers( canvas, controls, view );
 	size();
 
 	/**
@@ -616,11 +473,7 @@ export function stage( needs: Needs ): Renderer & {
 		}
 		closed = true;
 		view.cancelAnimationFrame( frame );
-		if ( idle ) {
-			view.cancelIdleCallback( lighting );
-		} else {
-			view.clearTimeout( lighting );
-		}
+		unlight();
 		frame = 0;
 		view.clearTimeout( given );
 		trick?.done( false );
@@ -628,18 +481,11 @@ export function stage( needs: Needs ): Renderer & {
 		seen?.disconnect();
 		sized?.disconnect();
 		view.document.removeEventListener( 'visibilitychange', shows );
-		canvas.removeEventListener( 'keydown', keys );
-		canvas.removeEventListener( 'wheel', wheel, { capture: true } );
+		unkey();
 		canvas.removeEventListener( 'webglcontextlost', lost );
 		controls.removeEventListener( 'start', taken );
 		controls.removeEventListener( 'change', invalidate );
-		canvas.removeEventListener( 'pointerdown', down );
-		view.removeEventListener( 'pointermove', sideways, {
-			capture: true,
-		} );
-		for ( const ended of [ 'pointerup', 'pointercancel' ] as const ) {
-			canvas.removeEventListener( ended, up );
-		}
+		untouch();
 		controls.dispose();
 		for ( const { group } of drawn.values() ) {
 			if ( group ) {
@@ -647,9 +493,6 @@ export function stage( needs: Needs ): Renderer & {
 			}
 		}
 		drawn.clear();
-		lit?.texture.dispose();
-		lit?.dispose();
-		world.environment = null;
 		renderer.dispose();
 	};
 
