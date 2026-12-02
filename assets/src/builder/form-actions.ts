@@ -4,7 +4,8 @@
  */
 import { type Move } from './navigate';
 import { browser, fields, leaving } from './forms';
-import { folding, onward } from './press-fold';
+import { folding } from './press-fold';
+import { onward } from './press-onward';
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
 import { narrowed, narrows, nav } from './nav';
 import { state } from './store-state';

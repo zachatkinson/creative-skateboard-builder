@@ -7,11 +7,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { chosen, foretell } from '../../assets/src/builder/pick-mark';
-import {
-	folding,
-	forgetFold,
-	onward,
-} from '../../assets/src/builder/press-fold';
+import { folding } from '../../assets/src/builder/press-fold';
+import { onward } from '../../assets/src/builder/press-onward';
+import { forgetFold } from '../../assets/src/builder/press-undo';
 import type { Shown } from '../../assets/src/builder/shape';
 
 /** A press: a part's radio picked, a width pressed, or Next to a step. */

@@ -7,7 +7,7 @@ import { crossOver, moments, priced, removes } from './moments';
 import { measured } from './boxes';
 import { cut } from './cut';
 import type { Move } from './navigate';
-import { forgetFold } from './press-fold';
+import { forgetFold } from './press-undo';
 import { root } from './root';
 import { say } from './say';
 import type { Config, Shown, State } from './shape';
