@@ -470,14 +470,6 @@ msgstr "Utiliser les lignes du configurateur"
 msgid "The builder's rows go by US shoe size and are shown in the shopper's language. Ticked, the rows below are not saved: untick it to save your own. With no rows, the guide has the builder's."
 msgstr "Les lignes du configurateur suivent les pointures américaines et s’affichent dans la langue du client. Coché, les lignes ci-dessous ne sont pas enregistrées : décochez-le pour enregistrer les vôtres. Sans lignes, le guide a celles du configurateur."
 
-#: src/Admin/BuildTab/Guides.php:108
-msgid "Smallest wheel (mm)"
-msgstr "Plus petite roue (mm)"
-
-#: src/Admin/BuildTab/Guides.php:112
-msgid "Largest wheel (mm)"
-msgstr "Plus grande roue (mm)"
-
 #. translators: 1: the smallest wheel size the builder recommends, such as 50 mm. 2: the largest, such as 54 mm.
 #: src/Admin/BuildTab/Guides.php:116
 #, php-format
@@ -546,14 +538,6 @@ msgstr "Ligne %d"
 #: src/Front/BuilderView.php:1419
 msgid "Shoe size"
 msgstr "Pointure"
-
-#: src/Admin/BuildTab/Guides.php:251
-msgid "Deck width from (in)"
-msgstr "Largeur de planche à partir de (po)"
-
-#: src/Admin/BuildTab/Guides.php:255
-msgid "Deck width to (in)"
-msgstr "Largeur de planche jusqu’à (po)"
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Guides.php:258
@@ -748,10 +732,6 @@ msgstr "1, tout en bas"
 #, php-format
 msgid "%s layer"
 msgstr "Calque %s"
-
-#: src/Admin/BuildTab/Picture.php:75
-msgid "Wheelbase where a deck gives none (in)"
-msgstr "Empattement si la planche n’en donne pas (po)"
 
 #: src/Admin/BuildTab/Picture.php:78
 msgid "Where the picture puts the trucks on a deck whose wheelbase is not in its specs, from 10 to 20 in. Leave it empty for the usual on a deck of its width and length."
@@ -1141,19 +1121,11 @@ msgstr "Les roulements conviennent aux roues"
 msgid "Grip tape covers the deck"
 msgstr "Le grip couvre la planche"
 
-#: src/Admin/BuildTab/Rules.php:172
-msgid "Allowed outside the maker's deck range (in)"
-msgstr "Écart permis hors de la plage de planches du fabricant (po)"
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Rules.php:172
 #: src/Admin/BuildTab/Rules.php:218
 msgid "A truck fits a deck inside the range its maker publishes. 0 holds to the range."
 msgstr "Un truck convient à une planche dans la plage que publie son fabricant. 0 s’en tient à la plage."
-
-#: src/Admin/BuildTab/Rules.php:173
-msgid "With no range: the axle fits within (in)"
-msgstr "Sans plage : l’essieu convient à moins de (po)"
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Rules.php:173
@@ -1161,19 +1133,11 @@ msgstr "Sans plage : l’essieu convient à moins de (po)"
 msgid "How far the axle's width may be from the deck's."
 msgstr "L’écart permis entre la largeur de l’essieu et celle de la planche."
 
-#: src/Admin/BuildTab/Rules.php:174
-msgid "With no range: the axle warns within (in)"
-msgstr "Sans plage : l’essieu donne un avertissement à moins de (po)"
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Rules.php:174
 #: src/Admin/BuildTab/Rules.php:220
 msgid "Further than this and the truck is not offered."
 msgstr "Au-delà, le truck n’est pas proposé."
-
-#: src/Admin/BuildTab/Rules.php:187
-msgid "Largest wheel on a low truck (mm)"
-msgstr "Roue maximale sur un truck bas (mm)"
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Rules.php:187
@@ -1181,25 +1145,17 @@ msgstr "Roue maximale sur un truck bas (mm)"
 msgid "Used where a truck gives no figure of its own."
 msgstr "Utilisé quand un truck ne donne pas sa propre valeur."
 
-#: src/Admin/BuildTab/Rules.php:188
-msgid "Largest wheel on a mid truck (mm)"
-msgstr "Roue maximale sur un truck moyen (mm)"
-
-#: src/Admin/BuildTab/Rules.php:189
-msgid "Largest wheel on a high truck (mm)"
-msgstr "Roue maximale sur un truck haut (mm)"
-
 #. translators: %d: a row's number.
 #: src/Admin/BuildTab/Rules.php:196
 #, php-format
-msgid "Suggestion %d: for a wheel over the limit by up to (mm)"
-msgstr "Suggestion %d : pour une roue qui dépasse la limite d’au plus (mm)"
+msgid "Suggestion %d: for a wheel over the limit by up to"
+msgstr "Suggestion %d : pour une roue qui dépasse la limite d’au plus"
 
 #. translators: %d: a row's number.
 #: src/Admin/BuildTab/Rules.php:198
 #, php-format
-msgid "Suggestion %d: the riser to suggest (in)"
-msgstr "Suggestion %d : le riser à suggérer (po)"
+msgid "Suggestion %d: the riser to suggest"
+msgstr "Suggestion %d : le riser à suggérer"
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Rules.php:219
@@ -1956,12 +1912,12 @@ msgid "Wheel width"
 msgstr "Largeur de la roue"
 
 #: src/Admin/Labels.php:80
-msgid "Inches (in)"
-msgstr "Pouces (po)"
+msgid "Inches"
+msgstr "Pouces"
 
 #: src/Admin/Labels.php:81
-msgid "Millimetres (mm)"
-msgstr "Millimètres (mm)"
+msgid "Millimetres"
+msgstr "Millimètres"
 
 #: src/Admin/Labels.php:93
 msgid "The maker's chart"
