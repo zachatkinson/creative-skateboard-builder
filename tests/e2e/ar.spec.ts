@@ -129,9 +129,22 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await quickLooks( page );
 		await open( page, fixture().three.page );
 		await expect( button( page ) ).toBeVisible();
-		// As shown: the desktop's line is there too, unseen, holding the same place.
+		// As shown: the desktop's line is there too, unseen, holding the same place. Where no pointer is coarse, as on a
+		// Mac, Quick Look opens no camera, so the note says what it does open (the options audit's W6, D-1074).
+		const coarse = await page.evaluate(
+			() => window.matchMedia( '(any-pointer: coarse)' ).matches
+		);
+		const camera =
+			'Opens your camera to place the board in the room. Nothing leaves your device.';
+		const model =
+			'Opens the board as a 3D model at its real size. Nothing leaves your device.';
+		const [ said, unsaid ] = coarse ? [ camera, model ] : [ model, camera ];
 		await expect( page.locator( '.cbuild-3d__ar-note' ) ).toContainText(
-			'Nothing leaves your device.',
+			said,
+			{ useInnerText: true }
+		);
+		await expect( page.locator( '.cbuild-3d__ar-note' ) ).not.toContainText(
+			unsaid,
 			{ useInnerText: true }
 		);
 		await expect( page.locator( '.cbuild-3d__ar-note' ) ).not.toContainText(

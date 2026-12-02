@@ -7562,6 +7562,13 @@ msgstr ""
 "Ouvre votre caméra pour placer la planche dans la pièce. Rien ne quitte "
 "votre appareil."
 
+#: templates/builder/three-ar.php:33
+msgid ""
+"Opens the board as a 3D model at its real size. Nothing leaves your device."
+msgstr ""
+"Ouvre la planche en modèle 3D, en vraie grandeur. Rien ne quitte votre "
+"appareil."
+
 #: templates/builder/three-ar.php:31
 msgid "Shows a code to open this build on your phone."
 msgstr "Affiche un code pour ouvrir ce montage sur votre téléphone."
@@ -7572,7 +7579,7 @@ msgstr ""
 "Le graphisme n’est pas montré en vraie grandeur, car son image est sur un "
 "autre site."
 
-#: templates/builder/three-ar.php:32
+#: templates/builder/three-ar.php:33
 msgid ""
 "Allow this site to use the camera to see the board at real size, then try "
 "again."

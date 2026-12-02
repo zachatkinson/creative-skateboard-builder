@@ -3260,6 +3260,20 @@
 	visibility: hidden;
 }
 
+/* Where a pointer is coarse, a phone's or a tablet's, Quick Look opens the camera; where none is, as on a Mac, it opens
+   the model alone, and the note says so (the options audit's W6, D-1074). The other line is unseen, and unheard. */
+@media (any-pointer: coarse) {
+	:where(.cbuild-3d__ar-model) {
+		visibility: hidden;
+	}
+}
+
+@media not (any-pointer: coarse) {
+	:where(.cbuild-3d__ar-camera) {
+		visibility: hidden;
+	}
+}
+
 /* The QR dialog on a desktop (D-1046): the code at a size a phone reads from a screen, with the link and Copy link under
    it. Its parent shows it, so it is never opened unseen. */
 :where(.cbuild-3d__qr) {
