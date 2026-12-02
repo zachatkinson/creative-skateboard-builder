@@ -252,7 +252,7 @@ describe( 'the mount of a table', () => {
 		expect( given ).toEqual( table );
 		expect( server.hidden ).toBe( true );
 		expect( server.previousElementSibling?.className ).toBe(
-			'cbuild-table__app'
+			'cbuild-table__app cbuild-views'
 		);
 		expect( keep ).toHaveBeenCalledWith( 'check', viewOf( table ) );
 		unmount();
@@ -551,6 +551,17 @@ describe( "each row's button that opens it", () => {
 		).toBeNull();
 	} );
 
+	// The 1.6.0 audit's S6-7: a string replace() read "$&" in a link's words as the match.
+	it( "puts the row's link in as it is", () => {
+		const box = rowsOf(
+			'<tr><td><a href="/a">$& Co</a></td><td><button>Fix</button></td></tr>'
+		);
+		nameButtons( box, opens );
+		expect(
+			box.querySelector( 'tbody button' )?.getAttribute( 'aria-label' )
+		).toBe( 'Fix $& Co' );
+	} );
+
 	it( 'is left as it is in a row with no link, or no words in it, or where the table names none', () => {
 		const html =
 			'<tr><td>Spitfire</td><td><button>Fix</button></td></tr>' +
@@ -621,6 +632,13 @@ describe( "each row's menu", () => {
 		);
 		nameMenus( box, 'Actions for %s' );
 		expect( names( box ) ).toEqual( [ 'Actions', 'Actions', 'Actions' ] );
+	} );
+
+	// The 1.6.0 audit's S6-7: a string replace() read "$&" in a title as the match.
+	it( 'puts the title in as it is', () => {
+		const box = rowsOf( `<tr><td>$& Co $$</td><td>${ menu }</td></tr>` );
+		nameMenus( box, 'Actions for %s' );
+		expect( names( box ) ).toEqual( [ 'Actions', 'Actions for $& Co $$' ] );
 	} );
 
 	it( 'stays named as rows are drawn and their words change, until it is stopped', async () => {

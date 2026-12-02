@@ -108,10 +108,10 @@ function cbuild_po_locale( string $file ): string {
 /**
  * The punctuation spacing a translated string gets wrong in its locale, each as a sentence.
  *
- * Canadian French (Office québécois de la langue française, as the plugin's French strings follow it): a no-break
- * space (U+00A0) before a colon and inside guillemets, so the colon or the guillemet never starts or ends a line on
- * its own; no space before ; ! ? (fr_FR would want a narrow no-break space there: a locale with other rules needs
- * its own). Other locales: none checked.
+ * Canadian French, as the plugin's French strings write it: a no-break space (U+00A0) before a colon, a question
+ * mark and a semicolon, and inside guillemets, so none of them starts or ends a line on its own (D-1203); and the
+ * curly apostrophe (U+2019), never the straight one. An exclamation mark is the copy gate's to refuse. Other
+ * locales: none checked.
  *
  * @param string $locale The locale (`fr_CA`).
  * @param string $text   A translated string.
@@ -131,6 +131,13 @@ function cbuild_typography( string $locale, string $text ): array {
 	}
 	if ( 1 === preg_match( '/«(?!\\x{00A0})|(?<!\\x{00A0})»/u', $text ) ) {
 		$problems[] = 'has « » without a no-break space inside (fr_CA wants U+00A0 after « and before »)';
+	}
+	// A question mark or a semicolon with no space or a plain one before it; not in an address (?a=1;b=2).
+	if ( 1 === preg_match( '/(?<!\\x{00A0})[?;](?=\\s|$)/u', $text ) ) {
+		$problems[] = 'has no no-break space before ? or ; (fr_CA wants U+00A0)';
+	}
+	if ( str_contains( $text, "'" ) ) {
+		$problems[] = 'has a straight apostrophe (fr_CA wants ’, U+2019)';
 	}
 	return $problems;
 }

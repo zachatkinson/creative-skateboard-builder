@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { REACH } from '../../assets/src/admin/reach-event';
 import {
-	REACH,
 	enable,
 	field,
 	groups,
@@ -1400,17 +1400,21 @@ describe( 'the admin kit', () => {
 		await vi.waitFor( () => expect( focus()?.id ).toBe( 'panel-first' ) );
 	} );
 
+	// On a page of its own (#220): started on the test file's document, a click there also reached every click listener
+	// an earlier test's start() left on it, each loading the kit for its own window, a second script in the head.
 	it( 'is asked for by the script where the panel carries its address, and not where it does not', () => {
 		drawn();
 		const { $, ready } = jQuery();
-		start( {
+		const win = Object.assign( host(), {
 			jQuery: $,
-			document,
 			location: { hash: '#cbuild-spec-deck-length' },
 			addEventListener: () => undefined,
-		} as unknown as Window & { jQuery?: Query } );
+		} ) as unknown as Window & { jQuery?: Query };
+		start( win );
 		ready[ 0 ]?.();
-		expect( scripts() ).toEqual( [ 'https://shop.example/kit.js?ver=1' ] );
+		expect( scripts( win.document ) ).toEqual( [
+			'https://shop.example/kit.js?ver=1',
+		] );
 	} );
 
 	it( 'is named by the event the kit listens for', () => {

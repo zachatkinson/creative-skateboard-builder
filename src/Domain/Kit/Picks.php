@@ -48,19 +48,6 @@ final readonly class Picks {
 	}
 
 	/**
-	 * These picks with a slot emptied.
-	 *
-	 * @since 0.2.0
-	 *
-	 * @param string $slot The slot's key.
-	 */
-	public function without( string $slot ): self {
-		$parts = $this->parts;
-		unset( $parts[ $slot ] );
-		return new self( $parts );
-	}
-
-	/**
 	 * Only the picks in these slots.
 	 *
 	 * @since 0.2.0

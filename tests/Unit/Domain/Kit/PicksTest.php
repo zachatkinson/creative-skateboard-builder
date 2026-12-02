@@ -85,14 +85,6 @@ final class PicksTest extends TestCase {
 		self::assertCount( 2, $picks->slots() );
 	}
 
-	public function test_a_slot_is_emptied(): void {
-		$picks   = Picks::none()->with( 'deck', self::part( 1 ) )->with( 'trucks', self::part( 2 ) );
-		$without = $picks->without( 'trucks' );
-		self::assertSame( array( 'deck' ), $without->slots() );
-		self::assertNotNull( $picks->part( 'trucks' ), 'the picks it came from are as they were' );
-		self::assertSame( array( 'deck' ), $without->without( 'grip' )->slots(), 'emptying an empty slot changes nothing' );
-	}
-
 	public function test_only_keeps_the_named_slots(): void {
 		$picks = Picks::none()->with( 'deck', self::part( 1 ) )->with( 'trucks', self::part( 2 ) )->with( 'wheels', self::part( 3 ) );
 		$some  = $picks->only( array( 'deck', 'wheels', 'grip' ) );

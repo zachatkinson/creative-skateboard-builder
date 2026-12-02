@@ -411,6 +411,7 @@ final class Options {
 	 * Every key the plugin puts on a cart line.
 	 *
 	 * @since 0.5.0
+	 * @api tools/api-surface.php:272 calls it by name for the API snapshot.
 	 *
 	 * @return list<string>
 	 */
@@ -422,6 +423,7 @@ final class Options {
 	 * Every field the Store API gives of a cart item under the plugin's namespace in `extensions`.
 	 *
 	 * @since 0.5.0
+	 * @api tools/api-surface.php:274 calls it by name for the API snapshot.
 	 *
 	 * @return list<string>
 	 */
@@ -466,6 +468,7 @@ final class Options {
 	 * Every settings key (docs/SETTINGS.md).
 	 *
 	 * @since 0.1.0
+	 * @api tools/api-surface.php:275 calls it by name for the API snapshot.
 	 *
 	 * @return string[]
 	 */

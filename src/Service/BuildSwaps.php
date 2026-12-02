@@ -99,7 +99,7 @@ final class BuildSwaps {
 		}
 		// Each part carries the rank it was read with, so no product is loaded for the ranks (D-434).
 		$ranks   = $this->ranks->of( ...$asked );
-		$swapper = new Swapper( FitEngine::standard() );
+		$swapper = new Swapper( FitEngine::standard(), $state->discount );
 		$board   = $review ? $swapper->board( $state->kit, $build, $candidates ) : null;
 		$swaps   = null === $board ? array() : array( $board );
 		foreach ( $slots as $slot ) {

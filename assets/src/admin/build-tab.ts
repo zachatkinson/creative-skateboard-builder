@@ -16,6 +16,7 @@
  * No data is read and no markup is built: every word comes from the page.
  */
 import { mountAll } from './form/draw';
+import { filled } from './form/filled';
 import { placed, type Speak } from './form/rows';
 import { settle } from './settle';
 import { layers, type Media } from './media';
@@ -145,12 +146,6 @@ export function edges( list: Element ): void {
 }
 
 /**
- * Moves a row one place, keeps focus in it, and says where it now is.
- *
- * @param pressed The button pressed.
- * @param speak   Says a sentence to a screen reader.
- */
-/**
  * The admin kit's link in its summary for the field an ID names: the one whose ID is the field's or names the most of
  * it, as a section's names each of its fields.
  *
@@ -180,6 +175,12 @@ function kitLink( server: HTMLElement, id: string ): HTMLElement | null {
 	return best;
 }
 
+/**
+ * Moves a row one place, keeps focus in it, and says where it now is.
+ *
+ * @param pressed The button pressed.
+ * @param speak   Says a sentence to a screen reader.
+ */
 export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
 	const row = pressed.closest( ROW );
 	const list = row?.parentElement;
@@ -237,7 +238,7 @@ export function heading( row: Element, per: string ): void {
 			value( 'input[id$="-label"]' ) || value( 'input[name$="[key]"]' );
 	}
 	if ( count ) {
-		count.textContent = units ? per.replace( '%s', units ) : '';
+		count.textContent = units ? filled( per, units ) : '';
 		count.hidden = ! units;
 	}
 }
@@ -389,7 +390,7 @@ export function remove( pressed: HTMLButtonElement, speak?: Speak ): void {
 	const said =
 		section.querySelector< HTMLElement >( ADD )?.dataset.cbuildRemoved;
 	if ( said && speak && legend ) {
-		speak( said.replace( '%s', legend ) );
+		speak( filled( said, legend ) );
 	}
 }
 

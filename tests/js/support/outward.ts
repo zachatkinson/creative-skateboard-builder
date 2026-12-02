@@ -69,33 +69,74 @@ export function inwardOf(
 	);
 }
 
+/** A triangle as plain numbers for the ray test: its first corner, a, and its two edges from it, ab and ac. */
+interface Packed {
+	ax: number;
+	ay: number;
+	az: number;
+	bx: number;
+	by: number;
+	bz: number;
+	cx: number;
+	cy: number;
+	cz: number;
+}
+
+/**
+ * Each triangle as plain numbers. The ray test crosses every ray with every triangle, a few million times on the
+ * deck, so it reads these and makes no vector: with a Vector3 made at each step it took 2.8 s alone, and over its
+ * 5 s limit in a busy full run (#219).
+ *
+ * @param one The triangle.
+ */
+function packed( one: Triangle ): Packed {
+	const [ a, b, c ] = one.corners;
+	return {
+		ax: a.x,
+		ay: a.y,
+		az: a.z,
+		bx: b.x - a.x,
+		by: b.y - a.y,
+		bz: b.z - a.z,
+		cx: c.x - a.x,
+		cy: c.y - a.y,
+		cz: c.z - a.z,
+	};
+}
+
 /**
  * Whether a ray crosses a triangle, in front of its start (Möller and Trumbore's test).
  *
  * @param from  The ray's start.
  * @param along The ray's direction.
- * @param one   The triangle.
+ * @param one   The triangle, from packed().
  */
-function crosses( from: Vector3, along: Vector3, one: Triangle ): boolean {
-	const [ a, b, c ] = one.corners;
-	const ab = new Vector3().subVectors( b, a );
-	const ac = new Vector3().subVectors( c, a );
-	const p = new Vector3().crossVectors( along, ac );
-	const det = ab.dot( p );
+function crosses( from: Vector3, along: Vector3, one: Packed ): boolean {
+	const { ax, ay, az, bx, by, bz, cx, cy, cz } = one;
+	// p = along × ac
+	const px = along.y * cz - along.z * cy;
+	const py = along.z * cx - along.x * cz;
+	const pz = along.x * cy - along.y * cx;
+	const det = bx * px + by * py + bz * pz;
 	if ( Math.abs( det ) < 1e-12 ) {
 		return false;
 	}
-	const t0 = new Vector3().subVectors( from, a );
-	const u = t0.dot( p ) / det;
+	const tx = from.x - ax;
+	const ty = from.y - ay;
+	const tz = from.z - az;
+	const u = ( tx * px + ty * py + tz * pz ) / det;
 	if ( u < 0 || u > 1 ) {
 		return false;
 	}
-	const q = new Vector3().crossVectors( t0, ab );
-	const v = along.dot( q ) / det;
+	// q = t × ab
+	const qx = ty * bz - tz * by;
+	const qy = tz * bx - tx * bz;
+	const qz = tx * by - ty * bx;
+	const v = ( along.x * qx + along.y * qy + along.z * qz ) / det;
 	if ( v < 0 || u + v > 1 ) {
 		return false;
 	}
-	return ac.dot( q ) / det > 0;
+	return ( cx * qx + cy * qy + cz * qz ) / det > 0;
 }
 
 /**
@@ -106,16 +147,20 @@ function crosses( from: Vector3, along: Vector3, one: Triangle ): boolean {
  */
 export function inwardByRay( ...made: BufferGeometry[] ): Triangle[] {
 	const all = made.flatMap( triangles );
-	return all.filter( ( one ) => {
+	const tris = all.map( packed );
+	return all.filter( ( one, self ) => {
 		const along = one.normal
 			.clone()
 			.normalize()
 			.add( new Vector3( 0.0131, 0.0173, 0.0197 ) )
 			.normalize();
 		const from = one.centre.clone().addScaledVector( along, 1e-4 );
-		const hits = all.filter(
-			( other ) => other !== one && crosses( from, along, other )
-		).length;
+		let hits = 0;
+		tris.forEach( ( other, at ) => {
+			if ( at !== self && crosses( from, along, other ) ) {
+				hits++;
+			}
+		} );
 		return hits % 2 === 1;
 	} );
 }

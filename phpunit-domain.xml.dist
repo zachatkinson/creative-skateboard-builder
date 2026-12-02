@@ -8,6 +8,7 @@
 	xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.4/phpunit.xsd"
 	bootstrap="tests/bootstrap-domain.php"
 	cacheDirectory="tmp/.phpunit.cache-domain"
+	executionOrder="random"
 	failOnRisky="true"
 	failOnWarning="true"
 	failOnDeprecation="true"

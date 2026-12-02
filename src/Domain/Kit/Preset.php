@@ -44,14 +44,7 @@ final readonly class Preset {
 	 */
 	public static function fromFields( Fields $fields ): self {
 		$chosen = $fields->object( 'picks' );
-		$picks  = array();
-		foreach ( $chosen->names() as $slot ) {
-			if ( ! Fields::isKey( $slot ) ) {
-				$refused = InvalidDocument::because( DocumentError::BadKey, $chosen->path( $slot ) );
-				throw $refused;
-			}
-			$picks[ $slot ] = $chosen->whole( $slot, 1, PHP_INT_MAX );
-		}
+		$picks  = $chosen->keyed( static fn( string $slot ): int => $chosen->whole( $slot, 1, PHP_INT_MAX ) );
 		return new self( $fields->text( 'name', self::MAX_NAME ), $fields->textOrEmpty( 'description', self::MAX_DESCRIPTION ), $picks, $fields->idOrNull( 'image' ) );
 	}
 }

@@ -82,11 +82,11 @@ final class BuildValidatorTest extends TestCase {
 
 	public function test_a_slot_the_kit_does_not_require_can_be_empty_or_filled(): void {
 		self::assertTrue( self::validate( Builds::complete( array( SlotKey::RISERS => Builds::riser( '1/8' ) ) ) )->isValid() );
-		self::assertTrue( self::validate( Builds::complete()->without( SlotKey::RISERS ) )->isValid() );
+		self::assertTrue( self::validate( Builds::without( Builds::complete(), SlotKey::RISERS ) )->isValid() );
 	}
 
 	public function test_every_required_slot_is_filled(): void {
-		$validation = self::validate( Builds::complete()->without( SlotKey::WHEELS )->without( SlotKey::GRIP ) );
+		$validation = self::validate( Builds::without( Builds::complete(), SlotKey::WHEELS, SlotKey::GRIP ) );
 		self::assertFalse( $validation->isValid() );
 		self::assertSame( array( array( 'slot_empty', SlotKey::WHEELS, null ), array( 'slot_empty', SlotKey::GRIP, null ) ), self::rows( $validation ) );
 		self::assertSame( array(), $validation->problems[0]->findings );
@@ -99,8 +99,8 @@ final class BuildValidatorTest extends TestCase {
 
 	public function test_wheels_that_come_with_their_bearings_fill_the_bearings_slot(): void {
 		$included = Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 300 );
-		self::assertTrue( self::validate( Builds::complete( array( SlotKey::WHEELS => $included ) )->without( SlotKey::BEARINGS ) )->isValid(), 'no bearing is needed' );
-		self::assertSame( array( array( 'slot_empty', SlotKey::BEARINGS, null ) ), self::rows( self::validate( Builds::complete()->without( SlotKey::BEARINGS ) ) ), 'plain wheels still need them' );
+		self::assertTrue( self::validate( Builds::without( Builds::complete( array( SlotKey::WHEELS => $included ) ), SlotKey::BEARINGS ) )->isValid(), 'no bearing is needed' );
+		self::assertSame( array( array( 'slot_empty', SlotKey::BEARINGS, null ) ), self::rows( self::validate( Builds::without( Builds::complete(), SlotKey::BEARINGS ) ) ), 'plain wheels still need them' );
 		self::assertSame( array( array( 'part_blocked', SlotKey::BEARINGS, 500 ) ), self::rows( self::validate( Builds::complete( array( SlotKey::WHEELS => $included ) ) ) ), 'and take none besides' );
 	}
 
