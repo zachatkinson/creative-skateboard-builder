@@ -14,8 +14,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -126,7 +128,7 @@ final class BuilderViewTest extends TestCase {
 		self::assertSame( $none, $this->view( array(), SlotKey::TRUCKS )['bar']['back']['ahead'], 'a step with its own Back' );
 		self::assertSame( $none, $this->view( array(), State::REVIEW )['bar']['back']['ahead'], 'the review' );
 		// The review's Back is the last step's, whatever step the view names and whether or not it shows its own.
-		$back = ( new \ReflectionMethod( BuilderView::class, 'back' ) )->invoke(
+		$back = ( new \ReflectionMethod( BarView::class, 'back' ) )->invoke(
 			null,
 			true,
 			array(
@@ -323,7 +325,7 @@ final class BuilderViewTest extends TestCase {
 		);
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part ): array => 31 === $part ? array( 'is-flagged' ) : $classes;
 		try {
-			$guide = BuilderView::guide(
+			$guide = PresetsView::guide(
 				$state,
 				array(),
 				new BuildLink(),
@@ -794,7 +796,7 @@ final class BuilderViewTest extends TestCase {
 		}
 		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, $link->step );
 		self::assertNotNull( $state );
-		return BuilderView::guide( $state, array( 'currency' => array( 'symbol' => '$' ) ), $link, self::BASE, $recommended );
+		return PresetsView::guide( $state, array( 'currency' => array( 'symbol' => '$' ) ), $link, self::BASE, $recommended );
 	}
 
 	/**
@@ -906,7 +908,7 @@ final class BuilderViewTest extends TestCase {
 		$at = function ( BuildLink $link ): bool {
 			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, $link->step );
 			self::assertNotNull( $state );
-			return BuilderView::atStart( $state, $link );
+			return PresetsView::atStart( $state, $link );
 		};
 		self::assertTrue( $at( new BuildLink() ) );
 		self::assertTrue( $at( new BuildLink( array(), null, SlotKey::DECK ) ) );

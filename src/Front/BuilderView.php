@@ -11,18 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
-use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
-use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
-use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BoardPicture;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PartClasses;
-use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
@@ -75,6 +73,37 @@ final class BuilderView {
 	 * @since 0.6.0
 	 */
 	public const string REVIEW_FORM = 'cbuild-review-form';
+
+	/**
+	 * The guide's questions and the builds it recommends, as `PresetsView::guide()` gives them.
+	 *
+	 * @since 1.3.0
+	 * @api The previous release's container builds this class during an update and keeps its public methods
+	 *      (PreviousContainerTest, D-208); the builder itself calls PresetsView (D-1142).
+	 *
+	 * @param State                     $state       The build's state.
+	 * @param array<string, mixed>      $answer      The state's answer, for the shop's currency.
+	 * @param BuildLink                 $link        The address.
+	 * @param string                    $base        The address of the page the builder is on, with no build in it.
+	 * @param array<string, mixed>|null $recommended What `GuidedStart` recommends from the answers, or null.
+	 * @return array<string, mixed>
+	 */
+	public static function guide( State $state, array $answer, BuildLink $link, string $base, ?array $recommended ): array {
+		return PresetsView::guide( $state, $answer, $link, $base, $recommended );
+	}
+
+	/**
+	 * Whether the builder is at its start, as `PresetsView::atStart()` says.
+	 *
+	 * @since 1.3.0
+	 * @api The previous release's container keeps this public method (PreviousContainerTest, D-208; D-1142).
+	 *
+	 * @param State     $state The build's state.
+	 * @param BuildLink $link  The address.
+	 */
+	public static function atStart( State $state, BuildLink $link ): bool {
+		return PresetsView::atStart( $state, $link );
+	}
 
 	/**
 	 * The document.
@@ -169,7 +198,7 @@ final class BuilderView {
 			$progress[] = array(
 				'key'     => $key,
 				'label'   => $named,
-				'state'   => self::place( $number, $at, $named, $done ? Cast::str( $lines[ $key ]['name'] ?? null ) : '' ),
+				'state'   => PresetsView::place( $number, $at, $named, $done ? Cast::str( $lines[ $key ]['name'] ?? null ) : '' ),
 				'done'    => $done,
 				'linked'  => $linked,
 				'current' => $number === $at,
@@ -210,7 +239,7 @@ final class BuilderView {
 
 		$board              = BoardPicture::board( $picture, $state->id, null );
 		$top                = BoardPicture::top( $picture, $state->id );
-		[ $action, $carry ] = self::form( $base );
+		[ $action, $carry ] = FormFields::form( $base );
 		$step               = $review ? self::none( $state->id ) : $this->step( $state, $answer, $link, $url, $steps, $counted, $lines, $about, $swaps['slots'] );
 		$summary            = $this->summary( $state, $answer, $link, $url, $lines, $label );
 		$shown              = $this->review( $state, $answer, $link, $url, $steps, $counted, $lines, $label, $summary, $review ? $swaps['slots'] : array() );
@@ -241,9 +270,9 @@ final class BuilderView {
 				'items'   => $errors,
 			),
 			'progress'  => $progress,
-			'presets'   => self::presets( $answer, $link, $state, $label ),
+			'presets'   => PresetsView::presets( $answer, $link, $state, $label ),
 			// The guided start's questions, before the first step (#134); Builder adds its builds once it is asked.
-			'guide'     => self::guide( $state, $answer, $link, $base, null ),
+			'guide'     => PresetsView::guide( $state, $answer, $link, $base, null ),
 			'step'      => $step,
 			'changes'   => $this->changes( $state, $changes, $link, $lines, $label ),
 			'summary'   => $summary,
@@ -260,7 +289,7 @@ final class BuilderView {
 			// The 3D view (1.4.0, #139): whether the kit offers it and its trick buttons, and its canvas's classes, with
 			// what another plugin adds for the deck picked, so a flagged deck's graphic blurs there too.
 			'three'     => self::three( $state, $counted ),
-			'bar'       => self::bar( $summary, $step, $shown, $review, $panel, self::back( $review, $step, $steps, $link, $url, $label ) ),
+			'bar'       => BarView::bar( $summary, $step, $shown, $review, $panel, BarView::back( $review, $step, $steps, $link, $url, $label ) ),
 			'picture'   => array(
 				'heading'     => __( 'Your board', 'creative-skateboard-builder' ),
 				'description' => Cast::str( $picture['description'] ?? null ),
@@ -318,484 +347,6 @@ final class BuilderView {
 	}
 
 	/**
-	 * The footer's Back: the step's own Back on a step, and the last step at the review. It shows "Back" and is read
-	 * with the step it goes to, as the step's own link is (spec: The layout, Footer).
-	 *
-	 * @param bool                        $review Whether the view is the review.
-	 * @param array<string, mixed>        $step   The step's view.
-	 * @param list<string>                $steps  The slots that are steps.
-	 * @param BuildLink                   $link   The address of what is shown.
-	 * @param callable(BuildLink): string $url    Makes an address.
-	 * @param callable(string): string    $label  A slot's label.
-	 * @return array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}}
-	 */
-	private static function back( bool $review, array $step, array $steps, BuildLink $link, callable $url, callable $label ): array {
-		$own  = Cast::map( $step['back'] ?? null );
-		$last = $review && array() !== $steps ? $steps[ count( $steps ) - 1 ] : null;
-		$slot = Cast::str( $step['slot'] ?? null );
-		// On a step with no Back of its own, the first, the Back the next step shows, which goes back here: the store
-		// shows it at Next's press, so it doesn't come in with the answer a second late and move Next (#152, D-512).
-		$ahead = null === $last && '' !== $slot && ! Cast::bool( $own['shown'] ?? null );
-		return array(
-			'shown' => null !== $last || Cast::bool( $own['shown'] ?? null ),
-			'url'   => null === $last ? Cast::str( $own['url'] ?? null ) : $url( $link->at( $last ) ),
-			'text'  => __( 'Back', 'creative-skateboard-builder' ),
-			/* translators: %s: a step's name, such as Deck. */
-			'label' => null === $last ? Cast::str( $own['text'] ?? null ) : sprintf( __( 'Back: %s', 'creative-skateboard-builder' ), $label( $last ) ),
-			'ahead' => array(
-				'url'   => $ahead ? $url( $link->at( $slot ) ) : '',
-				/* translators: %s: a step's name, such as Deck. */
-				'label' => $ahead ? sprintf( __( 'Back: %s', 'creative-skateboard-builder' ), $label( $slot ) ) : '',
-			),
-		);
-	}
-
-	/**
-	 * The phone bar (spec: The total, W7): the total, which opens the parts list, and the button that moves the build
-	 * on, the step's Next or the review's Add to cart. The button belongs to its form by the form's ID, so it sends that
-	 * form with JavaScript or without. The change panel asks for Use these or Undo in its own forms, so the bar has no
-	 * button there.
-	 *
-	 * @param array<string, mixed>                                                                                   $summary The summary.
-	 * @param array<string, mixed>                                                                                   $step    The step.
-	 * @param array<string, mixed>                                                                                   $shown   The review.
-	 * @param bool                                                                                                   $review  Whether the review is shown.
-	 * @param bool                                                                                                   $panel   Whether the change panel is shown.
-	 * @param array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}} $back The footer's Back.
-	 * @return array{shown: bool, total: string, amount: string, parts: string, hide: string, started: bool, back: array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}}, next: array{shown: bool, onStep: bool, onReview: bool, text: string, form: string, name: string, value: string, disabled: bool, ready: bool, missing: string}}
-	 */
-	private static function bar( array $summary, array $step, array $shown, bool $review, bool $panel, array $back ): array {
-		$next = Cast::map( $step['next'] ?? null );
-		// The bar has no picture of the board, nor a link to it: the stage stays in view (S6-3, D-1139, D-1141).
-		return array(
-			'shown'       => true,
-			/* translators: %s: the build's total, such as $184.00. */
-			'total'       => sprintf( __( 'Total: %s', 'creative-skateboard-builder' ), Cast::str( $summary['total'] ?? null ) ),
-			// The amount alone is shown and the sentence read: beside the board's picture "Total:" broke the line at
-			// 412 pixels, and the bar grew under the thumb (D-207).
-			'amount'      => Cast::str( $summary['total'] ?? null ),
-			// The disclosure says what it does, open or shut (Cowork minor 18); the stylesheet shows the one that applies.
-			// On a phone the summary is in the shut parts sheet, so the bar gives the estimate itself, on a line of its
-			// own under the amount, while one is given (Cowork's 0.8.0 review, F2; D-230). The status region says it
-			// already, so the line is not read again.
-			'hasEstimate' => Cast::bool( $summary['hasEstimate'] ?? null ),
-			// Whether the build has a part: only then can an answer bring an estimate, so only then does the bar keep the
-			// estimate's line while there is none. A blank build keeps no line, and the first pick keeps it at its press
-			// (F20 and F24; D-356, D-374).
-			'started'     => ! Cast::bool( $summary['empty'] ?? null ),
-			/* translators: %s: an amount of money, such as $184.00. Short: it sits under the total in the phone's bar. */
-			'estimate'    => sprintf( __( 'Complete from about %s', 'creative-skateboard-builder' ), Cast::str( $summary['estimateAmount'] ?? null ) ),
-			'parts'       => __( 'Show the parts', 'creative-skateboard-builder' ),
-			'hide'        => __( 'Hide the parts', 'creative-skateboard-builder' ),
-			'back'        => array( 'shown' => $back['shown'] && ! $panel ) + $back,
-			'next'        => array(
-				'shown'    => ! $panel,
-				// Which of the bar's two buttons: a button's form is its own, set once, so each form has one.
-				'onStep'   => ! $panel && ! $review,
-				'onReview' => ! $panel && $review,
-				'text'     => $review ? Cast::str( $shown['add'] ?? null ) : Cast::str( $next['text'] ?? null ),
-				'form'     => $review ? self::REVIEW_FORM : self::STEP_FORM,
-				'name'     => $review ? '' : Cast::str( $step['stepName'] ?? null ),
-				'value'    => $review ? '' : Cast::str( $next['value'] ?? null ),
-				'disabled' => $review && ! Cast::bool( $shown['ready'] ?? null ),
-				// The step's Next until the step has a pick: dimmed by the store, which says what is missing when it is
-				// pressed (#100). Add to cart says itself whether it is ready, and the panel has no Next.
-				'ready'    => $review || $panel || Cast::bool( $next['ready'] ?? null ),
-				'missing'  => $review || $panel ? '' : Cast::str( $next['missing'] ?? null ),
-			),
-		);
-	}
-
-	/**
-	 * The preset tiles (spec: Presets): on a build not yet begun, one for each preset the answer offers, with its total,
-	 * a line on who it is for, and any part that keeps it from the cart named. From 1.1.0 none where the kit's Show
-	 * ready builds is off, and none with a part that's gone, sold out or no longer fits: the answer says `shown` (#104,
-	 * D-336). Each is
-	 * a GET form whose button starts the build at the review (spec: Search, "Picks, filters, Show more and presets are
-	 * buttons in GET forms"), its fields the preset's part IDs as a build link writes them, each checked again when it
-	 * arrives.
-	 *
-	 * @param array<string, mixed>    $answer The state's answer.
-	 * @param BuildLink               $link   The address.
-	 * @param State                   $state  The build's state.
-	 * @param callable(string):string $label  A slot's label.
-	 * @return array{shown: bool, heading: string, tiles: list<array<string, mixed>>}
-	 */
-	private static function presets( array $answer, BuildLink $link, State $state, callable $label ): array {
-		$tiles = array();
-		// At the start alone: on the first step, with nothing picked. A build begun is the shopper's own.
-		if ( self::atStart( $state, $link ) ) {
-			// The answer lists every preset in the kit's order, each saying whether a shopper is offered it (#104) and its
-			// place among the kit's, which `cbuild[preset]` takes. One not shown has no tile (D-336).
-			foreach ( Cast::items( $answer['presets'] ?? null ) as $preset ) {
-				$preset = Cast::map( $preset );
-				if ( false === ( $preset['shown'] ?? true ) ) {
-					continue;
-				}
-				$at    = Cast::int( $preset['at'] ?? null );
-				$picks = array();
-				foreach ( Cast::items( $preset['picks'] ?? null ) as $pick ) {
-					$pick                                        = Cast::map( $pick );
-					$picks[ Cast::str( $pick['slot'] ?? null ) ] = Cast::int( $pick['part'] ?? null );
-				}
-				// One line a slot: a part refused comes first and leaves its slot empty, which says the same again. From
-				// 1.1.0 the answer shows only presets with nothing keeping them from the cart (#104), so a tile has none.
-				$notes = array();
-				$whole = true;
-				foreach ( Cast::items( $preset['problems'] ?? null ) as $problem ) {
-					$problem = Cast::map( $problem );
-					$code    = Problem::tryFrom( Cast::str( $problem['code'] ?? null ) );
-					$slot    = Cast::str( $problem['slot'] ?? null );
-					// A slot left without its part leaves the build short of it, and its total short with it.
-					$whole = $whole && Problem::SlotEmpty !== $code && Problem::PartNotInSlot !== $code;
-					if ( isset( $notes[ $slot ] ) ) {
-						continue;
-					}
-					$notes[ $slot ] = array( 'text' => null === $code ? Cast::str( $problem['message'] ?? null ) : Words::named( $code, $label( $slot ), Cast::str( $problem['name'] ?? null ) ) );
-				}
-				$tiles[] = self::tile( $state, new BuildLink( $picks, null, State::REVIEW, null, $at ), $preset['image'] ?? null, Cast::str( $preset['name'] ?? null ), Cast::str( $preset['description'] ?? null ), $whole ? Cast::str( Cast::map( $preset['total'] ?? null )['text'] ?? null ) : '', array_values( $notes ), Cast::bool( $preset['drawn'] ?? null ) );
-			}
-		}
-		return array(
-			'shown'   => array() !== $tiles,
-			'heading' => __( 'Start from a ready build', 'creative-skateboard-builder' ),
-			'tiles'   => $tiles,
-		);
-	}
-
-	/**
-	 * The guided start (#134): "Help me choose", optional questions at the builder's start, as a GET form, and once
-	 * it is sent the builds they recommend, each a tile that starts it at the review, with why in plain words. Skip
-	 * goes to the builder's start with no answers, from the questions or the builds. With the kit's width guide hidden
-	 * there is no shoe question. The answers travel in the link alone (D-402).
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param State                     $state       The build's state.
-	 * @param array<string, mixed>      $answer      The state's answer, for the shop's currency.
-	 * @param BuildLink                 $link        The address.
-	 * @param string                    $base        The address of the page the builder is on, with no build in it.
-	 * @param array<string, mixed>|null $recommended What `GuidedStart` recommends from the answers, or null where
-	 *                                               they were not asked for.
-	 * @return array<string, mixed>
-	 */
-	public static function guide( State $state, array $answer, BuildLink $link, string $base, ?array $recommended ): array {
-		$answers = $link->guide;
-		$rows    = WidthGuide::structured( $state->id, $state->kit->settings->guide );
-		$shoes   = array();
-		foreach ( $rows as $at => $row ) {
-			$shoes[] = array(
-				'value'   => (string) $at,
-				'label'   => $row['shoe'],
-				'checked' => $at === $answers->shoe,
-			);
-		}
-		$styles = array();
-		foreach ( RidingStyle::cases() as $style ) {
-			$styles[] = array(
-				'value'   => $style->value,
-				'label'   => Words::style( $style ),
-				'checked' => $style === $answers->style,
-			);
-		}
-		$none     = static fn( bool $checked ): array => array(
-			'value'   => '',
-			'label'   => __( 'Not sure', 'creative-skateboard-builder' ),
-			'checked' => $checked,
-		);
-		$name     = BuildLink::PARAM . '[_guide]';
-		$results  = null === $recommended ? array() : self::recommended( $state, $recommended, $answers, $base );
-		$currency = Cast::str( Cast::map( $answer['currency'] ?? null )['symbol'] ?? null );
-		// The kit's Help me choose, and a plugin's answer (D-409): off, the page draws none of it.
-		$offered = Shown::guide( $state->id, $state->kit->settings );
-		return array(
-			'offered' => $offered,
-			// At the start, until a width is pressed: that is the shopper's own answer, and the decks need the room.
-			// Builds asked for stay with the width they bring (D-404).
-			'shown'   => $offered && self::atStart( $state, $link ) && ( '' === $link->shelf->width || null !== $recommended ),
-			'asked'   => $offered && null !== $recommended,
-			'summary' => null === $recommended ? __( 'Help me choose', 'creative-skateboard-builder' ) : __( 'Change your answers', 'creative-skateboard-builder' ),
-			'intro'   => __( 'Answer what you know and leave the rest. Each answer is optional.', 'creative-skateboard-builder' ),
-			'shoe'    => array(
-				'shown'   => array() !== $shoes,
-				// The plugin's rows are US sizes; a shop's own say which sizes they are in their own words, as the width
-				// guide's heading does.
-				'legend'  => null === $state->kit->settings->guide->rows ? __( 'Your shoe size (US)', 'creative-skateboard-builder' ) : __( 'Your shoe size', 'creative-skateboard-builder' ),
-				'name'    => $name . '[shoe]',
-				'choices' => array( $none( null === $answers->shoe ), ...$shoes ),
-			),
-			'style'   => array(
-				'legend'  => __( 'Where do you skate?', 'creative-skateboard-builder' ),
-				'name'    => $name . '[style]',
-				'choices' => array( $none( null === $answers->style ), ...$styles ),
-			),
-			'budget'  => array(
-				/* translators: %s: the shop's currency symbol, such as $. */
-				'label' => sprintf( __( 'Your budget (%s)', 'creative-skateboard-builder' ), $currency ),
-				'hint'  => __( 'A whole amount. Leave it empty for any.', 'creative-skateboard-builder' ),
-				'name'  => $name . '[budget]',
-				'value' => null === $answers->budget ? '' : (string) $answers->budget,
-			),
-			'asks'    => array(
-				'name'  => $name . '[asked]',
-				'value' => '1',
-			),
-			'submit'  => __( 'Show builds', 'creative-skateboard-builder' ),
-			'skip'    => array(
-				'url'  => $base,
-				'text' => __( 'Skip to the builder', 'creative-skateboard-builder' ),
-			),
-			'heading' => __( 'Builds for you', 'creative-skateboard-builder' ),
-			'reasons' => $results['reasons'] ?? array(),
-			'tiles'   => $results['tiles'] ?? array(),
-			'hasNone' => null !== $recommended && array() === ( $results['tiles'] ?? array() ),
-			'none'    => __( 'The shop cannot make a build from these answers right now. Leave one blank, or skip to the builder.', 'creative-skateboard-builder' ),
-			'width'   => $results['width'] ?? array(
-				'shown' => false,
-				'url'   => '',
-				'text'  => '',
-			),
-		);
-	}
-
-	/**
-	 * The builds the guided start recommends, as tiles, with why: the deck width and the shoe size it is for, the wheel
-	 * sizes and where they suit, the budget, and how many builds, each one translatable sentence (#134).
-	 *
-	 * @param State                $state       The build's state.
-	 * @param array<string, mixed> $recommended What `GuidedStart` recommends.
-	 * @param GuideAnswers         $answers     The answers.
-	 * @param string               $base        The address of the page the builder is on, with no build in it.
-	 * @return array{reasons: list<array{text: string}>, tiles: list<array<string, mixed>>, width: array{shown: bool, url: string, text: string}}
-	 */
-	private static function recommended( State $state, array $recommended, GuideAnswers $answers, string $base ): array {
-		$reasons = array();
-		$width   = $recommended['width'] ?? null;
-		$shoe    = Cast::str( $recommended['shoe'] ?? null );
-		if ( $width instanceof Measure ) {
-			$reasons[] = '' === $shoe
-				/* translators: %s: a deck width, such as 8.25″. */
-				? sprintf( __( 'Deck width %s.', 'creative-skateboard-builder' ), Words::measure( $width ) )
-				/* translators: 1: a deck width, such as 8.25″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. */
-				: sprintf( __( 'Deck width %1$s, for shoe size %2$s.', 'creative-skateboard-builder' ), Words::measure( $width ), $shoe );
-		} elseif ( Cast::bool( $recommended['noDeck'] ?? null ) ) {
-			/* translators: %s: a shoe size from the kit's width guide, such as 8.5 to 9. */
-			$reasons[] = sprintf( __( 'No deck for shoe size %s is in stock right now, so the builds take any width.', 'creative-skateboard-builder' ), $shoe );
-		}
-		$wheels = $recommended['wheels'] ?? null;
-		if ( $wheels instanceof Span ) {
-			$reasons[] = null === $answers->style
-				/* translators: %s: wheel sizes, such as 50 mm to 54 mm. */
-				? sprintf( __( 'Wheels of %s.', 'creative-skateboard-builder' ), Words::span( $wheels ) )
-				: Words::wheelsFor( $answers->style, $wheels );
-		}
-		if ( $answers->budgetLeftOut ) {
-			// What was typed is no amount even forgiven (D-433): said, with the fix, so the builds are not taken for
-			// builds within it.
-			/* translators: %s: an example amount, such as 150. */
-			$reasons[] = sprintf( __( 'Your budget was left out: type an amount, such as %s.', 'creative-skateboard-builder' ), number_format_i18n( 150 ) );
-		}
-		$builds = Cast::items( $recommended['builds'] ?? null );
-		$budget = $recommended['budget'] ?? null;
-		if ( is_int( $budget ) && array() !== $builds ) {
-			$amount    = Cast::str( Cast::map( $builds[0] )['total'] ?? null );
-			$reasons[] = Cast::bool( $recommended['over'] ?? null )
-				/* translators: %s: the cheapest build's total, such as $184.00. */
-				? sprintf( __( 'No build comes within your budget. The closest is %s.', 'creative-skateboard-builder' ), $amount )
-				: __( 'Every build here is within your budget.', 'creative-skateboard-builder' );
-		}
-		if ( array() !== $builds ) {
-			// Over the budget the closest is shown alone; the count is still of every build that fits (F40, #163).
-			$fit = Cast::bool( $recommended['over'] ?? null ) ? max( count( $builds ), Cast::int( $recommended['fit'] ?? null ) ) : count( $builds );
-			/* translators: %s: how many builds, such as 3. */
-			$reasons[] = sprintf( _n( '%s build fits and is in stock.', '%s builds fit and are in stock.', $fit, 'creative-skateboard-builder' ), number_format_i18n( $fit ) );
-		}
-		$tiles = array();
-		foreach ( $builds as $build ) {
-			$build = Cast::map( $build );
-			$tier  = $build['tier'] ?? null;
-			if ( ! $tier instanceof Tier ) {
-				continue;
-			}
-			$picks = array();
-			foreach ( Cast::map( $build['picks'] ?? null ) as $slot => $part ) {
-				$picks[ $slot ] = Cast::int( $part );
-			}
-			$over    = Cast::str( $build['over'] ?? null );
-			$tiles[] = self::tile(
-				$state,
-				new BuildLink( $picks, null, State::REVIEW ),
-				$build['image'] ?? null,
-				Words::tier( $tier ),
-				Words::tierLine( $tier ),
-				Cast::str( $build['total'] ?? null ),
-				/* translators: %s: an amount of money, such as $12.00. */
-				'' === $over ? array() : array( array( 'text' => sprintf( __( 'Over your budget by %s.', 'creative-skateboard-builder' ), $over ) ) ),
-				Cast::bool( $build['drawn'] ?? null )
-			);
-		}
-		$start = null;
-		if ( $width instanceof Measure ) {
-			$start = array(
-				'shown' => true,
-				'url'   => ( new BuildLink() )->shelved( new ShelfQuery( Shelf::named( $width ) ) )->address( $base, $state->kit->slots ),
-				/* translators: %s: a deck width, such as 8.25″. */
-				'text'  => sprintf( __( 'Build your own at %s', 'creative-skateboard-builder' ), Words::measure( $width ) ),
-			);
-		}
-		return array(
-			'reasons' => array_map( static fn( string $text ): array => array( 'text' => $text ), $reasons ),
-			'tiles'   => $tiles,
-			'width'   => $start ?? array(
-				'shown' => false,
-				'url'   => '',
-				'text'  => '',
-			),
-		);
-	}
-
-	/**
-	 * Whether the builder is at its start: on the first step, with nothing picked and no preset. The ready builds and
-	 * the guided start show there alone; a build begun is the shopper's own.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param State     $state The build's state.
-	 * @param BuildLink $link  The address.
-	 */
-	public static function atStart( State $state, BuildLink $link ): bool {
-		return array() === $link->picks && null === $link->preset && ( $state->kit->slots->keys()[0] ?? '' ) === $state->step;
-	}
-
-	/**
-	 * A ready build's tile (spec: Presets; #134): its picture, name, a line on what it is, its total and its notes, and
-	 * the GET form's fields that start it at the review, its part IDs as a build link writes them, each checked again
-	 * when it arrives. The tile shows the build, so it takes each part's classes from another plugin, merged: a flagged
-	 * deck blurs it as it blurs the deck's card (Cowork's review of 1.0.0, F19; D-309). A picture that is the deck's
-	 * layer image, as a build Help me choose recommends may show, is marked drawn, as the card's is (D-408).
-	 *
-	 * @param State                     $state       The build's state.
-	 * @param BuildLink                 $start       The link the tile starts.
-	 * @param mixed                     $image       Its picture, as a card holds one, or null.
-	 * @param string                    $name        Its name.
-	 * @param string                    $description Its line, or empty.
-	 * @param string                    $total       Its total, or empty for none shown.
-	 * @param list<array{text: string}> $notes       Its notes.
-	 * @param bool                      $drawn       Whether its picture is the deck's layer image, not a photo.
-	 * @return array<string, mixed>
-	 */
-	private static function tile( State $state, BuildLink $start, mixed $image, string $name, string $description, string $total, array $notes, bool $drawn ): array {
-		$photo = $drawn ? array( ThemeClasses::CLASS_PRESET_PHOTO, ThemeClasses::CLASS_PRESET_DRAWN ) : array( ThemeClasses::CLASS_PRESET_PHOTO );
-		foreach ( $start->picks as $slot => $part ) {
-			$photo = array_merge( $photo, explode( ' ', PartClasses::flagged( array(), $state->id, $slot, $part ) ) );
-		}
-		$fields = array();
-		foreach ( $start->query( $state->kit->slots ) as $key => $value ) {
-			$fields[] = array(
-				'name'  => BuildLink::PARAM . '[' . $key . ']',
-				'value' => Cast::str( $value ),
-			);
-		}
-		return BoardPicture::image( $image ) + array(
-			'name'           => $name,
-			'description'    => $description,
-			'hasDescription' => '' !== $description,
-			'total'          => $total,
-			'hasTotal'       => '' !== $total,
-			'notes'          => $notes,
-			'fields'         => $fields,
-			'photoClasses'   => implode( ' ', array_unique( array_filter( $photo, static fn( string $name ): bool => '' !== $name ) ) ),
-			/* translators: %s: a preset's name, such as Street. */
-			'button'         => sprintf( __( 'Start from %s', 'creative-skateboard-builder' ), $name ),
-		);
-	}
-
-	/**
-	 * Where a step stands against the one shown, as its class and as a reader hears it.
-	 *
-	 * @param int    $number The step's place.
-	 * @param int    $at     The place of the step shown.
-	 * @param string $label  The step's label.
-	 * @param string $pick   The part picked in a step done, or empty.
-	 */
-	private static function place( int $number, int $at, string $label, string $pick ): string {
-		if ( $number < $at ) {
-			return '' === $pick
-				/* translators: %s: a step's label, such as Risers, done with nothing picked. */
-				? sprintf( __( '%s, done', 'creative-skateboard-builder' ), $label )
-				/* translators: 1: a step's label, such as Deck. 2: the part picked in it. */
-				: sprintf( __( '%1$s, done: %2$s', 'creative-skateboard-builder' ), $label, $pick );
-		}
-		return $number === $at
-			/* translators: %s: a step's label, such as Trucks. */
-			? sprintf( __( '%s, current step', 'creative-skateboard-builder' ), $label )
-			/* translators: %s: a step's label, such as Wheels. */
-			: sprintf( __( '%s, to come', 'creative-skateboard-builder' ), $label );
-	}
-
-	/**
-	 * A GET form's address and the fields that carry the page's own query: a page at `?page_id=5` is still that
-	 * page after the form is sent, which replaces the address's query with its fields.
-	 *
-	 * @param string $base The page's address.
-	 * @return array{string, list<array{name: string, value: string}>}
-	 */
-	private static function form( string $base ): array {
-		$parts = explode( '?', $base, 2 );
-		$carry = array();
-		parse_str( $parts[1] ?? '', $query );
-		foreach ( $query as $name => $value ) {
-			if ( is_string( $value ) ) {
-				$carry[] = array(
-					'name'  => (string) $name,
-					'value' => $value,
-				);
-			}
-		}
-		return array( $parts[0], $carry );
-	}
-
-	/**
-	 * The hidden fields that carry picks in a form, under a name.
-	 *
-	 * @param string             $under The fields' name, before the slot's key.
-	 * @param array<string, int> $picks Slot key to part ID.
-	 * @param list<string>       $none  The slots left empty by choice.
-	 * @param list<string>       $keys  The slots to write, in order.
-	 * @return list<array{name: string, value: string}>
-	 */
-	private static function fields( string $under, array $picks, array $none, array $keys ): array {
-		$fields = array();
-		foreach ( $keys as $key ) {
-			if ( isset( $picks[ $key ] ) || in_array( $key, $none, true ) ) {
-				$fields[] = array(
-					'name'  => $under . '[' . $key . ']',
-					'value' => (string) ( $picks[ $key ] ?? 0 ),
-				);
-			}
-		}
-		return $fields;
-	}
-
-	/**
-	 * A build's query as a form's hidden fields. Use these and Undo carry no picks before a change, so every value is
-	 * text.
-	 *
-	 * @param array<string, mixed> $query The build's query.
-	 * @return list<array{name: string, value: string}>
-	 */
-	private static function flat( array $query ): array {
-		$fields = array();
-		foreach ( $query as $key => $value ) {
-			$fields[] = array(
-				'name'  => BuildLink::PARAM . '[' . $key . ']',
-				'value' => Cast::str( $value ),
-			);
-		}
-		return $fields;
-	}
-
-	/**
 	 * The step's part of the document on the review, where there is no step: every field there, and nothing shown.
 	 *
 	 * @param int $kit The kit product's ID.
@@ -815,7 +366,7 @@ final class BuilderView {
 			'after'     => array(),
 			'tail'      => array(),
 			'options'   => $options,
-			'hidden'    => self::hidden( array(), array() ),
+			'hidden'    => FormFields::hidden( array(), array() ),
 			'filters'   => self::filters( array(), '' ),
 			'more'      => self::more( array(), count( $options ) ),
 			'shelf'     => self::shelf( array(), '', array(), $kit ),
@@ -841,55 +392,6 @@ final class BuilderView {
 				'missing' => '',
 			),
 			'stepName'  => '',
-		);
-	}
-
-	/**
-	 * The parts a step keeps out of its list, out of the list but not out of sight (spec: A step, "Nothing vanishes
-	 * silently"): how many and why, said in one line, and each part with its reasons.
-	 *
-	 * @param array<string, mixed> $answer The state's answer.
-	 * @param array<string, mixed> $step   The answer's step.
-	 * @return array{shown: bool, summary: string, groups: list<array{text: string}>, items: list<array<string, mixed>>}
-	 */
-	private static function hidden( array $answer, array $step ): array {
-		$groups = array();
-		foreach ( Cast::items( $step['groups'] ?? null ) as $group ) {
-			$groups[] = array( 'text' => Cast::str( Cast::map( $group )['message'] ?? null ) );
-		}
-		$count = Cast::int( $step['hidden'] ?? null );
-		$items = array();
-		foreach ( Cast::items( $answer['hidden'] ?? null ) as $part ) {
-			$part    = Cast::map( $part );
-			$card    = Cast::map( $part['card'] ?? null );
-			$reasons = array();
-			foreach ( Cast::items( $part['messages'] ?? null ) as $message ) {
-				$reasons[] = array( 'text' => Cast::str( Cast::map( $message )['text'] ?? null ) );
-			}
-			$items[] = array(
-				'id'      => Cast::int( $part['id'] ?? null ),
-				'name'    => Cast::str( $card['name'] ?? null ),
-				'url'     => Cast::str( $card['url'] ?? null ),
-				'reasons' => $reasons,
-			);
-		}
-		if ( 1 === count( $groups ) ) {
-			// One reason is said once: its own sentence is the summary.
-			return array(
-				'shown'   => true,
-				'summary' => $groups[0]['text'],
-				'groups'  => array(),
-				'items'   => $items,
-			);
-		}
-		return array(
-			'shown'   => $count > 0,
-			'summary' => $count > 0
-				/* translators: %s: a number of parts. */
-				? sprintf( _n( '%s part hidden: it does not fit the parts before this step.', '%s parts hidden: they do not fit the parts before this step.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) )
-				: '',
-			'groups'  => $groups,
-			'items'   => $items,
 		);
 	}
 
@@ -1624,7 +1126,7 @@ final class BuilderView {
 			);
 		}
 		// The picks as they are, for the server to say what the step's pick does to the ones after it.
-		$tail = array_merge( $tail, self::fields( BuildLink::PARAM . '[_was]', $link->picks, array(), $keys ) );
+		$tail = array_merge( $tail, FormFields::fields( BuildLink::PARAM . '[_was]', $link->picks, array(), $keys ) );
 		if ( '' !== $link->replace ) {
 			$tail[] = array(
 				'name'  => BuildLink::PARAM . '[_replace]',
@@ -1649,13 +1151,13 @@ final class BuilderView {
 			// The deck step's lead until a width is chosen: then the width says it, and its line goes to the cards (#122).
 			'hasLead'   => '' !== $lead || ( SlotKey::DECK === $slot && ! isset( $counted[ $slot ] ) && '' === self::shown( $shelf ?? array() ) ),
 			'name'      => BuildLink::PARAM . '[' . $slot . ']',
-			'before'    => self::fields( BuildLink::PARAM, $link->picks, $link->none, $before ),
-			'after'     => self::fields( BuildLink::PARAM, $link->picks, $link->none, $after ),
+			'before'    => FormFields::fields( BuildLink::PARAM, $link->picks, $link->none, $before ),
+			'after'     => FormFields::fields( BuildLink::PARAM, $link->picks, $link->none, $after ),
 			'tail'      => $tail,
 			// From 1.1.0: the deck step's cards are compact, two columns of them on a desktop (F14, #99).
 			'compact'   => SlotKey::DECK === $slot,
 			'options'   => $options,
-			'hidden'    => self::hidden( $answer, $step ),
+			'hidden'    => FormFields::hidden( $answer, $step ),
 			'filters'   => null === $shelf ? self::filters( $answer, $slot ) : self::filters( array(), '' ),
 			'more'      => null === $shelf ? self::more( $answer, count( $options ) ) : self::page( $shelf, count( $options ), $link ),
 			'shelf'     => self::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide ),
@@ -1909,11 +1411,11 @@ final class BuilderView {
 			'totals'     => '',
 			// Buttons in GET forms, not links (spec: Without JavaScript; SEO and sharing): a crawler never enters a state.
 			'use'        => array(
-				'fields' => $none ? array() : self::flat( $use->query( $state->kit->slots ) ),
+				'fields' => $none ? array() : FormFields::flat( $use->query( $state->kit->slots ) ),
 				'text'   => __( 'Use these', 'creative-skateboard-builder' ),
 			),
 			'undo'       => array(
-				'fields' => $none ? array() : self::flat( $undo->query( $state->kit->slots ) ),
+				'fields' => $none ? array() : FormFields::flat( $undo->query( $state->kit->slots ) ),
 				'text'   => __( 'Undo', 'creative-skateboard-builder' ),
 			),
 		);
@@ -2058,11 +1560,11 @@ final class BuilderView {
 			'hasTotals'  => true,
 			'totals'     => $totals,
 			'use'        => array(
-				'fields' => self::flat( $use->query( $slots ) ),
+				'fields' => FormFields::flat( $use->query( $slots ) ),
 				'text'   => __( 'Use these', 'creative-skateboard-builder' ),
 			),
 			'undo'       => array(
-				'fields' => self::flat( $self->query( $slots ) ),
+				'fields' => FormFields::flat( $self->query( $slots ) ),
 				'text'   => __( 'Choose myself', 'creative-skateboard-builder' ),
 			),
 		);
@@ -2216,7 +1718,7 @@ final class BuilderView {
 			// only while the shopper decides assembly; a kit that says always or never offers none (B6, D-651).
 			'toggle'         => array(
 				'shown'  => $state->kit->settings->assembly->shopperChooses(),
-				'fields' => self::flat( $link->assembled( ! $on )->query( $state->kit->slots ) ),
+				'fields' => FormFields::flat( $link->assembled( ! $on )->query( $state->kit->slots ) ),
 				'text'   => $on ? __( 'Remove assembly', 'creative-skateboard-builder' ) : __( 'Add assembly', 'creative-skateboard-builder' ),
 			),
 			'hasSaved'       => Cast::int( $saved['amount'] ?? null ) > 0,
@@ -2331,7 +1833,7 @@ final class BuilderView {
 				'value' => (string) $state->id,
 			),
 		);
-		$fields = array_merge( $fields, self::fields( BuildLink::PARAM . '[picks]', $counted, array(), $state->kit->slots->keys() ) );
+		$fields = array_merge( $fields, FormFields::fields( BuildLink::PARAM . '[picks]', $counted, array(), $state->kit->slots->keys() ) );
 		$fields = array_merge(
 			$fields,
 			array(
