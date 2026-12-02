@@ -9,8 +9,8 @@ msgstr ""
 "PO-Revision-Date: 2026-12-02T15:51:58+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"Project-Id-Version: Creative Skateboard Builder 0.9.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/creative-skateboard-builder\n"
+"Project-Id-Version: Creative Skateboard Builder 1.6.0\n"
+"Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
 
 #. Plugin Name of the plugin
@@ -280,7 +280,7 @@ msgstr "Guide des largeurs"
 
 #: src/Admin/BuildTab.php:416
 msgid "Under the deck step's question \"What width do you ride?\", \"Not sure of your width?\" opens a table of shoe sizes and the deck widths each rides."
-msgstr "Sous la question de l’étape de la planche, « Quelle largeur roulez-vous ? », « Vous ne connaissez pas votre largeur? » ouvre un tableau des pointures et des largeurs de planche qui conviennent à chacune."
+msgstr "Sous la question de l’étape de la planche, « Quelle largeur roulez-vous ? », « Vous ne connaissez pas votre largeur ? » ouvre un tableau des pointures et des largeurs de planche qui conviennent à chacune."
 
 #: src/Admin/BuildTab.php:420
 #: src/Admin/BuildTab/Guides.php:192
@@ -3031,7 +3031,7 @@ msgstr "Le garder"
 
 #: src/Admin/SpecTablesScreen.php:357
 msgid "A chart gives trucks their axle width and deck range by size, so they are checked against each deck."
-msgstr "Un tableau donne aux trucks leur largeur d’essieu et leurs planches par taille, pour qu'ils soient vérifiés avec chaque planche."
+msgstr "Un tableau donne aux trucks leur largeur d’essieu et leurs planches par taille, pour qu’ils soient vérifiés avec chaque planche."
 
 #: src/Admin/SpecTablesScreen.php:358
 #: templates/admin/spec-tables.php:94
@@ -3785,7 +3785,7 @@ msgstr "Rien en %s n’est en stock pour le moment."
 
 #: src/Front/BuilderView.php:1432
 msgid "Not sure of your width?"
-msgstr "Vous ne connaissez pas votre largeur?"
+msgstr "Vous ne connaissez pas votre largeur ?"
 
 #: src/Front/BuilderView.php:1433
 msgid "Deck width by shoe size"
@@ -5752,8 +5752,8 @@ msgstr "Le montage %s est supprimé."
 #, php-format
 msgid "You can undo this for %s minute."
 msgid_plural "You can undo this for %s minutes."
-msgstr[0] "Vous pouvez l'annuler pendant %s minute."
-msgstr[1] "Vous pouvez l'annuler pendant %s minutes."
+msgstr[0] "Vous pouvez l’annuler pendant %s minute."
+msgstr[1] "Vous pouvez l’annuler pendant %s minutes."
 
 #. translators: %s: the deleted build's name.
 #: templates/account/my-builds.php:43
@@ -5915,7 +5915,7 @@ msgstr "Pièces sans image de calque"
 
 #: templates/admin/check.php:144
 msgid "These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is."
-msgstr "Ces pièces n'indiquent pas une taille que la vue 3D dessine, donc elle dessine la valeur habituelle. Chacune est toujours offerte et n'a rien à corriger. Remplissez la taille dans ses caractéristiques pour dessiner la pièce telle qu'elle est."
+msgstr "Ces pièces n’indiquent pas une taille que la vue 3D dessine, donc elle dessine la valeur habituelle. Chacune est toujours offerte et n’a rien à corriger. Remplissez la taille dans ses caractéristiques pour dessiner la pièce telle qu’elle est."
 
 #: templates/admin/check.php:147
 #: templates/admin/check.php:155

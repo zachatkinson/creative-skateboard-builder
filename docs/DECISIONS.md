@@ -826,6 +826,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class](#d-1200--the-admins-undo-stands-past-the-admin-menu-as-wordpresss-editor-places-its-own-and-the-kits-tables-share-one-class--2026-12-02)
 - [D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price](#d-1201--a-parts-cost-to-a-build-is-worked-out-by-the-price-alone-and-the-swapper-finds-swaps-at-the-discounted-price--2026-12-02)
 - [D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception](#d-1202--the-start-button-follows-woocommerces-variation-form-through-jquery-the-front-ends-one-exception--2026-12-02)
+- [D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both](#d-1203--french-puts-a-no-break-space-before--and--and-a-curly-apostrophe-and-the-check-holds-both--2026-12-02)
 
 ## The decisions
 
@@ -11309,3 +11310,16 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 - **When it goes.** If WooCommerce's variation form sends DOM events, the script moves to them.
 
 **Tests.** `StartButtonTest::test_a_variable_decks_button_carries_each_variations_link_for_the_one_chosen` (integration) holds the variations' links on the button and the script after WooCommerce's `wc-add-to-cart-variation`. No browser test chooses a variation; none is added here (no site).
+
+### D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both · 2026-12-02
+
+**Context.** The 1.6.0 audit's S10-6 and S10-7: two « largeur? » without the no-break space the other four questions have, and four straight apostrophes among the curly ones. `tools/i18n-lib.php` said "no space before ; ! ?", against the shipped French, which put U+00A0 before every other question mark and every semicolon, and checked neither. S10-8: the `.po` header named 0.9.0, and both headers sent bug reports to wordpress.org, where the plugin is not listed.
+
+**Decision.**
+
+- **A no-break space (U+00A0) before ? and ;, as before a colon.** The Office québécois de la langue française allows a fine space or none before them; the file's own practice, nine to two, is U+00A0, which every font has and which keeps the mark off the start of a line, as D-233 (after Creative Search's D-158) does for the colon. The audit asked for the same.
+- **The curly apostrophe alone,** as the rest of the file.
+- **`cbuild_typography()` checks both,** so `composer i18n:check` refuses a slip, and `FrenchTypographyTest` runs the same rules on the shipped `.po` in the unit suite, without a site. A ? or ; followed by no space, as in an address's query, is not checked.
+- **The header** names the plugin's version and sends bug reports to the public repository's issues. `composer i18n:pot` passes the same address to `wp i18n make-pot` with `--headers`. `FrenchTypographyTest` holds the `.po`'s version to `CBUILD_VERSION`, so the release that changes the version changes the header with it, as gate 16 holds `block.json`'s.
+
+**Tests.** `FrenchTypographyTest`: its rules' cases, red before the check had them ("Failed asserting that two arrays are identical"); the shipped French, whose run before the fix named the six strings the audit found; and the header, red against the old one.
