@@ -30,5 +30,20 @@ tarball="$(awk -v p="-${platform}.tar.xz" 'index($2, p) && $2 ~ /^node-v/ { prin
 [ -n "$tarball" ] || { echo "linux-lane-setup: no ${platform} tarball for Node ${major}." >&2; exit 1; }
 curl -fsSL "${base}/${tarball}" -o "$work/${tarball}"
 ( cd "$work" && grep " ${tarball}\$" SHASUMS256.txt | sha256sum -c - )
-tar -xJf "$work/${tarball}" -C /usr/local --strip-components=1 --exclude='*.md' --exclude=LICENSE
+# Python's tarfile, not GNU tar: on an amd64 machine under Rosetta, tar 1.35 can open no file it extracts ("Cannot open:
+# Function not implemented"), where Python's extraction works (D-1093). The archive's top folder is dropped and its
+# Markdown and LICENSE left out, as tar's --strip-components=1 and --exclude did.
+python3 - "$work/${tarball}" /usr/local <<'PY'
+import sys, tarfile
+source, target = sys.argv[1], sys.argv[2]
+with tarfile.open(source) as archive:
+    members = []
+    for member in archive.getmembers():
+        parts = member.name.split('/', 1)
+        if len(parts) < 2 or not parts[1] or parts[1].endswith('.md') or parts[1].split('/')[-1] == 'LICENSE':
+            continue
+        member.name = parts[1]
+        members.append(member)
+    archive.extractall(target, members=members, filter='data')
+PY
 echo "linux-lane-setup: $(php -r 'echo PHP_VERSION;'), Composer $(composer --version 2> /dev/null | awk '{ print $3 }'), Node $(node --version), $(docker --version)"

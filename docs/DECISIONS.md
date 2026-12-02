@@ -787,6 +787,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1090 · A wheel photo the file gives no size for is held to the cap by the size WordPress listed, and one of no known size is not read](#d-1090--a-wheel-photo-the-file-gives-no-size-for-is-held-to-the-cap-by-the-size-wordpress-listed-and-one-of-no-known-size-is-not-read--2026-12-01)
 - [D-1091 · Release audits read the whole codebase, and milestone 17 is the 1.6.0 audit's fixes alone](#d-1091--release-audits-read-the-whole-codebase-and-milestone-17-is-the-160-audits-fixes-alone--2026-12-01)
 - [D-1092 · M16 built AR ahead of its first device pass, against the plan's order](#d-1092--m16-built-ar-ahead-of-its-first-device-pass-against-the-plans-order--2026-12-01)
+- [D-1093 · The Linux lane unpacks Node with Python, as GNU tar can open no file under Rosetta](#d-1093--the-linux-lane-unpacks-node-with-python-as-gnu-tar-can-open-no-file-under-rosetta--2026-12-01)
 
 ## The decisions
 
@@ -10842,3 +10843,13 @@ So the reload could not be read too early. The test set the view before the fetc
 **Decision.** The code stays. The device passes run before the v1.6.0 tag and their tables go in `docs/reviews/M16/devices/`. D-902 and D-903 stay "pending device pass 1" until then, with the items that hang on it: Quick Look's banner on a `blob:` address, the export's long task on a phone (Q1), the anchor (Q6), the Mac's answer to `relList.supports('ar')` and Chrome's camera permission after a refusal (D-1072, D-1074). A device finding is fixed in milestone 16 like any blocker; one that changes the approach is Zach's call.
 
 **Status:** Accepted, pending the device passes.
+
+### D-1093 · The Linux lane unpacks Node with Python, as GNU tar can open no file under Rosetta · 2026-12-01
+
+**Context.** The Linux lane's machine (D-1083), made for the first time on 1 Dec, is amd64 to match CI's runner, so on this Apple silicon Mac it runs under Rosetta. Its setup stopped at Node: the tarball passed its checksum ("node-v24.23.0-linux-x64.tar.xz: OK"), then `tar -xJf … -C /usr/local` failed on every entry, "tar: share/doc: Cannot mkdir: Function not implemented", and exited with status 2. In the same machine `mkdir` made that folder, and GNU tar 1.35 failed on a one-file archive made there ("tar: t/a: Cannot open: Function not implemented"), where Python's `tarfile` unpacked the same archive. Rosetta implements no call tar makes to open what it extracts.
+
+**Decision.** `tools/linux-lane-setup.sh` unpacks Node with Python's `tarfile`, with the `data` filter, dropping the top folder and the Markdown and LICENSE files as `--strip-components=1` and `--exclude` did. The checksum check is unchanged. Docker, npm and Playwright unpack with their own code, not GNU tar.
+
+**Tests.** Red: the first setup, above. Green: the setup run again, "linux-lane-setup: 8.5.4, Composer 2.9.5, Node v24.23.0, Docker version 29.1.3", and `node --version` and `npm --version` in the machine.
+
+**Status:** Accepted.
