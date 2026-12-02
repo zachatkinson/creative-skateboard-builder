@@ -26,7 +26,9 @@ export default {
 		'tests/Unit',
 		'tests/Integration',
 		'tests/Benchmark',
-		'tests/Fixtures',
+		// The fixtures but the presses, which tests/js/press-contract.test.ts reads (S5-2, D-1207, D-1208).
+		'tests/Fixtures/*',
+		'!tests/Fixtures/presses',
 		'tests/Support',
 		// The browser tests but their lock, which tests/js/e2e-lock.test.ts imports and runs (D-422, D-426).
 		'tests/e2e/*',

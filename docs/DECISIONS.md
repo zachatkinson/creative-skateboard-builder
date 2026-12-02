@@ -11464,3 +11464,15 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Tests.** The store's recommendation kept at a pick failed "makes on the view what the server answers: a-truck.json"; the width's fold leaving the guided start failed "a-width.json". The server's bar `started` always true failed the PHP test's "a deck" and "a width" cases: "Failed asserting that two strings are identical".
 
 **Status:** Accepted.
+
+### D-1208 · StrykerJS copies the press fixtures into its sandbox · 2026-12-02
+
+**Context.** D-1207's `tests/js/press-contract.test.ts` reads `tests/Fixtures/presses/`. `stryker.config.mjs` left all of `tests/Fixtures` out of the sandbox, so StrykerJS's first run failed on any file, with "ENOENT: no such file or directory, scandir '…/sandbox-…/tests/Fixtures/presses'", and `npm run mutate:js` with it.
+
+**Decision.** The sandbox leaves out `tests/Fixtures/*` but the presses (`!tests/Fixtures/presses`), as it does the browser tests but their lock and command line.
+
+**Why:** the other fixtures are PHP's and large; the presses are five small JSON files the Vitest suite reads.
+
+**Tests.** Before: StrykerJS on `assets/src/builder/press-fold.ts` stopped at its first run with the error above. After: it runs.
+
+**Status:** Accepted.
