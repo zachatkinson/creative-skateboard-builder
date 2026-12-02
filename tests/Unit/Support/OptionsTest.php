@@ -161,4 +161,33 @@ final class OptionsTest extends TestCase {
 			self::assertContains( $class, Options::cssClasses(), 'See it at real size\'s classes are in the API\'s snapshot' );
 		}
 	}
+
+	// The milestone 16 review, S15: `view.three.veiled` was in the schema and the state route, and missing from
+	// HOOKS.md's `view.three` row, whose keys are public (D-487). Every key the schema gives `view.three` is named there.
+	public function test_every_key_of_view_three_in_the_schema_is_named_in_hooks_md(): void {
+		$root   = dirname( __DIR__, 3 );
+		$schema = json_decode( (string) file_get_contents( $root . '/schema/state.json' ), true );
+		self::assertIsArray( $schema );
+		$keys = array();
+		$find = static function ( array $node ) use ( &$find, &$keys ): void {
+			foreach ( $node as $name => $child ) {
+				if ( 'three' === $name && is_array( $child ) && isset( $child['properties']['ar'] ) && is_array( $child['properties'] ) ) {
+					$keys = array_keys( $child['properties'] );
+				} elseif ( is_array( $child ) ) {
+					$find( $child );
+				}
+			}
+		};
+		$find( $schema );
+		self::assertContains( 'shown', $keys, 'the keys are read from the schema' );
+		preg_match( '/^\| `view\.three` \|.*$/m', (string) file_get_contents( $root . '/docs/HOOKS.md' ), $row );
+		self::assertNotSame( array(), $row );
+		$missing = array();
+		foreach ( $keys as $key ) {
+			if ( ! str_contains( $row[0], '`' . $key . '`' ) ) {
+				$missing[] = $key;
+			}
+		}
+		self::assertSame( array(), $missing, 'a key of view.three that HOOKS.md does not name' );
+	}
 }
