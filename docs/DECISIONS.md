@@ -796,6 +796,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1093 · The Linux lane unpacks Node with Python, as GNU tar can open no file under Rosetta](#d-1093--the-linux-lane-unpacks-node-with-python-as-gnu-tar-can-open-no-file-under-rosetta--2026-12-01)
 - [D-1094 · The classes a theme may style move from Options to their own class, ThemeClasses](#d-1094--the-classes-a-theme-may-style-move-from-options-to-their-own-class-themeclasses--2026-12-01)
 - [D-1095 · The Linux lane's self-test clears a lane's variables, as /verify runs the gates inside one](#d-1095--the-linux-lanes-self-test-clears-a-lanes-variables-as-verify-runs-the-gates-inside-one--2026-12-01)
+- [D-1096 · Both sites set WP_MEMORY_LIMIT to 256M, as WP-CLI 3 no longer lifts PHP's limit](#d-1096--both-sites-set-wp_memory_limit-to-256m-as-wp-cli-3-no-longer-lifts-phps-limit--2026-12-02)
 
 ## The decisions
 
@@ -10984,5 +10985,20 @@ Where it differs from the plan's map, and why:
 **Decision.** `tools/linux-lane-selftest.sh` unsets `CBUILD_PORT`, `CBUILD_TESTS_PORT`, `CBUILD_MYSQL_PORT`, `CBUILD_TESTS_MYSQL_PORT`, `CBUILD_LANES_HELD` and `CBUILD_LINUX_LANE` before its cases, as it unsets git's variables (D-1048).
 
 **Tests.** Red: `bash tools/lane.sh 3 bash tools/linux-lane-selftest.sh`, "FAILED: the command runs on lane 2's ports, inside its lock, in a clone at this commit". Green: the same command, "linux-lane selftest: every case holds.", and `composer gates` in lane 3.
+
+**Status:** Accepted.
+
+### D-1096 · Both sites set WP_MEMORY_LIMIT to 256M, as WP-CLI 3 no longer lifts PHP's limit · 2026-12-02
+
+**Context.** CI run 46812328896 (bee4b1e0) failed in the integration shards, both legs, Lighthouse and the browser jobs: "PHP Fatal error: Allowed memory size of 134217728 bytes exhausted", in WooCommerce's files and WordPress's REST server, and "Error: There has been a critical error on this website." from every real `wp` process. Run 46765726085 (969bb7ec) had passed the same jobs. The plugin's own cost is unchanged between the two heads, measured in one site: 139.7 and 139.6 MB at peak with it, 131.1 MB without it, 2,280 files either way. What changed is `wordpress:cli-php8.5`, published 1 Dec at 23:07 UTC with WP-CLI 3.0.1 in place of 2.12.0. Its release notes (make.wordpress.org/cli/2026/12/01/wp-cli-v3-0-0-release-notes/): "Forced infinite `memory_limit` removed. WP-CLI no longer forces PHP's `memory_limit` to `-1`." Under 2.12, `wp eval` read `memory_limit` as `-1`; under 3.0.1 every `wp` process runs inside PHP's 128M, and WordPress with WooCommerce alone takes more than that in these sites. CI pulls the image fresh each run; the lanes had built theirs before it was published, so they passed.
+
+**Decision.**
+
+- `.wp-env.json` and `.wp-env.tests.json` set `WP_MEMORY_LIMIT` to `256M`. WordPress raises PHP's limit to it at start (`wp_initial_constants()`), for WP-CLI and web requests alike. 256 MB is WooCommerce's stated server requirement, so the sites match what a shop runs.
+- wp-env runs `wp rewrite structure` before it writes the config's constants (`node_modules/@wordpress/env/lib/runtime/docker/wordpress.js:82` and `:129`). On a site whose WooCommerce is already active that first call dies under 128M, before 256M is written. So a lane's sites made under WP-CLI 2 are cleaned once through `tools/wp-env.sh clean all` and started again; after that, the constant stays in their `wp-config.php`. CI's sites are new each run.
+- The new extractor also finds a plural string 2.12 never took, `Sentences.php`'s "%s background job of the builder has failed.", so it has never been in the POT or the French. It goes in now, with its translation.
+- The holistic audit (D-1091) weighs the plugin's own 8 MB a request.
+
+**Tests.** Red: lane 3's test site rebuilt on the new image, `bash tools/lane.sh 3 bash tools/wp-env.sh start --config=.wp-env.tests.json --update`, "PHP Fatal error: Allowed memory size of 134217728 bytes exhausted (tried to allocate 2097152 bytes) in …/woocommerce/includes/rest-api/Controllers/Version2/…", start exit 1; and `composer i18n:check`, "languages/creative-skateboard-builder.pot: missing \"%s background job of the builder has failed.\" (run composer i18n:pot)". Green: the site cleaned and started, `wp eval` "3.0.1 256M"; CliTest, UpdaterTest, MigrationTest and UninstallTest, 50 tests OK.
 
 **Status:** Accepted.
