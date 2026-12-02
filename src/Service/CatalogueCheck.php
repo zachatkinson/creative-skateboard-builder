@@ -218,9 +218,11 @@ final class CatalogueCheck {
 			}
 		}
 		foreach ( $kits as $id => $kit ) {
-			$found  = array( ...$found, ...$this->kit( $id, $kit['kit'] ) );
-			$layers = array( ...$layers, ...$this->layers( $id, $kit['kit'] ) );
-			$shared = array( ...$shared, ...$this->shared( $id, $kit['kit'] ) );
+			// Each slot's parts are read once a run (the 1.6.0 audit's S2-20).
+			$slots  = $this->slots( $id, $kit['kit'] );
+			$found  = array( ...$found, ...$this->kit( $id, $kit['kit'], $slots ) );
+			$layers = array( ...$layers, ...$this->layers( $id, $slots ) );
+			$shared = array( ...$shared, ...$this->shared( $id, $slots ) );
 		}
 		$page = 0;
 		do {
@@ -237,17 +239,17 @@ final class CatalogueCheck {
 	 * Each product of a kit's slot whose parts share a photo and a layer image, and so a card, with those parts: the
 	 * looks the step groups them into (D-240), in the slots' order.
 	 *
-	 * @param int $id  The kit product's ID.
-	 * @param Kit $kit The kit.
+	 * @param int                       $id    The kit product's ID.
+	 * @param array<string, list<Part>> $slots Each slot's parts, by slot, in the slots' order.
 	 * @return list<CheckFinding>
 	 */
-	private function shared( int $id, Kit $kit ): array {
+	private function shared( int $id, array $slots ): array {
 		if ( null === $this->looks ) {
 			return array();
 		}
 		$found = array();
-		foreach ( $kit->slots->all() as $slot ) {
-			$ids    = array_map( static fn( Part $part ): int => $part->id, $this->kits->candidates( $id, $slot->key ) );
+		foreach ( $slots as $slot => $candidates ) {
+			$ids    = array_map( static fn( Part $part ): int => $part->id, $candidates );
 			$groups = array();
 			$owners = array();
 			foreach ( $this->looks->looks( $ids ) as $part => $fact ) {
@@ -257,7 +259,7 @@ final class CatalogueCheck {
 			}
 			foreach ( $groups as $key => $parts ) {
 				if ( count( $parts ) > 1 ) {
-					$found[] = new CheckFinding( self::LOOK_SHARED, $owners[ $key ], $id, $slot->key, values: array( 'parts' => implode( ', ', $parts ) ) );
+					$found[] = new CheckFinding( self::LOOK_SHARED, $owners[ $key ], $id, $slot, values: array( 'parts' => implode( ', ', $parts ) ) );
 				}
 			}
 		}
@@ -267,24 +269,24 @@ final class CatalogueCheck {
 	/**
 	 * The parts of a kit's drawn slots that have no layer image, in the slots' order.
 	 *
-	 * @param int $id  The kit product's ID.
-	 * @param Kit $kit The kit.
+	 * @param int                       $id    The kit product's ID.
+	 * @param array<string, list<Part>> $slots Each slot's parts, by slot, in the slots' order.
 	 * @return list<CheckFinding>
 	 */
-	private function layers( int $id, Kit $kit ): array {
+	private function layers( int $id, array $slots ): array {
 		if ( null === $this->layers ) {
 			return array();
 		}
 		$found = array();
-		foreach ( $kit->slots->all() as $slot ) {
-			if ( ! in_array( $slot->key, Layout::DRAWN, true ) ) {
+		foreach ( $slots as $slot => $candidates ) {
+			if ( ! in_array( $slot, Layout::DRAWN, true ) ) {
 				continue;
 			}
-			$parts   = array_map( static fn( Part $part ): int => $part->id, $this->kits->candidates( $id, $slot->key ) );
+			$parts   = array_map( static fn( Part $part ): int => $part->id, $candidates );
 			$layered = $this->layers->layered( ...$parts );
 			foreach ( $parts as $part ) {
 				if ( ! in_array( $part, $layered, true ) ) {
-					$found[] = new CheckFinding( self::LAYER_MISSING, $part, $id, $slot->key );
+					$found[] = new CheckFinding( self::LAYER_MISSING, $part, $id, $slot );
 				}
 			}
 		}
@@ -314,51 +316,94 @@ final class CatalogueCheck {
 	}
 
 	/**
-	 * What is wrong in one kit.
+	 * Each slot's parts, by slot, in the slots' order: read once a run.
 	 *
 	 * @param int $id  The kit product's ID.
 	 * @param Kit $kit The kit.
+	 * @return array<string, list<Part>>
+	 */
+	private function slots( int $id, Kit $kit ): array {
+		$slots = array();
+		foreach ( $kit->slots->all() as $slot ) {
+			$slots[ $slot->key ] = $this->kits->candidates( $id, $slot->key );
+		}
+		return $slots;
+	}
+
+	/**
+	 * What is wrong in one kit: each part's specs, each slot's stock, then each preset.
+	 *
+	 * @param int                       $id    The kit product's ID.
+	 * @param Kit                       $kit   The kit.
+	 * @param array<string, list<Part>> $slots Each slot's parts, by slot, in the slots' order.
 	 * @return list<CheckFinding>
 	 */
-	private function kit( int $id, Kit $kit ): array {
+	private function kit( int $id, Kit $kit, array $slots ): array {
 		$engine = FitEngine::standard();
 		$found  = array();
 		$parts  = array();
-		foreach ( $kit->slots->all() as $slot ) {
-			$candidates          = $this->kits->candidates( $id, $slot->key );
-			$parts[ $slot->key ] = array();
-			$stocked             = false;
+		foreach ( $slots as $slot => $candidates ) {
+			$parts[ $slot ] = array();
+			$stocked        = false;
 			foreach ( $candidates as $part ) {
-				$parts[ $slot->key ][ $part->id ] = $part;
-				$stocked                          = $stocked || $part->inStock;
-				// Two rules may need the same spec of a part; it is said once, by the first.
-				$lacks = array();
-				foreach ( $engine->judge( $kit, $slot->key, $part, Picks::none() ) as $finding ) {
-					$named  = $finding->values['spec'] ?? '';
-					$spec   = MessageCode::SpecMissing === $finding->code && is_string( $named ) ? $named : ( self::NOTES[ $finding->code->value ] ?? '' );
-					$lacks += array( $spec => $finding );
-				}
-				unset( $lacks[''] );
-				foreach ( $lacks as $spec => $finding ) {
-					$found[] = MessageCode::SpecMissing === $finding->code
-						? new CheckFinding( self::SPEC_MISSING, $part->id, $id, $slot->key, $spec, array( 'rule' => $finding->rule->value ) )
-						: new CheckFinding( self::ASSUMED, $part->id, $id, $slot->key, $spec, array( 'note' => $finding->code->value ) );
-				}
-				// The 3D view's own sizes, which no rule reads: listed only where the kit's 3D view is on, so a shop that
-				// keeps it off is told nothing new (D-473).
-				foreach ( $kit->settings->view3d ? Scene::assumes( $slot->key, $part->specs ) : array() as $spec ) {
-					$found[] = new CheckFinding( self::ASSUMED, $part->id, $id, $slot->key, $spec->value, array( 'note' => self::SCENE_ASSUMED ) );
-				}
+				$parts[ $slot ][ $part->id ] = $part;
+				$stocked                     = $stocked || $part->inStock;
+				$found                       = array( ...$found, ...$this->part( $engine, $id, $kit, $slot, $part ) );
 			}
 			if ( array() === $candidates ) {
-				$found[] = new CheckFinding( self::SLOT_EMPTY, 0, $id, $slot->key );
+				$found[] = new CheckFinding( self::SLOT_EMPTY, 0, $id, $slot );
 			} elseif ( ! $stocked ) {
-				$found[] = new CheckFinding( self::SLOT_NO_STOCK, 0, $id, $slot->key );
+				$found[] = new CheckFinding( self::SLOT_NO_STOCK, 0, $id, $slot );
 			}
 		}
+		return array( ...$found, ...self::presets( $engine, $id, $kit, $parts ) );
+	}
 
-		// Each preset by the one check its tile is shown or left out by (#104): what keeps it from the cart is said here.
+	/**
+	 * What one part of a slot lacks: a spec a rule needs, or one a rule or the 3D view assumed.
+	 *
+	 * @param FitEngine $engine The engine.
+	 * @param int       $id     The kit product's ID.
+	 * @param Kit       $kit    The kit.
+	 * @param string    $slot   The slot.
+	 * @param Part      $part   The part.
+	 * @return list<CheckFinding>
+	 */
+	private function part( FitEngine $engine, int $id, Kit $kit, string $slot, Part $part ): array {
+		// Two rules may need the same spec of a part; it is said once, by the first.
+		$lacks = array();
+		foreach ( $engine->judge( $kit, $slot, $part, Picks::none() ) as $finding ) {
+			$named  = $finding->values['spec'] ?? '';
+			$spec   = MessageCode::SpecMissing === $finding->code && is_string( $named ) ? $named : ( self::NOTES[ $finding->code->value ] ?? '' );
+			$lacks += array( $spec => $finding );
+		}
+		unset( $lacks[''] );
+		$found = array();
+		foreach ( $lacks as $spec => $finding ) {
+			$found[] = MessageCode::SpecMissing === $finding->code
+				? new CheckFinding( self::SPEC_MISSING, $part->id, $id, $slot, $spec, array( 'rule' => $finding->rule->value ) )
+				: new CheckFinding( self::ASSUMED, $part->id, $id, $slot, $spec, array( 'note' => $finding->code->value ) );
+		}
+		// The 3D view's own sizes, which no rule reads: listed only where the kit's 3D view is on, so a shop that keeps it
+		// off is told nothing new (D-473).
+		foreach ( $kit->settings->view3d ? Scene::assumes( $slot, $part->specs ) : array() as $spec ) {
+			$found[] = new CheckFinding( self::ASSUMED, $part->id, $id, $slot, $spec->value, array( 'note' => self::SCENE_ASSUMED ) );
+		}
+		return $found;
+	}
+
+	/**
+	 * Each preset by the one check its tile is shown or left out by (#104): what keeps it from the cart.
+	 *
+	 * @param FitEngine                       $engine The engine.
+	 * @param int                             $id     The kit product's ID.
+	 * @param Kit                             $kit    The kit.
+	 * @param array<string, array<int, Part>> $parts  Each slot's parts, by slot and ID.
+	 * @return list<CheckFinding>
+	 */
+	private static function presets( FitEngine $engine, int $id, Kit $kit, array $parts ): array {
 		$validator = new BuildValidator( $engine );
+		$found     = array();
 		foreach ( $kit->presets as $preset ) {
 			$refused = array();
 			$checked = BuildState::preset( $validator, $kit, $preset->picks, $parts, $refused );

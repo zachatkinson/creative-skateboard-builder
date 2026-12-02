@@ -846,6 +846,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1187 · A part's draft is read in three steps: its figures, its range and the chart it names](#d-1187--a-parts-draft-is-read-in-three-steps-its-figures-its-range-and-the-chart-it-names--2026-12-02)
 - [D-1188 · The Info tab's section is written from the settings and the plugin's state apart](#d-1188--the-info-tabs-section-is-written-from-the-settings-and-the-plugins-state-apart--2026-12-02)
 - [D-1189 · The Import tab's screen answers WordPress alone, its report, tables and cells each a class of their own](#d-1189--the-import-tabs-screen-answers-wordpress-alone-its-report-tables-and-cells-each-a-class-of-their-own--2026-12-02)
+- [D-1190 · The Catalogue check reads each slot's parts once a run, and says each kind of finding from its own method](#d-1190--the-catalogue-check-reads-each-slots-parts-once-a-run-and-says-each-kind-of-finding-from-its-own-method--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11582,6 +11583,18 @@ Three imports `ImportScreen` never used (`MeasureError`, `SpecKey`, `SpecWriter`
 **Reason.** One sentence a class.
 
 **Evidence.** Red run, `tools/gate-size.php` on the screen as it was with its line off the list: `src/Admin/ImportScreen.php::ImportScreen::render: 102 lines, over the 60 a method may have`. The integration suite did not catch a row counted once per cell, so `ImportScreenTest::test_a_row_with_two_cells_that_cannot_be_read_is_one_row_left_out` was added. Deliberate break, `count( $wrong )` for the rows: it fails with `Failed asserting that '<div class="wrap">…' contains "1 row cannot be read, and would be left out."`. Restored: the 23 Import tests pass.
+
+### D-1190 · The Catalogue check reads each slot's parts once a run, and says each kind of finding from its own method · 2026-12-02
+
+**Context.** M17's L2-23. `CatalogueCheck::kit()` (62 lines, on `tools/size-allowed.txt`) checked every part of every slot, each slot's stock and each preset in one method. With it the 1.6.0 audit's S2-20: `kit()`, `layers()` and `shared()` each asked `Kits::candidates()` for every slot, so a run read each slot's parts three times.
+
+**Decision.** `run()` reads each kit's slots once (`slots()`), and passes them to `kit()`, `layers()` and `shared()`. `kit()` (21 lines) checks each slot's stock and puts the parts' findings and the presets' together. `part()` says what one part lacks, and `presets()` says what keeps each preset from the cart. The findings and their order are unchanged. The size line leaves the list.
+
+S1-11's finding, a wheel photo's refusal reaching the Catalogue check with a sentence, waits for L3-22 to carry the code through the port. L3-22 is not on this branch.
+
+**Reason.** A slot's parts are the same for the three checks within one run. Each method says one kind of finding.
+
+**Evidence.** Red run: `CatalogueCheckTest::test_each_slot_of_each_kit_has_its_parts_read_once`, `Failed asserting that two arrays are identical.`, CatalogueCheckTest.php:522, before `slots()`. Also `tools/gate-size.php` on the class as it was, with its line off the list: `src/Service/CatalogueCheck.php::CatalogueCheck::kit: 62 lines, over the 60 a method may have`. Deliberate break, `layers()` reading the slots again: the same failure. Restored: the 23 unit tests and 50 integration tests (Catalogue check, Site Health, abilities) pass.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
