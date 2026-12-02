@@ -210,7 +210,7 @@ final class InvariantTest extends TestCase {
 			$decks     = array_values( array_filter( $engine->options( $kit, SlotKey::DECK, Picks::none(), $catalogue[ SlotKey::DECK ] )->offered, static fn( Option $option ): bool => $option->part->inStock ) );
 			$picks     = Picks::none()->with( SlotKey::DECK, Catalogue::pick( $random, $decks )->part );
 			foreach ( $kit->slots->after( SlotKey::DECK ) as $slot ) {
-				$recommended = $recommender->recommend( $kit, $slot, $picks, $catalogue[ $slot ] );
+				$recommended = $recommender->among( $kit, $slot, $picks, $engine->options( $kit, $slot, $picks, $catalogue[ $slot ] ) );
 				if ( null === $recommended ) {
 					continue;
 				}

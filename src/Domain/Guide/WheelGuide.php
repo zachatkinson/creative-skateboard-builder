@@ -119,17 +119,6 @@ final readonly class WheelGuide {
 	}
 
 	/**
-	 * Whether the shop gave a style its own sizes.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param RidingStyle $style The style.
-	 */
-	public function isOwn( RidingStyle $style ): bool {
-		return isset( $this->own[ $style->value ] );
-	}
-
-	/**
 	 * A size held to what a wheel can be.
 	 *
 	 * @param Fields $row  The row.

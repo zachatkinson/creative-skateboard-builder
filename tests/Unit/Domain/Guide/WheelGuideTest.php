@@ -64,9 +64,6 @@ final class WheelGuideTest extends TestCase {
 			self::assertSame( array( '53.0000', '56.0000' ), self::range( $guide, RidingStyle::Park ), $case );
 			self::assertSame( array( '55.0000', '58.0000' ), self::range( $guide, RidingStyle::Bowl ), $case );
 			self::assertSame( array( '59.0000', '65.0000' ), self::range( $guide, RidingStyle::Cruising ), $case );
-			foreach ( RidingStyle::cases() as $style ) {
-				self::assertFalse( $guide->isOwn( $style ), $case . ': ' . $style->value );
-			}
 		}
 	}
 
@@ -83,9 +80,7 @@ final class WheelGuideTest extends TestCase {
 			)
 		);
 		self::assertSame( array( '54.0000', '58.5000' ), self::range( $guide, RidingStyle::Park ) );
-		self::assertTrue( $guide->isOwn( RidingStyle::Park ) );
 		self::assertSame( array( '50.0000', '54.0000' ), self::range( $guide, RidingStyle::Street ), 'a style the shop left has the plugin\'s' );
-		self::assertFalse( $guide->isOwn( RidingStyle::Street ) );
 		self::assertEquals( Measure::millimetres( 540000 ), $guide->span( RidingStyle::Park )->from );
 	}
 
@@ -120,7 +115,8 @@ final class WheelGuideTest extends TestCase {
 		if ( null !== $to ) {
 			$row['to'] = $to;
 		}
-		self::assertTrue( self::guide( array( 'rows' => array( $row ) ) )->isOwn( RidingStyle::Bowl ) );
+		$read = self::range( self::guide( array( 'rows' => array( $row ) ) ), RidingStyle::Bowl );
+		self::assertSame( array( (float) $from, (float) ( $to ?? $from ) ), array( (float) $read[0], (float) $read[1] ) );
 	}
 
 	/**

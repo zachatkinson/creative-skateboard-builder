@@ -200,7 +200,7 @@ final class FitEngineTest extends TestCase {
 		$engine = FitEngine::standard();
 		self::assertSame( array(), $engine->options( KitDocuments::kit(), SlotKey::DECK, $picks, array() )->against, 'the deck: nothing before it' );
 		self::assertSame( array( SlotKey::DECK ), $engine->options( KitDocuments::kit(), SlotKey::TRUCKS, $picks, array() )->against );
-		self::assertSame( array( SlotKey::TRUCKS ), $engine->options( KitDocuments::kit(), SlotKey::WHEELS, $picks->without( SlotKey::RISERS ), array() )->against, 'no riser picked' );
+		self::assertSame( array( SlotKey::TRUCKS ), $engine->options( KitDocuments::kit(), SlotKey::WHEELS, Builds::without( $picks, SlotKey::RISERS ), array() )->against, 'no riser picked' );
 		self::assertSame( array( SlotKey::DECK ), $engine->options( KitDocuments::kit(), SlotKey::GRIP, $picks, array() )->against );
 		// Bearings are read with the spacers, a later step, the trucks and the wheels (D-246): the list starts again at
 		// 0, or the state route's JSON would carry an object.

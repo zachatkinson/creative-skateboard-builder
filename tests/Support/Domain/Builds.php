@@ -68,6 +68,17 @@ final class Builds {
 	}
 
 	/**
+	 * Picks with slots emptied: a test's way to leave a slot out, which no production code needs (the 1.6.0 audit's
+	 * S1-10 took Picks::without() away).
+	 *
+	 * @param Picks  $picks The picks.
+	 * @param string ...$slots The slots' keys.
+	 */
+	public static function without( Picks $picks, string ...$slots ): Picks {
+		return $picks->only( array_values( array_diff( $picks->slots(), $slots ) ) );
+	}
+
+	/**
 	 * A complete that fits.
 	 *
 	 * @param array<string, Part> $with Parts to add or replace.

@@ -177,14 +177,14 @@ final class SwapperTest extends TestCase {
 	public function test_wheels_that_come_with_bearings_swap_only_for_wheels_that_leave_no_slot_empty(): void {
 		$own                    = Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 300, 1000 );
 		[ $build, $candidates ] = self::build( $own, array( self::wheel( 324, 500 ), Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 325, 800 ) ) );
-		$build                  = $build->without( SlotKey::BEARINGS );
+		$build                  = Builds::without( $build, SlotKey::BEARINGS );
 		$swaps                  = ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() );
 		self::assertSame( array( 'less' => 325 ), self::offered( $swaps ), 'wheels without bearings would leave the bearings slot empty' );
 	}
 
 	public function test_a_build_not_yet_whole_is_offered_swaps_that_add_no_problem_to_it(): void {
 		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( self::wheel( 326, 700 ) ) );
-		$build                  = $build->without( SlotKey::GRIP );
+		$build                  = Builds::without( $build, SlotKey::GRIP );
 		$swaps                  = ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() );
 		self::assertSame( array( 'less' => 326 ), self::offered( $swaps ), 'the empty grip slot was empty before' );
 		self::assertFalse( $swaps[0]->after->isValid() );
@@ -193,7 +193,7 @@ final class SwapperTest extends TestCase {
 	public function test_a_build_keeps_the_problems_it_had_and_takes_on_no_other(): void {
 		$sold                   = new Part( 500, '', Builds::bearings()->specs, 1000, false );
 		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( self::wheel( 339, 700 ) ) );
-		$build                  = $build->with( SlotKey::BEARINGS, $sold )->without( SlotKey::GRIP );
+		$build                  = Builds::without( $build->with( SlotKey::BEARINGS, $sold ), SlotKey::GRIP );
 		self::assertSame( array( 'less' => 339 ), self::offered( ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'sold-out bearings and no grip, before and after' );
 	}
 
@@ -201,7 +201,7 @@ final class SwapperTest extends TestCase {
 		$bundled = static fn( int $id, int $price ): Part => Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), $id, $price );
 		// No grip and no bearings, beside wheels that come with them: wheels without would leave a second slot empty.
 		[ $build, $candidates ] = self::build( $bundled( 300, 1000 ), array( self::wheel( 340, 500 ), $bundled( 341, 800 ) ) );
-		$build                  = $build->without( SlotKey::GRIP )->without( SlotKey::BEARINGS );
+		$build                  = Builds::without( $build, SlotKey::GRIP, SlotKey::BEARINGS );
 		$swapper                = new Swapper( FitEngine::standard(), 0 );
 		self::assertSame( array( 'less' => 341 ), self::offered( $swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'an empty slot is new in another slot' );
 		// Sold-out wheels: wheels the shop holds too few of are short, a problem of another kind in the same slot.
@@ -300,7 +300,7 @@ final class SwapperTest extends TestCase {
 	public function test_a_board_passes_over_a_pick_with_no_set_size_and_a_slot_with_none(): void {
 		$loose                  = Parts::of( array( 'wheel_diameter' => '54' ), 337, 1000 );
 		[ $build, $candidates ] = self::build( $loose, array( self::wheel( 338, 100 ) ) );
-		$build                  = $build->without( SlotKey::GRIP );
+		$build                  = Builds::without( $build, SlotKey::GRIP );
 		$candidates[ SlotKey::HARDWARE ][] = new Part( 601, '', Builds::bolts()->specs, 1, true );
 		$swap                   = ( new Swapper( FitEngine::standard(), 0 ) )->board( KitDocuments::kit(), $build, $candidates );
 		self::assertSame( array( SlotKey::HARDWARE ), array_keys( $swap->to ?? array() ), 'the loose wheels have no price; the grip has no pick' );
