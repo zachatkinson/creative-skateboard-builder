@@ -23,7 +23,6 @@
 		"templates/admin/import.php <-> templates/admin/import.php (7 lines)",
 		"templates/admin/order-build.php <-> templates/admin/tickets.php (12 lines)",
 		"templates/admin/order-build.php <-> templates/admin/tickets.php (7 lines)",
-		"templates/builder/bar.php <-> templates/builder/picture.php (6 lines)",
 		"templates/builder/step.php <-> templates/builder/step.php (8 lines)"
 	],
 	"reasons": {
@@ -50,7 +49,6 @@
 		"templates/admin/import.php <-> templates/admin/import.php (7 lines)": "The head of two tables of rows, the refused and the unread; cut by L2-25 (S6-5) with the admin's other repeated markup.",
 		"templates/admin/order-build.php <-> templates/admin/tickets.php (12 lines)": "The same parts table's rows, on the order screen and the workshop ticket; cut with its head by L2-25 (S6-5).",
 		"templates/admin/order-build.php <-> templates/admin/tickets.php (7 lines)": "A build's parts table, on the order screen and on the workshop ticket; one partial for both is S6-5's work (L2-25).",
-		"templates/builder/bar.php <-> templates/builder/picture.php (6 lines)": "The bar's hidden board, a copy of the picture's; cut by L1-6 (S6-3), which removes it.",
 		"templates/builder/step.php <-> templates/builder/step.php (8 lines)": "A part card's head, for the card and the sold-out card; cut by L1-14 (S6-4, a partial)."
 	}
 }
