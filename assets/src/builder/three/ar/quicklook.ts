@@ -16,7 +16,7 @@
  */
 import type { Object3D } from 'three';
 import type { Slot } from '../scene';
-import { MOVE } from '../aim';
+import { MOVE } from '../director';
 import { exportRoot, usdz } from './export';
 
 /** How long the view stays unchanged before the USDZ is made, in milliseconds: the camera's move, so none is cut. */

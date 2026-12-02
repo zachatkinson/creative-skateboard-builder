@@ -23,7 +23,7 @@ import { ends, mm } from './shapes';
 import { SLOTS, type Slot } from './scene';
 import { ratio } from './pixels';
 import { dispose } from './dispose';
-import { keyed, type Step } from './keys';
+import { keyed, type Step } from './steps';
 import { lighting } from './lighting';
 import { fingers } from './touch';
 import { world as made } from './world';

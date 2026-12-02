@@ -19,14 +19,9 @@ import {
 	type Object3D,
 	type Scene as World,
 } from 'three';
-import {
-	FOV,
-	KEYS,
-	MOVE,
-	aim,
-	distance,
-	ease,
-} from '../../assets/src/builder/three/aim';
+import { FOV, aim, distance } from '../../assets/src/builder/three/aim';
+import { MOVE, ease } from '../../assets/src/builder/three/director';
+import { KEYS } from '../../assets/src/builder/three/steps';
 import { RATIO, ratio } from '../../assets/src/builder/three/pixels';
 import { dispose } from '../../assets/src/builder/three/dispose';
 import { SWIPE } from '../../assets/src/builder/three/touch';

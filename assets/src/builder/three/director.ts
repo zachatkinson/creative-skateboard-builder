@@ -5,8 +5,21 @@
 import { Vector3, type PerspectiveCamera } from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Place } from '../picture';
-import { MOVE, aim, distance, ease } from './aim';
-import { steps, type Step } from './keys';
+import { aim, distance } from './aim';
+import { steps, type Step } from './steps';
+
+/** How long a camera move takes where motion is allowed, in milliseconds. */
+export const MOVE = 500;
+
+/**
+ * An ease in and out, from 0 to 1.
+ *
+ * @param t The time, from 0 to 1.
+ */
+export function ease( t: number ): number {
+	// Stryker disable next-line EqualityOperator: both halves meet at 0.5, where each gives 0.5.
+	return t < 0.5 ? 2 * t * t : 1 - ( -2 * t + 2 ) ** 2 / 2;
+}
 
 /** A camera move under way: when it started, and where the camera and the point it turns about go from and to. */
 interface Move {

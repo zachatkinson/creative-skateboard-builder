@@ -4,7 +4,13 @@
  */
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Nudge } from '../picture';
-import { KEYS } from './aim';
+
+/** How far the arrow keys turn the camera, and how far + and − zoom. */
+export const KEYS = {
+	turn: Math.PI / 12,
+	tilt: Math.PI / 18,
+	zoom: 1.2,
+} as const;
 
 /** A camera step: a turn and zoom button's, or a tilt the arrow keys alone make. */
 export type Step = Nudge | 'up' | 'down';

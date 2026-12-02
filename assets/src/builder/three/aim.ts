@@ -1,31 +1,11 @@
 /**
- * Where the 3D view's camera looks from at each place, how far back it stands for the deck to fit, and how it
- * moves there: eased, in a set time, by the keys' and buttons' steps.
+ * Where the 3D view's camera stands for each place: the side it looks from, through its lens, far enough back for the
+ * deck to fit.
  */
 import type { Place } from '../picture';
 
-/** How long a camera move takes where motion is allowed, in milliseconds. */
-export const MOVE = 500;
-
 /** The lens: a long one, so the board's proportions read true. */
 export const FOV = 30;
-
-/** How far the arrow keys turn the camera, and how far + and − zoom. */
-export const KEYS = {
-	turn: Math.PI / 12,
-	tilt: Math.PI / 18,
-	zoom: 1.2,
-} as const;
-
-/**
- * An ease in and out, from 0 to 1.
- *
- * @param t The time, from 0 to 1.
- */
-export function ease( t: number ): number {
-	// Stryker disable next-line EqualityOperator: both halves meet at 0.5, where each gives 0.5.
-	return t < 0.5 ? 2 * t * t : 1 - ( -2 * t + 2 ) ** 2 / 2;
-}
 
 /**
  * Where the camera looks from at a place, as a direction from the board in three's axes (y up, the nose toward +x),
