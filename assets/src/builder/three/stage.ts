@@ -20,11 +20,9 @@ import {
 	DirectionalLight,
 	Group,
 	HemisphereLight,
-	Mesh,
 	PerspectiveCamera,
 	Scene as World,
 	Vector3,
-	type Material,
 	type Object3D,
 	type Texture,
 } from 'three';
@@ -33,6 +31,9 @@ import type { Nudge, Place, Renderer, Trick } from '../picture';
 import { COLOURS, drawnFrom, part, type Textures } from './parts';
 import { ends, mm } from './shapes';
 import { SLOTS, type Slot } from './scene';
+import { FOV, KEYS, MOVE, aim, distance, ease } from './aim';
+import { ratio } from './pixels';
+import { release } from './release';
 
 /** What the stage needs of a renderer: three's WebGLRenderer, or a test's double. */
 export interface Drawing {
@@ -82,122 +83,11 @@ export interface Needs {
 	changed?: ( () => void ) | undefined;
 }
 
-/** How long a camera move takes where motion is allowed, in milliseconds. */
-export const MOVE = 500;
-
 /** How long a trick asked out of sight waits for the canvas to come into view before it lands unplayed, in ms (D-602). */
 export const SHOWN = 1500;
 
-/** The lens: a long one, so the board's proportions read true. */
-export const FOV = 30;
-
-/** How far the arrow keys turn the camera, and how far + and − zoom. */
-export const KEYS = {
-	turn: Math.PI / 12,
-	tilt: Math.PI / 18,
-	zoom: 1.2,
-} as const;
-
 /** How far, in CSS pixels, one finger's drag goes before it is a turn of the board or the page's swipe (F14). */
 export const SWIPE = 8;
-
-/** The highest pixel ratio drawn, and the highest on a device with little memory. */
-export const RATIO = { most: 2, low: 1.5, lowMemory: 4 } as const;
-
-/**
- * The pixel ratio to draw at: the screen's, capped.
- *
- * @param screen The screen's own ratio.
- * @param memory The device's memory in GB, where it says.
- */
-export function ratio( screen: number, memory: number | undefined ): number {
-	// A device that says nothing of its memory is taken to have plenty.
-	const cap =
-		( memory ?? Infinity ) <= RATIO.lowMemory ? RATIO.low : RATIO.most;
-	return Math.min( screen > 0 ? screen : 1, cap );
-}
-
-/**
- * An ease in and out, from 0 to 1.
- *
- * @param t The time, from 0 to 1.
- */
-export function ease( t: number ): number {
-	// Stryker disable next-line EqualityOperator: both halves meet at 0.5, where each gives 0.5.
-	return t < 0.5 ? 2 * t * t : 1 - ( -2 * t + 2 ) ** 2 / 2;
-}
-
-/**
- * Where the camera looks from at a place, as a direction from the board in three's axes (y up, the nose toward +x),
- * and the point it looks at as a share of the deck's half-length toward the nose. Every place looks from the -x and -z
- * side, so the nose is on the screen's left, where the flat board on a phone has it (its image turned a quarter to the
- * left), and the board keeps its ends as the view opens and from place to place (F43, D-583).
- *
- * @param place The place.
- * @param top   Whether the step shows the top, for the reset.
- */
-export function aim(
-	place: Place,
-	top: boolean
-): { from: [ number, number, number ]; at: number; near: number } {
-	switch ( place ) {
-		case 'top':
-			return { from: [ 0, 1, -0.0001 ], at: 0, near: 1 };
-		case 'under':
-			return { from: [ 0, -1, -0.0001 ], at: 0, near: 1 };
-		// Level with the deck's edge, turned 17 degrees toward the nose: both wheels on the near side, and the truck
-		// and the riser between each and the deck, show (#171, D-518).
-		case 'side':
-			return { from: [ -0.3, 0, -1 ], at: 0, near: 1 };
-		case 'graphic':
-			return { from: [ -0.25, -1, -0.35 ], at: 0.45, near: 0.5 };
-		case 'reset':
-			return { from: [ -0.55, top ? 0.6 : -0.6, -0.75 ], at: 0, near: 1 };
-	}
-}
-
-/**
- * How far away the camera must be for the whole deck to fit the canvas, in millimetres, with a margin.
- *
- * @param length The deck's length, in millimetres.
- * @param aspect The canvas's width over its height.
- */
-export function distance( length: number, aspect: number ): number {
-	const vertical = ( FOV * Math.PI ) / 180;
-	const across = 2 * Math.atan( Math.tan( vertical / 2 ) * aspect );
-	const fit = Math.min( vertical, across );
-	return ( ( length / 2 ) * 1.2 ) / Math.tan( fit / 2 );
-}
-
-/**
- * Give back a group's geometries, materials and textures, each once, however many of its meshes share it.
- *
- * @param root The group.
- */
-export function release( root: Object3D ): void {
-	const given = new Set< { dispose: () => void } >();
-	root.traverse( ( node ) => {
-		if ( ! ( node instanceof Mesh ) ) {
-			return;
-		}
-		given.add( node.geometry );
-		const materials = ( [] as Material[] ).concat( node.material );
-		for ( const one of materials ) {
-			given.add( one );
-			const map = ( one as Material & { map?: Texture | null } ).map;
-			// A texture whose image has not arrived waits on its material, not as its map (F1).
-			const waiting = one.userData.texture as Texture | null | undefined;
-			for ( const texture of [ map, waiting ] ) {
-				if ( texture ) {
-					given.add( texture );
-				}
-			}
-		}
-	} );
-	for ( const one of given ) {
-		one.dispose();
-	}
-}
 
 /**
  * Open the stage on a renderer's canvas.

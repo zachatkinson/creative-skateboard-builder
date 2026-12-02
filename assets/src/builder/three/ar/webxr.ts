@@ -32,7 +32,7 @@ import {
 	type Object3D,
 } from 'three';
 import type { Slot } from '../scene';
-import { KEYS } from '../stage';
+import { KEYS } from '../aim';
 import { exportRoot, missing } from './export';
 
 /** How far a drag turns the board for each CSS pixel across: a swipe over a phone's width turns it about a half turn. */

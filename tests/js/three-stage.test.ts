@@ -23,13 +23,14 @@ import {
 	FOV,
 	KEYS,
 	MOVE,
-	SWIPE,
-	RATIO,
 	aim,
 	distance,
 	ease,
-	ratio,
-	release,
+} from '../../assets/src/builder/three/aim';
+import { RATIO, ratio } from '../../assets/src/builder/three/pixels';
+import { release } from '../../assets/src/builder/three/release';
+import {
+	SWIPE,
 	stage,
 	type Drawing,
 	type Needs,
