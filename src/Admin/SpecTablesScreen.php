@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
+use CreativeBranding\SkateboardBuilder\Admin\SpecTables\SizesField;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
@@ -102,14 +103,7 @@ final class SpecTablesScreen {
 		return $screen;
 	}
 
-	/**
-	 * The figures a row shows, in the order the spec names them.
-	 *
-	 * @return list<SpecKey>
-	 */
-	private static function columns(): array {
-		return array( SpecKey::AxleWidth, SpecKey::DeckMin, SpecKey::DeckMax, SpecKey::TruckHeight, SpecKey::MaxWheel, SpecKey::Baseplate );
-	}
+
 
 	/**
 	 * The page's address, with these arguments.
@@ -276,7 +270,7 @@ final class SpecTablesScreen {
 			$wrong[ $found['row'] ][ $found['field'] ] = true;
 		}
 		$columns = array();
-		foreach ( self::columns() as $key ) {
+		foreach ( SizesField::KEYS as $key ) {
 			$choices = array();
 			foreach ( $key->choices() as $choice ) {
 				$choices[ $choice ] = Labels::choice( $choice );
@@ -430,126 +424,20 @@ final class SpecTablesScreen {
 	 * @param list<array{size: string, source: string, read_on: string, specs: array<string, string>}> $rows The rows, the blank ones among them.
 	 */
 	private function chartForm( string $name, array $rows ): Form {
-		$columns = array(
-			Field::of( 'size', '[size]', __( 'Size', 'creative-skateboard-builder' ), 'text' )
-				->rules( required: true, maxLength: TableRow::MAX_SIZE )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'As the maker names it, such as 149 or 5.2.', 'creative-skateboard-builder' ) ),
-		);
-		$shown   = array();
-		foreach ( self::columns() as $key ) {
-			$shown[] = $key->value;
-			$column  = Field::of( $key->value, '[specs][' . $key->value . ']', Labels::field( $key ), 'text' );
-			$choices = $key->choices();
-			if ( array() !== $choices ) {
-				$labels = array( '' => __( 'Not set', 'creative-skateboard-builder' ) );
-				foreach ( $choices as $choice ) {
-					$labels[ $choice ] = Labels::choice( $choice );
-				}
-				$column = $column->control( 'select' )->choices( $labels );
-			}
-			$columns[] = $column;
-		}
-		$columns[] = Field::of( 'source', '[source]', __( 'Source', 'creative-skateboard-builder' ), 'text' )
-			->rules( maxLength: TableRow::MAX_SOURCE )
-			->help( /* translators: A field's help, 140 characters at most. */ __( 'Where the figures were read, such as the maker\'s page.', 'creative-skateboard-builder' ) );
-		$columns[] = Field::of( 'read_on', '[read_on]', __( 'Read on', 'creative-skateboard-builder' ), 'date' );
-
-		// A figure a row holds that no column shows, as an import may give, rides with its row (D-640).
-		$carried = array();
-		$listed  = array();
-		$sent    = array();
-		foreach ( $rows as $number => $row ) {
-			if ( '' === $row['size'] . $row['source'] . $row['read_on'] . implode( '', $row['specs'] ) ) {
-				continue;
-			}
-			$values = array(
-				'size'    => $row['size'],
-				'source'  => $row['source'],
-				'read_on' => $row['read_on'],
-			);
-			foreach ( $row['specs'] as $key => $value ) {
-				$values[ $key ] = $value;
-				if ( ! in_array( $key, $shown, true ) ) {
-					$carried[ $key ] = true;
-				}
-			}
-			$listed[]            = $values;
-			$sent[ $number + 1 ] = count( $listed );
-		}
-		foreach ( array_keys( $carried ) as $key ) {
-			$columns[] = Field::of( $key, '[specs][' . $key . ']', $key, 'text' );
-		}
-
-		$sizes = Field::rows( 'sizes', 'cbuild_rows', __( 'Sizes', 'creative-skateboard-builder' ), $columns, SpecTableEditor::MAX_ROWS )
-			->words(
-				__( 'Add a size', 'creative-skateboard-builder' ),
-				__( 'Edit the size', 'creative-skateboard-builder' ),
-				__( 'This chart has no sizes yet. Add a size for each truck the maker lists, with its figures.', 'creative-skateboard-builder' ),
-				__( 'A chart holds 100 sizes at most.', 'creative-skateboard-builder' )
-			)
-			->distinct( array( 'size' ), __( 'Another row has this size. Give each size one row.', 'creative-skateboard-builder' ) )
-			->range(
-				'deck_range',
-				// With its unit, as each measure's column is named (the M15 walkthrough's #22).
-				sprintf( /* translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm. */ _x( '%1$s (%2$s)', 'the label of a field, with its unit', 'creative-skateboard-builder' ), __( 'Deck range', 'creative-skateboard-builder' ), Labels::short( SpecKey::DeckMin ) ?? '' ),
-				SpecKey::DeckMin->value,
-				SpecKey::DeckMax->value,
-				__( 'The narrowest deck is wider than the widest deck.', 'creative-skateboard-builder' ),
-				array(
-					/* translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5. */
-					'both' => __( '%1$s to %2$s', 'creative-skateboard-builder' ),
-					/* translators: %s: the narrowest deck a truck fits, with no widest given. */
-					'from' => __( 'From %s', 'creative-skateboard-builder' ),
-					/* translators: %s: the widest deck a truck fits, with no narrowest given. */
-					'to'   => __( 'Up to %s', 'creative-skateboard-builder' ),
-				),
-				wc_get_price_decimal_separator()
-			)
-			->carries( array_keys( $carried ) )
-			// The size as the title at every width; short headings with their units, the figures at their cells' end,
-			// a source's addresses as links named by their site, and compact rows, as core's tables are (D-1000).
-			->titled( 'size' )
-			->headed( self::headings() )
-			->figures( array( SpecKey::AxleWidth->value, 'deck_range', SpecKey::TruckHeight->value, SpecKey::MaxWheel->value ) )
-			->linking( array( 'source' ) )
-			->compact()
-			// A phone shows the size and its axle width; a row's Edit shows the rest (D-792).
-			->narrow( 'size', array( SpecKey::AxleWidth->value ) )
-			->listed( $listed )
-			->at( 'cbuild-row-1-size' );
-
+		$sizes = SizesField::of( $rows );
 		return Form::of(
 			'cbuild-chart',
-			array( self::name( $name ), $sizes ),
+			array( self::name( $name ), $sizes['field'] ),
 			array(
 				Card::of( 'chart', __( 'Chart', 'creative-skateboard-builder' ), array( 'name' ) )->alwaysOpen(),
 				Card::of( 'sizes', __( 'Sizes', 'creative-skateboard-builder' ), array( 'sizes' ) )->alwaysOpen()
 					->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'A row a size, from the maker\'s chart. Leave a figure blank where the maker gives none.', 'creative-skateboard-builder' ) ),
 			)
-		)->failed( $this->errors( $sent ) );
+		)->failed( $this->errors( $sizes['sent'] ) );
 	}
 
-	/**
-	 * A chart's headings in its table, short, each measure's with its unit, so none wraps: "Axle (in)" for "Axle width
-	 * (in)", "Wheel (mm)" for "Largest wheel without risers (mm)" (D-1000). The labels stay the columns' names.
-	 *
-	 * @return array<string, string>
-	 */
-	private static function headings(): array {
-		$unit = static fn( string $words, SpecKey $key ): string => sprintf(
-			/* translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm. */
-			_x( '%1$s (%2$s)', 'the label of a field, with its unit', 'creative-skateboard-builder' ),
-			$words,
-			Labels::short( $key ) ?? ''
-		);
-		return array(
-			SpecKey::AxleWidth->value   => $unit( _x( 'Axle', 'a short column heading for a truck\'s axle width', 'creative-skateboard-builder' ), SpecKey::AxleWidth ),
-			'deck_range'                => $unit( _x( 'Deck', 'a short column heading for the range of deck widths a truck fits', 'creative-skateboard-builder' ), SpecKey::DeckMin ),
-			SpecKey::TruckHeight->value => $unit( _x( 'Height', 'a short column heading for a truck\'s height', 'creative-skateboard-builder' ), SpecKey::TruckHeight ),
-			SpecKey::MaxWheel->value    => $unit( _x( 'Wheel', 'a short column heading for the largest wheel a truck takes without risers', 'creative-skateboard-builder' ), SpecKey::MaxWheel ),
-			SpecKey::Baseplate->value   => _x( 'Baseplate', 'a short column heading for a truck\'s baseplate hole pattern', 'creative-skateboard-builder' ),
-		);
-	}
+
+
 
 	/**
 	 * What was refused, by the field it is on: the name, or the sizes with each row's problems by its number.

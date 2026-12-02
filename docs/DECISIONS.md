@@ -833,6 +833,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1180 · The Part specs panel only answers hooks, and each of its pieces has one job](#d-1180--the-part-specs-panel-only-answers-hooks-and-each-of-its-pieces-has-one-job--2026-12-02)
 - [D-1181 · The Settings tab's page answers WooCommerce alone, and each card and refusal is said once](#d-1181--the-settings-tabs-page-answers-woocommerce-alone-and-each-card-and-refusal-is-said-once--2026-12-02)
 - [D-1182 · The kit editor drives the draft alone, and its pieces read one list of codes](#d-1182--the-kit-editor-drives-the-draft-alone-and-its-pieces-read-one-list-of-codes--2026-12-02)
+- [D-1183 · A list of the admin kit is its own description: what it holds, how it is edited and how its table draws it](#d-1183--a-list-of-the-admin-kit-is-its-own-description-what-it-holds-how-it-is-edited-and-how-its-table-draws-it--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11416,6 +11417,25 @@ The page reads the shown lines, order and terms once each, as refused or as stor
 **Not done here.** The assembly translator, `Service\AssemblyFields`, stays outside the folder: it is lane 3's file, and `SettingsEditor` reads it too, for the shop's assembly terms.
 
 **Tests.** `SettingsDocumentTest::test_each_field_a_form_may_leave_out_keeps_the_kits_and_one_sent_empty_is_left_out` holds the one rule; it passed before the change, and with every field keeping the kit's whatever was sent it fails ("sent empty: left out, but assembly", `view_3d_opens`, `builder_page` and `lead_days` kept). `KitEditorTest`'s 45 tests pass unchanged but for the constants' class. `DocumentKeysTest` reads the names from `Codes` and `BuildTabNoticesTest` the fields refused alone from `SettingsAcceptance`. `AssemblyFieldsTest`, lane 3's, reads `Codes::ASSEMBLY`: one line, the constant's new class.
+
+### D-1183 · A list of the admin kit is its own description: what it holds, how it is edited and how its table draws it · 2026-12-02
+
+**Context.** M17's L2-22 and the cohesion rule (Zach, 2 Dec). `Admin\Form\Field` (770 lines, on `tools/size-allowed.txt` at 743) described one control of a form, and also everything a list says: its columns and rows, what is carried and shown as a range, the Add and modal words, the order and the rows kept apart, and the table's title, headings, figures, links, density and phone columns. Every list method first checked that the field was a list, at run time.
+
+**Decision.** A list is described by three pieces, and `Field` describes one control.
+
+- `Field`: one control of an admin form, for the server's template and DataForm. `Field::rows( Rows $rows, name, label )` makes a list a field of its form; its type is `Field::ROWS`. A list's methods are no longer on every field, so "not a list" cannot be written, and its 13 refusals went with it.
+- `Rows`: the columns a list's rows hold, with the rows, the most it holds (`Rows::LIMIT`, was `Field::ROWS_LIMIT`), the columns carried and the range. It checks every column the two pieces below name, whatever order they are given in: a column carried after the table named it is now refused too (before, only a table named after the carry was checked).
+- `RowEdits`: how the shop owner changes the rows: the words, the order, a fixed set, the rows kept apart.
+- `RowsTable`: how the list's table draws the rows: title, headings, figures, links, density and phone columns.
+
+None of these is public (`docs/HOOKS.md`); `docs/ADMIN-KIT.md` describes the new calls. The six screens that draw a list and the admin kit's browser fixture build it the new way.
+
+A chart's sizes, the longest list, took more lines in the new shape than `SpecTablesScreen`'s listed ceiling allowed. Gate 27 lets a listed class only shrink, so the list moved out into `Admin\SpecTables\SizesField`, which describes a chart's sizes as the list on its page. It is the first piece of L2-20's split of `SpecTablesScreen`. The class's line and `chartForm()`'s leave `tools/size-allowed.txt` with `Field`'s.
+
+The Build tab's Guides, Picture and Rules import the kit's form classes as one group (`use …\Admin\Form\{Card, Field, RowEdits, Rows};`), as `docs/ADMIN-KIT.md`'s example does. With two more lines each, their headers had become three clones of 8 to 17 lines to jscpd (`tools/duplication.mjs`), all of them `use` lines.
+
+**Tests.** What the script reads is unchanged: the 348 lists the admin screens' integration tests draw (`AdminForm*`, `BuildTab*`, `CheckScreen`, `ImportScreen`, `Settings*`, `SpecTables*`), each written out with its keys sorted, are byte for byte the same before and after. `RowsTest` holds the list's tests, moved from `FormTest` onto the pieces; it was red before the pieces were written (`Class "…\Admin\Form\Rows" not found`, `RowsTest.php:64`). Two cases are new: a column carried, or a range drawn, over a column the table already names. With `carries()` no longer re-checking the table, the first fails ("Failed asserting that exception of type InvalidArgumentException is thrown").
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 

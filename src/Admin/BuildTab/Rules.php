@@ -9,8 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
@@ -255,37 +254,45 @@ final class Rules {
 			Cards::when( Cards::typed( 'r3_high', 'rules.r3.limits.high', __( 'Largest wheel on a high truck', 'creative-skateboard-builder' ), $limits['high'] ?? '' )->suffix( $millimetres ), 'r3_on' ),
 			Cards::when(
 				Field::rows(
-					'r3_risers',
+					Rows::of(
+						'r3_risers',
+						array(
+							Field::of( 'over', '[over]', __( 'For a wheel over the limit by up to', 'creative-skateboard-builder' ), 'text' )->suffix( $millimetres )->rules( required: true ),
+							Field::of( 'riser', '[riser]', __( 'The riser to suggest', 'creative-skateboard-builder' ), 'text' )->suffix( $inches )->rules( required: true ),
+						),
+						RuleSettings::MAX_RISER_STEPS
+					)->editedBy( self::riserEdits() )->listed( $risers ),
 					Cards::name( 'rules.r3.risers' ),
-					__( 'Riser suggestions', 'creative-skateboard-builder' ),
-					array(
-						Field::of( 'over', '[over]', __( 'For a wheel over the limit by up to', 'creative-skateboard-builder' ), 'text' )->suffix( $millimetres )->rules( required: true ),
-						Field::of( 'riser', '[riser]', __( 'The riser to suggest', 'creative-skateboard-builder' ), 'text' )->suffix( $inches )->rules( required: true ),
-					),
-					RuleSettings::MAX_RISER_STEPS
+					__( 'Riser suggestions', 'creative-skateboard-builder' )
 				)
 					->help( /* translators: A field's help, 140 characters at most. */ __( 'For a wheel a little over the limit, the riser that lets it fit. Smallest first.', 'creative-skateboard-builder' ) )
-					->words(
-						__( 'Add a suggestion', 'creative-skateboard-builder' ),
-						__( 'Edit the suggestion', 'creative-skateboard-builder' ),
-						__( 'No riser is suggested yet. Add a suggestion to offer a riser for a wheel a little over the limit.', 'creative-skateboard-builder' ),
-						/* translators: %d: the most riser suggestions a kit takes, 6. */
-						sprintf( __( 'The rule holds %d suggestions at most.', 'creative-skateboard-builder' ), RuleSettings::MAX_RISER_STEPS )
-					)
-					// M16's review, A12: the row's figure is said with its unit, through the unit's own pattern, so a
-					// screen reader hears "2 mm" and not a bare "2".
-					->ordered(
-						str_replace(
-							'%1$s',
-							Labels::measured( Unit::Millimetre, '%1$s' ),
-							/* translators: 1: how far over the limit a wheel is, with its unit, such as 2 mm. 2: the suggestion's new place in the list. 3: how many suggestions there are. */
-							__( 'The suggestion for %1$s is now %2$d of %3$d.', 'creative-skateboard-builder' )
-						)
-					)
-					->listed( $risers )
 					->at( Cards::at( 'rules.r3.risers.0.over' ) ),
 				'r3_on'
 			),
 		);
+	}
+
+	/**
+	 * How the shop owner changes the riser suggestions: added, edited and moved, each move said.
+	 */
+	private static function riserEdits(): RowEdits {
+		return RowEdits::of()
+			->words(
+				__( 'Add a suggestion', 'creative-skateboard-builder' ),
+				__( 'Edit the suggestion', 'creative-skateboard-builder' ),
+				__( 'No riser is suggested yet. Add a suggestion to offer a riser for a wheel a little over the limit.', 'creative-skateboard-builder' ),
+				/* translators: %d: the most riser suggestions a kit takes, 6. */
+				sprintf( __( 'The rule holds %d suggestions at most.', 'creative-skateboard-builder' ), RuleSettings::MAX_RISER_STEPS )
+			)
+			// M16's review, A12: the row's figure is said with its unit, through the unit's own pattern, so a screen
+			// reader hears "2 mm" and not a bare "2".
+			->ordered(
+				str_replace(
+					'%1$s',
+					Labels::measured( Unit::Millimetre, '%1$s' ),
+					/* translators: 1: how far over the limit a wheel is, with its unit, such as 2 mm. 2: the suggestion's new place in the list. 3: how many suggestions there are. */
+					__( 'The suggestion for %1$s is now %2$d of %3$d.', 'creative-skateboard-builder' )
+				)
+			);
 	}
 }

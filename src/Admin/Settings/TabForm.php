@@ -13,6 +13,8 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
+use CreativeBranding\SkateboardBuilder\Admin\Form\RowEdits;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 
@@ -69,10 +71,8 @@ final class TabForm {
 	 */
 	private static function mapping( array $lines ): Field {
 		$units = array( '' => __( 'The spec\'s own', 'creative-skateboard-builder' ) ) + Choices::units();
-		return Field::rows(
+		$rows  = Rows::of(
 			'mapping',
-			'cbuild_mapping',
-			__( 'Attribute mapping', 'creative-skateboard-builder' ),
 			array(
 				Field::of( 'attribute', '[attribute]', __( 'Attribute', 'creative-skateboard-builder' ), 'text' )
 					->rules( required: true, maxLength: AttributeMap::MAX_NAME )
@@ -89,15 +89,19 @@ final class TabForm {
 			),
 			SettingsEditor::MAX_LINES
 		)
-			->help( /* translators: A field's help, 140 characters at most. */ __( 'Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent\'s.', 'creative-skateboard-builder' ) )
-			->words(
-				__( 'Add a mapping', 'creative-skateboard-builder' ),
-				__( 'Edit the mapping', 'creative-skateboard-builder' ),
-				__( 'No attribute feeds a spec yet. Parts take their specs from their own fields and the makers\' charts. Add a mapping to read a spec, such as the deck\'s width, from an attribute.', 'creative-skateboard-builder' ),
-				__( 'The mapping holds 50 lines at most.', 'creative-skateboard-builder' )
+			->editedBy(
+				RowEdits::of()
+					->words(
+						__( 'Add a mapping', 'creative-skateboard-builder' ),
+						__( 'Edit the mapping', 'creative-skateboard-builder' ),
+						__( 'No attribute feeds a spec yet. Parts take their specs from their own fields and the makers\' charts. Add a mapping to read a spec, such as the deck\'s width, from an attribute.', 'creative-skateboard-builder' ),
+						__( 'The mapping holds 50 lines at most.', 'creative-skateboard-builder' )
+					)
+					->distinct( array( 'attribute', 'spec' ), __( 'This attribute already feeds this spec.', 'creative-skateboard-builder' ) )
 			)
-			->distinct( array( 'attribute', 'spec' ), __( 'This attribute already feeds this spec.', 'creative-skateboard-builder' ) )
-			->listed( $lines )
+			->listed( $lines );
+		return Field::rows( $rows, 'cbuild_mapping', __( 'Attribute mapping', 'creative-skateboard-builder' ) )
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent\'s.', 'creative-skateboard-builder' ) )
 			->at( Controls::mapping( 1 ) . '-attribute' );
 	}
 
@@ -108,18 +112,16 @@ final class TabForm {
 	 */
 	private static function order( array $order ): Field {
 		$sources = Choices::sources();
-		return Field::rows(
-			'order',
-			'cbuild_order',
-			__( 'Which source wins', 'creative-skateboard-builder' ),
-			array( Field::of( 'source', '[source]', __( 'Source', 'creative-skateboard-builder' ), 'text' )->control( 'select' )->choices( $sources ) ),
-			count( $sources )
-		)
+		$rows    = Rows::of( 'order', array( Field::of( 'source', '[source]', __( 'Source', 'creative-skateboard-builder' ), 'text' )->control( 'select' )->choices( $sources ) ), count( $sources ) )
+			->editedBy(
+				RowEdits::of()
+					->words( '', '', '', '' )
+					/* translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are. */
+					->fixed( __( '%1$s is now source %2$d of %3$d.', 'creative-skateboard-builder' ) )
+			)
+			->listed( array_map( static fn( string $name ): array => array( 'source' => $name ), $order ) );
+		return Field::rows( $rows, 'cbuild_order', __( 'Which source wins', 'creative-skateboard-builder' ) )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'Where two sources say different things, the one placed first is used, and the Catalogue check lists the part.', 'creative-skateboard-builder' ) )
-			->words( '', '', '', '' )
-			/* translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are. */
-			->fixed( __( '%1$s is now source %2$d of %3$d.', 'creative-skateboard-builder' ) )
-			->listed( array_map( static fn( string $name ): array => array( 'source' => $name ), $order ) )
 			->at( Controls::order( 0 ) );
 	}
 }
