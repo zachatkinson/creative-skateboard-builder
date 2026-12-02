@@ -273,11 +273,9 @@ test.describe( 'The Part specs panel', () => {
 			// The variation's forms mount once its row is open.
 			await expect( kit( page, FIELDS ).first() ).toBeVisible();
 		};
-		// Issue #22, D-117: twice under load axe's target-size has said a group's heading was partly covered by
-		// nodes that are nowhere near it in the settled page, and no run since has shown it again. Until that is
-		// found, the rule is quarantined in this region alone and the cards' headings are measured here instead:
-		// each at least 24 px by 24 px, and none overlapping the next.
-		const QUARANTINED = [ 'target-size' ];
+		// Issue #22 (D-117) is closed, so axe's target-size runs here again with every other rule (the 1.6.0 audit's
+		// S9-6); #22 reopens if it fails again. The cards' headings are still measured beside it: each at least
+		// 24 px by 24 px, and none overlapping the next.
 		const targets = async () => {
 			const boxes = await kit( page, FIELDS )
 				.locator( '[role="button"][aria-expanded]' )
@@ -323,7 +321,7 @@ test.describe( 'The Part specs panel', () => {
 			"Maker's chart and size"
 		);
 		await chart.selectOption( { label: 'Independent, size 149' } );
-		await axe( page, "a variation's Part specs", FIELDS, QUARANTINED );
+		await axe( page, "a variation's Part specs", FIELDS );
 		await targets();
 		await save();
 
@@ -345,12 +343,7 @@ test.describe( 'The Part specs panel', () => {
 				)
 			)
 		).toBeVisible();
-		await axe(
-			page,
-			"a variation's Part specs, with a chart",
-			FIELDS,
-			QUARANTINED
-		);
+		await axe( page, "a variation's Part specs, with a chart", FIELDS );
 		await targets();
 
 		// As the fixture left it.

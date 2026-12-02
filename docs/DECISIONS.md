@@ -813,6 +813,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1170 · Two admin tests wait for their own event: the kit's scripts, and this write of a preference](#d-1170--two-admin-tests-wait-for-their-own-event-the-kits-scripts-and-this-write-of-a-preference--2026-12-02)
 - [D-1171 · Each clone the duplication gate allows carries its reason](#d-1171--each-clone-the-duplication-gate-allows-carries-its-reason--2026-12-02)
 - [D-1172 · The Build tab's cards that read no WordPress data are mutated](#d-1172--the-build-tabs-cards-that-read-no-wordpress-data-are-mutated--2026-12-02)
+- [D-1173 · Part specs runs axe's target-size again](#d-1173--part-specs-runs-axes-target-size-again--2026-12-02)
 
 ## The decisions
 
@@ -11156,3 +11157,11 @@ Where it differs from the plan's map, and why:
 **Decision.** The exclusion lists Save, Refusals, Cards, Assembly, Page, Presets and Slots, each by file, under the file's own rule that a class is left out only when it cannot run without WordPress or WooCommerce. The six are mutated, each with a unit test in `tests/Unit/Admin/BuildTab/`, and each kills every mutant (100 % in a run filtered to it). Five mutants that changed nothing were removed at their source: a count's plural read from the rules' list, not a literal 6; the riser rows read in one loop; the Layout's choices by `match`; the Picture's places counted from 1 to the layers it has; and the width guide's comparison of the builder's rows without a `trim()` the sent rows never had, so a translated size with a space at either end no longer reads as typed over.
 
 **Why.** The plan's three left the four WordPress-bound classes in a run without WordPress, where their drawing cannot be covered; the rule the file already states draws the line, and the classes that hold the card's logic are the ones now held.
+
+### D-1173 · Part specs runs axe's target-size again · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-6: `tests/e2e/part-specs.spec.ts` left axe's `target-size` out of a variation's Part specs for #22 (D-117), and #22 is closed. A quarantine that outlives its issue checks nothing and says it does.
+
+**Decision.** The two axe runs on a variation's Part specs run every rule. The cards' headings are still measured beside them, at least 24 px by 24 px and none over the next. #22 reopens if `target-size` fails there again. The gate that fails on an exemption citing a closed issue is lane 3's (L3-27).
+
+**Why.** Each engine and width passed it three times running on lane 2, and the rule a quarantine holds back is one the admin needs.
