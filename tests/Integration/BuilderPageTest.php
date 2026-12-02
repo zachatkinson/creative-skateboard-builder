@@ -666,6 +666,14 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertTrue( $copy->hasAttribute( 'hidden' ), 'Without JavaScript the button would do nothing.' );
 	}
 
+	// S5-6: where the kit offers no link, AR's Share, Quick Look's page and the QR code send the builder page's own
+	// address, which on plain permalinks is its query.
+	public function test_the_review_holds_the_builder_pages_own_address_as_the_server_writes_it(): void {
+		$base = home_url( '/?page_id=42' );
+		$this->page()->render( $this->kit, new BuildLink( array( 'deck' => $this->parts['deck 8.0'] ) ), $base );
+		self::assertSame( $base, wp_interactivity_state( BuilderPage::STORE )['view']['review']['page'] ?? null );
+	}
+
 	public function test_a_builder_brings_the_carts_line_styles_for_a_first_add_without_a_page_load(): void {
 		self::assertSame( array(), WC()->cart->get_cart(), 'a shopper with nothing in the cart yet' );
 		self::assertFalse( wp_style_is( ShowHooks::HANDLE ) );

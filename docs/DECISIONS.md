@@ -707,6 +707,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-900 · AR is made from the 3D view's own scene: a USDZ on the device for Apple, WebXR on Android, and no new dependency](#d-900--ar-is-made-from-the-3d-views-own-scene-a-usdz-on-the-device-for-apple-webxr-on-android-and-no-new-dependency--2026-11-30)
 - [D-901 · The three.js view stays the inline view in every browser, and the model element is a later option](#d-901--the-threejs-view-stays-the-inline-view-in-every-browser-and-the-model-element-is-a-later-option--2026-11-30)
 - [D-902 · Quick Look opens through a hidden ar anchor holding one img, on every Apple system the feature test admits](#d-902--quick-look-opens-through-a-hidden-ar-anchor-holding-one-img-on-every-apple-system-the-feature-test-admits--2026-11-30)
+- [D-1136 · Where a kit offers no build link, AR and the QR code send the builder page's address as the server writes it](#d-1136--where-a-kit-offers-no-build-link-ar-and-the-qr-code-send-the-builder-pages-address-as-the-server-writes-it--2026-12-02)
 - [D-903 · The AR button shows only where a feature test says AR works, WebXR's asked first](#d-903--the-ar-button-shows-only-where-a-feature-test-says-ar-works-webxrs-asked-first--2026-11-30)
 - [D-904 · One export root: the board at rest, in metres, standing on its lowest point](#d-904--one-export-root-the-board-at-rest-in-metres-standing-on-its-lowest-point--2026-11-30)
 - [D-905 · The USDZ is made ahead when the view settles, with 2048-pixel textures, the ply stripes replaced and a plain deck for an unreadable graphic](#d-905--the-usdz-is-made-ahead-when-the-view-settles-with-2048-pixel-textures-the-ply-stripes-replaced-and-a-plain-deck-for-an-unreadable-graphic--2026-11-30)
@@ -11103,5 +11104,15 @@ Where it differs from the plan's map, and why:
 Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yoast's: Rank Math and SEOPress print none by default, which Google's guidance prefers to a mixed signal. D-200's sentence "The page still has its robots and canonical (D-147)" is corrected by this decision; its share card choice stands.
 
 **Tests.** `BuilderSeoTest`, one case per plugin, each applying that plugin's filters by name: a clean page left alone, a build's page `noindex` (and `follow` where the plugin's shape holds it), another source's `nofollow` kept, and the canonical clean. **Red run:** "Failed asserting that two arrays are identical." at BuilderSeoTest.php:202 (Rank Math), "Failed asserting that two strings are identical." at :216 (SEOPress) and "Failed asserting that two arrays are identical." at :234 (All in One SEO). **Deliberate break:** the six new `add_filter()` lines taken out, the same three failures.
+
+**Status:** Accepted.
+
+### D-1136 · Where a kit offers no build link, AR and the QR code send the builder page's address as the server writes it · 2026-12-02
+
+**Context.** The 1.6.0 audit's S5-6. D-902 has AR's Share send the builder page's address where the kit's Link to this build is off, and the store worked it out from the build's link as its origin and path. On plain permalinks the page is its query (`?page_id=N`, `BuildLink::address()`), so Share, Quick Look's page and the desktop's QR code sent a phone to the shop's front page.
+
+**Decision.** The review in the state's `view` carries `page`, the builder page's own address with no build in it, made by the same `$url` as the review's `link` from an empty `BuildLink`, so it is the base the page was rendered on. `shareable()` sends it where `shares` is false, the build's link otherwise, and the page's own address where the view has no review. `view.review` is the builder's own and no part of the public API (HOOKS.md, "What the state route's answer gains"), so `schema/state.json` gains the field, required, and the snapshot its digest; HOOKS.md is unchanged.
+
+**Tests.** `three-ar-store.test.ts`, "sends the builder page as the server wrote it on plain permalinks, ?page_id=42"; `BuilderPageTest::test_the_review_holds_the_builder_pages_own_address_as_the_server_writes_it`; `ar.spec.ts`, "on plain permalinks, with no build link, the QR code opens the builder page itself", which turns the 3D kit's link off and the site's permalinks plain for the test, and back. **Red runs:** `expected 'https://shop.test/' to be 'https://shop.test/?page_id=42'` at three-ar-store.test.ts:301; `Failed asserting that null is identical to 'http://localhost:8899/?page_id=42'.` at BuilderPageTest.php:674; and on the old script, `toHaveValue` expected `http://localhost:8898/?page_id=168` and received `http://localhost:8898/` at ar.spec.ts:332.
 
 **Status:** Accepted.

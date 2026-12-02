@@ -2769,9 +2769,9 @@ final class BuilderView {
 			// The build's link needs no account to open (P12, D-156). It is BuildLink::shared(): the parts, the step
 			// and assembly, and nothing of the shopper's cart or the builder's own keys (spec: Share links; D-157).
 			'link'        => $url( $link->shared()->at( State::REVIEW ) ),
-			// From 1.5.0 a kit may offer neither the link nor Copy link (the options audit's S2, D-650); a link already
-			// shared still opens, since the page itself works through it.
+			// From 1.5.0 a kit may offer neither (D-650); AR then sends the page's own address, `?page_id=N` too (D-1136).
 			'shares'      => $state->kit->settings->shares,
+			'page'        => $url( new BuildLink() ),
 			'share'       => __( 'Link to this build', 'creative-skateboard-builder' ),
 			'copy'        => __( 'Copy link', 'creative-skateboard-builder' ),
 			'copied'      => __( 'Link copied.', 'creative-skateboard-builder' ),

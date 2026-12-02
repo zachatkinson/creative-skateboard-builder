@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { axe } from './support/axe';
+import { wp } from './support/cli';
 import type { Browser, BrowserContextOptions } from '@playwright/test';
 import { expect, test, Page, SITE } from './support/test';
 import { immersive, recorded, session } from './support/xr';
@@ -287,6 +288,52 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await expect( dialog ).toBeHidden();
 		await expect( button( page ) ).toBeFocused();
 		expect( asked ).toEqual( [] );
+	} );
+
+	// S5-6: with Link to this build off, the code sends the builder page's own address. On plain permalinks that is its
+	// query, `?page_id=N`, which the browser's origin and path alone lost: the phone opened the shop's front page.
+	test( 'on plain permalinks, with no build link, the QR code opens the builder page itself', async ( {
+		page,
+	} ) => {
+		const { kit } = fixture().three;
+		const id = wp(
+			'post list --post_type=page --name=three-test-page --field=ID'
+		).trim();
+		const structure = wp( 'option get permalink_structure' ).trim();
+		// The document is kept as JSON in the meta, which WP-CLI writes as JSON again.
+		const stored: unknown = JSON.parse(
+			wp( `post meta get ${ kit } _cbuild_settings --format=json` )
+		);
+		const settings: Record< string, unknown > =
+			'string' === typeof stored ? JSON.parse( stored ) : stored;
+		const keep = ( document: Record< string, unknown > ) =>
+			wp(
+				`eval '$kit = new \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( ${ kit } ); $kit->setDocument( "_cbuild_settings", json_decode( base64_decode( "${ Buffer.from(
+					JSON.stringify( document )
+				).toString( 'base64' ) }" ), true ) ); $kit->save();'`
+			);
+		try {
+			keep( { ...settings, build_link: false } );
+			wp( `rewrite structure ''` );
+			const origin = new URL( fixture().three.page ).origin;
+			await open( page, `${ origin }/?page_id=${ id }` );
+			test.skip(
+				! ( await page.evaluate(
+					() => window.matchMedia( '(pointer: fine)' ).matches
+				) ),
+				'The QR code is a desktop’s.'
+			);
+			await button( page ).click();
+			const dialog = page.getByRole( 'dialog', {
+				name: 'See it at real size on your phone',
+			} );
+			await expect(
+				dialog.getByRole( 'textbox', { name: 'Link to this build' } )
+			).toHaveValue( `${ origin }/?page_id=${ id }` );
+		} finally {
+			wp( `rewrite structure '${ structure }'` );
+			keep( settings );
+		}
 	} );
 
 	test( 'is not on the page where the kit turns it off', async ( {
