@@ -48,7 +48,7 @@ final class SearchFound {
 				'label' => sprintf( __( 'Show %s decks', 'creative-skateboard-builder' ), Cast::str( $width['text'] ?? null ) ),
 			);
 		}
-		$asked  = ShelfView::shown( $shelf, 'text' );
+		$asked  = WidthQuestion::shown( $shelf, 'text' );
 		$hidden = Cast::int( $shelf['hidden_matching'] ?? null );
 		// Parts that match but don't fit are said only where no other width has the search's matches.
 		$why = $shown && array() === $elsewhere && $hidden > 0;

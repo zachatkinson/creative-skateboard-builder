@@ -778,6 +778,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
 - [D-1061 · The Build tab is a class a card, with its save and its wording apart](#d-1061--the-build-tab-is-a-class-a-card-with-its-save-and-its-wording-apart--2026-12-01)
 - [D-1142 · BuilderView is split by piece into src/Front/BuilderView/, a job each](#d-1142--builderview-is-split-by-piece-into-srcfrontbuilderview-a-job-each--2026-12-02)
+- [D-1144 · ShelfView and PartCard are split until each piece has one job](#d-1144--shelfview-and-partcard-are-split-until-each-piece-has-one-job--2026-12-02)
 - [D-1062 · Gate 27 holds a class to 600 lines and a method to 60, with the ones over listed to shrink](#d-1062--gate-27-holds-a-class-to-600-lines-and-a-method-to-60-with-the-ones-over-listed-to-shrink--2026-12-01)
 - [D-1063 · The admin styling research's Should items 1 to 4, as built](#d-1063--the-admin-styling-researchs-should-items-1-to-4-as-built--2026-12-01)
 - [D-1064 · The admin styling research's Could items 1 to 3 are not built in M16](#d-1064--the-admin-styling-researchs-could-items-1-to-3-are-not-built-in-m16--2026-12-01)
@@ -11236,7 +11237,7 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 - `ReviewView`: the review before the cart. `ReviewRows`: its rows, a slot each. `SummaryView`: the build's summary, with the total's one line the review and the bar both say. `ThreeSwitches`: what the kit offers of the 3D view. `SwapsView`: the smart swaps. `ChangesView`: the one panel that says which picks a change, or the time since a build was saved, has left behind. `BarView`: the phone's bar.
 - `PartClasses`: what another plugin adds to a part's classes, read by every piece.
 
-Logic written twice is written once: the change panel's shape and its closest-fit words (`ChangesView::panel()`, `::closest()`, `::reason()`), "Total: %s" (`SummaryView::total()`), "Back: %s" (`StepWords::back()`), the width the shelf has selected (`ShelfView::shown()`), Show more's shape for the list and the shelf (`ShelfView::button()`), a tile's fields (`FormFields::flat()`), Sort's orders (read from `ShelfAsk::SORTS`, S3-17), and `BoardPicture`'s sources, layer keys and frame. The step's and the review's form IDs move to `FormFields`, so `BarView` no longer reads `BuilderView`, which calls it; nothing outside the plugin named them. `BuilderView` keeps `guide()`, `atStart()`, `changedWords()` and `reopened()` as `@api` delegates, as the previous release's container keeps every public method it has (D-208). Every line `BuilderView` had in `tools/size-allowed.txt` leaves it.
+Logic written twice is written once: the change panel's shape and its closest-fit words (`ChangesView::panel()`, `::closest()`, `::reason()`), "Total: %s" (`SummaryView::total()`), "Back: %s" (`StepWords::back()`), the width the shelf has selected (`ShelfView::shown()`), Show more's shape for the list and the shelf (`ShelfView::button()`), a tile's fields (`FormFields::flat()`), Sort's orders (read from `ShelfAsk::SORTS`, S3-17), and `BoardPicture`'s sources, layer keys and frame. The step's and the review's form IDs move to `FormFields`, so `BarView` no longer reads `BuilderView`, which calls it; nothing outside the plugin named them. `BuilderView` keeps `guide()`, `atStart()`, `changedWords()` and `reopened()` as `@api` delegates, as the previous release's container keeps every public method it has (D-208). Every line `BuilderView` had in `tools/size-allowed.txt` leaves it. Corrected by D-1144: `ShelfView` and `PartCard` are split further, and `ShelfView::shown()` and `::button()` are `WidthQuestion::shown()` and `ShowMore::button()`.
 
 **Tests.** The unit and integration suites unchanged in what they assert, but for the tests that reach a private method by reflection, which name its new class, and sixteen served builder pages (the fixture's builder, drawer, shelf, widths and 3D pages, at each step and with each kind of build) compared byte for byte, nonces aside, after each step.
 
@@ -11249,6 +11250,25 @@ Logic written twice is written once: the change panel's shape and its closest-fi
 **Decision.** A part with no name has a sentence of its own for each reason: "%s: the part chosen is no longer in the shop.", "%s: the part chosen is sold out." (the msgid `Words::problem()` already says) and "%s: the part chosen no longer fits.", in `ChangesView::unnamed()`; "a part" leaves the plugin. S3-11 is met in `ChangesView`, not in `Words`: the split of `BuilderView` (D-1142) put both paths into the one panel, whose `reason()` and `closest()` each path now calls, so the sentences have one home already. They are the change panel's words and no other piece says them, while `Words` is the class L1-10 cuts down by seam; a home there would grow the class the plan shrinks and make the panel reach across for its own sentences.
 
 **Tests.** `BuilderViewTest::test_a_changed_part_with_no_name_is_said_by_a_sentence_of_its_own` for each reason, and the reopened build's test with the new words.
+
+**Status:** Accepted.
+
+### D-1144 · ShelfView and PartCard are split until each piece has one job · 2026-12-02
+
+**Context.** D-1142 left `ShelfView` at 465 lines and `PartCard` at 375. Zach, 2 December: a class is done when its one responsibility is said in one sentence with no "and", not when it is under 600 lines. `ShelfView` held the old list's filters, Show more for the list and the shelf, the deck's width question with its guide, the chips with their N more and the phone's Filters button, and the shelf's search, Sort and fold. `PartCard` held, beside the card, what the card says of its fit: the labels of what the step was checked against, the deck's width the build counts, the fit label and the notes.
+
+**Decision.** Each is a piece of its own in `Front\BuilderView`, its methods moved as they were:
+
+- `FiltersView`: the old list's filters, a group of buttons for each brand and size its parts have.
+- `ShowMore`: Show more, the button that lists the next page of a step's parts or looks, with how many are shown; its `button()` is the one shape for the list and the shelf.
+- `WidthQuestion`: the deck step's width question, with its guide by shoe size; `shown()` is the width the shelf has selected, read by the cards, the search and the step.
+- `ChipsView`: the shelf's chips, a group a facet, with the brand row's N more and the phone's Filters button.
+- `ShelfView`: the shelf's tools in a step's form, as many as its offered looks call for; it puts the width question, search, the chips, Sort and the fold together, with search's hint and Sort's options.
+- `CardFit`: what a part's card says of its fit, made once a step by `CardFit::for()`; `PartCard` holds one and is left with the card itself.
+
+Nothing outside the plugin named these: they are new in 1.7.0.
+
+**Tests.** The unit suite unchanged, `ShelfCountWordsTest` naming `ShowMore`, and 44 served builder pages (four fixture kits, each at its start, the deck step with and without a width, a search, Show more, the next steps, Sort, the review and the grip step) compared byte for byte, nonces aside, before and after.
 
 **Status:** Accepted.
 
