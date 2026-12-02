@@ -211,6 +211,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( 'po', self::field( $described, 'wheelbase' )['suffix'] ?? null, 'the wheelbase, in inches' );
 		self::assertSame( 'po', self::field( $described, 'r1_range' )['suffix'] ?? null, 'the deck range tolerance, in inches' );
 		self::assertSame( 'mm', self::field( $described, 'r3_low' )['suffix'] ?? null, 'a wheel limit, in millimetres' );
+		self::assertSame( 'La suggestion pour %1$s' . "\u{00A0}" . 'mm est maintenant en position %2$d sur %3$d.', self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved, named with its unit in French, a no-break space before it (A12)' );
 		$columns = array_column( self::field( $described, 'guide_rows' )['columns'] ?? array(), 'suffix', 'id' );
 		self::assertSame( array( 'from' => 'po', 'to' => 'po' ), $columns, "the width guide's columns" );
 		foreach ( array_merge( $described['fields'], $described['cards'] ) as $part ) {
@@ -255,6 +256,8 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		);
 		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_low' )['visibleWhen'] );
 		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_risers' )['visibleWhen'] );
+		// M16's review, A12: a move names the suggestion by its figure with its unit, through the unit's own pattern.
+		self::assertSame( 'The suggestion for %1$s mm is now %2$d of %3$d.', self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved is named with its unit' );
 		self::assertDoesNotMatchRegularExpression( '/>R[1-8][.,] /', $panel, 'no rule is a number, on the page with no script either' );
 		self::assertStringContainsString( "Truck fits the deck's width", $panel );
 	}

@@ -265,8 +265,16 @@ final class Rules {
 						/* translators: %d: the most riser suggestions a kit takes, 6. */
 						sprintf( __( 'The rule holds %d suggestions at most.', 'creative-skateboard-builder' ), RuleSettings::MAX_RISER_STEPS )
 					)
-					/* translators: 1: how far over the limit a wheel is, in millimetres, such as 2. 2: the suggestion's new place in the list. 3: how many suggestions there are. */
-					->ordered( __( 'The suggestion for %1$s is now %2$d of %3$d.', 'creative-skateboard-builder' ) )
+					// M16's review, A12: the row's figure is said with its unit, through the unit's own pattern, so a
+					// screen reader hears "2 mm" and not a bare "2".
+					->ordered(
+						str_replace(
+							'%1$s',
+							Labels::measured( Unit::Millimetre, '%1$s' ),
+							/* translators: 1: how far over the limit a wheel is, with its unit, such as 2 mm. 2: the suggestion's new place in the list. 3: how many suggestions there are. */
+							__( 'The suggestion for %1$s is now %2$d of %3$d.', 'creative-skateboard-builder' )
+						)
+					)
 					->listed( $risers )
 					->at( Cards::at( 'rules.r3.risers.0.over' ) ),
 				'r3_on'

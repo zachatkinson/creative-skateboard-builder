@@ -786,8 +786,8 @@ msgstr ""
 msgid "The rule holds %d suggestions at most."
 msgstr "La règle contient au plus %d suggestions."
 
-#. translators: 1: how far over the limit a wheel is, in millimetres, such as 2. 2: the suggestion's new place in the list. 3: how many suggestions there are.
-#: src/Admin/BuildTab.php:1021
+#. translators: 1: how far over the limit a wheel is, with its unit, such as 2 mm. 2: the suggestion's new place in the list. 3: how many suggestions there are.
+#: src/Admin/BuildTab/Rules.php:275
 #, php-format
 msgid "The suggestion for %1$s is now %2$d of %3$d."
 msgstr "La suggestion pour %1$s est maintenant en position %2$d sur %3$d."

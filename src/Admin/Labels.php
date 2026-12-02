@@ -195,13 +195,7 @@ final class Labels {
 	public static function value( SpecKey $key, string $text ): string {
 		$unit = $key->unit();
 		if ( null !== $unit ) {
-			$number = number_format_i18n( (float) $text, strlen( self::decimals( $text ) ) );
-			if ( Unit::Inch === $unit ) {
-				/* translators: %s: a number of inches. */
-				return sprintf( _x( '%s in', 'inches', 'creative-skateboard-builder' ), $number );
-			}
-			/* translators: %s: a number of millimetres. */
-			return sprintf( _x( '%s mm', 'millimetres', 'creative-skateboard-builder' ), $number );
+			return self::measured( $unit, number_format_i18n( (float) $text, strlen( self::decimals( $text ) ) ) );
 		}
 		if ( SpecKind::Flag === $key->kind() ) {
 			return '1' === $text ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' );
@@ -211,6 +205,24 @@ final class Labels {
 			return sprintf( _x( '%s°', 'degrees', 'creative-skateboard-builder' ), number_format_i18n( (int) $text ) );
 		}
 		return SpecKind::Count === $key->kind() ? number_format_i18n( (int) $text ) : self::choice( $text );
+	}
+
+	/**
+	 * A number with its unit, through the unit's translatable pattern: "8.25 in", "55 mm". The number may be a
+	 * placeholder a script fills, such as `%1$s` (M16's review, A12).
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param Unit   $unit   The unit.
+	 * @param string $number The number, as a person reads it.
+	 */
+	public static function measured( Unit $unit, string $number ): string {
+		if ( Unit::Inch === $unit ) {
+			/* translators: %s: a number of inches. */
+			return sprintf( _x( '%s in', 'inches', 'creative-skateboard-builder' ), $number );
+		}
+		/* translators: %s: a number of millimetres. */
+		return sprintf( _x( '%s mm', 'millimetres', 'creative-skateboard-builder' ), $number );
 	}
 
 	/**
