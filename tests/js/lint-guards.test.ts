@@ -24,7 +24,10 @@ async function broken( code: string, filePath: string ): Promise< string[] > {
 	);
 }
 
-describe( 'three out of the builder’s own script', () => {
+// ESLint's typed rules build a TypeScript program for the first file each path's project holds, which takes seconds on
+// a busy machine (five lanes' suites at a load of 29 timed out the 3D chunk's case at Vitest's 5 s): the guard's cases
+// wait 30 s, a limit on the run and not a change to what they assert.
+describe( 'three out of the builder’s own script', { timeout: 30_000 }, () => {
 	for ( const file of [ 'view.ts', 'ar-offered.ts', 'index.ts' ] ) {
 		it( `refuses a static import of three, or of its addons, in ${ file }`, async () => {
 			const path = `assets/src/builder/${ file }`;
