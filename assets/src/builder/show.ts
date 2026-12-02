@@ -4,7 +4,8 @@
  */
 import { forgetSwap } from './board-swap';
 import { crossOver, moments, priced, removes } from './moments';
-import { cut, measured } from './motion';
+import { measured } from './boxes';
+import { cut } from './cut';
 import type { Move } from './navigate';
 import { forgetFold } from './press-fold';
 import { root } from './root';

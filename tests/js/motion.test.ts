@@ -4,24 +4,23 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-	FADE,
 	STAGGER,
-	TIMES,
 	build,
-	calm,
-	carted,
-	close,
-	count,
-	cross,
 	cues,
-	cut,
 	framesFor,
-	measured,
-	money,
 	outline,
-	play,
 	side,
-	type Currency,
+} from '../../assets/src/builder/board-moments';
+import { carted, close, measured } from '../../assets/src/builder/boxes';
+import { count } from '../../assets/src/builder/count';
+import { cut } from '../../assets/src/builder/cut';
+import { money, type Currency } from '../../assets/src/builder/money';
+import {
+	FADE,
+	TIMES,
+	calm,
+	cross,
+	play,
 } from '../../assets/src/builder/motion';
 
 type Played = {

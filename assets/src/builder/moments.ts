@@ -3,16 +3,11 @@
  * closing over a part removed, the board's turn, and the total counting to its new amount (spec: Milestone 11).
  */
 import { turnOver } from './turn';
-import {
-	type Currency,
-	build,
-	calm,
-	count,
-	close,
-	cross,
-	outline,
-	play,
-} from './motion';
+import { build, outline } from './board-moments';
+import { close } from './boxes';
+import { count } from './count';
+import { type Currency } from './money';
+import { calm, cross, play } from './motion';
 import type { Shown, State } from './shape';
 import { board, root } from './root';
 

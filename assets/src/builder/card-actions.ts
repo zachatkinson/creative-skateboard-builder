@@ -4,7 +4,7 @@
  */
 import { chosen, foretell } from './pick-mark';
 import { swap } from './board-swap';
-import { cut } from './motion';
+import { cut } from './cut';
 import { fetchBoard, pointedAt } from './board-image';
 import { fields } from './forms';
 import { narrows, nav, picks } from './nav';

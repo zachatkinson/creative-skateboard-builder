@@ -3,7 +3,8 @@
  * over (#80, #178). Its listeners go on the document as the script runs, before the store's.
  */
 import { PRESSABLE } from './held-control';
-import { crossingOver, cut } from './motion';
+import { cut } from './cut';
+import { crossingOver } from './motion';
 
 /**
  * A mouse press on one of the builder's controls, noted from the moment the script runs, and whether a click reached
