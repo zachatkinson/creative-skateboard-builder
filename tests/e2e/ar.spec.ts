@@ -279,7 +279,8 @@ test.describe( 'See it at real size (milestone 16)', () => {
 					( window as Window & { cbuildHeard?: unknown[] } )
 						.cbuildHeard
 			);
-		const overlay = ( page: Page ) => page.locator( '.cbuild-3d__xr' );
+		const overlay = ( page: Page ) =>
+			page.locator( '.cbuild-3d__ar-overlay' );
 
 		test( 'asks for the session inside the press with the overlay, places the board on a tap, turns it, and gives the focus back on Exit (D-906, D-907)', async ( {
 			page,
@@ -296,7 +297,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			expect( asked[ 0 ] ).toMatchObject( {
 				mode: 'immersive-ar',
 				active: true,
-				root: 'cbuild-3d__xr',
+				root: 'cbuild-3d__ar-overlay',
 			} );
 			expect( JSON.parse( asked[ 0 ]!.init ) ).toEqual( {
 				requiredFeatures: [ 'hit-test', 'dom-overlay' ],
@@ -321,7 +322,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 					useInnerText: true,
 				}
 			);
-			await axe( page, 'WebXR’s overlay', '.cbuild-3d__xr' );
+			await axe( page, 'WebXR’s overlay', '.cbuild-3d__ar-overlay' );
 			await overlay( page )
 				.getByRole( 'button', { name: 'Turn left' } )
 				.click();

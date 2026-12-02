@@ -146,12 +146,12 @@ function board(): Group {
 
 /** The server's overlay (templates/builder/three-ar.php): its controls and its live region. */
 function overlay(): HTMLElement {
-	document.body.innerHTML = `<div class="cbuild-3d__xr" hidden>
-		<p class="cbuild-3d__xr-status" role="status"></p>
-		<button type="button" class="cbuild-3d__xr-turn">Turn left</button>
-		<button type="button" class="cbuild-3d__xr-exit">Exit</button>
+	document.body.innerHTML = `<div class="cbuild-3d__ar-overlay" hidden>
+		<p class="cbuild-3d__ar-live" role="status"></p>
+		<button type="button" class="cbuild-3d__ar-turn">Turn left</button>
+		<button type="button" class="cbuild-3d__ar-exit">Exit</button>
 	</div>`;
-	return document.querySelector( '.cbuild-3d__xr' ) as HTMLElement;
+	return document.querySelector( '.cbuild-3d__ar-overlay' ) as HTMLElement;
 }
 
 /** Let the promises run. */
@@ -493,7 +493,7 @@ describe( 'WebXR', () => {
 		await draw( frame( [ 0, -1, -1 ] ) );
 		session.tap();
 		await draw( frame( [ 2, -1, -1 ] ) );
-		const status = root.querySelector( '.cbuild-3d__xr-status' )!;
+		const status = root.querySelector( '.cbuild-3d__ar-live' )!;
 		pointer( 'pointerdown', 100, status );
 		pointer( 'pointermove', 100 + SLOP / 2, status );
 		expect( placed()?.rotation.y ).toBe( 0 );

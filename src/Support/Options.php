@@ -274,6 +274,19 @@ final class Options {
 	public const CLASS_THREE_FAILED = 'cbuild-3d__failed';
 
 	/**
+	 * See it at real size's classes, which docs/HOOKS.md offers a theme (the milestone 16 review, S6, D-1070): its
+	 * block, its button, its note, its failure line, WebXR's overlay and the desktop's QR dialog.
+	 *
+	 * @since 1.6.0
+	 */
+	public const CLASS_AR         = 'cbuild-3d__ar';
+	public const CLASS_AR_BUTTON  = 'cbuild-3d__ar-button';
+	public const CLASS_AR_NOTE    = 'cbuild-3d__ar-note';
+	public const CLASS_AR_FAILED  = 'cbuild-3d__ar-failed';
+	public const CLASS_AR_OVERLAY = 'cbuild-3d__ar-overlay';
+	public const CLASS_AR_QR      = 'cbuild-3d__qr';
+
+	/**
 	 * The picture's root while the 3D view is open (#139, the spec review of milestone 14, S4).
 	 *
 	 * @since 1.4.0
@@ -612,6 +625,12 @@ final class Options {
 			self::CLASS_THREE_PLACES,
 			self::CLASS_THREE_TRICKS,
 			self::CLASS_THREE_FAILED,
+			self::CLASS_AR,
+			self::CLASS_AR_BUTTON,
+			self::CLASS_AR_NOTE,
+			self::CLASS_AR_FAILED,
+			self::CLASS_AR_OVERLAY,
+			self::CLASS_AR_QR,
 		);
 	}
 

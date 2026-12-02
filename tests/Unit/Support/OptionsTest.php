@@ -111,4 +111,50 @@ final class OptionsTest extends TestCase {
 		self::assertArrayHasKey( 'cbuild__stage', $named, 'the selectors are read from the docs' );
 		self::assertSame( array(), array_diff_key( $named, $printed ), 'a class the docs name that no element has' );
 	}
+
+	// The milestone 16 review, S6 and A8: AR's classes were printed with no HOOKS.md row, so nothing said which a theme
+	// may style. Every `cbuild-3d__` class a template prints is either a row of HOOKS.md's, kept by the API's snapshot,
+	// or named here as the builder's own, with its reason; and nothing is named here that no template prints (D-1070).
+	public function test_every_3d_class_a_template_prints_has_a_hooks_md_row_or_is_named_the_builders_own(): void {
+		$root = dirname( __DIR__, 3 );
+		// The builder's own: each may change in any release.
+		$own     = array(
+			'cbuild-3d__open--waiting', // View in 3D while its script loads.
+			'cbuild-3d__note', // The 3D view's sizes line, its words the server's.
+			'cbuild-3d__keys', // The keys' line and its two wordings, chosen by the pointer (D-589).
+			'cbuild-3d__keys-fine',
+			'cbuild-3d__keys-touch',
+			'cbuild-3d__moves', // The keys' moves as buttons (D-589).
+			'cbuild-3d__ar--ready', // The store's mark that the button shows.
+			'cbuild-3d__ar-says', // The note's two wordings, and which is unsaid.
+			'cbuild-3d__ar-unsaid',
+			'cbuild-3d__ar-anchor', // Quick Look's hidden anchor (D-902).
+			'cbuild-3d__ar-tip', // The overlay's pieces: a theme styles the overlay.
+			'cbuild-3d__ar-live',
+			'cbuild-3d__ar-controls',
+			'cbuild-3d__qr-heading', // The QR dialog's pieces: a theme styles the dialog.
+			'cbuild-3d__qr-code',
+			'cbuild-3d__qr-share',
+			'cbuild-3d__qr-link',
+		);
+		$printed = array();
+		foreach ( glob( $root . '/templates/builder/*.php' ) ?: array() as $file ) {
+			preg_match_all( '/class="([^"]*)"|data-wp-class--([a-z0-9_-]+)/', (string) file_get_contents( $file ), $found );
+			foreach ( array_merge( $found[1], $found[2] ) as $value ) {
+				foreach ( preg_split( '/\s+/', $value ) ?: array() as $class ) {
+					if ( str_starts_with( $class, 'cbuild-3d__' ) ) {
+						$printed[ $class ] = true;
+					}
+				}
+			}
+		}
+		self::assertArrayHasKey( 'cbuild-3d__canvas', $printed, 'the classes are read from the templates' );
+		preg_match_all( '/^\| `(cbuild-3d__[a-z0-9_-]+)` \| \d+\.\d+\.\d+ \|/m', (string) file_get_contents( $root . '/docs/HOOKS.md' ), $rows );
+		self::assertSame( array(), array_values( array_diff( array_keys( $printed ), $rows[1], $own ) ), 'a class a template prints with no HOOKS.md row' );
+		self::assertSame( array(), array_values( array_diff( $own, array_keys( $printed ) ) ), 'a class named the builder\'s own that no template prints' );
+		self::assertSame( array(), array_values( array_intersect( $own, $rows[1] ) ), 'a class both public and the builder\'s own' );
+		foreach ( array( 'cbuild-3d__ar', 'cbuild-3d__ar-button', 'cbuild-3d__ar-note', 'cbuild-3d__ar-failed', 'cbuild-3d__ar-overlay', 'cbuild-3d__qr' ) as $class ) {
+			self::assertContains( $class, Options::cssClasses(), 'See it at real size\'s classes are in the API\'s snapshot' );
+		}
+	}
 }

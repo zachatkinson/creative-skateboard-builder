@@ -1754,7 +1754,9 @@ async function real(
 	}
 	const mode = 'webxr' === route ? 'webxr' : 'quick-look';
 	// WebXR's overlay is the server's; a page a theme has changed without it offers no session.
-	const overlay = root?.querySelector< HTMLElement >( '.cbuild-3d__xr' );
+	const overlay = root?.querySelector< HTMLElement >(
+		'.cbuild-3d__ar-overlay'
+	);
 	if ( 'webxr' === route && ! overlay ) {
 		return;
 	}

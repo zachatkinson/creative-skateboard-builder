@@ -3303,12 +3303,12 @@
 /* WebXR's overlay (D-906, D-907): none on the page, and over the camera while the session runs, which the browser marks
    with :xr-overlay. Held against a theme, as a shown overlay outside a session would sit over the page. Its words sit
    on a dark plate, so they read over any room, and its buttons are 44 px. */
-.cbuild.cbuild .cbuild-3d__xr {
+.cbuild.cbuild .cbuild-3d__ar-overlay {
 	display: none;
 }
 
 /* stylelint-disable-next-line selector-pseudo-class-no-unknown -- WebXR DOM Overlays' own pseudo-class, not yet in Stylelint's list. */
-.cbuild.cbuild .cbuild-3d__xr:xr-overlay {
+.cbuild.cbuild .cbuild-3d__ar-overlay:xr-overlay {
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
@@ -3319,7 +3319,7 @@
 	color: #fff;
 }
 
-:where(.cbuild-3d__xr-tip, .cbuild-3d__xr-status) {
+:where(.cbuild-3d__ar-tip, .cbuild-3d__ar-live) {
 	align-self: center;
 	margin: 0;
 	padding-block: var(--cbuild-gap-small);
@@ -3330,12 +3330,12 @@
 	text-align: center;
 }
 
-:where(.cbuild-3d__xr-status):empty,
-:where(.cbuild-3d__xr-status):not(:has(> :not([hidden]))) {
+:where(.cbuild-3d__ar-live):empty,
+:where(.cbuild-3d__ar-live):not(:has(> :not([hidden]))) {
 	visibility: hidden;
 }
 
-:where(.cbuild-3d__xr-controls) {
+:where(.cbuild-3d__ar-controls) {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;

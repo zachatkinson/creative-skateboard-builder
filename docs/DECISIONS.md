@@ -768,6 +768,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1058 · The fixture gives the Build tab test kit every document it lacks, so the kit reads on a site no Build tab test has saved](#d-1058--the-fixture-gives-the-build-tab-test-kit-every-document-it-lacks-so-the-kit-reads-on-a-site-no-build-tab-test-has-saved--2026-12-01)
 - [D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached](#d-1059--the-saved-views-test-reads-the-store-once-after-the-reload-what-failed-was-a-view-set-before-cores-persistence-layer-was-attached--2026-12-01)
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
+- [D-1070 · AR's overlay is cbuild-3d__ar-overlay, and six of AR's classes are public from 1.6.0](#d-1070--ars-overlay-is-cbuild-3d__ar-overlay-and-six-of-ars-classes-are-public-from-160--2026-12-01)
 - [D-1080 · Gate 30 reads each commit since origin/main from M16's lanes' base, and says so where a checkout has no base](#d-1080--gate-30-reads-each-commit-since-originmain-from-m16s-lanes-base-and-says-so-where-a-checkout-has-no-base--2026-12-01)
 - [D-1081 · A pull request's StrykerJS mutates the lines it changes, and its mutation job's limit is 60 minutes](#d-1081--a-pull-requests-strykerjs-mutates-the-lines-it-changes-and-its-mutation-jobs-limit-is-60-minutes--2026-12-01)
 - [D-1082 · A manual CI run names one job, and a part of its matrix, and the browser parts are the scope job's list](#d-1082--a-manual-ci-run-names-one-job-and-a-part-of-its-matrix-and-the-browser-parts-are-the-scope-jobs-list--2026-12-01)
@@ -10585,6 +10586,19 @@ So the reload could not be read too early. The test set the view before the fetc
 **Context.** M16's audit ran `composer infection` in full, and it stopped while processing the source with "PHP Fatal error: Uncaught Error: Interface "Automattic\WooCommerce\Blocks\Integrations\IntegrationInterface" not found in src/Cart/LinesIntegration.php:22". M15's full run at 128956d3 had no such failure. Since then `PreviousContainerTest` (10f07f32) has named `Cart\LinesIntegration` among the classes that cannot load without WooCommerce, which puts the file in the unit suite's coverage, so Infection now tries to load it. The interface is WooCommerce's own and is in no stub Composer autoloads.
 
 **Decision.** `infection.json5` leaves out `Cart/LinesIntegration.php`, beside the cart's other hook classes (D-137, D-138). It registers a script handle and says which data WooCommerce's blocks get; what that data says is decided in services that are mutated. Infection never mutated the file before 10f07f32 either, so no floor moves. `CartShowTest` proves it in wp-env.
+
+**Status:** Accepted.
+
+### D-1070 · AR's overlay is cbuild-3d__ar-overlay, and six of AR's classes are public from 1.6.0 · 2026-12-01
+
+**Context.** The milestone 16 review (S6, A8): AR's block, note and overlay were printed with no HOOKS.md row, no `Options::cssClasses()` entry and no snapshot line, though the plan (`M16.md:85-88`) and the options audit (`ar-options-audit-2026.md:39`) made them public in 1.6.0. The overlay shipped as `cbuild-3d__xr`, where the plan named it `cbuild-3d__ar-overlay`. No release has printed either name, so the name is free to choose.
+
+**Decision.**
+
+- **The overlay is `cbuild-3d__ar-overlay`,** the plan's name, so every piece of See it at real size a theme styles starts `cbuild-3d__ar`, and the class says what the shopper sees, not the API behind it. Its pieces follow: `cbuild-3d__ar-tip`, `cbuild-3d__ar-live` (the live region) and `cbuild-3d__ar-controls`.
+- **Public from 1.6.0,** each in HOOKS.md's 3D table, `Options::cssClasses()` and the snapshot: `cbuild-3d__ar`, `cbuild-3d__ar-button`, `cbuild-3d__ar-note`, `cbuild-3d__ar-failed`, `cbuild-3d__ar-overlay` and `cbuild-3d__qr`. The button and the failure line join the three the plan named, as the 3D view's own button (`cbuild-3d__open`) and failure line (`cbuild-3d__failed`) are public; the QR dialog, as a theme styles a dialog as a whole.
+- **The rest are the builder's own:** the note's two wordings, the hidden anchor, the overlay's and the dialog's pieces, and the 3D view's `__note`, `__keys` and `__moves` from 1.4.0, which were never public.
+- **A unit test holds it** (`OptionsTest::test_every_3d_class_a_template_prints_has_a_hooks_md_row_or_is_named_the_builders_own`): every `cbuild-3d__` class a builder template prints is a HOOKS.md row or is in the test's list of the builder's own, each with its reason, and the list names nothing no template prints. A new class can't be printed without someone deciding which it is.
 
 **Status:** Accepted.
 

@@ -43,10 +43,10 @@ if ( true !== ( $shown['view']['three']['ar'] ?? false ) ) {
 		<form method="dialog"><button class="cbuild-button" type="submit"><?php esc_html_e( 'Close', 'creative-skateboard-builder' ); ?></button></form>
 	</dialog>
 	<?php // WebXR's overlay (D-906, D-907): shown by the browser only while the session runs. ?>
-	<div class="cbuild-3d__xr">
-		<p class="cbuild-3d__xr-tip"><?php esc_html_e( 'Tap the floor to place the board. Drag or use the Turn buttons to turn it.', 'creative-skateboard-builder' ); ?></p>
-		<p class="cbuild-3d__xr-status" role="status"><span hidden data-wp-bind--hidden="!state.arPointing"><?php esc_html_e( 'Point your phone at the floor.', 'creative-skateboard-builder' ); ?></span><span hidden data-wp-bind--hidden="!state.arPlaced"><?php esc_html_e( 'The board is placed at real size.', 'creative-skateboard-builder' ); ?></span></p>
-		<p class="cbuild-3d__xr-controls">
+	<div class="cbuild-3d__ar-overlay">
+		<p class="cbuild-3d__ar-tip"><?php esc_html_e( 'Tap the floor to place the board. Drag or use the Turn buttons to turn it.', 'creative-skateboard-builder' ); ?></p>
+		<p class="cbuild-3d__ar-live" role="status"><span hidden data-wp-bind--hidden="!state.arPointing"><?php esc_html_e( 'Point your phone at the floor.', 'creative-skateboard-builder' ); ?></span><span hidden data-wp-bind--hidden="!state.arPlaced"><?php esc_html_e( 'The board is placed at real size.', 'creative-skateboard-builder' ); ?></span></p>
+		<p class="cbuild-3d__ar-controls">
 			<button class="cbuild-button" type="button" data-wp-on--click="actions.arTurnLeft"><?php esc_html_e( 'Turn left', 'creative-skateboard-builder' ); ?></button>
 			<button class="cbuild-button" type="button" data-wp-on--click="actions.arTurnRight"><?php esc_html_e( 'Turn right', 'creative-skateboard-builder' ); ?></button>
 			<button class="cbuild-button" type="button" data-wp-on--click="actions.arExit"><?php esc_html_e( 'Exit', 'creative-skateboard-builder' ); ?></button>

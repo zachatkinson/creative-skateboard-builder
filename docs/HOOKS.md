@@ -1041,6 +1041,12 @@ From 1.4.0, where a kit's View in 3D is on, the picture holds the 3D view (#139,
 | `cbuild-3d__places` | 1.4.0 | The camera's buttons: Reset view, Top, Underside, Side (#171) and Graphic close-up |
 | `cbuild-3d__tricks` | 1.4.0 | The trick buttons, where `view.three.tricks` is true: Ollie, Kickflip, Heelflip, Pop shove-it and 360 flip, each with `aria-disabled` true while a trick plays. Hidden with reduced motion and where the root has `cbuild--subtle` (D-502, D-503) |
 | `cbuild-3d__failed` | 1.4.0 | The message shown where the view can't be drawn, with the board back |
+| `cbuild-3d__ar` | 1.6.0 | See it at real size, in the open view where `view.three.ar` is true: its button, its note and, unseen, WebXR's overlay and the QR dialog. It keeps its place, unseen, until the device has said yes and the first model is ready, so nothing moves when the button shows (D-1043) |
+| `cbuild-3d__ar-button` | 1.6.0 | See it at real size's button: Quick Look, WebXR's session or, on a desktop with no AR, the QR dialog (D-1046) |
+| `cbuild-3d__ar-note` | 1.6.0 | The line under the button: what it opens, that the camera's picture stays on the device, and where the deck shows plain (D-905, D-913) |
+| `cbuild-3d__ar-failed` | 1.6.0 | The line shown where the board can't be shown at real size on the device, beside the open view, with the button gone (D-912) |
+| `cbuild-3d__ar-overlay` | 1.6.0 | WebXR's overlay over the camera: the instruction, a live region, Turn left, Turn right and Exit. `display: none` on the page; the browser shows it during the session, as `:xr-overlay` (D-906, D-907, D-1070) |
+| `cbuild-3d__qr` | 1.6.0 | The `<dialog>` a desktop's button opens: the build's link as a QR code, the link and Copy link, with a status line of its own (D-1046) |
 
 While the view is open the picture has `cbuild-picture--3d`, and the board and the parts' photos are not drawn.
 

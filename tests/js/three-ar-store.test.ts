@@ -142,7 +142,7 @@ function page( anchor = true ): HTMLAnchorElement | null {
 				<canvas class="cbuild-3d__canvas" tabindex="0"></canvas>
 				<button type="button" class="cbuild-3d__ar-button">See it at real size</button>
 				${ anchor ? '<a class="cbuild-3d__ar-anchor" rel="ar" hidden><img alt=""></a>' : '' }
-				<div class="cbuild-3d__xr"></div>
+				<div class="cbuild-3d__ar-overlay"></div>
 			</div>
 			<p class="cbuild-3d__failed">The 3D view can’t be shown here.</p>
 			<form id="cbuild-review-form"></form>
@@ -756,7 +756,7 @@ describe( 'See it at real size', () => {
 			expect( loaded.webXr ).toHaveBeenCalledTimes( 1 );
 			expect( xrNeeds().xr ).toBe( xr );
 			expect( xrNeeds().overlay ).toBe(
-				document.querySelector( '.cbuild-3d__xr' )
+				document.querySelector( '.cbuild-3d__ar-overlay' )
 			);
 			expect( xrNeeds().renderer ).toBe( gl );
 			expect( xrNeeds().lend() ).toBe( back );
@@ -889,7 +889,7 @@ describe( 'See it at real size', () => {
 
 		it( 'offers nothing where the page has no overlay', async () => {
 			page();
-			document.querySelector( '.cbuild-3d__xr' )!.remove();
+			document.querySelector( '.cbuild-3d__ar-overlay' )!.remove();
 			await actions.three();
 			await settle();
 			expect( opened.ar ).not.toHaveBeenCalled();
