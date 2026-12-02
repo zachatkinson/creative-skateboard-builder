@@ -146,12 +146,6 @@ export function edges( list: Element ): void {
 }
 
 /**
- * Moves a row one place, keeps focus in it, and says where it now is.
- *
- * @param pressed The button pressed.
- * @param speak   Says a sentence to a screen reader.
- */
-/**
  * The admin kit's link in its summary for the field an ID names: the one whose ID is the field's or names the most of
  * it, as a section's names each of its fields.
  *
@@ -181,6 +175,12 @@ function kitLink( server: HTMLElement, id: string ): HTMLElement | null {
 	return best;
 }
 
+/**
+ * Moves a row one place, keeps focus in it, and says where it now is.
+ *
+ * @param pressed The button pressed.
+ * @param speak   Says a sentence to a screen reader.
+ */
 export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
 	const row = pressed.closest( ROW );
 	const list = row?.parentElement;
