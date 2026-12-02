@@ -10969,6 +10969,7 @@ Where it differs from the plan's map, and why:
 - `Support\ThemeClasses` holds the 45 `CLASS_*` constants, each group with its comment as it was, and `all()`, their list in HOOKS.md's order. `Options::cssClasses()` (`@since 0.6.0`) keeps its name and returns `ThemeClasses::all()`. The constants were never in the API snapshot; their three users (`ShowHooks`, `BuilderView`, `BuilderPageTest`) now name `ThemeClasses`. Past decisions that name `Options::CLASS_*` stay as written.
 - Options is 467 lines, under the ceiling, so its line leaves `tools/size-allowed.txt`.
 - `tools/api-surface.php` reads the class list from `ThemeClasses::all()`, as it loads each class's file alone.
+- `uninstall.php`, which loads its class files by hand when there is no `vendor/` folder, loads `ThemeClasses.php` after `Options.php`, as `UninstallTest` requires of every class a loaded file calls.
 - The gate 30 self-test's repository makes `languages/` only.
 - The holistic audit (D-1091) judges whether Options' other lists belong together.
 
