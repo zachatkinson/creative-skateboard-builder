@@ -147,14 +147,7 @@ final readonly class KitSettings {
 		$chooses = AssemblyChoice::from( $root->choice( 'assembly', array( AssemblyChoice::Shopper->value, AssemblyChoice::Always->value, AssemblyChoice::Never->value ) ) );
 		// One with no slot_questions, as every kit saved before 1.5.0, asks each step in the builder's words (D-652).
 		$asked     = $root->objectOrEmpty( 'slot_questions' );
-		$questions = array();
-		foreach ( $asked->names() as $slot ) {
-			if ( ! Fields::isKey( $slot ) ) {
-				$refused = InvalidDocument::because( DocumentError::BadKey, $asked->path( $slot ) );
-				throw $refused;
-			}
-			$questions[ $slot ] = $asked->text( $slot, self::MAX_QUESTION );
-		}
+		$questions = $asked->keyed( static fn( string $slot ): string => $asked->text( $slot, self::MAX_QUESTION ) );
 		// One with no builder_page has its builder on the kit's own page; one with no save_build or build_link, as every kit
 		// saved before 1.5.0, offers both (D-650); one with no ar, as every kit saved before 1.6.0, offers See it at real
 		// size with its 3D view (D-909).
