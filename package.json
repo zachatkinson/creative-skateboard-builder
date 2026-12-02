@@ -24,7 +24,7 @@
 		"format": "prettier --write --no-error-on-unmatched-pattern assets/src tests/js tests/e2e tools/*.mjs tools/*.cjs playwright.config.ts vitest.config.mts stryker.config.mjs eslint.config.js .prettierrc.js lighthouserc.cjs",
 		"types": "node tools/types.mjs",
 		"typecheck": "tsc --noEmit",
-		"test:js": "vitest run --passWithNoTests",
+		"test:js": "vitest run",
 		"test:e2e": "playwright test",
 		"plugin-check": "bash tools/plugin-check.sh",
 		"zip-lifecycle": "bash tools/zip-lifecycle.sh",

@@ -33,6 +33,5 @@ export default defineConfig( {
 	test: {
 		include: [ 'tests/js/**/*.test.ts' ],
 		environment: 'jsdom',
-		passWithNoTests: true,
 	},
 } );

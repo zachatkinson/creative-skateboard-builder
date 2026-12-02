@@ -1,5 +1,5 @@
 /**
- * StrykerJS on the plugin's TypeScript, 95 % (docs/AUDIT.md: Mutation testing): the admin's script (D-086), and the
+ * StrykerJS on the plugin's TypeScript, 98 % (docs/AUDIT.md: Mutation testing; D-730): the admin's script (D-086), and the
  * builder's store from milestone 6. tools/mutate-js.sh runs it when assets/src has a file to mutate.
  *
  * @type {import('@stryker-mutator/api/core').PartialStrykerOptions}
