@@ -4120,9 +4120,17 @@ msgid_plural "Filters, %s chosen"
 msgstr[0] "Filtres, %s choisi"
 msgstr[1] "Filtres, %s choisis"
 
-#: src/Front/BuilderView.php:2346
-msgid "a part"
-msgstr "une pièce"
+#. translators: %s: a slot's label, such as Wheels.
+#: src/Front/BuilderView/ChangesView.php
+#, php-format
+msgid "%s: the part chosen is no longer in the shop."
+msgstr "%s : la pièce choisie n’est plus en boutique."
+
+#. translators: %s: a slot's label, such as Trucks.
+#: src/Front/BuilderView/ChangesView.php
+#, php-format
+msgid "%s: the part chosen no longer fits."
+msgstr "%s : la pièce choisie n’est plus compatible."
 
 #. translators: 1: a slot's label, such as Wheels. 2: a part's name.
 #: src/Front/BuilderView.php:2351

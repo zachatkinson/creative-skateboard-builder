@@ -508,6 +508,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-260 · French isn't read by a person before 1.0.0](#d-260--french-isnt-read-by-a-person-before-100--2026-11-18)
 - [D-460 · A list is joined in the plugin's own words, never WordPress's translation of them](#d-460--a-list-is-joined-in-the-plugins-own-words-never-wordpresss-translation-of-them--2026-11-26)
 - [D-513 · In French a smart swap is a remplacement, not an échange](#d-513--in-french-a-smart-swap-is-a-remplacement-not-an-échange--2026-11-26)
+- [D-1143 · A part with no name is said by sentences of its own, and the change panel's words have one home in ChangesView](#d-1143--a-part-with-no-name-is-said-by-sentences-of-its-own-and-the-change-panels-words-have-one-home-in-changesview--2026-12-02)
 
 ### Performance
 
@@ -11238,6 +11239,16 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 Logic written twice is written once: the change panel's shape and its closest-fit words (`ChangesView::panel()`, `::closest()`, `::reason()`), "Total: %s" (`SummaryView::total()`), "Back: %s" (`StepWords::back()`), the width the shelf has selected (`ShelfView::shown()`), Show more's shape for the list and the shelf (`ShelfView::button()`), a tile's fields (`FormFields::flat()`), Sort's orders (read from `ShelfAsk::SORTS`, S3-17), and `BoardPicture`'s sources, layer keys and frame. The step's and the review's form IDs move to `FormFields`, so `BarView` no longer reads `BuilderView`, which calls it; nothing outside the plugin named them. `BuilderView` keeps `guide()`, `atStart()`, `changedWords()` and `reopened()` as `@api` delegates, as the previous release's container keeps every public method it has (D-208). Every line `BuilderView` had in `tools/size-allowed.txt` leaves it.
 
 **Tests.** The unit and integration suites unchanged in what they assert, but for the tests that reach a private method by reflection, which name its new class, and sixteen served builder pages (the fixture's builder, drawer, shelf, widths and 3D pages, at each step and with each kind of build) compared byte for byte, nonces aside, after each step.
+
+**Status:** Accepted.
+
+### D-1143 · A part with no name is said by sentences of its own, and the change panel's words have one home in ChangesView · 2026-12-02
+
+**Context.** The 1.6.0 audit's S11-10: a saved build's changed part with no name was said by `__( 'a part' )` put in the slot of "%1$s: %2$s is no longer in the shop." and its two siblings, a sentence built from pieces, which French cannot agree in gender (`la pièce`) once the word is apart from its sentence. Its S3-11 found the same three sentences and the closest-fit pair written twice in `BuilderView`, for the change list after a pick and for a saved build that changed, and proposed `Words::noLongerFits()` and `::closest()` as their one home.
+
+**Decision.** A part with no name has a sentence of its own for each reason: "%s: the part chosen is no longer in the shop.", "%s: the part chosen is sold out." (the msgid `Words::problem()` already says) and "%s: the part chosen no longer fits.", in `ChangesView::unnamed()`; "a part" leaves the plugin. S3-11 is met in `ChangesView`, not in `Words`: the split of `BuilderView` (D-1142) put both paths into the one panel, whose `reason()` and `closest()` each path now calls, so the sentences have one home already. They are the change panel's words and no other piece says them, while `Words` is the class L1-10 cuts down by seam; a home there would grow the class the plan shrinks and make the panel reach across for its own sentences.
+
+**Tests.** `BuilderViewTest::test_a_changed_part_with_no_name_is_said_by_a_sentence_of_its_own` for each reason, and the reopened build's test with the new words.
 
 **Status:** Accepted.
 
