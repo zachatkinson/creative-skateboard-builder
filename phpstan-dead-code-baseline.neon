@@ -91,24 +91,6 @@ parameters:
 			path: src/Domain/Fit/HiddenGroup.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Recommender\:\:recommend$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Domain/Fit/Recommender.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\WheelGuide\:\:isOwn$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Domain/Guide/WheelGuide.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Assembly\:\:MOST_DECIMALS$#'
-			identifier: shipmonk.deadConstant
-			count: 1
-			path: src/Domain/Kit/Assembly.php
-
-		-
 			message: '#^Property CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\InvalidMoney\:\:\$reason is never read$#'
 			identifier: shipmonk.deadProperty.neverRead
 			count: 1
@@ -121,22 +103,10 @@ parameters:
 			path: src/Domain/Kit/InvalidPart.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Picks\:\:without$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Domain/Kit/Picks.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\RuleSettings\:\:defaults$#'
 			identifier: shipmonk.deadMethod
 			count: 1
 			path: src/Domain/Kit/RuleSettings.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Look\:\:narrowed$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Domain/Look/Look.php
 
 		-
 			message: '#^Property CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\InvalidCanvas\:\:\$reason is never read$#'
