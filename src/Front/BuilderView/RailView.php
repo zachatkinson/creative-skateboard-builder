@@ -1,0 +1,103 @@
+<?php
+/**
+ * Where the shopper is in the build (S14-1, D-1142).
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
+
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Where the shopper is in the build.
+ *
+ * The step rail, each step's place on it, and the step's count in the heading and the title.
+ *
+ * @since 1.7.0
+ */
+final class RailView {
+
+	/**
+	 * Where a step stands against the one shown, as its class and as a reader hears it.
+	 *
+	 * @param int    $number The step's place.
+	 * @param int    $at     The place of the step shown.
+	 * @param string $label  The step's label.
+	 * @param string $pick   The part picked in a step done, or empty.
+	 */
+	public static function place( int $number, int $at, string $label, string $pick ): string {
+		if ( $number < $at ) {
+			return '' === $pick
+				/* translators: %s: a step's label, such as Risers, done with nothing picked. */
+				? sprintf( __( '%s, done', 'creative-skateboard-builder' ), $label )
+				/* translators: 1: a step's label, such as Deck. 2: the part picked in it. */
+				: sprintf( __( '%1$s, done: %2$s', 'creative-skateboard-builder' ), $label, $pick );
+		}
+		return $number === $at
+			/* translators: %s: a step's label, such as Trucks. */
+			? sprintf( __( '%s, current step', 'creative-skateboard-builder' ), $label )
+			/* translators: %s: a step's label, such as Wheels. */
+			: sprintf( __( '%s, to come', 'creative-skateboard-builder' ), $label );
+	}
+
+	/**
+	 * The step rail and the step's count: each step with its place, linked where the shopper may go, and the heading
+	 * and the title's words.
+	 *
+	 * @param State                               $state   The build's state.
+	 * @param list<string>                        $steps   The slots that are steps, in step order.
+	 * @param array<string, int>                  $counted The picks as the total counts them.
+	 * @param array<string, array<string, mixed>> $lines   Each slot's line of the total.
+	 * @param BuildLink                           $link    The address.
+	 * @param callable(BuildLink): string         $url     An address on the builder's page.
+	 * @param callable(string): string            $label   A slot's label.
+	 * @return array{name: string, heading: string, count: string, progress: list<array<string, mixed>>}
+	 */
+	public static function rail( State $state, array $steps, array $counted, array $lines, BuildLink $link, callable $url, callable $label ): array {
+		$review = State::REVIEW === $state->step;
+		$all    = array_merge( $steps, array( State::REVIEW ) );
+		$at     = array_flip( $all )[ $state->step ];
+		$name   = $review ? __( 'Review', 'creative-skateboard-builder' ) : $label( $state->step );
+		/* translators: 1: the step's number. 2: how many steps there are. 3: the step's name, such as Trucks. */
+		$heading = sprintf( __( 'Step %1$s of %2$s: %3$s', 'creative-skateboard-builder' ), number_format_i18n( $at + 1 ), number_format_i18n( count( $all ) ), $name );
+		// The heading shows the step's question and is read with its count; the title keeps the count and the name (D-269).
+		/* translators: 1: the step's number. 2: how many steps there are. Read before the step's question. */
+		$count = sprintf( __( 'Step %1$s of %2$s:', 'creative-skateboard-builder' ), number_format_i18n( $at + 1 ), number_format_i18n( count( $all ) ) );
+
+		$progress = array();
+		// The step after the current one is a link too once the current one has a pick: one tap away (spec: The step
+		// rail).
+		$picked = isset( $counted[ $state->step ] );
+		foreach ( $all as $number => $key ) {
+			$done       = $number < $at;
+			$linked     = $done || ( $picked && $number === $at + 1 );
+			$named      = State::REVIEW === $key ? __( 'Review', 'creative-skateboard-builder' ) : $label( $key );
+			$progress[] = array(
+				'key'     => $key,
+				'label'   => $named,
+				'state'   => self::place( $number, $at, $named, $done ? Cast::str( $lines[ $key ]['name'] ?? null ) : '' ),
+				'done'    => $done,
+				'linked'  => $linked,
+				'current' => $number === $at,
+				'url'     => $linked ? $url( $link->at( $key ) ) : '',
+				'aria'    => $number === $at ? 'step' : false,
+			);
+		}
+
+		return array(
+			'name'     => $name,
+			'heading'  => $heading,
+			'count'    => $count,
+			'progress' => $progress,
+		);
+	}
+}

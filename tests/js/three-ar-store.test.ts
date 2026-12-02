@@ -5,7 +5,9 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setElement, stores } from './support/interactivity';
-import { NAME, reset } from '../../assets/src/builder/view';
+import { NAME } from '../../assets/src/builder/name';
+import { reset } from '../../assets/src/builder/reset';
+import '../../assets/src/builder/view';
 import { scene } from './support/scene';
 
 const quick = {
@@ -263,6 +265,16 @@ describe( 'See it at real size', () => {
 		await settle();
 		opened.open.mock.calls[ 0 ]![ 0 ].changed();
 		expect( quick.changed ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	// WebXR's overlay is WebXR's alone: a page a theme has changed without it still offers Quick Look.
+	it( 'offers Quick Look where the page has no WebXR overlay', async () => {
+		const anchor = page();
+		document.querySelector( '.cbuild-3d__ar-overlay' )!.remove();
+		await actions.three();
+		await settle();
+		expect( opened.ar ).toHaveBeenCalledTimes( 1 );
+		expect( needs().anchor ).toBe( anchor );
 	} );
 
 	it( 'tells nothing when the view changes before AR is ready', async () => {
@@ -618,8 +630,8 @@ describe( 'See it at real size', () => {
 		reset();
 		expect( () => fail() ).not.toThrow();
 		expect( heard ).toHaveLength( 1 );
+		// reset() closes the 3D view as the view's own close does, so the next press opens it again.
 		page();
-		await actions.three();
 		opened.ar.mockRejectedValue( new Error( 'offline' ) );
 		await actions.three();
 		await settle();
@@ -640,6 +652,16 @@ describe( 'See it at real size', () => {
 		await actions.three();
 		await settle();
 		expect( heard ).toEqual( [] );
+		// Nor is the device asked about AR for a view that never drew.
+		expect( route.offered ).not.toHaveBeenCalled();
+		drawn.show.mockImplementationOnce( () => {
+			throw new Error( 'lost' );
+		} );
+		opened.open.mockImplementation( () => drawn );
+		await actions.three();
+		await settle();
+		expect( state.three.failed ).toBe( true );
+		expect( route.offered ).not.toHaveBeenCalled();
 	} );
 
 	// The options audit's N2 (D-1045): a canvas a plugin veils would be shown sharp at real size.

@@ -21,7 +21,7 @@ import {
 	stations,
 	surface,
 } from '../../assets/src/builder/three/shapes';
-import { aim } from '../../assets/src/builder/three/stage';
+import { aim } from '../../assets/src/builder/three/aim';
 import { Euler, PerspectiveCamera, Vector3 } from 'three';
 import { scene } from './support/scene';
 

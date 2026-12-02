@@ -19,21 +19,14 @@ import {
 	type Object3D,
 	type Scene as World,
 } from 'three';
-import {
-	FOV,
-	KEYS,
-	MOVE,
-	SWIPE,
-	RATIO,
-	aim,
-	distance,
-	ease,
-	ratio,
-	release,
-	stage,
-	type Drawing,
-	type Needs,
-} from '../../assets/src/builder/three/stage';
+import { FOV, aim, distance } from '../../assets/src/builder/three/aim';
+import { MOVE, ease } from '../../assets/src/builder/three/director';
+import { KEYS } from '../../assets/src/builder/three/steps';
+import { RATIO, ratio } from '../../assets/src/builder/three/pixels';
+import { dispose } from '../../assets/src/builder/three/dispose';
+import { SWIPE } from '../../assets/src/builder/three/touch';
+import type { Drawing, Needs } from '../../assets/src/builder/three/needs';
+import { stage } from '../../assets/src/builder/three/stage';
 import { COLOURS } from '../../assets/src/builder/three/parts';
 import { scene } from './support/scene';
 
@@ -303,7 +296,7 @@ describe( 'distance', () => {
 	} );
 } );
 
-describe( 'release', () => {
+describe( 'dispose', () => {
 	it( 'gives back each geometry, material and texture once, however many share it', () => {
 		const shape = new BoxGeometry();
 		const map = new Texture();
@@ -325,7 +318,7 @@ describe( 'release', () => {
 			vi.spyOn( plain, 'dispose' ),
 			vi.spyOn( pending, 'dispose' ),
 		];
-		release( group );
+		dispose( group );
 		for ( const spy of given ) {
 			expect( spy ).toHaveBeenCalledTimes( 1 );
 		}
@@ -873,6 +866,8 @@ describe( 'stage', () => {
 		shown.look( 'top' );
 		frame();
 		expect( frames() ).toBeGreaterThan( 1 );
+		shown.show( scene(), true );
+		frame();
 		expect( compile ).toHaveBeenCalledTimes( 1 );
 		expect( renderer.disposed ).toBe( 0 );
 	} );

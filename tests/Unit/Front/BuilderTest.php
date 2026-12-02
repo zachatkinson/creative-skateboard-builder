@@ -9,35 +9,36 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
-use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
-use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
-use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
-use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\SceneView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\BoardPicture;
 use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\GuidedStart;
+use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
+use CreativeBranding\SkateboardBuilder\Front\SceneView;
 use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Port\PartRanks;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
-use CreativeBranding\SkateboardBuilder\Port\PartRanks;
+use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
@@ -649,7 +650,7 @@ final class BuilderTest extends TestCase {
 		self::assertSame( array( false, 'https://shop.test/101.jpg' ), array( $card['drawn'], $card['src'] ) );
 
 		// An image with no pixels across or along has no shape to draw at, rather than dividing by nothing.
-		$drawn = new \ReflectionMethod( BuilderView::class, 'drawn' );
+		$drawn = new \ReflectionMethod( BoardPicture::class, 'drawn' );
 		$board = static fn( int $width, int $height ): array => array(
 			'layers' => array(
 				array(
@@ -700,8 +701,8 @@ final class BuilderTest extends TestCase {
 	// height, or an image with no file, preloads nothing, rather than dividing by nothing or asking for no address;
 	// and a source that is not a map is not read.
 	public function test_a_deck_cards_preload_and_small_picture_need_a_height_a_file_and_sources_that_are_maps(): void {
-		$preload = new \ReflectionMethod( BuilderView::class, 'preload' );
-		$drawn   = new \ReflectionMethod( BuilderView::class, 'drawn' );
+		$preload = new \ReflectionMethod( BoardPicture::class, 'preload' );
+		$drawn   = new \ReflectionMethod( BoardPicture::class, 'drawn' );
 		$webp    = array(
 			'type'   => 'image/webp',
 			'srcset' => 'https://shop.test/deck.webp 105w',
@@ -727,7 +728,7 @@ final class BuilderTest extends TestCase {
 	// F18, #103: a grip's sheet is sized against the deck it covers, and a deck with no size across or along gives it no
 	// size, rather than dividing by nothing. A swatch, at most an eighth as wide as it is long, has none: it repeats.
 	public function test_a_grips_sheet_is_sized_against_a_deck_with_a_size_and_a_swatch_has_none(): void {
-		$sheet = new \ReflectionMethod( BuilderView::class, 'sheet' );
+		$sheet = new \ReflectionMethod( BoardPicture::class, 'sheet' );
 		$grip  = static fn( int $across, int $along ): array => array(
 			'width'  => 2286000,
 			'height' => 8382000,
@@ -760,7 +761,7 @@ final class BuilderTest extends TestCase {
 	 * nothing; the first deck layer's image is the outline; and a source that is not a map is not read.
 	 */
 	public function test_the_top_needs_a_size_takes_the_first_decks_outline_and_reads_only_sources_that_are_maps(): void {
-		$top    = new \ReflectionMethod( BuilderView::class, 'top' );
+		$top    = new \ReflectionMethod( BoardPicture::class, 'top' );
 		$layer  = static fn( string $slot, string $src, array $sources = array() ): array => array(
 			'slot'   => $slot,
 			'part'   => 9,
@@ -788,7 +789,7 @@ final class BuilderTest extends TestCase {
 	}
 
 	public function test_an_address_is_written_into_a_style_as_a_quoted_url_that_nothing_in_it_can_close(): void {
-		$url = new \ReflectionMethod( BuilderView::class, 'url' );
+		$url = new \ReflectionMethod( BoardPicture::class, 'url' );
 		self::assertSame( 'url("https://shop.test/a%20b%22c%5C)%0A.png?x=1&y=(2)")', $url->invoke( null, "https://shop.test/a b\"c\\)\n.png?x=1&y=(2)" ) );
 	}
 
@@ -808,7 +809,7 @@ final class BuilderTest extends TestCase {
 					),
 				),
 			);
-			$board   = ( new \ReflectionMethod( BuilderView::class, 'board' ) )->invoke( null, $picture, self::KIT, null );
+			$board   = ( new \ReflectionMethod( BoardPicture::class, 'board' ) )->invoke( null, $picture, self::KIT, null );
 			self::assertSame( array( 'shown' => false, 'style' => '', 'layers' => array() ), $board, $width . ' by ' . $length );
 		}
 	}

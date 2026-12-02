@@ -18,7 +18,7 @@ import {
 	type Needs,
 	type Offer,
 } from '../../assets/src/builder/three/ar/quicklook';
-import { MOVE } from '../../assets/src/builder/three/stage';
+import { MOVE } from '../../assets/src/builder/three/director';
 
 const LINK = 'https://shop.example/build/?cbuild%5Bdeck%5D=11';
 

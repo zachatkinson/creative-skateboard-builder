@@ -17,7 +17,8 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Place, Renderer } from '../picture';
-import { stage, type Drawing } from './stage';
+import type { Drawing } from './needs';
+import { stage } from './stage';
 import { TRICKS } from './tricks';
 
 export { TRICKS as tricks };
