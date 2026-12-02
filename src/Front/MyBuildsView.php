@@ -135,7 +135,7 @@ final class MyBuildsView {
 		return $this->kits->together(
 			function () use ( $user ): array {
 				$builds = $this->saved->of( $user );
-				$this->prime( $builds );
+				self::prime( $this->meta, $builds );
 				$rows = array();
 				foreach ( $builds as $build ) {
 					$rows[] = $this->row( $build );
@@ -214,19 +214,22 @@ final class MyBuildsView {
 	/**
 	 * Read the meta of the builds' parts and of the parts their kits name, with their products, in one query. Each
 	 * row reads its slots' parts one slot at a time, so "Not offered in the builder" would otherwise ask a query a
-	 * part (#116, D-351).
+	 * part (#116, D-351). The compare reads its builds through it too (S3-12).
 	 *
+	 * @since 1.7.0
+	 *
+	 * @param ProductMeta|null $meta   Reads meta in one query, or none where the page has none.
 	 * @param list<SavedBuild> $builds The page's builds.
 	 */
-	private function prime( array $builds ): void {
-		if ( null === $this->meta ) {
+	public static function prime( ?ProductMeta $meta, array $builds ): void {
+		if ( null === $meta ) {
 			return;
 		}
 		$products = array();
 		foreach ( $builds as $build ) {
 			$products = array( ...$products, $build->kit, ...array_values( $build->picks ) );
 		}
-		$this->meta->primeWithParents( ...$products );
+		$meta->primeWithParents( ...$products );
 	}
 
 	/**

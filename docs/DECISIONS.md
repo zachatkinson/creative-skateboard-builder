@@ -483,6 +483,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-412 · My builds names each build on a phone too](#d-412--my-builds-names-each-build-on-a-phone-too--2026-11-25)
 - [D-450 · My builds' and an order page's rules print on a style handle of the plugin's own](#d-450--my-builds-and-an-order-pages-rules-print-on-a-style-handle-of-the-plugins-own--2026-11-26)
 - [D-515 · The compare's row headers stay at the region's start on a phone](#d-515--the-compares-row-headers-stay-at-the-regions-start-on-a-phone--2026-11-26)
+- [D-1138 · A saved build the shop cannot price says so in the compare, and My builds and the compare read their parts through one prime()](#d-1138--a-saved-build-the-shop-cannot-price-says-so-in-the-compare-and-my-builds-and-the-compare-read-their-parts-through-one-prime--2026-12-02)
 - [D-528 · My builds stays in the account's column: its rows stack where the column is narrow](#d-528--my-builds-stays-in-the-accounts-column-its-rows-stack-where-the-column-is-narrow--2026-11-27)
 
 ### SEO and sharing
@@ -11125,5 +11126,15 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Decision.** When the session opens, the store moves the focus to the overlay's first line, its tip (`cbuild-3d__ar-tip`, "Tap the floor to place the board…"), which the template gives `tabindex="-1"` so it takes the focus without joining the tab order. `webxr.ts` says the first line at the session's first frame, once, when the overlay shows, not before the session runs. Exit still gives the focus back to the button (D-907).
 
 **Tests.** `three-ar-webxr.test.ts`, "says to point at the floor at the first frame, once, after the overlay shows"; `ar.spec.ts`, WebXR's "asks for the session inside the press…", which now expects the tip focused once the overlay shows. **Red runs:** `expected "vi.fn()" to not be called with arguments: [ 'floor' ]` at three-ar-webxr.test.ts:494; `expect(locator).toBeFocused() failed`, Expected focused, Received inactive at ar.spec.ts:546.
+
+**Status:** Accepted.
+
+### D-1138 · A saved build the shop cannot price says so in the compare, and My builds and the compare read their parts through one prime() · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-12. `CompareView::column()` turned `InvalidMoney`, a build that can't be priced in the shop's currency settings, into a null state, and said it as "The shop no longer sells this kit.": a currency failure told a shopper the kit was gone. Its `prime()` was a copy of My builds'.
+
+**Decision.** A build that can't be priced says "This build cannot be priced at the moment.", the cart's own words for the same failure without their second sentence; a kit no longer sold keeps its sentence. `MyBuildsView::prime()` is the one body, public and static, given the page's `ProductMeta` or none, and the compare calls it with its own; the compare's wiring is unchanged, as the container is another lane's file.
+
+**Tests.** `CompareBuildsTest::test_a_build_the_shop_cannot_price_is_said_so_not_said_to_be_gone`, with the shop set to nine decimals as `CartAddTest` does. The audit asked for a unit case with a `Money` double that throws; the column reads `BuildState`, whose price is worked out in the domain from the shop's settings, so no double reaches the throw without a shim, and the integration case makes the real failure. **Red run:** `Failed asserting that '<p class="cbuild-compare__back">…' contains "This build cannot be priced at the moment."` at CompareBuildsTest.php:222, the page saying "The shop no longer sells this kit." twice.
 
 **Status:** Accepted.

@@ -4852,6 +4852,10 @@ msgstr "Ce montage n’est plus vendu. Rien n’a été ajouté au panier."
 msgid "This build cannot be sold as it is. Nothing was added to the cart."
 msgstr "Ce montage ne peut pas être vendu tel quel. Rien n’a été ajouté au panier."
 
+#: src/Front/CompareView.php:306
+msgid "This build cannot be priced at the moment."
+msgstr "Le prix de ce montage ne peut pas être établi pour le moment."
+
 #: src/Front/Words.php:307
 msgid "This build cannot be priced at the moment. Nothing was added to the cart."
 msgstr "Le prix de ce montage ne peut pas être établi pour le moment. Rien n’a été ajouté au panier."
