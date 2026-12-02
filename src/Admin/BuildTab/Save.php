@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\PartlySaved;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Service\KitDraft;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 use WC_Product;
@@ -155,10 +156,10 @@ final class Save {
 	 */
 	private static function refusals( KitDraft $draft, array $shown ): array {
 		foreach ( array_keys( $draft->refused ) as $name ) {
-			if ( KitEditor::SETTINGS === $name && isset( $draft->documents[ $name ] ) ) {
+			if ( Codes::SETTINGS === $name && isset( $draft->documents[ $name ] ) ) {
 				// The rest of the settings was saved: each field refused is named alone, and leads to itself (D-385).
 				foreach ( Refusals::refusedFields( $draft->problems ) as $field => $path ) {
-					Refusals::notice( Cards::id( KitEditor::SETTINGS, $path ), Refusals::refusedField( $field ) );
+					Refusals::notice( Cards::id( Codes::SETTINGS, $path ), Refusals::refusedField( $field ) );
 				}
 				continue;
 			}
@@ -193,7 +194,7 @@ final class Save {
 		foreach ( $draft->unoffered as $kept ) {
 			$part = (int) ( $kept['values']['part'] ?? 0 );
 			Refusals::notice(
-				Cards::id( KitEditor::PRESETS, $kept['path'] ),
+				Cards::id( Codes::PRESETS, $kept['path'] ),
 				sprintf(
 					/* translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks. */
 					__( '%1$s holds %2$s, which the %3$s slot doesn\'t offer now. The preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it.', 'creative-skateboard-builder' ),
@@ -213,7 +214,7 @@ final class Save {
 	 */
 	private static function unsized( KitDraft $draft, array $shown ): void {
 		foreach ( $draft->notes as $note ) {
-			$row = array_search( $note['slot'], array_column( Cards::rows( $shown[ KitEditor::SLOTS ] ?? null, 'slots' ), 'key' ), true );
+			$row = array_search( $note['slot'], array_column( Cards::rows( $shown[ Codes::SLOTS ] ?? null, 'slots' ), 'key' ), true );
 			Refusals::notice(
 				Cards::IDS . '-slots' . ( false === $row ? '' : '-' . $row . '-units' ),
 				sprintf(

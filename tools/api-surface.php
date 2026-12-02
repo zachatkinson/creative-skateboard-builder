@@ -255,6 +255,9 @@ ksort( $cbuild_block_attributes );
 $cbuild_tables_list = array_map( static fn( string $t ): string => cbuild_api_const( $cbuild_tables, 'PREFIX' ) . $t, cbuild_api_list( $cbuild_tables, 'all' ) );
 sort( $cbuild_tables_list );
 
+// The Catalogue check's screen and the pieces its form's fields are named in (D-1184).
+$cbuild_check = array_merge( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), cbuild_api_files( $cbuild_root . '/src/Admin/Check', '.php' ) );
+
 $cbuild_surface = array(
 	'filters'           => cbuild_api_matches( $cbuild_php, "/apply_filters(?:_deprecated|_ref_array)?\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
 	'actions'           => cbuild_api_matches( $cbuild_php, "/do_action(?:_deprecated|_ref_array)?\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
@@ -302,9 +305,9 @@ $cbuild_surface = array(
 	// and the form's nonce action. The form's other actions, Run the check and Read every part again, are its own.
 	'admin_fields'      => cbuild_api_sorted(
 		array_merge(
-			cbuild_api_matches( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), "/const (?:string\\s+)?(?:OFFER|NONCE)\\s*=\\s*'([^']+)'/" ),
-			array_map( static fn( string $action ): string => 'cbuild_action=' . $action, cbuild_api_matches( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), "/'(offer)' === \\\$_POST\\['cbuild_action'\\]/" ) ),
-			cbuild_api_matches( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), "/'(cbuild_parts\\[\\])'/" )
+			cbuild_api_matches( $cbuild_check, "/const (?:string\\s+)?(?:OFFER|NONCE)\\s*=\\s*'([^']+)'/" ),
+			array_map( static fn( string $action ): string => 'cbuild_action=' . $action, cbuild_api_matches( $cbuild_check, "/'(offer)' === \\\$_POST\\['cbuild_action'\\]/" ) ),
+			cbuild_api_matches( $cbuild_check, "/'(cbuild_parts\\[\\])'/" )
 		)
 	),
 	'css_classes'       => cbuild_api_list( $cbuild_theme, 'all' ),

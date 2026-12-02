@@ -9,8 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
@@ -92,19 +91,17 @@ final class Picture {
 	 */
 	public static function form( array $document, array $slots ): array {
 		$drawn  = self::layerOrder( $document, $slots );
-		$fields = array(
-			Field::rows(
-				'layers',
-				Cards::name( 'picture.layers' ),
-				__( 'Layers, from the bottom', 'creative-skateboard-builder' ),
-				array( Field::of( 'slot', '[slot]', __( 'Slot', 'creative-skateboard-builder' ), 'text' )->control( 'select' )->choices( $drawn['labels'] ) ),
-				max( 1, count( $drawn['order'] ) )
+		$layers = Rows::of( 'layers', array( Field::of( 'slot', '[slot]', __( 'Slot', 'creative-skateboard-builder' ), 'text' )->control( 'select' )->choices( $drawn['labels'] ) ), max( 1, count( $drawn['order'] ) ) )
+			->editedBy(
+				RowEdits::of()
+					->words( '', '', __( 'No slot the picture draws yet. Add a deck, trucks, wheels or grip tape to the slots, and save.', 'creative-skateboard-builder' ), '' )
+					/* translators: 1: a slot's label, such as Deck. 2: its new place among the picture's layers, from the bottom. 3: how many layers there are. */
+					->fixed( __( '%1$s is now layer %2$d of %3$d, from the bottom.', 'creative-skateboard-builder' ) )
 			)
+			->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) );
+		$fields = array(
+			Field::rows( $layers, Cards::name( 'picture.layers' ), __( 'Layers, from the bottom', 'creative-skateboard-builder' ) )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'The bottom layer is drawn first. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ) )
-				->words( '', '', __( 'No slot the picture draws yet. Add a deck, trucks, wheels or grip tape to the slots, and save.', 'creative-skateboard-builder' ), '' )
-				/* translators: 1: a slot's label, such as Deck. 2: its new place among the picture's layers, from the bottom. 3: how many layers there are. */
-				->fixed( __( '%1$s is now layer %2$d of %3$d, from the bottom.', 'creative-skateboard-builder' ) )
-				->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) )
 				->at( Cards::at( 'picture.layers.' . ( $drawn['order'][0] ?? SlotKey::DECK ) ) ),
 			Cards::typed( 'wheelbase', 'picture.wheelbase', __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ), is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' )
 				->suffix( Labels::sign( Unit::Inch ) )

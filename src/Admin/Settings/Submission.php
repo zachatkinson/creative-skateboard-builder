@@ -1,0 +1,97 @@
+<?php
+/**
+ * What the Settings tab sent.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Reads the tab's POST into the mapping's lines, the order and the terms, each value as plain text, for
+ * `SettingsEditor` to check (the 1.6.0 cohesion review's §1.3, D-1181). The page checks the capability and the nonce
+ * before it asks.
+ *
+ * @since 1.7.0 From 0.3.0 to 1.6.0, part of `SettingsPage::save()`.
+ */
+final class Submission {
+
+	/**
+	 * What was sent.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return array{lines: list<array{attribute: string, spec: string, unit: string}>, order: list<string>, terms: array<string, string>|null}
+	 */
+	public static function sent(): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- The page checked the nonce (check_admin_referer) before it asks.
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitised below.
+		$lines  = isset( $_POST['cbuild_mapping'] ) && is_array( $_POST['cbuild_mapping'] ) ? wp_unslash( $_POST['cbuild_mapping'] ) : array();
+		$places = isset( $_POST['cbuild_order'] ) && is_array( $_POST['cbuild_order'] ) ? wp_unslash( $_POST['cbuild_order'] ) : array();
+		$terms  = isset( $_POST['cbuild_terms'] ) && is_array( $_POST['cbuild_terms'] ) ? wp_unslash( $_POST['cbuild_terms'] ) : null;
+		// phpcs:enable
+		return array(
+			'lines' => array_values( array_map( self::line( ... ), is_array( $lines ) ? $lines : array() ) ),
+			'order' => self::order( is_array( $places ) ? $places : array() ),
+			'terms' => is_array( $terms ) ? self::terms( $terms ) : null,
+		);
+	}
+
+	/**
+	 * One line of the mapping as it was sent, each field as plain text.
+	 *
+	 * @param mixed $line The line.
+	 * @return array{attribute: string, spec: string, unit: string}
+	 */
+	private static function line( mixed $line ): array {
+		$text = static function ( string $field ) use ( $line ): string {
+			$value = is_array( $line ) ? ( $line[ $field ] ?? '' ) : '';
+			return is_string( $value ) ? sanitize_text_field( $value ) : '';
+		};
+		return array(
+			'attribute' => $text( 'attribute' ),
+			'spec'      => $text( 'spec' ),
+			'unit'      => $text( 'unit' ),
+		);
+	}
+
+	/**
+	 * The sources in their places. The selects with no script post each place's source; the kit's fixed list posts a
+	 * row of one column (D-608).
+	 *
+	 * @param array<mixed> $places What was sent.
+	 * @return list<string>
+	 */
+	private static function order( array $places ): array {
+		$order = array();
+		foreach ( $places as $name ) {
+			if ( is_array( $name ) ) {
+				$name = $name['source'] ?? '';
+			}
+			$order[] = is_string( $name ) ? sanitize_key( $name ) : '';
+		}
+		return $order;
+	}
+
+	/**
+	 * Each of the terms as sent, as plain text; the returns notice keeps its lines.
+	 *
+	 * @param array<mixed> $typed What was sent.
+	 * @return array<string, string>
+	 */
+	private static function terms( array $typed ): array {
+		$terms = array();
+		foreach ( array_keys( Terms::described() ) as $name ) {
+			$value          = $typed[ $name ] ?? '';
+			$value          = is_string( $value ) ? $value : '';
+			$terms[ $name ] = 'returns_notice' === $name ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
+		}
+		return $terms;
+	}
+}

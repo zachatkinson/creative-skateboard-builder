@@ -89,10 +89,16 @@ describe( 'the list of charts', () => {
 				errors: {},
 			}
 		) }</script><div class="cbuild-form__app"><label for="dataform-name">Maker</label><input id="dataform-name"></div><div class="cbuild-form__server"><input id="cbuild-name" name="cbuild_name"></div></div>`;
+		const control = document.getElementById( 'dataform-name' )!;
+		// jsdom draws nothing, so it has no scrollIntoView of its own.
+		const scroll = vi.fn();
+		control.scrollIntoView = scroll;
 		await toName();
 		expect( document.body.ownerDocument.activeElement?.id ).toBe(
 			'dataform-name'
 		);
+		// reach() focuses without scrolling, so the name is brought into view where it is below the fold (S9-13).
+		expect( scroll ).toHaveBeenCalledWith( { block: 'center' } );
 	} );
 
 	// D-1021: with the header's button stood in front of the form, the form is hidden, and Add a chart opens its modal.

@@ -6,15 +6,8 @@ src/Abilities/PriceBuildAbility.php::PriceBuildAbility::outputSchema 62 D-1062 o
 src/Adapter/WooKits.php::WooKits 732 D-1062 over its ceiling as the gate began
 src/Adapter/WooPartCards.php::WooPartCards::cards 116 D-1062 over its ceiling as the gate began
 src/Adapter/WooPartLooks.php::WooPartLooks::looks 83 D-1062 over its ceiling as the gate began
-src/Admin/CheckScreen.php::CheckScreen 654 D-1062 over its ceiling as the gate began
-src/Admin/CheckScreen.php::CheckScreen::rows 70 D-1062 over its ceiling as the gate began
-src/Admin/CheckScreen.php::CheckScreen::table 82 D-1062 over its ceiling as the gate began
-src/Admin/Form/Field.php::Field 743 D-1062 over its ceiling as the gate began
 src/Admin/ImportScreen.php::ImportScreen::render 102 D-1062 over its ceiling as the gate began
 src/Admin/Sentences.php::Sentences::finding 83 D-1062 over its ceiling as the gate began
-src/Admin/SpecTablesScreen.php::SpecTablesScreen 653 D-1062 over its ceiling as the gate began
-src/Admin/SpecTablesScreen.php::SpecTablesScreen::chartForm 99 D-1062 over its ceiling as the gate began
-src/Admin/SpecTablesScreen.php::SpecTablesScreen::render 72 D-1062 over its ceiling as the gate began
 src/Container.php::Container 731 D-1062 over its ceiling as the gate began
 src/Container.php::Container::factories 386 D-1062 over its ceiling as the gate began
 src/Front/BuildLink.php::BuildLink::query 64 D-1062 over its ceiling as the gate began
