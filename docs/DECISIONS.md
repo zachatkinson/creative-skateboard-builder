@@ -808,6 +808,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
+- [D-1168 · One rule for a thing to fix: background work that failed counts everywhere, a part kept out nowhere](#d-1168--one-rule-for-a-thing-to-fix-background-work-that-failed-counts-everywhere-a-part-kept-out-nowhere--2026-12-02)
 
 ## The decisions
 
@@ -11111,3 +11112,11 @@ Where it differs from the plan's map, and why:
 **Decision.** `Sentences::specProblem( code, text )` says why, naming what was sent: "is not a measurement. Use a number, or a fraction such as 8 1/4.", "has a fraction that divides by zero.", "is below zero.", "must be more than 0.", "is too large a number." and "is not a value this field takes.". The import and WP-CLI say it alone, beside their column; Spec tables put the figure's name before it ("%1$s: %2$s"), and Part specs "%1$s was not saved: %2$s", each a translated pattern that holds a whole sentence. "Use a number" is kept from the import over "Type a number", since it reads for a file and a field alike; "The fraction in … divides by zero" becomes "… has a fraction that divides by zero", so the sentence starts with what was sent after either frame. The deck range keeps its own words on each surface, which name different things.
 
 **Why.** One rule, one wording; a new spec error is said everywhere when it is added once.
+
+### D-1168 · One rule for a thing to fix: background work that failed counts everywhere, a part kept out nowhere · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-4. `Health::catalogue()` left a failed reindex, import or job out of Site Health's count, since the index's and jobs' own tests report them; `CheckScreen::render()` counted them, though its comment said its count was Site Health's (D-532); and `wp cbuild check` exited 1 on any finding, a part the shop keeps out (#116) among them.
+
+**Decision.** `Health::toFix()` is the one rule, which the Catalogue check's count, Site Health's catalogue test and WP-CLI's exit and message all use. A thing to fix is every finding but a part with no layer image (D-211), a size only the 3D view assumes (D-485), variations that share a card (D-281) and a part kept out (#116). Background work that failed is counted: the Catalogue check lists it with the way to start it again, and the owner has to act. WP-CLI still lists every finding, and exits 0 with "The check found nothing to fix." where none is a thing to fix.
+
+**Why.** One number for the owner wherever it is read. Counting a failed reindex in the catalogue test too means Site Health can say it twice, once in the index's test with its detail; leaving it out of the Catalogue check would hide from its count a row it asks the owner to act on.
