@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
+use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\RenditionsMigration;
 use CreativeBranding\SkateboardBuilder\Port\ImportStore;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
@@ -19,7 +21,9 @@ use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 
 /**
@@ -241,5 +245,52 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		self::say( sprintf( 'import: %d parts written in %d jobs of %d, %.2f s in all; a job %.0f ms at its slowest and %d queries at its most; the place it saves is %d kB', $state->changed, count( $writing ), SpecImport::BATCH, array_sum( $times ), 1000 * max( $times ), max( array_column( $writing, 1 ) ), strlen( (string) wp_json_encode( get_option( Options::IMPORT ) ) ) / 1024 ) );
 		self::assertLessThan( self::REQUEST, max( $times ), 'a job of 100 writes is one request of the queue\'s' );
 		self::say( "done\n" );
+	}
+
+	// The 1.6.0 audit's S14-2 (O6): the update that queues the renditions' jobs reads a batch a run, so a shop with
+	// 2,000 drawn parts updates in runs that each end inside a request, and each part's job is asked for once.
+	public function test_the_renditions_update_queues_two_thousand_parts_a_batch_a_request(): void {
+		$ids    = self::parts();
+		$decks  = self::factory()->term->create(
+			array(
+				'taxonomy' => 'product_cat',
+				'name'     => 'Bench decks',
+			)
+		);
+		$images = array();
+		for ( $at = 0; $at < 20; $at++ ) {
+			$images[] = LayerFiles::attachment( 420, 1626 );
+		}
+		foreach ( $ids as $at => $id ) {
+			update_post_meta( $id, '_regular_price', '50' );
+			update_post_meta( $id, '_price', '50' );
+			update_post_meta( $id, Options::META_LAYER, (string) $images[ $at % 20 ] );
+			wp_set_object_terms( $id, array( $decks ), 'product_cat' );
+		}
+		$slots                        = KitDocuments::slots();
+		$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
+		KitFactory::kit( 'Bench', array( Options::META_KIT_SLOTS => $slots ) );
+		$jobs = $this->service( IndexJobs::class );
+		$jobs->requestReindex();
+		do {
+			$jobs->runReindex();
+			$state = $jobs->state();
+		} while ( null !== $state && $state->isRunning() );
+		as_unschedule_all_actions( IndexJobs::JOB_PART );
+
+		$migration = $this->service( RenditionsMigration::class );
+		$cursor    = Cursor::start();
+		$batches   = array();
+		do {
+			[ $took, $queries, $cursor ] = self::timed( static fn() => $migration->run( $cursor ) );
+			$batches[]                   = array( $took, $queries );
+		} while ( $cursor instanceof Cursor && ! $cursor->done );
+		$queued = count( as_get_scheduled_actions( array( 'hook' => IndexJobs::JOB_PART, 'status' => 'pending', 'per_page' => -1 ), 'ids' ) );
+		$times  = array_column( $batches, 0 );
+		self::say( sprintf( 'renditions update: %d parts queued in %d runs of %d, %.2f s in all; a run %.0f ms at its slowest and %d queries at its most', $queued, count( $batches ), RenditionsMigration::BATCH, array_sum( $times ), 1000 * max( $times ), max( array_column( $batches, 1 ) ) ) );
+		self::assertSame( self::PARTS, $queued, 'each drawn part once' );
+		self::assertGreaterThanOrEqual( self::PARTS / RenditionsMigration::BATCH, count( $batches ), 'a batch a run' );
+		self::assertLessThan( self::REQUEST, max( $times ), 'a run is one request of the update\'s' );
+		as_unschedule_all_actions( IndexJobs::JOB_PART );
 	}
 }
