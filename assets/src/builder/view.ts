@@ -1701,6 +1701,26 @@ async function coded( state: State ): Promise< void > {
 }
 
 /**
+ * Copy a link, for the review's Copy link and the QR dialog's (the milestone 16 review, A2): where the browser refuses,
+ * as one may without a secure page or the shopper's leave, the link is selected in its field for the shopper to copy.
+ *
+ * @param link  The link.
+ * @param field The selector of the field that shows it.
+ * @return Whether it was copied.
+ */
+async function copied( link: string, field: string ): Promise< boolean > {
+	try {
+		await window.navigator.clipboard.writeText( link );
+		return true;
+	} catch {
+		const shown = root?.querySelector< HTMLInputElement >( field );
+		shown?.focus();
+		shown?.select();
+		return false;
+	}
+}
+
+/**
  * Close AR, giving its address and its listener back, and hide its button.
  *
  * @param state The store's state.
@@ -2668,15 +2688,8 @@ const { state } = store(
 			 * field for the shopper to copy (D-1046).
 			 */
 			async arCopy(): Promise< void > {
-				try {
-					await window.navigator.clipboard.writeText( state.ar.link );
+				if ( await copied( state.ar.link, '.cbuild-3d__qr-link' ) ) {
 					state.status = state.view.review.copied;
-				} catch {
-					const field = root?.querySelector< HTMLInputElement >(
-						'.cbuild-3d__qr-link'
-					);
-					field?.focus();
-					field?.select();
 				}
 			},
 			/**
@@ -2692,18 +2705,13 @@ const { state } = store(
 				reveal( event );
 			},
 			async copy(): Promise< void > {
-				try {
-					await window.navigator.clipboard.writeText(
-						state.view.review.link
-					);
-					state.status = state.view.review.copied;
-				} catch {
-					// Refused, as a browser may without a secure page or the shopper's leave: the shopper copies it.
-					const link = root?.querySelector< HTMLInputElement >(
+				if (
+					await copied(
+						state.view.review.link,
 						'.cbuild-share__link'
-					);
-					link?.focus();
-					link?.select();
+					)
+				) {
+					state.status = state.view.review.copied;
 				}
 			},
 			follow: withSyncEvent( ( event: MouseEvent ): void => {
