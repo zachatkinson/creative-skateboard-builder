@@ -17,10 +17,9 @@ import {
 	Vector3,
 	type Object3D,
 } from 'three';
+import { declined } from '../../assets/src/builder/three/ar/declined';
+import { DRAG, SLOP } from '../../assets/src/builder/three/ar/held';
 import {
-	DRAG,
-	SLOP,
-	declined,
 	webXr,
 	type Needs,
 	type WebXr,
@@ -621,10 +620,11 @@ describe( 'WebXR', () => {
 	} );
 
 	it( 'turns the board by a drag across the overlay, and a drag places nothing', async () => {
-		const { session, draw, placed, root } = await running();
+		const { needs, session, draw, placed, root } = await running();
 		await draw( frame( [ 0, -1, -1 ] ) );
 		session.tap();
 		await draw( frame( [ 2, -1, -1 ] ) );
+		const said = vi.mocked( needs.said ).mock.calls.length;
 		const status = root.querySelector( '.cbuild-3d__ar-live' )!;
 		pointer( 'pointerdown', 100, status );
 		pointer( 'pointermove', 100 + SLOP / 2, status );
@@ -635,6 +635,10 @@ describe( 'WebXR', () => {
 		session.tap();
 		await draw( frame( [ 2, -1, -1 ] ) );
 		expect( stands( placed() ) ).toEqual( [ 0, -1, -1 ] );
+		expect(
+			needs.said,
+			'the tap a drag kept says nothing'
+		).toHaveBeenCalledTimes( said );
 		// The next tap, no drag before it, places again; a move with no press turns nothing.
 		pointer( 'pointermove', 400, status );
 		expect( placed()?.rotation.y ).toBeCloseTo( -60 * DRAG );
@@ -663,10 +667,15 @@ describe( 'WebXR', () => {
 	} );
 
 	it( 'does nothing for a turn, a drag or a tap while the session is not visible, and places once it is again', async () => {
-		const { xr, session, draw, placed, root } = await running();
+		const { xr, needs, session, draw, placed, root } = await running();
+		const said = () =>
+			vi
+				.mocked( needs.said )
+				.mock.calls.filter( ( [ line ] ) => 'placed' === line ).length;
 		await draw( frame( [ 0, -1, -1 ] ) );
 		session.tap();
 		await draw( frame( [ 3, -1, -1 ] ) );
+		expect( said() ).toBe( 1 );
 		for ( const state of [ 'visible-blurred', 'hidden' ] as const ) {
 			session.show( state );
 			xr.turn( 1 );
@@ -678,8 +687,14 @@ describe( 'WebXR', () => {
 			await draw( frame( [ 5, -1, -1 ] ) );
 			expect( stands( placed() ) ).toEqual( [ 0, -1, -1 ] );
 			expect( placed()?.rotation.y ).toBe( 0 );
+			// Nor is the tap said to place it.
+			expect( said() ).toBe( 1 );
 		}
+		// A press while it is not visible starts no drag that turns it once it is again.
+		pointer( 'pointerdown', 0, root );
 		session.show( 'visible' );
+		pointer( 'pointermove', 200, root );
+		expect( placed()?.rotation.y ).toBe( 0 );
 		await draw( frame( [ 3, -1, -1 ] ) );
 		session.tap();
 		await draw( frame( null ) );
