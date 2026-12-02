@@ -12,9 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\State;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * What a step says in words.
  *
- * Its question, what is missing, what a search found or did not, the search's label, and Back.
+ * Its question, why it lists nothing, what is missing, what a search for nothing says, the search's label, and Back.
  *
  * @since 1.7.0
  */
@@ -100,66 +98,6 @@ final class StepWords {
 			/* translators: %s: a step's name, such as Stickers. */
 			default           => sprintf( __( '%s: make a choice first.', 'creative-skateboard-builder' ), $name ),
 		};
-	}
-
-	/**
-	 * What a search that lists nothing says, and the way on (spec: Search, "When nothing is found"): the widths its
-	 * matches come in, with a button to each; or how many parts that don't fit match, with a link to why; or that
-	 * nothing matches, with Clear search. Shown only where a search lists nothing.
-	 *
-	 * @param array<string, mixed> $shelf   The answer's shelf, or nothing where there is none.
-	 * @param string               $slot    The step's slot.
-	 * @param list<mixed>          $options The cards listed.
-	 * @return array<string, mixed>
-	 */
-	public static function found( array $shelf, string $slot, array $options ): array {
-		$query     = Cast::str( $shelf['query'] ?? null );
-		$shown     = '' !== $query && array() === $options && array() === Cast::items( $shelf['sold_out'] ?? null );
-		$elsewhere = array();
-		foreach ( $shown ? Cast::items( $shelf['elsewhere'] ?? null ) : array() as $width ) {
-			$width       = Cast::map( $width );
-			$elsewhere[] = array(
-				'value' => Cast::str( $width['value'] ?? null ),
-				'text'  => Cast::str( $width['text'] ?? null ),
-				/* translators: %s: a deck width, such as 8.5″. */
-				'label' => sprintf( __( 'Show %s decks', 'creative-skateboard-builder' ), Cast::str( $width['text'] ?? null ) ),
-			);
-		}
-		$asked  = ShelfView::shown( $shelf, 'text' );
-		$hidden = Cast::int( $shelf['hidden_matching'] ?? null );
-		// Parts that match but don't fit are said only where no other width has the search's matches.
-		$why = $shown && array() === $elsewhere && $hidden > 0;
-		if ( ! $shown ) {
-			$text = '';
-		} elseif ( array() !== $elsewhere ) {
-			/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
-			$text = sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query ) . ' '
-				/* translators: 1: what the shopper searched for. 2: deck widths, such as 8″ or 8.5″. */
-				. sprintf( __( '%1$s comes in %2$s.', 'creative-skateboard-builder' ), $query, Words::either( array_column( $elsewhere, 'text' ) ) );
-		} elseif ( $why ) {
-			/* translators: %s: how many parts match the search. */
-			$text = sprintf( _n( '%s part matches, but it doesn’t fit your build.', '%s parts match, but they don’t fit your build.', $hidden, 'creative-skateboard-builder' ), number_format_i18n( $hidden ) );
-		} elseif ( SlotKey::DECK === $slot && '' !== $asked ) {
-			/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
-			$text = sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query );
-		} else {
-			$text = self::noMatch( $slot, $query );
-		}
-		return array(
-			'shown'     => $shown,
-			'text'      => $text,
-			'widths'    => $elsewhere,
-			'hasWidths' => array() !== $elsewhere,
-			'why'       => array(
-				'shown' => $why,
-				'text'  => __( 'See why', 'creative-skateboard-builder' ),
-			),
-			'clear'     => array(
-				'shown' => $shown && array() === $elsewhere && 0 === $hidden,
-				'text'  => __( 'Clear search', 'creative-skateboard-builder' ),
-				'name'  => BuildLink::PARAM . '[_q]',
-			),
-		);
 	}
 
 	/**

@@ -20,7 +20,6 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\PictureView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\RailView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ReviewView;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShelfView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StatusLine;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepWords;
