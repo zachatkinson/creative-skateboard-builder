@@ -89,6 +89,13 @@ final class WooKits implements Kits {
 	private ?array $held = null;
 
 	/**
+	 * The products each slot's sources find, read once a request by slotsOf(), by the sources and the terms' last change.
+	 *
+	 * @var array<string, list<int>>
+	 */
+	private array $finds = array();
+
+	/**
 	 * Reads several products' meta in one query, for "Not offered in the builder" (1.2.0); null in a container of 1.1.0.
 	 *
 	 * @var ProductMeta|null
@@ -479,7 +486,7 @@ final class WooKits implements Kits {
 		}
 		$chosen = array();
 		// What the sources find, and then what they name: a named product is not narrowed.
-		foreach ( array( array( $found, $sources->attributes ), array( $sources->products, array() ) ) as [ $ids, $attributes ] ) {
+		foreach ( array( array( $found, self::slugged( $sources->attributes ) ), array( $sources->products, array() ) ) as [ $ids, $attributes ] ) {
 			foreach ( $ids as $id ) {
 				foreach ( $variations[ $id ] ?? array() as $variation ) {
 					if ( self::holdsTo( $variation->attributes, $attributes ) ) {
@@ -600,9 +607,8 @@ final class WooKits implements Kits {
 	}
 
 	/**
-	 * The keys of the slots, in these kits, whose sources take a product or variation: named by a slot, or in what
-	 * the slot's categories, brands and attributes find. A category holds what its sub-categories hold, as the
-	 * query that finds a slot's parts has it.
+	 * The keys of the slots, in these kits, whose sources take a product or variation: named by a slot, or among the
+	 * products the slot's categories, brands and attributes find, up to MAX_PARTS, as a step finds them (S4-5).
 	 *
 	 * @since 0.4.0
 	 *
@@ -616,22 +622,14 @@ final class WooKits implements Kits {
 			return array();
 		}
 		$owner = $part->is_type( 'variation' ) ? $part->get_parent_id() : $product;
-		$own   = array();
-		foreach ( $part->is_type( 'variation' ) ? Cast::map( $part->get_attributes() ) : array() as $taxonomy => $value ) {
-			$own[ (string) $taxonomy ] = Cast::str( $value );
-		}
-		$terms = array();
+		$own   = $part->is_type( 'variation' ) ? array_map( Cast::str( ... ), Cast::map( $part->get_attributes() ) ) : array();
 		$keys  = array();
 		foreach ( $kits as $kit ) {
 			foreach ( $kit->slots->all() as $slot ) {
-				$sources = $slot->sources;
-				$narrow  = self::narrowing( $sources );
-				$takes   = array() !== $narrow && self::holdsTo( $own, $sources->attributes );
-				foreach ( $narrow as $one ) {
-					$terms[ $one['taxonomy'] ] ??= self::termsOf( $owner, $one['taxonomy'] );
-					$takes                       = $takes && array() !== array_intersect( $one['terms'], $terms[ $one['taxonomy'] ] );
-				}
-				if ( $takes || in_array( $product, $sources->products, true ) || in_array( $owner, $sources->products, true ) ) {
+				$sources                 = $slot->sources;
+				$finds                   = wp_cache_get_last_changed( 'terms' ) . (string) wp_json_encode( self::narrowing( $sources ) );
+				$this->finds[ $finds ] ??= $this->found( $sources );
+				if ( in_array( $product, $sources->products, true ) || in_array( $owner, $sources->products, true ) || ( array() !== self::narrowing( $sources ) && self::holdsTo( $own, self::slugged( $sources->attributes ) ) && in_array( $owner, $this->finds[ $finds ], true ) ) ) {
 					$keys[ $slot->key ] = $slot->key;
 				}
 			}
@@ -640,42 +638,44 @@ final class WooKits implements Kits {
 	}
 
 	/**
-	 * A product's terms in a taxonomy, with each term's ancestors.
-	 *
-	 * @param int    $product  The product's ID.
-	 * @param string $taxonomy The taxonomy.
-	 * @return list<int>
-	 */
-	private static function termsOf( int $product, string $taxonomy ): array {
-		if ( ! taxonomy_exists( $taxonomy ) ) {
-			return array();
-		}
-		$ids = Cast::ints( wp_get_object_terms( $product, $taxonomy, array( 'fields' => 'ids' ) ) );
-		foreach ( $ids as $id ) {
-			$ids = array_merge( $ids, Cast::ints( get_ancestors( $id, $taxonomy, 'taxonomy' ) ) );
-		}
-		return array_values( array_unique( $ids ) );
-	}
-
-	/**
 	 * Whether a variation's own values are among those asked for. One that takes any value of an attribute is, and
 	 * so is a product that is no variation, which has no values of its own.
 	 *
-	 * @param array<string, string>                           $own        The variation's own values, by taxonomy.
-	 * @param list<array{taxonomy: string, terms: list<int>}> $attributes The attribute values asked for.
+	 * @param array<string, string>       $own        The variation's own values, by taxonomy.
+	 * @param array<string, list<string>> $attributes The attribute values asked for, by taxonomy and slug.
 	 */
 	private static function holdsTo( array $own, array $attributes ): bool {
-		foreach ( $attributes as $attribute ) {
-			$slug = $own[ $attribute['taxonomy'] ] ?? '';
-			if ( '' === $slug || array() === $attribute['terms'] ) {
-				continue;
-			}
-			$term = get_term_by( 'slug', $slug, $attribute['taxonomy'] );
-			if ( ! $term instanceof \WP_Term || ! in_array( $term->term_id, $attribute['terms'], true ) ) {
+		foreach ( $attributes as $taxonomy => $slugs ) {
+			if ( ! in_array( $own[ $taxonomy ] ?? '', array( '', ...$slugs ), true ) ) {
 				return false;
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * The attribute values asked for, by slug: one read for each attribute, however many variations are held to
+	 * them (S12-4). One that asks for no value is left out, and takes any.
+	 *
+	 * @param list<array{taxonomy: string, terms: list<int>}> $attributes The attribute values asked for.
+	 * @return array<string, list<string>> By taxonomy.
+	 */
+	private static function slugged( array $attributes ): array {
+		$slugged = array();
+		foreach ( $attributes as $attribute ) {
+			if ( array() !== $attribute['terms'] ) {
+				$slugs                             = get_terms(
+					array(
+						'taxonomy'   => $attribute['taxonomy'],
+						'include'    => $attribute['terms'],
+						'fields'     => 'id=>slug',
+						'hide_empty' => false,
+					)
+				);
+				$slugged[ $attribute['taxonomy'] ] = Cast::strings( $slugs );
+			}
+		}
+		return $slugged;
 	}
 
 	/**
