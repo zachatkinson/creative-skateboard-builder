@@ -12,9 +12,9 @@ import { DataViews, type View } from '@wordpress/dataviews';
 import { createElement, createRoot, useState } from '@wordpress/element';
 import { described } from './form/describe';
 import { reach } from './form/reach';
-import { keptView, shownView } from './form/phone-view';
+import { keptView, shownView, useNarrow } from './form/phone-view';
 import { keepMenusNamed } from './form/row-names';
-import { headed, useNarrow } from './form/table-view';
+import { headed } from './form/cells';
 
 /** A chart, as the server describes it. */
 export type Chart = {

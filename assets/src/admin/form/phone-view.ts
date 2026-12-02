@@ -3,6 +3,7 @@
  * walkthrough's #3, D-792).
  */
 import type { View } from '@wordpress/dataviews';
+import { useEffect, useState } from '@wordpress/element';
 import type { Narrow } from './table';
 
 /** The width at and under which WordPress lays its admin out for a phone, as its own stylesheets take it. */
@@ -78,4 +79,23 @@ export function keptView(
 			? {}
 			: { descriptionField: kept.descriptionField } ),
 	};
+}
+
+/**
+ * Whether the screen is a phone's width, kept as it changes, as a phone turns or a window is resized (D-792).
+ */
+export function useNarrow(): boolean {
+	const [ narrow, setNarrow ] = useState< boolean >( () => isNarrow() );
+	// Stryker disable ArrayDeclaration: a list that never changes, of whatever it holds, runs the effect once, as an empty one does.
+	useEffect( () => {
+		const query = window.matchMedia?.( NARROW );
+		if ( undefined === query ) {
+			return undefined;
+		}
+		const change = () => setNarrow( query.matches );
+		query.addEventListener( 'change', change );
+		return () => query.removeEventListener( 'change', change );
+	}, [] );
+	// Stryker restore ArrayDeclaration
+	return narrow;
 }

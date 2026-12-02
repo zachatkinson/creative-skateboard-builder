@@ -58,8 +58,7 @@ import {
 	restored,
 	type Speak,
 } from './rows';
-import { keptView, shownView } from './phone-view';
-import { useNarrow } from './table-view';
+import { keptView, shownView, useNarrow } from './phone-view';
 
 /** What DataForm gives a field's control. */
 type EditProps = {
