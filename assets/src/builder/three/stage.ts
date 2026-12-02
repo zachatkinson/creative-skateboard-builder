@@ -22,7 +22,7 @@ import { COLOURS, drawnFrom, part, type Textures } from './parts';
 import { ends, mm } from './shapes';
 import { SLOTS, type Slot } from './scene';
 import { ratio } from './pixels';
-import { release } from './release';
+import { dispose } from './dispose';
 import { keyed, type Step } from './keys';
 import { lighting } from './lighting';
 import { fingers } from './touch';
@@ -419,7 +419,7 @@ class Stage {
 			changed = true;
 			if ( was?.group ) {
 				this.board.remove( was.group );
-				release( was.group );
+				dispose( was.group );
 			}
 			// An empty slot is noted too, so the next view that leaves it empty changes nothing.
 			const group = part( slot, scene, this.textures, this.maple );
@@ -531,7 +531,7 @@ class Stage {
 		controls.dispose();
 		for ( const { group } of this.drawn.values() ) {
 			if ( group ) {
-				release( group );
+				dispose( group );
 			}
 		}
 		this.drawn.clear();

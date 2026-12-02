@@ -8,7 +8,7 @@ import { Mesh, type Material, type Object3D, type Texture } from 'three';
  *
  * @param root The group.
  */
-export function release( root: Object3D ): void {
+export function dispose( root: Object3D ): void {
 	const given = new Set< { dispose: () => void } >();
 	root.traverse( ( node ) => {
 		if ( ! ( node instanceof Mesh ) ) {

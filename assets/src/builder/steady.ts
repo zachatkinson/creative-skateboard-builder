@@ -2,7 +2,7 @@
  * Keeps the control the shopper is on where it was on the screen while a view on the same step is shown (D-185).
  */
 import { refolds, summarise } from './press-fold';
-import { held } from './press';
+import { heldControl } from './held-control';
 import { root } from './root';
 
 /**
@@ -30,7 +30,7 @@ export function steady( change: () => void ): void {
 	}
 	const focused = builder.ownerDocument.activeElement;
 	const anchor =
-		held ??
+		heldControl() ??
 		( focused instanceof HTMLElement &&
 		focused !== builder &&
 		builder.contains( focused )

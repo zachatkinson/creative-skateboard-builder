@@ -1,7 +1,7 @@
 /**
  * Forgets what the builder's modules hold of a page: for tests, which give each its own page.
  */
-import { release } from './press';
+import { release } from './held-control';
 import { resetBoards } from './board-image';
 import { resetCards } from './card-actions';
 import { forgetSwap } from './board-swap';

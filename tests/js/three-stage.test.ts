@@ -28,7 +28,7 @@ import {
 	ease,
 } from '../../assets/src/builder/three/aim';
 import { RATIO, ratio } from '../../assets/src/builder/three/pixels';
-import { release } from '../../assets/src/builder/three/release';
+import { dispose } from '../../assets/src/builder/three/dispose';
 import { SWIPE } from '../../assets/src/builder/three/touch';
 import {
 	stage,
@@ -304,7 +304,7 @@ describe( 'distance', () => {
 	} );
 } );
 
-describe( 'release', () => {
+describe( 'dispose', () => {
 	it( 'gives back each geometry, material and texture once, however many share it', () => {
 		const shape = new BoxGeometry();
 		const map = new Texture();
@@ -326,7 +326,7 @@ describe( 'release', () => {
 			vi.spyOn( plain, 'dispose' ),
 			vi.spyOn( pending, 'dispose' ),
 		];
-		release( group );
+		dispose( group );
 		for ( const spy of given ) {
 			expect( spy ).toHaveBeenCalledTimes( 1 );
 		}

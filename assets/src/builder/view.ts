@@ -33,6 +33,8 @@
  *   the board only where motion is allowed.
  */
 import { store } from '@wordpress/interactivity';
+// Its listeners go on the document as the script runs, before the store's.
+import './early-press';
 import { arActions, arState } from './ar-actions';
 import { builderCallbacks } from './builder-callbacks';
 import { cardActions } from './card-actions';
