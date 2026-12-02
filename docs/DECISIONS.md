@@ -776,6 +776,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached](#d-1059--the-saved-views-test-reads-the-store-once-after-the-reload-what-failed-was-a-view-set-before-cores-persistence-layer-was-attached--2026-12-01)
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
 - [D-1061 · The Build tab is a class a card, with its save and its wording apart](#d-1061--the-build-tab-is-a-class-a-card-with-its-save-and-its-wording-apart--2026-12-01)
+- [D-1142 · BuilderView is split by piece into src/Front/BuilderView/, as pure moves](#d-1142--builderview-is-split-by-piece-into-srcfrontbuilderview-as-pure-moves--2026-12-02)
 - [D-1062 · Gate 27 holds a class to 600 lines and a method to 60, with the ones over listed to shrink](#d-1062--gate-27-holds-a-class-to-600-lines-and-a-method-to-60-with-the-ones-over-listed-to-shrink--2026-12-01)
 - [D-1063 · The admin styling research's Should items 1 to 4, as built](#d-1063--the-admin-styling-researchs-should-items-1-to-4-as-built--2026-12-01)
 - [D-1064 · The admin styling research's Could items 1 to 3 are not built in M16](#d-1064--the-admin-styling-researchs-could-items-1-to-3-are-not-built-in-m16--2026-12-01)
@@ -11203,6 +11204,22 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Decision.** The link (`cbuild-bar__picture`), its photo, its "See the picture" words, the state's `bar.seen`, `bar.photo` and `bar.picture`, `ThemeClasses::CLASS_BAR_PHOTO` and their styles are gone. HOOKS.md lists `cbuild-bar__photo` as removed in 1.7.0 and drops the bar from `cbuild_part_classes` and the board's top; the snapshot loses the class; the French for "See the picture" leaves the `.po`. `ThemeClasses.php` is lane 3's file; the change is its two lines for this class, flagged for the landing. Three render-failure tests made `cbuild_part_classes` throw with nothing picked, which only the bar's photo then asked; they now pick a deck, so the picture's item asks it, and their assertions are unchanged.
 
 **Tests.** `BuilderPageTest::test_the_phone_bar_sends_the_steps_form_and_links_to_the_picture` finds no link and no photo in the bar; `test_the_board_is_served_as_layers…` finds no `board`, `seen`, `photo` or `picture` in the state's bar; `BuilderTest`'s bar array has none of them. **Red runs:** `no link to the picture in the bar`, `Failed asserting that 2 is identical to 0.` at BuilderPageTest.php:696; `Failed asserting that two arrays are identical.` at BuilderPageTest.php:377 and BuilderTest.php:832.
+
+**Status:** Accepted.
+
+### D-1142 · BuilderView is split by piece into src/Front/BuilderView/, as pure moves · 2026-12-02
+
+**Context.** The 1.6.0 audit's S14-1, S3-8 and O11: `Front/BuilderView.php` was 2,743 lines, over gate 27's 600 only through `tools/size-allowed.txt` (D-1062), with eight methods over 60. M17's L1-11 asks for it by piece, as the Build tab was (D-1061), with the served page unchanged.
+
+**Seams, mapped 2 December 2026** from the call graph inside the class (no method reads `$this`; every helper is static):
+
+- `PartClasses`: `flagged`, `joined`, `added`, `classes`, what another plugin adds to a part's classes, read by every piece.
+- `BoardPicture`: `image`, `board`, `sizes`, `preload`, `drawn`, `top`, `sheet`, `placed`, `address`, `url`, `decimal`, the board as the picture draws it. Named `BoardPicture`, not the plan's `BarView`, as the bar draws no board since D-1139, and `BoardView` is the domain's enum.
+- The rest follow in the same way: the ready builds and the guide, the bar and Back, the form's fields, the shelf and its words, the step, the review with the summary, and the changes.
+
+**Decision.** Each piece is a final class of public static methods in `CreativeBranding\SkateboardBuilder\Front\BuilderView`, moved whole with its docblock: same code, same order of calls, its private constants with the one piece that reads them. `BuilderView` keeps its public face (`STEP_FORM`, `REVIEW_FORM`, `of()`, `reopened()`); callers of a moved public static name its piece. A method over 60 lines keeps its line in `tools/size-allowed.txt` under its new class; shortening it is later work, not a move. The tests that reach a private method by reflection name its new class and nothing else.
+
+**Tests.** The unit and integration suites unchanged in what they assert, and sixteen served builder pages (the fixture's builder, drawer, shelf, widths and 3D pages, at each step and with each kind of build) compared byte for byte, nonces aside, before and after each piece.
 
 **Status:** Accepted.
 
