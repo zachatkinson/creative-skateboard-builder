@@ -769,6 +769,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached](#d-1059--the-saved-views-test-reads-the-store-once-after-the-reload-what-failed-was-a-view-set-before-cores-persistence-layer-was-attached--2026-12-01)
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
 - [D-1061 · The Build tab is a class a card, with its save and its wording apart](#d-1061--the-build-tab-is-a-class-a-card-with-its-save-and-its-wording-apart--2026-12-01)
+- [D-1062 · Gate 27 holds a class to 600 lines and a method to 60, with the ones over listed to shrink](#d-1062--gate-27-holds-a-class-to-600-lines-and-a-method-to-60-with-the-ones-over-listed-to-shrink--2026-12-01)
 - [D-1070 · AR's overlay is cbuild-3d__ar-overlay, and six of AR's classes are public from 1.6.0](#d-1070--ars-overlay-is-cbuild-3d__ar-overlay-and-six-of-ars-classes-are-public-from-160--2026-12-01)
 - [D-1071 · A failed See it at real size is heard through the status, gives the focus to the canvas, warns why, and is forgotten when the view closes](#d-1071--a-failed-see-it-at-real-size-is-heard-through-the-status-gives-the-focus-to-the-canvas-warns-why-and-is-forgotten-when-the-view-closes--2026-12-01)
 - [D-1072 · A shopper who declines the camera keeps the button and is told to allow it; Chrome's refusal is read through the camera's permission](#d-1072--a-shopper-who-declines-the-camera-keeps-the-button-and-is-told-to-allow-it-chromes-refusal-is-read-through-the-cameras-permission--2026-12-01)
@@ -10623,6 +10624,20 @@ Where it differs from the plan's map, and why:
 - jscpd's baseline loses its two `BuildTab.php` pairs and gains `PartSpecsPanel.php <-> SpecTablesScreen.php (17 lines)`: the same `use` block at the top of the three files, which jscpd paired with `BuildTab.php` while it had it. It is the clone the baseline held, under its other pair, not a new one; 20 clones become 19.
 
 **Tests.** `BuildTabFormTest`, `BuildTabTest`, `BuildTabNoticesTest`, `RollbackTest` and the Build tab's browser specs run unchanged. A throwaway integration test drew a kit's panel and saved it five ways (whole, three sections refused, the settings refused for one field, rows typed over the builder's, and a post cut short), and wrote each save's notices, the kit's meta and the panel drawn after it: 1,178,393 bytes, the same MD5 (`cb288463a80f61810713dadd68bd2f8e`) at 04f30a39 and after the split.
+
+**Status:** Accepted.
+
+### D-1062 · Gate 27 holds a class to 600 lines and a method to 60, with the ones over listed to shrink · 2026-12-01
+
+**Context.** D-895 asked M16 for a gate that measures size, so that no class grows as `BuildTab.php` did unnoticed: a ceiling for each class in `src/` of about 600 lines and each method of about 60, an allow-list whose entries cite a decision, and a first run that lists every one over, not only the Build tab.
+
+**Decision.** Gate 27 in `tools/gates.sh` runs `tools/gate-size.php` over `src/`. It reads PHP's tokens, not the text, and counts a class, interface, trait or enum, and a named function or method, from the line of its keyword to the line of its closing brace; a closure and an anonymous class count toward the method that holds them. The ceilings are 600 and 60 lines, D-895's figures.
+
+- **The first run found 58 over:** 12 classes and 46 methods, after the Build tab's split (D-1061), which left none of its own. Each is listed in `tools/size-allowed.txt` with its lines as measured and this decision. Splitting them now would rework, in one milestone, code the suites cover and that works; each is split when next changed for its own reason.
+- **A listed one may shrink and never grow:** the gate fails when one is longer than the lines listed, so a change to it either splits it or holds it to its size. It also fails on a listed one that is under its ceiling or gone, so the list only shrinks, as jscpd's baseline does (D-895).
+- **A line that is malformed fails:** `<file>::<Class>[::<method>] <lines> D-<n> <reason>`. A later entry cites the decision that lets that one stay over.
+
+**Tests.** Two snippets in `tests/Fixtures/gates/`, a method of 61 lines and a class of 601, each rejected by gate 27 in `tools/gates-selftest.sh`, and the clean snippet still passes. Before the gate, the self-test said "gate 27 did not reject" each.
 
 **Status:** Accepted.
 

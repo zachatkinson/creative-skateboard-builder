@@ -86,6 +86,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
   - Value objects are `readonly`.
   - Enums stand in for string constants.
   - Use typed constants, `#[\Override]` and property hooks where they make the code clearer, and PHP 8.5's pipe operator where it reads better.
+- **Size:** a class in `src/` stays within 600 lines and a method within 60. Gate 27 holds it; one over that must stay so for now is listed in `tools/size-allowed.txt` with its decision, and may shrink but never grow (D-895, D-1062).
 - No globals, no static state outside the bootstrap and the container, no service locator inside the domain.
 - Errors are typed exceptions in the domain, turned into `WP_Error` or notices at the edges. No `@` suppression, and no catch that hides an error.
 - **Naming:**

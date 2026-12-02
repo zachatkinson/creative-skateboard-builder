@@ -23,6 +23,8 @@
 #      src/Install/, but in a file tools/core-tables-allowed.txt names with its decision (M15's audit).
 #  23. A word written into a field's suffix: a unit after a field is translated, as "in" is "po" in French (M15's audit).
 #  24. In a shell script under pipefail, a command that streams piped into grep -q, grep -m or head (D-1028, D-1035).
+#  27. A class in src/ over 600 lines or a method over 60, but one tools/size-allowed.txt lists with its decision and
+#      no longer than it lists (D-895, D-1062).
 #  28. The user agent or the platform read in the plugin's TypeScript: a device is asked by feature alone (D-903).
 #  29. An HTML <model> element in a template or in src/: one inline renderer, the 3D view's (D-901).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
@@ -326,6 +328,20 @@ done <<<"$shells"
 hits="$(grep -v '^$' <<<"$hits" || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 24: a command that streams, piped into grep -q, grep -m or head under pipefail; read its output whole first, or say why it is safe in a '# pipe-safe:' comment:"; echo "$hits"; status=1
+fi
+
+# 27. Size (D-895, D-1062): a class, interface, trait or enum in src/ over 600 lines, or a function or method over 60,
+# counted from its keyword to its closing brace (tools/gate-size.php). One that must stay over for now is listed in
+# tools/size-allowed.txt with its lines and the decision that says why; it may shrink and never grow, and its line
+# comes out once it is under its ceiling or gone. In the repository, a listed file that is gone is stale too; the
+# self-test's tree holds a snippet alone.
+if [ -d src ]; then
+	whole=0
+	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then whole=1; fi
+	hits="$(CBUILD_SIZE_WHOLE="$whole" php "$tools/gate-size.php" src "$tools/size-allowed.txt")"
+	if [ -n "$hits" ]; then
+		echo "Gate 27: a class over 600 lines or a method over 60, or tools/size-allowed.txt out of step with src/:"; echo "$hits"; status=1
+	fi
 fi
 
 # 28 and 29 (the milestone 16 review, S13; D-1075). AR is offered by what the device says it can do, never by what it
