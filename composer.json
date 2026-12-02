@@ -119,7 +119,7 @@
 			"npx wp-env run cli --env-cwd=wp-content/plugins/creative-skateboard-builder -- php -d memory_limit=1G /usr/local/bin/wp i18n make-pot . tmp/i18n-check.pot --domain=creative-skateboard-builder --exclude=node_modules,vendor,tests,tools,tmp,docs,assets/src,build/builder/three.js,build/builder/ar.js",
 			"@php tools/i18n-check.php tmp/i18n-check.pot languages/creative-skateboard-builder.pot languages/*.po"
 		],
-		"i18n:compile": "npx wp-env run cli --env-cwd=wp-content/plugins/creative-skateboard-builder -- bash -c 'rm -f languages/*.json languages/*.mo languages/*.l10n.php && wp i18n make-mo languages/ languages/ && wp i18n make-php languages/ languages/ && wp i18n make-json languages/ --no-purge'"
+		"i18n:compile": "npx wp-env run cli --env-cwd=wp-content/plugins/creative-skateboard-builder -- bash -c 'rm -f languages/*.json languages/*.mo languages/*.l10n.php && wp i18n make-mo languages/ languages/ && wp i18n make-php languages/ languages/ && wp i18n make-json languages/'"
 	},
 	"config": {
 		"allow-plugins": {
