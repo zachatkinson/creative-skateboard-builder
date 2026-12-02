@@ -25,7 +25,7 @@ import {
 	type Needs,
 	type WebXr,
 } from '../../assets/src/builder/three/ar/webxr';
-import { KEYS } from '../../assets/src/builder/three/stage';
+import { KEYS } from '../../assets/src/builder/three/steps';
 
 /**
  * A pose at a place on the floor, in metres, as a hit or an anchor gives it.

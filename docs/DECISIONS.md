@@ -11451,3 +11451,14 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Tests.** `tools/verify-selftest.sh` holds five 3D and AR files to the focused step and a mixed change to the whole one. `tools/focused-selftest.sh` holds a stage change to the 3D specs and smoke, and not the builder's whole set. Deliberate break: mapping the 3D files back to the builder's set failed the focused self-test on "edit assets/src/builder/three/stage.ts", which printed `tests/e2e/builder.spec.ts` instead.
 
 **Next.** The rest of the builder's modules stay on the whole step until a measured map (each spec's JavaScript coverage by module) says which specs reach which module; a guessed map would let a broken module wait for the full run.
+
+### D-1206 · A smart swap's press travels on its move, as Help me choose's does · 2026-12-02
+
+**Context.** The cohesion review of view.ts's split (§2) found `say.ts`'s `swapPress`, an object `link-actions.ts` wrote and `say.ts` read and cleared. Two modules shared one hidden state, and a press whose answer `say()` left early on (a replaced history entry, or a Help me choose press) stayed set for the next view.
+
+**Decision.** `Move.press` (`navigate.ts`) now carries a smart swap, as `{ swap: <its control's ID> }`, or its Undo, as `'undo'`, beside Help me choose's `'show'` and `'skip'`. The navigator hands it back with the move's own answer alone, as D-479 has it for Help me choose. `say.ts` keeps only the last swap's control ID, to send focus back to it after Undo, and writes it itself.
+
+- **The same focus.** After a swap, focus goes to its notice. After Undo, it goes back to the swap pressed, or to the notice where the view still shows one.
+- **One difference, at the edges.** A swap whose answer a later move overtakes no longer lends its press to that later answer, and a stale press no longer outlives a replaced entry. Both were the leak the review named, not behaviour any test or spec asks for.
+
+**Tests.** `tests/js/store.test.ts` "puts focus on a swap's notice, and after its Undo back on the swap pressed" passes unchanged. With `say()` not noting the swap's ID, it fails with "the swap pressed: expected <h2 class="cbuild__heading" …(1)></h2> to be <a id="cbuild-swap-7" …(3)></a>".

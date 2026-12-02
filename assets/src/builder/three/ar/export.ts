@@ -24,6 +24,7 @@ import {
 } from 'three';
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
 import type { Slot } from '../scene';
+import { upright } from '../world';
 
 /** The exporter's options (D-905). */
 export const EXPORT = {
@@ -155,14 +156,11 @@ export function exportRoot( board: Object3D ): Made {
 			made
 		);
 	} );
-	// The scene's z up turned into three's y up, as the stage turns it.
-	const axes = new Group();
-	axes.rotation.x = -Math.PI / 2;
-	axes.add( copy );
 	const root = new Group();
 	root.name = 'cbuild-ar';
 	root.scale.setScalar( 0.001 );
-	root.add( axes );
+	// The scene's z up turned into three's y up, as the stage turns it.
+	root.add( upright( copy ) );
 	root.position.y = -new Box3().setFromObject( root ).min.y;
 	// The exporter writes each object's own matrix as it stands, so the lift must be in it.
 	root.updateMatrix();

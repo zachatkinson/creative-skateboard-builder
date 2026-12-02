@@ -1,0 +1,61 @@
+/**
+ * The builder's links in the store: a link on the builder, and Back and Forward, ask the route for their address.
+ */
+import { browser } from './forms';
+import { getElement, withSyncEvent } from '@wordpress/interactivity';
+import { narrows, nav } from './nav';
+import { state } from './store-state';
+import type { Move } from './navigate';
+/**
+ * The press a link on the builder makes, where focus after its answer depends on it: Help me choose's Skip, or a smart
+ * swap or its Undo (#135, D-397).
+ *
+ * @param link The link.
+ */
+function pressed( link: HTMLAnchorElement ): Pick< Move, 'press' > {
+	const { classList } = link;
+	if ( classList.contains( 'cbuild-guide__skip' ) ) {
+		return { press: 'skip' };
+	}
+	if ( classList.contains( 'cbuild-swap' ) ) {
+		return { press: { swap: link.id } };
+	}
+	return classList.contains( 'cbuild-swapped__undo' )
+		? { press: 'undo' }
+		: {};
+}
+
+export const linkActions = {
+	follow: withSyncEvent( ( event: MouseEvent ): void => {
+		const link = getElement().ref;
+		if (
+			! ( link instanceof HTMLAnchorElement ) ||
+			0 !== event.button ||
+			event.metaKey ||
+			event.ctrlKey ||
+			event.shiftKey ||
+			event.altKey
+		) {
+			return;
+		}
+		const url = new URL( link.href );
+		if ( url.origin !== window.location.origin ) {
+			return;
+		}
+		event.preventDefault();
+		narrows( false );
+		nav( state ).go( {
+			fields: [ ...url.searchParams ],
+			history: 'push',
+			fallback: () => browser.assign( url.href ),
+			...pressed( link ),
+		} );
+	} ),
+	back(): void {
+		narrows( false );
+		nav( state ).go( {
+			fields: [ ...new URLSearchParams( window.location.search ) ],
+			fallback: () => browser.reload(),
+		} );
+	},
+};
