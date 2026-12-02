@@ -1,6 +1,6 @@
 <?php
 /**
- * What the Part specs panel knows of the parts it draws, asked for once a request.
+ * What the Part specs panel looks up for the parts it draws, once a request.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -22,12 +22,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The slots that take a part, the values its sources give and the makers' charts, each read once for a screen of
- * variations: the panel's fields, its Layer image and its chart field all ask here (S2-1's seams, D-1176).
+ * What the Part specs panel looks up for the parts it draws, each read once for a screen of variations: the kits and
+ * the slots that take a part, the values its sources give, the source order and the makers' charts (D-1176, D-1180).
  *
  * @since 1.7.0
  */
-final class Part {
+final class PanelLookups {
 
 	/**
 	 * How many variations of one product the sources are asked for together.
@@ -66,7 +66,7 @@ final class Part {
 	 * @param SpecTables  $charts  The makers' charts.
 	 * @param Kits        $kits    The kits, for the slot a product fills.
 	 */
-	public function __construct( public readonly SpecIndexer $indexer, private SpecTables $charts, public readonly Kits $kits ) {}
+	public function __construct( private SpecIndexer $indexer, private SpecTables $charts, private Kits $kits ) {}
 
 	/**
 	 * Forget what the sources gave: a save changes it.
@@ -83,8 +83,7 @@ final class Part {
 	 * @since 1.7.0
 	 */
 	public function noKits(): bool {
-		$this->read ??= array_values( array_column( $this->kits->all(), 'kit' ) );
-		return array() === $this->read;
+		return array() === $this->kits();
 	}
 
 	/**
@@ -96,8 +95,7 @@ final class Part {
 	 * @return list<string>
 	 */
 	public function slots( int $product ): array {
-		$this->read ??= array_values( array_column( $this->kits->all(), 'kit' ) );
-		return $this->kits->slotsOf( $product, ...$this->read );
+		return $this->kits->slotsOf( $product, ...$this->kits() );
 	}
 
 	/**
@@ -108,7 +106,7 @@ final class Part {
 	 * @param list<string> $slots The keys of the slots that take the part.
 	 */
 	public function inSets( array $slots ): bool {
-		foreach ( $this->read ?? array() as $kit ) {
+		foreach ( $this->kits() as $kit ) {
 			foreach ( $kit->slots->all() as $slot ) {
 				if ( $slot->units > 1 && in_array( $slot->key, $slots, true ) ) {
 					return true;
@@ -165,6 +163,15 @@ final class Part {
 	}
 
 	/**
+	 * Which source wins where several give a spec.
+	 *
+	 * @since 1.7.0
+	 */
+	public function order(): \CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder {
+		return $this->indexer->order();
+	}
+
+	/**
 	 * The makers' charts, asked for once however many variations are drawn.
 	 *
 	 * @since 1.7.0
@@ -174,5 +181,15 @@ final class Part {
 	public function tables(): array {
 		$this->tables ??= $this->charts->all();
 		return $this->tables;
+	}
+
+	/**
+	 * The shop's kits, read once.
+	 *
+	 * @return list<\CreativeBranding\SkateboardBuilder\Domain\Kit\Kit>
+	 */
+	private function kits(): array {
+		$this->read ??= array_values( array_column( $this->kits->all(), 'kit' ) );
+		return $this->read;
 	}
 }
