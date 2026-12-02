@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,6 +23,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.7.0
  */
 final class SlotsDocument {
+
+	/**
+	 * The slots the rules read, which a new slot may be made as. Any other new slot gets its key from its label.
+	 *
+	 * @since 1.7.0 From 0.4.0 to 1.6.0, `self::KINDS`.
+	 */
+	public const KINDS = array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::RISERS, SlotKey::BEARINGS, SlotKey::HARDWARE, SlotKey::GRIP, SlotKey::SPACERS );
 
 	/**
 	 * The longest a key may be, as the schema says.
@@ -115,7 +122,7 @@ final class SlotsDocument {
 	 * @param list<string> $taken The keys the kit's slots have.
 	 */
 	private static function newKey( string $kind, string $label, array $taken ): string {
-		if ( in_array( $kind, KitEditor::KINDS, true ) ) {
+		if ( in_array( $kind, self::KINDS, true ) ) {
 			return $kind;
 		}
 		$base = self::keyFrom( $label );

@@ -22,7 +22,7 @@ final class InvalidMoney extends InvalidArgumentException {
 	 *
 	 * @param MoneyError $reason Why.
 	 */
-	private function __construct( public readonly MoneyError $reason ) {
+	private function __construct( MoneyError $reason ) {
 		parent::__construct( $reason->value );
 	}
 

@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Fit;
 
-use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 
@@ -39,9 +38,8 @@ final readonly class HiddenGroup {
 	 * @param RuleId       $rule    The rule.
 	 * @param MessageCode  $code    The reason.
 	 * @param list<Option> $options The hidden options, each with its own findings and values.
-	 * @param Finding      $example The first part's finding, for the values the group's heading names.
 	 */
-	public function __construct( public RuleId $rule, public MessageCode $code, public array $options, public Finding $example ) {
+	public function __construct( public RuleId $rule, public MessageCode $code, public array $options ) {
 		$this->count = count( $options );
 	}
 }

@@ -29,7 +29,7 @@ final class StepWords {
 
 	/**
 	 * Why a step lists nothing: the filters a shopper set, the deck width chosen where no deck in it is in stock (F36,
-	 * #159), or the parts before it.
+	 * #159), or the parts before it, with the way on: an earlier pick to change (S11-12).
 	 *
 	 * @param BuildLink $link  The address.
 	 * @param string    $width The deck width chosen, as the step's width buttons say it, or empty.
@@ -39,7 +39,7 @@ final class StepWords {
 			return __( 'No part matches these filters.', 'creative-skateboard-builder' );
 		}
 		return '' === $width
-			? __( 'Nothing the shop has fits the parts before this step.', 'creative-skateboard-builder' )
+			? __( 'Nothing the shop has fits the parts before this step. Change an earlier pick to see more.', 'creative-skateboard-builder' )
 			/* translators: %s: a deck width, such as 8.25″. */
 			: sprintf( __( 'No %s deck is in stock right now.', 'creative-skateboard-builder' ), $width );
 	}

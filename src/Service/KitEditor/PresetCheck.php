@@ -13,13 +13,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Preset;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,58 +24,46 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Presets are held to the slots and rules that will be in force once the save is done, and are saved only when the
- * rules accept every one (S2-1, D-1174).
+ * rules accept every one; slots saved beside presets that are not must leave the stored presets reading (S2-1,
+ * D-1174; the 1.6.0 cohesion review's §1.4 and §6, D-1182).
  *
  * @since 1.7.0
  */
 final class PresetCheck {
 
 	/**
-	 * An assembly document that reads, for building a kit to hold presets to when the kit's own was refused: the
-	 * rules do not read it.
-	 *
-	 * @since 1.7.0
-	 */
-	public const NO_ASSEMBLY = array(
-		'schema_version' => 1,
-		'default_on'     => false,
-		'fee'            => '0',
-	);
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Kits    $kits    Finds the parts a slot's sources take.
-	 * @param Reading $reading Reads the documents.
+	 * @param Kits             $kits     Finds the parts a slot's sources take.
+	 * @param DocumentProblems $problems What is wrong with a document.
 	 */
-	public function __construct( private Kits $kits, private Reading $reading ) {}
+	public function __construct( private Kits $kits, private DocumentProblems $problems ) {}
 
 	/**
-	 * The presets document from the tab's rows, what is wrong with it, the parts its slots no longer offer, and each
-	 * slot's parts as they were asked for. Presets sent as they are stored, whose only fault is a part their slot
+	 * The presets document to save, what is wrong with it, the parts its slots no longer offer, and each slot's parts
+	 * as they were asked for. Presets sent as they are stored, whose only fault is a part their slot
 	 * doesn't offer now (the shop hid it, or it can't be bought), are not a failed save: nothing in them changed, and
 	 * they stay as they are, so no document is given. The tab names each such part instead (issue #62). An edited
 	 * preset is held to the slots as before.
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param array<mixed>                             $rows    The rows sent.
+	 * @param array<string, mixed>                     $presets The presets document, from the tab's rows.
 	 * @param array<string, mixed>|null                $stored  The presets as stored.
 	 * @param array<string, array<string, mixed>|null> $inForce The slots, rules and assembly that will be stored.
-	 * @return array{0: array{schema_version: int, presets: list<array<string, mixed>>}|null, 1: list<array{document: string, code: string, path: string, values: array<string, string>}>, 2: list<array{path: string, values: array<string, string>}>, 3: array<string, list<Part>>}
+	 * @return array{0: array<string, mixed>|null, 1: list<array{document: string, code: string, path: string, values: array<string, string>}>, 2: list<array{path: string, values: array<string, string>}>, 3: array<string, list<Part>>}
 	 */
-	public function check( array $rows, ?array $stored, array $inForce ): array {
+	public function check( array $presets, ?array $stored, array $inForce ): array {
 		$parts     = array();
 		$unoffered = array();
-		$presets   = PresetsDocument::from( $rows );
-		$found     = Reading::rows( KitEditor::PRESETS, $presets, 'presets', static fn( Fields $row ): Preset => Preset::fromFields( $row ) );
+		$found     = DocumentProblems::rows( Codes::PRESETS, $presets, 'presets', static fn( Fields $row ): Preset => Preset::fromFields( $row ) );
 		if ( array() === $found && array() !== $presets['presets'] ) {
 			$found = $this->accepted( $presets, $inForce, $parts );
 		}
 		$saving = $presets;
-		if ( array() !== $found && $stored === $presets && array( KitEditor::NOT_IN_SLOT ) === array_unique( array_column( $found, 'code' ) ) ) {
+		if ( array() !== $found && $stored === $presets && array( Codes::NOT_IN_SLOT ) === array_unique( array_column( $found, 'code' ) ) ) {
 			foreach ( $found as $problem ) {
 				$unoffered[] = array(
 					'path'   => $problem['path'],
@@ -88,7 +73,33 @@ final class PresetCheck {
 			$saving = null;
 			$found  = array();
 		}
-		return array( $saving, $this->reading->held( KitEditor::PRESETS, $presets, $found ), $unoffered, $parts );
+		return array( $saving, $this->problems->held( Codes::PRESETS, $presets, $found ), $unoffered, $parts );
+	}
+
+	/**
+	 * Slots that are to be saved beside presets that are not: the presets that stay are the stored ones, and the pair
+	 * must still read, or the kit is one no shopper can open.
+	 *
+	 * @since 1.7.0 From 0.4.0 to 1.6.0, `Codes::leaving()`.
+	 *
+	 * @param array<string, array<string, mixed>>                                                      $built        The documents made.
+	 * @param array<string, mixed>|null                                                                $staying      The presets as stored.
+	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems     What is wrong so far.
+	 * @param bool                                                                                     $slotsRefused Whether the slots are refused.
+	 * @return list<array{document: string, code: string, path: string, values: array<string, string>}>
+	 */
+	public static function leaving( array $built, ?array $staying, array $problems, bool $slotsRefused ): array {
+		$presetsRefused = in_array( Codes::PRESETS, array_column( $problems, 'document' ), true );
+		if ( ! isset( $built[ Codes::SLOTS ] ) || $slotsRefused || null === $staying || ( ! $presetsRefused && isset( $built[ Codes::PRESETS ] ) ) ) {
+			return array();
+		}
+		try {
+			// The slots and the presets alone are in question, so the rules are the defaults, which always read.
+			ScratchKit::of( $built[ Codes::SLOTS ], $staying );
+		} catch ( InvalidDocument ) {
+			return array( DocumentProblems::problem( Codes::SLOTS, Codes::LEAVE_PRESETS, 'slots' ) );
+		}
+		return array();
 	}
 
 	/**
@@ -102,30 +113,30 @@ final class PresetCheck {
 	 * @return list<array{document: string, code: string, path: string, values: array<string, string>}>
 	 */
 	private function accepted( array $presets, array $inForce, array &$parts ): array {
-		$key = KitEditor::PRESETS;
-		if ( null === $inForce[ KitEditor::SLOTS ] ) {
-			return array( Reading::problem( $key, KitEditor::NO_SLOTS, 'presets' ) );
+		$key = Codes::PRESETS;
+		if ( null === $inForce[ Codes::SLOTS ] ) {
+			return array( DocumentProblems::problem( $key, Codes::NO_SLOTS, 'presets' ) );
 		}
 		try {
-			$kit = Kit::fromDocuments( $inForce[ KitEditor::SLOTS ], $inForce[ KitEditor::RULES ] ?? RuleSettings::DEFAULTS, $presets, self::NO_ASSEMBLY );
+			$kit = ScratchKit::of( $inForce[ Codes::SLOTS ], $presets, $inForce[ Codes::RULES ] ?? null );
 		} catch ( InvalidDocument $refused ) {
-			return array( Reading::problem( $key, $refused->reason->value, $refused->path ) );
+			return array( DocumentProblems::problem( $key, $refused->reason->value, $refused->path ) );
 		}
 
 		$found     = array();
 		$validator = new BuildValidator( FitEngine::standard() );
+		$ids       = array();
+		foreach ( $kit->slots->all() as $slot ) {
+			$parts[ $slot->key ] ??= $this->kits->parts( $slot->sources );
+			$ids[ $slot->key ]     = array_map( static fn( Part $part ): int => $part->id, $parts[ $slot->key ] );
+		}
 		foreach ( $kit->presets as $at => $preset ) {
 			$picks = Picks::none();
-			$ids   = array();
-			foreach ( $kit->slots->all() as $slot ) {
-				$parts[ $slot->key ] ??= $this->kits->parts( $slot->sources );
-				$ids[ $slot->key ]     = array_map( static fn( Part $part ): int => $part->id, $parts[ $slot->key ] );
-			}
 			foreach ( $preset->picks as $slot => $id ) {
 				$at_  = array_search( $id, $ids[ $slot ], true );
 				$path = 'presets[' . $at . '].picks.' . $slot;
 				if ( false === $at_ ) {
-					$found[] = Reading::problem( $key, KitEditor::NOT_IN_SLOT, $path, self::named( $preset->name, $slot, $id ) );
+					$found[] = DocumentProblems::problem( $key, Codes::NOT_IN_SLOT, $path, self::named( $preset->name, $slot, $id ) );
 					continue;
 				}
 				$picks = $picks->with( $slot, $parts[ $slot ][ $at_ ] );
@@ -137,9 +148,9 @@ final class PresetCheck {
 				// A blocked part alone has findings, and it always names its part.
 				foreach ( $problem->findings as $finding ) {
 					// A message belongs to one rule, so it names the misfit.
-					$misfits[ $finding->code->value ] = Reading::problem(
+					$misfits[ $finding->code->value ] = DocumentProblems::problem(
 						$key,
-						KitEditor::BLOCKED,
+						Codes::BLOCKED,
 						'presets[' . $at . '].picks.' . $problem->slot,
 						self::named( $preset->name, $problem->slot, $problem->part ) + array(
 							'rule'    => $finding->rule->value,

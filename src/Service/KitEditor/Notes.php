@@ -11,11 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -51,15 +48,7 @@ final class Notes {
 	public function of( array $inForce, array $parts ): array {
 		try {
 			// A kit with no slots stored or sent does not read, and has nothing to count.
-			$kit = Kit::fromDocuments(
-				$inForce[ KitEditor::SLOTS ],
-				RuleSettings::DEFAULTS,
-				array(
-					'schema_version' => 1,
-					'presets'        => array(),
-				),
-				PresetCheck::NO_ASSEMBLY
-			);
+			$kit = ScratchKit::of( $inForce[ Codes::SLOTS ] );
 		} catch ( InvalidDocument ) {
 			return array();
 		}
@@ -75,7 +64,7 @@ final class Notes {
 			}
 			if ( $count > 0 ) {
 				$notes[] = array(
-					'code'  => KitEditor::SET_SIZE,
+					'code'  => Codes::SET_SIZE,
 					'slot'  => $slot->key,
 					'count' => $count,
 				);

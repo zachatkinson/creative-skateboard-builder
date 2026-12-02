@@ -508,6 +508,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-260 · French isn't read by a person before 1.0.0](#d-260--french-isnt-read-by-a-person-before-100--2026-11-18)
 - [D-460 · A list is joined in the plugin's own words, never WordPress's translation of them](#d-460--a-list-is-joined-in-the-plugins-own-words-never-wordpresss-translation-of-them--2026-11-26)
 - [D-513 · In French a smart swap is a remplacement, not an échange](#d-513--in-french-a-smart-swap-is-a-remplacement-not-an-échange--2026-11-26)
+- [D-1143 · A part with no name is said by sentences of its own, and the change panel's words have one home in ChangesView](#d-1143--a-part-with-no-name-is-said-by-sentences-of-its-own-and-the-change-panels-words-have-one-home-in-changesview--2026-12-02)
 
 ### Performance
 
@@ -837,6 +838,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1178 · An import's new layer images are looked up together, and the kits read once for them](#d-1178--an-imports-new-layer-images-are-looked-up-together-and-the-kits-read-once-for-them--2026-12-02)
 - [D-1179 · The import's SKUs are looked up a few dozen a query, as WooCommerce finds one](#d-1179--the-imports-skus-are-looked-up-a-few-dozen-a-query-as-woocommerce-finds-one--2026-12-02)
 - [D-1180 · The Part specs panel only answers hooks, and each of its pieces has one job](#d-1180--the-part-specs-panel-only-answers-hooks-and-each-of-its-pieces-has-one-job--2026-12-02)
+- [D-1181 · The Settings tab's page answers WooCommerce alone, and each card and refusal is said once](#d-1181--the-settings-tabs-page-answers-woocommerce-alone-and-each-card-and-refusal-is-said-once--2026-12-02)
+- [D-1182 · The kit editor drives the draft alone, and its pieces read one list of codes](#d-1182--the-kit-editor-drives-the-draft-alone-and-its-pieces-read-one-list-of-codes--2026-12-02)
+- [D-1183 · A list of the admin kit is its own description: what it holds, how it is edited and how its table draws it](#d-1183--a-list-of-the-admin-kit-is-its-own-description-what-it-holds-how-it-is-edited-and-how-its-table-draws-it--2026-12-02)
+- [D-1184 · The Catalogue check's screen answers WordPress alone, its lists, rows, table, last run and offer each a class of their own](#d-1184--the-catalogue-checks-screen-answers-wordpress-alone-its-lists-rows-table-last-run-and-offer-each-a-class-of-their-own--2026-12-02)
+- [D-1185 · The Spec tables screen answers WordPress alone, its list, words, refusal, rows and forms each a class of their own](#d-1185--the-spec-tables-screen-answers-wordpress-alone-its-list-words-refusal-rows-and-forms-each-a-class-of-their-own--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11251,6 +11257,16 @@ Logic written twice is written once: the change panel's shape and its closest-fi
 
 **Status:** Accepted.
 
+### D-1143 · A part with no name is said by sentences of its own, and the change panel's words have one home in ChangesView · 2026-12-02
+
+**Context.** The 1.6.0 audit's S11-10: a saved build's changed part with no name was said by `__( 'a part' )` put in the slot of "%1$s: %2$s is no longer in the shop." and its two siblings, a sentence built from pieces, which French cannot agree in gender (`la pièce`) once the word is apart from its sentence. Its S3-11 found the same three sentences and the closest-fit pair written twice in `BuilderView`, for the change list after a pick and for a saved build that changed, and proposed `Words::noLongerFits()` and `::closest()` as their one home.
+
+**Decision.** A part with no name has a sentence of its own for each reason: "%s: the part chosen is no longer in the shop.", "%s: the part chosen is sold out." (the msgid `Words::problem()` already says) and "%s: the part chosen no longer fits.", in `ChangesView::unnamed()`; "a part" leaves the plugin. S3-11 is met in `ChangesView`, not in `Words`: the split of `BuilderView` (D-1142) put both paths into the one panel, whose `reason()` and `closest()` each path now calls, so the sentences have one home already. They are the change panel's words and no other piece says them, while `Words` is the class L1-10 cuts down by seam; a home there would grow the class the plan shrinks and make the panel reach across for its own sentences.
+
+**Tests.** `BuilderViewTest::test_a_changed_part_with_no_name_is_said_by_a_sentence_of_its_own` for each reason, and the reopened build's test with the new words.
+
+**Status:** Accepted.
+
 ### D-1165 · WooCommerce says what a coupon leaves out of a build · 2026-12-02
 
 **Context.** The 1.6.0 audit's S4-2. `PriceHooks::barred()` copied `WC_Coupon::is_valid_for_product()`'s exclusion lines (`includes/class-wc-coupon.php:1045-1058` in WooCommerce 11.3.1), so a part another plugin left out at a priority below 10 kept the discount through its kit. The kit's own exclusion read `get_category_ids()` (`includes/abstracts/abstract-wc-product.php:639`), without the parent categories `wc_get_product_cat_ids()` adds (`includes/wc-product-functions.php:1251-1258`) and WooCommerce reads (`class-wc-coupon.php:1027`).
@@ -11404,6 +11420,117 @@ The plan also lists the two keys in the public `order_item_keys` (`Options::orde
 **Where this differs from the review.** The POST is read by `Inputs`, not `SpecsSave`, since all five fields are read alike for the tab and a row; `SpecsSave` stores what it is given. The kept specs and chart are still written to the part's meta in `SpecsSave` and in `WooPartSpecs::write()`, a 12-line clone the duplication baseline names: their one home is a writer in `Support`, which is lane 3's folder, so it is left for the landing tree.
 
 **Tests.** `PartSpecsPanelTest::test_the_tab_and_each_variations_row_read_only_their_own_names`: with a row reading the tab's names it failed ("row 2 sent nothing; row 3 and the tab are not its", "Failed asserting that Array &0 ( 'deck_width' => '8.2500' ) is identical to ''."). `SentencesTest` calls `ProblemWords::of()` in place of the panel's private method. The panel's 62 integration tests and the form's pass unchanged.
+
+### D-1181 · The Settings tab's page answers WooCommerce alone, and each card and refusal is said once · 2026-12-02
+
+**Context.** The cohesion review's §1.3, §3 and §4 (`m17-cohesion-review-1.md`). `SettingsPage` held the tab, three field drawings, the kit's form, the POST, the routing of refusals to fields and every problem's words. Refusals were routed three times (`errors()`, `termsField()`, `mappingField()`), the stored mapping lines and the order were read twice, each card's title was written in the page and in `TabForm`, and its terms were listed in `TabForm` and as each term's `group` in `Terms`. `Said` was named for nothing it did, and `Ids` held two control IDs while the terms' were in `Terms`.
+
+**Decision.** `SettingsPage` answers WooCommerce's settings API and holds nothing else. The pieces:
+
+- `Settings\Cards`: each card once, its title, what the page says under it and its terms in order. The page's sections and the kit's cards are drawn from it, and `Terms` no longer names a group.
+- `Settings\Submission`: the POST read into lines, order and terms.
+- `Settings\Refused`: what was sent, and each problem routed once to its field: the order's, a term's, a line's, with the lines whose unit is wrong. The page's three fields and the kit's form ask it.
+- `Settings\ProblemWords`: the words for each problem.
+- `Settings\CardSummaries` (was `Said`) and `Settings\Controls` (was `Ids`, with `Terms::id()` and `Terms::name()`): every control's ID and name in one place.
+- `Terms::shown()` (was the page's `typed()`): the terms as their fields show them.
+
+The page reads the shown lines, order and terms once each, as refused or as stored. The kit's Builds card is now `pricing`, the page's own name for it, so a card has one name; its ID is the kit's alone.
+
+**Behaviour.** A term with two problems showed the last on the page and the first in the kit; both now show the first. `SettingsEditor` finds one problem a term, so no shop sees the difference. The order's problem is still read from the order the save could not read (`SettingsDraft::$order`), as the page's field read it.
+
+**Tests.** `SettingsFormTest::test_the_page_and_the_kit_hold_the_same_terms_per_card_and_say_each_refusal_alike`, red before the change ("Undefined array key \"pricing\"": the card the page calls `pricing` was the kit's `builds`); with the terms' refusals routed to the mapping it fails ("Failed asserting that two arrays are identical", `rate` and `fee` missing). `SettingsFormTest`'s four-cards test names the card `pricing`.
+
+### D-1182 · The kit editor drives the draft alone, and its pieces read one list of codes · 2026-12-02
+
+**Context.** The cohesion review's §1.4, §1.5, §2, §3 and §6 (`m17-cohesion-review-1.md`). `KitEditor` drove the draft, but it also held the documents' names and every problem's code, merged the slots' questions into the settings, and checked that slots leave the stored presets reading. Each of `Reading`, `Notes`, `PresetCheck` and `SlotsDocument` reached back into `KitEditor` for its constants, while `KitEditor` built them. A scratch kit with the default rules and a stand-in assembly was made three times. `Reading` found what was wrong with each document and also decided which settings are saved, and its name clashed with `Domain\Spec\Reading`. `SettingsDocument` wrote "keep the kit's unless sent" five times, the ID pattern was written in it and in `Typed`, `LayoutDocument` trimmed its fields by hand, `PresetCheck` built every slot's ID list again for each preset, and presets alone were translated inside the check.
+
+**Decision.**
+
+- `KitEditor\Codes` holds the documents' names, the problem codes and `fieldOf()`. Every piece of the editor and the Build tab reads them there, so none reaches back into `KitEditor`. `KitEditor::fieldOf()` and `keyFrom()` stay as `@api` delegates, since the previous release has them. `KINDS` moves to `SlotsDocument`, which makes a new slot's key from it.
+- `KitEditor` drives the draft. Every document, the presets among them, is made by its translator in one place, and `PresetCheck::check()` takes the presets document.
+- `SlotQuestions` merges the slots' questions into the settings and keeps the kit's where the slots are refused.
+- `PresetCheck::leaving()` (was `KitEditor::leaving()`) holds the slots against the stored presets. The slot ID lists are built once, before the presets.
+- `ScratchKit::of()` is the one scratch kit, for the preset check, `leaving()` and the notes. `PresetCheck::NO_ASSEMBLY` is gone.
+- `Reading` becomes `DocumentProblems` (what the domain and the schema find wrong) and `SettingsAcceptance` (which settings are saved, with the fields refused alone).
+- `SettingsDocument` keeps the kit's value by one rule, `field()`, for the boxes, where the 3D view opens, who decides assembly, the Builder page and the assembly time. `Typed::id()` is the one ID pattern, and `LayoutDocument` reads through `Typed::text()`.
+- `GuideDocument` and `WheelsDocument` are `WidthGuideSection` and `WheelGuideSection`, sections of the settings document.
+
+**Not done here.** The assembly translator, `Service\AssemblyFields`, stays outside the folder: it is lane 3's file, and `SettingsEditor` reads it too, for the shop's assembly terms.
+
+**Tests.** `SettingsDocumentTest::test_each_field_a_form_may_leave_out_keeps_the_kits_and_one_sent_empty_is_left_out` holds the one rule; it passed before the change, and with every field keeping the kit's whatever was sent it fails ("sent empty: left out, but assembly", `view_3d_opens`, `builder_page` and `lead_days` kept). `KitEditorTest`'s 45 tests pass unchanged but for the constants' class. `DocumentKeysTest` reads the names from `Codes` and `BuildTabNoticesTest` the fields refused alone from `SettingsAcceptance`. `AssemblyFieldsTest`, lane 3's, reads `Codes::ASSEMBLY`: one line, the constant's new class.
+
+### D-1183 · A list of the admin kit is its own description: what it holds, how it is edited and how its table draws it · 2026-12-02
+
+**Context.** M17's L2-22 and the cohesion rule (Zach, 2 Dec). `Admin\Form\Field` (770 lines, on `tools/size-allowed.txt` at 743) described one control of a form, and also everything a list says: its columns and rows, what is carried and shown as a range, the Add and modal words, the order and the rows kept apart, and the table's title, headings, figures, links, density and phone columns. Every list method first checked that the field was a list, at run time.
+
+**Decision.** A list is described by three pieces, and `Field` describes one control.
+
+- `Field`: one control of an admin form, for the server's template and DataForm. `Field::rows( Rows $rows, name, label )` makes a list a field of its form; its type is `Field::ROWS`. A list's methods are no longer on every field, so "not a list" cannot be written, and its 13 refusals went with it.
+- `Rows`: the columns a list's rows hold, with the rows, the most it holds (`Rows::LIMIT`, was `Field::ROWS_LIMIT`), the columns carried and the range. It checks every column the two pieces below name, whatever order they are given in: a column carried after the table named it is now refused too (before, only a table named after the carry was checked).
+- `RowEdits`: how the shop owner changes the rows: the words, the order, a fixed set, the rows kept apart.
+- `RowsTable`: how the list's table draws the rows: title, headings, figures, links, density and phone columns.
+
+None of these is public (`docs/HOOKS.md`); `docs/ADMIN-KIT.md` describes the new calls. The six screens that draw a list and the admin kit's browser fixture build it the new way.
+
+A chart's sizes, the longest list, took more lines in the new shape than `SpecTablesScreen`'s listed ceiling allowed. Gate 27 lets a listed class only shrink, so the list moved out into `Admin\SpecTables\SizesField`, which describes a chart's sizes as the list on its page. It is the first piece of L2-20's split of `SpecTablesScreen`. The class's line and `chartForm()`'s leave `tools/size-allowed.txt` with `Field`'s.
+
+The Build tab's Guides, Picture and Rules import the kit's form classes as one group (`use …\Admin\Form\{Card, Field, RowEdits, Rows};`), as `docs/ADMIN-KIT.md`'s example does. With two more lines each, their headers had become three clones of 8 to 17 lines to jscpd (`tools/duplication.mjs`), all of them `use` lines.
+
+**Tests.** What the script reads is unchanged: the 348 lists the admin screens' integration tests draw (`AdminForm*`, `BuildTab*`, `CheckScreen`, `ImportScreen`, `Settings*`, `SpecTables*`), each written out with its keys sorted, are byte for byte the same before and after. `RowsTest` holds the list's tests, moved from `FormTest` onto the pieces; it was red before the pieces were written (`Class "…\Admin\Form\Rows" not found`, `RowsTest.php:64`). Two cases are new: a column carried, or a range drawn, over a column the table already names. With `carries()` no longer re-checking the table, the first fails ("Failed asserting that exception of type InvalidArgumentException is thrown").
+
+### D-1184 · The Catalogue check's screen answers WordPress alone, its lists, rows, table, last run and offer each a class of their own · 2026-12-02
+
+**Context.** M17's L2-21 and the cohesion rule (Zach, 2 Dec). `Admin\CheckScreen` (689 lines, on `tools/size-allowed.txt` with `rows()` at 70 and `table()` at 82) answered the tab's requests, and also sorted a run's findings into the tab's lists, made each finding a row with the link where it is fixed, described the kit's table, kept the last run until the next, read and offered the parts picked, and found the host the 3D view's images come from. With it the audit's S14-5 (`mayEdit()` read up to 100 products one at a time), S3-28 (the product that owns a part worked out twice), S2-14 (the picked IDs' pattern took `"12\n"`) and S3-22 (Site Health built the Catalogue check's link four times).
+
+**Decision.** `CheckScreen` answers WordPress's requests for the tab: it runs the check, recalls the last run and draws the page. Its pieces, under `Admin\Check\`:
+
+- `Findings` sorts a run's findings into the tab's lists, with what the table's Kind filter leaves out and the parts with no layer image counted.
+- `FindingRows` makes each finding a row, with the link where it is put right. It takes the check's own address, so it never reaches back into `CheckScreen`.
+- `FindingsTable` describes every finding as the admin kit's table. `kinds()`, the `KIND_*` constants and `OFFER` move there from `CheckScreen`; only the tests read the constants.
+- `LastRun` keeps a run's findings until the next, as codes and IDs.
+- `Offer` offers the parts picked in the builder again, at most `Offer::LIMIT` a press (was `CheckScreen::OFFER_LIMIT`, named in `docs/HOOKS.md`). The IDs are matched with `\A…\z`, so `"12\n"` is no part; `Cast::id()` (L3-16) replaces the pattern once it lands on this branch.
+- `Owners` names the product that owns a part, the one place it is worked out, and reads many parts with their products before they are asked about, for the rows and for the offer alike.
+- `ImageHost` finds the uploads' host where it is not the shop's own.
+
+`SiteHealth::openCheck()` is the one link to the Catalogue check its tests give.
+
+**Tests.** `OfferTest` (new): 40 parts picked, half of them variations, are offered in fewer than 20 queries, and an ID with anything after its last digit is no part. Without `Owners::prime()` it fails ("Failed asserting that 203 is less than 20", `OfferTest.php:60`), and with the old `^…$` pattern it fails on `"12\n"`. `CheckScreen::kinds()` stays as an `@api` delegate, since the previous release's container reads it (`PreviousContainerTest`). `CheckScreenTest` reads the rows through `FindingRows` and the kinds through `FindingsTable`; its other 23 tests pass unchanged.
+
+`tools/api-surface.php` reads the offer form's fields from `CheckScreen.php` and `src/Admin/Check/`, where `Check\FindingsTable::OFFER` and `cbuild_parts[]` now are. Read from the screen alone, `composer api:check` lost them: `admin_fields: ["cbuild-offer","cbuild_action=offer","cbuild_check","cbuild_parts[]"] -> ["cbuild_action=offer","cbuild_check"]`. The fields themselves are unchanged.
+
+### D-1185 · The Spec tables screen answers WordPress alone, its list, words, refusal, rows and forms each a class of their own · 2026-12-02
+
+**Context.** M17's L2-20 and the cohesion rule (Zach, 2 Dec). After D-1183 took the sizes list out, `Admin\SpecTablesScreen` still answered the tab's requests and also described the list of charts, worded the editor's codes, kept a refused save and routed its problems to the fields, turned a chart's rows into text and back, and described both forms. `render()` (72 lines) was on `tools/size-allowed.txt`, and `form()` on the dead-code baseline: only the tests read it, with `charts()` and `adding()`. With it four findings of the 1.6.0 audit: S3-28 (`render()` read every chart twice, once itself and again through `charts()`), S3-26 (the limits 190, 40, 200 and 100 written into four sentences), S6-24 (the list with no script printed "Read on" as stored, 2026-11-12) and S9-13 (Add a chart focused the name in DataForm without scrolling to it).
+
+**Decision.** `SpecTablesScreen` answers WordPress's requests for the tab: it acts on what was sent and draws the list, a chart or the question before a delete, each from its own method under 30 lines. Its pieces, under `Admin\SpecTables\`:
+
+- `ChartList` describes the charts as the list shows them, from the charts the screen read once, and words what a delete loses.
+- `ChartWords` words the editor's codes: notices, problems and a figure's problem. Each limit is the constant that holds it, through `%d`: `SpecTableEditor::MAX_NAME` and `MAX_ROWS`, `TableRow::MAX_SIZE` and `MAX_SOURCE`. The import's "The size is too long." (`Sentences::rowProblem()`) and the list's "A chart holds %d sizes at most." (`SizesField`) say theirs the same way, so the size's sentence stays one msgid. The French is moved to the new msgids in `languages/creative-skateboard-builder-fr_CA.po`.
+- `Refusal` keeps a refused add or save as it was typed and routes its problems to the form's fields.
+- `TypedRows` turns a chart's rows into text as a person types them, and what the form posted back into rows.
+- `ChartForms` describes the two forms for the admin kit. `SizesField::drawn()` gives the server's own form its columns.
+
+The list's rows carry `read`, the day said in the site's date format through `SiteTime::day()`, which the template prints. The day is read at the site's midnight, so no zone says the day before. The script's table keeps `read_on` as stored and formats it itself. `toName()` in `spec-tables-list.ts` scrolls DataForm's name into view after `reach()`, as Part specs does.
+
+`charts()`, `adding()` and `form()` (public since 1.5.0) stay as `@api` delegates, since the previous release's container reads them (`PreviousContainerTest`). The tests read the list and the forms from the descriptions the page prints, as the script does, and check once that each delegate gives the same. `form()` leaves the dead-code baseline and `render()`'s line leaves `tools/size-allowed.txt`. `SentencesTest` reads a figure's sentence from `ChartWords::figure()`, not by reflection on the screen.
+
+**Reason.** One sentence a class. The tests read what the page prints, not methods only they called.
+
+**Evidence.** Red runs, before the pieces were written:
+
+- `ChartWordsTest::test_a_limit_is_said_from_the_constant_that_holds_it`, four sets: `Error: Class "CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords" not found`.
+- `ChartWordsTest::test_the_imports_size_says_the_same_limit_through_the_same_sentence`: `Failed asserting that an array contains 'The size is too long. Use %d characters or fewer.'.`
+- `SpecTablesFormTest::test_the_list_names_each_chart_with_its_sizes_the_parts_that_name_it_and_the_last_day_it_was_read`: `Failed asserting that two arrays are identical.` (no `read`).
+- `SpecTablesFormTest::test_the_list_reads_the_charts_once`: `Failed asserting that 2 is identical to 1.`
+- `spec-tables-list.test.ts` › moves to the maker's name in DataForm where the kit is mounted: `AssertionError: expected "vi.fn()" to be called with arguments: [ { block: 'center' } ]`.
+
+Deliberate breaks, each restored:
+
+- A day read at midnight UTC: `-    'read' => 'November 12, 2026'` `+    'read' => 'November 11, 2026'` in Honolulu.
+- The source's limit written as 200: `Failed asserting that an array contains 'The source is too long. Use %d characters or fewer.'.`
+- The list reading the charts again: `Failed asserting that 2 is identical to 1.`
+
+Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Table` has no row actions with a confirm and no empty state yet, so the list keeps its own script.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
@@ -11593,3 +11720,60 @@ The plan also lists the two keys in the public `order_item_keys` (`Options::orde
 **Why an option, not a transient.** A transient could expire while the host still fails, and Site Health would say all is well; the failure should stand until a draw shows it is gone.
 
 **Tests.** `SiteHealthTest::test_a_picture_that_failed_to_draw_is_reported_until_one_is_drawn`; `ComposedPicturesTest::test_the_last_picture_that_failed_is_reported_until_a_job_draws_its_pictures`.
+
+### D-1207 · What a press makes before its answer is held to the server's answer by shared JSON fixtures · 2026-12-02
+
+**Context.** The 1.6.0 audit's S5-2: at a press the store copies display rules the server's answer then sets again (D-356): the ready builds, the bar's estimate line and Next, the deck step's lead, each card's pick, price line and recommendation, the width question's fold and the guided start, and Next's width line and Back. Nothing held the two copies together. `builder.spec.ts` holds the layout shift at 0 on the paths it presses, so a rule changed on one side alone would shift the page with every test green.
+
+**Decision.** A contract test over JSON fixtures, one per kind of press: a width, a deck, a truck, No risers and Next from the deck.
+
+- `tests/Unit/Front/PressContractTest.php` writes each fixture from the server's own views, with no WordPress: the press, the view it is pressed on and the view that answers it, the view's `presets`, `guide`, `swapped`, `bar` and `step`. It fails where the server's views no longer match the file. `CBUILD_WRITE_PRESSES=1` writes them again, on purpose only.
+- `tests/js/press-contract.test.ts` makes each press on its view with the store's own functions (`chosen()` and `foretell()`, `folding()`, `onward()`) and holds every field they set to the answer's. It also checks that the press changed something, so a fixture whose view already says the answer proves nothing. "Showing N of M" is left out: the fold empties it until the answer counts the decks.
+
+**Why:** a fixture both sides read is the narrowest check that the server and the store agree, and it runs in the unit and Vitest suites, without a site.
+
+**Tests.** The store's recommendation kept at a pick failed "makes on the view what the server answers: a-truck.json"; the width's fold leaving the guided start failed "a-width.json". The server's bar `started` always true failed the PHP test's "a deck" and "a width" cases: "Failed asserting that two strings are identical".
+
+**Status:** Accepted.
+
+### D-1208 · StrykerJS copies the press fixtures into its sandbox · 2026-12-02
+
+**Context.** D-1207's `tests/js/press-contract.test.ts` reads `tests/Fixtures/presses/`. `stryker.config.mjs` left all of `tests/Fixtures` out of the sandbox, so StrykerJS's first run failed on any file, with "ENOENT: no such file or directory, scandir '…/sandbox-…/tests/Fixtures/presses'", and `npm run mutate:js` with it.
+
+**Decision.** The sandbox leaves out `tests/Fixtures/*` but the presses (`!tests/Fixtures/presses`), as it does the browser tests but their lock and command line.
+
+**Why:** the other fixtures are PHP's and large; the presses are five small JSON files the Vitest suite reads.
+
+**Tests.** Before: StrykerJS on `assets/src/builder/press-fold.ts` stopped at its first run with the error above. After: it runs.
+
+**Status:** Accepted.
+
+### D-1209 · The layer field's arrival test binds a page of its own, and the binding's key is an equivalent mutant · 2026-12-02
+
+**Context.** Splitting `layers()` in `assets/src/admin/media.ts` to functions under 60 lines left three StrykerJS survivors: the watch for fields that arrive later, with no callback or without `subtree`, and the binding's `Symbol.for()` key as an empty string. The arrival tests bound the test file's own document, which an earlier test had already bound, so the watch they relied on was another test's, and StrykerJS, running only the tests that cover a line, ran none of them on the watch.
+
+**Decision.** "shows the button of a variation that arrives deep inside a row already on the page" binds a page of its own (`createHTMLDocument()`), so its watch is its own. The key's mutant is marked equivalent: any one key is shared by every copy of the module alike, and no other script asks for an empty one.
+
+**Why:** a test that leans on another's state is the shared-state fault the brief warns of (Search's `reviews/M1.md`), and the key's value is never read.
+
+**Tests.** With `subtree: false`, the test fails: "expected true to be false". StrykerJS on media.ts: 100 %.
+
+**Status:** Accepted.
+
+### D-1210 · Six of the domain's dead-code baseline entries go with their members; Layout's waits for the integration suite · 2026-12-02
+
+**Context.** The dead-code baseline (D-1196) held seven entries in `src/Domain`, each a member only the unit tests read.
+
+**Decision.**
+
+- `ChangeList::$before` goes. Undo goes back to the build link's picks as they were (`ChangesView::moves()`), never to this copy.
+- `HiddenGroup::$example` goes. The step's hidden groups are said by their code and count alone (`StateAnswer`), and nothing names the first part's values.
+- `RuleSettings::defaults()` goes. Its one line, `fromDocument( DEFAULTS )`, is what the tests now call, and the plugin reads `DEFAULTS` itself.
+- `InvalidMoney::$reason`, `InvalidPart::$reason` and `InvalidCanvas::$reason` go. Each exception's message is its reason's code, which every caller reads and each test already held, so the typed copy was never read. The reason stays a typed argument of the named constructor. `@api` would not keep them: the detector honours it on methods and classes, not properties.
+- `Layout::$assumed` stays in the baseline. Taking it out changes `Layout`'s constructor, which `tests/Integration/PictureFilesTest.php` calls, and this lane runs no integration suite.
+
+**Why:** a member only a test reads is a member nothing needs, and its test holds nothing the shopper or the shop sees.
+
+**Tests.** The unit suite passes, the domain's coverage is 100 % of its lines and branches, and Infection holds 100 % MSI on every changed domain file.
+
+**Status:** Accepted.

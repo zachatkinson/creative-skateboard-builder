@@ -129,7 +129,54 @@ final class Shelf {
 	 * @param ShelfAsk            $ask         What the shopper asks.
 	 */
 	public function of( Kit $kit, string $slot, Picks $build, array $offered, ?Option $picked, ?Option $recommended, array $shelved, ShelfAsk $ask ): Listing {
-		$spec = SlotSize::spec( $slot );
+		$spec  = SlotSize::spec( $slot );
+		$looks = self::looks( $offered, $shelved );
+		// The size is a chip only where the shopper picks it (D-247).
+		$chip  = SizePicker::decides( $slot ) ? null : $spec;
+		$index = ShelfIndex::of( $looks, $shelved, $chip );
+
+		[ $found, $ranked ] = self::searched( $index, $ask );
+		// A deck in another width is not on the step, so no chip counts it ("how many looks it leaves"). The search
+		// still reads it, for "Rascals comes in 8.5″".
+		$width   = SlotKey::DECK === $slot ? $ask->width : null;
+		$counted = self::counted( $looks, $width );
+		$always  = null === $chip ? array( self::BRAND ) : array( self::BRAND, $chip->value );
+		// The brands with the most looks first, so those a desktop shows before "N more" are the step's biggest (#98).
+		$groups = Chips::groups( array_values( array_filter( $found, static fn( Facets $look ): bool => isset( $counted[ $look->key ] ) ) ), $always, $ask->chosen, array( self::BRAND ) );
+		$left   = array_flip( array_map( static fn( Facets $look ): string => $look->key, Chips::filter( $found, $ask->chosen ) ) );
+		$shown  = array_values( array_filter( $looks, static fn( Look $look ): bool => isset( $left[ $look->key ] ) ) );
+
+		$wanted                = $this->wanted( $slot, $looks, $chip, $recommended, $ask );
+		[ $inStock, $soldOut ] = $this->cards( new ShelfStep( $kit, $slot, $build, $spec, $width, $wanted ), $shown, $picked, Looks::names( $looks ) );
+		$order                 = $this->order( $ask, $ranked, array_flip( array_keys( $index->facets ) ), $index->first, $recommended );
+		usort( $inStock, $order );
+		usort( $soldOut, $order );
+
+		// No page goes past the cap, so a reload, which keeps at most that many, shows what was paged.
+		$capped = array_slice( $inStock, 0, self::MOST );
+		$next   = $ask->from + $ask->shown;
+		$decks  = SlotKey::DECK === $slot && null !== $spec;
+		return new Listing(
+			array_slice( $capped, $ask->from, $ask->shown ),
+			$soldOut,
+			$groups,
+			$decks ? self::widths( $looks, $spec ) : array(),
+			count( $looks ),
+			count( $inStock ),
+			$next < count( $capped ) ? $next : null,
+			// Nothing in stock in the width asked: the widths its matches are in stock in, for "Rascals comes in 8.5″".
+			$decks && '' !== $ask->query && array() === $inStock ? self::elsewhere( $shown, $spec ) : array()
+		);
+	}
+
+	/**
+	 * The step's looks, from the parts the engine offers it that the shelf knows of.
+	 *
+	 * @param list<Option>        $offered The parts the engine offers the step.
+	 * @param array<int, Shelved> $shelved What the shelf knows of the parts, by ID.
+	 * @return list<Look>
+	 */
+	private static function looks( array $offered, array $shelved ): array {
 		// By ID, so that a tie the order's keys leave falls the same whatever order the parts were found in (D-340).
 		usort( $offered, static fn( Option $one, Option $other ): int => $one->part->id <=> $other->part->id );
 		$variants = array();
@@ -139,112 +186,88 @@ final class Shelf {
 				$variants[] = new Variant( $option->part, $known->product, $known->photo, $known->layer, $known->choices );
 			}
 		}
-		$looks = Looks::of( $variants );
-		// Named against every look the step offers, so a look's name is the same whatever width is asked (D-273).
-		$names = Looks::names( $looks );
+		return Looks::of( $variants );
+	}
 
-		// The size is a chip only where the shopper picks it (D-247).
-		$chip   = SizePicker::decides( $slot ) ? null : $spec;
-		$always = null === $chip ? array( self::BRAND ) : array( self::BRAND, $chip->value );
-		$facets = array();
-		$words  = array();
-		$own    = array();
-		$first  = array();
-		foreach ( $looks as $look ) {
-			$held = array();
-			// What orders a look is its product's, so any of its parts says it.
-			$first[ $look->key ] = $shelved[ $look->variants[0]->part->id ];
-			foreach ( $look->variants as $variant ) {
-				$known  = $shelved[ $variant->part->id ];
-				$values = $known->facets;
-				if ( '' !== $variant->part->brand ) {
-					$values[ self::BRAND ] = array( $variant->part->brand );
-				}
-				$size = null === $chip ? null : $variant->part->specs->measure( $chip );
-				if ( null !== $size ) {
-					$values[ $chip->value ] = array( self::named( $size ) );
-				}
-				foreach ( $values as $name => $list ) {
-					foreach ( $list as $value ) {
-						$held[ $name ][ $value ] = $value;
-					}
-				}
-				$words[ $look->key ]                 = array( ...$words[ $look->key ] ?? array(), ...$known->words, ...$known->own );
-				$own[ $look->product ][ $look->key ] = array( ...$own[ $look->product ][ $look->key ] ?? array(), ...$known->own );
-			}
-			$facets[ $look->key ] = new Facets( $look->key, array_map( array_values( ... ), $held ) );
-		}
-
-		// The search, then the chips on what it found.
-		$keys   = array_keys( $facets );
+	/**
+	 * The looks the search finds, in the order they came, and each one's place in Creative Search's order where it
+	 * ranked the query.
+	 *
+	 * @param ShelfIndex $index What the looks hold.
+	 * @param ShelfAsk   $ask   What the shopper asks.
+	 * @return array{0: list<Facets>, 1: array<string, int>|null}
+	 */
+	private static function searched( ShelfIndex $index, ShelfAsk $ask ): array {
+		$keys   = array_keys( $index->facets );
 		$ranked = null;
 		if ( '' !== $ask->query ) {
 			if ( null !== $ask->ranked ) {
-				$keys   = Query::narrow( $ask->ranked, $own, $ask->query, $ask->corrected );
+				$keys   = Query::narrow( $ask->ranked, $index->own, $ask->query, $ask->corrected );
 				$ranked = array_flip( $keys );
 			} else {
-				$keys = array_filter( $keys, static fn( string $key ): bool => Query::matches( $ask->query, $words[ $key ] ) );
+				$keys = array_filter( $keys, static fn( string $key ): bool => Query::matches( $ask->query, $index->words[ $key ] ) );
 			}
 		}
 		$found = array();
 		foreach ( $keys as $key ) {
-			$found[] = $facets[ $key ];
+			$found[] = $index->facets[ $key ];
 		}
-		// A deck in another width is not on the step, so no chip counts it ("how many looks it leaves"). The search
-		// still reads it, for "Rascals comes in 8.5″".
-		$width   = SlotKey::DECK === $slot ? $ask->width : null;
-		$counted = array_flip( array_map( static fn( Look $look ): string => $look->key, array_filter( $looks, static fn( Look $look ): bool => null === $width || in_array( self::named( $width ), array_map( self::named( ... ), $look->sizes( SpecKey::DeckWidth ) ), true ) ) ) );
-		// The brands with the most looks first, so those a desktop shows before "N more" are the step's biggest (#98).
-		$groups = Chips::groups( array_values( array_filter( $found, static fn( Facets $look ): bool => isset( $counted[ $look->key ] ) ) ), $always, $ask->chosen, array( self::BRAND ) );
-		$left   = array_flip( array_map( static fn( Facets $look ): string => $look->key, Chips::filter( $found, $ask->chosen ) ) );
+		return array( $found, $ranked );
+	}
 
-		$wanted  = $this->wanted( $slot, $looks, $chip, $recommended, $ask );
+	/**
+	 * The looks the chips count: on decks those made in the width asked, elsewhere every one.
+	 *
+	 * @param list<Look>   $looks The looks.
+	 * @param Measure|null $width The deck width asked, on decks.
+	 * @return array<string, int>
+	 */
+	private static function counted( array $looks, ?Measure $width ): array {
+		return array_flip( array_map( static fn( Look $look ): string => $look->key, array_filter( $looks, static fn( Look $look ): bool => null === $width || in_array( self::named( $width ), array_map( self::named( ... ), $look->sizes( SpecKey::DeckWidth ) ), true ) ) ) );
+	}
+
+	/**
+	 * A card for each look the chips leave, in stock or sold out.
+	 *
+	 * @param ShelfStep                            $step   The step the cards are for.
+	 * @param list<Look>                           $looks  The looks the chips leave.
+	 * @param Option|null                          $picked The step's pick, if it is offered.
+	 * @param array<string, array<string, string>> $names  Each look's name, against every look the step offers, so a
+	 *                                                     look's name is the same whatever width is asked (D-273).
+	 * @return array{0: list<ShelfLook>, 1: list<ShelfLook>}
+	 */
+	private function cards( ShelfStep $step, array $looks, ?Option $picked, array $names ): array {
 		$inStock = array();
 		$soldOut = array();
-		$index   = array_flip( array_keys( $facets ) );
 		foreach ( $looks as $look ) {
-			if ( ! isset( $left[ $look->key ] ) ) {
-				continue;
-			}
 			$held = null !== $picked && in_array( $picked->part, $look->parts(), true ) ? $picked : null;
 			// A deck picked in another width than the one asked shows its look in that width, for the builder to move the
 			// pick to; a look not made in it keeps the pick, so its card shows what the build holds (#81).
-			$option = null !== $held && ( null === $width || true === $held->part->specs->measure( SpecKey::DeckWidth )?->equals( $width ) )
+			$option = null !== $held && ( null === $step->width || true === $held->part->specs->measure( SpecKey::DeckWidth )?->equals( $step->width ) )
 				? $held
-				: $this->sizes->pick( $kit, $slot, $look->parts(), $build, $wanted ) ?? $held;
+				: $this->sizes->pick( $step->kit, $step->slot, $look->parts(), $step->build, $step->wanted ) ?? $held;
 			if ( null === $option ) {
 				continue;
 			}
-			$card = new ShelfLook( $look, $option, null === $spec ? array() : $look->sizes( $spec ), $names[ $look->key ] );
+			$card = new ShelfLook( $look, $option, null === $step->spec ? array() : $look->sizes( $step->spec ), $names[ $look->key ] );
 			if ( $option->available() ) {
 				$inStock[] = $card;
 			} else {
 				$soldOut[] = $card;
 			}
 		}
-		$order = $this->order( $ask, $ranked, $index, $first, $recommended );
-		usort( $inStock, $order );
-		usort( $soldOut, $order );
+		return array( $inStock, $soldOut );
+	}
 
-		// No page goes past the cap, so a reload, which keeps at most that many, shows what was paged.
-		$capped    = array_slice( $inStock, 0, self::MOST );
-		$next      = $ask->from + $ask->shown;
-		$elsewhere = array();
-		if ( SlotKey::DECK === $slot && null !== $spec && '' !== $ask->query && array() === $inStock ) {
-			// Nothing in stock in the width asked: the widths its matches are in stock in, for "Rascals comes in 8.5″".
-			$matched   = array_values( array_filter( $looks, static fn( Look $look ): bool => isset( $left[ $look->key ] ) ) );
-			$elsewhere = array_values( array_filter( self::widths( $matched, $spec ), static fn( Width $width ): bool => $width->inStock > 0 ) );
-		}
-		return new Listing(
-			array_slice( $capped, $ask->from, $ask->shown ),
-			$soldOut,
-			$groups,
-			SlotKey::DECK === $slot && null !== $spec ? self::widths( $looks, $spec ) : array(),
-			count( $looks ),
-			count( $inStock ),
-			$next < count( $capped ) ? $next : null,
-			$elsewhere
-		);
+	/**
+	 * The widths the looks a search matched are in stock in, where none is in stock in the width asked.
+	 *
+	 * @param list<Look> $matched The looks the search and chips leave.
+	 * @param SpecKey    $spec    The deck's width.
+	 * @return list<Width>
+	 */
+	private static function elsewhere( array $matched, SpecKey $spec ): array {
+		return array_values( array_filter( self::widths( $matched, $spec ), static fn( Width $width ): bool => $width->inStock > 0 ) );
 	}
 
 	/**

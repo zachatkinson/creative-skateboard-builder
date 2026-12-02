@@ -10,6 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuilderHooks;
+use CreativeBranding\SkateboardBuilder\Admin\Check\FindingRows;
+use CreativeBranding\SkateboardBuilder\Admin\Check\FindingsTable;
+use CreativeBranding\SkateboardBuilder\Admin\Check\Offer;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
@@ -594,13 +597,12 @@ final class CheckScreenTest extends IntegrationTestCase {
 			$part->set_sku( 'CHK-' . $n );
 			$parts[] = $part->save();
 		}
-		$rows    = new \ReflectionMethod( CheckScreen::class, 'rows' );
-		$screen  = $this->screen();
-		$queries = static function ( array $ids ) use ( $rows, $screen ): int {
+		$rows    = new FindingRows( array(), CheckScreen::url() );
+		$queries = static function ( array $ids ) use ( $rows ): int {
 			global $wpdb;
 			wp_cache_flush();
 			$before = $wpdb->num_queries;
-			$found  = $rows->invoke( $screen, array_map( static fn( int $id ): \CreativeBranding\SkateboardBuilder\Service\CheckFinding => new \CreativeBranding\SkateboardBuilder\Service\CheckFinding( CatalogueCheck::SPEC_MISSING, $id, 0, 'deck', 'deck_width' ), $ids ), array() );
+			$found  = $rows->of( array_map( static fn( int $id ): \CreativeBranding\SkateboardBuilder\Service\CheckFinding => new \CreativeBranding\SkateboardBuilder\Service\CheckFinding( CatalogueCheck::SPEC_MISSING, $id, 0, 'deck', 'deck_width' ), $ids ) );
 			self::assertCount( count( $ids ), $found );
 			return $wpdb->num_queries - $before;
 		};
@@ -663,7 +665,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$columns = array_column( is_array( $table['columns'] ?? null ) ? $table['columns'] : array(), null, 'id' );
 		self::assertSame( array( 'part', 'sku', 'kit', 'slot', 'kind', 'says' ), array_keys( $columns ) );
 		self::assertSame( array( 'out', 'disagree' ), $columns['kind']['shown'] ?? null, 'opens on the things to fix, as the notice counts them' );
-		self::assertSame( array_keys( CheckScreen::kinds() ), array_column( $columns['kind']['elements'] ?? array(), 'value' ) );
+		self::assertSame( array_keys( FindingsTable::kinds() ), array_column( $columns['kind']['elements'] ?? array(), 'value' ) );
 		self::assertSame( array( 'Complete & co' ), array_column( $columns['kit']['elements'] ?? array(), 'value' ) );
 		self::assertSame( array( 'Deck' ), array_column( $columns['slot']['elements'] ?? array(), 'value' ), 'the slot by its label' );
 		self::assertTrue( $columns['part']['search'] ?? null );
@@ -944,7 +946,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 	// picked were left for the next press, and the parts left are still listed, by name, to pick again (D-803).
 	public function test_one_press_offers_a_hundred_parts_and_says_how_many_were_left(): void {
 		$parts = array();
-		for ( $n = 1; $n <= CheckScreen::OFFER_LIMIT + 2; $n++ ) {
+		for ( $n = 1; $n <= Offer::LIMIT + 2; $n++ ) {
 			$parts[] = self::keptPart( sprintf( 'Kept part %03d', $n ) );
 		}
 		$kits   = new InMemoryKits();
@@ -952,7 +954,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$screen = fn(): CheckScreen => ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) );
 		$this->as( 'shop_manager' );
 
-		self::assertSame( 100, CheckScreen::OFFER_LIMIT );
+		self::assertSame( 100, Offer::LIMIT );
 		$page  = self::offered( $screen(), array_map( static fn( \WC_Product $part ): string => (string) $part->get_id(), $parts ) );
 		$still = array_values( array_filter( $parts, static fn( \WC_Product $part ): bool => 'yes' === get_post_meta( $part->get_id(), Options::META_NOT_OFFERED, true ) ) );
 		self::assertCount( 2, $still, 'the first hundred picked saved, the rest left as they were' );

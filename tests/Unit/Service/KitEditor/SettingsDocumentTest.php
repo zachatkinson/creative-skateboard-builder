@@ -58,4 +58,41 @@ final class SettingsDocumentTest extends TestCase {
 		self::assertSame( $kept, array_intersect_key( SettingsDocument::from( array(), $kept, '.' ), $kept ), 'each kept where not sent' );
 		self::assertSame( array( 'schema_version', 'start_button' ), array_keys( SettingsDocument::from( array(), null, '.' ) ), 'none stored: left out' );
 	}
+
+	/**
+	 * The 1.6.0 cohesion review's §2 (D-1182): the five fields that keep the kit's where a form does not send them are
+	 * kept by one rule. Each is the kit's where not sent; each sent that makes nothing is left out, but who decides
+	 * assembly, which keeps the kit's then too; and each sent that makes something is stored as made.
+	 */
+	public function test_each_field_a_form_may_leave_out_keeps_the_kits_and_one_sent_empty_is_left_out(): void {
+		$stored = array(
+			'swaps'         => true,
+			'view_3d_opens' => 'graphic',
+			'assembly'      => 'always',
+			'builder_page'  => 42,
+			'lead_days'     => '2-4',
+		);
+		self::assertSame( $stored, array_intersect_key( SettingsDocument::from( array(), $stored, '.' ), $stored ), 'the kit\'s where not sent' );
+
+		$empty = SettingsDocument::from( array_fill_keys( array( 'view_3d_opens', 'assembly', 'builder_page', 'lead_days' ), '' ), $stored, '.' );
+		self::assertSame( array( 'swaps' => true, 'assembly' => 'always' ), array_intersect_key( $empty, $stored ), 'sent empty: left out, but assembly; swaps was not sent' );
+		self::assertArrayNotHasKey( 'builder_page', SettingsDocument::from( array( 'builder_page' => '0' ), $stored, '.' ), '0 is the kit\'s own page' );
+
+		$sent = SettingsDocument::from(
+			array(
+				'view_3d_opens' => 'nowhere',
+				'builder_page'  => ' 17 ',
+				'lead_days'     => '4 to 2',
+				'swaps'         => '0',
+			),
+			$stored,
+			'.'
+		);
+		self::assertArrayNotHasKey( 'view_3d_opens', $sent, 'a place the view does not offer' );
+		self::assertSame( 17, $sent['builder_page'] );
+		self::assertSame( '4 to 2', $sent['lead_days'], 'not business days: as typed, for the domain to refuse' );
+		self::assertFalse( $sent['swaps'] );
+		self::assertSame( 'about', SettingsDocument::from( array( 'builder_page' => 'about' ), null, '.' )['builder_page'], 'not an ID: as typed' );
+		self::assertSame( '3', SettingsDocument::from( array( 'lead_days' => '3' ), null, '.' )['lead_days'] );
+	}
 }

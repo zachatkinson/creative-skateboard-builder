@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.7.0
  */
-final class WheelsDocument {
+final class WheelGuideSection {
 
 	/**
 	 * The wheel guide from its section's fields (#134): a style's smallest and largest wheel, sent by style. A style left

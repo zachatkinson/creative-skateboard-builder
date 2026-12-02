@@ -6,23 +6,26 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+	rowsOf,
+	type ListDescription,
+} from '../../assets/src/admin/form/describe';
+import { laidOut } from '../../assets/src/admin/form/list-layout';
+import { post, release } from '../../assets/src/admin/form/list-post';
+import {
+	measured,
+	reversed,
+	spanned,
+} from '../../assets/src/admin/form/list-range';
+import {
 	added,
 	cell,
 	clashes,
-	laidOut,
-	measured,
 	moved,
 	placed,
-	post,
-	release,
 	removed,
 	replaced,
 	restored,
-	rowsOf,
-	reversed,
 	shown,
-	spanned,
-	type ListDescription,
 } from '../../assets/src/admin/form/rows';
 
 const list: ListDescription = {

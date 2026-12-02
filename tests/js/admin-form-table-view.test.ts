@@ -10,13 +10,12 @@ import type {
 	Record_,
 	TableDescription,
 } from '../../assets/src/admin/form/table';
+import { headed, linksOf } from '../../assets/src/admin/form/cells';
+import { useNarrow } from '../../assets/src/admin/form/phone-view';
 import {
 	drawTable,
-	headed,
-	linksOf,
 	mountTables,
 	titleLink,
-	useNarrow,
 } from '../../assets/src/admin/form/table-view';
 import { mount, roots, type Element } from './support/editor';
 

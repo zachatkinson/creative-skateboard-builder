@@ -574,7 +574,6 @@ final class BuildStateTest extends TestCase {
 		self::assertSame( 149, $list->changes[0]->was->id );
 		self::assertSame( 139, $list->changes[0]->closest?->part->id );
 		self::assertSame( MessageCode::DeckBelowRange, $list->changes[0]->findings[0]->code );
-		self::assertSame( 103, $list->before->part( SlotKey::DECK )?->id, 'the undo' );
 		self::assertSame( 101, $list->proposed->part( SlotKey::DECK )?->id );
 		self::assertSame( 139, $list->proposed->part( SlotKey::TRUCKS )?->id );
 

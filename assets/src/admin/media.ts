@@ -41,6 +41,7 @@ const REMOVE = '.cbuild-layer__remove';
  * Part specs' script and the Build tab's, each with its own copy, and one press opened two modals (the 1.6.0 audit's
  * S6-2).
  */
+// Stryker disable next-line StringLiteral: any one key is shared by every copy of this module alike; no other script on the page asks for an empty one.
 const BOUND: unique symbol = Symbol.for( 'cbuild.layers' );
 
 type Bound = Document & { [ BOUND ]?: { media: Media } };
@@ -99,6 +100,91 @@ function takeOff( doc: Document, remove: HTMLButtonElement ): void {
 }
 
 /**
+ * Shows the Choose buttons that wait hidden for this script, and each Remove button not yet seen as its field says.
+ *
+ * @param doc The product screen.
+ */
+function reveal( doc: Document ): void {
+	doc.querySelectorAll< HTMLButtonElement >( `${ CHOOSE }[hidden]` ).forEach(
+		( button ) => {
+			button.hidden = false;
+			// Part specs' Picture shows the image and its buttons, not the ID's field, which is the page's without a
+			// script (the admin styling research's Should 6, D-1066).
+			const input = named( doc, button.dataset.cbuildLayer );
+			if ( input?.classList.contains( 'cbuild-layer__id' ) ) {
+				( input.closest( 'p' ) as HTMLElement ).hidden = true;
+			}
+		}
+	);
+	doc.querySelectorAll< HTMLButtonElement >(
+		`${ REMOVE }:not([data-cbuild-shown])`
+	).forEach( ( remove ) => {
+		// Stryker disable next-line StringLiteral: the attribute's presence marks the button as seen; its value is never read.
+		remove.dataset.cbuildShown = '';
+		removable( doc, remove );
+	} );
+}
+
+/**
+ * Fills a field with the image chosen in the modal: its ID in the field, the image in the preview, and Remove shown.
+ *
+ * @param doc    The product screen.
+ * @param input  The field.
+ * @param chosen The image chosen.
+ */
+function fill( doc: Document, input: HTMLInputElement, chosen: Chosen ): void {
+	input.disabled = false;
+	input.value = String( chosen.id );
+	// WooCommerce marks a variation as changed when one of its fields is (meta-boxes-product-variation.js).
+	input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	const image = doc
+		.getElementById( `${ input.id }-preview` )
+		?.querySelector( 'img' );
+	if ( image ) {
+		image.src = chosen.url;
+		image.hidden = false;
+	}
+	doc.querySelectorAll< HTMLButtonElement >(
+		`${ REMOVE }[data-cbuild-remove-layer="${ input.id }"]`
+	).forEach( ( shown ) => removable( doc, shown ) );
+}
+
+/**
+ * Opens the media modal for a Choose button's field, offering the layer types the server accepts.
+ *
+ * @param doc    The product screen.
+ * @param media  WordPress's `wp.media`.
+ * @param button The Choose button.
+ */
+function choose(
+	doc: Document,
+	media: Media,
+	button: HTMLButtonElement
+): void {
+	const input = named( doc, button.dataset.cbuildLayer );
+	if ( ! input ) {
+		return;
+	}
+	const frame = media( {
+		title: button.dataset.cbuildTitle ?? '',
+		multiple: false,
+		// The layer types the server accepts, from the one list it keeps (D-210).
+		library: {
+			type: ( button.dataset.cbuildTypes ?? '' )
+				.split( ',' )
+				.filter( Boolean ),
+		},
+	} );
+	frame.on( 'select', () => {
+		const chosen = frame.state().get( 'selection' ).first()?.toJSON();
+		if ( chosen ) {
+			fill( doc, input, chosen );
+		}
+	} );
+	frame.open();
+}
+
+/**
  * A field's Choose button (spec: Admin, Milestone 7; D-252). Without this script the field takes an attachment's ID
  * and the button stays hidden; with WordPress's media modal on the page, the button shows and opens it, offering PNG
  * and WebP alone, and the image chosen fills the field and the preview. A variation's fields arrive after the page,
@@ -112,27 +198,7 @@ export function layers( doc: Document, media: Media | undefined ): void {
 		return;
 	}
 	const page = doc as Bound;
-	const reveal = () => {
-		doc.querySelectorAll< HTMLButtonElement >(
-			`${ CHOOSE }[hidden]`
-		).forEach( ( button ) => {
-			button.hidden = false;
-			// Part specs' Picture shows the image and its buttons, not the ID's field, which is the page's without a
-			// script (the admin styling research's Should 6, D-1066).
-			const input = named( doc, button.dataset.cbuildLayer );
-			if ( input?.classList.contains( 'cbuild-layer__id' ) ) {
-				( input.closest( 'p' ) as HTMLElement ).hidden = true;
-			}
-		} );
-		doc.querySelectorAll< HTMLButtonElement >(
-			`${ REMOVE }:not([data-cbuild-shown])`
-		).forEach( ( remove ) => {
-			// Stryker disable next-line StringLiteral: the attribute's presence marks the button as seen; its value is never read.
-			remove.dataset.cbuildShown = '';
-			removable( doc, remove );
-		} );
-	};
-	reveal();
+	reveal( doc );
 	// Bound already: the modal is the one given last, and nothing more is heard.
 	const bound = page[ BOUND ];
 	if ( bound ) {
@@ -141,7 +207,7 @@ export function layers( doc: Document, media: Media | undefined ): void {
 	}
 	const held = { media };
 	page[ BOUND ] = held;
-	new MutationObserver( reveal ).observe( doc.body, {
+	new MutationObserver( () => reveal( doc ) ).observe( doc.body, {
 		childList: true,
 		subtree: true,
 	} );
@@ -153,44 +219,9 @@ export function layers( doc: Document, media: Media | undefined ): void {
 			return;
 		}
 		const button = target?.closest( CHOOSE );
-		if ( ! ( button instanceof HTMLButtonElement ) ) {
-			return;
+		if ( button instanceof HTMLButtonElement ) {
+			event.preventDefault();
+			choose( doc, held.media, button );
 		}
-		event.preventDefault();
-		const input = named( doc, button.dataset.cbuildLayer );
-		if ( ! input ) {
-			return;
-		}
-		const frame = held.media( {
-			title: button.dataset.cbuildTitle ?? '',
-			multiple: false,
-			// The layer types the server accepts, from the one list it keeps (D-210).
-			library: {
-				type: ( button.dataset.cbuildTypes ?? '' )
-					.split( ',' )
-					.filter( Boolean ),
-			},
-		} );
-		frame.on( 'select', () => {
-			const chosen = frame.state().get( 'selection' ).first()?.toJSON();
-			if ( ! chosen ) {
-				return;
-			}
-			input.disabled = false;
-			input.value = String( chosen.id );
-			// WooCommerce marks a variation as changed when one of its fields is (meta-boxes-product-variation.js).
-			input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
-			const image = doc
-				.getElementById( `${ input.id }-preview` )
-				?.querySelector( 'img' );
-			if ( image ) {
-				image.src = chosen.url;
-				image.hidden = false;
-			}
-			doc.querySelectorAll< HTMLButtonElement >(
-				`${ REMOVE }[data-cbuild-remove-layer="${ input.id }"]`
-			).forEach( ( shown ) => removable( doc, shown ) );
-		} );
-		frame.open();
 	} );
 }

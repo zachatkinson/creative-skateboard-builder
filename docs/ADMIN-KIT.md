@@ -67,20 +67,24 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
   - `visibleWhen( field, values )` shows a field only while another holds one of the values;
   - `drawn( id, label, controlId )`: a part of the server's form shown in its card as the server drew it, with the listeners and state its own scripts gave it, for what DataForm can't draw yet, such as a list WooCommerce's own searches fill (D-609). Its controls post as they always did, and the kit writes nothing for it;
   - `says( id, label, words )`: a read-only field that only says something, for a closed card's summary.
-- **A list:** `Field::rows( id, name, label, columns, max )` for rows of columns, at most 100 (a maker's chart's sizes, D-640). Each column is a field whose name is what follows a row's place, such as `[size]`, so a row posts as `cbuild[guide][0][size]`. Then:
-  - `words( add, edit, empty, full )`: the Add button, the modal's title for a row, what it says with no rows (what a row is for, and the first step), and what it says once full;
-  - `listed( rows )`: the rows, each a value by column id;
-  - `ordered( moved )`: Move up and Move down, where order matters. `moved` is where a moved row now is, translated, which a screen reader hears: `%1$s` the words its first column shows, `%2$d` its place from 1 and `%3$d` how many rows there are, such as "%1$s is now layer %2$d of %3$d." (#203, D-1053);
-  - `fixed( moved )`: a set of rows that is only moved, with no Add, Edit or Remove, such as an order of sources; `moved` as `ordered()` takes it;
-  - `distinct( columns, message )`: the modal refuses a row whose values in those columns are another row's, and says the message.
-  - `carries( columns )`: columns a row posts as it was given them, shown neither in the table nor the modal, such as a figure a chart holds that none of its columns shows. A carried column posts only where it holds a value (D-640);
-  - `narrow( title, columns )`: what the table shows at a phone's width, 782 pixels and under: the title column, as DataViews' primary column, and the columns beside it. A row's Edit shows the rest. Without it, every column is shown (D-792);
-  - `titled( title )`: the column drawn as DataViews' title, bold and given the spare width at every width (D-1000);
-  - `headed( headings )`: a short heading for each column named, such as "Axle (in)"; the label stays the column's name in the modal and the words a screen reader reads (D-1000);
-  - `figures( columns )`: columns of numbers, aligned to their end (D-1000);
-  - `linking( columns )`: columns whose addresses draw as links named by their site, held between 10 and 16 rem (D-1000);
-  - `compact()`: DataViews' compact rows, for a list of figures (D-1000);
-  - `range( id, label, from, to, message, words, separator )`: two columns shown as one range, one column of the table in the words given (`both`, `from` and `to`, such as "%1$s to %2$s", "From %s" and "Up to %s") and one field of the modal with the two side by side (DataForm's `row` layout). The modal refuses a row whose first end is over its second where both are plain numbers or fractions in the separator given, and says the message on the first; the server still decides what it cannot read (D-640).
+- **A list:** `Field::rows( rows, name, label )` for rows of columns, where `rows` is the list's `Rows` (D-1183). `Rows::of( id, columns, max )` takes at most 100 rows (a maker's chart's sizes, D-640). Each column is a field whose name is what follows a row's place, such as `[size]`, so a row posts as `cbuild[guide][0][size]`. Each piece returns a new copy, and a list refuses a piece that names a column it has not, or one its table does not show, in whatever order the pieces are given.
+  - **`Rows`, what the list holds:**
+    - `listed( rows )`: the rows, each a value by column id;
+    - `carries( columns )`: columns a row posts as it was given them, shown neither in the table nor the modal, such as a figure a chart holds that none of its columns shows. A carried column posts only where it holds a value (D-640);
+    - `range( id, label, from, to, message, words, separator )`: two columns shown as one range, one column of the table in the words given (`both`, `from` and `to`, such as "%1$s to %2$s", "From %s" and "Up to %s") and one field of the modal with the two side by side (DataForm's `row` layout). The modal refuses a row whose first end is over its second where both are plain numbers or fractions in the separator given, and says the message on the first; the server still decides what it cannot read (D-640);
+    - `editedBy( edits )` and `drawnBy( table )`: the two pieces below.
+  - **`RowEdits`, how the shop owner changes the rows** (`RowEdits::of()`):
+    - `words( add, edit, empty, full )`: the Add button, the modal's title for a row, what it says with no rows (what a row is for, and the first step), and what it says once full;
+    - `ordered( moved )`: Move up and Move down, where order matters. `moved` is where a moved row now is, translated, which a screen reader hears: `%1$s` the words its first column shows, `%2$d` its place from 1 and `%3$d` how many rows there are, such as "%1$s is now layer %2$d of %3$d." (#203, D-1053);
+    - `fixed( moved )`: a set of rows that is only moved, with no Add, Edit or Remove, such as an order of sources; `moved` as `ordered()` takes it;
+    - `distinct( columns, message )`: the modal refuses a row whose values in those columns are another row's, and says the message.
+  - **`RowsTable`, how the table draws the rows** (`RowsTable::of()`), each column named by its id or the range's:
+    - `narrow( title, columns )`: what the table shows at a phone's width, 782 pixels and under: the title column, as DataViews' primary column, and the columns beside it. A row's Edit shows the rest. Without it, every column is shown (D-792);
+    - `titled( title )`: the column drawn as DataViews' title, bold and given the spare width at every width (D-1000);
+    - `headed( headings )`: a short heading for each column named, such as "Axle (in)"; the label stays the column's name in the modal and the words a screen reader reads (D-1000);
+    - `figures( columns )`: columns of numbers, aligned to their end (D-1000);
+    - `linking( columns )`: columns whose addresses draw as links named by their site, held between 10 and 16 rem (D-1000);
+    - `compact()`: DataViews' compact rows, for a list of figures (D-1000).
 - **A date** (`'date'` with no control of its own) is the browser's own date field, as the server's form draws it with no script, kept as YYYY-MM-DD (`date.ts`). DataForm's own date control is a range's calendar, always open under its presets, and it widened a list's modal as it loaded; a control named for the field, such as `datetime`, is still DataForm's (D-793).
 - **A list shown by another field:** `visibleWhen()` on the list itself, as on any field.
 - **A column shown by another:** `visibleWhen()` on a column names another column of its row. The modal shows it only while that column holds one of the values, and Done empties it once it does not, so a row never posts what was hidden.

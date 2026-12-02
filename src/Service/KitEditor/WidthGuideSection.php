@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.7.0
  */
-final class GuideDocument {
+final class WidthGuideSection {
 
 	/**
 	 * The width guide from its section's fields (#114, D-350): whether it is shown, and the shop's own rows unless the

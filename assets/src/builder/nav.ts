@@ -6,7 +6,7 @@ import { ready } from './board-image';
 import { browser, fields } from './forms';
 import { NAME } from './name';
 import { Navigator } from './navigate';
-import { unfolded } from './press-fold';
+import { unfolded } from './press-undo';
 import { root } from './root';
 import type { Config, Shown, State } from './shape';
 import { show } from './show';

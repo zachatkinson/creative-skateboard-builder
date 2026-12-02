@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A shut card says what it holds in words with their units (the walkthrough of M15, finding 10; D-1175).
  *
- * @since 1.7.0
+ * @since 1.7.0 From 1.7.0's first split, `Settings\Said`.
  */
-final class Said {
+final class CardSummaries {
 
 	/**
 	 * What New kits holds: the fee, and whether assembly is chosen at the start.

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\KitEditor;
 
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -21,7 +22,7 @@ use ReflectionClass;
 final class DocumentKeysTest extends TestCase {
 
 	public function test_the_editors_documents_are_the_stored_documents_and_the_schemas(): void {
-		$editor = array( KitEditor::SLOTS, KitEditor::RULES, KitEditor::PRESETS, KitEditor::ASSEMBLY, KitEditor::PICTURE, KitEditor::LAYOUT, KitEditor::SETTINGS );
+		$editor = array( Codes::SLOTS, Codes::RULES, Codes::PRESETS, Codes::ASSEMBLY, Codes::PICTURE, Codes::LAYOUT, Codes::SETTINGS );
 		self::assertSame( array_keys( Options::kitDocumentNames() ), $editor, 'the meta keys, by the editor\'s names, in order' );
 
 		$schemas = array();
@@ -36,7 +37,7 @@ final class DocumentKeysTest extends TestCase {
 
 	public function test_every_constant_naming_a_document_is_one_of_the_seven(): void {
 		$names = array_keys( Options::kitDocumentNames() );
-		foreach ( ( new ReflectionClass( KitEditor::class ) )->getReflectionConstants() as $constant ) {
+		foreach ( ( new ReflectionClass( Codes::class ) )->getReflectionConstants() as $constant ) {
 			$value = $constant->getValue();
 			if ( is_string( $value ) && in_array( $constant->getName(), array( 'SLOTS', 'RULES', 'PRESETS', 'ASSEMBLY', 'PICTURE', 'LAYOUT', 'SETTINGS' ), true ) ) {
 				self::assertContains( $value, $names, $constant->getName() );

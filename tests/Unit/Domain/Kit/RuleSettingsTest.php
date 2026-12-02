@@ -26,11 +26,11 @@ final class RuleSettingsTest extends TestCase {
 	public function test_the_rules_are_r1_to_r6(): void {
 		self::assertSame( array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6' ), array_map( static fn( RuleId $rule ): string => $rule->value, RuleId::fit() ) );
 		self::assertSame( array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7' ), array_column( RuleId::cases(), 'value' ), 'R7, the quantities, is the engine\'s own' );
-		self::assertTrue( RuleSettings::defaults()->enabled( RuleId::R7 ), 'and no kit switches it off' );
+		self::assertTrue( RuleSettings::fromDocument( RuleSettings::DEFAULTS )->enabled( RuleId::R7 ), 'and no kit switches it off' );
 	}
 
 	public function test_a_new_kit_starts_from_the_specs_seeds(): void {
-		$rules = RuleSettings::defaults();
+		$rules = RuleSettings::fromDocument( RuleSettings::DEFAULTS );
 		foreach ( RuleId::fit() as $rule ) {
 			self::assertTrue( $rules->enabled( $rule ), $rule->value );
 		}

@@ -59,41 +59,54 @@ final class SettingsDocument {
 			'start_button'   => Typed::on( $sent, 'start_button' ),
 		);
 		if ( is_array( $sent['width_guide'] ?? null ) ) {
-			$document['width_guide'] = GuideDocument::from( $sent['width_guide'], $separator );
+			$document['width_guide'] = WidthGuideSection::from( $sent['width_guide'], $separator );
 		}
 		if ( is_array( $sent['wheel_guide'] ?? null ) ) {
-			$document['wheel_guide'] = WheelsDocument::from( $sent['wheel_guide'], $separator );
+			$document['wheel_guide'] = WheelGuideSection::from( $sent['wheel_guide'], $separator );
 		}
 		foreach ( self::BOXES as $key ) {
-			$box = self::sent( $sent, $key );
-			if ( null === $box && isset( $stored[ $key ] ) ) {
-				$document[ $key ] = $stored[ $key ];
-			} elseif ( null !== $box ) {
-				$document[ $key ] = '' !== $box && '0' !== $box;
-			}
+			$document = self::field( $document, $sent, $stored, $key, static fn( string $box ): bool => '' !== $box && '0' !== $box );
 		}
 		$document = self::board( $document, $sent, $stored );
-		// Where the 3D view opens (1.5.0, the options audit's T2, D-660): only a place it offers is stored. A form without
-		// the field keeps the kit's; anything else sent is left out, so the view opens on the build.
-		$opens = self::sent( $sent, 'view_3d_opens' );
-		if ( null === $opens && isset( $stored['view_3d_opens'] ) ) {
-			$document['view_3d_opens'] = $stored['view_3d_opens'];
-		} elseif ( null !== $opens && in_array( $opens, KitSettings::OPENS, true ) ) {
-			$document['view_3d_opens'] = $opens;
-		}
-		// Who decides assembly, from 1.5.0 (B6, D-651): one of its choices, stored as sent (S2-5); anything else, or a
-		// form without it, keeps the kit's, and one with none stored leaves it out, the shopper's.
-		$assembly = self::sent( $sent, 'assembly' );
-		if ( null !== $assembly && null !== AssemblyChoice::tryFrom( $assembly ) ) {
-			$document['assembly'] = $assembly;
-		} elseif ( isset( $stored['assembly'] ) ) {
-			$document['assembly'] = $stored['assembly'];
-		}
+		// Where the 3D view opens (1.5.0, the options audit's T2, D-660): only a place it offers is stored; anything else
+		// sent is left out, so the view opens on the build.
+		$document = self::field( $document, $sent, $stored, 'view_3d_opens', static fn( string $opens ): ?string => in_array( $opens, KitSettings::OPENS, true ) ? $opens : null );
+		// Who decides assembly, from 1.5.0 (B6, D-651): one of its choices, stored as sent (S2-5); anything else keeps
+		// the kit's too, and one with none stored leaves it out, the shopper's.
+		$document = self::field( $document, $sent, $stored, 'assembly', static fn( string $assembly ): ?string => null === AssemblyChoice::tryFrom( $assembly ) ? null : $assembly, true );
 		// Each slot's question is sent with the slots, not the settings (D-652): the kit's is kept here.
 		if ( isset( $stored['slot_questions'] ) ) {
 			$document['slot_questions'] = $stored['slot_questions'];
 		}
-		return self::days( self::page( $document, $sent, $stored ), $sent, $stored );
+		// The Builder page (#113): a page's ID, or none for the kit's own page; anything but an ID is kept as typed, for
+		// the domain to refuse.
+		$document = self::field( $document, $sent, $stored, 'builder_page', static fn( string $page ): int|string|null => '' === $page || '0' === $page ? null : ( Typed::id( $page ) ?? $page ) );
+		// The assembly time (#142), as "2-4" however it was typed; text that is not business days is kept as typed. One
+		// sent empty leaves it out.
+		return self::field( $document, $sent, $stored, 'lead_days', self::days( ... ) );
+	}
+
+	/**
+	 * One field of the settings: what the form sent, made into what is stored, or as the kit has it where the form did
+	 * not send it. What is sent and makes nothing is left out, or, where the field keeps the kit's, is the kit's.
+	 *
+	 * @param array<string, mixed>      $document The settings so far.
+	 * @param array<mixed>              $sent     The fields.
+	 * @param array<string, mixed>|null $stored   The settings as stored.
+	 * @param string                    $key      The field.
+	 * @param \Closure(string): mixed   $take     What is stored of what was sent, or null for nothing.
+	 * @param bool                      $keep     Whether what makes nothing keeps the kit's.
+	 * @return array<string, mixed>
+	 */
+	private static function field( array $document, array $sent, ?array $stored, string $key, \Closure $take, bool $keep = false ): array {
+		$text  = self::sent( $sent, $key );
+		$value = null === $text ? null : $take( $text );
+		if ( null !== $value ) {
+			$document[ $key ] = $value;
+		} elseif ( ( null === $text || $keep ) && isset( $stored[ $key ] ) ) {
+			$document[ $key ] = $stored[ $key ];
+		}
+		return $document;
 	}
 
 	/**
@@ -122,45 +135,20 @@ final class SettingsDocument {
 	}
 
 	/**
-	 * The Builder page (#113): a page's ID, or none for the kit's own page; anything but an ID is kept as typed, for
-	 * the domain to refuse. A form without it keeps the kit's.
+	 * The assembly time as stored: "2-4" however it was typed, or as typed where it is not business days, for the
+	 * domain to refuse; null where it is empty.
 	 *
-	 * @param array<string, mixed>      $document The settings so far.
-	 * @param array<mixed>              $sent     The fields.
-	 * @param array<string, mixed>|null $stored   The settings as stored.
-	 * @return array<string, mixed>
+	 * @param string $days What was typed.
 	 */
-	private static function page( array $document, array $sent, ?array $stored ): array {
-		$page = self::sent( $sent, 'builder_page' );
-		if ( null === $page && isset( $stored['builder_page'] ) ) {
-			$document['builder_page'] = $stored['builder_page'];
-		} elseif ( null !== $page && '' !== $page && '0' !== $page ) {
-			$document['builder_page'] = 1 === preg_match( '/\A[1-9]\d{0,17}\z/', $page ) ? (int) $page : $page;
+	private static function days( string $days ): ?string {
+		if ( '' === $days ) {
+			return null;
 		}
-		return $document;
-	}
-
-	/**
-	 * The assembly time (#142), as "2-4" however it was typed; text that is not business days is kept as typed. A
-	 * form without it keeps the kit's, and one sent empty leaves it out.
-	 *
-	 * @param array<string, mixed>      $document The settings so far.
-	 * @param array<mixed>              $sent     The fields.
-	 * @param array<string, mixed>|null $stored   The settings as stored.
-	 * @return array<string, mixed>
-	 */
-	private static function days( array $document, array $sent, ?array $stored ): array {
-		$days = self::sent( $sent, 'lead_days' );
-		if ( null === $days && isset( $stored['lead_days'] ) ) {
-			$document['lead_days'] = $stored['lead_days'];
-		} elseif ( null !== $days && '' !== $days ) {
-			try {
-				$document['lead_days'] = LeadDays::read( $days )->stored();
-			} catch ( InvalidDocument ) {
-				$document['lead_days'] = $days;
-			}
+		try {
+			return LeadDays::read( $days )->stored();
+		} catch ( InvalidDocument ) {
+			return $days;
 		}
-		return $document;
 	}
 
 	/**

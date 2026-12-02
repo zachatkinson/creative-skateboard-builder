@@ -186,8 +186,8 @@ final class ShelfView {
 			'shown' => null !== $value,
 			'name'  => BuildLink::PARAM . '[_shown]',
 			'value' => null === $value ? '' : (string) $value,
-			/* translators: %s: how many more the button lists: parts, or looks on the shelf. */
-			'text'  => null === $value ? '' : sprintf( __( 'Show %s more', 'creative-skateboard-builder' ), number_format_i18n( $more ) ),
+			/* translators: %s: how many more the button lists: parts, or looks on the shelf. No noun (#84). */
+			'text'  => null === $value ? '' : sprintf( _n( 'Show %s more', 'Show %s more', $more, 'creative-skateboard-builder' ), number_format_i18n( $more ) ),
 			'count' => $count,
 			'added' => $added,
 		);

@@ -87,15 +87,6 @@ final readonly class RuleSettings {
 	) {}
 
 	/**
-	 * The settings a new kit starts from.
-	 *
-	 * @since 0.2.0
-	 */
-	public static function defaults(): self {
-		return self::fromDocument( self::DEFAULTS );
-	}
-
-	/**
 	 * From the rules document.
 	 *
 	 * @since 0.2.0

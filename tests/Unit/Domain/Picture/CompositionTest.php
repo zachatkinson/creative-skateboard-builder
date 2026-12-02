@@ -101,7 +101,6 @@ final class CompositionTest extends TestCase {
 				new Canvas( $canvas[0], $canvas[1], $canvas[2] );
 				self::fail( 'refused' );
 			} catch ( InvalidCanvas $refused ) {
-				self::assertSame( $canvas[3], $refused->reason );
 				self::assertSame( $canvas[3]->value, $refused->getMessage(), 'its message is the reason\'s code' );
 			}
 		}

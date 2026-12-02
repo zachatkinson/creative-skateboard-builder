@@ -161,7 +161,7 @@ final class SiteHealth implements Hookable {
 	public function index(): array {
 		$verdict  = ( $this->health )()->index();
 		$parts    = number_format_i18n( $verdict['parts'] );
-		$settings = sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) );
+		$settings = self::openCheck();
 		switch ( $verdict['code'] ) {
 			case Health::INDEX_FAILED:
 				$label = __( 'The skateboard builder\'s specs index was not rebuilt', 'creative-skateboard-builder' );
@@ -209,7 +209,7 @@ final class SiteHealth implements Hookable {
 		$label   = sprintf( _n( '%s background job of the skateboard builder has failed', '%s background jobs of the skateboard builder have failed', $verdict['failed'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['failed'] ) );
 		$says    = __( 'A part whose job failed may be indexed with what it held before. The Catalogue check lists what needs fixing, and WooCommerce > Status > Logs has each failure\'s reason, under creative-skateboard-builder.', 'creative-skateboard-builder' );
 		$actions = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-status&tab=action-scheduler&status=failed' ) ), esc_html__( 'See the failed jobs', 'creative-skateboard-builder' ) )
-			. ' | ' . sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) );
+			. ' | ' . self::openCheck();
 		return self::result( self::TEST_JOBS, $verdict['status'], $label, $says, $actions );
 	}
 
@@ -278,7 +278,7 @@ final class SiteHealth implements Hookable {
 				$says .= ' ' . __( '"Read every part again" on the Catalogue check makes the missing copies in the background, a part at a time.', 'creative-skateboard-builder' );
 			}
 			$says = trim( $says . ' ' . self::named( $parts ) );
-			return self::result( self::TEST_PICTURES, Health::RECOMMENDED, $label, $says, sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) ) );
+			return self::result( self::TEST_PICTURES, Health::RECOMMENDED, $label, $says, self::openCheck() );
 		}
 		return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder can compose pictures', 'creative-skateboard-builder' ), __( 'Each build added to a cart gets pictures of the built board for the cart and share cards, made in the background. Pictures not shown for 30 days are deleted.', 'creative-skateboard-builder' ), '' );
 	}
@@ -320,7 +320,7 @@ final class SiteHealth implements Hookable {
 	public function catalogue(): array {
 		// It counts no shared cards, so it doesn't work them out (the auditor's 1.0.0 minor 11).
 		$verdict = Health::catalogue( ( $this->check )()->withoutLooks()->run() );
-		$open    = sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) );
+		$open    = self::openCheck();
 		// Parts with no layer image stay in the builder, so they are counted in a sentence of their own (D-211).
 		$layers = '';
 		if ( $verdict['layers'] > 0 ) {
@@ -419,6 +419,13 @@ final class SiteHealth implements Hookable {
 			),
 		);
 		return $info;
+	}
+
+	/**
+	 * The link to the Catalogue check, where each test's findings are listed and fixed (the 1.6.0 audit's S3-22).
+	 */
+	private static function openCheck(): string {
+		return sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) );
 	}
 
 	/**

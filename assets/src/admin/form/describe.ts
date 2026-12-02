@@ -292,64 +292,90 @@ export function fieldsOf(
 			return listField( field, description, listEdit );
 		}
 		if ( 'drawn' === field.control ) {
-			if ( undefined === drawnEdit ) {
-				throw new Error(
-					`The form ${ description.id } shows ${ field.id } as the server drew it, and nothing to show it with.`
-				);
-			}
-			return {
-				id: field.id,
-				label: field.label,
-				type: 'text',
-				Edit: drawnEdit( field ),
-			} as Field< Data >;
+			return drawnField( field, description, drawnEdit );
 		}
-		const made: Record< string, unknown > = {
-			id: field.id,
-			label: field.label,
-			type: field.type,
-		};
-		const help = field.readOnly ? field.source : field.description;
-		if ( undefined !== help ) {
-			made.description = help;
-		}
-		const control =
-			field.control ??
-			( 'boolean' === field.type ? 'checkbox' : undefined );
-		if ( undefined !== field.suffix ) {
-			// A control with its unit after it is DataForm's configured control (dataform-controls/index.mjs).
-			made.Edit = {
-				control: control ?? field.type,
-				suffix: field.suffix,
-			};
-		} else if ( undefined !== control ) {
-			made.Edit = control;
-		} else if ( 'date' === field.type ) {
-			// One day, in the browser's own field: DataForm's own is a range's calendar, always open (D-793).
-			made.Edit = PlainDate;
-		}
-		if ( undefined !== field.elements ) {
-			made.elements = field.elements;
-		}
-		if ( undefined !== field.placeholder ) {
-			made.placeholder = field.placeholder;
-		}
-		if ( field.readOnly ) {
-			// DataForm's own readOnly draws the value alone in the regular layout, with no description
-			// (dataform-layouts/regular/index.mjs:67), so where the value comes from would be lost. The control is
-			// drawn turned off instead, with it as its description (D-620).
-			made.isDisabled = true;
-		}
-		const rules = rulesOf( field );
-		if ( undefined !== rules ) {
-			made.isValid = rules;
-		}
-		const shown = visibility( field );
-		if ( undefined !== shown ) {
-			made.isVisible = shown;
-		}
-		return made as Field< Data >;
+		return plainField( field );
 	} );
+}
+
+/**
+ * A field shown as the server drew it (D-609).
+ *
+ * @param  field       The field.
+ * @param  description The form's description.
+ * @param  drawnEdit   What shows it.
+ * @throws {Error} Nothing given to show it.
+ */
+function drawnField(
+	field: FieldDescription,
+	description: Description,
+	drawnEdit: DrawnEdit | undefined
+): Field< Data > {
+	if ( undefined === drawnEdit ) {
+		throw new Error(
+			`The form ${ description.id } shows ${ field.id } as the server drew it, and nothing to show it with.`
+		);
+	}
+	return {
+		id: field.id,
+		label: field.label,
+		type: 'text',
+		Edit: drawnEdit( field ),
+	} as Field< Data >;
+}
+
+/**
+ * The control DataForm draws a field with: its configured control where it has a unit after it, the control the
+ * server names, a checkbox for a boolean, or the browser's own date field; none for DataForm's own.
+ *
+ * @param field The field.
+ */
+function editOf( field: FieldDescription ): unknown {
+	const control =
+		field.control ?? ( 'boolean' === field.type ? 'checkbox' : undefined );
+	if ( undefined !== field.suffix ) {
+		// A control with its unit after it is DataForm's configured control (dataform-controls/index.mjs).
+		return { control: control ?? field.type, suffix: field.suffix };
+	}
+	if ( undefined !== control ) {
+		return control;
+	}
+	// One day, in the browser's own field: DataForm's own is a range's calendar, always open (D-793).
+	return 'date' === field.type ? PlainDate : undefined;
+}
+
+/**
+ * A field DataForm draws itself: its control, help, choices, placeholder, limits and when it shows.
+ *
+ * @param field The field.
+ */
+function plainField( field: FieldDescription ): Field< Data > {
+	const made: Record< string, unknown > = {
+		id: field.id,
+		label: field.label,
+		type: field.type,
+	};
+	const help = field.readOnly ? field.source : field.description;
+	const optional: Record< string, unknown > = {
+		description: help,
+		Edit: editOf( field ),
+		elements: field.elements,
+		placeholder: field.placeholder,
+		isValid: rulesOf( field ),
+		isVisible: visibility( field ),
+	};
+	for ( const [ key, value ] of Object.entries( optional ) ) {
+		if ( undefined !== value ) {
+			made[ key ] = value;
+		}
+	}
+	if ( field.readOnly ) {
+		// DataForm's own readOnly draws the value alone in the regular layout, with no description
+		// (dataform-layouts/regular/index.mjs:67), so where the value comes from would be lost. The control is drawn
+		// turned off instead, with it as its description (D-620).
+		made.isDisabled = true;
+	}
+	return made as Field< Data >;
 }
 
 /**

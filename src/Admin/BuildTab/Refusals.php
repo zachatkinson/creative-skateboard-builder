@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use WC_Admin_Meta_Boxes;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -60,11 +61,11 @@ final class Refusals {
 			Cards::IDS . '-' . Cards::GUIDE . '-rows' => 'guide_rows',
 			Cards::IDS . '-' . Cards::GUIDE           => 'guide_shown',
 			Cards::IDS . '-' . Cards::WHEELS          => 'wheels_' . RidingStyle::Street->value . '_from',
-			Cards::IDS . '-' . KitEditor::RULES       => 'r1_on',
-			Cards::IDS . '-' . KitEditor::ASSEMBLY    => 'default_on',
-			Cards::IDS . '-' . KitEditor::PICTURE     => 'layers',
-			Cards::IDS . '-' . KitEditor::LAYOUT      => 'stage_side',
-			Cards::IDS . '-' . KitEditor::SETTINGS    => 'stage_side',
+			Cards::IDS . '-' . Codes::RULES           => 'r1_on',
+			Cards::IDS . '-' . Codes::ASSEMBLY        => 'default_on',
+			Cards::IDS . '-' . Codes::PICTURE         => 'layers',
+			Cards::IDS . '-' . Codes::LAYOUT          => 'stage_side',
+			Cards::IDS . '-' . Codes::SETTINGS        => 'stage_side',
 		);
 		$errors = Errors::none();
 		foreach ( $kept as $problem ) {
@@ -134,12 +135,12 @@ final class Refusals {
 	 */
 	public static function refused( string $document ): string {
 		return match ( $document ) {
-			KitEditor::SLOTS   => __( 'The kit\'s slots were not saved. The Build tab shows them as you typed them, with what to put right.', 'creative-skateboard-builder' ),
-			KitEditor::RULES   => __( 'The kit\'s rules were not saved. The Build tab shows them as you typed them, with what to put right.', 'creative-skateboard-builder' ),
-			KitEditor::PRESETS => __( 'The kit\'s presets were not saved. The Build tab shows them as you typed them, with what to put right.', 'creative-skateboard-builder' ),
-			KitEditor::PICTURE => __( 'The kit\'s picture settings were not saved. The Build tab shows them as you typed them, with what to put right.', 'creative-skateboard-builder' ),
-			KitEditor::LAYOUT  => __( 'The kit\'s layout was not saved. The Build tab shows it as you chose it, with what to put right.', 'creative-skateboard-builder' ),
-			KitEditor::SETTINGS => __( 'The kit\'s Builder page, the button on its parts\' pages, its width guide and its assembly time in business days were not saved. The Build tab shows them as you chose them, with what to put right.', 'creative-skateboard-builder' ),
+			Codes::SLOTS   => __( 'The kit\'s slots were not saved. The Build tab shows them as you typed them, with what to put right.', 'creative-skateboard-builder' ),
+			Codes::RULES   => __( 'The kit\'s rules were not saved. The Build tab shows them as you typed them, with what to put right.', 'creative-skateboard-builder' ),
+			Codes::PRESETS => __( 'The kit\'s presets were not saved. The Build tab shows them as you typed them, with what to put right.', 'creative-skateboard-builder' ),
+			Codes::PICTURE => __( 'The kit\'s picture settings were not saved. The Build tab shows them as you typed them, with what to put right.', 'creative-skateboard-builder' ),
+			Codes::LAYOUT  => __( 'The kit\'s layout was not saved. The Build tab shows it as you chose it, with what to put right.', 'creative-skateboard-builder' ),
+			Codes::SETTINGS => __( 'The kit\'s Builder page, the button on its parts\' pages, its width guide and its assembly time in business days were not saved. The Build tab shows them as you chose them, with what to put right.', 'creative-skateboard-builder' ),
 			default            => __( 'The kit\'s assembly settings were not saved. The Build tab shows them as you typed them, with what to put right.', 'creative-skateboard-builder' ),
 		};
 	}
@@ -155,7 +156,7 @@ final class Refusals {
 	public static function refusedFields( array $problems ): array {
 		$fields = array();
 		foreach ( $problems as $problem ) {
-			if ( KitEditor::SETTINGS === $problem['document'] ) {
+			if ( Codes::SETTINGS === $problem['document'] ) {
 				$fields[ KitEditor::fieldOf( $problem['path'] ) ] ??= $problem['path'];
 			}
 		}
@@ -177,7 +178,7 @@ final class Refusals {
 			'lead_days'    => __( 'The kit\'s assembly time in business days was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
 			'slot_questions' => __( 'The slots\' questions were not saved. The Build tab shows them as you typed them.', 'creative-skateboard-builder' ),
 			// A field the editor never refuses alone: the sentence for the whole settings is true of it.
-			default        => self::refused( KitEditor::SETTINGS ),
+			default        => self::refused( Codes::SETTINGS ),
 		};
 	}
 
@@ -191,12 +192,12 @@ final class Refusals {
 	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
 	 */
 	public static function section( string $document, array $problems = array() ): string {
-		if ( KitEditor::SETTINGS !== $document ) {
+		if ( Codes::SETTINGS !== $document ) {
 			return Cards::IDS . '-' . $document;
 		}
-		$paths = array_column( array_filter( $problems, static fn( array $problem ): bool => KitEditor::SETTINGS === $problem['document'] ), 'path' );
-		$homes = array_unique( array_map( static fn( string $path ): string => Cards::home( Cards::id( KitEditor::SETTINGS, $path ) ), $paths ) );
-		return Cards::IDS . '-' . ( 1 === count( $homes ) ? $homes[ array_key_first( $homes ) ] : KitEditor::LAYOUT );
+		$paths = array_column( array_filter( $problems, static fn( array $problem ): bool => Codes::SETTINGS === $problem['document'] ), 'path' );
+		$homes = array_unique( array_map( static fn( string $path ): string => Cards::home( Cards::id( Codes::SETTINGS, $path ) ), $paths ) );
+		return Cards::IDS . '-' . ( 1 === count( $homes ) ? $homes[ array_key_first( $homes ) ] : Codes::LAYOUT );
 	}
 
 	/**
@@ -380,11 +381,11 @@ final class Refusals {
 	 */
 	private static function title( string $document ): string {
 		return match ( $document ) {
-			KitEditor::SLOTS   => __( 'Slots', 'creative-skateboard-builder' ),
-			KitEditor::RULES   => __( 'Rules', 'creative-skateboard-builder' ),
-			KitEditor::PRESETS => __( 'Presets', 'creative-skateboard-builder' ),
-			KitEditor::PICTURE => __( 'Picture', 'creative-skateboard-builder' ),
-			KitEditor::LAYOUT, KitEditor::SETTINGS => __( 'Layout', 'creative-skateboard-builder' ),
+			Codes::SLOTS   => __( 'Slots', 'creative-skateboard-builder' ),
+			Codes::RULES   => __( 'Rules', 'creative-skateboard-builder' ),
+			Codes::PRESETS => __( 'Presets', 'creative-skateboard-builder' ),
+			Codes::PICTURE => __( 'Picture', 'creative-skateboard-builder' ),
+			Codes::LAYOUT, Codes::SETTINGS => __( 'Layout', 'creative-skateboard-builder' ),
 			default            => __( 'Assembly', 'creative-skateboard-builder' ),
 		};
 	}

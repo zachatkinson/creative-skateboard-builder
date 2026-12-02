@@ -16,7 +16,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots as KitSlots;
 use CreativeBranding\SkateboardBuilder\Front\Words;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\SlotsDocument;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -101,7 +102,7 @@ final class Slots {
 	 */
 	public static function form(): array {
 		return array(
-			'fields' => array( Field::drawn( 'slots', __( 'Slots', 'creative-skateboard-builder' ), Cards::IDS . '-' . KitEditor::SLOTS ) ),
+			'fields' => array( Field::drawn( 'slots', __( 'Slots', 'creative-skateboard-builder' ), Cards::IDS . '-' . Codes::SLOTS ) ),
 			'card'   => Card::of( 'slots_card', __( 'Slots', 'creative-skateboard-builder' ), array( 'slots' ) ),
 		);
 	}
@@ -155,7 +156,7 @@ final class Slots {
 				$name . '[kind]',
 				__( 'Kind of part', 'creative-skateboard-builder' ),
 				'select',
-				in_array( $key, KitEditor::KINDS, true ) ? $key : '',
+				in_array( $key, SlotsDocument::KINDS, true ) ? $key : '',
 				array(
 					'options' => array( '' => __( 'Something else', 'creative-skateboard-builder' ) ) + Cards::kinds(),
 					'note'    => __( 'The rules check a deck, trucks, wheels and the rest by their kind. A kit takes one slot of each. It cannot be changed once the slot is saved.', 'creative-skateboard-builder' ),

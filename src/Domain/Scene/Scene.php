@@ -147,38 +147,12 @@ final class Scene {
 			'points' => $holes,
 		);
 		$grip   = $picks->part( SlotKey::GRIP );
-		$axle   = self::um( $board->axle );
-		$wide   = self::um( $board->wheelWidth );
 		$under  = -( self::THICKNESS + $riser + $height );
-		$out    = self::um( $board->out );
 		return array(
 			'assumed' => array_map( static fn( SpecKey $key ): string => $key->value, $assumed ),
 			'deck'    => $deck,
-			'trucks'  => null === $trucks ? null : array(
-				'part'      => $trucks->id,
-				'axle'      => $axle,
-				'height'    => $height,
-				'hanger'    => intdiv( $axle * self::HANGER_THIRDS, 3 ),
-				'baseplate' => array(
-					'length' => self::um( $board->spacing + Board::BASEPLATE_MARGIN ),
-					'width'  => self::um( Board::HOLE_COLUMNS + Board::BASEPLATE_MARGIN ),
-				),
-				'holes'     => $holes,
-				'centres'   => array(
-					array( $out, 0, $under ),
-					array( -$out, 0, $under ),
-				),
-				'color'     => null,
-			),
-			'wheels'  => null === $wheels ? null : array(
-				'part'     => $wheels->id,
-				'diameter' => self::um( $board->wheel ),
-				'width'    => $wide,
-				'contact'  => intdiv( $wide, 2 ),
-				'texture'  => null,
-				'color'    => null,
-				'places'   => self::places( $out, Rounding::halfUp( max( $axle, $wide ) - $wide, 2 ), $under ),
-			),
+			'trucks'  => null === $trucks ? null : self::trucks( $board, $trucks, $height, $holes, $under ),
+			'wheels'  => null === $wheels ? null : self::wheels( $board, $wheels, $under ),
 			'risers'  => null === $risers ? null : array(
 				'part'      => $risers->id,
 				'thickness' => $riser,
@@ -188,6 +162,59 @@ final class Scene {
 				'part'    => $grip->id,
 				'texture' => null,
 			),
+		);
+	}
+
+	/**
+	 * The trucks: their axle, height and hanger, their baseplate over the holes, and each axle's centre.
+	 *
+	 * @param Board       $board  The board's frame.
+	 * @param Part        $trucks The trucks.
+	 * @param int         $height Their height, baseplate to axle.
+	 * @param list<Point> $holes  The holes they are bolted through.
+	 * @param int         $under  How far under the deck's top the axles' centres are.
+	 * @return array{part: int, axle: int, height: int, hanger: int, baseplate: array{length: int, width: int}, holes: list<Point>, centres: list<array{int, int, int}>, color: null}
+	 */
+	private static function trucks( Board $board, Part $trucks, int $height, array $holes, int $under ): array {
+		$axle = self::um( $board->axle );
+		$out  = self::um( $board->out );
+		return array(
+			'part'      => $trucks->id,
+			'axle'      => $axle,
+			'height'    => $height,
+			'hanger'    => intdiv( $axle * self::HANGER_THIRDS, 3 ),
+			'baseplate' => array(
+				'length' => self::um( $board->spacing + Board::BASEPLATE_MARGIN ),
+				'width'  => self::um( Board::HOLE_COLUMNS + Board::BASEPLATE_MARGIN ),
+			),
+			'holes'     => $holes,
+			'centres'   => array(
+				array( $out, 0, $under ),
+				array( -$out, 0, $under ),
+			),
+			'color'     => null,
+		);
+	}
+
+	/**
+	 * The wheels: their size, and the four places they stand, outside the axle's ends.
+	 *
+	 * @param Board $board  The board's frame.
+	 * @param Part  $wheels The wheels.
+	 * @param int   $under  How far under the deck's top their centres are.
+	 * @return array{part: int, diameter: int, width: int, contact: int, texture: null, color: null, places: list<array{int, int, int}>}
+	 */
+	private static function wheels( Board $board, Part $wheels, int $under ): array {
+		$axle = self::um( $board->axle );
+		$wide = self::um( $board->wheelWidth );
+		return array(
+			'part'     => $wheels->id,
+			'diameter' => self::um( $board->wheel ),
+			'width'    => $wide,
+			'contact'  => intdiv( $wide, 2 ),
+			'texture'  => null,
+			'color'    => null,
+			'places'   => self::places( self::um( $board->out ), Rounding::halfUp( max( $axle, $wide ) - $wide, 2 ), $under ),
 		);
 	}
 

@@ -4,7 +4,8 @@
  */
 import { type Preload, deckLayer, drawn, fetchBoard } from './board-image';
 import { board, root } from './root';
-import { build, calm, outline } from './motion';
+import { build, outline } from './board-moments';
+import { calm } from './motion';
 import type { Shown } from './shape';
 
 /** The pick whose board is being drawn at its press, until a view is shown, so one decoded late draws over nothing. */

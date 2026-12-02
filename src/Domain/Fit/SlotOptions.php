@@ -39,21 +39,21 @@ final readonly class SlotOptions {
 	 * @return list<HiddenGroup>
 	 */
 	public function hiddenGroups(): array {
-		/** @var array<string, array<string, Finding>> $examples */
-		$examples = array();
+		/** @var array<string, array<string, Finding>> $met */
+		$met = array();
 		/** @var array<string, array<string, list<Option>>> $options */
 		$options = array();
 		foreach ( $this->hidden as $option ) {
 			$reason = $option->reason();
 			if ( null !== $reason ) {
-				$examples[ $reason->rule->value ][ $reason->code->value ] ??= $reason;
+				$met[ $reason->rule->value ][ $reason->code->value ]       = $reason;
 				$options[ $reason->rule->value ][ $reason->code->value ][] = $option;
 			}
 		}
 		$groups = array();
-		foreach ( $examples as $rule => $reasons ) {
-			foreach ( $reasons as $code => $example ) {
-				$groups[] = new HiddenGroup( $example->rule, $example->code, $options[ $rule ][ $code ], $example );
+		foreach ( $met as $rule => $reasons ) {
+			foreach ( $reasons as $code => $finding ) {
+				$groups[] = new HiddenGroup( $finding->rule, $finding->code, $options[ $rule ][ $code ] );
 			}
 		}
 		return $groups;
