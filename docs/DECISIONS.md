@@ -768,6 +768,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1058 · The fixture gives the Build tab test kit every document it lacks, so the kit reads on a site no Build tab test has saved](#d-1058--the-fixture-gives-the-build-tab-test-kit-every-document-it-lacks-so-the-kit-reads-on-a-site-no-build-tab-test-has-saved--2026-12-01)
 - [D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached](#d-1059--the-saved-views-test-reads-the-store-once-after-the-reload-what-failed-was-a-view-set-before-cores-persistence-layer-was-attached--2026-12-01)
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
+- [D-1080 · Gate 30 reads each commit since origin/main from M16's lanes' base, and says so where a checkout has no base](#d-1080--gate-30-reads-each-commit-since-originmain-from-m16s-lanes-base-and-says-so-where-a-checkout-has-no-base--2026-12-01)
 
 ## The decisions
 
@@ -10579,5 +10580,21 @@ So the reload could not be read too early. The test set the view before the fetc
 **Context.** M16's audit ran `composer infection` in full, and it stopped while processing the source with "PHP Fatal error: Uncaught Error: Interface "Automattic\WooCommerce\Blocks\Integrations\IntegrationInterface" not found in src/Cart/LinesIntegration.php:22". M15's full run at 128956d3 had no such failure. Since then `PreviousContainerTest` (10f07f32) has named `Cart\LinesIntegration` among the classes that cannot load without WooCommerce, which puts the file in the unit suite's coverage, so Infection now tries to load it. The interface is WooCommerce's own and is in no stub Composer autoloads.
 
 **Decision.** `infection.json5` leaves out `Cart/LinesIntegration.php`, beside the cart's other hook classes (D-137, D-138). It registers a script handle and says which data WooCommerce's blocks get; what that data says is decided in services that are mutated. Infection never mutated the file before 10f07f32 either, so no floor moves. `CartShowTest` proves it in wp-env.
+
+**Status:** Accepted.
+
+### D-1080 · Gate 30 reads each commit since origin/main from M16's lanes' base, and says so where a checkout has no base · 2026-12-01
+
+**Context.** D-922 asks `composer gates` to fail a lane commit that changes the POT, a `.mo`, a `.l10n.php` or `languages/*.json` unless its subject starts `i18n:`. A gate on files cannot see a commit's subject, and the history already holds such commits from before the rule: `ef28a2ee` (AR's switch) carries the POT and the French `.mo`. CI's static job checks out one commit, with no `origin/main` to read against.
+
+**Decision.**
+
+- **What it reads:** `git rev-list --no-merges origin/main..HEAD` (`CBUILD_I18N_BASE`), each commit's own files by `git diff-tree`, so a merge of `main` into a branch is not judged for `main`'s commits.
+- **The floor:** commits up to `04f30a39`, the base M16's lanes started from on 1 December, are left out (`CBUILD_I18N_FLOOR`). Once M16 is on `main` the floor is behind the base and changes nothing.
+- **No base:** where the base is not in the history, the gate prints "Gate 30 skipped: … is not in this history" and passes. A gate that failed there would fail CI's static job on every run; it holds where lanes work: each lane's `composer check`, /verify and the landing tree.
+- **Its number:** 30, not 25. Other M16 work adds gates to `tools/gates.sh` at the same time, and a gap is easier to land than two gates with one number.
+- **The script:** `tools/land-i18n.sh`, as D-922 says. It refuses a tree with changes, stops at the first script that fails, refuses to commit when a script changed a file outside `languages/`, and commits nothing when the files already match. It runs the scripts in the browser site's container, as `composer i18n:*` do, so it runs in the landing tree's lane.
+
+**Tests.** Red, before the gate and the script: `tools/gates-selftest.sh`'s new case, "gate 30 did not reject a lane commit carrying a .mo"; `tools/landing-selftest.sh` stopped at "cp: …/tools/land-i18n.sh: No such file or directory". After: both pass; the landing case cherry-picks two lanes' `.po` commits with no conflict, and the script's files match a fresh compile of the landed `.po` with a stand-in for Composer. Deliberate breaks: the gate reading every subject as `i18n:` fails the gate's self-test; the gate reading none as `i18n:` fails the landing case. Live, once, on the landing tree in a lane: `bash tools/lane.sh <n> bash tools/land-i18n.sh`.
 
 **Status:** Accepted.

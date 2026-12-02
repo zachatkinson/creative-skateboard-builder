@@ -22,7 +22,7 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
 ## How each milestone runs
 
 1. `/plan-milestone`: write the plan into `docs/reviews/M<n>.md`, with the risks under all twelve dimensions. Ask Zach anything that needs him before writing code.
-2. Build. The spec's test cases come first. Run `/verify` (`bash tools/verify.sh`) before every commit, and `bash tools/verify.sh --full` before every push (docs-only commits skip it). Before a commit its browser step runs only the tests that cover the change, unless the change is in the builder's script, a template, a stylesheet or the tests' support (D-567). Keep commits small and green.
+2. Build. The spec's test cases come first. Run `/verify` (`bash tools/verify.sh`) before every commit, and `bash tools/verify.sh --full` before every push (docs-only commits skip it). Before a commit its browser step runs only the tests that cover the change, unless the change is in the builder's script, a template, a stylesheet or the tests' support (D-567). Keep commits small and green. A lane commits `languages/*.po` alone; once the lanes' commits have landed, `bash tools/land-i18n.sh` makes the POT, `.mo`, `.l10n.php` and JSON again on the landing tree, in one `i18n:` commit (D-922).
 3. `/audit-milestone`: the `spec-reviewer` and `auditor` agents read the diff since the last tag. Fix every blocker and should-fix with a test that fails without the fix, then write the review.
 4. Open a draft pull request with the template and a `CHANGELOG.md` entry, and mark it ready once the gates pass locally (D-041). Claude merges once the full CI run is green, and tags the release. Claude in Cowork then reviews the release, on the demo and in the code, and its fixes go into the next milestone (D-223).
 5. Clean up. Each worktree whose work has landed goes through `bash tools/worktree-done.sh --into origin/<milestone branch> <worktree>`, the day it lands, not at the milestone's end (D-1047).
@@ -45,6 +45,7 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
   - `.gitattributes`' export-ignore lines against `.distignore`, and every tracked dotfile on both (D-346);
   - a merge's conflict marker left in any tracked file (D-347);
   - a command that streams piped into `grep -q`, `grep -m` or `head` under `pipefail` (D-1035);
+  - a commit since `origin/main` not headed `i18n:` that carries the POT, a `.mo`, a `.l10n.php` or `languages/*.json` (D-922, D-1080);
   - ShellCheck 0.11.0 on every tracked shell script, with `.shellcheckrc` (`tools/shellcheck.sh`, pinned as actionlint is; D-467);
   - a job of `release.yml` that holds the token and runs anything but `gh`, and the release plan's cases.
 - `composer test:unit`: PHPUnit 13, no WordPress
@@ -76,6 +77,7 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
 - `npm run lhci`: Lighthouse CI on the builder page (LCP, CLS, TBT, SEO)
 - `npm run plugin-check`: builds the zip and runs Plugin Check on it in wp-env. Any error or warning fails
 - `composer i18n:pot` / `composer i18n:check` / `composer i18n:compile`: run inside wp-env (`.mo`, `.l10n.php` and script JSON)
+- `bash tools/land-i18n.sh` (in a lane: `bash tools/lane.sh 2 bash tools/land-i18n.sh`): on the landing tree, once the lanes' commits are in, `composer i18n:pot`, `i18n:po`, `i18n:compile` and `i18n:check`, and what they made committed alone as "i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes". It refuses a tree with changes, and commits nothing where the files already match (D-922)
 - `php tools/changelog.php --assemble <version> <date>`: puts `changelog.d/`'s fragments into CHANGELOG.md's release entry before the release's pull request; `composer changelog:check` (in `composer gates`) holds their shape (D-464)
 - `composer audit:deps`: `composer audit` and `npm audit --omit=dev`
 - `composer build`: `tmp/creative-skateboard-builder-<version>.zip`, without dev files

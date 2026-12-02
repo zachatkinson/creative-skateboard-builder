@@ -326,5 +326,32 @@ if [ -n "$hits" ]; then
 	echo "Gate 24: a command that streams, piped into grep -q, grep -m or head under pipefail; read its output whole first, or say why it is safe in a '# pipe-safe:' comment:"; echo "$hits"; status=1
 fi
 
+# 30. A lane's commit carrying the translations' generated files: the POT, a .mo, a .l10n.php or languages/*.json. A
+# lane commits languages/*.po alone, and tools/land-i18n.sh makes the rest once on the landing tree, in a commit whose
+# subject starts "i18n:" (D-922). Every commit since CBUILD_I18N_BASE (origin/main) is read, merges left out, but those
+# up to CBUILD_I18N_FLOOR, M16's lanes' base, made before the rule. Where the base is not in the history, as in CI's
+# one-commit checkout, the gate says so and passes: it holds locally, in /verify and in each lane's composer check.
+# Its paths are globs, so the pre-commit hook's GIT_LITERAL_PATHSPECS is set aside for them.
+if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+	i18n_base="${CBUILD_I18N_BASE:-origin/main}"
+	i18n_floor="${CBUILD_I18N_FLOOR:-04f30a3992fc35ec2f88c3f46cd52304747583ed}"
+	if git rev-parse --verify --quiet "${i18n_base}^{commit}" > /dev/null; then
+		i18n_not=()
+		if git cat-file -e "${i18n_floor}^{commit}" 2> /dev/null; then i18n_not=(--not "$i18n_floor"); fi
+		hits=""
+		while IFS= read -r sha; do
+			[ -n "$sha" ] || continue
+			case "$(git log -1 --format=%s "$sha")" in i18n:*) continue ;; esac
+			made="$(env -u GIT_LITERAL_PATHSPECS git diff-tree --no-commit-id --name-only -r "$sha" -- 'languages/*.pot' 'languages/*.mo' 'languages/*.l10n.php' 'languages/*.json' | tr '\n' ' ')"
+			if [ -n "$made" ]; then hits+="$(git log -1 --format='%h %s' "$sha"): ${made}"$'\n'; fi
+		done <<<"$(git rev-list --no-merges "${i18n_base}..HEAD" ${i18n_not[@]+"${i18n_not[@]}"})"
+		if [ -n "$hits" ]; then
+			echo "Gate 30: a commit not headed \"i18n:\" carries the translations' generated files; commit the .po alone and run tools/land-i18n.sh on the landing tree:"; printf '%s' "$hits"; status=1
+		fi
+	else
+		echo "Gate 30 skipped: ${i18n_base} is not in this history, so no commit can be read against it."
+	fi
+fi
+
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi
 exit "$status"
