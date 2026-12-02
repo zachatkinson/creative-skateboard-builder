@@ -22,6 +22,8 @@ for fixture in "$fixtures"/*.fixture; do
 		22-*) mkdir -p "$root/src/Repository"; cp "$fixture" "$root/src/Repository/Probe.php" ;;
 		14-*|15-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
 		16-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/block.json" ;;
+		28-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
+		29-*) mkdir -p "$root/templates/builder"; cp "$fixture" "$root/templates/builder/probe.php" ;;
 		*.gitattributes) cp "$fixture" "$root/.gitattributes" ;;
 		*.distignore) cp "$fixture" "$root/.distignore" ;;
 		*.readme.txt) cp "$fixture" "$root/readme.txt" ;;

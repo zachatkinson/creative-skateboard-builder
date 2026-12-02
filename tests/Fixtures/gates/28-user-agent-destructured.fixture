@@ -1,0 +1,2 @@
+const { userAgentData } = navigator as Navigator & { userAgentData?: unknown };
+export default userAgentData;

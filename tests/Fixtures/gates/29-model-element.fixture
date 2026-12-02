@@ -1,0 +1,4 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+?>
+<model class="cbuild-3d__model"><source src="board.usdz" type="model/vnd.usdz+zip"></model>

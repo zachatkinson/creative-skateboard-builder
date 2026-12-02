@@ -23,6 +23,8 @@
 #      src/Install/, but in a file tools/core-tables-allowed.txt names with its decision (M15's audit).
 #  23. A word written into a field's suffix: a unit after a field is translated, as "in" is "po" in French (M15's audit).
 #  24. In a shell script under pipefail, a command that streams piped into grep -q, grep -m or head (D-1028, D-1035).
+#  28. The user agent or the platform read in the plugin's TypeScript: a device is asked by feature alone (D-903).
+#  29. An HTML <model> element in a template or in src/: one inline renderer, the 3D view's (D-901).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -324,6 +326,26 @@ done <<<"$shells"
 hits="$(grep -v '^$' <<<"$hits" || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 24: a command that streams, piped into grep -q, grep -m or head under pipefail; read its output whole first, or say why it is safe in a '# pipe-safe:' comment:"; echo "$hits"; status=1
+fi
+
+# 28 and 29 (the milestone 16 review, S13; D-1075). AR is offered by what the device says it can do, never by what it
+# says it is (D-903): no `userAgent`, `userAgentData` or `navigator.platform` in assets/src. And the board has one
+# inline renderer, the 3D view's: no `<model>` element in a template or in src/ (D-901). Comments are left out.
+if [ -d assets/src ]; then
+	hits="$(grep -rnE '\buserAgent(Data)?\b|navigator\??\.platform\b' assets/src --include='*.ts' --include='*.tsx' --include='*.js' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 28: the user agent or the platform read; ask the device by feature (D-903):"; echo "$hits"; status=1
+	fi
+fi
+model_dirs=()
+for dir in templates src; do
+	if [ -d "$dir" ]; then model_dirs+=( "$dir" ); fi
+done
+if [ "${#model_dirs[@]}" -gt 0 ]; then
+	hits="$(grep -rnE '<model([[:space:]>/]|$)' "${model_dirs[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 29: a <model> element; the 3D view is the board's one inline renderer (D-901):"; echo "$hits"; status=1
+	fi
 fi
 
 # 30. A lane's commit carrying the translations' generated files: the POT, a .mo, a .l10n.php or languages/*.json. A

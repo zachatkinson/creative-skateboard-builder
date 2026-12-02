@@ -1,0 +1,2 @@
+const apple = /iPhone|iPad/.test( window.navigator.userAgent );
+export default apple;
