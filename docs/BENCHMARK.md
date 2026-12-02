@@ -25,6 +25,10 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 - [v1.5.0](#v150)
   - [The admin screens' scripts (D-553, D-681)](#the-admin-screens-scripts-d-553-d-681)
   - [Lighthouse on the builder page](#lighthouse-on-the-builder-page)
+- [v1.6.0](#v160)
+  - [The builder's files](#the-builders-files)
+  - [The server's budgets](#the-servers-budgets)
+  - [Lighthouse on the builder page](#lighthouse-on-the-builder-page-1)
 
 ## Budgets (spec: Quality bar, Performance)
 
@@ -532,4 +536,45 @@ The builder's budgets did not change, and none of the admin's code is in its fil
 
 The review's SEO score is 0.61, not asserted, as the page says noindex (D-147).
 
-**The server's budgets.** `composer test:benchmark:integration`: PENDING, the quiet rerun of `StateRouteBenchmarkTest`. Under the audit's load its 500 candidates went 82 to 84 ms at p95 against 80 ms, as v1.4.0's loaded run did (83.3 ms) before its quiet rerun passed.
+**The server's budgets.** `composer test:benchmark:integration`: 8 tests pass at 4f5c5424, run alone on lane 2 (`docs/reviews/M15.md`): the state route with 500 candidates in a step and 2,000 parts in the kit at p95 69.5 ms (median 62.4 ms, 44 queries at most) against 80 ms. The audit's 82 to 84 ms were taken beside lane 3's browser run, as v1.4.0's loaded run (83.3 ms) was before its quiet rerun passed.
+
+## v1.6.0
+
+Milestone 16 added See it at real size: Quick Look on Apple, a WebXR session on Android and a QR code on a desktop, each in a chunk of its own that loads only where it is used. The server's work did not change.
+
+### The builder's files
+
+`npm run budget` on 2 December 2026, after `npm run build` on 75b367d0, Brotli 11 unless said:
+
+| File | Result | Budget |
+| --- | --- | --- |
+| `build/builder/view.js`, the store | 11,329 B (10,246 B in 1.5.0) | 15,360 B |
+| The styles, and their RTL twin | 8,519 B and 8,514 B (8,184 B and 8,171 B in 1.5.0) | 10,240 B |
+| `build/builder/three.js`, the 3D view | 146,282 B gzipped; 120,295 B with Brotli | 204,800 B gzipped |
+| `three.js` with `ar.js`, the 3D view with Quick Look's and WebXR's code | 158,692 B gzipped | 204,800 B gzipped |
+| `build/builder/qr.js`, the QR dialog with lean-qr 2.7.4 | 3,750 B | 15,360 B |
+| The admin's heaviest page as it loads (a kit's Build tab) | 134,308 B | 174,080 B |
+
+A device with no AR loads neither `ar.js` nor `qr.js` until it needs one (`ar.spec.ts`, "loads no AR code where the device says no").
+
+### The server's budgets
+
+`composer test:benchmark:integration` on lane 3 at 75b367d0, 2 December 2026, the machine otherwise quiet: 8 tests, 1,147 assertions, passing. With 500 candidates in a step and 2,000 parts in the kit, p95 against 80 ms:
+
+| Request | Cold | Warm |
+| --- | --- | --- |
+| The step | 72.1 ms (44 queries) | 60.3 ms (20) |
+| A move | 74.2 ms | 60.8 ms |
+| A search with a chip and a sort | 69.1 ms | 56.5 ms |
+| The review with six slots picked and their swaps | 62.1 ms | 54.5 ms (21) |
+| The trucks step with a truck picked and its swaps | 72.5 ms | 65.0 ms |
+| A move with the 3D view on | 76.5 ms | 65.0 ms |
+| The first request after one part moves | 69.8 ms | |
+
+A first run beside `npm run build` (load about 4) put the trucks step cold at 85.8 ms and failed; the quiet rerun above passed, as v1.4.0's and v1.5.0's loaded runs did. A move with the 3D view on, cold, has 3.5 ms left: the 1.6.0 audit's S12-4 (a term read per attribute on every request) is its first saving, in milestone 17. CI's benchmarks job held the budget scaled to its runner on the same commit.
+
+My builds with 100 builds: p95 474 ms, 105 queries. The import: 1,800 parts in 20 jobs, 14.1 s, a job 862 ms at its slowest. The check: 0.62 s, 132 queries.
+
+### Lighthouse on the builder page
+
+CI's Lighthouse job (newest) passed on 75b367d0 with the budgets of v1.5.0: LCP 2.5 s, CLS 0.1, TBT 200 ms, SEO 0.9 or more. See it at real size draws nothing until the 3D view opens, so the clean page's first paint is the page 1.5.0 drew.

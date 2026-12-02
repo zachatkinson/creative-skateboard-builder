@@ -797,6 +797,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1094 · The classes a theme may style move from Options to their own class, ThemeClasses](#d-1094--the-classes-a-theme-may-style-move-from-options-to-their-own-class-themeclasses--2026-12-01)
 - [D-1095 · The Linux lane's self-test clears a lane's variables, as /verify runs the gates inside one](#d-1095--the-linux-lanes-self-test-clears-a-lanes-variables-as-verify-runs-the-gates-inside-one--2026-12-01)
 - [D-1096 · Both sites set WP_MEMORY_LIMIT to 256M, as WP-CLI 3 no longer lifts PHP's limit](#d-1096--both-sites-set-wp_memory_limit-to-256m-as-wp-cli-3-no-longer-lifts-phps-limit--2026-12-02)
+- [D-1097 · 1.6.0 releases before the device pass, which Zach makes on the demo after the tag](#d-1097--160-releases-before-the-device-pass-which-zach-makes-on-the-demo-after-the-tag--2026-12-02)
 
 ## The decisions
 
@@ -11004,3 +11005,13 @@ Where it differs from the plan's map, and why:
 **Tests.** Red: lane 3's test site rebuilt on the new image, `bash tools/lane.sh 3 bash tools/wp-env.sh start --config=.wp-env.tests.json --update`, "PHP Fatal error: Allowed memory size of 134217728 bytes exhausted (tried to allocate 2097152 bytes) in …/woocommerce/includes/rest-api/Controllers/Version2/…", start exit 1; and `composer i18n:check`, "languages/creative-skateboard-builder.pot: missing \"%s background job of the builder has failed.\" (run composer i18n:pot)". Green: the site cleaned and started, `wp eval` "3.0.1 256M"; CliTest, UpdaterTest, MigrationTest and UninstallTest, 50 tests OK.
 
 **Status:** Accepted.
+
+### D-1097 · 1.6.0 releases before the device pass, which Zach makes on the demo after the tag · 2026-12-02
+
+**Context.** Milestone 16's plan held the device passes (iPhone with Quick Look, Android with WebXR, and the screen readers on both) as See it at real size's manual evidence, made on Zach's phones before the tag. The browser suites run the feature on a stubbed `navigator.xr` and a stubbed Quick Look, in every engine and width, with axe; no real device has opened it.
+
+**Decision.** Zach, 2 Dec 2026: "i want to release without doing my phone tests, i think it will be easier for me to do on the live demo". v1.6.0 merges and tags on a green CI run without the device pass. Zach makes it on the demo once the release is installed there; what it finds goes into milestone 17 with the audit's findings. A11Y.md's 1.6.0 row says the pass is owed.
+
+**Why.** The demo runs over HTTPS on a public address, which Quick Look and WebXR need and a lane's site has only through mkcert and a tunnel; the release is installed there anyway. The feature shows only where the device says it can open it, and fails to a line that says so, so a device that can't place the board gets no broken button.
+
+**Risk.** A fault only a real device shows (a model Quick Look refuses, an ARCore session that never places) ships in 1.6.0 and is fixed in 1.7.0. This repository still never touches the demo: Zach tests it, and the findings come back as issues.
