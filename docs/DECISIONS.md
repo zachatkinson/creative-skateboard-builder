@@ -823,6 +823,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1172 · The Build tab's cards that read no WordPress data are mutated](#d-1172--the-build-tabs-cards-that-read-no-wordpress-data-are-mutated--2026-12-02)
 - [D-1173 · Part specs runs axe's target-size again](#d-1173--part-specs-runs-axes-target-size-again--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
+- [D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class](#d-1200--the-admins-undo-stands-past-the-admin-menu-as-wordpresss-editor-places-its-own-and-the-kits-tables-share-one-class--2026-12-02)
 
 ## The decisions
 
@@ -11276,3 +11277,13 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Why.** D-188's saving holds, a docs push after a full run still costs minutes, and a pull request whose code passed can merge without a run that repeats it.
 
 **Risk.** The step conditions are now two terms each; actionlint and zizmor read them. A step added later without `env.CBUILD_PASSED` in its condition would run on passed code: it costs time, not a false pass.
+
+### D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class · 2026-12-02
+
+**Context.** The 1.6.0 audit's S6-14: the admin kit's Undo snackbar stood 184 pixels from the screen's edge, 160 for WordPress's admin menu and 24 past it, and 60 under 961 pixels. With the menu folded by hand on a wide screen (`body.folded`, 36 pixels) it stood 148 pixels off the menu. And `:is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app)` began nine rules of the kit's stylesheet.
+
+**Decision.** The snackbar's offset is the menu's width plus 24 pixels, and the width is a custom property, `--cbuild-menu-width`: 160 pixels, and 36 under `.folded`, or under `.auto-fold` up to 960 pixels, as WordPress places the editor's own snackbar (`@wordpress/base-styles`, `_mixins.scss:192-218`, the `editor-left` mixin). Under 783 pixels, where the menu is gone, it keeps 16 pixels each side. The three boxes that hold a table of the kit (a form's, a screen's and Spec tables' list) carry one more class, `cbuild-views`, and the nine rules are written under it, at the same weight. The modal that adds a chart holds no table and keeps its own two classes. The kit's three margins on the block axis are written as logical properties.
+
+**Why.** Reading the menu's width in script would need a listener for every fold and resize; WordPress's body classes already say which width the menu has, and its own editor reads them so. A class the kit sets is one name to write rules under, where a list of three had to be kept the same nine times.
+
+**Tests.** `admin-kit.spec.ts` measures the snackbar against `#adminmenuwrap`'s width, open and folded, and in right-to-left from the right; it is not run here (no site), and the lead's /verify runs it. The vitest cases for each box's class were red first.

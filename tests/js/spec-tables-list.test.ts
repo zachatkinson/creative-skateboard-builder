@@ -203,7 +203,8 @@ describe( "the list's table", () => {
 	it( "is drawn before the server's table, which it hides until it gives the page back", () => {
 		const shown = mounted( [ chart ] );
 		const app = shown.kit.firstElementChild?.nextElementSibling;
-		expect( app?.className ).toBe( 'cbuild-charts__app' );
+		// The kit's tables share one class their rules are written under (the 1.6.0 audit's S6-14).
+		expect( app?.className ).toBe( 'cbuild-charts__app cbuild-views' );
 		expect( app?.nextElementSibling?.className ).toBe(
 			'cbuild-charts__server'
 		);

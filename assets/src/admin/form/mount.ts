@@ -115,7 +115,7 @@ export function mount(
 			? () => {}
 			: guard( host, () => touched || JSON.stringify( data ) !== loaded );
 	const app = document.createElement( 'div' );
-	app.className = 'cbuild-form__app';
+	app.className = 'cbuild-form__app cbuild-views';
 	kit.insertBefore( app, server );
 	server.hidden = true;
 	for ( const list of lists.values() ) {

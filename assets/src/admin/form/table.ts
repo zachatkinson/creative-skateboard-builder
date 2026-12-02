@@ -528,7 +528,7 @@ export function mountTable(
 		throw new Error( `The table ${ table.id } has no server table.` );
 	}
 	const app = document.createElement( 'div' );
-	app.className = 'cbuild-table__app';
+	app.className = 'cbuild-table__app cbuild-views';
 	kit.insertBefore( app, server );
 	server.hidden = true;
 	const kept =

@@ -262,7 +262,7 @@ export function mountCharts( list: HTMLElement ): () => void {
 	}
 
 	const app = list.ownerDocument.createElement( 'div' );
-	app.className = 'cbuild-charts__app';
+	app.className = 'cbuild-charts__app cbuild-views';
 	list.insertBefore( app, server );
 	server.hidden = true;
 	// Each row's menu named by its chart, "Actions for Independent" (D-801).

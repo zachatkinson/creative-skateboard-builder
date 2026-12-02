@@ -252,7 +252,7 @@ describe( 'the mount of a table', () => {
 		expect( given ).toEqual( table );
 		expect( server.hidden ).toBe( true );
 		expect( server.previousElementSibling?.className ).toBe(
-			'cbuild-table__app'
+			'cbuild-table__app cbuild-views'
 		);
 		expect( keep ).toHaveBeenCalledWith( 'check', viewOf( table ) );
 		unmount();
