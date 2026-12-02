@@ -75,7 +75,12 @@ final readonly class GuidedBuilds {
 	 * @param Span  $row   The row's widths.
 	 */
 	public static function width( State $state, Span $row ): ?Measure {
-		return ReadyBuilds::width( $row, self::candidates( $state )[ SlotKey::DECK ] ?? array() );
+		foreach ( $state->steps as $step ) {
+			if ( SlotKey::DECK === $step->slot->key ) {
+				return ReadyBuilds::width( $row, array( ...$step->options->offered, ...$step->options->hidden ) );
+			}
+		}
+		return null;
 	}
 
 	/**

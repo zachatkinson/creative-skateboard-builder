@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Guide;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuilds;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
@@ -350,7 +351,9 @@ final class ReadyBuildsTest extends TestCase {
 			Shop::priced( Builds::deck( '8.125', 104 ), 6000, false ),
 			Builds::deck( '8.5', 105 ),
 		);
-		$width = static fn( string $from, ?string $to, array $among = array() ): ?string => ReadyBuilds::width( new Span( Parts::inches( $from ), null === $to ? null : Parts::inches( $to ) ), array() === $among ? $decks : $among )?->decimal();
+		$kit   = Shop::kit();
+		$engine = FitEngine::standard();
+		$width = static fn( string $from, ?string $to, array $among = array() ): ?string => ReadyBuilds::width( new Span( Parts::inches( $from ), null === $to ? null : Parts::inches( $to ) ), array_map( static fn( Part $deck ): Option => new Option( $deck, array(), $engine->quantity( $kit, SlotKey::DECK, $deck ) ), array() === $among ? $decks : $among ) )?->decimal();
 		self::assertSame( '8.0000', $width( '8', '8.25' ), '8 and 8.25 are as near 8.125, which is sold out: the narrower' );
 		self::assertSame( '8.2500', $width( '8.25', '8.5' ), 'as near: the narrower' );
 		self::assertSame( '8.0000', $width( '7.75', '8.25' ), 'the middle itself' );

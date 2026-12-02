@@ -20,8 +20,13 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedCheck;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedReason;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Catalogue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
@@ -215,5 +220,56 @@ final class InvariantTest extends TestCase {
 		}
 		self::assertGreaterThan( intdiv( self::RUNS, 10 ), $changed, 'a different deck often breaks a later pick' );
 		self::assertGreaterThan( 0, $swapped );
+	}
+
+	public function test_a_pick_a_reopened_build_calls_sold_out_is_one_the_validator_refuses_and_no_other(): void {
+		$kit       = Shop::kit();
+		$engine    = FitEngine::standard();
+		$validator = new BuildValidator( $engine );
+		$saved     = array(
+			SlotKey::DECK     => 103,
+			SlotKey::TRUCKS   => 149,
+			SlotKey::WHEELS   => 302,
+			SlotKey::BEARINGS => 501,
+			SlotKey::HARDWARE => 601,
+			SlotKey::GRIP     => 701,
+		);
+		// One pair of trucks and seven packs of eight bearings: a build takes one of each (R7). Bearings sold singly,
+		// seven left: a build takes eight.
+		$shops = array(
+			'one pair of trucks, seven packs of bearings' => array(
+				SlotKey::TRUCKS   => array( 149, Shop::priced( Builds::truck( '149' ), 5400, true, 1 ) ),
+				SlotKey::BEARINGS => array( 501, Shop::priced( Builds::bearings( '8', 501 ), 1500, true, 7 ) ),
+			),
+			'seven single bearings'                       => array(
+				SlotKey::BEARINGS => array( 501, Shop::priced( Parts::of( array( 'bearing_bore' => '8', 'set_size' => 1 ), 501 ), 200, true, 7 ) ),
+			),
+		);
+		foreach ( $shops as $shop => $held ) {
+			$parts = Shop::parts();
+			foreach ( $held as $slot => [ $id, $part ] ) {
+				$parts[ $slot ] = array_map( static fn( Part $was ): Part => $id === $was->id ? $part : $was, $parts[ $slot ] );
+			}
+			$check   = SavedCheck::of( $kit, $engine, $saved, $parts, array() );
+			$sold    = array();
+			$refused = array();
+			foreach ( $check->changes as $change ) {
+				if ( SavedReason::SoldOut === $change->reason ) {
+					$sold[] = $change->slot;
+				}
+			}
+			$picks = Picks::none();
+			foreach ( $saved as $slot => $id ) {
+				foreach ( $parts[ $slot ] as $part ) {
+					$picks = $id === $part->id ? $picks->with( $slot, $part ) : $picks;
+				}
+			}
+			foreach ( $validator->validate( $kit, $picks, Catalogue::ids( $parts ) )->problems as $problem ) {
+				if ( in_array( $problem->code, array( Problem::PartSoldOut, Problem::PartShort ), true ) ) {
+					$refused[] = $problem->slot;
+				}
+			}
+			self::assertSame( $refused, $sold, $shop );
+		}
 	}
 }

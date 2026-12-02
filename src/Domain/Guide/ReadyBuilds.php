@@ -87,15 +87,16 @@ final readonly class ReadyBuilds {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param Span       $row   The row's widths.
-	 * @param list<Part> $decks The kit's decks.
+	 * @param Span         $row   The row's widths.
+	 * @param list<Option> $decks The kit's decks, as the engine finds them: in stock where the shop holds as many as a
+	 *                            build takes (R7).
 	 */
 	public static function width( Span $row, array $decks ): ?Measure {
 		$best = null;
 		$rank = array();
 		foreach ( $decks as $deck ) {
-			$width = $deck->specs->measure( SpecKey::DeckWidth );
-			if ( null === $width || ! $deck->covers( 1 ) || ! $row->holds( $width ) ) {
+			$width = $deck->part->specs->measure( SpecKey::DeckWidth );
+			if ( null === $width || ! $deck->available() || ! $row->holds( $width ) ) {
 				continue;
 			}
 			$ranked = array( $row->fromMiddle( $width ), $width->to( Unit::Inch )->tenThousandths );
