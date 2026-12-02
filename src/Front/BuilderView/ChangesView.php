@@ -10,8 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -101,92 +99,6 @@ final class ChangesView {
 			'undo'       => array(
 				'fields' => $none ? array() : FormFields::flat( $undo->query( $state->kit->slots ) ),
 				'text'   => __( 'Undo', 'creative-skateboard-builder' ),
-			),
-		);
-	}
-
-	/**
-	 * What the status region says after a pick: the build, its total, and the estimate while there is one (D-213).
-	 *
-	 * @param string      $description The build in a sentence.
-	 * @param string      $total       The total, as the shop writes money.
-	 * @param string|null $estimate    The estimate, or null.
-	 */
-	public static function said( string $description, string $total, ?string $estimate ): string {
-		if ( null === $estimate ) {
-			/* translators: 1: the build in a sentence. 2: the build's total, such as $184.00. */
-			return sprintf( __( '%1$s Total: %2$s.', 'creative-skateboard-builder' ), $description, $total );
-		}
-		/* translators: 1: the build in a sentence. 2: the build's total, such as $70.00. 3: the estimate for a complete board, such as $184.00. */
-		return sprintf( __( '%1$s Total: %2$s. A complete board from about %3$s.', 'creative-skateboard-builder' ), $description, $total, $estimate );
-	}
-
-	/**
-	 * Smart swaps (#135, D-397). Each is a link, so it works without the script: the build with the swap's parts in
-	 * place, at the same step, carrying the picks before it, which its Undo puts back. The same board for less is one
-	 * button at the review's top; each slot's are on its review row and its picked card. After a swap, a notice says
-	 * what it swapped, with an Undo link to the picks before, until the next move.
-	 *
-	 * @param State                       $state  The build's state.
-	 * @param array<string, mixed>        $answer The state's answer.
-	 * @param BuildLink                   $link   The address of what is shown.
-	 * @param callable(BuildLink): string $url    Makes an address.
-	 * @param callable(string): string    $label  A slot's label.
-	 * @return array{board: array{shown: bool, id: string, url: string, text: string}, slots: array<string, list<array{id: string, url: string, text: string}>>, swapped: array{shown: bool, text: string, undo: array{url: string, text: string}}}
-	 */
-	public static function swaps( State $state, array $answer, BuildLink $link, callable $url, callable $label ): array {
-		$here  = $link->at( $state->step );
-		$board = array(
-			'shown' => false,
-			'id'    => 'cbuild-swap-board',
-			'url'   => '',
-			'text'  => '',
-		);
-		$slots = array();
-		foreach ( Cast::items( $answer['swaps'] ?? null ) as $swap ) {
-			$swap   = Cast::map( $swap );
-			$kind   = Cast::str( $swap['kind'] ?? null );
-			$change = Cast::map( $swap['change'] ?? null );
-			$to     = $here;
-			$slot   = '';
-			$name   = '';
-			foreach ( Cast::items( $swap['parts'] ?? null ) as $part ) {
-				$part = Cast::map( $part );
-				$slot = Cast::str( $part['slot'] ?? null );
-				$name = Cast::str( $part['name'] ?? null );
-				$to   = $to->pick( $slot, Cast::int( $part['part'] ?? null ) );
-			}
-			$control = array(
-				'id'   => 'board' === $kind ? $board['id'] : 'cbuild-swap-' . $slot . '-' . $kind,
-				'url'  => $url( $to->undoing( $link->picks ) ),
-				'text' => Words::swap( $kind, $name, Cast::int( $change['amount'] ?? null ), Cast::str( $change['text'] ?? null ) ),
-			);
-			if ( 'board' === $kind ) {
-				$board = array( 'shown' => true ) + $control;
-			} else {
-				$slots[ $slot ][] = $control;
-			}
-		}
-		// What the swap before changed: each slot of the kit whose pick the Undo would put back.
-		$back    = $here;
-		$changed = array();
-		foreach ( $state->kit->slots->keys() as $slot ) {
-			$was = $link->undo[ $slot ] ?? null;
-			if ( null !== $was && ( $link->picks[ $slot ] ?? null ) !== $was ) {
-				$changed[] = $label( $slot );
-				$back      = $back->pick( $slot, $was );
-			}
-		}
-		return array(
-			'board'   => $board,
-			'slots'   => $slots,
-			'swapped' => array(
-				'shown' => array() !== $changed,
-				'text'  => array() === $changed ? '' : Words::swapped( $changed ),
-				'undo'  => array(
-					'url'  => array() === $changed ? '' : $url( $back ),
-					'text' => __( 'Undo swap', 'creative-skateboard-builder' ),
-				),
 			),
 		);
 	}

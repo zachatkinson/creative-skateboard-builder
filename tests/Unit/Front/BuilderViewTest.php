@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ReopenedView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -727,7 +728,7 @@ final class BuilderViewTest extends TestCase {
 			'isReview'  => true,
 			'isChanges' => false,
 		);
-		return ( new BuilderView() )->reopened(
+		return ReopenedView::reopened(
 			$view,
 			array(
 				'changes' => $changes,
@@ -1192,11 +1193,11 @@ final class BuilderViewTest extends TestCase {
 				),
 				'totals'  => 'Total: $184.00 when you saved, $189.00 now',
 			),
-			BuilderView::changedWords( $reopened )
+			ReopenedView::changedWords( $reopened )
 		);
 		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
-		$view = ( new BuilderView() )->reopened(
+		$view = ReopenedView::reopened(
 			array(),
 			$reopened + array(
 				'picks' => array( SlotKey::DECK => 101 ),

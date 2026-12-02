@@ -10,13 +10,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\BoardPicture;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\PartClasses;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Front\Words;
@@ -63,7 +59,7 @@ final class ReviewView {
 		$included   = Builder::bearingsIncluded( $state );
 		$thumbnails = self::thumbnails( Cast::map( $answer['picture'] ?? null ) );
 		// A row with no picture of its own keeps the thumbnail's place, empty (#132).
-		$none = array( 'photoClasses' => ThemeClasses::CLASS_REVIEW_PHOTO ) + BoardPicture::image( null );
+		$none = array( 'photoClasses' => ThemeClasses::CLASS_REVIEW_PHOTO ) + CardImage::image( null );
 		foreach ( $state->kit->slots->keys() as $slot ) {
 			if ( ! in_array( $slot, $steps, true ) ) {
 				if ( SlotKey::BEARINGS === $slot && $included ) {
@@ -89,7 +85,7 @@ final class ReviewView {
 			$own = isset( $wrong[ $slot ] ) ? array( ThemeClasses::CLASS_REVIEW_ITEM, ThemeClasses::CLASS_REVIEW_ITEM . '--wrong' ) : array( ThemeClasses::CLASS_REVIEW_ITEM );
 			// What another plugin adds lands on the row and on its thumbnail, so a flagged part blurs here too (#132).
 			$added = isset( $counted[ $slot ] ) ? PartClasses::added( $state->id, $slot, $counted[ $slot ] ) : array();
-			$photo = isset( $counted[ $slot ], $thumbnails[ $slot ] ) ? $thumbnails[ $slot ] : BoardPicture::image( null );
+			$photo = isset( $counted[ $slot ], $thumbnails[ $slot ] ) ? $thumbnails[ $slot ] : CardImage::image( null );
 			// The deck's layer image is marked as its card's is, so a plugin that flags only a layer image blurs it and
 			// leaves a photo sharp (D-398).
 			$marks = true === ( $photo['drawn'] ?? null ) ? array( ThemeClasses::CLASS_REVIEW_PHOTO, ThemeClasses::CLASS_REVIEW_DRAWN ) : array( ThemeClasses::CLASS_REVIEW_PHOTO );
@@ -210,86 +206,6 @@ final class ReviewView {
 	}
 
 	/**
-	 * The summary (spec: The total): the parts so far, assembly from the first step, any build discount, the
-	 * total, the delivery line and what other plugins add.
-	 *
-	 * @param State                               $state  The build's state.
-	 * @param array<string, mixed>                $answer The state's answer.
-	 * @param BuildLink                           $link   The address of what is shown.
-	 * @param callable(BuildLink): string         $url    Makes an address.
-	 * @param array<string, array<string, mixed>> $lines  The total's lines, by slot.
-	 * @param callable(string): string            $label  A slot's label.
-	 * @return array<string, mixed>
-	 */
-	public static function summary( State $state, array $answer, BuildLink $link, callable $url, array $lines, callable $label ): array {
-		$total    = Cast::map( $answer['total'] ?? null );
-		$fee      = Cast::map( $total['fee'] ?? null );
-		$saved    = Cast::map( $total['saved'] ?? null );
-		$delivery = Cast::map( $answer['delivery'] ?? null );
-		$on       = Cast::bool( $total['assembly'] ?? null );
-		$rows     = array();
-		foreach ( $lines as $slot => $line ) {
-			$quantity = Cast::int( $line['quantity'] ?? null );
-			$rows[]   = array(
-				'key'    => $slot,
-				'label'  => $label( $slot ),
-				'name'   => Cast::str( $line['name'] ?? null ),
-				/* translators: %s: how many of a part a build takes. */
-				'count'  => $quantity > 1 ? sprintf( __( '× %s', 'creative-skateboard-builder' ), number_format_i18n( $quantity ) ) : '',
-				'amount' => Cast::str( $line['amount'] ?? null ),
-			);
-		}
-		$notes = array();
-		foreach ( Cast::strings( $answer['notes'] ?? null ) as $note ) {
-			$notes[] = array( 'text' => $note );
-		}
-		// A kit that never assembles says nothing of it, here as in the cart and on the order (B6, D-651; #204).
-		$free     = 0 === Cast::int( $fee['amount'] ?? null );
-		$said     = $state->kit->settings->assembly->said( $on, $free );
-		$assembly = match ( $said ) {
-			'unsaid' => '',
-			'none'   => __( 'Assembly: not added', 'creative-skateboard-builder' ),
-			'free'   => __( 'Assembly: free', 'creative-skateboard-builder' ),
-			/* translators: %s: the assembly fee, such as $15.00. */
-			'fee'    => sprintf( __( 'Assembly: %s', 'creative-skateboard-builder' ), Cast::str( $fee['text'] ?? null ) ),
-		};
-		$arrival = Cast::str( $delivery['arrival'] ?? null );
-		$ships   = Cast::str( $delivery['line'] ?? null );
-		return array(
-			'heading'        => __( 'Your build', 'creative-skateboard-builder' ),
-			'rows'           => $rows,
-			'empty'          => array() === $rows,
-			'emptyText'      => __( 'Nothing is chosen yet.', 'creative-skateboard-builder' ),
-			'hasAssembly'    => 'unsaid' !== $said,
-			'assembly'       => $assembly,
-			// A button in a GET form, not a link (spec: SEO and sharing): a crawler never enters a state. From 1.5.0 shown
-			// only while the shopper decides assembly; a kit that says always or never offers none (B6, D-651).
-			'toggle'         => array(
-				'shown'  => $state->kit->settings->assembly->shopperChooses(),
-				'fields' => FormFields::flat( $link->assembled( ! $on )->query( $state->kit->slots ) ),
-				'text'   => $on ? __( 'Remove assembly', 'creative-skateboard-builder' ) : __( 'Add assembly', 'creative-skateboard-builder' ),
-			),
-			'hasSaved'       => Cast::int( $saved['amount'] ?? null ) > 0,
-			/* translators: %s: an amount of money, such as $12.00. */
-			'saved'          => sprintf( __( 'Build discount: %s', 'creative-skateboard-builder' ), Words::delta( 'less', Cast::str( $saved['text'] ?? null ) ) ),
-			'totalLabel'     => __( 'Total', 'creative-skateboard-builder' ),
-			'total'          => Cast::str( Cast::map( $total['total'] ?? null )['text'] ?? null ),
-			// The full price is no surprise at the review (P9): the board with each recommendation, said as an
-			// estimate under the total, which counts what was picked (D-213).
-			'hasEstimate'    => null !== ( $total['estimate'] ?? null ),
-			/* translators: %s: an amount of money, such as $184.00. */
-			'estimate'       => sprintf( __( 'A complete board from about %s', 'creative-skateboard-builder' ), Cast::str( Cast::map( $total['estimate'] ?? null )['text'] ?? null ) ),
-			'estimateAmount' => Cast::str( Cast::map( $total['estimate'] ?? null )['text'] ?? null ),
-			'hasArrival'     => '' !== $arrival,
-			'arrival'        => $arrival,
-			'hasShips'       => '' !== $ships,
-			'ships'          => $ships,
-			'notes'          => $notes,
-			'kit'            => $state->id,
-		);
-	}
-
-	/**
 	 * Each picked part's thumbnail for its line in the review, by slot (#132, D-403): the picture its card shows, in
 	 * the same rendition, so a part already seen loads nothing new. A deck whose card draws its layer image small (#99)
 	 * has that, from the picture's own deck layer; any other part, its card's photo. Read from the answer's picture,
@@ -302,7 +218,7 @@ final class ReviewView {
 		$thumbnails = array();
 		foreach ( Cast::items( $picture['items'] ?? null ) as $item ) {
 			$item = Cast::map( $item );
-			$thumbnails[ Cast::str( $item['slot'] ?? null ) ] = BoardPicture::image( $item['image'] ?? null );
+			$thumbnails[ Cast::str( $item['slot'] ?? null ) ] = CardImage::image( $item['image'] ?? null );
 		}
 		foreach ( Cast::items( $picture['layers'] ?? null ) as $layer ) {
 			$layer = Cast::map( $layer );
@@ -330,43 +246,6 @@ final class ReviewView {
 			'action' => $plain( $add ),
 			'title'  => $plain( get_the_title( $kit ) ),
 			'price'  => $plain( $total ),
-		);
-	}
-
-	/**
-	 * The 3D view's part of the view (1.4.0, #139): whether the kit offers it, whether it offers the trick buttons, and
-	 * the canvas's classes: its own, then the `cbuild_part_classes` of each part whose image it draws (the deck, the
-	 * grip and the wheels; D-584). From 1.5.0 the place it opens on, as its buttons name it: the build's is `reset`
-	 * (the options audit's T2, D-660), and whether the board opens in 3D, the kit's Board view the 3D view (#156, D-690).
-	 * From 1.6.0 whether it offers See it at real size, the board in the room, which the device's own test then decides
-	 * (D-910).
-	 *
-	 * @param State              $state   The build's state.
-	 * @param array<string, int> $counted The parts the total counts, by slot.
-	 * @return array{shown: bool, first: bool, tricks: bool, ar: bool, canvas: string, opens: string, veiled: bool}
-	 */
-	public static function three( State $state, array $counted ): array {
-		$settings = $state->kit->settings;
-		// The canvas draws the deck's graphic, the grip's sheet on its top and the wheels' images, so it takes each of
-		// those parts' classes, as their pictures on the flat board do (F45, D-584). The other parts are drawn in a
-		// colour, from no image a plugin could flag.
-		$added = array();
-		foreach ( array( SlotKey::DECK, SlotKey::GRIP, SlotKey::WHEELS ) as $slot ) {
-			if ( isset( $counted[ $slot ] ) ) {
-				$added = array_merge( $added, PartClasses::added( $state->id, $slot, $counted[ $slot ] ) );
-			}
-		}
-		return array(
-			'shown'  => $settings->view3d,
-			'first'  => BoardView::Solid === $settings->board,
-			'tricks' => $settings->view3d && $settings->tricks,
-			// The kit offers the board in the room; whether the device can, its own test decides (1.6.0, D-910).
-			'ar'     => $settings->view3d && $settings->ar,
-			'canvas' => PartClasses::joined( array( ThemeClasses::CLASS_THREE_CANVAS ), $added ),
-			'opens'  => 'build' === $settings->view3dOpens ? 'reset' : $settings->view3dOpens,
-			// A canvas a plugin veils with its classes would be shown sharp at real size, so See it at real size hides
-			// while it is (the options audit's N2, D-1045).
-			'veiled' => array() !== $added,
 		);
 	}
 }

@@ -12,9 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\BoardPicture;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\PartClasses;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Front\Words;
@@ -208,7 +205,7 @@ final class StepView {
 				'classes'       => PartClasses::classes( $state->id, $slot, $id, $fit, $available, $checked ),
 				// From 1.1.0: the board's image, fetched as the shopper points at a deck's card (D-308).
 				'preload'       => BoardPicture::preload( $board ),
-			) + ( BoardPicture::drawn( $board ) ?? array( 'drawn' => false ) + BoardPicture::image( $card['image'] ?? null ) );
+			) + ( BoardPicture::drawn( $board ) ?? array( 'drawn' => false ) + CardImage::image( $card['image'] ?? null ) );
 		};
 		$shelf   = isset( $answer['shelf'] ) ? Cast::map( $answer['shelf'] ) : null;
 		$options = array();

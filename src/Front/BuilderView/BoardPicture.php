@@ -46,24 +46,6 @@ final class BoardPicture {
 	public const int SWATCH = 8;
 
 	/**
-	 * A photo as the template binds it: every field there, and whether there is one.
-	 *
-	 * @param mixed $image The photo, as a card holds it, or null.
-	 * @return array{hasImage: bool, src: string, srcset: string, sizes: string, width: int, height: int}
-	 */
-	public static function image( mixed $image ): array {
-		$image = Cast::map( $image );
-		return array(
-			'hasImage' => array() !== $image,
-			'src'      => Cast::str( $image['src'] ?? null ),
-			'srcset'   => Cast::str( $image['srcset'] ?? null ),
-			'sizes'    => Cast::str( $image['sizes'] ?? null ),
-			'width'    => Cast::int( $image['width'] ?? null ),
-			'height'   => Cast::int( $image['height'] ?? null ),
-		);
-	}
-
-	/**
 	 * The board in the page (spec: The picture; D-195): its layers from the bottom, each placed as a share of the
 	 * board, so the stylesheet sets one size and the layers keep to scale. The layout's numbers are millimetres, so a
 	 * layer's share of the board's height says how wide it shows, which is its `sizes`. The board is drawn at most

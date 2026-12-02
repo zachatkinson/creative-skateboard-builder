@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ReopenedView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
@@ -176,7 +177,7 @@ final class Builder {
 				return null;
 			}
 			$panel           = $this->writer->reopened( $reopened );
-			$shown['view']   = $this->view->reopened( $shown['view'], $panel, $shown['state'], $reopened->build->assembly );
+			$shown['view']   = ReopenedView::reopened( $shown['view'], $panel, $shown['state'], $reopened->build->assembly );
 			$shown['answer'] = $shown['answer'] + array( 'reopened' => $panel );
 			return $shown;
 		}

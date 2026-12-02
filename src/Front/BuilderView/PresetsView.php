@@ -17,8 +17,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\BoardPicture;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\PartClasses;
 use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
@@ -330,7 +328,7 @@ final class PresetsView {
 				'value' => Cast::str( $value ),
 			);
 		}
-		return BoardPicture::image( $image ) + array(
+		return CardImage::image( $image ) + array(
 			'name'           => $name,
 			'description'    => $description,
 			'hasDescription' => '' !== $description,
@@ -342,28 +340,5 @@ final class PresetsView {
 			/* translators: %s: a preset's name, such as Street. */
 			'button'         => sprintf( __( 'Start from %s', 'creative-skateboard-builder' ), $name ),
 		);
-	}
-
-	/**
-	 * Where a step stands against the one shown, as its class and as a reader hears it.
-	 *
-	 * @param int    $number The step's place.
-	 * @param int    $at     The place of the step shown.
-	 * @param string $label  The step's label.
-	 * @param string $pick   The part picked in a step done, or empty.
-	 */
-	public static function place( int $number, int $at, string $label, string $pick ): string {
-		if ( $number < $at ) {
-			return '' === $pick
-				/* translators: %s: a step's label, such as Risers, done with nothing picked. */
-				? sprintf( __( '%s, done', 'creative-skateboard-builder' ), $label )
-				/* translators: 1: a step's label, such as Deck. 2: the part picked in it. */
-				: sprintf( __( '%1$s, done: %2$s', 'creative-skateboard-builder' ), $label, $pick );
-		}
-		return $number === $at
-			/* translators: %s: a step's label, such as Trucks. */
-			? sprintf( __( '%s, current step', 'creative-skateboard-builder' ), $label )
-			/* translators: %s: a step's label, such as Wheels. */
-			: sprintf( __( '%s, to come', 'creative-skateboard-builder' ), $label );
 	}
 }
