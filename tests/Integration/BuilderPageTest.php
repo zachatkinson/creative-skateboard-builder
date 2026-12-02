@@ -1140,6 +1140,44 @@ final class BuilderPageTest extends IntegrationTestCase {
 		);
 	}
 
+	public function test_a_render_that_fails_where_the_builder_holds_the_h1_keeps_it(): void {
+		add_filter(
+			'cbuild_part_classes',
+			static function (): array {
+				throw new RuntimeException( 'A plugin broke.' );
+			}
+		);
+		self::assertSame(
+			'<h1 class="cbuild__title">Complete</h1><p class="cbuild-failed">This builder isn&#039;t available right now.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ), true, true ),
+			'The theme\'s title was taken out for the builder\'s (S12-1).'
+		);
+	}
+
+	// S12-1: a published kit whose settings do not read (a rollback, a hand edit) passes the visitor's guard, and its
+	// page has already lost the theme's title and form to the builder (PageHooks::kitLayout()).
+	public function test_a_published_kit_whose_settings_do_not_read_says_the_builder_is_not_available_under_its_h1(): void {
+		update_post_meta( $this->kit, Options::META_KIT_SLOTS, array( 'slots' => 'refused' ) );
+
+		self::assertSame(
+			'<h1 class="cbuild__title">Complete</h1><p class="cbuild-failed">This builder isn&#039;t available right now.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ), true, true ),
+			'Spec, Resilience: the sentence, under the one h1 the page has.'
+		);
+		self::assertSame(
+			'<p class="cbuild-failed">This builder isn&#039;t available right now.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) ),
+			'A builder in the theme\'s summary leaves the h1 to the theme.'
+		);
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		self::assertSame(
+			'<p class="cbuild-failed">This builder isn&#039;t available right now.</p>'
+			. '<p class="cbuild-failed__why">Shown to shop managers only: The builder cannot read this kit&#039;s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) )
+		);
+	}
+
 	public function test_a_kits_builder_is_on_its_own_page_unless_the_shop_names_another_on_the_site(): void {
 		self::assertSame( get_permalink( $this->kit ), BuilderUrl::of( $this->kit ) );
 
