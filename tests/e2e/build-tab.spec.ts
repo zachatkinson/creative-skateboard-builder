@@ -91,6 +91,28 @@ async function act( page: Page, list: string, first: string, action: string ) {
 	);
 }
 
+// A fixed set's row moved by its own arrow button, which it shows in place of a menu (Should 2, D-1063). At a phone's
+// width DataViews puts every action of a row in its menu, the arrows with them.
+async function move( page: Page, list: string, first: string, action: string ) {
+	const row = kit( page )
+		.getByRole( 'group', { name: list } )
+		.getByRole( 'row' )
+		.filter( {
+			has: page.getByRole( 'cell', { name: first, exact: true } ),
+		} );
+	const menu = row.getByRole( 'button', { name: `Actions for ${ first }` } );
+	if ( ( page.viewportSize()?.width ?? 0 ) < 768 ) {
+		await menu.click();
+		await page.getByRole( 'menuitem', { name: action } ).click();
+		return;
+	}
+	await expect(
+		menu,
+		'a fixed set has no menu: its moves are its buttons'
+	).toHaveCount( 0 );
+	await row.getByRole( 'button', { name: action, exact: true } ).click();
+}
+
 // The slots' labels in the order their rows stand in, the new slot's empty one left out.
 async function slots( page: Page ) {
 	return (
@@ -682,7 +704,20 @@ test.describe( 'The Build tab', () => {
 				.getByRole( 'group', { name: LAYERS } )
 				.getByRole( 'button', { name: /^Add/ } )
 		).toHaveCount( 0 );
-		await act( page, LAYERS, 'Wheels', 'Move up' );
+		// The bottom layer has no Move down, the top one no Move up.
+		const layers = kit( page ).getByRole( 'group', { name: LAYERS } );
+		await expect(
+			layers
+				.getByRole( 'row' )
+				.filter( {
+					has: page.getByRole( 'cell', {
+						name: 'Deck',
+						exact: true,
+					} ),
+				} )
+				.getByRole( 'button', { name: 'Move up', exact: true } )
+		).toHaveCount( 0 );
+		await move( page, LAYERS, 'Wheels', 'Move up' );
 		await expect( cells( page, LAYERS ) ).toHaveText( [
 			'Deck',
 			'Grip tape',
@@ -705,7 +740,7 @@ test.describe( 'The Build tab', () => {
 			'Trucks',
 		] );
 
-		await act( page, LAYERS, 'Trucks', 'Move up' );
+		await move( page, LAYERS, 'Trucks', 'Move up' );
 		await update( page );
 		await tab( page );
 		await card( page, 'Picture' );

@@ -76,6 +76,36 @@ type EditProps = {
 };
 
 /**
+ * The arrow WordPress's icons draw for a move up or down (`@wordpress/icons`' `arrowUp` and `arrowDown`), drawn here
+ * so the kit imports no package of icons for two, as table-view.ts draws Edit's pencil (D-1000, D-1063).
+ *
+ * @param which Which arrow.
+ */
+function arrow( which: 'arrow-up' | 'arrow-down' ) {
+	return createElement(
+		'svg',
+		{
+			xmlns: 'http://www.w3.org/2000/svg',
+			viewBox: '0 0 24 24',
+			width: 24,
+			height: 24,
+			fill: 'none',
+			stroke: 'currentColor',
+			strokeWidth: '1.5',
+			'aria-hidden': true,
+			focusable: false,
+			'data-icon': which,
+		},
+		createElement( 'path', {
+			d:
+				'arrow-up' === which
+					? 'M12 20L12 5M17 10L12 5L7 10'
+					: 'M12 4V19M7 14L12 19L17 14',
+		} )
+	);
+}
+
+/**
  * A blank row: each column's empty value.
  *
  * @param columns The list's columns.
@@ -211,10 +241,20 @@ export const listEdit: ListEdit = ( list, words ) => {
 			[ KEY ]: keys[ place ] ?? `${ list.id }-row-${ place }`,
 		} ) );
 
+		// A fixed set's moves are its only actions, so they are its row's own buttons, each an arrow; a list that is
+		// edited too keeps them in its menu beside Edit and Remove (the admin styling research's Should 2, D-1063).
+		const inline = list.fixed
+			? ( which: 'arrow-up' | 'arrow-down' ) => ( {
+					isPrimary: true,
+					icon: arrow( which ),
+				} )
+			: // Stryker disable next-line ArrowFunction: spreading undefined into an action adds nothing, as spreading an empty object does.
+				() => ( {} );
 		const moves = list.ordered
 			? [
 					{
 						id: 'move-up',
+						...inline( 'arrow-up' ),
 						label: words.moveUp,
 						isEligible: ( item: Item ) => at( item ) > 0,
 						callback: ( [ item ]: Item[] ) =>
@@ -222,6 +262,7 @@ export const listEdit: ListEdit = ( list, words ) => {
 					},
 					{
 						id: 'move-down',
+						...inline( 'arrow-down' ),
 						label: words.moveDown,
 						isEligible: ( item: Item ) =>
 							at( item ) < rows.length - 1,
