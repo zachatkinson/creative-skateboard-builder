@@ -5,7 +5,6 @@
 import type { View } from './navigate';
 import type { Said } from './three/ar/webxr';
 import type { CbuildState } from '../types/state';
-import type { Scene } from './three/scene';
 
 export interface Config {
 	cart: string;
@@ -112,13 +111,4 @@ export interface Chipped {
 		more?: { shown?: boolean; texts?: string[]; fewer?: string };
 	};
 	chip?: { value?: string };
-}
-
-/**
- * The scene the server measured for a view, where the kit offers 3D and a deck is picked.
- *
- * @param view The view.
- */
-export function scened( view: Shown ): Scene | null {
-	return ( view as Shown & { scene?: Scene | null } ).scene ?? null;
 }

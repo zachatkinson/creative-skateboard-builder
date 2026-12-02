@@ -5,7 +5,8 @@
 import { calm } from './motion';
 import { flat, type Renderer, type Trick, type TrickName } from './picture';
 import { root } from './root';
-import { scened, type State } from './shape';
+import { scened } from './picture';
+import type { State } from './shape';
 import { arChanged, real, resetAr, unreal } from './ar-view';
 import { failed, focusIn } from './failure';
 

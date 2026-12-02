@@ -6,7 +6,8 @@ import { offered } from './ar-offered';
 import type { Renderer } from './picture';
 import { failed, focusIn, words } from './failure';
 import { root } from './root';
-import { scened, type State } from './shape';
+import { scened } from './picture';
+import type { State } from './shape';
 import type { Offer, QuickLook } from './three/ar/quicklook';
 import type { WebXr } from './three/ar/webxr';
 

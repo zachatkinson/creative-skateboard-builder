@@ -3,9 +3,8 @@
  */
 import { flatten, renderer, rise, solid, soon, tricks } from './three-view';
 import { getElement } from '@wordpress/interactivity';
-import { nudgeOf, placeOf, trickOf } from './picture';
+import { nudgeOf, placeOf, scened, trickOf } from './picture';
 import { offerAgain } from './ar-view';
-import { scened } from './shape';
 import { state } from './store-state';
 export const threeActions = {
 	/**
