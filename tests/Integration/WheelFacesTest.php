@@ -134,6 +134,56 @@ final class WheelFacesTest extends IntegrationTestCase {
 		self::assertSame( 'unreadable', $log->lines[1]['context']['refused'] ?? null );
 	}
 
+	// M16's review, S11 (D-807's gap): where wp_getimagesize() can't size the file, $pixels was 0 and the whole photo
+	// was decoded with no cap. The cap is held by the size WordPress listed for the photo, and a photo of no known size
+	// is not decoded (D-1090).
+	public function test_a_photo_the_file_gives_no_size_for_is_held_to_the_cap_by_its_listed_size(): void {
+		$log = new FakeLogger();
+
+		$over = self::unsized( self::wheel(), true );
+		self::assertNull( ( new WpWheelFaces( array( 'gd' ), $log, 800 * 800 - 1 ) )->of( $over ), 'its listed 800 by 800, over a cap one pixel under it' );
+		self::assertCount( 1, $log->lines, 'refused before decoding, and logged' );
+		self::assertSame( 'too_large', $log->lines[0]['context']['refused'] ?? null );
+		self::assertSame( 800 * 800, $log->lines[0]['context']['pixels'] ?? null );
+
+		self::assertRedWheel( ( new WpWheelFaces( array( 'gd' ), $log, 800 * 800 ) )->of( self::unsized( self::wheel(), true ) ) );
+		self::assertCount( 1, $log->lines, 'a photo listed at the cap is read, and nothing logged' );
+
+		$unknown = self::unsized( self::wheel(), false );
+		self::assertNull( ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $unknown ), 'no size known' );
+		self::assertNull( ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $unknown ), 'the answer kept' );
+		self::assertCount( 2, $log->lines, 'not decoded, and logged once' );
+		self::assertSame( Logger::WARNING, $log->lines[1]['level'] );
+		self::assertSame( 'unsized', $log->lines[1]['context']['refused'] ?? null );
+		self::assertSame( 0, $log->lines[1]['context']['pixels'] ?? null );
+	}
+
+	/**
+	 * Gives a wheel's photo a header PHP's getimagesize() can't size, an empty APP1 segment after the JPEG's start,
+	 * which libjpeg skips, so GD still decodes it. Its medium size goes, so the whole photo is the file read, and the
+	 * size WordPress listed for it stays only where asked.
+	 *
+	 * @param int  $part   The wheel product's ID.
+	 * @param bool $listed Whether the photo's metadata keeps its width and height.
+	 * @return int The product's ID.
+	 */
+	private static function unsized( int $part, bool $listed ): int {
+		$photo = (int) get_post_thumbnail_id( $part );
+		$file  = (string) get_attached_file( $photo );
+		$bytes = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file the test made.
+		file_put_contents( $file, substr( $bytes, 0, 2 ) . "\xFF\xE1\x00\x00" . substr( $bytes, 2 ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A local file the test made.
+		self::assertFalse( wp_getimagesize( $file ), 'the file gives no size' );
+		self::assertNotFalse( @imagecreatefromjpeg( $file ), 'and GD still decodes it' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- libjpeg warns of the empty segment.
+		$meta = wp_get_attachment_metadata( $photo );
+		self::assertIsArray( $meta );
+		unset( $meta['sizes']['medium'] );
+		if ( ! $listed ) {
+			unset( $meta['width'], $meta['height'] );
+		}
+		wp_update_attachment_metadata( $photo, $meta );
+		return $part;
+	}
+
 	public function test_imagick_reads_it_where_gd_does_not(): void {
 		if ( ! class_exists( Imagick::class ) || array() === Imagick::queryFormats( 'JPEG' ) ) {
 			self::markTestSkipped( 'This site\'s Imagick has no JPEG coder (D-191).' );

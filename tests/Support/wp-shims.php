@@ -150,3 +150,15 @@ if ( ! function_exists( 'wp_enqueue_style' ) ) {
 		$GLOBALS['cbuild_test_style_calls'][] = array( 'enqueue', $handle );
 	}
 }
+
+// A photo's metadata and a file's size, for Adapter\WpWheelFaces' cap: a test sets them by attachment and by file.
+if ( ! function_exists( 'wp_get_attachment_metadata' ) ) {
+	function wp_get_attachment_metadata( int $attachment = 0, bool $unfiltered = false ) {
+		return $GLOBALS['cbuild_test_attachment_meta'][ $attachment ] ?? false;
+	}
+}
+if ( ! function_exists( 'wp_getimagesize' ) ) {
+	function wp_getimagesize( string $filename, ?array &$image_info = null ) {
+		return $GLOBALS['cbuild_test_image_sizes'][ $filename ] ?? false;
+	}
+}

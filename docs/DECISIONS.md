@@ -782,6 +782,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1084 · The fresh-lane check is the first part of verify.sh --full's browser step, on what the push adds](#d-1084--the-fresh-lane-check-is-the-first-part-of-verifysh---fulls-browser-step-on-what-the-push-adds--2026-12-01)
 - [D-1085 · The auditor grades DRY and SOLID by measurement first, and size and duplication are should-fixes by default](#d-1085--the-auditor-grades-dry-and-solid-by-measurement-first-and-size-and-duplication-are-should-fixes-by-default--2026-12-01)
 - [D-1086 · A chart's Read on test waits for the admin kit's chunks, not for the network to go quiet](#d-1086--a-charts-read-on-test-waits-for-the-admin-kits-chunks-not-for-the-network-to-go-quiet--2026-12-01)
+- [D-1090 · A wheel photo the file gives no size for is held to the cap by the size WordPress listed, and one of no known size is not read](#d-1090--a-wheel-photo-the-file-gives-no-size-for-is-held-to-the-cap-by-the-size-wordpress-listed-and-one-of-no-known-size-is-not-read--2026-12-01)
 
 ## The decisions
 
@@ -10781,5 +10782,19 @@ So the reload could not be read too early. The test set the view before the fetc
 **Decision.** The test keeps every request for the admin kit's chunks (`build/admin/kit-*.js`) from before the page loads, waits for each to come, then two frames, and reads the width. Since D-793 the field is a plain date input and asks for no chunk: a run with an assertion that the list was empty passed, so today the wait is on nothing, and it holds the width if a chunk comes back. Playwright's own documentation discourages `networkidle` for tests.
 
 **Tests.** Red: the run above. Green: the test on firefox-phone, chromium-desktop and webkit-phone, `--repeat-each=5 --retries=0`, 15 passed.
+
+**Status:** Accepted.
+
+### D-1090 · A wheel photo the file gives no size for is held to the cap by the size WordPress listed, and one of no known size is not read · 2026-12-01
+
+**Context.** M16's review, S11: D-807 caps a wheel photo at `MOST_PIXELS` by the size `wp_getimagesize()` reads from the file. Where it reads none, `$pixels` was 0, under any cap, and the whole photo was decoded inside the shopper's request (`src/Adapter/WpWheelFaces.php:116-118` at 04f30a39). A JPEG with an empty APP1 segment is one such file: PHP's `getimagesize()` gives up on the segment's length, and libjpeg skips it and decodes the picture. WordPress can't size it either, so it makes no `medium` size, and the whole photo is the file read.
+
+**Decision.**
+
+- Where the file gives no size, the width and height WordPress listed in the photo's metadata hold the cap. They are the whole photo's, which no size WordPress made of it exceeds, so the cap is never held by less than the file read.
+- Where neither gives a size, the photo is not decoded. It is refused as `unsized`, a third reason beside `too_large` and `unreadable`, and logged once at warning with the attachment and 0 pixels, its answer kept for the file as the others are.
+- The reasons stay the adapter's: they are kept in a transient and logged, and nothing public names them.
+
+**Tests.** `WheelFacesTest::test_a_photo_the_file_gives_no_size_for_is_held_to_the_cap_by_its_listed_size`, in wp-env, on such a JPEG; `WpWheelFacesTest`'s cap cases in the unit suite, through shims of `wp_get_attachment_metadata()` and `wp_getimagesize()`, so Infection reaches the lines.
 
 **Status:** Accepted.
