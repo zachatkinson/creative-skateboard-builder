@@ -23,7 +23,7 @@ import {
 	type Value,
 } from './describe';
 import { drawnEdit } from './drawn';
-import { post, release } from './rows';
+import { post, release } from './list-post';
 import { takeOver, write } from './inputs';
 import { guard } from './leaving';
 import { grouped } from './radios';

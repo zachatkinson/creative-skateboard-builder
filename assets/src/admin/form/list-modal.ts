@@ -7,7 +7,8 @@ import { DataForm, type Form } from '@wordpress/dataviews';
 import { createElement, type FormEvent } from '@wordpress/element';
 import type { KitWords, ListDescription, Row } from './describe';
 import { backwards, type Column } from './list-columns';
-import { clashes, reversed, shown } from './rows';
+import { reversed } from './list-range';
+import { clashes, shown } from './rows';
 
 /** The row the modal holds, and its place: none for a row being added. */
 export type Editing = { at: number | null; row: Row };

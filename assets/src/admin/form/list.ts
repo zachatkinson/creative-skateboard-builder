@@ -47,11 +47,10 @@ import type {
 import { KEY, rowActions, type Acts, type Item } from './list-actions';
 import { columnsOf, shapedOf, type Column } from './list-columns';
 import { checked, listModal, type Editing } from './list-modal';
+import { laidOut, listView } from './list-layout';
 import {
 	added,
 	cell,
-	laidOut,
-	listView,
 	moved,
 	placed,
 	removed,

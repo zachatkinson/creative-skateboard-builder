@@ -4,7 +4,7 @@
  */
 import type { Field } from '@wordpress/dataviews';
 import { fieldsOf, type ListDescription, type Row } from './describe';
-import { reversed, spanned } from './rows';
+import { reversed, spanned } from './list-range';
 import { headed, linksOf } from './table-view';
 
 /** A list's column, as DataForm and DataViews take it. */
