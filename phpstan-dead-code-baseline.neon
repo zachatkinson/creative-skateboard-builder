@@ -55,18 +55,6 @@ parameters:
 			path: src/Admin/SpecTablesScreen.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Cli\\SpecsCommand\:\:export$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Cli/SpecsCommand.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Cli\\SpecsCommand\:\:import$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Cli/SpecsCommand.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Container\:\:has$#'
 			identifier: shipmonk.deadMethod
 			count: 1
@@ -313,25 +301,7 @@ parameters:
 			path: src/Service/SettingsDraft.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Support\\Options\:\:cartItemFields$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Support/Options.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Support\\Options\:\:cartKeys$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Support/Options.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Support\\Options\:\:cssClasses$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Support/Options.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Support\\Options\:\:settingsKeys$#'
 			identifier: shipmonk.deadMethod
 			count: 1
 			path: src/Support/Options.php
