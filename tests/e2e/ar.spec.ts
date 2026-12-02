@@ -540,6 +540,10 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			await expect( overlay( page ) ).toBeHidden();
 			await button( page ).click();
 			await expect( overlay( page ) ).toBeVisible();
+			// S9-8: the focus goes into the overlay, on its first line, not left on the hidden 3D view (2.4.3).
+			await expect(
+				overlay( page ).locator( '.cbuild-3d__ar-tip' )
+			).toBeFocused();
 			const { asked } = await recorded( page );
 			expect( asked ).toHaveLength( 1 );
 			expect( asked[ 0 ] ).toMatchObject( {
