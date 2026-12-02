@@ -811,6 +811,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1168 · One rule for a thing to fix: background work that failed counts everywhere, a part kept out nowhere](#d-1168--one-rule-for-a-thing-to-fix-background-work-that-failed-counts-everywhere-a-part-kept-out-nowhere--2026-12-02)
 - [D-1169 · A fixed set's arrows name their row](#d-1169--a-fixed-sets-arrows-name-their-row--2026-12-02)
 - [D-1170 · Two admin tests wait for their own event: the kit's scripts, and this write of a preference](#d-1170--two-admin-tests-wait-for-their-own-event-the-kits-scripts-and-this-write-of-a-preference--2026-12-02)
+- [D-1171 · Each clone the duplication gate allows carries its reason](#d-1171--each-clone-the-duplication-gate-allows-carries-its-reason--2026-12-02)
 
 ## The decisions
 
@@ -11138,3 +11139,11 @@ Where it differs from the plan's map, and why:
 **Decision.** The Part specs case waits for each of the kit's scripts, read from the panel's `data-cbuild-kit`, before it looks. The saved view's wait matches the write whose body holds the scope's view with its 50 a page. No timeout is longer and no retry is added.
 
 **Why.** Each waits for the event its next step depends on, which no amount of time stands in for.
+
+### D-1171 · Each clone the duplication gate allows carries its reason · 2026-12-02
+
+**Context.** D-1103: the gate reads `templates/`, and the baseline is recorded with a reason per clone. Read with the templates, jscpd finds six clones there beside the 19 already listed: the Build tab's field markup and the import's two table heads (S6-5), the order screen's and the workshop ticket's parts table, the bar's hidden board (S6-3) and a part card's head (S6-4).
+
+**Decision.** `tools/duplication-baseline.json` holds a `reasons` object beside `clones`, one sentence per clone: why it stays, and the item that cuts it where one does. The gate fails on a baseline clone with no reason, and `--update` keeps the reasons of the clones that remain, so a clone let in by `--update` fails until someone says why. Eleven of the 25 are a file's head (the strict_types line, the namespace and the same `use` statements), which no code can share. The six in templates are cut by L1-6, L1-14 and L2-25.
+
+**Why.** A baseline without reasons reads as a list of things nobody looked at; with one, each line is a decision someone can check.

@@ -1,11 +1,12 @@
-// The duplication gate (D-895, D-1033): jscpd in weak mode, comments left out, over the plugin's PHP and the builder's
-// and the admin's TypeScript and styles, the generated types left out. It fails on any clone that is not in
-// tools/duplication-baseline.json, naming it, and on a baseline clone that is gone, so the list is cut down as each
-// is removed and never grows back. A clone is known by its two files and its length, not its lines, so an edit
-// above it does not count as a new clone.
+// The duplication gate (D-895, D-1033, D-1103): jscpd in weak mode, comments left out, over the plugin's PHP, its
+// templates and the builder's and the admin's TypeScript and styles, the generated types left out. It fails on any
+// clone that is not in tools/duplication-baseline.json, naming it, on a baseline clone that is gone, so the list is
+// cut down as each is removed and never grows back, and on a baseline clone with no reason beside it. A clone is
+// known by its two files and its length, not its lines, so an edit above it does not count as a new clone.
 //
 //   node tools/duplication.mjs            the gate
-//   node tools/duplication.mjs --update   rewrites the baseline: only after a clone is removed, never to let one in
+//   node tools/duplication.mjs --update   rewrites the baseline, keeping each reason: only after a clone is removed,
+//                                         never to let one in
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -22,6 +23,7 @@ try {
 			'jscpd',
 			'src',
 			'assets/src',
+			'templates',
 			'--ignore',
 			'**/assets/src/types/**',
 			'--mode',
@@ -57,16 +59,33 @@ const where = new Map(
 	] )
 );
 
+const kept = JSON.parse( readFileSync( baselineFile, 'utf8' ) );
+const reasons = kept.reasons ?? {};
+
 if ( process.argv.includes( '--update' ) ) {
 	writeFileSync(
 		baselineFile,
-		JSON.stringify( { clones: found }, null, '\t' ) + '\n'
+		JSON.stringify(
+			{
+				clones: found,
+				reasons: Object.fromEntries(
+					found
+						.filter( ( clone ) => clone in reasons )
+						.map( ( clone ) => [ clone, reasons[ clone ] ] )
+				),
+			},
+			null,
+			'\t'
+		) + '\n'
 	);
 	console.log( `Duplication: the baseline holds ${ found.length } clones.` );
 	process.exit( 0 );
 }
 
-const baseline = JSON.parse( readFileSync( baselineFile, 'utf8' ) ).clones;
+const baseline = kept.clones;
+const unexplained = [ ...new Set( baseline ) ].filter(
+	( clone ) => '' === String( reasons[ clone ] ?? '' ).trim()
+);
 const remaining = [ ...baseline ];
 const added = [];
 for ( const clone of found ) {
@@ -87,9 +106,14 @@ for ( const clone of remaining ) {
 		`Gone from the code: ${ clone }. Run node tools/duplication.mjs --update so it cannot come back.`
 	);
 }
+for ( const clone of unexplained ) {
+	console.error(
+		`No reason in the baseline for: ${ clone }. Say why it stays, and which item cuts it.`
+	);
+}
 const total = report.statistics.total;
 const summary = `${ found.length } clones, ${ total.percentage.toFixed( 2 ) } % of ${ total.lines } lines (weak mode)`;
-if ( added.length > 0 || remaining.length > 0 ) {
+if ( added.length > 0 || remaining.length > 0 || unexplained.length > 0 ) {
 	console.error(
 		`Duplication: ${ summary }, against ${ baseline.length } in the baseline.`
 	);
