@@ -33,7 +33,12 @@ if [ "run" = "$1" ]; then
 	echo "ℹ Starting '$*' on the cli container."
 	case "$*" in
 		*"core version"*) echo "$FAKE_CORE" ;;
-		*"plugin get woocommerce"*) echo "$FAKE_WOO" ;;
+		*"plugin get woocommerce"*)
+			# FAKE_WOO_LATE: the first ask prints no version, as on a site started fresh (D-1088).
+			asks=$(( $(cat "$FAKE_DIR/asks" 2>/dev/null || echo 0) + 1 ))
+			echo "$asks" > "$FAKE_DIR/asks"
+			if [ -z "${FAKE_WOO_LATE:-}" ] || [ "$asks" -gt 1 ]; then echo "$FAKE_WOO"; fi
+			;;
 	esac
 	echo "✔ Ran in 1s."
 	exit 0
@@ -51,11 +56,11 @@ chmod +x "$work/fake.sh"
 run() {
 	local name="$1" ci="$2"
 	shift 2
-	rm -f "$work/runs"
+	rm -f "$work/runs" "$work/asks"
 	printf '%s\n' "$@" > "$work/script"
 	set +e
 	# shellcheck disable=SC2086 # START_ARGS is words.
-	CI="$ci" FAKE_DIR="$work" CBUILD_WP_ENV_COMMAND="$work/fake.sh" CBUILD_WP_ENV_WAITS="0 0" \
+	CI="$ci" FAKE_DIR="$work" CBUILD_WP_ENV_COMMAND="$work/fake.sh" CBUILD_WP_ENV_WAITS="0 0" CBUILD_WP_ENV_READ_WAIT=0 \
 		FAKE_CORE="${FAKE_CORE:-$core}" FAKE_WOO="${FAKE_WOO:-$woo}" \
 		bash "$tree/tools/wp-env.sh" start ${START_ARGS:-} > "$work/$name.log" 2>&1
 	# shellcheck disable=SC2034 # read by check's eval.
@@ -76,6 +81,9 @@ check "three download failures fail, with no fourth try" '[ "$code" != 0 ] && [ 
 
 run ours true '1 Error: the plugin could not be activated' '0 Done!'
 check "a failure of our own is not tried again" '[ "$code" != 0 ] && [ "$runs" = 1 ]'
+
+FAKE_WOO_LATE=1 run late '' '0 Done!'
+check "a version that reads nothing straight after a start is read again (D-1088)" '[ "$code" = 0 ]'
 
 run local '' '1 HTTPError: Response code 429 (Too Many Requests)' '0 Done!'
 check "outside CI nothing is tried again" '[ "$code" != 0 ] && [ "$runs" = 1 ]'

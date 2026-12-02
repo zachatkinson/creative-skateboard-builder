@@ -783,6 +783,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1085 · The auditor grades DRY and SOLID by measurement first, and size and duplication are should-fixes by default](#d-1085--the-auditor-grades-dry-and-solid-by-measurement-first-and-size-and-duplication-are-should-fixes-by-default--2026-12-01)
 - [D-1086 · A chart's Read on test waits for the admin kit's chunks, not for the network to go quiet](#d-1086--a-charts-read-on-test-waits-for-the-admin-kits-chunks-not-for-the-network-to-go-quiet--2026-12-01)
 - [D-1087 · The browser site installs its languages with 512 MB, as make-pot runs with more than WP-CLI's default](#d-1087--the-browser-site-installs-its-languages-with-512-mb-as-make-pot-runs-with-more-than-wp-clis-default--2026-12-01)
+- [D-1088 · The pin check reads a site's versions again when a fresh start prints none](#d-1088--the-pin-check-reads-a-sites-versions-again-when-a-fresh-start-prints-none--2026-12-01)
 - [D-1090 · A wheel photo the file gives no size for is held to the cap by the size WordPress listed, and one of no known size is not read](#d-1090--a-wheel-photo-the-file-gives-no-size-for-is-held-to-the-cap-by-the-size-wordpress-listed-and-one-of-no-known-size-is-not-read--2026-12-01)
 
 ## The decisions
@@ -10807,5 +10808,15 @@ So the reload could not be read too early. The test set the view before the fetc
 **Decision.** `.wp-env.json`'s afterStart runs that install as `php -d memory_limit=512M /usr/local/bin/wp`, as `composer i18n:pot` runs make-pot with 1G. Nothing else in the start changes. If a start fails on memory again, the cause is looked for, not the limit raised.
 
 **Tests.** None can be red on demand; the next fresh-lane checks are its evidence.
+
+**Status:** Accepted.
+
+### D-1088 · The pin check reads a site's versions again when a fresh start prints none · 2026-12-01
+
+**Context.** Lane 2, cleaned through its own script and started again at 461b8391, finished its start ("✔ Done! (in 38s 332ms)") and then failed D-548's pin check: "The site runs WooCommerce of no version, not 11.3.1, the pin in force." A moment later `wp plugin get woocommerce --field=version` on the same site printed 11.3.1. Agent D met the same message on lane 2's integration site the same day. Straight after a fresh start the site can answer nothing for a moment, and every fresh-lane check (D-1084) starts one, so the check failed starts that had run the right pins.
+
+**Decision.** `tools/wp-env.sh`'s version read asks again when it reads no version, up to three times in all, five seconds apart. A wrong version still fails at once: only an empty answer is asked again.
+
+**Tests.** `tools/wp-env-retry-selftest.sh` gains a stand-in whose first WooCommerce read prints nothing. Red before the change: "FAILED: a version that reads nothing straight after a start is read again (D-1088)". Green: 13 of 13. Live: lane 2 cleaned and started again with the change, exit 0.
 
 **Status:** Accepted.
