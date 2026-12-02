@@ -725,6 +725,17 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertSame( array( 'wheelbase' => '14.2500' ), self::stored( $second->get_id() ) );
 	}
 
+	// D-1189: a row is counted once however many of its cells cannot be read, as each is listed apart.
+	public function test_a_row_with_two_cells_that_cannot_be_read_is_one_row_left_out(): void {
+		$deck = self::part( 'DK-7750', array( 'deck_width' => '7.7500' ) );
+		$this->as( 'shop_manager' );
+		$this->read( "id,deck_width,wheelbase\n{$deck->get_id()},wide,long\n" );
+		$page = self::drawn( $this->screen() );
+		self::assertStringContainsString( '1 row cannot be read, and would be left out.', $page );
+		self::assertStringContainsString( '<td>&quot;wide&quot; is not a measurement.', $page, 'each cell listed' );
+		self::assertStringContainsString( '<td>&quot;long&quot; is not a measurement.', $page );
+	}
+
 	public function test_an_import_that_stopped_says_so(): void {
 		$this->as( 'shop_manager' );
 		$state = new ImportState( ImportState::FAILED, 't', 'id', '.', 1, array( 'id' => 0 ), array(), 300, 100, 90, 10 );

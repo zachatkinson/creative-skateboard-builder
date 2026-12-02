@@ -845,6 +845,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1186 · A chart's typed rows are read apart from where the chart is saved](#d-1186--a-charts-typed-rows-are-read-apart-from-where-the-chart-is-saved--2026-12-02)
 - [D-1187 · A part's draft is read in three steps: its figures, its range and the chart it names](#d-1187--a-parts-draft-is-read-in-three-steps-its-figures-its-range-and-the-chart-it-names--2026-12-02)
 - [D-1188 · The Info tab's section is written from the settings and the plugin's state apart](#d-1188--the-info-tabs-section-is-written-from-the-settings-and-the-plugins-state-apart--2026-12-02)
+- [D-1189 · The Import tab's screen answers WordPress alone, its report, tables and cells each a class of their own](#d-1189--the-import-tabs-screen-answers-wordpress-alone-its-report-tables-and-cells-each-a-class-of-their-own--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11565,6 +11566,22 @@ S3-18's adoption, the Catalogue check's sentences joined through L1-9's translat
 **Reason.** Each method says one part of the section.
 
 **Evidence.** Red run, its line off the list: `tools/gate-size.php`, `src/Health/SiteHealth.php::SiteHealth::info: 70 lines, over the 60 a method may have`. Deliberate break, `stateInfo()` left out: `SiteHealthTest::test_the_info_tab_lists_the_versions_and_settings_and_nothing_private` fails with `Failed asserting that two arrays are identical.`, SiteHealthTest.php:418. Restored: the 14 Site Health tests pass.
+
+### D-1189 · The Import tab's screen answers WordPress alone, its report, tables and cells each a class of their own · 2026-12-02
+
+**Context.** M17's L2-23 and the cohesion rule (Zach, 2 Dec). `ImportScreen::render()` (102 lines, on `tools/size-allowed.txt`) worked out the tab's notice, counted what the import in hand does, made each change a row, listed the rows that cannot be read and footnoted the kit's tables. The screen also held both tables and named the sheet's columns.
+
+**Decision.** `ImportScreen` answers WordPress's requests for the tab: the export, the file sent, the confirm and the page. `render()` is 45 lines, and `said()` gives its notice: a file not read, then an import that stopped, then one started again, then the notice the address asks for. Its pieces, under `Admin\Import\`:
+
+- `ImportReport` counts what the import in hand does: a waiting one from what it would do now, any other from what it did. It lists each change and each row that cannot be read, and counts a row once however many of its cells are wrong.
+- `ReportTables` describes the changes and the rows that cannot be read as the kit's tables, each with how many more there are.
+- `Cells` names a sheet's column and says a value in it.
+
+Three imports `ImportScreen` never used (`MeasureError`, `SpecKey`, `SpecWriter`) go. The size line leaves the list.
+
+**Reason.** One sentence a class.
+
+**Evidence.** Red run, `tools/gate-size.php` on the screen as it was with its line off the list: `src/Admin/ImportScreen.php::ImportScreen::render: 102 lines, over the 60 a method may have`. The integration suite did not catch a row counted once per cell, so `ImportScreenTest::test_a_row_with_two_cells_that_cannot_be_read_is_one_row_left_out` was added. Deliberate break, `count( $wrong )` for the rows: it fails with `Failed asserting that '<div class="wrap">…' contains "1 row cannot be read, and would be left out."`. Restored: the 23 Import tests pass.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
