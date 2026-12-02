@@ -5,7 +5,26 @@ import { browser } from './forms';
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
 import { narrows, nav } from './nav';
 import { state } from './store-state';
-import { swapPress } from './say';
+import type { Move } from './navigate';
+/**
+ * The press a link on the builder makes, where focus after its answer depends on it: Help me choose's Skip, or a smart
+ * swap or its Undo (#135, D-397).
+ *
+ * @param link The link.
+ */
+function pressed( link: HTMLAnchorElement ): Pick< Move, 'press' > {
+	const { classList } = link;
+	if ( classList.contains( 'cbuild-guide__skip' ) ) {
+		return { press: 'skip' };
+	}
+	if ( classList.contains( 'cbuild-swap' ) ) {
+		return { press: { swap: link.id } };
+	}
+	return classList.contains( 'cbuild-swapped__undo' )
+		? { press: 'undo' }
+		: {};
+}
+
 export const linkActions = {
 	follow: withSyncEvent( ( event: MouseEvent ): void => {
 		const link = getElement().ref;
@@ -25,21 +44,11 @@ export const linkActions = {
 		}
 		event.preventDefault();
 		narrows( false );
-		// A smart swap or its Undo, for where focus goes after it (#135, D-397).
-		swapPress.pressed =
-			link.classList.contains( 'cbuild-swap' ) ||
-			link.classList.contains( 'cbuild-swapped__undo' );
-		swapPress.undo = link.classList.contains( 'cbuild-swapped__undo' );
-		if ( link.classList.contains( 'cbuild-swap' ) ) {
-			swapPress.from = link.id;
-		}
 		nav( state ).go( {
 			fields: [ ...url.searchParams ],
 			history: 'push',
 			fallback: () => browser.assign( url.href ),
-			...( link.classList.contains( 'cbuild-guide__skip' )
-				? { press: 'skip' as const }
-				: {} ),
+			...pressed( link ),
 		} );
 	} ),
 	back(): void {

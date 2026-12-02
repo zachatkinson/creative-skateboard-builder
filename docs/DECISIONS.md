@@ -11438,3 +11438,14 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 - **The integration suite is left as it is** (`tools/integration/`, PHPUnit 9.6 inside WordPress): it needs a site, and WordPress's suite keeps state between tests (globals, the object cache, Action Scheduler's tables it never reinstalls). A shuffled run there is worth trying later as a one-off on a lane, before any permanent switch.
 
 **Tests.** Seeds 1 to 10 green. `composer test:coverage`: 100 % of lines (2,155) and branches (2,118) in `src/Domain`. Infection with `infection-domain.json5` on `Fields.php` (202 mutants) and with `infection.json5` on `Support/Options.php` (25), each 100 %.
+
+### D-1206 · A smart swap's press travels on its move, as Help me choose's does · 2026-12-02
+
+**Context.** The cohesion review of view.ts's split (§2) found `say.ts`'s `swapPress`, an object `link-actions.ts` wrote and `say.ts` read and cleared. Two modules shared one hidden state, and a press whose answer `say()` left early on (a replaced history entry, or a Help me choose press) stayed set for the next view.
+
+**Decision.** `Move.press` (`navigate.ts`) now carries a smart swap, as `{ swap: <its control's ID> }`, or its Undo, as `'undo'`, beside Help me choose's `'show'` and `'skip'`. The navigator hands it back with the move's own answer alone, as D-479 has it for Help me choose. `say.ts` keeps only the last swap's control ID, to send focus back to it after Undo, and writes it itself.
+
+- **The same focus.** After a swap, focus goes to its notice. After Undo, it goes back to the swap pressed, or to the notice where the view still shows one.
+- **One difference, at the edges.** A swap whose answer a later move overtakes no longer lends its press to that later answer, and a stale press no longer outlives a replaced entry. Both were the leak the review named, not behaviour any test or spec asks for.
+
+**Tests.** `tests/js/store.test.ts` "puts focus on a swap's notice, and after its Undo back on the swap pressed" passes unchanged. With `say()` not noting the swap's ID, it fails with "the swap pressed: expected <h2 class="cbuild__heading" …(1)></h2> to be <a id="cbuild-swap-7" …(3)></a>".

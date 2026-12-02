@@ -7,17 +7,10 @@ import { type Move } from './navigate';
 import { root } from './root';
 
 /**
- * A smart swap's press (#135, D-397): the swap control pressed, by its ID, and whether the press was its Undo. After a
- * swap focus goes to the notice that says it, which holds Undo; after Undo, back to the control that made the swap.
+ * The control of the last smart swap pressed, by its ID (#135, D-397): after its Undo, focus goes back to it.
  */
-// Stryker disable next-line ObjectLiteral: a press not yet made is no swap's, as a false one is.
-export const swapPress: { from: string; undo: boolean; pressed: boolean } = {
-	// Stryker disable next-line StringLiteral: set by a swap's press, and read only after an Undo's, which follows one.
-	from: '',
-	// Stryker disable next-line BooleanLiteral: set with the press, before it is read.
-	undo: false,
-	pressed: false,
-};
+// Stryker disable next-line StringLiteral: set by a swap's press, and read only after an Undo's, which follows one.
+let swappedFrom = '';
 
 /**
  * What the shopper reads first after a step changes, by the template's classes.
@@ -41,9 +34,10 @@ function first( view: Shown ): string {
  * @param history How the move treats history.
  * @param config  The page's config.
  * @param before  The view it takes the place of.
- * @param guided  Help me choose's press that made the move (F35, D-516): Show builds, whose builds focus goes to by
- *                their heading, or Skip, which shuts the questions and takes focus to the step's heading, as the page
- *                that answers without the script has them. The move's own, so a later answer never takes it (D-479).
+ * @param guided  The press that made the move, the move's own, so a later answer never takes it (D-479): Help me
+ *                choose's Show builds, whose builds focus goes to by their heading, or Skip, which shuts the questions
+ *                and takes focus to the step's heading, as the page that answers without the script has them (F35,
+ *                D-516); or a smart swap or its Undo (#135, D-397).
  */
 export function say(
 	state: State,
@@ -53,6 +47,9 @@ export function say(
 	before: Shown,
 	guided: Move[ 'press' ]
 ): void {
+	if ( guided instanceof Object ) {
+		swappedFrom = guided.swap;
+	}
 	if ( 'replace' === history ) {
 		state.status = view.status;
 		return;
@@ -62,14 +59,12 @@ export function say(
 		! before.isChanges &&
 		! view.errors.shown &&
 		view.step.slot === before.step.slot;
-	if ( undefined !== guided ) {
+	if ( 'show' === guided || 'skip' === guided ) {
 		guide( state, view, guided );
 		return;
 	}
-	const swapped = swapPress.pressed;
-	swapPress.pressed = false;
-	if ( stays && swapped ) {
-		swap( state, view );
+	if ( stays && undefined !== guided ) {
+		swap( state, view, 'undo' === guided );
 		return;
 	}
 	if ( stays ) {
@@ -95,11 +90,7 @@ export function say(
  * @param view   The view now shown.
  * @param guided The press.
  */
-function guide(
-	state: State,
-	view: Shown,
-	guided: NonNullable< Move[ 'press' ] >
-): void {
+function guide( state: State, view: Shown, guided: 'show' | 'skip' ): void {
 	// The heading is read as focus comes to it; the region would say the build and its total over it.
 	state.status = '';
 	if ( 'skip' === guided ) {
@@ -123,13 +114,14 @@ function guide(
  *
  * @param state The store's state.
  * @param view  The view now shown.
+ * @param undo  Whether the press was the swap's Undo.
  */
-function swap( state: State, view: Shown ): void {
+function swap( state: State, view: Shown, undo: boolean ): void {
 	state.status = view.status;
-	const undone = swapPress.undo && ! view.swapped.shown;
+	const undone = undo && ! view.swapped.shown;
 	window.requestAnimationFrame( () => {
 		const control = undone
-			? root?.querySelector< HTMLElement >( `[id="${ swapPress.from }"]` )
+			? root?.querySelector< HTMLElement >( `[id="${ swappedFrom }"]` )
 			: null;
 		( view.swapped.shown
 			? root?.querySelector< HTMLElement >( '.cbuild-swapped' )
