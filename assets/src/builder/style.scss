@@ -146,12 +146,6 @@
 	display: grid;
 }
 
-/* The stage stays in view at every width, so the bar's small picture of the board, which a phone scrolled to before
-   1.0.0 (D-195), has no work left. */
-.cbuild .cbuild-bar__picture {
-	display: none;
-}
-
 @container cbuild (min-width: 64rem) {
 	.cbuild-bar__more-lines {
 		display: grid;
@@ -2532,19 +2526,6 @@
 	border-block-start: 1px solid var(--cbuild-line);
 	background: var(--cbuild-ground);
 	color: var(--cbuild-on-ground);
-}
-
-:where(.cbuild-bar__picture) {
-	flex: none;
-	display: block;
-	inline-size: var(--cbuild-target);
-	block-size: var(--cbuild-target);
-}
-
-:where(.cbuild-bar__photo) {
-	inline-size: 100%;
-	block-size: 100%;
-	object-fit: contain;
 }
 
 /* The total beside Back and Next where it fits, and a row of its own above them where it does not: the two buttons

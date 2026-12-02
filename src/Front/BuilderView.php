@@ -274,7 +274,7 @@ final class BuilderView {
 			// The 3D view (1.4.0, #139): whether the kit offers it and its trick buttons, and its canvas's classes, with
 			// what another plugin adds for the deck picked, so a flagged deck's graphic blurs there too.
 			'three'     => self::three( $state, $counted ),
-			'bar'       => self::bar( $summary, $step, $shown, $review, $panel, $first, $state->id, self::back( $review, $step, $steps, $link, $url, $label ) ),
+			'bar'       => self::bar( $summary, $step, $shown, $review, $panel, self::back( $review, $step, $steps, $link, $url, $label ) ),
 			'picture'   => array(
 				'heading'     => __( 'Your board', 'creative-skateboard-builder' ),
 				'description' => Cast::str( $picture['description'] ?? null ),
@@ -375,23 +375,14 @@ final class BuilderView {
 	 * @param array<string, mixed>                                                                                   $shown   The review.
 	 * @param bool                                                                                                   $review  Whether the review is shown.
 	 * @param bool                                                                                                   $panel   Whether the change panel is shown.
-	 * @param array<string, mixed>                                                                                   $first   The picture's first part, if it has one: its slot, its ID and its photo.
-	 * @param int                                                                                                    $kit     The kit product's ID.
 	 * @param array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}} $back The footer's Back.
-	 * @return array{shown: bool, seen: bool, photo: array{hasImage: bool, src: string, srcset: string, sizes: string, width: int, height: int, classes: string}, picture: string, total: string, amount: string, parts: string, hide: string, started: bool, back: array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}}, next: array{shown: bool, onStep: bool, onReview: bool, text: string, form: string, name: string, value: string, disabled: bool, ready: bool, missing: string}}
+	 * @return array{shown: bool, total: string, amount: string, parts: string, hide: string, started: bool, back: array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}}, next: array{shown: bool, onStep: bool, onReview: bool, text: string, form: string, name: string, value: string, disabled: bool, ready: bool, missing: string}}
 	 */
-	private static function bar( array $summary, array $step, array $shown, bool $review, bool $panel, array $first, int $kit, array $back ): array {
-		$next  = Cast::map( $step['next'] ?? null );
-		$photo = self::image( $first['image'] ?? null );
+	private static function bar( array $summary, array $step, array $shown, bool $review, bool $panel, array $back ): array {
+		$next = Cast::map( $step['next'] ?? null );
+		// The bar has no picture of the board, nor a link to it: the stage stays in view (S6-3, D-1139, D-1141).
 		return array(
 			'shown'       => true,
-			// The picture's first photo, the deck's, which links to the picture; hidden at every width, and the bar draws
-			// no board of its own (S6-3, D-1139).
-			'seen'        => $photo['hasImage'],
-			'photo'       => $photo + array(
-				'classes' => self::flagged( array( ThemeClasses::CLASS_BAR_PHOTO ), $kit, Cast::str( $first['slot'] ?? null ), Cast::int( $first['part'] ?? null ) ),
-			),
-			'picture'     => __( 'See the picture', 'creative-skateboard-builder' ),
 			/* translators: %s: the build's total, such as $184.00. */
 			'total'       => sprintf( __( 'Total: %s', 'creative-skateboard-builder' ), Cast::str( $summary['total'] ?? null ) ),
 			// The amount alone is shown and the sentence read: beside the board's picture "Total:" broke the line at

@@ -374,7 +374,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertSame( 2, $hidden->length, 'the deck and the trucks are drawn, so their labelled photos are not shown' );
 		// S6-3: the stage stays in view at every width, so the bar draws no second board, in the markup or the state.
 		self::assertSame( 0, $dom->query( '//div[contains(@class,"cbuild-bar")]//*[contains(@class,"cbuild-board")]' )->length, 'the bar draws no board' );
-		self::assertArrayNotHasKey( 'board', wp_interactivity_state( BuilderPage::STORE )['view']['bar'], 'nor carries a second set of layers' );
+		self::assertSame( array(), array_intersect_key( wp_interactivity_state( BuilderPage::STORE )['view']['bar'], array_flip( array( 'board', 'seen', 'photo', 'picture' ) ) ), 'nor carries a board, a photo or a link to the picture (D-1141)' );
 	}
 
 	// Issue #46: the top from the deck's own layer image, a button by the board with aria-pressed, and the description
@@ -692,8 +692,8 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertSame( 'Next: Wheels', trim( $next->textContent ) );
 		self::assertSame( array( 'cbuild[step]', 'wheels' ), array( $next->getAttribute( 'name' ), $next->getAttribute( 'value' ) ), 'the step\'s own Next, from outside its form' );
 		self::assertTrue( $dom->query( $bar . '//button[@form="' . BuilderView::REVIEW_FORM . '"]' )->item( 0 )->hasAttribute( 'hidden' ), 'Add to cart waits for the review' );
-		self::assertSame( '#cbuild-picture', $dom->query( $bar . '//a[contains(@class,"cbuild-bar__picture")]' )->item( 0 )->getAttribute( 'href' ) );
-		self::assertSame( '48px', $dom->query( $bar . '//img[contains(@class,"cbuild-bar__photo")]' )->item( 0 )->getAttribute( 'sizes' ), 'a 48 px picture, so a phone takes the smallest of its sources, not the widest' );
+		// S6-3: the stage stays in view at every width, so the bar has no link to the picture and no photo (D-1141).
+		self::assertSame( 0, $dom->query( $bar . '//a[contains(@class,"cbuild-bar__picture")] | ' . $bar . '//img[contains(@class,"cbuild-bar__photo")]' )->length, 'no link to the picture in the bar' );
 		self::assertSame( 1, $dom->query( '//figure[@id="cbuild-picture"][@tabindex="-1"]' )->length, 'and the picture takes focus when the link is followed' );
 		self::assertStringStartsWith( 'Total: ', self::text( $dom, $bar . '//summary/span[contains(@class,"screen-reader-text")]' ), 'the sentence, read' );
 		$shown = $dom->query( $bar . '//summary/span[@aria-hidden="true"]/span[1]' )->item( 0 );
@@ -815,7 +815,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 	}
 
 	// Audit, spec review S8: "A flagged part blurs on its card in a step, in the parts picture and in the review."
-	public function test_another_plugins_classes_are_on_the_part_in_the_picture_the_bar_and_the_review_as_served(): void {
+	public function test_another_plugins_classes_are_on_the_part_in_the_picture_and_the_review_as_served(): void {
 		$deck = $this->parts['deck 8.5'];
 		add_filter( 'cbuild_part_classes', static fn( array $classes, int $part ): array => $deck === $part ? array( 'is-flagged' ) : $classes, 10, 2 );
 		$dom = self::dom(
@@ -827,7 +827,6 @@ final class BuilderPageTest extends IntegrationTestCase {
 			)
 		);
 		self::assertSame( 'cbuild-picture__item is-flagged', $dom->query( '//ul[contains(@class,"cbuild-picture__items")]/li' )->item( 0 )->getAttribute( 'class' ) );
-		self::assertSame( 'cbuild-bar__photo is-flagged', $dom->query( '//a[contains(@class,"cbuild-bar__picture")]/img' )->item( 0 )->getAttribute( 'class' ) );
 		$review = $dom->query( '//ul[contains(@class,"cbuild-review__items")]/li' );
 		self::assertSame( 'cbuild-review__item is-flagged', $review->item( 0 )->getAttribute( 'class' ), 'the deck' );
 		self::assertStringNotContainsString( 'is-flagged', $review->item( 1 )->getAttribute( 'class' ), 'the trucks' );
@@ -1100,6 +1099,14 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertSame( '', $this->page()->render( $this->parts['deck 8.0'], new BuildLink(), '' ), 'A product that is no kit.' );
 	}
 
+	/**
+	 * A build with a deck picked: its place in the picture asks `cbuild_part_classes`, which these tests break. With
+	 * nothing picked no place asks it, since the bar has no photo (D-1141).
+	 */
+	private function deck(): BuildLink {
+		return new BuildLink( array( 'deck' => $this->parts['deck 8.0'] ) );
+	}
+
 	public function test_a_render_that_fails_says_the_builder_is_not_available_closes_its_buffer_and_is_logged_with_the_kit(): void {
 		add_filter(
 			'cbuild_part_classes',
@@ -1109,7 +1116,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		);
 		$logger = new FakeLogger();
 		$level  = ob_get_level();
-		$html   = $this->page( $logger )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) );
+		$html   = $this->page( $logger )->render( $this->kit, $this->deck(), get_permalink( $this->kit ) );
 
 		self::assertSame( '<p class="cbuild-failed">This builder isn&#039;t available right now.</p>', $html, 'Spec, Resilience: the shopper reads one sentence, and no reason.' );
 		self::assertSame( $level, ob_get_level() );
@@ -1127,7 +1134,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 			$logger->lines,
 			'The kit and the error, and nothing of the request.'
 		);
-		$this->page( $logger )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) );
+		$this->page( $logger )->render( $this->kit, $this->deck(), get_permalink( $this->kit ) );
 		self::assertCount( 1, $logger->lines, 'A broken builder on a busy page is logged once an hour, not on every view.' );
 		self::assertSame( array( 'render_' . $this->kit => true ), $logger->keys );
 	}
@@ -1140,7 +1147,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 			}
 		);
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
-		$html = $this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) );
+		$html = $this->page( new FakeLogger() )->render( $this->kit, $this->deck(), get_permalink( $this->kit ) );
 
 		self::assertSame(
 			'<p class="cbuild-failed">This builder isn&#039;t available right now.</p>'
@@ -1158,7 +1165,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		);
 		self::assertSame(
 			'<h1 class="cbuild__title">Complete</h1><p class="cbuild-failed">This builder isn&#039;t available right now.</p>',
-			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ), true, true ),
+			$this->page( new FakeLogger() )->render( $this->kit, $this->deck(), get_permalink( $this->kit ), true, true ),
 			'The theme\'s title was taken out for the builder\'s (S12-1).'
 		);
 	}

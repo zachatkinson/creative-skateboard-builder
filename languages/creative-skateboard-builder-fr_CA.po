@@ -3456,10 +3456,6 @@ msgstr "Retour"
 msgid "Back: %s"
 msgstr "Retour : %s"
 
-#: src/Front/BuilderView.php:394
-msgid "See the picture"
-msgstr "Voir l’image"
-
 #. translators: %s: the build's total, such as $184.00.
 #: src/Front/BuilderView.php:396
 #: src/Front/BuilderView.php:2742
