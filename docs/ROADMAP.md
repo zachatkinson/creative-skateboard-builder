@@ -532,7 +532,7 @@ Planned as 1.0.0. On 18 November 2026 Zach moved 1.0.0 to milestone 10, the conf
 
 ## After 1.0
 
-### Milestones 12 to 16
+### Milestones 12 to 17
 
 Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own here (Zach, 24 Nov 2026):
 
@@ -543,6 +543,7 @@ Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own
 | 14 | 1.4.0 | The 3D view from each part's sizes, on three.js, with tricks (#139). It replaces Module B |
 | 15 | 1.5.0 | The admin, on DataForm and DataViews, starting with an audit of what a shop can change (#156) |
 | 16 | 1.6.0 | At real size: AR from the 3D scene (#140); researched in [`research/ar-2026.md`](research/ar-2026.md) |
+| 17 | 1.7.0 | The 1.6.0 release audit's should-fixes and minors (`AUDIT-1.6.0.md`), and nothing else; it ends with another whole-codebase audit (D-1091) |
 
 ### Companion releases
 

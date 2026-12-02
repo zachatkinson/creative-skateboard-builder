@@ -785,6 +785,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1087 · The browser site installs its languages with 512 MB, as make-pot runs with more than WP-CLI's default](#d-1087--the-browser-site-installs-its-languages-with-512-mb-as-make-pot-runs-with-more-than-wp-clis-default--2026-12-01)
 - [D-1088 · The pin check reads a site's versions again when a fresh start prints none](#d-1088--the-pin-check-reads-a-sites-versions-again-when-a-fresh-start-prints-none--2026-12-01)
 - [D-1090 · A wheel photo the file gives no size for is held to the cap by the size WordPress listed, and one of no known size is not read](#d-1090--a-wheel-photo-the-file-gives-no-size-for-is-held-to-the-cap-by-the-size-wordpress-listed-and-one-of-no-known-size-is-not-read--2026-12-01)
+- [D-1091 · Release audits read the whole codebase, and milestone 17 is the 1.6.0 audit's fixes alone](#d-1091--release-audits-read-the-whole-codebase-and-milestone-17-is-the-160-audits-fixes-alone--2026-12-01)
+- [D-1092 · M16 built AR ahead of its first device pass, against the plan's order](#d-1092--m16-built-ar-ahead-of-its-first-device-pass-against-the-plans-order--2026-12-01)
 
 ## The decisions
 
@@ -10820,3 +10822,23 @@ So the reload could not be read too early. The test set the view before the fetc
 **Tests.** `tools/wp-env-retry-selftest.sh` gains a stand-in whose first WooCommerce read prints nothing. Red before the change: "FAILED: a version that reads nothing straight after a start is read again (D-1088)". Green: 13 of 13. Live: lane 2 cleaned and started again with the change, exit 0.
 
 **Status:** Accepted.
+
+### D-1091 · Release audits read the whole codebase, and milestone 17 is the 1.6.0 audit's fixes alone · 2026-12-01
+
+**Context.** `docs/AUDIT.md` asks for an audit of the whole codebase at every release from 1.0, written to `docs/AUDIT-<version>.md`. Only `AUDIT-0.9.0.md` and `AUDIT-1.0.0.md` exist: 1.1.0 to 1.5.0 shipped with the milestone audits alone, which read a milestone's diff, and no decision changed that. Drift between milestones went unseen: `BuildTab.php` reached 2,668 lines one milestone at a time (D-895). Zach, 1 Dec 2026: "the next 12 dimension audit should be holistic instead of just comparing between two milestones", and "i hope it goes very in depth".
+
+**Decision.**
+
+- The 1.6.0 audit reads the whole codebase, in about fourteen scopes split by dimension and by area, each auditor reading every file in its scope whole and marking every rule of its dimensions with evidence. Every finding is checked by a second agent told to disprove it. Open items from 0.9.0 and 1.0.0 are checked one by one.
+- It runs on milestone 16's landed code before the v1.6.0 tag. Its blockers (security, data loss, a broken update) are fixed in milestone 16. Its should-fixes and minors are open items for milestone 17 (1.7.0), which builds nothing else and ends with another whole-codebase audit. Zach: "makes sense to me, then m17 can be more focused and m16 can remain at its objectives." This is his deferral of those findings.
+- Every release audit after reads the whole codebase the same way, and the milestone audit still reads the diff.
+
+**Status:** Accepted.
+
+### D-1092 · M16 built AR ahead of its first device pass, against the plan's order · 2026-12-01
+
+**Context.** `docs/reviews/M16.md` put the proof on Zach's phones before any of the milestone's code (:27), to settle D-902 and D-903. Under Zach's overnight authority of 1 Dec (build, test and commit, decide owner calls on researched best practice), the export, Quick Look, WebXR and the QR code were built first, on emulated tests: the stubbed `navigator.xr` (D-914) and Quick Look's anchor. The spec review named it a blocker.
+
+**Decision.** The code stays. The device passes run before the v1.6.0 tag and their tables go in `docs/reviews/M16/devices/`. D-902 and D-903 stay "pending device pass 1" until then, with the items that hang on it: Quick Look's banner on a `blob:` address, the export's long task on a phone (Q1), the anchor (Q6), the Mac's answer to `relList.supports('ar')` and Chrome's camera permission after a refusal (D-1072, D-1074). A device finding is fixed in milestone 16 like any blocker; one that changes the approach is Zach's call.
+
+**Status:** Accepted, pending the device passes.
