@@ -210,6 +210,13 @@ test.describe( "The admin kit's tables fit their box", () => {
 		page,
 	} ) => {
 		await login( page );
+		// The admin kit's chunks loaded once drawn (D-680), each kept until it has come.
+		const chunks: Promise< unknown >[] = [];
+		page.on( 'request', ( asked ) => {
+			if ( /\/build\/admin\/kit-[a-z]+\.js/.test( asked.url() ) ) {
+				chunks.push( asked.response() );
+			}
+		} );
 		await page.goto( TABLES );
 		await page
 			.locator( '.cbuild-charts__app' )
@@ -237,8 +244,18 @@ test.describe( "The admin kit's tables fit their box", () => {
 			modal.getByRole( 'button', { name: await core( page, 'Today' ) } )
 		).toHaveCount( 0 );
 		await expect( modal.getByRole( 'grid' ) ).toHaveCount( 0 );
-		// Long enough for a chunk loaded once drawn to have come and widened it (D-680).
-		await page.waitForLoadState( 'networkidle' );
+		// Any chunk asked for has come, and been drawn, before the width is read again. Since D-793 the field asks
+		// for none; this holds the width if one comes back. A wait on the network going quiet never ended in
+		// wp-admin on firefox-phone (D-1086).
+		await Promise.all( chunks );
+		await page.evaluate(
+			() =>
+				new Promise( ( framed ) =>
+					requestAnimationFrame( () =>
+						requestAnimationFrame( framed )
+					)
+				)
+		);
 		expect( ( await modal.boundingBox() )!.width ).toBe( before );
 		await page.keyboard.press( 'Escape' );
 		await expect( modal ).toBeHidden();

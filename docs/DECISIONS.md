@@ -781,6 +781,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1083 · The Linux lane is OrbStack's Ubuntu 26.04 machine on x86-64, a clean clone of the commit, inside the Mac's lane](#d-1083--the-linux-lane-is-orbstacks-ubuntu-2604-machine-on-x86-64-a-clean-clone-of-the-commit-inside-the-macs-lane--2026-12-01)
 - [D-1084 · The fresh-lane check is the first part of verify.sh --full's browser step, on what the push adds](#d-1084--the-fresh-lane-check-is-the-first-part-of-verifysh---fulls-browser-step-on-what-the-push-adds--2026-12-01)
 - [D-1085 · The auditor grades DRY and SOLID by measurement first, and size and duplication are should-fixes by default](#d-1085--the-auditor-grades-dry-and-solid-by-measurement-first-and-size-and-duplication-are-should-fixes-by-default--2026-12-01)
+- [D-1086 · A chart's Read on test waits for the admin kit's chunks, not for the network to go quiet](#d-1086--a-charts-read-on-test-waits-for-the-admin-kits-chunks-not-for-the-network-to-go-quiet--2026-12-01)
 
 ## The decisions
 
@@ -10770,5 +10771,15 @@ So the reload could not be read too early. The test set the view before the fetc
 - **Evidence:** the measures' output and a table of each class touched, its lines, its longest method and its sentence; a release audit's covers every class, which is the whole-codebase sweep.
 
 **Tests.** None run: a reviewer's brief. Its first use is M16's next `/audit-milestone`.
+
+**Status:** Accepted.
+
+### D-1086 · A chart's Read on test waits for the admin kit's chunks, not for the network to go quiet · 2026-12-01
+
+**Context.** M16's audit ran every other engine and width on lane 2 at 969bb7ec: 3,512 passed, 886 skipped and one failed, `admin-tables.spec.ts:209` on firefox-phone, "Error: page.waitForLoadState: Test timeout of 60000ms exceeded." at :241, `await page.waitForLoadState( 'networkidle' )`. The wait was there so a chunk loaded once drawn (D-680) could come and widen the modal before its width was read again. wp-admin keeps asking the server for things, so on a slow engine the network never went quiet for long enough.
+
+**Decision.** The test keeps every request for the admin kit's chunks (`build/admin/kit-*.js`) from before the page loads, waits for each to come, then two frames, and reads the width. Since D-793 the field is a plain date input and asks for no chunk: a run with an assertion that the list was empty passed, so today the wait is on nothing, and it holds the width if a chunk comes back. Playwright's own documentation discourages `networkidle` for tests.
+
+**Tests.** Red: the run above. Green: the test on firefox-phone, chromium-desktop and webkit-phone, `--repeat-each=5 --retries=0`, 15 passed.
 
 **Status:** Accepted.
