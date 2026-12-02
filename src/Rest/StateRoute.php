@@ -328,6 +328,24 @@ final class StateRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	private function limited( WP_REST_Request $request ) {
+		// Everything said from here on is in the language asked for, the limit's refusal included (S10-4).
+		$switched = null !== $request['locale'] && switch_to_locale( Cast::str( $request['locale'] ) );
+		try {
+			return $this->within( $request );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
+	 * The answer, or the refusal of a request past the limit.
+	 *
+	 * @param WP_REST_Request<array<string, mixed>> $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function within( WP_REST_Request $request ) {
 		$limit  = ( $this->limit )();
 		$header = $limit->header();
 		// The connection's own address, which counts requests and is never kept (Service\RateLimit). The route's answers
@@ -351,16 +369,7 @@ final class StateRoute implements Hookable {
 			$refusal->header( 'Retry-After', (string) $wait );
 			return $refusal;
 		}
-
-		// Everything said from here on is in the language asked for, a refusal included.
-		$switched = null !== $request['locale'] && switch_to_locale( Cast::str( $request['locale'] ) );
-		try {
-			return $this->answer( $request );
-		} finally {
-			if ( $switched ) {
-				restore_previous_locale();
-			}
-		}
+		return $this->answer( $request );
 	}
 
 	/**
