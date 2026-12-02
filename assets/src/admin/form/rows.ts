@@ -16,6 +16,7 @@ import type {
 	Row,
 	Value,
 } from './describe';
+import { filled } from './filled';
 
 export {
 	isList,
@@ -243,14 +244,14 @@ export function spanned( row: Row, range: RangeDescription ): string {
 	const from = String( row[ range.from ] ?? '' ).trim();
 	const to = String( row[ range.to ] ?? '' ).trim();
 	if ( '' !== from && '' !== to ) {
-		return range.words.both.replace( '%1$s', from ).replace( '%2$s', to );
+		return filled( range.words.both, from, to );
 	}
 	if ( '' === from && '' === to ) {
 		return '';
 	}
 	return '' === to
-		? range.words.from.replace( '%s', from )
-		: range.words.to.replace( '%s', to );
+		? filled( range.words.from, from )
+		: filled( range.words.to, to );
 }
 
 /**

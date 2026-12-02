@@ -16,6 +16,7 @@
  * No data is read and no markup is built: every word comes from the page.
  */
 import { mountAll } from './form/draw';
+import { filled } from './form/filled';
 import { placed, type Speak } from './form/rows';
 import { settle } from './settle';
 import { layers, type Media } from './media';
@@ -237,7 +238,7 @@ export function heading( row: Element, per: string ): void {
 			value( 'input[id$="-label"]' ) || value( 'input[name$="[key]"]' );
 	}
 	if ( count ) {
-		count.textContent = units ? per.replace( '%s', units ) : '';
+		count.textContent = units ? filled( per, units ) : '';
 		count.hidden = ! units;
 	}
 }
@@ -389,7 +390,7 @@ export function remove( pressed: HTMLButtonElement, speak?: Speak ): void {
 	const said =
 		section.querySelector< HTMLElement >( ADD )?.dataset.cbuildRemoved;
 	if ( said && speak && legend ) {
-		speak( said.replace( '%s', legend ) );
+		speak( filled( said, legend ) );
 	}
 }
 

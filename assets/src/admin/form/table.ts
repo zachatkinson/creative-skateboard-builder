@@ -6,6 +6,7 @@
  * own form. Nothing here draws, so the whole of it is tested without React; table-view.ts draws it.
  */
 import type { Field, View } from '@wordpress/dataviews';
+import { filled } from './filled';
 import { savedView } from './views';
 
 /** A row: its id, a value by column id, and the addresses its linked columns go to. */
@@ -246,10 +247,7 @@ export function nameButtons(
 		row.querySelectorAll( 'button' ).forEach( ( button ) => {
 			// Stryker disable next-line OptionalChaining: an element's text is never null, only a document's.
 			if ( button.textContent?.trim() === label ) {
-				button.setAttribute(
-					'aria-label',
-					named.replace( '%s', words )
-				);
+				button.setAttribute( 'aria-label', filled( named, words ) );
 			}
 		} );
 	} );
@@ -278,7 +276,7 @@ export function nameMenus( box: ParentNode, named: string ): void {
 		// Stryker disable next-line StringLiteral: an element's text is never null, only a document's.
 		const words = null === cell ? '' : ( cell.textContent ?? '' ).trim();
 		if ( null !== menu && '' !== words ) {
-			menu.setAttribute( 'aria-label', named.replace( '%s', words ) );
+			menu.setAttribute( 'aria-label', filled( named, words ) );
 		}
 	} );
 }
