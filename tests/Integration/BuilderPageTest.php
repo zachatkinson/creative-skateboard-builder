@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
 use CreativeBranding\SkateboardBuilder\Cart\ShowHooks;
@@ -741,13 +742,13 @@ final class BuilderPageTest extends IntegrationTestCase {
 	public function test_the_step_has_an_empty_place_for_another_plugin_just_above_its_cards(): void {
 		foreach ( array( array(), array( '_width' => '8in' ), array( 'step' => 'trucks', 'deck' => (string) $this->parts['deck 8.0'] ) ) as $sent ) {
 			$dom    = self::dom( $this->kitPage( $sent ) );
-			$places = $dom->query( '//*[contains(concat(" ", normalize-space(@class), " "), " ' . Options::CLASS_ABOVE_CARDS . ' ")]' );
+			$places = $dom->query( '//*[contains(concat(" ", normalize-space(@class), " "), " ' . ThemeClasses::CLASS_ABOVE_CARDS . ' ")]' );
 			self::assertSame( 1, $places->length, 'one place a page' );
 			$place = $places->item( 0 );
 			self::assertInstanceOf( \DOMElement::class, $place );
 			self::assertSame( 'div', $place->nodeName );
 			self::assertSame( 0, $place->childNodes->length, 'rendered empty' );
-			self::assertSame( Options::CLASS_ABOVE_CARDS, $place->getAttribute( 'class' ) );
+			self::assertSame( ThemeClasses::CLASS_ABOVE_CARDS, $place->getAttribute( 'class' ) );
 			self::assertSame( 1, $place->attributes->length, 'its class alone: nothing the store binds' );
 			self::assertSame( 1, $dom->query( 'ancestor::form[contains(@class,"cbuild-step")]', $place )->length, 'in the step\'s form' );
 			self::assertSame( 1, $dom->query( 'ancestor::fieldset[contains(@class,"cbuild-step__fieldset")]', $place )->length, 'with the cards, hidden while the width is asked' );

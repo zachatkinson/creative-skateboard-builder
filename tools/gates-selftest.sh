@@ -90,7 +90,7 @@ i18n_repo="$(mktemp -d)"
 	git config user.email selftest@example.com
 	git config user.name selftest
 	git config commit.gpgsign false
-	mkdir -p languages src/Support
+	mkdir -p languages
 	printf '<?php\ndeclare( strict_types=1 );\n' > creative-skateboard-builder.php
 	printf '<?php\ndeclare( strict_types=1 );\n' > uninstall.php
 	echo po > languages/fr.po

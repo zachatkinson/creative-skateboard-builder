@@ -794,6 +794,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1091 · Release audits read the whole codebase, and milestone 17 is the 1.6.0 audit's fixes alone](#d-1091--release-audits-read-the-whole-codebase-and-milestone-17-is-the-160-audits-fixes-alone--2026-12-01)
 - [D-1092 · M16 built AR ahead of its first device pass, against the plan's order](#d-1092--m16-built-ar-ahead-of-its-first-device-pass-against-the-plans-order--2026-12-01)
 - [D-1093 · The Linux lane unpacks Node with Python, as GNU tar can open no file under Rosetta](#d-1093--the-linux-lane-unpacks-node-with-python-as-gnu-tar-can-open-no-file-under-rosetta--2026-12-01)
+- [D-1094 · The classes a theme may style move from Options to their own class, ThemeClasses](#d-1094--the-classes-a-theme-may-style-move-from-options-to-their-own-class-themeclasses--2026-12-01)
 
 ## The decisions
 
@@ -10955,5 +10956,21 @@ Where it differs from the plan's map, and why:
 **Decision.** `tools/linux-lane-setup.sh` unpacks Node with Python's `tarfile`, with the `data` filter, dropping the top folder and the Markdown and LICENSE files as `--strip-components=1` and `--exclude` did. The checksum check is unchanged. Docker, npm and Playwright unpack with their own code, not GNU tar.
 
 **Tests.** Red: the first setup, above. Green: the setup run again, "linux-lane-setup: 8.5.4, Composer 2.9.5, Node v24.23.0, Docker version 29.1.3", and `node --version` and `npm --version` in the machine.
+
+**Status:** Accepted.
+
+### D-1094 · The classes a theme may style move from Options to their own class, ThemeClasses · 2026-12-01
+
+**Context.** Landing M16's lanes, gate 27 (D-1062) failed on their joined tree: "src/Support/Options.php::Options: 683 lines, more than the 664 listed; a listed one may only shrink". Agent A listed Options at its size on its own branch; agent B, on another, added the six public AR classes (D-1070) to it. Options names what the plugin stores (options, meta, jobs, transients) and also held the 45 classes it promises a theme: two jobs in one class. The same landing also found agent C's gate 30 self-test, made before gate 27 existed, making an empty `src/Support` in its throwaway repository, so gate 27 read every listed class as gone.
+
+**Decision.**
+
+- `Support\ThemeClasses` holds the 45 `CLASS_*` constants, each group with its comment as it was, and `all()`, their list in HOOKS.md's order. `Options::cssClasses()` (`@since 0.6.0`) keeps its name and returns `ThemeClasses::all()`. The constants were never in the API snapshot; their three users (`ShowHooks`, `BuilderView`, `BuilderPageTest`) now name `ThemeClasses`. Past decisions that name `Options::CLASS_*` stay as written.
+- Options is 467 lines, under the ceiling, so its line leaves `tools/size-allowed.txt`.
+- `tools/api-surface.php` reads the class list from `ThemeClasses::all()`, as it loads each class's file alone.
+- The gate 30 self-test's repository makes `languages/` only.
+- The holistic audit (D-1091) judges whether Options' other lists belong together.
+
+**Tests.** Red: gate 27 above, and the gates self-test, "Gates self-test: gate 30 rejected the .po alone, a merge, the floor's commit or the i18n: commit" with gate 27's list of every allowed class "listed, and gone". Green: `composer check`; "API surface: 327 items match the snapshot, docs/HOOKS.md and CHANGELOG.md."; the self-test's 95 snippets; Infection on both classes, 27 of 27 killed.
 
 **Status:** Accepted.

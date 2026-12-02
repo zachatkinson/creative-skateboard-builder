@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -274,7 +275,7 @@ final class ShowHooks implements Hookable {
 			'key'     => __( 'Part of', 'creative-skateboard-builder' ),
 			'value'   => $told['kit'] . ' ' . $slot,
 			// The slot in a span of its own, which a row whose name starts with it hides.
-			'display' => '<span class="' . Options::CLASS_PART . '">' . esc_html( $told['kit'] ) . '<span class="cbuild-part__slot"> ' . esc_html( $slot ) . '</span></span>',
+			'display' => '<span class="' . ThemeClasses::CLASS_PART . '">' . esc_html( $told['kit'] ) . '<span class="cbuild-part__slot"> ' . esc_html( $slot ) . '</span></span>',
 			'raw_key' => Options::CART_SLOT,
 		);
 		return $data;
@@ -306,7 +307,7 @@ final class ShowHooks implements Hookable {
 		$priced   = $line instanceof WC_Product && (float) $line->get_price() > 0;
 		$assembly = self::assembly( $kit->settings->assembly->said( $build->assembly, ! $priced ), $line );
 		// Named for its kit, so two builds in a cart give two links a screen reader tells apart (W8, P11).
-		$link = '<a class="' . Options::CLASS_EDIT . '" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $name ) . '">' . esc_html( $value ) . '</a>';
+		$link = '<a class="' . ThemeClasses::CLASS_EDIT . '" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $name ) . '">' . esc_html( $value ) . '</a>';
 		// The blocks print an entry with no label as its value alone: the link stands after the assembly with no
 		// "Build:" before it (Cowork's review, minor 12). A classic cart prints every entry as "label: value", and
 		// Shop Kit's checkout joins them inline, so one with no label left a colon of its own (Cowork's recheck, N1):
@@ -433,7 +434,7 @@ final class ShowHooks implements Hookable {
 		if ( null === $told || ! is_string( $classes ) ) {
 			return $classes;
 		}
-		return $classes . ' ' . ( Options::ROLE_KIT === $told['role'] ? Options::CLASS_KIT : Options::CLASS_PART );
+		return $classes . ' ' . ( Options::ROLE_KIT === $told['role'] ? ThemeClasses::CLASS_KIT : ThemeClasses::CLASS_PART );
 	}
 
 	/**
@@ -451,7 +452,7 @@ final class ShowHooks implements Hookable {
 		if ( null === $told || Options::ROLE_PART !== $told['role'] ) {
 			return $field;
 		}
-		return '<span class="' . Options::CLASS_QUANTITY . '">' . esc_html( number_format_i18n( Cast::int( $item['quantity'] ?? 0 ) ) ) . '</span>';
+		return '<span class="' . ThemeClasses::CLASS_QUANTITY . '">' . esc_html( number_format_i18n( Cast::int( $item['quantity'] ?? 0 ) ) ) . '</span>';
 	}
 
 	/**

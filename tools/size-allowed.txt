@@ -59,4 +59,3 @@ src/Service/SpecImport.php::SpecImport::plan 104 D-1062 over its ceiling as the 
 src/Service/SpecTableEditor.php::SpecTableEditor::save 74 D-1062 over its ceiling as the gate began
 src/Service/SpecWriter.php::SpecWriter::draft 69 D-1062 over its ceiling as the gate began
 src/Service/StepShelf.php::StepShelf::of 117 D-1062 over its ceiling as the gate began
-src/Support/Options.php::Options 664 D-1062 over its ceiling as the gate began

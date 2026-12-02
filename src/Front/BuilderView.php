@@ -23,7 +23,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -316,7 +316,7 @@ final class BuilderView {
 						$drawn = Cast::bool( $item['drawn'] ?? null );
 						return array(
 							'key'      => Cast::str( $item['slot'] ?? null ),
-							'classes'  => self::flagged( array( Options::CLASS_PICTURE_ITEM ), $state->id, Cast::str( $item['slot'] ?? null ), Cast::int( $item['part'] ?? null ) ),
+							'classes'  => self::flagged( array( ThemeClasses::CLASS_PICTURE_ITEM ), $state->id, Cast::str( $item['slot'] ?? null ), Cast::int( $item['part'] ?? null ) ),
 							'label'    => Cast::str( $item['label'] ?? null ),
 							'name'     => Cast::str( $item['name'] ?? null ),
 							// A part the board draws has no labelled photo beside it (spec: The picture).
@@ -395,7 +395,7 @@ final class BuilderView {
 			'seen'        => Cast::bool( $board['shown'] ?? null ) || $photo['hasImage'],
 			'board'       => $board,
 			'photo'       => $photo + array(
-				'classes' => self::flagged( array( Options::CLASS_BAR_PHOTO ), $kit, Cast::str( $first['slot'] ?? null ), Cast::int( $first['part'] ?? null ) ),
+				'classes' => self::flagged( array( ThemeClasses::CLASS_BAR_PHOTO ), $kit, Cast::str( $first['slot'] ?? null ), Cast::int( $first['part'] ?? null ) ),
 			),
 			'picture'     => __( 'See the picture', 'creative-skateboard-builder' ),
 			/* translators: %s: the build's total, such as $184.00. */
@@ -714,7 +714,7 @@ final class BuilderView {
 	 * @return array<string, mixed>
 	 */
 	private static function tile( State $state, BuildLink $start, mixed $image, string $name, string $description, string $total, array $notes, bool $drawn ): array {
-		$photo = $drawn ? array( Options::CLASS_PRESET_PHOTO, Options::CLASS_PRESET_DRAWN ) : array( Options::CLASS_PRESET_PHOTO );
+		$photo = $drawn ? array( ThemeClasses::CLASS_PRESET_PHOTO, ThemeClasses::CLASS_PRESET_DRAWN ) : array( ThemeClasses::CLASS_PRESET_PHOTO );
 		foreach ( $start->picks as $slot => $part ) {
 			$photo = array_merge( $photo, explode( ' ', self::flagged( array(), $state->id, $slot, $part ) ) );
 		}
@@ -828,7 +828,7 @@ final class BuilderView {
 			$seen[ $slot ] = ( $seen[ $slot ] ?? 0 ) + 1;
 			$layers[]      = array(
 				'key'      => $slot . '-' . $seen[ $slot ],
-				'classes'  => self::flagged( array( Options::CLASS_LAYER, Options::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
+				'classes'  => self::flagged( array( ThemeClasses::CLASS_LAYER, ThemeClasses::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
 				'style'    => self::placed( $layer, $width, $height ),
 				'src'      => Cast::str( $image['src'] ?? null ),
 				'width'    => Cast::int( $image['width'] ?? null ),
@@ -965,7 +965,7 @@ final class BuilderView {
 			$seen[ $slot ] = ( $seen[ $slot ] ?? 0 ) + 1;
 			$layers[]      = array(
 				'key'     => $slot . '-' . $seen[ $slot ],
-				'classes' => self::flagged( array( Options::CLASS_LAYER, Options::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
+				'classes' => self::flagged( array( ThemeClasses::CLASS_LAYER, ThemeClasses::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
 				'style'   => implode( ';', array_filter( $style, static fn( string $part ): bool => '' !== $part ) ),
 			);
 		}
@@ -2106,7 +2106,7 @@ final class BuilderView {
 			'tricks' => $settings->view3d && $settings->tricks,
 			// The kit offers the board in the room; whether the device can, its own test decides (1.6.0, D-910).
 			'ar'     => $settings->view3d && $settings->ar,
-			'canvas' => self::joined( array( Options::CLASS_THREE_CANVAS ), $added ),
+			'canvas' => self::joined( array( ThemeClasses::CLASS_THREE_CANVAS ), $added ),
 			'opens'  => 'build' === $settings->view3dOpens ? 'reset' : $settings->view3dOpens,
 			// A canvas a plugin veils with its classes would be shown sharp at real size, so See it at real size hides
 			// while it is (the options audit's N2, D-1045).
@@ -2639,14 +2639,14 @@ final class BuilderView {
 		$included   = Builder::bearingsIncluded( $state );
 		$thumbnails = self::thumbnails( Cast::map( $answer['picture'] ?? null ) );
 		// A row with no picture of its own keeps the thumbnail's place, empty (#132).
-		$none = array( 'photoClasses' => Options::CLASS_REVIEW_PHOTO ) + self::image( null );
+		$none = array( 'photoClasses' => ThemeClasses::CLASS_REVIEW_PHOTO ) + self::image( null );
 		foreach ( $state->kit->slots->keys() as $slot ) {
 			if ( ! in_array( $slot, $steps, true ) ) {
 				if ( SlotKey::BEARINGS === $slot && $included ) {
 					// Wheels sold with their bearings fill the slot (spec: Bearings, D-246): said, and changed with the wheels.
 					$items[] = array(
 						'key'      => $slot,
-						'classes'  => Options::CLASS_REVIEW_ITEM,
+						'classes'  => ThemeClasses::CLASS_REVIEW_ITEM,
 						'label'    => $label( $slot ),
 						'name'     => __( 'Included with your wheels', 'creative-skateboard-builder' ),
 						'fits'     => true,
@@ -2662,13 +2662,13 @@ final class BuilderView {
 				}
 				continue;
 			}
-			$own = isset( $wrong[ $slot ] ) ? array( Options::CLASS_REVIEW_ITEM, Options::CLASS_REVIEW_ITEM . '--wrong' ) : array( Options::CLASS_REVIEW_ITEM );
+			$own = isset( $wrong[ $slot ] ) ? array( ThemeClasses::CLASS_REVIEW_ITEM, ThemeClasses::CLASS_REVIEW_ITEM . '--wrong' ) : array( ThemeClasses::CLASS_REVIEW_ITEM );
 			// What another plugin adds lands on the row and on its thumbnail, so a flagged part blurs here too (#132).
 			$added = isset( $counted[ $slot ] ) ? self::added( $state->id, $slot, $counted[ $slot ] ) : array();
 			$photo = isset( $counted[ $slot ], $thumbnails[ $slot ] ) ? $thumbnails[ $slot ] : self::image( null );
 			// The deck's layer image is marked as its card's is, so a plugin that flags only a layer image blurs it and
 			// leaves a photo sharp (D-398).
-			$marks = true === ( $photo['drawn'] ?? null ) ? array( Options::CLASS_REVIEW_PHOTO, Options::CLASS_REVIEW_DRAWN ) : array( Options::CLASS_REVIEW_PHOTO );
+			$marks = true === ( $photo['drawn'] ?? null ) ? array( ThemeClasses::CLASS_REVIEW_PHOTO, ThemeClasses::CLASS_REVIEW_DRAWN ) : array( ThemeClasses::CLASS_REVIEW_PHOTO );
 			unset( $photo['drawn'] );
 			$items[] = array(
 				'key'          => $slot,

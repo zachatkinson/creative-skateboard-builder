@@ -234,6 +234,8 @@ function cbuild_api_source_const( string $file, string $name ): array {
 
 $cbuild_php     = cbuild_api_php_files( $cbuild_root );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );
+// The classes a theme may style live in their own class from 1.6.0 (D-1094); Options::cssClasses() returns its list.
+$cbuild_theme = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\ThemeClasses' );
 $cbuild_tables  = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Tables' );
 $cbuild_assets  = array_merge( cbuild_api_files( $cbuild_root . '/assets/src', '.ts' ), cbuild_api_files( $cbuild_root . '/assets/src', '.js' ) );
 $cbuild_blocks  = array();
@@ -305,7 +307,7 @@ $cbuild_surface = array(
 			cbuild_api_matches( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), "/'(cbuild_parts\\[\\])'/" )
 		)
 	),
-	'css_classes'       => cbuild_api_list( $cbuild_options, 'cssClasses' ),
+	'css_classes'       => cbuild_api_list( $cbuild_theme, 'all' ),
 	'dom_events'        => cbuild_api_matches( $cbuild_assets, "/'(cbuild:[a-z0-9-]+)'/" ),
 	// Defined in the stylesheets, read there with var(), or set by the script: a theme may set any of them.
 	'css_properties'    => cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/assets/src', '.scss' ), $cbuild_assets ), '/(?:^\s*|var\(|Property\(\s*\')(--cbuild-[a-z0-9-]+)/m' ),
