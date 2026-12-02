@@ -795,6 +795,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1092 · M16 built AR ahead of its first device pass, against the plan's order](#d-1092--m16-built-ar-ahead-of-its-first-device-pass-against-the-plans-order--2026-12-01)
 - [D-1093 · The Linux lane unpacks Node with Python, as GNU tar can open no file under Rosetta](#d-1093--the-linux-lane-unpacks-node-with-python-as-gnu-tar-can-open-no-file-under-rosetta--2026-12-01)
 - [D-1094 · The classes a theme may style move from Options to their own class, ThemeClasses](#d-1094--the-classes-a-theme-may-style-move-from-options-to-their-own-class-themeclasses--2026-12-01)
+- [D-1095 · The Linux lane's self-test clears a lane's variables, as /verify runs the gates inside one](#d-1095--the-linux-lanes-self-test-clears-a-lanes-variables-as-verify-runs-the-gates-inside-one--2026-12-01)
 
 ## The decisions
 
@@ -10972,5 +10973,15 @@ Where it differs from the plan's map, and why:
 - The holistic audit (D-1091) judges whether Options' other lists belong together.
 
 **Tests.** Red: gate 27 above, and the gates self-test, "Gates self-test: gate 30 rejected the .po alone, a merge, the floor's commit or the i18n: commit" with gate 27's list of every allowed class "listed, and gone". Green: `composer check`; "API surface: 327 items match the snapshot, docs/HOOKS.md and CHANGELOG.md."; the self-test's 95 snippets; Infection on both classes, 27 of 27 killed.
+
+**Status:** Accepted.
+
+### D-1095 · The Linux lane's self-test clears a lane's variables, as /verify runs the gates inside one · 2026-12-01
+
+**Context.** The full /verify on M16's landed stack, run as `bash tools/lane.sh 3 bash tools/verify.sh --full …`, stopped at its gates: "FAILED: the command runs on lane 2's ports, inside its lock, in a clone at this commit". Run by hand outside a lane, the self-test passed. Its stub lane read lane 3's `CBUILD_PORT` and held-lock list from the environment /verify ran in. Agent C wrote and ran the self-test outside a lane.
+
+**Decision.** `tools/linux-lane-selftest.sh` unsets `CBUILD_PORT`, `CBUILD_TESTS_PORT`, `CBUILD_MYSQL_PORT`, `CBUILD_TESTS_MYSQL_PORT`, `CBUILD_LANES_HELD` and `CBUILD_LINUX_LANE` before its cases, as it unsets git's variables (D-1048).
+
+**Tests.** Red: `bash tools/lane.sh 3 bash tools/linux-lane-selftest.sh`, "FAILED: the command runs on lane 2's ports, inside its lock, in a clone at this commit". Green: the same command, "linux-lane selftest: every case holds.", and `composer gates` in lane 3.
 
 **Status:** Accepted.

@@ -10,6 +10,9 @@
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+# Run from inside a lane (as /verify runs the gates, D-567), the lane's own ports and held locks would be read as the
+# cases' (D-1095).
+unset CBUILD_PORT CBUILD_TESTS_PORT CBUILD_MYSQL_PORT CBUILD_TESTS_MYSQL_PORT CBUILD_LANES_HELD CBUILD_LINUX_LANE
 cd "$(dirname "$0")/.."
 root="$PWD"
 work="$(mktemp -d)"
