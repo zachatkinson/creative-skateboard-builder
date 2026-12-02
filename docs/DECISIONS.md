@@ -807,6 +807,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
 - [D-1105 · An erasure stops Undo through a per-user time, not by deleting the session's copy](#d-1105--an-erasure-stops-undo-through-a-per-user-time-not-by-deleting-the-sessions-copy--2026-12-02)
 - [D-1106 · The state route and the build abilities read picks alike](#d-1106--the-state-route-and-the-build-abilities-read-picks-alike--2026-12-02)
+- [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 
 ## The decisions
 
@@ -11108,3 +11109,13 @@ Where it differs from the plan's map, and why:
 **Why a refusal and not `slot_unknown`.** The two answer from one service so that they cannot disagree (D-138); a build one refuses and the other prices is such a disagreement. A kit is read when the ability runs, so the reason D-115 gave, that the schema is fixed before any kit, no longer stands in the way.
 
 **Tests.** `BuildAbilitiesTest::test_the_route_and_each_ability_answer_the_same_picks_alike` sends the same inputs, an unknown slot among them, to the route and to each ability and compares the answers; `SlotsTest` holds `unknown()`.
+
+### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
+
+**Context.** #199, milestone 16's pull request, passed the full CI run on 75b367d0. Its last push, 03443714, held docs alone, and D-188's scope job found the code had passed already, so it ran nothing heavy: the `integration` and `browsers` jobs were skipped whole. A matrix job skipped whole reports one check under its unexpanded name, `Browser (${{ matrix.part }})`, never the names its matrix would give, so 14 of main's 22 required checks (`Browser (firefox, phone)`, `Integration (oldest)`, `Plugin Check, the zip, browser (newest)` and the rest) never appeared, and the ruleset held the merge ("the base branch policy prohibits the merge"). Manual runs of each job on the same commit don't help: their checks are on the commit but not in the pull request's own suites, which is what the ruleset reads (`statusCheckRollup` listed five required checks, none of the matrix's).
+
+**Decision.** The `integration` and `browsers` jobs no longer test `heavy` at the job level. Each starts, so its matrix expands and every check by its name is reported, and each step is skipped where the scope job found the code passed (`env.CBUILD_PASSED`, from `needs.scope.outputs.heavy`), so the job passes in seconds. A plain job skipped by its condition already counts as passing a required check (GitHub's "Handling skipped but required checks"), so `mutation` and `suite-merge` are unchanged.
+
+**Why.** D-188's saving holds, a docs push after a full run still costs minutes, and a pull request whose code passed can merge without a run that repeats it.
+
+**Risk.** The step conditions are now two terms each; actionlint and zizmor read them. A step added later without `env.CBUILD_PASSED` in its condition would run on passed code: it costs time, not a false pass.
