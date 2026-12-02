@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, expect, settled } from './support/test';
 import { axe } from './support/axe';
+import { immersive } from './support/xr';
 
 /*
  * Milestone 9 (D-233, D-234): the builder in the French it ships, in the fr-ca project alone. The other specs run there
@@ -199,5 +200,61 @@ test.describe( 'The builder in French', () => {
 			'La vue 3D ne peut pas s’afficher ici, la planche est donc montrée à plat.'
 		);
 		await axe( page, 'the 3D view’s message, in French', '.cbuild' );
+	} );
+
+	// Milestone 16's internationalisation risk (M16.md:209-215): See it at real size and its overlay in French, with
+	// axe on each, where the device offers a WebXR session (the stub, support/xr.ts).
+	test( 'offers See it at real size in French, and its overlay’s controls are French', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'See it at real size is the store’s.' );
+		await immersive( page );
+		const url = new URL( fixture().three.page );
+		for ( const [ slot, sku ] of [
+			[ 'deck', 'builder-test-deck-8-0' ],
+			[ 'trucks', 'builder-test-trucks-139' ],
+			[ 'wheels', 'builder-test-wheels-52' ],
+		] as const ) {
+			url.searchParams.set(
+				`cbuild[${ slot }]`,
+				String( fixture().parts[ sku ] )
+			);
+		}
+		url.searchParams.set( 'cbuild[step]', 'wheels' );
+		await page.goto( url.toString() );
+		test.skip(
+			! ( await page.evaluate(
+				() =>
+					null !==
+					document.createElement( 'canvas' ).getContext( 'webgl2' )
+			) ),
+			'This browser has no WebGL 2 here.'
+		);
+		await page.getByRole( 'button', { name: 'Voir en 3D' } ).click();
+		const ar = page.getByRole( 'button', {
+			name: 'La voir en vraie grandeur',
+		} );
+		await expect( ar ).toBeVisible();
+		await axe( page, 'See it at real size, in French', '.cbuild-3d__ar' );
+		await ar.click();
+		const overlay = page.locator( '.cbuild-3d__ar-overlay' );
+		await expect( overlay ).toBeVisible();
+		for ( const name of [
+			'Tourner à gauche',
+			'Tourner à droite',
+			'Quitter',
+		] ) {
+			await expect(
+				overlay.getByRole( 'button', { name } )
+			).toBeVisible();
+		}
+		await axe(
+			page,
+			'WebXR’s overlay, in French',
+			'.cbuild-3d__ar-overlay'
+		);
+		await overlay.getByRole( 'button', { name: 'Quitter' } ).click();
+		await expect( ar ).toBeFocused();
 	} );
 } );

@@ -786,6 +786,54 @@ test.describe( 'The Build tab', () => {
 		await expect( flat ).toBeChecked();
 	} );
 
+	// Milestone 16's kit switch (M16.md:121, the review's S14): See it at real size shows with the 3D view, on for a kit
+	// that never set it, and is kept as saved through the admin kit's form.
+	test( 'See it at real size shows with the 3D view, is on for a kit that never set it, and is kept as saved', async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		const board = kit( page ).getByRole( 'radiogroup', {
+			name: 'Board view',
+		} );
+		const flat = board.getByRole( 'radio', {
+			name: '2D picture',
+			exact: true,
+		} );
+		const solid = board.getByRole( 'radio', {
+			name: '3D view: the board opens in 3D',
+		} );
+		const ar = kit( page ).getByLabel( 'See it at real size', {
+			exact: true,
+		} );
+		await expect( flat ).toBeChecked();
+		await expect( ar ).toHaveCount( 0 );
+		await solid.check();
+		await expect( ar ).toBeVisible();
+		await expect( ar ).toBeChecked();
+		await ar.click();
+		await expect( ar ).not.toBeChecked();
+		await update( page );
+		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( solid ).toBeChecked();
+		await expect( ar ).not.toBeChecked();
+		await ar.click();
+		await update( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( ar ).toBeChecked();
+		// Back as the kit's other tests find it: the 2D picture.
+		await flat.check();
+		await update( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( flat ).toBeChecked();
+	} );
+
 	// The options audit's S1 and S2 (D-650): Save build and Link to this build, in Layout with the builder's other
 	// switches, on for a kit that has neither, and each kept as saved.
 	test( 'Save build and Link to this build are switched on, and each is kept as saved', async ( {

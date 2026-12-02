@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { axe } from './support/axe';
+import type { Browser, BrowserContextOptions } from '@playwright/test';
 import { expect, test, Page, SITE } from './support/test';
 import { immersive, recorded, session } from './support/xr';
 
@@ -116,6 +117,66 @@ async function open( page: Page, at: string ) {
 
 const button = ( page: Page ) =>
 	page.getByRole( 'button', { name: 'See it at real size' } );
+
+/**
+ * The requests a page makes, in a context of its own so nothing is cached from another run, from its load to the end
+ * of what `act` does and the network's rest.
+ *
+ * @param browser The browser.
+ * @param use     The project's options.
+ * @param act     What the page does: its stubs, then the view opened and AR used or not.
+ */
+async function requested(
+	browser: Browser,
+	use: BrowserContextOptions,
+	act: ( page: Page ) => Promise< void >
+): Promise< string[] > {
+	const context = await browser.newContext( use );
+	const page = await context.newPage();
+	const sent: string[] = [];
+	page.on( 'request', ( request ) =>
+		sent.push( `${ request.method() } ${ request.url() }` )
+	);
+	await act( page );
+	await page.waitForLoadState( 'networkidle' );
+	await context.close();
+	return sent;
+}
+
+/**
+ * Hold that every request with AR is a read of the site's own, and that none goes where the page without AR went
+ * nowhere, but AR's own chunk: the privacy risk's check (M16.md, Privacy). Addresses in the page's memory are left
+ * out.
+ *
+ * @param without The requests without AR.
+ * @param withAr  The requests with it.
+ */
+function same( without: string[], withAr: string[] ): void {
+	// A blob: or data: address is read from the page's own memory, never the network: the USDZ, and the deck's
+	// picture as the scene's texture.
+	const sent = ( list: string[] ) =>
+		list.filter( ( request ) => /^\S+ https?:/.test( request ) );
+	withAr = sent( withAr );
+	without = sent( without );
+	const origin = new URL( SITE ).origin;
+	const pathOf = ( request: string ) =>
+		new URL( request.split( ' ' )[ 1 ]! ).pathname;
+	for ( const request of withAr ) {
+		const [ method, url ] = request.split( ' ' ) as [ string, string ];
+		expect( [ 'GET', 'HEAD' ] ).toContain( method );
+		expect( new URL( url ).origin ).toBe( origin );
+	}
+	const before = new Set( without.map( pathOf ) );
+	expect(
+		withAr
+			.map( pathOf )
+			.filter(
+				( one ) =>
+					! before.has( one ) &&
+					! /\/build\/builder\/ar\.js$/.test( one )
+			)
+	).toEqual( [] );
+}
 
 test.describe( 'See it at real size (milestone 16)', () => {
 	// Without a script the 3D view never opens, and the button is the open view's: 3d.spec covers the page without one.
@@ -282,6 +343,117 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await expect( button( page ) ).toBeHidden();
 	} );
 
+	// The plan's tests (M16.md:118-121, 209-215), the milestone 16 review's S14.
+	// The plan's layout risk (M16.md:118): the button's place is held unseen until the model is made, so its showing
+	// moves nothing. Chromium reports layout shifts; a shift within half a second of the shopper's input is the press's
+	// own and left out, as Cumulative Layout Shift leaves it out.
+	test( 'moves nothing on the page as it shows', async ( { page } ) => {
+		await page.addInitScript( () => {
+			const win = window as Window & {
+				cbuildShifts?: Array< { at: number; value: number } >;
+			};
+			win.cbuildShifts = [];
+			if (
+				PerformanceObserver.supportedEntryTypes?.includes(
+					'layout-shift'
+				)
+			) {
+				new PerformanceObserver( ( list ) => {
+					for ( const entry of list.getEntries() as Array<
+						PerformanceEntry & {
+							value: number;
+							hadRecentInput: boolean;
+						}
+					> ) {
+						if ( ! entry.hadRecentInput ) {
+							win.cbuildShifts!.push( {
+								at: entry.startTime,
+								value: entry.value,
+							} );
+						}
+					}
+				} ).observe( { type: 'layout-shift', buffered: true } );
+			}
+		} );
+		await quickLooks( page );
+		await page.goto( build( fixture().three.page ) );
+		test.skip(
+			! ( await page.evaluate( () =>
+				PerformanceObserver.supportedEntryTypes?.includes(
+					'layout-shift'
+				)
+			) ),
+			'Only Chromium reports layout shifts.'
+		);
+		await page.evaluate( () => document.fonts.ready );
+		const at = await page.evaluate( () => performance.now() );
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await expect( button( page ) ).toBeVisible();
+		await page.waitForTimeout( 500 );
+		const shifts = await page.evaluate(
+			() =>
+				(
+					window as Window & {
+						cbuildShifts?: Array< { at: number; value: number } >;
+					}
+				 ).cbuildShifts ?? []
+		);
+		expect( shifts.filter( ( shift ) => shift.at >= at ) ).toEqual( [] );
+	} );
+
+	test( 'hides with the view where the view falls back to the board', async ( {
+		page,
+	} ) => {
+		await quickLooks( page );
+		await open( page, fixture().three.page );
+		await expect( button( page ) ).toBeVisible();
+		await page.evaluate( () =>
+			document
+				.querySelector< HTMLCanvasElement >( '.cbuild-3d__canvas' )
+				?.getContext( 'webgl2' )
+				?.getExtension( 'WEBGL_lose_context' )
+				?.loseContext()
+		);
+		await expect( page.locator( '.cbuild-3d__failed' ) ).toBeVisible();
+		await expect( button( page ) ).toBeHidden();
+		await expect( page.locator( '.cbuild-3d__ar-failed' ) ).toBeHidden();
+	} );
+
+	test( 'has a target of 44 px or more on a phone', async ( {
+		page,
+	}, info ) => {
+		test.skip(
+			! info.project.name.endsWith( '-phone' ),
+			'The phone projects measure the targets.'
+		);
+		await quickLooks( page );
+		await open( page, fixture().three.page );
+		await expect( button( page ) ).toBeVisible();
+		const box = await button( page ).boundingBox();
+		expect( box?.height ).toBeGreaterThanOrEqual( 44 );
+		expect( box?.width ).toBeGreaterThanOrEqual( 44 );
+	} );
+
+	// The privacy risk's check (M16.md, Privacy): opening AR sends nothing anywhere a page without it doesn't, but its
+	// own script, and never the model; the USDZ is a blob: in the page's memory.
+	test( 'makes the same requests with Quick Look as without, but its own chunk', async ( {
+		browser,
+	}, info ) => {
+		const use = info.project.use as BrowserContextOptions;
+		const without = await requested( browser, use, async ( page ) => {
+			await open( page, fixture().three.page );
+			await page.waitForTimeout( 1000 );
+		} );
+		const withAr = await requested( browser, use, async ( page ) => {
+			await quickLooks( page );
+			await open( page, fixture().three.page );
+			await expect( button( page ) ).toBeVisible();
+			await button( page ).click();
+			expect( ( await seen( page ) ).clicked ).toBe( 1 );
+		} );
+		same( without, withAr );
+	} );
+
 	test.describe( 'with WebXR', () => {
 		// Only Chromium offers an immersive AR session, and only it keeps the page's :xr-overlay rules.
 		test.skip(
@@ -398,6 +570,123 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			await expect( button( page ) ).toBeFocused();
 		} );
 
+		test( 'ends the session on a lost context, falls back to the board and gives the focus to View in 3D', async ( {
+			page,
+		} ) => {
+			await immersive( page );
+			await open( page, fixture().three.page );
+			await button( page ).focus();
+			await page.keyboard.press( 'Enter' );
+			await expect( overlay( page ) ).toBeVisible();
+			await page.evaluate( () =>
+				document
+					.querySelector< HTMLCanvasElement >( '.cbuild-3d__canvas' )
+					?.getContext( 'webgl2' )
+					?.getExtension( 'WEBGL_lose_context' )
+					?.loseContext()
+			);
+			await expect( overlay( page ) ).toBeHidden();
+			await expect( page.locator( '.cbuild-3d__failed' ) ).toBeVisible();
+			await expect(
+				page.getByRole( 'button', { name: 'View in 3D' } )
+			).toBeFocused();
+			await expect( button( page ) ).toBeHidden();
+			expect( ( await recorded( page ) ).ended ).toBe( 1 );
+		} );
+
+		test( 'gives the overlay’s controls targets of 44 px or more on a phone, and reflows it at 320 px', async ( {
+			page,
+		}, info ) => {
+			test.skip(
+				! info.project.name.endsWith( '-phone' ),
+				'The phone project measures the targets.'
+			);
+			await immersive( page );
+			await open( page, fixture().three.page );
+			await button( page ).click();
+			await expect( overlay( page ) ).toBeVisible();
+			for ( const name of [ 'Turn left', 'Turn right', 'Exit' ] ) {
+				const box = await overlay( page )
+					.getByRole( 'button', { name } )
+					.boundingBox();
+				expect( box?.height, name ).toBeGreaterThanOrEqual( 44 );
+				expect( box?.width, name ).toBeGreaterThanOrEqual( 44 );
+			}
+			// WCAG 1.4.10: at 320 CSS px nothing scrolls sideways, and every control is on the screen whole.
+			await page.setViewportSize( { width: 320, height: 640 } );
+			const laid = await overlay( page ).evaluate( ( shown ) => ( {
+				over: shown.scrollWidth - shown.clientWidth,
+				out: Array.from( shown.querySelectorAll( 'button, p' ) ).filter(
+					( one ) => {
+						const box = one.getBoundingClientRect();
+						return box.left < 0 || box.right > window.innerWidth;
+					}
+				).length,
+			} ) );
+			expect( laid ).toEqual( { over: 0, out: 0 } );
+			await axe(
+				page,
+				'WebXR’s overlay at 320 px',
+				'.cbuild-3d__ar-overlay'
+			);
+		} );
+
+		// The plan's internationalisation risk: in RTL the row's order follows the page, and Turn left still turns
+		// left, through the same action, whose turn Vitest holds (three-ar-webxr, "turns the board by 15° a step").
+		test( 'keeps Turn left turning left in a right-to-left page', async ( {
+			page,
+		}, info ) => {
+			test.skip( 'rtl' !== info.project.name, 'The rtl project alone.' );
+			await immersive( page );
+			await open( page, fixture().three.page );
+			await button( page ).click();
+			await expect( overlay( page ) ).toBeVisible();
+			expect(
+				await page.evaluate(
+					() => getComputedStyle( document.body ).direction
+				)
+			).toBe( 'rtl' );
+			const left = overlay( page ).getByRole( 'button', {
+				name: 'Turn left',
+			} );
+			await expect( left ).toHaveAttribute(
+				'data-wp-on--click',
+				'actions.arTurnLeft'
+			);
+			await expect(
+				overlay( page ).getByRole( 'button', { name: 'Turn right' } )
+			).toHaveAttribute( 'data-wp-on--click', 'actions.arTurnRight' );
+			await left.click();
+			await expect( overlay( page ) ).toBeVisible();
+			await axe(
+				page,
+				'WebXR’s overlay, right to left',
+				'.cbuild-3d__ar-overlay'
+			);
+		} );
+
+		test( 'makes the same requests with a session as without, but its own chunk', async ( {
+			browser,
+		}, info ) => {
+			const use = info.project.use as BrowserContextOptions;
+			const without = await requested( browser, use, async ( page ) => {
+				await immersive( page, { supported: 'no', session: 'grant' } );
+				await open( page, fixture().three.page );
+				await page.waitForTimeout( 1000 );
+			} );
+			const withAr = await requested( browser, use, async ( page ) => {
+				await immersive( page );
+				await open( page, fixture().three.page );
+				await button( page ).click();
+				await expect( overlay( page ) ).toBeVisible();
+				await session( page, 'select' );
+				await overlay( page )
+					.getByRole( 'button', { name: 'Exit' } )
+					.click();
+			} );
+			same( without, withAr );
+		} );
+
 		for ( const refused of [ 'refuse', 'no-overlay' ] as const ) {
 			test( `says so, hides the button and tells the page where the session is ${
 				'refuse' === refused ? 'refused' : 'granted without its overlay'
@@ -482,4 +771,17 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			expect( ( await recorded( page ) ).asked ).toHaveLength( 0 );
 		} );
 	} );
+} );
+
+// Without a script the 3D view never opens, so See it at real size is never shown (M16.md:202): the server prints its
+// block, unseen, with no button a shopper can reach.
+test( 'See it at real size is not shown without a script', async ( {
+	page,
+	javaScriptEnabled,
+} ) => {
+	test.skip( false !== javaScriptEnabled, 'The no-js project alone.' );
+	await page.goto( build( fixture().three.page ) );
+	await expect( button( page ) ).toBeHidden();
+	await expect( page.locator( '.cbuild-3d__ar-overlay' ) ).toBeHidden();
+	await expect( page.locator( '.cbuild-3d__ar-failed' ) ).toBeHidden();
 } );

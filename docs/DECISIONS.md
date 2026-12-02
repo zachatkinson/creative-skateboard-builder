@@ -774,6 +774,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1073 · The QR dialog's Copy link says so in a status inside the dialog](#d-1073--the-qr-dialogs-copy-link-says-so-in-a-status-inside-the-dialog--2026-12-01)
 - [D-1074 · Where no pointer is coarse, the note says Quick Look opens the board as a 3D model, not the camera](#d-1074--where-no-pointer-is-coarse-the-note-says-quick-look-opens-the-board-as-a-3d-model-not-the-camera--2026-12-01)
 - [D-1075 · three is kept out of the builder's own script by ESLint, and gates 28 and 29 refuse the user agent and a model element](#d-1075--three-is-kept-out-of-the-builders-own-script-by-eslint-and-gates-28-and-29-refuse-the-user-agent-and-a-model-element--2026-12-01)
+- [D-1076 · See it at real size's browser cases: the same requests, nothing moving, French, right to left and the kit's switch](#d-1076--see-it-at-real-sizes-browser-cases-the-same-requests-nothing-moving-french-right-to-left-and-the-kits-switch--2026-12-01)
 - [D-1080 · Gate 30 reads each commit since origin/main from M16's lanes' base, and says so where a checkout has no base](#d-1080--gate-30-reads-each-commit-since-originmain-from-m16s-lanes-base-and-says-so-where-a-checkout-has-no-base--2026-12-01)
 - [D-1081 · A pull request's StrykerJS mutates the lines it changes, and its mutation job's limit is 60 minutes](#d-1081--a-pull-requests-strykerjs-mutates-the-lines-it-changes-and-its-mutation-jobs-limit-is-60-minutes--2026-12-01)
 - [D-1082 · A manual CI run names one job, and a part of its matrix, and the browser parts are the scope job's list](#d-1082--a-manual-ci-run-names-one-job-and-a-part-of-its-matrix-and-the-browser-parts-are-the-scope-jobs-list--2026-12-01)
@@ -10661,6 +10662,19 @@ So the reload could not be read too early. The test set the view before the fetc
 - **Gate 28:** `userAgent`, `userAgentData` or `navigator.platform` (with `?.` too) in any TypeScript or JavaScript under `assets/src`, comments aside. A device is asked what it can do, never what it is (D-903).
 - **Gate 29:** a `<model>` element in a template or a PHP file under `src/`, comments aside: the 3D view is the board's one inline renderer (D-901).
 - **Numbered 28 and 29,** leaving 25 to 27 for the gates other lanes add on the same day, so the landing joins them without renumbering. Each has fixtures in `tests/Fixtures/gates/` that `tools/gates-selftest.sh` must see rejected: the user agent read, the platform read, `userAgentData` destructured, and a `<model>` in a template.
+
+**Status:** Accepted.
+
+### D-1076 · See it at real size's browser cases: the same requests, nothing moving, French, right to left and the kit's switch · 2026-12-01
+
+**Context.** The milestone 16 review, S14: the plan's browser cases for See it at real size (`M16.md`:118-121, 202-203, 209-215) were not all written. Three of them needed a choice of what "the same" and "nothing moves" mean.
+
+**Decision.**
+
+- **The same requests:** the page is loaded twice, each time in a fresh context so nothing comes from the cache. Once the device says no (WebXR) or nothing is stubbed (Quick Look), and once it says yes and AR is used: the model is made and opened, or a session runs and is exited. Every request with AR must be a GET or HEAD to the site's own origin, and no path may be new but `build/builder/ar.js`. `blob:` and `data:` addresses are left out, since they are read from the page's memory (the USDZ, the deck's picture as a texture) and never leave the device.
+- **Nothing moves:** Chromium's `layout-shift` entries are read from the press of View in 3D until half a second after the button shows. A shift within half a second of the shopper's input is left out, as Cumulative Layout Shift leaves it out. Only Chromium reports shifts, so the other engines skip. A deliberate break (`display: none` in place of `visibility: hidden` on the unready block) fails it.
+- **fr-ca:** the button, its block and the overlay are tested in French in `french.spec.ts`, with axe on each, because that spec asks for the plugin's translation. **rtl:** the overlay's Turn left keeps `actions.arTurnLeft`. Its turn's sign is Vitest's (three-ar-webxr), since a stubbed session has no room in which to see a turn.
+- **The switch:** `build-tab.spec.ts` saves See it at real size off and on through the admin kit's form, then puts the Build tab test kit back to the 2D picture, as the kit's other tests expect.
 
 **Status:** Accepted.
 
