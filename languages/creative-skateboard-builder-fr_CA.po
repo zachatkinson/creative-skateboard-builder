@@ -2207,8 +2207,8 @@ msgstr "Caractéristiques de la pièce"
 #. translators: 1: a spec's name. 2: a source, such as "The maker's chart". 3: a value. 4: another source. 5: its value.
 #: src/Admin/Sentences.php:67
 #, php-format
-msgid "%1$s: two sources disagree. %2$s says %3$s, which is used. %4$s says %5$s."
-msgstr "%1$s : deux sources ne concordent pas. %2$s indique %3$s, la valeur utilisée. %4$s indique %5$s."
+msgid "%1$s: two sources disagree. %2$s says %3$s, which is used. %4$s says %5$s. Correct the one that is wrong, or clear it."
+msgstr "%1$s : deux sources ne concordent pas. %2$s indique %3$s, la valeur utilisée. %4$s indique %5$s. Corrigez celle qui est fausse, ou videz-la."
 
 #: src/Admin/Sentences.php:70
 msgid "It names a maker's chart that is no longer there. Choose another on its Part specs."
@@ -2217,14 +2217,14 @@ msgstr "Elle nomme un tableau du fabricant qui n’existe plus. Choisissez-en un
 #. translators: %s: a size in a maker's chart.
 #: src/Admin/Sentences.php:74
 #, php-format
-msgid "It names the size \"%s\", which its maker's chart does not have."
-msgstr "Elle nomme la taille « %s », absente du tableau de son fabricant."
+msgid "It names the size \"%s\", which its maker's chart does not have. Choose another size on its Part specs, or add this one to the chart under Spec tables."
+msgstr "Elle nomme la taille « %s », absente du tableau de son fabricant. Choisissez une autre taille sous Caractéristiques de la pièce, ou ajoutez celle-ci au tableau sous Tableaux de caractéristiques."
 
 #. translators: 1: a spec's name. 2: a source. 3: what the source holds.
 #: src/Admin/Sentences.php:77
 #, php-format
-msgid "%1$s: %2$s holds \"%3$s\", which cannot be read as a value."
-msgstr "%1$s : %2$s contient « %3$s », qui ne peut pas être lu comme une valeur."
+msgid "%1$s: %2$s holds \"%3$s\", which cannot be read as a value. Correct it there."
+msgstr "%1$s : %2$s contient « %3$s », qui ne peut pas être lu comme une valeur. Corrigez-la à cet endroit."
 
 #: src/Admin/Sentences.php:79
 msgid "Reading every part again stopped after five failures. Start it again with \"Read every part again\" on this page; WooCommerce > Status > Logs has the reason."
@@ -2237,10 +2237,10 @@ msgstr "La dernière importation de caractéristiques s’est arrêtée avant la
 #. translators: %s: a number of jobs.
 #: src/Admin/Sentences.php:84
 #, php-format
-msgid "%s background job of the builder has failed."
-msgid_plural "%s background jobs of the builder have failed."
-msgstr[0] "%s tâche en arrière-plan du configurateur a échoué."
-msgstr[1] "%s tâches en arrière-plan du configurateur ont échoué."
+msgid "%s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
+msgid_plural "%s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
+msgstr[0] "%s tâche en arrière-plan du configurateur a échoué. Trouvez la raison sous WooCommerce > État > Journaux, puis utilisez « Relire toutes les pièces » sur cette page."
+msgstr[1] "%s tâches en arrière-plan du configurateur ont échoué. Trouvez la raison sous WooCommerce > État > Journaux, puis utilisez « Relire toutes les pièces » sur cette page."
 
 #: src/Admin/Sentences.php:86
 #: src/Front/BuilderPage.php:166
@@ -2250,38 +2250,38 @@ msgstr "Le configurateur ne peut pas lire les réglages de cet ensemble, donc au
 #. translators: %s: a slot's label, such as Trucks.
 #: src/Admin/Sentences.php:89
 #, php-format
-msgid "The slot \"%s\" has no parts."
-msgstr "L’emplacement « %s » n’a aucune pièce."
+msgid "The slot \"%s\" has no parts. Give it a category with parts in it, on the kit's Build tab under Slots."
+msgstr "L’emplacement « %s » n’a aucune pièce. Donnez-lui une catégorie qui contient des pièces, dans l’onglet Montage de l’ensemble, sous Emplacements."
 
 #. translators: %s: a slot's label, such as Trucks.
 #: src/Admin/Sentences.php:92
 #, php-format
-msgid "The slot \"%s\" has nothing in stock."
-msgstr "L’emplacement « %s » n’a rien en stock."
+msgid "The slot \"%s\" has nothing in stock. Restock one of its parts, or give the slot more on the kit's Build tab under Slots."
+msgstr "L’emplacement « %s » n’a rien en stock. Réapprovisionnez une de ses pièces, ou donnez-lui-en d’autres dans l’onglet Montage de l’ensemble, sous Emplacements."
 
 #. translators: 1: a spec's name. 2: a slot's label.
 #: src/Admin/Sentences.php:95
 #, php-format
-msgid "%1$s is missing, so the part is not offered in the slot \"%2$s\"."
-msgstr "Il manque %1$s, donc la pièce n’est pas proposée dans l’emplacement « %2$s »."
+msgid "%1$s is missing, so the part is not offered in the slot \"%2$s\". Fill it in on its Part specs."
+msgstr "Il manque %1$s, donc la pièce n’est pas proposée dans l’emplacement « %2$s ». Remplissez-la sous Caractéristiques de la pièce."
 
 #. translators: %s: two or more specs' names, such as Nose length, Tail length and Concave depth.
 #: src/Admin/Sentences.php:108
 #, php-format
-msgid "%s are not filled in, so the 3D view draws the usual ones. The part is still offered."
-msgstr "Les champs %s sont vides, donc la vue 3D dessine les valeurs habituelles. La pièce est toujours offerte."
+msgid "%s are not filled in, so the 3D view draws the usual ones. The part is still offered. Fill them in on its Part specs to draw it as it is."
+msgstr "Les champs %s sont vides, donc la vue 3D dessine les valeurs habituelles. La pièce est toujours offerte. Remplissez-les sous Caractéristiques de la pièce pour la dessiner telle qu’elle est."
 
 #. translators: %s: a spec's name, such as Nose length.
 #: src/Admin/Sentences.php:112
 #, php-format
-msgid "%s is not filled in, so the 3D view draws the usual one. The part is still offered."
-msgstr "Le champ %s est vide, donc la vue 3D dessine la valeur habituelle. La pièce est toujours offerte."
+msgid "%s is not filled in, so the 3D view draws the usual one. The part is still offered. Fill it in on its Part specs to draw it as it is."
+msgstr "Le champ %s est vide, donc la vue 3D dessine la valeur habituelle. La pièce est toujours offerte. Remplissez-le sous Caractéristiques de la pièce pour la dessiner telle qu’elle est."
 
 #. translators: %s: a spec's name.
 #: src/Admin/Sentences.php:115
 #, php-format
-msgid "%s is not filled in, so the builder assumes the usual one."
-msgstr "Le champ %s est vide, donc le configurateur prend la valeur habituelle."
+msgid "%s is not filled in, so the builder assumes the usual one. Fill it in on its Part specs where the usual one is wrong."
+msgstr "Le champ %s est vide, donc le configurateur prend la valeur habituelle. Remplissez-le sous Caractéristiques de la pièce si la valeur habituelle ne convient pas."
 
 #. translators: %s: a slot's label, such as Trucks.
 #: src/Admin/Sentences.php:118
@@ -2292,34 +2292,34 @@ msgstr "Elle n’a pas d’image de calque, donc l’illustration affiche sa pho
 #. translators: 1: a list of variations' IDs, such as 11, 12. 2: a slot's label, such as Deck.
 #: src/Admin/Sentences.php:121
 #, php-format
-msgid "Its variations %1$s share a photo, so the builder shows them as one card in the slot \"%2$s\" and asks for the rest after the pick."
-msgstr "Ses variations %1$s ont la même photo : le configurateur les montre en une seule carte dans l’emplacement « %2$s » et demande le reste après le choix."
+msgid "Its variations %1$s share a photo, so the builder shows them as one card in the slot \"%2$s\" and asks for the rest after the pick. To show each as a card of its own, give each its own photo."
+msgstr "Ses variations %1$s ont la même photo : le configurateur les montre en une seule carte dans l’emplacement « %2$s » et demande le reste après le choix. Pour montrer chacune sur sa propre carte, donnez-lui sa propre photo."
 
 #: src/Admin/Sentences.php:124
-msgid "Not offered in the builder is ticked on its product's Part specs, so no kit offers it or the product's other variations."
-msgstr "« Non proposé dans le configurateur » est coché dans les caractéristiques de son produit, donc aucun ensemble ne la propose, ni les autres variations du produit."
+msgid "Not offered in the builder is ticked on its product's Part specs, so no kit offers it or the product's other variations. Untick it there to offer them."
+msgstr "« Non proposé dans le configurateur » est coché dans les caractéristiques de son produit, donc aucun ensemble ne la propose, ni les autres variations du produit. Décochez-le à cet endroit pour les proposer."
 
 #: src/Admin/Sentences.php:125
-msgid "Not offered in the builder is ticked on its Part specs, so no kit offers it."
-msgstr "« Non proposé dans le configurateur » est coché dans ses caractéristiques, donc aucun ensemble ne la propose."
+msgid "Not offered in the builder is ticked on its Part specs, so no kit offers it. Untick it there to offer it."
+msgstr "« Non proposé dans le configurateur » est coché dans ses caractéristiques, donc aucun ensemble ne la propose. Décochez-le à cet endroit pour la proposer."
 
 #. translators: 1: a preset's name. 2: a slot's label.
 #: src/Admin/Sentences.php:129
 #, php-format
-msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it is not one of that slot's parts now."
-msgstr "Le modèle prêt « %1$s » la nomme pour l’emplacement « %2$s », et elle ne fait plus partie des pièces de cet emplacement."
+msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it is not one of that slot's parts now. Choose another on the kit's Build tab under Presets."
+msgstr "Le modèle prêt « %1$s » la nomme pour l’emplacement « %2$s », et elle ne fait plus partie des pièces de cet emplacement. Choisissez-en une autre dans l’onglet Montage de l’ensemble, sous Modèles prêts."
 
 #. translators: 1: a preset's name. 2: a slot's label.
 #: src/Admin/Sentences.php:131
 #, php-format
-msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it is sold out."
-msgstr "Le modèle prêt « %1$s » la nomme pour l’emplacement « %2$s », et elle est en rupture de stock."
+msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it is sold out. Restock it, or choose another on the kit's Build tab under Presets."
+msgstr "Le modèle prêt « %1$s » la nomme pour l’emplacement « %2$s », et elle est en rupture de stock. Réapprovisionnez-la, ou choisissez-en une autre dans l’onglet Montage de l’ensemble, sous Modèles prêts."
 
 #. translators: 1: a preset's name. 2: a slot's label.
 #: src/Admin/Sentences.php:134
 #, php-format
-msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it no longer fits the preset's other parts."
-msgstr "Le modèle prêt « %1$s » la nomme pour l’emplacement « %2$s », et elle n’est plus compatible avec les autres pièces du modèle prêt."
+msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it no longer fits the preset's other parts. Choose parts that fit on the kit's Build tab under Presets."
+msgstr "Le modèle prêt « %1$s » la nomme pour l’emplacement « %2$s », et elle n’est plus compatible avec les autres pièces du modèle prêt. Choisissez des pièces compatibles dans l’onglet Montage de l’ensemble, sous Modèles prêts."
 
 #: src/Admin/Sentences.php:148
 msgid "Choose a CSV file first."

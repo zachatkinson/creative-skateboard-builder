@@ -838,11 +838,11 @@ final class CheckScreenTest extends IntegrationTestCase {
 			$where[ $row['says'] ] = array( $row['part'], $row['link'] );
 		}
 		$edit = static fn( int $id ): string => (string) get_edit_post_link( $id, 'raw' );
-		self::assertSame( array( 'Bare deck', $edit( $deck ) . '#cbuild-spec-deck-width' ), $where['Deck width is missing, so the part is not offered in the slot "Deck".'] ?? null, 'a missing spec, at its field' );
-		self::assertSame( array( 'Sold wheel', $edit( $wheel ) . '#cbuild_stock' ), $where['The preset "Street" names it for the slot "Wheels", and it is sold out.'] ?? null, 'a part sold out, at its stock' );
-		self::assertSame( array( 'Stray grip', $edit( $kit ) . '#cbuild-kit-presets' ), $where['The preset "Street" names it for the slot "Grip", and it is not one of that slot\'s parts now.'] ?? null, 'a preset, on the kit\'s Presets card' );
-		self::assertSame( array( 'The kit\'s slots', $edit( $kit ) . '#cbuild-kit-slots' ), $where['The slot "Risers" has no parts.'] ?? null, 'a slot with no parts, on the kit\'s Slots card' );
-		self::assertSame( array( 'The kit\'s slots', $edit( $kit ) . '#cbuild-kit-slots' ), $where['The slot "Wheels" has nothing in stock.'] ?? null );
+		self::assertSame( array( 'Bare deck', $edit( $deck ) . '#cbuild-spec-deck-width' ), $where['Deck width is missing, so the part is not offered in the slot "Deck". Fill it in on its Part specs.'] ?? null, 'a missing spec, at its field' );
+		self::assertSame( array( 'Sold wheel', $edit( $wheel ) . '#cbuild_stock' ), $where['The preset "Street" names it for the slot "Wheels", and it is sold out. Restock it, or choose another on the kit\'s Build tab under Presets.'] ?? null, 'a part sold out, at its stock' );
+		self::assertSame( array( 'Stray grip', $edit( $kit ) . '#cbuild-kit-presets' ), $where['The preset "Street" names it for the slot "Grip", and it is not one of that slot\'s parts now. Choose another on the kit\'s Build tab under Presets.'] ?? null, 'a preset, on the kit\'s Presets card' );
+		self::assertSame( array( 'The kit\'s slots', $edit( $kit ) . '#cbuild-kit-slots' ), $where['The slot "Risers" has no parts. Give it a category with parts in it, on the kit\'s Build tab under Slots.'] ?? null, 'a slot with no parts, on the kit\'s Slots card' );
+		self::assertSame( array( 'The kit\'s slots', $edit( $kit ) . '#cbuild-kit-slots' ), $where['The slot "Wheels" has nothing in stock. Restock one of its parts, or give the slot more on the kit\'s Build tab under Slots.'] ?? null );
 		self::assertSame( array( 'column' => 'part', 'label' => 'Fix', 'named' => 'Fix %s' ), self::table()['opens'] ?? null, 'each Fix named with its row for a screen reader' );
 	}
 

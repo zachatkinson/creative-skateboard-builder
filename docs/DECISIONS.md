@@ -847,6 +847,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1188 · The Info tab's section is written from the settings and the plugin's state apart](#d-1188--the-info-tabs-section-is-written-from-the-settings-and-the-plugins-state-apart--2026-12-02)
 - [D-1189 · The Import tab's screen answers WordPress alone, its report, tables and cells each a class of their own](#d-1189--the-import-tabs-screen-answers-wordpress-alone-its-report-tables-and-cells-each-a-class-of-their-own--2026-12-02)
 - [D-1190 · The Catalogue check reads each slot's parts once a run, and says each kind of finding from its own method](#d-1190--the-catalogue-check-reads-each-slots-parts-once-a-run-and-says-each-kind-of-finding-from-its-own-method--2026-12-02)
+- [D-1191 · Each finding of the Catalogue check ends with what fixes it, said by a class of its own](#d-1191--each-finding-of-the-catalogue-check-ends-with-what-fixes-it-said-by-a-class-of-its-own--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11595,6 +11596,29 @@ S1-11's finding, a wheel photo's refusal reaching the Catalogue check with a sen
 **Reason.** A slot's parts are the same for the three checks within one run. Each method says one kind of finding.
 
 **Evidence.** Red run: `CatalogueCheckTest::test_each_slot_of_each_kit_has_its_parts_read_once`, `Failed asserting that two arrays are identical.`, CatalogueCheckTest.php:522, before `slots()`. Also `tools/gate-size.php` on the class as it was, with its line off the list: `src/Service/CatalogueCheck.php::CatalogueCheck::kit: 62 lines, over the 60 a method may have`. Deliberate break, `layers()` reading the slots again: the same failure. Restored: the 23 unit tests and 50 integration tests (Catalogue check, Site Health, abilities) pass.
+
+### D-1191 · Each finding of the Catalogue check ends with what fixes it, said by a class of its own · 2026-12-02
+
+**Context.** M17's L2-23. `Sentences::finding()` (83 lines, on `tools/size-allowed.txt`) said every finding of the Catalogue check in one switch. With it the 1.6.0 audit's S11-9: most findings said what was wrong and stopped, for example "The slot "Trucks" has nothing in stock.", while a few (a chart gone, a layer image missing, a kit that does not read) also said what fixes it.
+
+**Decision.** `Admin\Check\FindingSentence` says a finding: what is wrong, then what fixes it, each sentence one msgid. `of()` sends each code to the method for its kind: `sources()`, `work()`, `slot()`, `assumed()`, `keptOut()` or `preset()`, each under 30 lines. Every finding now ends with its action:
+
+- A source: correct the one that is wrong, or clear it.
+- A size not in its chart: choose another, or add it under Spec tables.
+- A slot: give it a category with parts, or restock one of its parts, on the kit's Build tab under Slots.
+- A spec: fill it in on the part's Part specs.
+- Shared photos: give each variation its own photo, to show each as a card.
+- A part kept out: untick it.
+- A preset: choose another part, or parts that fit, under Presets.
+- Failed jobs: find the reason in the logs, then read every part again.
+
+The French for each is in `languages/creative-skateboard-builder-fr_CA.po`. `FindingRows`, the Catalogue check ability and `wp cbuild check` call it. `Sentences::finding()` stays as an `@api` delegate, since the previous release's container reads it (`PreviousContainerTest`). `Sentences::ids()` is public for the shared-photo sentence. The size line leaves the list.
+
+S11-2, the field's own bound in a kit's out-of-range sentence, is not done here.
+
+**Reason.** S11-9: each sentence names the problem and the fix. One class says the Catalogue check's findings.
+
+**Evidence.** Red runs, against the code before: `CheckScreenTest::test_each_findings_fix_goes_where_it_is_fixed`, `Failed asserting that null is identical to Array &0 (`, CheckScreenTest.php:841 (the row's sentence with its action not found); `FindingSentenceTest`, `Error: Class "CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence" not found`. Deliberate break, the missing spec's action left off: `-'Axle width is missing, so the part is not offered in the slot "trucks". Fill it in on its Part specs.'`. Restored: 29 unit tests, and 59 integration tests (Catalogue check, Site Health, abilities, CLI) pass.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
