@@ -1,12 +1,13 @@
 /**
- * The 3D view's stage (M14, #139): the scene's parts, a camera, its controls, and a frame drawn only when something
- * has changed. It is the picture's second renderer, behind the same interface as the 2D board (SPEC: Ready for 3D).
+ * The 3D view's stage (M14, #139): the world drawn on its canvas a frame at a time, only when something has changed
+ * and the canvas shows. It is the picture's second renderer, behind the same interface as the 2D board (SPEC: Ready
+ * for 3D); its camera, its tricks, its lighting and its parts are each a module of their own.
  *
  * - **On demand.** A frame is drawn when a part, the camera or the canvas's size changes, and while a camera move or a
  *   trick plays; at rest nothing is drawn.
  * - **Paused** while the canvas is off the screen or the tab is hidden: a change waits, and is drawn once it shows.
  * - **The pixel ratio** is the screen's, at most 2, or 1.5 on a device with 4 GB of memory or less.
- * - **A part change swaps that part's group,** and every other part stays as it was.
+ * - **A part change swaps that part's group,** and every other part stays as it was (`assembly`).
  * - **Lighting:** two plain lights for the first frame, then the room's environment once it has been drawn.
  * - **The camera** opens on the kit's place, then turns to each step's side; drag, the arrow keys, + and −, and the buttons move it.
  * - **Reduced motion:** the camera goes straight to where it is sent, and no trick plays.
@@ -18,11 +19,11 @@
  */
 import type { Group, PerspectiveCamera } from 'three';
 import type { Place, Renderer, Trick } from '../picture';
-import { COLOURS, drawnFrom, part, type Textures } from './parts';
+import { Assembly } from './assembly';
+import { COLOURS } from './parts';
 import { ends, mm } from './shapes';
-import { SLOTS, type Slot } from './scene';
+import type { Slot } from './scene';
 import { ratio } from './pixels';
-import { dispose } from './dispose';
 import { keyed, type Step } from './steps';
 import { lighting } from './lighting';
 import { fingers } from './touch';
@@ -78,10 +79,7 @@ class Stage {
 	private readonly director: Director;
 	private readonly player: Player;
 	private readonly lights: ReturnType< typeof lighting >;
-	private readonly drawn = new Map<
-		Slot,
-		{ from: string; group: Group | null }
-	>();
+	private readonly parts: Assembly;
 	private readonly maple: string;
 	private shown = false;
 	private closed = false;
@@ -131,6 +129,10 @@ class Stage {
 			invalidate: this.invalidate,
 			bring: () => this.bring(),
 			go: ( place ) => this.director.go( place ),
+		} );
+		this.parts = new Assembly( this.board, this.maple, needs, {
+			closed: () => this.closed,
+			invalidate: this.invalidate,
 		} );
 		this.lights = lighting( needs, this.renderer, this.world, this.camera, {
 			closed: () => this.closed,
@@ -326,7 +328,7 @@ class Stage {
 			return;
 		}
 		try {
-			const changed = this.place( scene );
+			const changed = this.parts.place( scene );
 			const { nose, tail } = ends( scene.deck );
 			const { director } = this;
 			director.length = Math.max( nose - tail, mm( scene.deck.width ) );
@@ -354,37 +356,6 @@ class Stage {
 	}
 
 	/**
-	 * Put each slot's part on the board where the scene changed it, its old group given back.
-	 *
-	 * @param scene The scene.
-	 * @return Whether any part changed.
-	 */
-	private place(
-		scene: NonNullable< Parameters< Renderer[ 'show' ] >[ 0 ] >
-	): boolean {
-		let changed = false;
-		for ( const slot of SLOTS ) {
-			const from = drawnFrom( slot, scene );
-			const was = this.drawn.get( slot );
-			if ( was?.from === from ) {
-				continue;
-			}
-			changed = true;
-			if ( was?.group ) {
-				this.board.remove( was.group );
-				dispose( was.group );
-			}
-			// An empty slot is noted too, so the next view that leaves it empty changes nothing.
-			const group = part( slot, scene, this.textures, this.maple );
-			if ( group ) {
-				this.board.add( group );
-			}
-			this.drawn.set( slot, { from, group } );
-		}
-		return changed;
-	}
-
-	/**
 	 * The first frame waits for the board's shaders, compiled off the main thread; one that fails to compile there
 	 * compiles when it is drawn, as without (F48).
 	 */
@@ -398,29 +369,6 @@ class Stage {
 		};
 		this.needs.compile( this.world, this.camera ).then( onward, onward );
 	}
-
-	// A texture is drawn once it has arrived; until then, and where it fails, the part's colour shows.
-	private readonly textures: Textures = {
-		load: ( url, use, under ) => {
-			if ( ! url || this.closed ) {
-				return null;
-			}
-			const texture = this.needs.texture(
-				url,
-				() => {
-					// An image that arrives after the view has closed is put on nothing.
-					if ( this.closed || ! texture ) {
-						return;
-					}
-					use( texture );
-					this.invalidate();
-					this.needs.changed?.();
-				},
-				under
-			);
-			return texture;
-		},
-	};
 
 	/**
 	 * Send the camera somewhere: once the trick that plays has landed, where one does.
@@ -482,12 +430,7 @@ class Stage {
 		controls.removeEventListener( 'change', this.invalidate );
 		this.untouch();
 		controls.dispose();
-		for ( const { group } of this.drawn.values() ) {
-			if ( group ) {
-				dispose( group );
-			}
-		}
-		this.drawn.clear();
+		this.parts.close();
 		this.lights.close();
 		this.renderer.dispose();
 	}
@@ -496,18 +439,12 @@ class Stage {
 	 * What a test reads: the frames drawn, the renderer's memory, each slot's group, the board and the camera.
 	 */
 	probe(): Probe {
-		const groups: Partial< Record< Slot, string > > = {};
-		for ( const [ slot, { group } ] of this.drawn ) {
-			if ( group ) {
-				groups[ slot ] = group.uuid;
-			}
-		}
 		const { renderer, board, camera, controls } = this;
 		return {
 			frames: renderer.info.render.frame,
 			geometries: renderer.info.memory.geometries,
 			textures: renderer.info.memory.textures,
-			groups,
+			groups: this.parts.groups(),
 			closed: this.closed,
 			maple: this.maple,
 			playing: this.player.playing,
