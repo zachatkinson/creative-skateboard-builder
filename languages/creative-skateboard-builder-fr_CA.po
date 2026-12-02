@@ -6492,3 +6492,11 @@ msgstr "Retirer l’image de %s"
 #: templates/admin/part-specs.php:126
 msgid "The image's attachment ID in the Media Library."
 msgstr "L’ID du fichier joint de l’image dans la médiathèque."
+
+#. translators: %s: a number of jobs.
+#: src/Admin/Sentences.php:82
+#, php-format
+msgid "%s background job of the builder has failed."
+msgid_plural "%s background jobs of the builder have failed."
+msgstr[0] "%s tâche en arrière-plan du configurateur a échoué."
+msgstr[1] "%s tâches en arrière-plan du configurateur ont échoué."
