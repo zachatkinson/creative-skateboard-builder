@@ -34,7 +34,7 @@ This is version 1.6.0.
 * **Help me choose, from 1.3.0.** At the builder's start, a shopper can answer a shoe size, where they skate and a budget, each optional, and see up to three ready builds from parts in stock that fit, with why.
 * **The 3D view, from 1.4.0.** Where a kit turns it on, the shopper can turn and zoom the build in 3D, drawn to scale from the parts' sizes, and see it from the top, the underside or close to the graphic. Where the browser can't draw it, the board is drawn flat as before.
 * **The admin, from 1.5.0.** The builder's settings, a kit's Build tab, Part specs, the makers' charts, the specs import and the Catalogue check are drawn as WordPress's own cards and tables: rare settings wait in shut cards, lists are edited in a modal, a change that can't be saved is named on its field, and long tables filter, search and keep each user's view. Where the admin's own script doesn't load, each screen is the server's form, as before.
-* **The board at real size, from 1.6.0.** On an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size, with an Add to cart banner where the build is ready. A kit can turn it off.
+* **The board at real size, from 1.6.0.** On an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size, with an Add to cart banner where the build is ready. On Android, in a browser with WebXR such as Chrome, the same button places the board on the floor, where Turn left and Turn right turn it. On a computer, it shows a QR code that opens the build on a phone. A kit can turn it off.
 * **More kit choices, from 1.5.0.** A kit's Build tab can show the board as the 2D picture, in 3D from the start, or both, give each step its own question, decide who chooses assembly, turn off Save build or Link to this build, and choose where the 3D view opens. A shop can list each step's parts in its own menu order.
 * **Order emails, from 1.5.0.** The shop's own new-order email keeps the build's lead time and leaves out the returns notice, which is said to the shopper. A shop can leave the build's picture out of any order email.
 
@@ -130,7 +130,7 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 == Changelog ==
 
 = 1.6.0 =
-* See it at real size: on an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size in Quick Look, with an Add to cart banner where the build is ready. A kit's Build tab can turn it off.
+* See it at real size: on an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size in Quick Look, with an Add to cart banner where the build is ready. On Android it places the board on the floor through WebXR, and on a computer it shows a QR code that opens the build on a phone. A kit's Build tab can turn it off.
 
 = 1.5.0 =
 * The admin is rebuilt on WordPress's own cards and tables: Settings > Builder, a kit's Build tab, Part specs, the makers' charts, the specs import and the Catalogue check. Where the admin's own script doesn't load, each is the server's form, as before.
