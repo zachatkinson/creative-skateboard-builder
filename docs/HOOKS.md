@@ -1119,7 +1119,7 @@ The Catalogue check's bulk action on the parts "Kept out on purpose" (Zach, 26 N
 | --- | --- | --- |
 | `cbuild-offer` | 1.5.0 | The id of the form's Offer in the builder again button, which the admin kit's table action presses. |
 | `cbuild_action=offer` | 1.5.0 | What the button posts. The parts picked lose "Not offered in the builder" (`_cbuild_not_offered`), on a variation's product where the box is there, each kit whose slots take them offers them again, the plugin does `cbuild_parts_changed` with each product it changed, so only those are read again, and the check runs again, so the page says how many parts were offered and shows what is left. |
-| `cbuild_parts[]` | 1.5.0 | The parts picked, by ID, a checkbox a row: whole numbers above zero, each once. One press offers the first 100 (`CheckScreen::OFFER_LIMIT`), and the page says how many more were picked and left for the next press (D-803). |
+| `cbuild_parts[]` | 1.5.0 | The parts picked, by ID, a checkbox a row: whole numbers above zero, each once. One press offers the first 100 (`Check\Offer::LIMIT`), and the page says how many more were picked and left for the next press (D-803). |
 | `cbuild_check` | 1.5.0 | The form's nonce action (`wp_nonce_field()`'s `_wpnonce`), checked with `check_admin_referer()`. The post is refused without it. |
 
 **Who may.** The screen and the post need `manage_woocommerce`; a user without it is not answered. Each part is then offered only where the user has `edit_post` on it, a variation by its product, which maps to the product type's own capability; a part the user may not edit is passed over and not counted.

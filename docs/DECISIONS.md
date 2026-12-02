@@ -834,6 +834,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1181 · The Settings tab's page answers WooCommerce alone, and each card and refusal is said once](#d-1181--the-settings-tabs-page-answers-woocommerce-alone-and-each-card-and-refusal-is-said-once--2026-12-02)
 - [D-1182 · The kit editor drives the draft alone, and its pieces read one list of codes](#d-1182--the-kit-editor-drives-the-draft-alone-and-its-pieces-read-one-list-of-codes--2026-12-02)
 - [D-1183 · A list of the admin kit is its own description: what it holds, how it is edited and how its table draws it](#d-1183--a-list-of-the-admin-kit-is-its-own-description-what-it-holds-how-it-is-edited-and-how-its-table-draws-it--2026-12-02)
+- [D-1184 · The Catalogue check's screen answers WordPress alone, its lists, rows, table, last run and offer each a class of their own](#d-1184--the-catalogue-checks-screen-answers-wordpress-alone-its-lists-rows-table-last-run-and-offer-each-a-class-of-their-own--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11436,6 +11437,26 @@ A chart's sizes, the longest list, took more lines in the new shape than `SpecTa
 The Build tab's Guides, Picture and Rules import the kit's form classes as one group (`use …\Admin\Form\{Card, Field, RowEdits, Rows};`), as `docs/ADMIN-KIT.md`'s example does. With two more lines each, their headers had become three clones of 8 to 17 lines to jscpd (`tools/duplication.mjs`), all of them `use` lines.
 
 **Tests.** What the script reads is unchanged: the 348 lists the admin screens' integration tests draw (`AdminForm*`, `BuildTab*`, `CheckScreen`, `ImportScreen`, `Settings*`, `SpecTables*`), each written out with its keys sorted, are byte for byte the same before and after. `RowsTest` holds the list's tests, moved from `FormTest` onto the pieces; it was red before the pieces were written (`Class "…\Admin\Form\Rows" not found`, `RowsTest.php:64`). Two cases are new: a column carried, or a range drawn, over a column the table already names. With `carries()` no longer re-checking the table, the first fails ("Failed asserting that exception of type InvalidArgumentException is thrown").
+
+### D-1184 · The Catalogue check's screen answers WordPress alone, its lists, rows, table, last run and offer each a class of their own · 2026-12-02
+
+**Context.** M17's L2-21 and the cohesion rule (Zach, 2 Dec). `Admin\CheckScreen` (689 lines, on `tools/size-allowed.txt` with `rows()` at 70 and `table()` at 82) answered the tab's requests, and also sorted a run's findings into the tab's lists, made each finding a row with the link where it is fixed, described the kit's table, kept the last run until the next, read and offered the parts picked, and found the host the 3D view's images come from. With it the audit's S14-5 (`mayEdit()` read up to 100 products one at a time), S3-28 (the product that owns a part worked out twice), S2-14 (the picked IDs' pattern took `"12\n"`) and S3-22 (Site Health built the Catalogue check's link four times).
+
+**Decision.** `CheckScreen` answers WordPress's requests for the tab: it runs the check, recalls the last run and draws the page. Its pieces, under `Admin\Check\`:
+
+- `Findings` sorts a run's findings into the tab's lists, with what the table's Kind filter leaves out and the parts with no layer image counted.
+- `FindingRows` makes each finding a row, with the link where it is put right. It takes the check's own address, so it never reaches back into `CheckScreen`.
+- `FindingsTable` describes every finding as the admin kit's table. `kinds()`, the `KIND_*` constants and `OFFER` move there from `CheckScreen`; only the tests read the constants.
+- `LastRun` keeps a run's findings until the next, as codes and IDs.
+- `Offer` offers the parts picked in the builder again, at most `Offer::LIMIT` a press (was `CheckScreen::OFFER_LIMIT`, named in `docs/HOOKS.md`). The IDs are matched with `\A…\z`, so `"12\n"` is no part; `Cast::id()` (L3-16) replaces the pattern once it lands on this branch.
+- `Owners` names the product that owns a part, the one place it is worked out, and reads many parts with their products before they are asked about, for the rows and for the offer alike.
+- `ImageHost` finds the uploads' host where it is not the shop's own.
+
+`SiteHealth::openCheck()` is the one link to the Catalogue check its tests give.
+
+**Tests.** `OfferTest` (new): 40 parts picked, half of them variations, are offered in fewer than 20 queries, and an ID with anything after its last digit is no part. Without `Owners::prime()` it fails ("Failed asserting that 203 is less than 20", `OfferTest.php:60`), and with the old `^…$` pattern it fails on `"12\n"`. `CheckScreen::kinds()` stays as an `@api` delegate, since the previous release's container reads it (`PreviousContainerTest`). `CheckScreenTest` reads the rows through `FindingRows` and the kinds through `FindingsTable`; its other 23 tests pass unchanged.
+
+`tools/api-surface.php` reads the offer form's fields from `CheckScreen.php` and `src/Admin/Check/`, where `Check\FindingsTable::OFFER` and `cbuild_parts[]` now are. Read from the screen alone, `composer api:check` lost them: `admin_fields: ["cbuild-offer","cbuild_action=offer","cbuild_check","cbuild_parts[]"] -> ["cbuild_action=offer","cbuild_check"]`. The fields themselves are unchanged.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
