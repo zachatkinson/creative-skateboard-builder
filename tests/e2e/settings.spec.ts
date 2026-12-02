@@ -53,7 +53,16 @@ async function move( page: Page, list: string, first: string, action: string ) {
 		menu,
 		'a fixed set has no menu: its moves are its buttons'
 	).toHaveCount( 0 );
-	await row.getByRole( 'button', { name: action, exact: true } ).click();
+	// Each arrow names its row, so the tab's buttons tell the rows apart (S9-7).
+	await expect(
+		page.getByRole( 'button', {
+			name: `${ action } ${ first }`,
+			exact: true,
+		} )
+	).toHaveCount( 1 );
+	await row
+		.getByRole( 'button', { name: `${ action } ${ first }`, exact: true } )
+		.click();
 }
 
 test.describe( 'WooCommerce > Settings > Builder', () => {
@@ -227,7 +236,9 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 			.getByRole( 'radio', { name: "The shop's own order" } )
 			.check();
 		await kit.getByRole( 'button', { name: 'New kits' } ).click();
-		await kit.getByLabel( 'Lead time' ).fill( '2 business days' );
+		await kit
+			.getByLabel( 'Assembly time', { exact: true } )
+			.fill( '2 business days' );
 		await save( page );
 		await expect( page.locator( '#message.updated' ) ).toBeVisible();
 
@@ -239,8 +250,8 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 			order.getByRole( 'radio', { name: "The shop's own order" } )
 		).toBeChecked();
 		await kit.getByRole( 'button', { name: 'New kits' } ).click();
-		await expect( kit.getByLabel( 'Lead time' ) ).toHaveValue(
-			'2 business days'
-		);
+		await expect(
+			kit.getByLabel( 'Assembly time', { exact: true } )
+		).toHaveValue( '2 business days' );
 	} );
 } );

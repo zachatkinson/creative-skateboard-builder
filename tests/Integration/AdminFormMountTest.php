@@ -176,12 +176,13 @@ final class AdminFormMountTest extends IntegrationTestCase {
 		$json    = json_decode( (string) self::read( Mount::open( $listed ) . Mount::close() )->query( '//script' )?->item( 0 )?->textContent, true );
 		self::assertIsArray( $json );
 		self::assertSame(
-			array( 'actions', 'edit', 'remove', 'moveUp', 'moveDown', 'removed', 'undo', 'cancel', 'done' ),
+			array( 'actions', 'edit', 'remove', 'moveUp', 'moveDown', 'moveUpNamed', 'moveDownNamed', 'removed', 'undo', 'cancel', 'done' ),
 			array_keys( $json['kit'] ),
 			'the words of a list\'s actions, its snackbar and its modal'
 		);
 		self::assertSame( 'Actions for %s', $json['kit']['actions'], "each row's menu, named by its row (D-801)" );
 		self::assertSame( 'Remove', $json['kit']['remove'] );
+		self::assertSame( 'Move up %s', $json['kit']['moveUpNamed'], "a fixed set's arrow, named by its row (S9-7)" );
 		self::assertSame( 'Row removed.', $json['kit']['removed'] );
 		self::assertSame( $listed->toArray(), array_diff_key( $json, array( 'kit' => true ) ), 'the description as it was, beside them' );
 

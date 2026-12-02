@@ -99,7 +99,7 @@ final class Refusals {
 				'preset'  => $values['preset'] ?? '',
 				'slot'    => Cards::slotLabel( $shown, $values['slot'] ?? '' ),
 				'part'    => $part > 0 ? ( Cards::products( array( $part ) )[ $part ] ?? '' ) : '',
-				'rule'    => strtoupper( $values['rule'] ?? '' ),
+				'rule'    => $values['rule'] ?? '',
 				'message' => $values['message'] ?? '',
 			)
 		);
@@ -343,7 +343,7 @@ final class Refusals {
 			'name'               => __( 'Name', 'creative-skateboard-builder' ),
 			'description'        => __( 'Description', 'creative-skateboard-builder' ),
 			'fee'                => __( 'Fee', 'creative-skateboard-builder' ),
-			'lead_time'          => __( 'Lead time', 'creative-skateboard-builder' ),
+			'lead_time'          => Assembly::timeLabel(),
 			'lead_days'          => __( 'Assembly time in business days', 'creative-skateboard-builder' ),
 			'returns_notice'     => __( 'Returns notice', 'creative-skateboard-builder' ),
 			'range_tolerance'    => __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ),

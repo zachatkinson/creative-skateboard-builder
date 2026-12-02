@@ -496,9 +496,11 @@ final class BuildCartTest extends TestCase {
 	}
 
 	public function test_a_coupon_reaches_a_part_through_its_kit_and_a_fixed_one_where_the_setting_says(): void {
-		// Not a fixed product coupon: fixed, part, kit, the kit left out, the part itself left out.
+		// Not a fixed product coupon: fixed, part, kit, the kit left out, the part itself left out. Left out is
+		// WooCommerce's answer with the coupon's lists of what it takes cleared (D-1165), so a part the coupon does
+		// not name but does not leave out either is taken through its kit.
 		self::assertTrue( $this->builds->couponTakes( false, true, false, false, false ), 'one for the part itself' );
-		self::assertTrue( $this->builds->couponTakes( false, false, true, false, false ), 'one for the kit' );
+		self::assertTrue( $this->builds->couponTakes( false, false, true, false, false ), 'one for the kit, which leaves out nothing of the part' );
 		self::assertFalse( $this->builds->couponTakes( false, false, false, false, false ) );
 		self::assertFalse( $this->builds->couponTakes( false, true, true, true, false ), 'the kit left out takes its parts with it' );
 		self::assertFalse( $this->builds->couponTakes( false, false, true, false, true ), 'a part the coupon leaves out is left out, though the coupon takes its kit' );

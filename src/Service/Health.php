@@ -123,40 +123,53 @@ final class Health {
 	}
 
 	/**
-	 * What the Catalogue check found, for Site Health. Background work that failed is left out: the index's and the
-	 * jobs' tests report it, and one failure is not shown three times. Parts with no layer image are counted apart, by
-	 * part: they stay in the builder with their photo drawn, so they are not things that keep a part out (D-211). A size
-	 * only the 3D view assumes is left out too, from 1.4.0 (D-485).
+	 * What the Catalogue check found that the owner has to fix: the one rule the Catalogue check's count, Site Health
+	 * and WP-CLI's exit share (the 1.6.0 audit's S3-4, D-1168). Background work that failed is a thing to fix: the
+	 * check lists it with the way to start it again. Left out: parts with no layer image, which stay in the builder
+	 * with their photo drawn (D-211); a size only the 3D view assumes (D-485); variations that share a card, which is
+	 * what the builder does (D-281); and a part the shop keeps out, which is what it chose (#116).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param list<CheckFinding> $found The check's findings.
+	 * @return list<CheckFinding>
+	 */
+	public static function toFix( array $found ): array {
+		return array_values(
+			array_filter(
+				$found,
+				static fn( CheckFinding $finding ): bool => ! in_array( $finding->code, array( CatalogueCheck::LAYER_MISSING, CatalogueCheck::LOOK_SHARED, CatalogueCheck::NOT_OFFERED ), true )
+					&& ! ( CatalogueCheck::ASSUMED === $finding->code && CatalogueCheck::SCENE_ASSUMED === ( $finding->values['note'] ?? '' ) )
+			)
+		);
+	}
+
+	/**
+	 * What the Catalogue check found, for Site Health: the things to fix, as `toFix()` has them, counted as the
+	 * Catalogue check counts them (D-1168), and parts with no layer image counted apart, by part (D-211).
 	 *
 	 * @since 0.3.0
+	 * @since 1.7.0 Background work that failed is counted, as on the Catalogue check.
 	 *
 	 * @param list<CheckFinding> $found The check's findings.
 	 * @return array{status: string, code: string, findings: int, parts: int, layers: int}
 	 */
 	public static function catalogue( array $found ): array {
-		$findings = 0;
-		$parts    = array();
-		$layers   = array();
-		foreach ( $found as $finding ) {
-			// Background work has its own test, variations that share a card are what the builder does (D-281), and a
-			// part kept out is what the shop chose (#116).
-			if ( in_array( $finding->code, array( CatalogueCheck::REINDEX_FAILED, CatalogueCheck::IMPORT_FAILED, CatalogueCheck::JOBS_FAILED, CatalogueCheck::LOOK_SHARED, CatalogueCheck::NOT_OFFERED ), true ) ) {
-				continue;
-			}
-			// A size only the 3D view assumes leaves the part offered and drawn, so it is said, not a fix (D-485).
-			if ( CatalogueCheck::ASSUMED === $finding->code && CatalogueCheck::SCENE_ASSUMED === ( $finding->values['note'] ?? '' ) ) {
-				continue;
-			}
-			if ( CatalogueCheck::LAYER_MISSING === $finding->code ) {
-				$layers[ $finding->part ] = $finding->part;
-				continue;
-			}
-			++$findings;
+		$fixes  = self::toFix( $found );
+		$parts  = array();
+		$layers = array();
+		foreach ( $fixes as $finding ) {
 			if ( $finding->part > 0 ) {
 				$parts[ $finding->part ] = $finding->part;
 			}
 		}
-		$code = self::CHECK_CLEAR;
+		foreach ( $found as $finding ) {
+			if ( CatalogueCheck::LAYER_MISSING === $finding->code ) {
+				$layers[ $finding->part ] = $finding->part;
+			}
+		}
+		$findings = count( $fixes );
+		$code     = self::CHECK_CLEAR;
 		if ( $findings > 0 ) {
 			$code = self::CHECK_FOUND;
 		} elseif ( array() !== $layers ) {

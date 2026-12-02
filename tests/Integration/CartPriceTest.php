@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\WooPartCards;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use WC_Coupon;
+use WC_Product;
 use WC_Product_Simple;
 use WC_Customer;
 use WC_Tax;
@@ -258,6 +259,39 @@ final class CartPriceTest extends CartTestCase {
 			self::assertSame( array_diff_key( $every, array( $left => 0 ) ), self::discounts(), $what );
 			WC()->cart->remove_coupons();
 		}
+	}
+
+	/**
+	 * The 1.6.0 audit's S4-2: a part's exclusions were a copy of WooCommerce's, which lost one another plugin made
+	 * before the plugin's filter, and the kit's were read without its categories' parents, which WooCommerce counts
+	 * (includes/wc-product-functions.php:1251-1258).
+	 */
+	public function test_a_part_or_a_kit_woocommerce_leaves_out_is_left_out_of_the_build(): void {
+		$this->added( true );
+		$deck    = $this->parts['deck'];
+		$exclude = static fn ( mixed $valid, mixed $product ): mixed => $product instanceof WC_Product && $deck === $product->get_id() ? false : $valid;
+
+		// Another plugin leaves the deck out, before the plugin's own filter.
+		add_filter( 'woocommerce_coupon_is_valid_for_product', $exclude, 5, 2 );
+		self::coupon( 'percent', '10' );
+		self::assertArrayNotHasKey( 'deck', self::discounts(), 'a part another plugin leaves out' );
+		self::assertSame( 1.5, self::discounts()['kit'] ?? null );
+		WC()->cart->remove_coupons();
+		remove_filter( 'woocommerce_coupon_is_valid_for_product', $exclude, 5 );
+
+		// The kit sits in a category whose parent the coupon leaves out: the kit is left out, and its parts. A deck
+		// beside the build is not.
+		WC()->cart->add_to_cart( $deck, 1 );
+		$parent = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
+		$child  = self::factory()->term->create(
+			array(
+				'taxonomy' => 'product_cat',
+				'parent'   => $parent,
+			)
+		);
+		wp_set_object_terms( $this->kit, array( $child ), 'product_cat' );
+		self::coupon( 'percent', '10', array( 'excluded_product_categories' => array( $parent ) ) );
+		self::assertSame( array( 'loose' => 7.0 ), self::discounts(), 'a kit under a category the coupon leaves out' );
 	}
 
 	/**

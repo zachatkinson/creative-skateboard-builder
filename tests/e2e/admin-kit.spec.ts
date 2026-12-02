@@ -316,12 +316,17 @@ test.describe( 'The admin kit', () => {
 			);
 		// The save is core's PUT to users/me, sent at once (a write within 2.5 s of another is held back), which
 		// api-fetch may send as a POST with X-HTTP-Method-Override; a GET of users/me?context=edit matches the address
-		// too, so the wait asks for a write, not a read (D-1026, D-1059).
+		// too, so the wait asks for a write, not a read (D-1026, D-1059). It asks for this write: a page that wrote a
+		// preference of its own as it was drawn, as a table's view at a phone's width, has core hold the next back for
+		// 2.5 s, and a reload after the page's write found the server without this one (#196).
 		const saved = page.waitForResponse(
 			( response ) =>
 				( response.url().includes( 'users%2Fme' ) ||
 					response.url().includes( 'users/me' ) ) &&
 				'GET' !== response.request().method() &&
+				/"creative-skateboard-builder\/e2e":\{"view":\{[^}]*"perPage":50/.test(
+					response.request().postData() ?? ''
+				) &&
 				response.ok()
 		);
 		await page.evaluate(

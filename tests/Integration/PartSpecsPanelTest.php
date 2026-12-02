@@ -514,8 +514,8 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertSame( '', $saved->get_meta( Options::META_SPEC_TABLE, true ) );
 		self::assertSame(
 			array(
-				'<a href="#cbuild-spec-deck-width">Deck width was not saved: &quot;wide&quot; is not a measurement. Type a number, or a fraction such as 8 1/4.</a>',
-				'<a href="#cbuild-spec-set-size">Number in a set was not saved: &quot;0&quot; must be more than zero.</a>',
+				'<a href="#cbuild-spec-deck-width">Deck width was not saved: &quot;wide&quot; is not a measurement. Use a number, or a fraction such as 8 1/4.</a>',
+				'<a href="#cbuild-spec-set-size">Number in a set was not saved: &quot;0&quot; must be more than 0.</a>',
 				'<a href="#cbuild-spec-chart">The maker&#039;s chart was not saved: the chart has no size 169 now. Choose again.</a>',
 			),
 			\WC_Admin_Meta_Boxes::$meta_box_errors,
@@ -634,7 +634,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 			$saved->get_meta( Options::META_SPEC_TABLE, true )
 		);
 		self::assertSame(
-			array( '<a href="#cbuild_variation_' . $variation->get_id() . '">Variation #' . $variation->get_id() . ': Truck height was not saved: &quot;tall&quot; is not a measurement. Type a number, or a fraction such as 8 1/4.</a>' ),
+			array( '<a href="#cbuild_variation_' . $variation->get_id() . '">Variation #' . $variation->get_id() . ': Truck height was not saved: &quot;tall&quot; is not a measurement. Use a number, or a fraction such as 8 1/4.</a>' ),
 			\WC_Admin_Meta_Boxes::$meta_box_errors
 		);
 	}

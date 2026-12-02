@@ -300,12 +300,6 @@ msgstr "Avant la première étape, « Aidez-moi à choisir » demande où le c
 msgid "Who chooses assembly"
 msgstr "Qui choisit l’assemblage"
 
-#. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Assembly.php:62
-#: src/Admin/BuildTab/Assembly.php:113
-msgid "Always adds the fee to every build. Never leaves out assembly, its fee, the lead time and the returns notice."
-msgstr "Toujours : les frais s’ajoutent à chaque montage. Jamais : l’assemblage, ses frais, le délai et l’avis sur les retours sont retirés."
-
 #: src/Admin/BuildTab/Assembly.php:65
 #: src/Admin/BuildTab/Assembly.php:116
 #: src/Admin/SettingsPage.php:459
@@ -327,14 +321,6 @@ msgstr "Frais (%s)"
 #: src/Admin/SettingsPage.php:470
 msgid "Charged once for a build that is put together. 0 for none."
 msgstr "Facturés une fois pour un montage assemblé. 0 pour aucuns frais."
-
-#. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Assembly.php:71
-#: src/Admin/BuildTab/Assembly.php:119
-#: src/Admin/BuildTab/Refusals.php:346
-#: src/Admin/SettingsPage.php:475
-msgid "Lead time"
-msgstr "Délai"
 
 #: src/Admin/BuildTab/Assembly.php:76
 #: src/Admin/SettingsPage.php:478
@@ -1255,12 +1241,6 @@ msgstr "Guide des largeurs : les lignes que vous avez tapées n’ont pas été
 #: src/Admin/BuildTab/Save.php:126
 msgid "The Build tab was not saved, since only part of this product's form reached the server. PHP's max_input_vars setting caps how many fields one save may send. Ask the host to raise it, then save again."
 msgstr "L’onglet Montage n’a pas été enregistré, car une partie seulement du formulaire de ce produit a atteint le serveur. Le réglage max_input_vars de PHP limite le nombre de champs qu’un enregistrement peut envoyer. Demandez à l’hébergeur de l’augmenter, puis enregistrez de nouveau."
-
-#. translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks.
-#: src/Admin/BuildTab/Save.php:199
-#, php-format
-msgid "%1$s holds %2$s, which the %3$s slot doesn't offer now. The preset is kept as it is, and its tile says so until the part is offered again."
-msgstr "%1$s contient %2$s, que l’emplacement %3$s n’offre pas en ce moment. Le modèle prêt est gardé tel quel, et sa vignette l’indique jusqu’à ce que la pièce soit offerte de nouveau."
 
 #. translators: 1: a number of parts. 2: a slot's label, such as Wheels.
 #: src/Admin/BuildTab/Save.php:221
@@ -2249,18 +2229,6 @@ msgid "%1$s was not saved: \"%2$s\" is below zero."
 msgstr "%1$s : la valeur n’a pas été enregistrée. « %2$s » est inférieur à zéro."
 
 #. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:1135
-#, php-format
-msgid "%1$s was not saved: \"%2$s\" must be more than zero."
-msgstr "%1$s : la valeur n’a pas été enregistrée. « %2$s » doit être supérieur à zéro."
-
-#. translators: 1: a spec's name. 2: what was typed.
-#: src/Admin/PartSpecsPanel.php:1137
-#, php-format
-msgid "%1$s was not saved: \"%2$s\" is too large a number."
-msgstr "%1$s : la valeur n’a pas été enregistrée. « %2$s » est un nombre trop grand."
-
-#. translators: 1: a spec's name. 2: what was typed.
 #: src/Admin/PartSpecsPanel.php:1139
 #, php-format
 msgid "%1$s was not saved: \"%2$s\" is not a value it takes."
@@ -2490,22 +2458,10 @@ msgid "\"%s\" is not a measurement. Use a number, or a fraction such as 8 1/4."
 msgstr "« %s » n’est pas une mesure. Utilisez un nombre, ou une fraction comme 8 1/4."
 
 #. translators: %s: what a cell held.
-#: src/Admin/Sentences.php:204
-#, php-format
-msgid "The fraction in \"%s\" divides by zero."
-msgstr "La fraction dans « %s » divise par zéro."
-
-#. translators: %s: what a cell held.
 #: src/Admin/Sentences.php:206
 #, php-format
 msgid "\"%s\" is below zero."
 msgstr "« %s » est inférieur à zéro."
-
-#. translators: %s: what a cell held.
-#: src/Admin/Sentences.php:208
-#, php-format
-msgid "\"%s\" is not a value this column takes."
-msgstr "« %s » n’est pas une valeur que cette colonne accepte."
 
 #. translators: %s: what was typed in the Layer image field.
 #: src/Admin/Sentences.php:226
@@ -2656,16 +2612,6 @@ msgstr "Les modèles prêts ont besoin des emplacements de l’ensemble. Corrige
 #, php-format
 msgid "%1$s: %2$s is not a part the %3$s slot takes, or it cannot be bought now."
 msgstr "%1$s : %2$s n’est pas une pièce que l’emplacement %3$s accepte, ou elle ne peut pas être achetée en ce moment."
-
-#: src/Admin/Sentences.php:294
-#, php-format
-msgid "%1$s: %2$s lacks a spec that rule %3$s reads, so the builder does not offer it. Fill it in on its Part specs."
-msgstr "%1$s : il manque à %2$s une caractéristique que la règle %3$s lit, donc le configurateur ne la propose pas. Remplissez-la dans ses caractéristiques de pièce."
-
-#: src/Admin/Sentences.php:296
-#, php-format
-msgid "%1$s: %2$s does not fit the other parts of \"%4$s\". Rule %3$s does not let them go together."
-msgstr "%1$s : %2$s n’est pas compatible avec les autres pièces de « %4$s ». La règle %3$s ne permet pas de les assembler."
 
 #. translators: %s: a field's name.
 #: src/Admin/Sentences.php:298
@@ -3254,12 +3200,6 @@ msgstr "%s : cet article n’est plus en vente. Retirez-le de votre panier pour
 #, php-format
 msgid "%s cannot be bought as it is now. Remove it from your cart to check out."
 msgstr "%s : cet article ne peut pas être acheté dans son état actuel. Retirez-le de votre panier pour passer la commande."
-
-#. translators: %s: a kit's name, such as Build a complete.
-#: src/Cart/Refusals.php:82
-#, php-format
-msgid "%s cannot be bought as it is now. Remove it from your cart to check out, then build it again."
-msgstr "%s : cet article ne peut pas être acheté dans son état actuel. Retirez-le de votre panier pour passer la commande, puis refaites le montage."
 
 #. translators: %s: a slot's label, such as Deck, in brackets after the kit's name.
 #: src/Cart/ShowHooks.php:273
@@ -6477,3 +6417,78 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: A field's help, 140 characters at most. Always assembled and Never assembled are the field's choices.
+#: src/Admin/BuildTab/Assembly.php:62
+#: src/Admin/BuildTab/Assembly.php:113
+msgid "Always assembled adds the fee to every build. Never assembled leaves out assembly, its fee, the assembly time and the returns notice."
+msgstr "Toujours assemblé ajoute les frais à chaque montage. Jamais assemblé retire l’assemblage, ses frais, son délai et l’avis de retour."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/Assembly.php:71
+#: src/Admin/BuildTab/Assembly.php:119
+#: src/Admin/BuildTab/Refusals.php:346
+#: src/Admin/SettingsPage.php:475
+msgid "Assembly time"
+msgstr "Délai d’assemblage"
+
+#. translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks.
+#: src/Admin/BuildTab/Save.php:199
+#, php-format
+msgid "%1$s holds %2$s, which the %3$s slot doesn't offer now. The preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it."
+msgstr "%1$s contient %2$s, que l’emplacement %3$s n’offre pas en ce moment. Le modèle prêt est gardé, caché aux clients jusqu’à ce que la pièce soit offerte de nouveau, et la vérification du catalogue l’indique."
+
+#. translators: %s: the words in a row's first column, such as a layer's slot. Names the row's arrow.
+#: src/Admin/Form/Mount.php:68
+msgid "Move up %s"
+msgstr "Monter %s"
+
+#. translators: %s: the words in a row's first column, such as a layer's slot. Names the row's arrow.
+#: src/Admin/Form/Mount.php:70
+msgid "Move down %s"
+msgstr "Descendre %s"
+
+#. translators: 1: a spec's name. 2: what was typed.
+#: src/Admin/PartSpecsPanel.php:1135
+#, php-format
+msgid "\"%s\" must be more than 0."
+msgstr "« %s » doit être supérieur à 0."
+
+#. translators: 1: a spec's name. 2: what was typed.
+#: src/Admin/PartSpecsPanel.php:1137
+#, php-format
+msgid "\"%s\" is too large a number."
+msgstr "« %s » est un nombre trop grand."
+
+#. translators: %s: what a cell held.
+#: src/Admin/Sentences.php:204
+#, php-format
+msgid "\"%s\" has a fraction that divides by zero."
+msgstr "« %s » contient une fraction qui divise par zéro."
+
+#. translators: %s: what a cell held.
+#: src/Admin/Sentences.php:208
+#, php-format
+msgid "\"%s\" is not a value this field takes."
+msgstr "« %s » n’est pas une valeur que ce champ accepte."
+
+#: src/Admin/Sentences.php:294
+#, php-format
+msgid "%1$s: %2$s lacks a spec that the rule \"%3$s\" reads, so the builder does not offer it. Fill it in on its Part specs."
+msgstr "%1$s : il manque à %2$s une caractéristique que la règle « %3$s » lit, donc le configurateur ne la propose pas. Remplissez-la dans ses caractéristiques de pièce."
+
+#: src/Admin/Sentences.php:296
+#, php-format
+msgid "%1$s: %2$s does not fit the other parts of \"%4$s\". The rule \"%3$s\" does not let them go together."
+msgstr "%1$s : %2$s n’est pas compatible avec les autres pièces de « %4$s ». La règle « %3$s » ne permet pas de les assembler."
+
+#. translators: %s: a kit's name, such as Build a complete.
+#: src/Cart/Refusals.php:82
+#, php-format
+msgid "%s cannot be bought as it is now. Use Edit build to change it, or remove it to check out."
+msgstr "%s : cet article ne peut pas être acheté dans son état actuel. Utilisez Modifier le montage pour le changer, ou retirez-le pour passer la commande."
+
+#. translators: 1: a spec's name. 2: why what was sent was refused, a sentence.
+#, php-format
+msgid "%1$s was not saved: %2$s"
+msgstr "%1$s : la valeur n’a pas été enregistrée. %2$s"

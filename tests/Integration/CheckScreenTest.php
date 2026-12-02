@@ -197,6 +197,29 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( '<b>149', $page );
 	}
 
+	/**
+	 * The 1.6.0 audit's S3-4: what counts as a thing to fix was decided three ways. A failed reindex counted on the
+	 * Catalogue check and not in Site Health, and WP-CLI failed on a part the shop keeps out. One rule now counts.
+	 */
+	public function test_the_catalogue_check_site_health_and_wp_cli_count_the_same_things_to_fix(): void {
+		$this->service( ReindexStore::class )->save( ( new ReindexState( ReindexState::FAILED, 0, 0, 1 ) )->toArray() );
+		$kept = new \WC_Product_Simple();
+		$kept->set_name( 'Kept deck' );
+		$kept->set_regular_price( '50' );
+		$kept->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
+		$kept->save();
+		$kits  = new InMemoryKits();
+		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
+		$found = $check->run();
+		self::assertEqualsCanonicalizing( array( CatalogueCheck::REINDEX_FAILED, CatalogueCheck::NOT_OFFERED ), array_map( static fn ( $finding ): string => $finding->code, $found ) );
+
+		$this->as( 'shop_manager' );
+		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
+		self::assertStringContainsString( 'The check found 1 thing to fix.', $page, 'the Catalogue check' );
+		self::assertSame( 1, Health::catalogue( $found )['findings'], 'Site Health' );
+		self::assertSame( array( CatalogueCheck::REINDEX_FAILED ), array_map( static fn ( $finding ): string => $finding->code, Health::toFix( $found ) ), 'WP-CLI, which exits 1 for these alone' );
+	}
+
 	public function test_background_work_that_failed_is_listed_with_a_link_to_the_queue(): void {
 		$this->service( ReindexStore::class )->save( ( new ReindexState( ReindexState::FAILED, 0, 0, 1 ) )->toArray() );
 		$this->service( ImportStore::class )->save( ( new ImportState( ImportState::FAILED, 't', 'id', '.', 1, array(), array(), 1 ) )->toArray() );

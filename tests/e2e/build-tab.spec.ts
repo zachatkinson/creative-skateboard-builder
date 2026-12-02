@@ -110,7 +110,16 @@ async function move( page: Page, list: string, first: string, action: string ) {
 		menu,
 		'a fixed set has no menu: its moves are its buttons'
 	).toHaveCount( 0 );
-	await row.getByRole( 'button', { name: action, exact: true } ).click();
+	// Each arrow names its row, so the tab's buttons tell the rows apart (S9-7).
+	await expect(
+		page.getByRole( 'button', {
+			name: `${ action } ${ first }`,
+			exact: true,
+		} )
+	).toHaveCount( 1 );
+	await row
+		.getByRole( 'button', { name: `${ action } ${ first }`, exact: true } )
+		.click();
 }
 
 // The slots' labels in the order their rows stand in, the new slot's empty one left out.
@@ -315,6 +324,32 @@ test.describe( 'The Build tab', () => {
 			"the Build tab with every slot's settings and the presets open",
 			PANEL
 		);
+	} );
+
+	// The 1.6.0 audit's S6-2: a kit's screen loads Part specs' script and the Build tab's, and each bound the Choose
+	// buttons, so one press opened two media modals, one over the other.
+	test( "a preset's Choose opens one media modal, and Escape closes it back to the button", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Presets' );
+		await page
+			.locator( '#cbuild-kit-presets-0 details:not([open]) > summary' )
+			.first()
+			.click();
+		const choose = page.locator(
+			'#cbuild-kit-presets-0 .cbuild-layer__choose'
+		);
+		await choose.click();
+		const modals = page
+			.locator( '.media-modal' )
+			.filter( { visible: true } );
+		await expect( modals ).toHaveCount( 1 );
+		await page.keyboard.press( 'Escape' );
+		await expect( modals, 'none left behind' ).toHaveCount( 0 );
+		await expect( choose ).toBeFocused();
 	} );
 
 	// The walkthrough of M15, finding 7 (D-772): a fee of "abc". The section's link led to the server's section behind
@@ -651,7 +686,7 @@ test.describe( 'The Build tab', () => {
 				all.map( ( one ) => one.textContent?.trim() ?? '' )
 			);
 		expect( labels.indexOf( 'Assembly time in business days' ) ).toBe(
-			labels.indexOf( 'Lead time' ) + 1
+			labels.indexOf( 'Assembly time' ) + 1
 		);
 
 		await type( page, days, '2 - 4' );
@@ -780,7 +815,7 @@ test.describe( 'The Build tab', () => {
 						exact: true,
 					} ),
 				} )
-				.getByRole( 'button', { name: 'Move up', exact: true } )
+				.getByRole( 'button', { name: 'Move up Deck', exact: true } )
 		).toHaveCount( 0 );
 		await move( page, LAYERS, 'Wheels', 'Move up' );
 		await expect( cells( page, LAYERS ) ).toHaveText( [

@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -540,7 +541,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		$sent['slots'][0]['products']          = array( (string) $deck->get_id() );
 		$this->send( $kit, $sent );
-		self::assertSame( '<a href="#cbuild-kit-presets-0-picks-deck">Preset 1, Deck: Plain deck (#' . $deck->get_id() . ') lacks a spec that rule R6 reads, so the builder does not offer it. Fill it in on its Part specs.</a>', self::notices()[1] );
+		self::assertSame( '<a href="#cbuild-kit-presets-0-picks-deck">Preset 1, Deck: Plain deck (#' . $deck->get_id() . ') lacks a spec that the rule &quot;Grip tape covers the deck&quot; reads, so the builder does not offer it. Fill it in on its Part specs.</a>', self::notices()[1] );
 		self::assertSame( array(), self::stored( $kit->get_id() )[ Options::META_KIT_PRESETS ]['presets'] );
 
 		// With its specs, the preset saves.
@@ -650,10 +651,12 @@ final class BuildTabTest extends IntegrationTestCase {
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		$this->send( $kit, $sent );
 		self::assertSame(
-			array( '<a href="#cbuild-kit-presets-0-picks-deck">Street holds Plain deck (#' . $deck->get_id() . '), which the Deck slot doesn&#039;t offer now. The preset is kept as it is, and its tile says so until the part is offered again.</a>' ),
+			array( '<a href="#cbuild-kit-presets-0-picks-deck">Street holds Plain deck (#' . $deck->get_id() . '), which the Deck slot doesn&#039;t offer now. The preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it.</a>' ),
 			self::notices(),
 			'that alone: no "not saved"'
 		);
+		// The 1.6.0 audit's S11-1: the notice says what the builder does, which is not to show the preset (#104).
+		self::assertSame( array(), $this->service( BuildState::class )->of( $kit->get_id(), array() )?->shownPresets(), 'hidden, as the notice says' );
 		self::assertSame( $saved, self::stored( $kit->get_id() )[ Options::META_KIT_PRESETS ], 'the presets are as they were' );
 
 		// Edited, it is held to the slots as before.

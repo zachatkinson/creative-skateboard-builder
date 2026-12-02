@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Cli;
 
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
+use CreativeBranding\SkateboardBuilder\Service\Health;
 use WP_CLI;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -61,7 +62,8 @@ final class CheckCommand {
 	 *
 	 * ## EXIT STATUS
 	 *
-	 * 0 when the check found nothing, 1 when it found anything.
+	 * 0 when the check found nothing to fix, 1 when it found something. What it lists beside the things to fix, such as
+	 * a part the shop keeps out, is no failure.
 	 *
 	 * @since 0.3.0
 	 *
@@ -71,8 +73,9 @@ final class CheckCommand {
 	public function __invoke( array $args, array $assoc = array() ): void {
 		unset( $args );
 		$format = is_string( $assoc['format'] ?? null ) ? $assoc['format'] : 'table';
+		$found  = $this->check->run();
 		$items  = array();
-		foreach ( $this->check->run() as $finding ) {
+		foreach ( $found as $finding ) {
 			$items[] = array(
 				'code'    => $finding->code,
 				'part'    => $finding->part,
@@ -82,16 +85,19 @@ final class CheckCommand {
 				'message' => Sentences::finding( $finding ),
 			);
 		}
-		if ( array() === $items ) {
+		if ( array() !== $items || 'table' !== $format ) {
+			WP_CLI\Utils\format_items( $format, $items, array( 'code', 'part', 'kit', 'slot', 'spec', 'message' ) );
+		}
+		// A thing to fix by the rule the Catalogue check and Site Health count by (the 1.6.0 audit's S3-4, D-1168): what
+		// is listed beside them, a part the shop keeps out among it, is said and is no failure.
+		$fixes = count( Health::toFix( $found ) );
+		if ( 0 === $fixes ) {
 			if ( 'table' === $format ) {
 				WP_CLI::success( __( 'The check found nothing to fix.', 'creative-skateboard-builder' ) );
-				return;
 			}
-			WP_CLI\Utils\format_items( $format, $items, array( 'code', 'part', 'kit', 'slot', 'spec', 'message' ) );
 			return;
 		}
-		WP_CLI\Utils\format_items( $format, $items, array( 'code', 'part', 'kit', 'slot', 'spec', 'message' ) );
 		/* translators: %s: a number of findings. */
-		WP_CLI::error( sprintf( _n( 'The check found %s thing to fix.', 'The check found %s things to fix.', count( $items ), 'creative-skateboard-builder' ), number_format_i18n( count( $items ) ) ) );
+		WP_CLI::error( sprintf( _n( 'The check found %s thing to fix.', 'The check found %s things to fix.', $fixes, 'creative-skateboard-builder' ), number_format_i18n( $fixes ) ) );
 	}
 }

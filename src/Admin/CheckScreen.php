@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Port\Reindex;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\Health;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -331,10 +332,10 @@ final class CheckScreen {
 		// Parts with no layer image are listed apart, each list cut at its own length: on a large catalogue they would
 		// otherwise fill the page after what keeps a part out (Cowork's M7 review, F4; D-211).
 		// A size only the 3D view assumes leaves the part offered and drawn: listed apart and not counted as a thing to
-		// fix, so the count is Site Health's (D-485, the M14 walkthrough's #7, D-532). Each part's are one row, naming
-		// every size it leaves out (Cowork's 1.4.0 review, F52, #191; D-633).
+		// fix, so the count is Site Health's and WP-CLI's, by the one rule (D-485, D-532, D-1168). Each part's are one
+		// row, naming every size it leaves out (Cowork's 1.4.0 review, F52, #191; D-633).
 		$scenic = static fn( CheckFinding $finding ): bool => CatalogueCheck::ASSUMED === $finding->code && CatalogueCheck::SCENE_ASSUMED === ( $finding->values['note'] ?? '' );
-		$fixes  = array_values( array_filter( $found, static fn( CheckFinding $finding ): bool => ! $scenic( $finding ) && ! in_array( $finding->code, array( CatalogueCheck::LAYER_MISSING, CatalogueCheck::LOOK_SHARED, CatalogueCheck::NOT_OFFERED ), true ) ) );
+		$fixes  = Health::toFix( $found );
 		$scenes = self::grouped( array_values( array_filter( $found, $scenic ) ) );
 		$scene  = $this->rows( array_slice( $scenes, 0, self::SHOWN ), $kits );
 		$drawn  = count( $scenes ) - count( $scene );

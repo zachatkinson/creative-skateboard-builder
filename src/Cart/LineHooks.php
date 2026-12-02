@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WP_Error;
 use WC_Product;
@@ -213,7 +214,15 @@ final class LineHooks implements Hookable {
 		}
 		foreach ( $tidied->refused as $key => $verdict ) {
 			$product = $cart[ $key ]['data'] ?? null;
-			foreach ( $this->refusals->held( self::kit( $cart[ $key ] ?? null ), $product instanceof WC_Product ? $product->get_name() : '', $verdict ) as $sentence ) {
+			// The build's parts by name, so a part that changed is named (the 1.6.0 audit's S11-7).
+			$parts = array();
+			foreach ( Cast::strings( $cart[ $key ][ Options::CART_CHILDREN ] ?? null ) as $child ) {
+				$part = $cart[ $child ]['data'] ?? null;
+				if ( $part instanceof WC_Product ) {
+					$parts[ $part->get_id() ] = $part->get_name();
+				}
+			}
+			foreach ( $this->refusals->held( self::kit( $cart[ $key ] ?? null ), $product instanceof WC_Product ? $product->get_name() : '', $verdict, $parts ) as $sentence ) {
 				wc_add_notice( esc_html( $sentence ), 'error' );
 			}
 		}

@@ -250,12 +250,26 @@ export const listEdit: ListEdit = ( list, words ) => {
 				} )
 			: // Stryker disable next-line ArrowFunction: spreading undefined into an action adds nothing, as spreading an empty object does.
 				() => ( {} );
+		// A fixed set's arrows stand one pair a row, so each names its row, "Move up Wheels", as the Slots' arrows do; an
+		// edited list's sit in a menu its row already names (D-801). Split and joined, so a "$" in a row is kept (S9-7).
+		const named = ( plain: string, withRow: string ) =>
+			list.fixed
+				? ( [ item ]: Item[] ) =>
+						withRow
+							.split( '%s' )
+							.join(
+								cell(
+									item as Item,
+									list.columns[ 0 ] as FieldDescription
+								)
+							)
+				: plain;
 		const moves = list.ordered
 			? [
 					{
 						id: 'move-up',
 						...inline( 'arrow-up' ),
-						label: words.moveUp,
+						label: named( words.moveUp, words.moveUpNamed ),
 						isEligible: ( item: Item ) => at( item ) > 0,
 						callback: ( [ item ]: Item[] ) =>
 							move( at( item as Item ), -1 ),
@@ -263,7 +277,7 @@ export const listEdit: ListEdit = ( list, words ) => {
 					{
 						id: 'move-down',
 						...inline( 'arrow-down' ),
-						label: words.moveDown,
+						label: named( words.moveDown, words.moveDownNamed ),
 						isEligible: ( item: Item ) =>
 							at( item ) < rows.length - 1,
 						callback: ( [ item ]: Item[] ) =>

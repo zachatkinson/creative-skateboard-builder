@@ -66,6 +66,12 @@ final class RefusalsTest extends TestCase {
 		);
 	}
 
+	public function test_a_problem_with_a_part_names_the_part_the_cart_holds(): void {
+		$sentences = $this->refusals->sentences( self::KIT, self::wrong(), array( 149 => 'Test truck 149' ) );
+		self::assertStringContainsString( 'Test truck 149', $sentences[0] );
+		self::assertStringNotContainsString( 'Test truck 149', $sentences[1], 'a problem with no part names none' );
+	}
+
 	public function test_a_kit_that_has_gone_leaves_each_slot_named_as_it_was_sent(): void {
 		self::assertNull( $this->kits->kit( 99 ) );
 		self::assertSame(
@@ -101,7 +107,7 @@ final class RefusalsTest extends TestCase {
 			$this->refusals->held( self::KIT, 'Complete', Verdict::refused( CartRefusal::NoPrice ) )
 		);
 		$held = $this->refusals->held( self::KIT, 'Complete', self::wrong() );
-		self::assertSame( 'Complete cannot be bought as it is now. Remove it from your cart to check out, then build it again.', $held[0] );
+		self::assertSame( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', $held[0] );
 		self::assertSame( $this->refusals->sentences( self::KIT, self::wrong() ), array_slice( $held, 1 ) );
 	}
 

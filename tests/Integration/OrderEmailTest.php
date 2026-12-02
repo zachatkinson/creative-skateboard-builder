@@ -333,8 +333,11 @@ final class OrderEmailTest extends CartTestCase {
 			restore_previous_locale();
 		}
 		self::assertStringContainsString( 'La planche : Plateau : Deck; ', $text );
+		// The 1.6.0 audit's S4-1: the deck's own line is named by the same label as the build's description.
+		self::assertStringNotContainsString( 'Deck : Deck', $text, 'the line, as the description' );
 		foreach ( $html as $improved => $page ) {
 			self::assertStringContainsString( 'alt="Le montage, tel que dessiné"', $page, 'layout ' . $improved );
+			self::assertStringNotContainsString( 'Deck : Deck', $page, 'the line, layout ' . $improved );
 		}
 	}
 }

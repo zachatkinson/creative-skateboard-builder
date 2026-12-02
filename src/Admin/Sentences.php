@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
@@ -19,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
@@ -198,14 +200,34 @@ final class Sentences {
 			/* translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in. */
 			SpecWriter::RANGE => sprintf( __( 'The narrowest deck, %1$s, is wider than the widest deck, %2$s.', 'creative-skateboard-builder' ), ...self::ends( $text ) ),
 			SpecWriter::TABLE_MISSING => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
-			/* translators: %s: what a cell held. */
+			default => self::layer( $code, $text ) ?? self::specProblem( $code, $text ),
+		};
+	}
+
+	/**
+	 * Why a spec's value was refused, as one sentence that names what was sent: the same on the import, in WP-CLI, on
+	 * Part specs and on Spec tables, each of which puts its own field's name before it where it has one (the 1.6.0
+	 * audit's S3-6, D-1167).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $code The domain's code: a `MeasureError` or a `SpecError`.
+	 * @param string $text What was sent.
+	 */
+	public static function specProblem( string $code, string $text ): string {
+		return match ( $code ) {
+			/* translators: %s: what was sent for a spec. */
 			MeasureError::Malformed->value => sprintf( __( '"%s" is not a measurement. Use a number, or a fraction such as 8 1/4.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: what a cell held. */
-			MeasureError::ZeroDenominator->value => sprintf( __( 'The fraction in "%s" divides by zero.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: what a cell held. */
+			/* translators: %s: what was sent for a spec. */
+			MeasureError::ZeroDenominator->value => sprintf( __( '"%s" has a fraction that divides by zero.', 'creative-skateboard-builder' ), $text ),
+			/* translators: %s: what was sent for a spec. */
 			MeasureError::Negative->value => sprintf( __( '"%s" is below zero.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: what a cell held. */
-			default => self::layer( $code, $text ) ?? sprintf( __( '"%s" is not a value this column takes.', 'creative-skateboard-builder' ), $text ),
+			/* translators: %s: what was sent for a spec. */
+			SpecError::NotPositive->value => sprintf( __( '"%s" must be more than 0.', 'creative-skateboard-builder' ), $text ),
+			/* translators: %s: what was sent for a spec. */
+			SpecError::TooMany->value => sprintf( __( '"%s" is too large a number.', 'creative-skateboard-builder' ), $text ),
+			/* translators: %s: what was sent for a spec. */
+			default => sprintf( __( '"%s" is not a value this field takes.', 'creative-skateboard-builder' ), $text ),
 		};
 	}
 
@@ -243,15 +265,17 @@ final class Sentences {
 	 * What was wrong with a kit's setting, as a sentence that starts with the field's name.
 	 *
 	 * @since 0.4.0
+	 * @since 1.7.0 A rule is named as the Rules card names it, from its key, never by its number (the 1.6.0 audit's S11-3, D-1166).
 	 *
 	 * @param string                $code   The problem's code: a `DocumentError`, or one of `KitEditor`'s.
 	 * @param string                $field  The field's name, such as "The Trucks slot, Units per build".
-	 * @param array<string, string> $values What the words need: `preset`, `slot`, `part`, `rule` and `message`, where the code has them.
+	 * @param array<string, string> $values What the words need: `preset`, `slot`, `part`, `rule` (a rule's key, r1 to r6) and `message`, where the code has them.
 	 */
 	public static function kit( string $code, string $field, array $values = array() ): string {
 		$preset = $values['preset'] ?? '';
 		$slot   = $values['slot'] ?? '';
 		$part   = $values['part'] ?? '';
+		$rule   = '' === ( $values['rule'] ?? '' ) ? '' : Rules::name( $values['rule'] );
 		return match ( $code ) {
 			/* translators: %s: a field's name. */
 			DocumentError::Missing->value => sprintf( __( '%s: fill this in.', 'creative-skateboard-builder' ), $field ),
@@ -290,10 +314,10 @@ final class Sentences {
 			/* translators: 1: a field's name. 2: a product's name. 3: a slot's label. */
 			KitEditor::NOT_IN_SLOT => sprintf( __( '%1$s: %2$s is not a part the %3$s slot takes, or it cannot be bought now.', 'creative-skateboard-builder' ), $field, $part, $slot ),
 			KitEditor::BLOCKED => MessageCode::SpecMissing->value === ( $values['message'] ?? '' )
-				/* translators: 1: a field's name. 2: a product's name. 3: a rule's number, such as R1. */
-				? sprintf( __( '%1$s: %2$s lacks a spec that rule %3$s reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field, $part, $values['rule'] ?? '' )
-				/* translators: 1: a field's name. 2: a product's name. 3: a rule's number, such as R1. 4: a preset's name. */
-				: sprintf( __( '%1$s: %2$s does not fit the other parts of "%4$s". Rule %3$s does not let them go together.', 'creative-skateboard-builder' ), $field, $part, $values['rule'] ?? '', $preset ),
+				/* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. */
+				? sprintf( __( '%1$s: %2$s lacks a spec that the rule "%3$s" reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field, $part, $rule )
+				/* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. 4: a preset's name. */
+				: sprintf( __( '%1$s: %2$s does not fit the other parts of "%4$s". The rule "%3$s" does not let them go together.', 'creative-skateboard-builder' ), $field, $part, $rule, $preset ),
 			/* translators: %s: a field's name. */
 			DocumentError::WrongType->value => sprintf( __( '%s: this is not a value the field takes.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a section's name. */

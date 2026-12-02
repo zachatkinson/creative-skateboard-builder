@@ -978,6 +978,21 @@ describe( 'the Layer image field', () => {
 		).toBe( false );
 	} );
 
+	// The 1.6.0 audit's S6-2: a kit's screen loads Part specs' script and the Build tab's, each with its own copy of
+	// this module, and a press on a preset's Choose opened two modals, one over the other.
+	it( 'opens one modal for a press where two scripts on the page bind the fields', async () => {
+		document.body.innerHTML = markup();
+		const { media, opened } = modal( undefined );
+		layers( document, media );
+		vi.resetModules();
+		const other = await import( '../../assets/src/admin/media' );
+		other.layers( document, media );
+		document
+			.querySelector< HTMLButtonElement >( '.cbuild-layer__choose' )
+			?.click();
+		expect( opened ).toHaveBeenCalledOnce();
+	} );
+
 	it( 'keeps what its own click would do from happening, and what a click elsewhere does', () => {
 		document.body.innerHTML = `${ markup() }<input type="checkbox" id="other">`;
 		layers( document, modal( undefined ).media );

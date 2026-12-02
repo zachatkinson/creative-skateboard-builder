@@ -162,12 +162,12 @@ final class Layout {
 	 * @param string       $key      The field's key.
 	 */
 	private static function chosen( array $document, string $key ): string {
-		$choices = array(
+		$choices = match ( $key ) {
 			'stage_side' => KitLayout::SIDES,
 			'board_size' => KitLayout::SIZES,
 			'search'     => KitLayout::SEARCHES,
-			'motion'     => KitLayout::MOTIONS,
-		)[ $key ] ?? array( '' );
+			default      => KitLayout::MOTIONS,
+		};
 		return is_string( $document[ $key ] ?? null ) ? $document[ $key ] : $choices[0];
 	}
 

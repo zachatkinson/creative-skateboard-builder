@@ -807,6 +807,15 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
 - [D-1105 · An erasure stops Undo through a per-user time, not by deleting the session's copy](#d-1105--an-erasure-stops-undo-through-a-per-user-time-not-by-deleting-the-sessions-copy--2026-12-02)
 - [D-1106 · The state route and the build abilities read picks alike](#d-1106--the-state-route-and-the-build-abilities-read-picks-alike--2026-12-02)
+- [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
+- [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
+- [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
+- [D-1168 · One rule for a thing to fix: background work that failed counts everywhere, a part kept out nowhere](#d-1168--one-rule-for-a-thing-to-fix-background-work-that-failed-counts-everywhere-a-part-kept-out-nowhere--2026-12-02)
+- [D-1169 · A fixed set's arrows name their row](#d-1169--a-fixed-sets-arrows-name-their-row--2026-12-02)
+- [D-1170 · Two admin tests wait for their own event: the kit's scripts, and this write of a preference](#d-1170--two-admin-tests-wait-for-their-own-event-the-kits-scripts-and-this-write-of-a-preference--2026-12-02)
+- [D-1171 · Each clone the duplication gate allows carries its reason](#d-1171--each-clone-the-duplication-gate-allows-carries-its-reason--2026-12-02)
+- [D-1172 · The Build tab's cards that read no WordPress data are mutated](#d-1172--the-build-tabs-cards-that-read-no-wordpress-data-are-mutated--2026-12-02)
+- [D-1173 · Part specs runs axe's target-size again](#d-1173--part-specs-runs-axes-target-size-again--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 
 ## The decisions
@@ -8966,7 +8975,7 @@ D-244's line naming both constants was what the code was to do and did not. This
 - **Slots and Presets are shown as the server draws them**, with WooCommerce's selectWoo searches, the Move buttons and the media modal: a new kit field, `Field::drawn( id, label, controlId )`, moves the server's element into its card as the kit mounts and back as it unmounts, the same element, so its scripts keep working. A change inside it counts as a change of the form for the leaving warning, and the tab's Move buttons dispatch a bubbling `change`. The tables and modals wait for a DataForm combobox that searches.
 - **The rest are DataForm's fields**, each writing into the tab's control by its name and keeping its id with `Field::at()`. A problem is put on the field whose control is the one it names or holds it (a list's row, a drawn part, a section's first field); on the field's own control it is said without the field's name, which the summary says. A WooCommerce notice's link to a control the kit hides follows the kit's own link for it, which opens the card (`build-tab.ts`'s `open()`).
 - **The kit gains three things, none public API:** `Field::says()`, a read-only field for a summary; `Card::help()`, a sentence under a card's heading, 140 characters at most; and `visibleWhen()` on a list. `Assets::enqueue()` takes the page's own handles to load after.
-- **Rules are named by what they check**, on the page with no script too, and in the notices: "Wheels clear the trucks, Largest wheel on a low truck: …" in place of "R3, …". Quantities and Wheelbase and deck length are the Rules card's help. The presets' fit sentences keep "rule R3": they come from the domain's codes shared with the Catalogue check, and are left for its screen.
+- **Rules are named by what they check**, on the page with no script too, and in the notices: "Wheels clear the trucks, Largest wheel on a low truck: …" in place of "R3, …". Quantities and Wheelbase and deck length are the Rules card's help. The presets' fit sentences keep "rule R3": they come from the domain's codes shared with the Catalogue check, and are left for its screen. Corrected by D-1166: the sentences have one caller, the Build tab, and name the rule as the Rules card does.
 - **A slot a preset names can't be removed:** its Remove box is replaced by a sentence that names the preset or presets, with a script or without. The save's refusal (`KitEditor::LEAVE_PRESETS`) stays for a post that removes it anyway.
 - **The layers are a fixed list**, posted as rows (`cbuild_kit[picture][layers][0][slot]`); `save()` turns them into the number by slot the editor reads, a slot sent twice keeping its first place and anything that is not a row with a slot left out. The page with no script posts the numbers by slot as before.
 - **F53:** the trick buttons' box is always drawn, inside a `hidden` line while the 3D view is off, so the page with no script looks as it did, and the kit's switch shows while **3D view** is on. The Layout card's summary says "3D view on" or "3D view off", which tells an updated shop the view is there.
@@ -11109,6 +11118,78 @@ Where it differs from the plan's map, and why:
 **Why a refusal and not `slot_unknown`.** The two answer from one service so that they cannot disagree (D-138); a build one refuses and the other prices is such a disagreement. A kit is read when the ability runs, so the reason D-115 gave, that the schema is fixed before any kit, no longer stands in the way.
 
 **Tests.** `BuildAbilitiesTest::test_the_route_and_each_ability_answer_the_same_picks_alike` sends the same inputs, an unknown slot among them, to the route and to each ability and compares the answers; `SlotsTest` holds `unknown()`.
+
+### D-1165 · WooCommerce says what a coupon leaves out of a build · 2026-12-02
+
+**Context.** The 1.6.0 audit's S4-2. `PriceHooks::barred()` copied `WC_Coupon::is_valid_for_product()`'s exclusion lines (`includes/class-wc-coupon.php:1045-1058` in WooCommerce 11.3.1), so a part another plugin left out at a priority below 10 kept the discount through its kit. The kit's own exclusion read `get_category_ids()` (`includes/abstracts/abstract-wc-product.php:639`), without the parent categories `wc_get_product_cat_ids()` adds (`includes/wc-product-functions.php:1251-1258`) and WooCommerce reads (`class-wc-coupon.php:1027`).
+
+**Decision.** Nothing is copied. The plugin's filter clones the coupon, clears its lists of the products and categories it takes, and asks the clone's `is_valid_for_product()` of the kit and of the part: false is "left out". The clone's call runs the whole filter, `woocommerce_coupon_is_valid_for_product` (`class-wc-coupon.php:1060`), so every plugin's exclusion counts; the plugin's own callback answers its input unchanged while it asks. A kit WooCommerce leaves out for any reason, being on sale under a coupon for full-price items among them, now leaves its parts out, as the docblock of `BuildCart::couponTakes()` always said.
+
+**Why.** A rule that decides money is called, not copied (AUDIT.md's dimension 1). Clearing the lists leaves the exclusions alone in WooCommerce's answer, which is what the build needs to ask.
+
+### D-1166 · A preset's fit sentences name the rule as the Rules card does · 2026-12-02
+
+**Context.** The 1.6.0 audit's S11-3. D-609 named the rules by what they check on the Build tab but kept "rule R3" in a preset's fit sentences (`Sentences::kit()`, `KitEditor::BLOCKED`), with the reason that they were shared with the Catalogue check. They have one caller, `BuildTab\Refusals`, and no label on the tab says R3.
+
+**Decision.** `Sentences::kit()` takes the rule's key, r1 to r6, and says its name through `BuildTab\Rules::name()`, in quotes: "The rule "Wheels clear the trucks" does not let them go together." `BuildTab\Refusals` passes the key as the editor gives it, not upper-cased. D-609's reason is corrected in place.
+
+**Why.** One name for a rule wherever the owner reads it.
+
+### D-1167 · One sentence for a spec's refused value, framed by each surface · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-6. Part specs (`PartSpecsPanel::problem()`), the import and WP-CLI (`Sentences::rowProblem()`) and Spec tables (`SpecTablesScreen::figure()`) each worded a refused measurement their own way, and only Part specs knew `SpecError::NotPositive` and `TooMany`, so a CSV set size of 0 was "not a value this column takes".
+
+**Decision.** `Sentences::specProblem( code, text )` says why, naming what was sent: "is not a measurement. Use a number, or a fraction such as 8 1/4.", "has a fraction that divides by zero.", "is below zero.", "must be more than 0.", "is too large a number." and "is not a value this field takes.". The import and WP-CLI say it alone, beside their column; Spec tables put the figure's name before it ("%1$s: %2$s"), and Part specs "%1$s was not saved: %2$s", each a translated pattern that holds a whole sentence. "Use a number" is kept from the import over "Type a number", since it reads for a file and a field alike; "The fraction in … divides by zero" becomes "… has a fraction that divides by zero", so the sentence starts with what was sent after either frame. The deck range keeps its own words on each surface, which name different things.
+
+**Why.** One rule, one wording; a new spec error is said everywhere when it is added once.
+
+### D-1168 · One rule for a thing to fix: background work that failed counts everywhere, a part kept out nowhere · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-4. `Health::catalogue()` left a failed reindex, import or job out of Site Health's count, since the index's and jobs' own tests report them; `CheckScreen::render()` counted them, though its comment said its count was Site Health's (D-532); and `wp cbuild check` exited 1 on any finding, a part the shop keeps out (#116) among them.
+
+**Decision.** `Health::toFix()` is the one rule, which the Catalogue check's count, Site Health's catalogue test and WP-CLI's exit and message all use. A thing to fix is every finding but a part with no layer image (D-211), a size only the 3D view assumes (D-485), variations that share a card (D-281) and a part kept out (#116). Background work that failed is counted: the Catalogue check lists it with the way to start it again, and the owner has to act. WP-CLI still lists every finding, and exits 0 with "The check found nothing to fix." where none is a thing to fix.
+
+**Why.** One number for the owner wherever it is read. Counting a failed reindex in the catalogue test too means Site Health can say it twice, once in the index's test with its detail; leaving it out of the Catalogue check would hide from its count a row it asks the owner to act on.
+
+### D-1169 · A fixed set's arrows name their row · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-7. A fixed set's moves are its rows' own arrow buttons (D-1063), and every one was named "Move up" or "Move down", so a screen reader's list of the tab's buttons could not tell them apart. The Slots' arrows already say "Move up Slot: Trucks".
+
+**Decision.** A fixed set's arrows are named "Move up %s" and "Move down %s", with the row's first column as the list shows it, from two new words in `Mount::words()` (`moveUpNamed`, `moveDownNamed`). The row is put in by splitting and joining, so a "$" in it is kept (S6-7). A list that is edited too keeps "Move up" and "Move down" in its menu, which its row already names (D-801).
+
+**Why.** WCAG 2.4.6 and 2.5.3: a control's name says what it acts on, and the visible arrow is in the name's words.
+
+### D-1170 · Two admin tests wait for their own event: the kit's scripts, and this write of a preference · 2026-12-02
+
+**Context.** #194 and #196 (part 1). `admin-layout.spec.ts`'s Part specs case looked for the admin kit 5 s after the tab was pressed, though the tab loads the kit's scripts only then (`part-specs.ts`), and a heavy run found the panel before them. `admin-kit.spec.ts`'s saved view waited for any write to `users/me`: core's persistence holds a write back 2.5 s after another (`preferences-persistence.js`, `create()`, `requestDebounceMS`), and its cache is the page's preloaded copy, so where the page wrote a preference of its own first, the wait matched that write and the reload read a server without the view. Reproduced once in ten on firefox-phone with two workers; `tools/sort-failures.sh` labelled it load (five of five alone). D-801's and D-870's observers were checked: they start after the mount has put the kit's box in and observe no attribute, so neither delays the first draw.
+
+**Decision.** The Part specs case waits for each of the kit's scripts, read from the panel's `data-cbuild-kit`, before it looks. The saved view's wait matches the write whose body holds the scope's view with its 50 a page. No timeout is longer and no retry is added.
+
+**Why.** Each waits for the event its next step depends on, which no amount of time stands in for.
+
+### D-1171 · Each clone the duplication gate allows carries its reason · 2026-12-02
+
+**Context.** D-1103: the gate reads `templates/`, and the baseline is recorded with a reason per clone. Read with the templates, jscpd finds six clones there beside the 19 already listed: the Build tab's field markup and the import's two table heads (S6-5), the order screen's and the workshop ticket's parts table, the bar's hidden board (S6-3) and a part card's head (S6-4).
+
+**Decision.** `tools/duplication-baseline.json` holds a `reasons` object beside `clones`, one sentence per clone: why it stays, and the item that cuts it where one does. The gate fails on a baseline clone with no reason, and `--update` keeps the reasons of the clones that remain, so a clone let in by `--update` fails until someone says why. Eleven of the 25 are a file's head (the strict_types line, the namespace and the same `use` statements), which no code can share. The six in templates are cut by L1-6, L1-14 and L2-25.
+
+**Why.** A baseline without reasons reads as a list of things nobody looked at; with one, each line is a decision someone can check.
+
+### D-1172 · The Build tab's cards that read no WordPress data are mutated · 2026-12-02
+
+**Context.** The 1.6.0 audit's S13-3: `infection.json5` left out all of `src/Admin/BuildTab`, so the six cards that only describe fields (Rules, Guides, Switches, Picture, Layout and Fields) were never mutated, and no unit test held them. The plan narrows the exclusion to Save, Refusals and Cards. Four more of the folder's classes read WooCommerce's or WordPress's own data in the code they draw: Assembly the shop's currency (`get_woocommerce_currency_symbol()`, `wc_price()`), Page the builder's pages (`get_post()`), Slots the attribute taxonomies (`wc_get_attribute_taxonomies()`) and Presets a preset's image (`wp_get_attachment_image_url()`).
+
+**Decision.** The exclusion lists Save, Refusals, Cards, Assembly, Page, Presets and Slots, each by file, under the file's own rule that a class is left out only when it cannot run without WordPress or WooCommerce. The six are mutated, each with a unit test in `tests/Unit/Admin/BuildTab/`, and each kills every mutant (100 % in a run filtered to it). Five mutants that changed nothing were removed at their source: a count's plural read from the rules' list, not a literal 6; the riser rows read in one loop; the Layout's choices by `match`; the Picture's places counted from 1 to the layers it has; and the width guide's comparison of the builder's rows without a `trim()` the sent rows never had, so a translated size with a space at either end no longer reads as typed over.
+
+**Why.** The plan's three left the four WordPress-bound classes in a run without WordPress, where their drawing cannot be covered; the rule the file already states draws the line, and the classes that hold the card's logic are the ones now held.
+
+### D-1173 · Part specs runs axe's target-size again · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-6: `tests/e2e/part-specs.spec.ts` left axe's `target-size` out of a variation's Part specs for #22 (D-117), and #22 is closed. A quarantine that outlives its issue checks nothing and says it does.
+
+**Decision.** The two axe runs on a variation's Part specs run every rule. The cards' headings are still measured beside them, at least 24 px by 24 px and none over the next. #22 reopens if `target-size` fails there again. The gate that fails on an exemption citing a closed issue is lane 3's (L3-27).
+
+**Why.** Each engine and width passed it three times running on lane 2, and the rule a quarantine holds back is one the admin needs.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 

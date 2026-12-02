@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -280,13 +282,32 @@ final class SentencesTest extends TestCase {
 			'table_missing'            => 'That chart is no longer there.',
 			'deck_range_reversed'      => 'The narrowest deck, 8.6 in, is wider than the widest deck, 8.375 in.',
 			'measure_malformed'        => '"YEA-DK" is not a measurement. Use a number, or a fraction such as 8 1/4.',
-			'measure_zero_denominator' => 'The fraction in "YEA-DK" divides by zero.',
+			'measure_zero_denominator' => '"YEA-DK" has a fraction that divides by zero.',
 			'measure_negative'         => '"YEA-DK" is below zero.',
-			'something_new'            => '"YEA-DK" is not a value this column takes.',
+			'spec_not_positive'        => '"YEA-DK" must be more than 0.',
+			'spec_too_many'            => '"YEA-DK" is too large a number.',
+			'something_new'            => '"YEA-DK" is not a value this field takes.',
 		);
 		foreach ( $sentences as $code => $sentence ) {
 			self::assertSame( $sentence, Sentences::rowProblem( $code, 'deck_range_reversed' === $code ? "8.6000\t8.3750" : 'YEA-DK' ), $code );
 		}
+	}
+
+	/**
+	 * The 1.6.0 audit's S3-6: a spec's value refused was worded three times, by the import, Part specs and Spec tables,
+	 * and only Part specs knew a value that must be more than 0 or is too large; a CSV set size of 0 was "not a value
+	 * this column takes". Each surface now says the one sentence, with its own field's name where it has one.
+	 */
+	public function test_a_specs_refused_value_is_said_the_same_on_every_surface(): void {
+		$panel  = new \ReflectionMethod( PartSpecsPanel::class, 'problem' );
+		$tables = new \ReflectionMethod( SpecTablesScreen::class, 'figure' );
+		foreach ( array( 'measure_malformed', 'measure_zero_denominator', 'measure_negative', 'spec_not_positive', 'spec_too_many', 'something_new' ) as $code ) {
+			$said = Sentences::specProblem( $code, '0' );
+			self::assertSame( $said, Sentences::rowProblem( $code, '0' ), 'the import and WP-CLI: ' . $code );
+			self::assertSame( 'Deck width was not saved: ' . $said, $panel->invoke( null, 'deck_width', $code, '0' ), 'Part specs: ' . $code );
+			self::assertSame( 'Deck width: ' . $said, $tables->invoke( null, 'Deck width', '0', $code ), 'Spec tables: ' . $code );
+		}
+		self::assertSame( '"0" must be more than 0.', Sentences::rowProblem( 'spec_not_positive', '0' ), 'a set size of 0 in a CSV' );
 	}
 
 	// D-287: the Layer image field and the import say why an image was refused in the same sentence; any other code
@@ -332,7 +353,7 @@ final class SentencesTest extends TestCase {
 			'settings_lead_days_form'     => 'The Trucks slot, Units per build: type a number of business days, such as 2, or a range with the fewer first, such as 2-4.',
 			'settings_lead_days_range'    => 'The Trucks slot, Units per build: type business days from 0 to 60, such as 2 or 2-4.',
 			'preset_part_not_in_slot'     => 'The Trucks slot, Units per build: Indy 144 is not a part the Trucks slot takes, or it cannot be bought now.',
-			'preset_part_blocked'         => 'The Trucks slot, Units per build: Indy 144 does not fit the other parts of "Street". Rule R1 does not let them go together.',
+			'preset_part_blocked'         => 'The Trucks slot, Units per build: Indy 144 does not fit the other parts of "Street". The rule "Truck fits the deck\'s width" does not let them go together.',
 			'document_wrong_type'         => 'The Trucks slot, Units per build: this is not a value the field takes.',
 			'document_schema'             => 'The Trucks slot, Units per build: what was sent could not be read. Load the page again and try once more.',
 			'document_bad_key'            => 'The Trucks slot, Units per build: what was sent could not be read. Load the page again and try once more.',
@@ -343,27 +364,29 @@ final class SentencesTest extends TestCase {
 			'preset'  => 'Street',
 			'slot'    => 'Trucks',
 			'part'    => 'Indy 144',
-			'rule'    => 'R1',
+			'rule'    => 'r1',
 			'message' => 'deck_below_range',
 		);
 		foreach ( $sentences as $code => $sentence ) {
 			self::assertSame( $sentence, Sentences::kit( $code, $field, $values ), $code );
+			// The 1.6.0 audit's S11-3: a rule is named as the Rules card names it, never by its number.
+			self::assertDoesNotMatchRegularExpression( '/\bR[1-6]\b/', Sentences::kit( $code, $field, $values ), $code );
 		}
 		self::assertSame(
-			'Preset 1, Deck: Plain deck lacks a spec that rule R6 reads, so the builder does not offer it. Fill it in on its Part specs.',
+			'Preset 1, Deck: Plain deck lacks a spec that the rule "Grip tape covers the deck" reads, so the builder does not offer it. Fill it in on its Part specs.',
 			Sentences::kit(
 				'preset_part_blocked',
 				'Preset 1, Deck',
 				array(
 					'part'    => 'Plain deck',
-					'rule'    => 'R6',
+					'rule'    => 'r6',
 					'message' => 'spec_missing',
 				)
 			)
 		);
 		// With nothing to name, the words still stand.
 		self::assertSame( 'Preset 1:  is not a part the  slot takes, or it cannot be bought now.', Sentences::kit( 'preset_part_not_in_slot', 'Preset 1' ) );
-		self::assertSame( 'Preset 1:  does not fit the other parts of "". Rule  does not let them go together.', Sentences::kit( 'preset_part_blocked', 'Preset 1' ) );
-		self::assertSame( 'Preset 1:  lacks a spec that rule  reads, so the builder does not offer it. Fill it in on its Part specs.', Sentences::kit( 'preset_part_blocked', 'Preset 1', array( 'message' => 'spec_missing' ) ) );
+		self::assertSame( 'Preset 1:  does not fit the other parts of "". The rule "" does not let them go together.', Sentences::kit( 'preset_part_blocked', 'Preset 1' ) );
+		self::assertSame( 'Preset 1:  lacks a spec that the rule "" reads, so the builder does not offer it. Fill it in on its Part specs.', Sentences::kit( 'preset_part_blocked', 'Preset 1', array( 'message' => 'spec_missing' ) ) );
 	}
 }

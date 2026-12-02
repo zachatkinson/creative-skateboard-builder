@@ -347,7 +347,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<p>Type the maker&#039;s name.</p>', $page );
 		self::assertMatchesRegularExpression( '/id="cbuild-name"[^>]*aria-invalid="true" aria-describedby="cbuild-chart-problem"/s', $page );
 		self::assertStringContainsString( 'id="cbuild-row-1-problem"', $page );
-		self::assertStringContainsString( '<p>Axle width: &quot;&quot;&gt;&quot; is not a measurement. Type a number, or a fraction such as 8 1/4.</p>', $page );
+		self::assertStringContainsString( '<p>Axle width: &quot;&quot;&gt;&quot; is not a measurement. Use a number, or a fraction such as 8 1/4.</p>', $page );
 		self::assertMatchesRegularExpression( '/id="cbuild-row-1-axle_width"[^>]*aria-invalid="true" aria-describedby="cbuild-row-1-problem"/s', $page );
 		self::assertDoesNotMatchRegularExpression( '/id="cbuild-row-1-size"[^>]*aria-invalid/s', $page, 'the size of that row is right' );
 		self::assertStringContainsString( '<p>Type the size this row is for, or clear the row.</p>', $page );
