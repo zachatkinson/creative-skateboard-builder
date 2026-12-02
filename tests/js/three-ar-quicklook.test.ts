@@ -11,13 +11,15 @@ import {
 	TAPPED,
 	TYPE,
 	fits,
-	fragment,
 	made,
 	quickLook,
 	type Made,
 	type Needs,
-	type Offer,
 } from '../../assets/src/builder/three/ar/quicklook';
+import {
+	fragment,
+	type Offer,
+} from '../../assets/src/builder/three/ar/fragment';
 import { MOVE } from '../../assets/src/builder/three/director';
 
 const LINK = 'https://shop.example/build/?cbuild%5Bdeck%5D=11';

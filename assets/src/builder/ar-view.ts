@@ -8,7 +8,8 @@ import { failed, focusIn, words } from './failure';
 import { root } from './root';
 import { scened } from './picture';
 import type { State } from './shape';
-import type { Offer, QuickLook } from './three/ar/quicklook';
+import type { Offer } from './three/ar/fragment';
+import type { QuickLook } from './three/ar/quicklook';
 import type { WebXr } from './three/ar/webxr';
 
 /** The 3D view's board, for AR's export, while the view is open (M16, D-904). */
