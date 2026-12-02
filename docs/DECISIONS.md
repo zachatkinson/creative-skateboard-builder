@@ -825,6 +825,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1200 · The admin's Undo stands past the admin menu as WordPress's editor places its own, and the kit's tables share one class](#d-1200--the-admins-undo-stands-past-the-admin-menu-as-wordpresss-editor-places-its-own-and-the-kits-tables-share-one-class--2026-12-02)
 - [D-1201 · A part's cost to a build is worked out by the price alone, and the swapper finds swaps at the discounted price](#d-1201--a-parts-cost-to-a-build-is-worked-out-by-the-price-alone-and-the-swapper-finds-swaps-at-the-discounted-price--2026-12-02)
+- [D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception](#d-1202--the-start-button-follows-woocommerces-variation-form-through-jquery-the-front-ends-one-exception--2026-12-02)
 
 ## The decisions
 
@@ -11296,3 +11297,15 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Decision.** `Pricer::cost( Option, discount )` is the one place a part's cost to a build is worked out: its discounted price, rounded half up, times its quantity, or null with no quantity. `Pricer::change()` reads it. The swapper takes the build discount in its constructor, required, and `BuildSwaps` passes the state's, so a part is for less only where it is less as the build pays for it. `ReadyBuilds` ranks its tiers at the shelf price, through the same method with no discount named: its ready builds are chosen before any discount applies, and a uniform discount keeps the order.
 
 **Why.** One rule for a price, as D-1085 asks of each rule; the swapper then offers no swap the route would only drop.
+
+### D-1202 · The Start button follows WooCommerce's variation form through jQuery, the front end's one exception · 2026-12-02
+
+**Context.** AUDIT.md's dimension 2 forbids jQuery on the front end, and no decision recorded the one place the plugin uses it: on a variable part's product page, the Start button follows the variation chosen through WooCommerce's `found_variation` and `reset_data` events (`StartButton::FOLLOW`, added in M10 with the 1.0.0 audit's fixes). The 1.6.0 audit's S7-5 found the exception unrecorded.
+
+**Decision.** The exception stays, and is named in AUDIT.md's dimension 2.
+
+- **Why jQuery.** WooCommerce's variation form (`assets/js/frontend/add-to-cart-variation.js` in 11.3.1) sends `found_variation` and `reset_data` through jQuery's `trigger()` alone, with no DOM event, so a plain `addEventListener` never hears them. Reading the variation's ID from the form's hidden input instead would mean polling it or watching it with a `MutationObserver`, which hears less: WooCommerce sets the input's value, which no mutation reports.
+- **How little.** One inline script of a few lines, added to WooCommerce's own `wc-add-to-cart-variation` handle (which loads jQuery already), only where the page's Start button has variations to follow. The links it swaps in are the server's, from the button's `data-cbuild-starts`; the script decides nothing. The builder's own script has no jQuery.
+- **When it goes.** If WooCommerce's variation form sends DOM events, the script moves to them.
+
+**Tests.** `StartButtonTest::test_a_variable_decks_button_carries_each_variations_link_for_the_one_chosen` (integration) holds the variations' links on the button and the script after WooCommerce's `wc-add-to-cart-variation`. No browser test chooses a variation; none is added here (no site).
