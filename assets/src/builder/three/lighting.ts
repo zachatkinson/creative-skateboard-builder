@@ -4,7 +4,7 @@
  * scene's are compiled before the lighting goes on, so no frame stops to compile them.
  */
 import type { PerspectiveCamera, Scene as World, Texture } from 'three';
-import type { Drawing, Needs } from './stage';
+import type { Drawing, Needs } from './needs';
 
 /** What the lighting tells the stage, and asks of it. */
 export interface Lit {

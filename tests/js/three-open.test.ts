@@ -154,8 +154,12 @@ function opened() {
 
 describe( 'open', () => {
 	it( 'draws on the server’s canvas with a WebGL 2 renderer in sRGB', () => {
-		const { canvas } = opened();
+		const { canvas, view } = opened();
 		const [ renderer ] = made.renderers;
+		// AR's WebXR session draws with the same renderer, which the view lends it (D-906).
+		expect( ( view as typeof view & { gl?: unknown } ).gl ).toBe(
+			renderer
+		);
 		expect( renderer!.options ).toEqual( {
 			canvas,
 			antialias: true,
