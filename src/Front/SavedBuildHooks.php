@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\Uuids;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use DateTimeImmutable;
@@ -575,6 +576,6 @@ final class SavedBuildHooks implements Hookable {
 	 */
 	private static function uuid(): string {
 		$uuid = isset( $_POST[ self::UUID ] ) && is_string( $_POST[ self::UUID ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::UUID ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce names the UUID and is checked with it.
-		return 1 === preg_match( '/\A[0-9a-f-]{36}\z/', $uuid ) ? $uuid : '';
+		return 1 === preg_match( Uuids::PATTERN, $uuid ) ? $uuid : '';
 	}
 }

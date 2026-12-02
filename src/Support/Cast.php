@@ -109,6 +109,23 @@ final class Cast {
 	}
 
 	/**
+	 * A product's or a post's ID: a positive whole number, or a string of its digits with no leading zero, no sign and
+	 * nothing after it (`\z`, not `$`, which allows a trailing newline); anything else is 0 (S2-14). Up to 18 digits,
+	 * so the number always fits.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param mixed $value Value.
+	 * @return int The ID, or 0.
+	 */
+	public static function id( mixed $value ): int {
+		if ( is_int( $value ) ) {
+			return max( 0, $value );
+		}
+		return is_string( $value ) && 1 === preg_match( '/\A[1-9][0-9]{0,17}\z/', $value ) ? (int) $value : 0;
+	}
+
+	/**
 	 * An array keyed by strings (other keys dropped); anything else is empty.
 	 *
 	 * @since 0.1.0
