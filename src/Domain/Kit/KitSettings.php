@@ -122,10 +122,8 @@ final readonly class KitSettings {
 	 * @throws InvalidDocument When it breaks the document's shape.
 	 */
 	public static function fromDocument( mixed $document ): self {
-		if ( null === $document ) {
-			return new self( true, null, SizeGuide::plugins(), null, WheelGuide::plugins(), true, true, true, true, BoardView::Flat, true, self::OPENS[0], true, true, true, AssemblyChoice::Shopper, array() );
-		}
-		$root = Fields::document( $document );
+		// No document reads as an empty one, so the defaults are written once, below (the 1.6.0 audit's S1-14).
+		$root = Fields::document( $document ?? array( 'schema_version' => Fields::VERSION ) );
 		// A kit with no start_button shows the button on its parts' pages, as one saved before 1.2.0 did.
 		$starts = ! $root->has( 'start_button' ) || $root->flag( 'start_button' );
 		// One with no width_guide shows the plugin's rows.
@@ -145,13 +143,6 @@ final readonly class KitSettings {
 		// picture. A save writes both, so a rollback to 1.4.0 reads view_3d; where they disagree, as once 1.4.0 has
 		// turned the 3D view off or on, or where board_view names a view this release does not know, view_3d wins.
 		$board = BoardView::read( self::board( $root ), $root->has( 'view_3d' ) ? $view3d : null );
-		// One with no view_3d_opens, as every kit saved before 1.5.0, opens it on the build; so does one that names a
-		// place this release does not know, as a later one might add, so the kit stays readable after a rollback (D-660).
-		try {
-			$opens = $root->choice( 'view_3d_opens', self::OPENS );
-		} catch ( InvalidDocument ) {
-			$opens = self::OPENS[0];
-		}
 		// One with no assembly, as every kit saved before 1.5.0, leaves it to the shopper (D-651).
 		$chooses = AssemblyChoice::from( $root->choice( 'assembly', array( AssemblyChoice::Shopper->value, AssemblyChoice::Always->value, AssemblyChoice::Never->value ) ) );
 		// One with no slot_questions, as every kit saved before 1.5.0, asks each step in the builder's words (D-652).
@@ -167,7 +158,40 @@ final readonly class KitSettings {
 		// One with no builder_page has its builder on the kit's own page; one with no save_build or build_link, as every kit
 		// saved before 1.5.0, offers both (D-650); one with no ar, as every kit saved before 1.6.0, offers See it at real
 		// size with its 3D view (D-909).
-		return new self( $starts, $root->idOrNull( 'builder_page' ), $guide, $days, $wheels, $swaps, $shows( 'guide' ), $shows( 'picks' ), $shows( 'ratings' ), $board, $shows( 'tricks' ), $opens, $shows( 'ar' ), $shows( 'save_build' ), $shows( 'build_link' ), $chooses, $questions );
+		return new self(
+			startButton: $starts,
+			builderPage: $root->idOrNull( 'builder_page' ),
+			guide: $guide,
+			leadDays: $days,
+			wheels: $wheels,
+			swaps: $swaps,
+			guided: $shows( 'guide' ),
+			cardPicks: $shows( 'picks' ),
+			cardRatings: $shows( 'ratings' ),
+			board: $board,
+			tricks: $shows( 'tricks' ),
+			view3dOpens: self::opens( $root ),
+			ar: $shows( 'ar' ),
+			saves: $shows( 'save_build' ),
+			shares: $shows( 'build_link' ),
+			assembly: $chooses,
+			questions: $questions,
+		);
+	}
+
+	/**
+	 * Where the 3D view opens. One with no view_3d_opens, as every kit saved before 1.5.0, opens it on the build; so
+	 * does one that names a place this release does not know, as a later one might add, so the kit stays readable
+	 * after a rollback (D-660).
+	 *
+	 * @param Fields $root The document.
+	 */
+	private static function opens( Fields $root ): string {
+		try {
+			return $root->choice( 'view_3d_opens', self::OPENS );
+		} catch ( InvalidDocument ) {
+			return self::OPENS[0];
+		}
 	}
 
 	/**
