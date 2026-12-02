@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# tools/linux-lane.sh, held to what it promises (D-1083), in a throwaway repository, with a stand-in for OrbStack's orb
+# that runs each command on this Mac with the machine's home in a folder, and stand-ins for Composer and npm:
+# - it refuses with no orb, and a tree with changes, before it makes anything;
+# - the first run makes the machine, Ubuntu 26.04 on amd64, and sets it up once with .nvmrc's major and the setup
+#   script; a later run does not;
+# - the command runs in a clone at this checkout's commit, cleaned of what an earlier run left, on the lane's ports and
+#   inside the lane's lock; the packages are installed again only when a lock file changed;
+# - the command's exit code is the run's, and CBUILD_LINUX_ARCH=arm64 makes a machine of its own.
+set -euo pipefail
+# A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+cd "$(dirname "$0")/.."
+root="$PWD"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+fail=0
+check() {
+	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
+}
+
+# The lane's lock goes in this TMPDIR, never beside the real lanes' (tools/lane.sh).
+export TMPDIR="$work"
+stub="$work/stub"
+mkdir -p "$stub/bin" "$stub/home"
+cat > "$stub/orb" <<'STUB'
+#!/usr/bin/env bash
+dir="$(dirname "$0")"
+echo "$*" >> "$dir/orb.log"
+case "$1" in
+	list) cat "$dir/machines" 2> /dev/null || true ;;
+	create) echo "${*: -1}" >> "$dir/machines" ;;
+	run)
+		shift
+		while [ $# -gt 0 ]; do
+			case "$1" in
+				-m | -u) shift 2 ;;
+				*) break ;;
+			esac
+		done
+		if [ "$1 $2" = 'bash -s' ]; then
+			shift 2
+			echo "$*" > "$dir/setup.args"
+			cat > "$dir/setup.stdin"
+			exit 0
+		fi
+		HOME="$dir/home" PATH="$dir/bin:$PATH" exec "$@"
+		;;
+esac
+STUB
+for tool in composer npm; do
+	printf '#!/usr/bin/env bash\necho "%s $*" >> "%s/installs.log"\n' "$tool" "$stub" > "$stub/bin/$tool"
+	chmod +x "$stub/bin/$tool"
+done
+export CBUILD_ORB="bash $stub/orb"
+
+repo="$work/repo"
+git init -q -b main "$repo"
+cd "$repo"
+git config user.email selftest@example.com
+git config user.name selftest
+git config commit.gpgsign false
+mkdir tools
+cp "$root/tools/linux-lane.sh" "$root/tools/linux-lane-setup.sh" "$root/tools/lane.sh" tools/
+echo 24 > .nvmrc
+echo '{}' > composer.lock
+echo '{}' > package-lock.json
+printf 'tmp/\n' > .gitignore
+git add -A && git commit -qm base
+
+out="$work/out"
+lane() { bash tools/linux-lane.sh "$@" > "$out" 2>&1; }
+probe=(bash -c 'echo "$CBUILD_PORT $CBUILD_TESTS_PORT $CBUILD_MYSQL_PORT $CBUILD_LINUX_LANE|$CBUILD_LANES_HELD|$(git rev-parse HEAD)|$PWD" > "$0"' "$stub/probe")
+
+check "it refuses with no orb, and makes nothing" "! CBUILD_ORB=/no/such/orb lane 2 true && grep -q \"OrbStack's orb is not installed\" '$out' && [ ! -s '$stub/orb.log' ]"
+echo change >> .nvmrc
+check "it refuses a tree with changes, and makes nothing" "! lane 2 true && grep -q 'the tree has changes' '$out' && [ ! -s '$stub/orb.log' ]"
+git checkout -q -- .nvmrc
+check "a first run passes" "lane 2 \"\${probe[@]}\""
+check "it makes the machine, Ubuntu 26.04 on amd64" "grep -qx 'create -a amd64 ubuntu:26.04 cbuild-ci' '$stub/orb.log'"
+check "and sets it up with .nvmrc's major, the Mac's user and the setup script" "[ \"\$(cat '$stub/setup.args')\" = \"24 \$(id -un)\" ] && cmp -s '$stub/setup.stdin' tools/linux-lane-setup.sh"
+first="$(git rev-parse HEAD)"
+check "the command runs on lane 2's ports, inside its lock, in a clone at this commit" "[ \"\$(cat '$stub/probe')\" = \"8900 8901 8910 1| 2|${first}|$stub/home/cbuild-lanes/lane2\" ]"
+check "the packages are installed" "[ \"\$(tr '\n' ' ' < '$stub/installs.log')\" = 'composer install -q npm ci --silent ' ]"
+
+echo more >> README
+git add -A && git commit -qm second
+touch "$stub/home/cbuild-lanes/lane2/left-behind"
+: > "$stub/orb.log"
+: > "$stub/installs.log"
+check "a second run passes" "lane 2 \"\${probe[@]}\""
+check "it makes no machine again" "! grep -q '^create' '$stub/orb.log' && ! grep -q 'bash -s' '$stub/orb.log'"
+check "the clone moves to the new commit" "grep -q \"|\$(git rev-parse HEAD)|\" '$stub/probe'"
+check "what an earlier run left in the clone is cleaned" "[ ! -e '$stub/home/cbuild-lanes/lane2/left-behind' ]"
+check "with the lock files unchanged, nothing is installed again" "[ ! -s '$stub/installs.log' ]"
+echo '{"a":1}' > package-lock.json
+git commit -qam "a lock changes"
+check "a changed lock file installs again" "lane 2 true && grep -q 'npm ci' '$stub/installs.log'"
+check "the command's exit code is the run's" "lane 3 bash -c 'exit 7'; [ \$? = 7 ]"
+check "lane 3 has its own clone and ports" "lane 3 \"\${probe[@]}\" && grep -q '^8902 8903 8912 1| 3|' '$stub/probe' && grep -q '/lane3\$' '$stub/probe'"
+: > "$stub/orb.log"
+check "CBUILD_LINUX_ARCH=arm64 makes a machine of its own" "CBUILD_LINUX_ARCH=arm64 lane 2 true && grep -qx 'create -a arm64 ubuntu:26.04 cbuild-ci-arm64' '$stub/orb.log' && grep -q '^run -m cbuild-ci-arm64 env' '$stub/orb.log'"
+check "a lane that isn't 1, 2 or 3 is a usage error" "lane 4 true; [ \$? = 2 ]"
+
+if [ "$fail" -ne 0 ]; then
+	echo "linux-lane selftest: FAILED"
+	exit 1
+fi
+echo "linux-lane selftest: every case holds."

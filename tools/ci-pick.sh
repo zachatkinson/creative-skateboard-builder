@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# The matrices a CI run gives its legs and its browser parts, narrowed for a manual run of one job (D-1082). CI's
+# scope job runs it in a step that holds no token, after the step that builds both lists.
+#
+#   EVENT=<event> JOB=<job> PART=<text> LEGS=<json> PARTS=<json> bash tools/ci-pick.sh
+#
+# It prints `legs=<json>` and `parts=<json>` for $GITHUB_OUTPUT. On any event but workflow_dispatch both lists pass
+# through. A manual run names one job (`gh workflow run ci.yml --ref <branch> -f job=<job> [-f part=<text>]`); with
+# `part`, the integration job keeps only the legs whose name holds the text, and the browsers job the parts whose name
+# does. A part that matches nothing fails, naming the ones there are, as does a part given to a job with no matrix.
+set -euo pipefail
+event="${EVENT:-}"
+job="${JOB:-}"
+part="${PART:-}"
+legs="${LEGS:-[]}"
+parts="${PARTS:-[]}"
+
+# narrow <list> <field> <what>: the entries whose <field> holds the part, or a failure that lists them all.
+narrow() {
+	local kept
+	kept="$(jq -c --arg part "$part" --arg field "$2" '[.[] | select(.[$field] | contains($part))]' <<< "$1")"
+	if [ "$kept" = '[]' ]; then
+		echo "No ${3} holds \"${part}\". The ${3}s are:" >&2
+		jq -r --arg field "$2" '.[] | "  " + .[$field]' <<< "$1" >&2
+		exit 1
+	fi
+	printf '%s' "$kept"
+}
+
+if [ "$event" = workflow_dispatch ]; then
+	echo "A manual run of ${job}${part:+, the part holding \"${part}\"}." >&2
+	if [ -n "$part" ]; then
+		case "$job" in
+			integration) legs="$(narrow "$legs" name leg)" ;;
+			browsers) parts="$(narrow "$parts" part 'browser part')" ;;
+			*)
+				echo "The ${job} job has no legs or parts to choose from: run it without part." >&2
+				exit 1
+				;;
+		esac
+	fi
+fi
+echo "legs=$(jq -c . <<< "$legs")"
+echo "parts=$(jq -c . <<< "$parts")"

@@ -770,6 +770,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
 - [D-1080 · Gate 30 reads each commit since origin/main from M16's lanes' base, and says so where a checkout has no base](#d-1080--gate-30-reads-each-commit-since-originmain-from-m16s-lanes-base-and-says-so-where-a-checkout-has-no-base--2026-12-01)
 - [D-1081 · A pull request's StrykerJS mutates the lines it changes, and its mutation job's limit is 60 minutes](#d-1081--a-pull-requests-strykerjs-mutates-the-lines-it-changes-and-its-mutation-jobs-limit-is-60-minutes--2026-12-01)
+- [D-1082 · A manual CI run names one job, and a part of its matrix, and the browser parts are the scope job's list](#d-1082--a-manual-ci-run-names-one-job-and-a-part-of-its-matrix-and-the-browser-parts-are-the-scope-jobs-list--2026-12-01)
+- [D-1083 · The Linux lane is OrbStack's Ubuntu 26.04 machine on x86-64, a clean clone of the commit, inside the Mac's lane](#d-1083--the-linux-lane-is-orbstacks-ubuntu-2604-machine-on-x86-64-a-clean-clone-of-the-commit-inside-the-macs-lane--2026-12-01)
 
 ## The decisions
 
@@ -10612,5 +10614,37 @@ So the reload could not be read too early. The test set the view before the fetc
 - No floor moves: the 98 % applies to the mutants in the changed lines.
 
 **Tests.** `tools/mutate-js-selftest.sh` (in `composer gates`), a throwaway repository and a stand-in for StrykerJS. Red, on the old script: "FAILED: --diff passes" and "FAILED: each changed hunk is a range, a new file whole, and a removal, a .d.ts and PHP are left out". After: 10 cases, among them a commit on the base branch after the fork left out, StrykerJS's options passed through, and a base that is not a commit refused. StrykerJS itself took two ranges of `assets/src/builder/bar.ts` (`:40-80,…:120-130`): "Found 1 of 801 file(s) to be mutated", 37 mutants, 100 %, 9 seconds; and ranges holding no mutant: "Final mutation score of NaN is greater than or equal to break threshold 98", exit 0. Live: the next pull request's mutation job.
+
+**Status:** Accepted.
+
+### D-1082 · A manual CI run names one job, and a part of its matrix, and the browser parts are the scope job's list · 2026-12-01
+
+**Context.** M16's plan (1 December) asks for a manual run of one CI job, so a fix to one job is proved in minutes rather than by a full run of 75 minutes or more: D-1028's visual fix took four pushes of the whole pull request to prove.
+
+**Decision.**
+
+- **The trigger:** `workflow_dispatch` on `ci.yml`, with `job` (a choice: `static`, `js`, `mutation`, `integration`, `suite`, `browsers`) and an optional `part`. `gh workflow run ci.yml --ref <branch> -f job=browsers -f part=visual` runs the visual part alone on that branch's workflow.
+- **The jobs:** each job's `if:` runs it on a manual run only when it is the one named; `suite-merge` runs with `suite`, since it is the suite's required check. The scope job always runs, as everything needs it: a manual run is a full run (every project), always heavy, whatever an earlier run passed, and it uploads no passed-code marker (D-188), since one job proves nothing about the rest. gitleaks is left out of a manual run: the branch's pushes were scanned.
+- **The part:** `tools/ci-pick.sh` keeps the legs (integration) or browser parts (browsers) whose name holds the text, and fails, listing them, when none does or when a job with no matrix is given one. It runs in a step of its own that holds no token; the scope step, which holds one for `gh`, is unchanged in what it runs.
+- **The browser parts** move from the `browsers` job's YAML into the scope step's list, beside the legs, with their comments: a static matrix cannot be narrowed by an input.
+- **Mutation testing** on a manual run takes the branch's changes against `main`, Infection's and StrykerJS's (D-1081), as a pull request into `main` would; the whole run stays main's.
+- **Concurrency:** a manual run is a queue of its own (`dispatch-<run id>`), so it never waits for or cancels a pull request's run.
+
+**Tests.** `tools/ci-pick-selftest.sh` (in `composer gates`): the lists pass through on a pull request, a part keeps the legs or parts whose name holds it, a part that matches nothing fails naming them, and `ci.yml` gives each of the six jobs the guard and offers it. Red, on the old workflow: "FAILED: ci.yml's static job runs alone on a manual run that names it". The scope step's list, run by hand through the script, keeps `{"part":"visual","engines":"","run":"bash tools/visual.sh"}` for `part=visual`. actionlint and zizmor pass. Live, once, after the push: `gh workflow run ci.yml --ref <branch> -f job=browsers -f part=visual`, and one of `-f job=static`.
+
+**Status:** Accepted.
+
+### D-1083 · The Linux lane is OrbStack's Ubuntu 26.04 machine on x86-64, a clean clone of the commit, inside the Mac's lane · 2026-12-01
+
+**Context.** M16's plan (1 December) asks for a lane that matches CI's runner, for what the Mac's lanes hide: D-1024's fixture-order bugs and D-1028's slow page passed on every Mac lane and failed on CI's Ubuntu runners. Docker on the Mac is OrbStack (CLAUDE.md's quirks), whose `orb` makes Linux machines (OrbStack 2.2.5: `orb create -a amd64 ubuntu:26.04`).
+
+**Decision.**
+
+- **The machine:** `cbuild-ci`, Ubuntu 26.04 on `amd64`, as the browser jobs' `ubuntu-26.04` runners, emulated on Apple silicon and so slower, which is part of the point. `CBUILD_LINUX_ARCH=arm64` makes `cbuild-ci-arm64`, as the static and js jobs' runners (D-569).
+- **Its setup:** `tools/linux-lane-setup.sh`, as root, once, when the machine is made: Docker with Compose, git, PHP 8.5 and Composer from Ubuntu 26.04's own packages (8.5.4 in resolute's main), and Node at `.nvmrc`'s major from nodejs.org, its tarball checked against the release's `SHASUMS256.txt`, as setup-node gets it. No new tool: these are what CI's runner has. Playwright's browsers and their packages are the command's to install, as CI's jobs do.
+- **The checkout:** a clone in the machine's own file system (`~/cbuild-lanes/lane<n>`), moved to HEAD's commit and cleaned of all git doesn't ignore, so wp-env mounts a Linux path owned by a Linux user, as on CI. The tree must be clean, as `--split`'s partner (D-570). Composer's and npm's packages are installed again when a lock file changed.
+- **The lane:** it runs inside `tools/lane.sh <n>`, holding the Mac's lane lock and passing its ports in: OrbStack forwards a machine's ports to the Mac's localhost, so lane 2 on Linux and lane 2 on the Mac would meet.
+
+**Tests.** `tools/linux-lane-selftest.sh` (in `composer gates`), with a stand-in for `orb` that runs each command on the Mac with the machine's home in a folder: 17 cases, among them the machine made once with the setup script and `.nvmrc`'s major, the command run in a clone at the commit on lane 2's ports inside its lock, what a run left cleaned, packages installed again only for a changed lock, and the command's exit code kept. Red: the self-test before the script, "cp: …/tools/linux-lane.sh: No such file or directory". No machine was made: making one needs the lane and some minutes of setup. Live, once: `bash tools/linux-lane.sh 3 bash -c 'npm run env:start && npx playwright install --with-deps chromium && npx playwright test --project=chromium-desktop tests/e2e/admin-layout.spec.ts'`.
 
 **Status:** Accepted.

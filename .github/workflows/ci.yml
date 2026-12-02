@@ -11,6 +11,23 @@ on:
     # ready_for_review as well as the defaults: marking a draft ready is what starts its full run (D-041).
     types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore: ['docs/**', '**.md', 'LICENSE']
+  # One job by hand, on any branch, so a fix to it is proved in minutes rather than by a full run (D-1082):
+  #   gh workflow run ci.yml --ref <branch> -f job=browsers -f part=visual
+  # It runs the job as a ready pull request's full run would, every project and leg, but no marker is left (D-188), and
+  # `part` keeps only the legs or browser parts whose name holds it (tools/ci-pick.sh). Mutation testing takes the
+  # branch's changes against main, as a pull request into main would.
+  workflow_dispatch:
+    inputs:
+      job:
+        description: The job to run
+        type: choice
+        required: true
+        options: [static, js, mutation, integration, suite, browsers]
+      part:
+        description: For integration or browsers, only the legs or parts whose name holds this
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -18,8 +35,9 @@ permissions:
 # A new push to a pull request cancels the run it replaces; each push to main keeps its own run, which a release
 # waits for. A pull request's queue is its number, never its ref: a run that starts after the merge is given
 # refs/heads/main, and in main's queue it cancelled the merge's own run (CI run 43610439862, issue #41; D-188).
+# A manual run is a queue of its own, so it waits for nothing and cancels nothing.
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  group: ci-${{ github.event_name == 'workflow_dispatch' && format('dispatch-{0}', github.run_id) || github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -49,7 +67,8 @@ jobs:
     outputs:
       full: ${{ steps.scope.outputs.full }}
       browsers: ${{ steps.scope.outputs.browsers }}
-      legs: ${{ steps.scope.outputs.legs }}
+      legs: ${{ steps.pick.outputs.legs }}
+      parts: ${{ steps.pick.outputs.parts }}
       shards: ${{ steps.scope.outputs.shards }}
       heavy: ${{ steps.scope.outputs.heavy }}
     steps:
@@ -116,8 +135,30 @@ jobs:
               "$(leg 'Browser (oldest, draft)' oldest browser browser '--project=chromium-desktop' chromium)"
             )
           fi
+          # The newest pair's other browser work, a job a part beside the newest leg, on its own browser site (D-258):
+          # its name, its engines and its command. Split by project, so a test runs as it would in one job (#76, D-298),
+          # and no job runs much past 20 minutes (D-300). WebKit is the slowest engine, so each of its projects is a job;
+          # Firefox's desktop and tablet, 13 minutes together, stay one; four of Chromium's projects were 21 minutes in
+          # one job, so two each. The updates are from published releases, each with the shop's data made on it
+          # (D-232): those a shop could update from, by the support floor in tools/upgrade-releases.sh, the previous
+          # release alone while it is unset (D-549); `npm run upgrade:all -- --every` runs every release, before a major
+          # and when a migration changes. The visual part runs in Playwright's own Linux image, as locally, so the
+          # baselines are one machine's pictures (D-162).
+          part() { jq -nc --arg part "$1" --arg engines "$2" --arg run "$3" '$ARGS.named'; }
+          parts=(
+            "$(part 'webkit, desktop' webkit 'npm run test:e2e -- --project=webkit-desktop')"
+            "$(part 'webkit, tablet' webkit 'npm run test:e2e -- --project=webkit-tablet')"
+            "$(part 'webkit, phone' webkit 'npm run test:e2e -- --project=webkit-phone')"
+            "$(part 'firefox, desktop and tablet' firefox 'npm run test:e2e -- --project=firefox-desktop --project=firefox-tablet')"
+            "$(part 'firefox, phone' firefox 'npm run test:e2e -- --project=firefox-phone')"
+            "$(part 'no-js, fr-ca' chromium 'npm run test:e2e -- --project=no-js --project=fr-ca')"
+            "$(part 'rtl, chromium tablet' chromium 'npm run test:e2e -- --project=rtl --project=chromium-tablet')"
+            "$(part updates chromium 'npm run upgrade:all')"
+            "$(part visual '' 'bash tools/visual.sh')"
+          )
           {
             echo "legs=$(printf '%s\n' "${legs[@]}" | jq -sc .)"
+            echo "parts=$(printf '%s\n' "${parts[@]}" | jq -sc .)"
             # The newest integration suite's shards, 1 to the count tools/integration-shards.json gives (D-323).
             echo "shards=$(jq -c '[range(1; .shards + 1)]' tools/integration-shards.json)"
             echo "browsers=$browsers"
@@ -134,23 +175,37 @@ jobs:
           if [ "$state" != open ]; then
             echo "Pull request #${PR} is no longer open: this run started after it closed, and runs nothing heavy."
             heavy=false
+          elif [ "${GITHUB_EVENT_NAME}" = workflow_dispatch ]; then
+            echo "A manual run: the job it names runs, whatever an earlier run passed (D-1082)."
           elif passed="$(bash tools/ci-code-passed.sh "$code")"; then
             echo "This code (${code}) passed the full run ${passed}: the legs and mutation testing are not run again."
             heavy=false
           fi
           echo "heavy=$heavy" >> "$GITHUB_OUTPUT"
           # A marker only from a run that does all of it: its run's conclusion says whether it passed.
-          if [ "$heavy" = true ] && [ "$full" = true ] && [ "$browsers" = every ]; then
+          if [ "$heavy" = true ] && [ "$full" = true ] && [ "$browsers" = every ] && [ "${GITHUB_EVENT_NAME}" != workflow_dispatch ]; then
             echo "marker=true" >> "$GITHUB_OUTPUT"
             mkdir -p tmp && echo "$code" > tmp/code-hash.txt
           fi
+      # The legs and browser parts, narrowed to the part a manual run names (tools/ci-pick.sh). A step of its own,
+      # which holds no token: the step above holds one, for gh.
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          JOB: ${{ inputs.job }}
+          PART: ${{ inputs.part }}
+          LEGS: ${{ steps.scope.outputs.legs }}
+          PARTS: ${{ steps.scope.outputs.parts }}
+        run: bash tools/ci-pick.sh >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.scope.outputs.marker == 'true'
         with:
           name: passed-code-${{ steps.scope.outputs.code }}
           path: tmp/code-hash.txt
           retention-days: 30
+      # A manual run proves one job on a branch whose pushes were scanned.
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        if: github.event_name != 'workflow_dispatch'
         env:
           GITHUB_TOKEN: ${{ github.token }}
       # The workflows' own lint (#74, D-299), here beside the secrets scan, for the same reason: seconds, and nothing
@@ -165,6 +220,7 @@ jobs:
 
   static:
     name: Lint, analyse, architecture, gates, unit tests, API snapshot, audits, benchmarks, PHP 7.4 parse
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'static'
     # Pure CPU, measured on both in two runs: about 6 % faster on ARM, every step passing (D-569).
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
@@ -218,6 +274,7 @@ jobs:
 
   js:
     name: TypeScript, JavaScript and CSS standards; generated types; the asset budgets
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'js'
     # Pure CPU, measured on both in two runs: about 6 % faster on ARM, every step passing (D-569).
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
@@ -248,7 +305,7 @@ jobs:
   mutation:
     name: Mutation testing (Infection and StrykerJS), and the release dry run
     needs: scope
-    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.heavy == 'true'
+    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'mutation')
     runs-on: ubuntu-26.04
     # Everything on main takes Infection 11 to 14 minutes on this runner, and Stryker and the dry run two more. At
     # 15 the job was cancelled on 0.3.1's merge with nothing wrong, and the release waited on a second run (D-107).
@@ -267,7 +324,7 @@ jobs:
           persist-credentials: false
           # A pull request mutates the lines it changes, against its base branch. Quoted: a bare 0 is falsy in an
           # expression, so `&& 0 || 1` would always be 1 and the base branch never fetched.
-          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+          fetch-depth: ${{ github.event_name != 'push' && '0' || '1' }}
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
@@ -276,15 +333,16 @@ jobs:
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
       # The same two configurations and floors either way (98 % outside the domain, 100 % inside it); a pull request
       # applies them to its changed lines, and passes when it changed none they mutate. Main runs everything.
+      # A manual run takes the branch's changes against main, as a pull request into main would (D-1082).
       - name: Infection (a pull request's changed lines; everything on main)
         env:
-          BASE: ${{ github.base_ref }}
+          BASE: ${{ github.base_ref || 'main' }}
         run: |
           # Every core the runner has: nothing else runs beside it here, and Infection's own "max" keeps one back,
           # which left one thread and an 8 to 14 minute run on main (D-107).
           CBUILD_INFECTION_THREADS="$(nproc)"
           export CBUILD_INFECTION_THREADS
-          if [ "${GITHUB_EVENT_NAME}" = pull_request ]; then
+          if [ "${GITHUB_EVENT_NAME}" != push ]; then
             bash tools/infection.sh --git-diff-lines "--git-diff-base=origin/${BASE}" --ignore-msi-with-no-mutations
           else
             composer infection
@@ -298,9 +356,9 @@ jobs:
       # it changed none (D-1081). Main runs everything.
       - name: StrykerJS (a pull request's changed lines; everything on main)
         env:
-          BASE: ${{ github.base_ref }}
+          BASE: ${{ github.base_ref || 'main' }}
         run: |
-          if [ "${GITHUB_EVENT_NAME}" = pull_request ]; then
+          if [ "${GITHUB_EVENT_NAME}" != push ]; then
             npm run mutate:js -- --diff "origin/${BASE}"
           else
             npm run mutate:js
@@ -328,7 +386,7 @@ jobs:
   integration:
     name: ${{ matrix.name }}
     needs: scope
-    if: needs.scope.outputs.heavy == 'true'
+    if: needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'integration')
     runs-on: ubuntu-26.04
     # Every browser project is some 790 tests: 45 minutes of the newest leg on a quick runner and 70 on a slow one,
     # after 20 of setup and gates. At 90 the merge of 0.6.0 was cancelled with every test passing, and was run again
@@ -468,7 +526,7 @@ jobs:
   suite:
     name: Integration (newest, shard ${{ matrix.shard }} of ${{ strategy.job-total }})
     needs: scope
-    if: needs.scope.outputs.heavy == 'true'
+    if: needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'suite')
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
@@ -519,7 +577,7 @@ jobs:
   suite-merge:
     name: Integration (newest)
     needs: [scope, suite]
-    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.heavy == 'true' }}
+    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'suite') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -559,49 +617,14 @@ jobs:
   browsers:
     name: Browser (${{ matrix.part }})
     needs: scope
-    if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.full == 'true' && needs.scope.outputs.browsers == 'every'
+    if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.full == 'true' && needs.scope.outputs.browsers == 'every' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers')
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # Split by project, so a test runs as it would in one job (#76, D-298), and no job runs much past 20 minutes
-          # (D-300). WebKit is the slowest engine, so each of its projects is a job; Firefox's desktop and tablet, 13
-          # minutes together, stay one.
-          - part: webkit, desktop
-            engines: webkit
-            run: npm run test:e2e -- --project=webkit-desktop
-          - part: webkit, tablet
-            engines: webkit
-            run: npm run test:e2e -- --project=webkit-tablet
-          - part: webkit, phone
-            engines: webkit
-            run: npm run test:e2e -- --project=webkit-phone
-          - part: firefox, desktop and tablet
-            engines: firefox
-            run: npm run test:e2e -- --project=firefox-desktop --project=firefox-tablet
-          - part: firefox, phone
-            engines: firefox
-            run: npm run test:e2e -- --project=firefox-phone
-          # Four projects were 21 minutes in one job; two each.
-          - part: no-js, fr-ca
-            engines: chromium
-            run: npm run test:e2e -- --project=no-js --project=fr-ca
-          - part: rtl, chromium tablet
-            engines: chromium
-            run: npm run test:e2e -- --project=rtl --project=chromium-tablet
-          # Milestone 9: from published releases, each with the shop's data made on it (D-232): those a shop could
-          # update from, by the support floor in tools/upgrade-releases.sh, the previous release alone while it is
-          # unset (D-549). `npm run upgrade:all -- --every` runs every release, before a major and when a migration
-          # changes.
-          - part: updates
-            engines: chromium
-            run: npm run upgrade:all
-          # In Playwright's own Linux image, as locally, so the baselines are one machine's pictures (D-162).
-          - part: visual
-            engines: ''
-            run: bash tools/visual.sh
+        # The parts are the scope job's list, written there (D-1082), so a manual run can name one.
+        include: ${{ fromJSON(needs.scope.outputs.parts) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

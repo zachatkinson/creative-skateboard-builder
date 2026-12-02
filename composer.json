@@ -69,6 +69,8 @@
 			"bash tools/worktree-done-selftest.sh",
 			"bash tools/hook-env-selftest.sh",
 			"bash tools/mutate-js-selftest.sh",
+			"bash tools/ci-pick-selftest.sh",
+			"bash tools/linux-lane-selftest.sh",
 			"bash tools/shellcheck.sh",
 			"@php tools/changelog.php --check"
 		],
