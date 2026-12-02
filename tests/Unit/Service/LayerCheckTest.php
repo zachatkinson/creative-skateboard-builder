@@ -69,6 +69,39 @@ final class LayerCheckTest extends TestCase {
 		self::assertNull( $this->check->size( 0 ) );
 	}
 
+	// The 1.6.0 audit's S2-4: an import's parts are asked about together, the kits read once and each part's slots
+	// worked out once, with the answers size() and cutOut() give one part at a time.
+	public function test_the_needs_of_many_parts_read_the_kits_once_and_each_parts_slots_once(): void {
+		$this->kits->slotsOf[8] = array( 'grip' );
+		$this->kits->read       = 0;
+		$needs                  = $this->check->needs( 7, 8, 9, 0 );
+		self::assertSame( 1, $this->kits->read, 'the kits once' );
+		self::assertCount( 4, $this->kits->slotsAsked, 'each part\'s slots once' );
+		self::assertSame(
+			array(
+				7 => array(
+					'size'   => $this->check->size( 7 ),
+					'cutOut' => true,
+				),
+				8 => array(
+					'size'   => $this->check->size( 8 ),
+					'cutOut' => false,
+				),
+				9 => array(
+					'size'   => null,
+					'cutOut' => true,
+				),
+				0 => array(
+					'size'   => null,
+					'cutOut' => true,
+				),
+			),
+			$needs
+		);
+		self::assertNotNull( $needs[7]['size'] );
+		self::assertSame( array(), $this->check->needs(), 'no part, no answer' );
+	}
+
 	// The auditor's 1.1.0 minor 4: one rule for a cut-out, which the Part specs panel and the CSV both ask (F18, #103).
 	public function test_a_layer_is_a_cut_out_unless_the_first_drawn_slot_the_part_fills_is_the_grip(): void {
 		self::assertTrue( LayerCheck::cutOutIn( array() ), 'a part in no slot is held to the cut-out\'s rule' );
