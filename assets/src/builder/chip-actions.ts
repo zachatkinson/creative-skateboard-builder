@@ -4,7 +4,7 @@
  */
 import { type Chipped } from './shape';
 import { getContext, getElement } from '@wordpress/interactivity';
-import { laid, lay, marked, opened, rowWatchers } from './chips';
+import { marked, opened, watchRow } from './chips';
 import { state } from './store-state';
 export const chipState = {
 	get past(): boolean {
@@ -70,31 +70,8 @@ export const chipCallbacks = {
 	row(): void {
 		const { group } = getContext< Chipped >();
 		const options = getElement().ref;
-		if ( true !== group?.more?.shown || ! options ) {
-			return;
-		}
-		// Read here, so a view that changes the chips runs this again.
-		const marks = marked( group );
-		if ( 'function' === typeof window.ResizeObserver ) {
-			let watcher = rowWatchers.get( options );
-			if ( ! watcher ) {
-				watcher = new window.ResizeObserver( () =>
-					lay( state, options )
-				);
-				rowWatchers.set( options, watcher );
-				watcher.observe( options );
-			}
-			// Each chip as well, as when a web font arrives after the first measure; a view may bring new
-			// chips, and observing one twice does nothing.
-			for ( const chip of options.querySelectorAll(
-				'.cbuild-chips__chip'
-			) ) {
-				watcher.observe( chip );
-			}
-		}
-		if ( marks !== laid.get( options ) ) {
-			laid.set( options, marks );
-			lay( state, options );
+		if ( true === group?.more?.shown && options ) {
+			watchRow( state, options, group );
 		}
 	},
 };

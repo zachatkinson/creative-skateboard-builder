@@ -18,7 +18,7 @@ let frame = 0;
 /**
  * The chips each row was last laid out for, so a view that changes none of them leaves the row as it is.
  */
-export const laid = new WeakMap< Element, string >();
+const laid = new WeakMap< Element, string >();
 
 /**
  * What a row of chips is laid out for: each chip's value, count and whether it is chosen. A view that changes any of
@@ -35,7 +35,7 @@ export function marked( group: NonNullable< Chipped[ 'group' ] > ): string {
 /**
  * Each row's watcher for a change of size, its own or a chip's.
  */
-export const rowWatchers = new WeakMap< Element, ResizeObserver >();
+const rowWatchers = new WeakMap< Element, ResizeObserver >();
 
 /**
  * Lay out a row of brand chips (#98): in the next frame, the values that don't fit beside "N more", measured again
@@ -77,4 +77,40 @@ export function lay(
 export function opened( state: State ): boolean {
 	// No step's slot is empty, so the rest of none is opened.
 	return state.opened === state.view.step.slot;
+}
+
+/**
+ * Watch a row of brand chips (#98) and lay it out: once hydrated, again when a view changes a chip, what it counts or
+ * what is chosen, and again when the row's size, or a chip's, changes.
+ *
+ * @param state   The store's state.
+ * @param options The group's row of chips.
+ * @param group   The chips' group, which the row is laid out for.
+ */
+export function watchRow(
+	state: State,
+	options: HTMLElement,
+	group: NonNullable< Chipped[ 'group' ] >
+): void {
+	// Read here, so a view that changes the chips runs the row's callback again.
+	const marks = marked( group );
+	if ( 'function' === typeof window.ResizeObserver ) {
+		let watcher = rowWatchers.get( options );
+		if ( ! watcher ) {
+			watcher = new window.ResizeObserver( () => lay( state, options ) );
+			rowWatchers.set( options, watcher );
+			watcher.observe( options );
+		}
+		// Each chip as well, as when a web font arrives after the first measure; a view may bring new chips, and
+		// observing one twice does nothing.
+		for ( const chip of options.querySelectorAll(
+			'.cbuild-chips__chip'
+		) ) {
+			watcher.observe( chip );
+		}
+	}
+	if ( marks !== laid.get( options ) ) {
+		laid.set( options, marks );
+		lay( state, options );
+	}
 }
