@@ -630,8 +630,8 @@ describe( 'See it at real size', () => {
 		reset();
 		expect( () => fail() ).not.toThrow();
 		expect( heard ).toHaveLength( 1 );
+		// reset() closes the 3D view as the view's own close does, so the next press opens it again.
 		page();
-		await actions.three();
 		opened.ar.mockRejectedValue( new Error( 'offline' ) );
 		await actions.three();
 		await settle();

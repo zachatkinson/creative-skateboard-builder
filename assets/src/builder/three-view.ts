@@ -3,11 +3,17 @@
  * 3D (D-690), drawing the view's scene, with AR offered once it is open; any failure goes back to the board.
  */
 import { calm } from './motion';
-import { flat, type Renderer, type Trick, type TrickName } from './picture';
+import {
+	flat,
+	scened,
+	type Renderer,
+	type Trick,
+	type TrickName,
+} from './picture';
 import { root } from './root';
-import { scened } from './picture';
 import type { State } from './shape';
-import { arChanged, real, resetAr, unreal } from './ar-view';
+import { arChanged, real, unreal } from './ar-view';
+import { state as stored } from './store-state';
 import { failed, focusIn } from './failure';
 
 /**
@@ -203,12 +209,11 @@ function drawn(
 }
 
 /**
- * Close the 3D view's renderer and AR's, and forget the tricks and the openings: for tests, which give each its own page.
+ * Close the 3D view and AR as the view's own close does, and forget the tricks and the openings: for tests, which give
+ * each its own page.
  */
 export function resetThree(): void {
-	renderer.close();
-	renderer = flat;
-	resetAr();
+	flatten( stored );
 	tricks = {};
 	opening = 0;
 }
