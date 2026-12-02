@@ -805,6 +805,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1102 · Milestone 17 splits every class D-1062 allowed by size](#d-1102--milestone-17-splits-every-class-d-1062-allowed-by-size--2026-12-02)
 - [D-1103 · The duplication gate reads templates/](#d-1103--the-duplication-gate-reads-templates--2026-12-02)
 - [D-1104 · A non-public kit's settings are not secret; S7-1 stays a should-fix](#d-1104--a-non-public-kits-settings-are-not-secret-s7-1-stays-a-should-fix--2026-12-02)
+- [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 
 ## The decisions
 
@@ -11084,3 +11085,13 @@ Where it differs from the plan's map, and why:
 **Context.** The 1.6.0 audit's S7-1: a signed-in customer can save a build of a kit that isn't public, and so learn its slot labels and assembly fee. The verifier kept it a should-fix unless a password-protected kit can carry a private price for a private group.
 
 **Decision.** Zach, 2 Dec 2026, on the audit's recommendation: a kit's settings are not confidential. S7-1 stays a should-fix, fixed early in milestone 17: `SavedBuilds::save()` refuses a kit that isn't public with the generic notice, as D-112 has a non-public kit answer, and builds saved before a kit went private stay listed.
+
+### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
+
+**Context.** #199, milestone 16's pull request, passed the full CI run on 75b367d0. Its last push, 03443714, held docs alone, and D-188's scope job found the code had passed already, so it ran nothing heavy: the `integration` and `browsers` jobs were skipped whole. A matrix job skipped whole reports one check under its unexpanded name, `Browser (${{ matrix.part }})`, never the names its matrix would give, so 14 of main's 22 required checks (`Browser (firefox, phone)`, `Integration (oldest)`, `Plugin Check, the zip, browser (newest)` and the rest) never appeared, and the ruleset held the merge ("the base branch policy prohibits the merge"). Manual runs of each job on the same commit don't help: their checks are on the commit but not in the pull request's own suites, which is what the ruleset reads (`statusCheckRollup` listed five required checks, none of the matrix's).
+
+**Decision.** The `integration` and `browsers` jobs no longer test `heavy` at the job level. Each starts, so its matrix expands and every check by its name is reported, and each step is skipped where the scope job found the code passed (`env.CBUILD_PASSED`, from `needs.scope.outputs.heavy`), so the job passes in seconds. A plain job skipped by its condition already counts as passing a required check (GitHub's "Handling skipped but required checks"), so `mutation` and `suite-merge` are unchanged.
+
+**Why.** D-188's saving holds, a docs push after a full run still costs minutes, and a pull request whose code passed can merge without a run that repeats it.
+
+**Risk.** The step conditions are now two terms each; actionlint and zizmor read them. A step added later without `env.CBUILD_PASSED` in its condition would run on passed code: it costs time, not a false pass.
