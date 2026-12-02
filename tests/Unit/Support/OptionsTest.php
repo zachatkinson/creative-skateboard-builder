@@ -137,6 +137,7 @@ final class OptionsTest extends TestCase {
 			'cbuild-3d__qr-code',
 			'cbuild-3d__qr-share',
 			'cbuild-3d__qr-link',
+			'cbuild-3d__qr-said',
 		);
 		$printed = array();
 		foreach ( glob( $root . '/templates/builder/*.php' ) ?: array() as $file ) {

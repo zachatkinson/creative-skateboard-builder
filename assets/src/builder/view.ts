@@ -129,6 +129,8 @@ interface State {
 		desk: boolean;
 		/** Whether the shopper declined the camera at the last press, so its line says to allow it (D-1072). */
 		denied: boolean;
+		/** What the QR dialog's own status says: that its link was copied, or nothing (the review's A4, D-1073). */
+		copied: string;
 		/** The QR code, an SVG image's address, once made; empty otherwise. */
 		qr: string;
 		/** The link the QR code carries, shown in its dialog to copy. */
@@ -1680,6 +1682,7 @@ async function coded( state: State ): Promise< void > {
 		return;
 	}
 	state.ar.link = shareable( state );
+	state.ar.copied = '';
 	// The focus goes back to the button on close: a browser gives it back to what had it, and Safari never gave it the
 	// button on its press.
 	dialog.addEventListener(
@@ -1770,6 +1773,7 @@ function unreal( state: State ): void {
 	state.ar.failed = false;
 	state.ar.desk = false;
 	state.ar.denied = false;
+	state.ar.copied = '';
 	state.ar.qr = '';
 	state.ar.link = '';
 	state.ar.said = '';
@@ -2226,6 +2230,7 @@ const { state } = store(
 				failed: false,
 				desk: false,
 				denied: false,
+				copied: '',
 				qr: '',
 				link: '',
 				said: '',
@@ -2739,8 +2744,9 @@ const { state } = store(
 			 * field for the shopper to copy (D-1046).
 			 */
 			async arCopy(): Promise< void > {
+				// Said in the dialog's own status: showModal() makes the builder's, outside it, inert (D-1073).
 				if ( await copied( state.ar.link, '.cbuild-3d__qr-link' ) ) {
-					state.status = state.view.review.copied;
+					state.ar.copied = state.view.review.copied;
 				}
 			},
 			/**

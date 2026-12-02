@@ -110,6 +110,7 @@ interface Defined {
 			failed: boolean;
 			desk: boolean;
 			denied: boolean;
+			copied: string;
 			qr: string;
 			link: string;
 			said: string;
@@ -200,6 +201,7 @@ beforeEach( () => {
 		failed: false,
 		desk: false,
 		denied: false,
+		copied: '',
 		qr: '',
 		link: '',
 		said: '',
@@ -684,6 +686,7 @@ describe( 'See it at real size', () => {
 			route.offered.mockResolvedValue( null );
 			await actions.three();
 			await settle();
+			state.ar.copied = 'Link copied.';
 			await actions.ar();
 			const dialog = document.querySelector( 'dialog' )!;
 			expect( dialog.showModal ).toHaveBeenCalledTimes( 1 );
@@ -691,6 +694,7 @@ describe( 'See it at real size', () => {
 				'https://shop.test/build/?cbuild[deck]=7#x'
 			);
 			expect( coder.qr ).toHaveBeenCalledWith( state.ar.link );
+			expect( state.ar.copied ).toBe( '' );
 			expect( state.ar.qr ).toBe( 'data:image/svg+xml;base64,QR' );
 			expect( quick.press ).not.toHaveBeenCalled();
 			expect( heard ).toEqual( [] );
@@ -739,12 +743,14 @@ describe( 'See it at real size', () => {
 			await actions.three();
 			await settle();
 			await actions.ar();
+			state.ar.copied = 'Link copied.';
 			await actions.three();
 			expect( state.ar ).toMatchObject( {
 				ready: false,
 				desk: false,
 				qr: '',
 				link: '',
+				copied: '',
 			} );
 		} );
 
@@ -760,7 +766,9 @@ describe( 'See it at real size', () => {
 				'Link copied.';
 			await actions.arCopy();
 			expect( written ).toHaveBeenCalledWith( 'https://shop.test/b/' );
-			expect( state.status ).toBe( 'Link copied.' );
+			// Said inside the dialog, as showModal() makes everything outside it inert (the review's A4).
+			expect( state.ar.copied ).toBe( 'Link copied.' );
+			expect( state.status ).toBe( '' );
 			written.mockRejectedValue( new Error( 'refused' ) );
 			const field = document.querySelector< HTMLInputElement >(
 				'.cbuild-3d__qr-link'
@@ -768,11 +776,11 @@ describe( 'See it at real size', () => {
 			// Copy link is pressed in the open dialog.
 			document.querySelector( 'dialog' )!.setAttribute( 'open', '' );
 			field.value = 'https://shop.test/b/';
-			state.status = '';
+			state.ar.copied = '';
 			await actions.arCopy();
 			expect( field.ownerDocument.activeElement ).toBe( field );
 			expect( field.selectionEnd ).toBe( field.value.length );
-			expect( state.status ).toBe( '' );
+			expect( state.ar.copied ).toBe( '' );
 			reset();
 			await expect( actions.arCopy() ).resolves.toBeUndefined();
 		} );

@@ -41,6 +41,8 @@ if ( true !== ( $shown['view']['three']['ar'] ?? false ) ) {
 			<input class="cbuild-3d__qr-link" id="cbuild-3d-qr-link" type="url" readonly data-wp-bind--value="state.ar.link">
 			<button class="cbuild-button" type="button" data-wp-on--click="actions.arCopy"><?php esc_html_e( 'Copy link', 'creative-skateboard-builder' ); ?></button>
 		</p>
+		<?php // The dialog's own status: a modal dialog makes the builder's status, outside it, inert (D-1073). ?>
+		<p class="cbuild-3d__qr-said" role="status" data-wp-text="state.ar.copied"></p>
 		<form method="dialog"><button class="cbuild-button" type="submit"><?php esc_html_e( 'Close', 'creative-skateboard-builder' ); ?></button></form>
 	</dialog>
 	<?php // WebXR's overlay (D-906, D-907): shown by the browser only while the session runs. ?>

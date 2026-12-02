@@ -155,6 +155,8 @@ test.describe( 'See it at real size (milestone 16)', () => {
 	// build's link as a QR code (D-1046). Neither loads AR's code.
 	test( 'loads no AR code where the device says no, and on a desktop offers the link as a QR code', async ( {
 		page,
+		context,
+		browserName,
 	} ) => {
 		const asked: string[] = [];
 		page.on( 'request', ( request ) => {
@@ -196,6 +198,17 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			dialog.getByRole( 'textbox', { name: 'Link to this build' } )
 		).toHaveValue( /cbuild/ );
 		await axe( page, 'The QR dialog', '.cbuild-3d__qr' );
+		// Copy link says so inside the dialog: the modal makes the builder's own status inert (the review's A4).
+		if ( 'chromium' === browserName ) {
+			await context.grantPermissions( [
+				'clipboard-read',
+				'clipboard-write',
+			] );
+		}
+		await dialog.getByRole( 'button', { name: 'Copy link' } ).click();
+		await expect( dialog.getByRole( 'status' ) ).toHaveText(
+			'Link copied.'
+		);
 		await dialog.getByRole( 'button', { name: 'Close' } ).click();
 		await expect( dialog ).toBeHidden();
 		await expect( button( page ) ).toBeFocused();
