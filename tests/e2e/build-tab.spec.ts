@@ -110,7 +110,16 @@ async function move( page: Page, list: string, first: string, action: string ) {
 		menu,
 		'a fixed set has no menu: its moves are its buttons'
 	).toHaveCount( 0 );
-	await row.getByRole( 'button', { name: action, exact: true } ).click();
+	// Each arrow names its row, so the tab's buttons tell the rows apart (S9-7).
+	await expect(
+		page.getByRole( 'button', {
+			name: `${ action } ${ first }`,
+			exact: true,
+		} )
+	).toHaveCount( 1 );
+	await row
+		.getByRole( 'button', { name: `${ action } ${ first }`, exact: true } )
+		.click();
 }
 
 // The slots' labels in the order their rows stand in, the new slot's empty one left out.
@@ -806,7 +815,7 @@ test.describe( 'The Build tab', () => {
 						exact: true,
 					} ),
 				} )
-				.getByRole( 'button', { name: 'Move up', exact: true } )
+				.getByRole( 'button', { name: 'Move up Deck', exact: true } )
 		).toHaveCount( 0 );
 		await move( page, LAYERS, 'Wheels', 'Move up' );
 		await expect( cells( page, LAYERS ) ).toHaveText( [

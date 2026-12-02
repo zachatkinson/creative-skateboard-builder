@@ -21,6 +21,8 @@ const words: KitWords = {
 	remove: 'Remove',
 	moveUp: 'Move up',
 	moveDown: 'Move down',
+	moveUpNamed: 'Move up %s',
+	moveDownNamed: 'Move down %s',
 	removed: 'Row removed.',
 	undo: 'Undo',
 	cancel: 'Cancel',
@@ -69,7 +71,7 @@ type EditProps = {
 
 type Action = {
 	id: string;
-	label: string;
+	label: string | ( ( items: Row[] ) => string );
 	isEligible?: ( item: Row ) => boolean;
 	callback: ( items: Row[] ) => void;
 	isPrimary?: boolean;
@@ -577,6 +579,37 @@ describe( "a row's menu", () => {
 		expect( edited.map( ( action ) => action.isPrimary ?? false ) ).toEqual(
 			[ false, false, false, false ]
 		);
+	} );
+
+	// The M17 review's S9-7: a fixed set's arrows stand in a column, one pair a row, so each names its row, as the Slots'
+	// do; a "$" in a row's words is put in as it is (S6-7). An edited list's sit in a menu already named by its row.
+	it( "names a fixed set's arrows by their row, and leaves an edited list's menu words as they are", () => {
+		const rows = [ ...two, { name: 'Cost $& more', on: false } ];
+		const list = control( { ...rule, fixed: true }, rows );
+		const named = ( action: Action, item: Row ) =>
+			'string' === typeof action.label
+				? action.label
+				: action.label( [ item ] );
+		expect(
+			list
+				.items()
+				.map( ( item ) =>
+					list
+						.views()
+						.actions.map( ( action ) => named( action, item ) )
+				)
+		).toEqual( [
+			[ 'Move up First', 'Move down First' ],
+			[ 'Move up Second', 'Move down Second' ],
+			[ 'Move up Cost $& more', 'Move down Cost $& more' ],
+		] );
+		const edited = control( rule, rows ).views().actions;
+		expect( edited.map( ( action ) => action.label ) ).toEqual( [
+			'Edit',
+			'Move up',
+			'Move down',
+			'Remove',
+		] );
 	} );
 
 	it( 'moves up any row but the first, and down any but the last', () => {

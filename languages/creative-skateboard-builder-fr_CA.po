@@ -1650,6 +1650,16 @@ msgstr "Monter"
 msgid "Move down"
 msgstr "Descendre"
 
+#. translators: %s: the words in a row's first column, such as a layer's slot. Names the row's arrow.
+#: src/Admin/Form/Mount.php:68
+msgid "Move up %s"
+msgstr "Monter %s"
+
+#. translators: %s: the words in a row's first column, such as a layer's slot. Names the row's arrow.
+#: src/Admin/Form/Mount.php:70
+msgid "Move down %s"
+msgstr "Descendre %s"
+
 #: src/Admin/Form/Mount.php:67
 msgid "Row removed."
 msgstr "Ligne retirée."

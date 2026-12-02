@@ -809,6 +809,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
 - [D-1168 · One rule for a thing to fix: background work that failed counts everywhere, a part kept out nowhere](#d-1168--one-rule-for-a-thing-to-fix-background-work-that-failed-counts-everywhere-a-part-kept-out-nowhere--2026-12-02)
+- [D-1169 · A fixed set's arrows name their row](#d-1169--a-fixed-sets-arrows-name-their-row--2026-12-02)
 
 ## The decisions
 
@@ -11120,3 +11121,11 @@ Where it differs from the plan's map, and why:
 **Decision.** `Health::toFix()` is the one rule, which the Catalogue check's count, Site Health's catalogue test and WP-CLI's exit and message all use. A thing to fix is every finding but a part with no layer image (D-211), a size only the 3D view assumes (D-485), variations that share a card (D-281) and a part kept out (#116). Background work that failed is counted: the Catalogue check lists it with the way to start it again, and the owner has to act. WP-CLI still lists every finding, and exits 0 with "The check found nothing to fix." where none is a thing to fix.
 
 **Why.** One number for the owner wherever it is read. Counting a failed reindex in the catalogue test too means Site Health can say it twice, once in the index's test with its detail; leaving it out of the Catalogue check would hide from its count a row it asks the owner to act on.
+
+### D-1169 · A fixed set's arrows name their row · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-7. A fixed set's moves are its rows' own arrow buttons (D-1063), and every one was named "Move up" or "Move down", so a screen reader's list of the tab's buttons could not tell them apart. The Slots' arrows already say "Move up Slot: Trucks".
+
+**Decision.** A fixed set's arrows are named "Move up %s" and "Move down %s", with the row's first column as the list shows it, from two new words in `Mount::words()` (`moveUpNamed`, `moveDownNamed`). The row is put in by splitting and joining, so a "$" in it is kept (S6-7). A list that is edited too keeps "Move up" and "Move down" in its menu, which its row already names (D-801).
+
+**Why.** WCAG 2.4.6 and 2.5.3: a control's name says what it acts on, and the visible arrow is in the name's words.
