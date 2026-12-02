@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly as AssemblyCard;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
+use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Each of the terms, at WooCommerce > Settings > Builder, is described here once: its card, its label, its control,
+ * Each of the terms, at WooCommerce > Settings > Builder, is described here once: its label, its control,
  * the note the page with no script shows beside it, the help the admin kit shows under it, and its limits. The page's
  * rows and the kit's fields are both drawn from it, so the two cannot drift (S3-1, D-1175).
  *
@@ -43,14 +44,13 @@ final class Terms {
 	private const HEADER_LENGTH = 64;
 
 	/**
-	 * Each of the terms, by name, in the order the page draws them: its group (`pricing`, `requests` or `kits`), its
-	 * label, its control on the page (`text`, `select`, `checkbox` or `textarea`), its note on the page, its help in
+	 * Each of the terms, by name: its label, its control on the page (`text`, `select`, `checkbox` or `textarea`), its note on the page, its help in
 	 * the kit, and where it has them its choices, its longest value in characters, its least and greatest value, its
 	 * input mode, and the unit the kit shows after it.
 	 *
 	 * @since 1.7.0
 	 *
-	 * @return array<string, array{group: string, label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
 	 */
 	public static function described(): array {
 		return self::pricing() + self::requests() + self::kits();
@@ -59,12 +59,11 @@ final class Terms {
 	/**
 	 * The Builds card's terms.
 	 *
-	 * @return array<string, array{group: string, label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
 	 */
 	private static function pricing(): array {
 		return array(
 			'discount'    => array(
-				'group' => 'pricing',
 				'label' => __( 'Build discount (%)', 'creative-skateboard-builder' ),
 				'type'  => 'text',
 				'note'  => __( 'A percentage taken off each part of a build. 0 for none. Below 100, with up to two decimals.', 'creative-skateboard-builder' ),
@@ -73,7 +72,6 @@ final class Terms {
 				'unit'  => '%',
 			),
 			'coupons'     => array(
-				'group'   => 'pricing',
 				'label'   => __( 'A fixed product discount coupon applies to', 'creative-skateboard-builder' ),
 				'type'    => 'select',
 				'note'    => __( 'A coupon that takes a fixed amount off a product, where the kit is one of its products. On every part, the amount comes off each part of the build as well.', 'creative-skateboard-builder' ),
@@ -81,7 +79,6 @@ final class Terms {
 				'options' => Choices::coupons(),
 			),
 			'recommended' => array(
-				'group'   => 'pricing',
 				'label'   => __( 'Recommended order', 'creative-skateboard-builder' ),
 				'type'    => 'select',
 				'note'    => __( 'How each step of the builder lists its parts until a shopper sorts them. The step\'s recommended part comes first either way. The shop\'s own order is the one the Products screen\'s Sorting sets.', 'creative-skateboard-builder' ),
@@ -94,12 +91,11 @@ final class Terms {
 	/**
 	 * The Advanced: visitor requests card's terms.
 	 *
-	 * @return array<string, array{group: string, label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
 	 */
 	private static function requests(): array {
 		return array(
 			'rate'   => array(
-				'group' => 'requests',
 				'label' => __( 'Requests a minute from one address', 'creative-skateboard-builder' ),
 				'type'  => 'text',
 				'note'  => sprintf(
@@ -115,7 +111,6 @@ final class Terms {
 				'mode'  => 'numeric',
 			),
 			'header' => array(
-				'group' => 'requests',
 				'label' => __( 'Trusted proxy header', 'creative-skateboard-builder' ),
 				'type'  => 'text',
 				'note'  => __( 'Leave this empty unless the shop is behind a proxy or a content delivery network that puts the visitor\'s address in a request header, such as X-Forwarded-For. Name the header only when every request passes through that proxy: a visitor who can send the header themselves can get past the limit.', 'creative-skateboard-builder' ),
@@ -128,19 +123,17 @@ final class Terms {
 	/**
 	 * The New kits card's terms.
 	 *
-	 * @return array<string, array{group: string, label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
 	 */
 	private static function kits(): array {
 		return array(
 			'default_on'     => array(
-				'group' => 'kits',
 				'label' => __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ),
 				'type'  => 'checkbox',
 				'note'  => '',
 				'help'  => '',
 			),
 			'fee'            => array(
-				'group' => 'kits',
 				/* translators: %s: the shop's currency symbol. */
 				'label' => sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ),
 				'type'  => 'text',
@@ -149,7 +142,6 @@ final class Terms {
 				'max'   => self::FEE_LENGTH,
 			),
 			'lead_time'      => array(
-				'group' => 'kits',
 				'label' => AssemblyCard::timeLabel(),
 				'type'  => 'text',
 				'note'  => __( 'How long putting a build together takes, such as 2 business days. The review says it after "Assembly time:".', 'creative-skateboard-builder' ),
@@ -157,7 +149,6 @@ final class Terms {
 				'max'   => Assembly::MAX_LEAD_TIME,
 			),
 			'returns_notice' => array(
-				'group' => 'kits',
 				'label' => __( 'Returns notice', 'creative-skateboard-builder' ),
 				'type'  => 'textarea',
 				'note'  => __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ),
@@ -179,7 +170,6 @@ final class Terms {
 		$rows = array();
 		foreach ( self::described() as $name => $term ) {
 			$row = array(
-				'group' => $term['group'],
 				'label' => $term['label'],
 				'type'  => $term['type'],
 				'value' => $shown[ $name ] ?? '',
@@ -211,10 +201,10 @@ final class Terms {
 			isset( $term['most'] )       => 'integer',
 			default                      => 'text',
 		};
-		$field = Field::of( $name, self::name( $name ), $term['label'], $type )
+		$field = Field::of( $name, Controls::termName( $name ), $term['label'], $type )
 			->value( $value )
 			->help( $term['help'] )
-			->at( self::id( $name ) );
+			->at( Controls::term( $name ) );
 		if ( isset( $term['options'] ) ) {
 			$field = $field->control( 'radio' )->choices( $term['options'] );
 		}
@@ -231,24 +221,27 @@ final class Terms {
 	}
 
 	/**
-	 * A term's control's ID on the page.
+	 * The terms as their fields show them: a decimal with the shop's separator.
 	 *
-	 * @since 1.7.0
+	 * @since 1.7.0 From 0.4.0 to 1.6.0, `SettingsPage::typed()`.
 	 *
-	 * @param string $name The term.
+	 * @param BuildTerms $terms The terms.
+	 * @return array<string, string>
 	 */
-	public static function id( string $name ): string {
-		return 'cbuild-terms-' . $name;
-	}
-
-	/**
-	 * A term's field name as the page sends it.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $name The term.
-	 */
-	public static function name( string $name ): string {
-		return 'cbuild_terms[' . $name . ']';
+	public static function shown( BuildTerms $terms ): array {
+		$stored   = $terms->toArray();
+		$assembly = $terms->assembly;
+		$text     = static fn( mixed $value ): string => is_string( $value ) ? $value : '';
+		return array(
+			'discount'       => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
+			'coupons'        => $terms->fixedCoupons,
+			'recommended'    => $terms->recommendedOrder,
+			'rate'           => (string) $terms->rateLimit,
+			'header'         => $terms->proxyHeader,
+			'default_on'     => true === ( $assembly['default_on'] ?? false ) ? '1' : '',
+			'fee'            => Labels::typed( $text( $assembly['fee'] ?? '' ) ),
+			'lead_time'      => $text( $assembly['lead_time'] ?? '' ),
+			'returns_notice' => $text( $assembly['returns_notice'] ?? '' ),
+		);
 	}
 }

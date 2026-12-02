@@ -35,8 +35,8 @@ final class AdminFormPairsTest extends IntegrationTestCase {
 		foreach ( Terms::rows( array() ) as $name => $row ) {
 			$field = Terms::field( $name, '' );
 			$kit   = $field->toArray();
-			self::assertSame( Terms::id( $name ), $field->controlId(), $name . ': the kit writes into the page\'s control' );
-			self::assertSame( Terms::name( $name ), $kit['name'], $name . ': the same name' );
+			self::assertSame( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::term( $name ), $field->controlId(), $name . ': the kit writes into the page\'s control' );
+			self::assertSame( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::termName( $name ), $kit['name'], $name . ': the same name' );
 			self::assertSame( $row['label'], $kit['label'], $name . ': the same label' );
 			self::assertSame( Terms::described()[ $name ]['help'], $kit['description'] ?? null, $name . ': the description\'s help' );
 			self::assertSame( '' === $row['note'], '' === ( $kit['description'] ?? '' ), $name . ': help on both or neither' );

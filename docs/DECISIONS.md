@@ -831,6 +831,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1178 · An import's new layer images are looked up together, and the kits read once for them](#d-1178--an-imports-new-layer-images-are-looked-up-together-and-the-kits-read-once-for-them--2026-12-02)
 - [D-1179 · The import's SKUs are looked up a few dozen a query, as WooCommerce finds one](#d-1179--the-imports-skus-are-looked-up-a-few-dozen-a-query-as-woocommerce-finds-one--2026-12-02)
 - [D-1180 · The Part specs panel only answers hooks, and each of its pieces has one job](#d-1180--the-part-specs-panel-only-answers-hooks-and-each-of-its-pieces-has-one-job--2026-12-02)
+- [D-1181 · The Settings tab's page answers WooCommerce alone, and each card and refusal is said once](#d-1181--the-settings-tabs-page-answers-woocommerce-alone-and-each-card-and-refusal-is-said-once--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11376,6 +11377,25 @@ The plan also lists the two keys in the public `order_item_keys` (`Options::orde
 **Where this differs from the review.** The POST is read by `Inputs`, not `SpecsSave`, since all five fields are read alike for the tab and a row; `SpecsSave` stores what it is given. The kept specs and chart are still written to the part's meta in `SpecsSave` and in `WooPartSpecs::write()`, a 12-line clone the duplication baseline names: their one home is a writer in `Support`, which is lane 3's folder, so it is left for the landing tree.
 
 **Tests.** `PartSpecsPanelTest::test_the_tab_and_each_variations_row_read_only_their_own_names`: with a row reading the tab's names it failed ("row 2 sent nothing; row 3 and the tab are not its", "Failed asserting that Array &0 ( 'deck_width' => '8.2500' ) is identical to ''."). `SentencesTest` calls `ProblemWords::of()` in place of the panel's private method. The panel's 62 integration tests and the form's pass unchanged.
+
+### D-1181 · The Settings tab's page answers WooCommerce alone, and each card and refusal is said once · 2026-12-02
+
+**Context.** The cohesion review's §1.3, §3 and §4 (`m17-cohesion-review-1.md`). `SettingsPage` held the tab, three field drawings, the kit's form, the POST, the routing of refusals to fields and every problem's words. Refusals were routed three times (`errors()`, `termsField()`, `mappingField()`), the stored mapping lines and the order were read twice, each card's title was written in the page and in `TabForm`, and its terms were listed in `TabForm` and as each term's `group` in `Terms`. `Said` was named for nothing it did, and `Ids` held two control IDs while the terms' were in `Terms`.
+
+**Decision.** `SettingsPage` answers WooCommerce's settings API and holds nothing else. The pieces:
+
+- `Settings\Cards`: each card once, its title, what the page says under it and its terms in order. The page's sections and the kit's cards are drawn from it, and `Terms` no longer names a group.
+- `Settings\Submission`: the POST read into lines, order and terms.
+- `Settings\Refused`: what was sent, and each problem routed once to its field: the order's, a term's, a line's, with the lines whose unit is wrong. The page's three fields and the kit's form ask it.
+- `Settings\ProblemWords`: the words for each problem.
+- `Settings\CardSummaries` (was `Said`) and `Settings\Controls` (was `Ids`, with `Terms::id()` and `Terms::name()`): every control's ID and name in one place.
+- `Terms::shown()` (was the page's `typed()`): the terms as their fields show them.
+
+The page reads the shown lines, order and terms once each, as refused or as stored. The kit's Builds card is now `pricing`, the page's own name for it, so a card has one name; its ID is the kit's alone.
+
+**Behaviour.** A term with two problems showed the last on the page and the first in the kit; both now show the first. `SettingsEditor` finds one problem a term, so no shop sees the difference. The order's problem is still read from the order the save could not read (`SettingsDraft::$order`), as the page's field read it.
+
+**Tests.** `SettingsFormTest::test_the_page_and_the_kit_hold_the_same_terms_per_card_and_say_each_refusal_alike`, red before the change ("Undefined array key \"pricing\"": the card the page calls `pricing` was the kit's `builds`); with the terms' refusals routed to the mapping it fails ("Failed asserting that two arrays are identical", `rate` and `fee` missing). `SettingsFormTest`'s four-cards test names the card `pricing`.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 

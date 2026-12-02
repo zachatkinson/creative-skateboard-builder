@@ -1,0 +1,96 @@
+<?php
+/**
+ * The Settings tab's cards.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The tab's four cards, each described once: its title, what the page says under it, and the terms it holds in their
+ * order. The page's sections and the admin kit's cards are both drawn from it (the 1.6.0 cohesion review's §1.3,
+ * D-1181).
+ *
+ * @since 1.7.0
+ */
+final class Cards {
+
+	/**
+	 * Where specs come from: the attribute mapping and which source wins.
+	 *
+	 * @since 1.7.0
+	 */
+	public const SPECS = 'specs';
+
+	/**
+	 * Builds: what every build is sold on.
+	 *
+	 * @since 1.7.0
+	 */
+	public const PRICING = 'pricing';
+
+	/**
+	 * New kits: what a new kit's assembly starts from.
+	 *
+	 * @since 1.7.0
+	 */
+	public const KITS = 'kits';
+
+	/**
+	 * Advanced: visitor requests.
+	 *
+	 * @since 1.7.0
+	 */
+	public const REQUESTS = 'requests';
+
+	/**
+	 * Each card, by its key, in the order the tab draws them.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return array<string, array{title: string, desc: string, terms: list<string>}>
+	 */
+	public static function all(): array {
+		return array(
+			self::SPECS    => array(
+				'title' => __( 'Where specs come from', 'creative-skateboard-builder' ),
+				'desc'  => __( 'Where the builder reads each part\'s specs. Saving a change here reads every part again, in the background.', 'creative-skateboard-builder' ),
+				'terms' => array(),
+			),
+			self::PRICING  => array(
+				'title' => __( 'Builds', 'creative-skateboard-builder' ),
+				'desc'  => __( 'What every build is sold on, and the order each step lists its parts in.', 'creative-skateboard-builder' ),
+				'terms' => array( 'discount', 'coupons', 'recommended' ),
+			),
+			self::KITS     => array(
+				'title' => __( 'New kits', 'creative-skateboard-builder' ),
+				'desc'  => __( 'What the assembly settings of a new kit start from. A kit that is already set up keeps its own.', 'creative-skateboard-builder' ),
+				'terms' => array( 'default_on', 'fee', 'lead_time', 'returns_notice' ),
+			),
+			self::REQUESTS => array(
+				'title' => __( 'Advanced: visitor requests', 'creative-skateboard-builder' ),
+				'desc'  => __( 'The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in.', 'creative-skateboard-builder' ),
+				'terms' => array( 'rate', 'header' ),
+			),
+		);
+	}
+
+	/**
+	 * The terms a card holds, in its order; none for a card that is not one.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $card The card's key.
+	 * @return list<string>
+	 */
+	public static function terms( string $card ): array {
+		return self::all()[ $card ]['terms'] ?? array();
+	}
+}
