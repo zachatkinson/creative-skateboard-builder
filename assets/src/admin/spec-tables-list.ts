@@ -118,26 +118,17 @@ export async function toName( page: Document = document ): Promise< void > {
 	}
 }
 
+/** The list's words. */
+type Words = Charts[ 'words' ];
+
 /**
- * Draws the list's table before the server's, and hides the server's.
+ * The list's columns: the maker, how many sizes, how many parts use it, and when it was read. None sorts, hides or
+ * filters, since a list of charts is short.
  *
- * @param list The list: `.cbuild-charts`.
- * @return What gives the page back as it was.
+ * @param words The list's words.
  */
-export function mountCharts( list: HTMLElement ): () => void {
-	const { charts, words } = chartsOf( list );
-	const server = list.querySelector< HTMLElement >(
-		':scope > .cbuild-charts__server'
-	);
-	const form = list.querySelector< HTMLFormElement >(
-		':scope > .cbuild-charts__delete'
-	);
-	if ( null === server || null === form ) {
-		throw new Error(
-			'The list of charts has no table or form of its own.'
-		);
-	}
-	const fields = [
+function chartFields( words: Words ) {
+	return [
 		{
 			id: 'maker',
 			label: words.maker,
@@ -158,7 +149,60 @@ export function mountCharts( list: HTMLElement ): () => void {
 		enableHiding: false,
 		filterBy: false as const,
 	} ) );
-	const actions = [
+}
+
+/**
+ * Delete's modal: what the chart's parts lose, that it can't be undone, with Keep and the confirming button.
+ *
+ * @param words The list's words.
+ * @param form  The server's form that deletes a chart.
+ */
+function deleting( words: Words, form: HTMLFormElement ) {
+	return ( {
+		items: [ chart ],
+		closeModal,
+	}: {
+		items: Chart[];
+		closeModal?: () => void;
+	} ) =>
+		createElement(
+			'div',
+			{ className: 'cbuild-charts__ask' },
+			createElement( 'p', null, chart?.lose ),
+			createElement( 'p', null, words.gone ),
+			createElement(
+				'div',
+				{ className: 'cbuild-form__list-buttons' },
+				createElement(
+					Button,
+					{ variant: 'tertiary', onClick: () => closeModal?.() },
+					words.keep
+				),
+				createElement(
+					Button,
+					{
+						variant: 'primary',
+						isDestructive: true,
+						onClick: () => {
+							if ( undefined !== chart ) {
+								remove( form, chart );
+							}
+						},
+					},
+					words.confirm
+				)
+			)
+		);
+}
+
+/**
+ * Each row's actions: Edit, which opens the chart, and Delete, which asks first.
+ *
+ * @param words The list's words.
+ * @param form  The server's form that deletes a chart.
+ */
+function chartActions( words: Words, form: HTMLFormElement ) {
+	return [
 		{
 			id: 'edit',
 			label: words.edit,
@@ -172,48 +216,40 @@ export function mountCharts( list: HTMLElement ): () => void {
 			id: 'delete',
 			label: words.delete,
 			modalHeader: ( [ chart ]: Chart[] ) => chart?.question ?? '',
-			RenderModal: ( {
-				items: [ chart ],
-				closeModal,
-			}: {
-				items: Chart[];
-				closeModal?: () => void;
-			} ) =>
-				createElement(
-					'div',
-					{ className: 'cbuild-charts__ask' },
-					createElement( 'p', null, chart?.lose ),
-					createElement( 'p', null, words.gone ),
-					createElement(
-						'div',
-						{ className: 'cbuild-form__list-buttons' },
-						createElement(
-							Button,
-							{
-								variant: 'tertiary',
-								onClick: () => closeModal?.(),
-							},
-							words.keep
-						),
-						createElement(
-							Button,
-							{
-								variant: 'primary',
-								isDestructive: true,
-								onClick: () => {
-									if ( undefined !== chart ) {
-										remove( form, chart );
-									}
-								},
-							},
-							words.confirm
-						)
-					)
-				),
+			RenderModal: deleting( words, form ),
 		},
 	];
+}
 
-	function List() {
+/**
+ * What the table shows with no charts: the words, and a button to name the first.
+ *
+ * @param words The list's words.
+ */
+function none( words: Words ) {
+	return createElement(
+		'div',
+		{ className: 'cbuild-charts__empty' },
+		createElement( 'p', null, words.empty ),
+		createElement(
+			Button,
+			{ variant: 'secondary', onClick: () => void toName() },
+			words.add
+		)
+	);
+}
+
+/**
+ * The list's table, as DataViews draws it.
+ *
+ * @param charts The charts.
+ * @param words  The list's words.
+ * @param form   The server's form that deletes a chart.
+ */
+function lister( charts: Chart[], words: Words, form: HTMLFormElement ) {
+	const fields = chartFields( words );
+	const actions = chartActions( words, form );
+	return function List() {
 		// The maker is the title at every width, as core's tables have one: bold, opening its chart (D-1000).
 		const [ view, setView ] = useState< View >( {
 			type: 'table',
@@ -245,21 +281,32 @@ export function mountCharts( list: HTMLElement ): () => void {
 					...props
 				}: { item: Chart } & Record< string, unknown > ) =>
 					createElement( 'a', { ...props, href: item.url } ),
-				empty: createElement(
-					'div',
-					{ className: 'cbuild-charts__empty' },
-					createElement( 'p', null, words.empty ),
-					createElement(
-						Button,
-						{ variant: 'secondary', onClick: () => void toName() },
-						words.add
-					)
-				),
+				empty: none( words ),
 			},
 			createElement( DataViews.Layout )
 		);
-	}
+	};
+}
 
+/**
+ * Draws the list's table before the server's, and hides the server's.
+ *
+ * @param list The list: `.cbuild-charts`.
+ * @return What gives the page back as it was.
+ */
+export function mountCharts( list: HTMLElement ): () => void {
+	const { charts, words } = chartsOf( list );
+	const server = list.querySelector< HTMLElement >(
+		':scope > .cbuild-charts__server'
+	);
+	const form = list.querySelector< HTMLFormElement >(
+		':scope > .cbuild-charts__delete'
+	);
+	if ( null === server || null === form ) {
+		throw new Error(
+			'The list of charts has no table or form of its own.'
+		);
+	}
 	const app = list.ownerDocument.createElement( 'div' );
 	app.className = 'cbuild-charts__app cbuild-views';
 	list.insertBefore( app, server );
@@ -267,7 +314,7 @@ export function mountCharts( list: HTMLElement ): () => void {
 	// Each row's menu named by its chart, "Actions for Independent" (D-801).
 	const unname = keepMenusNamed( app, words.actions );
 	const root = createRoot( app );
-	root.render( createElement( List ) );
+	root.render( createElement( lister( charts, words, form ) ) );
 	return () => {
 		unname();
 		root.unmount();
