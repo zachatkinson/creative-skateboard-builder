@@ -1635,12 +1635,6 @@
 	margin-block-end: var(--cbuild-gap-small);
 }
 
-:where(.cbuild-board--bar) {
-	--cbuild-board-size: 100%;
-
-	margin-block-end: 0;
-}
-
 :where(.cbuild-board__layer) {
 	position: absolute;
 	inset-block-start: var(--cbuild-layer-y);
@@ -1702,11 +1696,9 @@
 	background: var(--cbuild-image) center / var(--cbuild-grip-size) no-repeat;
 }
 
-/* One side at a time, the picture's and the bar's the same. Not under :where(), so no theme's rule shows both. */
+/* One side at a time. Not under :where(), so no theme's rule shows both. */
 .cbuild-picture--top > .cbuild-board:not(.cbuild-board--top),
-.cbuild-picture:not(.cbuild-picture--top) > .cbuild-board--top,
-.cbuild-bar__picture--top > .cbuild-board:not(.cbuild-board--top),
-.cbuild-bar__picture:not(.cbuild-bar__picture--top) > .cbuild-board--top {
+.cbuild-picture:not(.cbuild-picture--top) > .cbuild-board--top {
 	display: none;
 }
 

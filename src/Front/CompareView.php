@@ -133,23 +133,10 @@ final class CompareView {
 				}
 				$more   = count( $builds ) > self::MOST;
 				$builds = array_slice( $builds, 0, self::MOST );
-				$this->prime( $builds );
+				MyBuildsView::prime( $this->meta, $builds );
 				return $this->of( $builds ) + array( 'more' => $more );
 			}
 		);
-	}
-
-	/**
-	 * Read the builds' parts' meta, with their products, in one query, as My builds does (#116, D-351).
-	 *
-	 * @param list<SavedBuild> $builds The builds.
-	 */
-	private function prime( array $builds ): void {
-		$products = array();
-		foreach ( $builds as $build ) {
-			$products = array( ...$products, $build->kit, ...array_values( $build->picks ) );
-		}
-		$this->meta->primeWithParents( ...$products );
 	}
 
 	/**
@@ -279,11 +266,12 @@ final class CompareView {
 	private function column( SavedBuild $build ): array {
 		$changed = $this->saved->changed( $build );
 		$state   = $changed?->state;
+		$priced  = true;
 		if ( null === $changed ) {
 			try {
 				$state = $this->builds->of( $build->kit, $build->picks, null, State::REVIEW, $build->assembly );
 			} catch ( InvalidMoney ) {
-				$state = null;
+				$priced = false;
 			}
 		}
 		$notes  = array();
@@ -313,7 +301,10 @@ final class CompareView {
 			}
 		}
 		$ready = null !== $state && $state->ready();
-		if ( null === $state ) {
+		if ( ! $priced ) {
+			// The kit is still sold; its price can't be worked out in the shop's currency settings (S3-12, D-1138).
+			$totals[] = __( 'This build cannot be priced at the moment.', 'creative-skateboard-builder' );
+		} elseif ( null === $state ) {
 			$totals[] = __( 'The shop no longer sells this kit.', 'creative-skateboard-builder' );
 		} elseif ( ! $ready ) {
 			$totals[] = __( 'A part has changed since you saved it. Open the build to see which.', 'creative-skateboard-builder' );

@@ -483,9 +483,19 @@ describe( 'WebXR', () => {
 			space: { viewer: true },
 		} );
 		expect( made.loop ).toBeTypeOf( 'function' );
-		expect( needs.said ).toHaveBeenLastCalledWith( 'floor' );
 		expect( needs.opened ).toHaveBeenCalledTimes( 1 );
 		expect( needs.failed ).not.toHaveBeenCalled();
+	} );
+
+	// S9-8: a live region is read when its words change while it is shown; the overlay shows once the session runs,
+	// so the first line waits for the session's first frame.
+	it( 'says to point at the floor at the first frame, once, after the overlay shows', async () => {
+		const { needs, draw } = await running();
+		expect( needs.said ).not.toHaveBeenCalledWith( 'floor' );
+		await draw( frame( null ) );
+		expect( needs.said ).toHaveBeenLastCalledWith( 'floor' );
+		await draw( frame( null ) );
+		expect( needs.said ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'draws each frame the session gives, and nothing for a call with no frame', async () => {

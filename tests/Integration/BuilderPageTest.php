@@ -372,8 +372,9 @@ final class BuilderPageTest extends IntegrationTestCase {
 
 		$hidden = $dom->query( '//ul[@class="cbuild-picture__items"]/li[@hidden]' );
 		self::assertSame( 2, $hidden->length, 'the deck and the trucks are drawn, so their labelled photos are not shown' );
-		self::assertSame( 3, $dom->query( '//div[contains(@class,"cbuild-bar")]//span[contains(@class,"cbuild-board--bar")]/picture' )->length, 'the bar shows the same board' );
-		self::assertNotNull( $dom->query( '//div[contains(@class,"cbuild-bar")]//img[contains(@class,"cbuild-bar__photo") and @hidden]' )->item( 0 ) );
+		// S6-3: the stage stays in view at every width, so the bar draws no second board, in the markup or the state.
+		self::assertSame( 0, $dom->query( '//div[contains(@class,"cbuild-bar")]//*[contains(@class,"cbuild-board")]' )->length, 'the bar draws no board' );
+		self::assertArrayNotHasKey( 'board', wp_interactivity_state( BuilderPage::STORE )['view']['bar'], 'nor carries a second set of layers' );
 	}
 
 	// Issue #46: the top from the deck's own layer image, a button by the board with aria-pressed, and the description
@@ -393,7 +394,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertSame( 1, $top->length, 'the deck\'s top, plain maple' );
 		self::assertSame( 'cbuild-board__layer cbuild-board__layer--deck', $top->item( 0 )->getAttribute( 'class' ) );
 		self::assertMatchesRegularExpression( '#;--cbuild-mask:url\("[^"]+/creative-skateboard-builder/layers/[0-9]+-[0-9a-f]{20}-432x1626\.webp"\)$#', $top->item( 0 )->getAttribute( 'style' ), 'its outline is the deck\'s largest WebP rendition' );
-		self::assertSame( 1, $dom->query( '//div[contains(@class,"cbuild-bar")]//span[contains(@class,"cbuild-board--top")]/span' )->length, 'the bar has the same top' );
+		self::assertSame( 0, $dom->query( '//div[contains(@class,"cbuild-bar")]//*[contains(@class,"cbuild-board--top")]' )->length, 'the bar draws no top: the stage shows it (S6-3)' );
 
 		// F28 (#128): a button a side, Underside and Top, the side shown pressed, in a group the picture's heading names.
 		$group = $dom->query( '//div[@class="cbuild-picture__turn"][not(@hidden)]/div[@class="cbuild-picture__sides"][@hidden]' )->item( 0 );
@@ -664,6 +665,14 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertSame( 'button', $copy->getAttribute( 'type' ) );
 		self::assertSame( 'actions.copy', $copy->getAttribute( 'data-wp-on--click' ) );
 		self::assertTrue( $copy->hasAttribute( 'hidden' ), 'Without JavaScript the button would do nothing.' );
+	}
+
+	// S5-6: where the kit offers no link, AR's Share, Quick Look's page and the QR code send the builder page's own
+	// address, which on plain permalinks is its query.
+	public function test_the_review_holds_the_builder_pages_own_address_as_the_server_writes_it(): void {
+		$base = home_url( '/?page_id=42' );
+		$this->page()->render( $this->kit, new BuildLink( array( 'deck' => $this->parts['deck 8.0'] ) ), $base );
+		self::assertSame( $base, wp_interactivity_state( BuilderPage::STORE )['view']['review']['page'] ?? null );
 	}
 
 	public function test_a_builder_brings_the_carts_line_styles_for_a_first_add_without_a_page_load(): void {
@@ -1137,6 +1146,44 @@ final class BuilderPageTest extends IntegrationTestCase {
 			'<p class="cbuild-failed">This builder isn&#039;t available right now.</p>'
 			. '<p class="cbuild-failed__why">Shown to shop managers only: A plugin broke &lt;b&gt;here&lt;/b&gt;.</p>',
 			$html
+		);
+	}
+
+	public function test_a_render_that_fails_where_the_builder_holds_the_h1_keeps_it(): void {
+		add_filter(
+			'cbuild_part_classes',
+			static function (): array {
+				throw new RuntimeException( 'A plugin broke.' );
+			}
+		);
+		self::assertSame(
+			'<h1 class="cbuild__title">Complete</h1><p class="cbuild-failed">This builder isn&#039;t available right now.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ), true, true ),
+			'The theme\'s title was taken out for the builder\'s (S12-1).'
+		);
+	}
+
+	// S12-1: a published kit whose settings do not read (a rollback, a hand edit) passes the visitor's guard, and its
+	// page has already lost the theme's title and form to the builder (PageHooks::kitLayout()).
+	public function test_a_published_kit_whose_settings_do_not_read_says_the_builder_is_not_available_under_its_h1(): void {
+		update_post_meta( $this->kit, Options::META_KIT_SLOTS, array( 'slots' => 'refused' ) );
+
+		self::assertSame(
+			'<h1 class="cbuild__title">Complete</h1><p class="cbuild-failed">This builder isn&#039;t available right now.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ), true, true ),
+			'Spec, Resilience: the sentence, under the one h1 the page has.'
+		);
+		self::assertSame(
+			'<p class="cbuild-failed">This builder isn&#039;t available right now.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) ),
+			'A builder in the theme\'s summary leaves the h1 to the theme.'
+		);
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		self::assertSame(
+			'<p class="cbuild-failed">This builder isn&#039;t available right now.</p>'
+			. '<p class="cbuild-failed__why">Shown to shop managers only: The builder cannot read this kit&#039;s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) )
 		);
 	}
 

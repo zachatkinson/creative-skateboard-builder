@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { BrowserContext } from '@playwright/test';
 import { axe } from './support/axe';
+import { wp } from './support/cli';
 import { expect, test, Page, SITE } from './support/test';
 
 /**
@@ -2281,6 +2282,11 @@ test.describe( '3D view (milestone 14)', () => {
 			);
 			return { ...seen, sizes };
 		};
+		// #196: a part's layer copies are made in the background, and one made between the two loads changes the
+		// board's sources, not the 3D view. Every missing copy is made first, so both pages are read with the same.
+		wp(
+			"eval '$copies = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\PartRenditions::class ); $copies->make( ...$copies->unrenderedParts() );'"
+		);
 		const off = await measure( build( fixture().page ) );
 		await scene( context );
 		const on = await measure( build( fixture().three.page ) );

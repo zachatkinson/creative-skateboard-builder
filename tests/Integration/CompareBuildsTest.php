@@ -212,6 +212,17 @@ final class CompareBuildsTest extends CartTestCase {
 	 * Security (D-217): only the signed-in customer's own builds are read. Another's UUID, alone or beside their own,
 	 * shows nothing of it.
 	 */
+	public function test_a_build_the_shop_cannot_price_is_said_so_not_said_to_be_gone(): void {
+		$a = $this->saved( $this->ana, 'Ana street', $this->picks() );
+		$b = $this->saved( $this->ana, 'Ana park', array( 'wheels' => $this->wheels ) + $this->picks() );
+		// A shop set to more decimals than a price can be kept in (S3-12): the kit is still sold, the price can't be made.
+		update_option( 'woocommerce_price_num_decimals', '9' );
+		wp_set_current_user( $this->ana );
+		$html = $this->compare( array( $a, $b ) );
+		self::assertStringContainsString( 'This build cannot be priced at the moment.', $html );
+		self::assertStringNotContainsString( 'The shop no longer sells this kit.', $html );
+	}
+
 	public function test_another_customers_builds_are_never_compared(): void {
 		$a = $this->saved( $this->ana, 'Ana street', $this->picks() );
 		$b = $this->saved( $this->ana, 'Ana park', array( 'wheels' => $this->wheels ) + $this->picks() );

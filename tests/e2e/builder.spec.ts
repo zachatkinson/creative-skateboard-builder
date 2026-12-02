@@ -6948,16 +6948,10 @@ test.describe( 'The board turned over', () => {
 		await expect( description( page ) ).toContainText(
 			'Seen from the top.'
 		);
-		const bar = page.locator( '.cbuild-bar__picture' );
-		if ( await bar.isVisible() ) {
-			await expect(
-				bar.locator( '.cbuild-board--top' ),
-				"the phone bar's board shows the same side"
-			).toBeVisible();
-			await expect(
-				bar.locator( '.cbuild-board:not(.cbuild-board--top)' )
-			).toBeHidden();
-		}
+		// The bar draws no board of its own: the stage is in view at every width (S6-3, D-1139).
+		await expect( page.locator( '.cbuild-bar .cbuild-board' ) ).toHaveCount(
+			0
+		);
 		await axe( page, 'the board turned to its top', '#cbuild-picture' );
 
 		// A pick is answered on the same step: the shopper's side stays.

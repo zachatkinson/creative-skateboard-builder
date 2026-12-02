@@ -1619,12 +1619,12 @@ let session: WebXr | null = null;
  */
 function shareable( state: State ): string {
 	const review = state.view.review;
-	const link = review?.link ?? window.location.href;
-	if ( false !== review?.shares ) {
-		return link;
+	if ( ! review ) {
+		return window.location.href;
 	}
-	const at = new URL( link, window.location.href );
-	return at.origin + at.pathname;
+	// Without the build's link, the builder page's address as the server writes it: on plain permalinks its query is
+	// the page (`?page_id=N`), which the link's origin and path alone lose (S5-6, D-1136).
+	return false === review.shares ? review.page : review.link;
 }
 
 /**
@@ -1858,7 +1858,13 @@ async function real(
 			// Stryker disable next-line OptionalChaining,ArrowFunction: the 3D view's chunk always lends; a renderer without it, a test's, draws nothing to hold.
 			lend: () => shown.lend?.() ?? ( () => undefined ),
 			ready: made,
-			opened: () => realised( state, 'opened', mode ),
+			opened: () => {
+				realised( state, 'opened', mode );
+				// The overlay the browser now shows takes the focus, on its first line, so nothing hidden holds it (S9-8).
+				overlay
+					.querySelector< HTMLElement >( '.cbuild-3d__ar-tip' )
+					?.focus();
+			},
 			said: ( said ) => {
 				state.ar.said = said ?? '';
 			},

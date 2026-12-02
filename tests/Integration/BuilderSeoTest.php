@@ -182,4 +182,65 @@ final class BuilderSeoTest extends IntegrationTestCase {
 		$dirty = add_query_arg( array( BuildLink::PARAM => array( 'deck' => '12' ) ), (string) get_permalink( $this->page ) );
 		self::assertSame( get_permalink( $this->page ), apply_filters( 'get_canonical_url', $dirty, get_post( $this->page ) ), 'A canonical another filter wrote with the build in it is made clean.' );
 	}
+
+	/**
+	 * The page's address with a build in it, as an SEO plugin's canonical could hold it.
+	 */
+	private function dirty(): string {
+		return add_query_arg( array( BuildLink::PARAM => array( 'deck' => '12' ) ), (string) get_permalink( $this->page ) );
+	}
+
+	// S10-2: Rank Math 1.0.283 takes every `wp_robots` filter away (includes/frontend/class-head.php:83) and prints its
+	// own robots from `rank_math/frontend/robots` (includes/frontend/paper/class-paper.php:228), Yoast's shape, and
+	// its canonical from `rank_math/frontend/canonical` (:403). Not installed here: its filters are applied by name.
+	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The SEO plugins' own.
+	public function test_rank_maths_robots_and_canonical_say_noindex_follow_and_the_clean_page(): void {
+		$this->visit( $this->page );
+		self::assertSame( array( 'index' => 'index', 'follow' => 'follow' ), apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index', 'follow' => 'follow' ) ), 'the clean page is left alone' );
+
+		$this->visit( $this->page, array( 'deck' => '12' ) );
+		self::assertSame( array( 'index' => 'noindex', 'follow' => 'follow' ), apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index', 'follow' => 'follow' ) ) );
+		self::assertSame( array( 'index' => 'noindex', 'follow' => 'nofollow' ), apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index', 'follow' => 'nofollow' ) ), 'a nofollow from elsewhere stays (#88)' );
+		self::assertSame( get_permalink( $this->page ), apply_filters( 'rank_math/frontend/canonical', $this->dirty() ) );
+	}
+
+	// S10-2: SEOPress 10.4 keeps `wp_robots` but prints a robots tag of its own (inc/functions/options-titles-metas.php:
+	// 1088-1109), with `noindex` where `seopress_titles_noindex_bypass` (:863) answers anything, and `follow` beside it
+	// where nothing said nofollow (:1078-1081). It prints no canonical on such a page unless the shop opts in
+	// (:1179); then its canonical is a whole tag, through `seopress_titles_canonical` (:1189, :1203, :1216, :1282).
+	public function test_seopresss_robots_and_canonical_say_noindex_and_the_clean_page(): void {
+		$this->visit( $this->page );
+		self::assertSame( '', apply_filters( 'seopress_titles_noindex_bypass', '' ), 'the clean page is left alone' );
+
+		$this->visit( $this->page, array( 'deck' => '12' ) );
+		self::assertSame( 'yes', apply_filters( 'seopress_titles_noindex_bypass', '' ), 'as a post the shop marked noindex says it (:811-815), so no canonical unless the shop asks (:1179)' );
+		self::assertSame( '1', apply_filters( 'seopress_titles_noindex_bypass', '1' ), 'the shop\'s own noindex stays as it said it' );
+		$tag = '<link rel="canonical" href="' . htmlspecialchars( urldecode( $this->dirty() ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) . '">';
+		self::assertSame( '<link rel="canonical" href="' . htmlspecialchars( (string) get_permalink( $this->page ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ) . '">', apply_filters( 'seopress_titles_canonical', $tag ) );
+	}
+
+	// S10-2: All in One SEO 5.0.6.1 takes every `wp_robots` filter away (app/Common/Meta/Robots.php:82) and prints its
+	// own from `aioseo_robots_meta` (:219), each directive keyed by itself and '' where it is off; its canonical goes
+	// through `aioseo_canonical_url` (app/Common/Traits/Helpers/WpUri.php:104, :127, :172).
+	public function test_all_in_one_seos_robots_and_canonical_say_noindex_and_the_clean_page(): void {
+		$off = array(
+			'noindex'  => '',
+			'nofollow' => '',
+		);
+		$this->visit( $this->page );
+		self::assertSame( $off, apply_filters( 'aioseo_robots_meta', $off ), 'the clean page is left alone' );
+
+		$this->visit( $this->page, array( 'deck' => '12' ) );
+		self::assertSame( array( 'noindex' => 'noindex' ) + $off, apply_filters( 'aioseo_robots_meta', $off ) );
+		self::assertSame(
+			array(
+				'nofollow' => 'nofollow',
+				'noindex'  => 'noindex',
+			),
+			apply_filters( 'aioseo_robots_meta', array( 'nofollow' => 'nofollow' ) + $off ),
+			'a nofollow from elsewhere stays (#88)'
+		);
+		self::assertSame( get_permalink( $this->page ), apply_filters( 'aioseo_canonical_url', $this->dirty() ) );
+	}
+	// phpcs:enable
 }

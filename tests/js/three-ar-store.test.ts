@@ -281,10 +281,24 @@ describe( 'See it at real size', () => {
 		state.view.review = {
 			link: 'https://shop.test/build/?cbuild[deck]=7#x',
 			shares: false,
+			page: 'https://shop.test/build/',
 		};
 		await actions.three();
 		await settle();
 		expect( needs().offer.link ).toBe( 'https://shop.test/build/' );
+	} );
+
+	// S5-6: on plain permalinks the builder page is its query, which the link's origin and path alone lose.
+	it( 'sends the builder page as the server wrote it on plain permalinks, ?page_id=42', async () => {
+		page();
+		state.view.review = {
+			link: 'https://shop.test/?page_id=42&cbuild[deck]=7',
+			shares: false,
+			page: 'https://shop.test/?page_id=42',
+		};
+		await actions.three();
+		await settle();
+		expect( needs().offer.link ).toBe( 'https://shop.test/?page_id=42' );
 	} );
 
 	it( 'sends the page’s own address where the view has no review', async () => {

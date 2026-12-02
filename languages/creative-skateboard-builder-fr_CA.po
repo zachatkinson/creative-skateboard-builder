@@ -6492,3 +6492,7 @@ msgstr "%s : cet article ne peut pas être acheté dans son état actuel. Utili
 #, php-format
 msgid "%1$s was not saved: %2$s"
 msgstr "%1$s : la valeur n’a pas été enregistrée. %2$s"
+
+#: src/Front/CompareView.php:306
+msgid "This build cannot be priced at the moment."
+msgstr "Le prix de ce montage ne peut pas être établi pour le moment."
