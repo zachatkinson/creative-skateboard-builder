@@ -20,11 +20,11 @@ import {
 import {
 	DRAG,
 	SLOP,
-	TURN,
 	webXr,
 	type Needs,
 	type WebXr,
 } from '../../assets/src/builder/three/ar/webxr';
+import { KEYS } from '../../assets/src/builder/three/stage';
 
 /**
  * A pose at a place on the floor, in metres, as a hit or an anchor gives it.
@@ -478,14 +478,14 @@ describe( 'WebXR', () => {
 		await draw( frame( [ 0, -1, -1 ] ) );
 		session.tap();
 		await draw( frame( null ) );
-		expect( TURN ).toBeCloseTo( Math.PI / 12 );
+		expect( KEYS.turn ).toBeCloseTo( Math.PI / 12 );
 		xr.turn( 1 );
-		expect( placed()?.rotation.y ).toBeCloseTo( TURN );
+		expect( placed()?.rotation.y ).toBeCloseTo( KEYS.turn );
 		xr.turn( 1 );
 		xr.turn( -1 );
 		xr.turn( -1 );
 		xr.turn( -1 );
-		expect( placed()?.rotation.y ).toBeCloseTo( -TURN );
+		expect( placed()?.rotation.y ).toBeCloseTo( -KEYS.turn );
 	} );
 
 	it( 'turns the board by a drag across the overlay, and a drag places nothing', async () => {

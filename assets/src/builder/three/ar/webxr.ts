@@ -11,8 +11,9 @@
  * - **The renderer** is the 3D view's, lent by the stage, which draws nothing until it is given back. Frames come from
  *   the session through `setAnimationLoop()`; the scene is the export's root, in metres (D-904), with its own lights.
  * - **Placement:** a reticle shows where the floor is hit, and a tap puts the board there at once, held by an anchor
- *   where the device offers one. A tap elsewhere moves it. Turn left and Turn right turn it by 15°, and so does a drag
- *   across the overlay, which places nothing. There is no pinch to scale, and nothing moves by itself.
+ *   where the device offers one. A tap elsewhere moves it. Turn left and Turn right turn it by the 3D view's own step,
+ *   15°, and so does a drag across the overlay, which places nothing. There is no pinch to scale, and nothing moves by
+ *   itself.
  * - **Visibility:** while the session is not `visible`, as under the system's own dialog, no hit is read and the
  *   controls do nothing.
  * - **The end,** from Exit, the system's Back or a lost context, gives back the loop, the hit test, the anchor, the
@@ -31,10 +32,8 @@ import {
 	type Object3D,
 } from 'three';
 import type { Slot } from '../scene';
+import { KEYS } from '../stage';
 import { exportRoot, missing } from './export';
-
-/** A step of Turn left or Turn right: 15° (D-907). */
-export const TURN = Math.PI / 12;
 
 /** How far a drag turns the board for each CSS pixel across: a swipe over a phone's width turns it about a half turn. */
 export const DRAG = Math.PI / 360;
@@ -400,7 +399,8 @@ export function webXr( needs: Needs ): WebXr {
 			return true;
 		},
 		turn( by ) {
-			turned( by * TURN );
+			// The 3D view's own step, 15°, so the two can't drift (the options audit's X5, D-907).
+			turned( by * KEYS.turn );
 		},
 		exit() {
 			void running?.session.end().catch( () => undefined );
