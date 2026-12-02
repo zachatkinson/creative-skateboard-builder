@@ -814,6 +814,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1171 · Each clone the duplication gate allows carries its reason](#d-1171--each-clone-the-duplication-gate-allows-carries-its-reason--2026-12-02)
 - [D-1172 · The Build tab's cards that read no WordPress data are mutated](#d-1172--the-build-tabs-cards-that-read-no-wordpress-data-are-mutated--2026-12-02)
 - [D-1173 · Part specs runs axe's target-size again](#d-1173--part-specs-runs-axes-target-size-again--2026-12-02)
+- [D-1174 · The kit editor's documents each have a translator of their own](#d-1174--the-kit-editors-documents-each-have-a-translator-of-their-own--2026-12-02)
 
 ## The decisions
 
@@ -11165,3 +11166,11 @@ Where it differs from the plan's map, and why:
 **Decision.** The two axe runs on a variation's Part specs run every rule. The cards' headings are still measured beside them, at least 24 px by 24 px and none over the next. #22 reopens if `target-size` fails there again. The gate that fails on an exemption citing a closed issue is lane 3's (L3-27).
 
 **Why.** Each engine and width passed it three times running on lane 2, and the rule a quarantine holds back is one the admin needs.
+
+### D-1174 · The kit editor's documents each have a translator of their own · 2026-12-02
+
+**Context.** The 1.6.0 audit's S2-1: `Service/KitEditor.php` was 1,153 lines with five jobs, and its `draft` (121), `settings` (79) and `slots` (74) were over gate 27's ceilings. With it S2-5 (`settings()` named the assembly choices again beside `AssemblyChoice`), S2-6 (the assembly fields and fee read twice, in it and in `SettingsEditor`), S2-21 (three loops repeated) and S2-27 (the document names tied by no test). S2-14's adoption, `Cast::id()`, waits for lane 3's `Cast` (L3-16): the two ID patterns stay as they are, each already ending at `\z`.
+
+**Decision.** `KitEditor` keeps its constants, its constructor's signature, `draft()`, `fieldOf()` and `keyFrom()` (now `SlotsDocument`'s), and only sorts what it is sent. Each document has a translator in `Service/KitEditor/` (`SlotsDocument`, `RulesDocument`, `PresetsDocument`, `PictureDocument`, `LayoutDocument`, `SettingsDocument`, `GuideDocument`, `WheelsDocument`), reading fields through `Typed`; the domain's and the schemas' reading is `Reading`'s, the presets' check `PresetCheck`'s and the notes `Notes`'. `Service\AssemblyFields` is the one reader of the assembly fields, which both editors call. Who decides assembly is held to `AssemblyChoice::tryFrom()`. The swaps box joins the other boxes' loop, and `Typed::filled()` is the guides' one helper. `DocumentKeysTest` ties the editor's seven names to `Options::kitDocumentNames()` and to `schema/kit-*.json`. The four `KitEditor` lines leave `tools/size-allowed.txt`.
+
+**Why.** A translator per document can be read and tested alone, and the shop's default and a kit's own assembly cannot drift when one reader makes both. Every draft the unit suite makes (238) was replayed through the old class and the new one, and each `KitDraft` and each document's stored JSON was the same byte for byte.
