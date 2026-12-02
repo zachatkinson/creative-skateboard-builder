@@ -11,12 +11,7 @@ src/Admin/CheckScreen.php::CheckScreen::rows 70 D-1062 over its ceiling as the g
 src/Admin/CheckScreen.php::CheckScreen::table 82 D-1062 over its ceiling as the gate began
 src/Admin/Form/Field.php::Field 743 D-1062 over its ceiling as the gate began
 src/Admin/ImportScreen.php::ImportScreen::render 102 D-1062 over its ceiling as the gate began
-src/Admin/PartSpecsPanel.php::PartSpecsPanel 1090 D-1062 over its ceiling as the gate began
 src/Admin/Sentences.php::Sentences::finding 83 D-1062 over its ceiling as the gate began
-src/Admin/SettingsPage.php::SettingsPage 655 D-1062 over its ceiling as the gate began
-src/Admin/SettingsPage.php::SettingsPage::form 123 D-1062 over its ceiling as the gate began
-src/Admin/SettingsPage.php::SettingsPage::get_settings_for_section_core 68 D-1062 over its ceiling as the gate began
-src/Admin/SettingsPage.php::SettingsPage::rows 77 D-1062 over its ceiling as the gate began
 src/Admin/SpecTablesScreen.php::SpecTablesScreen 653 D-1062 over its ceiling as the gate began
 src/Admin/SpecTablesScreen.php::SpecTablesScreen::chartForm 99 D-1062 over its ceiling as the gate began
 src/Admin/SpecTablesScreen.php::SpecTablesScreen::render 72 D-1062 over its ceiling as the gate began
@@ -51,10 +46,6 @@ src/Rest/StateRoute.php::StateRoute::arguments 84 D-1062 over its ceiling as the
 src/Service/BuildState.php::BuildState::of 107 D-1062 over its ceiling as the gate began
 src/Service/CatalogueCheck.php::CatalogueCheck::kit 62 D-1062 over its ceiling as the gate began
 src/Service/IndexJobs.php::IndexJobs::runReindex 73 D-1062 over its ceiling as the gate began
-src/Service/KitEditor.php::KitEditor 1101 D-1062 over its ceiling as the gate began
-src/Service/KitEditor.php::KitEditor::draft 121 D-1062 over its ceiling as the gate began
-src/Service/KitEditor.php::KitEditor::settings 79 D-1062 over its ceiling as the gate began
-src/Service/KitEditor.php::KitEditor::slots 74 D-1062 over its ceiling as the gate began
 src/Service/SpecImport.php::SpecImport::plan 104 D-1062 over its ceiling as the gate began
 src/Service/SpecTableEditor.php::SpecTableEditor::save 74 D-1062 over its ceiling as the gate began
 src/Service/SpecWriter.php::SpecWriter::draft 69 D-1062 over its ceiling as the gate began

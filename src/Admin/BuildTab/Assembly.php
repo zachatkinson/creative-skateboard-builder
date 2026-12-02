@@ -35,7 +35,8 @@ final class Assembly {
 	public function __construct( private Fields $fields ) {}
 
 	/**
-	 * The assembly settings, with the assembly time from the settings document (#142).
+	 * The assembly settings, with the assembly time from the settings document (#142), each drawn from its one
+	 * description (S3-1, D-1175).
 	 *
 	 * @since 1.6.0
 	 *
@@ -44,57 +45,33 @@ final class Assembly {
 	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>}>
 	 */
 	public function groups( array $document, array $settings ): array {
-		$id   = Cards::IDS . '-assembly';
-		$name = Cards::FIELD . '[assembly]';
-		return array(
-			Cards::group(
-				$id . '-fields',
-				array(
-					// From 1.5.0, who decides it (B6, D-651).
-					$this->fields->field(
-						Cards::IDS . '-settings-assembly',
-						Cards::FIELD . '[settings][assembly]',
-						__( 'Who chooses assembly', 'creative-skateboard-builder' ),
-						'select',
-						self::decides( $settings ),
-						array(
-							'options' => self::deciders(),
-							'note'    => self::note(),
-						)
-					),
-					$this->fields->field( $id . '-default_on', $name . '[default_on]', __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ), 'checkbox', true === ( $document['default_on'] ?? false ) ? '1' : '' ),
-					/* translators: %s: the shop's currency symbol. */
-					$this->fields->field( $id . '-fee', $name . '[fee]', sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ), 'text', Cards::measure( $document['fee'] ?? '' ), array( 'note' => __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) ) ),
-					$this->fields->field(
-						$id . '-lead_time',
-						$name . '[lead_time]',
-						self::timeLabel(),
-						'text',
-						Cards::text( $document, 'lead_time' ),
-						array(
-							'max'  => KitAssembly::MAX_LEAD_TIME,
-							'note' => __( 'How long putting a build together takes, such as 2 business days. The review says it after "Assembly time:".', 'creative-skateboard-builder' ),
-						)
-					),
-					$this->fields->field(
-						Cards::IDS . '-' . Cards::DAYS,
-						Cards::FIELD . '[settings][lead_days]',
-						__( 'Assembly time in business days', 'creative-skateboard-builder' ),
-						'text',
-						Cards::text( $settings, 'lead_days' ),
-						array(
-							'class' => 'short',
-							'note'  => __( 'A number of business days, such as 2, or a range, such as 2-4, from 0 to 60. Shoppers do not see it. A plugin that gives a delivery date can count it. Leave it empty for none.', 'creative-skateboard-builder' ),
-						)
-					),
-					$this->fields->field( $id . '-returns_notice', $name . '[returns_notice]', __( 'Returns notice', 'creative-skateboard-builder' ), 'textarea', Cards::text( $document, 'returns_notice' ), array( 'max' => KitAssembly::MAX_RETURNS_NOTICE ) ),
-				)
-			),
+		$values = array(
+			'assembly'       => self::decides( $settings ),
+			'default_on'     => true === ( $document['default_on'] ?? false ) ? '1' : '',
+			'fee'            => Cards::measure( $document['fee'] ?? '' ),
+			'lead_time'      => Cards::text( $document, 'lead_time' ),
+			'lead_days'      => Cards::text( $settings, 'lead_days' ),
+			'returns_notice' => Cards::text( $document, 'returns_notice' ),
 		);
+		$fields = array();
+		foreach ( self::described() as $name => $field ) {
+			$more     = array_filter(
+				array(
+					'options' => $field['options'] ?? null,
+					'max'     => $field['max'] ?? null,
+					'class'   => $field['class'] ?? null,
+					'note'    => '' === $field['note'] ? null : $field['note'],
+				),
+				static fn( mixed $value ): bool => null !== $value
+			);
+			$fields[] = $this->fields->field( Cards::at( $field['path'] ), Cards::name( $field['path'] ), $field['label'], $field['type'], $values[ $name ], $more );
+		}
+		return array( Cards::group( Cards::IDS . '-assembly-fields', $fields ) );
 	}
 
 	/**
-	 * The Assembly card, with the assembly time from the settings document (#142), and what it comes to.
+	 * The Assembly card, with the assembly time from the settings document (#142), and what it comes to; each field
+	 * drawn from the same description as the tab's control it writes into (S3-1, D-1175).
 	 *
 	 * @since 1.6.0
 	 *
@@ -103,37 +80,97 @@ final class Assembly {
 	 * @return array{fields: list<Field>, card: Card}
 	 */
 	public static function form( array $assembly, array $settings ): array {
-		$symbol = html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' );
 		// From 1.5.0, who decides it (the options audit's B6, D-651); the start's choice matters only while the shopper does.
-		$decides = self::decides( $settings );
-		$fields  = array(
-			Field::of( 'assembly', Cards::name( 'settings.assembly' ), __( 'Who chooses assembly', 'creative-skateboard-builder' ), 'text' )
-				->control( 'radio' )
-				->choices( self::deciders() )
-				->help( self::note() )
-				->value( $decides )
-				->at( Cards::IDS . '-settings-assembly' ),
-			Cards::toggle( 'default_on', 'assembly.default_on', __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ), Cards::ticked( $assembly['default_on'] ?? false ) )->visibleWhen( 'assembly', array( 'shopper' ) ),
-			/* translators: %s: the shop's currency symbol. */
-			Cards::typed( 'fee', 'assembly.fee', sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), $symbol ), $assembly['fee'] ?? '' )->help( /* translators: A field's help, 140 characters at most. */ __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) ),
-			Cards::typed( 'lead_time', 'assembly.lead_time', self::timeLabel(), Cards::text( $assembly, 'lead_time' ) )
-				->rules( maxLength: KitAssembly::MAX_LEAD_TIME )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ) ),
-			Field::of( 'lead_days', Cards::name( 'settings.lead_days' ), __( 'Assembly time in business days', 'creative-skateboard-builder' ), 'text' )
-				->value( Cards::text( $settings, 'lead_days' ) )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'Business days, such as 2 or 2-4, from 0 to 60, for a plugin that gives a delivery date. Shoppers do not see it.', 'creative-skateboard-builder' ) )
-				->at( Cards::IDS . '-' . Cards::DAYS ),
-			Field::of( 'returns_notice', Cards::name( 'assembly.returns_notice' ), __( 'Returns notice', 'creative-skateboard-builder' ), 'text' )
-				->control( 'textarea' )
-				->value( Cards::text( $assembly, 'returns_notice' ) )
-				->rules( maxLength: KitAssembly::MAX_RETURNS_NOTICE )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ) )
-				->at( Cards::at( 'assembly.returns_notice' ) ),
+		$decides   = self::decides( $settings );
+		$described = self::described();
+		$field     = static function ( string $name, string $type ) use ( $described ): Field {
+			$field = Field::of( $name, Cards::name( $described[ $name ]['path'] ), $described[ $name ]['label'], $type )->at( Cards::at( $described[ $name ]['path'] ) );
+			return '' === $described[ $name ]['help'] ? $field : $field->help( $described[ $name ]['help'] );
+		};
+		$fields    = array(
+			$field( 'assembly', 'text' )->control( 'radio' )->choices( self::deciders() )->value( $decides ),
+			$field( 'default_on', 'boolean' )->control( 'toggle' )->value( Cards::ticked( $assembly['default_on'] ?? false ) )->visibleWhen( 'assembly', array( 'shopper' ) ),
+			$field( 'fee', 'text' )->value( Cards::measure( $assembly['fee'] ?? '' ) ),
+			$field( 'lead_time', 'text' )->value( Cards::text( $assembly, 'lead_time' ) )->rules( maxLength: KitAssembly::MAX_LEAD_TIME ),
+			$field( 'lead_days', 'text' )->value( Cards::text( $settings, 'lead_days' ) ),
+			$field( 'returns_notice', 'text' )->control( 'textarea' )->value( Cards::text( $assembly, 'returns_notice' ) )->rules( maxLength: KitAssembly::MAX_RETURNS_NOTICE ),
 			Field::says( 'assembly_said', __( 'Assembly', 'creative-skateboard-builder' ), self::said( $assembly, $decides ) ),
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'assembly_card', __( 'Assembly', 'creative-skateboard-builder' ), array( 'assembly', 'default_on', 'fee', 'lead_time', 'lead_days', 'returns_notice' ) )->closed( 'assembly_said' ),
+			'card'   => Card::of( 'assembly_card', __( 'Assembly', 'creative-skateboard-builder' ), array_keys( $described ) )->closed( 'assembly_said' ),
+		);
+	}
+
+	/**
+	 * A field's label, as the card and its refusals name it.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $name The field: `assembly`, `default_on`, `fee`, `lead_time`, `lead_days` or `returns_notice`.
+	 */
+	public static function label( string $name ): string {
+		return self::described()[ $name ]['label'] ?? $name;
+	}
+
+	/**
+	 * Each of the card's fields, described once for the tab's control and the admin kit's field (S3-1, D-1175): its
+	 * path among the tab's fields, which gives its name and its control's ID, its label, its control on the tab, the
+	 * note the tab shows beside it, the help the kit shows under it, and where it has them its choices, its longest
+	 * value and its class.
+	 *
+	 * @return array<string, array{path: string, label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, class?: string}>
+	 */
+	private static function described(): array {
+		return array(
+			// From 1.5.0, who decides it (B6, D-651).
+			'assembly'       => array(
+				'path'    => 'settings.assembly',
+				'label'   => __( 'Who chooses assembly', 'creative-skateboard-builder' ),
+				'type'    => 'select',
+				'note'    => self::note(),
+				'help'    => self::note(),
+				'options' => self::deciders(),
+			),
+			'default_on'     => array(
+				'path'  => 'assembly.default_on',
+				'label' => __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ),
+				'type'  => 'checkbox',
+				'note'  => '',
+				'help'  => '',
+			),
+			'fee'            => array(
+				'path'  => 'assembly.fee',
+				/* translators: %s: the shop's currency symbol. */
+				'label' => sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ),
+				'type'  => 'text',
+				'note'  => __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ),
+			),
+			'lead_time'      => array(
+				'path'  => 'assembly.lead_time',
+				'label' => self::timeLabel(),
+				'type'  => 'text',
+				'note'  => __( 'How long putting a build together takes, such as 2 business days. The review says it after "Assembly time:".', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ),
+				'max'   => KitAssembly::MAX_LEAD_TIME,
+			),
+			'lead_days'      => array(
+				'path'  => 'settings.lead_days',
+				'label' => __( 'Assembly time in business days', 'creative-skateboard-builder' ),
+				'type'  => 'text',
+				'note'  => __( 'A number of business days, such as 2, or a range, such as 2-4, from 0 to 60. Shoppers do not see it. A plugin that gives a delivery date can count it. Leave it empty for none.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Business days, such as 2 or 2-4, from 0 to 60, for a plugin that gives a delivery date. Shoppers do not see it.', 'creative-skateboard-builder' ),
+				'class' => 'short',
+			),
+			'returns_notice' => array(
+				'path'  => 'assembly.returns_notice',
+				'label' => __( 'Returns notice', 'creative-skateboard-builder' ),
+				'type'  => 'textarea',
+				'note'  => __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ),
+				'max'   => KitAssembly::MAX_RETURNS_NOTICE,
+			),
 		);
 	}
 

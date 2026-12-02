@@ -105,11 +105,11 @@ final class Guides {
 			$groups[] = Cards::group(
 				$id . '-' . $style->value,
 				array(
-					$this->fields->field( $id . '-' . $style->value . '-from', $name . '[' . $style->value . '][from]', __( 'Smallest wheel (mm)', 'creative-skateboard-builder' ), 'text', Cards::measure( $row['from'] ?? '' ) ),
+					$this->fields->field( $id . '-' . $style->value . '-from', $name . '[' . $style->value . '][from]', Labels::labelled( __( 'Smallest wheel', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
 					$this->fields->field(
 						$id . '-' . $style->value . '-to',
 						$name . '[' . $style->value . '][to]',
-						__( 'Largest wheel (mm)', 'creative-skateboard-builder' ),
+						Labels::labelled( __( 'Largest wheel', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ),
 						'text',
 						Cards::measure( $row['to'] ?? '' ),
 						/* translators: 1: the smallest wheel size the builder recommends, such as 50 mm. 2: the largest, such as 54 mm. */
@@ -248,11 +248,11 @@ final class Guides {
 			$id,
 			array(
 				$this->fields->field( $id . '-shoe', $name . '[shoe]', __( 'Shoe size', 'creative-skateboard-builder' ), 'text', Cards::text( $row, 'shoe' ), array( 'max' => SizeGuide::MAX_SHOE ) ),
-				$this->fields->field( $id . '-from', $name . '[from]', __( 'Deck width from (in)', 'creative-skateboard-builder' ), 'text', Cards::measure( $row['from'] ?? '' ) ),
+				$this->fields->field( $id . '-from', $name . '[from]', Labels::labelled( __( 'Deck width from', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
 				$this->fields->field(
 					$id . '-to',
 					$name . '[to]',
-					__( 'Deck width to (in)', 'creative-skateboard-builder' ),
+					Labels::labelled( __( 'Deck width to', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ),
 					'text',
 					Cards::measure( $row['to'] ?? '' ),
 					array( 'note' => __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) )

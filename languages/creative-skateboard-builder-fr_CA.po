@@ -465,14 +465,6 @@ msgstr "Utiliser les lignes du configurateur"
 msgid "The builder's rows go by US shoe size and are shown in the shopper's language. Ticked, the rows below are not saved: untick it to save your own. With no rows, the guide has the builder's."
 msgstr "Les lignes du configurateur suivent les pointures américaines et s’affichent dans la langue du client. Coché, les lignes ci-dessous ne sont pas enregistrées : décochez-le pour enregistrer les vôtres. Sans lignes, le guide a celles du configurateur."
 
-#: src/Admin/BuildTab/Guides.php:108
-msgid "Smallest wheel (mm)"
-msgstr "Plus petite roue (mm)"
-
-#: src/Admin/BuildTab/Guides.php:112
-msgid "Largest wheel (mm)"
-msgstr "Plus grande roue (mm)"
-
 #. translators: 1: the smallest wheel size the builder recommends, such as 50 mm. 2: the largest, such as 54 mm.
 #: src/Admin/BuildTab/Guides.php:116
 #, php-format
@@ -541,14 +533,6 @@ msgstr "Ligne %d"
 #: src/Front/BuilderView.php:1413
 msgid "Shoe size"
 msgstr "Pointure"
-
-#: src/Admin/BuildTab/Guides.php:251
-msgid "Deck width from (in)"
-msgstr "Largeur de planche à partir de (po)"
-
-#: src/Admin/BuildTab/Guides.php:255
-msgid "Deck width to (in)"
-msgstr "Largeur de planche jusqu’à (po)"
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Guides.php:258
@@ -1953,14 +1937,6 @@ msgstr "Angle du relevé"
 #: src/Admin/Labels.php:66
 msgid "Wheel width"
 msgstr "Largeur de la roue"
-
-#: src/Admin/Labels.php:80
-msgid "Inches (in)"
-msgstr "Pouces (po)"
-
-#: src/Admin/Labels.php:81
-msgid "Millimetres (mm)"
-msgstr "Millimètres (mm)"
 
 #: src/Admin/Labels.php:93
 msgid "The maker's chart"
@@ -6450,3 +6426,35 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: %d: a row's number.
+#: src/Admin/BuildTab/Rules.php:196
+#, php-format
+msgid "Suggestion %d: for a wheel over the limit by up to"
+msgstr "Suggestion %d : pour une roue qui dépasse la limite d’au plus"
+
+#. translators: %d: a row's number.
+#: src/Admin/BuildTab/Rules.php:198
+#, php-format
+msgid "Suggestion %d: the riser to suggest"
+msgstr "Suggestion %d : le riser à suggérer"
+
+#: src/Admin/Labels.php:80
+msgid "Inches"
+msgstr "Pouces"
+
+#: src/Admin/Labels.php:81
+msgid "Millimetres"
+msgstr "Millimètres"
+
+#. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
+#: src/Admin/Settings/Terms.php
+#, php-format
+msgid "A whole number from %1$d to %2$d. An address that asks more often is told to wait until its minute ends."
+msgstr "Un nombre entier de %1$d à %2$d. Une adresse qui fait plus de demandes doit attendre la fin de sa minute."
+
+#. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
+#: src/Admin/SettingsPage.php
+#, php-format
+msgid "Enter a whole number from %1$d to %2$d."
+msgstr "Entrez un nombre entier de %1$d à %2$d."

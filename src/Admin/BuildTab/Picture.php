@@ -73,7 +73,7 @@ final class Picture {
 		$fields[] = $this->fields->field(
 			$id . '-wheelbase',
 			$name . '[wheelbase]',
-			__( 'Wheelbase where a deck gives none (in)', 'creative-skateboard-builder' ),
+			Labels::labelled( __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ),
 			'text',
 			Cards::measure( is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' ),
 			array( 'note' => __( 'Where the picture puts the trucks on a deck whose wheelbase is not in its specs, from 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) )

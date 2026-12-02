@@ -152,19 +152,11 @@ final class SettingsEditor {
 		$rate    = self::text( $sent, 'rate' );
 		$ordered = self::text( $sent, 'recommended' );
 		return array(
-			BuildTerms::DISCOUNT     => self::decimal( self::text( $sent, 'discount' ), $separator ),
+			BuildTerms::DISCOUNT     => AssemblyFields::decimal( self::text( $sent, 'discount' ), $separator ),
 			BuildTerms::COUPONS      => self::text( $sent, 'coupons' ),
 			BuildTerms::RATE         => 1 === preg_match( '/\A\d{1,4}\z/', $rate ) ? (int) $rate : null,
 			BuildTerms::PROXY        => self::text( $sent, 'header' ),
-			BuildTerms::KIT_DEFAULTS => array(
-				'assembly' => array(
-					'schema_version' => 1,
-					'default_on'     => '' !== self::text( $sent, 'default_on' ),
-					'fee'            => self::decimal( self::text( $sent, 'fee' ), $separator ),
-					'lead_time'      => self::text( $sent, 'lead_time' ),
-					'returns_notice' => self::text( $sent, 'returns_notice' ),
-				),
-			),
+			BuildTerms::KIT_DEFAULTS => array( 'assembly' => AssemblyFields::document( $sent, $separator ) ),
 			BuildTerms::ORDER        => '' === $ordered ? $order : $ordered,
 		);
 	}
@@ -202,19 +194,6 @@ final class SettingsEditor {
 			};
 		}
 		return $wrong;
-	}
-
-	/**
-	 * A decimal as the settings write one, with a point. Nothing typed is none.
-	 *
-	 * @param string $text      What was typed.
-	 * @param string $separator The shop's decimal separator.
-	 */
-	private static function decimal( string $text, string $separator ): string {
-		if ( '' === $text ) {
-			return '0';
-		}
-		return '' === $separator ? $text : str_replace( $separator, '.', $text );
 	}
 
 	/**

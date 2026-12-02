@@ -822,6 +822,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1171 · Each clone the duplication gate allows carries its reason](#d-1171--each-clone-the-duplication-gate-allows-carries-its-reason--2026-12-02)
 - [D-1172 · The Build tab's cards that read no WordPress data are mutated](#d-1172--the-build-tabs-cards-that-read-no-wordpress-data-are-mutated--2026-12-02)
 - [D-1173 · Part specs runs axe's target-size again](#d-1173--part-specs-runs-axes-target-size-again--2026-12-02)
+- [D-1174 · The kit editor's documents each have a translator of their own](#d-1174--the-kit-editors-documents-each-have-a-translator-of-their-own--2026-12-02)
+- [D-1175 · The Settings tab's terms and the Assembly card are each described once](#d-1175--the-settings-tabs-terms-and-the-assembly-card-are-each-described-once--2026-12-02)
+- [D-1176 · The part's specs panel is split by what each piece reads, and a label's unit is drawn in one place](#d-1176--the-parts-specs-panel-is-split-by-what-each-piece-reads-and-a-labels-unit-is-drawn-in-one-place--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11275,6 +11278,30 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Decision.** The two axe runs on a variation's Part specs run every rule. The cards' headings are still measured beside them, at least 24 px by 24 px and none over the next. #22 reopens if `target-size` fails there again. The gate that fails on an exemption citing a closed issue is lane 3's (L3-27).
 
 **Why.** Each engine and width passed it three times running on lane 2, and the rule a quarantine holds back is one the admin needs.
+
+### D-1174 · The kit editor's documents each have a translator of their own · 2026-12-02
+
+**Context.** The 1.6.0 audit's S2-1: `Service/KitEditor.php` was 1,153 lines with five jobs, and its `draft` (121), `settings` (79) and `slots` (74) were over gate 27's ceilings. With it S2-5 (`settings()` named the assembly choices again beside `AssemblyChoice`), S2-6 (the assembly fields and fee read twice, in it and in `SettingsEditor`), S2-21 (three loops repeated) and S2-27 (the document names tied by no test). S2-14's adoption, `Cast::id()`, waits for lane 3's `Cast` (L3-16): the two ID patterns stay as they are, each already ending at `\z`.
+
+**Decision.** `KitEditor` keeps its constants, its constructor's signature, `draft()`, `fieldOf()` and `keyFrom()` (now `SlotsDocument`'s), and only sorts what it is sent. Each document has a translator in `Service/KitEditor/` (`SlotsDocument`, `RulesDocument`, `PresetsDocument`, `PictureDocument`, `LayoutDocument`, `SettingsDocument`, `GuideDocument`, `WheelsDocument`), reading fields through `Typed`; the domain's and the schemas' reading is `Reading`'s, the presets' check `PresetCheck`'s and the notes `Notes`'. `Service\AssemblyFields` is the one reader of the assembly fields, which both editors call. Who decides assembly is held to `AssemblyChoice::tryFrom()`. The swaps box joins the other boxes' loop, and `Typed::filled()` is the guides' one helper. `DocumentKeysTest` ties the editor's seven names to `Options::kitDocumentNames()` and to `schema/kit-*.json`. The four `KitEditor` lines leave `tools/size-allowed.txt`.
+
+**Why.** A translator per document can be read and tested alone, and the shop's default and a kit's own assembly cannot drift when one reader makes both. Every draft the unit suite makes (238) was replayed through the old class and the new one, and each `KitDraft` and each document's stored JSON was the same byte for byte.
+
+### D-1175 · The Settings tab's terms and the Assembly card are each described once · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-1: the Settings tab's terms and the Build tab's Assembly card were each described twice, once for the page with no script and once for the admin kit, with a third set of labels in `Refusals::labels()`, and the rate's 10 and 6000 written into the form and into two sentences beside `BuildTerms::RATE_MIN` and `RATE_MAX`. S6-6: the tab's lists of specs, units and sources were built twice, and the mapping's `at()` named the template's ID by hand. S3-26: limits written into copy. `SettingsPage` (655 lines, `form` 123, `rows` 77, `get_settings_for_section_core` 68) was over gate 27's ceilings.
+
+**Decision.** `Admin\Settings\Terms` describes each term once: its card, label, control, the page's note, the kit's help and its limits; the page's rows and the kit's fields are both drawn from it, and the rate's limits come from `BuildTerms`, in its note and its refusal too (`%1$d` and `%2$d`, translated in fr_CA). `Choices` builds the lists once, `Ids` gives the mapping's and the order's IDs to the templates and to the form, `TabForm` draws the kit's form, `Said` the shut cards' words. The Assembly card has one private description its tab and its kit field both read, and `Assembly::label()` gives `Refusals::labels()` its labels. The pairing found one drift, now gone: the returns notice had help in the kit and no note on the page, on both tabs; the page now shows the same sentence. `AdminFormPairsTest` holds each pair alike (ID, name, label, help, limits, choices) and finds every kit field's control in the page's markup. Terms, TabForm and Said read the currency or `wc_price()` and leave Infection with the screens; Choices and Ids are mutated. The four `SettingsPage` lines leave `tools/size-allowed.txt`.
+
+**Why.** A field described once cannot be limited, named or helped differently in its two forms, and an ID the template and the form take from one helper cannot drift apart.
+
+### D-1176 · The part's specs panel is split by what each piece reads, and a label's unit is drawn in one place · 2026-12-02
+
+**Context.** The 1.6.0 audit's split list: `Admin\PartSpecsPanel` (1,130 lines, 551 now) drew the panel, saved it, kept the builder's two fields, the Layer image field, the size chart's field and the groups' layout, and was over gate 27's ceiling. S3-30: thirteen Build tab labels wrote their unit into the msgid ("Smallest wheel (mm)"), so a translation named a unit apart from `Labels::sign()`, which every spec field's label uses.
+
+**Decision.** The panel keeps its hooks, its constructor and `withImages()`, and hands its work to `Admin\PartSpecs`: `Part` (the product, its variations, its kits and slots, what a save forgets), `Ids` (the fields' IDs), `InBuilder` (the builder's form, its rank and its offer), `Layer` (the Layer image field and its check), `Chart` (the size chart's field) and `Groups` (the groups' layout). Nothing public changes: `PartSpecsPanel::TOGETHER` and `KEEP` stay, `TOGETHER` read from `Part`. `Labels::labelled()` draws every label with a unit through the one `%1$s (%2$s)` pattern, with `sign()`'s sign: the Rules, Guides and Picture cards' labels, `Labels::unit()` and `Labels::field()`; their msgids lose the unit, and the fr_CA entries follow (most already existed, for the Refusals' labels). Every class of `PartSpecs` but `Ids` reads or writes the product through WooCommerce's CRUD and leaves Infection with the screen; `Ids` is mutated. The panel's line leaves `tools/size-allowed.txt`.
+
+**Why.** A class split by what it reads can be read and tested a piece at a time, and a unit's sign written in one place is translated once.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
