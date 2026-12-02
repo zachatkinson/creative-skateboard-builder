@@ -769,6 +769,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached](#d-1059--the-saved-views-test-reads-the-store-once-after-the-reload-what-failed-was-a-view-set-before-cores-persistence-layer-was-attached--2026-12-01)
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
 - [D-1080 · Gate 30 reads each commit since origin/main from M16's lanes' base, and says so where a checkout has no base](#d-1080--gate-30-reads-each-commit-since-originmain-from-m16s-lanes-base-and-says-so-where-a-checkout-has-no-base--2026-12-01)
+- [D-1081 · A pull request's StrykerJS mutates the lines it changes, and its mutation job's limit is 60 minutes](#d-1081--a-pull-requests-strykerjs-mutates-the-lines-it-changes-and-its-mutation-jobs-limit-is-60-minutes--2026-12-01)
 
 ## The decisions
 
@@ -10596,5 +10597,20 @@ So the reload could not be read too early. The test set the view before the fetc
 - **The script:** `tools/land-i18n.sh`, as D-922 says. It refuses a tree with changes, stops at the first script that fails, refuses to commit when a script changed a file outside `languages/`, and commits nothing when the files already match. It runs the scripts in the browser site's container, as `composer i18n:*` do, so it runs in the landing tree's lane.
 
 **Tests.** Red, before the gate and the script: `tools/gates-selftest.sh`'s new case, "gate 30 did not reject a lane commit carrying a .mo"; `tools/landing-selftest.sh` stopped at "cp: …/tools/land-i18n.sh: No such file or directory". After: both pass; the landing case cherry-picks two lanes' `.po` commits with no conflict, and the script's files match a fresh compile of the landed `.po` with a stand-in for Composer. Deliberate breaks: the gate reading every subject as `i18n:` fails the gate's self-test; the gate reading none as `i18n:` fails the landing case. Live, once, on the landing tree in a lane: `bash tools/lane.sh <n> bash tools/land-i18n.sh`.
+
+**Status:** Accepted.
+
+### D-1081 · A pull request's StrykerJS mutates the lines it changes, and its mutation job's limit is 60 minutes · 2026-12-01
+
+**Context.** D-1025 and D-1029 raised the mutation job's limit to 90 and then 150 minutes, because StrykerJS mutated all of the plugin's TypeScript on every run: on #180's last run (bd5e48b8) Infection's changed lines took 3 minutes and StrykerJS 98, over some 12,400 lines. Both said M16 would run StrykerJS on a pull request's changed files alone, as Infection is (D-465), and bring the limit back down.
+
+**Decision.**
+
+- **`tools/mutate-js.sh --diff <base-ref>`** (`npm run mutate:js -- --diff <base-ref>`) hands StrykerJS each hunk changed since the base's merge base with HEAD, the working tree included, as a mutation range (`--mutate file:first-last`), and each new file whole. Type declarations, removals and files outside `assets/src` are left out. With no TypeScript line changed it runs nothing and passes, as `--ignore-msi-with-no-mutations` does for Infection. Lines, not files: a file's untouched lines were mutated on the pull request that changed them, and lines are what Infection takes.
+- **CI:** a pull request's StrykerJS runs `--diff origin/<base>`; main still mutates everything, as Infection does there.
+- **The limit:** 60 minutes for a pull request, 150 kept for main (`timeout-minutes` by event). M15's pull request, the largest yet, changed 4,546 TypeScript lines (`v1.4.0...v1.5.0`), 37 % of today's: about 36 minutes of mutants at bd5e48b8's speed, 48 on a runner a third slower (D-1029), with Infection and the setup in the rest. M16's changes 1,395 lines so far. Main ran the job on none of its last ten pushes: each was a merge whose code a full pull request run had passed (D-188). When main does run it, it mutates everything, which took up to 98 minutes.
+- No floor moves: the 98 % applies to the mutants in the changed lines.
+
+**Tests.** `tools/mutate-js-selftest.sh` (in `composer gates`), a throwaway repository and a stand-in for StrykerJS. Red, on the old script: "FAILED: --diff passes" and "FAILED: each changed hunk is a range, a new file whole, and a removal, a .d.ts and PHP are left out". After: 10 cases, among them a commit on the base branch after the fork left out, StrykerJS's options passed through, and a base that is not a commit refused. StrykerJS itself took two ranges of `assets/src/builder/bar.ts` (`:40-80,…:120-130`): "Found 1 of 801 file(s) to be mutated", 37 mutants, 100 %, 9 seconds; and ranges holding no mutant: "Final mutation score of NaN is greater than or equal to break threshold 98", exit 0. Live: the next pull request's mutation job.
 
 **Status:** Accepted.
