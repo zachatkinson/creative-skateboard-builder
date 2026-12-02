@@ -42,16 +42,19 @@ final class Refusals {
 	 *
 	 * @since 0.5.0
 	 *
-	 * @param int     $kit     The kit product's ID.
-	 * @param Verdict $verdict What was said of the build.
+	 * @since 1.7.0 A part named where its name is given.
+	 *
+	 * @param int                $kit     The kit product's ID.
+	 * @param Verdict            $verdict What was said of the build.
+	 * @param array<int, string> $parts   Parts' names by product ID, for a problem about one; none names no part.
 	 * @return non-empty-list<string>
 	 */
-	public function sentences( int $kit, Verdict $verdict ): array {
+	public function sentences( int $kit, Verdict $verdict, array $parts = array() ): array {
 		$sentences = array();
 		$slots     = array() === $verdict->problems ? null : ( $this->kits )()->kit( $kit )?->slots;
 		foreach ( $verdict->problems as $problem ) {
 			$slot        = $slots?->get( $problem->slot );
-			$sentences[] = Words::problem( $problem->code, null === $slot ? $problem->slot : StateAnswer::label( $slot->label, $slot->key, $kit ) );
+			$sentences[] = Words::named( $problem->code, null === $slot ? $problem->slot : StateAnswer::label( $slot->label, $slot->key, $kit ), null === $problem->part ? '' : $parts[ $problem->part ] ?? '' );
 		}
 		return array() === $sentences ? array( Words::refusal( $verdict->refusal ?? CartRefusal::NoBuild ) ) : $sentences;
 	}
@@ -63,12 +66,15 @@ final class Refusals {
 	 *
 	 * @since 0.5.0
 	 *
-	 * @param int     $kit     The kit product's ID.
-	 * @param string  $name    The kit's name, as the cart's line shows it.
-	 * @param Verdict $verdict What was said of the build.
+	 * @since 1.7.0 Each part a problem is about is named, and Edit build is the way on (the 1.6.0 audit's S11-7).
+	 *
+	 * @param int                $kit     The kit product's ID.
+	 * @param string             $name    The kit's name, as the cart's line shows it.
+	 * @param Verdict            $verdict What was said of the build.
+	 * @param array<int, string> $parts   The names of the build's parts in the cart, by product ID.
 	 * @return non-empty-list<string>
 	 */
-	public function held( int $kit, string $name, Verdict $verdict ): array {
+	public function held( int $kit, string $name, Verdict $verdict, array $parts = array() ): array {
 		if ( array() === $verdict->problems ) {
 			return array(
 				CartRefusal::KitNotFound === $verdict->refusal
@@ -79,8 +85,8 @@ final class Refusals {
 			);
 		}
 		/* translators: %s: a kit's name, such as Build a complete. */
-		$lead = sprintf( __( '%s cannot be bought as it is now. Remove it from your cart to check out, then build it again.', 'creative-skateboard-builder' ), $name );
-		return array( $lead, ...$this->sentences( $kit, $verdict ) );
+		$lead = sprintf( __( '%s cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', 'creative-skateboard-builder' ), $name );
+		return array( $lead, ...$this->sentences( $kit, $verdict, $parts ) );
 	}
 
 	/**

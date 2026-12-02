@@ -101,7 +101,7 @@ final class RefusalsTest extends TestCase {
 			$this->refusals->held( self::KIT, 'Complete', Verdict::refused( CartRefusal::NoPrice ) )
 		);
 		$held = $this->refusals->held( self::KIT, 'Complete', self::wrong() );
-		self::assertSame( 'Complete cannot be bought as it is now. Remove it from your cart to check out, then build it again.', $held[0] );
+		self::assertSame( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', $held[0] );
 		self::assertSame( $this->refusals->sentences( self::KIT, self::wrong() ), array_slice( $held, 1 ) );
 	}
 

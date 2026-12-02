@@ -3258,8 +3258,8 @@ msgstr "%s : cet article ne peut pas être acheté dans son état actuel. Retir
 #. translators: %s: a kit's name, such as Build a complete.
 #: src/Cart/Refusals.php:82
 #, php-format
-msgid "%s cannot be bought as it is now. Remove it from your cart to check out, then build it again."
-msgstr "%s : cet article ne peut pas être acheté dans son état actuel. Retirez-le de votre panier pour passer la commande, puis refaites le montage."
+msgid "%s cannot be bought as it is now. Use Edit build to change it, or remove it to check out."
+msgstr "%s : cet article ne peut pas être acheté dans son état actuel. Utilisez Modifier le montage pour le changer, ou retirez-le pour passer la commande."
 
 #. translators: %s: a slot's label, such as Deck, in brackets after the kit's name.
 #: src/Cart/ShowHooks.php:273
