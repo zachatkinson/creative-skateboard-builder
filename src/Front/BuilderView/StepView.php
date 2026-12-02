@@ -46,7 +46,7 @@ final class StepView {
 		$step                 = $about[ $slot ] ?? array();
 		$shelf                = isset( $answer['shelf'] ) ? Cast::map( $answer['shelf'] ) : null;
 		[ $options, $folded ] = self::cards( PartCard::for( $state, $answer, $counted, $about, $swaps ), $answer, $shelf );
-		$found                = StepWords::found( $shelf ?? array(), $slot, $options );
+		$found                = SearchFound::found( $shelf ?? array(), $slot, $options );
 		$width                = ShelfView::shown( $shelf ?? array() );
 		// Where the step has filters or Show more, the step the form is on, so that they keep the shopper on it and Next,
 		// which names the next, leaves them behind (D-150).
@@ -104,7 +104,7 @@ final class StepView {
 			'shelf'     => ShelfView::shelf( array(), '', array(), $kit ),
 			'empty'     => false,
 			'emptyText' => '',
-			'found'     => StepWords::found( array(), '', array() ),
+			'found'     => SearchFound::found( array(), '', array() ),
 			'leave'     => array(
 				'shown'   => false,
 				'id'      => '',
