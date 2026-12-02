@@ -37,6 +37,15 @@ const CHOOSE = '.cbuild-layer__choose';
 const REMOVE = '.cbuild-layer__remove';
 
 /**
+ * Where a page's binding is kept: on the document, under a key every copy of this module shares. A kit's screen loads
+ * Part specs' script and the Build tab's, each with its own copy, and one press opened two modals (the 1.6.0 audit's
+ * S6-2).
+ */
+const BOUND: unique symbol = Symbol.for( 'cbuild.layers' );
+
+type Bound = Document & { [ BOUND ]?: { media: Media } };
+
+/**
  * The field a button names by its data attribute, where it is one.
  *
  * @param doc  The product screen.
@@ -102,6 +111,7 @@ export function layers( doc: Document, media: Media | undefined ): void {
 	if ( ! media ) {
 		return;
 	}
+	const page = doc as Bound;
 	const reveal = () => {
 		doc.querySelectorAll< HTMLButtonElement >(
 			`${ CHOOSE }[hidden]`
@@ -123,6 +133,14 @@ export function layers( doc: Document, media: Media | undefined ): void {
 		} );
 	};
 	reveal();
+	// Bound already: the modal is the one given last, and nothing more is heard.
+	const bound = page[ BOUND ];
+	if ( bound ) {
+		bound.media = media;
+		return;
+	}
+	const held = { media };
+	page[ BOUND ] = held;
 	new MutationObserver( reveal ).observe( doc.body, {
 		childList: true,
 		subtree: true,
@@ -143,7 +161,7 @@ export function layers( doc: Document, media: Media | undefined ): void {
 		if ( ! input ) {
 			return;
 		}
-		const frame = media( {
+		const frame = held.media( {
 			title: button.dataset.cbuildTitle ?? '',
 			multiple: false,
 			// The layer types the server accepts, from the one list it keeps (D-210).

@@ -317,6 +317,32 @@ test.describe( 'The Build tab', () => {
 		);
 	} );
 
+	// The 1.6.0 audit's S6-2: a kit's screen loads Part specs' script and the Build tab's, and each bound the Choose
+	// buttons, so one press opened two media modals, one over the other.
+	test( "a preset's Choose opens one media modal, and Escape closes it back to the button", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Presets' );
+		await page
+			.locator( '#cbuild-kit-presets-0 details:not([open]) > summary' )
+			.first()
+			.click();
+		const choose = page.locator(
+			'#cbuild-kit-presets-0 .cbuild-layer__choose'
+		);
+		await choose.click();
+		const modals = page
+			.locator( '.media-modal' )
+			.filter( { visible: true } );
+		await expect( modals ).toHaveCount( 1 );
+		await page.keyboard.press( 'Escape' );
+		await expect( modals, 'none left behind' ).toHaveCount( 0 );
+		await expect( choose ).toBeFocused();
+	} );
+
 	// The walkthrough of M15, finding 7 (D-772): a fee of "abc". The section's link led to the server's section behind
 	// the kit and left focus on the page; the refusal was listed again under the tab's own summary; and WordPress's
 	// "Product updated." said nothing of what was not saved.
