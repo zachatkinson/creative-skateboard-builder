@@ -17,7 +17,6 @@ src/Admin/SpecTablesScreen.php::SpecTablesScreen::chartForm 99 D-1062 over its c
 src/Admin/SpecTablesScreen.php::SpecTablesScreen::render 72 D-1062 over its ceiling as the gate began
 src/Container.php::Container 731 D-1062 over its ceiling as the gate began
 src/Container.php::Container::factories 386 D-1062 over its ceiling as the gate began
-src/Domain/Scene/Scene.php::Scene::of 66 D-1062 over its ceiling as the gate began
 src/Domain/Scene/WheelFace.php::WheelFace::read 63 D-1062 over its ceiling as the gate began
 src/Front/BuildLink.php::BuildLink::query 64 D-1062 over its ceiling as the gate began
 src/Front/Builder.php::Builder::show 105 D-1062 over its ceiling as the gate began
