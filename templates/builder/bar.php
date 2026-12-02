@@ -43,7 +43,7 @@ defined( 'ABSPATH' ) || exit;
 		// form for an error summary (#100). Without the script the form is sent and the server answers as before.
 		?>
 		<p class="cbuild-bar__missing" id="cbuild-bar-missing" data-wp-text="state.missing"></p>
-		<button class="cbuild-button cbuild-button--primary cbuild-bar__next" type="submit" form="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView::STEP_FORM ); ?>" aria-describedby="cbuild-bar-missing" data-wp-bind--hidden="!state.view.bar.next.onStep" data-wp-bind--aria-disabled="state.dimmed" data-wp-bind--name="state.view.bar.next.name" data-wp-bind--value="state.view.bar.next.value" data-wp-text="state.view.bar.next.text"></button>
-		<button class="cbuild-button cbuild-button--primary cbuild-bar__next" type="submit" form="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView::REVIEW_FORM ); ?>" data-wp-bind--hidden="!state.view.bar.next.onReview" data-wp-bind--disabled="state.view.bar.next.disabled" data-wp-text="state.view.bar.next.text"></button>
+		<button class="cbuild-button cbuild-button--primary cbuild-bar__next" type="submit" form="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields::STEP_FORM ); ?>" aria-describedby="cbuild-bar-missing" data-wp-bind--hidden="!state.view.bar.next.onStep" data-wp-bind--aria-disabled="state.dimmed" data-wp-bind--name="state.view.bar.next.name" data-wp-bind--value="state.view.bar.next.value" data-wp-text="state.view.bar.next.text"></button>
+		<button class="cbuild-button cbuild-button--primary cbuild-bar__next" type="submit" form="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields::REVIEW_FORM ); ?>" data-wp-bind--hidden="!state.view.bar.next.onReview" data-wp-bind--disabled="state.view.bar.next.disabled" data-wp-text="state.view.bar.next.text"></button>
 	</div>
 </div>

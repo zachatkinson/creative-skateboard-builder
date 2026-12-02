@@ -776,6 +776,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1059 · The saved view's test reads the store once after the reload: what failed was a view set before core's persistence layer was attached](#d-1059--the-saved-views-test-reads-the-store-once-after-the-reload-what-failed-was-a-view-set-before-cores-persistence-layer-was-attached--2026-12-01)
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
 - [D-1061 · The Build tab is a class a card, with its save and its wording apart](#d-1061--the-build-tab-is-a-class-a-card-with-its-save-and-its-wording-apart--2026-12-01)
+- [D-1142 · BuilderView is split by piece into src/Front/BuilderView/, a job each](#d-1142--builderview-is-split-by-piece-into-srcfrontbuilderview-a-job-each--2026-12-02)
 - [D-1062 · Gate 27 holds a class to 600 lines and a method to 60, with the ones over listed to shrink](#d-1062--gate-27-holds-a-class-to-600-lines-and-a-method-to-60-with-the-ones-over-listed-to-shrink--2026-12-01)
 - [D-1063 · The admin styling research's Should items 1 to 4, as built](#d-1063--the-admin-styling-researchs-should-items-1-to-4-as-built--2026-12-01)
 - [D-1064 · The admin styling research's Could items 1 to 3 are not built in M16](#d-1064--the-admin-styling-researchs-could-items-1-to-3-are-not-built-in-m16--2026-12-01)
@@ -11221,6 +11222,27 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 **Decision.** The link (`cbuild-bar__picture`), its photo, its "See the picture" words, the state's `bar.seen`, `bar.photo` and `bar.picture`, `ThemeClasses::CLASS_BAR_PHOTO` and their styles are gone. HOOKS.md lists `cbuild-bar__photo` as removed in 1.7.0 and drops the bar from `cbuild_part_classes` and the board's top; the snapshot loses the class; the French for "See the picture" leaves the `.po`. `ThemeClasses.php` is lane 3's file; the change is its two lines for this class, flagged for the landing. Three render-failure tests made `cbuild_part_classes` throw with nothing picked, which only the bar's photo then asked; they now pick a deck, so the picture's item asks it, and their assertions are unchanged.
 
 **Tests.** `BuilderPageTest::test_the_phone_bar_sends_the_steps_form_and_links_to_the_picture` finds no link and no photo in the bar; `test_the_board_is_served_as_layers…` finds no `board`, `seen`, `photo` or `picture` in the state's bar; `BuilderTest`'s bar array has none of them. **Red runs:** `no link to the picture in the bar`, `Failed asserting that 2 is identical to 0.` at BuilderPageTest.php:696; `Failed asserting that two arrays are identical.` at BuilderPageTest.php:377 and BuilderTest.php:832.
+
+**Status:** Accepted.
+
+### D-1142 · BuilderView is split by piece into src/Front/BuilderView/, a job each · 2026-12-02
+
+**Context.** The 1.6.0 audit's S14-1, S3-8 and O11: `Front/BuilderView.php` was 2,743 lines, over gate 27's 600 only through `tools/size-allowed.txt` (D-1062), with eight methods over 60. M17's L1-11 asks for it by piece, as the Build tab was (D-1061), with the served page unchanged. Zach, 2 December: a split is done when what is left of the class has one job, said in one sentence with no "and", and every piece is named for what it does, with its methods well under 60 lines. A fresh reviewer's read of the first cut (`m17-cohesion-review-1.md`, §1.1, §1.9 to §1.12 and §2) named the jobs still shared.
+
+**Decision.** `BuilderView` puts the builder page's view together from its pieces; `of()` composes and decides nothing else. Each piece is a final class in `CreativeBranding\SkateboardBuilder\Front\BuilderView`, its job in its class docblock:
+
+- `RailView`: where the shopper is in the build: the step rail, each step's place on it, and the step's count.
+- `ErrorsView`: what keeps the build from where the shopper asked to go, or from the cart.
+- `PictureView`: the stage's picture of the build. `BoardPicture`: the board as the picture draws it, its layers and its top. `CardImage`: an image from the answer as an img's fields.
+- `StatusLine`: what the status region says of the build.
+- `PresetsView`: the ready builds' tiles at the start, a Help me choose build drawn as the same tile. `GuideView`: the guided start, its questions and the builds they recommend.
+- `StepView`: a step's form, its cards, then None and the way back and on, and the empty step the review carries. `PartCard`: a part's card. `HiddenParts`: the parts a step keeps out of its list. `StepWords`: what a step says. `ShelfView`: the controls that change what a step lists. `FormFields`: the hidden fields of the step's and the review's forms, with the forms' IDs.
+- `ReviewView`: the review before the cart. `ReviewRows`: its rows, a slot each. `SummaryView`: the build's summary, with the total's one line the review and the bar both say. `ThreeSwitches`: what the kit offers of the 3D view. `SwapsView`: the smart swaps. `ChangesView`: the one panel that says which picks a change, or the time since a build was saved, has left behind. `BarView`: the phone's bar.
+- `PartClasses`: what another plugin adds to a part's classes, read by every piece.
+
+Logic written twice is written once: the change panel's shape and its closest-fit words (`ChangesView::panel()`, `::closest()`, `::reason()`), "Total: %s" (`SummaryView::total()`), "Back: %s" (`StepWords::back()`), the width the shelf has selected (`ShelfView::shown()`), Show more's shape for the list and the shelf (`ShelfView::button()`), a tile's fields (`FormFields::flat()`), Sort's orders (read from `ShelfAsk::SORTS`, S3-17), and `BoardPicture`'s sources, layer keys and frame. The step's and the review's form IDs move to `FormFields`, so `BarView` no longer reads `BuilderView`, which calls it; nothing outside the plugin named them. `BuilderView` keeps `guide()`, `atStart()`, `changedWords()` and `reopened()` as `@api` delegates, as the previous release's container keeps every public method it has (D-208). Every line `BuilderView` had in `tools/size-allowed.txt` leaves it.
+
+**Tests.** The unit and integration suites unchanged in what they assert, but for the tests that reach a private method by reflection, which name its new class, and sixteen served builder pages (the fixture's builder, drawer, shelf, widths and 3D pages, at each step and with each kind of build) compared byte for byte, nonces aside, after each step.
 
 **Status:** Accepted.
 

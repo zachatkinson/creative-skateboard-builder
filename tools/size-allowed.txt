@@ -23,15 +23,6 @@ src/Domain/Scene/WheelFace.php::WheelFace::read 63 D-1062 over its ceiling as th
 src/Front/BuildLink.php::BuildLink::query 64 D-1062 over its ceiling as the gate began
 src/Front/Builder.php::Builder::show 105 D-1062 over its ceiling as the gate began
 src/Front/BuilderPage.php::BuilderPage::render 95 D-1062 over its ceiling as the gate began
-src/Front/BuilderView.php::BuilderView 2743 D-1062 over its ceiling as the gate began
-src/Front/BuilderView.php::BuilderView::changes 67 D-1062 over its ceiling as the gate began
-src/Front/BuilderView.php::BuilderView::guide 78 D-1062 over its ceiling as the gate began
-src/Front/BuilderView.php::BuilderView::of 226 D-1062 over its ceiling as the gate began
-src/Front/BuilderView.php::BuilderView::recommended 85 D-1062 over its ceiling as the gate began
-src/Front/BuilderView.php::BuilderView::review 155 D-1062 over its ceiling as the gate began
-src/Front/BuilderView.php::BuilderView::shelf 132 D-1062 over its ceiling as the gate began
-src/Front/BuilderView.php::BuilderView::step 287 D-1062 over its ceiling as the gate began
-src/Front/BuilderView.php::BuilderView::summary 67 D-1062 over its ceiling as the gate began
 src/Front/CompareView.php::CompareView::of 81 D-1062 over its ceiling as the gate began
 src/Front/SceneView.php::SceneView::of 61 D-1062 over its ceiling as the gate began
 src/Front/StartButton.php::StartButton::place 77 D-1062 over its ceiling as the gate began

@@ -18,7 +18,7 @@ use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\PageTitle;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\PageHooks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -645,8 +645,8 @@ final class BuilderPageTest extends IntegrationTestCase {
 
 	public function test_the_step_and_the_review_have_the_forms_the_phone_bar_sends_by_their_ids(): void {
 		$dom = self::dom( $this->kitPage( array() ) );
-		self::assertSame( 1, $dom->query( '//form[@id="' . BuilderView::STEP_FORM . '"][contains(@class,"cbuild-step")]' )->length );
-		self::assertSame( 1, $dom->query( '//form[@id="' . BuilderView::REVIEW_FORM . '"][contains(@class,"cbuild-review__form")]' )->length );
+		self::assertSame( 1, $dom->query( '//form[@id="' . FormFields::STEP_FORM . '"][contains(@class,"cbuild-step")]' )->length );
+		self::assertSame( 1, $dom->query( '//form[@id="' . FormFields::REVIEW_FORM . '"][contains(@class,"cbuild-review__form")]' )->length );
 	}
 
 	public function test_the_review_holds_the_builds_link_to_copy_with_or_without_javascript(): void {
@@ -686,12 +686,12 @@ final class BuilderPageTest extends IntegrationTestCase {
 	public function test_the_phone_bar_sends_the_steps_form_and_links_to_the_picture(): void {
 		$dom  = self::dom( $this->kitPage( array( 'deck' => (string) $this->parts['deck 8.5'] ) ) );
 		$bar  = '//div[contains(@class,"cbuild-bar")]';
-		$next = $dom->query( $bar . '//button[@form="' . BuilderView::STEP_FORM . '"]' )->item( 0 );
+		$next = $dom->query( $bar . '//button[@form="' . FormFields::STEP_FORM . '"]' )->item( 0 );
 		self::assertNotNull( $next );
 		self::assertFalse( $next->hasAttribute( 'hidden' ) );
 		self::assertSame( 'Next: Wheels', trim( $next->textContent ) );
 		self::assertSame( array( 'cbuild[step]', 'wheels' ), array( $next->getAttribute( 'name' ), $next->getAttribute( 'value' ) ), 'the step\'s own Next, from outside its form' );
-		self::assertTrue( $dom->query( $bar . '//button[@form="' . BuilderView::REVIEW_FORM . '"]' )->item( 0 )->hasAttribute( 'hidden' ), 'Add to cart waits for the review' );
+		self::assertTrue( $dom->query( $bar . '//button[@form="' . FormFields::REVIEW_FORM . '"]' )->item( 0 )->hasAttribute( 'hidden' ), 'Add to cart waits for the review' );
 		// S6-3: the stage stays in view at every width, so the bar has no link to the picture and no photo (D-1141).
 		self::assertSame( 0, $dom->query( $bar . '//a[contains(@class,"cbuild-bar__picture")] | ' . $bar . '//img[contains(@class,"cbuild-bar__photo")]' )->length, 'no link to the picture in the bar' );
 		self::assertSame( 1, $dom->query( '//figure[@id="cbuild-picture"][@tabindex="-1"]' )->length, 'and the picture takes focus when the link is followed' );
@@ -707,7 +707,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 
 	public function test_the_review_adds_through_the_store_and_says_so_with_a_link_to_the_cart(): void {
 		$dom  = self::dom( $this->kitPage( array() ) );
-		$form = $dom->query( '//form[@id="' . BuilderView::REVIEW_FORM . '"]' )->item( 0 );
+		$form = $dom->query( '//form[@id="' . FormFields::REVIEW_FORM . '"]' )->item( 0 );
 		self::assertSame( 'actions.add', $form->getAttribute( 'data-wp-on--submit' ), 'With JavaScript, the Store API adds the build (D-155).' );
 		self::assertSame( 'post', $form->getAttribute( 'method' ), 'Without it, WooCommerce\'s own handler does.' );
 		$added = $dom->query( '//p[contains(@class,"cbuild-review__added")]' )->item( 0 );
