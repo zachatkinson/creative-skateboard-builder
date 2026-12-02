@@ -7,7 +7,7 @@
  */
 import { type Move } from './navigate';
 import { fields, leaving, send } from './forms';
-import { folding, onward } from './foretell';
+import { folding, onward } from './press-fold';
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
 import { narrowed, narrows, nav } from './nav';
 import { state } from './store-state';

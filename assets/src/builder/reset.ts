@@ -4,7 +4,7 @@
 import { release } from './press';
 import { resetBoards } from './board-image';
 import { resetCards } from './card-actions';
-import { resetForetell } from './foretell';
+import { forgetSwap } from './board-swap';
 import { resetNav } from './nav';
 import { resetThree } from './three-view';
 import { forgetSide } from './turn';
@@ -21,6 +21,6 @@ export function reset(): void {
 	forgetSide();
 	resetBoards();
 	resetThree();
-	resetForetell();
+	forgetSwap();
 	resetCards();
 }

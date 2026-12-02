@@ -20,10 +20,14 @@ export function rooted( builder: HTMLElement | null ): void {
  * The board's element on the stage that shows the side now shown.
  *
  * @param turned Whether the top is shown.
+ * @param within Where to look: the builder, or the page where none is found yet.
  */
-export function board( turned: boolean ): Element | null {
+export function board(
+	turned: boolean,
+	within: ParentNode | null = root
+): Element | null {
 	return (
-		root?.querySelector(
+		within?.querySelector(
 			turned
 				? '.cbuild-picture .cbuild-board--top'
 				: '.cbuild-picture .cbuild-board:not(.cbuild-board--top)'

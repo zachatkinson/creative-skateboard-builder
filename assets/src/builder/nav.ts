@@ -4,7 +4,8 @@
  */
 import { getConfig } from '@wordpress/interactivity';
 import { ready } from './board-image';
-import { answered, unfolded } from './foretell';
+import { forgetSwap } from './board-swap';
+import { forgetFold, unfolded } from './press-fold';
 import { fields, send } from './forms';
 import { moments, motion, priced, removes } from './moments';
 import { cut, measured } from './motion';
@@ -168,8 +169,9 @@ function show(
 		undefined !== before.picture &&
 		shown.picture.turned !== before.picture.turned;
 	const was = photos( before, shown );
-	// A deck drawn at its press is the view's to confirm or put back from now (D-357).
-	answered();
+	// A deck drawn at its press, and a fold made at it, are the view's to confirm or put back from now (D-357).
+	forgetSwap();
+	forgetFold();
 	const change = changing(
 		state,
 		config,

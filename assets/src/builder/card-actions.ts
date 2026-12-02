@@ -6,7 +6,8 @@
  * How long, in ms, a pointer rests on a deck's card before its board's image is fetched: one passing over the shelf
  * fetches nothing (D-308).
  */
-import { chosen, foretell, swap } from './foretell';
+import { chosen, foretell } from './pick-mark';
+import { swap } from './board-swap';
 import { cut } from './motion';
 import { fetchBoard, pointedAt } from './board-image';
 import { fields } from './forms';

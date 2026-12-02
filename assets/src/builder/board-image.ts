@@ -3,9 +3,10 @@
  * one takes its place (D-308).
  */
 import type { Shown, State } from './shape';
+import type { Drawn } from '../types/state';
 import { type View } from './navigate';
 import { getElement } from '@wordpress/interactivity';
-import { root } from './root';
+import { board, root } from './root';
 
 /** The board images fetched, by their files, each once. */
 const boards = new Map< string, HTMLImageElement >();
@@ -34,10 +35,8 @@ export function fetchBoard(
 	}
 	const avif =
 		true ===
-		( root ?? document )
-			.querySelector< HTMLImageElement >(
-				'.cbuild-picture .cbuild-board:not(.cbuild-board--top) .cbuild-board__image'
-			)
+		board( false, root ?? document )
+			?.querySelector< HTMLImageElement >( '.cbuild-board__image' )
 			?.currentSrc.endsWith( '.avif' );
 	const srcset = ( avif && preload.avif ) || preload.webp;
 	const key = srcset || preload.src;
@@ -81,26 +80,61 @@ export function pointedAt( state: State ): Preload | undefined {
  * @param view  The view to show.
  */
 export function ready( state: State, view: View ): Promise< void > | null {
-	const deck = ( view as Shown ).picture?.board?.layers.find(
-		( layer ) => 'deck-1' === layer.key
-	);
-	const now = state.view.picture?.board?.layers.find(
-		( layer ) => 'deck-1' === layer.key
-	);
+	const deck = deckLayer( view as Shown );
+	const now = deckLayer( state.view );
 	// A deck with no image fetches none: fetchBoard() gives back none for it.
 	if ( undefined === deck?.src || deck.src === now?.src ) {
 		return null;
 	}
+	return fetchBoard( preloaded( deck, deck.src ) )?.decode() ?? null;
+}
+
+/** A view's board layer. */
+type Layer = Drawn[ 'layers' ][ number ];
+
+/**
+ * The deck's layer of a view's board, if it draws one.
+ *
+ * @param view The view.
+ */
+export function deckLayer( view: Shown ): Layer | undefined {
+	return view.picture?.board?.layers.find(
+		( layer ) => 'deck-1' === layer.key
+	);
+}
+
+/**
+ * The board image a deck's layer draws, as its card would carry it.
+ *
+ * @param deck The deck's layer.
+ * @param src  Its image, which it has.
+ */
+function preloaded( deck: Layer, src: string ): Preload {
 	const of = ( type: string ): string =>
 		deck.sources?.find( ( source ) => type === source.type )?.srcset ?? '';
-	const image = fetchBoard( {
+	return {
 		shown: true,
-		src: deck.src,
+		src,
 		avif: of( 'image/avif' ),
 		webp: of( 'image/webp' ),
 		sizes: deck.sizes ?? '',
-	} );
-	return image?.decode() ?? null;
+	};
+}
+
+/**
+ * Draw a board image in a deck's layer, as its card carries it: the inverse of preloaded().
+ *
+ * @param deck    The deck's layer.
+ * @param preload The image.
+ */
+export function drawn( deck: Layer, preload: Preload ): void {
+	deck.src = preload.src;
+	deck.sizes = preload.sizes;
+	for ( const source of deck.sources ?? [] ) {
+		source.srcset =
+			'image/avif' === source.type ? preload.avif : preload.webp;
+		source.sizes = preload.sizes;
+	}
 }
 
 /**

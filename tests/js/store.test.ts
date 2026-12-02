@@ -550,6 +550,15 @@ describe( 'the store', () => {
 			expect( made ).toEqual( [] );
 		} );
 
+		it( 'fetches WebP where the stage’s board draws no image yet', () => {
+			setElement( deckCards( 'avif' ) );
+			document.querySelector( '.cbuild-board__image' )!.remove();
+			actions.point( { type: 'pointerdown' } as PointerEvent );
+			expect( made.map( ( image ) => image.srcset ) ).toEqual( [
+				PRELOAD.webp,
+			] );
+		} );
+
 		it( 'asks at once for a pick made by a press, and waits for one made by the arrows', () => {
 			const card = deckCards( 'webp' );
 			setElement( card );
@@ -4742,6 +4751,34 @@ describe( 'what a press foretells', () => {
 		await settle();
 		vi.advanceTimersToNextFrame();
 		expect( fold.open, 'folded behind its line' ).toBe( false );
+	} );
+
+	it( 'leaves a width’s press alone once its answer has come, when a later move hits a limit', async () => {
+		const { root, width: button } = builder();
+		state.view = structuredClone( ASKING );
+		reply = () => answer( { ...START, status: 'Showing 8.5″ decks.' } );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
+		);
+		await settle();
+		vi.advanceTimersToNextFrame();
+		const elsewhere =
+			root.querySelector< HTMLElement >( '.cbuild-bar__next' )!;
+		elsewhere.focus();
+		reply = () =>
+			new Response( JSON.stringify( { message: 'Later.' } ), {
+				status: 429,
+				headers: { 'Content-Type': 'application/json' },
+			} );
+		setElement( root.querySelector( 'form' )! );
+		actions.submit( new SubmitEvent( 'submit', { cancelable: true } ) );
+		await settle();
+		await vi.advanceTimersByTimeAsync( 50 );
+		vi.advanceTimersToNextFrame();
+		expect( state.limited ).toBe( 'Later.' );
+		expect( document.activeElement, 'focus stays where it was' ).toBe(
+			elsewhere
+		);
 	} );
 
 	it( 'opens a fold whose line is hidden after an answer', async () => {
