@@ -83,11 +83,6 @@ final class PartSpecsPanel {
 	private const STYLE = 'cbuild-part-specs';
 
 	/**
-	 * How many variations of one product the sources are asked for together.
-	 */
-	public const TOGETHER = Part::TOGETHER;
-
-	/**
 	 * The admin kit's entry for the panel (D-621): loaded by the panel's own script once the tab or a variation is
 	 * opened, so a product screen that never opens them loads none of DataForm.
 	 */

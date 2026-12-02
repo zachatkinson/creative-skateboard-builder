@@ -275,6 +275,8 @@ final class KitEditor {
 	 * starting with a letter, 32 at most. A label with nothing a key can hold gives `slot`.
 	 *
 	 * @since 0.4.0
+	 * @api Kept for the update's request: the previous release's code may call it while this release's files are in
+	 *      place (tests/Unit/PreviousContainerTest.php fails on a service method that is gone). SlotsDocument holds it.
 	 *
 	 * @param string $label The slot's label.
 	 */
