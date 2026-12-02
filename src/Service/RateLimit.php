@@ -75,9 +75,29 @@ final class RateLimit {
 	 * @param string $forwarded What the trusted proxy header holds, or an empty string when the shop names none.
 	 */
 	public function wait( string $remote, string $forwarded = '' ): int {
+		return $this->counted( self::address( $forwarded ) ?? self::address( $remote ) ?? '' );
+	}
+
+	/**
+	 * Counts a call of a signed-in user's, apart from any address's count, and says how long they must wait, as wait()
+	 * does: the build abilities' limit (D-1101).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $user The user's ID.
+	 */
+	public function waitFor( int $user ): int {
+		return $this->counted( 'user|' . $user );
+	}
+
+	/**
+	 * Counts one more request of a sender's in this minute, and the seconds left of it when they are over the limit.
+	 *
+	 * @param string $who What the sender is counted as.
+	 */
+	private function counted( string $who ): int {
 		$now    = $this->clock->now()->getTimestamp();
 		$minute = intdiv( $now, self::WINDOW );
-		$who    = self::address( $forwarded ) ?? self::address( $remote ) ?? '';
 		$key    = substr( hash_hmac( 'sha256', $minute . '|' . $who, $this->tally->salt() ), 0, 40 );
 		$count  = $this->tally->add( $key, 2 * self::WINDOW );
 		return $count > $this->settings->terms()->rateLimit ? self::WINDOW - $now % self::WINDOW : 0;

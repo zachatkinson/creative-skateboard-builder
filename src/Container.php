@@ -511,24 +511,24 @@ final class Container {
 			Rest\StateRoute::class          => static fn( object $route, Container $c ): object => $route instanceof Rest\StateRoute ? $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) ) : $route,
 			Admin\BuildTab::class           => static fn( object $tab, Container $c ): object => $tab instanceof Admin\BuildTab ? $tab->withPlace( $c->get( Front\BuilderPlace::class ) ) : $tab,
 			// 1.3.0: My builds' compare (#136, D-411).
-			Front\SavedBuildHooks::class    => static fn( object $hooks, Container $c ): object => $hooks instanceof Front\SavedBuildHooks ? $hooks->withCompare( self::compare( $c ) ) : $hooks,
+			Front\SavedBuildHooks::class    => static fn( object $hooks, Container $c ): object => $hooks instanceof Front\SavedBuildHooks ? $hooks->withCompare( self::lazy( $c, Front\CompareView::class ) ) : $hooks,
 			// 1.5.0: how many parts name each chart, said before one is deleted (D-654, D-710).
 			Admin\SpecTablesScreen::class   => static fn( object $screen, Container $c ): object => $screen instanceof Admin\SpecTablesScreen ? $screen->withNames( $c->get( Port\ChartNames::class ) ) : $screen,
 			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).
 			Admin\CheckScreen::class        => static fn( object $screen, Container $c ): object => $screen instanceof Admin\CheckScreen ? $screen->withRuns( $c->get( Port\CheckRuns::class ) ) : $screen,
-		);
+		) + array_fill_keys( array( Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ), static fn( object $ability, Container $c ): object => $ability instanceof Abilities\BuildAbility ? $ability->withLimit( self::lazy( $c, Service\RateLimit::class ) ) : $ability );
 	}
 
 	/**
-	 * My builds' compare, built when it is asked (#136).
+	 * A service built when it is asked: My builds' compare (#136), the build abilities' rate limit (D-1101).
 	 *
-	 * @param Container $c The container.
-	 * @return Closure(): Front\CompareView
+	 * @template T of object
+	 * @param Container       $c  The container.
+	 * @param class-string<T> $id The service.
+	 * @return Closure(): T
 	 */
-	private static function compare( Container $c ): Closure {
-		return static function () use ( $c ): Front\CompareView {
-			return $c->get( Front\CompareView::class );
-		};
+	private static function lazy( Container $c, string $id ): Closure {
+		return static fn(): object => $c->get( $id );
 	}
 
 	/**
