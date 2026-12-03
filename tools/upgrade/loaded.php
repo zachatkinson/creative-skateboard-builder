@@ -14,7 +14,11 @@
  *     packages/action-scheduler/classes/abstracts/ActionScheduler_Abstract_QueueRunner.php:110), as a cron request that
  *     runs the queue can also update the plugin;
  *   - `rest`: after a request to one of the plugin's routes is answered (`rest_post_dispatch`,
- *     wp-includes/rest-api/class-wp-rest-server.php:464).
+ *     wp-includes/rest-api/class-wp-rest-server.php:464);
+ *   - `screens`, and joined to `admin`: at the foot of an admin screen tools/upgrade/screens.mjs opens, flagged with
+ *     `cbuild_measure=1` (`admin_footer`, wp-admin/admin-footer.php), so the screens that build the admin's form, the
+ *     Build tab, the Part specs panel, the Builder settings and the Builder page's tabs, are in the measure that holds
+ *     never-loaded.json's exemptions (B11, D-1540).
  * Each kind is a list of class names in `tmp/upgrade/loaded-<kind>.json` of the checkout, joined with what it held. A
  * request is heard only while it runs the previous release, named in `tmp/upgrade/loaded-from.txt`, and that release's
  * files are still in place: a request that began on this release, or that hears a hook once the update has swapped
@@ -34,7 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Join the plugin's classes declared now to the kind's list.
  *
- * @param string $kind `update`, `queue` or `rest`.
+ * @param string $kind `update`, `queue`, `rest`, `screens` or `admin`.
  */
 function cbuild_loaded_record( string $kind ): void {
 	if ( ! cbuild_loaded_on_previous() ) {
@@ -98,6 +102,17 @@ add_action(
 	'action_scheduler_after_execute',
 	static function (): void {
 		cbuild_loaded_record( 'queue' );
+	},
+	PHP_INT_MAX
+);
+add_action(
+	'admin_footer',
+	static function (): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the harness's flag, read for no action.
+		if ( isset( $_GET['cbuild_measure'] ) ) {
+			cbuild_loaded_record( 'screens' );
+			cbuild_loaded_record( 'admin' );
+		}
 	},
 	PHP_INT_MAX
 );

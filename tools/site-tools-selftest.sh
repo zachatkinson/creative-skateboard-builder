@@ -10,6 +10,8 @@
 #   the zip once per tree (S6);
 # - tools/visual.sh builds when run on its own, and tools/verify.sh says it has built (B8);
 # - the update's measure of a queue run is made to happen, with no other runner (#232);
+# - the update's measure opens the old release's admin screens as its admin, and records what they load as admin
+#   requests (B11);
 # - Playwright's config makes no Firefox home folder in $TMPDIR (F10);
 # - tools/full-set.sh splits the release's project set over the lanes given, runs each lane's share in its checkout at
 #   this commit, and fails with the failed lane's reason (G1);
@@ -202,6 +204,49 @@ check "upgrade.sh quiets the queue, runs the jobs and the probe by ID, restores 
 	/\\[ -s tmp\\/upgrade\\/loaded-queue\\.json \\]/ && !k { k = NR }
 	/node tools\\/upgrade\\/upload\\.mjs/ && !u { u = NR }
 	END { exit !(q && q < p && p < r && r < x && x < k && k < u) }' tools/upgrade.sh"
+
+# B11: the recorder hears an admin screen the harness flags, as the screens kind and joined to the admin kind, and no
+# other; and upgrade.sh opens each screen that builds the admin's form while the recorder is in place, before the update.
+sc="$work/sc"
+mkdir -p "$sc/creative-skateboard-builder/tmp/upgrade"
+echo 1.6.0 > "$sc/creative-skateboard-builder/tmp/upgrade/loaded-from.txt"
+printf '<?php\n/* Version: 1.6.0 */\n' > "$sc/main.php"
+cat > "$sc/screen.php" << 'PHP'
+<?php
+define( 'ABSPATH', __DIR__ );
+define( 'WP_PLUGIN_DIR', __DIR__ );
+define( 'CBUILD_VERSION', '1.6.0' );
+define( 'CBUILD_FILE', __DIR__ . '/main.php' );
+$GLOBALS['cbuild_hooks'] = array();
+function add_filter( $hook, $callback ) { $GLOBALS['cbuild_hooks'][ $hook ][] = $callback; }
+function add_action( $hook, $callback ) { add_filter( $hook, $callback ); }
+function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
+function get_file_data( $file, $headers ) { return array( 'version' => '1.6.0' ); }
+require $argv[1];
+eval( 'namespace CreativeBranding\SkateboardBuilder\Admin\Form; final class Field {}' );
+if ( 'flagged' === $argv[2] ) {
+	$_GET['cbuild_measure'] = '1';
+}
+foreach ( $GLOBALS['cbuild_hooks']['admin_footer'] ?? array() as $callback ) {
+	$callback();
+}
+PHP
+up="$sc/creative-skateboard-builder/tmp/upgrade"
+php "$sc/screen.php" "$root/tools/upgrade/loaded.php" plain 2> /dev/null || true
+# shellcheck disable=SC2034 # read by check's eval.
+unflagged="$(ls "$up")"
+printf '%s\n' '["CreativeBranding\\SkateboardBuilder\\Plugin"]' > "$up/loaded-admin.json"
+php "$sc/screen.php" "$root/tools/upgrade/loaded.php" flagged 2> /dev/null || true
+check "the recorder hears a flagged admin screen as the screens kind and joins it to the admin kind, and no screen unflagged (B11)" \
+	'[ "$unflagged" = loaded-from.txt ] && grep -qF "Admin\\\\Form\\\\Field" "$up/loaded-screens.json" 2> /dev/null && grep -qF "Admin\\\\Form\\\\Field" "$up/loaded-admin.json" && grep -qF "SkateboardBuilder\\\\Plugin" "$up/loaded-admin.json"'
+check "upgrade.sh opens the Builder page's tabs, the settings tab, a part's and each kit's edit screen with the recorder in place, and checks they were heard, before the update (B11)" "awk '
+	/cp .*loaded\.php wp-content\/mu-plugins\/cbuild-loaded\.php/ && !l { l = NR }
+	/\"admin\.php\?page=cbuild\" \"admin\.php\?page=cbuild&tab=import\" \"admin\.php\?page=cbuild&tab=check\" \"admin\.php\?page=wc-settings&tab=cbuild\" \"post\.php\?post=\\\$\{part\}&action=edit\"/ && !s { s = NR }
+	/screens\+=\(\"post\.php\?post=\\\$\{kit\}&action=edit\"\)/ && !k { k = NR }
+	/node tools\/upgrade\/screens\.mjs/ && !n { n = NR }
+	/\[ -s tmp\/upgrade\/loaded-screens\.json \]/ && !c { c = NR }
+	/node tools\/upgrade\/upload\.mjs/ && !u { u = NR }
+	END { exit !(l && l < s && s < k && k < n && n < c && c < u) }' tools/upgrade.sh"
 
 # F10: a load of the config, a Chromium-only listing (whose specs may not load without a site), makes no folder in
 # $TMPDIR.

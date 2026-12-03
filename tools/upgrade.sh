@@ -245,7 +245,8 @@ placed="$(wp eval-file "$here/tools/upgrade/seed.php" placed | tail -n 1)"
 case "$placed" in placed:[0-9]*|placed:none) ;; *) fail "the build was not placed through $from's cart: $placed" ;; esac
 placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
 # From here to the update, the classes of the old release's that its requests load are recorded (D-1352): its queue
-# run, a request to its state route for each published kit, and the update's own request (tools/upgrade/loaded.php).
+# run, a request to its state route for each published kit, its admin screens (B11, D-1540), and the update's own
+# request (tools/upgrade/loaded.php).
 # The recorder hears a request only while it runs the old release on that release's own files: the release is named
 # beside it (CI's run 47152979296).
 printf '%s' "$from" > tmp/upgrade/loaded-from.txt
@@ -273,9 +274,20 @@ fi
 wp action-scheduler run --group=creative-skateboard-builder >/dev/null
 echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed"
 if [ "$clean" = 1 ]; then
-	for kit in $(wp eval 'echo implode( " ", wc_get_products( array( "type" => "cbuild_kit", "limit" => 50, "return" => "ids", "status" => "publish" ) ) );' | tail -n 1); do
+	kit_ids="$(wp eval 'echo implode( " ", wc_get_products( array( "type" => "cbuild_kit", "limit" => 50, "return" => "ids", "status" => "publish" ) ) );' | tail -n 1)"
+	for kit in $kit_ids; do
 		curl -sf -o /dev/null "http://localhost:${CBUILD_PORT:-8898}/?rest_route=/cbuild/v1/kits/$kit/state" || fail "$from's state route did not answer for the kit $kit"
 	done
+	# The admin screens that build the admin's form on the old release, opened as the shop's admin while the recorder
+	# hears them (B11, D-1540): the Builder page's tabs (Spec tables and a table's own page, Import and export, the
+	# Catalogue check), the Builder settings tab, a part's edit screen with its Part specs panel, and each kit's with its
+	# Build tab. never-loaded.json exempts a class that no admin request loads; these are the requests that would.
+	part="$(wp eval 'echo implode( " ", wc_get_products( array( "type" => "simple", "limit" => 1, "return" => "ids", "status" => "publish" ) ) );' | tail -n 1)"
+	case "$part" in '' | *[!0-9]*) said_nothing "$from has no part whose edit screen opens the Part specs panel: '$part'" ;; esac
+	screens=("admin.php?page=cbuild" "admin.php?page=cbuild&tab=import" "admin.php?page=cbuild&tab=check" "admin.php?page=wc-settings&tab=cbuild" "post.php?post=${part}&action=edit")
+	for kit in $kit_ids; do screens+=("post.php?post=${kit}&action=edit"); done
+	node tools/upgrade/screens.mjs "${screens[@]}" > tmp/upgrade/screens.txt || fail "$from's admin screens did not open as its admin's (tmp/upgrade/screens.txt)"
+	[ -s tmp/upgrade/loaded-screens.json ] || fail "the admin screens opened on $from recorded no class: the recorder (tools/upgrade/loaded.php) did not hear them (B11)"
 fi
 before="$(counted_errors)"
 [ "$clean" = 1 ] || wp plugin deactivate "$copy" >/dev/null

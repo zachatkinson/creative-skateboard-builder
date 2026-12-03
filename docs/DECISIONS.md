@@ -699,6 +699,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1537 · A passing focused run stamps the tree, and /verify's focused browser step skips the same run](#d-1537--a-passing-focused-run-stamps-the-tree-and-verifys-focused-browser-step-skips-the-same-run--2026-12-03)
 - [D-1538 · tools/full-set.sh runs the projects --full leaves to CI over the lanes](#d-1538--toolsfull-setsh-runs-the-projects---full-leaves-to-ci-over-the-lanes--2026-12-03)
 - [D-1539 · The integration shards' weights are measured from CI's JUnit reports](#d-1539--the-integration-shards-weights-are-measured-from-cis-junit-reports--2026-12-03)
+- [D-1540 · The update's measure opens the old release's admin screens before it holds the never-loaded exemptions](#d-1540--the-updates-measure-opens-the-old-releases-admin-screens-before-it-holds-the-never-loaded-exemptions--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14935,6 +14936,34 @@ The weights are made from a green CI run's artifacts once a milestone and commit
 - reports missing a class write nothing and name the class.
 
 Red: on the old script, `weigh` is unknown and all three fail. Deliberate break: the missing-class check off; the part-run case fails.
+
+**Status:** Accepted.
+
+### D-1540 · The update's measure opens the old release's admin screens before it holds the never-loaded exemptions · 2026-12-03
+
+**Context.** The M17 gate audit's B11. `tests/Fixtures/previous-release/never-loaded.json` exempts `Admin\Form\Field` from D-1352, saying no 1.6.0 request loads it before the swap. The measure never requested a screen that builds `Field`. `loaded-check.php` joins six kinds of request: admin, cron and cli from `graph.php`'s boot of each kind, and update, queue and rest from `upgrade.sh`'s queue run, state routes and update page. 1.6.0 builds `Field` on the Build tab with its cards and mount, `ImportScreen`, `PartSpecsPanel`, `SettingsPage` and `SpecTablesScreen`, so the exemption rested on requests that never ran.
+
+**Decision.** With the recorder in place on 1.6.0, `npm run upgrade` opens those screens as the shop's admin, before the update. A new `tools/upgrade/screens.mjs` logs in as `upload.mjs` does, and opens:
+
+- the Builder page's Spec tables tab, and the first table's own page;
+- Import and export;
+- the Catalogue check;
+- the Builder settings tab (`wc-settings&tab=cbuild`);
+- a part's edit screen, which holds the Part specs panel;
+- each published kit's edit screen, which holds the Build tab.
+
+Each address carries `cbuild_measure=1`. Each screen must answer with WordPress's admin page and no critical error. On a failure its picture and HTML are kept in `tmp/upgrade/screens-failure.*`.
+
+`tools/upgrade/loaded.php` records at `admin_footer` for a flagged request alone. It writes a `screens` file, and joins the same classes to `loaded-admin.json`, which `loaded-check.php` already holds against `never-loaded.json`. So if 1.6.0 loads `Field` on any of those screens, the update fails as D-1352 requires. `upgrade.sh` fails when the screens file is empty: the recorder did not hear them. The kinds' list in `loaded-check.php` is unchanged, so its unit test stands.
+
+**Not yet known.** Whether 1.6.0 loads `Field` on these screens. If it does, the exemption is wrong, and 1.7.0's `readOnly()` and `helpWhereFits()` move to a class of their own. The lead's `npm run upgrade` on landing answers it.
+
+**Tests.** `tools/site-tools-selftest.sh`:
+
+- `loaded.php`, with WordPress's calls stood in, records a flagged screen's `Field` as the screens kind and joins it to the admin kind, keeping that kind's earlier classes. An unflagged screen writes nothing.
+- An order check on `upgrade.sh`: the recorder placed, the screens' addresses (the Builder page's three tabs, the settings tab, the part's and each kit's edit screens), `screens.mjs`, the screens file's check, then the upload.
+
+Red: both cases fail on the old files. Deliberate break: the admin join removed and the Import tab dropped; both fail.
 
 **Status:** Accepted.
 
