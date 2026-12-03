@@ -17,6 +17,10 @@
  *   verify <dir>     Reads the JUnit report of each shard's job from <dir>/integration-shard-<k>/integration-junit.xml
  *                    and fails unless every shard is there, each ran the classes planned for it, and every class of
  *                    the suite ran exactly once across them, with no failure or error.
+ *   weigh <dir>      Reads the same reports and writes each class's time from them into tools/integration-shards.json,
+ *                    so the split is balanced on measured times, not guesses (S9, D-1539). It fails, writing nothing,
+ *                    unless every class of the suite has a time. Run it on a green run's artifacts once a milestone,
+ *                    and commit the file.
  *
  * Run: php tools/integration-shards.php plan
  *
@@ -223,7 +227,7 @@ function cbuild_shards_write_config( string $cbuild_root, array $cbuild_files ):
  * failures and errors. A class's file is named from its tests/ folder on, so a container's path reads as the host's.
  *
  * @param string $cbuild_path The report.
- * @return array<string, array{tests: int, failures: int, errors: int}>
+ * @return array<string, array{tests: int, failures: int, errors: int, time: float}>
  */
 function cbuild_shards_junit( string $cbuild_path ): array {
 	$cbuild_xml = is_readable( $cbuild_path ) ? simplexml_load_file( $cbuild_path ) : false;
@@ -241,6 +245,7 @@ function cbuild_shards_junit( string $cbuild_path ): array {
 			'tests'    => (int) $cbuild_suite['tests'],
 			'failures' => (int) $cbuild_suite['failures'],
 			'errors'   => (int) $cbuild_suite['errors'],
+			'time'     => (float) $cbuild_suite['time'],
 		);
 	}
 	return $cbuild_ran;
@@ -322,4 +327,33 @@ if ( 'verify' === $cbuild_command ) {
 	exit( 0 );
 }
 
-cbuild_shards_fail( 'Usage: php tools/integration-shards.php count | plan | config <shard> | verify <folder>' );
+if ( 'weigh' === $cbuild_command ) {
+	$cbuild_dir = rtrim( $argv[2] ?? '', '/' );
+	if ( '' === $cbuild_dir || ! is_dir( $cbuild_dir ) ) {
+		cbuild_shards_fail( 'Usage: php tools/integration-shards.php weigh <folder of the shards\' artifacts>' );
+	}
+	$cbuild_seconds = array();
+	foreach ( glob( $cbuild_dir . '/integration-shard-*/integration-junit.xml' ) ?: array() as $cbuild_report ) {
+		foreach ( cbuild_shards_junit( $cbuild_report ) as $cbuild_file => $cbuild_counts ) {
+			$cbuild_class                    = basename( $cbuild_file, '.php' );
+			$cbuild_seconds[ $cbuild_class ] = round( ( $cbuild_seconds[ $cbuild_class ] ?? 0.0 ) + $cbuild_counts['time'], 1 );
+		}
+	}
+	$cbuild_missing = array_filter( $cbuild_files, static fn( string $cbuild_file ): bool => ! isset( $cbuild_seconds[ basename( $cbuild_file, '.php' ) ] ) );
+	if ( array() !== $cbuild_missing ) {
+		cbuild_shards_fail( "No time in {$cbuild_dir}'s reports for: " . implode( ', ', $cbuild_missing ) . '. Nothing was written: weigh a whole run.' );
+	}
+	$cbuild_suite_classes = array_map( static fn( string $cbuild_file ): string => basename( $cbuild_file, '.php' ), $cbuild_files );
+	$cbuild_seconds       = array_intersect_key( $cbuild_seconds, array_flip( $cbuild_suite_classes ) );
+	ksort( $cbuild_seconds, SORT_STRING );
+	$cbuild_json = array(
+		'about'   => 'Each integration test class\'s time in seconds, from the JUnit reports of a green CI run\'s integration shards (php tools/integration-shards.php weigh). Only the ratios matter: tools/integration-shards.php splits the suite into this many shards by them. A class not listed counts as the median.',
+		'shards'  => $cbuild_n,
+		'seconds' => $cbuild_seconds,
+	);
+	file_put_contents( $cbuild_root . '/tools/integration-shards.json', str_replace( '    ', "\t", (string) json_encode( $cbuild_json, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION ) ) . "\n" );
+	printf( "Weighed %d classes into tools/integration-shards.json, %.0f s in all.\n", count( $cbuild_seconds ), array_sum( $cbuild_seconds ) );
+	exit( 0 );
+}
+
+cbuild_shards_fail( 'Usage: php tools/integration-shards.php count | plan | config <shard> | verify <folder> | weigh <folder>' );

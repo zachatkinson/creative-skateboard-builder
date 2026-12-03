@@ -7,7 +7,8 @@
 # - a command already holding a lane runs `lane.sh` on it again without waiting on itself (verify.sh --split);
 # - the command's exit code comes back, and the lock goes when it ends, by itself or by a TERM;
 # - a TERM that comes before lane.sh has noted the command's PID still ends the command before the lock goes;
-# - it holds when run inside a held lane, as /verify runs it.
+# - it holds when run inside a held lane, as /verify runs it;
+# - two waiters that both find one dead holder's lock never both take the lane (B7).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fail=0
@@ -122,6 +123,22 @@ check "a TERM before the command's PID is noted still ends it, then frees the la
 # What a failed case left running, this run's own alone.
 [ -z "$started" ] || kill "$started" 2> /dev/null || true
 wait "$stopped" 2> /dev/null || true
+
+# B7 (D-1525): two waiters that both judge one dead holder gone, the second held in that window until the first has
+# taken the lane, never both hold it. Each
+# notes its start and end; held one after the other, the notes never interleave.
+mkdir "$work/cbuild-lane-2.lock"
+echo 999999 > "$work/cbuild-lane-2.lock/pid"
+race="$work/race.log"
+racers=()
+for n in 1 2; do
+	# shellcheck disable=SC2016 # expanded by the inner shell.
+	CBUILD_LOCK_PAUSE="$n" bash tools/lane.sh 2 bash -c 'echo "start $1" >> "$2"; sleep 3; echo "end $1" >> "$2"' lane-selftest "$n" "$race" 2> /dev/null &
+	racers+=("$!")
+done
+for p in "${racers[@]}"; do wait "$p" 2> /dev/null || true; done
+check "two waiters on one dead holder's lock take the lane one after the other (B7)" "awk 'NR % 2 == 1 { if (\$1 != \"start\") bad = 1; who = \$2 } NR % 2 == 0 { if (\$1 != \"end\" || \$2 != who) bad = 1 } END { exit bad || NR != 4 }' '$race'"
+check "and the lock goes when both end" '! held 2 && [ ! -d "$work/cbuild-lane-2.lock.breaking" ]'
 
 # The ports are still the lane's.
 check "the lane still sets its ports" '[ "$(bash tools/lane.sh 3 bash -c "echo \$CBUILD_PORT \$CBUILD_TESTS_PORT")" = "8902 8903" ]'

@@ -4,8 +4,15 @@
  * with are printed, so the caller can look for the result and for a critical error.
  *
  *   node tools/upgrade/upload.mjs <the zip> [the site, http://localhost:<CBUILD_PORT, else 8898>]
+ *
+ * When a step fails, the page's picture and HTML are kept in tmp/upgrade/upload-failure.png and .html.
+ * CBUILD_UPLOAD_TIMEOUT sets each step's wait, in milliseconds (60 s).
  */
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+
+// Where a failed update's page is kept.
+const FAILED = 'tmp/upgrade';
 
 const [
 	zip,
@@ -17,10 +24,11 @@ if ( ! zip ) {
 }
 
 const browser = await chromium.launch();
+let page;
 try {
 	const context = await browser.newContext( { baseURL: site } );
-	const page = await context.newPage();
-	page.setDefaultTimeout( 60_000 );
+	page = await context.newPage();
+	page.setDefaultTimeout( Number( process.env.CBUILD_UPLOAD_TIMEOUT || 60_000 ) );
 
 	// WordPress refuses a login from a client that did not take its test cookie, which the form's own page sets.
 	await page.goto( '/wp-login.php' );
@@ -40,6 +48,23 @@ try {
 	// The shop's next page, the Plugins screen: the first admin request of the new release, which runs its migrations.
 	await page.goto( '/wp-admin/plugins.php' );
 	process.stdout.write( ( await page.locator( 'body' ).innerText() ) + '\n' );
+} catch ( error ) {
+	// The update's page is the one step that can't be rerun cheaply: what the browser had is kept for the reader
+	// (F8, D-1527), then the error goes on.
+	if ( page ) {
+		mkdirSync( FAILED, { recursive: true } );
+		await page
+			.screenshot( { path: `${ FAILED }/upload-failure.png`, fullPage: true } )
+			.catch( () => {} );
+		writeFileSync(
+			`${ FAILED }/upload-failure.html`,
+			await page.content().catch( () => '' )
+		);
+		process.stderr.write(
+			`The upload screen failed at ${ page.url() }: its picture and HTML are in ${ FAILED }/upload-failure.png and .html.\n`
+		);
+	}
+	throw error;
 } finally {
 	await browser.close();
 }

@@ -134,7 +134,10 @@ case "$1" in
 esac
 STUB
 export CBUILD_STUB_LOG="$work/composer.log"
-land() { CBUILD_COMPOSER="bash $stub" bash tools/land-i18n.sh "$@"; }
+npm_stub="$work/npm-stub.sh"
+printf '#!/usr/bin/env bash\necho "$2" >> "$CBUILD_STUB_LOG"\n[ "$2" != "${CBUILD_STUB_FAIL:-}" ]\n' > "$npm_stub"
+unset CBUILD_BUILT
+land() { CBUILD_COMPOSER="bash $stub" CBUILD_NPM="bash $npm_stub" bash tools/land-i18n.sh "$@"; }
 git init -q -b main "$i18n"
 cd "$i18n"
 git config user.email selftest@example.com
@@ -157,14 +160,15 @@ git commit -qam "Lane one: the trucks' word"
 git switch -q main
 git switch -qc lane-two
 printf '\n#: c.php:1\nmsgid "Wheels"\nmsgstr "Roues"\n' >> languages/fr.po
-git commit -qam "Lane two: the wheels' word"
+git commit -qam "Lane two: the wheels' word" -m 'Co-Authored-By: Selftest <selftest@example.com>'
 git switch -q main
 git switch -qc landing
 check "two lane commits that each changed the .po cherry-pick with no conflict" "git cherry-pick lane-one lane-two >/dev/null 2>&1"
 : > "$CBUILD_STUB_LOG"
 check "land-i18n.sh passes on the landed tree" "land >/dev/null 2>&1"
-check "it runs i18n:pot, i18n:po, i18n:compile and i18n:check, in that order" "[ \"\$(tr '\n' ' ' < \"\$CBUILD_STUB_LOG\")\" = 'i18n:pot i18n:po i18n:compile i18n:check ' ]"
+check "it builds, then runs i18n:pot, i18n:po, i18n:compile and the check of the POT it made, in that order (B2, S7)" "[ \"\$(tr '\n' ' ' < \"\$CBUILD_STUB_LOG\")\" = 'build i18n:pot i18n:po i18n:compile i18n:check-po ' ]"
 check "its commit is the i18n: commit" "[ \"\$(git log -1 --format=%s)\" = 'i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes' ]"
+check "its message says how it was made, and ends with the trailer of the commit it lands on (G3)" "grep -q 'Made by tools/land-i18n.sh' <<< \"\$(git log -1 --format=%B)\" && [ \"\$(git log -1 --format=%B | sed '/^\$/d' | tail -n 1)\" = 'Co-Authored-By: Selftest <selftest@example.com>' ]"
 check "its commit holds the generated files and nothing outside languages/" "[ -n \"\$(git diff --name-only HEAD~1 HEAD -- languages/fr.mo)\" ] && [ -z \"\$(git diff --name-only HEAD~1 HEAD -- . ':!languages')\" ]"
 fresh="$work/fresh"
 mkdir -p "$fresh/languages"
@@ -177,9 +181,17 @@ check "a second run commits nothing" "land >/dev/null 2>&1 && [ \"\$(git rev-par
 echo ' ' >> languages/fr.po
 check "a tree with changes is refused, with nothing run" ": > '$CBUILD_STUB_LOG' && ! land >/dev/null 2>&1 && [ ! -s '$CBUILD_STUB_LOG' ]"
 git checkout -q -- languages/fr.po
+echo staged > staged.txt && git add staged.txt
+check "a staged change outside languages/ is refused too (G3)" ": > '$CBUILD_STUB_LOG' && ! land >/dev/null 2>&1 && [ ! -s '$CBUILD_STUB_LOG' ]"
+git rm -q --cached staged.txt && rm staged.txt
 printf '\n#: d.php:1\nmsgid "Bearings"\nmsgstr "Roulements"\n' >> languages/fr.po
 git commit -qam "Lane three: the bearings' word"
-check "a failed check commits nothing" "! CBUILD_STUB_FAIL=i18n:check land >/dev/null 2>&1 && [ \"\$(git log -1 --format=%s)\" = \"Lane three: the bearings' word\" ]"
+check "a failed check commits nothing" "! CBUILD_STUB_FAIL=i18n:check-po land >/dev/null 2>&1 && [ \"\$(git log -1 --format=%s)\" = \"Lane three: the bearings' word\" ]"
+git checkout -q -- languages && git clean -qfd languages
+check "a failed build commits nothing, with no POT made (B2)" ": > '$CBUILD_STUB_LOG' && ! CBUILD_STUB_FAIL=build land >/dev/null 2>&1 && ! grep -q i18n:pot '$CBUILD_STUB_LOG'"
+echo scratch > scratch.txt
+check "an untracked file outside languages/ is no bar, and stays out of the commit (G3)" "land >/dev/null 2>&1 && [ \"\$(git log -1 --format=%s)\" = 'i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes' ] && [ -z \"\$(git diff --name-only HEAD~1 HEAD -- scratch.txt)\" ] && [ -f scratch.txt ]"
+rm scratch.txt
 git checkout -q -- languages && git clean -qfd languages
 # shellcheck disable=SC2034 # read by check's eval.
 gated="$(CBUILD_GATES_ROOT="$i18n" CBUILD_I18N_BASE=main CBUILD_I18N_FLOOR="$base_i18n" bash "$root/tools/gates.sh" 2>&1 || true)"

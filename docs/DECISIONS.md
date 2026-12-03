@@ -685,6 +685,26 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1501 · Each !important in the plugin's stylesheets carries its reason beside it, and gate 34 holds it](#d-1501--each-important-in-the-plugins-stylesheets-carries-its-reason-beside-it-and-gate-34-holds-it--2026-12-03)
 - [D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there](#d-1502--gate-31-reads-the-living-documents-the-paths-and-the-plugins-members-they-cite-are-there--2026-12-03)
 - [D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0](#d-1503--a-tables-mount-opens-through-tablemount-as-the-admins-templates-call-it-by-name-and-mount-shipped-in-160--2026-12-03)
+- [D-1520 · No step of /verify or the pre-commit hook hides its reason: each keeps its output in a log and prints its tail on a failure](#d-1520--no-step-of-verify-or-the-pre-commit-hook-hides-its-reason-each-keeps-its-output-in-a-log-and-prints-its-tail-on-a-failure--2026-12-03)
+- [D-1521 · A failing browser step keeps its traces, the focused one included, and a failing gate keeps none](#d-1521--a-failing-browser-step-keeps-its-traces-the-focused-one-included-and-a-failing-gate-keeps-none--2026-12-03)
+- [D-1522 · --full fails when either site is down, and --split's other half runs on its sites made fresh](#d-1522----full-fails-when-either-site-is-down-and---splits-other-half-runs-on-its-sites-made-fresh--2026-12-03)
+- [D-1525 · A bare /verify takes its lane's lock, and the shell locks clear a dead holder's lock under a clearer's lock](#d-1525--a-bare-verify-takes-its-lanes-lock-and-the-shell-locks-clear-a-dead-holders-lock-under-a-clearers-lock--2026-12-03)
+- [D-1523 · The integration toolchain is installed again when its lock changes, and the unit report is made once a /verify](#d-1523--the-integration-toolchain-is-installed-again-when-its-lock-changes-and-the-unit-report-is-made-once-a-verify--2026-12-03)
+- [D-1526 · An empty answer from WP-CLI comes with its call, exit code and stderr](#d-1526--an-empty-answer-from-wp-cli-comes-with-its-call-exit-code-and-stderr--2026-12-03)
+- [D-1527 · The site scripts keep their lanes apart, their records whole and their failures' evidence](#d-1527--the-site-scripts-keep-their-lanes-apart-their-records-whole-and-their-failures-evidence--2026-12-03)
+- [D-1528 · A /verify builds once, and the scripts run alone build first](#d-1528--a-verify-builds-once-and-the-scripts-run-alone-build-first--2026-12-03)
+- [D-1529 · focused.sh maps the static tools' configs to nothing, and a fixture to the tests that read it](#d-1529--focusedsh-maps-the-static-tools-configs-to-nothing-and-a-fixture-to-the-tests-that-read-it--2026-12-03)
+- [D-1530 · A focused browser run is one Playwright call and never costs more than the whole step](#d-1530--a-focused-browser-run-is-one-playwright-call-and-never-costs-more-than-the-whole-step--2026-12-03)
+- [D-1532 · The update's queue measure runs on a quiet queue with a probe job of its own](#d-1532--the-updates-queue-measure-runs-on-a-quiet-queue-with-a-probe-job-of-its-own--2026-12-03)
+- [D-1531 · A PHP class runs the browser specs that drive what it serves](#d-1531--a-php-class-runs-the-browser-specs-that-drive-what-it-serves--2026-12-03)
+- [D-1533 · The browser map keeps each spec's titles, and a title it has not seen runs the spec whole](#d-1533--the-browser-map-keeps-each-specs-titles-and-a-title-it-has-not-seen-runs-the-spec-whole--2026-12-03)
+- [D-1534 · A module the map runs whole runs whole; one added since goes in a new list and inherits](#d-1534--a-module-the-map-runs-whole-runs-whole-one-added-since-goes-in-a-new-list-and-inherits--2026-12-03)
+- [D-1535 · The translations' landing builds first, checks the POT it made, and refuses only what its commit would hold](#d-1535--the-translations-landing-builds-first-checks-the-pot-it-made-and-refuses-only-what-its-commit-would-hold--2026-12-03)
+- [D-1536 · /verify's static steps run as two groups side by side](#d-1536--verifys-static-steps-run-as-two-groups-side-by-side--2026-12-03)
+- [D-1537 · A passing focused run stamps the tree, and /verify's focused browser step skips the same run](#d-1537--a-passing-focused-run-stamps-the-tree-and-verifys-focused-browser-step-skips-the-same-run--2026-12-03)
+- [D-1538 · tools/full-set.sh runs the projects --full leaves to CI over the lanes](#d-1538--toolsfull-setsh-runs-the-projects---full-leaves-to-ci-over-the-lanes--2026-12-03)
+- [D-1539 · The integration shards' weights are measured from CI's JUnit reports](#d-1539--the-integration-shards-weights-are-measured-from-cis-junit-reports--2026-12-03)
+- [D-1540 · The update's measure opens the old release's admin screens before it holds the never-loaded exemptions](#d-1540--the-updates-measure-opens-the-old-releases-admin-screens-before-it-holds-the-never-loaded-exemptions--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -713,6 +733,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1575 · Gate 34 reads the reason above a wrapped selector](#d-1575--gate-34-reads-the-reason-above-a-wrapped-selector--2026-12-03)
 - [D-1576 · The Stylelint rules' test lints in process](#d-1576--the-stylelint-rules-test-lints-in-process--2026-12-03)
 - [D-1660 · CI runs the full set before a merge; a local --full runs only to reproduce a CI failure or when CI cannot answer](#d-1660--ci-runs-the-full-set-before-a-merge-a-local---full-runs-only-to-reproduce-a-ci-failure-or-when-ci-cannot-answer--2026-12-03)
+- [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
 
 ### Releases and the repository
 
@@ -14539,6 +14560,420 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 
 **Status:** Accepted.
 
+### D-1520 · No step of /verify or the pre-commit hook hides its reason: each keeps its output in a log and prints its tail on a failure · 2026-12-03
+
+**Context.** The M17 pipeline audit's F1 (must): `/verify` ran its gates as `composer -q <script>`, and Composer 2.9.5's `-q` silences a script's stdout and stderr, so a failing gate printed only "Script … returned with error code 1". Real runs failed that way three times on `i18n:check`, once on deptrac and twice on PHPCS, with nothing to act on. The pre-commit hook's doc readers ran `composer -q` too, and their `tail -n 30` showed the same single line.
+
+**Decision.** No step may hide its reason.
+
+- `tools/verify.sh` runs each step without a quiet flag, its whole output in `tmp/verify/<n>-<its words>.log`. A quiet step (`step`) writes only to its log; a long one (`shown`: the integration suite, Plugin Check, the fresh-lane check, the browsers, the update) shows its output as it runs and keeps it too. On a failure the log's last 80 lines (`CBUILD_VERIFY_TAIL`) are printed above the `FAILED:` line, which names the log.
+- `.githooks/pre-commit`'s readers run without `-q`, each into `tmp/pre-commit/reader-<n>.log`, and a failing one prints its last 60 lines and the log's path.
+
+**Tests.** `tools/verify-selftest.sh` runs verify.sh in a worktree whose Composer and npm scripts are stand-ins, `lint` failing with a reason of its own; `tools/pre-commit-selftest.sh` checks that M15's HOOKS.md break shows PHPUnit's own failure. Red: "FAILED: a failing gate prints its own reason (F1)" and "FAILED: it shows PHPUnit's own failure", the hook having printed only "Script phpunit … handling the test:unit event returned with error code 1".
+
+**Status:** Accepted.
+
+### D-1521 · A failing browser step keeps its traces, the focused one included, and a failing gate keeps none · 2026-12-03
+
+**Context.** The M17 pipeline audit's F4 and F5. `verify.sh`'s focused browser step ran outside `step()`, so when it failed it printed `FAILED` and exited, and the next Playwright run cleared `test-results` with its traces. And `step()` copied `test-results` on any failure, so a lint failure kept an earlier run's traces under a new timestamp, as if they were this run's.
+
+**Decision.** Traces are kept by `keep_traces()`, called only when a browser step fails: the half's project, the fresh-lane check, chromium-desktop beside a split, the whole step, and the focused step, which now runs into its own log as the other steps do (D-1520). A gate's failure keeps nothing.
+
+**Tests.** `tools/verify-selftest.sh`, in a worktree with stand-in gates and Python's file server on the stand-in ports: a failing lint beside an old `test-results` keeps no traces, and a focused step that fails keeps the traces it wrote. Red: "FAILED: a gate's failure keeps no browser traces (F5)" and "FAILED: a failing focused browser step keeps its traces (F4)".
+
+**Status:** Accepted.
+
+### D-1522 · --full fails when either site is down, and --split's other half runs on its sites made fresh · 2026-12-03
+
+**Context.** The M17 pipeline audit's B1 and B5. `verify.sh` checked only the browser site, and only to choose: with it down, even `--full`, the gate before every push (D-880), printed "VERIFIED, but wp-env is down" and exited 0, having skipped the integration suite, i18n, Plugin Check, the fresh lane, the browsers and the update. And `--split`'s other half ran chromium-phone on its lane's sites as they were, though the header promised the push's browser step runs on fresh sites (D-1084), the failure D-1024 exists to catch.
+
+**Decision.**
+
+- Both sites are checked, the browser site at `CBUILD_PORT` and the integration site at `CBUILD_TESTS_PORT`. With `--full`, either down fails, naming it. Before a commit, both down skip the sites' steps as before, saying so; one down is a lane half started, and fails, naming it.
+- `--half` runs `npm run env:clean` and `npm run env:start` after its build, through `tools/wp-env.sh` with its lane's ports as `fresh-lane.sh` does, then checks both sites, then runs its project.
+
+**Tests.** `tools/verify-selftest.sh`, with stand-in gates that note their names and no site on the ports: `--full` fails naming both sites; before a commit both down pass with the skip line, and one down fails naming the other; `--half` runs build, env:clean, env:start in that order and then stops on the sites. Red: "FAILED: --full with the sites down fails, naming them (B1)" and "FAILED: --half builds, cleans and starts its sites, then checks them (B5)". A real site's clean and start under `--split` needs a lane, and is left to the landing.
+
+**Status:** Accepted.
+
+### D-1525 · A bare /verify takes its lane's lock, and the shell locks clear a dead holder's lock under a clearer's lock · 2026-12-03
+
+**Context.** The M17 pipeline audit's B6 and B7. The lane lock (`cbuild-lane-<n>.lock`, D-918) was taken only inside `tools/lane.sh`, so a bare `bash tools/verify.sh`, CLAUDE.md's own first form, held lane 1's sites with no lane lock, and `bash tools/lane.sh 1 npm run upgrade`, `fresh-lane.sh` or `visual.sh` could clean them or uninstall the plugin under it. And both shell locks, the lane's and verify.sh's, read a dead holder's pid, then removed the lock and made it again: two waiters that both saw one dead pid each removed the lock, the second removing the first's fresh one, and both held the lane. verify.sh's second `mkdir` was not even checked. `tests/e2e/support/lock.ts` had fixed the same race with a clearer's lock (#172).
+
+**Decision.**
+
+- `tools/lock.sh`, sourced by both, clears a stale lock under `<lock>.breaking`, and only while it still holds the holder judged gone; a clearer that died at it is taken over after a minute. Both loops go round again after a clear, and verify.sh fails after ten tries.
+- verify.sh maps its `CBUILD_PORT` to its lane (8898, 8900, 8902) and, unless `CBUILD_LANES_HELD` says it already holds it, runs itself again through `tools/lane.sh <n> --no-wait`: a run on a held lane refuses at once, naming the holder, as a second /verify on the same sites does. Ports that are no lane's (the self-tests') take verify.sh's own lock alone.
+- `CBUILD_LOCK_PAUSE`, set only by `tools/lane-selftest.sh`, holds a waiter between judging the holder gone and clearing its lock.
+
+**Tests.** `tools/lane-selftest.sh`: two waiters on one dead holder's lock, the second held until the first has taken the lane, note their starts and ends, which must not interleave. `tools/verify-selftest.sh`: a stand-in run on lane 3's port, with lane 3's lock held by a live process, refuses with the holder's command and runs no gate. Red: "FAILED: two waiters on one dead holder's lock take the lane one after the other (B7)", against the old lane.sh with the same pause, and "FAILED: a bare run on a held lane refuses, naming the holder, and runs no gate (B6)".
+
+**Status:** Accepted.
+
+### D-1523 · The integration toolchain is installed again when its lock changes, and the unit report is made once a /verify · 2026-12-03
+
+**Context.** The M17 pipeline audit's B3 and S1. `tools/integration/` is a Composer project of its own (PHPUnit 9.6 and the polyfills, D-020), and `integration.sh` installed it only when `vendor/bin/phpunit` was missing, while `/verify` reinstalls only when the main `composer.lock` or `package-lock.json` changes: a checkout moved to a branch with a new toolchain lock kept its old packages. And every `/verify` ran the unit suite with line coverage twice, once in `coverage.sh` and again in `coverage-all.sh`, which deleted the first report and made the same one (45 s each).
+
+**Decision.**
+
+- `integration.sh` keeps `tools/integration/composer.lock`'s digest in `tools/integration/vendor/.cbuild-lock` and runs `composer install --working-dir=tools/integration` whenever the two differ, so every caller (`/verify`, `focused.sh`, the variants) gets it, not `/verify` alone. Its output is no longer quiet (D-1520).
+- `coverage-driver.sh`'s `unit_key()` names a tree: the commit, the diff against it, the untracked files' digests, the PHP version and the driver's flags. `coverage.sh` writes it to `tmp/coverage.key` after its unit run, and `coverage-all.sh` reuses `tmp/coverage.xml` when the key is this tree's; otherwise it removes both and runs the suite, as before. The integration suite's report is never reused.
+
+**Tests.** `tools/verify-selftest.sh`: `integration.sh` with stand-ins for Composer and npx installs once, not on a second run, and again once its lock changes; `coverage-all.sh` with a stand-in php runs no unit suite beside a report of the same tree, and one once a file changes. Red: "FAILED: integration.sh installs its toolchain once, then again when its lock changes (B3)" and "FAILED: coverage-all.sh reuses the unit report of the same tree, and runs the suite once the tree changes (S1)".
+
+**Status:** Accepted.
+
+### D-1526 · An empty answer from WP-CLI comes with its call, exit code and stderr · 2026-12-03
+
+**Context.** The M17 pipeline audit's F2, F3 and F6, and #229. Three scripts threw WP-CLI's stderr away and then failed on its empty answer with nothing to say why: `upgrade.sh`'s `wp()` (#229's "the queue's batches could not be counted: ''" on the oldest leg, with no PHP error in the log), `e2e-site.sh`'s first call, whose empty answer read as the wrong lane, and `wp-env.sh`'s `running()`, whose empty version read as "WordPress of no version". `errors()` in `upgrade.sh` was compared without a check, so an empty count before and after read as "no new error".
+
+**Decision.**
+
+- `upgrade.sh`'s WP-CLI calls move to `tools/upgrade/wp.sh`, sourced. `wp()` keeps each call's command, stderr and exit code in `tmp/upgrade/wp-*.err` and `.code`, naming the newest in `tmp/upgrade/wp-last.txt`; it still returns 0, as its callers read the answer. Every caller that reads a count or a list fails through `said_nothing()`, which prints the last call, its exit code and its stderr. A list that is fairly empty ("no job waits") passes only when the call exited 0 (`wp_ok`). `errors()` is read through `counted_errors()`, which must be a number. The noise check of PHP notices is as before.
+- `e2e-site.sh` keeps its first call's stderr and exit code. An answer that is no address says WP-CLI gave none, with what it printed, and is never read as another lane.
+- `wp-env.sh`'s `running()` keeps its last try's output and prints it to stderr when no version came back.
+- #229's cause is not found: no site here to repeat it on. The issue gets a comment saying what the next failure will print.
+
+**Tests.** `tools/wp-env-retry-selftest.sh`, with WP-CLI stand-ins that fail to boot and say why on stderr only: wp-env.sh's version failure carries the reason; e2e-site.sh says WP-CLI gave no address, and why, and not that the lane is wrong; `wp.sh`'s empty answer names the call, its exit code and its stderr. Red (old `wp()` in a scratch repro): "upgrade: the queue's batches could not be counted: ''", alone; the three cases fail against the old scripts.
+
+**Status:** Accepted.
+
+### D-1527 · The site scripts keep their lanes apart, their records whole and their failures' evidence · 2026-12-03
+
+**Context.** The M17 pipeline audit's B4, F7, F8, F9 and F10:
+
+- B4: `object-cache.sh` used one Redis container name on every lane, so one lane's `up` or `down` removed another's server mid-suite.
+- F7: `loaded.php` read, joined and wrote `loaded-<kind>.json` without a lock, so two queue runners at once lost one's classes.
+- F8: `upload.mjs` kept nothing when the upload screen failed.
+- F9: `plugin-check.sh` left its `cbuild-check` copy when the check failed, and `build-zip.sh` sent the build's stdout, where webpack prints its errors, to `/dev/null`.
+- F10: `playwright.config.ts` made a new Firefox home folder in `$TMPDIR` at every load: 6,943 of them. `lock.ts`'s doc also said a waiter never gives up on a live holder, which it does after twice `staleAfter`.
+
+**Decision.**
+
+- **B4:** the container is `cbuild-redis-<CBUILD_TESTS_PORT>`, and its network alias stays `cbuild-redis`. The drop-in (`tools/object-cache/object-cache.php`) still reaches it by that alias on the lane's own network.
+- **F7:** `loaded.php` opens the file with `c+` and holds `flock(LOCK_EX)` across the read, the join and the write.
+- **F8:** `upload.mjs` saves the page's screenshot and HTML to `tmp/upgrade/upload-failure.png` and `.html` in a `catch`, says where, and rethrows. `CBUILD_UPLOAD_TIMEOUT` sets each step's wait (60 s).
+- **F9, Plugin Check:** `plugin-check.sh` removes the copy in an `EXIT` trap.
+- **F9, the build:** `build-zip.sh` writes the build to `tmp/build-zip-build.log` and prints its last 60 lines when it fails.
+- **F10:**
+  - one Firefox home a lane and parallel worker, `tmp/firefox-home-<port>-<TEST_PARALLEL_INDEX>`, used again by each run, so workers that run at once never share one;
+  - `lock.ts`'s doc says what the loop does; the loop is unchanged.
+
+**Tests.** A new `tools/site-tools-selftest.sh` in `composer gates`, with stand-ins for docker, npx, npm, composer and WordPress:
+
+- lane 2's server is named and aliased right, and lane 3's `down` removes lane 3's alone;
+- forty PHP requests at once all record (the old file kept 36);
+- Plugin Check's failure keeps its answer and removes the copy;
+- an empty site's login page leaves the picture and HTML;
+- a failing build's own error is printed;
+- a Chromium-only listing makes no folder in `$TMPDIR`.
+
+Every case fails against the scripts before this change.
+
+**Status:** Accepted.
+
+### D-1528 · A /verify builds once, and the scripts run alone build first · 2026-12-03
+
+**Context.** The M17 pipeline audit's S6 and B8. A `--full` `/verify` built the assets three times (its own step, then `build-zip.sh` for Plugin Check and again for the update) and made the zip twice (12 s and 10 s each). `fresh-lane.sh` and `visual.sh`, run on their own as their headers show, drove browsers against whatever `build/` held, and a visual baseline made from a stale build is wrong.
+
+**Decision.**
+
+- `verify.sh` exports `CBUILD_BUILT=1` straight after its `npm run build` step: this tree is built.
+- `build-zip.sh` builds only without it.
+- `build-zip.sh` keeps a key of the tree beside the zip (`<zip>.key`) and hands back the same zip while the key holds, so `upgrade.sh` reuses Plugin Check's. The key covers the commit, the diff, the untracked files and `build/`'s files. Outside a git checkout there is no key and nothing is reused.
+- `fresh-lane.sh` (through its `CBUILD_NPM`) and `visual.sh` run `npm run build` first unless `CBUILD_BUILT=1`.
+- CI's visual job may build before `visual.sh`, so it builds twice until `ci.yml` sets `CBUILD_BUILT=1` there. `ci.yml` was outside this change's files.
+
+**Tests.**
+
+- `tools/site-tools-selftest.sh`:
+  - `build-zip.sh` under `CBUILD_BUILT=1` makes the zip with no npm call;
+  - a second call on the same tree reuses it;
+  - a changed `build/` file or tracked file makes it again;
+  - `visual.sh` run alone builds first, and a failed build stops it;
+  - `verify.sh` exports the flag within four lines of its build step.
+- `tools/fresh-lane-selftest.sh`: run alone it builds, then cleans and starts; a failed build cleans nothing. Its other cases run with the flag, as `verify.sh` calls it.
+
+**Status:** Accepted.
+
+### D-1529 · focused.sh maps the static tools' configs to nothing, and a fixture to the tests that read it · 2026-12-03
+
+**Context.** The M17 pipeline audit's S3 and U4.
+
+- S3: a change to a static tool's config fell to `focused.sh`'s last case, "can't be mapped with confidence". That covers `.stylelintrc.json`, `phpstan.neon`, `phpcs.xml`, `deptrac.yaml`, `eslint.config.js`, `vitest.config.mts` and `.prettierrc.js`. Before a commit, `/verify` then ran the whole Chromium step, about 46 minutes, for a file no browser test reads.
+- U4: `tests/Fixtures/*` mapped to nothing, although `RollbackTest` reads `tests/Fixtures/previous-schemas/`.
+
+**Decision.**
+
+- **S3:** `focused.sh` picks nothing for the static tools' configs. They are the stylelint, PHPStan, PHPCS, deptrac, ESLint, Vitest, Prettier, markdownlint, ShellCheck, EditorConfig, StrykerJS, Infection, the unit PHPUnit configs and Lighthouse. `/verify`'s static steps run each tool on the change. `phpunit-integration.xml.dist`, the build's configs (webpack, tsconfig) and the wp-env configs keep their whole-suite or full picks.
+- **U4:** a file under `tests/Fixtures/` is mapped by `map_fixture()` to the integration tests that read it. Their code, or a test helper's, is searched for its path, its name or its folder (`Fixtures/<folder>/`), as the pre-commit hook finds a doc's readers. A helper is followed through `map_class()`. A fixture none reads still picks nothing: the unit suite and the gates read it.
+
+**Tests.** `tools/focused-selftest.sh`:
+
+- `phpstan.neon` and `.stylelintrc.json` changed print "No integration or browser test covers these changes" and no "full /verify";
+- a schema under `tests/Fixtures/previous-schemas/` runs the `RollbackTest` stand-in, which names that folder;
+- `api-surface.json` runs nothing.
+
+The three-quarters case names one more test, as the suite grew by one. Red: "'edit phpstan.neon …' printed 'full /verify:'" and "'edit tests/Fixtures/previous-schemas/state.json " "' did not print '+ bash tools/integration.sh --filter RollbackTest'".
+
+**Status:** Accepted.
+
+### D-1530 · A focused browser run is one Playwright call and never costs more than the whole step · 2026-12-03
+
+**Context.** The M17 pipeline audit's S2 and S8.
+
+- S2: a template or translated-string change added fr-ca and rtl, and a stylesheet added the four Firefox and WebKit projects, over every picked spec. One focused step ran 1,523 tests in 1.1 hours and another 1,746 in 1.5 hours, while the whole step is about 900 tests in 47 minutes.
+- S8: a focused run called Playwright twice, once for the whole specs and once for the titled ones, and each call ran the global setup and its login.
+
+**Decision.**
+
+- **S2, the plan's cost:** before it runs, `focused.sh` weighs the browser plan. Each spec run whole counts its declared tests (`node tools/browser-map.mjs --declared`, the map's own count of `test(` lines), and each test named by title counts one, all times the plan's projects.
+- **S2, the cap:** a plan past the whole Chromium step's cost (every spec's declared tests but visual's, twice) is not run. With `--browser-only`, `focused.sh` exits 3 and `verify.sh` runs its whole step. A plain run runs that step itself, and the other projects are left to `verify.sh --full`'s set and CI. The line says so with both numbers. A template change on the real tree weighs 418 tests on four projects, 1,672, against 1,022.
+- **S8:** one Playwright call. When any test is picked by title, each whole spec joins the `-g` as its file's name between spaces (` cart\.spec\.ts `). Every one of its tests' full titles holds that (" project file titles"), and no other spec's does.
+
+**Tests.** `tools/focused-selftest.sh`, whose fixture gains a twenty-test spec so the whole step outweighs the small plans:
+
+- the map's cases print one call, whole specs in its `-g`;
+- the `-g` matches a whole spec's test and no test of a spec outside the plan;
+- an admin stylesheet that picks every spec on six projects runs the Chromium step and prints the cost line;
+- `--browser-only` exits 3 there.
+
+Red: the "did not print" of each changed case, and "--browser-only past the whole step's cost exited 0, not 3".
+
+**Status:** Accepted.
+
+### D-1532 · The update's queue measure runs on a quiet queue with a probe job of its own · 2026-12-03
+
+**Context.** #232. `npm run upgrade`'s loaded-classes recorder (D-1352) hard-failed with "the queue request recorded no class" on lane 3, and passed on the rerun.
+
+The measure queued the old release's jobs and ran them by ID through WP-CLI. A runner that a page request or WP-Cron started could claim them first, from a request that began before the recorder (a must-use plugin) was in place. WP-CLI then found nothing to run, and no queue request was heard. Under a load of about 21, lane 3 saw both runners finish jobs 5008 and 5029 in the same second ("deleted by another process").
+
+**Decision.**
+
+- **The quiet queue:** for the measure alone, `tools/upgrade/quiet-queue.php` goes in the browser site's `wp-content/mu-plugins`, the harness's site only. It filters `action_scheduler_allow_async_request_runner` to false, so no page request starts the async runner, and defines `DISABLE_WP_CRON` for the requests it loads in. It also handles `cbuild_upgrade_probe` with a no-op.
+- **The order:** `upgrade.sh` puts the quiet queue in place, waits out any batch a runner holds (`settle`), and queues the old release's jobs. It then queues a probe job of its own (`as_enqueue_async_action( 'cbuild_upgrade_probe', …, 'cbuild-upgrade-probe' )`, in a group of its own so the plugin's failed-jobs count is untouched). It runs all of them by ID through WP-CLI on the old release, and removes the quiet queue.
+- **The check:** an empty `loaded-queue.json` fails at once, naming the recorder as broken. A queue run always happens now, since the probe is the harness's own and WP-CLI runs it.
+- **What is unchanged:** the state route's requests, the update and the jobs after it meet the queue as a shop's do (D-378), with the async runner back on. `restore()` removes the quiet queue too if the run stops early.
+
+**Tests.** `tools/site-tools-selftest.sh`:
+
+- the quiet queue, loaded under stand-ins for WordPress's hook calls, leaves the async runner off and WP-Cron off, and handles the probe;
+- `upgrade.sh` places the quiet queue, queues the probe, runs it by ID, removes the quiet queue and checks the queue kind, in that order and before `upload.mjs`.
+
+Red: both cases fail against the tree before the change. Deliberate break: the filter returning true and the check removed, both fail again.
+
+**Site proof** (for the lead): `npm run upgrade` on a lane, twice under load. Each run should record the queue kind.
+
+**Status:** Accepted.
+
+### D-1531 · A PHP class runs the browser specs that drive what it serves · 2026-12-03
+
+**Context.** The M17 pipeline audit's U1. A PHP class added browser specs only when it, or a class one step out, required a template under `templates/builder/`. `BuildState`, `BuildCart`, `CartPricing`, `StateRoute` and `SettingsPage` each picked no browser test before a commit, although `cart.spec.ts`, the builder's specs and `settings.spec.ts` drive them. `/verify` still printed "VERIFIED (focused browser step…)".
+
+The finding's better fix, PHP coverage per browser test as W5-cov records the builder's modules, needs a site to build and to prove. This change reads the code instead.
+
+**Decision.**
+
+- **The reach:** a new `tools/browser-php.mjs` gives the specs that drive a changed class through what it serves. Every class that uses it is followed up through `src/`, transitively. A user names the class in full, by its short name beside it in its folder, or as the port it implements, as `focused.sh`'s `referrers_of()` reads them. The container, the plugin's entry and the wiring lists, which name every class, are left out.
+- **What adds specs:** each class on the way adds:
+  - the builder's specs, when it renders `templates/builder/` or is a REST route;
+  - the spec named after a template it names, or after the template's first word;
+  - `cart.spec.ts` and the specs that use `support/cart.ts`, when it hooks a WooCommerce cart, checkout or order filter;
+  - the spec named after the class, less a Page, Screen, Hooks, Tab, View, Panel or Layout ending, or after its folder.
+- **Wide by design:** the reach errs toward more specs, never fewer. Stopping at the first class that serves (measured over every class in `src/`: 246 against 316 of 498 declared tests on average) missed specs for 303 classes, so the full reach is kept. D-1530's cap keeps it from costing more than the whole step.
+- **In focused.sh:** every class `map_class()` meets, and every class a wiring change names, goes to `browser-php.mjs` once, after the files are read, and each spec it gives is picked with its reason.
+
+**Proof** (a scratch worktree of the tree, a comment added to each class, `focused.sh --dry-run --browser-only`). Before the change, each picked no browser test.
+
+- `BuildState`: 15 specs, `StateRoute`'s builder specs among them.
+- `BuildCart` and `CartPricing`: 15, `cart.spec.ts` by `AgainHooks`' cart hook.
+- `StateRoute`: the 8 builder specs.
+- `SettingsPage`: `settings.spec.ts`.
+
+**Tests.** `tools/focused-selftest.sh`:
+
+- a service a REST route uses runs the builder's specs, with the route named in the reason;
+- a domain class a cart hook uses runs `cart.spec.ts` and the spec that imports `support/cart.ts`;
+- `SettingsPage` runs `settings.spec.ts`;
+- an adapter whose port's users serve nothing runs no browser test.
+
+Red: each case's "did not print". Deliberate break: the cart hook test off, the cart case fails.
+
+**Status:** Accepted.
+
+### D-1533 · The browser map keeps each spec's titles, and a title it has not seen runs the spec whole · 2026-12-03
+
+**Context.** The M17 pipeline audit's U2. `grown()` flagged a spec only when it declared more tests than the map recorded. A test renamed, or one test removed and another added, kept the count, so the spec ran by the map's old titles: the renamed test matched no `-g` and ran nowhere before a commit.
+
+**Decision.** The map keeps each spec's declared titles, as the source text of the first argument of each `test(`, `test.<only|skip|fixme|fail|slow>(` and `test.describe…(` that is given a function, read from the TypeScript AST (`titles()` in `tools/browser-map.mjs`). A title made in a loop is its template, once, so the list is held against the same list from when the map was made, never against a run's titles. `grown()` flags a spec that declares more tests or any title the map lacks; `focused.sh` then runs it whole, as for D-1250. A coverage run writes the titles with the map; the map in the tree got them from each spec as it stood at the map's coverage commit, e6518058, so the two specs that already ran whole (`3d.spec.ts`, `builder.spec.ts`) still do and no other spec changes.
+
+**Tests.** `tests/js/browser-map.test.ts`: the titles a spec declares, and a renamed test with the count the same. `tools/focused-selftest.sh`: a renamed test runs its spec whole. Red: the Vitest cases fail (`titles` is not a function; the renamed spec not flagged), and the focused case "did not print '  browser tests/e2e/builder.spec.ts  (it declares more tests, or a title, …)'". Deliberate break: the title test in `grown()` off, both fail.
+
+**Status:** Accepted.
+
+### D-1534 · A module the map runs whole runs whole; one added since goes in a new list and inherits · 2026-12-03
+
+**Context.** The M17 pipeline audit's U3. The map's `whole` list held two kinds of module: those every builder spec must run for (the shared roots, files of types, modules no test reached) and a module added after the map was made (`say-again.ts`, hand-added in 47e089e5 so that `--check` passed). `browser-inherit.mjs` treated a `whole` module like any unmapped one and gave it its importers' tests, so a shared module some mapped module imports ran only that module's tests, against what the map's doc says of `whole`.
+
+**Decision.** The map has a `new` list for modules added since it was made: such a module inherits its mapped importers' tests, and `--check` and `stale()` accept it, naming one that is gone. A module in `whole` runs every builder spec, whoever imports it: `inherit()` returns "`<module> is one the map runs whole.`" for it. `say-again.ts` moves from `whole` to `new`. A coverage run empties `new`, as it maps every module it reaches.
+
+**Tests.** `tests/js/browser-inherit.test.ts`: a `whole` module runs whole though a mapped module imports it. `tests/js/browser-map.test.ts`: a module in `new` is not stale, a gone one there is. `tools/focused-selftest.sh`: a `whole` module imported by a mapped one runs the builder's specs with no `-g`; a `new` one runs its importer's titles. Red: each fails on the old tools. Deliberate break: the `whole` test in `inherit()` off, the inherit and focused cases fail.
+
+**Status:** Accepted.
+
+### D-1535 · The translations' landing builds first, checks the POT it made, and refuses only what its commit would hold · 2026-12-03
+
+**Context.** The M17 pipeline audit's B2, S7 and G3, all in `tools/land-i18n.sh` (D-922).
+
+- **B2:** `make-pot` reads the built scripts, and `build/` is ignored, so the landing made the POT from whatever the checkout last built; its closing `i18n:check` compared two POTs made from the same stale build and passed.
+- **S7:** that check made the POT a second time.
+- **G3:** the script refused any untracked file, though `git add -A -- languages` never stages one, and committed with no word of how and no trailer.
+
+**Decision.**
+
+- **The build:** `npm run build` runs before `composer i18n:pot`, unless `CBUILD_BUILT=1` says the caller has just built (D-1528's flag). A failed build commits nothing.
+- **The check:** a new `composer i18n:check-po` runs `tools/i18n-check.php` on the POT the landing has just made, with no second `make-pot`. `i18n:check` stays as it was for `/verify`, which has no POT of its own to hand.
+- **What it refuses:** staged changes and changes under `languages/`. Anything else outside `languages/`, untracked files included, must be the same after the scripts as before, so the commit still holds the generated files alone.
+- **The message:** the commit's body says the script made it, from which commands, and that /verify was not run for it. It ends with the Co-Authored-By lines of the commit it lands on, the last lane's, or `CBUILD_COMMIT_TRAILER` when set: the script names no address of its own, which gate 38 refuses in `tools/`.
+
+**Tests.** `tools/landing-selftest.sh`, with a stand-in for npm beside Composer's:
+
+- it builds first, then runs the four scripts in order, the check being `i18n:check-po`;
+- a failed build makes no POT and commits nothing;
+- the message names the script and ends with the landed commit's trailer;
+- a staged change outside `languages/` is refused;
+- an untracked file elsewhere is no bar and stays out of the commit.
+
+Red: each of those cases failed on the old script. Deliberate break: the build skipped, the two build cases fail.
+
+**Status:** Accepted.
+
+### D-1536 · /verify's static steps run as two groups side by side · 2026-12-03
+
+**Context.** The M17 pipeline audit's S5. `/verify` ran its static steps one after another: lint, analyse, arch, gates, test:coverage and api:check (Composer's), then types and `npm run check`. None needs a site or reads another's output. The audit measured gates at 189 s and `npm run check` at 54 s.
+
+**Decision.** `tools/verify.sh` runs them as two groups side by side:
+
+- the PHP group: lint to api:check, in their order;
+- the JavaScript group: the types' check, then `npm run check`.
+
+Each step keeps its own log in `tmp/verify/`. The JavaScript group's logs are numbered from 20, so no two share a number. A failure in either group prints that step's tail and its `FAILED:` line, as before. The run waits for both groups and fails if either did. A stop ends the groups' own commands too.
+
+**Flaky test.** Under the two groups' load, a case of `tests/js/stylelint-rules.test.ts` passed Vitest's 5 seconds twice in this work. D-1576 had already fixed it on the milestone branch: the cases lint through Stylelint's API in the test's own process.
+
+**Tests.** `tools/verify-selftest.sh`, with stand-in scripts:
+
+- the lint waits for the types step to start, which one after the other never comes, and the run passes;
+- a failing `npm run check` fails the run with its own reason, and no VERIFIED.
+
+Red: both cases fail on the old script. Deliberate break: the PHP group run before the JavaScript one starts; both fail.
+
+**Status:** Accepted.
+
+### D-1537 · A passing focused run stamps the tree, and /verify's focused browser step skips the same run · 2026-12-03
+
+**Context.** The M17 pipeline audit's S4. The advised flow is `bash tools/focused.sh` first, then `/verify`. `/verify`'s browser step is `focused.sh --browser-only` on the same tree, so it ran the same browser picks a second time.
+
+**Decision.** A pass stamp, `tmp/focused-pass`.
+
+- **Written:** when `focused.sh` runs its browser tests and they pass, whether a plain run or `--browser-only`.
+- **What it holds:**
+  - the tree's key: the commit, the diff from it, and each untracked file's digest, `tmp/` left out;
+  - the lane's browser port;
+  - the Playwright command it ran.
+- **Used:** `--browser-only` runs nothing when the stamp matches the key, port and command it would run now. It prints the command and "These browser tests passed on this tree and lane in focused.sh's last run (tmp/focused-pass): not run again."
+- **Cleared:** removed before every browser run, so a failed or stopped run leaves none.
+
+An edit after the pass, another lane, or another plan runs the tests again. The integration tests are not stamped: `/verify` runs the whole suite in its coverage step anyway.
+
+**Tests.** `tools/focused-selftest.sh`, with stand-ins for npx, npm and curl outside the throwaway repository:
+
+- a plain run runs Playwright once and stamps the tree;
+- `--browser-only` on the same tree runs nothing and says why;
+- on another lane it runs;
+- after an edit it runs;
+- a failed run stamps nothing, and `--browser-only` then runs.
+
+Red: every case fails on the old script. Deliberate break: the stamp written with an extra word, so it never matches; the cases fail.
+
+**Status:** Accepted.
+
+### D-1538 · tools/full-set.sh runs the projects --full leaves to CI over the lanes · 2026-12-03
+
+**Context.** The M17 pipeline audit's G1. The memory `full-project-set-before-push` and the verify skill ask for every engine and width, no-js, fr-ca, rtl, the visual run and the update, on three lanes. No script ran that set; it was put together by hand each time. D-1660 (3 December) has since made CI the gate for a push, so a local full set is for reproducing a CI failure, or for a run before CI when one is wanted.
+
+**Decision.** A new `tools/full-set.sh [--dry-run] [<lane>:<checkout>…]`.
+
+- **Lanes:** this checkout runs in its own lane, CBUILD_PORT's. Each `<lane>:<checkout>` is another lane's clean checkout, moved to this commit, as `--split` moves one (D-570).
+- **Items:** five, given to the lanes in turn. Each lane runs its own in order, so the visual run and the update, which reset or change their site, come last in theirs:
+  - WebKit's three widths, as one Playwright run;
+  - Firefox's three widths, as one Playwright run;
+  - chromium-tablet, no-js, fr-ca and rtl, as one Playwright run;
+  - `tools/visual.sh`;
+  - `npm run upgrade`.
+- **Each lane:** checks its browser site is up, installs its packages when a lock changed (verify.sh's mark), and builds once, with `CBUILD_BUILT=1` for the rest.
+- **Output:** each lane's in `tmp/full-set-<lane>.log`. The run passes only if every lane does; a failed lane prints its tail and its log's path.
+- **Left to --full:** chromium-desktop and chromium-phone.
+
+**Tests.** `tools/site-tools-selftest.sh`, in a throwaway repository with two checkouts and stand-ins for curl, npm, npx, composer and visual.sh:
+
+- the plan gives the items in turn, the visual run and the update last;
+- a lane given twice, the checkout's own lane, a path with no checkout, and this checkout given as another are refused;
+- each lane runs its share in its checkout at this commit, built once, on its own port;
+- a failed lane fails the run with its reason while the other passes;
+- a lane whose site is down fails, saying so;
+- a checkout with changes is refused with nothing run.
+
+Red: with no script, every case fails. Deliberate break: every item given to the first lane; the plan, run and failed-lane cases fail.
+
+**Status:** Accepted.
+
+### D-1539 · The integration shards' weights are measured from CI's JUnit reports · 2026-12-03
+
+**Context.** The M17 pipeline audit's S9. `tools/integration-shards.json` dates from 23 November. `php tools/integration-shards.php plan` counted 32 of the 93 classes at the median, with no time of their own, so CI's three integration shards were balanced on guesses.
+
+**Decision.** A new `weigh <folder>` command for `tools/integration-shards.php`. It reads the same JUnit reports `verify` reads, `<folder>/integration-shard-<k>/integration-junit.xml`. It writes each class's time, summed over the shards and rounded to a tenth of a second, into `tools/integration-shards.json`, keeping the shard count. A class the suite no longer has is dropped. When any class of the suite has no time, it fails and writes nothing, so a part run never replaces the weights.
+
+The weights are made from a green CI run's artifacts once a milestone and committed. The lead wires CI to keep the reports as artifacts, which `verify` already reads, so `gh run download` and `weigh` are the whole step. `ci.yml` was outside this work's files. The JSON in the tree is not rewritten here: that needs a CI run's reports.
+
+**Tests.** `tools/site-tools-selftest.sh`, with a three-class suite and two shards' reports:
+
+- `weigh` writes the summed and rounded times, drops a gone class and keeps the count;
+- `plan` then puts the heaviest class alone in its shard;
+- reports missing a class write nothing and name the class.
+
+Red: on the old script, `weigh` is unknown and all three fail. Deliberate break: the missing-class check off; the part-run case fails.
+
+**Status:** Accepted.
+
+### D-1540 · The update's measure opens the old release's admin screens before it holds the never-loaded exemptions · 2026-12-03
+
+**Context.** The M17 gate audit's B11. `tests/Fixtures/previous-release/never-loaded.json` exempts `Admin\Form\Field` from D-1352, saying no 1.6.0 request loads it before the swap. The measure never requested a screen that builds `Field`. `loaded-check.php` joins six kinds of request: admin, cron and cli from `graph.php`'s boot of each kind, and update, queue and rest from `upgrade.sh`'s queue run, state routes and update page. 1.6.0 builds `Field` on the Build tab with its cards and mount, `ImportScreen`, `PartSpecsPanel`, `SettingsPage` and `SpecTablesScreen`, so the exemption rested on requests that never ran.
+
+**Decision.** With the recorder in place on 1.6.0, `npm run upgrade` opens those screens as the shop's admin, before the update. A new `tools/upgrade/screens.mjs` logs in as `upload.mjs` does, and opens:
+
+- the Builder page's Spec tables tab, and the first table's own page;
+- Import and export;
+- the Catalogue check;
+- the Builder settings tab (`wc-settings&tab=cbuild`);
+- a part's edit screen, which holds the Part specs panel;
+- each published kit's edit screen, which holds the Build tab.
+
+Each address carries `cbuild_measure=1`. Each screen must answer with WordPress's admin page and no critical error. On a failure its picture and HTML are kept in `tmp/upgrade/screens-failure.*`.
+
+`tools/upgrade/loaded.php` records at `admin_footer` for a flagged request alone. It writes a `screens` file, and joins the same classes to `loaded-admin.json`, which `loaded-check.php` already holds against `never-loaded.json`. So if 1.6.0 loads `Field` on any of those screens, the update fails as D-1352 requires. `upgrade.sh` fails when the screens file is empty: the recorder did not hear them. The kinds' list in `loaded-check.php` is unchanged, so its unit test stands.
+
+**Not yet known.** Whether 1.6.0 loads `Field` on these screens. If it does, the exemption is wrong, and 1.7.0's `readOnly()` and `helpWhereFits()` move to a class of their own. The lead's `npm run upgrade` on landing answers it.
+
+**Tests.** `tools/site-tools-selftest.sh`:
+
+- `loaded.php`, with WordPress's calls stood in, records a flagged screen's `Field` as the screens kind and joins it to the admin kind, keeping that kind's earlier classes. An unflagged screen writes nothing.
+- An order check on `upgrade.sh`: the recorder placed, the screens' addresses (the Builder page's three tabs, the settings tab, the part's and each kit's edit screens), `screens.mjs`, the screens file's check, then the upload.
+
+Red: both cases fail on the old files. Deliberate break: the admin join removed and the Import tab dropped; both fail.
+
+**Status:** Accepted.
+
 ### D-1550 · ci-pick's self-test keeps its errors in a file of its own · 2026-12-03
 
 **Context.** The M17 gate audit (F1) found `tools/ci-pick-selftest.sh` writing and deleting one fixed file, `${TMPDIR:-/tmp}/ci-pick.err`. `$TMPDIR` is the user's, so every worktree shares it, and three lanes run `composer gates` at once.
@@ -15001,5 +15436,22 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Why:** CI is the faster and the truer answer now: about 40 runners from fresh images against one Mac whose three lanes ran it at a load of about 21. The early catch stays where it is cheapest, the per-commit gates and focused tests, which take minutes.
 
 **Supersedes:** CLAUDE.md's "`--full` before every push", and the push half of D-570's `--split` (it stays for a local full run). The update run that 1.4.0's breaks made a rule before every push (D-549) runs in CI's newest leg on every push.
+
+**Status:** Accepted.
+
+### D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds · 2026-12-03
+
+**Context.** The lead asked for `verify.sh --full --split` to divide the browser step's projects between the two lanes by `tools/e2e-shards.json`'s measured seconds, instead of giving chromium-phone alone to the other lane. Then D-1660 made a local `--full` only a way to reproduce a CI failure, and the lead narrowed the ask: two lanes only, and dropped if it costs more than about 30 minutes.
+
+**Measure.** No site run was possible here, so these are replayed from `tools/e2e-shards.json`, CI's longest of runs 46853670391 and 47115376774:
+
+| Split | Lane 1 (seconds) | Lane 2 (seconds) | Longest |
+| --- | --- | --- | --- |
+| Today, by project | chromium-desktop, 2038 | chromium-phone, 1956 | 2038 |
+| Pooled, heaviest file first to the lighter lane | 1998 | 1996 | 1998 |
+
+The local logs agree that the two projects take about the same time. chromium-phone took 20.2, 21.8 and 24.1 minutes on the other lane (`tmp/split-2.log` of 30 November, `csb-f/tmp/split-{1,2}.log` of 2 December).
+
+**Decision.** `--split` keeps its split by project. A weighted split saves 40 seconds of a 34-minute step, 2 %. The real imbalance is when each lane starts its browsers. The other lane starts after its build and a fresh start. This lane starts after the static steps, the integration suite, i18n, Plugin Check and the fresh-lane check, which together take most of D-1660's 71 minutes. Equal halves don't touch that. And since D-1660 the split serves only a local reproduction. No second copy of the weights or of the exactly-once check was written.
 
 **Status:** Accepted.

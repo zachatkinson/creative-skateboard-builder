@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { SITE } from './tests/e2e/support/site';
@@ -17,17 +16,25 @@ import { SITE } from './tests/e2e/support/site';
  * profiles.ini even when given its own profile, so every launch died with "Could not find profile folder"
  * (microsoft/playwright#42768). Pointing CFFIXED_USER_HOME at a scratch directory makes Core Foundation resolve the
  * home, and that lookup, inside a folder the test run owns (Creative Search's D-022).
+ *
+ * One folder for each lane and parallel worker, under the checkout's tmp/, kept and used again: a new folder in
+ * $TMPDIR at every load of this config, a Chromium-only run's too, left 6,943 behind (F10, D-1527). Workers that run
+ * at once never share one (TEST_PARALLEL_INDEX runs from 0 to the worker count, and the runner's own load has none).
  */
+function firefoxHome(): string {
+	const home = path.join(
+		process.cwd(),
+		'tmp',
+		`firefox-home-${ process.env.CBUILD_PORT || '8898' }-${
+			process.env.TEST_PARALLEL_INDEX ?? 'runner'
+		}`
+	);
+	fs.mkdirSync( home, { recursive: true } );
+	return home;
+}
 const firefoxLaunchOptions =
 	process.platform === 'darwin'
-		? {
-				env: {
-					...process.env,
-					CFFIXED_USER_HOME: fs.mkdtempSync(
-						path.join( os.tmpdir(), 'cbuild-firefox-home-' )
-					),
-				},
-			}
+		? { env: { ...process.env, CFFIXED_USER_HOME: firefoxHome() } }
 		: {};
 
 // The shopper's pages, which a tablet's projects run.

@@ -4,7 +4,8 @@
  * against the classes this release calls new methods on because the previous release never loads them (D-1352).
  *
  * `tools/upgrade/graph.php` writes `loaded-admin.json`, `loaded-cron.json` and `loaded-cli.json` as each kind of request
- * boots the previous release; `tools/upgrade/loaded.php` writes `loaded-update.json`, `loaded-queue.json` and
+ * boots the previous release, and `tools/upgrade/loaded.php` joins to `loaded-admin.json` what the previous release's
+ * admin screens load as `tools/upgrade/screens.mjs` opens them (B11, D-1540); `tools/upgrade/loaded.php` writes `loaded-update.json`, `loaded-queue.json` and
  * `loaded-rest.json` in the update's own request, a queue run and a request to the plugin's routes. This joins them into
  * `loaded.json` in the same folder and fails, naming each:
  *   - a kind that wrote nothing, so the measure is not whole;

@@ -222,25 +222,32 @@ if [ ${#docs[@]} -gt 0 ]; then
 			| cut -d: -f1 | sort -u)
 	done
 	if [ ${#unit[@]} -gt 0 ] || [ ${#scripts[@]} -gt 0 ] || [ ${#selftests[@]} -gt 0 ]; then
+		# Each reader's output, whole, in tmp/pre-commit/reader-<n>.log, and its last lines printed when it fails: never
+		# Composer's quiet flag, which hid a failing test's reason behind "returned with error code 1" (F1, D-1520).
+		rm -rf tmp/pre-commit
+		mkdir -p tmp/pre-commit
+		readers=0
 		readers_run() { # a label, then the command
-			local label="$1"
+			local label="$1" log
 			shift
+			readers=$((readers + 1))
+			log="tmp/pre-commit/reader-${readers}.log"
 			echo "pre-commit: ${label}" >&2
 			# Without git's variables for the hook: a reader that makes its own repository would work on this one (D-1048).
 			if ! env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY \
-				-u GIT_ALTERNATE_OBJECT_DIRECTORIES CBUILD_PRE_COMMIT_READERS=1 "$@" > "$scratch/readers.txt" 2>&1; then
-				tail -n 30 "$scratch/readers.txt" >&2
-				echo "pre-commit: ${label} failed on the staged docs (D-921)." >&2
+				-u GIT_ALTERNATE_OBJECT_DIRECTORIES CBUILD_PRE_COMMIT_READERS=1 "$@" > "$log" 2>&1; then
+				tail -n 60 "$log" >&2
+				echo "pre-commit: ${label} failed on the staged docs (D-921); its whole output: ${log}" >&2
 				failed=1
 			fi
 		}
 		if [ ${#unit[@]} -gt 0 ]; then
 			# shellcheck disable=SC2046 # one word a test file, none with spaces
 			readers_run "the unit tests that read the staged docs: $(printf '%s\n' "${unit[@]}" | sort -u | paste -sd ' ' -)" \
-				composer -q test:unit -- $(printf '%s\n' "${unit[@]}" | sort -u)
+				composer test:unit -- $(printf '%s\n' "${unit[@]}" | sort -u)
 		fi
 		for script in $(printf '%s\n' "${scripts[@]+"${scripts[@]}"}" | sort -u); do
-			readers_run "composer ${script}, which reads a staged doc" composer -q "$script"
+			readers_run "composer ${script}, which reads a staged doc" composer "$script"
 		done
 		for selftest in $(printf '%s\n' "${selftests[@]+"${selftests[@]}"}" | sort -u); do
 			readers_run "${selftest}, which reads a staged doc" bash "$selftest"

@@ -42,11 +42,12 @@ else
 	unset CBUILD_MYSQL_PORT CBUILD_TESTS_MYSQL_PORT
 fi
 
-# The lane's lock (D-918).  of ports on this machine, whatever checkout uses it, so its lock is machine-wide, beside
-# verify.sh's (D-567): ${TMPDIR}/cbuild-lane-<n>.lock, a directory made with mkdir (macOS has no flock), holding the
-# holder's pid and command. A second command on a held lane waits, or with --no-wait refuses at once and names the
-# holder. A lock is stale only when its pid is gone, never by its age (D-550). A command that already holds the lane
-# (CBUILD_LANES_HELD) runs inside it without waiting on itself.
+# The lane's lock (D-918). A lane is a pair of ports on this machine, whatever checkout uses it, so its lock is
+# machine-wide, beside verify.sh's (D-567): ${TMPDIR}/cbuild-lane-<n>.lock, a directory made with mkdir (macOS has no
+# flock), holding the holder's pid and command (tools/lock.sh). A second command on a held lane waits, or with --no-wait
+# refuses at once and names the holder. A lock is stale only when its pid is gone, never by its age (D-550), and is
+# cleared under a clearer's lock, so two waiters that saw one dead holder never both take the lane (B7, D-1525). A
+# command that already holds the lane (CBUILD_LANES_HELD) runs inside it without waiting on itself.
 wait_for_it=1
 if [ "${1:-}" = --no-wait ]; then
 	wait_for_it=0
@@ -58,10 +59,12 @@ case " ${CBUILD_LANES_HELD:-} " in
 	*" $lane "*) exec "$@" ;; # already ours: the caller's lock covers it
 esac
 
+# shellcheck source=tools/lock.sh
+source "$(dirname "$0")/lock.sh"
 lock="${TMPDIR:-/tmp}/cbuild-lane-${lane}.lock"
 said=0
 until mkdir "$lock" 2> /dev/null; do
-	holder="$(cat "$lock/pid" 2> /dev/null || true)"
+	holder="$(lock_holder "$lock")"
 	if [ -n "$holder" ] && kill -0 "$holder" 2> /dev/null; then
 		if [ "$wait_for_it" -eq 0 ]; then
 			echo "lane ${lane} is held by process ${holder}: $(cat "$lock/command" 2> /dev/null || echo '?'). Wait for it, or run without --no-wait to queue." >&2
@@ -78,9 +81,12 @@ until mkdir "$lock" 2> /dev/null; do
 	# left a moment for its maker to finish writing its pid.
 	if [ -z "$holder" ]; then
 		sleep 1
-		[ -n "$(cat "$lock/pid" 2> /dev/null || true)" ] && continue
+		[ -n "$(lock_holder "$lock")" ] && continue
 	fi
-	rm -rf "$lock"
+	# Only tools/lane-selftest.sh sets this: it holds two waiters between judging the holder gone and clearing its
+	# lock, the window in which both used to take the lane (B7).
+	[ -z "${CBUILD_LOCK_PAUSE:-}" ] || sleep "$CBUILD_LOCK_PAUSE"
+	lock_clear "$lock" "$holder"
 done
 echo "$$" > "$lock/pid"
 printf '%s\n' "$*" > "$lock/command"

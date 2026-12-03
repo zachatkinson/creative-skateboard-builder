@@ -48,7 +48,17 @@ done
 
 sleep 30 &
 holder=$!
-trap 'kill "$holder" 2> /dev/null || true; wait "$holder" 2> /dev/null || true; rm -rf "$work"' EXIT
+servers=()
+# shellcheck disable=SC2317,SC2329 # called by the trap.
+cleanup() {
+	local pid
+	for pid in "$holder" ${servers[@]+"${servers[@]}"}; do
+		kill "$pid" 2> /dev/null || true
+		wait "$pid" 2> /dev/null || true
+	done
+	rm -rf "$work"
+}
+trap cleanup EXIT
 mkdir "$work/cbuild-verify-9990.lock"
 echo "$holder" > "$work/cbuild-verify-9990.lock/pid"
 set +e
@@ -78,8 +88,8 @@ check "focused.sh --browser-only exits 3 for a change it can't map" '[ "$code" =
 a="$work/a"
 b="$work/b"
 git worktree add -q --detach "$a" HEAD
-cp tools/verify.sh tools/browser-map.sh "$a/tools/"
-git -C "$a" add tools/verify.sh tools/browser-map.sh
+cp tools/verify.sh tools/browser-map.sh tools/lock.sh tools/lane.sh "$a/tools/"
+git -C "$a" add tools/verify.sh tools/browser-map.sh tools/lock.sh tools/lane.sh
 git -C "$a" -c user.name=selftest -c user.email=selftest@example.com commit -q -a --allow-empty -m "selftest: this checkout's verify.sh" --no-verify
 git worktree add -q --detach "$b" "$(git -C "$a" rev-parse HEAD)"
 echo ' ' >> "$b/README.md"
@@ -100,5 +110,164 @@ git worktree remove --force "$b"
 check "--split refuses a partner checkout with changes of its own" '[ "$split_b" = 1 ] && grep -q "has changes of its own" "$work/split-b.log" && ! grep -q "^== " "$work/split-b.log"'
 check "--split refuses a tree with changes" '[ "$split_a" = 1 ] && grep -q "needs a clean tree" "$work/split-a.log"'
 check "--split without its lane and checkout is a usage error" '[ "$split_usage" = 2 ]'
+
+# A tree whose gates are stand-ins: each Composer and npm script passes at once, noting its name in CBUILD_STUB_LOG, but
+# those named, which print a reason and fail (by printf, so Composer's own line, which quotes the script, never holds the reason's words). Its lock files are its last run's, so nothing is installed, and no site answers on its ports.
+stub_tree() { # <dir> <failing script…>
+	local dir="$1" fails json
+	shift
+	fails="$(printf '%s\n' "$@" | jq -R . | jq -sc 'map(select(. != ""))')"
+	git worktree add -q --detach "$dir" HEAD
+	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh "$dir/tools/"
+	for json in composer.json package.json; do
+		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "printf \u0027%s\\n\u0027 \(.key) >> \"${CBUILD_STUB_LOG:-/dev/null}\"" end))' \
+			"$dir/$json" > "$dir/$json.new"
+		mv "$dir/$json.new" "$dir/$json"
+	done
+	mkdir -p "$dir/tmp"
+	( cd "$dir" && cat composer.lock package-lock.json | shasum | cut -d' ' -f1 > tmp/verify-locks )
+}
+stub_run() { # <dir> <log> <verify.sh's arguments…>; echoes the exit code
+	local dir="$1" log="$2"
+	shift 2
+	set +e
+	( cd "$dir" && TMPDIR="$work" CBUILD_PORT="${stub_port:-9993}" CBUILD_TESTS_PORT="$(( ${stub_port:-9993} + 1 ))" bash tools/verify.sh "$@" ) > "$log" 2>&1
+	echo $?
+	set -e
+}
+# F1 (D-1520): a failing gate shows its reason, not Composer's "returned with error code 1" alone.
+stub_tree "$work/c" lint
+# shellcheck disable=SC2034 # read by check's eval.
+reason="$(stub_run "$work/c" "$work/reason.log")"
+git worktree remove --force "$work/c"
+check "a failing gate prints its own reason (F1)" '[ "$reason" = 1 ] && grep -q "the reason: lint found a fault" "$work/reason.log" && grep -q "^FAILED: composer" "$work/reason.log"'
+
+# A site that answers on the stand-in tree's ports: Python's file server, the gates' and Composer's scripts being
+# stand-ins, so the run reaches its browser step.
+serve() { # <port>
+	python3 -m http.server "$1" --bind 127.0.0.1 > /dev/null 2>&1 &
+	servers+=("$!")
+	for _ in $(seq 50); do curl -sf "http://localhost:$1/" > /dev/null && return 0; sleep 0.1; done
+	return 1
+}
+# F5 (D-1521): a gate's failure keeps no traces; an earlier browser run's are not this run's.
+stub_tree "$work/d" lint
+mkdir -p "$work/d/test-results/old" && echo old > "$work/d/test-results/old/trace.zip"
+# shellcheck disable=SC2034 # read by check's eval.
+gate="$(stub_run "$work/d" "$work/gate.log")"
+# shellcheck disable=SC2034 # read by check's eval.
+kept_gate="$(find "$work/d/tmp" -path '*kept-results*' -name trace.zip | wc -l | tr -d ' ')"
+git worktree remove --force "$work/d"
+check "a gate's failure keeps no browser traces (F5)" '[ "$gate" = 1 ] && [ "$kept_gate" = 0 ] && ! grep -q "Traces kept" "$work/gate.log"'
+# F4 (D-1521): a failing focused browser step keeps its traces, as the whole step does.
+stub_tree "$work/e"
+printf '%s\n' '#!/usr/bin/env bash' 'mkdir -p test-results/new && echo new > test-results/new/trace.zip' 'echo "1 failed"' 'exit 1' > "$work/e/tools/focused.sh"
+serve 9993
+serve 9994
+# shellcheck disable=SC2034 # read by check's eval.
+focused="$(stub_run "$work/e" "$work/focused-fail.log")"
+# shellcheck disable=SC2034 # read by check's eval.
+kept_focused="$(find "$work/e/tmp" -path '*kept-results*' -name trace.zip | wc -l | tr -d ' ')"
+git worktree remove --force "$work/e"
+check "a failing focused browser step keeps its traces (F4)" '[ "$focused" = 1 ] && [ "$kept_focused" = 1 ] && grep -q "Traces kept" "$work/focused-fail.log"'
+
+# B1 (D-1522): --full fails with a site down, naming it; before a commit one site down fails, and both down skip the
+# site's steps, saying so. On ports no site answers on.
+stub_tree "$work/f"
+export CBUILD_STUB_LOG="$work/stub.log"
+# shellcheck disable=SC2034 # read by check's eval.
+full_down="$(stub_port=9995 stub_run "$work/f" "$work/full-down.log" --full)"
+check "--full with the sites down fails, naming them (B1)" '[ "$full_down" = 1 ] && grep -q "^FAILED: --full runs on the lane.s two sites, and the browser site on :9995 and the integration site on :9996 is down" "$work/full-down.log"'
+# shellcheck disable=SC2034 # read by check's eval.
+both_down="$(stub_port=9995 stub_run "$work/f" "$work/both-down.log")"
+check "before a commit, both sites down skip their steps, saying so" '[ "$both_down" = 0 ] && grep -q "^VERIFIED, but wp-env is down on :9995 and :9996" "$work/both-down.log"'
+serve 9995
+# shellcheck disable=SC2034 # read by check's eval.
+one_down="$(stub_port=9995 stub_run "$work/f" "$work/one-down.log")"
+check "before a commit, one site down fails, naming it" '[ "$one_down" = 1 ] && grep -q "^FAILED: the integration site on :9996 is down" "$work/one-down.log"'
+# B5 (D-1522): the half cleans and starts its sites before its browsers. Its sites never answer here, so it stops
+# there, naming them.
+: > "$CBUILD_STUB_LOG"
+# shellcheck disable=SC2034 # read by check's eval.
+half="$(stub_port=9997 stub_run "$work/f" "$work/half.log" --half chromium-phone)"
+git worktree remove --force "$work/f"
+check "--half builds, cleans and starts its sites, then checks them (B5)" '[ "$half" = 1 ] && [ "$(tr "\n" " " < "$CBUILD_STUB_LOG")" = "build env:clean env:start " ] && grep -q "^FAILED: the browser site on :9997 and the integration site on :9998 is down after its start" "$work/half.log"'
+unset CBUILD_STUB_LOG
+
+# B6 (D-1525): a bare run on a lane's ports takes that lane's lock, so it refuses while another command holds the lane,
+# naming it, and runs no gate. The lock is this run's TMPDIR's, and lint fails, so a run that went on would stop there.
+stub_tree "$work/g" lint
+sleep 30 &
+servers+=("$!")
+mkdir "$work/cbuild-lane-3.lock"
+echo "$!" > "$work/cbuild-lane-3.lock/pid"
+echo 'npm run upgrade' > "$work/cbuild-lane-3.lock/command"
+# shellcheck disable=SC2034 # read by check's eval.
+lane_held="$(unset CBUILD_LANES_HELD; stub_port=8902 stub_run "$work/g" "$work/lane-held.log")"
+git worktree remove --force "$work/g"
+rm -rf "$work/cbuild-lane-3.lock"
+check "a bare run on a held lane refuses, naming the holder, and runs no gate (B6)" '[ "$lane_held" = 75 ] && grep -q "lane 3 is held by process .*npm run upgrade" "$work/lane-held.log" && ! grep -q "^== " "$work/lane-held.log"'
+
+# S5 (D-1536): the PHP group and the JavaScript group of static steps run side by side. The lint waits for the types'
+# step to begin, which one after the other never comes; and a failure in the JavaScript group fails the run with its
+# own reason.
+stub_tree "$work/s5"
+jq '.scripts.lint = "for i in $(seq 1 100); do [ -f tmp/js-started ] && exit 0; sleep 0.1; done; echo the lint ran alone >&2; exit 1"' "$work/s5/composer.json" > "$work/s5/c.json" && mv "$work/s5/c.json" "$work/s5/composer.json"
+jq '.scripts.types = "touch tmp/js-started"' "$work/s5/package.json" > "$work/s5/p.json" && mv "$work/s5/p.json" "$work/s5/package.json"
+# shellcheck disable=SC2034 # read by check's eval.
+side="$(stub_port=9991 stub_run "$work/s5" "$work/side.log")"
+check "the static steps' two groups run side by side (S5)" '[ "$side" = 0 ] && grep -q "^VERIFIED, but wp-env is down" "$work/side.log"'
+jq '.scripts.check = "printf \"the js: check found a fault\\n\" >&2; exit 1"' "$work/s5/package.json" > "$work/s5/p.json" && mv "$work/s5/p.json" "$work/s5/package.json"
+# shellcheck disable=SC2034 # read by check's eval.
+js_fail="$(stub_port=9991 stub_run "$work/s5" "$work/js-fail.log")"
+check "and a failure in the JavaScript group fails the run with its own reason (S5)" '[ "$js_fail" = 1 ] && grep -q "the js: check found a fault" "$work/js-fail.log" && grep -q "^FAILED: npm run check" "$work/js-fail.log" && ! grep -q "^VERIFIED" "$work/js-fail.log"'
+git worktree remove --force "$work/s5"
+
+# B3 (D-1523): integration.sh installs its own toolchain again when tools/integration/composer.lock changed since its
+# last install, and not otherwise. Stand-ins for Composer and npx note their calls; the toolchain looks installed.
+toolchain="$work/toolchain"
+mkdir -p "$toolchain/tools/integration/vendor/bin" "$toolchain/bin"
+cp tools/integration.sh tools/ports.sh "$toolchain/tools/"
+cp tools/integration/composer.lock "$toolchain/tools/integration/"
+touch "$toolchain/tools/integration/vendor/bin/phpunit"
+printf '#!/usr/bin/env bash\necho "composer $*" >> "%s"\n' "$work/toolchain.log" > "$toolchain/bin/composer"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$toolchain/bin/npx"
+chmod +x "$toolchain/bin/composer" "$toolchain/bin/npx"
+toolchain_run() { ( cd "$toolchain" && PATH="$toolchain/bin:$PATH" bash tools/integration.sh ) > /dev/null 2>&1; }
+toolchain_run
+toolchain_run
+echo '{ "changed": true }' >> "$toolchain/tools/integration/composer.lock"
+toolchain_run
+check "integration.sh installs its toolchain once, then again when its lock changes (B3)" '[ "$(grep -c "install --working-dir=tools/integration" "$work/toolchain.log" 2> /dev/null)" = 2 ]'
+
+# S1 (D-1524): coverage-all.sh reuses the unit report coverage.sh made of this very tree, and runs the unit suite again
+# once the tree changes. A stand-in php notes each run of PHPUnit and writes its report; the integration half is a
+# stand-in too.
+cov="$work/cov"
+git init -q "$cov"
+mkdir -p "$cov/tools" "$cov/bin"
+cp tools/coverage-all.sh tools/coverage-driver.sh "$cov/tools/"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$cov/tools/integration.sh"
+cat > "$cov/bin/php" << 'STUB'
+#!/usr/bin/env bash
+case "$*" in
+	-m) echo pcov ;;
+	-r*) echo 8.5.0 ;;
+	*vendor/bin/phpunit*) echo "phpunit" >> "$CBUILD_STUB_LOG"; echo '<coverage/>' > tmp/coverage.xml ;;
+esac
+exit 0
+STUB
+chmod +x "$cov/bin/php"
+printf 'tmp/\n' > "$cov/.gitignore"
+( cd "$cov" && git add -A && git -c user.name=selftest -c user.email=selftest@example.com commit -qm base )
+cov_run() { ( cd "$cov" && PATH="$cov/bin:$PATH" CBUILD_STUB_LOG="$work/cov.log" bash tools/coverage-all.sh ) > /dev/null 2>&1; }
+# What coverage.sh leaves: the report, and the tree's key.
+( cd "$cov" && mkdir -p tmp && echo '<coverage/>' > tmp/coverage.xml && PATH="$cov/bin:$PATH" bash -c 'source tools/coverage-driver.sh; unit_key' > tmp/coverage.key ) || true
+cov_run
+# shellcheck disable=SC2034 # read by check's eval.
+cov_same="$(grep -c phpunit "$work/cov.log" 2> /dev/null || true)"
+echo changed > "$cov/changed.txt"
+cov_run
+check "coverage-all.sh reuses the unit report of the same tree, and runs the suite once the tree changes (S1)" '[ "${cov_same:-0}" = 0 ] && [ "$(grep -c phpunit "$work/cov.log")" = 1 ]'
 
 exit "$fail"

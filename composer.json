@@ -78,6 +78,7 @@
 			"bash tools/e2e-shards-selftest.sh",
 			"bash tools/linux-lane-selftest.sh",
 			"bash tools/fresh-lane-selftest.sh",
+			"bash tools/site-tools-selftest.sh",
 			"bash tools/dcd-cache-selftest.sh phpstan-domain.neon",
 			"bash tools/shellcheck.sh",
 			"@php tools/changelog.php --check"
@@ -127,6 +128,7 @@
 			"bash tools/i18n-translators.sh tmp/i18n-make-pot.log",
 			"@php tools/i18n-check.php tmp/i18n-check.pot languages/creative-skateboard-builder.pot languages/*.po"
 		],
+		"i18n:check-po": "@php tools/i18n-check.php languages/creative-skateboard-builder.pot languages/creative-skateboard-builder.pot languages/*.po",
 		"i18n:compile": "npx wp-env run cli --env-cwd=wp-content/plugins/creative-skateboard-builder -- bash -c 'rm -f languages/*.json languages/*.mo languages/*.l10n.php && wp i18n make-mo languages/ languages/ && wp i18n make-php languages/ languages/ && wp i18n make-json languages/'"
 	},
 	"config": {

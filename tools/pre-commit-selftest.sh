@@ -57,6 +57,8 @@ git -C "$tree" add docs/HOOKS.md
 code="$(hook)"
 check "a HOOKS.md row OptionsTest refuses stops the commit" '[ "$code" != 0 ]'
 check "it names OptionsTest and says why it ran" 'grep -q "OptionsTest" "$tree.out" && grep -q "failed on the staged docs (D-921)" "$tree.out"'
+# F1 (D-1520): the reader's own reason reaches the hook's output, not Composer's "returned with error code 1" alone.
+check "it shows PHPUnit's own failure" 'grep -q "FAILURES!" "$tree.out" && grep -q "OptionsTest.php:[0-9]" "$tree.out"'
 reset
 
 # A doc no test reads.
