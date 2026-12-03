@@ -41,23 +41,11 @@ final class PreviousMembersTest extends TestCase {
 		'CreativeBranding\\SkateboardBuilder\\Hooks\\InstallHooks' => '1.6.0\'s container registers it in Scope::Everywhere (src/Container.php:542 at v1.6.0), so Plugin::boot() builds it in every request before any file is replaced.',
 		'CreativeBranding\\SkateboardBuilder\\Cart\\PriceHooks'    => '1.6.0\'s container registers it in Scope::Everywhere (src/Container.php:558 at v1.6.0), so Plugin::boot() builds it in every request before any file is replaced.',
 		'CreativeBranding\\SkateboardBuilder\\Order\\OrderHooks'   => '1.6.0\'s container registers it in Scope::Everywhere (src/Container.php:565 at v1.6.0), so Plugin::boot() builds it in every request before any file is replaced.',
-		'CreativeBranding\\SkateboardBuilder\\Wiring\\ServiceWiring' => 'Only this release\'s Container reads it (Container::bindings()), and a request that began on 1.6.0 holds 1.6.0\'s Container, which Plugin::boot() builds before any file is replaced.',
-	);
-
-	/**
-	 * What this release still owes the rule, each moved in its own commit; empty once milestone 17's moves land.
-	 *
-	 * @var list<string>
-	 */
-	private const OWED = array(
-		'adapter\\creativesearchranking reaches support\\cast::id()',
-		'support\\kittype reaches support\\cast::id()',
+		'CreativeBranding\\SkateboardBuilder\\Wiring\\ServiceWiring' => 'Only this release\'s Container reads it (Container::factories()), and a request that began on 1.6.0 holds 1.6.0\'s Container, which Plugin::boot() builds before any file is replaced.',
 	);
 
 	public function test_no_class_reaches_a_constant_or_static_method_the_previous_releases_class_lacks(): void {
-		$missing = self::missing();
-		self::assertSame( array(), array_values( array_diff( $missing, self::OWED ) ), self::RULE . ' Put each member on a new class, or prove the class reaching it is one the previous release loads at boot in every request.' );
-		self::assertSame( array(), array_values( array_diff( self::OWED, $missing ) ), 'Moved: take these out of OWED.' );
+		self::assertSame( array(), self::missing(), self::RULE . ' Put each member on a new class, or prove the class reaching it is one the previous release loads at boot in every request.' );
 	}
 
 	/**
