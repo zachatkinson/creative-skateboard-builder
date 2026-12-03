@@ -700,6 +700,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1564 · Gate 7 reads WooCommerce's Internal namespace however it is named, and gate 8's per-cent rule has its snippet](#d-1564--gate-7-reads-woocommerces-internal-namespace-however-it-is-named-and-gate-8s-per-cent-rule-has-its-snippet--2026-12-03)
 - [D-1565 · Every template declares strict types, and a comment is not the declaration or the guard](#d-1565--every-template-declares-strict-types-and-a-comment-is-not-the-declaration-or-the-guard--2026-12-03)
 - [D-1576 · The Stylelint rules' test lints in process](#d-1576--the-stylelint-rules-test-lints-in-process--2026-12-03)
+- [D-1566 · A self-test whose tool is missing fails under CI](#d-1566--a-self-test-whose-tool-is-missing-fails-under-ci--2026-12-03)
 
 ### Releases and the repository
 
@@ -14794,5 +14795,20 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** the time went to starting Node and npx per case, not to the rules; in process the file runs in about 3 s whole.
 
 **Tests.** Red: `× passes nesting three deep, and refuses four 5236ms` and `× passes six classes of weight, and refuses seven 5684ms`, "TestTimeoutError: Test timed out in 5000ms", in `npm run check` under load. Green: 5 passed, the file in 3.2 s. Deliberate break: the configuration replaced by `{ rules: {} }`, and the four refusing cases failed.
+
+**Status:** Accepted.
+
+### D-1566 · A self-test whose tool is missing fails under CI · 2026-12-03
+
+**Context.** The M17 gate audit (B16) found two self-tests of `composer gates` passing silently where their tool is missing. `pre-commit-selftest.sh` skipped without `node_modules`, its comment saying CI's static job installs no npm packages, stale since D-1477: the job runs `npm ci` before `composer gates`. `phone-selftest.sh` skips without mkcert, which CI's runners lack, so it has never run there.
+
+**Decision.**
+
+- **`pre-commit-selftest.sh`** still skips on a developer's machine without the hook's tools, saying so, but fails under `CI`, where a missing tool is a broken install. Its comment says what the static job installs.
+- **`phone-selftest.sh`** is left as it is here. Making it fail under `CI` needs the static job to install mkcert or to set an explicit skip, a change to `.github/workflows/ci.yml`, which another agent holds: it is listed for the lead.
+
+**Why:** a self-test that passes where it ran nothing says it held something it never checked.
+
+**Tests.** Red: a copy of the script in an empty tree, run with `CI=true`, said "node_modules/.bin/prettier is not installed; skipped (D-1041)." and exited 0. Now it says "FAILED: pre-commit-selftest: node_modules/.bin/prettier is not installed, and under CI every tool the hook runs is" and exits 1; without `CI` it still skips. Deliberate break: the `CI` test taken out, and the run under `CI` passed again (the red run).
 
 **Status:** Accepted.
