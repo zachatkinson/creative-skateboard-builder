@@ -822,6 +822,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1110 · Before WooCommerce 11.3, a batch's variations are named from one read of their parents' terms](#d-1110--before-woocommerce-113-a-batchs-variations-are-named-from-one-read-of-their-parents-terms--2026-12-02)
 - [D-1111 · Every log line of the integration suite is checked for an email or IP address](#d-1111--every-log-line-of-the-integration-suite-is-checked-for-an-email-or-ip-address--2026-12-02)
 - [D-1112 · api:check compares the API with the last release's, and holds the Catalogue check's codes](#d-1112--apicheck-compares-the-api-with-the-last-releases-and-holds-the-catalogue-checks-codes--2026-12-02)
+- [D-1113 · The container's lists live in src/Wiring/, read once a request, and what boots waits for its first ask](#d-1113--the-containers-lists-live-in-srcwiring-read-once-a-request-and-what-boots-waits-for-its-first-ask--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -11720,6 +11721,25 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 **Why an option, not a transient.** A transient could expire while the host still fails, and Site Health would say all is well; the failure should stand until a draw shows it is gone.
 
 **Tests.** `SiteHealthTest::test_a_picture_that_failed_to_draw_is_reported_until_one_is_drawn`; `ComposedPicturesTest::test_the_last_picture_that_failed_is_reported_until_a_job_draws_its_pictures`.
+
+### D-1113 · The container's lists live in src/Wiring/, read once a request, and what boots waits for its first ask · 2026-12-02
+
+**Context.** The 1.6.0 audit's S2-2, S2-17 and S12-8, and Zach's rule of one job a class (2 Dec). `Container` was 757 lines and `factories()` 386, so every new service grew one class with four lists in it. `factories()` and `additions()` made their 60 closures again on every build. The two build abilities' factories were one block twice, and the saved sources' meta list sat in the container. `InstallHooks` took a built `MigrationRunner`, so every request built the runner, its registry and the nine migrations to learn that the schema was current. `CliHooks` took the three commands built, so every WP-CLI call, a host's `wp cron event run` each minute among them, built their graphs. The state route's factory read the kits as the REST API started, against its own comment.
+
+**Decision.**
+
+- `Container` builds each service once and hands it out; nothing else. Its lists move to `src/Wiring/`, one class a concern, each in one sentence: `Bindings` names each port's adapter; `Hookables` lists the classes that attach hooks, in order, with their scopes; `Additions` gives a service what later releases add to it (D-208); and one class a layer builds that layer's services that need more than their constructor's types: `InstallWiring`, `AdminWiring` (with Site Health), `RouteWiring` (the state route and the abilities), `HooksWiring` (the background hooks, the privacy tools and WP-CLI), `CartWiring`, `OrderWiring`, `FrontWiring` and `ServiceWiring`. A lane edits its own layer's file.
+- The container reads all the lists at its first build and keeps them for the request. All at once, so a request that is updating the plugin builds from the lists of the release it began with. It keeps `bindings()`, `factories()` and `hookableClasses()` as private static methods by those names, because `tools/upgrade/graph.php` and `PreviousContainerTest` ask a previous release's container for their keys by name.
+- `Container` names each layer's class in `factories()`, so the dead-code check sees each list read. `Container::lazy()` makes the closure a constructor takes for a service built at its first ask, in place of 50 copies of the same four lines. The two build abilities share `RouteWiring::build()`, and the saved sources' meta list is `Options::SOURCE_META` (S2-17).
+- `InstallHooks` takes the runner as a closure and the migration store, and asks `MigrationRunner::behind()` first, so a request whose schema is current builds no runner. Its constructor still takes a built runner and no store, as the previous release's factory gives them. The state route takes the kits as a closure, its constructor still taking them built.
+- `Hooks\CliCommands` registers `wp cbuild` only on a WP-CLI call whose first word may reach it: `cbuild`, `help`, `cli`, or none, which shows the help. It builds a command just before adding it, since WP-CLI reads the synopsis from the object as it is added (D-078's reason for objects, still held). `Hooks\CliHooks` stays, with its constructor, for the previous release's container, which builds it by its types.
+- Deptrac's Core layer, the container's, holds `src/Wiring/`.
+
+**Why not a container library.** The container is hand-written, no magic, as its docblock has said since 0.1.0, and a dependency needs Zach.
+
+**For the next release.** `PreviousContainerTest` reads only the previous `Container.php`. From 1.8.0 that container names `src/Wiring/`'s classes, which the test then takes from the release under test. The test and `tools/upgrade.sh`'s fixture copy should take the previous release's `src/Wiring/` too, in a namespace of its own, when 1.8.0 first updates from 1.7.0.
+
+**Tests.** `ContainerTest::test_every_service_the_lists_name_is_built_from_them`; `ContainerTest::test_a_request_builds_no_migration_command_or_kits_before_one_is_wanted`, red on the old tree; `InstallHooksTest::test_a_request_with_the_schema_current_builds_no_runner`; `CliTest`'s cases for the first word.
 
 ### D-1207 · What a press makes before its answer is held to the server's answer by shared JSON fixtures · 2026-12-02
 

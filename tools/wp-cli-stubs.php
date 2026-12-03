@@ -19,6 +19,10 @@ class WP_CLI {
 		return true;
 	}
 
+	public static function get_runner(): \WP_CLI\Runner {
+		return new \WP_CLI\Runner();
+	}
+
 	public static function log( string $message ): void {}
 
 	public static function line( string $message = '' ): void {}
@@ -40,6 +44,19 @@ class WP_CLI {
 	 */
 	public static function error( $message, $exit = true ): void {
 		exit( 1 );
+	}
+}
+}
+
+namespace WP_CLI {
+/**
+ * WP-CLI's runner. Its `arguments` are private and read through `__get()`.
+ *
+ * @property-read list<string> $arguments The call's positional arguments.
+ */
+class Runner {
+	public function __get( string $key ): mixed {
+		return null;
 	}
 }
 }

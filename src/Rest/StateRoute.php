@@ -86,7 +86,7 @@ final class StateRoute implements Hookable {
 	 *
 	 * @since 0.4.0
 	 *
-	 * @param Kits                               $kits   The shop's kits.
+	 * @param Kits|Closure(): Kits               $kits   The shop's kits, or from 1.7.0 what reads them when the route is asked (S12-8).
 	 * @param Closure(): BuildState              $state  Works a build's state out.
 	 * @param Closure(): StateAnswer             $writer Writes it down.
 	 * @param Closure(): RateLimit               $limit  The rate limit.
@@ -96,7 +96,7 @@ final class StateRoute implements Hookable {
 	 * @param (Closure(): ComposedPictures)|null $pictures Asks for a review's picture, where its link is offered; none in tests that leave it out.
 	 * @param Clock|null                         $clock    Times an answer for a shop manager's Server-Timing header (1.1.0); none in tests that leave it out.
 	 */
-	public function __construct( private Kits $kits, private Closure $state, private Closure $writer, private Closure $limit, private Closure $cart, private Closure $builder, private BuilderPlace $place, private ?Closure $pictures = null, private ?Clock $clock = null ) {}
+	public function __construct( private Kits|Closure $kits, private Closure $state, private Closure $writer, private Closure $limit, private Closure $cart, private Closure $builder, private BuilderPlace $place, private ?Closure $pictures = null, private ?Clock $clock = null ) {}
 
 	/**
 	 * Where each kit's builder is, as its Build tab chose (1.2.0, #113): none in a copy an earlier release's container
@@ -387,7 +387,7 @@ final class StateRoute implements Hookable {
 	private function answer( WP_REST_Request $request ) {
 		$id      = Cast::int( $request['id'] );
 		$missing = new WP_Error( 'cbuild_kit_not_found', __( 'There is no such kit.', 'creative-skateboard-builder' ), array( 'status' => 404 ) );
-		if ( ! $this->kits->isPublic( $id ) ) {
+		if ( ! $this->kits()->isPublic( $id ) ) {
 			return $missing;
 		}
 		// The prices are for the shopper the cart will charge, where tax goes by where they are (issue #27).
@@ -400,7 +400,7 @@ final class StateRoute implements Hookable {
 		$step     = null === $request['step'] ? null : Cast::str( $request['step'] );
 		// A slot the kit does not have is refused before anything is worked out: the kit alone is read for it. A kit
 		// that does not read is left to the state service, which logs it.
-		$refused = self::unknownSlot( $this->kits->kit( $id ), ...array_keys( $picks ), ...array_keys( $previous ?? array() ), ...( null === $step ? array() : array( $step ) ) );
+		$refused = self::unknownSlot( $this->kits()->kit( $id ), ...array_keys( $picks ), ...array_keys( $previous ?? array() ), ...( null === $step ? array() : array( $step ) ) );
 		if ( null !== $refused ) {
 			return $refused;
 		}
@@ -505,5 +505,15 @@ final class StateRoute implements Hookable {
 			$response->header( 'X-Robots-Tag', 'noindex' );
 		}
 		return $response;
+	}
+
+	/**
+	 * The shop's kits, read at the first ask.
+	 */
+	private function kits(): Kits {
+		if ( $this->kits instanceof Closure ) {
+			$this->kits = ( $this->kits )();
+		}
+		return $this->kits;
 	}
 }

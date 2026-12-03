@@ -78,7 +78,20 @@ final class MigrationRunner {
 	 * @phpstan-impure A run in between changes the answer.
 	 */
 	public function needed(): bool {
-		return version_compare( $this->store->schemaVersion(), MigrationRegistry::VERSION, '<' );
+		return self::behind( $this->store );
+	}
+
+	/**
+	 * Whether a store's schema version is behind the code's, asked before a runner is built (S12-8).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param MigrationStore $store Where the version is kept.
+	 *
+	 * @phpstan-impure A run in between changes the answer.
+	 */
+	public static function behind( MigrationStore $store ): bool {
+		return version_compare( $store->schemaVersion(), MigrationRegistry::VERSION, '<' );
 	}
 
 	/**

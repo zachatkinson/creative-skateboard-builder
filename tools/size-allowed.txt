@@ -8,8 +8,6 @@ src/Adapter/WooPartCards.php::WooPartCards::cards 116 D-1062 over its ceiling as
 src/Adapter/WooPartLooks.php::WooPartLooks::looks 83 D-1062 over its ceiling as the gate began
 src/Admin/ImportScreen.php::ImportScreen::render 102 D-1062 over its ceiling as the gate began
 src/Admin/Sentences.php::Sentences::finding 83 D-1062 over its ceiling as the gate began
-src/Container.php::Container 731 D-1062 over its ceiling as the gate began
-src/Container.php::Container::factories 386 D-1062 over its ceiling as the gate began
 src/Front/BuildLink.php::BuildLink::query 64 D-1062 over its ceiling as the gate began
 src/Front/Builder.php::Builder::show 105 D-1062 over its ceiling as the gate began
 src/Front/BuilderPage.php::BuilderPage::render 95 D-1062 over its ceiling as the gate began
