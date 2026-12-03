@@ -38,11 +38,6 @@ final class Save {
 	private const KEPT = 3600;
 
 	/**
-	 * Fields that take more than one line.
-	 */
-	private const LINES = array( 'help', 'returns_notice' );
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 1.6.0
@@ -88,7 +83,7 @@ final class Save {
 		$shown    = array_replace( $stored, $draft->documents, $draft->refused );
 		$problems = self::refusals( $draft, $shown );
 		if ( WidthGuideCard::typedOver( $sent ) ) {
-			RefusalPlaces::notice( Cards::IDS . '-' . Cards::GUIDE . '-plugins', Refusals::typedOver() );
+			RefusalPlaces::notice( Cards::IDS . '-' . Cards::GUIDE . '-plugins', SaveNotices::typedOver() );
 		}
 		self::unoffered( $draft, $shown );
 		self::unsized( $draft, $shown );
@@ -106,39 +101,6 @@ final class Save {
 				self::KEPT
 			);
 		}
-	}
-
-	/**
-	 * What the tab posted, each value as plain text, or null where it posted nothing (the cohesion review's C-91,
-	 * D-1227).
-	 *
-	 * @since 1.7.0 From `BuildTab::save()` (0.4.0).
-	 *
-	 * @return array<mixed>|null
-	 */
-	public static function fromPost(): ?array {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce checks woocommerce_meta_nonce before it fires the hook that saves (includes/admin/class-wc-admin-meta-boxes.php:228).
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitised in clean().
-		return isset( $_POST[ BuildTab::FIELD ] ) && is_array( $_POST[ BuildTab::FIELD ] ) ? self::clean( wp_unslash( $_POST[ BuildTab::FIELD ] ) ) : null;
-		// phpcs:enable
-	}
-
-	/**
-	 * What a refused save kept for the person who sent it: the sections as typed, by document, and the problems, read
-	 * once (the cohesion review's C-91, D-1227).
-	 *
-	 * @since 1.7.0 From `BuildTab::sections()` (1.6.0).
-	 *
-	 * @param int $kit The kit's ID.
-	 * @return array{array<mixed>, array<mixed>}
-	 */
-	public static function kept( int $kit ): array {
-		$kept = get_transient( self::transient( $kit ) );
-		delete_transient( self::transient( $kit ) );
-		return array(
-			is_array( $kept ) && is_array( $kept['refused'] ?? null ) ? $kept['refused'] : array(),
-			is_array( $kept ) && is_array( $kept['problems'] ?? null ) ? $kept['problems'] : array(),
-		);
 	}
 
 	/**
@@ -230,7 +192,7 @@ final class Save {
 			$part = (int) ( $kept['values']['part'] ?? 0 );
 			RefusalPlaces::notice(
 				Cards::id( Codes::PRESETS, $kept['path'] ),
-				Refusals::unoffered( $kept['values']['preset'] ?? '', Cards::products( array( $part ) )[ $part ] ?? '', Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' ) )
+				SaveNotices::unoffered( $kept['values']['preset'] ?? '', Cards::products( array( $part ) )[ $part ] ?? '', Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' ) )
 			);
 		}
 	}
@@ -246,29 +208,8 @@ final class Save {
 			$row = array_search( $note['slot'], array_column( Cards::rows( $shown[ Codes::SLOTS ] ?? null, 'slots' ), 'key' ), true );
 			RefusalPlaces::notice(
 				Cards::IDS . '-slots' . ( false === $row ? '' : '-' . $row . '-units' ),
-				Refusals::unsized( $note['count'], Cards::slotLabel( $shown, $note['slot'] ) )
+				SaveNotices::unsized( $note['count'], Cards::slotLabel( $shown, $note['slot'] ) )
 			);
 		}
-	}
-
-	/**
-	 * What was sent, each value as plain text. A field that takes lines keeps them.
-	 *
-	 * @param mixed $value What was sent, unslashed.
-	 * @param bool  $lines Whether the value may hold more than one line.
-	 * @return ($value is array ? array<mixed> : string)
-	 */
-	private static function clean( mixed $value, bool $lines = false ): array|string {
-		if ( is_array( $value ) ) {
-			$cleaned = array();
-			foreach ( $value as $key => $inner ) {
-				$cleaned[ $key ] = self::clean( $inner, in_array( $key, self::LINES, true ) );
-			}
-			return $cleaned;
-		}
-		if ( ! is_string( $value ) ) {
-			return '';
-		}
-		return $lines ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
 	}
 }

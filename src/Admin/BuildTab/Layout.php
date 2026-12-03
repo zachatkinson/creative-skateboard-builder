@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitLayout;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,11 +28,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.6.0
  */
 final class Layout {
-
-	/**
-	 * The field a notice of the layout's section, or of the settings', leads to (C-92).
-	 */
-	public const FIRST = 'stage_side';
 
 	/**
 	 * Constructor.
@@ -129,7 +125,7 @@ final class Layout {
 		$fields   = array( ...$fields, ...Switches::form( $settings ) );
 		$fields[] = Field::says(
 			'layout_said',
-			self::title(),
+			CardTitles::of( Codes::LAYOUT ),
 			match ( Switches::board( $settings ) ) {
 				BoardView::Flat  => __( 'The 2D picture', 'creative-skateboard-builder' ),
 				BoardView::Solid => __( 'Opens in 3D', 'creative-skateboard-builder' ),
@@ -138,7 +134,7 @@ final class Layout {
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'layout_card', self::title(), array( ...$ids, 'start_button', 'swaps', ...Switches::ids() ) )->closed( 'layout_said' ),
+			'card'   => Card::of( 'layout_card', CardTitles::of( Codes::LAYOUT ), array( ...$ids, 'start_button', 'swaps', ...Switches::ids() ) )->closed( 'layout_said' ),
 		);
 	}
 
@@ -228,15 +224,5 @@ final class Layout {
 			'search'     => /* translators: A field's help, 140 characters at most. */ __( 'Creative Search corrects typing errors and ranks matches. The builder\'s own matches the words as typed.', 'creative-skateboard-builder' ),
 			'motion'     => /* translators: A field's help, 140 characters at most. */ __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' ),
 		);
-	}
-
-	/**
-	 * The card's title, said once for its section, its card and a save's notices (the cohesion review's C-88 and
-	 * C-91, D-1226).
-	 *
-	 * @since 1.7.0
-	 */
-	public static function title(): string {
-		return __( 'Layout', 'creative-skateboard-builder' );
 	}
 }

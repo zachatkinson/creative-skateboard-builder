@@ -44,45 +44,8 @@ final class PreviousMembersTest extends TestCase {
 		'CreativeBranding\\SkateboardBuilder\\Wiring\\ServiceWiring' => 'Only this release\'s Container reads it (Container::factories()), and a request that began on 1.6.0 holds 1.6.0\'s Container, which Plugin::boot() builds before any file is replaced.',
 	);
 
-	/**
-	 * What the merged lanes still owe the rule, each moved in its own commit; empty, and gone, once they land.
-	 *
-	 * @var list<string>
-	 */
-	private const OWED = array(
-		'admin\\buildtab reaches admin\\buildtab\\assembly::title()',
-		'admin\\buildtab reaches admin\\buildtab\\layout::title()',
-		'admin\\buildtab reaches admin\\buildtab\\picture::title()',
-		'admin\\buildtab reaches admin\\buildtab\\presets::title()',
-		'admin\\buildtab reaches admin\\buildtab\\rules::title()',
-		'admin\\buildtab reaches admin\\buildtab\\save::fromPost()',
-		'admin\\buildtab reaches admin\\buildtab\\save::kept()',
-		'admin\\buildtab reaches admin\\buildtab\\slots::title()',
-		'admin\\buildtab\\refusalplaces reaches admin\\buildtab\\assembly::FIRST',
-		'admin\\buildtab\\refusalplaces reaches admin\\buildtab\\layout::FIRST',
-		'admin\\buildtab\\refusalplaces reaches admin\\buildtab\\picture::FIRST',
-		'admin\\buildtab\\refusalplaces reaches admin\\buildtab\\rules::FIRST',
-		'admin\\buildtab\\refusalplaces reaches admin\\buildtab\\rules::RISERS',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\assembly::title()',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\layout::title()',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\page::label()',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\picture::label()',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\picture::title()',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\presets::label()',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\presets::title()',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\rules::label()',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\rules::title()',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\slots::label()',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\slots::title()',
-		'admin\\buildtab\\save reaches admin\\buildtab\\refusals::typedOver()',
-		'admin\\buildtab\\save reaches admin\\buildtab\\refusals::unoffered()',
-		'admin\\buildtab\\save reaches admin\\buildtab\\refusals::unsized()',
-	);
-
 	public function test_no_class_reaches_a_constant_or_static_method_the_previous_releases_class_lacks(): void {
-		$missing = self::missing();
-		self::assertSame( array(), array_values( array_diff( $missing, self::OWED ) ), self::RULE . ' Put each member on a new class, or prove the class reaching it is one the previous release loads at boot in every request.' );
-		self::assertSame( array(), array_values( array_diff( self::OWED, $missing ) ), 'Moved: take these out of OWED.' );
+		self::assertSame( array(), self::missing(), self::RULE . ' Put each member on a new class, or prove the class reaching it is one the previous release loads at boot in every request.' );
 	}
 
 	public function test_a_callback_names_a_static_call_as_the_scanner_reads_it(): void {

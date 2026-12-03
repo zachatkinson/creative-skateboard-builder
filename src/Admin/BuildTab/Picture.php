@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,11 +29,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.6.0
  */
 final class Picture {
-
-	/**
-	 * The layers' list: the picture's first field, which a notice of its section leads to (C-92).
-	 */
-	public const FIRST = 'layers';
 
 	/**
 	 * Constructor.
@@ -78,7 +74,7 @@ final class Picture {
 		$fields[] = $this->fields->field(
 			$id . '-wheelbase',
 			$name . '[wheelbase]',
-			UnitLabel::of( self::label( 'wheelbase' ), Labels::sign( Unit::Inch ) ),
+			UnitLabel::of( ControlLabels::picture( 'wheelbase' ), Labels::sign( Unit::Inch ) ),
 			'text',
 			Cards::measure( is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' ),
 			array( 'note' => __( 'Where the picture puts the trucks on a deck whose wheelbase is not in its specs, from 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) )
@@ -106,15 +102,15 @@ final class Picture {
 			)
 			->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) );
 		$fields = array(
-			Field::rows( $layers, Cards::name( 'picture.layers' ), self::label( 'layers' ) )
+			Field::rows( $layers, Cards::name( 'picture.layers' ), ControlLabels::picture( 'layers' ) )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'The bottom layer is drawn first. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ) )
 				->at( Cards::at( 'picture.layers.' . ( $drawn['order'][0] ?? SlotKey::DECK ) ) ),
-			Cards::typed( 'wheelbase', 'picture.wheelbase', self::label( 'wheelbase' ), is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' )
+			Cards::typed( 'wheelbase', 'picture.wheelbase', ControlLabels::picture( 'wheelbase' ), is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' )
 				->suffix( Labels::sign( Unit::Inch ) )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'From 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) ),
 			Field::says(
 				'picture_said',
-				self::title(),
+				CardTitles::of( Codes::PICTURE ),
 				array() === $drawn['order']
 					? __( 'None yet', 'creative-skateboard-builder' )
 					/* translators: %s: the slots the picture draws, bottom first, such as "Grip tape, Deck and Trucks". */
@@ -123,7 +119,7 @@ final class Picture {
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'picture_card', self::title(), array( 'layers', 'wheelbase' ) )->closed( 'picture_said' ),
+			'card'   => Card::of( 'picture_card', CardTitles::of( Codes::PICTURE ), array( 'layers', 'wheelbase' ) )->closed( 'picture_said' ),
 		);
 	}
 
@@ -179,29 +175,5 @@ final class Picture {
 			'order'  => $order,
 			'labels' => $labels,
 		);
-	}
-
-	/**
-	 * A picture field's label, said once for the tab, the admin kit and a save's notices (the cohesion review's C-88, D-1226).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $key The field's key, as its path in the card's document ends.
-	 */
-	public static function label( string $key ): string {
-		return match ( $key ) {
-			'layers' => __( 'Layers, from the bottom', 'creative-skateboard-builder' ),
-			default => __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ),
-		};
-	}
-
-	/**
-	 * The card's title, said once for its section, its card and a save's notices (the cohesion review's C-88 and
-	 * C-91, D-1226).
-	 *
-	 * @since 1.7.0
-	 */
-	public static function title(): string {
-		return __( 'Picture', 'creative-skateboard-builder' );
 	}
 }

@@ -206,7 +206,7 @@ final class Refusals {
 			/* translators: 1: a rule's name, such as Wheels clear the trucks. 2: a setting's label. */
 			return sprintf( __( '%1$s, %2$s', 'creative-skateboard-builder' ), Rules::name( $found[1] ), self::labels()[ $field ] ?? $found[2] );
 		}
-		return self::labels()[ $path ] ?? self::title( $document );
+		return self::labels()[ $path ] ?? CardTitles::of( $document );
 	}
 
 	/**
@@ -275,83 +275,22 @@ final class Refusals {
 		$assembly = array( 'fee', 'lead_time', 'lead_days', 'returns_notice', 'assembly' );
 		$layout   = array( 'start_button', 'swaps', 'stage_side', 'board_size', 'search', 'motion' );
 		$switches = array( ...Switches::ids(), 'view_3d' );
-		return array_combine( $slots, array_map( array( Slots::class, 'label' ), $slots ) )
-			+ array_combine( $rules, array_map( array( Rules::class, 'label' ), $rules ) )
+		return array_combine( $slots, array_map( array( ControlLabels::class, 'slot' ), $slots ) )
+			+ array_combine( $rules, array_map( array( ControlLabels::class, 'rule' ), $rules ) )
 			+ array_combine( $assembly, array_map( array( AssemblyFields::class, 'label' ), $assembly ) )
 			+ array_combine( $layout, array_map( array( Layout::class, 'label' ), $layout ) )
 			+ array_combine( $switches, array_map( array( Switches::class, 'label' ), $switches ) )
 			+ array(
-				'name'              => Presets::label( 'name' ),
-				'description'       => Presets::label( 'description' ),
-				'show_presets'      => Presets::label( 'show_presets' ),
-				'wheelbase'         => Picture::label( 'wheelbase' ),
-				'builder_page'      => Page::label(),
+				'name'              => ControlLabels::preset( 'name' ),
+				'description'       => ControlLabels::preset( 'description' ),
+				'show_presets'      => ControlLabels::preset( 'show_presets' ),
+				'wheelbase'         => ControlLabels::picture( 'wheelbase' ),
+				'builder_page'      => ControlLabels::page(),
 				'width_guide'       => WidthGuideCard::title(),
 				'width_guide.rows'  => WidthGuideCard::title(),
 				'width_guide.shown' => WidthGuideCard::label( 'width_guide.shown' ),
 				'wheel_guide'       => WheelGuideCard::title(),
 				'wheel_guide.rows'  => WheelGuideCard::title(),
 			);
-	}
-
-	/**
-	 * A section's name.
-	 *
-	 * @param string $document The document's name.
-	 */
-	private static function title( string $document ): string {
-		return match ( $document ) {
-			Codes::SLOTS   => Slots::title(),
-			Codes::RULES   => Rules::title(),
-			Codes::PRESETS => Presets::title(),
-			Codes::PICTURE => Picture::title(),
-			Codes::LAYOUT, Codes::SETTINGS => Layout::title(),
-			default            => Assembly::title(),
-		};
-	}
-
-	/**
-	 * The width guide's notice where rows were typed while the builder's own are ticked (the cohesion review's C-95).
-	 *
-	 * @since 1.7.0
-	 */
-	public static function typedOver(): string {
-		return __( 'Width guide: the rows you typed were not saved, since "Use the builder\'s rows" is ticked. Untick it and save again to keep them.', 'creative-skateboard-builder' );
-	}
-
-	/**
-	 * A preset's notice where it holds a part its slot no longer offers.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $preset The preset's name.
-	 * @param string $part   The product's name.
-	 * @param string $slot   The slot's label.
-	 */
-	public static function unoffered( string $preset, string $part, string $slot ): string {
-		/* translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks. */
-		return sprintf( __( '%1$s holds %2$s, which the %3$s slot doesn\'t offer now. The preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it.', 'creative-skateboard-builder' ), $preset, $part, $slot );
-	}
-
-	/**
-	 * A slot's notice where parts it takes have no set size, which the builder does not offer.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param int    $count How many parts.
-	 * @param string $slot  The slot's label.
-	 */
-	public static function unsized( int $count, string $slot ): string {
-		return sprintf(
-			/* translators: 1: a number of parts. 2: a slot's label, such as Wheels. */
-			_n(
-				'%1$d part the %2$s slot takes has no set size, so the builder cannot tell how many a build needs and does not offer it. Fill in Number in a set on its Part specs.',
-				'%1$d parts the %2$s slot takes have no set size, so the builder cannot tell how many a build needs and does not offer them. Fill in Number in a set on their Part specs.',
-				$count,
-				'creative-skateboard-builder'
-			),
-			$count,
-			$slot
-		);
 	}
 }

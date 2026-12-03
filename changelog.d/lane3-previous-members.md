@@ -13,3 +13,4 @@
 - For developers: `PreviousMembersTest` also reads a callback, `array( Name::class, 'method' )`, as the static call it makes later (D-1351).
 - For developers: the order lines' keys move to `Order\LineKeys`, `OrderLines::kitOf()` to `Order\PartKitItem::of()` and `WorkshopView::label()` to `Order\OrderSlotLabel::of()` (D-1351).
 - For developers: `Labels::specNamed()` and `::valueNamed()` move to `Admin\SpecByName::label()` and `::value()`, and `CheckFinding::parts()` to `Service\FindingParts::count()` (D-1351).
+- For developers: the Build tab's cards' titles move to `Admin\BuildTab\CardTitles::of()`, the new control labels to `ControlLabels`, the notices' fields to `NoticeFields`, `Save::fromPost()` and `::kept()` to `PostedTab::read()` and `KeptRefusal::take()`, and the save's own notices to `SaveNotices`. `PreviousMembersTest` owes nothing (D-1351).

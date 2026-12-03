@@ -11,13 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\CardTitles;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fresh;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\KeptRefusal;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Page;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\PostedTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Presets;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
@@ -275,7 +278,7 @@ final class BuildTab {
 		if ( ! $product instanceof WC_Product || ! $product->is_type( Options::PRODUCT_TYPE_KIT ) || ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		$sent = Save::fromPost();
+		$sent = PostedTab::read();
 		if ( null === $sent ) {
 			return;
 		}
@@ -290,7 +293,7 @@ final class BuildTab {
 	 */
 	private function sections( WC_Product $product ): array {
 		$stored                 = StoredKit::named( $product );
-		[ $refused, $problems ] = Save::kept( $product->get_id() );
+		[ $refused, $problems ] = KeptRefusal::take( $product->get_id() );
 		[ $listed, $errors ]    = $this->listed( $problems );
 
 		// A kit never saved as one, with no slots stored, is new: its 3D view starts ticked (D-476). Every kit a shop sells
@@ -373,32 +376,32 @@ final class BuildTab {
 		$settings = $shown[ Codes::SETTINGS ];
 		return array(
 			Codes::SLOTS    => array(
-				Slots::title(),
+				CardTitles::of( Codes::SLOTS ),
 				__( 'The parts a build is made of, in the order the builder asks for them. The deck comes first, since every other part is checked against it. What may fill a slot: a product in every category and brand named here that also has each attribute value named, and any product named itself. A slot\'s key is made when it is first saved and does not change, since builds and orders store it.', 'creative-skateboard-builder' ),
 				( new Slots( $fields ) )->groups( $shown[ Codes::SLOTS ], $known, Presets::naming( $shown[ Codes::PRESETS ] ), self::questions( $settings ) ),
 			),
 			Codes::RULES    => array(
-				Rules::title(),
+				CardTitles::of( Codes::RULES ),
 				__( 'What the builder checks before it offers a part. A rule that is off checks nothing. A measurement takes a decimal or a fraction: 0.25 or 1/4.', 'creative-skateboard-builder' ),
 				( new Rules( $fields ) )->groups( $shown[ Codes::RULES ] ),
 			),
 			Codes::PRESETS  => array(
-				Presets::title(),
+				CardTitles::of( Codes::PRESETS ),
 				__( 'Up to six builds a shopper can start from. Each is saved only when its parts are ones its slots take and the rules let them go together. Leave a preset\'s name and parts empty to have none.', 'creative-skateboard-builder' ),
 				( new Presets( $fields ) )->groups( $shown[ Codes::PRESETS ], $shown[ Codes::SLOTS ], $shown[ Codes::LAYOUT ] ),
 			),
 			Codes::ASSEMBLY => array(
-				Assembly::title(),
+				CardTitles::of( Codes::ASSEMBLY ),
 				__( 'What the shop charges to put a build together, and what the shopper is told of it.', 'creative-skateboard-builder' ),
 				( new Assembly( $fields ) )->groups( $shown[ Codes::ASSEMBLY ], $settings ),
 			),
 			Codes::PICTURE  => array(
-				Picture::title(),
+				CardTitles::of( Codes::PICTURE ),
 				__( 'How the picture of a build stacks its parts, seen from underneath with the nose up. Layer 1 is drawn first, at the bottom. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ),
 				( new Picture( $fields ) )->groups( $shown[ Codes::PICTURE ], $shown[ Codes::SLOTS ] ),
 			),
 			Codes::LAYOUT   => array(
-				Layout::title(),
+				CardTitles::of( Codes::LAYOUT ),
 				__( 'How the builder is laid out on a desktop, which search its steps use, and where shoppers find it. A phone always shows the board above the step.', 'creative-skateboard-builder' ),
 				$this->layout( $fields )->groups( $shown[ Codes::LAYOUT ], $settings, $kit ),
 			),

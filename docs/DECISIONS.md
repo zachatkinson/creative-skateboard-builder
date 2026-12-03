@@ -12469,6 +12469,13 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
   - **Lane 2's stack, after merging the lead's branch again.** It added 39 more reaches. The scanner now also reads a callback, `array( Name::class, 'm' )`, as a static call.
     - **Order.** `BuildWriter` and `OrderLineWords` now write and read the two lines, so the keys go on `Order\LineKeys`. `OrderLines::kitOf()` becomes `Order\PartKitItem::of()`, and `WorkshopView::label()` becomes `Order\OrderSlotLabel::of()`.
     - **Check and import.** `Labels::specNamed()` and `::valueNamed()` become `Admin\SpecByName::label()` and `::value()`, read by `FindingSentence` and `Import\Cells`. `CheckFinding::parts()` becomes `Service\FindingParts::count()`, read by `Findings` and `Health`.
+    - **Build tab.** One class names the cards and another their controls, because they have different readers: `BuildTab` reads only the titles for its sections, and only the cards and a save's notices read the controls' labels.
+      - The six cards' `title()` become `Admin\BuildTab\CardTitles::of()`, by the document a card edits. `Refusals` loses its own copy of that match.
+      - The new `label()` of `Slots`, `Rules`, `Presets`, `Picture` and `Page` become `ControlLabels::slot()`, `::rule()`, `::preset()`, `::picture()` and `::page()`. `Layout::label()` stays, as 1.6.0 had it.
+      - The `FIRST` and `RISERS` constants go on `NoticeFields`, read by `RefusalPlaces` and its test.
+      - `Save::fromPost()` becomes `PostedTab::read()`, with the cleaning it uses, and `Save::kept()` becomes `KeptRefusal::take()`.
+      - `Refusals::typedOver()`, `::unoffered()` and `::unsized()` become `SaveNotices`'.
+- **The end of `OWED`.** With the Build tab's moves, nothing is owed, and the check holds `src/` with the four boot-only classes alone.
 - **Moving a method.** A method with two or more callers moves to a new class, never copied into each caller. One reader can name a constant locally.
 - **Until each move lands.** The check's `OWED` list holds what is still to move. It fails both on a reach not listed and on an entry already moved, and it is gone once the last move lands.
 - **Static methods in the other direction.** `calls.php` already pins the static methods the previous release calls on this release's classes (`Name::m(` and `'Name::m'`, D-1271). This check adds the static methods this release calls on the previous release's classes.
