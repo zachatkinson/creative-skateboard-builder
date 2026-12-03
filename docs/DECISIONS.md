@@ -888,6 +888,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1281 · A deck's small image is DeckThumbnail's, and the board's picture keeps the stage's board](#d-1281--a-decks-small-image-is-deckthumbnails-and-the-boards-picture-keeps-the-stages-board--2026-12-02)
 - [D-1282 · What changed is put in words by ChangedWords, and one class says which panel the page shows](#d-1282--what-changed-is-put-in-words-by-changedwords-and-one-class-says-which-panel-the-page-shows--2026-12-02)
 - [D-1283 · A search's words live with the search, and two pieces are named for what they do](#d-1283--a-searchs-words-live-with-the-search-and-two-pieces-are-named-for-what-they-do--2026-12-02)
+- [D-1284 · Where a kit's page sends a visitor is KitRedirect's, and the block's wrapper is BlockWrapper's](#d-1284--where-a-kits-page-sends-a-visitor-is-kitredirects-and-the-blocks-wrapper-is-blockwrappers--2026-12-02)
 
 ## The decisions
 
@@ -12543,5 +12544,15 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Decision.** `noMatch()` moves into SearchFound, now named `EmptySearch`, as a private method. `searchLabel()` moves into ShelfView as a private method. `CardImage` is renamed `AnswerImage`. StepWords keeps a step's question, its empty reasons, what is missing, and Back. D-1142's list of pieces stands as written, and this entry updates it.
 
 **Why.** Each class holds the words of what it builds, and each name says what the class does. None of these classes was in 1.6.0.
+
+**Status:** Accepted.
+
+### D-1284 · Where a kit's page sends a visitor is KitRedirect's, and the block's wrapper is BlockWrapper's · 2026-12-02
+
+**Context.** The cohesion review's C-81 found PageHooks doing more than hook. It decided where a visitor on a kit's page is sent: it read `$_GET` and `QUERY_STRING` and merged CarriedArgs. It also merged the block wrapper's attributes into the builder's root through the HTML API. C-82 found the same two lines, `is_singular( 'product' )` and then `place->kit( get_queried_object_id() )`, four times in the class.
+
+**Decision.** `KitRedirect::of( $kit )` decides where the visitor goes and reads the request. PageHooks makes one with its address, which is null in a copy an earlier release's container built, so D-208 holds. `BlockWrapper::wrap()` puts the block's classes and style on the root. One private `ownKit()` answers which kit's own page this is. PageHooks' constructor and `withAddress()` stay as 1.6.0's container calls them. The address fallback in other lanes' files waits for the lead.
+
+**Why.** A hook class only hooks, and each rule has one owner.
 
 **Status:** Accepted.

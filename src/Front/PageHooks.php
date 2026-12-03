@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use Closure;
 use WC_Product;
-use WP_HTML_Tag_Processor;
 use WP_Post;
 
 
@@ -170,10 +169,7 @@ final class PageHooks implements Hookable {
 	 * @since 0.6.0
 	 */
 	public function kitLayout(): void {
-		if ( ! is_singular( 'product' ) ) {
-			return;
-		}
-		$kit = $this->place->kit( get_queried_object_id(), 'product' );
+		$kit = $this->ownKit();
 		if ( $kit < 1 || null !== $this->elsewhere() ) {
 			return;
 		}
@@ -225,46 +221,15 @@ final class PageHooks implements Hookable {
 	 * @since 0.6.0
 	 */
 	private function elsewhere(): ?string {
-		if ( ! is_singular( 'product' ) ) {
-			return null;
-		}
-		$kit = $this->place->kit( get_queried_object_id(), 'product' );
-		if ( $kit < 1 ) {
-			return null;
-		}
-		$url = $this->address?->of( $kit ) ?? BuilderUrl::of( $kit );
-		if ( (string) get_permalink( $kit ) === $url ) {
-			return null;
-		}
-		// The request's arguments, and WordPress's request for the query variables that found the page, are read here
-		// and judged by CarriedArgs (M14's audit, F10). WordPress has no function that gives the request: `wp` hands it
-		// to a listener, which a copy an earlier release's container built would not be (D-208).
-		$args = CarriedArgs::of( self::requested(), $GLOBALS['wp'] ?? null );
-		$sent = BuilderPage::sent();
-		if ( is_array( $sent ) && array() !== $sent ) {
-			$args[ BuildLink::PARAM ] = urlencode_deep( $sent );
-		}
-		return array() === $args ? $url : add_query_arg( $args, $url );
+		$kit = $this->ownKit();
+		return $kit < 1 ? null : ( new KitRedirect( $this->address ) )->of( $kit );
 	}
 
 	/**
-	 * The request's query arguments, unslashed, for CarriedArgs to judge. A page cache can take some out of `$_GET`
-	 * before WordPress runs: WP Super Cache's Tracking Parameters unsets `utm_*`, `gclid`, `fbclid` and the like there
-	 * and leaves the server's `QUERY_STRING` as it came (`wp-cache-phase2.php:68` to `:96` in 3.1.5). So what `$_GET`
-	 * lacks is read from the query string, and where both have a key `$_GET`'s value is kept (F44, D-585).
-	 *
-	 * @return array<mixed>
+	 * The kit whose own page this is, or 0 on any other page.
 	 */
-	private static function requested(): array {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read to be passed on; CarriedArgs judges each value.
-		$sent = wp_unslash( $_GET );
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- parsed below; CarriedArgs judges each value.
-		$raw = isset( $_SERVER['QUERY_STRING'] ) && is_string( $_SERVER['QUERY_STRING'] ) ? wp_unslash( $_SERVER['QUERY_STRING'] ) : '';
-		$all = array();
-		if ( '' !== $raw ) {
-			parse_str( $raw, $all );
-		}
-		return $sent + $all;
+	private function ownKit(): int {
+		return is_singular( 'product' ) ? $this->place->kit( get_queried_object_id(), 'product' ) : 0;
 	}
 
 	/**
@@ -352,10 +317,10 @@ final class PageHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function hierarchy( mixed $templates ): mixed {
-		if ( ! is_array( $templates ) || ! wp_is_block_theme() || ! is_singular( 'product' ) ) {
+		if ( ! is_array( $templates ) || ! wp_is_block_theme() ) {
 			return $templates;
 		}
-		$kit = $this->place->kit( get_queried_object_id(), 'product' );
+		$kit = $this->ownKit();
 		if ( $kit < 1 || null !== $this->elsewhere() ) {
 			return $templates;
 		}
@@ -373,37 +338,13 @@ final class PageHooks implements Hookable {
 		$attributes = Cast::map( $attributes );
 		$kit        = Cast::int( $attributes['kit'] ?? null );
 		// From 1.0.0, a block with no kit on a kit's own page, as the kit template has it, is that kit's builder.
-		if ( $kit < 1 && is_singular( 'product' ) ) {
-			$kit = $this->place->kit( get_queried_object_id(), 'product' );
+		if ( $kit < 1 ) {
+			$kit = $this->ownKit();
 		}
 		if ( $kit < 1 ) {
 			return '';
 		}
 		$base = is_singular() ? (string) get_permalink( get_queried_object_id() ) : (string) get_permalink( $kit );
-		return self::wrapped( $this->page()->render( $kit, BuilderPage::requested(), $base, false, Cast::bool( $attributes['title'] ?? null ) ) );
-	}
-
-	/**
-	 * The builder with the block's own classes and style on its root: its alignment, full unless the editor chose
-	 * otherwise, its spacing, colours and font size, as WordPress gives every block that supports them
-	 * (`get_block_wrapper_attributes()`, wp-includes/class-wp-block-supports.php:203; D-283). Until 1.0.0 they were
-	 * left off.
-	 *
-	 * @param string $html The builder.
-	 */
-	private static function wrapped( string $html ): string {
-		$given = new WP_HTML_Tag_Processor( '<div ' . get_block_wrapper_attributes() . '>' );
-		$root  = new WP_HTML_Tag_Processor( $html );
-		if ( ! $given->next_tag() || ! $root->next_tag( array( 'class_name' => 'cbuild' ) ) ) {
-			return $html;
-		}
-		foreach ( $given->class_list() as $name ) {
-			$root->add_class( $name );
-		}
-		$style = Cast::str( $given->get_attribute( 'style' ) );
-		if ( '' !== $style ) {
-			$root->set_attribute( 'style', trim( Cast::str( $root->get_attribute( 'style' ) ) . ';' . $style, ';' ) );
-		}
-		return $root->get_updated_html();
+		return BlockWrapper::wrap( $this->page()->render( $kit, BuilderPage::requested(), $base, false, Cast::bool( $attributes['title'] ?? null ) ) );
 	}
 }
