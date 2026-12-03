@@ -11872,6 +11872,18 @@ A mapped module picks from 1 to 7 specs, 3 at the median, and smoke's beside the
 
 **Status:** Accepted.
 
+### D-1248 · focused.sh runs a spec's named tests by one -g, anchored to the spec and to each title's end · 2026-12-02
+
+**Context.** D-1247's titles must select those tests and no others. Playwright matches `-g` as `new RegExp( g, 'gi' )` against a test's title path joined by spaces: an empty root, the project, the spec's file, its describe blocks, its title and any tags (`_grepTitleWithTags()` in `playwright/lib/common/index.js`, line 2929; `createTitleMatcher()` in `playwright/lib/util.js`, line 131, resets `lastIndex` each time). No spec uses tags.
+
+**Decision.** Each spec run by titles gives one alternative: a space, then `<file> (?:<title>|…)$`. The file and each title are escaped, and the `>` the records put between describe blocks may be there or not, with its space. The leading space and the file keep a title to its spec, and the `$` keeps a title from pulling in one it is the start of. The changes' titles are joined across modules. A spec runs whole when they reach more than half its tests (the map's `specs` count), or when the alternatives pass `CBUILD_GREP_LIMIT` characters, 100,000 by default, under Linux's 131,072 for one argument. The spec with the most titles goes whole first. One `npx playwright test` takes the specs run by titles and the changed tests' own titles (D-324's, unanchored as before) together. Smoke stays whole.
+
+**Why:** one run spares a second start of the suite, and anchoring by spec and title end is what keeps a title like "opens the builder" from running "opens the builder twice".
+
+**Tests.** `tools/focused-selftest.sh`: a module's titles beside a spec run whole, a test under a describe block, no title-prefix or other-spec match (by Node, as Playwright matches), more than half run whole, two modules joined, the limit, and a changed test's title in the same run. Deliberate breaks: without the `$`, "the map's -g … matches the wrong tests"; without the half rule, the six-of-ten case printed its `-g`. On the measured map, `npx playwright test --list` with `nav.ts`'s `-g` lists exactly the 10 named tests of `3d`, `board-view` and `guide`, and a check of every recorded title finds all 120 of nav.ts's named tests matched and no other.
+
+**Status:** Accepted.
+
 ### D-1249 · The browser map is made again at the test level from run 47020155117 · 2026-12-02
 
 **Context.** D-1247's shape needs the map made again. The records already hold each test's title.
