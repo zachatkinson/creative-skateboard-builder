@@ -6922,6 +6922,15 @@ test.describe( 'The board turned over', () => {
 		await expect(
 			picture( page ).getByRole( 'group', { name: 'Your board' } )
 		).toBeVisible();
+		// S9-12 (D-1290): the board is a region named by its title, which is no heading, so the page's h1 comes first.
+		await expect(
+			page.getByRole( 'region', { name: 'Your board' } )
+		).toBeVisible();
+		await expect(
+			page
+				.locator( '.cbuild' )
+				.getByRole( 'heading', { name: 'Your board' } )
+		).toHaveCount( 0 );
 		/**
 		 * Which side the buttons say is shown, to assistive tech, and whether each looks it.
 		 */
