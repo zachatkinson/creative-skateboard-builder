@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeManifestSource;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Updates\HttpManifestSource;
 use CreativeBranding\SkateboardBuilder\Updates\Manifest;
+use CreativeBranding\SkateboardBuilder\Updates\ReleaseAgent;
 use CreativeBranding\SkateboardBuilder\Updates\Updater;
 use WP_Error;
 
@@ -103,10 +104,33 @@ final class UpdaterTest extends IntegrationTestCase {
 		$result = $bad->verify( false, self::PACKAGE );
 		self::assertInstanceOf( WP_Error::class, $result );
 		self::assertSame( 'cbuild_package_mismatch', $result->get_error_code() );
+		self::assertStringEndsWith( 'Check for updates again, then update.', $result->get_error_message(), 'the mismatch names the next step (S11-16)' );
 		self::assertSame( 2, $calls );
 
 		self::assertFalse( $good->verify( false, 'https://downloads.wordpress.org/plugin/woocommerce.zip' ), 'other packages are left to core' );
-		self::assertSame( 'kept', $good->verify( 'kept', self::PACKAGE ), 'another filter\'s answer is kept' );
+		$refusal = new WP_Error( 'elsewhere', 'Refused elsewhere.' );
+		self::assertSame( $refusal, $good->verify( $refusal, self::PACKAGE ), 'another filter\'s refusal is kept' );
+	}
+
+	public function test_a_file_an_earlier_filter_gave_for_this_plugins_package_is_checked_against_its_sha256(): void {
+		$calls = 0;
+		$given = wp_tempnam( 'cbuild' );
+		file_put_contents( $given, 'zip bytes' ); // phpcs:ignore
+		$good = new Updater( new FakeManifestSource( self::manifest( hash( 'sha256', 'zip bytes' ) ) ), self::BASENAME, self::downloader( 'zip bytes', $calls ) );
+		self::assertSame( $given, $good->verify( $given, self::PACKAGE ), 'the file matches: it is installed' );
+		self::assertSame( 0, $calls, 'and nothing is downloaded again' );
+
+		$bad    = new Updater( new FakeManifestSource( self::manifest( hash( 'sha256', 'other bytes' ) ) ), self::BASENAME, self::downloader( 'zip bytes', $calls ) );
+		$result = $bad->verify( $given, self::PACKAGE );
+		self::assertInstanceOf( WP_Error::class, $result, 'an earlier filter\'s file is held to the manifest as a download is (S8-2)' );
+		self::assertSame( 'cbuild_package_mismatch', $result->get_error_code() );
+		self::assertFileDoesNotExist( $given );
+		self::assertSame( 0, $calls );
+
+		$other = wp_tempnam( 'cbuild' );
+		file_put_contents( $other, 'their bytes' ); // phpcs:ignore
+		self::assertSame( $other, $bad->verify( $other, 'https://downloads.wordpress.org/plugin/woocommerce.zip' ), 'another plugin\'s file is left to core' );
+		wp_delete_file( $other );
 	}
 
 	public function test_a_package_the_manifest_no_longer_names_is_checked_against_it_read_again(): void {
@@ -167,7 +191,7 @@ final class UpdaterTest extends IntegrationTestCase {
 		$updater->register();
 		self::assertSame( 10, has_filter( 'upgrader_pre_download', array( $updater, 'verify' ) ) );
 		self::assertSame( 10, has_filter( 'plugins_api', array( $updater, 'details' ) ) );
-		self::assertSame( 10, has_action( 'load-update-core.php', array( Updater::class, 'forceCheck' ) ) );
+		self::assertSame( 10, has_action( 'load-update-core.php', array( $updater, 'checkAgain' ) ) );
 
 		// As WP_Upgrader::download_package() asks (wp-admin/includes/class-wp-upgrader.php): a wrong checksum comes
 		// back as the error the upgrader shows, and the file is gone.
@@ -213,7 +237,8 @@ final class UpdaterTest extends IntegrationTestCase {
 		$result  = $updater->verify( false, self::PACKAGE );
 		self::assertInstanceOf( WP_Error::class, $result );
 		self::assertSame( self::PACKAGE, $seen );
-		self::assertSame( 'Creative Skateboard Builder/' . CBUILD_VERSION, $agent, 'WordPress\'s default user agent carries the site\'s address' );
+		self::assertSame( ReleaseAgent::NAME, $agent, 'WordPress\'s default user agent carries the site\'s address' );
+		self::assertSame( 'Creative Skateboard Builder/' . CBUILD_VERSION, ReleaseAgent::NAME );
 		self::assertStringNotContainsString( (string) wp_parse_url( home_url(), PHP_URL_HOST ), $agent );
 
 		// Only for that one request: the next one of anybody's has WordPress's own again.
@@ -229,6 +254,17 @@ final class UpdaterTest extends IntegrationTestCase {
 		Updater::forceCheck();
 		unset( $_GET['force-check'] );
 		self::assertFalse( get_site_transient( Options::UPDATE_MANIFEST ) );
+	}
+
+	public function test_check_again_forgets_the_manifest_through_the_source(): void {
+		$source = new FakeManifestSource( self::manifest() );
+		( new Updater( $source, self::BASENAME ) )->register();
+		do_action( 'load-update-core.php' );
+		self::assertSame( 0, $source->forgotten, 'an ordinary load of the screen keeps it' );
+		$_GET['force-check'] = '1';
+		do_action( 'load-update-core.php' );
+		unset( $_GET['force-check'] );
+		self::assertSame( 1, $source->forgotten, 'Check again asks the source the updater holds, not a class by name (S3-21)' );
 	}
 
 	public function test_the_constant_turns_updates_off(): void {
@@ -307,7 +343,7 @@ final class UpdaterTest extends IntegrationTestCase {
 		self::assertNull( $source->latest() );
 		self::assertNull( $source->latest() );
 		self::assertSame( 1, $calls, 'a failure is cached too' );
-		self::assertSame( 'Creative Skateboard Builder/' . CBUILD_VERSION, $agent, 'the request does not name the site' );
+		self::assertSame( ReleaseAgent::NAME, $agent, 'the request does not name the site' );
 		self::assertSame( Updater::MANIFEST_URL, $seen );
 		self::assertIsArray( get_site_transient( Options::UPDATE_MANIFEST ) );
 

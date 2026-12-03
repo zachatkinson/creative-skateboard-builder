@@ -1073,6 +1073,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1636 · The kits' order and the chips' limits are written once, and the classes 1.7.0 adds carry their @since](#d-1636--the-kits-order-and-the-chips-limits-are-written-once-and-the-classes-170-adds-carry-their-since--2026-12-03)
 - [D-1637 · The Build tab's row selectors are written once, the mapping's help describes its lines, and the stylesheets drop the bar's board](#d-1637--the-build-tabs-row-selectors-are-written-once-the-mappings-help-describes-its-lines-and-the-stylesheets-drop-the-bars-board--2026-12-03)
 - [D-1638 · The mutants the final runs found: SavedCheck's pool, the kits' order, the shelf's schema and the saved check's tuple](#d-1638--the-mutants-the-final-runs-found-savedchecks-pool-the-kits-order-the-shelfs-schema-and-the-saved-checks-tuple--2026-12-03)
+- [D-1760 · The updater hashes an earlier filter's file for its own package, asks the source to forget, and names one user agent · 2026-12-03](#d-1760--the-updater-hashes-an-earlier-filters-file-for-its-own-package-asks-the-source-to-forget-and-names-one-user-agent--2026-12-03)
 
 ## The decisions
 
@@ -15757,5 +15758,20 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Decision.** Without Playwright's Chromium the case prints "skipped: … the update's job runs it" and the self-test holds. CI's job for Plugin Check, the zip and the update, which installs Chromium and runs `upload.mjs` for real, runs the self-test again with `CBUILD_REQUIRE_BROWSER=1`, under which a missing Chromium fails it rather than skipping.
 
 **Why:** installing a browser in the static job would add its minutes to every run for one case; the update's job has one already. The flag keeps the case from skipping unseen where it must run, as D-1566 holds a missing tool under CI.
+
+**Status:** Accepted.
+
+### D-1760 · The updater hashes an earlier filter's file for its own package, asks the source to forget, and names one user agent · 2026-12-03
+
+**Context.** The release audit's SPEC-2 and SEC-3: the 1.6.0 audit's S8-2, S3-21 and S11-16 were planned inside L3-13 (`docs/reviews/M17.md:187`), and L3-13 was deferred to milestone 18 for the signing key (Zach, 3 Dec). None of the three needs the key. `Updater::verify()` returned a file an earlier `upgrader_pre_download` filter gave for this plugin's own package without hashing it (`Updater.php:209`); `forceCheck()` called the static `HttpManifestSource::flush()` past the `ManifestSource` the updater holds; the user agent was written twice (`Updater.php:64`, `HttpManifestSource.php:88`); and a checksum mismatch named no next step.
+
+**Decision.**
+
+- **S8-2.** When the package is this plugin's and an earlier filter answered with a readable path, `verify()` holds that file to the manifest's SHA-256 as it holds its own download: updates off refuses it, an unknown package refuses it, and a mismatch deletes it and refuses it. A refusal (`WP_Error`) or any other answer an earlier filter gave is still its own, and a sibling's package is still left alone. No second download is made.
+- **S3-21.** Check again goes through the source: `Updates\ManifestCache::forget()`, a new interface beside `ManifestSource`, which `HttpManifestSource` implements. A new interface, not a method on `ManifestSource`, since 1.6.0 shipped that interface and a request that began on it holds its copy (D-1352). `register()` hooks `checkAgain()`, an instance method; the static `forceCheck()` and `flush()` stay as `@api` for 1.6.0 (D-1610). The user agent is `Updates\ReleaseAgent::NAME`, a new class, as no constant goes on a class 1.6.0 shipped (D-1351).
+- **S11-16.** The mismatch ends "Check for updates again, then update.", as the unknown package's message does.
+- **L3-13 itself**, the signed manifest (S8-3), stays deferred to milestone 18 for the key, as Zach decided on 3 Dec; these three are no longer part of it.
+
+**Tests.** Red: `UpdaterTest::test_a_file_an_earlier_filter_gave_for_this_plugins_package_is_checked_against_its_sha256`, "Failed asserting that '/tmp/cbuild-mf8i7s.tmp' is an instance of class "WP_Error""; `test_check_again_forgets_the_manifest_through_the_source`, "Failed asserting that 0 is identical to 1"; `test_a_package_is_checked_against_its_sha256_before_install`, "... so it was not installed.' ends with "Check for updates again, then update."". The old "another filter's answer is kept" assertion now keeps a refusal, not a path.
 
 **Status:** Accepted.

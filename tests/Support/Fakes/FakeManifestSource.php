@@ -10,14 +10,17 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
 use CreativeBranding\SkateboardBuilder\Updates\Manifest;
+use CreativeBranding\SkateboardBuilder\Updates\ManifestCache;
 use CreativeBranding\SkateboardBuilder\Updates\ManifestSource;
 
 /**
- * Answers latest() with one manifest and fresh() with another, and counts the fresh reads.
+ * Answers latest() with one manifest and fresh() with another, and counts the fresh reads and the forgets.
  */
-final class FakeManifestSource implements ManifestSource {
+final class FakeManifestSource implements ManifestSource, ManifestCache {
 
 	public int $fresh = 0;
+
+	public int $forgotten = 0;
 
 	/**
 	 * Constructor.
@@ -41,5 +44,12 @@ final class FakeManifestSource implements ManifestSource {
 		++$this->fresh;
 		$this->latest = $this->after ?? $this->latest;
 		return $this->latest;
+	}
+
+	/**
+	 * Forget the kept answer: counted.
+	 */
+	public function forget(): void {
+		++$this->forgotten;
 	}
 }

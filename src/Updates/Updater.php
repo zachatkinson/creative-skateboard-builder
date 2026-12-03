@@ -61,7 +61,7 @@ final class Updater {
 			// (wp-includes/class-wp-http.php:211). For this one request it names only the plugin, as the manifest's does.
 			$agent = static function ( $args, $requested ) use ( $url ) {
 				if ( is_array( $args ) && $requested === $url ) {
-					$args['user-agent'] = 'Creative Skateboard Builder/' . CBUILD_VERSION;
+					$args['user-agent'] = ReleaseAgent::NAME;
 				}
 				return $args;
 			};
@@ -84,7 +84,7 @@ final class Updater {
 		add_filter( 'update_plugins_' . (string) wp_parse_url( self::MANIFEST_URL, PHP_URL_HOST ), array( $this, 'check' ), 10, 3 );
 		add_filter( 'plugins_api', array( $this, 'details' ), 10, 3 );
 		add_filter( 'upgrader_pre_download', array( $this, 'verify' ), 10, 2 );
-		add_action( 'load-update-core.php', array( self::class, 'forceCheck' ) );
+		add_action( 'load-update-core.php', array( $this, 'checkAgain' ) );
 	}
 
 	/**
@@ -197,7 +197,8 @@ final class Updater {
 	}
 
 	/**
-	 * Download the package and check its SHA-256 against the manifest before WordPress unpacks it.
+	 * Download the package and check its SHA-256 against the manifest before WordPress unpacks it. A file an earlier
+	 * filter gave for this plugin's package is held to the same hash, as a download is (S8-2, D-1760).
 	 *
 	 * @since 0.1.0
 	 *
@@ -206,7 +207,7 @@ final class Updater {
 	 * @return mixed The downloaded file's path, a WP_Error, or $reply for other packages.
 	 */
 	public function verify( mixed $reply, mixed $package ): mixed {
-		if ( false !== $reply || ! is_string( $package ) || ! $this->ours( $package ) ) {
+		if ( ! is_string( $package ) || ! $this->ours( $package ) || ( false !== $reply && ! $this->given( $reply ) ) ) {
 			return $reply;
 		}
 		if ( ! self::enabled() ) {
@@ -223,16 +224,25 @@ final class Updater {
 		if ( null === $manifest || $manifest->package !== $package ) {
 			return new WP_Error( 'cbuild_package_unknown', __( 'This Creative Skateboard Builder update could not be checked against its published release, so it was not installed. Check for updates again, then update.', 'creative-skateboard-builder' ) );
 		}
-		$file = ( $this->download )( $package );
+		$file = is_string( $reply ) ? $reply : ( $this->download )( $package );
 		if ( ! is_string( $file ) ) {
 			return $file;
 		}
 		$hash = hash_file( 'sha256', $file );
 		if ( ! is_string( $hash ) || ! hash_equals( $manifest->sha256, $hash ) ) {
 			wp_delete_file( $file );
-			return new WP_Error( 'cbuild_package_mismatch', __( 'The Creative Skateboard Builder update did not match its published checksum, so it was not installed.', 'creative-skateboard-builder' ) );
+			return new WP_Error( 'cbuild_package_mismatch', __( 'The Creative Skateboard Builder update did not match its published checksum, so it was not installed. Check for updates again, then update.', 'creative-skateboard-builder' ) );
 		}
 		return $file;
+	}
+
+	/**
+	 * Whether an earlier filter's answer is a file to install: a readable path. A refusal or anything else is its own.
+	 *
+	 * @param mixed $reply What the earlier filter returned.
+	 */
+	private function given( mixed $reply ): bool {
+		return is_string( $reply ) && '' !== $reply && is_readable( $reply );
 	}
 
 	/**
@@ -250,9 +260,32 @@ final class Updater {
 	}
 
 	/**
-	 * Dashboard > Updates > Check again: read the manifest afresh.
+	 * Dashboard > Updates > Check again: the source forgets the manifest it keeps, so the next check reads it afresh.
+	 *
+	 * @since 1.7.0
+	 */
+	public function checkAgain(): void {
+		if ( isset( $_GET['force-check'] ) && $this->source instanceof ManifestCache ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only clears a cache, as core's own check does.
+			$this->forget( $this->source );
+		}
+	}
+
+	/**
+	 * Forget a kept manifest. Read through `ManifestCache` alone, the interface 1.7.0 added beside 1.6.0's
+	 * `ManifestSource` (D-1352).
+	 *
+	 * @param ManifestCache $cache The source, as a cache.
+	 */
+	private function forget( ManifestCache $cache ): void {
+		$cache->forget();
+	}
+
+	/**
+	 * Dashboard > Updates > Check again, as 1.6.0 hooked it: read the manifest afresh. Kept for a request that began on
+	 * 1.6.0 (D-1610); `checkAgain()` asks the source the updater holds.
 	 *
 	 * @since 0.1.0
+	 * @api
 	 */
 	public static function forceCheck(): void {
 		if ( isset( $_GET['force-check'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only clears a cache, as core's own check does.
