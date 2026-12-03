@@ -196,7 +196,7 @@ test.describe( 'The builder without JavaScript', () => {
 		await expect( summary ).toBeVisible();
 		await expect(
 			summary.getByRole( 'link', {
-				name: 'Deck: nothing is chosen yet.',
+				name: 'Deck: nothing is chosen yet. Choose a part.',
 			} )
 		).toBeVisible();
 		await expect( page ).toHaveTitle( /^Error: Step 1 of 7: Deck - / );
@@ -560,7 +560,9 @@ test.describe( 'The builder without JavaScript', () => {
 			tiles.getByRole( 'button', { name: 'Start from Cruiser' } )
 		).toHaveCount( 0 );
 		await expect(
-			tiles.getByText( 'Wheels: Builder test wheels 56 is sold out.' )
+			tiles.getByText(
+				'Wheels: Builder test wheels 56 is sold out. Choose another part.'
+			)
 		).toHaveCount( 0 );
 
 		await answered( page, () =>
@@ -619,7 +621,7 @@ test.describe( 'The builder without JavaScript', () => {
 			'Step 7 of 7: Check your build'
 		);
 		await expect( page.locator( '.cbuild-errors' ) ).toContainText(
-			'Wheels: Builder test wheels 56 is sold out.'
+			'Wheels: Builder test wheels 56 is sold out. Choose another part.'
 		);
 		await expect(
 			page
@@ -1745,7 +1747,7 @@ test.describe( 'The builder with JavaScript', () => {
 		await page.waitForLoadState( 'load' );
 		const summary = page.locator( '.cbuild-errors' );
 		const error = summary.getByRole( 'link', {
-			name: 'Deck: nothing is chosen yet.',
+			name: 'Deck: nothing is chosen yet. Choose a part.',
 		} );
 		await expect( error ).toBeVisible();
 		await mark( page );
@@ -1981,7 +1983,9 @@ test.describe( 'The builder with JavaScript', () => {
 			tiles.getByRole( 'button', { name: 'Start from Cruiser' } )
 		).toHaveCount( 0 );
 		await expect(
-			tiles.getByText( 'Wheels: Builder test wheels 56 is sold out.' )
+			tiles.getByText(
+				'Wheels: Builder test wheels 56 is sold out. Choose another part.'
+			)
 		).toHaveCount( 0 );
 		await tiles
 			.getByRole( 'button', { name: 'Start from Street' } )
@@ -6722,7 +6726,7 @@ test.describe( 'The deck drawn at its press', () => {
 			.toContain( 'deck-8-5' );
 		release();
 		await expect( page.locator( '.cbuild-errors' ) ).toContainText(
-			'Deck: the part chosen is not one this kit offers here.'
+			'Deck: the part chosen is not one this kit offers here. Choose another part.'
 		);
 		await expect(
 			page.locator( `#cbuild-picture ${ deckImage }` ),

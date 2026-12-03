@@ -812,7 +812,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		$errors = $dom->query( '//div[contains(@class,"cbuild-errors")]' )->item( 0 );
 		self::assertNotNull( $errors );
 		self::assertFalse( $errors->hasAttribute( 'hidden' ) );
-		self::assertSame( 'Deck: nothing is chosen yet.', self::text( $dom, '//div[contains(@class,"cbuild-errors")]//a' ) );
+		self::assertSame( 'Deck: nothing is chosen yet. Choose a part.', self::text( $dom, '//div[contains(@class,"cbuild-errors")]//a' ) );
 	}
 
 	// Audit, spec review S8: "A flagged part blurs on its card in a step, in the parts picture and in the review."

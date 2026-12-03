@@ -50,7 +50,8 @@ final class RefusalWords {
 	}
 
 	/**
-	 * What keeps a build from the cart, or a pick from being taken, as a sentence.
+	 * What keeps a build from the cart, or a pick from being taken, as a sentence that ends with what to do (S11-8,
+	 * D-1793).
 	 *
 	 * @since 0.4.0
 	 *
@@ -61,22 +62,22 @@ final class RefusalWords {
 		switch ( $problem ) {
 			case Problem::SlotUnknown:
 				/* translators: %s: a slot's key, as the request sent it. */
-				return sprintf( __( 'This kit has no slot called "%s".', 'creative-skateboard-builder' ), $label );
+				return sprintf( __( 'This kit has no slot called "%s". Start the build again.', 'creative-skateboard-builder' ), $label );
 			case Problem::SlotEmpty:
 				/* translators: %s: a slot's label, such as Trucks. */
-				return sprintf( __( '%s: nothing is chosen yet.', 'creative-skateboard-builder' ), $label );
+				return sprintf( __( '%s: nothing is chosen yet. Choose a part.', 'creative-skateboard-builder' ), $label );
 			case Problem::PartNotInSlot:
 				/* translators: %s: a slot's label, such as Trucks. */
-				return sprintf( __( '%s: the part chosen is not one this kit offers here.', 'creative-skateboard-builder' ), $label );
+				return sprintf( __( '%s: the part chosen is not one this kit offers here. Choose another part.', 'creative-skateboard-builder' ), $label );
 			case Problem::PartSoldOut:
 				/* translators: %s: a slot's label, such as Wheels. */
-				return sprintf( __( '%s: the part chosen is sold out.', 'creative-skateboard-builder' ), $label );
+				return sprintf( __( '%s: the part chosen is sold out. Choose another part.', 'creative-skateboard-builder' ), $label );
 			case Problem::PartShort:
 				/* translators: %s: a slot's label, such as Trucks. */
-				return sprintf( __( '%s: the shop has fewer of the part chosen than a build takes.', 'creative-skateboard-builder' ), $label );
+				return sprintf( __( '%s: the shop has fewer of the part chosen than a build takes. Choose another part.', 'creative-skateboard-builder' ), $label );
 			case Problem::PartBlocked:
 				/* translators: %s: a slot's label, such as Trucks. */
-				return sprintf( __( '%s: the part chosen does not fit the rest of the build.', 'creative-skateboard-builder' ), $label );
+				return sprintf( __( '%s: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', 'creative-skateboard-builder' ), $label );
 		}
 	}
 
@@ -96,11 +97,11 @@ final class RefusalWords {
 		}
 		return match ( $problem ) {
 			/* translators: 1: a slot's label, such as Wheels. 2: a part's name. */
-			Problem::PartSoldOut   => sprintf( __( '%1$s: %2$s is sold out.', 'creative-skateboard-builder' ), $label, $name ),
+			Problem::PartSoldOut   => sprintf( __( '%1$s: %2$s is sold out. Choose another part.', 'creative-skateboard-builder' ), $label, $name ),
 			/* translators: 1: a slot's label, such as Wheels. 2: a part's name. */
-			Problem::PartShort     => sprintf( __( '%1$s: the shop has fewer of %2$s than a build takes.', 'creative-skateboard-builder' ), $label, $name ),
+			Problem::PartShort     => sprintf( __( '%1$s: the shop has fewer of %2$s than a build takes. Choose another part.', 'creative-skateboard-builder' ), $label, $name ),
 			/* translators: 1: a slot's label, such as Trucks. 2: a part's name. */
-			Problem::PartNotInSlot => sprintf( __( '%1$s: %2$s is no longer offered here.', 'creative-skateboard-builder' ), $label, $name ),
+			Problem::PartNotInSlot => sprintf( __( '%1$s: %2$s is no longer offered here. Choose another part.', 'creative-skateboard-builder' ), $label, $name ),
 			default                => self::problem( $problem, $label ),
 		};
 	}

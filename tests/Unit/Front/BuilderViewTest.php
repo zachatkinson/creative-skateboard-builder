@@ -300,8 +300,8 @@ final class BuilderViewTest extends TestCase {
 		self::assertFalse( $tiles[0]['hasTotal'], 'empty wheels leave the total short' );
 		self::assertSame(
 			array(
-				array( 'text' => 'Truck set: Indy is sold out.' ),
-				array( 'text' => 'Grip: the shop has fewer of Mob than a build takes.' ),
+				array( 'text' => 'Truck set: Indy is sold out. Choose another part.' ),
+				array( 'text' => 'Grip: the shop has fewer of Mob than a build takes. Choose another part.' ),
 			),
 			$tiles[1]['notes'],
 			'a list, as the template iterates it and the store reads it from JSON, not a map by slot'

@@ -345,6 +345,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1391 · Copying a link is copy-actions.ts's own](#d-1391--copying-a-link-is-copy-actionstss-own--2026-12-02)
 - [D-1392 · The state route's protocol is route-client.ts's; the navigator keeps the timing](#d-1392--the-state-routes-protocol-is-route-clienttss-the-navigator-keeps-the-timing--2026-12-02)
 - [D-1792 · The guided start's builds are "Suggested builds"; a preset stays a ready build](#d-1792--the-guided-starts-builds-are-suggested-builds-a-preset-stays-a-ready-build--2026-12-03)
+- [D-1793 · Each problem with a build ends with what to do](#d-1793--each-problem-with-a-build-ends-with-what-to-do--2026-12-03)
 
 ### Accessibility
 
@@ -15810,5 +15811,24 @@ French is not read by a person (D-260), so the i18n checks hold the change.
 **Why:** one name for one thing (docs/AUDIT.md, dimension 12; UX-RESEARCH.md's consistency). A shop that sets up both presets and the guide sees two names for two features.
 
 **Tests.** Red: `WordsTest::test_each_tier_of_a_recommended_build_has_its_name_and_its_line` ("Failed asserting that two arrays are identical.", +'Ready build'), `BuilderViewTest::test_builds_over_the_budget_say_by_how_much_and_no_deck_for_the_shoe_size_is_said` and two `SwitchesTest` cases, which now expect the new words.
+
+**Status:** Accepted.
+
+### D-1793 · Each problem with a build ends with what to do · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-15, the 1.6.0 audit's S11-8 ("name the problem but not what to do; Add the action"), planned for M17's L1-10 and not done. `RefusalWords::problem()` and `named()` said what was wrong ("Trucks: the part chosen is sold out.") and nothing more. They reach the builder's error summary and review, the state route's `problems`, `refused` and 400, the cart's notices and the Store API's message. docs/AUDIT.md: "An error names the problem and the fix."
+
+**Decision.** Each sentence ends with its action, in the same translatable string (no joined sentences):
+
+- a slot with nothing chosen: "Choose a part.";
+- a part not offered, sold out, held short, or named and gone: "Choose another part.";
+- a part that does not fit the rest: "Choose another part, or change the parts it does not fit.";
+- a slot the kit does not have, from an old link or request: "Start the build again."
+
+The change panel's sentences (`ChangedWords`) keep theirs: the panel offers the swap and Undo beside them, so they share no msgid with these any more. French: « Choisissez une pièce. », « Choisissez-en une autre. » (« Choisissez une autre pièce. » where the part is named), « Choisissez-en une autre, ou changez les pièces avec lesquelles elle n’est pas compatible. » and « Recommencez le montage. »
+
+**Why:** GOV.UK's error message guidance, which the spec's error summary follows, says to tell the user how to fix it; the builder links each error to its step, and the sentence now says what to do there. In the cart the lead sentence says to use Edit build first, so the action reads as what to do in the builder.
+
+**Tests.** Red: `WordsTest::test_a_problem_names_its_slot` (six cases) and `test_a_problem_about_a_part_names_the_part`, "Failed asserting that two strings are identical." with -'Wheels: Retna is sold out. Choose another part.'. The other unit tests that quote a problem follow. Deliberate break: the sold-out sentence without its action failed `WordsTest`. For the lead's site run: `BuilderPageTest`, `StateRouteTest`, `OrderAgainTest`, `CartAddTest`, `CartLinesTest` and `builder.spec.ts`.
 
 **Status:** Accepted.

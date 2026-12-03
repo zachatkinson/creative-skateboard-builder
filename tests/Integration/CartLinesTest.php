@@ -170,7 +170,7 @@ final class CartLinesTest extends CartTestCase {
 		$error = apply_filters( 'woocommerce_store_api_cart_item_quantity_validation', true, 6, $item['data'], $item );
 		self::assertInstanceOf( WP_Error::class, $error );
 		self::assertSame( 'cbuild_build_refused', $error->get_error_code() );
-		self::assertSame( 'Deck: the shop has fewer of the part chosen than a build takes. Trucks: the shop has fewer of the part chosen than a build takes.', $error->get_error_message() );
+		self::assertSame( 'Deck: the shop has fewer of the part chosen than a build takes. Choose another part. Trucks: the shop has fewer of the part chosen than a build takes. Choose another part.', $error->get_error_message() );
 		self::assertSame(
 			array(
 				array( 'code' => 'part_short', 'slot' => 'deck', 'part' => $this->parts['deck'] ),
@@ -180,7 +180,7 @@ final class CartLinesTest extends CartTestCase {
 		);
 
 		self::assertFalse( apply_filters( 'woocommerce_update_cart_validation', true, $key, $item, 4 ) );
-		self::assertSame( array( 'Trucks: the shop has fewer of the part chosen than a build takes.' ), self::errors() );
+		self::assertSame( array( 'Trucks: the shop has fewer of the part chosen than a build takes. Choose another part.' ), self::errors() );
 		wc_clear_notices();
 		self::assertTrue( apply_filters( 'woocommerce_update_cart_validation', true, $key, $item, 3 ) );
 
@@ -310,11 +310,11 @@ final class CartLinesTest extends CartTestCase {
 		$errors = self::errors();
 		self::assertArrayHasKey( $key, WC()->cart->get_cart(), 'the build stays, for the shopper to change' );
 		self::assertSame( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', $errors[0] ?? '' );
-		self::assertContains( 'Deck: Deck is no longer offered here.', $errors, implode( ' | ', $errors ) );
+		self::assertContains( 'Deck: Deck is no longer offered here. Choose another part.', $errors, implode( ' | ', $errors ) );
 		wc_clear_notices();
 
 		$errors = array_column( $this->cart( 'GET', '' )->get_data()['errors'], 'message' );
-		self::assertContains( 'Deck: Deck is no longer offered here.', $errors, 'and the Store API says the same' );
+		self::assertContains( 'Deck: Deck is no longer offered here. Choose another part.', $errors, 'and the Store API says the same' );
 	}
 
 	/**
@@ -330,7 +330,7 @@ final class CartLinesTest extends CartTestCase {
 		self::assertSame(
 			array(
 				'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.',
-				'Wheels: Wheels is sold out.',
+				'Wheels: Wheels is sold out. Choose another part.',
 			),
 			self::errors()
 		);

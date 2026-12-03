@@ -253,11 +253,11 @@ final class StateAnswerDetailTest extends TestCase {
 		self::assertSame( array( true, false ), array_column( $presets, 'shown' ), 'Park is not shown' );
 
 		$refused = $this->bare()->of( $this->state( self::PARK, 'review' ) )['refused'];
-		self::assertSame( array( 'Deck: Part 103 is no longer offered here.' ), array_column( $refused, 'message' ) );
+		self::assertSame( array( 'Deck: Part 103 is no longer offered here. Choose another part.' ), array_column( $refused, 'message' ) );
 		self::assertSame( array( 'part_not_in_slot' ), array_column( $refused, 'code' ) );
 
 		$refused = $this->bare()->of( $this->state( array( SlotKey::DECK => 987654 ) + self::PARK, 'review' ) )['refused'];
-		self::assertSame( array( 'Deck: the part chosen is not one this kit offers here.' ), array_column( $refused, 'message' ) );
+		self::assertSame( array( 'Deck: the part chosen is not one this kit offers here. Choose another part.' ), array_column( $refused, 'message' ) );
 	}
 
 	// L3-17 (S3-8): a link to a ready build two of whose parts have gone names each, as its tile names it.
@@ -267,7 +267,7 @@ final class StateAnswerDetailTest extends TestCase {
 		$parts[ SlotKey::WHEELS ] = array_values( array_filter( $parts[ SlotKey::WHEELS ], static fn( Part $part ): bool => 302 !== $part->id ) );
 		$this->stock( $parts, true );
 		$refused = $this->bare()->of( $this->state( self::PARK, 'review' ) )['refused'];
-		self::assertSame( array( 'Deck: Part 103 is no longer offered here.', 'Wheels: Part 302 is no longer offered here.' ), array_column( $refused, 'message' ) );
+		self::assertSame( array( 'Deck: Part 103 is no longer offered here. Choose another part.', 'Wheels: Part 302 is no longer offered here. Choose another part.' ), array_column( $refused, 'message' ) );
 	}
 
 	// Spec, Performance: card data is loaded only for what the answer names, in one call, each part once.

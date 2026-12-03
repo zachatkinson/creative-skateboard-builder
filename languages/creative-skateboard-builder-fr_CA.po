@@ -6444,3 +6444,48 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Front/Words/RefusalWords.php
+#, php-format
+msgid "This kit has no slot called \"%s\". Start the build again."
+msgstr "Cet ensemble n’a pas d’emplacement nommé « %s ». Recommencez le montage."
+
+#: src/Front/Words/RefusalWords.php
+#, php-format
+msgid "%s: nothing is chosen yet. Choose a part."
+msgstr "%s : rien n’est encore choisi. Choisissez une pièce."
+
+#: src/Front/Words/RefusalWords.php
+#, php-format
+msgid "%s: the part chosen is not one this kit offers here. Choose another part."
+msgstr "%s : la pièce choisie ne fait pas partie de celles que cet ensemble offre ici. Choisissez-en une autre."
+
+#: src/Front/Words/RefusalWords.php
+#, php-format
+msgid "%s: the part chosen is sold out. Choose another part."
+msgstr "%s : la pièce choisie est épuisée. Choisissez-en une autre."
+
+#: src/Front/Words/RefusalWords.php
+#, php-format
+msgid "%s: the shop has fewer of the part chosen than a build takes. Choose another part."
+msgstr "%s : la boutique a moins d’exemplaires de la pièce choisie qu’il n’en faut pour un montage. Choisissez-en une autre."
+
+#: src/Front/Words/RefusalWords.php
+#, php-format
+msgid "%s: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit."
+msgstr "%s : la pièce choisie n’est pas compatible avec le reste du montage. Choisissez-en une autre, ou changez les pièces avec lesquelles elle n’est pas compatible."
+
+#: src/Front/Words/RefusalWords.php
+#, php-format
+msgid "%1$s: %2$s is sold out. Choose another part."
+msgstr "%1$s : %2$s n’est plus en stock. Choisissez une autre pièce."
+
+#: src/Front/Words/RefusalWords.php
+#, php-format
+msgid "%1$s: the shop has fewer of %2$s than a build takes. Choose another part."
+msgstr "%1$s : la boutique a moins d’exemplaires de la pièce %2$s qu’il n’en faut pour un montage. Choisissez une autre pièce."
+
+#: src/Front/Words/RefusalWords.php
+#, php-format
+msgid "%1$s: %2$s is no longer offered here. Choose another part."
+msgstr "%1$s : %2$s ne fait plus partie de l’offre ici. Choisissez une autre pièce."

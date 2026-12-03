@@ -178,6 +178,6 @@ final class OrderAgainTest extends CartTestCase {
 		$this->again( $order );
 
 		self::assertSame( array( 'loose' => 1 ), self::lines() );
-		self::assertContains( 'Complete from that order cannot be bought as it was, so none of it was added. Build it again to order it. Wheels: Wheels is sold out.', self::errors(), implode( "\n", self::errors() ) );
+		self::assertContains( 'Complete from that order cannot be bought as it was, so none of it was added. Build it again to order it. Wheels: Wheels is sold out. Choose another part.', self::errors(), implode( "\n", self::errors() ) );
 	}
 }
