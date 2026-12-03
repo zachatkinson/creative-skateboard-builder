@@ -48,6 +48,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditio
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\PartCatalogue;
+use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -192,9 +193,9 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$layers              = new InMemoryLayerImages();
 		$layers->attachments = array( 101 => 10 );
 		$layers->images      = array( 10 => new ImageFacts( 'image/png', 420, 1626, true ) );
-		$files               = new class( new WpPictureFiles() ) implements PictureFiles {
+		$files               = new class( new WpPictureFiles() ) implements PictureFiles, PictureFailure {
 			public ?string $refuse = PictureFiles::DRAW_FAILED;
-			public function __construct( private PictureFiles $real ) {}
+			public function __construct( private WpPictureFiles $real ) {}
 			public function draw( Composition $composition ): ?string {
 				return $this->refuse;
 			}
@@ -220,7 +221,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 				$this->real->failed( $reason );
 			}
 		};
-		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney() ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ) );
+		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney() ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ), $files );
 		$health              = new SiteHealth(
 			fn (): Health => $this->service( Health::class ),
 			fn (): ShopSettings => $this->service( ShopSettings::class ),

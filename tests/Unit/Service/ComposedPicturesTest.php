@@ -98,7 +98,7 @@ final class ComposedPicturesTest extends TestCase {
 			new FakeClock( self::NOW ),
 			$this->logger,
 		);
-		$this->pictures            = ( new ComposedPictures( ...$this->built ) )->withLayers( $this->answers );
+		$this->pictures            = ( new ComposedPictures( ...$this->built ) )->withLayers( $this->answers, $this->files );
 	}
 
 	public function test_a_build_is_asked_for_once_with_its_ids_and_nothing_while_the_queue_is_full(): void {
@@ -304,6 +304,15 @@ final class ComposedPicturesTest extends TestCase {
 		$this->files->refuse   = null;
 		$this->pictures->compose( self::KIT, self::STREET );
 		self::assertSame( array( 'status' => Health::GOOD, 'code' => ComposedPictures::HEALTH_FINE ), $this->pictures->health() );
+	}
+
+	// D-1352: built as 1.6.0's container builds it, with no place to keep a failure, it keeps none and says none.
+	public function test_built_as_the_previous_release_builds_it_a_failure_is_neither_kept_nor_reported(): void {
+		$before              = ( new ComposedPictures( ...$this->built ) )->withLayers( $this->answers );
+		$this->files->refuse = PictureFiles::MOVE_FAILED;
+		$before->compose( self::KIT, self::STREET );
+		self::assertSame( '', $this->files->failure );
+		self::assertSame( array( 'status' => Health::GOOD, 'code' => ComposedPictures::HEALTH_FINE ), $before->health() );
 	}
 
 	// The audit of milestone 7, should-fix: an anonymous page's ask could fill the queue, leaving a shopper's add to

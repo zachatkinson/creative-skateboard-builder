@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
+use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
@@ -27,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 0.7.0
  */
-final class WpPictureFiles implements PictureFiles {
+final class WpPictureFiles implements PictureFiles, PictureFailure {
 
 	/**
 	 * The folder in the uploads folder.

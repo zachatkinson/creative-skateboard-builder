@@ -94,20 +94,4 @@ interface PictureFiles {
 	 * @since 0.7.0
 	 */
 	public function writable(): bool;
-
-	/**
-	 * Why the last picture could not be drawn, one of the reasons above, or an empty string once one is drawn.
-	 *
-	 * @since 1.7.0
-	 */
-	public function failure(): string;
-
-	/**
-	 * Keeps why a picture could not be drawn, or, with an empty string, that one was drawn.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $reason One of the reasons above, or an empty string.
-	 */
-	public function failed( string $reason ): void;
 }

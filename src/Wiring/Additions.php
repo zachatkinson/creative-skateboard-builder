@@ -61,7 +61,7 @@ final class Additions {
 			// 1.7.0: what a price depends on, as a port (S4-7, D-1119).
 			Adapter\WooPartCards::class           => static fn( object $cards, Container $c ): object => $cards instanceof Adapter\WooPartCards ? $cards->withPrices( $c->get( Port\PriceContext::class ) ) : $cards,
 			Adapter\WooPartLooks::class           => static fn( object $looks, Container $c ): object => $looks instanceof Adapter\WooPartLooks ? $looks->withPrices( $c->get( Port\PriceContext::class ) ) : $looks,
-			Service\ComposedPictures::class       => static fn( object $pictures, Container $c ): object => $pictures instanceof Service\ComposedPictures ? $pictures->withLayers( $c->get( Port\ComposedLayers::class ) ) : $pictures,
+			Service\ComposedPictures::class       => static fn( object $pictures, Container $c ): object => $pictures instanceof Service\ComposedPictures ? $pictures->withLayers( $c->get( Port\ComposedLayers::class ), $c->get( Port\PictureFailure::class ) ) : $pictures,
 			// 1.2.0: the Builder page each kit's Build tab chose (#113, D-348).
 			Front\PageHooks::class                => static fn( object $hooks, Container $c ): object => $hooks instanceof Front\PageHooks ? $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) : $hooks,
 			Front\StartButton::class              => static fn( object $button, Container $c ): object => $button instanceof Front\StartButton ? $button->withAddress( $c->get( Front\BuilderAddress::class ) ) : $button,
