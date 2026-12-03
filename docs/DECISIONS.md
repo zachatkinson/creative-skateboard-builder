@@ -878,6 +878,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1217 · The carts' showing of a build is six classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-six-classes-each-with-one-job--2026-12-02)
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
+- [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
 
 ## The decisions
 
@@ -12389,5 +12390,24 @@ Over the 73 mapped modules, the median pick is 80 tests (331 by spec) and the me
 **Why:** a commit never waits on a coverage run, and a test the map doesn't know still runs before it.
 
 **Tests.** `tests/js/browser-map.test.ts`: the declarations counted, a describe, a step and a comment left out; a spec that grew named, one the same or gone not. `tools/focused-selftest.sh`: a new test in a spec the map names by title runs the spec whole. With the comparison turned round, that case printed its `-g`.
+
+**Status:** Accepted.
+
+### D-1271 · The update's check pins only the methods the previous release calls from outside each class · 2026-12-02
+
+**Context.** C-57 (the M17 cohesion review). `tests/Fixtures/previous-release/services.json` listed every public method of every service 1.6.0 built, so PreviousContainerTest and `npm run upgrade` (D-208, D-880) failed on any one a split moved, and a delegate left behind by a split could never go, even with no caller anywhere.
+
+**Decision.** `tools/upgrade/calls.php` reads the previous release's own PHP with PHP's tokenizer and keeps, of each service's public methods, those that release reaches from outside the class:
+
+- a call by name on any receiver but `$this` (`->m(`, `?->m(`, `$class::m(`, first-class callables included);
+- a static call on that exact class, `Name::m(`, resolved through the file's namespace and its `use` lines (`as` included), but not `self::`, `static::`, `parent::` or the class naming itself;
+- a callback named in a string, `'Name::m'`, or an identifier string that ends a list after a comma (`array( $x, 'm' )`, `[ Name::class, 'm' ]`), which keeps more than it must, on purpose;
+- a magic method (`__*`).
+
+The files read are the release's main files, `src/` and `templates/`: what both its zip and `git archive` hold (`.gitattributes` matches `.distignore`, D-346), so the list is the same from either, and never `vendor/`, `build/` or a tests folder. graph.php's `services` pass narrows its reflected list through the same function before it writes it, so upgrade.sh's byte-for-byte comparison with the fixture still holds, and `php tools/upgrade/calls.php <git archive v1.6.0> tests/Fixtures/previous-release/services.json` rebuilds the fixture with no site. PreviousContainerTest's logic is unchanged; only its fixture narrows, from 1,354 methods to 1,095.
+
+**Why:** in the request that replaces the plugin's files, only the previous release's calls reach the new classes; a method it reached only from inside the class runs the new class's own code. Matching by name over-keeps (a call `$x->ranks()` keeps every service's `ranks`), which can only pin too much, never too little. The constructors are still checked, as the test builds every service.
+
+**Tests.** `tests/Unit/Tools/PreviousCallsTest.php` on a small release in a temporary folder: a call on another object, a nullsafe call, a template's call, a static call through `use … as`, a static call on a variable class and callback names are kept, as is `__invoke`; calls on `$this`, through `self::`, `static::` and `parent::`, by the class on itself, and in `vendor/` are not; the list is written as graph.php writes it. On the committed fixture, `KitEditor::fieldOf`, `BuilderView::changedWords` and `BuildCart::consider` are kept and `KitEditor::keyFrom` is dropped. A deliberate break, `BuildCart::consider` renamed, failed PreviousContainerTest with `CreativeBranding\SkateboardBuilder\Service\BuildCart::consider() is gone`.
 
 **Status:** Accepted.
