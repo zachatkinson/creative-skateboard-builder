@@ -498,6 +498,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-215 · Yoast's `og:url` is handed the build link in the form its urldecode() gives back](#d-215--yoasts-ogurl-is-handed-the-build-link-in-the-form-its-urldecode-gives-back--2026-11-17)
 - [D-410 · A kit's page and the Builder page print no Product markup, with WooCommerce's or Yoast's, and need no new filter](#d-410--a-kits-page-and-the-builder-page-print-no-product-markup-with-woocommerces-or-yoasts-and-need-no-new-filter--2026-11-25)
 - [D-1135 · A build's page says noindex through Rank Math's, SEOPress's and All in One SEO's own filters](#d-1135--a-builds-page-says-noindex-through-rank-maths-seopresss-and-all-in-one-seos-own-filters--2026-12-02)
+- [D-1136 · A size's address name and words have one writer](#d-1136--a-sizes-address-name-and-words-have-one-writer--2026-12-02)
 
 ### Languages
 
@@ -12226,6 +12227,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - `slotsOf()` works out each slot's narrowing once. It keeps what the sources find and the slugs they ask for once a request, keyed by the narrowing and the terms' last change, and reads neither where there is no narrowing.
 
 **Tests.** `WooKitsTest::test_a_variable_product_gives_its_variations_and_each_is_narrowed_by_its_own_value` asks for the slots of three variations of one narrowed kit: the 149, the 139 and one of any size. They give trucks, none and trucks, and `pa_size`'s slugs are read once. With the slugs read again on each call, as before, the test fails: "Failed asserting that 3 is identical to 1".
+
+### D-1136 · A size's address name and words have one writer · 2026-12-02
+
+**Context.** The cohesion review's C-69. `StateAnswer\ShelfAnswer` and `StateAnswer\SizeWords` each wrote a size twice over: as the address names it (`SizeName::of()`) and as a person reads it (`Words::measure()`). Each also had its own copy of the rule that bolts and risers are said in fractions.
+
+**Decision.** `SizeWords::measured()` writes a slot's size as `{value, text}`. `SizeWords::sized()` and the shelf's chips and widths use it.
+
+**Tests.** `SizeWordsTest`: a deck at 8.25 is `8.25in` and `8.25″`, bolts at ⅞ and risers at ⅛ are fractions, and the same ⅞ on a deck is `0.875″`. With bolts left out of the fraction rule, the bolts case fails. The shelf and answer tests are unchanged.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

@@ -17,9 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfLook;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
@@ -59,12 +57,8 @@ final class ShelfAnswer {
 	 * @return array<string, mixed>
 	 */
 	public static function of( ShelfView $view, string $slot, callable $option, StateStep $current ): array {
-		$fraction = in_array( SlotSize::spec( $slot ), array( SpecKey::RiserThickness, SpecKey::BoltLength ), true );
-		$size     = static fn( Measure $measure ): array => array(
-			'value' => SizeName::of( $measure ),
-			'text'  => Words::measure( $measure, $fraction ),
-		);
-		$look     = static fn( ShelfLook $shelved ): array => self::look( $shelved, $view, $option, $size ) + self::sizesOf( $shelved, $slot, $current, $size );
+		$size = static fn( Measure $measure ): array => SizeWords::measured( $slot, $measure );
+		$look = static fn( ShelfLook $shelved ): array => self::look( $shelved, $view, $option, $size ) + self::sizesOf( $shelved, $slot, $current, $size );
 		return array(
 			'looks'           => array_map( $look, $view->listing->looks ),
 			'sold_out'        => array_map( $look, $view->listing->soldOut ),

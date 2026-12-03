@@ -76,11 +76,23 @@ final class SizeWords {
 		if ( null === $measure ) {
 			return null;
 		}
+		return self::measured( $slot, $measure ) + array( 'measure' => $measure );
+	}
+
+	/**
+	 * A size of a slot's parts: how the address names it, as `8.25in` or `54mm`, and how a person reads it, bolts and
+	 * risers in fractions (spec: Numbers and units; C-69, D-1136).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string  $slot    The slot's key.
+	 * @param Measure $measure The size.
+	 * @return array{value: string, text: string}
+	 */
+	public static function measured( string $slot, Measure $measure ): array {
 		return array(
-			'value'   => SizeName::of( $measure ),
-			// Bolts and risers are said in fractions (spec: Numbers and units).
-			'text'    => Words::measure( $measure, SpecKey::RiserThickness === $key || SpecKey::BoltLength === $key ),
-			'measure' => $measure,
+			'value' => SizeName::of( $measure ),
+			'text'  => Words::measure( $measure, in_array( SlotSize::spec( $slot ), array( SpecKey::RiserThickness, SpecKey::BoltLength ), true ) ),
 		);
 	}
 
