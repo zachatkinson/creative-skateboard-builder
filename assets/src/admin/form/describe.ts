@@ -133,7 +133,7 @@ export type KitWords = {
 };
 
 /** A card, as src/Admin/Form/Card.php describes it. */
-export type CardDescription = {
+type CardDescription = {
 	id: string;
 	label: string;
 	fields: string[];

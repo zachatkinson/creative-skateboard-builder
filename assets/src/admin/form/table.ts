@@ -43,10 +43,10 @@ export type Picked = {
 export type Narrow = { title: string; description?: string; columns: string[] };
 
 /** A table's title column, as DataViews' primary column at every width, and the column under it in grey. */
-export type Titled = { title: string; description?: string };
+type Titled = { title: string; description?: string };
 
 /** How wide a column of sentences is drawn, in DataViews' `layout.styles`. */
-export type Sized = Record< string, { minWidth: string; maxWidth: string } >;
+type Sized = Record< string, { minWidth: string; maxWidth: string } >;
 
 /** A table, as src/Admin/Form/Table.php describes it. */
 export type TableDescription = {

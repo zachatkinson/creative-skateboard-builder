@@ -36,7 +36,7 @@ export type Chart = {
 const PHONE = { title: 'maker', columns: [ 'sizes', 'parts' ] };
 
 /** The list, as the server describes it. */
-export type Charts = {
+type Charts = {
 	charts: Chart[];
 	words: {
 		maker: string;

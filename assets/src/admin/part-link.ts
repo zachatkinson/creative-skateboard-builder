@@ -17,7 +17,7 @@ import { enable } from './spec-groups';
 /**
  * As much of a jQuery collection as this script uses.
  */
-export interface Collection {
+interface Collection {
 	one: ( event: string, heard: () => void ) => unknown;
 	promise: () => { done: ( finished: () => void ) => unknown };
 }
