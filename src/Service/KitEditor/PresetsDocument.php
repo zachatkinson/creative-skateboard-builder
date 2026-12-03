@@ -34,35 +34,56 @@ final class PresetsDocument {
 	public static function from( array $rows ): array {
 		$presets = array();
 		foreach ( $rows as $row ) {
-			if ( ! is_array( $row ) ) {
-				continue;
+			$preset = is_array( $row ) ? self::preset( $row ) : null;
+			if ( null !== $preset ) {
+				$presets[] = $preset;
 			}
-			$picks = array();
-			foreach ( SentFields::map( $row['picks'] ?? null ) as $slot => $part ) {
-				$ids = SentFields::ids( array( $part ) );
-				if ( array() !== $ids ) {
-					$picks[ $slot ] = $ids[0];
-				}
-			}
-			$name        = SentFields::text( $row, 'name' );
-			$description = SentFields::text( $row, 'description' );
-			if ( '' === $name && array() === $picks ) {
-				continue;
-			}
-			$preset = compact( 'name', 'picks' );
-			if ( '' !== $description ) {
-				$preset['description'] = $description;
-			}
-			// A rider photo, by its attachment's ID (D-252); anything else is kept as sent, for the schema to refuse.
-			$image = SentFields::text( $row, 'image' );
-			if ( '' !== $image ) {
-				$preset['image'] = ctype_digit( $image ) ? (int) $image : $image;
-			}
-			$presets[] = $preset;
 		}
 		return array(
 			'schema_version' => 1,
 			'presets'        => $presets,
 		);
+	}
+
+	/**
+	 * One preset from its row, or null where it has no name and no pick.
+	 *
+	 * @param array<mixed> $row The row.
+	 * @return array<string, mixed>|null
+	 */
+	private static function preset( array $row ): ?array {
+		$picks       = self::picks( $row['picks'] ?? null );
+		$name        = SentFields::text( $row, 'name' );
+		$description = SentFields::text( $row, 'description' );
+		if ( '' === $name && array() === $picks ) {
+			return null;
+		}
+		$preset = compact( 'name', 'picks' );
+		if ( '' !== $description ) {
+			$preset['description'] = $description;
+		}
+		// A rider photo, by its attachment's ID (D-252); anything else is kept as sent, for the schema to refuse.
+		$image = SentFields::text( $row, 'image' );
+		if ( '' !== $image ) {
+			$preset['image'] = ctype_digit( $image ) ? (int) $image : $image;
+		}
+		return $preset;
+	}
+
+	/**
+	 * A preset's picks: each slot's part, where it sent an ID.
+	 *
+	 * @param mixed $sent The picks as sent.
+	 * @return array<int|string, int>
+	 */
+	private static function picks( mixed $sent ): array {
+		$picks = array();
+		foreach ( SentFields::map( $sent ) as $slot => $part ) {
+			$ids = SentFields::ids( array( $part ) );
+			if ( array() !== $ids ) {
+				$picks[ $slot ] = $ids[0];
+			}
+		}
+		return $picks;
 	}
 }
