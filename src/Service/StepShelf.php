@@ -81,17 +81,7 @@ final class StepShelf {
 	 * @param ShelfQuery $query What the request asks.
 	 */
 	public function of( State $state, ShelfQuery $query ): ?ShelfView {
-		$current = null;
-		$build   = Picks::none();
-		foreach ( $state->steps as $step ) {
-			if ( $step->slot->key === $state->step ) {
-				$current = $step;
-			}
-			$counts = $step->counted();
-			if ( null !== $counts ) {
-				$build = $build->with( $step->slot->key, $counts->part );
-			}
-		}
+		[ $current, $build ] = self::current( $state );
 		if ( null === $current ) {
 			return null;
 		}
@@ -121,6 +111,55 @@ final class StepShelf {
 	}
 
 	/**
+	 * The step shown, or null where the state is on none, and the build its picks count.
+	 *
+	 * @param State $state The build's state.
+	 * @return array{StateStep|null, Picks}
+	 */
+	private static function current( State $state ): array {
+		$current = null;
+		$build   = Picks::none();
+		foreach ( $state->steps as $step ) {
+			if ( $step->slot->key === $state->step ) {
+				$current = $step;
+			}
+			$counts = $step->counted();
+			if ( null !== $counts ) {
+				$build = $build->with( $step->slot->key, $counts->part );
+			}
+		}
+		return array( $current, $build );
+	}
+
+	/**
+	 * A part's attributes as the shelf reads them: the value of each it has one of, the folded words its values
+	 * search by, each value's folded word and each value's label.
+	 *
+	 * @param LookFact                    $fact       What is known of the part's look.
+	 * @param array<string, list<string>> $attributes Its attributes, the slot's size left out.
+	 * @return array{array<string, string>, list<string>, array<string, array<string, string>>, array<string, array<string, string>>}
+	 */
+	private function folded( LookFact $fact, array $attributes ): array {
+		$choices = array();
+		$own     = array();
+		$folded  = array();
+		$labels  = array();
+		foreach ( $attributes as $taxonomy => $values ) {
+			if ( 1 === count( $values ) ) {
+				$choices[ $taxonomy ] = $values[0];
+			}
+			foreach ( $values as $value ) {
+				$label                         = $fact->labels[ $taxonomy ][ $value ] ?? $value;
+				$labels[ $taxonomy ][ $value ] = $label;
+				$fold                          = $this->folding->fold( $label );
+				$own[]                         = $fold;
+				$folded[ $taxonomy ][ $value ] = $fold;
+			}
+		}
+		return array( $choices, $own, $folded, $labels );
+	}
+
+	/**
 	 * Each part the step offers as the shelf holds it, with the products' names, the values' labels and the sizes.
 	 *
 	 * @param string                $slot    The step's slot.
@@ -147,26 +186,13 @@ final class StepShelf {
 			if ( null === $fact ) {
 				continue;
 			}
-			$attributes = array_diff_key( $fact->attributes, array_flip( $sized ) );
-			$choices    = array();
-			$own        = array();
-			$folded     = array();
-			foreach ( $attributes as $taxonomy => $values ) {
-				if ( 1 === count( $values ) ) {
-					$choices[ $taxonomy ] = $values[0];
-				}
-				foreach ( $values as $value ) {
-					$label                         = $fact->labels[ $taxonomy ][ $value ] ?? $value;
-					$labels[ $taxonomy ][ $value ] = $label;
-					$fold                          = $this->folding->fold( $label );
-					$own[]                         = $fold;
-					$folded[ $taxonomy ][ $value ] = $fold;
-				}
-			}
-			$brand                            = $option->part->brand;
-			$words                            = array( $this->folding->fold( $brands[ $brand ] ?? $brand ), $this->folding->fold( $fact->name ) );
-			$folded[ Shelf::BRAND ][ $brand ] = $words[0];
-			$size                             = null === $spec ? null : $option->part->specs->measure( $spec );
+			$attributes                         = array_diff_key( $fact->attributes, array_flip( $sized ) );
+			[ $choices, $own, $folded, $named ] = $this->folded( $fact, $attributes );
+			$labels                             = array_replace_recursive( $labels, $named );
+			$brand                              = $option->part->brand;
+			$words                              = array( $this->folding->fold( $brands[ $brand ] ?? $brand ), $this->folding->fold( $fact->name ) );
+			$folded[ Shelf::BRAND ][ $brand ]   = $words[0];
+			$size                               = null === $spec ? null : $option->part->specs->measure( $spec );
 			if ( null !== $size ) {
 				$words[]                        = SizeName::of( $size );
 				$sizes[ SizeName::of( $size ) ] = $size;
