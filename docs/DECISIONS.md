@@ -675,6 +675,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-529 · The 3D tests' walk to the cart waits for what each press promises](#d-529--the-3d-tests-walk-to-the-cart-waits-for-what-each-press-promises--2026-11-27)
 - [D-1501 · Each !important in the plugin's stylesheets carries its reason beside it, and gate 34 holds it](#d-1501--each-important-in-the-plugins-stylesheets-carries-its-reason-beside-it-and-gate-34-holds-it--2026-12-03)
 - [D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there](#d-1502--gate-31-reads-the-living-documents-the-paths-and-the-plugins-members-they-cite-are-there--2026-12-03)
+- [D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0](#d-1503--a-tables-mount-opens-through-tablemount-as-the-admins-templates-call-it-by-name-and-mount-shipped-in-160--2026-12-03)
 
 ### Releases and the repository
 
@@ -14412,5 +14413,22 @@ No member is added to a 1.6.0 class (D-1351): CheckScreen and BuildBox gain only
 **Why:** a document that sends a reader to a method that is gone costs them the search, and the audit already found 16 such in SECURITY.md alone.
 
 **Tests.** Red: on the tree, the scan printed `docs/ADMIN-KIT.md:174: Assets declares no SCREENS`, `docs/AUDIT.md:115: StartButton declares no FOLLOW` and `docs/SPEC-CONFIGURATOR.md:185: ChangePlanner declares no closest()`. With gate 31 as it was, the self-test said "gate 31 did not reject" each of `31-a-path-gone`, `31-a-method-gone`, `31-a-constant-gone` and `31-a-class-moved`. The clean snippets pass two things. The first is the plugin's own path, folder, method (bare and namespaced) and constant, beside WooCommerce's, a browser's, `::class`, a placeholder path and a WordPress `file:line`. The second is the same gone citations in DECISIONS.md. Deliberate break: with `cbuild_cites_living()` returning at once, the four were not rejected.
+
+**Status:** Accepted.
+
+### D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0 · 2026-12-03
+
+**Context.** The gate audit found that `templates/admin/check.php` and `templates/admin/import-list.php` call `Admin\Form\Mount::table()`. That static method is new in 1.7.0 (D-1229), and 1.6.0's `Mount` has only `close()`, `controlId()`, `menu()`, `open()` and `words()`. A request that began on 1.6.0, with 1.6.0's `Mount` loaded, can include 1.7.0's template after the update swaps the files, and the call then stops the page. This is the break D-1351 guards against in `src/`, but `PreviousMembersTest` doesn't read the templates.
+
+**Decision.**
+
+- `Admin\Form\TableMount::open( Table )` starts a table's mount. `Mount::close()` still ends it, since 1.6.0 had it.
+- The box both mounts share is `Admin\Form\MountShell::open()`, which was `Mount`'s private `shell()`.
+- `Mount` loses `table()` and `shell()` and gains nothing.
+- Both templates, `AdminFormMountTest`, ADMIN-KIT.md and SECURITY.md name `TableMount::open()`.
+
+**Why:** a member a template reaches by name is reached as surely as one a class reaches, and the fix is the one D-1351 sets: new behaviour goes on a new class.
+
+**Tests.** Red: `TemplateMembersTest::test_no_admin_template_calls_a_static_member_the_previous_releases_class_lacks` failed with `check.php reaches Admin\Form\Mount::table()` and `import-list.php reaches Admin\Form\Mount::table()`. The test reads the admin's templates. Read over every template, it also reports `templates/builder/step.php reaching Front\BuildLink::WIDTH`, which is the front's, so PreviousMembersTest's reading of `templates/` is the gate agent's. Deliberate break: `check.php` calling `Mount::table()` again made the test fail on it.
 
 **Status:** Accepted.

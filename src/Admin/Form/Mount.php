@@ -40,7 +40,7 @@ final class Mount {
 		if ( $form->hasList() ) {
 			$description['kit'] = KitWords::list();
 		}
-		return self::shell( 'cbuild-form', $form->id, $description, self::summary( $form ) );
+		return MountShell::open( 'cbuild-form', $form->id, $description, self::summary( $form ) );
 	}
 
 	/**
@@ -116,41 +116,6 @@ final class Mount {
 				'attributes'         => array( 'tabindex' => '-1' ) + ( $form->listed ? array( 'hidden' ) : array() ),
 				'paragraph_wrap'     => false,
 			)
-		);
-	}
-
-	/**
-	 * A DataViews table's mount's start, with the table's description; `close()` ends it (the cohesion review's C-46,
-	 * D-1229).
-	 *
-	 * @since 1.7.0 From `Table::open()` (1.5.0).
-	 * @api Called by name from `templates/admin/check.php` and `templates/admin/import-list.php`, which the dead-code
-	 *      detector does not read (D-1196, D-1194).
-	 *
-	 * @param Table $table The table.
-	 */
-	public static function table( Table $table ): string {
-		return self::shell( 'cbuild-table', $table->id, $table->toArray(), '' );
-	}
-
-	/**
-	 * A mount's start: its box, named by its kind and its ID, what is said before the description, the description as
-	 * JSON in a script that is not run, and the box for the server's own controls.
-	 *
-	 * @param string       $kind        The mount's class: `cbuild-form` or `cbuild-table`.
-	 * @param string       $id          The form's or the table's ID.
-	 * @param array<mixed> $description What the kit draws.
-	 * @param string       $before      HTML said before the description, already escaped.
-	 */
-	private static function shell( string $kind, string $id, array $description, string $before ): string {
-		// JSON_HEX_TAG writes < and > as \u003C and \u003E, so no field's or row's words can end the script early.
-		$json = wp_json_encode( $description, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES );
-		return sprintf(
-			'<div class="%1$s" data-%1$s="%2$s">%4$s<script type="application/json" class="%1$s__description">%3$s</script><div class="%1$s__server">',
-			$kind,
-			esc_attr( $id ),
-			false === $json ? '{}' : $json,
-			$before
 		);
 	}
 

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <h3 id="<?php echo esc_attr( $cbuild_list['id'] ); ?>"><?php echo esc_html( $cbuild_list['heading'] ); ?></h3>
-<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::table( $cbuild_list['table'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG. ?>
+<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\TableMount::open( $cbuild_list['table'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG. ?>
 <div class="cbuild-scroll" role="region" aria-labelledby="<?php echo esc_attr( $cbuild_list['id'] ); ?>" tabindex="0">
 	<table class="widefat striped">
 		<thead>
