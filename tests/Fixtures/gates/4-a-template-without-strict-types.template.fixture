@@ -1,0 +1,10 @@
+<?php
+/**
+ * A template without strict types.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+defined( 'ABSPATH' ) || exit;
+?>
+<p></p>

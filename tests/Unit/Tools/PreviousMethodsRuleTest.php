@@ -33,12 +33,13 @@ final class PreviousMethodsRuleTest extends RuleTestCase {
 
 	public function test_a_method_the_previous_releases_class_lacks_is_reported_and_one_it_had_is_not(): void {
 		$said = 'CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild::toArray() is not a method of the previous release\'s CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild. ' . PreviousMethodsRule::RULE;
-		$this->analyse( array( __DIR__ . '/data/Caller.php' ), array( array( $said, 25 ), array( $said, 27 ) ) );
+		$looks = 'CreativeBranding\SkateboardBuilder\Adapter\WooPartLooks::withPrices() is not a method of the previous release\'s CreativeBranding\SkateboardBuilder\Adapter\WooPartLooks. ' . PreviousMethodsRule::RULE;
+		$this->analyse( array( __DIR__ . '/data/Caller.php' ), array( array( $said, 29 ), array( $said, 31 ), array( $looks, 32 ), array( $looks, 33 ) ) );
 	}
 
 	public function test_a_call_on_a_class_the_previous_release_never_loads_is_not_reported(): void {
 		$this->never = (string) tempnam( sys_get_temp_dir(), 'never' );
-		file_put_contents( $this->never, '{"CreativeBranding\\\\SkateboardBuilder\\\\Domain\\\\Saved\\\\SavedBuild": "measured"}' );
+		file_put_contents( $this->never, '{"CreativeBranding\\\\SkateboardBuilder\\\\Domain\\\\Saved\\\\SavedBuild": "measured", "CreativeBranding\\\\SkateboardBuilder\\\\Adapter\\\\WooPartLooks": "measured"}' );
 		$this->analyse( array( __DIR__ . '/data/Caller.php' ), array() );
 		unlink( $this->never );
 	}

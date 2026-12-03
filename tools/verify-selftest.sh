@@ -7,6 +7,8 @@
 # - focused.sh --browser-only exits 3 for a change it can't map, so verify.sh runs the whole browser step;
 # - --split refuses a tree with changes, and a partner checkout with changes of its own, before any gate (D-570).
 set -euo pipefail
+# A hook's git variables would point its worktree commands at the index of the commit being made (D-1048, D-1553).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 cd "$(dirname "$0")/.."
 fail=0
 check() {

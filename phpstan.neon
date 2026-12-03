@@ -55,6 +55,25 @@ parameters:
             reportUnmatched: false
     # The banned calls (CLAUDE.md: Rules), as tools/gates.sh also checks them by grep. Time goes through Port\Clock;
     # the one outbound request is the update manifest's (Updates\HttpManifestSource).
+    # The database object stays in the repositories and the installer (CLAUDE.md: Data access, D-1561): any method of
+    # wpdb's, called on whatever variable holds it, is refused elsewhere. Gate 1 refuses the class named there too.
+    disallowedMethodCalls:
+        -
+            method: 'wpdb::*()'
+            message: 'SQL lives in src/Repository/ and src/Install/'
+            allowIn:
+                - src/Repository/*
+                - src/Install/*
+        # A DateTime built from nothing, or from a relative time, reads the clock (D-1562); gate 3 refuses the bare form
+        # by text.
+        -
+            method: 'DateTimeInterface::__construct()'
+            message: 'use Port\Clock (UTC)'
+            allowIn:
+                - src/Adapter/SystemClock.php
+            # A saved build's moment, given as a timestamp: WooCommerce's date reads no clock from '@<seconds>'.
+            allowInMethods:
+                - 'CreativeBranding\SkateboardBuilder\Front\MyBuildsView::when()'
     disallowedFunctionCalls:
         -
             function: 'date()'
@@ -214,6 +233,17 @@ parameters:
         -
             function: 'wp_schedule_single_event()'
             message: 'background work through Action Scheduler'
+        # Gate 2's last four, which PHPStan held nowhere: by name, through a callback or a string too (D-1570).
+        -
+            function:
+                - 'wp_cache_flush()'
+                - 'wp_cache_flush_runtime()'
+            message: 'it empties every other plugin''s entries with the builder''s; change a key, or flush the builder''s own group where the cache can (D-066)'
+        -
+            function:
+                - 'wp_sprintf()'
+                - 'wp_sprintf_l()'
+            message: 'join a list with Front\Words::joined(), in the plugin''s own words (D-460)'
 
 # A method this release calls on an object of a class the previous release shipped, which that release's class lacks
 # (D-1352, the instance half of D-1351's PreviousMembersTest).

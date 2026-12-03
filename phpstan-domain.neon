@@ -45,3 +45,16 @@ parameters:
         -
             identifier: shipmonk.deadProperty.neverWritten
             reportUnmatched: false
+
+# The domain calls PHP's functions and its own (D-1556) and throws its own exceptions (D-1557): gates 6 and 12 read
+# names as text, these read them as PHP resolves them. The WordPress stubs the extension installer loads are what tell
+# the first a function is WordPress's, so they stay on here.
+services:
+    -
+        class: CreativeBranding\SkateboardBuilder\Tools\PHPStan\DomainFunctionsRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: CreativeBranding\SkateboardBuilder\Tools\PHPStan\DomainThrowsRule
+        tags:
+            - phpstan.rules.rule

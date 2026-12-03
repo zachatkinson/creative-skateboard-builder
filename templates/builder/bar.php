@@ -10,6 +10,8 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 ?>
 <div class="cbuild-bar" data-wp-interactive="creative-skateboard-builder" data-wp-init="callbacks.ready" data-wp-bind--hidden="!state.view.bar.shown" data-wp-class--cbuild-bar--review="state.view.isReview" data-wp-class--cbuild-bar--started="state.view.bar.started">

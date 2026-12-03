@@ -34,8 +34,13 @@ final class PreviousMembersTest extends TestCase {
 
 	private const BOOT_ONLY = __DIR__ . '/../Fixtures/previous-release/boot-only.json';
 
+	/**
+	 * `src/` and every template, read by the same scanner as the previous release's scan (D-1559): a template is
+	 * included at render time against whichever class the request already loaded. The admin's and the front's template
+	 * tests (D-1482, D-1503) are folded into this one.
+	 */
 	public function test_no_class_reaches_a_constant_or_static_method_the_previous_releases_class_lacks(): void {
-		self::assertSame( array(), self::missing(), self::RULE . ' Put each member on a new class, or prove the class reaching it is one the previous release loads at boot in every request.' );
+		self::assertSame( array(), self::missing( array( __DIR__ . '/../../src', __DIR__ . '/../../templates' ) ), self::RULE . ' Put each member on a new class, or prove the class reaching it is one the previous release loads at boot in every request.' );
 	}
 
 	public function test_a_class_exempt_as_never_loaded_is_the_previous_releases_and_none_of_what_it_loaded(): void {
@@ -67,18 +72,42 @@ final class PreviousMembersTest extends TestCase {
 
 	public function test_a_callback_names_a_static_call_as_the_scanner_reads_it(): void {
 		require_once __DIR__ . '/../../tools/upgrade/calls.php';
-		$reached = cbuild_calls_members_in( '<?php namespace A; use B\\Card; final class Tab { public function f( array $k ): array { return array_map( array( Card::class, \'label\' ), $k ) + array_map( [ Card::class, \'title\' ], $k ) + array( Card::class, \'x\', 1 ); } }' )['reached'];
+		$reached = cbuild_calls_members_in( '<?php namespace A; use B\\Card; final class Tab { public function f( array $k ): array { return array_map( array( Card::class, \'label\' ), $k ) + array_map( [ Card::class, \'title\' ], $k ) + array( Card::class, \'x\', 1 ) + array_map( array( Card::class, \'name\', ), $k ) + array_map( \'B\\Card::kind\', $k ) + array_map( Card::class . \'::size\', $k ); } }' )['reached'];
 		$named   = array_map( static fn( array $reach ): string => $reach['class'] . '::' . $reach['member'] . ( $reach['method'] ? '()' : '' ), $reached );
-		self::assertSame( array( 'b\\card::label()', 'b\\card::title()' ), $named, 'a callback is a static call made later; an array that goes on is not one' );
+		self::assertSame( array( 'b\\card::label()', 'b\\card::title()', 'b\\card::name()', 'b\\card::kind()', 'b\\card::size()' ), $named, 'a callback is a static call made later, with a trailing comma, as a string or joined to its class; an array that goes on is not one (D-1559)' );
+	}
+
+	public function test_a_class_has_the_members_it_inherits_from_the_releases_own_classes(): void {
+		require_once __DIR__ . '/../../tools/upgrade/calls.php';
+		$root = sys_get_temp_dir() . '/cbuild-members-' . uniqid();
+		mkdir( $root . '/src', 0777, true );
+		file_put_contents( $root . '/src/Probe.php', '<?php namespace A; abstract class Base { public const KEPT = 1; public static function made() {} private static function hidden() {} } interface Named { public const NAME = 2; } trait Sized { public static function size() {} } final class Child extends Base implements Named { use Sized; public function own() {} }' );
+		$members = cbuild_calls_members( $root );
+		unlink( $root . '/src/Probe.php' );
+		rmdir( $root . '/src' );
+		rmdir( $root );
+		self::assertSame( array( 'KEPT', 'NAME' ), $members['A\\Child']['constants'], 'a constant from its parent or an interface is the class\'s too (D-1559)' );
+		self::assertSame( array( 'made', 'own', 'size' ), $members['A\\Child']['methods'], 'and a public static method from its parent or a trait' );
+	}
+
+	public function test_a_template_that_reaches_a_member_the_previous_releases_class_lacks_is_reported(): void {
+		$folder = sys_get_temp_dir() . '/cbuild-templates-' . uniqid();
+		mkdir( $folder );
+		file_put_contents( $folder . '/probe.php', '<?php use CreativeBranding\\SkateboardBuilder\\Front\\BuildLink; ?><a data-w="<?php echo (int) BuildLink::NOT_IN_ONE_SIX; ?>" data-p="<?php echo esc_attr( BuildLink::PARAM ); ?>"></a>' );
+		$missing = self::missing( array( $folder ) );
+		unlink( $folder . '/probe.php' );
+		rmdir( $folder );
+		self::assertSame( array( 'probe.php reaches front\\buildlink::NOT_IN_ONE_SIX' ), $missing, 'a template is read as the classes are, as the previous release\'s scan reads it (D-1559)' );
 	}
 
 	/**
-	 * Each reach in `src/` of a member the previous release's class lacks, from a class not loaded at boot, without the
-	 * plugin's namespace, lower case but for the member.
+	 * Each reach in the folders of a member the previous release's class lacks, from a class not loaded at boot, without
+	 * the plugin's namespace, lower case but for the member.
 	 *
+	 * @param list<string> $folders The folders read: `src/` unless others are given.
 	 * @return list<string>
 	 */
-	private static function missing(): array {
+	private static function missing( array $folders = array( __DIR__ . '/../../src' ) ): array {
 		require_once __DIR__ . '/../../tools/upgrade/calls.php';
 		$previous = array();
 		foreach ( (array) json_decode( (string) file_get_contents( self::FIXTURE ), true ) as $class => $members ) {
@@ -87,10 +116,15 @@ final class PreviousMembersTest extends TestCase {
 		self::assertNotSame( array(), $previous, 'the previous release\'s classes' );
 		$boot    = array_change_key_case( (array) json_decode( (string) file_get_contents( self::BOOT_ONLY ), true ) );
 		$missing = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( ! $file instanceof \SplFileInfo || 'php' !== $file->getExtension() ) {
-				continue;
+		$files = array();
+		foreach ( $folders as $folder ) {
+			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				if ( $file instanceof \SplFileInfo && 'php' === $file->getExtension() ) {
+					$files[] = $file;
+				}
 			}
+		}
+		foreach ( $files as $file ) {
 			foreach ( cbuild_calls_members_in( (string) file_get_contents( $file->getPathname() ) )['reached'] as $reach ) {
 				$was = $previous[ $reach['class'] ] ?? null;
 				if ( null === $was || $reach['from'] === $reach['class'] || isset( $boot[ $reach['from'] ] ) ) {

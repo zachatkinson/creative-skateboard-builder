@@ -680,6 +680,33 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1501 · Each !important in the plugin's stylesheets carries its reason beside it, and gate 34 holds it](#d-1501--each-important-in-the-plugins-stylesheets-carries-its-reason-beside-it-and-gate-34-holds-it--2026-12-03)
 - [D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there](#d-1502--gate-31-reads-the-living-documents-the-paths-and-the-plugins-members-they-cite-are-there--2026-12-03)
 - [D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0](#d-1503--a-tables-mount-opens-through-tablemount-as-the-admins-templates-call-it-by-name-and-mount-shipped-in-160--2026-12-03)
+- [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
+- [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
+- [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
+- [D-1553 · hook-env's self-test reads the self-tests for the line that clears git's variables, and runs none of them](#d-1553--hook-envs-self-test-reads-the-self-tests-for-the-line-that-clears-gits-variables-and-runs-none-of-them--2026-12-03)
+- [D-1554 · composer lint keeps PHPCS's cache in the checkout's own tmp/](#d-1554--composer-lint-keeps-phpcss-cache-in-the-checkouts-own-tmp--2026-12-03)
+- [D-1555 · The zip holds no empty folder, and assets/ is left out whole](#d-1555--the-zip-holds-no-empty-folder-and-assets-is-left-out-whole--2026-12-03)
+- [D-1556 · The domain calls no WordPress function, however it is written](#d-1556--the-domain-calls-no-wordpress-function-however-it-is-written--2026-12-03)
+- [D-1557 · The domain throws only its own exceptions, by type](#d-1557--the-domain-throws-only-its-own-exceptions-by-type--2026-12-03)
+- [D-1558 · Gate 24 reads each command whole](#d-1558--gate-24-reads-each-command-whole--2026-12-03)
+- [D-1559 · The previous release's members are held across src/ and every template, inherited members and callbacks included](#d-1559--the-previous-releases-members-are-held-across-src-and-every-template-inherited-members-and-callbacks-included--2026-12-03)
+- [D-1560 · PreviousMethodsRule reads callables and array callbacks too](#d-1560--previousmethodsrule-reads-callables-and-array-callbacks-too--2026-12-03)
+- [D-1561 · The database object stays in the repositories, and gate 1b gives way to PHPCS](#d-1561--the-database-object-stays-in-the-repositories-and-gate-1b-gives-way-to-phpcs--2026-12-03)
+- [D-1562 · No date is built from the clock outside the Clock](#d-1562--no-date-is-built-from-the-clock-outside-the-clock--2026-12-03)
+- [D-1563 · The shopper's scripts are held to one template per piece and no words, the cart's too](#d-1563--the-shoppers-scripts-are-held-to-one-template-per-piece-and-no-words-the-carts-too--2026-12-03)
+- [D-1564 · Gate 7 reads WooCommerce's Internal namespace however it is named, and gate 8's per-cent rule has its snippet](#d-1564--gate-7-reads-woocommerces-internal-namespace-however-it-is-named-and-gate-8s-per-cent-rule-has-its-snippet--2026-12-03)
+- [D-1565 · Every template declares strict types, and a comment is not the declaration or the guard](#d-1565--every-template-declares-strict-types-and-a-comment-is-not-the-declaration-or-the-guard--2026-12-03)
+- [D-1566 · A self-test whose tool is missing fails under CI](#d-1566--a-self-test-whose-tool-is-missing-fails-under-ci--2026-12-03)
+- [D-1567 · ShellCheck is pinned for Linux x86-64, Linux ARM and macOS ARM](#d-1567--shellcheck-is-pinned-for-linux-x86-64-linux-arm-and-macos-arm--2026-12-03)
+- [D-1568 · Gate 32 asks GitHub twice under CI](#d-1568--gate-32-asks-github-twice-under-ci--2026-12-03)
+- [D-1569 · PreviousContainerTest compares parameter types by what they take](#d-1569--previouscontainertest-compares-parameter-types-by-what-they-take--2026-12-03)
+- [D-1570 · PHPStan holds gate 2's last four names](#d-1570--phpstan-holds-gate-2s-last-four-names--2026-12-03)
+- [D-1571 · The size list and the dead-code baseline are closed](#d-1571--the-size-list-and-the-dead-code-baseline-are-closed--2026-12-03)
+- [D-1572 · The documents, the shop's name and test addresses are held by gates](#d-1572--the-documents-the-shops-name-and-test-addresses-are-held-by-gates--2026-12-03)
+- [D-1573 · Gate 27 measures keyword-named methods and plain stylesheets, each file once](#d-1573--gate-27-measures-keyword-named-methods-and-plain-stylesheets-each-file-once--2026-12-03)
+- [D-1574 · A PHPStan run that says nothing fails](#d-1574--a-phpstan-run-that-says-nothing-fails--2026-12-03)
+- [D-1575 · Gate 34 reads the reason above a wrapped selector](#d-1575--gate-34-reads-the-reason-above-a-wrapped-selector--2026-12-03)
+- [D-1576 · The Stylelint rules' test lints in process](#d-1576--the-stylelint-rules-test-lints-in-process--2026-12-03)
 - [D-1660 · CI runs the full set before a merge; a local --full runs only to reproduce a CI failure or when CI cannot answer](#d-1660--ci-runs-the-full-set-before-a-merge-a-local---full-runs-only-to-reproduce-a-ci-failure-or-when-ci-cannot-answer--2026-12-03)
 
 ### Releases and the repository
@@ -14503,6 +14530,369 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a member a template reaches by name is reached as surely as one a class reaches, and the fix is the one D-1351 sets: new behaviour goes on a new class.
 
 **Tests.** Red: `TemplateMembersTest::test_no_admin_template_calls_a_static_member_the_previous_releases_class_lacks` failed with `check.php reaches Admin\Form\Mount::table()` and `import-list.php reaches Admin\Form\Mount::table()`. The test reads the admin's templates. Read over every template, it also reports `templates/builder/step.php reaching Front\BuildLink::WIDTH`, which is the front's, so PreviousMembersTest's reading of `templates/` is the gate agent's. Deliberate break: `check.php` calling `Mount::table()` again made the test fail on it.
+
+**Status:** Accepted.
+
+### D-1550 · ci-pick's self-test keeps its errors in a file of its own · 2026-12-03
+
+**Context.** The M17 gate audit (F1) found `tools/ci-pick-selftest.sh` writing and deleting one fixed file, `${TMPDIR:-/tmp}/ci-pick.err`. `$TMPDIR` is the user's, so every worktree shares it, and three lanes run `composer gates` at once.
+
+**Decision.** The self-test makes its own file with `mktemp` and removes it on exit. No self-test of `composer gates` writes a fixed path under `$TMPDIR`.
+
+**Why:** a self-test that fails because another lane ran it at the same moment is a flake the gate itself made.
+
+**Tests.** Red: three rounds of three concurrent runs gave 8 failures in 9, each `FAILED: a part that matches nothing fails and names the parts` or `FAILED: a part given to a job with no matrix fails`. With the change, nine concurrent runs passed. Deliberate break: the fixed path put back failed the same way.
+
+**Status:** Accepted.
+
+### D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone · 2026-12-03
+
+**Context.** The M17 gate audit (S3) found `tools/gates-selftest.sh` running the whole of `tools/gates.sh` once for each of its 120 snippets, about 0.35 s a run and 37 s in all, though each snippet is there for one gate.
+
+**Decision.** `CBUILD_GATES_ONLY=<gate>` runs one gate of gates.sh, named as the snippets name it (`1`, `1c`, `8b`, `24`). The self-test runs each rejecting snippet with its own gate alone, and each `0-clean` snippet with every gate, so a gate that rejects what it should not is still caught. The gate-30 and gate-32 cases run their gate alone too. Without the variable, gates.sh runs every gate as before.
+
+**Why:** the self-test proves that each gate can fail; running thirty other gates beside it proves nothing more and cost a fifth of `composer gates`.
+
+**Tests.** Red: the audit timed `tools/gates-selftest.sh` at 36.8 s; with each snippet's gate alone it takes 9.3 s here. A snippet of gate 2 run with `CBUILD_GATES_ONLY=3` passes, which is what the self-test now relies on to tell the gates apart; and the self-test still reports a gate that does not reject its snippet. Deliberate break: with `gate()` always false, every snippet's "gate N did not reject" was printed.
+
+**Status:** Accepted.
+
+### D-1552 · Gate 30 reads the history in one pass · 2026-12-03
+
+**Context.** The M17 gate audit (S1) timed gate 30 at 10.6 s of gates.sh's 16.9 s. It started three git processes for each commit since `origin/main`, 445 of them then, so it grew with the branch.
+
+**Decision.** Gate 30 reads the history in one `git log --no-merges --full-history --name-only` over the generated files' paths, and awk leaves out the commits headed `i18n:`. `--full-history` keeps a side branch's commits that a merge's simplification would hide. What it refuses, and how it says so, is unchanged.
+
+**Why:** the same answer in 0.06 s, and a cost that no longer grows with the milestone.
+
+**Tests.** Red: gate 30 alone, the old loop over this branch's 450 commits, took 15.1 s here (10.6 s in the audit), and the one pass 0.26 s, listing the same nothing. The self-test's three gate-30 cases (a lane's `.mo` refused, the `.po` alone, a merge, the floor and the `i18n:` commit passed, no base skipped) pass on the new code. Deliberate break: with the awk's `i18n:` test dropped, the self-test said "gate 30 rejected the .po alone, a merge, the floor's commit or the i18n: commit".
+
+**Status:** Accepted.
+
+### D-1553 · hook-env's self-test reads the self-tests for the line that clears git's variables, and runs none of them · 2026-12-03
+
+**Context.** `tools/hook-env-selftest.sh` (D-1048) ran each self-test that calls `git init` a second time, under a sacrificial `GIT_DIR`, and threw their results away. The M17 gate audit (R1, S2) timed it at 62.8 s of `composer gates`' 179 s. The risk it guards is closed where it arose: each such self-test clears git's variables on its first lines, and the hook runs its readers under `env -u GIT_DIR …`. Its selection also missed the two self-tests that call `git worktree add`, `pre-commit-selftest.sh` and `verify-selftest.sh`, neither of which cleared the variables.
+
+**Decision.** The self-test reads instead of running. Each `tools/*-selftest.sh` that calls `git init`, `git clone` or `git worktree` (with or without `-C`) must hold the line `unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES` before its first such call. The hook-line check stays. `pre-commit-selftest.sh` and `verify-selftest.sh` gain the line; both `cd` to the checkout first, so git still finds it. `CBUILD_HOOK_ENV_DIR` points the check at another folder, which its own cases use.
+
+**Why:** the line is the protection, and a read of it costs nothing; a second run of eight self-tests cost a minute of every `composer gates`.
+
+**Tests.** Red: the static check on the tree said `FAILED: tools/pre-commit-selftest.sh clears git's variables before its first git init, clone or worktree (line 24)` and the same of `verify-selftest.sh` (line 63). Its own cases refuse a self-test with no `unset` line and one with the line after its `git init`, and pass one with the line first. Deliberate break: with the order test dropped, the "line after" case passed and was reported.
+
+**Status:** Accepted.
+
+### D-1554 · composer lint keeps PHPCS's cache in the checkout's own tmp/ · 2026-12-03
+
+**Context.** The M17 gate audit (S4) timed `composer lint` at 32.9 s on every /verify, with no PHPCS cache, though few files change between runs.
+
+**Decision.** `composer lint` makes `tmp/cache/` and runs PHPCS with `--cache=tmp/cache/phpcs.json`. `tmp/` is git-ignored and each checkout's own, so the three lanes never share the file. PHPCS drops the cache when the ruleset, its version or a sniff changes, so a warm run reports what a cold one does. The cache is set on the command and not in `phpcs.xml`: a ruleset `cache` path needs its folder to exist, and the pre-commit hook and Plugin Check read the ruleset too.
+
+**Why:** a warm lint takes a few seconds, not half a minute, on each of the many runs a milestone makes.
+
+**Tests.** Red: `time composer lint` took 52.3 s cold here, under three lanes' load (32.9 s in the audit). Warm, with the cache, it took 1.0 s. A violation added to a file the lint reads, linted warm, failed the run (exit 2), and its removal passed: PHPCS keys each file's entry on its contents.
+
+**Status:** Accepted.
+
+### D-1555 · The zip holds no empty folder, and assets/ is left out whole · 2026-12-03
+
+**Context.** The lead's ignore-file check found the zip `composer build` makes shipping an empty `creative-skateboard-builder/assets/` folder. `assets/src` is the only thing git tracks under `assets/`, and `.distignore` and `.gitattributes` each left out `assets/src`, not `assets`, so rsync copied the folder empty.
+
+**Decision.** Both files leave out `assets` whole, one for one as gate 19 holds them (D-346). `tools/build-zip.sh` refuses to zip a stage with an empty folder in it, naming each, as it refuses a dotfile: an empty folder is what an ignore line leaves behind when it names a folder's contents and not the folder. Nothing in `src/` or `templates/` reads a path under `assets/`; the shop's scripts and styles are served from `build/`.
+
+**Why:** a shop's reviewer reads every folder in the zip, and an empty one asks a question the plugin has no answer to.
+
+**Tests.** Red: `unzip -l tmp/creative-skateboard-builder-1.7.0.zip` listed `0  12-03-2026 13:30   creative-skateboard-builder/assets/`, the only empty folder in it, and the new check in `build-zip.sh` refused that stage with "Empty folders would ship". With `assets` left out whole, the zip builds and holds no empty folder. Deliberate break: `assets/src` put back in `.distignore` alone, and gate 19 said the two files differ.
+
+**Status:** Accepted.
+
+### D-1556 · The domain calls no WordPress function, however it is written · 2026-12-03
+
+**Context.** The M17 gate audit (B2, must) found gate 6 letting `\get_option(` and `\apply_filters(` into `src/Domain`: its prefix class left out `\`, so a fully qualified call never matched. Nothing else caught them. deptrac's header leaves WordPress's functions to gates.sh, and `phpstan-domain.neon` loads the WordPress stubs, so PHPStan knows `get_option()` and says nothing. The audit (R4) also asked whether gate 6's class half, which deptrac duplicates, should go. The brief asked whether the domain's analysis could run without the WordPress stubs.
+
+**Decision.**
+
+- **Gate 6** takes an optional `\` before each name.
+- **A PHPStan rule,** `tools/phpstan/DomainFunctionsRule.php`, runs in `phpstan-domain.neon`. It reads each call as PHP resolves it, through the namespace, a leading `\` or a `use function` line, and refuses any function that is neither PHP's own (`isBuiltin()`) nor the domain's. A name the gate does not list, or one imported under an alias, is caught.
+- **The stubs stay loaded.** phpstan/extension-installer loads szepeviktor/phpstan-wordpress for every configuration, with no switch for one. The rule needs no switch: the stubs are what let it say whose a function is.
+- **Gate 6's class half stays (R4 declined).** deptrac reads dependencies, and a class named in a string, as `class_exists( 'WC_Product' )`, is none. The gate catches that, and costs nothing beside the function half.
+
+**Why:** a grep reads text, and the domain's rule is about what a call reaches. Both now hold it, and the one that resolves names holds the forms a grep can't.
+
+**Tests.** Red: with gate 6 as it was, the self-test said "gate 6 did not reject 6-a-fully-qualified-wordpress-function". `DomainFunctionsRuleTest` reports `esc_html()` written `\esc_html(`, `apply_filters()` unqualified, and `apply_filters()` imported as `filtered`, at lines 24 to 26, and not `strtolower()` or `\strlen()`. In the unit run the shims in `tests/Support/wp-shims.php` are what tell PHPStan those two exist: a config that scans the stubs did not reach the test's reflection, so the test uses two functions the shims define. In the real analysis, `\get_option( 'x' )` added to `src/Domain/Saved/SavedPrices.php` was reported: "get_option() is not PHP's or the domain's". The domain analysis is clean with the rule on. Deliberate break: with `isBuiltin()` taken as true for all, the rule test failed with its expected errors not reported.
+
+**Status:** Accepted.
+
+### D-1557 · The domain throws only its own exceptions, by type · 2026-12-03
+
+**Context.** The M17 gate audit (B14) found gate 12 passing `use InvalidArgumentException as Bad; … throw new Bad( "x" );` in `src/Domain`. The gate matches `new …Exception(` in the text.
+
+**Decision.** A PHPStan rule, `tools/phpstan/DomainThrowsRule.php`, runs in `phpstan-domain.neon`. It reads the type of what each `throw` throws and refuses any class outside `CreativeBranding\SkateboardBuilder\Domain\`, however it is named or built: an alias, a factory, a variable. Gate 12 stays as the quick text check.
+
+**Why:** an exception of the domain's own carries its reason code (D-062); the type is what holds that, and a resolved type cannot be renamed past.
+
+**Tests.** Red: the self-test's snippet of an aliased throw passed gates.sh; `DomainThrowsRuleTest` reports `InvalidArgumentException is thrown in the domain` at line 30 of its data file, where `Bad` is thrown, and not the domain's `InvalidSpec::because()` above it. The domain analysis is clean with the rule on. In the real analysis, `throw new \InvalidArgumentException( 'x' )` added to `src/Domain/Saved/SavedPrices.php` was reported. Deliberate break: with the namespace test always true, the test failed with its expected error not reported.
+
+**Status:** Accepted.
+
+### D-1558 · Gate 24 reads each command whole · 2026-12-03
+
+**Context.** The M17 gate audit (B1, must) found gate 24 missing the forms it exists for. Its first grep put `N:` before each line, so the writer's `^` never matched and `curl … | grep -q` at column 0 passed. Its reader needed `q` or `m` last in the flag cluster, so `grep -qE`, `grep -qF` and `grep -m1` passed. It read each line alone, so a `\` continuation passed. And `set -Eeuo pipefail` did not count as pipefail, so such a script was skipped whole.
+
+**Decision.** Gate 24 reads each script with awk. A line ending in `\` is joined to the next, and reported at its first line. A comment line, a `# pipe-safe:` line, and a trailing comment are left out. The reader is `grep` with any flag cluster holding `q` or `m` (`-qE`, `-Eq`, `-m1`), `--quiet`, `--max-count`, or `head`. The writer is matched on the line's own text. Pipefail is `set -[A-Za-z]*o pipefail` or `set -o pipefail`.
+
+**Why:** the gate is for the shapes people write. Each of these four is common in the tools, and none was held.
+
+**Tests.** Red: with the gate as it was, the self-test said "gate 24 did not reject" each of `24-a-writer-at-the-start-of-the-line`, `24-grep-q-with-another-flag`, `24-grep-m-with-a-count`, `24-a-continued-line` and `24-set-with-more-flags`. Run on the tree, the new gate finds nothing. Deliberate break: the old reader, `-[a-zA-Z]*[qm]`, and `24-grep-m-with-a-count` and `24-grep-q-with-another-flag` were not rejected.
+
+**Status:** Accepted.
+
+### D-1559 · The previous release's members are held across src/ and every template, inherited members and callbacks included · 2026-12-03
+
+**Context.** The M17 gate audit found three gaps in the check that this release's code reaches only what the previous release's classes have (D-1351). `PreviousMembersTest` walked `src/` alone (B4), though the previous release's own scan reads `templates/`, and a template is included at render time against whichever class the request already loaded; it found three such reaches. The scanner missed a static callback written as a string (`'B\Card::label'`), with a trailing comma (`array( Card::class, 'title', )`), or joined (`Card::class . '::name'`) (B5). And it listed only the members a class declares, so `Child::INHERITED` from a parent, an interface or a trait would read as missing (F5).
+
+**Decision.**
+
+- **The scanner** (`cbuild_calls_members_in()`) reads those three callback forms as static calls. A call through a variable holding the class name (`$c::kind()`) names no class and stays unread.
+- **Inherited members.** It records what each class extends, implements and uses; `cbuild_calls_members()` folds the members of each such class of the release's into its list, so `members.json`, written again from v1.6.0, holds them.
+- **The test** reads `src/` and all of `templates/`, through the same token scanner as the previous release's scan, which resolves `use` lines, aliases and full names. A fixture test proves a template's reach of a member the previous release lacked is reported. The X-1 fixes for `Admin\Form\Mount::table()` and `Front\BuildLink::WIDTH` have landed, so it is green.
+- **One test, not three.** The X-1 lanes' `tests/Unit/TemplateMembersTest.php` (the front's, D-1482) and `tests/Unit/Admin/Form/TemplateMembersTest.php` (the admin's, D-1503) each read part of `templates/` with a regular expression; both are deleted, as this test reads every template with the scanner, which holds both forms they read.
+
+**Why:** a template runs in the same request as the classes, and a callback runs as a call; the rule is about what the code reaches, however it is written.
+
+**Tests.** Red: `test_a_callback_names_a_static_call_as_the_scanner_reads_it` failed with the three new forms missing from the list, `test_a_class_has_the_members_it_inherits_from_the_releases_own_classes` failed with an empty list against `array( 'made', 'own', 'size' )`, and the template fixture test failed until `missing()` took folders. `members.json` written again from `git archive v1.6.0` gained 29 inherited members over ten classes, and the live test is green on `src/` and `templates/`. Deliberate break on the merged test: a template `templates/zz-probe.php` reading `BuildLink::WIDTH` through a `use` line and calling `\CreativeBranding\SkateboardBuilder\Admin\Form\Mount::table()` by its full name failed it with `zz-probe.php reaches admin\form\mount::table()` and `zz-probe.php reaches front\buildlink::WIDTH`.
+
+**Status:** Accepted.
+
+### D-1560 · PreviousMethodsRule reads callables and array callbacks too · 2026-12-03
+
+**Context.** The M17 gate audit (B6) found `PreviousMethodsRule` (D-1352) reading direct method calls alone. `WooKits::withPrices()`, new since 1.6.0, was reported as `$kits->withPrices()`, but not as `$kits->withPrices( ... )` or as `array( $kits, 'withPrices' )`, a value or `add_filter()`'s callback. A callback runs later as a call on the object the request already holds, the risk the rule exists for.
+
+**Decision.** The rule also reads a first-class callable (PHPStan's `MethodCallableNode`, through its original call) and a two-item array whose type is a constant array naming an object and a method (`ConstantArrayType::findTypeAndMethodNames()`). Each goes through the same check as a call.
+
+**Why:** the rule is about the method a request reaches on the previous release's object; how the code names it does not change that.
+
+**Tests.** Red: with the rule as it was, `PreviousMethodsRuleTest` expected `WooPartLooks::withPrices()` (new since 1.6.0) at lines 32 and 33 of `data/Caller.php`, as `$looks->withPrices( ... )` and `array( $looks, 'withPrices' )`, and got neither; `array( $looks, 'looks' )`, a method 1.6.0 had, is not reported. The array form reads only a method the class has now, so the data's callbacks use a real one. The tree analyses clean. Deliberate break: the first-class callable no longer unwrapped, and line 32 went unreported.
+
+**Status:** Accepted.
+
+### D-1561 · The database object stays in the repositories, and gate 1b gives way to PHPCS · 2026-12-03
+
+**Context.** The M17 gate audit found two ways round the database rules and one gate that a stronger check repeats. Gate 22 (B7) matched core's tables only as `$wpdb->posts` and by the order tables' names, so `{$wpdb->prefix}postmeta` and `$wpdb->base_prefix . "users"` passed. Gate 1 (B8) matched wpdb's reading methods on any variable but not `query()`, `insert()`, `update()`, `delete()`, `replace()` or `prepare()`, so a `\wpdb` injected into a class outside the repositories passed it, PHPCS and deptrac. Gate 1b (R2) matched SQL interpolated into a `$wpdb` call, a form `WordPress.DB.PreparedSQL` already reports, along with the form assembled in a variable first that 1b let pass, and 1b had no snippet.
+
+**Decision.**
+
+- **Gate 22** also matches a core table (`posts`, `postmeta`, `users`, `usermeta`, `comments`, `options`) written after `prefix` or `base_prefix`, braced, concatenated or quoted.
+- **Gate 1** also refuses the class `wpdb` named outside `src/Repository/` and `src/Install/` (a type, `new`, `instanceof`), so the database can't be handed in under another name. PHPStan's `disallowedMethodCalls` refuses any method of `wpdb` outside those folders, by type, which no grep can.
+- **Gate 1b is dropped.** PHPCS's `WordPress.DB.PreparedSQL` runs on every file `composer lint` reads and reports both of its forms.
+
+**Why:** the rule is that SQL lives in the repositories (CLAUDE.md: Data access); a check that the database object itself can't leave them holds that whatever the variable is called.
+
+**Tests.** Red: with the gates as they were, the self-test said "gate 22 did not reject" `22-postmeta-through-the-prefix` and `22-users-through-the-base-prefix`, and "gate 1 did not reject 1-an-injected-wpdb". PHPStan on a scratch copy of that snippet in `src/Support/` reported `Calling wpdb::delete() is forbidden`. PHPStan reads `global $wpdb;` as `mixed`, so the type ban holds a typed `wpdb` and gate 1's `$wpdb` holds the global. A probe of 1b's two forms under `--stdin-path=src/Repository/Probe.php` gave PHPCS's `InterpolatedNotPrepared` and `NotPrepared`. The tree is clean on all three. Deliberate break: gate 22's new alternative removed, and both snippets passed.
+
+**Status:** Accepted.
+
+### D-1562 · No date is built from the clock outside the Clock · 2026-12-03
+
+**Context.** The M17 gate audit (B9) found gate 3 matching `new DateTime(Immutable)(` with a bracket after, so `new \DateTimeImmutable;` and `new \DateTime ;`, legal PHP that reads the clock, passed it. So did `\DateTimeImmutable::createFromFormat( 'H:i', … )`, which fills the fields its format leaves out from now. PHPStan's disallowed list had no entry for either.
+
+**Decision.**
+
+- **Gate 3** matches `new DateTime` or `new DateTimeImmutable` with or without brackets, and `createFromFormat()` or `date_create_from_format()` given a literal format that neither starts with `!` nor is `U`, nor holds `|`: those reset or give every field, so no field comes from now.
+- **PHPStan** refuses `DateTimeInterface::__construct()`, so `new` of any date class, `WC_DateTime` among them, outside `Adapter\SystemClock`, by type, whatever the class is called in the file. One method is allowed by name: `Front\MyBuildsView::when()`, which builds WooCommerce's date from `'@<seconds>'`, a saved build's moment, and reads no clock.
+
+A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MOMENT` gives every field but the fraction of a second, which PHP sets to 0 there.
+
+**Why:** the Clock is the only clock (CLAUDE.md: Time), and each of these reads it without a function name a grep could see.
+
+**Tests.** Red: with gate 3 as it was, the self-test said "gate 3 did not reject" `3-a-bare-new-datetime` and `3-create-from-format-filled-from-now`. On the tree, gate 3 finds nothing and PHPStan only `MyBuildsView::when()`, now allowed by name: the formats in `Admin\Check\LastRun`, `Admin\SpecTables\ChartList` and `Service\TypedChart` are `U` and `!Y-m-d`. PHPStan on a scratch class in `src/Support/` reported both `new \DateTime( "now" )` and `new \DateTimeImmutable;`. Deliberate break: without the bracket-free alternative, the first snippet passed.
+
+**Status:** Accepted.
+
+### D-1563 · The shopper's scripts are held to one template per piece and no words, the cart's too · 2026-12-03
+
+**Context.** The M17 gate audit found the shopper-page script gates narrower than their rule. Gates 14 and 15 (B10) read `assets/src/builder` alone, though `assets/src/cart/lines.ts` runs on the cart page. Gate 14 listed `parseHTMLUnsafe` and `setHTMLUnsafe` but not their safe twins `setHTML()` and `Document.parseHTML()`, which still build markup from a string. Gate 15 read a string literal whole, so a sentence in a template literal around a `${…}` passed. Gate 28 (B12) caught `navigator.platform` but not `const { platform } = navigator` or `navigator[ 'platform' ]`.
+
+**Decision.**
+
+- **The front scripts** are `assets/src/builder` and `assets/src/cart`, but the editor's block and type declarations, as before.
+- **Gate 14** also refuses `setHTML` and `parseHTML`.
+- **Gate 15** also reads each template literal on a line, its `${…}` parts taken out, and refuses two words or more in one part. A line keyed `warning:` is left out: it is `failure.ts`'s console warning, for a developer, a developer's message as D-1071 sets it out, and its two lines (`ar-view.ts`, `three-view.ts`) are the only template literals with words in them.
+- **Gate 28** also refuses `platform` read from `navigator` by destructuring or by index.
+
+**Why:** the rules are about the shopper's page, every script on it, and every way of writing the same thing.
+
+**Tests.** Red: with the gates as they were, the self-test said "gate 14 did not reject" `14-set-html`, `14-parse-html` and `14-markup-in-the-cart`, "gate 15 did not reject 15-a-sentence-in-a-template-literal", and "gate 28 did not reject" `28-platform-destructured` and `28-platform-by-index`. A template literal of values (`translate(${ x }px, ${ y }px)`) in the builder passes. The tree is clean. Deliberate break: `assets/src/cart` taken out of the folders read, and `14-markup-in-the-cart` passed.
+
+**Status:** Accepted.
+
+### D-1564 · Gate 7 reads WooCommerce's Internal namespace however it is named, and gate 8's per-cent rule has its snippet · 2026-12-03
+
+**Context.** The M17 gate audit found gate 7 (B13) matching `Automattic\WooCommerce\Internal\` alone, so `use Automattic\WooCommerce as Woo; Woo\Internal\…`, a grouped `use Automattic\WooCommerce\{Internal\…}` and the name in a string with doubled backslashes passed it. It also found gate 8's rule against a space before a per cent sign (B17, D-774) with no snippet, so a broken pattern would pass the self-test.
+
+**Decision.** Gate 7 matches `Internal` after `WooCommerce` and any run of backslashes, or after `WooCommerce\{` in a group. Gate 8 gets the snippet `8-space-before-per-cent.pot`.
+
+**Why:** the rule is about reaching WooCommerce's private code, which a namespace alias or a string reaches as surely as the full name.
+
+**Tests.** Red: the self-test said "gate 7 did not reject" `7-a-grouped-internal-import`, `7-an-aliased-internal-namespace` and `7-the-internal-namespace-in-a-string`. The tree is clean. Gate 8 rejects its new snippet today. Deliberate breaks: gate 8's pattern made `[0-9]  %` (two spaces), and "gate 8 did not reject 8-space-before-per-cent.pot"; gate 7's new pattern damaged, and its snippets passed.
+
+**Status:** Accepted.
+
+### D-1565 · Every template declares strict types, and a comment is not the declaration or the guard · 2026-12-03
+
+**Context.** The M17 gate audit found 20 of the 37 templates without `declare( strict_types=1 );` (G1), though `docs/STANDARDS.md` asks for it in every file and no decision exempts templates: gate 4 read `src/`, the main file and `uninstall.php` alone. It also found gates 4 and 17 satisfied by a comment that held their text (B15), as `// declare( strict_types=1 );` and `// defined( 'ABSPATH' ) is checked elsewhere`, since both used `grep -L`.
+
+**Decision.**
+
+- **The templates** each declare strict types, on the line before their direct-access guard. Each of the 20 calls only WordPress's escaping and translation functions, `sprintf()` and `number_format_i18n()`, none of which strict types changes, and reads a class constant; none calls a typed method.
+- **PHPCS** runs `Generic.PHP.RequireStrictTypes` on every file `composer lint` reads, `templates/` among them, so a missing or commented declaration is refused by the parser's reading, not by text.
+- **Gate 4** reads the templates too, and matches the declaration at the start of a line. **Gate 17** matches the guard as a statement at the start of a line, either `if ( ! defined( 'ABSPATH' ) ) {` or `defined( 'ABSPATH' ) || exit;`.
+
+**Why:** a rule the standards set for every file is held for every file, and a comment is no declaration.
+
+**Tests.** Red: with the gates as they were, the self-test said "gate 4 did not reject" `4-a-comment-holding-the-declare` and `4-a-template-without-strict-types.template`, and "gate 17 did not reject 17-a-comment-holding-the-guard"; on the tree, the new gate 4 listed the 20 templates, starting `templates/account/my-builds.php`. With the templates declared, PHPCS's new sniff passes; one template with its line taken out gave "Missing required strict_types declaration". The 20 templates call `sprintf()`, `number_format_i18n()`, `_n()` and the escaping functions, none with a typed scalar parameter strict types would hold differently. Deliberate break: gate 4 without the line anchor, and "gate 4 did not reject 4-a-comment-holding-the-declare". The browser and integration suites, which render every template, need a site and are left to the lead's /verify.
+
+**Status:** Accepted.
+
+### D-1566 · A self-test whose tool is missing fails under CI · 2026-12-03
+
+**Context.** The M17 gate audit (B16) found two self-tests of `composer gates` passing silently where their tool is missing. `pre-commit-selftest.sh` skipped without `node_modules`, its comment saying CI's static job installs no npm packages, stale since D-1477: the job runs `npm ci` before `composer gates`. `phone-selftest.sh` skips without mkcert, which CI's runners lack, so it has never run there.
+
+**Decision.**
+
+- **`pre-commit-selftest.sh`** still skips on a developer's machine without the hook's tools, saying so, but fails under `CI`, where a missing tool is a broken install. Its comment says what the static job installs.
+- **`phone-selftest.sh`** is left as it is here. Making it fail under `CI` needs the static job to install mkcert or to set an explicit skip, a change to `.github/workflows/ci.yml`, which another agent holds: it is listed for the lead.
+
+**Why:** a self-test that passes where it ran nothing says it held something it never checked.
+
+**Tests.** Red: a copy of the script in an empty tree, run with `CI=true`, said "node_modules/.bin/prettier is not installed; skipped (D-1041)." and exited 0. Now it says "FAILED: pre-commit-selftest: node_modules/.bin/prettier is not installed, and under CI every tool the hook runs is" and exits 1; without `CI` it still skips. Deliberate break: the `CI` test taken out, and the run under `CI` passed again (the red run).
+
+**Status:** Accepted.
+
+### D-1567 · ShellCheck is pinned for Linux x86-64, Linux ARM and macOS ARM · 2026-12-03
+
+**Context.** The M17 gate audit (F2) found `tools/shellcheck.sh` pinning only ShellCheck's Linux x86-64 tarball. CI's static job runs on `ubuntu-26.04-arm`, where the gate passed only while the image happened to ship 0.11.0, and a Mac whose Homebrew moved past 0.11.0 failed with "only its Linux x86-64 release is pinned here".
+
+**Decision.** The Linux x86-64, Linux ARM (`linux.aarch64`) and macOS ARM (`darwin.aarch64`) tarballs of 0.11.0 are each pinned by SHA-256, taken as downloaded on 3 December 2026 (x86-64's is the existing pin, and matched). A ShellCheck 0.11.0 on the PATH is still used as it is. The tarball is kept in `tmp/shellcheck-<platform>/` (or `$RUNNER_TEMP`) and its sum checked on every run, `sha256sum` or `shasum -a 256`, whichever the machine has; a mismatch removes it and runs nothing. `CBUILD_SHELLCHECK_PINNED=1` skips the PATH's copy, to run the pinned one where Homebrew's is installed.
+
+**Why:** the gate should run the same ShellCheck on every machine that runs it, or say plainly that it can't.
+
+**Tests.** Red: the script as it was, on this Mac with no ShellCheck on the PATH, said "ShellCheck 0.11.0 is not on the PATH (brew install shellcheck), and only its Linux x86-64 release is pinned here." Now the same run downloads the macOS ARM tarball, checks it and reports 82 scripts clean. The Linux ARM pin is untried here; CI's ARM static job is its first run. Deliberate break: the macOS pin's last digit changed, and "ShellCheck's download does not match its pinned SHA-256; nothing was run."
+
+**Status:** Accepted.
+
+### D-1568 · Gate 32 asks GitHub twice under CI · 2026-12-03
+
+**Context.** The M17 gate audit (F3) found gate 32 failing CI's static job whenever GitHub's API did not answer `gh issue view` once: under `CI`, an issue it could not ask about fails the run, by design (an unread quarantine must not pass), so a blip in the API failed a job with no change made.
+
+**Decision.** Under `CI`, an issue that gets no answer is asked about once more, `CBUILD_GH_RETRY_SECONDS` later (5 by default; the self-test sets 0). An issue still unanswered fails as before; outside `CI` nothing changes.
+
+**Why:** one retry separates a blip from GitHub being out of reach, and costs nothing when it answers.
+
+**Tests.** Red: a stand-in `gh` that fails the first call and answers `OPEN` the second, under `CI`, failed the gate: "GitHub could not be asked about #404 (tests/e2e/probe.spec.ts:1); give gh its token." With the retry it passes, and the stand-in that never answers still fails under `CI` and passes outside it. Deliberate break: the gate as it was, and the self-test said "gate 32 failed under CI on an answer that came the second time" (the red run).
+
+**Status:** Accepted.
+
+### D-1569 · PreviousContainerTest compares parameter types by what they take · 2026-12-03
+
+**Context.** The M17 gate audit (F4) found `PreviousContainerTest` (D-1450) comparing a constructor's parameter types with the previous release's as strings. A parameter widened from `int` to `int|string`, or `?Foo` written `Foo|null`, still takes what the previous release's callers pass, but failed the test, so the safe change was refused and the test invited a workaround.
+
+**Decision.** Each parameter the two lists share is compared by what it takes: no type and `mixed` take everything; otherwise every member of the old type, `?Foo` read as `foo` and `null`, must be a member of the new one, names compared without case or a leading backslash. A narrowed type, another type, or a type where there was none is still a change.
+
+**Why:** the test exists to keep the previous release's callers working, and those care what a parameter takes, not how its type is spelled.
+
+**Tests.** Red: the comparison as it was called `array( 'int|string' )` against `array( 'int' )` a change (`true`). The new case holds `int|string` over `int`, `Foo|null` over `?Foo`, `?\A\Foo` over `A\Foo`, no type and `mixed` over anything, and refuses `int` over `int|string`, `int` where there was no type, and `string` over `int`; the live test passes. Deliberate break: `accepts()` made a plain equality, and the widened case failed.
+
+**Status:** Accepted.
+
+### D-1570 · PHPStan holds gate 2's last four names · 2026-12-03
+
+**Context.** The M17 gate audit (R3) found gates 2 and 5 repeating `phpstan.neon`'s `disallowedFunctionCalls`, which are stronger: PHPStan refused `array_map( 'unserialize', $x )`, which gate 2 missed. But four of gate 2's names, `wp_cache_flush()`, `wp_cache_flush_runtime()`, `wp_sprintf()` and `wp_sprintf_l()`, were in no PHPStan list, so only the grep held them, and only when called by name.
+
+**Decision.** The four go into `disallowedFunctionCalls`, with their reasons (D-066, D-460). Gates 2 and 5 stay: they read `templates/`, which PHPStan does not analyse, and cost nothing.
+
+**Why:** a call through a callback or a variable is the same call; PHPStan resolves it, a grep does not.
+
+**Tests.** Red: with `phpstan.neon` as it was, `array_map( "wp_cache_flush_runtime", array() )` in a scratch class in `src/Support/` was not reported (0 errors). Now it, `wp_cache_flush()` and `wp_sprintf_l()` are each reported with their reason, and the tree analyses clean. Deliberate break: the red run.
+
+**Status:** Accepted.
+
+### D-1571 · The size list and the dead-code baseline are closed · 2026-12-03
+
+**Context.** Zach's rule of 2 December: the size list and the dead-code baseline are empty by 1.7.0, and the gates refuse any entry after (D-1117, D-1196). The M17 gate audit (G2) found both still taking entries: `tools/gate-size.php` honours `tools/size-allowed.txt`, which is empty of entries, and `phpstan-dead-code-baseline.neon` held four, one (`BuildLink::isClean`) on this branch, which the X-1 agents are clearing.
+
+**Decision.** Gate 35 refuses any entry in `tools/size-allowed.txt` (a line that is neither blank nor a comment) and any ignored error in `phpstan-dead-code-baseline.neon` (a `message:`, `rawMessage:` or `identifier:` line). The brief's rule was to turn the refusal on only when both lists are empty; on the landing at dbe85bfa both are (`ignoreErrors: []`, and the size list holds comments alone), so it is on from this commit, with no switch. Gate 27's reading of the allow list stays harmless and can go in a later cleanup.
+
+**Why:** a list that only shrinks still admits a new entry by the same edit that adds the class; a refusal makes empty the only state.
+
+**Tests.** Red: with gate 35 absent, the self-test said "gate 35 did not reject" `35-an-entry-in-the-size-list.size-allowed.txt` and `35-an-entry-in-the-dead-code-baseline.neon`; a list of comments alone (`0-clean-an-empty-size-list`) passes, and so does the tree. Deliberate break: the comment filter dropped, and the clean list was refused.
+
+**Status:** Accepted.
+
+### D-1572 · The documents, the shop's name and test addresses are held by gates · 2026-12-03
+
+**Context.** The M17 gate audit found three of CLAUDE.md's rules held by nothing. G4: the copy rules (no em dashes, no exclamation marks) were checked on the POT (gate 8) but not on the documents. G5: nothing refused the shop's name in shipped code ("Nothing shop-specific in code"); `src/Front/PageTitle.php:67`'s translator comment named Skatehouse, and that comment reaches the POT. G6: nothing held tests to `@example.com` addresses ("Never use a real person's address in tests").
+
+**Decision.**
+
+- **Gate 36** refuses an em dash, and an exclamation mark after a word, in every Markdown file git tracks, outside code spans and double-quoted text, which give a tool's or a person's words as written. `tests/Fixtures/` is left out.
+- **Gate 37** refuses `skatehouse`, any case, in `src/`, `templates/`, `assets/src/`, the main file and `uninstall.php`, comments included. `PageTitle.php`'s translator comment now says "The shop"; the POT follows when the lead's land-i18n makes it again.
+- **Gate 38** refuses an address in `tests/` or `tools/` whose domain is not `example.com`, `.org` or `.net`, the gates' own snippets and lock files left out.
+
+**Why:** a rule only the reviewer remembers is one a tired commit breaks.
+
+**Tests.** Red: the self-test said "gate 36 did not reject" `36-an-em-dash-in-a-document.living.md` and `36-an-exclamation-mark-in-a-document.living.md`, "gate 37 did not reject 37-the-shops-name-in-a-comment" and "gate 38 did not reject 38-a-real-address-in-a-test" (an address at a `.invalid` domain). On the tree gate 37 named `src/Front/PageTitle.php:67`, now changed; gates 36 and 38 found nothing. A snippet of quoted and coded words passes. Deliberate break: gate 36's em dash test taken out, and its em dash snippet passed.
+
+**Status:** Accepted.
+
+### D-1573 · Gate 27 measures keyword-named methods and plain stylesheets, each file once · 2026-12-03
+
+**Context.** The M17 gate audit found three faults in the size gates. Gate 27's PHP scanner (B3) took only a `T_STRING` after `function`, but `token_get_all()` gives `T_PRINT`, `T_FOR`, `T_EMPTY`, `T_LIST`, `T_DEFAULT` and the like for a method named as a keyword, so nine live methods (`TicketPage::print`, `Errors::for`, `KitWords::list`, `Table::empty`, `ShowHooks::parent` and others) were never measured. It also measured each file twice (S5). And the TypeScript gate (G8) measured `.scss` but not the nine `.css` files under `assets/src/inline` and `assets/src/admin/form`.
+
+**Decision.**
+
+- **Names.** After `function`, any identifier-shaped token is the name, as `cbuild_calls_named()` in `tools/upgrade/calls.php` reads one.
+- **Once.** Each file is measured once, every class-like and function, and those over their ceilings are taken from that.
+- **Stylesheets.** `tools/gate-size-ts.mjs` measures `.css` as it measures `.scss`.
+
+**Why:** a gate that cannot see a method by its name lets that method grow without limit, and the cost of reading twice bought nothing.
+
+**Tests.** Red: with the scanner as it was, the self-test said "gate 27 did not reject 27-a-method-named-print". On the tree, the fixed scanner finds no method over 60 lines and no stylesheet over 600. Deliberate break: `T_STRING` alone again, and the snippet was not rejected. Gate 27's time fell from 0.88 s to 0.54 s.
+
+**Status:** Accepted.
+
+### D-1574 · A PHPStan run that says nothing fails · 2026-12-03
+
+**Context.** While adding D-1562's PHPStan entry, an unquoted method name under `allowInMethods` (`- CreativeBranding\SkateboardBuilder\Front\MyBuildsView::when()`) made `composer analyse:src` end with code 0 and print nothing: PHPStan's restarted process died without a word, and the parent passed its silence on as success. Every rule, the disallowed calls, the dead-code detector and level 9 among them, passed unread, and `composer check` went on to the next step.
+
+**Decision.** `tools/phpstan/analyse.sh` runs PHPStan's analyse with the arguments given and refuses a run that ends with code 0 and no `[OK] No errors` line. `composer analyse:src` and `tools/analyse-domain.sh` run PHPStan through it. Its self-test, `tools/phpstan/analyse-selftest.sh`, is in `composer gates`: a run that says `[OK] No errors` passes, one that says nothing fails, and one that finds an error fails with PHPStan's code.
+
+**Why:** a check that can pass without running is no check; the line PHPStan prints when it has read every file is the proof it ran.
+
+**Tests.** Red: with the unquoted name back in `phpstan.neon`, `composer analyse:src` exited 0 with no output; through the wrapper it said "PHPStan ended with code 0 but said nothing of the files: the run did not happen" and failed. Quoted, both analyses print `[OK] No errors`. Deliberate break: the check made `false`, and the self-test said "FAILED: a run that ends with code 0 and says nothing exits 0, not 1".
+
+**Status:** Accepted.
+
+### D-1575 · Gate 34 reads the reason above a wrapped selector · 2026-12-03
+
+**Context.** Landing the front's X-1 stack, gate 34 failed on `assets/src/inline/my-builds.css:158`: the `!important` had its reason in a comment, but above a selector Prettier wraps over four lines, so the comment was five lines up and the gate, which read the line before the declaration alone, did not see it. The lead moved the comment inside the rule to land.
+
+**Decision.** Gate 34 also takes as the reason a comment directly before the selector of the rule the declaration is in, however many lines the selector wraps. The selector starts at the first line of code after a brace, a declaration or a comment; the reason holds for its own rule alone, so a comment above an outer rule is still no reason for a rule nested in it (the existing snippet), and one above a rule is none for the next.
+
+**Why:** the reason belongs beside the rule it excuses, and where Prettier puts the selector's lines is not the author's choice.
+
+**Tests.** Red: with a reason above a four-line selector, the self-test said "the clean snippet was rejected: ... probe.css:6: margin: 0 !important;". With the change it passes, and `34-a-reason-above-the-rule-before` (a reason above one rule, an `!important` in the next) and both earlier snippets are still rejected. The tree is clean. Deliberate break: the comment before the selector never counted, and the clean snippet was rejected again.
+
+**Status:** Accepted.
+
+### D-1576 · The Stylelint rules' test lints in process · 2026-12-03
+
+**Context.** `tests/js/stylelint-rules.test.ts` (D-1297) ran `npx stylelint` as a child process for each case, two in some. Under three lanes' load (a load average over 30) two of its cases passed the 5 s limit and failed `npm run check` four times on this branch, each passing when run again alone. CLAUDE.md asks that a flaky test be fixed the same day.
+
+**Decision.** The test lints through Stylelint's Node API in its own process, with the same file name, so the project's configuration and its overrides apply as `npm run lint:css` applies them. No limit is raised and no case changes.
+
+**Why:** the time went to starting Node and npx per case, not to the rules; in process the file runs in about 3 s whole.
+
+**Tests.** Red: `× passes nesting three deep, and refuses four 5236ms` and `× passes six classes of weight, and refuses seven 5684ms`, "TestTimeoutError: Test timed out in 5000ms", in `npm run check` under load. Green: 5 passed, the file in 3.2 s. Deliberate break: the configuration replaced by `{ rules: {} }`, and the four refusing cases failed.
 
 **Status:** Accepted.
 

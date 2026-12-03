@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Unused Probe\:\:kept$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: src/Support/Probe.php

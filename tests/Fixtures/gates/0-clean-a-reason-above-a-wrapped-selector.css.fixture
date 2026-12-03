@@ -1,0 +1,8 @@
+/* The theme's list styles set their own margins with an id selector; nothing less outweighs them. */
+.cbuild-my-builds
+	.cbuild-my-builds__list
+	> li.cbuild-my-builds__item,
+.cbuild-my-builds .cbuild-my-builds__empty {
+	margin: 0 !important;
+	padding: 0;
+}

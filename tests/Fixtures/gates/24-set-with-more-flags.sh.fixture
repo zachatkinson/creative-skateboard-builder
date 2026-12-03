@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# pipefail set among other flags.
+set -Eeuo pipefail
+if cat /etc/hosts | grep -q localhost; then echo ok; fi

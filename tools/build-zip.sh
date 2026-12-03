@@ -66,6 +66,15 @@ done
 cp composer.json composer.lock "$stage/"
 # composer.json stays beside vendor/ so a reviewer (and Plugin Check's missing_composer_json_file) can see what it holds.
 ( cd "$stage" && composer install --no-dev --no-interaction --quiet --optimize-autoloader && rm -f composer.lock )
+# No empty folder ships, vendor/ as installed included: one is what an ignore line leaves when it names a folder's
+# contents, not the folder (D-1555).
+empty="$(find "$stage" -mindepth 1 -type d -empty -print)"
+if [ -n "$empty" ]; then
+	echo "Empty folders would ship; leave the folder out whole in .distignore and .gitattributes:" >&2
+	parent="$(dirname "$stage")/"
+	echo "${empty//"$parent"/}" >&2
+	exit 1
+fi
 mkdir -p tmp
 rm -f "tmp/creative-skateboard-builder-${version}.zip"
 ( cd "$(dirname "$stage")" && zip -qr "$OLDPWD/tmp/creative-skateboard-builder-${version}.zip" creative-skateboard-builder )

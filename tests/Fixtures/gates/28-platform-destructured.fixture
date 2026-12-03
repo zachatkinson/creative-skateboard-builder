@@ -1,0 +1,2 @@
+const { platform } = navigator;
+export const mac = platform.startsWith( "Mac" );

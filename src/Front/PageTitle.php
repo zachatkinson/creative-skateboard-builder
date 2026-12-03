@@ -64,7 +64,7 @@ final class PageTitle {
 	 */
 	public static function around( string $base ): array {
 		$mark = "\u{E000}";
-		/* translators: 1: the builder's step, such as "Step 2 of 7: Trucks". 2: the page's own title, such as "Build a complete - Skatehouse". */
+		/* translators: 1: the builder's step, such as "Step 2 of 7: Trucks". 2: the page's own title, such as "Build a complete - The shop". */
 		$title = sprintf( __( '%1$s - %2$s', 'creative-skateboard-builder' ), $mark, $base );
 		$parts = explode( $mark, $title, 2 );
 		return array(

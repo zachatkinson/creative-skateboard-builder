@@ -1,0 +1,9 @@
+<?php
+declare( strict_types=1 );
+namespace CreativeBranding\SkateboardBuilder\Support;
+final class Probe {
+	public function __construct( private \wpdb $db ) {}
+	public function run(): mixed {
+		return $this->db->delete( "t", array( "id" => 1 ) );
+	}
+}

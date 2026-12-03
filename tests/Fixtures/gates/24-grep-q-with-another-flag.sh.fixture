@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# grep -q with another flag after it.
+set -euo pipefail
+if gh api repos/x | grep -qE "ok"; then echo ok; fi

@@ -1,0 +1,1 @@
+export const mac = navigator[ "platform" ].startsWith( "Mac" );

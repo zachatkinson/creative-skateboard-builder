@@ -92,4 +92,6 @@
 			</property>
 		</properties>
 	</rule>
+	<!-- Every PHP file the lint reads declares strict types, the templates too, as a statement PHP parses (D-1565). -->
+	<rule ref="Generic.PHP.RequireStrictTypes"/>
 </ruleset>

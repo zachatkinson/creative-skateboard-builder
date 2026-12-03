@@ -5,13 +5,20 @@
 #   is refused, naming OptionsTest;
 # - a doc no test reads (docs/SETTINGS.md), staged, runs no reader and is let through;
 # - a changelog fragment runs the changelog's own check, and one under a heading Keep a Changelog does not name is refused.
-# Skipped, saying so, where the hook's own tools are not installed: CI's static job installs Composer's and not npm's,
-# and there the hook stops at its first staged Markdown before any reader runs (D-1041).
+# Skipped, saying so, where the hook's own tools are not installed on a developer's machine (D-1041). Under CI it fails
+# instead: the static job installs npm's packages as well as Composer's since D-1477, so a missing tool there is a
+# broken install, not a machine without the hook's tools (D-1566).
 set -euo pipefail
+# A hook's git variables would point its worktree commands at the index of the commit being made (D-1048, D-1553).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 cd "$(dirname "$0")/.."
 here="$PWD"
 for tool in node_modules/.bin/prettier node_modules/.bin/markdownlint-cli2 vendor/bin/phpunit; do
 	if [ ! -x "$tool" ]; then
+		if [ -n "${CI:-}" ]; then
+			echo "FAILED: pre-commit-selftest: $tool is not installed, and under CI every tool the hook runs is (D-1566)."
+			exit 1
+		fi
 		echo "pre-commit-selftest: $tool is not installed; skipped (D-1041)."
 		exit 0
 	fi

@@ -70,4 +70,18 @@ describe( 'gate 27 over TypeScript', () => {
 			] )
 		);
 	} );
+
+	// D-1573: a plain stylesheet is held to the same ceiling, and read where it lies.
+	it( 'refuses a .css file of 601 lines, and reads the plain stylesheets in assets/src', () => {
+		const rules = Array.from(
+			{ length: 601 },
+			( _, at ) => `.a${ at } { color: red; }`
+		).join( '\n' );
+		expect( over( 'c.css', `${ rules }\n` ) ).toEqual( [
+			'c.css: 601 lines, over 600',
+		] );
+		expect( files( 'assets/src' ) ).toEqual(
+			expect.arrayContaining( [ expect.stringMatching( /\.css$/ ) ] )
+		);
+	} );
 } );
