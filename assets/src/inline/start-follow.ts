@@ -25,7 +25,7 @@ type Query = {
 	( ready: ( $: Query ) => void ): void;
 	( what: string | HTMLElement ): Wrapped;
 };
-const jQuery = ( window as unknown as { jQuery?: Query } ).jQuery;
+const jQuery = ( window as Window & { jQuery?: Query } ).jQuery;
 jQuery?.( ( $ ) => {
 	$( '.variations_form' ).on(
 		'found_variation reset_data',
