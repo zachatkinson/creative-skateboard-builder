@@ -129,13 +129,15 @@ settle() {
 	done
 }
 # The plugin's jobs, run as the queue runs them, until none is left: with `due`, those due now; with `all`, the waiting
-# ones too, as the queue will run them once they are due (D-378). Each round waits for a runner in the middle of a batch,
-# then runs every action listed: `action list` gives five unless asked for every one (as_get_scheduled_actions(),
+# ones too, as the queue will run them once they are due (D-378), up to half a day on: the daily pruning of the
+# composed pictures, which a build added to the cart queues, queues its next run a day on each time it runs (S14-8,
+# D-1350). Each round waits for a runner in the middle of a batch, then runs every action listed: `action list` gives five unless asked for every one (as_get_scheduled_actions(),
 # packages/action-scheduler/functions.php:433), and a job can queue the next (D-427).
 jobs() {
 	local ids='' round=0
 	local when=()
-	[ "$1" = all ] || when=(--date=now --date_compare='<=')
+	when=(--date=now --date_compare='<=')
+	[ "$1" = all ] && when=(--date='+12 hours' --date_compare='<=')
 	while :; do
 		settle
 		ids="$(wp action-scheduler action list --group="$slug" --status=pending ${when[@]+"${when[@]}"} --per_page=-1 --field=id --format=ids | tail -n 1)"
@@ -236,10 +238,15 @@ user="${saved#saved:}"; [ "$user" = none ] && user=0
 layer="$(wp eval-file "$here/tools/upgrade/seed.php" layer | tail -n 1)"
 case "$layer" in layer:*) ;; *) fail "the grip with a layer image was not made on $from: $layer" ;; esac
 layer="${layer#layer:}"; [ "$layer" = none ] && layer=0
+# A build placed through the old release's own cart and checkout, from 0.5.0 (S14-8, O7): the update must read the
+# order's build as the old release wrote it.
+placed="$(wp eval-file "$here/tools/upgrade/seed.php" placed | tail -n 1)"
+case "$placed" in placed:[0-9]*|placed:none) ;; *) fail "the build was not placed through $from's cart: $placed" ;; esac
+placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
 # The old release's jobs, not waited for: a runner a page request started may still be working through them when the
 # update comes, as on a shop, and the update must hold against it (D-378). WP-CLI's runner does nothing while it does.
 wp action-scheduler run --group=creative-skateboard-builder >/dev/null
-echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer"
+echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed"
 before="$(errors)"
 [ "$clean" = 1 ] || wp plugin deactivate "$copy" >/dev/null
 page="$(node tools/upgrade/upload.mjs "tmp/upgrade/$upload")"
@@ -262,7 +269,7 @@ echo "   version|status|schema: $state; no zip left in uploads."
 # few minutes on, past any runner the old release started (D-378), so every waiting job is run, as the queue will once
 # they are due, and only once the old release's runner has let go of its batch (D-427).
 jobs all
-read="$(wp eval-file "$here/tools/upgrade/seed.php" read "${seed#order:}" "$user" "$layer" | tail -n 1)"
+read="$(wp eval-file "$here/tools/upgrade/seed.php" read "${seed#order:}" "$user" "$layer" "$placed" | tail -n 1)"
 # The specs index loses its source columns and keeps its rows (D-1344).
 index="$(wp eval 'global $wpdb; $t = $wpdb->prefix . "cbuild_specs"; echo implode( ",", $wpdb->get_col( "SHOW COLUMNS FROM $t" ) ), "|", (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" );' | tail -n 1)"
 case "$index" in "part_id,spec,number,text,indexed_at|0" | "part_id,spec,number,text,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
@@ -287,10 +294,18 @@ else
 fi
 # The update leaves no part without its resized copies, and the old release's grip has its own (#129, D-373).
 case "$read" in *"parts missing copies 0"*) ;; *) fail "after the update, a part has no resized copies of its layer image: $read" ;; esac
+[ "$placed" = 0 ] || case "$read" in *"placed builds 1, out of place 0"*) ;; *) fail "after the update, the build $from's cart placed did not read as one build: $read" ;; esac
 [ "$layer" = 0 ] || case "$read" in *"layer copies 0,"*) fail "after the update, $from's grip has no resized copies: $read" ;; esac
 failed="$(wp action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --format=count 2>/dev/null | tail -n 1)"
 case "$failed" in ''|*[!0-9]*) fail "the plugin's failed jobs could not be counted: '$failed'" ;; esac
-[ "$failed" = 0 ] || fail "after the update, $failed of the plugin's jobs failed"
+if [ "$failed" != 0 ]; then
+	# Which, and why: each failed job's hook and arguments, and the log Action Scheduler kept of it.
+	wp_said action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --fields=id,hook,args >&2
+	for one in $(wp action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --field=id --format=ids | tail -n 1); do
+		wp_said action-scheduler action logs "$one" >&2
+	done
+	fail "after the update, $failed of the plugin's jobs failed"
+fi
 [ "$(errors)" = "$before" ] || fail "the jobs after the update logged a PHP error naming the plugin"
 noise
 echo "   after: $read; no failed job."

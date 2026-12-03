@@ -506,6 +506,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1347 · A step's page size and next page are OptionPage's](#d-1347--a-steps-page-size-and-next-page-are-optionpages--2026-12-03)
 - [D-1348 · A preset's tile picture is PresetTile's](#d-1348--a-presets-tile-picture-is-presettiles--2026-12-03)
 - [D-1349 · A specs index write fits the table whatever version its request read](#d-1349--a-specs-index-write-fits-the-table-whatever-version-its-request-read--2026-12-03)
+- [D-1350 · The update check places a build through the old release's cart](#d-1350--the-update-check-places-a-build-through-the-old-releases-cart--2026-12-03)
 
 ### Languages
 
@@ -12313,6 +12314,20 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** A write the table refuses is made again in the other shape. The first attempt runs with `$wpdb->suppress_errors()`, so the race writes nothing to the log, and the shape that worked is kept for the rest of the request (`SpecIndexRepository::$sourced`). `replace()` now builds its statement in a private `write()`, which returns whether the table took it. The version still decides the first shape, so a request that agrees with the table makes one query, as before.
 
 **Tests.** `SpecIndexRepositoryTest::test_a_write_fits_the_table_whatever_version_the_request_read` gives a repository a store that reads 8 on the table without the columns. It then gives one that reads 9 on the table with them, in `STRICT_ALL_TABLES`. Before the fix it failed at "Undefined array key 61", the row never written. With the retry taken out it fails the same way. With it, the index and migration tests pass (33 tests).
+
+### D-1350 · The update check places a build through the old release's cart · 2026-12-03
+
+**Context.** The 1.6.0 audit's S14-8 (O7): the order `npm run upgrade` seeds on the old release is written line by line with `wc_create_order()` (`tools/upgrade/seed.php`), so no build in it passed through the old release's cart and order hooks. The update was never checked against an order those hooks wrote.
+
+**Decision.**
+
+- `seed.php placed`, from 0.5.0, places one ready build of a kit the old release reads, as a shopper places one. It sends the add-to-cart form's `cbuild[picks]`, which the old release's cart hooks judge, add as the kit's line and a line for each part, and tie together. Then `WC()->checkout()->create_order()` writes the order through its order hooks, and the order is set to processing. It prints `placed:<order>`, or `placed:none` before 0.5.0 or where no preset adds. Anything else fails the run.
+- After the update, `seed.php read` takes that order as its fifth argument and reads it with this release's `OrderLines::read()`. `upgrade.sh` fails unless it reads "placed builds 1, out of place 0".
+- Placing the build queues the daily pruning of composed pictures, which queues its next run a day on each time it runs. `jobs all` ran every pending job whatever its date, so it never emptied the queue: "the plugin's jobs still queue more after 20 rounds". `all` now runs the jobs due within twelve hours. `due` is as it was.
+- A failed job is now named with its hook, its arguments and Action Scheduler's log of it.
+- **Not done: counting the database's errors.** `errors()` was made to count "WordPress database error" lines on the plugin's tables too, which would have caught D-1349. One run in three then failed on 77 lines of "Unknown column 'source'". They came from an async queue runner that started on 1.6.0's files and was still indexing when the first admin page of 1.7.0 ran the migration inline. That is D-378's race, met by a schema change. The writes that fail leave each part's rows as they were, and nothing changed those parts during the update, so the index stays right. But no code in 1.7.0 can stop 1.6.0's runner, so the count would make the check fail at random. It is left out, and the Lead is asked to choose: keep the drop in 1.7.0, or drop the columns a release later, once no earlier release's code can still be writing them.
+
+**Tests.** The harness is the test. Before the jobs window it failed with "the plugin's jobs still queue more after 20 rounds: 1524". One later run failed with "after the update, 1 of the plugin's jobs failed", before failed jobs were named, and that hasn't come back. Two runs since pass, with "placed order 481 ... placed builds 1, out of place 0; no failed job". With the read made to count one line out of place, the run fails at the new check.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 
