@@ -883,6 +883,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
 - [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
+- [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
 
 ## The decisions
 
@@ -12456,6 +12457,18 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** in the request that replaces the plugin's files, only the previous release's calls reach the new classes; a method it reached only from inside the class runs the new class's own code. Matching by name over-keeps (a call `$x->ranks()` keeps every service's `ranks`), which can only pin too much, never too little. The constructors are still checked, as the test builds every service.
 
 **Tests.** `tests/Unit/Tools/PreviousCallsTest.php` on a small release in a temporary folder: a call on another object, a nullsafe call, a template's call, a static call through `use … as`, a static call on a variable class and callback names are kept, as is `__invoke`; calls on `$this`, through `self::`, `static::` and `parent::`, by the class on itself, and in `vendor/` are not; the list is written as graph.php writes it. On the committed fixture, `KitEditor::fieldOf`, `BuilderView::changedWords` and `BuildCart::consider` are kept and `KitEditor::keyFrom` is dropped. A deliberate break, `BuildCart::consider` renamed, failed PreviousContainerTest with `CreativeBranding\SkateboardBuilder\Service\BuildCart::consider() is gone`.
+
+**Status:** Accepted.
+
+### D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them · 2026-12-02
+
+**Context.** Every lane met "Internal error: DCD cache file not found for hash … Please clear the PHPStan result cache" from `composer analyse` and from Infection's static-analysis step, and cleared `tmp/cache/phpstan*` by hand. The two configs already have separate tmpDirs (`tmp/cache/phpstan`, `tmp/cache/phpstan-domain`), so they were not sharing a cache. The cause is in shipmonk/dead-code-detector 1.4.2. With `cache.offloadCollectorData` at its default, true, each file's collected usages are written to `<tmpDir>/dcd/<hash>.dat` and the result cache keeps only the hash (`Cache/UsageCacheStorage.php:46-73`). After every analysis `DeadCodeRule::processNode()` calls `gc()` (`Rule/DeadCodeRule.php:207`), which deletes each file that run did not read (`UsageCacheStorage.php:113-148`). Infection checks each domain mutant with `phpstan-domain.neon`, `--tmp-file` and `--instead-of`. That run saves no result cache, but it still runs the rule, so its `gc()` deletes the unmutated class's usages file while the saved result cache still names it. The next analysis then stops. An editor running PHPStan the same way does it to `phpstan.neon`.
+
+**Decision.** Both configs set `shipmonkDeadCode.cache.offloadCollectorData: false`, the detector's own switch. The usages stay inside PHPStan's result cache, which a run with `--tmp-file` never writes, so no file is left for `gc()` to delete. The caches are not wiped on any run. A warm domain analysis took 2.2 s with the setting against 2.9 s before. The domain's result cache grows from 1.7 MB to 2.5 MB; src's is 13 MB with it. `tools/dcd-cache-selftest.sh` runs each config as a lane does, in a tmpDir of its own: analysed, then a mutant of `ReadyBuilds` with one more constant read analysed with `--tmp-file` and `--instead-of`, then analysed again. `composer gates` runs its `phpstan-domain.neon` case (about 5 s), the path Infection takes in every lane. The `phpstan.neon` case analyses all of `src/` three times (about 35 s), so it runs only when the script is called with no argument.
+
+**Why:** the fix belongs where the files are lost, and the detector names this setting for it. Wiping the cache would slow every lane's analysis, and a separate tmpDir for Infection would still let concurrent mutant runs collect each other's files.
+
+**Tests.** Red, both configs at `offloadCollectorData: true`: `bash tools/dcd-cache-selftest.sh` printed "FAIL: phpstan-domain.neon: the analysis after a mutant's lost the dead-code detector's cache (D-1443)", and the same for `phpstan.neon`, exit 1. Green with the setting: "ok" for both, "every case holds."
 
 **Status:** Accepted.
 
