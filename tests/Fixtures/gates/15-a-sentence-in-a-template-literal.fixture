@@ -1,0 +1,3 @@
+export function said( count: number ): string {
+	return `You picked ${ count } parts`;
+}

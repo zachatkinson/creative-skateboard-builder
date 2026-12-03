@@ -23,6 +23,8 @@ for fixture in "$fixtures"/*.fixture; do
 		*.pot) cp "$fixture" "$root/languages/creative-skateboard-builder.pot" ;;
 		*.po) cp "$fixture" "$root/languages/creative-skateboard-builder-fr_CA.po" ;;
 		*.yml) mkdir -p "$root/.github/workflows"; cp "$fixture" "$root/.github/workflows/release.yml" ;;
+		*.cart.ts) mkdir -p "$root/assets/src/cart"; cp "$fixture" "$root/assets/src/cart/probe.ts" ;;
+		*.builder.ts) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
 		6-*|11-*|12-*|13-*) mkdir -p "$root/src/Domain"; cp "$fixture" "$root/src/Domain/Probe.php" ;;
 		22-*) mkdir -p "$root/src/Repository"; cp "$fixture" "$root/src/Repository/Probe.php" ;;
 		14-*|15-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;

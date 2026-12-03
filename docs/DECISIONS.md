@@ -693,6 +693,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1561 · The database object stays in the repositories, and gate 1b gives way to PHPCS](#d-1561--the-database-object-stays-in-the-repositories-and-gate-1b-gives-way-to-phpcs--2026-12-03)
 - [D-1562 · No date is built from the clock outside the Clock](#d-1562--no-date-is-built-from-the-clock-outside-the-clock--2026-12-03)
 - [D-1574 · A PHPStan run that says nothing fails](#d-1574--a-phpstan-run-that-says-nothing-fails--2026-12-03)
+- [D-1563 · The shopper's scripts are held to one template per piece and no words, the cart's too](#d-1563--the-shoppers-scripts-are-held-to-one-template-per-piece-and-no-words-the-carts-too--2026-12-03)
 
 ### Releases and the repository
 
@@ -14689,5 +14690,22 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** a check that can pass without running is no check; the line PHPStan prints when it has read every file is the proof it ran.
 
 **Tests.** Red: with the unquoted name back in `phpstan.neon`, `composer analyse:src` exited 0 with no output; through the wrapper it said "PHPStan ended with code 0 but said nothing of the files: the run did not happen" and failed. Quoted, both analyses print `[OK] No errors`. Deliberate break: the check made `false`, and the self-test said "FAILED: a run that ends with code 0 and says nothing exits 0, not 1".
+
+**Status:** Accepted.
+
+### D-1563 · The shopper's scripts are held to one template per piece and no words, the cart's too · 2026-12-03
+
+**Context.** The M17 gate audit found the shopper-page script gates narrower than their rule. Gates 14 and 15 (B10) read `assets/src/builder` alone, though `assets/src/cart/lines.ts` runs on the cart page. Gate 14 listed `parseHTMLUnsafe` and `setHTMLUnsafe` but not their safe twins `setHTML()` and `Document.parseHTML()`, which still build markup from a string. Gate 15 read a string literal whole, so a sentence in a template literal around a `${…}` passed. Gate 28 (B12) caught `navigator.platform` but not `const { platform } = navigator` or `navigator[ 'platform' ]`.
+
+**Decision.**
+
+- **The front scripts** are `assets/src/builder` and `assets/src/cart`, but the editor's block and type declarations, as before.
+- **Gate 14** also refuses `setHTML` and `parseHTML`.
+- **Gate 15** also reads each template literal on a line, its `${…}` parts taken out, and refuses two words or more in one part. A line keyed `warning:` is left out: it is `failure.ts`'s console warning, for a developer, a developer's message as D-1071 sets it out, and its two lines (`ar-view.ts`, `three-view.ts`) are the only template literals with words in them.
+- **Gate 28** also refuses `platform` read from `navigator` by destructuring or by index.
+
+**Why:** the rules are about the shopper's page, every script on it, and every way of writing the same thing.
+
+**Tests.** Red: with the gates as they were, the self-test said "gate 14 did not reject" `14-set-html`, `14-parse-html` and `14-markup-in-the-cart`, "gate 15 did not reject 15-a-sentence-in-a-template-literal", and "gate 28 did not reject" `28-platform-destructured` and `28-platform-by-index`. A template literal of values (`translate(${ x }px, ${ y }px)`) in the builder passes. The tree is clean. Deliberate break: `assets/src/cart` taken out of the folders read, and `14-markup-in-the-cart` passed.
 
 **Status:** Accepted.

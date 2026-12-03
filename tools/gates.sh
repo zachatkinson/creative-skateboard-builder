@@ -158,22 +158,39 @@ if gate 13; then
 	fi
 fi
 
-# 14 and 15. The builder's front scripts: assets/src/builder, but the editor's block (index.ts, whose words go
-#     through __()) and the type declarations. Comments are left out.
+# 14 and 15. The shopper's front scripts: assets/src/builder and assets/src/cart, but the editor's block (index.ts, whose
+#     words go through __()) and the type declarations. Comments are left out (D-1563).
 if gate 14 || gate 15; then
 	front=()
-	if [ -d assets/src/builder ]; then
-		while IFS= read -r file; do front+=( "$file" ); done < <(find assets/src/builder -name '*.ts' ! -name '*.d.ts' ! -name '*.test.ts' ! -name 'index.ts' | sort)
-	fi
+	for dir in assets/src/builder assets/src/cart; do
+		if [ -d "$dir" ]; then
+			while IFS= read -r file; do front+=( "$file" ); done < <(find "$dir" -name '*.ts' ! -name '*.d.ts' ! -name '*.test.ts' ! -name 'index.ts' | sort)
+		fi
+	done
 	if [ "${#front[@]}" -gt 0 ]; then
 		# 14. No markup is built in JavaScript: one template per piece, rendered by the server and re-rendered by the store.
-		hits="$(grep -nHE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|createElement(NS)?\(|DOMParser|createContextualFragment|parseHTMLUnsafe|setHTMLUnsafe|['"'"'"`]\s*<[a-zA-Z/!]' "${front[@]}" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+		hits="$(grep -nHE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|createElement(NS)?\(|DOMParser|createContextualFragment|parseHTML|setHTML|['"'"'"`]\s*<[a-zA-Z/!]' "${front[@]}" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
 		if [ -n "$hits" ]; then
 			echo "Gate 14: markup built in the builder's script; put it in a template:"; echo "$hits"; status=1
 		fi
 		# 15. No words in the store: two words or more in a string literal are text the shopper would read, which the
-		#     server gives, translated, in the view.
+		#     server gives, translated, in the view. A template literal is read part by part, its ${…} taken out; a line
+		#     keyed `warning:` is failure()'s console warning, a developer's (D-1071, D-1563).
 		hits="$(grep -nHE '['"'"'"`][a-zA-Z]{2,}( [a-zA-Z]{2,})+[.?:,]?['"'"'"`]' "${front[@]}" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+		hits+="$(awk '
+			/^[[:space:]]*(\*|\/\/|\/\*)/ || /^[[:space:]]*warning: `/ { next }
+			{
+				rest = $0
+				while (match(rest, /`[^`]*`/)) {
+					literal = substr(rest, RSTART + 1, RLENGTH - 2)
+					rest = substr(rest, RSTART + RLENGTH)
+					gsub(/\$\{[^}]*\}/, "\t", literal)
+					n = split(literal, parts, "\t")
+					for (i = 1; i <= n; i++) {
+						if (parts[i] ~ /[a-zA-Z][a-zA-Z]+ [a-zA-Z][a-zA-Z]+/) { print FILENAME ":" FNR ":" $0; next }
+					}
+				}
+			}' "${front[@]}" || true)"
 		if [ -n "$hits" ]; then
 			echo "Gate 15: words in the builder's script; the view gives them, translated:"; echo "$hits"; status=1
 		fi
@@ -423,7 +440,7 @@ fi
 # inline renderer, the 3D view's: no `<model>` element in a template or in src/ (D-901). Comments are left out.
 if gate 28; then
 	if [ -d assets/src ]; then
-		hits="$(grep -rnE '\buserAgent(Data)?\b|navigator\??\.platform\b' assets/src --include='*.ts' --include='*.tsx' --include='*.js' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+		hits="$(grep -rnE '\buserAgent(Data)?\b|navigator\??\.platform\b|navigator\??\.?\[[[:space:]]*['"'"'"`]platform|\{[^}]*\bplatform\b[^}]*\}[[:space:]]*=[[:space:]]*navigator\b' assets/src --include='*.ts' --include='*.tsx' --include='*.js' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
 		if [ -n "$hits" ]; then
 			echo "Gate 28: the user agent or the platform read; ask the device by feature (D-903):"; echo "$hits"; status=1
 		fi
