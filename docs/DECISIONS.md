@@ -518,6 +518,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1584 · A waiting import, and the ID of the user who sent it, is cleared at its hour by a job of its own](#d-1584--a-waiting-import-and-the-id-of-the-user-who-sent-it-is-cleared-at-its-hour-by-a-job-of-its-own--2026-12-03)
 - [D-1481 · My builds' rules are an inline stylesheet, not the builder's partials](#d-1481--my-builds-rules-are-an-inline-stylesheet-not-the-builders-partials--2026-12-03)
 - [D-1795 · A saved build's failure notices say what happened and what to do, and no string says "please"](#d-1795--a-saved-builds-failure-notices-say-what-happened-and-what-to-do-and-no-string-says-please--2026-12-03)
+- [D-1796 · The suggested privacy policy text says what a Delete leaves for Undo and what an erasure keeps](#d-1796--the-suggested-privacy-policy-text-says-what-a-delete-leaves-for-undo-and-what-an-erasure-keeps--2026-12-03)
 
 ### SEO and sharing
 
@@ -15866,5 +15867,22 @@ The change panel's sentences (`ChangedWords`) keep theirs: the panel offers the 
 **Why:** an error says what failed, what state things are in, and what to do (the GOV.UK Design System's error message guidance lists "please" among words to avoid; Nielsen Norman Group's error-message guidelines: say what happened and how to recover). "Please" adds nothing a shopper can act on, and the plugin's other refusals never say it.
 
 **Tests.** Red: `EnglishCopyTest::test_the_shipped_strings_keep_the_english_copy_rules`, "Failed asserting that two arrays are identical.", listing the three strings with 'says "please"'. Deliberate break: "Please try again." back in the expired form's msgid failed it. For the lead's site run: `SavedBuildsPageTest`'s five notices.
+
+**Status:** Accepted.
+
+### D-1796 · The suggested privacy policy text says what a Delete leaves for Undo and what an erasure keeps · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SEC-12 (minor) and DOCS-4 (should-fix). `PrivacyHooks::policy()` said "Saved builds are kept until you delete them or your account is deleted." docs/PRIVACY.md says more is kept: since 1.0.0 a deleted build stays whole in the customer's WooCommerce session so it can be brought back for 15 minutes, and the copy can stay until the session ends, up to 7 days for a signed-in customer, renewed while they visit (S9-1, D-1105); and since 1.7.0 the time of the last erasure is kept as the user option `{prefix}cbuild_erased`. PRIVACY.md promises the policy text "says what is kept, for how long". D-1105 corrected PRIVACY.md and not the text.
+
+**Decision.** Two paragraphs follow the one on how long saved builds are kept:
+
+- "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for 15 minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit." The minutes are `UndoStore::MINUTES` through `_n()` and `number_format_i18n()`. The week is WooCommerce's session for a signed-in customer, said in words rather than a number the plugin does not set.
+- "When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back."
+
+French for both is in the `.po`. PRIVACY.md's line on the policy text names them.
+
+**Why:** GDPR Articles 13(2)(a) and 5(1)(a) ask that a person is told how long their data is kept; the text is what a shop pastes into its policy, so it has to match what the plugin stores.
+
+**Tests.** Red: `PolicyTextTest::test_the_policy_says_the_undo_copy_and_the_erasure_time_and_how_long_each_is_kept`, "Failed asserting that '…' contains", the text without the Undo paragraph. The unit shims gain `wp_add_privacy_policy_content()`, which records the text. Deliberate break: the two paragraphs taken out failed it the same way.
 
 **Status:** Accepted.

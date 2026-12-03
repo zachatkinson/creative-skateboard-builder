@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Sites;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WP_User;
 
@@ -197,6 +198,9 @@ final class PrivacyHooks implements Hookable {
 		}
 		$text = '<p>' . esc_html__( 'When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it.', 'creative-skateboard-builder' ) . '</p>'
+			/* translators: %s: how many minutes a deleted build can be brought back for, such as 15. */
+			. '<p>' . esc_html( sprintf( _n( 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', UndoStore::MINUTES, 'creative-skateboard-builder' ), number_format_i18n( UndoStore::MINUTES ) ) ) . '</p>'
+			. '<p>' . esc_html__( 'When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'A link to a build holds only the parts picked, and nothing about you. A picture of a build holds only the parts\' images.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'When you use See it at real size, your phone shows the board through its camera. The camera\'s picture stays on your phone: this site doesn\'t receive, keep or send it.', 'creative-skateboard-builder' ) . '</p>';
 		wp_add_privacy_policy_content( __( 'Creative Skateboard Builder', 'creative-skateboard-builder' ), wp_kses_post( $text ) );

@@ -1,0 +1,31 @@
+<?php
+/**
+ * The suggested privacy policy text says what the plugin keeps, and for how long.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Privacy;
+
+use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
+use LogicException;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The 1.7.0 audit's SEC-12 and DOCS-4 (D-1796): the text said saved builds are kept until deleted, and said nothing
+ * of the copy a Delete leaves in the session for Undo, nor of the erasure's time kept with the account
+ * (docs/PRIVACY.md: Personal data).
+ */
+final class PolicyTextTest extends TestCase {
+
+	public function test_the_policy_says_the_undo_copy_and_the_erasure_time_and_how_long_each_is_kept(): void {
+		unset( $GLOBALS['cbuild_test_policy'] );
+		( new PrivacyHooks( static fn(): never => throw new LogicException( 'the policy reads no builds' ) ) )->policy();
+		$text = $GLOBALS['cbuild_test_policy']['Creative Skateboard Builder'] ?? '';
+		self::assertStringContainsString( 'Saved builds are kept until you delete them or your account is deleted.', $text );
+		self::assertStringContainsString( '<p>When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for 15 minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.</p>', $text );
+		self::assertStringContainsString( '<p>When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back.</p>', $text );
+	}
+}

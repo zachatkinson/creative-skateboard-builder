@@ -6489,3 +6489,15 @@ msgstr "%1$s : la boutique a moins d’exemplaires de la pièce %2$s qu’il n�
 #, php-format
 msgid "%1$s: %2$s is no longer offered here. Choose another part."
 msgstr "%1$s : %2$s ne fait plus partie de l’offre ici. Choisissez une autre pièce."
+
+#. translators: %s: how many minutes a deleted build can be brought back for, such as 15.
+#: src/Privacy/PrivacyHooks.php
+#, php-format
+msgid "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
+msgid_plural "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
+msgstr[0] "Lorsque vous supprimez un montage enregistré, une copie reste dans votre session sur ce site, pour que vous puissiez annuler la suppression pendant %s minute. Ensuite, la copie ne peut plus être restaurée, et elle disparaît à la fin de votre session, au plus tard une semaine après votre dernière visite."
+msgstr[1] "Lorsque vous supprimez un montage enregistré, une copie reste dans votre session sur ce site, pour que vous puissiez annuler la suppression pendant %s minutes. Ensuite, la copie ne peut plus être restaurée, et elle disparaît à la fin de votre session, au plus tard une semaine après votre dernière visite."
+
+#: src/Privacy/PrivacyHooks.php
+msgid "When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back."
+msgstr "Lorsque nous effaçons vos montages enregistrés à votre demande, nous gardons l’heure de cet effacement avec votre compte, pour qu’un montage supprimé avant ne puisse plus être restauré."
