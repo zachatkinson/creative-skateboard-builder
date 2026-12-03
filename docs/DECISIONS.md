@@ -904,6 +904,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1285 · Save build's state is SaveBuildState's, and the request's build is read by BuildLink](#d-1285--save-builds-state-is-savebuildstates-and-the-requests-build-is-read-by-buildlink--2026-12-02)
 - [D-1286 · The rail makes the page's heading and title, and the address says whether the build is at its start](#d-1286--the-rail-makes-the-pages-heading-and-title-and-the-address-says-whether-the-build-is-at-its-start--2026-12-02)
 - [D-1287 · A problem's words, a form's field and a Back link are each made once](#d-1287--a-problems-words-a-forms-field-and-a-back-link-are-each-made-once--2026-12-02)
+- [D-1288 · The review shows the returns notice only for a build the shop will assemble](#d-1288--the-review-shows-the-returns-notice-only-for-a-build-the-shop-will-assemble--2026-12-02)
 
 ## The decisions
 
@@ -12604,6 +12605,16 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Decision.** `ProblemText::reasons()` and `ProblemText::of()` take the first two. `FormFields::pair()` makes a field, and FormFields' own build fields go through it. `StepView::backTo()` makes a Back link to a step, and both the step's Back and the bar's Back use it, the bar's for the last step and for the step ahead.
 
 **Why.** One of each, so the words and the fields cannot drift apart.
+
+**Status:** Accepted.
+
+### D-1288 · The review shows the returns notice only for a build the shop will assemble · 2026-12-02
+
+**Context.** A kit's `returns_notice` is for "an assembled complete can't be returned". Its admin help, at Settings/Terms.php:154 and BuildTab/Assembly.php:169, says it is "Shown at the review to a shopper who chooses assembly". But `ReviewView::before()` showed it whenever the review spoke of assembly at all, which is every kit that doesn't say Never. So a shopper who left assembly off still saw it. The lead found this by checking the plugin against the owner's answers.
+
+**Decision.** The review shows the notice only for a build that will be assembled: the shopper chose assembly, or the kit says Always. The answer's `total.assembly` gives that, from `Kit::assembled()` and so `AssemblyChoice::decides()`. The lead time already reads it, and the order's snapshot keeps the notice by the same flag (`$build->assembly`, OrderBuilds.php:135). The review asks that one rule, not a second copy. The unit test that pinned the notice for a shopper with assembly off is corrected to the owner's intent.
+
+**Why.** The notice is about returning an assembled board, and the owner's help text says who sees it.
 
 **Status:** Accepted.
 

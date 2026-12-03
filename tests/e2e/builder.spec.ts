@@ -9127,6 +9127,27 @@ test.describe( 'Who decides assembly (B6)', () => {
 		}
 	} );
 
+	// D-1288: the returns notice is about an assembled build alone. A shopper who leaves assembly off is not told it,
+	// and taking assembly off at the review takes the notice with it.
+	test( 'the shopper: the returns notice only while the build is assembled', async ( {
+		page,
+	} ) => {
+		assemblyChoice( null );
+		const notice = page.locator( '.cbuild-review__notice' );
+		await page.goto( full( '0' ) );
+		await expect( heading( page ) ).toHaveText( /: Check your build$/ );
+		await expect( notice ).toBeHidden();
+		await page.goto( full( '1' ) );
+		await expect( notice ).toHaveText(
+			'An assembled board comes back as parts.'
+		);
+		await toggle( page ).click();
+		await expect(
+			page.locator( '.cbuild-review__assembly > p' )
+		).toHaveText( 'Assembly: not added' );
+		await expect( notice ).toBeHidden();
+	} );
+
 	test( 'never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks', async ( {
 		page,
 		javaScriptEnabled,

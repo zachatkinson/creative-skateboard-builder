@@ -1745,7 +1745,8 @@ final class BuilderTest extends TestCase {
 			array_column( $view['review']['fields'], 'value', 'name' )['cbuild[assembly]'] ?? null,
 		);
 		$kit( 'shopper' );
-		self::assertSame( array( true, true, 'Assembly: not added', '', 'Assembled builds are final sale.', '0' ), $said( $review( null ) ), 'the shopper, from the default' );
+		// The returns notice is about an assembled build alone, so a shopper who left assembly off is not told it (D-1288).
+		self::assertSame( array( true, true, 'Assembly: not added', '', '', '0' ), $said( $review( null ) ), 'the shopper, from the default' );
 		self::assertSame( array( true, true, 'Assembly: $15.00', 'Assembly time: 2 business days', 'Assembled builds are final sale.', '1' ), $said( $review( true ) ), 'the shopper, who added it' );
 		$kit( 'always' );
 		foreach ( array( null, false, true ) as $asked ) {

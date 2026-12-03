@@ -61,7 +61,7 @@ final class ReviewView {
 
 	/**
 	 * All said before Add to cart (spec: Review and add to cart), in the summary's own words: assembly with its lead
-	 * time, the arrival, the total and the returns notice. A kit that never assembles says nothing of assembly at the
+	 * time, the arrival, the total and, for a build the shop will assemble, the returns notice. A kit that never assembles says nothing of assembly at the
 	 * review: no line, no fee, no notice (B6, D-651). The summary asked the kit's rule (#204).
 	 *
 	 * @param array<string, mixed> $answer  The state's answer.
@@ -70,11 +70,14 @@ final class ReviewView {
 	 */
 	private static function before( array $answer, array $summary ): array {
 		$texts = Cast::map( $answer['texts'] ?? null );
-		$lead  = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null ) ? Cast::str( $texts['lead_time'] ?? null ) : '';
+		// The lead time and the returns notice are about an assembled build alone: said where the build will be
+		// assembled, the shopper's choice or the kit's Always, as the order's snapshot keeps them (D-1288).
+		$on   = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
+		$lead = $on ? Cast::str( $texts['lead_time'] ?? null ) : '';
 		/* translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days. */
 		$lead   = '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
 		$said   = Cast::bool( $summary['hasAssembly'] ?? null );
-		$notice = $said ? Cast::str( $texts['returns_notice'] ?? null ) : '';
+		$notice = $on ? Cast::str( $texts['returns_notice'] ?? null ) : '';
 		return array(
 			'assembly'    => Cast::str( $summary['assembly'] ?? null ),
 			'hasAssembly' => $said,
