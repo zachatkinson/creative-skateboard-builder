@@ -684,6 +684,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
 - [D-1553 · hook-env's self-test reads the self-tests for the line that clears git's variables, and runs none of them](#d-1553--hook-envs-self-test-reads-the-self-tests-for-the-line-that-clears-gits-variables-and-runs-none-of-them--2026-12-03)
+- [D-1554 · composer lint keeps PHPCS's cache in the checkout's own tmp/](#d-1554--composer-lint-keeps-phpcss-cache-in-the-checkouts-own-tmp--2026-12-03)
 
 ### Releases and the repository
 
@@ -14554,5 +14555,17 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** the line is the protection, and a read of it costs nothing; a second run of eight self-tests cost a minute of every `composer gates`.
 
 **Tests.** Red: the static check on the tree said `FAILED: tools/pre-commit-selftest.sh clears git's variables before its first git init, clone or worktree (line 24)` and the same of `verify-selftest.sh` (line 63). Its own cases refuse a self-test with no `unset` line and one with the line after its `git init`, and pass one with the line first. Deliberate break: with the order test dropped, the "line after" case passed and was reported.
+
+**Status:** Accepted.
+
+### D-1554 · composer lint keeps PHPCS's cache in the checkout's own tmp/ · 2026-12-03
+
+**Context.** The M17 gate audit (S4) timed `composer lint` at 32.9 s on every /verify, with no PHPCS cache, though few files change between runs.
+
+**Decision.** `composer lint` makes `tmp/cache/` and runs PHPCS with `--cache=tmp/cache/phpcs.json`. `tmp/` is git-ignored and each checkout's own, so the three lanes never share the file. PHPCS drops the cache when the ruleset, its version or a sniff changes, so a warm run reports what a cold one does. The cache is set on the command and not in `phpcs.xml`: a ruleset `cache` path needs its folder to exist, and the pre-commit hook and Plugin Check read the ruleset too.
+
+**Why:** a warm lint takes a few seconds, not half a minute, on each of the many runs a milestone makes.
+
+**Tests.** Red: `time composer lint` took 52.3 s cold here, under three lanes' load (32.9 s in the audit). Warm, with the cache, it took 1.0 s. A violation added to a file the lint reads, linted warm, failed the run (exit 2), and its removal passed: PHPCS keys each file's entry on its contents.
 
 **Status:** Accepted.

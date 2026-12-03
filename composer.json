@@ -45,7 +45,7 @@
 		}
 	},
 	"scripts": {
-		"lint": "phpcs",
+		"lint": "mkdir -p tmp/cache && phpcs --cache=tmp/cache/phpcs.json",
 		"lint:fix": "phpcbf",
 		"analyse": [
 			"@analyse:src",
