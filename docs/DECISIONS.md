@@ -687,6 +687,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1554 · composer lint keeps PHPCS's cache in the checkout's own tmp/](#d-1554--composer-lint-keeps-phpcss-cache-in-the-checkouts-own-tmp--2026-12-03)
 - [D-1555 · The zip holds no empty folder, and assets/ is left out whole](#d-1555--the-zip-holds-no-empty-folder-and-assets-is-left-out-whole--2026-12-03)
 - [D-1573 · Gate 27 measures keyword-named methods and plain stylesheets, each file once](#d-1573--gate-27-measures-keyword-named-methods-and-plain-stylesheets-each-file-once--2026-12-03)
+- [D-1556 · The domain calls no WordPress function, however it is written](#d-1556--the-domain-calls-no-wordpress-function-however-it-is-written--2026-12-03)
 
 ### Releases and the repository
 
@@ -14597,5 +14598,22 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a gate that cannot see a method by its name lets that method grow without limit, and the cost of reading twice bought nothing.
 
 **Tests.** Red: with the scanner as it was, the self-test said "gate 27 did not reject 27-a-method-named-print". On the tree, the fixed scanner finds no method over 60 lines and no stylesheet over 600. Deliberate break: `T_STRING` alone again, and the snippet was not rejected. Gate 27's time fell from 0.88 s to 0.54 s.
+
+**Status:** Accepted.
+
+### D-1556 · The domain calls no WordPress function, however it is written · 2026-12-03
+
+**Context.** The M17 gate audit (B2, must) found gate 6 letting `\get_option(` and `\apply_filters(` into `src/Domain`: its prefix class left out `\`, so a fully qualified call never matched. Nothing else caught them. deptrac's header leaves WordPress's functions to gates.sh, and `phpstan-domain.neon` loads the WordPress stubs, so PHPStan knows `get_option()` and says nothing. The audit (R4) also asked whether gate 6's class half, which deptrac duplicates, should go. The brief asked whether the domain's analysis could run without the WordPress stubs.
+
+**Decision.**
+
+- **Gate 6** takes an optional `\` before each name.
+- **A PHPStan rule,** `tools/phpstan/DomainFunctionsRule.php`, runs in `phpstan-domain.neon`. It reads each call as PHP resolves it, through the namespace, a leading `\` or a `use function` line, and refuses any function that is neither PHP's own (`isBuiltin()`) nor the domain's. A name the gate does not list, or one imported under an alias, is caught.
+- **The stubs stay loaded.** phpstan/extension-installer loads szepeviktor/phpstan-wordpress for every configuration, with no switch for one. The rule needs no switch: the stubs are what let it say whose a function is.
+- **Gate 6's class half stays (R4 declined).** deptrac reads dependencies, and a class named in a string, as `class_exists( 'WC_Product' )`, is none. The gate catches that, and costs nothing beside the function half.
+
+**Why:** a grep reads text, and the domain's rule is about what a call reaches. Both now hold it, and the one that resolves names holds the forms a grep can't.
+
+**Tests.** Red: with gate 6 as it was, the self-test said "gate 6 did not reject 6-a-fully-qualified-wordpress-function". `DomainFunctionsRuleTest` reports `esc_html()` written `\esc_html(`, `apply_filters()` unqualified, and `apply_filters()` imported as `filtered`, at lines 24 to 26, and not `strtolower()` or `\strlen()`. In the unit run the shims in `tests/Support/wp-shims.php` are what tell PHPStan those two exist: a config that scans the stubs did not reach the test's reflection, so the test uses two functions the shims define. In the real analysis, `\get_option( 'x' )` added to `src/Domain/Saved/SavedPrices.php` was reported: "get_option() is not PHP's or the domain's". The domain analysis is clean with the rule on. Deliberate break: with `isBuiltin()` taken as true for all, the rule test failed with its expected errors not reported.
 
 **Status:** Accepted.

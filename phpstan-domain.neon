@@ -45,3 +45,12 @@ parameters:
         -
             identifier: shipmonk.deadProperty.neverWritten
             reportUnmatched: false
+
+# The domain calls PHP's functions and its own (D-1556): gate 6 reads names as text, this reads them as PHP resolves
+# them. The WordPress stubs the extension installer loads are what tell the rule a function is WordPress's, so they
+# stay on here.
+services:
+    -
+        class: CreativeBranding\SkateboardBuilder\Tools\PHPStan\DomainFunctionsRule
+        tags:
+            - phpstan.rules.rule

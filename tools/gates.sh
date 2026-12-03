@@ -117,10 +117,12 @@ if gate 5; then
 	fi
 fi
 
-# 6. No WordPress or WooCommerce in the domain: no global function of theirs, no class of theirs, no ABSPATH guard.
+# 6. No WordPress or WooCommerce in the domain: no global function of theirs, fully qualified or not, no class of theirs
+# (by name, a string's too, which deptrac can't see), no ABSPATH guard. PHPStan's DomainFunctionsRule reads each call as
+# PHP resolves it (D-1556).
 if gate 6; then
 	if [ -d src/Domain ]; then
-		hits="$(grep -rnE '(^|[^a-zA-Z_\\>$])(wp_[a-z_]+|wc_[a-z_]+|get_option|update_option|add_option|delete_option|apply_filters|do_action|add_filter|add_action|__|_e|_x|_n|_nx|esc_[a-z_]+|sanitize_[a-z_]+|get_post[a-z_]*|get_user[a-z_]*|current_user_can|is_admin|absint|WC|wp_cache_[a-z_]+)\s*\(|\\?(WP_[A-Za-z_]+|WC_[A-Za-z_]+|wpdb|WooCommerce|Automattic\\\\WooCommerce|ActionScheduler)\b|ABSPATH' src/Domain --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+		hits="$(grep -rnE '(^|[^a-zA-Z_\\>$])\\?(wp_[a-z_]+|wc_[a-z_]+|get_option|update_option|add_option|delete_option|apply_filters|do_action|add_filter|add_action|__|_e|_x|_n|_nx|esc_[a-z_]+|sanitize_[a-z_]+|get_post[a-z_]*|get_user[a-z_]*|current_user_can|is_admin|absint|WC|wp_cache_[a-z_]+)\s*\(|\\?(WP_[A-Za-z_]+|WC_[A-Za-z_]+|wpdb|WooCommerce|Automattic\\\\WooCommerce|ActionScheduler)\b|ABSPATH' src/Domain --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
 		if [ -n "$hits" ]; then
 			echo "Gate 6: WordPress or WooCommerce in src/Domain:"; echo "$hits"; status=1
 		fi
