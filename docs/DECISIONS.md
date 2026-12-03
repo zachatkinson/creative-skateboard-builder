@@ -842,6 +842,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1130 · Install, privacy export and option-cache logic leave the hooks and the repository's copies](#d-1130--install-privacy-export-and-option-cache-logic-leave-the-hooks-and-the-repositorys-copies--2026-12-02)
 - [D-1131 · The shop's decimals are Money's, and the answers write amounts through Amounts](#d-1131--the-shops-decimals-are-moneys-and-the-answers-write-amounts-through-amounts--2026-12-02)
 - [D-1132 · The composed picture is drawn by PictureRaster, and WpPictureFiles keeps the folder](#d-1132--the-composed-picture-is-drawn-by-pictureraster-and-wppicturefiles-keeps-the-folder--2026-12-02)
+- [D-1133 · What changed in a saved build is SavedBuildCheck's](#d-1133--what-changed-in-a-saved-build-is-savedbuildchecks--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12190,6 +12191,19 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `Adapter\PictureRaster` draws. It chooses the library (`library()`), draws a composition to the path it is given (`draw()`), and holds `LIBRARIES`, `QUALITY`, the blur's cells and the layer types. `WpPictureFiles` keeps the folder. It gathers the layers' files, asks the raster to draw to a temporary name, and moves the file into place. Its `library()` stays a one-line call to the raster, because the `PictureFiles` port has it. `WpPictureFiles::LIBRARIES` now points at the raster's list, and its unused `QUALITY` is gone.
 
 **Tests.** `PictureFilesTest::test_the_raster_draws_to_the_path_it_is_given_with_the_library_named`: each library draws 120 by 63 WebP to a temporary path, and nothing appears in the pictures folder. The existing drawing, AVIF, blur and folder cases are unchanged.
+
+### D-1133 · What changed in a saved build is SavedBuildCheck's · 2026-12-02
+
+**Context.** The cohesion review's C-109. `Service\SavedBuilds` stores saved builds, and it also worked out what changed since a build was saved (`changed()`, used by `reopened()`). Two of its methods (`changed()` and `counted()`) each priced a build today with the same catch for `InvalidMoney`. `BuildState::check()` had its own copy of the state's loop over each slot's offered parts.
+
+**Decision.**
+
+- `Service\SavedBuildCheck` has one job: a saved build against the shop as it is now. `changed()` names what is gone, sold out or no longer fitting, and each new price with the totals then and now. `priced()` gives the build's state at its review, priced today, or none where the kit does not read or the currency cannot price it.
+- `SavedBuilds::changed()` stays a one-line call. 1.6.0's container calls it and `reopened()`, as the services fixture records. `counted()` prices through `priced()`.
+- `BuildState::check()`, which 1.6.0 also calls, reads the offered parts through the state's own `candidates()`.
+- Lane 1's `CompareView` and `MyBuildsView` still price with their own catch. `priced()` is there for them to call at X-1.
+
+**Tests.** `SavedBuildCheckTest`: a build priced at its review, and none for a missing kit or a currency with 99 decimals. A new truck price is named, then and now, and an unchanged build is none. With the catch removed, both fail with `InvalidMoney: price_decimals_over_eight`. Infection reaches 100 % on the class. `SavedBuildsTest` keeps the reopen cases.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

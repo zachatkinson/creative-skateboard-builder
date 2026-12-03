@@ -294,11 +294,7 @@ final class BuildState {
 		if ( null === $kit ) {
 			return null;
 		}
-		$candidates = array();
-		foreach ( $kit->slots->all() as $slot ) {
-			$candidates[ $slot->key ] = $this->kits->offered( $id, $slot );
-		}
-		return SavedCheck::of( $kit, FitEngine::standard(), $picks, $candidates, array() );
+		return SavedCheck::of( $kit, FitEngine::standard(), $picks, $this->candidates( $id, $kit )[0], array() );
 	}
 
 	/**
