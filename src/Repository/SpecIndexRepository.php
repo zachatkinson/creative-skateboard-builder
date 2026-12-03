@@ -13,11 +13,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
+use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use DateTimeImmutable;
-use DateTimeZone;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -60,7 +60,7 @@ final class SpecIndexRepository implements SpecIndex {
 			$this->forget( $partId );
 			return;
 		}
-		$when   = $at->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+		$when   = Moment::write( $at );
 		$values = array();
 		$args   = array( Tables::specs() );
 		$kept   = array( Tables::specs(), $partId );

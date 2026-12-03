@@ -548,6 +548,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1581 · The cart's services read the shop's decimals from its money, and `Kits::decimals()` stays for 1.6.0's callers](#d-1581--the-carts-services-read-the-shops-decimals-from-its-money-and-kitsdecimals-stays-for-160s-callers--2026-12-03)
 - [D-1582 · X-2's cohesion moves: each rule read from its one owner in the services, the route and the order](#d-1582--x-2s-cohesion-moves-each-rule-read-from-its-one-owner-in-the-services-the-route-and-the-order--2026-12-03)
 - [D-1583 · The second pass's findings in the cart's check and the customer's order hooks](#d-1583--the-second-passs-findings-in-the-carts-check-and-the-customers-order-hooks--2026-12-03)
+- [D-1821 · The saved builds' columns and a kept time are each written once, on classes of their own](#d-1821--the-saved-builds-columns-and-a-kept-time-are-each-written-once-on-classes-of-their-own--2026-12-03)
 
 ### Languages
 
@@ -15884,5 +15885,18 @@ Once an outside shop runs the plugin, which the support floor in `tools/upgrade-
 **Decision.** Both are right, for their own job, as D-076 decided: a variable product is not a part, so the catalogue, which the index and the Catalogue check page, leaves it out and pages its variations; the specs sheet gives it a row, since it names the chart its variations take their sizes from and holds the values they inherit, and an export without it could not be imported back unchanged. The query is now written once, in the new `Adapter\ProductPages::ids( $page, $size, $variable )`, with the type list in `ProductPages::types()`, which `Products::load()` asks as well. `ProductPages` is a class of its own, so no class 1.6.0 shipped gains a static method (D-1612), and both `page()` methods keep their signatures.
 
 **Evidence.** Red: `ProductPagesTest::test_the_query_is_written_once`, "WooPartCatalogue lists the product types itself". `test_the_catalogue_and_the_specs_sheet_ask_one_query_but_for_the_variable_type` holds both queries' arguments; deliberate break, the catalogue asking with the variable type: it failed on the type list.
+
+**Status:** Accepted.
+
+### D-1821 · The saved builds' columns and a kept time are each written once, on classes of their own · 2026-12-03
+
+**Context.** The 1.6.0 audit's S2-13, left without a commit in milestone 17 (the 1.7.0 release audit). Its first part, the placeholder lists, is `Repository\Marks` (D-1353). The rest: `SavedBuildRepository` wrote its column list three times, in `of()`, `find()` and the insert in `put()`, and `SpecIndexRepository::replace()` wrote a time to UTC with its own copy of what `KeptBuild` did for the saved builds.
+
+**Decision.**
+
+- **The columns** are `Repository\SavedBuildColumns::LIST`, a class of its own, since 1.6.0 shipped `SavedBuildRepository` and a constant new on it would fail a request begun on 1.6.0 (D-1351). Each statement joins it in, under a `phpcs:ignore` naming it as the one thing joined, as `SpecIndexRepository` does for its rows. A unit test reads the table's columns from `Install\Schema` and holds the list to them, so a column added to the table and not the list fails.
+- **A kept time** is `Domain\Time\Moment`: `write()` gives UTC to the second with no zone, as a `datetime` column holds it, and `read()` takes it back or gives null. `KeptBuild` and `SpecIndexRepository` both use it. `KeptBuild::MOMENT`, new in 1.7.0 and read nowhere else, is gone; nothing 1.6.0 reaches changes.
+
+**Evidence.** Red: `SavedBuildColumnsTest::test_the_list_is_the_tables_columns_but_its_id`, "Class … SavedBuildColumns not found"; `test_the_repository_writes_no_list_of_its_own`; `MomentTest::test_no_class_writes_a_time_its_own_way` on `Repository/SpecIndexRepository.php`. Deliberate break, the index's inline format put back: that case failed. `SavedBuildRepositoryTest` and `SpecIndexRepositoryTest` are the integration suite's, run in a lane.
 
 **Status:** Accepted.
