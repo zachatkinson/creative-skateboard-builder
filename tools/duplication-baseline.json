@@ -18,8 +18,7 @@
 		"templates/admin/build-tab.php <-> templates/admin/build-tab.php (9 lines)",
 		"templates/admin/import.php <-> templates/admin/import.php (7 lines)",
 		"templates/admin/order-build.php <-> templates/admin/tickets.php (12 lines)",
-		"templates/admin/order-build.php <-> templates/admin/tickets.php (7 lines)",
-		"templates/builder/step.php <-> templates/builder/step.php (8 lines)"
+		"templates/admin/order-build.php <-> templates/admin/tickets.php (7 lines)"
 	],
 	"reasons": {
 		"assets/src/builder/style.scss <-> assets/src/builder/style.scss (10 lines)": "A pressed button's look, for the board's sides and for the 3D view's Open, marked alike on purpose; one rule each, so a theme can reach either.",
@@ -40,7 +39,6 @@
 		"templates/admin/build-tab.php <-> templates/admin/build-tab.php (9 lines)": "A control's label, note, aria-describedby and aria-invalid, written out for two kinds of field; cut by L2-25 (S6-5, templates/admin/field.php).",
 		"templates/admin/import.php <-> templates/admin/import.php (7 lines)": "The head of two tables of rows, the refused and the unread; cut by L2-25 (S6-5) with the admin's other repeated markup.",
 		"templates/admin/order-build.php <-> templates/admin/tickets.php (12 lines)": "The same parts table's rows, on the order screen and the workshop ticket; cut with its head by L2-25 (S6-5).",
-		"templates/admin/order-build.php <-> templates/admin/tickets.php (7 lines)": "A build's parts table, on the order screen and on the workshop ticket; one partial for both is S6-5's work (L2-25).",
-		"templates/builder/step.php <-> templates/builder/step.php (8 lines)": "A part card's head, for the card and the sold-out card; cut by L1-14 (S6-4, a partial)."
+		"templates/admin/order-build.php <-> templates/admin/tickets.php (7 lines)": "A build's parts table, on the order screen and on the workshop ticket; one partial for both is S6-5's work (L2-25)."
 	}
 }
