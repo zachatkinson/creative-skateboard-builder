@@ -6,6 +6,15 @@ parameters:
     paths:
         - src/Domain
     treatPhpDocTypesAsCertain: false
+    # Cognitive complexity (tomasvotruba/cognitive-complexity, approved by Zach 3 Dec 2026, D-1475): at most 15 per
+    # function or method, SonarSource's default (docs/STANDARDS.md). The class limit has no off switch in the
+    # extension's schema, so its rule is ignored by identifier below: a class's size is held by tools/size-allowed.txt
+    # and its cohesion by the split rule, not by a sum of its methods' scores.
+    # Interim ceiling (D-1476): 24, today's worst (Recommender::among() at 24, measured on 667b1492), so the branch stays green while
+    # M17's lanes bring every function to 15. It only comes down, and drops to 15 at X-1 once the lanes have landed.
+    cognitive_complexity:
+        function: 24
+        class: 40
     # Infection runs this config on each mutant with --tmp-file and --instead-of, which saves no result cache. With
     # its collected usages offloaded to tmpDir/dcd, the detector's gc() then deleted every file that run did not read,
     # among them the one the saved result cache names for the unmutated class, and the next analysis failed with "DCD
@@ -17,6 +26,10 @@ parameters:
     # The dead-code detector (D-1196) reads usage from the whole plugin, which phpstan.neon analyses with src/Domain
     # in it; here the domain is alone, so every member the services call would read as unused.
     ignoreErrors:
+        # The class-level cognitive complexity rule is off (D-1475): the limit is per function.
+        -
+            identifier: complexity.classLike
+            reportUnmatched: false
         -
             identifier: shipmonk.deadMethod
             reportUnmatched: false

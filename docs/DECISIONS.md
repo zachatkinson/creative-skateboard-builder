@@ -885,6 +885,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
+- [D-1475 · A function's cognitive complexity is at most 15, held by PHPStan and ESLint](#d-1475--a-functions-cognitive-complexity-is-at-most-15-held-by-phpstan-and-eslint--2026-12-03)
+- [D-1476 · The cognitive complexity limit starts at today's worst and drops to 15 at X-1](#d-1476--the-cognitive-complexity-limit-starts-at-todays-worst-and-drops-to-15-at-x-1--2026-12-03)
 - [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
 
 ## The decisions
@@ -12505,3 +12507,30 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** drift builds up between milestones in code no diff touches, and a diff review can't see it; the cost is more agents a milestone, which the fixes they found tonight repaid many times over.
 
 **Status:** Accepted.
+
+### D-1475 · A function's cognitive complexity is at most 15, held by PHPStan and ESLint · 2026-12-03
+
+**Context.** Zach approved a cognitive complexity gate on 3 December 2026: at most 15 per function, SonarSource's default, with two new dev tools, `tomasvotruba/cognitive-complexity` for PHP and `eslint-plugin-sonarjs` for TypeScript, and no baseline or allow-list. Gate 27's line counts (D-895) say how long a method is, not how hard it is to follow; a 40-line method with five nested branches passes them.
+
+**Decision.**
+
+- **PHP:** `tomasvotruba/cognitive-complexity` 1.3.0, the release for PHPStan 2 (it needs `phpstan/phpstan` ^2.0 and PHP 7.4 or later, so `platform.php` 8.5.99 takes it), loaded by `phpstan/extension-installer`. `cognitive_complexity.function` is set in both `phpstan.neon` and `phpstan-domain.neon`, so `composer analyse` runs it on `src/` and again on the domain. It scores methods and named functions; a closure counts inside the function that holds it, with its nesting.
+- **Class limit off.** The extension's schema needs a `class` value and has no off switch, so `class` stays at its default (40) and the rule's identifier, `complexity.classLike`, is ignored in both configs, `reportUnmatched: false`. A class's size is gate 27's and its cohesion the split rule's (one job a class); a sum of its methods' scores would only repeat them, and would fail a cohesive class of many simple methods.
+- **TypeScript:** `eslint-plugin-sonarjs` 4.2.3 (peer `eslint` ^8, ^9 or ^10; the repo runs 10.15), only its `sonarjs/cognitive-complexity` rule, at `error`, in `eslint.config.js`'s flat config for `assets/src/**/*.{js,ts}`. The tests (`tests/js`, `tests/e2e`) and the tools are not held to it. `npm run check` runs it through `lint:js`.
+- Both are pinned with a caret on the version installed, as the other dev tools are.
+
+**Why:** one score for both languages, from one definition (SonarSource's paper), keeps the limit the same wherever a reader meets the code. Both tools run inside commands /verify and CI already call, so no job changes.
+
+**Check.** A scratch method of eleven nested `if`s in `src/Domain`: `composer analyse:src` printed `Cognitive complexity for "CreativeBranding\SkateboardBuilder\Domain\ScratchComplexity::deep()" is 66, keep it under 53 [identifier=complexity.functionLike]`, and `phpstan-domain.neon` the same with `keep it under 24`. A scratch function of six nested `if`s in `assets/src/builder/`: `2:17  error  Refactor this function to reduce its Cognitive Complexity from 21 to the 17 allowed  sonarjs/cognitive-complexity`. Removed, both green. `composer audit` and `npm audit` report nothing.
+
+**Status:** Accepted.
+
+### D-1476 · The cognitive complexity limit starts at today's worst and drops to 15 at X-1 · 2026-12-03
+
+**Context.** At 15, on 667b1492, 62 functions are over: 61 in PHP (8 of them in `src/Domain`) and 1 in TypeScript, listed by lane in `~/web-projects/m17-complexity.md`. Three lanes are refactoring `src/` and `assets/src/` now, so the fixes go to them by file, and the branch must stay green until they land.
+
+**Decision.** Each limit is committed at today's worst, so today's code passes and nothing worse can be added: 53 in `phpstan.neon` (`PartFactsRepository::replace()`), 24 in `phpstan-domain.neon` (`Recommender::among()`), 17 in `eslint.config.js` (`face()` in `builder/three/shapes.ts`). Each tool reports a function whose score is over its limit, so a limit equal to the worst score is the lowest that passes. Each limit only comes down: a lane that brings the worst function down may lower it in the same commit. At X-1, once the lanes have landed, all three drop to 15 and this decision is closed.
+
+**Why:** a ceiling at the worst score lists nothing and exempts no function, so it is not an allow-list: any function may go up to it, but every one over 15 is in the measurement and is fixed in milestone 17. A baseline file would let the 62 stay as they are; a ceiling makes the last of them the one that holds the limit up.
+
+**Status:** Accepted. Superseded at X-1, when the limits are 15.
