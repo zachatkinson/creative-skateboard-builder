@@ -27,20 +27,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final readonly class Refused {
 
 	/**
-	 * The field each of the terms' problems is on.
-	 */
-	private const array TERMS = array(
-		SettingsEditor::DISCOUNT_INVALID => 'discount',
-		SettingsEditor::COUPONS_INVALID  => 'coupons',
-		SettingsEditor::ORDER_UNKNOWN    => 'recommended',
-		SettingsEditor::RATE_INVALID     => 'rate',
-		SettingsEditor::HEADER_INVALID   => 'header',
-		SettingsEditor::FEE_INVALID      => 'fee',
-		SettingsEditor::LEAD_TIME_LONG   => 'lead_time',
-		SettingsEditor::RETURNS_LONG     => 'returns_notice',
-	);
-
-	/**
 	 * Each problem's words where it is shown.
 	 *
 	 * @var array{order: string, terms: array<string, string>, lines: array<int, list<string>>, units: array<int, true>}
@@ -71,8 +57,8 @@ final readonly class Refused {
 				continue;
 			}
 			$words = ProblemWords::of( $code );
-			if ( isset( self::TERMS[ $code ] ) ) {
-				$routed['terms'][ self::TERMS[ $code ] ] ??= $words;
+			if ( isset( $problem['field'] ) ) {
+				$routed['terms'][ $problem['field'] ] ??= $words;
 			} else {
 				$routed['lines'][ (int) $problem['line'] ][] = $words;
 				if ( SettingsEditor::UNIT_UNKNOWN === $code || SettingsEditor::UNIT_NOT_MEASURE === $code ) {

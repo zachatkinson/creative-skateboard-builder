@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -25,6 +27,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final readonly class Inputs {
 
 	/**
+	 * The prefix of each control's ID on the product's tab; a variation's adds its row number.
+	 */
+	private const FIELDS = 'cbuild-spec';
+
+	/**
 	 * Inputs.
 	 *
 	 * @param string   $prefix The prefix of each control's ID.
@@ -39,7 +46,19 @@ final readonly class Inputs {
 	 * @since 1.7.0
 	 */
 	public static function product(): self {
-		return new self( Ids::FIELDS, '', null );
+		return new self( self::FIELDS, '', null );
+	}
+
+	/**
+	 * A control's ID: the prefix, then the spec key with hyphens, or `chart` for the maker's chart. The screen's script
+	 * opens a field an address names by it (D-1176; the cohesion review's C-38, which folded `Ids` in).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $key The spec key, or `SpecWriter::TABLE`.
+	 */
+	public function id( string $key ): string {
+		return $this->prefix . '-' . ( SpecWriter::TABLE === $key ? 'chart' : str_replace( '_', '-', $key ) );
 	}
 
 	/**
@@ -50,7 +69,7 @@ final readonly class Inputs {
 	 * @param int $loop Its row number on the page.
 	 */
 	public static function variation( int $loop ): self {
-		return new self( Ids::FIELDS . '-' . $loop, '-' . $loop, $loop );
+		return new self( self::FIELDS . '-' . $loop, '-' . $loop, $loop );
 	}
 
 	/**

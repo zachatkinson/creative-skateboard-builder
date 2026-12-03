@@ -22,7 +22,9 @@ use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\BatchMigration;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationState;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationStatus;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
@@ -102,7 +104,7 @@ final class InstallHooksTest extends IntegrationTestCase {
 	public function test_after_a_failure_no_request_queues_or_runs_anything_until_the_wait_has_passed(): void {
 		delete_option( Options::DB_VERSION );
 		$retryAt = time() + 300; // phpcs:ignore -- the test's own clock
-		update_option( Options::MIGRATIONS, array( 'schema_1' => MigrationState::pending( 'schema_1' )->started( 1 )->failed( 'no', $retryAt )->toArray() ), false );
+		update_option( Options::MIGRATIONS, array( 'schema_1' => ( new MigrationState( 'schema_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->failed( 'no', $retryAt )->toArray() ), false );
 
 		$this->hooks->queueWhenBehind();
 		$this->hooks->queueWhenBehind();

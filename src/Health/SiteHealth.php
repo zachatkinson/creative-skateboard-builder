@@ -13,8 +13,6 @@ use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
-use CreativeBranding\SkateboardBuilder\Admin\Labels;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
@@ -23,7 +21,7 @@ use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Service\PictureHealth;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Four tests on Tools > Site Health and a section on its Info tab with the plugin's versions and settings. Three are
+ * Four tests on Tools > Site Health, and the section `SiteInfo` adds to its Info tab (C-96, D-1234). Three are
  * direct: the specs index up to date and no failed background job, each a saved place read and failed actions
  * counted; and whether composed pictures can be drawn and saved, from the host's libraries and the uploads folder
  * (D-198). The fourth runs the Catalogue check, which reads every part, so it is asynchronous: the page asks for it
@@ -96,6 +94,7 @@ final class SiteHealth implements Hookable {
 	 * @since 0.3.0
 	 */
 	public function routes(): void {
+		// The route written out, as `self::ROUTE` is: the public API's snapshot reads it from this call (D-1234).
 		register_rest_route(
 			self::NAMESPACE,
 			'/site-health/catalogue-check',
@@ -256,7 +255,7 @@ final class SiteHealth implements Hookable {
 		if ( ComposedPictures::HEALTH_UNWRITABLE === $verdict['code'] ) {
 			return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot save composed pictures', 'creative-skateboard-builder' ), __( 'The uploads folder cannot be written, so carts and share cards show the deck\'s photo instead of the built board. Your host can make wp-content/uploads writable by the web server.', 'creative-skateboard-builder' ), '' );
 		}
-		if ( ComposedPictures::HEALTH_FAILED === $verdict['code'] ) {
+		if ( PictureHealth::FAILED === $verdict['code'] ) {
 			return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder could not draw a picture', 'creative-skateboard-builder' ), __( 'The last composed picture could not be drawn, so its cart and share card show the deck\'s photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn.', 'creative-skateboard-builder' ), '' );
 		}
 		// Cowork's M7 review, F2: a part whose layer image has no resized copy is drawn from the full-size file (D-209).
@@ -343,7 +342,7 @@ final class SiteHealth implements Hookable {
 	}
 
 	/**
-	 * Add the plugin's section to the Info tab.
+	 * Add the plugin's section to the Info tab, as `SiteInfo` fills it (the cohesion review's C-96, D-1234).
 	 *
 	 * @since 0.3.0
 	 *
@@ -351,94 +350,7 @@ final class SiteHealth implements Hookable {
 	 * @return mixed
 	 */
 	public function info( mixed $info ): mixed {
-		if ( ! is_array( $info ) ) {
-			return $info;
-		}
-		$info[ self::SECTION ] = array(
-			'label'  => __( 'Creative Skateboard Builder', 'creative-skateboard-builder' ),
-			'fields' => array(
-				'version' => array(
-					'label' => __( 'Version', 'creative-skateboard-builder' ),
-					'value' => CBUILD_VERSION,
-				),
-				'schema'  => array(
-					'label' => __( 'Database version', 'creative-skateboard-builder' ),
-					'value' => ( $this->migrations )()->schemaVersion(),
-				),
-			) + $this->settingsInfo() + $this->stateInfo(),
-		);
-		return $info;
-	}
-
-	/**
-	 * The shop's settings, as the Info tab lists them.
-	 *
-	 * @return array<string, array{label: string, value: mixed, debug?: mixed}>
-	 */
-	private function settingsInfo(): array {
-		$settings = ( $this->settings )();
-		$order    = array();
-		foreach ( $settings->sourceOrder()->origins as $origin ) {
-			$order[] = Labels::source( $origin );
-		}
-		$terms   = $settings->terms();
-		$written = $terms->toArray();
-		return array(
-			'order'    => array(
-				'label' => __( 'Which source wins', 'creative-skateboard-builder' ),
-				'value' => implode( ', ', $order ),
-				'debug' => implode( ', ', array_column( $settings->sourceOrder()->origins, 'value' ) ),
-			),
-			'mapping'  => array(
-				'label' => __( 'Attributes mapped to specs', 'creative-skateboard-builder' ),
-				'value' => count( $settings->attributeMapping() ),
-			),
-			'discount' => array(
-				'label' => __( 'Build discount (%)', 'creative-skateboard-builder' ),
-				'value' => Cast::str( $written[ BuildTerms::DISCOUNT ] ),
-			),
-			'coupons'  => array(
-				'label' => __( 'A fixed product discount coupon applies to', 'creative-skateboard-builder' ),
-				'value' => BuildTerms::ON_PARTS === $terms->fixedCoupons ? __( 'The kit and every part', 'creative-skateboard-builder' ) : __( 'The kit alone', 'creative-skateboard-builder' ),
-				'debug' => $terms->fixedCoupons,
-			),
-			'rate'     => array(
-				'label' => __( 'Requests a minute from one address', 'creative-skateboard-builder' ),
-				'value' => $terms->rateLimit,
-			),
-			// A header's name, never an address.
-			'proxy'    => array(
-				'label' => __( 'Trusted proxy header', 'creative-skateboard-builder' ),
-				'value' => '' === $terms->proxyHeader ? __( 'None', 'creative-skateboard-builder' ) : $terms->proxyHeader,
-				'debug' => $terms->proxyHeader,
-			),
-			'assembly' => array(
-				'label' => __( 'A new kit starts with assembly chosen', 'creative-skateboard-builder' ),
-				'value' => true === ( $terms->assembly['default_on'] ?? false ) ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' ),
-				'debug' => true === ( $terms->assembly['default_on'] ?? false ),
-			),
-		);
-	}
-
-	/**
-	 * The specs index and the background jobs, as the Info tab lists them.
-	 *
-	 * @return array<string, array{label: string, value: mixed, debug?: mixed}>
-	 */
-	private function stateInfo(): array {
-		$index = ( $this->health )()->index();
-		$jobs  = ( $this->health )()->jobs();
-		return array(
-			'index'      => array(
-				'label' => __( 'Specs index', 'creative-skateboard-builder' ),
-				'value' => Labels::index( $index['code'] ),
-				'debug' => $index['code'],
-			),
-			'failedJobs' => array(
-				'label' => __( 'Failed background jobs', 'creative-skateboard-builder' ),
-				'value' => $jobs['failed'],
-			),
-		);
+		return ( new SiteInfo( $this->health, $this->settings, $this->migrations ) )->info( $info );
 	}
 
 	/**

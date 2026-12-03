@@ -33,15 +33,4 @@ final readonly class KitDraft {
 	 * @param list<array{path: string, values: array<string, string>}>                                 $unoffered Parts that presets sent unchanged hold and their slots don't offer now (issue #62): the field's path, and the preset, slot and part.
 	 */
 	public function __construct( public array $documents, public array $refused, public array $problems, public array $notes, public array $unoffered = array() ) {}
-
-	/**
-	 * Whether a document was sent and not saved.
-	 *
-	 * @since 0.4.0
-	 *
-	 * @param string $key The document's name.
-	 */
-	public function refuses( string $key ): bool {
-		return isset( $this->refused[ $key ] );
-	}
 }

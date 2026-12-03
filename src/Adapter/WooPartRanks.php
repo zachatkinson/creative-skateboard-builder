@@ -11,63 +11,20 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Port\PartRanks;
-use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
-use CreativeBranding\SkateboardBuilder\Support\PartRank;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * A part's rank is its `_cbuild_rank` meta, as its Part specs panel writes it, read through the product's CRUD; a
- * variation with none takes its product's, as its other Part specs do. Each is then the answer to `cbuild_part_rank`.
- * The parts' meta and their products' are read in one query (D-202), and the products in one more. A part read with
- * its kit's parts carries its rank already, kept beside its facts (D-434), and `of()` asks the filter alone.
+ * A part's rank is its `_cbuild_rank` meta, as its Part specs panel writes it; a variation with none takes its
+ * product's, as its other Part specs do. A part read with its kit's parts carries that rank already, kept beside its
+ * facts (D-434), so no product is loaded here: each is the answer to `cbuild_part_rank`. Until 1.7.0 a second method
+ * read the ranks of parts by ID; only a test read it (D-1346).
  *
  * @since 1.3.0
  */
 final class WooPartRanks implements PartRanks {
-
-	/**
-	 * Constructor.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param Products    $products Loads the products.
-	 * @param ProductMeta $meta     Reads their meta in one go.
-	 */
-	public function __construct( private Products $products, private ProductMeta $meta ) {}
-
-	/**
-	 * The rank of each of these parts that has one, by ID.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param int ...$parts Products' and variations' IDs.
-	 * @return array<int, int>
-	 */
-	public function ranks( int ...$parts ): array {
-		$parts = array_values( array_unique( array_filter( $parts, static fn( int $id ): bool => $id > 0 ) ) );
-		if ( array() === $parts ) {
-			return array();
-		}
-		$this->meta->primeWithParents( ...$parts );
-		$loaded  = $this->products->load( ...$parts );
-		$parents = $this->products->parentsOf( $loaded );
-		$ranks   = array();
-		foreach ( $loaded as $id => $product ) {
-			$rank = PartRank::own( $product );
-			if ( null === $rank && $product->is_type( 'variation' ) ) {
-				$parent = $parents[ $product->get_parent_id() ] ?? null;
-				$rank   = null === $parent ? null : PartRank::own( $parent );
-			}
-			$rank = self::answered( $rank, $id );
-			if ( null !== $rank ) {
-				$ranks[ $id ] = $rank;
-			}
-		}
-		return $ranks;
-	}
 
 	/**
 	 * The rank of each of these parts that has one, by ID, from the rank each was read with: no product is loaded.

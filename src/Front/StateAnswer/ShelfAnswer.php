@@ -16,9 +16,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfLook;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
@@ -58,12 +57,8 @@ final class ShelfAnswer {
 	 * @return array<string, mixed>
 	 */
 	public static function of( ShelfView $view, string $slot, callable $option, StateStep $current ): array {
-		$fraction = in_array( SlotSize::spec( $slot ), array( SpecKey::RiserThickness, SpecKey::BoltLength ), true );
-		$size     = static fn( Measure $measure ): array => array(
-			'value' => Shelf::named( $measure ),
-			'text'  => Words::measure( $measure, $fraction ),
-		);
-		$look     = static fn( ShelfLook $shelved ): array => self::look( $shelved, $view, $option, $size ) + self::sizesOf( $shelved, $slot, $current, $size );
+		$size = static fn( Measure $measure ): array => SizeWords::measured( $slot, $measure );
+		$look = static fn( ShelfLook $shelved ): array => self::look( $shelved, $view, $option, $size ) + self::sizesOf( $shelved, $slot, $current, $size );
 		return array(
 			'looks'           => array_map( $look, $view->listing->looks ),
 			'sold_out'        => array_map( $look, $view->listing->soldOut ),
@@ -71,7 +66,7 @@ final class ShelfAnswer {
 			'widths'          => array_map(
 				static fn( Width $width ): array => $size( $width->width ) + array(
 					'in_stock' => $width->inStock,
-					'selected' => Shelf::named( $width->width ) === $view->width,
+					'selected' => SizeName::of( $width->width ) === $view->width,
 				),
 				$view->listing->widths
 			),
@@ -189,7 +184,7 @@ final class ShelfAnswer {
 			$offered = $current->options->offer( $variant->part->id );
 			// A size of the part with the pick's own choices, among those the step offers.
 			if ( $variant->choices === $held->choices && null !== $measure && null !== $offered ) {
-				$named = Shelf::named( $measure );
+				$named = SizeName::of( $measure );
 				$taken = $sized[ $named ] ?? null;
 				// One radio a size: the part the build holds, else the first in stock.
 				if ( null === $taken || $variant === $held || ! ( $taken['picked'] || $taken['in_stock'] ) ) {

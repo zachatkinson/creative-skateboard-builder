@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
-use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -54,6 +53,7 @@ final class PresetAnswers {
 		$presets = array();
 		$begun   = self::begun( $state );
 		$tiled   = $state->shownPresets();
+		$tiles   = new PresetTile( $this->cards, $this->pictures );
 		foreach ( $state->kit->presets as $at => $preset ) {
 			$shown = in_array( $at, $tiled, true );
 			$picks = array();
@@ -62,8 +62,7 @@ final class PresetAnswers {
 			}
 			$built     = $state->presets[ $at ] ?? null;
 			$kept      = null === $built ? array() : $built->problems();
-			$first     = self::first( $preset->picks );
-			$tile      = $this->tile( $state->id, $preset->picks, $preset->image, $begun || ! $shown );
+			$tile      = $tiles->of( $state->id, $preset->picks, $preset->image, $begun || ! $shown, $cards );
 			$presets[] = array(
 				// From 1.1.0: its place among the kit's, which `cbuild[preset]` takes, and its own in the list.
 				'at'          => $at,
@@ -72,12 +71,10 @@ final class PresetAnswers {
 				'name'        => OwnerWords::preset( $preset->name, $at, $state->id ),
 				'description' => OwnerWords::text( $preset->description, 'preset_description', $state->id, (string) $at ),
 				'picks'       => $picks,
-				// A tile not shown asks for no picture to be made: its first part's photo will do, whole, as a tile shows
-				// every picture (D-461).
-				'image'       => $tile['image'] ?? ( null === $first ? null : ( $cards[ $first ]['large'] ?? $cards[ $first ]['image'] ?? null ) ),
+				'image'       => $tile['image'],
 				// From 1.4.0: whether that picture is drawn from the parts' layers, the build's composed picture or its first
 				// part's layer image where it has no photo (D-282), so another plugin can tell it from a photo (F41, #164).
-				'drawn'       => null !== $tile ? $tile['drawn'] : ( null !== $first && false === ( $cards[ $first ]['photo'] ?? null ) ),
+				'drawn'       => $tile['drawn'],
 				'total'       => $amounts->of( $built->quote->total ?? 0 ),
 				'ready'       => array() === $kept,
 				// What keeps it from the cart, each part named for its tile (spec: Presets).
@@ -99,41 +96,6 @@ final class PresetAnswers {
 			$begun = $begun || null !== $step->counted();
 		}
 		return $begun;
-	}
-
-	/**
-	 * A preset's tile photo: the rider photo it names, else the build's composed picture once made; null for the
-	 * first part's photo meanwhile, and on a build begun, which shows no tiles (D-252).
-	 *
-	 * @param int                $kit   The kit product's ID.
-	 * @param array<string, int> $picks The preset's picks.
-	 * @param int|null           $image The rider photo it names, or null.
-	 * @param bool               $begun Whether the build is begun.
-	 * @return array{image: array{src: string, width: int, height: int, srcset: string, sizes: string}, drawn: bool}|null The picture, and whether it is drawn from the layers.
-	 */
-	private function tile( int $kit, array $picks, ?int $image, bool $begun ): ?array {
-		if ( $begun ) {
-			return null;
-		}
-		$photo = null === $image ? null : $this->cards->photo( $image );
-		if ( null !== $photo ) {
-			return array(
-				'image' => $photo,
-				'drawn' => false,
-			);
-		}
-		$url                = null === $this->pictures ? null : ( $this->pictures )( $kit, $picks );
-		[ $width, $height ] = ComposedPictures::CANVASES[ ComposedPictures::CART ];
-		return null === $url ? null : array(
-			'image' => array(
-				'src'    => $url,
-				'width'  => $width,
-				'height' => $height,
-				'srcset' => '',
-				'sizes'  => '',
-			),
-			'drawn' => true,
-		);
 	}
 
 	/**

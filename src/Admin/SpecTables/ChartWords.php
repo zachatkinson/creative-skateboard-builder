@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
-use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 
@@ -83,6 +83,6 @@ final class ChartWords {
 			return __( 'The narrowest deck is wider than the widest deck. Check the two figures on this row.', 'creative-skateboard-builder' );
 		}
 		/* translators: 1: a spec's name. 2: why what was typed was refused, a sentence. */
-		return sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, Sentences::specProblem( $code, $typed ) );
+		return sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, SpecProblem::sentence( $code, $typed ) );
 	}
 }

@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Fit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingSlot;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 
@@ -57,7 +57,7 @@ final readonly class BuildValidator {
 			$option = $build[ $slot->key ] ?? null;
 			if ( null === $option ) {
 				// Wheels sold with their bearings fill the Bearings slot (D-246).
-				if ( $slot->required && ! BearingRule::fills( $slot->key, $picks ) ) {
+				if ( $slot->required && ! BearingSlot::filled( $slot->key, $picks ) ) {
 					$problems[] = new BuildProblem( Problem::SlotEmpty, $slot->key );
 				}
 				continue;

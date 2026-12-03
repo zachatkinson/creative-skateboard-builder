@@ -3,7 +3,9 @@
  * mount gives the page back (D-630).
  */
 import type { View } from '@wordpress/dataviews';
-import { describeTable, viewOf, type TableDescription } from './table';
+import { describeTable } from './printed';
+import { viewOf, type TableDescription } from './table';
+import { standIn } from './stand-in';
 import { savedView } from './views';
 
 /** What draws a table into a box, and takes it away. */
@@ -34,16 +36,16 @@ export function mountTable(
 	if ( null === server ) {
 		throw new Error( `The table ${ table.id } has no server table.` );
 	}
-	const app = document.createElement( 'div' );
-	app.className = 'cbuild-table__app cbuild-views';
-	kit.insertBefore( app, server );
-	server.hidden = true;
+	const { app, giveBack } = standIn(
+		kit,
+		server,
+		'cbuild-table__app cbuild-views'
+	);
 	const kept =
 		undefined === table.kept ? null : keep( table.kept, viewOf( table ) );
 	const undraw = draw( app, table, kept );
 	return () => {
 		undraw();
-		app.remove();
-		server.hidden = false;
+		giveBack();
 	};
 }

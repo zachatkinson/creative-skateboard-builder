@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
 use CreativeBranding\SkateboardBuilder\Plugin;
@@ -77,6 +78,20 @@ final class Activator {
 		// Asked first, then the mark removed: a request that dies between the two asks again, and asking twice starts once.
 		$reindex->requestReindex();
 		delete_option( Options::REINDEX_OWED );
+	}
+
+	/**
+	 * Ask for the reindex an activation without a queue could not, once the queue is there (D-095). A site that owes
+	 * none spends no query here; one that does looks for the queue's tables until it finds them (S3-9, D-1130).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param Closure(): Reindex $reindex What asks for every part to be read again, built only when it is owed.
+	 */
+	public static function settleOwed( Closure $reindex ): void {
+		if ( self::owesReindex() && Sites::hasQueueTables() ) {
+			self::settle( true, $reindex() );
+		}
 	}
 
 	/**

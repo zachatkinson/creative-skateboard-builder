@@ -98,21 +98,7 @@ final class Words {
 		}
 		return $span->from->equals( $span->to )
 			? self::measure( $span->from )
-			: self::between( self::measure( $span->from ), self::measure( $span->to ) );
-	}
-
-	/**
-	 * A range of two sizes or numbers, as "7″ to 7.75″": the one pattern for every range the builder writes (S3-19,
-	 * D-1295).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $from The smaller, as a person reads it.
-	 * @param string $to   The larger.
-	 */
-	public static function between( string $from, string $to ): string {
-		/* translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5. */
-		return sprintf( __( '%1$s to %2$s', 'creative-skateboard-builder' ), $from, $to );
+			: RangeWords::of( self::measure( $span->from ), self::measure( $span->to ) );
 	}
 
 	/**

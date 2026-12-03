@@ -9,8 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Import;
 
-use CreativeBranding\SkateboardBuilder\Admin\Labels;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Admin\SpecByName;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,10 +31,6 @@ final class Cells {
 	 * @param string $name The column.
 	 */
 	public static function column( string $name ): string {
-		$key = SpecKey::tryFrom( $name );
-		if ( null !== $key ) {
-			return Labels::spec( $key );
-		}
 		$columns = array(
 			SpecSheet::ID    => __( 'ID', 'creative-skateboard-builder' ),
 			SpecSheet::SKU   => __( 'SKU', 'creative-skateboard-builder' ),
@@ -43,7 +38,7 @@ final class Cells {
 			SpecSheet::SIZE  => __( 'Size in the chart', 'creative-skateboard-builder' ),
 			SpecSheet::LAYER => __( 'Layer image', 'creative-skateboard-builder' ),
 		);
-		return $columns[ $name ] ?? $name;
+		return $columns[ $name ] ?? SpecByName::label( $name );
 	}
 
 	/**
@@ -58,7 +53,6 @@ final class Cells {
 		if ( '' === $text ) {
 			return __( 'Nothing', 'creative-skateboard-builder' );
 		}
-		$key = SpecKey::tryFrom( $name );
-		return null === $key ? $text : Labels::value( $key, $text );
+		return SpecByName::value( $name, $text );
 	}
 }

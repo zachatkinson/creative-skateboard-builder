@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Support\UuidPattern;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -92,7 +93,7 @@ final class CompareView {
 		$sent  = is_array( $_GET[ self::PARAM ] ) ? wp_unslash( $_GET[ self::PARAM ] ) : array();
 		$uuids = array();
 		foreach ( $sent as $uuid ) {
-			if ( is_string( $uuid ) && 1 === preg_match( '/\A[0-9a-f-]{36}\z/', $uuid ) && ! in_array( $uuid, $uuids, true ) ) {
+			if ( is_string( $uuid ) && 1 === preg_match( UuidPattern::PATTERN, $uuid ) && ! in_array( $uuid, $uuids, true ) ) {
 				$uuids[] = $uuid;
 			}
 		}

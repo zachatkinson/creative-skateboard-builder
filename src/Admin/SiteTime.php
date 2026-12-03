@@ -37,22 +37,6 @@ final class SiteTime {
 	}
 
 	/**
-	 * A day, kept as YYYY-MM-DD, as the site writes dates; '' for one that is not a day.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $day The day.
-	 */
-	public static function day( string $day ): string {
-		// The day at the site's midnight, so the site's zone says the same day.
-		$at = DateTimeImmutable::createFromFormat( '!Y-m-d', $day, wp_timezone() );
-		if ( false === $at || $at->format( 'Y-m-d' ) !== $day ) {
-			return '';
-		}
-		return self::formatted( 'date_format', 'Y-m-d', $at );
-	}
-
-	/**
 	 * The moment in one of the site's formats, or in numbers where the site has none.
 	 *
 	 * @param string            $option   The format's option.

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
+use CreativeBranding\SkateboardBuilder\Support\LineWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
@@ -63,7 +64,7 @@ final class ClassicLines {
 		if ( null === $told || Options::ROLE_PART !== $told['role'] || ! is_string( $name ) ) {
 			return $name;
 		}
-		return BuildLine::named( esc_html( $told['label'] ), $name );
+		return LineWords::named( esc_html( $told['label'] ), $name );
 	}
 
 	/**

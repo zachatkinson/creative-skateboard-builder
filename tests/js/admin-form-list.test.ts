@@ -359,7 +359,7 @@ describe( 'the list as DataViews draws it', () => {
 					value: '',
 				},
 			],
-			titled: 'size',
+			titled: { title: 'size' },
 			headed: { axle: 'Axle (in)', source: 'Source' },
 			figures: [ 'axle' ],
 			linking: [ 'source' ],

@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use WC_Product_Simple;
 use WP_HTML_Tag_Processor;
 use WP_REST_Request;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * Spec, Cart, checkout and orders, Showing it. What the server gives each of the three carts to group a build by;
@@ -274,7 +275,7 @@ final class CartShowTest extends CartTestCase {
 		);
 		$product = wc_get_product( $this->kit );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-		$product->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'builder_page' => $chosen ) );
+		StoredKit::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'builder_page' => $chosen ) );
 		$product->save();
 		$data = apply_filters( 'woocommerce_get_item_data', array(), $kit[1] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
 		self::assertStringContainsString( 'href="' . esc_url( get_permalink( $chosen ) ), $data[1]['display'], 'the kit\'s Builder page' );
@@ -320,7 +321,7 @@ final class CartShowTest extends CartTestCase {
 	public function test_a_kit_that_never_assembles_says_nothing_of_assembly_in_the_cart(): void {
 		$product = wc_get_product( $this->kit );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-		$product->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'never' ) );
+		StoredKit::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'never' ) );
 		$product->save();
 		[ 'kit' => $kit ] = $this->lines();
 

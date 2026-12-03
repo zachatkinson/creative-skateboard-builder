@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Service\SentFields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
@@ -56,7 +57,7 @@ final class SettingsDocument {
 	public static function from( array $sent, ?array $stored, string $separator ): array {
 		$document = array(
 			'schema_version' => 1,
-			'start_button'   => Typed::on( $sent, 'start_button' ),
+			'start_button'   => SentFields::on( $sent, 'start_button' ),
 		);
 		if ( is_array( $sent['width_guide'] ?? null ) ) {
 			$document['width_guide'] = WidthGuideSection::from( $sent['width_guide'], $separator );
@@ -80,7 +81,7 @@ final class SettingsDocument {
 		}
 		// The Builder page (#113): a page's ID, or none for the kit's own page; anything but an ID is kept as typed, for
 		// the domain to refuse.
-		$document = self::field( $document, $sent, $stored, 'builder_page', static fn( string $page ): int|string|null => '' === $page || '0' === $page ? null : ( Typed::id( $page ) ?? $page ) );
+		$document = self::field( $document, $sent, $stored, 'builder_page', static fn( string $page ): int|string|null => '' === $page || '0' === $page ? null : ( SentFields::id( $page ) ?? $page ) );
 		// The assembly time (#142), as "2-4" however it was typed; text that is not business days is kept as typed. One
 		// sent empty leaves it out.
 		return self::field( $document, $sent, $stored, 'lead_days', self::days( ... ) );
@@ -158,6 +159,6 @@ final class SettingsDocument {
 	 * @param string       $name The field.
 	 */
 	private static function sent( array $sent, string $name ): ?string {
-		return array_key_exists( $name, $sent ) ? Typed::text( $sent, $name ) : null;
+		return array_key_exists( $name, $sent ) ? SentFields::text( $sent, $name ) : null;
 	}
 }

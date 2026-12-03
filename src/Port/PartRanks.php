@@ -24,17 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 interface PartRanks {
 
 	/**
-	 * The rank of each of these parts that has one, by ID. A part with none is left out.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param int ...$parts Products' and variations' IDs.
-	 * @return array<int, int>
-	 */
-	public function ranks( int ...$parts ): array;
-
-	/**
-	 * The rank of each of these parts that has one, by ID, as `ranks()` gives it, from the rank each part was read with
+	 * The rank of each of these parts that has one, by ID, from the rank each part was read with
 	 * (`Part::$rank`): no product is loaded for it (D-434). A part with none is left out.
 	 *
 	 * @since 1.3.0

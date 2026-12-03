@@ -120,9 +120,9 @@ final class BuilderShelfTest extends TestCase {
 		$settings = new InMemoryShopSettings();
 		$cards    = new InMemoryPartCards();
 		$shelf    = new StepShelf( $this->looks, $cards, new FakeRanking(), $folding, $settings );
-		$answer   = ( new StateAnswer( $cards, new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
+		$answer   = ( new StateAnswer( $cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
 			->withShelf( $shelf );
-		$shown    = ( new Builder( new BuildState( $this->kits, $settings, new FakeLogger() ), $answer, new BuilderView() ) )->withSaved( $remembered, $saved )->withShelf( $shelf )->show( self::KIT, $link, self::BASE );
+		$shown    = ( new Builder( new BuildState( $this->kits, $settings, new FakeLogger(), new FakeMoney() ), $answer, new BuilderView() ) )->withSaved( $remembered, $saved )->withShelf( $shelf )->show( self::KIT, $link, self::BASE );
 		self::assertNotNull( $shown );
 		return $shown;
 	}
@@ -240,7 +240,7 @@ final class BuilderShelfTest extends TestCase {
 	// build. Nothing is stored on the device (D-242)."
 	public function test_a_signed_in_customers_width_comes_from_their_most_recent_saved_build(): void {
 		$store = new InMemorySavedBuilds();
-		$saved = new SavedBuilds( $store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ), new CountingUuids(), new FakeClock(), new FakeLogger() );
+		$saved = new SavedBuilds( $store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), new FakeClock(), new FakeLogger() );
 		$at    = static fn( string $when ): DateTimeImmutable => new DateTimeImmutable( $when, new DateTimeZone( 'UTC' ) );
 		$store->put( new SavedBuild( 'a', 7, self::KIT, array( SlotKey::DECK => 103 ), true, 'Old', $at( '2026-11-01' ), $at( '2026-11-01' ) ) );
 		$store->put( new SavedBuild( 'b', 7, self::KIT, array( SlotKey::DECK => 102 ), true, 'New', $at( '2026-11-02' ), $at( '2026-11-10' ) ) );
@@ -267,9 +267,9 @@ final class BuilderShelfTest extends TestCase {
 	// With no width to bring, the address is left whole: the guided start's answers are kept, where a width brought in
 	// would make the address again without them.
 	public function test_no_width_remembered_leaves_the_address_as_it_was(): void {
-		$state = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() );
+		$state = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() );
 		$saved = new SavedBuilds( new InMemorySavedBuilds(), $state, new CountingUuids(), new FakeClock(), new FakeLogger() );
-		$given = ( new Builder( $state, new StateAnswer( new InMemoryPartCards(), new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ), new BuilderView() ) )
+		$given = ( new Builder( $state, new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ), new BuilderView() ) )
 			->withSaved( new RememberedWidth( $saved, $this->kits ), $saved );
 		$link  = BuildLink::read( array( '_guide' => array( 'shoe' => '2' ) ) );
 		self::assertSame( $link, ( new \ReflectionMethod( Builder::class, 'remembering' ) )->invoke( $given, self::KIT, $link ) );
@@ -278,11 +278,11 @@ final class BuilderShelfTest extends TestCase {
 	// D-208: only this release's container asks the saved builds; a builder made without them still asks the width.
 	public function test_a_builder_given_the_saved_builds_leaves_the_one_it_came_from_as_it_was(): void {
 		$store = new InMemorySavedBuilds();
-		$state = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() );
+		$state = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() );
 		$saved = new SavedBuilds( $store, $state, new CountingUuids(), new FakeClock(), new FakeLogger() );
 		$at    = new DateTimeImmutable( '2026-11-02', new DateTimeZone( 'UTC' ) );
 		$store->put( new SavedBuild( 'b', 7, self::KIT, array( SlotKey::DECK => 102 ), true, 'Mine', $at, $at ) );
-		$plain = new Builder( $state, new StateAnswer( new InMemoryPartCards(), new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ), new BuilderView() );
+		$plain = new Builder( $state, new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ), new BuilderView() );
 		$given = $plain->withSaved( new RememberedWidth( $saved, $this->kits ), $saved );
 		try {
 			$GLOBALS['cbuild_test_user'] = 7;
@@ -300,7 +300,7 @@ final class BuilderShelfTest extends TestCase {
 	public function test_a_saved_build_that_changed_opens_on_what_changed_before_its_review(): void {
 		$store  = new InMemorySavedBuilds();
 		$money  = new FakeMoney();
-		$saved  = new SavedBuilds( $store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ), new CountingUuids(), new FakeClock(), new FakeLogger(), $money );
+		$saved  = new SavedBuilds( $store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), new FakeClock(), new FakeLogger(), $money );
 		$picks  = array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149, SlotKey::WHEELS => 302, SlotKey::BEARINGS => 501, SlotKey::HARDWARE => 601, SlotKey::GRIP => 701 );
 		$at     = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
 		$prices = new SavedPrices( 'CAD', array( SlotKey::TRUCKS => 5000 ), 30000 );
@@ -746,8 +746,8 @@ final class BuilderShelfTest extends TestCase {
 		$settings = new InMemoryShopSettings();
 		$cards    = new InMemoryPartCards();
 		$shelf    = new StepShelf( $this->looks, $cards, new FakeRanking(), $folding, $settings );
-		$answer   = new StateAnswer( $cards, new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
-		$plain    = new Builder( new BuildState( $this->kits, $settings, new FakeLogger() ), $answer, new BuilderView() );
+		$answer   = new StateAnswer( $cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
+		$plain    = new Builder( new BuildState( $this->kits, $settings, new FakeLogger(), new FakeMoney() ), $answer, new BuilderView() );
 		$link     = BuildLink::read(
 			array(
 				'deck'   => '101',

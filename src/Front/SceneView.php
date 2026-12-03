@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
+use CreativeBranding\SkateboardBuilder\Front\SceneView\SceneContract;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
@@ -94,10 +95,11 @@ final class SceneView {
 		foreach ( $counted as $slot => $part ) {
 			$picks = $picks->with( $slot, $part );
 		}
-		$scene = Scene::of( $picks, $state->kit->picture );
-		if ( null === $scene ) {
+		$shape = Scene::of( $picks, $state->kit->picture );
+		if ( null === $shape ) {
 			return null;
 		}
+		$scene   = SceneContract::of( $shape );
 		$art     = $this->artwork->of( Layout::of( $picks, $state->kit->picture ), $counted );
 		$texture = function ( string $slot ) use ( $counted, $art, $state ): ?string {
 			$part  = $counted[ $slot ] ?? null;
@@ -154,7 +156,9 @@ final class SceneView {
 	 * @return array{url: string, x: int, y: int, size: int, tread: string}|null
 	 */
 	private function face( ?Part $wheels, int $kit ): ?array {
-		return null === $wheels || null === $this->faces || ComposedLayers::AS_IS !== $this->layers->answer( $wheels->id, SlotKey::WHEELS, $kit, self::USE ) ? null : $this->faces->of( $wheels->id );
+		$face = null === $wheels || null === $this->faces || ComposedLayers::AS_IS !== $this->layers->answer( $wheels->id, SlotKey::WHEELS, $kit, self::USE ) ? null : $this->faces->of( $wheels->id );
+		// A refused photo gives the view no face: the wheel is drawn in its colour.
+		return isset( $face['url'], $face['x'], $face['y'], $face['size'], $face['tread'] ) ? $face : null;
 	}
 
 	/**

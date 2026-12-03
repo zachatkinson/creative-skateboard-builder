@@ -19,10 +19,19 @@
  *   `array( $x, 'm' )` or `[ Name::class, 'm' ]` (this keeps more than it must, on purpose);
  * - or it is a magic method (`__*`).
  *
- * Run alone, it rebuilds the committed fixture with no site:
+ * The same pass records each `new Name(` the release writes for a class of its own, with how many arguments it passes
+ * (D-1450). A value class is no service, so the services' list never held it, yet the previous release's code, loaded
+ * before the files were replaced, still builds it from this release's class: its constructor must take what that code
+ * passes. A class building itself (`new self`, `new static`, or its own name inside itself) runs its own old code and
+ * is left out, as is a call that unpacks its arguments, whose count cannot be read.
+ *
+ * Run alone, it rebuilds the committed fixtures with no site:
  *   git archive v1.6.0 | tar -x -C <folder>
- *   php tools/upgrade/calls.php <folder> tests/Fixtures/previous-release/services.json
- * The list is read, narrowed and written back as graph.php writes it, so upgrade.sh's comparison still holds.
+ *   php tools/upgrade/calls.php <folder> tests/Fixtures/previous-release/services.json \
+ *     tests/Fixtures/previous-release/constructions.json tests/Fixtures/previous-release/members.json
+ * The list is read, narrowed and written back as graph.php writes it, so upgrade.sh's comparison still holds. The third
+ * argument, when given, is where the constructions go, and the fourth where each class's constants and methods go
+ * (D-1351).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -120,12 +129,16 @@ function cbuild_calls_uses( array $tokens, int $at ): array {
  * What one file's code reaches from outside each class.
  *
  * @param string $code The file's code.
- * @return array{names: array<string, true>, statics: array<string, true>} The methods called by name on any receiver
- *     but `$this`, lower case, and each `class::method` called statically on that exact class, lower case.
+ * @return array{names: array<string, true>, statics: array<string, true>, news: list<array{0: string, 1: int}>, declared: array<string, string>}
+ *     The methods called by name on any receiver but `$this`, lower case; each `class::method` called statically on
+ *     that exact class, lower case; each `new Name(` outside that class, the class lower case with the number of
+ *     arguments passed; and the classes the file declares, lower case to as written.
  */
 function cbuild_calls_in( string $code ): array {
-	$names   = array();
-	$statics = array();
+	$names    = array();
+	$statics  = array();
+	$news     = array();
+	$declared = array();
 	$tokens  = array_values( array_filter( PhpToken::tokenize( $code ), static fn( PhpToken $t ): bool => ! $t->isIgnorable() && ! $t->is( array( T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) );
 	$count   = count( $tokens );
 	$space   = '';
@@ -145,7 +158,14 @@ function cbuild_calls_in( string $code ): array {
 		} elseif ( $token->is( T_USE ) && array() === $classes && null !== $next && ! $next->is( '(' ) && ( null === $prev || ! $prev->is( ')' ) ) ) {
 			$uses = cbuild_calls_uses( $tokens, $i + 1 ) + $uses;
 		} elseif ( $token->is( array( T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM ) ) && ( null === $prev || ! $prev->is( T_DOUBLE_COLON ) ) && null !== $next && $next->is( T_STRING ) ) {
-			$pending = strtolower( '' === $space ? $next->text : $space . '\\' . $next->text );
+			$pending              = strtolower( '' === $space ? $next->text : $space . '\\' . $next->text );
+			$declared[ $pending ] = '' === $space ? $next->text : $space . '\\' . $next->text;
+		} elseif ( $token->is( T_NEW ) && null !== $next && $next->is( $names_t ) && null !== $after && $after->is( '(' ) && ! in_array( strtolower( $next->text ), array( 'self', 'static', 'parent' ), true ) ) {
+			$class  = cbuild_calls_resolve( $next, $space, $uses );
+			$passed = cbuild_calls_arguments( $tokens, $i + 2 );
+			if ( null !== $passed && ( array() === $classes || end( $classes )[0] !== $class ) ) {
+				$news[] = array( $class, $passed );
+			}
 		} elseif ( $token->is( array( '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
 			++$depth;
 			if ( null !== $pending ) {
@@ -184,9 +204,71 @@ function cbuild_calls_in( string $code ): array {
 		}
 	}
 	return array(
-		'names'   => $names,
-		'statics' => $statics,
+		'names'    => $names,
+		'statics'  => $statics,
+		'news'     => $news,
+		'declared' => $declared,
 	);
+}
+
+/**
+ * How many arguments a call passes, from its opening bracket: null when one is unpacked (`...$list`), whose count the
+ * code does not say.
+ *
+ * @param list<PhpToken> $tokens The file's tokens, without whitespace and comments.
+ * @param int            $open   The call's `(`.
+ */
+function cbuild_calls_arguments( array $tokens, int $open ): ?int {
+	$depth  = 0;
+	$commas = 0;
+	$count  = count( $tokens );
+	for ( $i = $open; $i < $count; $i++ ) {
+		$token = $tokens[ $i ];
+		if ( $token->is( array( '(', '[', '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
+			++$depth;
+		} elseif ( $token->is( array( ')', ']', '}' ) ) ) {
+			--$depth;
+			if ( 0 === $depth ) {
+				$empty    = $i === $open + 1;
+				$trailing = $tokens[ $i - 1 ]->is( ',' );
+				return $empty ? 0 : $commas + 1 - ( $trailing ? 1 : 0 );
+			}
+		} elseif ( 1 === $depth && $token->is( ',' ) ) {
+			++$commas;
+		} elseif ( 1 === $depth && $token->is( T_ELLIPSIS ) ) {
+			return null;
+		}
+	}
+	return null;
+}
+
+/**
+ * Each class of the release's own that its code builds with `new` from outside the class, as declared, with every
+ * number of arguments it is built with, smallest first.
+ *
+ * @param string $root The release's folder.
+ * @return array<string, list<int>>
+ */
+function cbuild_calls_constructions( string $root ): array {
+	$news     = array();
+	$declared = array();
+	foreach ( cbuild_calls_files( $root ) as $file ) {
+		$found    = cbuild_calls_in( (string) file_get_contents( $file ) );
+		$news     = array_merge( $news, $found['news'] );
+		$declared = $found['declared'] + $declared;
+	}
+	$built = array();
+	foreach ( $news as list( $class, $passed ) ) {
+		if ( isset( $declared[ $class ] ) ) {
+			$built[ $declared[ $class ] ][ $passed ] = $passed;
+		}
+	}
+	ksort( $built );
+	foreach ( $built as $class => $counts ) {
+		sort( $counts );
+		$built[ $class ] = array_values( $counts );
+	}
+	return $built;
 }
 
 /**
@@ -214,12 +296,130 @@ function cbuild_calls_narrow( array $services, string $root ): array {
 	return $services;
 }
 
+/**
+ * What one file declares and what it reaches by name: each class it declares, with its constants (an enum's cases with
+ * them) and its methods; and each `Name::CONST` and `Name::method(` it writes, from inside which class (D-1351).
+ *
+ * A request that began on an earlier release keeps that release's classes it has already loaded, and loads this
+ * release's for the rest once the files are replaced. A class loaded then that reads a constant or calls a static
+ * method an earlier class lacks stops with "Undefined constant" or "Call to undefined method".
+ *
+ * @param string $code The file's code.
+ * @return array{declared: array<string, array{class: string, constants: list<string>, methods: list<string>}>, reached: list<array{from: string, class: string, member: string, method: bool}>}
+ *     The classes declared, lower case, as written with their members; and each reach, the classes lower case, from ''
+ *     outside any class.
+ */
+function cbuild_calls_members_in( string $code ): array {
+	$tokens   = array_values( array_filter( PhpToken::tokenize( $code ), static fn( PhpToken $t ): bool => ! $t->isIgnorable() && ! $t->is( array( T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) );
+	$count    = count( $tokens );
+	$space    = '';
+	$uses     = array();
+	$depth    = 0;
+	$classes  = array();
+	$pending  = null;
+	$declared = array();
+	$reached  = array();
+	$names_t  = array( T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE );
+	for ( $i = 0; $i < $count; $i++ ) {
+		$token = $tokens[ $i ];
+		$prev  = $tokens[ $i - 1 ] ?? null;
+		$next  = $tokens[ $i + 1 ] ?? null;
+		$after = $tokens[ $i + 2 ] ?? null;
+		$body  = array() !== $classes && end( $classes )[1] === $depth ? end( $classes )[0] : null;
+		if ( $token->is( T_NAMESPACE ) && null !== $next && $next->is( array( T_STRING, T_NAME_QUALIFIED ) ) ) {
+			$space = $next->text;
+			$uses  = array();
+		} elseif ( $token->is( T_USE ) && array() === $classes && null !== $next && ! $next->is( '(' ) && ( null === $prev || ! $prev->is( ')' ) ) ) {
+			$uses = cbuild_calls_uses( $tokens, $i + 1 ) + $uses;
+		} elseif ( $token->is( array( T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM ) ) && ( null === $prev || ! $prev->is( T_DOUBLE_COLON ) ) && null !== $next && $next->is( T_STRING ) ) {
+			$pending              = strtolower( '' === $space ? $next->text : $space . '\\' . $next->text );
+			// An enum has PHP's own `cases()`, and a backed one `from()` and `tryFrom()`: listed for every enum.
+			$declared[ $pending ] = array(
+				'class'     => '' === $space ? $next->text : $space . '\\' . $next->text,
+				'constants' => array(),
+				'methods'   => $token->is( T_ENUM ) ? array( 'cases', 'from', 'tryfrom' ) : array(),
+			);
+		} elseif ( $token->is( array( '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
+			++$depth;
+			if ( null !== $pending ) {
+				$classes[] = array( $pending, $depth );
+				$pending   = null;
+			}
+		} elseif ( $token->is( '}' ) ) {
+			if ( array() !== $classes && end( $classes )[1] === $depth ) {
+				array_pop( $classes );
+			}
+			--$depth;
+		} elseif ( null !== $body && $token->is( T_CONST ) ) {
+			// `const NAME = …`, typed or not, and `const A = 1, B = 2`: each name is the one before its `=`.
+			for ( $j = $i + 1; $j < $count && ! $tokens[ $j ]->is( ';' ); $j++ ) {
+				if ( $tokens[ $j ]->is( '=' ) && $tokens[ $j - 1 ]->is( T_STRING ) ) {
+					$declared[ $body ]['constants'][] = $tokens[ $j - 1 ]->text;
+				}
+			}
+		} elseif ( null !== $body && $token->is( T_CASE ) && null !== $next && $next->is( T_STRING ) ) {
+			$declared[ $body ]['constants'][] = $next->text;
+		} elseif ( null !== $body && $token->is( T_FUNCTION ) && null !== $next ) {
+			$name = $next->is( '&' ) ? $after : $next;
+			if ( null !== $name && $name->is( T_STRING ) ) {
+				$declared[ $body ]['methods'][] = strtolower( $name->text );
+			}
+		} elseif ( $token->is( T_DOUBLE_COLON ) && null !== $prev && $prev->is( $names_t ) && null !== $next && 'class' === strtolower( $next->text ) && null !== $after && $after->is( ',' ) && isset( $tokens[ $i + 3 ], $tokens[ $i + 4 ] ) && $tokens[ $i + 3 ]->is( T_CONSTANT_ENCAPSED_STRING ) && $tokens[ $i + 4 ]->is( array( ')', ']' ) ) && ! in_array( strtolower( $prev->text ), array( 'self', 'static', 'parent' ), true ) ) {
+			// A callback, `array( Name::class, 'm' )` or `[ Name::class, 'm' ]`: a static call made later.
+			$reached[] = array(
+				'from'   => array() === $classes ? '' : end( $classes )[0],
+				'class'  => cbuild_calls_resolve( $prev, $space, $uses ),
+				'member' => substr( $tokens[ $i + 3 ]->text, 1, -1 ),
+				'method' => true,
+			);
+		} elseif ( $token->is( T_DOUBLE_COLON ) && null !== $prev && $prev->is( $names_t ) && null !== $next && $next->is( T_STRING ) && ! in_array( strtolower( $prev->text ), array( 'self', 'static', 'parent' ), true ) && 'class' !== strtolower( $next->text ) ) {
+			$reached[] = array(
+				'from'   => array() === $classes ? '' : end( $classes )[0],
+				'class'  => cbuild_calls_resolve( $prev, $space, $uses ),
+				'member' => $next->text,
+				'method' => null !== $after && $after->is( '(' ),
+			);
+		}
+	}
+	return array(
+		'declared' => $declared,
+		'reached'  => $reached,
+	);
+}
+
+/**
+ * Each class the release declares, as written, with its constants and its methods, lower case: what this release's
+ * code may reach of a class of the previous release's that a request already loaded (D-1351).
+ *
+ * @param string $root The release's folder.
+ * @return array<string, array{constants: list<string>, methods: list<string>}>
+ */
+function cbuild_calls_members( string $root ): array {
+	$members = array();
+	foreach ( cbuild_calls_files( $root ) as $file ) {
+		foreach ( cbuild_calls_members_in( (string) file_get_contents( $file ) )['declared'] as $found ) {
+			$constants = array_values( array_unique( $found['constants'] ) );
+			$methods   = array_values( array_unique( $found['methods'] ) );
+			sort( $constants );
+			sort( $methods );
+			$members[ $found['class'] ] = array(
+				'constants' => $constants,
+				'methods'   => $methods,
+			);
+		}
+	}
+	ksort( $members );
+	return $members;
+}
+
 // Run alone: php tools/upgrade/calls.php <the release's folder> <services.json>.
 if ( 'cli' === PHP_SAPI && isset( $_SERVER['argv'][0] ) && realpath( (string) $_SERVER['argv'][0] ) === __FILE__ ) {
 	$cbuild_root = (string) ( $_SERVER['argv'][1] ?? '' );
 	$cbuild_list = (string) ( $_SERVER['argv'][2] ?? '' );
+	$cbuild_news = (string) ( $_SERVER['argv'][3] ?? '' );
+	$cbuild_have = (string) ( $_SERVER['argv'][4] ?? '' );
 	if ( ! is_dir( $cbuild_root . '/src' ) || ! is_file( $cbuild_list ) ) {
-		fwrite( STDERR, "Usage: php tools/upgrade/calls.php <the previous release's folder> <services.json>\n" );
+		fwrite( STDERR, "Usage: php tools/upgrade/calls.php <the previous release's folder> <services.json> [<constructions.json> [<members.json>]]\n" );
 		exit( 1 );
 	}
 	$cbuild_services = json_decode( (string) file_get_contents( $cbuild_list ), true );
@@ -231,4 +431,14 @@ if ( 'cli' === PHP_SAPI && isset( $_SERVER['argv'][0] ) && realpath( (string) $_
 	$cbuild_kept   = cbuild_calls_narrow( $cbuild_services, $cbuild_root );
 	file_put_contents( $cbuild_list, (string) json_encode( $cbuild_kept, JSON_PRETTY_PRINT ) );
 	printf( "%d of %d public methods are reached from outside their class, in %s.\n", array_sum( array_map( 'count', $cbuild_kept ) ), $cbuild_before, $cbuild_list );
+	if ( '' !== $cbuild_news ) {
+		$cbuild_built = cbuild_calls_constructions( $cbuild_root );
+		file_put_contents( $cbuild_news, (string) json_encode( $cbuild_built, JSON_PRETTY_PRINT ) );
+		printf( "%d of the release's own classes are built with new from outside themselves, in %s.\n", count( $cbuild_built ), $cbuild_news );
+	}
+	if ( '' !== $cbuild_have ) {
+		$cbuild_members = cbuild_calls_members( $cbuild_root );
+		file_put_contents( $cbuild_have, (string) json_encode( $cbuild_members, JSON_PRETTY_PRINT ) );
+		printf( "%d of the release's own classes, with their constants and methods, in %s.\n", count( $cbuild_members ), $cbuild_have );
+	}
 }

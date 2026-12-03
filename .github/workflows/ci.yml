@@ -258,6 +258,13 @@ jobs:
           coverage: xdebug
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+      # composer gates runs tools/focused-selftest.sh, whose browser map reads a module's imports through TypeScript
+      # (tools/browser-inherit.mjs), so the gates need the npm packages too (D-1477).
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: composer lint
       - run: composer analyse
       - run: composer arch
@@ -286,14 +293,11 @@ jobs:
           php -v | head -n 1 | grep -F 'PHP 7.4'
           php -l creative-skateboard-builder.php
           php -l uninstall.php
-          php -l src/Support/Requirements.php
-          # Below the floors uninstall.php loads these four itself, past the autoloader (D-043).
-          php -l src/Install/Sites.php
-          php -l src/Support/Options.php
-          php -l src/Support/Tables.php
-          php -l src/Install/Uninstaller.php
-          php -l src/Support/ThemeClasses.php
-          php -l src/Install/NetworkFile.php
+          # Below the floors uninstall.php loads its classes itself, past the autoloader (D-043): every file it
+          # requires, read from it, so a class added to that list is checked without editing this one (D-1478).
+          files="$(grep -oE "src/[A-Za-z/]+\.php" uninstall.php | sort -u)"
+          [ -n "$files" ]
+          for file in $files; do php -l "$file"; done
           # The e2e must-use plugins load on every request to the test sites, the zip lifecycle's WP-CLI run on PHP 7.4
           # among them, so they parse there too (D-574).
           for fixture in tests/e2e/mu-plugins/*.php tests/e2e/mu-plugins/*/*.php; do php -l "$fixture"; done

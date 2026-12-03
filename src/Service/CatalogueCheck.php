@@ -298,18 +298,16 @@ final class CatalogueCheck {
 	 * @return list<CheckFinding>
 	 */
 	private function work(): array {
-		$found   = array();
-		$reindex = ReindexState::fromArray( $this->reindex->load() );
-		if ( ReindexState::FAILED === $reindex?->phase ) {
+		$found = array();
+		$work  = ( new FailedWork( $this->reindex, $this->queue, $this->import ) )->read();
+		if ( ReindexState::FAILED === $work['reindex']?->phase ) {
 			$found[] = new CheckFinding( self::REINDEX_FAILED );
 		}
-		if ( ImportState::FAILED === ImportState::fromArray( $this->import->load() )?->status ) {
+		if ( ImportState::FAILED === $work['import']?->status ) {
 			$found[] = new CheckFinding( self::IMPORT_FAILED );
 		}
-		// A reindex that finished read every part again, so a job that failed before it has nothing left to say.
-		$failed = $this->queue->failed( Health::since( $reindex ) );
-		if ( $failed > 0 ) {
-			$found[] = new CheckFinding( self::JOBS_FAILED, values: array( 'count' => (string) $failed ) );
+		if ( $work['failed'] > 0 ) {
+			$found[] = new CheckFinding( self::JOBS_FAILED, values: array( 'count' => (string) $work['failed'] ) );
 		}
 		return $found;
 	}

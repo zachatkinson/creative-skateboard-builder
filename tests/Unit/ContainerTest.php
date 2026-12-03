@@ -65,7 +65,6 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'saved', \CreativeBranding\SkateboardBuilder\Service\SavedBuilds::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'remembered', \CreativeBranding\SkateboardBuilder\Front\RememberedWidth::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\SavedBuilds::class, 'money', \CreativeBranding\SkateboardBuilder\Port\Money::class ),
-				array( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'check', \CreativeBranding\SkateboardBuilder\Service\LayerCheck::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'layers', \CreativeBranding\SkateboardBuilder\Port\PartLayers::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\SpecExport::class, 'layers', \CreativeBranding\SkateboardBuilder\Port\PartLayers::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\PageHooks::class, 'address', \CreativeBranding\SkateboardBuilder\Front\BuilderAddress::class ),
@@ -94,6 +93,9 @@ final class ContainerTest extends TestCase {
 			$service = $container->get( $id );
 			self::assertInstanceOf( $type, ( new \ReflectionProperty( $service, $property ) )->getValue( $service ), $id );
 		}
+		// 1.0.0's layer check, on the plan the import holds since C-45 (D-1224).
+		$planner = ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'planner' ) )->getValue( $container->get( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class ) );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Service\LayerColumn::class, ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\ImportPlan::class, 'column' ) )->getValue( $planner ) );
 		// 1.7.0's: the build abilities' rate limit (D-1107), on their parent.
 		foreach ( array( \CreativeBranding\SkateboardBuilder\Abilities\CheckBuildAbility::class, \CreativeBranding\SkateboardBuilder\Abilities\PriceBuildAbility::class ) as $ability ) {
 			self::assertInstanceOf( \Closure::class, ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Abilities\BuildAbility::class, 'limit' ) )->getValue( $container->get( $ability ) ), $ability );
@@ -154,7 +156,7 @@ final class ContainerTest extends TestCase {
 		foreach ( $ids as $id ) {
 			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
 		}
-		self::assertSame( array( 40, 39, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit and the commands aside' );
+		self::assertSame( array( 42, 39, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119) and the shopper\'s session (D-1128) aside' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
@@ -199,7 +201,7 @@ final class ContainerTest extends TestCase {
 	public function test_the_registry_is_built_from_its_classes(): void {
 		$registry = ( new Container() )->get( MigrationRegistry::class );
 		$keys     = $registry->keys();
-		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2' ), $keys );
+		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4' ), $keys );
 	}
 
 	public function test_an_unknown_service_throws(): void {

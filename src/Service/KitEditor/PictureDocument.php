@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Service\SentFields;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,7 +36,7 @@ final class PictureDocument {
 	 */
 	public static function from( array $sent, string $separator ): array {
 		$layers = array();
-		foreach ( Typed::map( $sent['layers'] ?? null ) as $slot => $number ) {
+		foreach ( SentFields::map( $sent['layers'] ?? null ) as $slot => $number ) {
 			if ( is_string( $slot ) && is_string( $number ) && ctype_digit( trim( $number ) ) ) {
 				// Digits: asort() compares them as numbers, so 9 comes before 10.
 				$layers[ $slot ] = $number;
@@ -43,11 +44,11 @@ final class PictureDocument {
 		}
 		// asort() keeps equal numbers in the order they came in (PHP 8.0).
 		asort( $layers );
-		$wheelbase = Typed::text( $sent, 'wheelbase' );
+		$wheelbase = SentFields::text( $sent, 'wheelbase' );
 		return array(
 			'schema_version' => 1,
 			'order'          => array_keys( $layers ),
-			'wheelbase'      => '' === $wheelbase ? '' : Typed::measure( $wheelbase, Unit::Inch, $separator ),
+			'wheelbase'      => '' === $wheelbase ? '' : SentFields::measure( $wheelbase, Unit::Inch, $separator ),
 		);
 	}
 }

@@ -33,8 +33,8 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer\StepFilters;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\StepsAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SummaryNotes;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SwapsAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SwapsOffer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\TotalAnswer;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
@@ -74,15 +74,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class StateAnswer {
 
 	/**
-	 * How many options, and hidden parts, the route's answer lists for a step: 24 of each, as `schema/state.json` and
-	 * HOOKS.md have said since 0.4.0, so a plugin that reads them is not handed more. The builder's own cards are the
-	 * shelf's, 30 a page (D-244); the two differ on purpose (the options audit's M1, D-604).
-	 *
-	 * @since 0.4.0
-	 */
-	public const int SHOWN = 24;
-
-	/**
 	 * How many lines other plugins may put under the total.
 	 *
 	 * @since 0.6.0
@@ -97,14 +88,12 @@ final class StateAnswer {
 	 *
 	 * @param PartCards    $cards    What a card shows of a part.
 	 * @param Money        $money    Writes an amount as the shop does.
-	 * @param Kits         $kits     The shop's kits, for the currency's decimals.
 	 * @param Delivery     $delivery What the shop says of a build's delivery.
 	 * @param PageRenderer $renderer Draws the layout for the page.
 	 */
 	public function __construct(
 		private PartCards $cards,
 		private Money $money,
-		private Kits $kits,
 		private Delivery $delivery,
 		private PageRenderer $renderer
 	) {}
@@ -250,7 +239,7 @@ final class StateAnswer {
 			$labels[ $step->slot->key ] = self::label( $step->slot->label, $step->slot->key, $state->id );
 			$current                    = $step->slot->key === $state->step ? $step : $current;
 		}
-		$page     = max( self::SHOWN, $link->shown );
+		$page     = OptionPage::size( $link );
 		$all      = $current->options->offered ?? array();
 		$matching = OptionPage::matching( $state->step, $all, $link );
 		// The part the step counts is one of those offered, or a pick that is hidden: it is listed with its own kind.
@@ -261,7 +250,7 @@ final class StateAnswer {
 		$counted = $state->counted();
 		$slugs   = NamedParts::brands( $all, $counted );
 		$brands  = array() === $slugs ? array() : $this->cards->brands( $slugs );
-		$amounts = new Amounts( $this->money, $this->kits->decimals() );
+		$amounts = new Amounts( $this->money, $this->money->decimals() );
 		$swaps   = $this->swaps( $state, $amounts->decimals );
 		$cards   = $this->timed( 'cards', fn(): array => $this->cards->cards( NamedParts::parts( $state, array_merge( $offered, $hidden ), $view, $swaps ) ) );
 		$boards  = SlotKey::DECK === $state->step ? $this->timed( 'boards', fn(): array => ( new DeckBoards( $this->artwork, $this->renderer ) )->of( $state, array_merge( $offered, array_map( static fn( ShelfLook $look ): Option => $look->option, NamedParts::looks( $view ) ) ) ) ) : array();
@@ -281,7 +270,7 @@ final class StateAnswer {
 			'hidden'   => array_map( $listed, $hidden ),
 			'filters'  => StepFilters::of( $state->step, $all, $brands, $link ),
 			'matching' => count( $matching ),
-			'more'     => count( $matching ) > $page && $page < BuildLink::MOST ? min( BuildLink::MOST, $page + self::SHOWN ) : null,
+			'more'     => OptionPage::more( count( $matching ), $page ),
 		) + $this->rest( $state, $link, compact( 'view', 'current', 'counted', 'labels', 'cards', 'brands', 'amounts', 'swaps', 'listed', 'options' ) );
 	}
 
@@ -325,7 +314,7 @@ final class StateAnswer {
 	 */
 	private function swaps( State $state, int $decimals ): array {
 		$swapper = $this->swaps;
-		return null === $swapper || ! SwapsAnswer::wanted( $state ) ? array() : $this->timed( 'swaps', fn(): array => $swapper->of( $state, $decimals ) );
+		return null === $swapper || ! SwapsOffer::wanted( $state ) ? array() : $this->timed( 'swaps', fn(): array => $swapper->of( $state, $decimals ) );
 	}
 
 	/**
@@ -338,7 +327,7 @@ final class StateAnswer {
 	 * @return array{changes: list<array{slot: string, label: string, was: int, name: string, reason: string, closest: array{id: int, name: string}|null}>, prices: list<array{slot: string, label: string, part: int, name: string, then: string, now: string}>, then: string|null, now: string, picks: array<string, int>, first: string}
 	 */
 	public function reopened( Reopened $reopened ): array {
-		return ( new ReopenedAnswer( $this->cards, $this->money, $this->kits ) )->of( $reopened );
+		return ( new ReopenedAnswer( $this->cards, new Amounts( $this->money, $this->money->decimals() ) ) )->of( $reopened );
 	}
 
 	/**

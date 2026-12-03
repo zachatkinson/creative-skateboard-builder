@@ -57,9 +57,9 @@ final class Presets {
 					$this->fields->field(
 						Cards::IDS . '-layout-show-presets',
 						Cards::FIELD . '[layout][show_presets]',
-						__( 'Show ready builds', 'creative-skateboard-builder' ),
+						ControlLabels::preset( 'show_presets' ),
 						'checkbox',
-						false !== ( $layout['show_presets'] ?? true ) ? '1' : '',
+						Switches::on( $layout, 'show_presets' ),
 						array( 'note' => __( 'The presets a shopper can start from, under "Start from a ready build". A preset with a part that is gone, sold out or no longer fits is left out, and the Catalogue check lists it. Off, the presets are kept as they are.', 'creative-skateboard-builder' ) )
 					),
 				)
@@ -96,17 +96,17 @@ final class Presets {
 		$presets = count( array_filter( Cards::rows( $document, 'presets' ), static fn( array $row ): bool => '' !== Cards::text( $row, 'name' ) ) );
 		return array(
 			'fields' => array(
-				Field::drawn( 'presets', __( 'Presets', 'creative-skateboard-builder' ), Cards::IDS . '-' . Codes::PRESETS ),
+				Field::drawn( 'presets', CardTitles::of( Codes::PRESETS ), Cards::IDS . '-' . Codes::PRESETS ),
 				Field::says(
 					'presets_said',
-					__( 'Presets', 'creative-skateboard-builder' ),
+					CardTitles::of( Codes::PRESETS ),
 					0 === $presets
 						? __( 'None yet', 'creative-skateboard-builder' )
 						/* translators: %d: how many presets the kit has, 1 to 6. */
 						: sprintf( _n( '%d preset', '%d presets', $presets, 'creative-skateboard-builder' ), $presets )
 				),
 			),
-			'card'   => Card::of( 'presets_card', __( 'Presets', 'creative-skateboard-builder' ), array( 'presets' ) )->closed( 'presets_said' ),
+			'card'   => Card::of( 'presets_card', CardTitles::of( Codes::PRESETS ), array( 'presets' ) )->closed( 'presets_said' ),
 		);
 	}
 
@@ -125,12 +125,21 @@ final class Presets {
 			/* translators: %d: a preset's number, 1 to 6. */
 			$name = '' === Cards::text( $preset, 'name' ) ? sprintf( __( 'Preset %d', 'creative-skateboard-builder' ), $at + 1 ) : Cards::text( $preset, 'name' );
 			foreach ( $picks as $slot => $part ) {
-				if ( is_string( $slot ) && ( is_int( $part ) ? $part > 0 : '' !== $part && null !== $part ) ) {
+				if ( is_string( $slot ) && self::picked( $part ) ) {
 					$named[ $slot ][] = $name;
 				}
 			}
 		}
 		return $named;
+	}
+
+	/**
+	 * Whether a preset's pick names a part: an ID above 0, or any other value but none or empty.
+	 *
+	 * @param mixed $part The pick, as the document holds it.
+	 */
+	private static function picked( mixed $part ): bool {
+		return is_int( $part ) ? $part > 0 : '' !== $part && null !== $part;
 	}
 
 	/**
@@ -145,12 +154,12 @@ final class Presets {
 		$id   = Cards::IDS . '-presets-' . $at;
 		$name = Cards::FIELD . '[presets][' . $at . ']';
 		return array(
-			$this->fields->field( $id . '-name', $name . '[name]', __( 'Name', 'creative-skateboard-builder' ), 'text', Cards::text( $row, 'name' ), array( 'max' => Preset::MAX_NAME ) ),
-			$this->fields->field( $id . '-description', $name . '[description]', __( 'Description', 'creative-skateboard-builder' ), 'text', Cards::text( $row, 'description' ), array( 'max' => Preset::MAX_DESCRIPTION ) ),
+			$this->fields->field( $id . '-name', $name . '[name]', ControlLabels::preset( 'name' ), 'text', Cards::text( $row, 'name' ), array( 'max' => Preset::MAX_NAME ) ),
+			$this->fields->field( $id . '-description', $name . '[description]', ControlLabels::preset( 'description' ), 'text', Cards::text( $row, 'description' ), array( 'max' => Preset::MAX_DESCRIPTION ) ),
 			$this->fields->field(
 				$id . '-image',
 				$name . '[image]',
-				__( 'Photo', 'creative-skateboard-builder' ),
+				ControlLabels::preset( 'photo' ),
 				'text',
 				Cards::text( $row, 'image' ),
 				array(

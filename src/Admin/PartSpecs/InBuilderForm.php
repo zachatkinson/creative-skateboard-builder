@@ -42,7 +42,7 @@ final class InBuilderForm {
 		$fields = array();
 		$set    = false;
 		if ( null !== $offer ) {
-			$fields[] = NoteAsHelp::on( Field::of( 'not_offered', $offer['name'], $offer['label'], 'boolean' )->value( $offer['checked'] ? '1' : '' )->at( $offer['id'] ), $offer['note'] );
+			$fields[] = Field::of( 'not_offered', $offer['name'], $offer['label'], 'boolean' )->value( $offer['checked'] ? '1' : '' )->at( $offer['id'] )->helpWhereFits( $offer['note'] );
 			$set      = $offer['checked'];
 		}
 		if ( null !== $rank ) {
@@ -84,7 +84,7 @@ final class InBuilderForm {
 			? /* translators: A field's help, 140 characters at most. */ __( 'A whole number, higher being better. Left empty, the variation takes its product\'s rank.', 'creative-skateboard-builder' )
 			: __( 'A whole number, higher being better. When the builder offers a better part, it offers the next rank up, and where no part in the slot has a rank, the next price up. Leave it empty for none.', 'creative-skateboard-builder' );
 		return array(
-			'id'    => Ids::field( $inputs->prefix, 'rank' ),
+			'id'    => $inputs->id( 'rank' ),
 			'name'  => $inputs->name( 'rank' ),
 			'value' => null === $own ? '' : (string) $own,
 			'open'  => null !== $own,
@@ -113,7 +113,7 @@ final class InBuilderForm {
 			return null;
 		}
 		return array(
-			'id'      => Ids::field( $inputs->prefix, 'not_offered' ),
+			'id'      => $inputs->id( 'not_offered' ),
 			'name'    => $inputs->name( 'not_offered' ),
 			'checked' => $checked,
 			'label'   => __( 'Not offered in the builder', 'creative-skateboard-builder' ),

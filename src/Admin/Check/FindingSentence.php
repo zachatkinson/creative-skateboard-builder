@@ -11,8 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\SpecByName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
@@ -59,10 +59,9 @@ final class FindingSentence {
 	 * @param CheckFinding $finding The finding.
 	 */
 	private static function sources( CheckFinding $finding ): string {
-		$key    = SpecKey::tryFrom( $finding->spec );
-		$spec   = null === $key ? $finding->spec : Labels::spec( $key );
+		$spec   = SpecByName::label( $finding->spec );
 		$values = $finding->values;
-		$value  = static fn( string $name ): string => null === $key || '' === ( $values[ $name ] ?? '' ) ? ( $values[ $name ] ?? '' ) : Labels::value( $key, $values[ $name ] );
+		$value  = static fn( string $name ): string => '' === ( $values[ $name ] ?? '' ) ? '' : SpecByName::value( $finding->spec, $values[ $name ] );
 		$source = static fn( string $name ): string => Labels::source( Origin::tryFrom( $values[ $name ] ?? '' ) ?? Origin::Field );
 		if ( CatalogueCheck::DISAGREE === $finding->code ) {
 			/* translators: 1: a spec's name. 2: a source, such as "The maker's chart". 3: a value. 4: another source. 5: its value. */
@@ -102,8 +101,7 @@ final class FindingSentence {
 	 * @param string       $slot    The slot's label, or its key.
 	 */
 	private static function slot( CheckFinding $finding, string $slot ): string {
-		$key  = SpecKey::tryFrom( $finding->spec );
-		$spec = null === $key ? $finding->spec : Labels::spec( $key );
+		$spec = SpecByName::label( $finding->spec );
 		return match ( $finding->code ) {
 			/* translators: %s: a slot's label, such as Trucks. */
 			CatalogueCheck::SLOT_EMPTY => sprintf( __( 'The slot "%s" has no parts. Give it a category with parts in it, on the kit\'s Build tab under Slots.', 'creative-skateboard-builder' ), $slot ),
@@ -125,13 +123,11 @@ final class FindingSentence {
 	 * @param CheckFinding $finding The finding.
 	 */
 	private static function assumed( CheckFinding $finding ): string {
-		$key   = SpecKey::tryFrom( $finding->spec );
-		$spec  = null === $key ? $finding->spec : Labels::spec( $key );
+		$spec  = SpecByName::label( $finding->spec );
 		$names = array();
 		foreach ( explode( ',', $finding->values['specs'] ?? '' ) as $name ) {
 			if ( '' !== $name ) {
-				$one     = SpecKey::tryFrom( $name );
-				$names[] = null === $one ? $name : Labels::spec( $one );
+				$names[] = SpecByName::label( $name );
 			}
 		}
 		$scene = CatalogueCheck::SCENE_ASSUMED === ( $finding->values['note'] ?? '' );

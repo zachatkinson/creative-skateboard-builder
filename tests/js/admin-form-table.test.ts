@@ -18,8 +18,8 @@ import {
 	nameButtons,
 	nameMenus,
 } from '../../assets/src/admin/form/row-names';
+import { describeTable } from '../../assets/src/admin/form/printed';
 import {
-	describeTable,
 	fieldsOfTable,
 	shownAs,
 	titledView,

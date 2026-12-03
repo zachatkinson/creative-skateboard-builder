@@ -16,6 +16,7 @@
  * No data is read and no markup is built: every word comes from the page.
  */
 import { adds } from './build-adds';
+import { headings } from './build-headings';
 import { open } from './build-link';
 import { rows, type Query } from './build-rows';
 import { searches } from './build-searches';
@@ -41,6 +42,7 @@ export function start(
 	const now = () => open( doc, win.location.hash );
 	const ready = () => {
 		rows( doc, win.wp?.a11y?.speak, win.jQuery );
+		headings( doc );
 		adds( doc, win.wp?.a11y?.speak );
 		searches( doc );
 		now();

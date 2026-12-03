@@ -11,10 +11,12 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -72,7 +74,7 @@ final class Picture {
 		$fields[] = $this->fields->field(
 			$id . '-wheelbase',
 			$name . '[wheelbase]',
-			Labels::labelled( __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ),
+			UnitLabel::of( ControlLabels::picture( 'wheelbase' ), Labels::sign( Unit::Inch ) ),
 			'text',
 			Cards::measure( is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' ),
 			array( 'note' => __( 'Where the picture puts the trucks on a deck whose wheelbase is not in its specs, from 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) )
@@ -100,15 +102,15 @@ final class Picture {
 			)
 			->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) );
 		$fields = array(
-			Field::rows( $layers, Cards::name( 'picture.layers' ), __( 'Layers, from the bottom', 'creative-skateboard-builder' ) )
+			Field::rows( $layers, Cards::name( 'picture.layers' ), ControlLabels::picture( 'layers' ) )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'The bottom layer is drawn first. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ) )
 				->at( Cards::at( 'picture.layers.' . ( $drawn['order'][0] ?? SlotKey::DECK ) ) ),
-			Cards::typed( 'wheelbase', 'picture.wheelbase', __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ), is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' )
+			Cards::typed( 'wheelbase', 'picture.wheelbase', ControlLabels::picture( 'wheelbase' ), is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' )
 				->suffix( Labels::sign( Unit::Inch ) )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'From 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) ),
 			Field::says(
 				'picture_said',
-				__( 'Picture', 'creative-skateboard-builder' ),
+				CardTitles::of( Codes::PICTURE ),
 				array() === $drawn['order']
 					? __( 'None yet', 'creative-skateboard-builder' )
 					/* translators: %s: the slots the picture draws, bottom first, such as "Grip tape, Deck and Trucks". */
@@ -117,7 +119,7 @@ final class Picture {
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'picture_card', __( 'Picture', 'creative-skateboard-builder' ), array( 'layers', 'wheelbase' ) )->closed( 'picture_said' ),
+			'card'   => Card::of( 'picture_card', CardTitles::of( Codes::PICTURE ), array( 'layers', 'wheelbase' ) )->closed( 'picture_said' ),
 		);
 	}
 

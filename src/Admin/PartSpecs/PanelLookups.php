@@ -142,16 +142,7 @@ final class PanelLookups {
 			return array();
 		}
 		if ( ! isset( $this->sourced[ $id ] ) ) {
-			// WooCommerce draws a page of variations one after another. The first one asks the sources for it and
-			// its siblings together, so each source loads the batch once and not once per variation.
-			$together = array( $id );
-			$parent   = $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : null;
-			foreach ( array_chunk( $parent instanceof WC_Product ? Cast::ints( $parent->get_children() ) : array(), self::TOGETHER ) as $siblings ) {
-				if ( in_array( $id, $siblings, true ) ) {
-					$together = $siblings;
-				}
-			}
-			$this->sourced = array_replace( $this->sourced, $this->indexer->resolve( ...$together ) );
+			$this->sourced = array_replace( $this->sourced, $this->indexer->resolve( ...self::together( $product, $id ) ) );
 		}
 		$found = array();
 		foreach ( $this->sourced[ $id ]->resolution->kept as $reading ) {
@@ -160,6 +151,26 @@ final class PanelLookups {
 			}
 		}
 		return $found;
+	}
+
+	/**
+	 * The products asked of the sources together. WooCommerce draws a page of variations one after another, so the
+	 * first one asks the sources for it and its siblings together, and each source loads the batch once and not once
+	 * per variation.
+	 *
+	 * @param WC_Product $product The product or variation.
+	 * @param int        $id      Its ID.
+	 * @return list<int>
+	 */
+	private static function together( WC_Product $product, int $id ): array {
+		$parent   = $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : null;
+		$together = array( $id );
+		foreach ( array_chunk( $parent instanceof WC_Product ? Cast::ints( $parent->get_children() ) : array(), self::TOGETHER ) as $siblings ) {
+			if ( in_array( $id, $siblings, true ) ) {
+				$together = $siblings;
+			}
+		}
+		return $together;
 	}
 
 	/**

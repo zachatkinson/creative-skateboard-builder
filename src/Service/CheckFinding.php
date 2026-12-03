@@ -40,4 +40,14 @@ final readonly class CheckFinding {
 		public string $spec = '',
 		public array $values = array()
 	) {}
+
+	/**
+	 * Whether it is a size only the 3D view assumes: the part is still offered and drawn, so there is nothing to fix
+	 * (D-485). Site Health and the Catalogue check read it here alike (the cohesion review's C-51).
+	 *
+	 * @since 1.7.0
+	 */
+	public function isSceneOnly(): bool {
+		return CatalogueCheck::ASSUMED === $this->code && CatalogueCheck::SCENE_ASSUMED === ( $this->values['note'] ?? '' );
+	}
 }

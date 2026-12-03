@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
@@ -50,11 +51,14 @@ final class BuildStateTest extends TestCase {
 
 	private BuildState $state;
 
+	private FakeMoney $money;
+
 	protected function setUp(): void {
+		$this->money = new FakeMoney();
 		$this->kits     = new InMemoryKits();
 		$this->settings = new InMemoryShopSettings();
 		$this->logger   = new FakeLogger();
-		$this->state    = new BuildState( $this->kits, $this->settings, $this->logger );
+		$this->state    = new BuildState( $this->kits, $this->settings, $this->logger, $this->money );
 		$this->kits->add( self::KIT, self::kit(), self::shop() );
 	}
 
@@ -177,7 +181,7 @@ final class BuildStateTest extends TestCase {
 
 		// A currency with more decimals than money is counted in, and a build the shop assembles.
 		$this->logger->lines  = array();
-		$this->kits->decimals = 99;
+		$this->money->decimals = 99;
 		foreach ( array( 1, 2 ) as $time ) {
 			try {
 				$this->state->of( self::KIT, self::COMPLETE, null, null, true );
@@ -546,9 +550,9 @@ final class BuildStateTest extends TestCase {
 		$this->kits->add( self::KIT, self::kit( array(), true ), self::shop() );
 		self::assertTrue( $this->of( self::COMPLETE )->quote->assembly );
 		self::assertFalse( $this->of( self::COMPLETE, null, null, false )->quote->assembly );
-		$this->kits->decimals = 0;
+		$this->money->decimals = 0;
 		self::assertSame( 15, $this->of( self::COMPLETE )->quote->fee );
-		$this->kits->decimals = 2;
+		$this->money->decimals = 2;
 
 		// The shop's build discount comes off each part, and never off the fee.
 		$this->settings->terms = BuildTerms::read( array( 'build_discount' => '10' ) );

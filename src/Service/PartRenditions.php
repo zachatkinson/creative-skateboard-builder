@@ -78,20 +78,10 @@ final class PartRenditions {
 	}
 
 	/**
-	 * How many parts a kit offers in a slot the picture draws have a layer image and not one rendition of it: the
-	 * host's editors write neither AVIF nor WebP, the uploads folder cannot be written, or the index jobs have not run.
-	 * The picture then draws the part from its full-size image, and Site Health says so (Cowork's M7 review, F2; D-209).
-	 * Site Health runs it as a direct test, so it reads each image's stored pixels and opens no file.
-	 *
-	 * @since 0.7.0
-	 */
-	public function unrendered(): int {
-		return count( $this->missing( ...$this->offered() ) );
-	}
-
-	/**
 	 * Every part a kit offers in a slot the picture draws whose layer image has not one rendition: the parts whose
 	 * index job would make some, for the update and "Read every part again" to queue (Cowork's 0.7.0 recheck, N1).
+	 * Site Health counts them (Cowork's M7 review, F2; D-209) in a direct test, so it reads each image's stored pixels
+	 * and opens no file.
 	 *
 	 * @since 0.8.0
 	 *

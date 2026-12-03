@@ -271,13 +271,17 @@ final class SpecTablesTest extends IntegrationTestCase {
 		$truck->update_meta_data( Options::META_SPECS, array( 'axle_width' => '8.4000', 'truck_height' => '53.5000' ) );
 		$truck->save();
 		$indexer = $this->service( SpecIndexer::class );
-		$indexer->index( $truck->get_id() );
+		$written = $indexer->index( $truck->get_id() )[ $truck->get_id() ];
 
+		// What the index was written from, with where each value came from: the index keeps no source (D-1344).
 		$rows = array();
-		foreach ( $this->service( SpecIndex::class )->rowsOf( $truck->get_id() ) as $row ) {
+		foreach ( $written->resolution->rows() as $row ) {
 			$rows[ $row->key->value ] = $row->text . ' ' . $row->origin->value . ' ' . $row->ref;
 		}
 		ksort( $rows );
+		$held = $this->service( SpecIndex::class )->specsOf( $truck->get_id() )[ $truck->get_id() ]->toIndex();
+		ksort( $held );
+		self::assertSame( array_map( static fn( string $row ): string => explode( ' ', $row )[0], $rows ), $held, 'the index holds the values kept' );
 		self::assertSame(
 			array(
 				'axle_width'   => '8.5000 table ' . $table . ':149',

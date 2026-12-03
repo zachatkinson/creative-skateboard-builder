@@ -14,10 +14,12 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
-use CreativeBranding\SkateboardBuilder\Port\Uuids;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\PositiveId;
+use CreativeBranding\SkateboardBuilder\Support\UuidPattern;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -157,7 +159,7 @@ final readonly class BuildLink {
 			self::left( $sent ),
 			self::shelfOf( $sent, $own ),
 			null !== $step && null === $on,
-			self::matching( $sent['_saved'] ?? null, Uuids::PATTERN ),
+			self::matching( $sent['_saved'] ?? null, UuidPattern::PATTERN ),
 			GuideAnswers::read( $sent['_guide'] ?? null ),
 			self::ids( $sent['_undo'] ?? null )
 		);
@@ -209,7 +211,7 @@ final readonly class BuildLink {
 	 * @param bool         $own  Whether the step's own filters were sent with it.
 	 */
 	private static function shelfOf( array $sent, bool $own ): ShelfQuery {
-		$width = self::matching( $sent[ self::WIDTH ] ?? null, '/' . Shelf::NAMED . '/' );
+		$width = self::matching( $sent[ self::WIDTH ] ?? null, '/' . SizeName::PATTERN . '/' );
 		if ( ! $own ) {
 			return new ShelfQuery( $width );
 		}
@@ -480,7 +482,7 @@ final readonly class BuildLink {
 	private static function ids( mixed $sent ): array {
 		$ids = array();
 		foreach ( is_array( $sent ) ? $sent : array() as $key => $value ) {
-			$id = Cast::id( $value );
+			$id = PositiveId::of( $value );
 			if ( $id > 0 && is_string( $key ) && Fields::isKey( $key ) && ! isset( Slots::KEPT[ $key ] ) && count( $ids ) < Slots::MAX ) {
 				$ids[ $key ] = $id;
 			}
@@ -567,27 +569,6 @@ final readonly class BuildLink {
 	 */
 	private static function matching( mixed $value, string $pattern ): string {
 		return is_string( $value ) && 1 === preg_match( $pattern, $value ) ? $value : '';
-	}
-
-	/**
-	 * The build in the address of this request. A GET's query is read and nothing is changed by it, so no nonce is
-	 * asked for: a build link is shared, and each ID in it is checked by the state before anything is shown.
-	 *
-	 * @since 1.7.0 From 0.6.0, `BuilderPage::requested()`.
-	 */
-	public static function requested(): BuildLink {
-		return self::read( self::sent() );
-	}
-
-	/**
-	 * What this request sent under `cbuild`, as text, unread: for a page that passes a build on to the builder's own,
-	 * which reads it there.
-	 *
-	 * @since 1.7.0 From 0.6.0, `BuilderPage::sent()`.
-	 */
-	public static function sent(): mixed {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- as requested() says.
-		return isset( $_GET[ self::PARAM ] ) ? map_deep( wp_unslash( $_GET[ self::PARAM ] ), 'sanitize_text_field' ) : null;
 	}
 
 	/**

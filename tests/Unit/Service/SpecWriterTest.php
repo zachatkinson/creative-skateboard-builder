@@ -232,6 +232,23 @@ final class SpecWriterTest extends TestCase {
 		}
 	}
 
+	public function test_every_key_a_newer_version_stored_is_left(): void {
+		$draft = $this->writer->draft(
+			array(),
+			array(
+				'concave' => 'deep',
+				'kicks'   => 'steep',
+			)
+		);
+		self::assertSame(
+			array(
+				'concave' => 'deep',
+				'kicks'   => 'steep',
+			),
+			$draft->fields
+		);
+	}
+
 	public function test_a_key_this_version_does_not_know_is_not_taken_and_one_already_stored_is_left(): void {
 		$draft = $this->writer->draft(
 			array(

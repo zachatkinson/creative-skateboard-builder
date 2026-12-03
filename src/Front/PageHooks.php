@@ -139,7 +139,7 @@ final class PageHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function title( mixed $title ): mixed {
-		$sent = BuildLink::sent();
+		$sent = RequestedBuild::sent();
 		if ( PageTitle::asking() || ! is_array( $sent ) || array() === $sent || ! is_singular() ) {
 			return $title;
 		}
@@ -151,7 +151,7 @@ final class PageHooks implements Hookable {
 		if ( $kit < 1 ) {
 			return $title;
 		}
-		$step = $this->page()->title( $kit, BuildLink::requested(), (string) get_permalink( $post ) );
+		$step = $this->page()->title( $kit, RequestedBuild::link(), (string) get_permalink( $post ) );
 		if ( null === $step || '' === $step ) {
 			return $title;
 		}
@@ -260,7 +260,7 @@ final class PageHooks implements Hookable {
 		}
 		$kit = $product->get_id();
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template's every value is set by the HTML API's processing of its directives, which escapes each; the failure sentence is escaped where it is made.
-		echo $this->page()->render( $kit, BuildLink::requested(), (string) get_permalink( $kit ) );
+		echo $this->page()->render( $kit, RequestedBuild::link(), (string) get_permalink( $kit ) );
 	}
 
 	/**
@@ -275,7 +275,7 @@ final class PageHooks implements Hookable {
 		}
 		$kit = $product->get_id();
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- as kitPage(): the HTML API's processing escapes every value.
-		echo $this->page()->render( $kit, BuildLink::requested(), (string) get_permalink( $kit ), true, true );
+		echo $this->page()->render( $kit, RequestedBuild::link(), (string) get_permalink( $kit ), true, true );
 	}
 
 	/**
@@ -345,6 +345,6 @@ final class PageHooks implements Hookable {
 			return '';
 		}
 		$base = is_singular() ? (string) get_permalink( get_queried_object_id() ) : (string) get_permalink( $kit );
-		return BlockWrapper::wrap( $this->page()->render( $kit, BuildLink::requested(), $base, false, Cast::bool( $attributes['title'] ?? null ) ) );
+		return BlockWrapper::wrap( $this->page()->render( $kit, RequestedBuild::link(), $base, false, Cast::bool( $attributes['title'] ?? null ) ) );
 	}
 }

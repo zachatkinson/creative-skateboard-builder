@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Health\SiteInfo;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
@@ -219,7 +220,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 				$this->real->failed( $reason );
 			}
 		};
-		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ) ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ) );
+		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney() ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ) );
 		$health              = new SiteHealth(
 			fn (): Health => $this->service( Health::class ),
 			fn (): ShopSettings => $this->service( ShopSettings::class ),
@@ -494,6 +495,19 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertSame( 'Up to date', $section['fields']['index']['value'], 'words on the page' );
 		self::assertSame( 'index_current', $section['fields']['index']['debug'], 'the code in what is copied' );
 		self::assertSame( 0, $section['fields']['failedJobs']['value'] );
+	}
+
+	// The cohesion review's C-96 (D-1234): the Info tab is filled by a class of its own, which the hook hands to.
+	public function test_the_info_tab_is_filled_by_site_info_and_anything_else_is_left_as_it_is(): void {
+		$info = new SiteInfo(
+			fn (): Health => $this->service( Health::class ),
+			fn (): ShopSettings => $this->service( ShopSettings::class ),
+			fn (): MigrationStore => $this->service( MigrationStore::class )
+		);
+		$own  = $info->info( array() );
+		self::assertSame( array( SiteHealth::SECTION ), array_keys( (array) $own ) );
+		self::assertSame( $own, $this->service( SiteHealth::class )->info( array() ) );
+		self::assertSame( 'broken', $info->info( 'broken' ) );
 	}
 
 	public function test_a_network_hears_when_the_must_use_file_cannot_be_written(): void {

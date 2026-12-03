@@ -12,10 +12,11 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Port\PartLooks;
+use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\LayerMeta;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use WC_Product;
 use WP_Post;
 use WP_Term;
@@ -35,19 +36,28 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   shop's own (D-661), read from the post each time, never kept with the look: WooCommerce's Sorting writes it
  *   with no save, so no stamp changes, and cleans the post's cache (`ProductsOrderingMoveService::apply()`).
  *
- * Each part's look is kept in the object cache for an hour at most, against the same stamp as its card
- * (`WooPartCards::stamp()`): read again once the part or its parent is saved. A term renamed without a save shows
- * its old name until the hour ends. What forgets a part's card forgets its look (`WooPartCards::settle()`). The posts are primed in one query, the products that missed in one more, and
- * each taxonomy's terms in one.
+ * Each part's look is kept for each price context it was asked in, against the same stamp as its card (`KeptByStamp`,
+ * D-1119): read again once the part or its parent is saved. A term renamed without a save shows its old name until
+ * the hour ends. What forgets a part's card forgets its look (`WooPartCards::settle()`). The posts are primed in one
+ * query (`PartPosts`), the products that missed in one more, and each taxonomy's terms in one.
  *
  * @since 1.0.0
  */
 final class WooPartLooks implements PartLooks {
 
 	/**
-	 * The post types a part has.
+	 * Keeps each look for each price context against its part's stamp.
+	 *
+	 * @var KeptByStamp
 	 */
-	private const array TYPES = array( 'product', 'product_variation' );
+	private KeptByStamp $kept;
+
+	/**
+	 * What a price depends on beside the part, which a look is kept for as a card is.
+	 *
+	 * @var PriceContext
+	 */
+	private PriceContext $prices;
 
 	/**
 	 * Constructor.
@@ -58,7 +68,23 @@ final class WooPartLooks implements PartLooks {
 	 * @param ProductMeta $meta     Reads the products' meta in one query.
 	 * @param PartFacts   $facts    Keeps each look beside its part's facts (D-289).
 	 */
-	public function __construct( private Products $products, private ProductMeta $meta, private PartFacts $facts ) {}
+	public function __construct( private Products $products, private ProductMeta $meta, PartFacts $facts ) {
+		$this->kept   = new KeptByStamp( $facts );
+		$this->prices = new WooPriceContext();
+	}
+
+	/**
+	 * A copy that asks this for what a price depends on. Called only from the container's additions (D-208).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param PriceContext $prices What a price depends on beside the part.
+	 */
+	public function withPrices( PriceContext $prices ): self {
+		$copy         = clone $this;
+		$copy->prices = $prices;
+		return $copy;
+	}
 
 	/**
 	 * The facts of these parts, by ID, in the order asked.
@@ -69,87 +95,50 @@ final class WooPartLooks implements PartLooks {
 	 * @return array<int, LookFact>
 	 */
 	public function looks( array $ids ): array {
-		$ids = array_values( array_unique( array_filter( $ids, static fn( int $id ): bool => $id > 0 ) ) );
-		if ( array() === $ids ) {
-			return array();
-		}
-		_prime_post_caches( $ids, false, false );
-		$posts   = array();
-		$parents = array();
-		foreach ( $ids as $id ) {
-			$post = get_post( $id );
-			if ( $post instanceof WP_Post && in_array( $post->post_type, self::TYPES, true ) ) {
-				$posts[ $id ] = $post;
-				if ( $post->post_parent > 0 ) {
-					$parents[] = $post->post_parent;
-				}
-			}
-		}
-		_prime_post_caches( array_values( array_unique( $parents ) ), false, false );
-
-		$facts  = array();
-		$stamps = array();
-		foreach ( $posts as $id => $post ) {
-			$stamps[ $id ] = WooPartCards::stamp( $post );
-			$entry         = wp_cache_get( self::key( $id ), Options::CACHE_GROUP );
-			$kept          = is_array( $entry ) && ( $entry['stamp'] ?? null ) === $stamps[ $id ] ? self::read( $entry['look'] ?? null ) : null;
-			if ( null !== $kept ) {
-				$facts[ $id ] = $kept;
-			}
-		}
-
-		// Then beside the parts' facts, where a site with no persistent object cache keeps them between requests
-		// (D-289): reading them from the shop loads every candidate's product.
-		$context = WooPartCards::context();
-		$waiting = array_values( array_diff( array_keys( $posts ), array_keys( $facts ) ) );
-		foreach ( array() === $waiting ? array() : $this->facts->kept( $context, ...$waiting ) as $id => $row ) {
-			$entry = $row['look'];
-			$kept  = is_array( $entry ) && ( $entry['stamp'] ?? null ) === ( $stamps[ $id ] ?? null ) ? self::read( $entry['look'] ?? null ) : null;
-			if ( null !== $kept ) {
-				$facts[ $id ] = $kept;
-				wp_cache_set( self::key( $id ), $entry, Options::CACHE_GROUP, HOUR_IN_SECONDS );
-			}
-		}
-
-		$missed = array_values( array_diff( array_keys( $posts ), array_keys( $facts ) ) );
-		if ( array() !== $missed ) {
-			$keep     = array();
-			$products = $this->products->load( ...$missed );
-			$owners   = $this->products->parentsOf( $products );
-			// The layer image is the products' meta, which WooCommerce reads a product at a time unless it is primed.
-			$this->meta->prime( ...array_merge( array_keys( $products ), array_keys( $owners ) ) );
-			$read = array();
-			foreach ( $products as $id => $product ) {
-				$read[ $id ] = self::readPart( $product, $owners[ $product->get_parent_id() ] ?? null );
-			}
-			$labels = self::labels( $read );
-			foreach ( $read as $id => $one ) {
-				$one['labels'] = array();
-				foreach ( $one['attributes'] as $taxonomy => $slugs ) {
-					foreach ( $slugs as $slug ) {
-						$one['labels'][ $taxonomy ][ $slug ] = $labels[ $taxonomy ][ $slug ] ?? $slug;
-					}
-				}
-				$facts[ $id ] = self::fact( $one );
-				$keep[ $id ]  = array(
-					'stamp' => $stamps[ $id ],
-					'look'  => $one,
-				);
-				wp_cache_set( self::key( $id ), $keep[ $id ], Options::CACHE_GROUP, HOUR_IN_SECONDS );
-			}
-			$this->facts->keep( $context, 'look', $keep );
-		}
-
+		$posts   = PartPosts::of( $ids );
+		$facts   = $this->kept->of(
+			'look',
+			$this->prices->key(),
+			array_map( PartPosts::stamp( ... ), $posts ),
+			self::read( ... ),
+			fn( array $missed ): array => $this->fresh( $missed )
+		);
 		$ordered = array();
-		foreach ( $ids as $id ) {
+		foreach ( $posts as $id => $post ) {
 			$fact = $facts[ $id ] ?? null;
 			if ( null !== $fact ) {
 				// The product's own menu order: a variation's parent's, which Sorting sets (D-661).
-				$owner          = $posts[ $id ]->post_parent > 0 ? get_post( $posts[ $id ]->post_parent ) : $posts[ $id ];
+				$owner          = $post->post_parent > 0 ? get_post( $post->post_parent ) : $post;
 				$ordered[ $id ] = new LookFact( $fact->product, $fact->photo, $fact->layer, $fact->name, $fact->attributes, $fact->labels, $fact->featured, $fact->sales, $fact->created, $owner instanceof WP_Post ? $owner->menu_order : 0 );
 			}
 		}
 		return $ordered;
+	}
+
+	/**
+	 * These parts' looks read from the shop, their values named, by ID.
+	 *
+	 * @param list<int> $ids Parts' IDs.
+	 * @return array<int, array<mixed>>
+	 */
+	private function fresh( array $ids ): array {
+		$products = $this->products->load( ...$ids );
+		$owners   = $this->products->parentsOf( $products );
+		// The layer image is the products' meta, which WooCommerce reads a product at a time unless it is primed.
+		$this->meta->prime( ...array_merge( array_keys( $products ), array_keys( $owners ) ) );
+		$read = array();
+		foreach ( $products as $id => $product ) {
+			$read[ $id ] = self::readPart( $product, $owners[ $product->get_parent_id() ] ?? null );
+		}
+		$labels = self::labels( $read );
+		foreach ( $read as $id => $one ) {
+			foreach ( $one['attributes'] as $taxonomy => $slugs ) {
+				foreach ( $slugs as $slug ) {
+					$read[ $id ]['labels'][ $taxonomy ][ $slug ] = $labels[ $taxonomy ][ $slug ] ?? $slug;
+				}
+			}
+		}
+		return $read;
 	}
 
 	/**
@@ -193,7 +182,7 @@ final class WooPartLooks implements PartLooks {
 			'photo'      => Cast::int( $product->get_image_id() ),
 			'layer'      => LayerMeta::inUse( $product, $variable ),
 			// WordPress stores a title with its entities written out; this is plain text, which the edge escapes.
-			'name'       => html_entity_decode( wp_strip_all_tags( $owner->get_name() ), ENT_QUOTES, 'UTF-8' ),
+			'name'       => PlainText::of( $owner->get_name() ),
 			'attributes' => $attributes,
 			'labels'     => array(),
 			'featured'   => $owner->is_featured(),
@@ -261,14 +250,15 @@ final class WooPartLooks implements PartLooks {
 	}
 
 	/**
-	 * The entry's key for a part, which `WooPartCards::settle()` forgets with the part's card.
+	 * The entry's key for a part (`KeptByStamp::key()`), kept for a 1.6.0 container (D-208).
 	 *
 	 * @since 1.0.0
+	 * @api
 	 *
 	 * @param int $id The part's ID.
 	 */
 	public static function key( int $id ): string {
-		return 'look_' . $id;
+		return KeptByStamp::key( 'look', $id );
 	}
 
 	/**
@@ -293,15 +283,6 @@ final class WooPartLooks implements PartLooks {
 			return null;
 		}
 		return new LookFact( $product, $photo, $layer, $name, $attributes, $labels, $featured, $sales, $created );
-	}
-
-	/**
-	 * A look read, as a fact.
-	 *
-	 * @param array{product: int, photo: int, layer: int, name: string, attributes: array<string, list<string>>, labels: array<string, array<string, string>>, featured: bool, sales: int, created: int} $look The look.
-	 */
-	private static function fact( array $look ): LookFact {
-		return new LookFact( $look['product'], $look['photo'], $look['layer'], $look['name'], $look['attributes'], $look['labels'], $look['featured'], $look['sales'], $look['created'] );
 	}
 
 	/**

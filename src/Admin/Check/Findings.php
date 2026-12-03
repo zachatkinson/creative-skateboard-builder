@@ -11,7 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\FindingParts;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -56,9 +58,9 @@ final readonly class Findings {
 	 */
 	public static function of( array $found ): self {
 		return new self(
-			Health::toFix( $found ),
+			ThingsToFix::among( $found ),
 			self::coded( $found, CatalogueCheck::LAYER_MISSING ),
-			self::grouped( array_values( array_filter( $found, self::scenic( ... ) ) ) ),
+			self::grouped( array_values( array_filter( $found, static fn( CheckFinding $finding ): bool => $finding->isSceneOnly() ) ) ),
 			self::coded( $found, CatalogueCheck::LOOK_SHARED ),
 			self::coded( $found, CatalogueCheck::NOT_OFFERED ),
 		);
@@ -73,17 +75,6 @@ final readonly class Findings {
 	 */
 	private static function coded( array $found, string $code ): array {
 		return array_values( array_filter( $found, static fn( CheckFinding $finding ): bool => $code === $finding->code ) );
-	}
-
-	/**
-	 * Whether a finding is a size only the 3D view assumes: the part is still offered and drawn.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param CheckFinding $finding The finding.
-	 */
-	public static function scenic( CheckFinding $finding ): bool {
-		return CatalogueCheck::ASSUMED === $finding->code && CatalogueCheck::SCENE_ASSUMED === ( $finding->values['note'] ?? '' );
 	}
 
 	/**
@@ -113,7 +104,7 @@ final readonly class Findings {
 	 * @since 1.7.0
 	 */
 	public function unlaid(): int {
-		return count( array_unique( array_map( static fn( CheckFinding $finding ): int => $finding->part, $this->layers ) ) );
+		return FindingParts::count( $this->layers );
 	}
 
 	/**

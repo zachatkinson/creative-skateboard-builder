@@ -2,5 +2,3 @@
 # One a line: <file>::<Class> or <file>::<Class>::<method>, its lines when listed, the decision that says why, and the
 # reason in a few words. A listed one may shrink and never grow, and its line comes out once it is under its ceiling or
 # gone, so the list only shrinks. A new one fails the gate until it is split, or decided and listed here.
-src/Adapter/WooPartCards.php::WooPartCards::cards 116 D-1062 over its ceiling as the gate began
-src/Adapter/WooPartLooks.php::WooPartLooks::looks 83 D-1062 over its ceiling as the gate began

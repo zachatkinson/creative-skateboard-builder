@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
@@ -334,13 +335,13 @@ final class UninstallTest extends IntegrationTestCase {
 		// An address no other test of the class takes: the network's test commits its users.
 		$shopper = self::factory()->user->create( array( 'user_email' => 'shopper+301@example.com' ) );
 		self::assertIsInt( $shopper );
-		update_user_option( $shopper, Options::ERASED, 1764633600 );
+		update_user_option( $shopper, StoredNames::ERASED, 1764633600 );
 		update_user_meta( $shopper, 'cbuild_erased_elsewhere', 'kept' );
-		self::assertSame( '1764633600', (string) get_user_meta( $shopper, $wpdb->get_blog_prefix() . Options::ERASED, true ) );
+		self::assertSame( '1764633600', (string) get_user_meta( $shopper, $wpdb->get_blog_prefix() . StoredNames::ERASED, true ) );
 
 		$this->withRealTables( static fn() => Uninstaller::site() );
 
-		self::assertFalse( get_user_option( Options::ERASED, $shopper ) );
+		self::assertFalse( get_user_option( StoredNames::ERASED, $shopper ) );
 		self::assertSame( 'kept', get_user_meta( $shopper, 'cbuild_erased_elsewhere', true ), 'another key left alone' );
 	}
 }

@@ -21,7 +21,9 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
+use CreativeBranding\SkateboardBuilder\Service\PictureHealth;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
@@ -89,7 +91,7 @@ final class ComposedPicturesTest extends TestCase {
 		$this->answers             = new FakeComposedLayers();
 		$this->built               = array(
 			$kits,
-			new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger() ),
+			new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ),
 			new LayerArtwork( $this->layers, new InMemoryLayerRenditions() ),
 			$this->files,
 			$this->queue,
@@ -295,7 +297,7 @@ final class ComposedPicturesTest extends TestCase {
 		$this->files->refuse = PictureFiles::MOVE_FAILED;
 		$this->pictures->compose( self::KIT, self::STREET );
 		self::assertSame( PictureFiles::MOVE_FAILED, $this->files->failure );
-		self::assertSame( array( 'status' => Health::RECOMMENDED, 'code' => ComposedPictures::HEALTH_FAILED ), $this->pictures->health() );
+		self::assertSame( array( 'status' => Health::RECOMMENDED, 'code' => PictureHealth::FAILED ), $this->pictures->health() );
 		$this->files->writable = false;
 		self::assertSame( ComposedPictures::HEALTH_UNWRITABLE, $this->pictures->health()['code'], 'the folder is said first' );
 		$this->files->writable = true;
@@ -345,7 +347,7 @@ final class ComposedPicturesTest extends TestCase {
 	// The audit of milestone 7, should-fix: a shared build's first unfurl was never its picture, since only the
 	// crawler's fetch asked for it. The review's answer, where the link is offered, asks; a page's share.
 	public function test_a_ready_review_offering_its_link_asks_for_its_picture_once_and_nothing_else_does(): void {
-		$states = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() );
+		$states = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() );
 		$review = $states->of( self::KIT, self::STREET, null, State::REVIEW, null );
 		self::assertNotNull( $review );
 		// Before its picture is made, so that only the state keeps them from asking.

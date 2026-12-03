@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -118,17 +119,15 @@ final class Uninstaller {
 	 */
 	public static function deleteErased(): void {
 		global $wpdb;
-		delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . Options::ERASED, '', true );
+		delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . StoredNames::ERASED, '', true );
 	}
 
 	/**
 	 * Take the plugin's saved views out of each user's preferences on this site: its own scopes, `<scope>/<screen>`,
 	 * in core's `{prefix}persisted_preferences` (D-580). The editor's scopes stay, and the meta goes once nothing is
 	 * left in it but the time it was last changed.
-	 *
-	 * @since 1.5.0
 	 */
-	public static function deletePreferences(): void {
+	private static function deletePreferences(): void {
 		global $wpdb;
 		$key  = $wpdb->get_blog_prefix() . 'persisted_preferences';
 		$mine = Options::PREFERENCES_SCOPE . '/';
@@ -174,10 +173,8 @@ final class Uninstaller {
 	 * Delete the plugin's folder in this site's uploads folder: the layers' renditions and the composed pictures
 	 * (spec: Uninstall). Nothing in it is in the Media Library, and nothing else is in it. WordPress's direct
 	 * filesystem is used whatever the site's filesystem method: the folder is the web server's own uploads.
-	 *
-	 * @since 0.7.0
 	 */
-	public static function deleteUploads(): void {
+	private static function deleteUploads(): void {
 		$uploads = wp_get_upload_dir();
 		$base    = $uploads['basedir'] ?? '';
 		if ( ! is_string( $base ) || '' === $base || ! is_dir( $base . '/' . Options::UPLOADS_FOLDER ) ) {

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Service\SentFields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
@@ -185,8 +186,8 @@ final class DocumentProblems {
 		if ( 1 !== preg_match( '/\Awheel_guide\.rows\[(\d+)\](.*)\z/', $path, $found ) ) {
 			return $path;
 		}
-		$rows  = Typed::map( Typed::map( $document['wheel_guide'] ?? null )['rows'] ?? null );
-		$style = Typed::map( $rows[ $found[1] ] ?? null )['style'] ?? null;
+		$rows  = SentFields::map( SentFields::map( $document['wheel_guide'] ?? null )['rows'] ?? null );
+		$style = SentFields::map( $rows[ $found[1] ] ?? null )['style'] ?? null;
 		return is_string( $style ) ? 'wheel_guide.' . $style . $found[2] : $path;
 	}
 }

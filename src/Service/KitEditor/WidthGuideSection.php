@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Service\SentFields;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,17 +36,17 @@ final class WidthGuideSection {
 	 * @return array<string, mixed>
 	 */
 	public static function from( array $sent, string $separator ): array {
-		$guide = array( 'shown' => Typed::on( $sent, 'shown' ) );
+		$guide = array( 'shown' => SentFields::on( $sent, 'shown' ) );
 		$rows  = array();
 		// The plugin's rows ticked, any typed are not kept.
-		foreach ( Typed::on( $sent, 'plugins' ) ? array() : Typed::map( $sent['rows'] ?? null ) as $row ) {
-			$fields = Typed::filled( Typed::map( $row ), array( 'shoe', 'from', 'to' ) );
+		foreach ( SentFields::on( $sent, 'plugins' ) ? array() : SentFields::map( $sent['rows'] ?? null ) as $row ) {
+			$fields = SentFields::filled( SentFields::map( $row ), array( 'shoe', 'from', 'to' ) );
 			if ( array() === $fields ) {
 				continue;
 			}
 			foreach ( array( 'from', 'to' ) as $width ) {
 				if ( isset( $fields[ $width ] ) ) {
-					$fields[ $width ] = Typed::measure( $fields[ $width ], Unit::Inch, $separator );
+					$fields[ $width ] = SentFields::measure( $fields[ $width ], Unit::Inch, $separator );
 				}
 			}
 			$rows[] = $fields;

@@ -48,10 +48,13 @@ final class PreviousCallsTest extends TestCase {
 	 * Writes the small release and its reflected list, runs the tool alone on them, and gives back what it wrote.
 	 *
 	 * @param array<string, string> $files Each file's path in the release and its code.
+	 * @param string                $news  Where to write the constructions, under the release's folder; '' for none.
 	 * @return array{0: int, 1: string, 2: string}
 	 */
-	private function narrow( array $files ): array {
-		$this->release = sys_get_temp_dir() . '/cbuild-calls-' . bin2hex( random_bytes( 6 ) );
+	private function narrow( array $files, string $news = '' ): array {
+		if ( '' === $this->release ) {
+			$this->release = sys_get_temp_dir() . '/cbuild-calls-' . bin2hex( random_bytes( 6 ) );
+		}
 		foreach ( $files as $path => $code ) {
 			$file = $this->release . '/source/' . $path;
 			if ( ! is_dir( dirname( $file ) ) ) {
@@ -70,7 +73,7 @@ final class PreviousCallsTest extends TestCase {
 		}
 		$list = $this->release . '/services.json';
 		file_put_contents( $list, (string) json_encode( $listed, JSON_PRETTY_PRINT ) );
-		$command = 'php ' . escapeshellarg( dirname( __DIR__, 3 ) . '/tools/upgrade/calls.php' ) . ' ' . escapeshellarg( $this->release . '/source' ) . ' ' . escapeshellarg( $list ) . ' 2>&1';
+		$command = 'php ' . escapeshellarg( dirname( __DIR__, 3 ) . '/tools/upgrade/calls.php' ) . ' ' . escapeshellarg( $this->release . '/source' ) . ' ' . escapeshellarg( $list ) . ( '' === $news ? '' : ' ' . escapeshellarg( $news ) ) . ' 2>&1';
 		exec( $command, $lines, $code );
 		return array( $code, implode( "\n", $lines ), (string) file_get_contents( $list ) );
 	}
@@ -150,6 +153,62 @@ final class PreviousCallsTest extends TestCase {
 		[ , , $written ] = $this->narrow( self::release() );
 		self::assertSame( (string) json_encode( json_decode( $written, true ), JSON_PRETTY_PRINT ), $written );
 		self::assertStringEndsNotWith( "\n", $written );
+	}
+
+	// D-1450: with a third argument it also writes each class of the release's own that its code builds with `new`
+	// from outside the class, with every number of arguments passed. A class building itself, a call that unpacks its
+	// arguments, and a class the release does not declare are left out.
+	public function test_it_writes_the_classes_the_release_builds_with_new_and_how_many_arguments_each_is_given(): void {
+		$this->release               = sys_get_temp_dir() . '/cbuild-calls-' . bin2hex( random_bytes( 6 ) );
+		$files                       = self::release();
+		$files['src/Sub/Target.php'] = <<<'PHP'
+			<?php
+			namespace Plug\Sub;
+
+			final class Target {
+				public static function selfNamed(): void {
+					Target::selfNamed();
+				}
+				public static function make(): self {
+					new self( 1 );
+					new static( 1, 2 );
+					return new Target( 1, 2, 3, 4, 5 );
+				}
+			}
+			PHP;
+		$files['src/Builder.php']    = <<<'PHP'
+			<?php
+			namespace Plug;
+
+			use Plug\Sub\Target as T;
+
+			final class Builder {
+				public function build( array $list ): void {
+					new T( 'a', array( 1, 2 ), f( 3, 4 ), );
+					new \Plug\Sub\Target( $list[0], [ 5, 6 ] );
+					new Sub\Target();
+					new Other( ...$list );
+					new Other( 1 );
+					new \Vendor\Thing( 1, 2 );
+					$x = new class( 1 ) {
+						public function __construct( int $a ) {}
+					};
+				}
+			}
+			PHP;
+		$files['src/Other.php']      = "<?php\nnamespace Plug;\n\nfinal class Other {}\n";
+		$news                        = $this->release . '/constructions.json';
+		[ $code, $said ]             = $this->narrow( $files, $news );
+		self::assertSame( 0, $code, $said );
+		self::assertSame(
+			array(
+				self::OTHER  => array( 1 ),
+				self::TARGET => array( 0, 2, 3 ),
+			),
+			json_decode( (string) file_get_contents( $news ), true ),
+			'a trailing comma and nested brackets count as written; new self, new static, the class naming itself, an unpacked call and a class the release does not declare are left out'
+		);
+		self::assertStringContainsString( "2 of the release's own classes are built with new from outside themselves", $said );
 	}
 
 	public function test_a_missing_source_or_list_is_refused(): void {

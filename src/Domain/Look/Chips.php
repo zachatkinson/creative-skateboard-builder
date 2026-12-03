@@ -48,17 +48,19 @@ final class Chips {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param list<Facets>                $looks  The step's offered looks, before any chip.
-	 * @param list<string>                $always The facets offered whenever they have two values, in order.
-	 * @param array<string, list<string>> $chosen The values chosen, by facet.
-	 * @param list<string>                $ranked The facets whose values come most carried first, counted on the looks
-	 *                                            before any chip, so a choice never moves them (#98).
+	 * @param list<Facets>                         $looks  The step's offered looks, before any chip.
+	 * @param list<string>                         $always The facets offered whenever they have two values, in order.
+	 * @param array<string, list<string>>          $chosen The values chosen, by facet.
+	 * @param list<string>                         $ranked The facets whose values come most carried first, counted on the looks
+	 *                                                     before any chip, so a choice never moves them (#98).
+	 * @param array<string, array<string, string>> $folded Each value's name, folded as search folds it, by facet and
+	 *                                            value: the values are ordered by it, so "Élan" comes before "Zero" (S1-15).
 	 * @return list<ChipGroup>
 	 */
-	public static function groups( array $looks, array $always, array $chosen, array $ranked = array() ): array {
+	public static function groups( array $looks, array $always, array $chosen, array $ranked = array(), array $folded = array() ): array {
 		$groups = array();
 		foreach ( self::offered( $looks, $always ) as $name ) {
-			$values = self::values( $looks, $name, in_array( $name, $ranked, true ) );
+			$values = self::values( $looks, $name, in_array( $name, $ranked, true ), $folded[ $name ] ?? array() );
 			if ( count( $values ) < 2 ) {
 				continue;
 			}
@@ -134,12 +136,13 @@ final class Chips {
 	/**
 	 * A facet's values across the looks, each once, in natural order, or the most carried first where ranked.
 	 *
-	 * @param list<Facets> $looks  The looks.
-	 * @param string       $name   The facet.
-	 * @param bool         $ranked Whether the most carried come first.
+	 * @param list<Facets>          $looks  The looks.
+	 * @param string                $name   The facet.
+	 * @param bool                  $ranked Whether the most carried come first.
+	 * @param array<string, string> $folded Each value's name, folded, by value.
 	 * @return list<string>
 	 */
-	private static function values( array $looks, string $name, bool $ranked ): array {
+	private static function values( array $looks, string $name, bool $ranked, array $folded ): array {
 		$carried = array();
 		foreach ( $looks as $look ) {
 			foreach ( $look->facets[ $name ] ?? array() as $value ) {
@@ -147,7 +150,7 @@ final class Chips {
 			}
 		}
 		$values = array_map( strval( ... ), array_keys( $carried ) );
-		usort( $values, strnatcasecmp( ... ) );
+		usort( $values, static fn( string $a, string $b ): int => strnatcasecmp( $folded[ $a ] ?? $a, $folded[ $b ] ?? $b ) );
 		// PHP's sort is stable, so values carried as often keep the natural order.
 		if ( $ranked ) {
 			usort( $values, static fn( string $a, string $b ): int => count( $carried[ $b ] ) <=> count( $carried[ $a ] ) );

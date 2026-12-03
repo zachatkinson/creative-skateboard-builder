@@ -9,9 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Port;
 
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use DateTimeImmutable;
 
@@ -59,41 +57,6 @@ interface SpecIndex {
 	 * @return array<int, Specs> By part.
 	 */
 	public function specsOf( int ...$partIds ): array;
-
-	/**
-	 * One part's rows, with their sources, in the order of the spec keys.
-	 *
-	 * @since 0.3.0
-	 *
-	 * @param int $partId The part.
-	 * @return list<IndexedSpec>
-	 */
-	public function rowsOf( int $partId ): array;
-
-	/**
-	 * The parts whose measure for a spec is from one value to another, both included, smallest first.
-	 *
-	 * @since 0.3.0
-	 *
-	 * @param SpecKey $key   A measure's key. Any other key has no answer.
-	 * @param Measure $from  The least.
-	 * @param Measure $to    The most.
-	 * @param int     $limit How many at most.
-	 * @return list<int> Part IDs.
-	 */
-	public function partsBetween( SpecKey $key, Measure $from, Measure $to, int $limit ): array;
-
-	/**
-	 * The parts whose choice for a spec is this one, by ID.
-	 *
-	 * @since 0.3.0
-	 *
-	 * @param SpecKey $key    A choice's key. Any other key has no answer.
-	 * @param string  $choice The value.
-	 * @param int     $limit  How many at most.
-	 * @return list<int> Part IDs.
-	 */
-	public function partsWith( SpecKey $key, string $choice, int $limit ): array;
 
 	/**
 	 * The parts the index holds anything for, after a part ID, by ID: how a reindex walks what is already there.

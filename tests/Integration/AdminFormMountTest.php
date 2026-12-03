@@ -71,7 +71,7 @@ final class AdminFormMountTest extends IntegrationTestCase {
 				)
 			);
 		$server = '<table class="widefat"><tr><td>Katie</td></tr></table>';
-		$html   = $table->open() . $server . Table::close();
+		$html   = Mount::table( $table ) . $server . Mount::close();
 
 		$dom = new DOMDocument();
 		self::assertTrue( $dom->loadHTML( '<!doctype html><html><body>' . $html . '</body></html>', LIBXML_NOERROR ) );

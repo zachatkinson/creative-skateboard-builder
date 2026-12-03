@@ -35,8 +35,7 @@ final class PageRendererTest extends TestCase {
 				new Layer( SlotKey::TRUCKS, 200, 0, 2000000, 2095500, 762000 ),
 				new Layer( SlotKey::TRUCKS, 200, 0, -2000000, 2095500, 762000 ),
 				new Layer( SlotKey::WHEELS, 300, -700000, 2000000, 324000, 540000 ),
-			),
-			array()
+			)
 		);
 	}
 
@@ -104,7 +103,6 @@ final class PageRendererTest extends TestCase {
 			$base->width,
 			$base->height,
 			$base->layers,
-			array(),
 			array(
 				new Layer( SlotKey::WHEELS, 300, -700000, 2000000, 324000, 540000 ),
 				new Layer( SlotKey::WHEELS, 300, 700000, 2000000, 324000, 540000 ),
@@ -146,7 +144,7 @@ final class PageRendererTest extends TestCase {
 				'layers' => array(),
 				'top'    => array(),
 			),
-			( new PageRenderer() )->render( new Layout( 0, 0, array(), array() ), array( 100 => self::art( 10 ) ) )
+			( new PageRenderer() )->render( new Layout( 0, 0, array() ), array( 100 => self::art( 10 ) ) )
 		);
 	}
 }

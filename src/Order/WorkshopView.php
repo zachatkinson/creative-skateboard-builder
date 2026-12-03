@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\Mismatch;
@@ -113,28 +112,14 @@ final class WorkshopView {
 		$rows   = array();
 		$parts  = array();
 		foreach ( $build->picks as $slot => $pick ) {
-			$specs  = array();
-			$ticket = array();
-			foreach ( $pick->specs as $key => $value ) {
-				$said = WorkshopWords::spec( $key, $value );
-				if ( null !== $said ) {
-					$specs[] = $said;
-				}
-			}
-			foreach ( WorkshopWords::ticketSpecs( $slot, $build->kit ) as $key ) {
-				$said = isset( $pick->specs[ $key ] ) ? WorkshopWords::spec( $key, $pick->specs[ $key ] ) : null;
-				if ( null !== $said ) {
-					$ticket[] = $said;
-				}
-			}
 			$rows[]         = array(
 				'slot'     => $slot,
 				'label'    => $labels[ $slot ],
 				'name'     => $pick->name,
 				'sku'      => $pick->sku,
 				'quantity' => $pick->quantity,
-				'specs'    => $specs,
-				'ticket'   => $ticket,
+				'specs'    => self::said( $pick->specs ),
+				'ticket'   => self::said( self::chosen( $pick->specs, WorkshopWords::ticketSpecs( $slot, $build->kit ) ) ),
 			);
 			$parts[ $slot ] = $pick->part;
 		}
@@ -155,6 +140,40 @@ final class WorkshopView {
 			'description' => WorkshopWords::described( $this->named( $build ) ),
 			'steps'       => WorkshopWords::steps( $parts, $build->assembly, $build->kit, $order->get_id() ),
 		);
+	}
+
+	/**
+	 * Each spec as the workshop reads it; one it does not say is left out.
+	 *
+	 * @param array<string, string> $specs The specs, by key.
+	 * @return list<array{label: string, value: string}>
+	 */
+	private static function said( array $specs ): array {
+		$said = array();
+		foreach ( $specs as $key => $value ) {
+			$one = WorkshopWords::spec( $key, $value );
+			if ( null !== $one ) {
+				$said[] = $one;
+			}
+		}
+		return $said;
+	}
+
+	/**
+	 * The specs a list of keys names, in its order, where the pick has them.
+	 *
+	 * @param array<string, string> $specs The pick's specs, by key.
+	 * @param list<string>          $keys  The keys, in their order.
+	 * @return array<string, string>
+	 */
+	private static function chosen( array $specs, array $keys ): array {
+		$chosen = array();
+		foreach ( $keys as $key ) {
+			if ( isset( $specs[ $key ] ) ) {
+				$chosen[ $key ] = $specs[ $key ];
+			}
+		}
+		return $chosen;
 	}
 
 	/**
@@ -187,26 +206,9 @@ final class WorkshopView {
 	private function labels( OrderedBuild $build ): array {
 		$labels = array();
 		foreach ( $build->picks as $slot => $pick ) {
-			$labels[ $slot ] = self::label( $this->kits, $build->kit, $slot, $pick->label );
+			$labels[ $slot ] = OrderSlotLabel::of( $this->kits, $build->kit, $slot, $pick->label );
 		}
 		return $labels;
-	}
-
-	/**
-	 * A slot's label on an order, wherever the order names it: the kit's now, through the slot label filter in the
-	 * language in force, or the one sold where the kit has no such slot. The build's description and each part's line
-	 * both ask it, so an email in French names the deck one way (the 1.6.0 audit's S4-1).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param Kits   $kits The shop's kits.
-	 * @param int    $kit  The kit product's ID, 0 where the snapshot does not say.
-	 * @param string $slot The slot's key.
-	 * @param string $sold The label it had when the order was placed.
-	 */
-	public static function label( Kits $kits, int $kit, string $slot, string $sold ): string {
-		$current = $kit > 0 ? $kits->kit( $kit )?->slots->get( $slot ) : null;
-		return null === $current ? $sold : StateAnswer::label( $current->label, $slot, $kit );
 	}
 
 	/**

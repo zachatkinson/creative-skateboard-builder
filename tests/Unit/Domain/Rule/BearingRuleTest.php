@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingSlot;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
@@ -129,9 +130,9 @@ final class BearingRuleTest extends TestCase {
 	public function test_wheels_that_come_with_their_bearings_fill_the_bearings_slot_and_no_other(): void {
 		$with    = Parts::picks( array( SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54', 'bearings_included' => true ) ) ) );
 		$without = Parts::picks( array( SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54' ) ) ) );
-		self::assertTrue( BearingRule::fills( SlotKey::BEARINGS, $with ) );
-		self::assertFalse( BearingRule::fills( SlotKey::SPACERS, $with ), 'only the Bearings slot' );
-		self::assertFalse( BearingRule::fills( SlotKey::BEARINGS, $without ), 'plain wheels leave it to fill' );
+		self::assertTrue( BearingSlot::filled( SlotKey::BEARINGS, $with ) );
+		self::assertFalse( BearingSlot::filled( SlotKey::SPACERS, $with ), 'only the Bearings slot' );
+		self::assertFalse( BearingSlot::filled( SlotKey::BEARINGS, $without ), 'plain wheels leave it to fill' );
 		self::assertTrue( BearingRule::included( $with ) );
 		self::assertFalse( BearingRule::included( $without ) );
 	}

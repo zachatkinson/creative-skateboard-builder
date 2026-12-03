@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
 use CreativeBranding\SkateboardBuilder\Service\KitDraft;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\SlotsDocument;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
@@ -293,13 +294,13 @@ final class KitEditorTest extends TestCase {
 	}
 
 	public function test_a_key_made_from_a_label_is_a_key_whatever_the_label(): void {
-		self::assertSame( 'slot', KitEditor::keyFrom( '…' ) );
-		self::assertSame( 'slot', KitEditor::keyFrom( '' ) );
-		self::assertSame( 's_4_wheels', KitEditor::keyFrom( '4 wheels' ) );
-		self::assertSame( 'crous', KitEditor::keyFrom( 'Écrous' ) );
-		self::assertSame( 'a_b', KitEditor::keyFrom( '--A   b--' ) );
-		self::assertSame( str_repeat( 'a', 32 ), KitEditor::keyFrom( str_repeat( 'A', 40 ) ) );
-		self::assertSame( str_repeat( 'a', 31 ), KitEditor::keyFrom( str_repeat( 'a', 31 ) . ' b' ), 'cut at 32 with no underscore left at its end' );
+		self::assertSame( 'slot', SlotsDocument::keyFrom( '…' ) );
+		self::assertSame( 'slot', SlotsDocument::keyFrom( '' ) );
+		self::assertSame( 's_4_wheels', SlotsDocument::keyFrom( '4 wheels' ) );
+		self::assertSame( 'crous', SlotsDocument::keyFrom( 'Écrous' ) );
+		self::assertSame( 'a_b', SlotsDocument::keyFrom( '--A   b--' ) );
+		self::assertSame( str_repeat( 'a', 32 ), SlotsDocument::keyFrom( str_repeat( 'A', 40 ) ) );
+		self::assertSame( str_repeat( 'a', 31 ), SlotsDocument::keyFrom( str_repeat( 'a', 31 ) . ' b' ), 'cut at 32 with no underscore left at its end' );
 	}
 
 	public function test_each_thing_wrong_with_a_slot_is_named_with_its_field_and_no_slot_is_saved(): void {
@@ -1438,13 +1439,6 @@ final class KitEditorTest extends TestCase {
 		self::assertSame( array( 'presets document_schema ' ), self::problems( $this->editor->draft( self::sent(), self::stored() ) ) );
 	}
 
-	public function test_the_draft_says_whether_a_document_was_refused(): void {
-		$sent                    = self::sent();
-		$sent['assembly']['fee'] = 'free';
-		$draft                   = $this->editor->draft( $sent, self::stored() );
-		self::assertTrue( $draft->refuses( self::ASSEMBLY ) );
-		self::assertFalse( $draft->refuses( self::SLOTS ) );
-	}
 
 	public function test_every_part_a_preset_names_wrongly_is_said_and_a_sold_out_one_hides_no_misfit(): void {
 		// The deck is sold out, which is let through, and too narrow for the trucks, which is not.

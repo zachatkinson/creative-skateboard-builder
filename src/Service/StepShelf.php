@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelved;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
@@ -107,7 +108,7 @@ final class StepShelf {
 		[ $shelved, $names, $labels, $sizes ] = $this->shelve( $slot, $offered, $this->looks->looks( $ids ), $brands );
 		$text                                 = mb_substr( trim( $query->query ), 0, ShelfQuery::QUERY );
 		$ask                                  = $this->ask( $state, $query, $current, $text, $ids );
-		$width                                = null === $ask->width ? '' : Shelf::named( $ask->width );
+		$width                                = null === $ask->width ? '' : SizeName::of( $ask->width );
 		// In the shop's Recommended order (D-661), read on each listing, so a change shows on the next.
 		$listing = ( new Shelf( $this->sizes, $this->settings->terms()->recommendedOrder ) )->of( $state->kit, $slot, $build, $offered, $current->picked, $current->leads, $shelved, $ask );
 		$named   = array();
@@ -149,6 +150,7 @@ final class StepShelf {
 			$attributes = array_diff_key( $fact->attributes, array_flip( $sized ) );
 			$choices    = array();
 			$own        = array();
+			$folded     = array();
 			foreach ( $attributes as $taxonomy => $values ) {
 				if ( 1 === count( $values ) ) {
 					$choices[ $taxonomy ] = $values[0];
@@ -156,18 +158,21 @@ final class StepShelf {
 				foreach ( $values as $value ) {
 					$label                         = $fact->labels[ $taxonomy ][ $value ] ?? $value;
 					$labels[ $taxonomy ][ $value ] = $label;
-					$own[]                         = $this->folding->fold( $label );
+					$fold                          = $this->folding->fold( $label );
+					$own[]                         = $fold;
+					$folded[ $taxonomy ][ $value ] = $fold;
 				}
 			}
-			$brand = $option->part->brand;
-			$words = array( $this->folding->fold( $brands[ $brand ] ?? $brand ), $this->folding->fold( $fact->name ) );
-			$size  = null === $spec ? null : $option->part->specs->measure( $spec );
+			$brand                            = $option->part->brand;
+			$words                            = array( $this->folding->fold( $brands[ $brand ] ?? $brand ), $this->folding->fold( $fact->name ) );
+			$folded[ Shelf::BRAND ][ $brand ] = $words[0];
+			$size                             = null === $spec ? null : $option->part->specs->measure( $spec );
 			if ( null !== $size ) {
-				$words[]                        = Shelf::named( $size );
-				$sizes[ Shelf::named( $size ) ] = $size;
+				$words[]                        = SizeName::of( $size );
+				$sizes[ SizeName::of( $size ) ] = $size;
 			}
 			$names[ $fact->product ]      = $fact->name;
-			$shelved[ $option->part->id ] = new Shelved( $fact->product, $fact->photo, $fact->layer, $choices, $attributes, $words, $own, $fact->featured, $fact->sales, $fact->created, $fact->name, $fact->menuOrder );
+			$shelved[ $option->part->id ] = new Shelved( $fact->product, $fact->photo, $fact->layer, $choices, $attributes, $words, $own, $fact->featured, $fact->sales, $fact->created, $words[1], $fact->menuOrder, $folded );
 		}
 		return array( $shelved, $names, $labels, $sizes );
 	}
@@ -196,7 +201,7 @@ final class StepShelf {
 		// A deck the build holds brings its width, as a preset, a link or a saved build does, and skips the question.
 		$held = SlotKey::DECK === $current->slot->key ? $current->picked?->part->specs->measure( SpecKey::DeckWidth ) : null;
 		return new ShelfAsk(
-			Shelf::read( $query->width ) ?? $held,
+			SizeName::read( $query->width ) ?? $held,
 			$query->chips,
 			$this->folding->fold( $text ),
 			$ranked,

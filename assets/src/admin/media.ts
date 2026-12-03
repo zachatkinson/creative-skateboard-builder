@@ -14,7 +14,7 @@ export interface Chosen {
 /**
  * As much of a media modal as this script uses.
  */
-export interface MediaFrame {
+interface MediaFrame {
 	on: ( event: 'select', heard: () => void ) => unknown;
 	open: () => unknown;
 	state: () => {

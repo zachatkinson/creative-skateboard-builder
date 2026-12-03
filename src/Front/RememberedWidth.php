@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -53,6 +53,6 @@ final class RememberedWidth {
 			return '';
 		}
 		$width = ( $this->kits->picked( array( SlotKey::DECK => array( $slot, $deck ) ) )[ SlotKey::DECK ] ?? null )?->specs->measure( SpecKey::DeckWidth );
-		return null === $width ? '' : Shelf::named( $width );
+		return null === $width ? '' : SizeName::of( $width );
 	}
 }

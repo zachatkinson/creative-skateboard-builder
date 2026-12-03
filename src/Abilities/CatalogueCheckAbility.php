@@ -75,7 +75,7 @@ final class CatalogueCheckAbility implements Hookable {
 	 */
 	public function ability(): void {
 		wp_register_ability(
-			'creative-skateboard-builder/catalogue-check',
+			self::NAME,
 			array(
 				'label'               => __( 'Run the Catalogue check', 'creative-skateboard-builder' ),
 				'description'         => __( 'Lists what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, background work that failed and, for each kit, parts that lack a spec, presets that no longer fit and slots with nothing in stock. It reads every part and changes nothing.', 'creative-skateboard-builder' ),

@@ -1,0 +1,5498 @@
+{
+    "CreativeBranding\\SkateboardBuilder\\Abilities\\BuildAbility": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "ability",
+            "answer",
+            "common",
+            "inputschema",
+            "message",
+            "register",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Abilities\\CatalogueCheckAbility": {
+        "constants": [
+            "CATEGORY",
+            "MOST",
+            "NAME"
+        ],
+        "methods": [
+            "__construct",
+            "ability",
+            "allowed",
+            "category",
+            "outputschema",
+            "register",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Abilities\\CheckBuildAbility": {
+        "constants": [
+            "NAME"
+        ],
+        "methods": [
+            "ability",
+            "outputschema",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Abilities\\PriceBuildAbility": {
+        "constants": [
+            "NAME"
+        ],
+        "methods": [
+            "ability",
+            "outputschema",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\ActionSchedulerQueue": {
+        "constants": [
+            "MOST_FAILED"
+        ],
+        "methods": [
+            "__construct",
+            "cancelall",
+            "enqueue",
+            "enqueuedistinct",
+            "enqueueunique",
+            "failed",
+            "ispending",
+            "pending",
+            "recurringunique",
+            "schedule",
+            "scheduledistinct",
+            "scheduleunique"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\AttributeSpecSource": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "inherited",
+            "own",
+            "read"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\CacheTally": {
+        "constants": [
+            "BUCKETS",
+            "PREFIX"
+        ],
+        "methods": [
+            "__construct",
+            "add",
+            "salt"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\CreativeSearchRanking": {
+        "constants": [
+            "MOST"
+        ],
+        "methods": [
+            "ranked"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\DiskFiles": {
+        "constants": [],
+        "methods": [
+            "csv",
+            "disk",
+            "refused",
+            "write"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\FieldSpecSource": {
+        "constants": [
+            "PARENT"
+        ],
+        "methods": [
+            "__construct",
+            "fields",
+            "read"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\FreshOption": {
+        "constants": [],
+        "methods": [
+            "read"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct": {
+        "constants": [],
+        "methods": [
+            "document",
+            "documents",
+            "fee",
+            "get_catalog_visibility",
+            "get_price",
+            "get_regular_price",
+            "get_sale_price",
+            "get_type",
+            "get_virtual",
+            "is_purchasable",
+            "save",
+            "set_catalog_visibility",
+            "setdocument"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\KitSchemas": {
+        "constants": [
+            "FILES"
+        ],
+        "methods": [
+            "refusal",
+            "schema"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\OptionCheckRuns": {
+        "constants": [],
+        "methods": [
+            "changed",
+            "keep",
+            "last"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\OptionImportStore": {
+        "constants": [
+            "HELD"
+        ],
+        "methods": [
+            "clear",
+            "load",
+            "save"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\OptionReindexStore": {
+        "constants": [],
+        "methods": [
+            "load",
+            "save"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\OptionShopSettings": {
+        "constants": [],
+        "methods": [
+            "attributemapping",
+            "indexed",
+            "indexedfrom",
+            "mapping",
+            "save",
+            "sourceorder",
+            "stored",
+            "terms"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\PostSpecTables": {
+        "constants": [
+            "MOST"
+        ],
+        "methods": [
+            "all",
+            "create",
+            "delete",
+            "find",
+            "hasseed",
+            "seeded",
+            "update"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\Products": {
+        "constants": [],
+        "methods": [
+            "load",
+            "parentsof"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\RequestUploads": {
+        "constants": [],
+        "methods": [
+            "csv"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\ShopMoney": {
+        "constants": [],
+        "methods": [
+            "currency",
+            "plain",
+            "settings",
+            "text"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\SystemClock": {
+        "constants": [],
+        "methods": [
+            "now"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\TableSpecSource": {
+        "constants": [
+            "SIZE_MISSING",
+            "TABLE_MISSING"
+        ],
+        "methods": [
+            "__construct",
+            "named",
+            "read"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooCart": {
+        "constants": [],
+        "methods": [
+            "add",
+            "cart",
+            "held",
+            "keep",
+            "lines",
+            "read",
+            "remove",
+            "restore",
+            "setchildren",
+            "setquantity",
+            "shopper"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooCommerceLogger": {
+        "constants": [],
+        "methods": [
+            "hourly",
+            "log"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitMeta": {
+        "constants": [],
+        "methods": [
+            "ids",
+            "live",
+            "query",
+            "read",
+            "write"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooKits": {
+        "constants": [
+            "BRAND",
+            "MAX_KITS",
+            "MAX_PARTS"
+        ],
+        "methods": [
+            "__construct",
+            "all",
+            "available",
+            "brands",
+            "candidates",
+            "chosen",
+            "decimals",
+            "forget",
+            "found",
+            "holdsto",
+            "ids",
+            "ispublic",
+            "kit",
+            "minor",
+            "narrowing",
+            "offered",
+            "offerednow",
+            "parts",
+            "picked",
+            "read",
+            "sellable",
+            "settle",
+            "shopsays",
+            "slotsof",
+            "stale",
+            "stock",
+            "termmoved",
+            "termsof",
+            "together",
+            "warm",
+            "withmeta"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartCards": {
+        "constants": [
+            "CONTEXTS",
+            "LARGE_SIZE",
+            "LAYER_SIZE",
+            "MOST_VARIATIONS",
+            "SIZE",
+            "TYPES"
+        ],
+        "methods": [
+            "__construct",
+            "brands",
+            "byaddress",
+            "card",
+            "cards",
+            "context",
+            "forget",
+            "image",
+            "kept",
+            "key",
+            "layer",
+            "photo",
+            "rating",
+            "read",
+            "settle",
+            "stamp"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartCatalogue": {
+        "constants": [],
+        "methods": [
+            "holds",
+            "page",
+            "partsof",
+            "reads"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLayers": {
+        "constants": [
+            "LOOKED"
+        ],
+        "methods": [
+            "assign",
+            "filename",
+            "named",
+            "owned"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks": {
+        "constants": [
+            "TYPES"
+        ],
+        "methods": [
+            "__construct",
+            "attributes",
+            "fact",
+            "key",
+            "labels",
+            "lists",
+            "looks",
+            "names",
+            "read",
+            "readpart"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartRanks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "answered",
+            "of",
+            "ranks"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartSpecs": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "bysku",
+            "page",
+            "read",
+            "write"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartsKeptOut": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "keptout",
+            "offer",
+            "prime"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooShippingZones": {
+        "constants": [],
+        "methods": [
+            "customer",
+            "place",
+            "rates"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WpBuilderPosts": {
+        "constants": [
+            "PAGES"
+        ],
+        "methods": [
+            "blocks",
+            "holding",
+            "ids",
+            "iskit",
+            "ispage",
+            "pages",
+            "query"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WpComposedLayers": {
+        "constants": [],
+        "methods": [
+            "answer"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerFile": {
+        "constants": [
+            "CODERS",
+            "LIBRARIES"
+        ],
+        "methods": [
+            "found",
+            "gd",
+            "gdreads",
+            "imagick",
+            "imagickreads",
+            "of",
+            "reads"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerImages": {
+        "constants": [
+            "LIBRARIES"
+        ],
+        "methods": [
+            "__construct",
+            "attachment",
+            "attachments",
+            "clear",
+            "facts",
+            "gd",
+            "image",
+            "imagick",
+            "layered"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerRenditions": {
+        "constants": [
+            "FOLDER",
+            "QUALITY"
+        ],
+        "methods": [
+            "__construct",
+            "clear",
+            "failed",
+            "forget",
+            "isrendition",
+            "make",
+            "name",
+            "save",
+            "sources",
+            "stem",
+            "where"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WpPictureFiles": {
+        "constants": [
+            "CELLS",
+            "FOLDER",
+            "LAYERS",
+            "LIBRARIES",
+            "QUALITY",
+            "TOUCHED"
+        ],
+        "methods": [
+            "__construct",
+            "cells",
+            "draw",
+            "folder",
+            "gd",
+            "gdblurred",
+            "gdcan",
+            "imagick",
+            "imagickcan",
+            "library",
+            "prune",
+            "url",
+            "used",
+            "writable"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WpTextFolding": {
+        "constants": [],
+        "methods": [
+            "fold"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WpUuids": {
+        "constants": [],
+        "methods": [
+            "next"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WpWheelFaces": {
+        "constants": [
+            "KEEP",
+            "MOST_PIXELS",
+            "SIDE",
+            "TOO_LARGE",
+            "UNREADABLE",
+            "UNSIZED"
+        ],
+        "methods": [
+            "__construct",
+            "gd",
+            "imagick",
+            "of",
+            "path",
+            "read",
+            "refused"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab": {
+        "constants": [
+            "END",
+            "FIELD",
+            "FORM",
+            "LINES",
+            "PANEL",
+            "SCRIPT_AFTER",
+            "STYLE",
+            "STYLES"
+        ],
+        "methods": [
+            "__construct",
+            "clean",
+            "form",
+            "fresh",
+            "groups",
+            "layout",
+            "listed",
+            "panel",
+            "questions",
+            "save",
+            "sections",
+            "styles",
+            "tab",
+            "withplace"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTabHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "panel",
+            "register",
+            "save",
+            "styles",
+            "tab"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Assembly": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "deciders",
+            "decides",
+            "form",
+            "groups",
+            "said"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Cards": {
+        "constants": [
+            "DAYS",
+            "FIELD",
+            "GUIDE",
+            "IDS",
+            "SOLID",
+            "WHEELS"
+        ],
+        "methods": [
+            "at",
+            "group",
+            "home",
+            "id",
+            "kinds",
+            "measure",
+            "name",
+            "products",
+            "rows",
+            "slotlabel",
+            "terms",
+            "text",
+            "ticked",
+            "toggle",
+            "typed",
+            "when"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Fields": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "field",
+            "wrong"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Guides": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "pluginrows",
+            "row",
+            "rowsfield",
+            "styles",
+            "typedover",
+            "wheels",
+            "wheelsform",
+            "width",
+            "widthform"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Layout": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "choices",
+            "chosen",
+            "form",
+            "groups",
+            "helps",
+            "label",
+            "notes"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Page": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "field",
+            "form",
+            "options",
+            "title"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Picture": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "form",
+            "groups",
+            "layerorder",
+            "layers"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Presets": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "form",
+            "groups",
+            "naming",
+            "own",
+            "picks"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Refusals": {
+        "constants": [
+            "SWITCHES"
+        ],
+        "methods": [
+            "first",
+            "labels",
+            "named",
+            "notice",
+            "onform",
+            "preset",
+            "problem",
+            "refused",
+            "refusedfield",
+            "refusedfields",
+            "said",
+            "section",
+            "slot",
+            "title",
+            "widthrow"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Rules": {
+        "constants": [
+            "KEYS",
+            "SPARE"
+        ],
+        "methods": [
+            "__construct",
+            "clearance",
+            "first",
+            "form",
+            "groups",
+            "name",
+            "rule",
+            "settings",
+            "text",
+            "third"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Save": {
+        "constants": [
+            "KEPT"
+        ],
+        "methods": [
+            "__construct",
+            "cut",
+            "refusals",
+            "save",
+            "transient",
+            "unoffered",
+            "unsized"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Slots": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "attributes",
+            "form",
+            "fresh",
+            "groups",
+            "kept",
+            "own",
+            "picks",
+            "sources"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Switches": {
+        "constants": [
+            "KEYS"
+        ],
+        "methods": [
+            "__construct",
+            "board",
+            "boardhelp",
+            "boardlabel",
+            "boards",
+            "box",
+            "form",
+            "groups",
+            "help",
+            "ids",
+            "label",
+            "note",
+            "on",
+            "opening",
+            "opens",
+            "places",
+            "toggle"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks": {
+        "constants": [
+            "PAGE",
+            "STYLE",
+            "STYLES",
+            "TAB_CHECK",
+            "TAB_IMPORT"
+        ],
+        "methods": [
+            "__construct",
+            "load",
+            "menu",
+            "register",
+            "render",
+            "screen",
+            "styles",
+            "tabs"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\CheckScreen": {
+        "constants": [
+            "KIND_DISAGREE",
+            "KIND_KEPT",
+            "KIND_LAYER",
+            "KIND_OUT",
+            "KIND_SCENE",
+            "KIND_SHARED",
+            "NONCE",
+            "OFFER",
+            "OFFER_LIMIT",
+            "SHOWN",
+            "STYLE"
+        ],
+        "methods": [
+            "__construct",
+            "elsewhere",
+            "fixedat",
+            "grouped",
+            "handle",
+            "kind",
+            "kinds",
+            "mayedit",
+            "picked",
+            "recall",
+            "recalled",
+            "render",
+            "rows",
+            "run",
+            "slotlabel",
+            "stored",
+            "styles",
+            "table",
+            "url",
+            "withruns"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Assets": {
+        "constants": [
+            "KIT",
+            "KIT_STYLE",
+            "SCREENS",
+            "SCRIPT",
+            "STYLE"
+        ],
+        "methods": [
+            "addresses",
+            "build",
+            "corewords",
+            "enqueue",
+            "later",
+            "read",
+            "style"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Card": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "alwaysopen",
+            "closed",
+            "help",
+            "of",
+            "opened",
+            "paired",
+            "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Errors": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "isempty",
+            "none",
+            "toarray",
+            "with"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Field": {
+        "constants": [
+            "CONTROLS",
+            "HELP_LIMIT",
+            "ROWS",
+            "ROWS_LIMIT",
+            "TYPES"
+        ],
+        "methods": [
+            "__construct",
+            "at",
+            "carries",
+            "choices",
+            "compact",
+            "condition",
+            "control",
+            "controlid",
+            "distinct",
+            "drawn",
+            "figures",
+            "fixed",
+            "hascolumn",
+            "headed",
+            "help",
+            "linking",
+            "listed",
+            "listonly",
+            "narrow",
+            "of",
+            "ordered",
+            "placeholder",
+            "range",
+            "rows",
+            "rules",
+            "says",
+            "shows",
+            "suffix",
+            "titled",
+            "toarray",
+            "value",
+            "visiblewhen",
+            "with",
+            "words"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Form": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "control",
+            "failed",
+            "haslist",
+            "ids",
+            "lefttohost",
+            "listedbyhost",
+            "of",
+            "refusals",
+            "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Mount": {
+        "constants": [],
+        "methods": [
+            "close",
+            "controlid",
+            "menu",
+            "open",
+            "summary",
+            "words"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Table": {
+        "constants": [
+            "PER_PAGE",
+            "ROWS_LIMIT"
+        ],
+        "methods": [
+            "__construct",
+            "beyond",
+            "close",
+            "filtered",
+            "footnote",
+            "kept",
+            "known",
+            "linked",
+            "listed",
+            "narrow",
+            "numbered",
+            "of",
+            "open",
+            "opens",
+            "paged",
+            "picked",
+            "searched",
+            "sized",
+            "titled",
+            "toarray",
+            "with"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\ImportScreen": {
+        "constants": [
+            "FILE",
+            "FILE_PART",
+            "NONCE",
+            "SHOWN",
+            "STEP_CHECK",
+            "STEP_CHOOSE",
+            "STEP_IMPORT",
+            "STYLE",
+            "STYLES"
+        ],
+        "methods": [
+            "__construct",
+            "asked",
+            "changestable",
+            "column",
+            "download",
+            "form",
+            "handle",
+            "notice",
+            "render",
+            "shown",
+            "steps",
+            "styles",
+            "url",
+            "wrongtable"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Labels": {
+        "constants": [],
+        "methods": [
+            "choice",
+            "decimals",
+            "field",
+            "index",
+            "measured",
+            "short",
+            "sign",
+            "source",
+            "spec",
+            "typed",
+            "unit",
+            "value"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecsHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "product",
+            "register",
+            "saveproduct",
+            "savevariation",
+            "styles",
+            "tab",
+            "variation"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecsLayout": {
+        "constants": [
+            "PAIRS",
+            "STYLES"
+        ],
+        "methods": []
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecsPanel": {
+        "constants": [
+            "BUILT",
+            "CHART",
+            "FIELDS",
+            "KEEP",
+            "KEPT",
+            "KIT",
+            "OFFER",
+            "PREVIEW",
+            "RANK",
+            "SCRIPT",
+            "SLOTS",
+            "STYLE",
+            "TOGETHER",
+            "VARIATION_OFFER",
+            "VARIATION_RANK"
+        ],
+        "methods": [
+            "__construct",
+            "builderform",
+            "chartfield",
+            "check",
+            "cutout",
+            "elsewhere",
+            "field",
+            "forms",
+            "groups",
+            "helped",
+            "insets",
+            "inuse",
+            "kept",
+            "kitfield",
+            "layer",
+            "layout",
+            "named",
+            "offer",
+            "problem",
+            "product",
+            "rank",
+            "refused",
+            "saveproduct",
+            "savevariation",
+            "size",
+            "slots",
+            "source",
+            "specsform",
+            "store",
+            "storelayer",
+            "storeoffer",
+            "storerank",
+            "styles",
+            "tab",
+            "tables",
+            "variation",
+            "withimages"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartlySaved": {
+        "constants": [
+            "MESSAGE"
+        ],
+        "methods": [
+            "location",
+            "mark",
+            "messages"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Sentences": {
+        "constants": [],
+        "methods": [
+            "ends",
+            "filerefused",
+            "finding",
+            "ids",
+            "kit",
+            "layer",
+            "rowproblem"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\SettingsHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "add",
+            "register",
+            "scripts"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\SettingsPage": {
+        "constants": [
+            "BLANK_LINES",
+            "FIELDS"
+        ],
+        "methods": [
+            "__construct",
+            "coupons",
+            "errors",
+            "form",
+            "get_settings_for_section_core",
+            "kits",
+            "line",
+            "mappingfield",
+            "orderfield",
+            "orders",
+            "output",
+            "problem",
+            "requests",
+            "rows",
+            "save",
+            "termsfield",
+            "typed"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\SiteTime": {
+        "constants": [],
+        "methods": [
+            "formatted",
+            "said"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\SpecTablesScreen": {
+        "constants": [
+            "BLANK_ROWS",
+            "NONCE",
+            "STYLE",
+            "STYLES"
+        ],
+        "methods": [
+            "__construct",
+            "adding",
+            "chartform",
+            "charts",
+            "columns",
+            "errors",
+            "figure",
+            "form",
+            "handle",
+            "headings",
+            "listed",
+            "losing",
+            "name",
+            "notice",
+            "problem",
+            "problems",
+            "render",
+            "row",
+            "rows",
+            "styles",
+            "url",
+            "withnames"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\AgainHooks": {
+        "constants": [
+            "AGAIN"
+        ],
+        "methods": [
+            "__construct",
+            "data",
+            "register",
+            "tell",
+            "validate",
+            "whole"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\CartHooks": {
+        "constants": [
+            "ADD_ROUTE",
+            "REQUEST"
+        ],
+        "methods": [
+            "__construct",
+            "added",
+            "answering",
+            "iskit",
+            "itemdata",
+            "linepurchasable",
+            "posted",
+            "priced",
+            "purchasable",
+            "register",
+            "restoring",
+            "sent",
+            "validate"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\ExpressHooks": {
+        "constants": [],
+        "methods": [
+            "hide",
+            "kit",
+            "register",
+            "supported",
+            "types"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\LineHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "check",
+            "editable",
+            "key",
+            "kit",
+            "maximum",
+            "ours",
+            "register",
+            "removing",
+            "resized",
+            "restored",
+            "update",
+            "validate"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\LinesIntegration": {
+        "constants": [],
+        "methods": [
+            "get_editor_script_handles",
+            "get_name",
+            "get_script_data",
+            "get_script_handles",
+            "initialize"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\PriceHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "barred",
+            "count",
+            "coupon",
+            "kititem",
+            "price",
+            "register",
+            "shown"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\Refusals": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "held",
+            "problems",
+            "sentences"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\ShipHooks": {
+        "constants": [
+            "LATE"
+        ],
+        "methods": [
+            "packages",
+            "register"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\ShowHooks": {
+        "constants": [
+            "BUILT",
+            "HANDLE",
+            "SPACE",
+            "STYLES"
+        ],
+        "methods": [
+            "__construct",
+            "assembly",
+            "assets",
+            "classic",
+            "data",
+            "edit",
+            "extend",
+            "extension",
+            "holds",
+            "integrate",
+            "lines",
+            "name",
+            "named",
+            "parent",
+            "price",
+            "quantity",
+            "register",
+            "remove",
+            "row",
+            "schema",
+            "scripted",
+            "styled",
+            "styles",
+            "told",
+            "widget",
+            "withaddress"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\ThumbnailHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "images",
+            "picture",
+            "register",
+            "thumbnail"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cli\\CheckCommand": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "__invoke"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cli\\ReindexCommand": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "__invoke"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cli\\SpecsCommand": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "export",
+            "finish",
+            "import",
+            "listrefused",
+            "rows",
+            "whynot"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Container": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "additions",
+            "bindings",
+            "build",
+            "compare",
+            "factories",
+            "get",
+            "has",
+            "hookableclasses",
+            "hookablesfor",
+            "make",
+            "resolve",
+            "set",
+            "tiles"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Asking": {
+        "constants": [
+            "ASKED"
+        ],
+        "methods": [
+            "__construct",
+            "findings",
+            "size"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\BuildProblem": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\BuildValidator": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "validate"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Change": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\ChangeList": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "isclean"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\ChangePlanner": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "plan"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\ClosestPart": {
+        "constants": [
+            "TARGETS"
+        ],
+        "methods": [
+            "__construct",
+            "find"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\FitEngine": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "build",
+            "judge",
+            "options",
+            "quantity",
+            "standard"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\HiddenGroup": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Option": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "available",
+            "reason"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Problem": {
+        "constants": [
+            "PartBlocked",
+            "PartNotInSlot",
+            "PartShort",
+            "PartSoldOut",
+            "SlotEmpty",
+            "SlotUnknown"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Recommender": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "among",
+            "recommend"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\RiserClearance": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "asking",
+            "blocked",
+            "bolted",
+            "risers",
+            "said",
+            "wheels"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\SizePicker": {
+        "constants": [
+            "DECIDES"
+        ],
+        "methods": [
+            "__construct",
+            "decides",
+            "length",
+            "pick",
+            "target"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\SlotOptions": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "hiddengroups",
+            "offer"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\SlotSize": {
+        "constants": [
+            "SPECS"
+        ],
+        "methods": [
+            "spec"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Swap": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\SwapKind": {
+        "constants": [
+            "Better",
+            "Board",
+            "Less"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Swapper": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "board",
+            "cheaper",
+            "cost",
+            "costs",
+            "first",
+            "ids",
+            "slot",
+            "within"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Validation": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "isvalid"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\ReadyBuild": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\ReadyBuilds": {
+        "constants": [
+            "SIZES"
+        ],
+        "methods": [
+            "__construct",
+            "affordable",
+            "build",
+            "choose",
+            "cost",
+            "key",
+            "size",
+            "tiered",
+            "usable",
+            "wanted",
+            "width"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\RidingStyle": {
+        "constants": [
+            "Bowl",
+            "Cruising",
+            "Park",
+            "Street"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\Span": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "frommiddle",
+            "holds"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\Tier": {
+        "constants": [
+            "Budget",
+            "Mid",
+            "Only",
+            "Premium"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\WheelGuide": {
+        "constants": [
+            "DEFAULTS",
+            "LARGEST",
+            "SMALLEST",
+            "STYLE"
+        ],
+        "methods": [
+            "__construct",
+            "fromfields",
+            "isown",
+            "plugins",
+            "size",
+            "span"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Assembly": {
+        "constants": [
+            "FINER",
+            "MAX_DECIMALS",
+            "MAX_LEAD_TIME",
+            "MAX_RETURNS_NOTICE",
+            "MOST_DECIMALS",
+            "STEP"
+        ],
+        "methods": [
+            "__construct",
+            "fee",
+            "fromdocument"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\AssemblyChoice": {
+        "constants": [
+            "Always",
+            "Never",
+            "Shopper"
+        ],
+        "methods": [
+            "cases",
+            "decides",
+            "from",
+            "said",
+            "shopperchooses",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\BoardView": {
+        "constants": [
+            "Both",
+            "Flat",
+            "Solid"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "fromswitch",
+            "offers3d",
+            "read",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\BuildTerms": {
+        "constants": [
+            "COUPONS",
+            "DISCOUNT",
+            "HEADER",
+            "KIT_DEFAULTS",
+            "ON_KIT",
+            "ON_PARTS",
+            "ORDER",
+            "ORDERS",
+            "PERCENT",
+            "PROXY",
+            "RATE",
+            "RATE_DEFAULT",
+            "RATE_MAX",
+            "RATE_MIN"
+        ],
+        "methods": [
+            "__construct",
+            "assemblyfrom",
+            "couponsfrom",
+            "decimal",
+            "discountfrom",
+            "headerfrom",
+            "noassembly",
+            "orderfrom",
+            "ratefrom",
+            "read",
+            "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\DocumentError": {
+        "constants": [
+            "BadKey",
+            "BadMeasure",
+            "DeckNotFirst",
+            "Duplicate",
+            "Missing",
+            "NotAnObject",
+            "OutOfOrder",
+            "OutOfRange",
+            "RisersAfterHardware",
+            "SlotNotFilled",
+            "UnknownSlot",
+            "UnknownVersion",
+            "WrongType"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Fields": {
+        "constants": [
+            "MAX_IDS",
+            "VERSION"
+        ],
+        "methods": [
+            "__construct",
+            "amount",
+            "amountornull",
+            "choice",
+            "document",
+            "flag",
+            "has",
+            "idornull",
+            "ids",
+            "iskey",
+            "items",
+            "key",
+            "keys",
+            "matching",
+            "measure",
+            "names",
+            "need",
+            "object",
+            "objectorempty",
+            "of",
+            "path",
+            "rows",
+            "rowsfilled",
+            "sized",
+            "string",
+            "text",
+            "textorempty",
+            "whole",
+            "wrongtype"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\InvalidDocument": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "because"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\InvalidMoney": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "because"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\InvalidPart": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "because"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Kit": {
+        "constants": [
+            "MAX_PRESETS"
+        ],
+        "methods": [
+            "__construct",
+            "assembled",
+            "fromdocuments"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\KitLayout": {
+        "constants": [
+            "MOTIONS",
+            "SEARCHES",
+            "SIDES",
+            "SIZES"
+        ],
+        "methods": [
+            "__construct",
+            "fromdocument"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\KitSettings": {
+        "constants": [
+            "MAX_QUESTION",
+            "OPENS",
+            "TYPED"
+        ],
+        "methods": [
+            "__construct",
+            "board",
+            "fromdocument",
+            "question"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\LeadDays": {
+        "constants": [
+            "DIGIT",
+            "FORM",
+            "MAX",
+            "ONE_DIGIT"
+        ],
+        "methods": [
+            "__construct",
+            "ascii",
+            "kept",
+            "read",
+            "stored",
+            "value"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\MoneyError": {
+        "constants": [
+            "DiscountOutOfRange",
+            "TooManyDecimals"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Part": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "covers"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\PartError": {
+        "constants": [
+            "IdNotPositive",
+            "PriceNegative"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Picks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "none",
+            "only",
+            "part",
+            "slots",
+            "with",
+            "without"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Preset": {
+        "constants": [
+            "MAX_DESCRIPTION",
+            "MAX_NAME"
+        ],
+        "methods": [
+            "__construct",
+            "fromfields"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\RiserStep": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\RuleSettings": {
+        "constants": [
+            "DEFAULTS",
+            "MAX_RISER_STEPS"
+        ],
+        "methods": [
+            "__construct",
+            "classlimit",
+            "defaults",
+            "enabled",
+            "fromdocument"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\SizeGuide": {
+        "constants": [
+            "MAX_ROWS",
+            "MAX_SHOE",
+            "NARROWEST",
+            "WIDEST"
+        ],
+        "methods": [
+            "__construct",
+            "fromfields",
+            "plugins",
+            "width"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\SizeGuideRow": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Slot": {
+        "constants": [
+            "MAX_HELP",
+            "MAX_LABEL",
+            "MAX_UNITS"
+        ],
+        "methods": [
+            "__construct",
+            "fromfields"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\SlotKey": {
+        "constants": [
+            "BEARINGS",
+            "DECK",
+            "GRIP",
+            "HARDWARE",
+            "RISERS",
+            "SPACERS",
+            "TRUCKS",
+            "WHEELS"
+        ],
+        "methods": []
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\SlotSources": {
+        "constants": [
+            "MAX_ATTRIBUTES",
+            "TAXONOMY"
+        ],
+        "methods": [
+            "__construct",
+            "fromfields"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Slots": {
+        "constants": [
+            "KEPT",
+            "MAX"
+        ],
+        "methods": [
+            "__construct",
+            "after",
+            "all",
+            "before",
+            "fromdocument",
+            "get",
+            "keys"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Chip": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\ChipGroup": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Chips": {
+        "constants": [
+            "MOST",
+            "SHARE"
+        ],
+        "methods": [
+            "filter",
+            "groups",
+            "offered",
+            "values"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Facets": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Listing": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Look": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "choices",
+            "narrowed",
+            "parts",
+            "sizes"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Looks": {
+        "constants": [],
+        "methods": [
+            "names",
+            "of",
+            "shared"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Query": {
+        "constants": [],
+        "methods": [
+            "matches",
+            "narrow",
+            "starts",
+            "words"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Shelf": {
+        "constants": [
+            "BRAND",
+            "MOST",
+            "SHOWN"
+        ],
+        "methods": [
+            "__construct",
+            "named",
+            "of",
+            "order",
+            "wanted",
+            "widths"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\ShelfAsk": {
+        "constants": [
+            "SORTS"
+        ],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\ShelfLook": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Shelved": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Variant": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Width": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\InvalidMeasure": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "because"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\Measure": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "atleast",
+            "atmost",
+            "base",
+            "compare",
+            "decimal",
+            "equals",
+            "gap",
+            "inches",
+            "lessthan",
+            "millimetres",
+            "morethan",
+            "of",
+            "plus",
+            "to"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\MeasureError": {
+        "constants": [
+            "Malformed",
+            "Negative",
+            "ZeroDenominator"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\MeasureParser": {
+        "constants": [
+            "MARKS",
+            "VULGAR"
+        ],
+        "methods": [
+            "measureorerror",
+            "parse",
+            "read"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\Rounding": {
+        "constants": [],
+        "methods": [
+            "decimal",
+            "halfup"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\Unit": {
+        "constants": [
+            "BASE",
+            "Inch",
+            "Millimetre"
+        ],
+        "methods": [
+            "base",
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\Board": {
+        "constants": [
+            "BASEPLATE_MARGIN",
+            "HOLE_COLUMNS",
+            "HOLE_SPACING",
+            "NARROW_WHEELBASE",
+            "OLD_SCHOOL_SPACING",
+            "USUAL_LENGTH",
+            "USUAL_WHEEL",
+            "USUAL_WHEELBASES",
+            "WHEELBASE_SHARE",
+            "WHEEL_FIFTHS"
+        ],
+        "methods": [
+            "__construct",
+            "holes",
+            "mm",
+            "of",
+            "pattern",
+            "usualwheelbase",
+            "wheeldiameter",
+            "wheelwidth"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\Canvas": {
+        "constants": [
+            "TYPES"
+        ],
+        "methods": [
+            "__construct",
+            "extension"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\CanvasError": {
+        "constants": [
+            "NoPixels",
+            "NotJpegOrWebp"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\Composition": {
+        "constants": [
+            "MARGIN",
+            "VERSION"
+        ],
+        "methods": [
+            "__construct",
+            "fitted",
+            "isempty",
+            "name",
+            "of",
+            "rounded"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\ImageFacts": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\InvalidCanvas": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "because"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\Layer": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\LayerArt": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\LayerError": {
+        "constants": [
+            "Opaque",
+            "TooSmall",
+            "Unreadable",
+            "WrongType"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\LayerImage": {
+        "constants": [
+            "DENSITY",
+            "TYPES"
+        ],
+        "methods": [
+            "needs",
+            "pixels",
+            "problems"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\Layout": {
+        "constants": [
+            "BOLT_HEAD",
+            "DRAWN",
+            "ON_TOP",
+            "USUAL_GRIP_LENGTH",
+            "USUAL_GRIP_WIDTH"
+        ],
+        "methods": [
+            "__construct",
+            "bolts",
+            "corner",
+            "cutout",
+            "drawn",
+            "mm",
+            "of",
+            "ontop",
+            "sheet",
+            "trucks",
+            "wheels"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\PictureSettings": {
+        "constants": [
+            "MAX_WHEELBASE",
+            "MIN_WHEELBASE"
+        ],
+        "methods": [
+            "__construct",
+            "fromdocument",
+            "only",
+            "rank"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\Placement": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\Renditions": {
+        "constants": [
+            "HALVES",
+            "TYPES"
+        ],
+        "methods": [
+            "drawn",
+            "fitted",
+            "of",
+            "pixels",
+            "rounded"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Pricing\\Line": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Pricing\\Pricer": {
+        "constants": [
+            "WHOLE"
+        ],
+        "methods": [
+            "change",
+            "discounted",
+            "quote"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Pricing\\Quote": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\BearingRule": {
+        "constants": [
+            "USUAL_AXLE"
+        ],
+        "methods": [
+            "check",
+            "comeswith",
+            "id",
+            "included",
+            "slots"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\BoltLengthRule": {
+        "constants": [
+            "SHORTEST",
+            "SLACK",
+            "USUAL"
+        ],
+        "methods": [
+            "check",
+            "id",
+            "slots"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\DeckWidthRule": {
+        "constants": [],
+        "methods": [
+            "check",
+            "id",
+            "slots"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\Finding": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "blocking",
+            "missing",
+            "reads",
+            "worst"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\GripRule": {
+        "constants": [],
+        "methods": [
+            "check",
+            "id",
+            "slots"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\InvalidFinding": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "valuenotnamed"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\MessageCode": {
+        "constants": [
+            "AxleAssumed",
+            "AxleNarrower",
+            "AxleWider",
+            "BearingsIncluded",
+            "BoltsTooLong",
+            "BoltsTooShort",
+            "BoreMismatch",
+            "DeckAboveRange",
+            "DeckBelowRange",
+            "GripTooNarrow",
+            "GripTooShort",
+            "LengthUnchecked",
+            "LimitFromClass",
+            "PatternAssumed",
+            "PatternMismatch",
+            "RiserBoltsShort",
+            "RiserNoBolts",
+            "RiserNoSlot",
+            "RiserNotInStock",
+            "SpacersBuiltIn",
+            "SpecMissing",
+            "VALUES",
+            "WheelNeedsRiser",
+            "WheelNoRiser"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom",
+            "values"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\MountingRule": {
+        "constants": [],
+        "methods": [
+            "check",
+            "id",
+            "slots"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\Reader": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "choice",
+            "measure",
+            "miss",
+            "missing",
+            "optional",
+            "optionalchoice",
+            "picked"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\Rule": {
+        "constants": [],
+        "methods": [
+            "check",
+            "id",
+            "slots"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\RuleId": {
+        "constants": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5",
+            "R6",
+            "R7"
+        ],
+        "methods": [
+            "cases",
+            "fit",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\RuleSet": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "check",
+            "reading",
+            "standard"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\Severity": {
+        "constants": [
+            "BY_RANK",
+            "Block",
+            "Fits",
+            "RANKS",
+            "Warn"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom",
+            "worst"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\Source": {
+        "constants": [
+            "Kit",
+            "Maker",
+            "None",
+            "Standard"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\WheelClearanceRule": {
+        "constants": [],
+        "methods": [
+            "check",
+            "id",
+            "slots"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Saved\\SavedBuild": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "with"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Saved\\SavedChange": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Saved\\SavedCheck": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "changed",
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Saved\\SavedPrices": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "fromarray",
+            "of",
+            "toarray",
+            "total"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Saved\\SavedReason": {
+        "constants": [
+            "Gone",
+            "NoLongerFits",
+            "SoldOut"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Scene\\Scene": {
+        "constants": [
+            "CONCAVE_PARTS",
+            "HANGER_THIRDS",
+            "HEIGHTS",
+            "MAX_KICK",
+            "NOSE_LEAD",
+            "OWN",
+            "PLIES",
+            "THICKNESS",
+            "USUAL_BOLT",
+            "USUAL_CONCAVE",
+            "USUAL_KICK",
+            "USUAL_RISER"
+        ],
+        "methods": [
+            "assumes",
+            "deck",
+            "height",
+            "length",
+            "of",
+            "places",
+            "size",
+            "um"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Scene\\WheelFace": {
+        "constants": [
+            "LEAST",
+            "NOT_CENTRED",
+            "NOT_FACE_ON",
+            "NOT_ONE_WHEEL",
+            "NOT_SQUARE",
+            "NO_PLAIN_BACKGROUND",
+            "TOO_SMALL"
+        ],
+        "methods": [
+            "__construct",
+            "ground",
+            "read",
+            "refuse",
+            "wheel"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\AttributeMap": {
+        "constants": [
+            "MAX_NAME"
+        ],
+        "methods": [
+            "__construct",
+            "read",
+            "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\Disagreement": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\HeightClass": {
+        "constants": [
+            "High",
+            "Low",
+            "Mid",
+            "USUAL"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "of",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\HolePattern": {
+        "constants": [
+            "Both",
+            "NewSchool",
+            "OldSchool",
+            "USUAL"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\IndexedSpec": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\InvalidSpec": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "because"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\Origin": {
+        "constants": [
+            "Attribute",
+            "Field",
+            "Table"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\Reading": {
+        "constants": [
+            "FLAGS"
+        ],
+        "methods": [
+            "__construct",
+            "from",
+            "of",
+            "row",
+            "typed",
+            "value"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\Resolution": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "of",
+            "rows"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\SourceOrder": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "names",
+            "of",
+            "rank",
+            "read",
+            "standard"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\SpecError": {
+        "constants": [
+            "NotPositive",
+            "TooMany",
+            "UnknownChoice",
+            "WrongKind"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\SpecKey": {
+        "constants": [
+            "AxleDiameter",
+            "AxleWidth",
+            "Baseplate",
+            "BearingBore",
+            "BearingsIncluded",
+            "BoltLength",
+            "CHOICES",
+            "ConcaveDepth",
+            "DeckLength",
+            "DeckMax",
+            "DeckMin",
+            "DeckWidth",
+            "GripLength",
+            "GripWidth",
+            "HeightClass",
+            "HolePattern",
+            "KINDS",
+            "KickAngle",
+            "MaxWheel",
+            "NoseLength",
+            "RiserThickness",
+            "SetSize",
+            "SpacersBuiltIn",
+            "TailLength",
+            "TruckHeight",
+            "UNITS",
+            "WheelDiameter",
+            "WheelWidth",
+            "Wheelbase"
+        ],
+        "methods": [
+            "cases",
+            "choices",
+            "from",
+            "kind",
+            "tryfrom",
+            "unit"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\SpecKind": {
+        "constants": [
+            "Choice",
+            "Count",
+            "Flag",
+            "Measure"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\SpecTable": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "named",
+            "number",
+            "read",
+            "row",
+            "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\Specs": {
+        "constants": [
+            "MAX_COUNT"
+        ],
+        "methods": [
+            "__construct",
+            "choice",
+            "count",
+            "fitted",
+            "flag",
+            "fromindex",
+            "has",
+            "measure",
+            "none",
+            "toindex",
+            "with"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\StoredSpecs": {
+        "constants": [
+            "SIZE_MISSING",
+            "TABLE_MISSING"
+        ],
+        "methods": [
+            "fields",
+            "kept",
+            "named"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\TableRow": {
+        "constants": [
+            "MAX_SIZE",
+            "MAX_SOURCE"
+        ],
+        "methods": [
+            "__construct",
+            "read",
+            "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\Unread": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuildLink": {
+        "constants": [
+            "CHIPS",
+            "MOST",
+            "PAGE",
+            "PARAM",
+            "REVIEW"
+        ],
+        "methods": [
+            "__construct",
+            "address",
+            "after",
+            "assembled",
+            "at",
+            "chips",
+            "filtered",
+            "guided",
+            "ids",
+            "isclean",
+            "leave",
+            "left",
+            "matching",
+            "number",
+            "pick",
+            "query",
+            "read",
+            "replacing",
+            "shared",
+            "shelved",
+            "showing",
+            "text",
+            "undoing"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\Builder": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "bearingsincluded",
+            "moved",
+            "risersneeded",
+            "show",
+            "skipped",
+            "steps",
+            "withguide",
+            "withsaved",
+            "withscene",
+            "withshelf"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuilderAddress": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "of",
+            "page"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuilderPage": {
+        "constants": [
+            "MODULE",
+            "STORE",
+            "STYLE"
+        ],
+        "methods": [
+            "__construct",
+            "account",
+            "card",
+            "render",
+            "requested",
+            "sent",
+            "shown",
+            "title",
+            "withsaved"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuilderPlace": {
+        "constants": [
+            "SYNCED"
+        ],
+        "methods": [
+            "__construct",
+            "holds",
+            "kit",
+            "opens",
+            "pages",
+            "walk"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuilderUrl": {
+        "constants": [],
+        "methods": [
+            "from",
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuilderView": {
+        "constants": [
+            "BAR_SIZE",
+            "BOARD_MOST",
+            "BOARD_SHARE",
+            "BOARD_TALL",
+            "CARDS_ALONE",
+            "CARD_DECK",
+            "REVIEW_FORM",
+            "SEARCHED",
+            "STEP_FORM",
+            "SWATCH"
+        ],
+        "methods": [
+            "added",
+            "address",
+            "against",
+            "asked",
+            "atstart",
+            "back",
+            "banner",
+            "bar",
+            "board",
+            "changedwords",
+            "changes",
+            "classes",
+            "decimal",
+            "deckwidth",
+            "drawn",
+            "fields",
+            "filters",
+            "fit",
+            "flagged",
+            "flat",
+            "form",
+            "found",
+            "guide",
+            "hidden",
+            "hint",
+            "image",
+            "joined",
+            "missing",
+            "more",
+            "nomatch",
+            "none",
+            "nothing",
+            "of",
+            "page",
+            "place",
+            "placed",
+            "preload",
+            "presets",
+            "question",
+            "recommended",
+            "reopened",
+            "rest",
+            "review",
+            "said",
+            "searchlabel",
+            "sheet",
+            "shelf",
+            "shown",
+            "sizes",
+            "step",
+            "summary",
+            "swaps",
+            "three",
+            "thumbnails",
+            "tile",
+            "toggle",
+            "top",
+            "url"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\CarriedArgs": {
+        "constants": [],
+        "methods": [
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\CompareView": {
+        "constants": [
+            "MOST",
+            "PARAM"
+        ],
+        "methods": [
+            "__construct",
+            "asked",
+            "assembly",
+            "column",
+            "of",
+            "prime",
+            "refused",
+            "table"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\Delivery": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "replaced",
+            "said"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers": {
+        "constants": [
+            "MOST_BUDGET",
+            "ROWS",
+            "TYPED"
+        ],
+        "methods": [
+            "__construct",
+            "amount",
+            "isempty",
+            "query",
+            "read",
+            "row"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\GuidedStart": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "of",
+            "size"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView": {
+        "constants": [
+            "PARAM"
+        ],
+        "methods": [
+            "__construct",
+            "name",
+            "named",
+            "open",
+            "prime",
+            "row",
+            "rows",
+            "when",
+            "withaddress",
+            "withmeta"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\PageHooks": {
+        "constants": [
+            "BLOCK",
+            "KIT_PAGE",
+            "TEMPLATE"
+        ],
+        "methods": [
+            "__construct",
+            "block",
+            "elsewhere",
+            "hierarchy",
+            "kitlayout",
+            "kitpage",
+            "kitwide",
+            "markup",
+            "page",
+            "register",
+            "renderblock",
+            "requested",
+            "template",
+            "title",
+            "tobuilder",
+            "withaddress",
+            "wrapped"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\PageRenderer": {
+        "constants": [],
+        "methods": [
+            "drawn",
+            "render",
+            "sources"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\PageTitle": {
+        "constants": [],
+        "methods": [
+            "around",
+            "asking",
+            "base"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\RememberedWidth": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks": {
+        "constants": [
+            "DELETE",
+            "DELETED",
+            "ENDPOINT",
+            "FIELD",
+            "KIT",
+            "NAME",
+            "NONCE",
+            "RENAME",
+            "RESTORE",
+            "SAVE",
+            "STYLE",
+            "STYLES",
+            "UNDO_MINUTES",
+            "UUID"
+        ],
+        "methods": [
+            "__construct",
+            "answer",
+            "drop",
+            "fields",
+            "handle",
+            "keep",
+            "kept",
+            "menu",
+            "offered",
+            "page",
+            "register",
+            "restore",
+            "rewrite",
+            "save",
+            "styles",
+            "title",
+            "url",
+            "uuid",
+            "vars",
+            "withcompare"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\SceneView": {
+        "constants": [
+            "TYPE"
+        ],
+        "methods": [
+            "__construct",
+            "of",
+            "theirtexture",
+            "url",
+            "withfaces"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\SeoHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "canonical",
+            "isstate",
+            "register",
+            "robots",
+            "yoastrobots"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\ShareCard": {
+        "constants": [
+            "NAMED"
+        ],
+        "methods": [
+            "__construct",
+            "description",
+            "image",
+            "of",
+            "shown",
+            "title"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\ShareHooks": {
+        "constants": [
+            "OTHERS"
+        ],
+        "methods": [
+            "__construct",
+            "card",
+            "description",
+            "keptuncached",
+            "presentation",
+            "register",
+            "seoplugin",
+            "tags",
+            "title",
+            "uncached",
+            "url"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\ShippingWords": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "line"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\Shown": {
+        "constants": [],
+        "methods": [
+            "guide",
+            "picks",
+            "ratings"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\StartButton": {
+        "constants": [
+            "FOLLOW",
+            "HANDLE",
+            "HOOK",
+            "STYLES"
+        ],
+        "methods": [
+            "__construct",
+            "place",
+            "register",
+            "start",
+            "starts",
+            "withaddress"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer": {
+        "constants": [
+            "NOTES",
+            "SHOWN",
+            "SIZES"
+        ],
+        "methods": [
+            "__construct",
+            "boards",
+            "filters",
+            "first",
+            "label",
+            "listed",
+            "messages",
+            "notes",
+            "of",
+            "page",
+            "picture",
+            "preset",
+            "reopened",
+            "shelf",
+            "shown",
+            "size",
+            "sized",
+            "sizename",
+            "sizesof",
+            "swapping",
+            "text",
+            "tile",
+            "timed",
+            "withartwork",
+            "withphases",
+            "withpictures",
+            "withshelf",
+            "withswaps"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\WidthGuide": {
+        "constants": [
+            "SHOE"
+        ],
+        "methods": [
+            "between",
+            "defaults",
+            "rows",
+            "structured",
+            "widths"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Front\\Words": {
+        "constants": [
+            "EIGHTHS",
+            "FRACTIONS"
+        ],
+        "methods": [
+            "also",
+            "average",
+            "boxed",
+            "branded",
+            "built",
+            "change",
+            "complete",
+            "delta",
+            "either",
+            "finding",
+            "hidden",
+            "insentence",
+            "joined",
+            "measure",
+            "named",
+            "only",
+            "pickedfor",
+            "problem",
+            "rating",
+            "refusal",
+            "riserlead",
+            "score",
+            "series",
+            "short",
+            "span",
+            "style",
+            "swap",
+            "swapped",
+            "tier",
+            "tierline",
+            "value",
+            "wheelsfor"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Health\\SiteHealth": {
+        "constants": [
+            "NAMED",
+            "ROUTE",
+            "SECTION",
+            "TEST_CATALOGUE",
+            "TEST_INDEX",
+            "TEST_JOBS",
+            "TEST_NETWORK",
+            "TEST_PICTURES"
+        ],
+        "methods": [
+            "__construct",
+            "catalogue",
+            "index",
+            "info",
+            "jobs",
+            "named",
+            "network",
+            "pictures",
+            "register",
+            "result",
+            "routes",
+            "tests"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Hookable": {
+        "constants": [],
+        "methods": [
+            "register"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\CardHooks": {
+        "constants": [
+            "TYPES"
+        ],
+        "methods": [
+            "__construct",
+            "changed",
+            "deleted",
+            "moved",
+            "register",
+            "stale",
+            "status",
+            "term",
+            "terms"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\CliHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "register"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\ImportHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "register",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\IndexHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "changed",
+            "deleted",
+            "indexpart",
+            "meta",
+            "register",
+            "runreindex",
+            "saving",
+            "settingsadded",
+            "settingschanged",
+            "termedited",
+            "terms",
+            "updated"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\InstallHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "askwhenowed",
+            "finished",
+            "networkfile",
+            "queuewhenbehind",
+            "register",
+            "runjob",
+            "runwhenbehind"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\KitHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "express",
+            "markup",
+            "productclass",
+            "register",
+            "types"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\PictureHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "added",
+            "compose",
+            "prune",
+            "register"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\SpecTableHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "deleted",
+            "register",
+            "registertype",
+            "saved"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Activator": {
+        "constants": [],
+        "methods": [
+            "activate",
+            "owesreindex",
+            "settle",
+            "site"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Deactivator": {
+        "constants": [],
+        "methods": [
+            "deactivate",
+            "site"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\Cursor": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "at",
+            "done",
+            "fromarray",
+            "start",
+            "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\InlineRule": {
+        "constants": [],
+        "methods": [
+            "allows"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\Migration": {
+        "constants": [],
+        "methods": [
+            "key",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\MigrationRegistry": {
+        "constants": [
+            "CLASSES",
+            "VERSION"
+        ],
+        "methods": [
+            "__construct",
+            "all",
+            "keys"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\MigrationRunner": {
+        "constants": [
+            "BUDGET",
+            "INLINE_BUDGET",
+            "LOCK_TTL",
+            "RETRY_DELAYS"
+        ],
+        "methods": [
+            "__construct",
+            "anywaiting",
+            "continuelater",
+            "due",
+            "needed",
+            "queue",
+            "retrydelay",
+            "run",
+            "waiting"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\MigrationState": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "advanced",
+            "failed",
+            "finished",
+            "fromarray",
+            "isdone",
+            "iswaiting",
+            "pending",
+            "started",
+            "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\MigrationStatus": {
+        "constants": [
+            "Done",
+            "Failed",
+            "Pending",
+            "Running"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "read",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\NoopMigration": {
+        "constants": [],
+        "methods": [
+            "key",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\PartsLooksMigration": {
+        "constants": [],
+        "methods": [
+            "key",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\PartsTableMigration": {
+        "constants": [],
+        "methods": [
+            "key",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\RenditionsMigration": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "key",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\ReservedSlotKeys": {
+        "constants": [],
+        "methods": [
+            "renamed"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\ReservedSlotKeysMigration": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "key",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\RunResult": {
+        "constants": [
+            "Continued",
+            "Failed",
+            "Finished",
+            "Locked",
+            "NotNeeded",
+            "Waiting"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\SchemaMigration": {
+        "constants": [],
+        "methods": [
+            "key",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\SeedBaseplatesMigration": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "fill",
+            "key",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\SeedSpecTables": {
+        "constants": [
+            "BASEPLATES",
+            "INDEPENDENT",
+            "INDY_215",
+            "PLATES_READ",
+            "SEEDS",
+            "STAGE_11",
+            "STAGE_4",
+            "THUNDER",
+            "VENTURE"
+        ],
+        "methods": [
+            "all",
+            "platesource"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\SpecTablesMigration": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "key",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\UnsizedRenditionsMigration": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "key",
+            "run"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile": {
+        "constants": [
+            "NAME"
+        ],
+        "methods": [
+            "content",
+            "disk",
+            "ensure",
+            "inplace",
+            "path",
+            "remove"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Schema": {
+        "constants": [],
+        "methods": [
+            "install",
+            "missing",
+            "sql"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Sites": {
+        "constants": [],
+        "methods": [
+            "each",
+            "hasqueuetables"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Uninstaller": {
+        "constants": [
+            "USERS_PAGE"
+        ],
+        "methods": [
+            "deletejobs",
+            "deletejobsbysql",
+            "deletepreferences",
+            "deleteuploads",
+            "run",
+            "site",
+            "sitetables"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\BuildBox": {
+        "constants": [
+            "CAPABILITY",
+            "ID",
+            "STYLE",
+            "STYLES"
+        ],
+        "methods": [
+            "__construct",
+            "add",
+            "order",
+            "render"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\EmailHooks": {
+        "constants": [
+            "INDENT",
+            "STYLE"
+        ],
+        "methods": [
+            "__construct",
+            "build",
+            "notes",
+            "pagestyles",
+            "picture",
+            "register",
+            "rowclass",
+            "styles",
+            "thumbnail",
+            "writing",
+            "written"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\OrderBoard": {
+        "constants": [
+            "STYLES"
+        ],
+        "methods": [
+            "placed",
+            "share"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\OrderHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "assembled",
+            "byhand",
+            "hidden",
+            "item",
+            "kit",
+            "meta",
+            "name",
+            "named",
+            "register",
+            "subtotal",
+            "tie"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\OrderLines": {
+        "constants": [],
+        "methods": [
+            "of",
+            "read"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\OrdersList": {
+        "constants": [
+            "COLUMN"
+        ],
+        "methods": [
+            "actions",
+            "cell",
+            "columns",
+            "handle"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\TicketPage": {
+        "constants": [
+            "ACTION",
+            "HANDLE",
+            "MOST",
+            "SCRIPT",
+            "STYLES"
+        ],
+        "methods": [
+            "__construct",
+            "ids",
+            "mayopen",
+            "pages",
+            "url"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\WorkshopHooks": {
+        "constants": [
+            "LISTS"
+        ],
+        "methods": [
+            "__construct",
+            "actions",
+            "box",
+            "cell",
+            "columns",
+            "handle",
+            "register",
+            "tickets"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\WorkshopView": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "board",
+            "build",
+            "labels",
+            "named",
+            "of",
+            "shown"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\WorkshopWords": {
+        "constants": [
+            "STEPS_MOST",
+            "TICKET_SPECS"
+        ],
+        "methods": [
+            "assembled",
+            "board",
+            "column",
+            "described",
+            "mismatch",
+            "refund",
+            "spec",
+            "steps",
+            "ticketspecs",
+            "title"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Plugin": {
+        "constants": [],
+        "methods": [
+            "boot",
+            "cleared",
+            "completed",
+            "container",
+            "floorsnotice",
+            "installed",
+            "ishere",
+            "isours",
+            "register",
+            "registerrest",
+            "stop",
+            "woocommerceversion"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\BuilderPosts": {
+        "constants": [],
+        "methods": [
+            "blocks",
+            "iskit",
+            "ispage",
+            "pages"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Cart": {
+        "constants": [],
+        "methods": [
+            "add",
+            "held",
+            "keep",
+            "lines",
+            "remove",
+            "restore",
+            "setchildren",
+            "setquantity",
+            "shopper"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\CartLine": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\ChartNames": {
+        "constants": [],
+        "methods": [
+            "partsbychart"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\CheckRuns": {
+        "constants": [],
+        "methods": [
+            "changed",
+            "keep",
+            "last"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Clock": {
+        "constants": [],
+        "methods": [
+            "now"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\ComposedLayers": {
+        "constants": [
+            "AS_IS",
+            "BLURRED",
+            "LEFT_OUT"
+        ],
+        "methods": [
+            "answer"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\DocumentSchemas": {
+        "constants": [],
+        "methods": [
+            "refusal"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Files": {
+        "constants": [],
+        "methods": [
+            "csv",
+            "write"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\ImportStore": {
+        "constants": [],
+        "methods": [
+            "clear",
+            "load",
+            "save"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\KitMeta": {
+        "constants": [],
+        "methods": [
+            "ids",
+            "read",
+            "write"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Kits": {
+        "constants": [],
+        "methods": [
+            "all",
+            "candidates",
+            "decimals",
+            "forget",
+            "ids",
+            "ispublic",
+            "kit",
+            "offered",
+            "parts",
+            "picked",
+            "slotsof",
+            "termmoved",
+            "together",
+            "warm"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\LayerImages": {
+        "constants": [],
+        "methods": [
+            "attachment",
+            "attachments",
+            "facts",
+            "image",
+            "layered"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\LayerRenditions": {
+        "constants": [],
+        "methods": [
+            "forget",
+            "make",
+            "sources"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Logger": {
+        "constants": [
+            "ALERT",
+            "CRITICAL",
+            "DEBUG",
+            "EMERGENCY",
+            "ERROR",
+            "INFO",
+            "NOTICE",
+            "WARNING"
+        ],
+        "methods": [
+            "hourly",
+            "log"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\LookFact": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\MigrationStore": {
+        "constants": [],
+        "methods": [
+            "acquirelock",
+            "clearlock",
+            "freshschemaversion",
+            "freshstates",
+            "recordschemaversion",
+            "refreshlock",
+            "releaselock",
+            "save",
+            "schemaversion",
+            "state",
+            "states"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Money": {
+        "constants": [],
+        "methods": [
+            "currency",
+            "settings",
+            "text"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PartCards": {
+        "constants": [],
+        "methods": [
+            "brands",
+            "cards",
+            "forget",
+            "photo"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PartCatalogue": {
+        "constants": [],
+        "methods": [
+            "holds",
+            "page",
+            "partsof",
+            "reads"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PartFact": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PartFacts": {
+        "constants": [],
+        "methods": [
+            "clear",
+            "forget",
+            "forgetall",
+            "keep",
+            "kept",
+            "of",
+            "replace"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PartLayers": {
+        "constants": [],
+        "methods": [
+            "assign",
+            "filename",
+            "named",
+            "owned"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PartLooks": {
+        "constants": [],
+        "methods": [
+            "attributes",
+            "looks"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PartRanks": {
+        "constants": [],
+        "methods": [
+            "of",
+            "ranks"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PartSpecs": {
+        "constants": [],
+        "methods": [
+            "bysku",
+            "page",
+            "read",
+            "write"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PartsKeptOut": {
+        "constants": [
+            "OWN",
+            "PRODUCT"
+        ],
+        "methods": [
+            "keptout",
+            "offer"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PictureFiles": {
+        "constants": [
+            "DRAW_FAILED",
+            "LAYER_UNREADABLE",
+            "MOVE_FAILED",
+            "NO_FOLDER",
+            "NO_LIBRARY"
+        ],
+        "methods": [
+            "draw",
+            "library",
+            "prune",
+            "url",
+            "used",
+            "writable"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PictureRenderer": {
+        "constants": [],
+        "methods": [
+            "render"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\ProductMeta": {
+        "constants": [],
+        "methods": [
+            "prime",
+            "primewithparents"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Queue": {
+        "constants": [],
+        "methods": [
+            "cancelall",
+            "enqueue",
+            "enqueuedistinct",
+            "enqueueunique",
+            "failed",
+            "ispending",
+            "pending",
+            "recurringunique",
+            "schedule",
+            "scheduledistinct",
+            "scheduleunique"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Ranking": {
+        "constants": [],
+        "methods": [
+            "ranked"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Reindex": {
+        "constants": [],
+        "methods": [
+            "requestreindex",
+            "requestrenditions"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\ReindexStore": {
+        "constants": [],
+        "methods": [
+            "load",
+            "save"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\SavedBuildStore": {
+        "constants": [
+            "MOST"
+        ],
+        "methods": [
+            "count",
+            "delete",
+            "find",
+            "forget",
+            "of",
+            "put"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\ShippingRates": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\ShippingZones": {
+        "constants": [],
+        "methods": [
+            "rates"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\ShopSettings": {
+        "constants": [],
+        "methods": [
+            "attributemapping",
+            "indexedfrom",
+            "save",
+            "sourceorder",
+            "terms"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\SpecIndex": {
+        "constants": [],
+        "methods": [
+            "forget",
+            "partsafter",
+            "partsbetween",
+            "partswith",
+            "replace",
+            "rowsof",
+            "specsof"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\SpecSource": {
+        "constants": [
+            "PARENT_ATTRIBUTE"
+        ],
+        "methods": [
+            "read"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\SpecTables": {
+        "constants": [],
+        "methods": [
+            "all",
+            "create",
+            "delete",
+            "find",
+            "hasseed",
+            "seeded",
+            "update"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Tally": {
+        "constants": [],
+        "methods": [
+            "add",
+            "salt"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\TextFolding": {
+        "constants": [],
+        "methods": [
+            "fold"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\UploadRefused": {
+        "constants": [
+            "BIG",
+            "FAILED",
+            "MISSING",
+            "NOT_CSV"
+        ],
+        "methods": []
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Uploads": {
+        "constants": [],
+        "methods": [
+            "csv"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\Uuids": {
+        "constants": [],
+        "methods": [
+            "next"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\WheelFaces": {
+        "constants": [],
+        "methods": [
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks": {
+        "constants": [
+            "ID"
+        ],
+        "methods": [
+            "__construct",
+            "deleted",
+            "deletedfromnetwork",
+            "erase",
+            "erasers",
+            "export",
+            "exporters",
+            "policy",
+            "register",
+            "title"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Repository\\ChartNamesRepository": {
+        "constants": [
+            "TABLE_KEY"
+        ],
+        "methods": [
+            "partsbychart"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Repository\\MigrationRepository": {
+        "constants": [],
+        "methods": [
+            "acquirelock",
+            "clearlock",
+            "forgetcached",
+            "forgetlockcache",
+            "freshschemaversion",
+            "freshstates",
+            "lockfor",
+            "lockvalue",
+            "recordschemaversion",
+            "refreshlock",
+            "releaselock",
+            "save",
+            "schemaversion",
+            "state",
+            "states"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Repository\\PartFactsRepository": {
+        "constants": [
+            "CHUNK",
+            "KEPT",
+            "KEPT_FOR",
+            "RANK"
+        ],
+        "methods": [
+            "__construct",
+            "clear",
+            "decoded",
+            "facts",
+            "forget",
+            "forgetall",
+            "keep",
+            "kept",
+            "marks",
+            "of",
+            "replace",
+            "texts"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Repository\\ProductMetaRepository": {
+        "constants": [
+            "GROUP"
+        ],
+        "methods": [
+            "cold",
+            "prime",
+            "primewithparents",
+            "read"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Repository\\SavedBuildRepository": {
+        "constants": [
+            "PRICES"
+        ],
+        "methods": [
+            "build",
+            "count",
+            "delete",
+            "document",
+            "find",
+            "forget",
+            "of",
+            "put",
+            "utc"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Repository\\SpecIndexRepository": {
+        "constants": [
+            "AFTER",
+            "BETWEEN",
+            "WITH"
+        ],
+        "methods": [
+            "forget",
+            "ids",
+            "marks",
+            "partsafter",
+            "partsbetween",
+            "partswith",
+            "replace",
+            "rows",
+            "rowsof",
+            "specsof",
+            "text"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Rest\\StateRoute": {
+        "constants": [
+            "CHIP",
+            "KEY",
+            "LOCALE",
+            "WIDTH"
+        ],
+        "methods": [
+            "__construct",
+            "answer",
+            "arguments",
+            "base",
+            "headers",
+            "limited",
+            "link",
+            "register",
+            "routes",
+            "shelf",
+            "state",
+            "withaddress",
+            "withphases"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Scope": {
+        "constants": [
+            "Admin",
+            "Cli",
+            "Cron",
+            "Everywhere",
+            "Rest",
+            "Storefront"
+        ],
+        "methods": [
+            "atboot",
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\Build": {
+        "constants": [
+            "VERSION"
+        ],
+        "methods": [
+            "__construct",
+            "counts",
+            "read",
+            "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\BuildAgain": {
+        "constants": [],
+        "methods": [
+            "asked",
+            "whole"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\BuildCart": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "admits",
+            "answering",
+            "attach",
+            "charged",
+            "consider",
+            "coupontakes",
+            "examine",
+            "fee",
+            "flag",
+            "held",
+            "id",
+            "judge",
+            "recheck",
+            "repriced"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\BuildLines": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "alone",
+            "drop",
+            "editable",
+            "kitline",
+            "limit",
+            "mayresize",
+            "parentkey",
+            "removing",
+            "resized",
+            "restored",
+            "room",
+            "tidy",
+            "whole"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\BuildPackages": {
+        "constants": [],
+        "methods": [
+            "cost",
+            "holder",
+            "together"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\BuildState": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "changes",
+            "check",
+            "cleared",
+            "found",
+            "of",
+            "option",
+            "preset"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\BuildSwaps": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "of",
+            "slots"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\CartRefusal": {
+        "constants": [
+            "BuildIncomplete",
+            "BuildRefused",
+            "KitNotFound",
+            "NoBuild",
+            "NoPrice",
+            "NotAdded",
+            "PartLocked"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\CatalogueCheck": {
+        "constants": [
+            "ASSUMED",
+            "BATCH",
+            "DISAGREE",
+            "IMPORT_FAILED",
+            "JOBS_FAILED",
+            "KIT_UNREAD",
+            "LAYER_MISSING",
+            "LOOK_SHARED",
+            "NOTES",
+            "NOT_OFFERED",
+            "PRESET",
+            "REINDEX_FAILED",
+            "SCENE_ASSUMED",
+            "SLOT_EMPTY",
+            "SLOT_NO_STOCK",
+            "SPEC_MISSING",
+            "UNREAD"
+        ],
+        "methods": [
+            "__construct",
+            "kit",
+            "layers",
+            "parts",
+            "run",
+            "shared",
+            "withkeptout",
+            "withlayers",
+            "withlooks",
+            "withoutlooks",
+            "work"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\CheckFinding": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\ComposedPictures": {
+        "constants": [
+            "CANVASES",
+            "CART",
+            "DAY",
+            "EMAIL",
+            "FROM_CART",
+            "FROM_PAGE",
+            "HEALTH_FINE",
+            "HEALTH_NO_LIBRARY",
+            "HEALTH_UNWRITABLE",
+            "JOB",
+            "KEPT_DAYS",
+            "MOST_BYTES",
+            "PAGE_MOST",
+            "PRUNE",
+            "QUEUED_MOST",
+            "SHARE"
+        ],
+        "methods": [
+            "__construct",
+            "answer",
+            "ask",
+            "compose",
+            "composition",
+            "compositions",
+            "drawable",
+            "drawings",
+            "found",
+            "health",
+            "offered",
+            "prune",
+            "shown",
+            "tile",
+            "url",
+            "wanted",
+            "withlayers"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\ComposedRenderer": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "render"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\Csv": {
+        "constants": [
+            "FORMULA"
+        ],
+        "methods": [
+            "add",
+            "delimiter",
+            "line",
+            "parse"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\GuidedBuilds": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "candidates",
+            "of",
+            "width"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\Health": {
+        "constants": [
+            "CHECK_CLEAR",
+            "CHECK_FOUND",
+            "CHECK_LAYERS",
+            "CRITICAL",
+            "GOOD",
+            "IMPORT_FAILED",
+            "IMPORT_STALLED",
+            "INDEX_BUILDING",
+            "INDEX_CURRENT",
+            "INDEX_FAILED",
+            "INDEX_STALLED",
+            "JOBS_FAILED",
+            "JOBS_FINE",
+            "RECOMMENDED"
+        ],
+        "methods": [
+            "__construct",
+            "catalogue",
+            "index",
+            "jobs",
+            "since",
+            "verdict"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\ImportState": {
+        "constants": [
+            "DONE",
+            "FAILED",
+            "MAX_FAILURES",
+            "RUNNING",
+            "WAITING"
+        ],
+        "methods": [
+            "__construct",
+            "advanced",
+            "failed",
+            "fromarray",
+            "started",
+            "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\IndexJobs": {
+        "constants": [
+            "AFTER_UPDATE",
+            "BATCH",
+            "JOB_PART",
+            "JOB_REINDEX",
+            "RETRIES",
+            "RETRY_AFTER"
+        ],
+        "methods": [
+            "__construct",
+            "begin",
+            "changed",
+            "indexpart",
+            "reindexnow",
+            "removed",
+            "requestreindex",
+            "requestrenditions",
+            "runreindex",
+            "settingschanged",
+            "state",
+            "termchanged",
+            "updated",
+            "withrenditions"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\KitDraft": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "refuses"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\KitEditor": {
+        "constants": [
+            "ASSEMBLY",
+            "BLOCKED",
+            "BUILDER_PAGE",
+            "GUIDE_SHOE_TWICE",
+            "GUIDE_WIDTH",
+            "KEY_LENGTH",
+            "KINDS",
+            "LAYOUT",
+            "LEAD_DAYS_FORM",
+            "LEAD_DAYS_RANGE",
+            "LEAVE_PRESETS",
+            "NOT_IN_SLOT",
+            "NO_ASSEMBLY",
+            "NO_SLOTS",
+            "OWN_FIELDS",
+            "PICTURE",
+            "PRESETS",
+            "RULES",
+            "SCHEMA",
+            "SETTINGS",
+            "SET_SIZE",
+            "SLOTS",
+            "WHEELBASE_RANGE",
+            "WHEEL_SIZE"
+        ],
+        "methods": [
+            "__construct",
+            "accepted",
+            "assembly",
+            "days",
+            "draft",
+            "fieldof",
+            "guide",
+            "held",
+            "ids",
+            "kept",
+            "keyfrom",
+            "keysof",
+            "layout",
+            "map",
+            "measure",
+            "named",
+            "notes",
+            "on",
+            "picture",
+            "presets",
+            "problem",
+            "read",
+            "rows",
+            "rules",
+            "settings",
+            "settled",
+            "slots",
+            "styled",
+            "text",
+            "wheels"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\KitVisibility": {
+        "constants": [
+            "POST_TYPE",
+            "TAXONOMY"
+        ],
+        "methods": [
+            "__construct",
+            "excluded",
+            "markup",
+            "sitemapquery"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\LayerArtwork": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "decks",
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\LayerCheck": {
+        "constants": [
+            "AMBIGUOUS",
+            "NOT_FOUND",
+            "NOT_IMAGE"
+        ],
+        "methods": [
+            "__construct",
+            "cutout",
+            "cutoutin",
+            "named",
+            "problems",
+            "size"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\Mismatch": {
+        "constants": [
+            "COPIED_WITHOUT_KEYS",
+            "KIT_REMOVED",
+            "KIT_WITHOUT_BUILD",
+            "PART_CHANGED",
+            "PART_NOT_IN_BUILD",
+            "PART_REMOVED",
+            "PART_TWICE",
+            "QUANTITY_CHANGED",
+            "SNAPSHOT_UNREAD"
+        ],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\OrderBuilds": {
+        "constants": [
+            "SNAPSHOT_VERSION"
+        ],
+        "methods": [
+            "__construct",
+            "snapshot",
+            "ties"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\OrderLine": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\OrderReading": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "about",
+            "copied",
+            "fromlines",
+            "fromsnapshot",
+            "has",
+            "notes",
+            "of",
+            "snapshot",
+            "toassemble"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\OrderedBuild": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\OrderedPick": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\PartRenditions": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "drawn",
+            "forget",
+            "kitsall",
+            "make",
+            "missing",
+            "offered",
+            "unrendered",
+            "unrenderedparts"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\Phases": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "between",
+            "forget",
+            "run",
+            "took"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\PresetState": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "problems"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\RateLimit": {
+        "constants": [
+            "MAPPED",
+            "WINDOW"
+        ],
+        "methods": [
+            "__construct",
+            "address",
+            "header",
+            "wait"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\ReindexState": {
+        "constants": [
+            "CATALOGUE",
+            "DONE",
+            "FAILED",
+            "MAX_FAILURES",
+            "ROWS"
+        ],
+        "methods": [
+            "__construct",
+            "advanced",
+            "begin",
+            "disturbed",
+            "failed",
+            "fromarray",
+            "isrunning",
+            "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\Reopened": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds": {
+        "constants": [
+            "FAILED",
+            "FULL",
+            "MOST",
+            "NAME",
+            "NOT_OFFERED",
+            "NOT_READY",
+            "SAVED",
+            "SIGNED_OUT",
+            "UPDATED"
+        ],
+        "methods": [
+            "__construct",
+            "changed",
+            "counted",
+            "delete",
+            "find",
+            "forget",
+            "name",
+            "of",
+            "prices",
+            "put",
+            "rename",
+            "reopened",
+            "restore",
+            "said",
+            "save"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\SavedSources": {
+        "constants": [
+            "ATTRIBUTE",
+            "BESIDE"
+        ],
+        "methods": [
+            "__construct",
+            "meta",
+            "moved",
+            "saving",
+            "terms"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\SettingsDraft": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "saved"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\SettingsEditor": {
+        "constants": [
+            "ATTRIBUTE_LONG",
+            "ATTRIBUTE_MISSING",
+            "COUPONS_INVALID",
+            "DISCOUNT_INVALID",
+            "DUPLICATE",
+            "FEE_INVALID",
+            "HEADER_INVALID",
+            "LEAD_TIME_LONG",
+            "MAX_LINES",
+            "ORDER_INVALID",
+            "ORDER_UNKNOWN",
+            "RATE_INVALID",
+            "RETURNS_LONG",
+            "SPEC_MISSING",
+            "SPEC_UNKNOWN",
+            "TOO_MANY",
+            "UNIT_NOT_MEASURE",
+            "UNIT_UNKNOWN"
+        ],
+        "methods": [
+            "__construct",
+            "decimal",
+            "problem",
+            "submit",
+            "terms",
+            "text",
+            "wrong"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\ShelfQuery": {
+        "constants": [
+            "QUERY"
+        ],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\ShelfView": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\Sourced": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\SpecDraft": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\SpecExport": {
+        "constants": [
+            "PAGE"
+        ],
+        "methods": [
+            "__construct",
+            "header",
+            "page",
+            "text",
+            "withlayers"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\SpecImport": {
+        "constants": [
+            "BATCH",
+            "BUSY",
+            "COLUMN_TWICE",
+            "FILE_BIG",
+            "FILE_EMPTY",
+            "FILE_NOT_UTF",
+            "JOB",
+            "KEEP",
+            "KEEP_LAYER",
+            "KEY_COLUMN",
+            "KEY_MISSING",
+            "KEY_TWICE",
+            "MAX_BYTES",
+            "MAX_ROWS",
+            "NO_SPECS",
+            "PART_MISSING",
+            "RETRY_AFTER",
+            "ROWS_MANY",
+            "SKU_MISMATCH",
+            "TABLE_TWICE",
+            "TABLE_UNKNOWN"
+        ],
+        "methods": [
+            "__construct",
+            "change",
+            "confirm",
+            "discard",
+            "key",
+            "layer",
+            "outcome",
+            "plan",
+            "problem",
+            "read",
+            "resume",
+            "run",
+            "runnow",
+            "start",
+            "state",
+            "summary",
+            "withlayers"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\SpecIndexer": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "index",
+            "order",
+            "resolve"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\SpecSheet": {
+        "constants": [
+            "ID",
+            "LAYER",
+            "NAME",
+            "SIZE",
+            "SKU",
+            "TABLE"
+        ],
+        "methods": [
+            "columns",
+            "map",
+            "specs"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\SpecTableEditor": {
+        "constants": [
+            "DATE_INVALID",
+            "MAX_NAME",
+            "MAX_ROWS",
+            "NAME",
+            "NAME_LONG",
+            "NAME_MISSING",
+            "NAME_TAKEN",
+            "RANGE",
+            "READ",
+            "SIZE",
+            "SIZE_DUPLICATE",
+            "SIZE_LONG",
+            "SIZE_MISSING",
+            "SOURCE",
+            "SOURCE_LONG",
+            "TABLE_MISSING",
+            "TOO_MANY"
+        ],
+        "methods": [
+            "__construct",
+            "add",
+            "delete",
+            "folded",
+            "isday",
+            "namerefused",
+            "problem",
+            "save"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\SpecWriter": {
+        "constants": [
+            "RANGE",
+            "SIZE_LONG",
+            "SIZE_MISSING",
+            "TABLE",
+            "TABLE_MISSING"
+        ],
+        "methods": [
+            "__construct",
+            "draft",
+            "refused",
+            "reversed"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\State": {
+        "constants": [
+            "REVIEW"
+        ],
+        "methods": [
+            "__construct",
+            "at",
+            "counted",
+            "ready",
+            "shownpresets"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\StateStep": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "counted"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\StepShelf": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "of",
+            "width"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\TableDraft": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "saved"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\Tidied": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\Verdict": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "refused",
+            "taken"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\Cast": {
+        "constants": [],
+        "methods": [
+            "bool",
+            "float",
+            "int",
+            "ints",
+            "items",
+            "map",
+            "str",
+            "strings"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\LayerMeta": {
+        "constants": [],
+        "methods": [
+            "inuse",
+            "own"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\NotOffered": {
+        "constants": [],
+        "methods": [
+            "keptout",
+            "own"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\Options": {
+        "constants": [
+            "BLOCK",
+            "CACHE_GROUP",
+            "CART_BUILD",
+            "CART_CHILDREN",
+            "CART_PARENT",
+            "CART_SLOT",
+            "CHECK_FRESH",
+            "CHECK_RUN",
+            "DB_VERSION",
+            "ENDPOINTS",
+            "IMPORT",
+            "IMPORT_ROWS",
+            "JOB_COMPOSE_PICTURE",
+            "JOB_IMPORT",
+            "JOB_INDEX_PART",
+            "JOB_MIGRATE",
+            "JOB_PRUNE_PICTURES",
+            "JOB_REINDEX",
+            "LOG_SOURCE",
+            "META_KIT_ASSEMBLY",
+            "META_KIT_LAYOUT",
+            "META_KIT_PICTURE",
+            "META_KIT_PRESETS",
+            "META_KIT_RULES",
+            "META_KIT_SETTINGS",
+            "META_KIT_SLOTS",
+            "META_LAYER",
+            "META_NOT_OFFERED",
+            "META_RANK",
+            "META_SPECS",
+            "META_SPEC_TABLE",
+            "META_TABLE_ROWS",
+            "META_TABLE_SEED",
+            "MIGRATIONS",
+            "MIGRATION_LOCK",
+            "ORDER_BUILD",
+            "ORDER_CHILDREN",
+            "ORDER_PARENT",
+            "ORDER_ROLE",
+            "ORDER_SLOT",
+            "ORDER_SNAPSHOT",
+            "POST_TYPE_SPEC_TABLE",
+            "PREFERENCES_SCOPE",
+            "PRODUCT_TYPE_KIT",
+            "QUEUE_GROUP",
+            "REINDEX",
+            "REINDEX_OWED",
+            "RENDITIONS_FAILED",
+            "ROLE_KIT",
+            "ROLE_PART",
+            "SETTINGS",
+            "SETTING_ATTRIBUTE_MAPPING",
+            "SETTING_BUILD_DISCOUNT",
+            "SETTING_FIXED_COUPONS",
+            "SETTING_KIT_DEFAULTS",
+            "SETTING_PROXY_HEADER",
+            "SETTING_RATE_LIMIT",
+            "SETTING_RECOMMENDED_ORDER",
+            "SETTING_SOURCE_ORDER",
+            "TRANSIENT_PREFIX",
+            "UPDATE_MANIFEST",
+            "UPLOADS_FOLDER"
+        ],
+        "methods": [
+            "cartitemfields",
+            "cartkeys",
+            "cssclasses",
+            "jobs",
+            "kitdocumentnames",
+            "kitdocuments",
+            "metakeys",
+            "names",
+            "orderitemkeys",
+            "posttypes",
+            "producttypes",
+            "settingskeys",
+            "sitetransients"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\PartRank": {
+        "constants": [
+            "PATTERN"
+        ],
+        "methods": [
+            "own"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\PluginException": {
+        "constants": [],
+        "methods": []
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\Requirements": {
+        "constants": [
+            "PHP",
+            "SHORT_PHP",
+            "SHORT_WOOCOMMERCE",
+            "SHORT_WORDPRESS",
+            "WOOCOMMERCE",
+            "WORDPRESS"
+        ],
+        "methods": [
+            "notice",
+            "noticemarkup",
+            "platformshortfall",
+            "printnotice",
+            "woocommerceshortfall"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\StoredKit": {
+        "constants": [],
+        "methods": [
+            "named",
+            "read",
+            "write"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\Tables": {
+        "constants": [
+            "BUILDS",
+            "PARTS",
+            "PREFIX",
+            "SPECS"
+        ],
+        "methods": [
+            "all",
+            "builds",
+            "name",
+            "parts",
+            "specs"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\ThemeClasses": {
+        "constants": [
+            "CLASS_ABOVE_BUILDS",
+            "CLASS_ABOVE_CARDS",
+            "CLASS_AR",
+            "CLASS_AR_BUTTON",
+            "CLASS_AR_FAILED",
+            "CLASS_AR_NOTE",
+            "CLASS_AR_OVERLAY",
+            "CLASS_AR_QR",
+            "CLASS_ASSEMBLY",
+            "CLASS_BAR_PHOTO",
+            "CLASS_CARD",
+            "CLASS_CARDS_COMPACT",
+            "CLASS_CARD_CONTROL",
+            "CLASS_CARD_DRAWN",
+            "CLASS_CART_PICTURE",
+            "CLASS_CHIPS_MORE",
+            "CLASS_CHIPS_MORE_IDLE",
+            "CLASS_CHIPS_ROW",
+            "CLASS_CHIP_PAST",
+            "CLASS_EDIT",
+            "CLASS_KIT",
+            "CLASS_LAYER",
+            "CLASS_PART",
+            "CLASS_PART_SLOT",
+            "CLASS_PICTURE",
+            "CLASS_PICTURE_FIRST",
+            "CLASS_PICTURE_FLAT",
+            "CLASS_PICTURE_ITEM",
+            "CLASS_PICTURE_THREE",
+            "CLASS_PRESET_DRAWN",
+            "CLASS_PRESET_PHOTO",
+            "CLASS_QUANTITY",
+            "CLASS_REVIEW_DRAWN",
+            "CLASS_REVIEW_ITEM",
+            "CLASS_REVIEW_PHOTO",
+            "CLASS_STAGE",
+            "CLASS_STEP",
+            "CLASS_THREE",
+            "CLASS_THREE_CANVAS",
+            "CLASS_THREE_FAILED",
+            "CLASS_THREE_FRAME",
+            "CLASS_THREE_OPEN",
+            "CLASS_THREE_PLACES",
+            "CLASS_THREE_STAGE",
+            "CLASS_THREE_TRICKS"
+        ],
+        "methods": [
+            "all"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Updates\\HttpManifestSource": {
+        "constants": [
+            "RETRY",
+            "TIMEOUT",
+            "TTL"
+        ],
+        "methods": [
+            "__construct",
+            "fetch",
+            "flush",
+            "fresh",
+            "latest"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Updates\\Manifest": {
+        "constants": [
+            "RELEASES"
+        ],
+        "methods": [
+            "__construct",
+            "allowedpackage",
+            "fromarray",
+            "ishttps"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Updates\\ManifestSource": {
+        "constants": [],
+        "methods": [
+            "fresh",
+            "latest"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Updates\\Updater": {
+        "constants": [
+            "MANIFEST_URL",
+            "RELEASES",
+            "SLUG"
+        ],
+        "methods": [
+            "__construct",
+            "check",
+            "details",
+            "enabled",
+            "forcecheck",
+            "ours",
+            "register",
+            "tested",
+            "verify"
+        ]
+    }
+}

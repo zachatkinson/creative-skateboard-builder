@@ -10,9 +10,9 @@ vi.mock( '../../assets/src/admin/form/draw', () => ( {
 } ) );
 import { add, adds, remove } from '../../assets/src/admin/build-adds';
 import { field, find, open } from '../../assets/src/admin/build-link';
+import { heading, headings } from '../../assets/src/admin/build-headings';
 import {
 	edges,
-	heading,
 	move,
 	rows,
 	type Query,
@@ -609,7 +609,7 @@ describe( 'heading', () => {
 
 	it( 'writes the label and the units, in the words the page gives, as they are typed', () => {
 		screen();
-		rows( document );
+		headings( document );
 		typed( 1, 'label', '  Hangers ' );
 		typed( 1, 'units', ' 4 ' );
 		expect( headed( 1 ) ).toEqual( [ 'Hangers', '4 per build' ] );
@@ -618,7 +618,7 @@ describe( 'heading', () => {
 
 	it( 'names a slot with its label emptied by its key, and hides the count with no units', () => {
 		screen();
-		rows( document );
+		headings( document );
 		typed( 2, 'label', ' ' );
 		typed( 2, 'units', '' );
 		expect( headed( 2 ) ).toEqual( [ 'k2', null ] );
@@ -629,14 +629,14 @@ describe( 'heading', () => {
 	// The 1.6.0 audit's S6-7: a string replace() read "$&" in what was typed as the match.
 	it( 'writes the units in as they are typed', () => {
 		screen();
-		rows( document );
+		headings( document );
 		typed( 1, 'units', '$&' );
 		expect( headed( 1 ) ).toEqual( [ 'Trucks', '$& per build' ] );
 	} );
 
 	it( 'leaves the heading alone for typing elsewhere, and a row with no heading or fields', () => {
 		const { list } = screen();
-		rows( document );
+		headings( document );
 		const brands = document.getElementById(
 			'cbuild-kit-slots-0-sources-brands'
 		) as HTMLElement;
@@ -666,7 +666,7 @@ describe( 'heading', () => {
 	it( 'shows the units alone where the page gives no words for them', () => {
 		const { list } = screen();
 		delete list.dataset.cbuildPer;
-		rows( document );
+		headings( document );
 		typed( 0, 'units', '3' );
 		expect( headed( 0 ) ).toEqual( [ 'Deck', '3' ] );
 	} );
@@ -850,6 +850,22 @@ describe( 'start', () => {
 		expect( focus()?.id ).toBe( 'cbuild-kit-slots-2-label' );
 		press( 2, 'up' ).click();
 		expect( order() ).toEqual( [ 'Deck', 'Wheels', 'Trucks' ] );
+	} );
+
+	// M17's cohesion review, C-102: the headings are build-headings.ts's, started beside the rows.
+	it( "writes a slot's heading as its label is typed", () => {
+		screen();
+		start( win( '' ).window );
+		const label = document.getElementById(
+			'cbuild-kit-slots-1-label'
+		) as HTMLInputElement;
+		label.value = 'Hangers';
+		label.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		expect(
+			document.querySelector(
+				'#cbuild-kit-slots-1 .cbuild-kit-slot__name'
+			)?.textContent
+		).toBe( 'Hangers' );
 	} );
 
 	it( 'speaks nothing where wp is loaded without a11y', () => {

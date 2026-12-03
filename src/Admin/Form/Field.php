@@ -194,6 +194,20 @@ final class Field {
 	}
 
 	/**
+	 * The field with a note the page draws under it as its help, where the note is within HELP_LIMIT characters. A note
+	 * is written for the page, and one that names a long attribute or chart can be over the limit, so the field is then
+	 * drawn without (the 1.6.0 cohesion review's §1.13, D-1180; the cohesion review's C-42).
+	 *
+	 * @since 1.7.0 From `PartSpecs\NoteAsHelp::on()`.
+	 *
+	 * @param string $note The note, translated, or ''.
+	 */
+	public function helpWhereFits( string $note ): self {
+		// Counted in characters by the pattern alone, which needs no mbstring (#72).
+		return '' === $note || preg_match_all( '/./us', $note ) > self::HELP_LIMIT ? $this : $this->help( $note );
+	}
+
+	/**
 	 * The field with its help.
 	 *
 	 * @since 1.5.0

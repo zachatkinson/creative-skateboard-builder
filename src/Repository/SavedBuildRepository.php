@@ -9,14 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Repository;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\KeptBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
-use DateTimeImmutable;
-use DateTimeZone;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -96,8 +95,9 @@ final class SavedBuildRepository implements SavedBuildStore {
 	public function put( SavedBuild $build ): bool {
 		global $wpdb;
 		$picks   = (string) wp_json_encode( self::document( $build ) );
-		$created = self::utc( $build->created );
-		$updated = self::utc( $build->updated );
+		$kept    = $build->toArray();
+		$created = $kept['created'];
+		$updated = $kept['updated'];
 		$changed = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET kit_id = %d, picks = %s, assembly = %d, name = %s, updated_at = %s WHERE user_id = %d AND uuid = %s', Tables::builds(), $build->kit, $picks, $build->assembly ? 1 : 0, $build->name, $updated, $build->user, $build->uuid ) );
 		if ( false === $changed ) {
 			return false;
@@ -144,7 +144,7 @@ final class SavedBuildRepository implements SavedBuildStore {
 	 * @param int $user The customer's user ID.
 	 */
 	public function erased( int $user ): ?int {
-		$at = get_user_option( Options::ERASED, $user );
+		$at = get_user_option( StoredNames::ERASED, $user );
 		return is_numeric( $at ) ? (int) $at : null;
 	}
 
@@ -158,10 +158,10 @@ final class SavedBuildRepository implements SavedBuildStore {
 	 */
 	public function markErased( int $user, ?int $at ): void {
 		if ( null === $at ) {
-			delete_user_option( $user, Options::ERASED );
+			delete_user_option( $user, StoredNames::ERASED );
 			return;
 		}
-		update_user_option( $user, Options::ERASED, $at );
+		update_user_option( $user, StoredNames::ERASED, $at );
 	}
 
 	/**
@@ -174,21 +174,22 @@ final class SavedBuildRepository implements SavedBuildStore {
 			return null;
 		}
 		$row      = get_object_vars( $row );
-		$picks    = array();
 		$document = Cast::map( json_decode( Cast::str( $row['picks'] ?? null ), true ) );
-		foreach ( $document as $slot => $part ) {
-			if ( is_string( $slot ) && is_int( $part ) && $part > 0 ) {
-				$picks[ $slot ] = $part;
-			}
-		}
-		$utc     = new DateTimeZone( 'UTC' );
-		$created = DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', Cast::str( $row['created_at'] ?? null ), $utc );
-		$updated = DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', Cast::str( $row['updated_at'] ?? null ), $utc );
-		if ( false === $created || false === $updated ) {
-			return null;
-		}
-		$assembly = Cast::str( $row['assembly'] ?? null );
-		return new SavedBuild( Cast::str( $row['uuid'] ?? null ), Cast::int( $row['user_id'] ?? null ), Cast::int( $row['kit_id'] ?? null ), $picks, '1' === $assembly, Cast::str( $row['name'] ?? null ), $created, $updated, SavedPrices::fromArray( $document[ self::PRICES ] ?? null ) );
+		// The table's columns as SavedBuild keeps a build (C-80): the prices sit beside the picks, under a key that is no
+		// slot key, so the picks read leave them out.
+		return KeptBuild::read(
+			array(
+				'uuid'     => Cast::str( $row['uuid'] ?? null ),
+				'user'     => Cast::int( $row['user_id'] ?? null ),
+				'kit'      => Cast::int( $row['kit_id'] ?? null ),
+				'picks'    => $document,
+				'assembly' => '1' === Cast::str( $row['assembly'] ?? null ),
+				'name'     => Cast::str( $row['name'] ?? null ),
+				'created'  => $row['created_at'] ?? null,
+				'updated'  => $row['updated_at'] ?? null,
+				'prices'   => $document[ self::PRICES ] ?? null,
+			)
+		);
 	}
 
 	/**
@@ -203,14 +204,5 @@ final class SavedBuildRepository implements SavedBuildStore {
 			return $build->picks;
 		}
 		return $build->picks + array( self::PRICES => $build->prices->toArray() );
-	}
-
-	/**
-	 * A moment as the table keeps it.
-	 *
-	 * @param DateTimeImmutable $at The moment.
-	 */
-	private static function utc( DateTimeImmutable $at ): string {
-		return $at->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
 	}
 }

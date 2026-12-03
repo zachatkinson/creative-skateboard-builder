@@ -22,6 +22,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Controls {
 
 	/**
+	 * The attribute mapping's lines, as the page sends them (the cohesion review's C-44).
+	 *
+	 * @since 1.7.0
+	 */
+	public const MAPPING = 'cbuild_mapping';
+
+	/**
+	 * Which source wins, as the page sends it.
+	 *
+	 * @since 1.7.0
+	 */
+	public const ORDER = 'cbuild_order';
+
+	/**
+	 * The terms, as the page sends them.
+	 *
+	 * @since 1.7.0
+	 */
+	public const TERMS = 'cbuild_terms';
+
+
+	/**
 	 * A line of the attribute mapping, by its number from 1: its fields' IDs add `-attribute`, `-spec` or `-unit`.
 	 *
 	 * @since 1.7.0
@@ -62,6 +84,6 @@ final class Controls {
 	 * @param string $name The term.
 	 */
 	public static function termName( string $name ): string {
-		return 'cbuild_terms[' . $name . ']';
+		return self::TERMS . '[' . $name . ']';
 	}
 }

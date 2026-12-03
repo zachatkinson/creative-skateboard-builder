@@ -52,17 +52,32 @@ final readonly class OrderReading {
 	 * @param list<OrderLine> $lines The order's product lines, in the order's order.
 	 */
 	public static function of( array $lines ): self {
-		$kits       = array();
-		$parts      = array();
-		$loose      = array();
-		$mismatches = array();
+		$mismatches               = array();
+		[ $kits, $parts, $loose ] = self::sorted( $lines, $mismatches );
+		$builds                   = array();
+		foreach ( array_keys( $kits + $parts ) as $id ) {
+			$builds[] = self::build( (string) $id, $kits[ $id ] ?? null, $parts[ $id ] ?? array(), $loose, $mismatches );
+		}
+		return new self( $builds, $mismatches );
+	}
+
+	/**
+	 * The order's lines sorted: each build's kit line, each build's part lines, and the lines of no build. A kit line
+	 * of no build, or a build's second kit line, is a mismatch.
+	 *
+	 * @param list<OrderLine> $lines      The order's product lines, in the order's order.
+	 * @param list<Mismatch>  $mismatches Where the lines no longer match, added to.
+	 * @return array{array<string, OrderLine>, array<string, list<OrderLine>>, array<int, OrderLine>}
+	 */
+	private static function sorted( array $lines, array &$mismatches ): array {
+		$kits  = array();
+		$parts = array();
+		$loose = array();
 		foreach ( $lines as $line ) {
-			if ( '' === $line->build ) {
-				if ( $line->kit ) {
-					$mismatches[] = new Mismatch( Mismatch::KIT_WITHOUT_BUILD, '', '', $line->id, 0, 0, $line->name );
-				} else {
-					$loose[ $line->id ] = $line;
-				}
+			if ( '' === $line->build && $line->kit ) {
+				$mismatches[] = new Mismatch( Mismatch::KIT_WITHOUT_BUILD, '', '', $line->id, 0, 0, $line->name );
+			} elseif ( '' === $line->build ) {
+				$loose[ $line->id ] = $line;
 			} elseif ( 'kit' !== $line->role ) {
 				$parts[ $line->build ][] = $line;
 			} elseif ( isset( $kits[ $line->build ] ) ) {
@@ -71,33 +86,29 @@ final readonly class OrderReading {
 				$kits[ $line->build ] = $line;
 			}
 		}
-		$builds = array();
-		foreach ( array_keys( $kits + $parts ) as $id ) {
-			$id       = (string) $id;
-			$kit      = $kits[ $id ] ?? null;
-			$own      = $parts[ $id ] ?? array();
-			$snapshot = null === $kit ? null : self::snapshot( $kit->snapshot );
-			if ( null === $kit ) {
-				$mismatches[] = new Mismatch( Mismatch::KIT_REMOVED, $id );
-			} elseif ( null === $snapshot ) {
-				$mismatches[] = new Mismatch( Mismatch::SNAPSHOT_UNREAD, $id, '', $kit->id, 0, 0, $kit->name );
-			}
-			if ( null === $kit || null === $snapshot ) {
-				$builds[] = self::fromLines( $id, null === $kit ? 0 : $kit->id, $own );
-				continue;
-			}
-			$builds[] = self::fromSnapshot( $id, $kit, $snapshot, $own, $loose, $mismatches );
-		}
-		return new self( $builds, $mismatches );
+		return array( $kits, $parts, $loose );
 	}
 
 	/**
-	 * Whether the order has anything the workshop reads: a build, or a line that should have been one.
+	 * One build: read from its kit's snapshot where it reads, or else from its lines alone, with a mismatch saying why.
 	 *
-	 * @since 0.8.0
+	 * @param string                $id         The build's identifier.
+	 * @param OrderLine|null        $kit        The kit's line, null where it was removed.
+	 * @param list<OrderLine>       $own        The build's part lines.
+	 * @param array<int, OrderLine> $loose      The order's lines of no build, by item.
+	 * @param list<Mismatch>        $mismatches Where the lines no longer match, added to.
 	 */
-	public function has(): bool {
-		return array() !== $this->builds || array() !== $this->mismatches;
+	private static function build( string $id, ?OrderLine $kit, array $own, array &$loose, array &$mismatches ): OrderedBuild {
+		if ( null === $kit ) {
+			$mismatches[] = new Mismatch( Mismatch::KIT_REMOVED, $id );
+			return self::fromLines( $id, 0, $own );
+		}
+		$snapshot = self::snapshot( $kit->snapshot );
+		if ( null === $snapshot ) {
+			$mismatches[] = new Mismatch( Mismatch::SNAPSHOT_UNREAD, $id, '', $kit->id, 0, 0, $kit->name );
+			return self::fromLines( $id, $kit->id, $own );
+		}
+		return self::fromSnapshot( $id, $kit, $snapshot, $own, $loose, $mismatches );
 	}
 
 	/**
@@ -151,15 +162,7 @@ final readonly class OrderReading {
 				unset( $loose[ $line->id ] );
 				$mismatches[] = new Mismatch( Mismatch::COPIED_WITHOUT_KEYS, $id, $slot, $line->id, 0, 0, $line->name );
 			} else {
-				foreach ( array_slice( $held, 1 ) as $twice ) {
-					$mismatches[] = new Mismatch( Mismatch::PART_TWICE, $id, $slot, $twice->id, 0, 0, $twice->name );
-				}
-				if ( $line->product !== $sold['part'] ) {
-					$mismatches[] = new Mismatch( Mismatch::PART_CHANGED, $id, $slot, $line->id, $sold['part'], $line->product, $line->name );
-				}
-				if ( $line->quantity !== $sold['quantity'] * $boards ) {
-					$mismatches[] = new Mismatch( Mismatch::QUANTITY_CHANGED, $id, $slot, $line->id, $sold['quantity'] * $boards, $line->quantity, $line->name );
-				}
+				self::compare( $id, $slot, $held, $sold['part'], $sold['quantity'] * $boards, $mismatches );
 			}
 			$picks[ $slot ] = new OrderedPick( $slot, $sold['label'], $sold['name'], $sold['sku'], $sold['part'], $sold['quantity'], $sold['specs'], $line->id ?? 0 );
 		}
@@ -167,6 +170,29 @@ final readonly class OrderReading {
 			$mismatches[] = new Mismatch( Mismatch::PART_NOT_IN_BUILD, $id, (string) $slot, $held[0]->id, 0, 0, $held[0]->name );
 		}
 		return new OrderedBuild( $id, $kit->id, $snapshot['kit'], $boards, $snapshot['assembly'], $picks, true, $snapshot['notes'] );
+	}
+
+	/**
+	 * Where a slot's lines no longer match what was sold: a second line, another part, or another quantity.
+	 *
+	 * @param string                    $id         The build's identifier.
+	 * @param string                    $slot       The slot.
+	 * @param non-empty-list<OrderLine> $held The slot's lines; the first is the one read.
+	 * @param int                       $part       The part sold.
+	 * @param int                       $quantity   How many were sold, for every board.
+	 * @param list<Mismatch>            $mismatches Where the lines no longer match, added to.
+	 */
+	private static function compare( string $id, string $slot, array $held, int $part, int $quantity, array &$mismatches ): void {
+		$line = $held[0];
+		foreach ( array_slice( $held, 1 ) as $twice ) {
+			$mismatches[] = new Mismatch( Mismatch::PART_TWICE, $id, $slot, $twice->id, 0, 0, $twice->name );
+		}
+		if ( $line->product !== $part ) {
+			$mismatches[] = new Mismatch( Mismatch::PART_CHANGED, $id, $slot, $line->id, $part, $line->product, $line->name );
+		}
+		if ( $line->quantity !== $quantity ) {
+			$mismatches[] = new Mismatch( Mismatch::QUANTITY_CHANGED, $id, $slot, $line->id, $quantity, $line->quantity, $line->name );
+		}
 	}
 
 	/**
@@ -209,38 +235,75 @@ final readonly class OrderReading {
 	 * @return Sold|null
 	 */
 	private static function snapshot( mixed $stored ): ?array {
-		$picks = is_array( $stored ) ? ( $stored['picks'] ?? null ) : null;
+		$stored = is_array( $stored ) ? $stored : array();
+		$picks  = $stored['picks'] ?? null;
 		if ( ! is_array( $picks ) || array() === $picks ) {
 			return null;
 		}
 		$read = array();
 		foreach ( $picks as $slot => $pick ) {
-			$part     = is_array( $pick ) ? ( $pick['part'] ?? null ) : null;
-			$quantity = is_array( $pick ) ? ( $pick['quantity'] ?? null ) : null;
-			if ( ! is_string( $slot ) || ! is_int( $part ) || $part < 1 || ! is_int( $quantity ) || $quantity < 1 ) {
+			$one = is_string( $slot ) ? self::pick( $slot, $pick ) : null;
+			if ( null === $one ) {
 				return null;
 			}
-			$specs = array();
-			foreach ( is_array( $pick['specs'] ?? null ) ? $pick['specs'] : array() as $key => $value ) {
-				if ( is_string( $key ) && is_string( $value ) ) {
-					$specs[ $key ] = $value;
-				}
-			}
-			$read[ $slot ] = array(
-				'label'    => is_string( $pick['label'] ?? null ) && '' !== $pick['label'] ? $pick['label'] : $slot,
-				'name'     => is_string( $pick['name'] ?? null ) ? $pick['name'] : '',
-				'sku'      => is_string( $pick['sku'] ?? null ) ? $pick['sku'] : '',
-				'part'     => $part,
-				'quantity' => $quantity,
-				'specs'    => $specs,
-			);
+			$read[ $slot ] = $one;
 		}
 		return array(
-			'kit'      => is_array( $stored ) && is_int( $stored['kit'] ?? null ) ? $stored['kit'] : 0,
-			'assembly' => is_array( $stored ) && true === ( $stored['assembly'] ?? null ),
-			'notes'    => self::notes( is_array( $stored ) ? $stored : array() ),
+			'kit'      => is_int( $stored['kit'] ?? null ) ? $stored['kit'] : 0,
+			'assembly' => true === ( $stored['assembly'] ?? null ),
+			'notes'    => self::notes( $stored ),
 			'picks'    => $read,
 		);
+	}
+
+	/**
+	 * One pick as the workshop needs it, or null where it has no part or no quantity a board takes.
+	 *
+	 * @param string $slot The slot's key, its label where it has none.
+	 * @param mixed  $pick The pick as stored.
+	 * @return array{label: string, name: string, sku: string, part: int, quantity: int, specs: array<string, string>}|null
+	 */
+	private static function pick( string $slot, mixed $pick ): ?array {
+		$pick     = is_array( $pick ) ? $pick : array();
+		$part     = $pick['part'] ?? null;
+		$quantity = $pick['quantity'] ?? null;
+		if ( ! is_int( $part ) || $part < 1 || ! is_int( $quantity ) || $quantity < 1 ) {
+			return null;
+		}
+		$label = self::text( $pick['label'] ?? null );
+		return array(
+			'label'    => '' !== $label ? $label : $slot,
+			'name'     => self::text( $pick['name'] ?? null ),
+			'sku'      => self::text( $pick['sku'] ?? null ),
+			'part'     => $part,
+			'quantity' => $quantity,
+			'specs'    => self::specs( $pick['specs'] ?? null ),
+		);
+	}
+
+	/**
+	 * A pick's specs, each a value of text under a key of text; any other is left out.
+	 *
+	 * @param mixed $specs The specs as stored.
+	 * @return array<string, string>
+	 */
+	private static function specs( mixed $specs ): array {
+		$read = array();
+		foreach ( is_array( $specs ) ? $specs : array() as $key => $value ) {
+			if ( is_string( $key ) && is_string( $value ) ) {
+				$read[ $key ] = $value;
+			}
+		}
+		return $read;
+	}
+
+	/**
+	 * A stored value as text, or empty where it is not text.
+	 *
+	 * @param mixed $value The value as stored.
+	 */
+	private static function text( mixed $value ): string {
+		return is_string( $value ) ? $value : '';
 	}
 
 	/**

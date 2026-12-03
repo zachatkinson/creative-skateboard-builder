@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\KeptByStamp;
 use CreativeBranding\SkateboardBuilder\Adapter\WooPartCards;
 use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
@@ -277,6 +278,8 @@ final class WooPartCardsTest extends IntegrationTestCase {
 	}
 
 	public function test_the_hooks_are_the_ones_woocommerce_fires(): void {
+		$deck = self::product( 'Kept through junk' );
+		$this->cards()->cards( array( $deck ) );
 		$hooks = $this->service( CardHooks::class );
 		$hooks->register();
 		foreach ( array( 'woocommerce_update_product', 'woocommerce_update_product_variation', 'woocommerce_product_set_stock', 'woocommerce_variation_set_stock', 'woocommerce_product_set_stock_status', 'woocommerce_variation_set_stock_status', 'wc_after_products_starting_sales', 'wc_after_products_ending_sales' ) as $hook ) {
@@ -287,7 +290,10 @@ final class WooPartCardsTest extends IntegrationTestCase {
 		$hooks->moved( null );
 		$hooks->moved( 'draft' );
 		$hooks->moved( array() );
-		self::assertTrue( true );
+		$cards = $this->cards();
+		self::assertInstanceOf( WooPartCards::class, $cards );
+		$cards->settle();
+		self::assertIsArray( wp_cache_get( 'card_' . $deck, Options::CACHE_GROUP ), 'the card is still kept' );
 	}
 
 	public function test_a_price_context_has_a_card_of_its_own_and_an_entry_holds_a_few(): void {
@@ -311,7 +317,7 @@ final class WooPartCardsTest extends IntegrationTestCase {
 			update_option( 'woocommerce_currency', $currency );
 			$price();
 		}
-		self::assertCount( WooPartCards::CONTEXTS, wp_cache_get( 'card_' . $deck, Options::CACHE_GROUP )['cards'] );
+		self::assertCount( KeptByStamp::CONTEXTS, wp_cache_get( 'card_' . $deck, Options::CACHE_GROUP )['cards'] );
 		update_option( 'woocommerce_currency', $shops );
 	}
 

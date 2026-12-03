@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\ProblemWords;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -84,7 +85,7 @@ final class SentencesTest extends TestCase {
 	 */
 	public function test_a_specs_refused_value_is_said_the_same_on_every_surface(): void {
 		foreach ( array( 'measure_malformed', 'measure_zero_denominator', 'measure_negative', 'spec_not_positive', 'spec_too_many', 'something_new' ) as $code ) {
-			$said = Sentences::specProblem( $code, '0' );
+			$said = SpecProblem::sentence( $code, '0' );
 			self::assertSame( $said, Sentences::rowProblem( $code, '0' ), 'the import and WP-CLI: ' . $code );
 			self::assertSame( 'Deck width was not saved: ' . $said, ProblemWords::of( 'deck_width', $code, '0' ), 'Part specs: ' . $code );
 			self::assertSame( 'Deck width: ' . $said, ChartWords::figure( 'Deck width', '0', $code ), 'Spec tables: ' . $code );

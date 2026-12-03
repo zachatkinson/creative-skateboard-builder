@@ -289,6 +289,28 @@ final class WooKitsTest extends IntegrationTestCase {
 		$named                        = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
 		self::assertSame( array( $v139, $v149, $any ), $this->ids( $named, 'trucks' ), 'a variation named, and a parent named for all of its own' );
 
+		// C-65 (D-1341): which slots take a variation is the parts' own rule, and the values asked for are read once a
+		// request, however often a product's slots are asked.
+		$reads = 0;
+		$count = static function ( array $args ) use ( &$reads ): array {
+			if ( array( 'pa_size' ) === (array) $args['taxonomy'] && 'id=>slug' === $args['fields'] ) {
+				++$reads;
+			}
+			return $args;
+		};
+		$kits     = $this->kits();
+		$asking = $kits->kit( $narrowed );
+		self::assertNotNull( $asking );
+		add_filter( 'get_terms_args', $count );
+		try {
+			self::assertSame( array( 'trucks' ), $kits->slotsOf( $v149, $asking ), 'the 149' );
+			self::assertSame( array(), $kits->slotsOf( $v139, $asking ), 'not the 139' );
+			self::assertSame( array( 'trucks' ), $kits->slotsOf( $any, $asking ), 'the one that is any size' );
+		} finally {
+			remove_filter( 'get_terms_args', $count );
+		}
+		self::assertSame( 1, $reads, 'the values asked for, read once' );
+
 		$parts = $this->kits()->candidates( $kit, 'trucks' );
 		$found = array_values( array_filter( $parts, static fn( Part $part ): bool => $part->id === $v149 ) )[0];
 		self::assertSame( '8.5000', $found->specs->measure( SpecKey::AxleWidth )?->decimal() );
