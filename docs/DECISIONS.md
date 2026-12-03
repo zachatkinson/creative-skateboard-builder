@@ -704,6 +704,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1567 · ShellCheck is pinned for Linux x86-64, Linux ARM and macOS ARM](#d-1567--shellcheck-is-pinned-for-linux-x86-64-linux-arm-and-macos-arm--2026-12-03)
 - [D-1569 · PreviousContainerTest compares parameter types by what they take](#d-1569--previouscontainertest-compares-parameter-types-by-what-they-take--2026-12-03)
 - [D-1568 · Gate 32 asks GitHub twice under CI](#d-1568--gate-32-asks-github-twice-under-ci--2026-12-03)
+- [D-1570 · PHPStan holds gate 2's last four names](#d-1570--phpstan-holds-gate-2s-last-four-names--2026-12-03)
 
 ### Releases and the repository
 
@@ -14849,5 +14850,17 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** one retry separates a blip from GitHub being out of reach, and costs nothing when it answers.
 
 **Tests.** Red: a stand-in `gh` that fails the first call and answers `OPEN` the second, under `CI`, failed the gate: "GitHub could not be asked about #404 (tests/e2e/probe.spec.ts:1); give gh its token." With the retry it passes, and the stand-in that never answers still fails under `CI` and passes outside it. Deliberate break: the gate as it was, and the self-test said "gate 32 failed under CI on an answer that came the second time" (the red run).
+
+**Status:** Accepted.
+
+### D-1570 · PHPStan holds gate 2's last four names · 2026-12-03
+
+**Context.** The M17 gate audit (R3) found gates 2 and 5 repeating `phpstan.neon`'s `disallowedFunctionCalls`, which are stronger: PHPStan refused `array_map( 'unserialize', $x )`, which gate 2 missed. But four of gate 2's names, `wp_cache_flush()`, `wp_cache_flush_runtime()`, `wp_sprintf()` and `wp_sprintf_l()`, were in no PHPStan list, so only the grep held them, and only when called by name.
+
+**Decision.** The four go into `disallowedFunctionCalls`, with their reasons (D-066, D-460). Gates 2 and 5 stay: they read `templates/`, which PHPStan does not analyse, and cost nothing.
+
+**Why:** a call through a callback or a variable is the same call; PHPStan resolves it, a grep does not.
+
+**Tests.** Red: with `phpstan.neon` as it was, `array_map( "wp_cache_flush_runtime", array() )` in a scratch class in `src/Support/` was not reported (0 errors). Now it, `wp_cache_flush()` and `wp_sprintf_l()` are each reported with their reason, and the tree analyses clean. Deliberate break: the red run.
 
 **Status:** Accepted.

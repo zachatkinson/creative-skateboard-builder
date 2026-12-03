@@ -233,6 +233,17 @@ parameters:
         -
             function: 'wp_schedule_single_event()'
             message: 'background work through Action Scheduler'
+        # Gate 2's last four, which PHPStan held nowhere: by name, through a callback or a string too (D-1570).
+        -
+            function:
+                - 'wp_cache_flush()'
+                - 'wp_cache_flush_runtime()'
+            message: 'it empties every other plugin''s entries with the builder''s; change a key, or flush the builder''s own group where the cache can (D-066)'
+        -
+            function:
+                - 'wp_sprintf()'
+                - 'wp_sprintf_l()'
+            message: 'join a list with Front\Words::joined(), in the plugin''s own words (D-460)'
 
 # A method this release calls on an object of a class the previous release shipped, which that release's class lacks
 # (D-1352, the instance half of D-1351's PreviousMembersTest).
