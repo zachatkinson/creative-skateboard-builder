@@ -27,6 +27,11 @@ for fixture in "$fixtures"/*.fixture; do
 		*.gitattributes) cp "$fixture" "$root/.gitattributes" ;;
 		*.distignore) cp "$fixture" "$root/.distignore" ;;
 		*.readme.txt) cp "$fixture" "$root/readme.txt" ;;
+		# SECURITY.md's walks, beside a class whose one method, held(), they may cite (gate 31).
+		*.SECURITY.md)
+			mkdir -p "$root/docs"; cp "$fixture" "$root/docs/SECURITY.md"
+			printf '<?php\ndeclare( strict_types=1 );\nif ( ! defined( '"'"'ABSPATH'"'"' ) ) {\n\texit;\n}\nfinal class Probe {\n\tpublic function held(): void {}\n}\n' > "$root/src/Support/Probe.php"
+			;;
 		*.sh) mkdir -p "$root/tools"; cp "$fixture" "$root/tools/probe.sh" ;;
 		*) cp "$fixture" "$root/src/Support/Probe.php" ;;
 	esac

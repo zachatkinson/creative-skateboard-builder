@@ -879,6 +879,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
+- [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 
 ## The decisions
 
@@ -12308,5 +12309,24 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** the overrides reach the fixed `ws` without changing the tool that starts every site, which a lane with no site cannot try, and a bounded override leaves `ws` free to move on once its parents ask for a fixed release, as the overrides before it do. `ws` 8.23.0 and 7.5.14 were published on 12 November 2026.
 
 **Tests.** `npm audit --audit-level=high` exits 1 before (8 vulnerabilities, 1 moderate and 7 high) and 0 after ("found 0 vulnerabilities"); `npm ls @wordpress/env` gives 12.2.0. `composer check`, `npm run check` and `bash tools/gates.sh` pass. The sites' runs are owed to the landing tree.
+
+**Status:** Accepted.
+
+### D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers · 2026-12-02
+
+**Context.** The 1.6.0 audit's S14-3 (O17): SECURITY.md's walks from v1.1.0 cited 16 lines that had drifted. 8a708979 swapped every line for a method, and wave 3's splits then moved eleven of the methods it named, so the citations led nowhere again within the day. The plan asked for a gate on `file:line` there; a gate that refused only line numbers would have passed all eleven.
+
+**Decision.** Gate 31 (`tools/gate-security-cites.php`) reads `SECURITY.md` and `docs/SECURITY.md` and refuses:
+
+- a file and a line (`Foo.php:12`, `` `Foo.php`:12 ``, `Foo.php:12-14`);
+- a path in backticks that no tracked file ends with, but one under `build/`, which the build makes;
+- `Class::method()` where the plugin's class of that name under `src/` declares no such method, the namespace's folders read from a qualified name; a class with an underscore in its name is WordPress's or WooCommerce's and is left alone;
+- `` `name()` in `path` `` where the file declares no such function or method.
+
+It runs in `tools/gates.sh`, so in `composer check`, `composer gates` and CI's static job, on git's list of files; the self-test's tree, which is no repository, gives its own.
+
+**Why:** a walk says what was checked and where; a citation that no longer leads to the code is a check nobody can repeat. Holding each citation to the tree means a lane that moves a cited method finds out in its own `composer check` and points SECURITY.md at the new home in the same commit. SECURITY.md is lane 3's file in M17, so a lane 1 or lane 2 split that moves a cited method asks lane 3, or leaves it to the landing tree.
+
+**Tests.** `tests/Fixtures/gates/31-*.SECURITY.md.fixture`: a line number, a gone file, a gone method and a gone function are each refused, and `0-clean-security.SECURITY.md.fixture`, which cites a method that is there, a WooCommerce class and a built file, passes. Red first: with the fixtures in and the gate not, the self-test says "gate 31 did not reject" each of the four. Deliberate breaks: the gate's report taken out, the same four; SECURITY.md before 0d145dba put back, eleven refusals; SECURITY.md before 8a708979, 46 line numbers.
 
 **Status:** Accepted.

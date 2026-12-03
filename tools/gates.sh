@@ -27,6 +27,7 @@
 #      no longer than it lists (D-895, D-1062).
 #  28. The user agent or the platform read in the plugin's TypeScript: a device is asked by feature alone (D-903).
 #  29. An HTML <model> element in a template or in src/: one inline renderer, the 3D view's (D-901).
+#  31. In SECURITY.md, a file:line, or a file, class method or function cited that is not there (S14-3, D-1252).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -389,6 +390,26 @@ if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
 		fi
 	else
 		echo "Gate 30 skipped: ${i18n_base} is not in this history, so no commit can be read against it."
+	fi
+fi
+
+# 31. SECURITY.md's citations lead somewhere (the 1.6.0 audit's S14-3, O17; D-1252). Its walks are kept from release to
+# release, so each cites a class, a method or a function, never a line, which drifts with the next commit above it;
+# and each path, Class::method() and `name()` in `path` it cites is still there (tools/gate-security-cites.php). In the
+# repository the files are git's; the self-test's tree, which is no repository, gives its own.
+security_docs=()
+for doc in SECURITY.md docs/SECURITY.md; do
+	if [ -f "$doc" ]; then security_docs+=( "$doc" ); fi
+done
+if [ "${#security_docs[@]}" -gt 0 ]; then
+	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+		cited_from="$(git ls-files)"
+	else
+		cited_from="$(find . -type f ! -path './.git/*' | sed 's|^\./||')"
+	fi
+	hits="$(php "$tools/gate-security-cites.php" "${security_docs[@]}" <<<"$cited_from")"
+	if [ -n "$hits" ]; then
+		echo "Gate 31: SECURITY.md cites a line, or something that is no longer there; cite the class, method or function where it is now:"; echo "$hits"; status=1
 	fi
 fi
 
