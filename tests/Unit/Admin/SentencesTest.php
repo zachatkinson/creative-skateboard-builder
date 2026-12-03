@@ -118,7 +118,10 @@ final class SentencesTest extends TestCase {
 		$sentences = array(
 			'document_field_missing'      => 'The Trucks slot, Units per build: fill this in.',
 			'document_bad_measure'        => 'The Trucks slot, Units per build: type a number, such as 0.25.',
-			'document_out_of_range'       => 'The Trucks slot, Units per build: this is more than the kit takes, or less. A slot takes 1 to 99 units, a kit 20 slots and 6 presets, and text no more than its field allows.',
+			'document_out_of_range'       => 'The Trucks slot, Units per build: the field does not take this. Shorten it, or choose one the field offers.',
+			'slot_units_range'            => 'The Trucks slot, Units per build: type a whole number from 1 to 99.',
+			'kit_slots_count'             => 'The Trucks slot, Units per build: a kit takes 1 to 20 slots.',
+			'kit_presets_count'           => 'The Trucks slot, Units per build: a kit takes 6 presets at most. Remove one to add another.',
 			'document_duplicate'          => 'The Trucks slot, Units per build: the kit already has a slot of this kind. A kit takes one of each.',
 			'slots_deck_not_first'        => 'The Trucks slot, Units per build: the deck\'s slot must come first, since every other part is checked against the deck. Move it up.',
 			'slots_risers_after_hardware' => 'The Trucks slot, Units per build: the risers\' slot must come before the hardware\'s, since the bolts\' length depends on the riser. Move it up.',

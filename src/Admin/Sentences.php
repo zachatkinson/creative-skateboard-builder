@@ -201,8 +201,14 @@ final class Sentences {
 			DocumentError::Missing->value => sprintf( __( '%s: fill this in.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a field's name. */
 			DocumentError::BadMeasure->value => sprintf( __( '%s: type a number, such as 0.25.', 'creative-skateboard-builder' ), $field ),
-			/* translators: 1: a field's name. 2: the most units a slot takes. 3: the most slots a kit takes. 4: the most presets a kit takes. */
-			DocumentError::OutOfRange->value => sprintf( __( '%1$s: this is more than the kit takes, or less. A slot takes 1 to %2$d units, a kit %3$d slots and %4$d presets, and text no more than its field allows.', 'creative-skateboard-builder' ), $field, Slot::MAX_UNITS, Slots::MAX, Kit::MAX_PRESETS ),
+			/* translators: %s: a field's name. */
+			DocumentError::OutOfRange->value => sprintf( __( '%s: the field does not take this. Shorten it, or choose one the field offers.', 'creative-skateboard-builder' ), $field ),
+			/* translators: 1: a field's name. 2: the most units a slot takes. */
+			Codes::UNITS_RANGE => sprintf( __( '%1$s: type a whole number from 1 to %2$d.', 'creative-skateboard-builder' ), $field, Slot::MAX_UNITS ),
+			/* translators: 1: a field's name. 2: the most slots a kit takes. */
+			Codes::SLOTS_COUNT => sprintf( __( '%1$s: a kit takes 1 to %2$d slots.', 'creative-skateboard-builder' ), $field, Slots::MAX ),
+			/* translators: 1: a field's name. 2: the most presets a kit takes. */
+			Codes::PRESETS_COUNT => sprintf( __( '%1$s: a kit takes %2$d presets at most. Remove one to add another.', 'creative-skateboard-builder' ), $field, Kit::MAX_PRESETS ),
 			/* translators: %s: a field's name. */
 			DocumentError::Duplicate->value => sprintf( __( '%s: the kit already has a slot of this kind. A kit takes one of each.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a field's name. */

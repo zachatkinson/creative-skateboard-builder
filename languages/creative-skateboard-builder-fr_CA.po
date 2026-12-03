@@ -2508,8 +2508,23 @@ msgstr "%s : tapez un nombre, comme 0.25."
 #. translators: 1: a field's name. 2: the most units a slot takes. 3: the most slots a kit takes. 4: the most presets a kit takes.
 #: src/Admin/Sentences.php:285
 #, php-format
-msgid "%1$s: this is more than the kit takes, or less. A slot takes 1 to %2$d units, a kit %3$d slots and %4$d presets, and text no more than its field allows."
-msgstr "%1$s : c’est plus ou moins que ce que l’ensemble accepte. Un emplacement accepte de 1 à %2$d unités, un ensemble %3$d emplacements et %4$d modèles prêts, et un texte pas plus long que ce que son champ permet."
+msgid "%s: the field does not take this. Shorten it, or choose one the field offers."
+msgstr "%s : le champ n’accepte pas cette valeur. Raccourcissez-la, ou choisissez-en une que le champ propose."
+
+#. translators: 1: a field's name. 2: the most units a slot takes.
+#, php-format
+msgid "%1$s: type a whole number from 1 to %2$d."
+msgstr "%1$s : tapez un nombre entier de 1 à %2$d."
+
+#. translators: 1: a field's name. 2: the most slots a kit takes.
+#, php-format
+msgid "%1$s: a kit takes 1 to %2$d slots."
+msgstr "%1$s : un ensemble accepte de 1 à %2$d emplacements."
+
+#. translators: 1: a field's name. 2: the most presets a kit takes.
+#, php-format
+msgid "%1$s: a kit takes %2$d presets at most. Remove one to add another."
+msgstr "%1$s : un ensemble accepte au plus %2$d modèles prêts. Retirez-en un pour en ajouter un autre."
 
 #. translators: %s: a field's name.
 #: src/Admin/Sentences.php:287

@@ -849,6 +849,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1190 · The Catalogue check reads each slot's parts once a run, and says each kind of finding from its own method](#d-1190--the-catalogue-check-reads-each-slots-parts-once-a-run-and-says-each-kind-of-finding-from-its-own-method--2026-12-02)
 - [D-1191 · Each finding of the Catalogue check ends with what fixes it, said by a class of its own](#d-1191--each-finding-of-the-catalogue-check-ends-with-what-fixes-it-said-by-a-class-of-its-own--2026-12-02)
 - [D-1192 · A row of a specs import is read by a class of its own](#d-1192--a-row-of-a-specs-import-is-read-by-a-class-of-its-own--2026-12-02)
+- [D-1193 · An out-of-range kit setting names its own field's bound](#d-1193--an-out-of-range-kit-setting-names-its-own-fields-bound--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11646,6 +11647,28 @@ With it, half of the 1.6.0 audit's S2-15: the failed batch's log line passed `'e
 **Reason.** One job per class (Zach, 2 Dec): `SpecImport` runs an import, and `SpecRow` reads a row of it.
 
 **Evidence.** Red run, the size gate with the line taken out: `src/Service/SpecImport.php::SpecImport::plan: 104 lines, over the 60 a method may have`. After the split the whole class was 630 lines, over the 600 a class may have, which is why `SpecRow` holds the row reading. Deliberate break, the SKU check of a row matched by ID made false: `SpecImportTest::test_matched_by_id_a_sku_that_is_another_parts_refuses_the_row`, `Failed asserting that two arrays are identical.`, SpecImportTest.php:305. Restored: 55 unit tests and 73 integration tests (Import, Specs) pass. `Logger::ERROR` is `'error'`, so the log line is unchanged.
+
+### D-1193 · An out-of-range kit setting names its own field's bound · 2026-12-02
+
+**Context.** The 1.6.0 audit's S11-2 is part of M17's L2-23. Every `OutOfRange` problem with a kit's setting gave every limit there is: "A slot takes 1 to 99 units, a kit 20 slots and 6 presets, and text no more than its field allows." It did not give the limit of the field in question. An owner who typed 0 in Units per build had to work out which limit applied.
+
+**Decision.** `KitEditor\Codes` names three bounds of their own:
+
+- `UNITS_RANGE`: a slot's units per build;
+- `SLOTS_COUNT`: none, or more than `Slots::MAX`;
+- `PRESETS_COUNT`: more than `Kit::MAX_PRESETS`.
+
+`DocumentProblems::code()` picks them by the document and the path, as it already does for the wheelbase and the guides' sizes. It is now public, so the slots' rows (`rows()`) and the presets (`PresetCheck`) are named through it too. Each has its sentence:
+
+- "%1$s: type a whole number from 1 to %2$d."
+- "%1$s: a kit takes 1 to %2$d slots."
+- "%1$s: a kit takes %2$d presets at most. Remove one to add another."
+
+Any other out-of-range field, such as text too long or a choice the field does not offer, gets "%s: the field does not take this. Shorten it, or choose one the field offers." The codes are internal: they are not in `docs/HOOKS.md` or the API snapshot. The French for the four sentences is in fr_CA.po.
+
+**Reason.** S11-2: name the limit of the field the owner typed in, and nothing else.
+
+**Evidence.** Red run, the new codes named before they existed: `KitEditorTest::test_each_thing_wrong_with_a_slot_is_named_with_its_field_and_no_slot_is_saved`, `Error: Undefined constant ...\KitEditor\Codes::UNITS_RANGE`. Also in that red run, `SentencesTest::test_each_problem_with_a_kits_setting_has_its_sentence_and_names_its_field` failed. Deliberate break, the units line taken out of `code()`: `+    3 => 'slots document_out_of_range slots[4].units'`. Restored: 51 unit tests pass, and 258 integration tests pass (BuildTab, KitEditor, Kit), with `BuildTabTest` reading "The Deck slot, Units per build: type a whole number from 1 to 99."
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
