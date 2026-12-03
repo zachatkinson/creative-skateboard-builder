@@ -701,6 +701,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1565 · Every template declares strict types, and a comment is not the declaration or the guard](#d-1565--every-template-declares-strict-types-and-a-comment-is-not-the-declaration-or-the-guard--2026-12-03)
 - [D-1576 · The Stylelint rules' test lints in process](#d-1576--the-stylelint-rules-test-lints-in-process--2026-12-03)
 - [D-1566 · A self-test whose tool is missing fails under CI](#d-1566--a-self-test-whose-tool-is-missing-fails-under-ci--2026-12-03)
+- [D-1567 · ShellCheck is pinned for Linux x86-64, Linux ARM and macOS ARM](#d-1567--shellcheck-is-pinned-for-linux-x86-64-linux-arm-and-macos-arm--2026-12-03)
 
 ### Releases and the repository
 
@@ -14810,5 +14811,17 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** a self-test that passes where it ran nothing says it held something it never checked.
 
 **Tests.** Red: a copy of the script in an empty tree, run with `CI=true`, said "node_modules/.bin/prettier is not installed; skipped (D-1041)." and exited 0. Now it says "FAILED: pre-commit-selftest: node_modules/.bin/prettier is not installed, and under CI every tool the hook runs is" and exits 1; without `CI` it still skips. Deliberate break: the `CI` test taken out, and the run under `CI` passed again (the red run).
+
+**Status:** Accepted.
+
+### D-1567 · ShellCheck is pinned for Linux x86-64, Linux ARM and macOS ARM · 2026-12-03
+
+**Context.** The M17 gate audit (F2) found `tools/shellcheck.sh` pinning only ShellCheck's Linux x86-64 tarball. CI's static job runs on `ubuntu-26.04-arm`, where the gate passed only while the image happened to ship 0.11.0, and a Mac whose Homebrew moved past 0.11.0 failed with "only its Linux x86-64 release is pinned here".
+
+**Decision.** The Linux x86-64, Linux ARM (`linux.aarch64`) and macOS ARM (`darwin.aarch64`) tarballs of 0.11.0 are each pinned by SHA-256, taken as downloaded on 3 December 2026 (x86-64's is the existing pin, and matched). A ShellCheck 0.11.0 on the PATH is still used as it is. The tarball is kept in `tmp/shellcheck-<platform>/` (or `$RUNNER_TEMP`) and its sum checked on every run, `sha256sum` or `shasum -a 256`, whichever the machine has; a mismatch removes it and runs nothing. `CBUILD_SHELLCHECK_PINNED=1` skips the PATH's copy, to run the pinned one where Homebrew's is installed.
+
+**Why:** the gate should run the same ShellCheck on every machine that runs it, or say plainly that it can't.
+
+**Tests.** Red: the script as it was, on this Mac with no ShellCheck on the PATH, said "ShellCheck 0.11.0 is not on the PATH (brew install shellcheck), and only its Linux x86-64 release is pinned here." Now the same run downloads the macOS ARM tarball, checks it and reports 82 scripts clean. The Linux ARM pin is untried here; CI's ARM static job is its first run. Deliberate break: the macOS pin's last digit changed, and "ShellCheck's download does not match its pinned SHA-256; nothing was run."
 
 **Status:** Accepted.
