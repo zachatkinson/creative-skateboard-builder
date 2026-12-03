@@ -335,7 +335,9 @@ final class StateAnswer {
 	 * What a slot's size is called: a deck's width, wheels' diameter.
 	 *
 	 * @since 1.0.0
-	 * @since 1.7.0 `StateAnswer\SizeWords` names it.
+	 * @since 1.7.0 `StateAnswer\SizeWords` names it. Kept for a request that began on 1.6.0, whose callers ask here
+	 *              (D-208); this release's ask it (C-72).
+	 * @api
 	 *
 	 * @param string $slot The slot's key.
 	 */
@@ -347,7 +349,9 @@ final class StateAnswer {
 	 * A part's size, as the answer carries it, and as a share card names it (D-200).
 	 *
 	 * @since 0.7.0
-	 * @since 1.7.0 `StateAnswer\SizeWords` names it.
+	 * @since 1.7.0 `StateAnswer\SizeWords` names it. Kept for a request that began on 1.6.0, whose callers ask here
+	 *              (D-208); this release's ask it (C-72).
+	 * @api
 	 *
 	 * @param string $slot The slot's key.
 	 * @param Part   $part The part.
@@ -361,7 +365,9 @@ final class StateAnswer {
 	 * A slot's label, as another plugin would have it said (spec: French and other languages).
 	 *
 	 * @since 0.5.0 Public, for the cart's sentences.
-	 * @since 1.7.0 `StateAnswer\OwnerWords` says it.
+	 * @since 1.7.0 `StateAnswer\OwnerWords` says it. Kept for a request that began on 1.6.0, whose callers ask here
+	 *              (D-208); this release's ask it (C-72).
+	 * @api
 	 *
 	 * @param string $label The owner's label.
 	 * @param string $slot  The slot's key.
@@ -375,7 +381,9 @@ final class StateAnswer {
 	 * Another of the owner's texts, as another plugin would have it said.
 	 *
 	 * @since 0.4.0
-	 * @since 1.7.0 `StateAnswer\OwnerWords` says it.
+	 * @since 1.7.0 `StateAnswer\OwnerWords` says it. Kept for a request that began on 1.6.0, whose callers ask here
+	 *              (D-208); this release's ask it (C-72).
+	 * @api
 	 *
 	 * @param string $text  The owner's words.
 	 * @param string $field Which text it is.

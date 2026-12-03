@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,6 +38,6 @@ final class OrderSlotLabel {
 	 */
 	public static function of( Kits $kits, int $kit, string $slot, string $sold ): string {
 		$current = $kit > 0 ? $kits->kit( $kit )?->slots->get( $slot ) : null;
-		return null === $current ? $sold : StateAnswer::label( $current->label, $slot, $kit );
+		return null === $current ? $sold : OwnerWords::label( $current->label, $slot, $kit );
 	}
 }

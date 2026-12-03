@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -71,7 +71,7 @@ final class BuildLine {
 			'build'  => $build->id,
 			'parent' => Cast::str( $item[ Options::CART_PARENT ] ?? '' ),
 			'slot'   => $key,
-			'label'  => null === $slot ? $key : StateAnswer::label( $slot->label, $slot->key, $build->kit ),
+			'label'  => null === $slot ? $key : OwnerWords::label( $slot->label, $slot->key, $build->kit ),
 			'kit'    => $product instanceof WC_Product ? $product->get_name() : '',
 		);
 	}
