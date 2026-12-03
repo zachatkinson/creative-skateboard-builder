@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
@@ -297,7 +297,7 @@ final class CompareView {
 		$notes  = array();
 		$totals = array();
 		if ( null !== $changed ) {
-			$words = ChangesView::changedWords( $this->answer->reopened( $changed ) );
+			$words = ChangedWords::of( $this->answer->reopened( $changed ) );
 			foreach ( $words['changes'] as $change ) {
 				$notes[ $change['slot'] ] = array( $change['text'], $change['closest'] );
 			}

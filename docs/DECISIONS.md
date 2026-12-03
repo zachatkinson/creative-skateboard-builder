@@ -886,6 +886,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
 - [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
 - [D-1281 · A deck's small image is DeckThumbnail's, and the board's picture keeps the stage's board](#d-1281--a-decks-small-image-is-deckthumbnails-and-the-boards-picture-keeps-the-stages-board--2026-12-02)
+- [D-1282 · What changed is put in words by ChangedWords, and one class says which panel the page shows](#d-1282--what-changed-is-put-in-words-by-changedwords-and-one-class-says-which-panel-the-page-shows--2026-12-02)
 
 ## The decisions
 
@@ -12521,5 +12522,15 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Decision.** `DeckThumbnail` takes `CARD_DECK`, `preload()` and `drawn()`. `ImageSources::sets()` reads an image's srcsets by type for both classes. `BoardPicture` keeps the stage's board and top. Its `board()` loses `$fixed`, `sizes()` gives only the picture's `sizes`, and `sheet`, `placed`, `address`, `url` and `decimal` become private. Helpers called only inside their own class become private too: `RailView::place`, `StatusLine::said`, `ShelfView::hint`, `ChipsView::rest`, `ReviewView::banner` and `StepWords::question`. Tests reach them through `ReflectionMethod`.
 
 **Why.** One job per class, by Zach's rule of 2 December. None of these classes was in 1.6.0, so the change needs no deprecation.
+
+**Status:** Accepted.
+
+### D-1282 · What changed is put in words by ChangedWords, and one class says which panel the page shows · 2026-12-02
+
+**Context.** The cohesion review's C-6 found ChangesView doing two jobs. It built the change panel, and it also wrote what changed in words for "Your build has changed" and My builds' compare. C-11 found the page's three flags (step, change panel, review) set in two places: `BuilderView::shows()`, and by hand in `ChangesView::reopened()`.
+
+**Decision.** `ChangedWords` takes `of()` (formerly `changedWords()`), `reason()`, `unnamed()` and `closest()`. ChangesView keeps the panel. `ShownPanel::of()` sets the three flags for both places. `BuilderView::changedWords()`, which 1.6.0 calls, stays as a delegate to `ChangedWords::of()`.
+
+**Why.** One job per class, and one place that decides which of the three the page shows, so the flags cannot disagree.
 
 **Status:** Accepted.

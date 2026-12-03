@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ErrorsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
@@ -20,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\PictureView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\RailView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ReviewView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShownPanel;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StatusLine;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepWords;
@@ -120,7 +122,7 @@ final class BuilderView {
 			'clean'  => $base,
 			'action' => $action,
 			'carry'  => $carry,
-		) + self::titled( $state, $rail, $review, array() !== $errors ) + self::shows( $panel, $review ) + array(
+		) + self::titled( $state, $rail, $review, array() !== $errors ) + ShownPanel::of( $panel, $review ) + array(
 			'layout'   => self::layout( $state ),
 			'status'   => $status,
 			'errors'   => ErrorsView::shown( $errors ),
@@ -161,21 +163,6 @@ final class BuilderView {
 			'count'   => $rail['count'],
 			/* translators: %s: the page's heading, such as "Step 2 of 7: Trucks". */
 			'title'   => $wrong ? sprintf( __( 'Error: %s', 'creative-skateboard-builder' ), $rail['heading'] ) : $rail['heading'],
-		);
-	}
-
-	/**
-	 * Which of the step, the change panel and the review the page shows.
-	 *
-	 * @param bool $panel  Whether the change panel shows.
-	 * @param bool $review Whether the state is at the review.
-	 * @return array{isStep: bool, isChanges: bool, isReview: bool}
-	 */
-	private static function shows( bool $panel, bool $review ): array {
-		return array(
-			'isStep'    => ! $panel && ! $review,
-			'isChanges' => $panel,
-			'isReview'  => ! $panel && $review,
 		);
 	}
 
@@ -244,7 +231,7 @@ final class BuilderView {
 	}
 
 	/**
-	 * What changed in a saved build, in words, as `ChangesView::changedWords()` says it.
+	 * What changed in a saved build, in words, as `ChangedWords::of()` says it.
 	 *
 	 * @since 1.3.0
 	 * @api The previous release's container keeps this public method (PreviousContainerTest, D-208; D-1142).
@@ -253,7 +240,7 @@ final class BuilderView {
 	 * @return array{changes: list<array{slot: string, text: string, closest: string}>, prices: list<array{slot: string, text: string}>, totals: string}
 	 */
 	public static function changedWords( array $reopened ): array {
-		return ChangesView::changedWords( $reopened );
+		return ChangedWords::of( $reopened );
 	}
 
 	/**
