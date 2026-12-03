@@ -124,7 +124,7 @@ final class Health {
 	}
 
 	/**
-	 * What the Catalogue check found, for Site Health: the things to fix, as `toFix()` has them, counted as the
+	 * What the Catalogue check found, for Site Health: the things to fix, as `ThingsToFix::among()` has them, counted as the
 	 * Catalogue check counts them (D-1168), and parts with no layer image counted apart, by part (D-211).
 	 *
 	 * @since 0.3.0

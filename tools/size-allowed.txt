@@ -1,4 +1,4 @@
 # The classes over 600 lines and the methods over 60 in src/ that gate 27 lets pass (tools/gates.sh, tools/gate-size.php).
 # One a line: <file>::<Class> or <file>::<Class>::<method>, its lines when listed, the decision that says why, and the
-# reason in a few words. A listed one may shrink and never grow, and its line comes out once it is under its ceiling or
-# gone, so the list only shrinks. A new one fails the gate until it is split, or decided and listed here.
+# reason in a few words. The list is closed (D-1571): gate 35 refuses any line that is not a comment, so a class or a
+# method over its ceiling is split, never listed here.

@@ -4,3 +4,6 @@
 # A CSS class, an option or a setting key has no deprecation call to make, so its removal is listed instead.
 # One item a line: the snapshot's group, the item, the decision, then why.
 css_classes cbuild-bar__photo D-1141 the bar's hidden deck photo, shown at no width since the stage stays in view
+css_classes cbuild-bar__picture D-1141 the bar's hidden link to the picture, written in HOOKS.md's prose in 1.6.0 and not in its snapshot
+css_classes cbuild-bar__picture--top D-1141 that link's modifier while the top is shown, in HOOKS.md's prose in 1.6.0 and not in its snapshot
+css_classes cbuild-bar__picture--turning D-1141 that link's modifier while the board turns, in HOOKS.md's prose in 1.6.0 and not in its snapshot

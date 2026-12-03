@@ -50,7 +50,7 @@ final class InstallWiring {
 			},
 			RenditionsMigration::class        => static fn( Container $c ): object => new RenditionsMigration( $c->lazy( Reindex::class ), $c->get( Logger::class ), $c->lazy( RenditionBatches::class ) ),
 			UnsizedRenditionsMigration::class => static fn( Container $c ): object => new UnsizedRenditionsMigration( $c->lazy( Reindex::class ), $c->get( Logger::class ), $c->lazy( RenditionBatches::class ) ),
-			// The runner, its registry and the nine migrations are built when the schema is behind, not on every request.
+			// The runner, its registry and the migrations are built when the schema is behind, not on every request.
 			InstallHooks::class               => static fn( Container $c ): object => new InstallHooks( $c->lazy( MigrationRunner::class ), $c->get( InlineRule::class ), $c->lazy( Reindex::class ), $c->get( MigrationStore::class ) ),
 		);
 	}

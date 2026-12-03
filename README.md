@@ -103,7 +103,7 @@ The plugin's [readme.txt](readme.txt) answers the common questions: how it sits 
 
 ## Extending it
 
-Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed in [docs/HOOKS.md](docs/HOOKS.md), each with the version it arrived in. From 1.0.0 the public API follows [Semantic Versioning](https://semver.org): no minor or patch release removes or renames any of it, and a deprecation comes first.
+Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed in [docs/HOOKS.md](docs/HOOKS.md), each with the version it arrived in. From 1.0.0 the public API follows [Semantic Versioning](https://semver.org): no minor or patch release removes or renames any of it, and a deprecation comes first. Until a shop other than the demo runs the plugin, a minor release may still remove or change an item: HOOKS.md and the changelog name each one, and the previous release's code keeps working through the update ([D-1704](docs/DECISIONS.md)).
 
 For example, a theme can leave "Build a complete with this deck" off its cruiser decks' pages:
 
@@ -140,7 +140,7 @@ Each release is held to twelve dimensions, written down in [docs/AUDIT.md](docs/
 | Browsers | Playwright with axe on Chromium, WebKit and Firefox, at phone, tablet and desktop widths, without JavaScript, in French and right to left |
 | Accessibility | WCAG 2.2 AA ([docs/A11Y.md](docs/A11Y.md)) |
 | Speed | The state route under 80 ms at the 95th percentile with 500 parts in a step; the script under 15 kB and the styles under 10 kB, compressed ([docs/BENCHMARK.md](docs/BENCHMARK.md)) |
-| Upgrades | Every published release from 1.0.0 on, and 0.1.0 and 0.9.0, updated to the new one in CI with its own data; every release before each tag |
+| Upgrades | The previous release updated to the new one in CI, with its own data; once a support floor is set, every release from it. Every release before a major and when a migration changes (`npm run upgrade:all -- --every`; D-549) |
 
 ## Development
 

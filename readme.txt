@@ -126,13 +126,18 @@ Kadence can't pick products by type, so add each new kit the same way, or give y
 
 = Can other plugins build on it? =
 
-Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed with the version each arrived in. From 1.0.0 they follow Semantic Versioning: no minor or patch release removes or renames one, and a deprecation comes first.
+Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed with the version each arrived in. From 1.0.0 they follow Semantic Versioning: no minor or patch release removes or renames one, and a deprecation comes first. Until a shop other than the demo runs the plugin, a minor release may still remove or change one; the list and the changelog name each.
 
 == Changelog ==
 
 = 1.7.0 =
 * A shared build's page is kept out of search results under Rank Math, SEOPress and All in One SEO, as under Yoast SEO.
-* Fixes from the 1.6.0 audit. Site Health says when the last composed picture could not be drawn.
+* Site Health says when the last composed picture could not be drawn.
+* Export Personal Data gives each saved build's prices.
+* Once a customer's personal data is erased, Undo on My builds can no longer bring back a build they deleted before.
+* Lead time is now called Assembly time on the Build tab and in Settings.
+* The phone bar no longer holds a hidden photo of the deck with a link to the picture, since the board stays in view at every width.
+* Fixes from the 1.6.0 audit, listed in CHANGELOG.md.
 
 = 1.6.0 =
 * See it at real size: on an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size in Quick Look, with an Add to cart banner where the build is ready. On Android it places the board on the floor through WebXR, and on a computer it shows a QR code that opens the build on a phone. A kit's Build tab can turn it off.

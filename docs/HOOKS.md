@@ -28,6 +28,7 @@ Everything another plugin, a theme or a shop's own code may rely on, added as it
   - [Post types](#post-types)
   - [Settings keys](#settings-keys)
   - [Options](#options-1)
+  - [User options](#user-options)
   - [Scheduled actions](#scheduled-actions-1)
   - [The specs sheet](#the-specs-sheet)
   - [The Catalogue check](#the-catalogue-check)
@@ -73,7 +74,7 @@ Everything another plugin, a theme or a shop's own code may rely on, added as it
 
 ## Stability from 1.0.0
 
-**From 1.0.0 this list is frozen, and Semantic Versioning holds** (docs/AUDIT.md, dimension 10). No minor or patch release removes or renames anything here or changes what it means.
+**From 1.0.0 this list is frozen, and Semantic Versioning holds** (docs/AUDIT.md, dimension 10). No minor or patch release removes or renames anything here or changes what it means, with one exception until a shop other than the demo runs the plugin (D-1704). Until then a minor release may remove or change an item, and each is documented: beside the item here, in the changelog's Removed or Changed section and, where the last release's snapshot had it, in `tools/api-removed.txt` with its decision. A member that code of the previous release can reach during the update stays `@api` for one release and goes in the next (expand and contract). Once another shop runs the plugin, the rules below hold without exception.
 
 - **REST responses** only gain fields; a removal or a rename is a `v2` namespace, with `v1` kept until the next major release.
 - **A hook to retire** is deprecated first, with `apply_filters_deprecated()` or `do_action_deprecated()`, and kept until the next major release and for at least six months.
@@ -356,6 +357,14 @@ In the option `cbuild_settings`. [SETTINGS.md](SETTINGS.md) has each key's defau
 | `cbuild_picture_failed` | 1.7.0 | Why the last composed picture could not be drawn, one of `PictureFiles`' reasons (`draw_failed`, `layer_unreadable` and the others), until a job draws its pictures; Site Health's pictures test reports it meanwhile (S12-2, D-1108). Not autoloaded. Read it, never write it. |
 | `cbuild_check_fresh` | 1.5.0 | `1` while nothing a finding reads changed since the Catalogue check's last run, `0` after: the screen then says its findings may be out of date (D-790). Autoloaded. Read it, never write it. |
 
+### User options
+
+Written with `update_user_option()`, so each site of a network has its own, under the site's table prefix.
+
+| Option | Since | What it holds |
+| --- | --- | --- |
+| `{prefix}cbuild_erased` | 1.7.0 | When the customer's saved builds were last erased on this site, in UTC seconds, so Undo refuses a build deleted before it (S9-1, D-1105). Uninstall deletes it for every user. Read it, never write it. |
+
 ### Scheduled actions
 
 Action Scheduler, in the group `creative-skateboard-builder`. Each can run twice and leave the index as running once would. Pending ones are unscheduled on deactivation, whatever their arguments.
@@ -367,6 +376,7 @@ Action Scheduler, in the group `creative-skateboard-builder`. Each can run twice
 | `cbuild_import` | 0.3.0 | None | Writes a confirmed specs import, 100 rows at a time from a saved place, and queues itself until done. Each row is checked again against what the shop holds when the batch runs. A failed batch keeps its place and is tried again after 1, 2 and 4 minutes; the fourth failure in a row stops the import, with the parts before it written. |
 | `cbuild_compose_picture` | 0.7.0 | `kit`, the kit's ID; `picks`, the part's ID for each slot filled, in step order | Draws one build's composed pictures: 480 by 480 WebP for the cart, 1200 by 630 WebP for a share card and 600 by 600 JPEG for the emails, each once, in `uploads/creative-skateboard-builder/pictures/`. Asked for by a kit's add to the cart, Edit build's among them. The build is worked out again when it runs, and one that does not pass validation, or where a recommendation would fill a slot the build left, gets none. One waits per build at a time, and while 50 builds wait nothing more is asked for (D-197). |
 | `cbuild_prune_pictures` | 0.7.0 | None | Daily, from a day after the first composed picture: deletes the pictures not shown for 30 days, a file left part-written with them, then the oldest of the rest until the folder holds 200 MB at most. Handing out a picture's address marks it shown, at most once a day (D-198). |
+| `cbuild_import_expiry` | 1.7.0 | None | Forgets a waiting specs import, and the ID of the user who sent it, an hour and a second after its file was read. An import confirmed, put away or replaced by then is left alone, and only the file read last has one (D-1584). The name is `Port\ImportExpiry::JOB`. |
 
 ### The specs sheet
 
@@ -704,7 +714,7 @@ A kit's line raised past what the shop has of a part is refused as `cbuild_build
 | `cbuild-step__above-cards` | 1.3.0 | An empty `<div>` in the step's form, just above its card list, which the builder renders for another plugin's own element and never draws into. Out of the layout while empty; hidden, with the cards, while the deck step asks its width (#151, D-407). |
 | `cbuild-guide__above-builds` | 1.4.0 | An empty `<div>` in Help me choose's builds, just above their tiles, which the builder renders for another plugin's own element and never draws into, such as a notice about a tile (F41, #164). Out of the layout while empty; hidden with the builds until the shopper asks for them. |
 
-**Removed in 1.7.0:** `cbuild-bar__photo`, the bar's small picture of the deck's photo (0.6.0). The stage stays in view at every width, so the bar drew it hidden at every width; it is gone with the bar's link to the picture (D-1141). The classes another plugin adds no longer reach the bar.
+**Removed in 1.7.0:** `cbuild-bar__photo`, the bar's small picture of the deck's photo (0.6.0). The stage stays in view at every width, so the bar drew it hidden at every width; it is gone with the bar's link to the picture, `cbuild-bar__picture`, and that link's modifiers `cbuild-bar__picture--top` and `cbuild-bar__picture--turning`, which this file described in 1.6.0 (D-1141). The classes another plugin adds no longer reach the bar.
 
 **Places another plugin may add its own element.** From 1.2.0, the stage (`.cbuild__stage`) and the step's form (`.cbuild-step`), such as a button over the board or a notice above the step (#143, D-376). From 1.3.0 (`@since 1.3.0`), also the place just above the step's cards (`.cbuild-step__above-cards`), where a notice about the cards comes in with them (#151, D-407). From 1.4.0 (`@since 1.4.0`), also the place just above Help me choose's builds (`.cbuild-guide__above-builds`), where a notice about a tile sits by it rather than first in the step's form below (F41, #164):
 

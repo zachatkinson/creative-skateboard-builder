@@ -64,6 +64,7 @@
     "scheduled_actions": [
         "cbuild_compose_picture",
         "cbuild_import",
+        "cbuild_import_expiry",
         "cbuild_index_part",
         "cbuild_migrate",
         "cbuild_prune_pictures",
@@ -106,6 +107,10 @@
         "_cbuild_role",
         "_cbuild_slot",
         "_cbuild_snapshot"
+    ],
+    "shown_order_item_keys": [
+        "_cbuild_line_assembly",
+        "_cbuild_line_build"
     ],
     "cart_item_fields": [
         "build",
