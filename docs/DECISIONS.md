@@ -1008,6 +1008,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1632 · The domain's sets of choices are backed enums; the constants 1.6.0 reads keep their values beside them](#d-1632--the-domains-sets-of-choices-are-backed-enums-the-constants-160-reads-keep-their-values-beside-them--2026-12-03)
 - [D-1633 · The state route's rate limit and proxy header read through Service\RouteTerms, outside the domain](#d-1633--the-state-routes-rate-limit-and-proxy-header-read-through-servicerouteterms-outside-the-domain--2026-12-03)
 - [D-1634 · The plugin's own code calls the words' new homes, and a unit test refuses an import nothing uses](#d-1634--the-plugins-own-code-calls-the-words-new-homes-and-a-unit-test-refuses-an-import-nothing-uses--2026-12-03)
+- [D-1635 · Translated sentences and phrases are joined through patterns, and Compare's and a refused change's words say what is so](#d-1635--translated-sentences-and-phrases-are-joined-through-patterns-and-compares-and-a-refused-changes-words-say-what-is-so--2026-12-03)
 
 ## The decisions
 
@@ -14569,5 +14570,29 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** the delegates' last callers are gone, so the delegates can go once the previous release is 1.7.0, and a test now refuses what the second pass found by hand.
 
 **Tests.** Red: `WordsDelegatesTest` listed the eleven callers, and `UnusedImportsTest` listed fourteen imports, each with "Failed asserting that two arrays are identical." Deliberate break: `IdList` calling `Words::joined()` again failed both tests, at 'src/Admin/IdList.php: Words::joined(' and 'src/Admin/IdList.php: ListWords'.
+
+**Status:** Accepted.
+
+### D-1635 · Translated sentences and phrases are joined through patterns, and Compare's and a refused change's words say what is so · 2026-12-03
+
+**Context.** The M17 second pass's ADMIN-5, ADMIN-6, FRONT-3 and FRONT-7.
+
+- **ADMIN-5.** Each of the Build tab's arrows had the hidden name 'Move up' (or 'Move down') printed, then a space, then the row's legend. The admin kit already has the pattern 'Move up %s'.
+- **ADMIN-6.** The Board view field's note joined two translated sentences with a space written in PHP. D-1293 calls that a defect. The same join was in Site Health's pictures and catalogue tests (five places), the Layer image's note, the Offered notice and the Catalogue check's result.
+- **FRONT-3.** Compare's refusal said "two or three", which `CompareView::MOST` can change without it.
+- **FRONT-7.** A Rename or Delete the table refused said "The build could not be saved just now."
+
+**Decision.**
+
+- **The arrows.** Each arrow's name is `KitWords::list()`'s `moveUpNamed` or `moveDownNamed` with the legend in it, read once at the top of `build-tab.php`.
+- **Two sentences.** Every join named above goes through `ListWords::sentences()`, D-1293's pattern. Site Health's list of parts' names, which was joined after a `trim()`, is joined only when there is one.
+- **A test.** `JoinedSentencesTest` refuses, in `src` and `templates`, a space joined before or after a translation in PHP, and a translated phrase printed with a value printed after it.
+- **Compare.** The refusal reads "Choose two or more of your saved builds to compare." The page shows the first `MOST`, and says so in its own `_n()` sentence (S6-26).
+- **A refused change.** `change()` adds its own notice, "The build could not be changed just now. Please try again." `failed()` stays for the save and the restore.
+- **French.** The `.po` gains "Le montage n’a pas pu être modifié pour le moment. Veuillez réessayer." and the Compare entry becomes "Choisissez au moins deux de vos montages enregistrés à comparer." No other msgid changed: the joins reuse the sentences translated already, and `%1$s %2$s` is translated already (D-1293).
+
+**Why:** CLAUDE.md asks for no concatenated sentences, and a notice should name what failed.
+
+**Tests.** Red: `JoinedSentencesTest` listed the ten lines ('src/Health/SiteHealth.php:273' to 'templates/admin/build-tab.php:90'), "Failed asserting that two arrays are identical." `CompareViewTest`'s two cases now expect the new sentence. Integration, for the lead's site run: `BuildTabTest::test_each_arrows_name_is_one_pattern_a_translation_can_reorder` (a gettext filter puts the legend first) and `SavedBuildsPageTest::test_a_change_the_table_refuses_is_said_as_a_change` (a `query` filter empties the UPDATE and DELETE). Deliberate break: the Board view note joined with `' '` again failed `JoinedSentencesTest` at 'src/Admin/BuildTab/Switches.php:202'.
 
 **Status:** Accepted.

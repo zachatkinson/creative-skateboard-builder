@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -59,7 +60,7 @@ final class Layer {
 		$shown     = $parent > 0 ? $parent : $own;
 		if ( $parent > 0 ) {
 			/* translators: %d: an attachment's ID. */
-			$note .= ' ' . sprintf( __( 'In use: image #%d, from the parent product.', 'creative-skateboard-builder' ), $parent );
+			$note = ListWords::sentences( $note, sprintf( __( 'In use: image #%d, from the parent product.', 'creative-skateboard-builder' ), $parent ) );
 		}
 		$size    = $this->needs->size( $product );
 		$caption = self::caption( $size );

@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -38,11 +40,14 @@ final class OfferedWords {
 			? __( 'None of the parts picked was kept out, so nothing changed.', 'creative-skateboard-builder' )
 			: sprintf( /* translators: %s: a number of parts. */ _n( '%s part is offered in the builder again.', '%s parts are offered in the builder again.', $offered, 'creative-skateboard-builder' ), number_format_i18n( $offered ) );
 		if ( $left > 0 ) {
-			$said .= ' ' . sprintf(
-				/* translators: 1: a number of parts, 2: the most parts one press offers, such as 100. */
-				_n( '%1$s more part picked was left for the next press: one press offers %2$s at most.', '%1$s more parts picked were left for the next press: one press offers %2$s at most.', $left, 'creative-skateboard-builder' ),
-				number_format_i18n( $left ),
-				number_format_i18n( $most )
+			$said = ListWords::sentences(
+				$said,
+				sprintf(
+					/* translators: 1: a number of parts, 2: the most parts one press offers, such as 100. */
+					_n( '%1$s more part picked was left for the next press: one press offers %2$s at most.', '%1$s more parts picked were left for the next press: one press offers %2$s at most.', $left, 'creative-skateboard-builder' ),
+					number_format_i18n( $left ),
+					number_format_i18n( $most )
+				)
 			);
 		}
 		return $said;

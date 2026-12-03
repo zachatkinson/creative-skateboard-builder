@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -198,7 +199,7 @@ final class Switches {
 			self::board( $settings )->value,
 			array(
 				'options' => self::boards(),
-				'note'    => self::boardHelp() . ' ' . __( 'Save with the 3D view or both chosen to choose its trick buttons and where it opens.', 'creative-skateboard-builder' ),
+				'note'    => ListWords::sentences( self::boardHelp(), __( 'Save with the 3D view or both chosen to choose its trick buttons and where it opens.', 'creative-skateboard-builder' ) ),
 			)
 		);
 	}

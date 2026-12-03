@@ -266,6 +266,34 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertNotSame( $hers, $this->service( SavedBuilds::class )->of( $this->ben )[0]->uuid );
 	}
 
+	// The M17 second pass's FRONT-7 (D-1635): a Rename or Delete the table refused said the build could not be saved.
+	public function test_a_change_the_table_refuses_is_said_as_a_change(): void {
+		wp_set_current_user( $this->ana );
+		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ) ) );
+		$uuid = $this->service( SavedBuilds::class )->of( $this->ana )[0]->uuid;
+		wc_clear_notices();
+		// The table refuses each change: an empty query is one wpdb does not run.
+		$refuse = static fn( string $query ): string => str_starts_with( $query, 'DELETE FROM' ) || str_starts_with( $query, 'UPDATE' ) ? '' : $query;
+		add_filter( 'query', $refuse );
+		try {
+			foreach ( array( SavedBuildHooks::RENAME, SavedBuildHooks::DELETE ) as $action ) {
+				$this->post(
+					array(
+						SavedBuildHooks::FIELD => $action,
+						SavedBuildHooks::UUID  => $uuid,
+						SavedBuildHooks::NAME  => 'Renamed',
+						SavedBuildHooks::NONCE => wp_create_nonce( $action . '_' . $uuid ),
+					)
+				);
+				self::assertSame( array( 'The build could not be changed just now. Please try again.' ), self::notices( 'error' ), $action );
+				wc_clear_notices();
+			}
+		} finally {
+			remove_filter( 'query', $refuse );
+		}
+		self::assertNotNull( $this->service( SavedBuilds::class )->find( $this->ana, $uuid ), 'kept' );
+	}
+
 	public function test_the_owner_renames_and_deletes_with_each_builds_own_nonce(): void {
 		wp_set_current_user( $this->ana );
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ) ) );
