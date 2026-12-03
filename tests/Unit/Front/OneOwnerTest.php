@@ -109,4 +109,9 @@ final class OneOwnerTest extends TestCase {
 	public function test_a_refused_builds_parts_are_named_by_the_refusals(): void {
 		self::assertSame( array(), self::writers( array( 'Cart', 'Order', 'Front', 'Rest' ), '/\\$\\w+\\[ \\$\\w+->get_id\\(\\) \\] = \\$\\w+->get_name\\(\\)/' ), 'S11-7, COH-5: Cart\\Refusals names them through Port\\PartNames' );
 	}
+
+	public function test_order_agains_lines_are_judged_by_the_service(): void {
+		self::assertSame( array(), self::writers( array( 'Cart', 'Order', 'Front', 'Hooks' ), '/BuildAgain::whole\\(/' ), 'COH-4: Service\\OrderAgain::whole()' );
+	}
+
 }
