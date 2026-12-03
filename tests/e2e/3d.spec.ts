@@ -233,24 +233,29 @@ async function flat( page: Page ) {
 	await onward( page, 'Builder test bearings', /hardware/i );
 	await onward( page, 'Builder test bolts 1', /grip/i );
 	await onward( page, 'Builder test grip', /check your build/i );
+	// The cart's own answer to the add, waited for as long as the add takes, then the cart read once: a fixed wait
+	// for the cart failed under load (#224).
+	const added = page.waitForResponse(
+		( response ) =>
+			/wc(%2F|\/)store(%2F|\/)v1(%2F|\/)cart(%2F|\/)add-item/.test(
+				response.url()
+			) && response.request().method() === 'POST'
+	);
 	await page
 		.locator( '.cbuild' )
 		.getByRole( 'button', { name: 'Add to cart' } )
 		.click();
-	await expect
-		.poll( async () => {
-			const cart = await (
-				await page.request.get( '/wp-json/wc/store/v1/cart' )
-			).json();
-			return cart.items.map( ( item: { name: string } ) => item.name );
-		} )
-		.toEqual(
-			expect.arrayContaining( [
-				'Builder test deck 8.0',
-				'Builder test bearings',
-				'Builder test grip',
-			] )
-		);
+	expect( ( await added ).status() ).toBe( 201 );
+	const cart = await (
+		await page.request.get( '/wp-json/wc/store/v1/cart' )
+	).json();
+	expect( cart.items.map( ( item: { name: string } ) => item.name ) ).toEqual(
+		expect.arrayContaining( [
+			'Builder test deck 8.0',
+			'Builder test bearings',
+			'Builder test grip',
+		] )
+	);
 }
 
 /**
