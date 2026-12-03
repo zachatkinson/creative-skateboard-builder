@@ -164,7 +164,7 @@ final class Form {
 	 */
 	public function hasList(): bool {
 		foreach ( $this->fields as $field ) {
-			if ( 'rows' === $field->type ) {
+			if ( RowsType::NAME === $field->type ) {
 				return true;
 			}
 		}

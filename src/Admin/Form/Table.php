@@ -107,7 +107,7 @@ final class Table {
 		$described = array();
 		foreach ( $columns as $column => $name ) {
 			$column = (string) $column;
-			if ( 1 !== preg_match( '/^[a-z][a-z0-9_]*$/', $column ) || 'id' === $column ) {
+			if ( ! FieldId::is( $column ) || 'id' === $column ) {
 				throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" has the column "%s", which is not a slug other than id.', $id, $column ) ) );
 			}
 			$described[ $column ] = array(
@@ -243,7 +243,7 @@ final class Table {
 	 */
 	public function linked( string $column, string $link ): self {
 		$this->known( $column );
-		if ( 1 !== preg_match( '/^[a-z][a-z0-9_]*$/', $link ) || 'id' === $link || isset( $this->columns[ $link ] ) ) {
+		if ( ! FieldId::is( $link ) || 'id' === $link || isset( $this->columns[ $link ] ) ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" links its column "%s" by "%s", which is not a name of its own.', $this->id, $column, $link ) ) );
 		}
 		$copy                             = clone $this;
