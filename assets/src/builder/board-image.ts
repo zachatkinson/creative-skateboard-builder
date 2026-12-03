@@ -5,7 +5,6 @@
 import type { Shown, State } from './shape';
 import type { Drawn } from '../types/state';
 import { type View } from './navigate';
-import { getElement } from '@wordpress/interactivity';
 import { board, root } from './root';
 
 /** The board images fetched, by their files, each once. */
@@ -56,20 +55,22 @@ export function fetchBoard(
 }
 
 /**
- * The board image of the deck whose card the element is, as the step's options carry it.
+ * The board image of a deck's card, as the view's step carries it in its options: none for a value no card has, and
+ * none for anything in the list that is no card (C-25).
  *
- * @param state The store's state.
+ * @param view  The view shown.
+ * @param value The card's radio's value.
  */
-export function pointedAt( state: State ): Preload | undefined {
-	const value =
-		getElement().ref?.querySelector< HTMLInputElement >(
-			'input[type=radio]'
-		)?.value;
-	const options = ( state.view.step.options ?? [] ) as Array< {
+export function preloadOf(
+	view: Pick< Shown, 'step' >,
+	value: string | undefined
+): Preload | undefined {
+	const options = ( view.step.options ?? [] ) as Array< {
 		id?: number;
 		preload?: Preload;
-	} >;
-	return options.find( ( option ) => String( option.id ) === value )?.preload;
+	} | null >;
+	return options.find( ( option ) => String( option?.id ) === value )
+		?.preload;
 }
 
 /**

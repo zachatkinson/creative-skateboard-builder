@@ -2,10 +2,11 @@
  * A part's card in the store: a pointer resting on a deck's card fetches its board image, and a pick is marked,
  * foretold and asked at once (D-308).
  */
+import { getElement } from '@wordpress/interactivity';
 import { chosen, foretell } from './pick-mark';
 import { swap } from './board-swap';
 import { cut } from './cut';
-import { fetchBoard, pointedAt } from './board-image';
+import { fetchBoard, preloadOf } from './board-image';
 import { fields } from './forms';
 import { narrows, nav, picks } from './nav';
 import { root } from './root';
@@ -35,7 +36,12 @@ export const cardActions = {
 	 */
 	point( event: PointerEvent ): void {
 		window.clearTimeout( resting );
-		const preload = pointedAt( state );
+		const preload = preloadOf(
+			state.view,
+			getElement().ref?.querySelector< HTMLInputElement >(
+				'input[type=radio]'
+			)?.value
+		);
 		if ( 'pointerdown' === event.type ) {
 			pressed = performance.now();
 			fetchBoard( preload );

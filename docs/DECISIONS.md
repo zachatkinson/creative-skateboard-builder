@@ -329,6 +329,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-512 · Next's press shows what its answer will: the deck step's width line goes, and the first step's bar takes the next step's Back](#d-512--nexts-press-shows-what-its-answer-will-the-deck-steps-width-line-goes-and-the-first-steps-bar-takes-the-next-steps-back--2026-11-26)
 - [D-521 · The turn's buttons hold their place from the first paint, so the board keeps its size as the store starts](#d-521--the-turns-buttons-hold-their-place-from-the-first-paint-so-the-board-keeps-its-size-as-the-store-starts--2026-11-27)
 - [D-1386 · What covers the page's edges is measured in clearance.ts; bar.ts fits the bar into the theme](#d-1386--what-covers-the-pages-edges-is-measured-in-clearancets-barts-fits-the-bar-into-the-theme--2026-12-02)
+- [D-1387 · A deck card's board image is found by one preloadOf()](#d-1387--a-deck-cards-board-image-is-found-by-one-preloadof--2026-12-02)
 
 ### Accessibility
 
@@ -12373,5 +12374,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** one job each (Zach, 2 Dec).
 
 **Tests.** `tests/js/bar.test.ts` imports the four from `clearance.ts`; its cases run unchanged.
+
+**Status:** Accepted.
+
+### D-1387 · A deck card's board image is found by one preloadOf() · 2026-12-02
+
+**Context.** C-25 (the M17 cohesion review): `board-image.ts`'s `pointedAt()` and `board-swap.ts`'s `swap()` each found a card's board image with the same `options.find( … )?.preload`, and `pointedAt()` also read the card's radio through the store's `getElement()`, inside the image cache.
+
+**Decision.** `board-image.ts`'s `preloadOf( view, value )` finds it, none for anything in the list that is no card; `swap()` calls it, and the card's action in `card-actions.ts` reads its own radio and calls it. `pointedAt()` is gone, and `board-image.ts` no longer reads the store's element. Behaviour is unchanged.
+
+**Why:** one fact, one place; the image cache needs no store.
+
+**Tests.** `tests/js/board-image.test.ts`: a card's image by its value, none for a value no card has or a list with no card, and nothing else in the list mistaken for one. StrykerJS on `board-image.ts`, `board-swap.ts` and `card-actions.ts`: 100 %.
 
 **Status:** Accepted.

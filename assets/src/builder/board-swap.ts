@@ -2,7 +2,7 @@
  * Draws the pressed deck's board at its press, once its image is decoded, until the answer confirms it or puts it back
  * (F23, #121; D-357).
  */
-import { type Preload, deckLayer, drawn, fetchBoard } from './board-image';
+import { deckLayer, drawn, fetchBoard, preloadOf } from './board-image';
 import { board, root } from './root';
 import { build, outline } from './board-moments';
 import { calm } from './motion';
@@ -23,14 +23,7 @@ let swapping: object | undefined;
 export function swap( view: Shown, value: string ): void {
 	const now = {};
 	swapping = now;
-	// Anything in the list that is not a card is no deck.
-	const options = ( view.step.options ?? [] ) as Array< {
-		id?: number;
-		preload?: Preload;
-	} | null >;
-	const preload = options.find(
-		( option ) => String( option?.id ) === value
-	)?.preload;
+	const preload = preloadOf( view, value );
 	// Stryker disable next-line ArrayDeclaration: a word is no deck, so a list of one finds none, as an empty one.
 	const layers = view.picture?.board?.layers ?? [];
 	const deck = deckLayer( view );
