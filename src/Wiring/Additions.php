@@ -77,7 +77,7 @@ final class Additions {
 			Admin\SpecTablesScreen::class         => static fn( object $screen, Container $c ): object => $screen instanceof Admin\SpecTablesScreen ? $screen->withNames( $c->get( Port\ChartNames::class ) ) : $screen,
 			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).
 			Admin\CheckScreen::class              => static fn( object $screen, Container $c ): object => $screen instanceof Admin\CheckScreen ? $screen->withRuns( $c->get( Port\CheckRuns::class ) ) : $screen,
-		) + array_fill_keys( array( Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ), static fn( object $ability, Container $c ): object => $ability instanceof Abilities\BuildAbility ? $ability->withLimit( $c->lazy( Service\RateLimit::class ) ) : $ability );
+		) + array_fill_keys( array( Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ), static fn( object $ability, Container $c ): object => $ability instanceof Abilities\BuildAbility ? $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ) : $ability );
 	}
 
 	/**

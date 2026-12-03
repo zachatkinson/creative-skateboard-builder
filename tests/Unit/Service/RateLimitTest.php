@@ -10,7 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Service\MinuteCount;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
+use CreativeBranding\SkateboardBuilder\Service\UserRateLimit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryTally;
@@ -93,10 +95,10 @@ final class RateLimitTest extends TestCase {
 		$this->terms( 10 );
 		$this->clock->advance( 17 );
 		for ( $request = 1; $request <= 10; $request++ ) {
-			self::assertSame( 0, $this->limit->waitFor( 7 ), "Call {$request} is within the limit." );
+			self::assertSame( 0, ( new UserRateLimit( new MinuteCount( $this->tally, $this->clock, $this->settings ) ) )->wait( 7 ), "Call {$request} is within the limit." );
 		}
-		self::assertSame( 43, $this->limit->waitFor( 7 ) );
-		self::assertSame( 0, $this->limit->waitFor( 8 ), 'another user' );
+		self::assertSame( 43, ( new UserRateLimit( new MinuteCount( $this->tally, $this->clock, $this->settings ) ) )->wait( 7 ) );
+		self::assertSame( 0, ( new UserRateLimit( new MinuteCount( $this->tally, $this->clock, $this->settings ) ) )->wait( 8 ), 'another user' );
 		self::assertSame( 0, $this->limit->wait( '203.0.113.7' ), 'an address' );
 	}
 

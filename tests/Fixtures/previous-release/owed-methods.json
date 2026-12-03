@@ -5,6 +5,5 @@
 	"CreativeBranding\\SkateboardBuilder\\Port\\PictureFiles::failure",
 	"CreativeBranding\\SkateboardBuilder\\Port\\Reindex::requestRenditionsAfter",
 	"CreativeBranding\\SkateboardBuilder\\Service\\BuildState::isPublic",
-	"CreativeBranding\\SkateboardBuilder\\Service\\PartRenditions::unrenderedAfter",
-	"CreativeBranding\\SkateboardBuilder\\Service\\RateLimit::waitFor"
+	"CreativeBranding\\SkateboardBuilder\\Service\\PartRenditions::unrenderedAfter"
 ]
