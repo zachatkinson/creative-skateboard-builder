@@ -12,7 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Fit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 use function abs;
 use function count;
@@ -69,16 +71,38 @@ final readonly class Recommender {
 		if ( ! $about->required && array() === $asking ) {
 			return null;
 		}
+		$fitting = self::fitting( $options );
+		foreach ( $fitting as $option ) {
+			if ( $about->defaultPart === $option->part->id ) {
+				return $option;
+			}
+		}
+		return self::nearest( $fitting, self::prices( $options ), Asking::size( $asking ) );
+	}
+
+	/**
+	 * The options that fit without a warning and are in stock, in the order offered.
+	 *
+	 * @param SlotOptions $options The slot's options.
+	 * @return list<Option>
+	 */
+	private static function fitting( SlotOptions $options ): array {
 		$fitting = array();
 		foreach ( $options->offered as $option ) {
 			if ( Severity::Fits === $option->severity && $option->available() ) {
-				if ( $about->defaultPart === $option->part->id ) {
-					return $option;
-				}
 				$fitting[] = $option;
 			}
 		}
-		// Every one of the slot's parts is among those offered or those hidden.
+		return $fitting;
+	}
+
+	/**
+	 * Every one of the slot's parts' prices, lowest first: each part is among those offered or those hidden.
+	 *
+	 * @param SlotOptions $options The slot's options.
+	 * @return list<int>
+	 */
+	private static function prices( SlotOptions $options ): array {
 		$prices = array();
 		foreach ( array( $options->offered, $options->hidden ) as $list ) {
 			foreach ( $list as $option ) {
@@ -86,24 +110,46 @@ final readonly class Recommender {
 			}
 		}
 		sort( $prices );
-		$wanted  = Asking::size( $asking );
+		return $prices;
+	}
+
+	/**
+	 * The option that ranks first, the earliest of those that tie.
+	 *
+	 * @param list<Option>                 $fitting The options that may be recommended.
+	 * @param list<int>                    $prices  The slot's prices, lowest first.
+	 * @param array{Measure, SpecKey}|null $wanted  The size the build asks for, and the spec it is measured on.
+	 */
+	private static function nearest( array $fitting, array $prices, ?array $wanted ): ?Option {
 		$nearest = null;
 		$best    = array();
 		foreach ( $fitting as $option ) {
-			// Twice the distance from the median, so the middle of an even number of prices needs no half.
-			$middle = abs( 2 * $option->part->price - $prices[ intdiv( count( $prices ) - 1, 2 ) ] - $prices[ intdiv( count( $prices ), 2 ) ] );
-			$rank   = array( $middle );
-			if ( null !== $wanted ) {
-				// A part that falls short of the size asked for comes after one that covers it, then the nearest to it.
-				// A part with no figure is the furthest.
-				$has  = $option->part->specs->measure( $wanted[1] );
-				$rank = array( null === $has || $has->lessThan( $wanted[0] ), null === $has ? PHP_INT_MAX : $has->gap( $wanted[0] )->tenThousandths, $middle );
-			}
+			$rank = self::rank( $option, $prices, $wanted );
 			if ( null === $nearest || ( $rank <=> $best ) < 0 ) {
 				$nearest = $option;
 				$best    = $rank;
 			}
 		}
 		return $nearest;
+	}
+
+	/**
+	 * An option's rank, compared in order: the lower comes first.
+	 *
+	 * @param Option                       $option The option.
+	 * @param list<int>                    $prices The slot's prices, lowest first.
+	 * @param array{Measure, SpecKey}|null $wanted The size the build asks for, and the spec it is measured on.
+	 * @return list<bool|int>
+	 */
+	private static function rank( Option $option, array $prices, ?array $wanted ): array {
+		// Twice the distance from the median, so the middle of an even number of prices needs no half.
+		$middle = abs( 2 * $option->part->price - $prices[ intdiv( count( $prices ) - 1, 2 ) ] - $prices[ intdiv( count( $prices ), 2 ) ] );
+		if ( null === $wanted ) {
+			return array( $middle );
+		}
+		// A part that falls short of the size asked for comes after one that covers it, then the nearest to it. A
+		// part with no figure is the furthest.
+		$has = $option->part->specs->measure( $wanted[1] );
+		return array( null === $has || $has->lessThan( $wanted[0] ), null === $has ? PHP_INT_MAX : $has->gap( $wanted[0] )->tenThousandths, $middle );
 	}
 }

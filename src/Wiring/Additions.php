@@ -46,38 +46,54 @@ final class Additions {
 	 * @return array<class-string, callable(object, Container): object>
 	 */
 	public static function of(): array {
-		return array(
-			Service\IndexJobs::class              => static fn( object $jobs, Container $c ): object => $jobs instanceof Service\IndexJobs ? $jobs->withRenditions( $c->get( Service\PartRenditions::class ) ) : $jobs,
-			Service\CatalogueCheck::class         => static fn( object $check, Container $c ): object => $check instanceof Service\CatalogueCheck ? $check->withLayers( $c->get( Port\LayerImages::class ) )->withLooks( $c->get( Port\PartLooks::class ) )->withKeptOut( $c->get( Port\PartsKeptOut::class ) ) : $check,
-			Front\StateAnswer::class              => static fn( object $answer, Container $c ): object => $answer instanceof Front\StateAnswer ? $answer->withArtwork( $c->get( Service\LayerArtwork::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withPictures( self::tiles( $c ) )->withPhases( $c->get( Service\Phases::class ) )->withSwaps( $c->get( Service\BuildSwaps::class ) ) : $answer,
-			Admin\PartSpecsPanel::class           => static fn( object $panel, Container $c ): object => $panel instanceof Admin\PartSpecsPanel ? $panel->withImages( $c->get( Port\LayerImages::class ) ) : $panel,
-			Front\BuilderPage::class              => static fn( object $page, Container $c ): object => $page instanceof Front\BuilderPage ? $page->withSaved( $c->get( Service\SavedBuilds::class ) ) : $page,
+		return array_merge(
+			self::adds( Service\IndexJobs::class, static fn( Service\IndexJobs $jobs, Container $c ): object => $jobs->withRenditions( $c->get( Service\PartRenditions::class ) ) ),
+			self::adds( Service\CatalogueCheck::class, static fn( Service\CatalogueCheck $check, Container $c ): object => $check->withLayers( $c->get( Port\LayerImages::class ) )->withLooks( $c->get( Port\PartLooks::class ) )->withKeptOut( $c->get( Port\PartsKeptOut::class ) ) ),
+			self::adds( Front\StateAnswer::class, static fn( Front\StateAnswer $answer, Container $c ): object => $answer->withArtwork( $c->get( Service\LayerArtwork::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withPictures( self::tiles( $c ) )->withPhases( $c->get( Service\Phases::class ) )->withSwaps( $c->get( Service\BuildSwaps::class ) ) ),
+			self::adds( Admin\PartSpecsPanel::class, static fn( Admin\PartSpecsPanel $panel, Container $c ): object => $panel->withImages( $c->get( Port\LayerImages::class ) ) ),
+			self::adds( Front\BuilderPage::class, static fn( Front\BuilderPage $page, Container $c ): object => $page->withSaved( $c->get( Service\SavedBuilds::class ) ) ),
 			// 1.5.0: the wheels' faces, from their photos (M15).
-			Front\SceneView::class                => static fn( object $view, Container $c ): object => $view instanceof Front\SceneView ? $view->withFaces( $c->get( Port\WheelFaces::class ) ) : $view,
-			Front\Builder::class                  => static fn( object $builder, Container $c ): object => $builder instanceof Front\Builder ? $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) ) : $builder,
-			Service\SpecImport::class             => static fn( object $import, Container $c ): object => $import instanceof Service\SpecImport ? $import->withLayers( $c->get( Service\LayerCheck::class ), $c->get( Port\PartLayers::class ), $c->get( Port\NamedLayers::class ) ) : $import,
-			Service\SpecExport::class             => static fn( object $export, Container $c ): object => $export instanceof Service\SpecExport ? $export->withLayers( $c->get( Port\PartLayers::class ) ) : $export,
-			Adapter\WooKits::class                => static fn( object $kits, Container $c ): object => $kits instanceof Adapter\WooKits ? $kits->withMeta( $c->get( Port\ProductMeta::class ) )->withPrices( $c->get( Port\PriceContext::class ) ) : $kits,
+			self::adds( Front\SceneView::class, static fn( Front\SceneView $view, Container $c ): object => $view->withFaces( $c->get( Port\WheelFaces::class ) ) ),
+			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) ) ),
+			self::adds( Service\SpecImport::class, static fn( Service\SpecImport $import, Container $c ): object => $import->withLayers( $c->get( Service\LayerCheck::class ), $c->get( Port\PartLayers::class ), $c->get( Port\NamedLayers::class ) ) ),
+			self::adds( Service\SpecExport::class, static fn( Service\SpecExport $export, Container $c ): object => $export->withLayers( $c->get( Port\PartLayers::class ) ) ),
+			self::adds( Adapter\WooKits::class, static fn( Adapter\WooKits $kits, Container $c ): object => $kits->withMeta( $c->get( Port\ProductMeta::class ) )->withPrices( $c->get( Port\PriceContext::class ) ) ),
 			// 1.7.0: what a price depends on, as a port (S4-7, D-1119).
-			Adapter\WooPartCards::class           => static fn( object $cards, Container $c ): object => $cards instanceof Adapter\WooPartCards ? $cards->withPrices( $c->get( Port\PriceContext::class ) ) : $cards,
-			Adapter\WooPartLooks::class           => static fn( object $looks, Container $c ): object => $looks instanceof Adapter\WooPartLooks ? $looks->withPrices( $c->get( Port\PriceContext::class ) ) : $looks,
-			Service\ComposedPictures::class       => static fn( object $pictures, Container $c ): object => $pictures instanceof Service\ComposedPictures ? $pictures->withLayers( $c->get( Port\ComposedLayers::class ), $c->get( Port\PictureFailure::class ) ) : $pictures,
+			self::adds( Adapter\WooPartCards::class, static fn( Adapter\WooPartCards $cards, Container $c ): object => $cards->withPrices( $c->get( Port\PriceContext::class ) ) ),
+			self::adds( Adapter\WooPartLooks::class, static fn( Adapter\WooPartLooks $looks, Container $c ): object => $looks->withPrices( $c->get( Port\PriceContext::class ) ) ),
+			self::adds( Service\ComposedPictures::class, static fn( Service\ComposedPictures $pictures, Container $c ): object => $pictures->withLayers( $c->get( Port\ComposedLayers::class ), $c->get( Port\PictureFailure::class ) ) ),
 			// 1.2.0: the Builder page each kit's Build tab chose (#113, D-348).
-			Front\PageHooks::class                => static fn( object $hooks, Container $c ): object => $hooks instanceof Front\PageHooks ? $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) : $hooks,
-			Front\StartButton::class              => static fn( object $button, Container $c ): object => $button instanceof Front\StartButton ? $button->withAddress( $c->get( Front\BuilderAddress::class ) ) : $button,
-			Front\MyBuildsView::class             => static fn( object $view, Container $c ): object => $view instanceof Front\MyBuildsView ? $view->withAddress( $c->get( Front\BuilderAddress::class ) )->withMeta( $c->get( Port\ProductMeta::class ) ) : $view,
-			Cart\ShowHooks::class                 => static fn( object $hooks, Container $c ): object => $hooks instanceof Cart\ShowHooks ? $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) : $hooks,
+			self::adds( Front\PageHooks::class, static fn( Front\PageHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
+			self::adds( Front\StartButton::class, static fn( Front\StartButton $button, Container $c ): object => $button->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
+			self::adds( Front\MyBuildsView::class, static fn( Front\MyBuildsView $view, Container $c ): object => $view->withAddress( $c->get( Front\BuilderAddress::class ) )->withMeta( $c->get( Port\ProductMeta::class ) ) ),
+			self::adds( Cart\ShowHooks::class, static fn( Cart\ShowHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).
-			Repository\PartFactsRepository::class => static fn( object $repository, Container $c ): object => $repository instanceof Repository\PartFactsRepository ? $repository->withSchema( $c->get( Port\MigrationStore::class ) ) : $repository,
-			Rest\StateRoute::class                => static fn( object $route, Container $c ): object => $route instanceof Rest\StateRoute ? $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) )->withLogger( $c->lazy( Port\Logger::class ) ) : $route,
-			Admin\BuildTab::class                 => static fn( object $tab, Container $c ): object => $tab instanceof Admin\BuildTab ? $tab->withPlace( $c->get( Front\BuilderPlace::class ) ) : $tab,
+			self::adds( Repository\PartFactsRepository::class, static fn( Repository\PartFactsRepository $repository, Container $c ): object => $repository->withSchema( $c->get( Port\MigrationStore::class ) ) ),
+			self::adds( Rest\StateRoute::class, static fn( Rest\StateRoute $route, Container $c ): object => $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) )->withLogger( $c->lazy( Port\Logger::class ) ) ),
+			self::adds( Admin\BuildTab::class, static fn( Admin\BuildTab $tab, Container $c ): object => $tab->withPlace( $c->get( Front\BuilderPlace::class ) ) ),
 			// 1.3.0: My builds' compare (#136, D-411).
-			Front\SavedBuildHooks::class          => static fn( object $hooks, Container $c ): object => $hooks instanceof Front\SavedBuildHooks ? $hooks->withCompare( $c->lazy( Front\CompareView::class ) )->withSession( $c->lazy( Port\ShopperSession::class ) ) : $hooks,
+			self::adds( Front\SavedBuildHooks::class, static fn( Front\SavedBuildHooks $hooks, Container $c ): object => $hooks->withCompare( $c->lazy( Front\CompareView::class ) )->withSession( $c->lazy( Port\ShopperSession::class ) ) ),
 			// 1.5.0: how many parts name each chart, said before one is deleted (D-654, D-710).
-			Admin\SpecTablesScreen::class         => static fn( object $screen, Container $c ): object => $screen instanceof Admin\SpecTablesScreen ? $screen->withNames( $c->get( Port\ChartNames::class ) ) : $screen,
+			self::adds( Admin\SpecTablesScreen::class, static fn( Admin\SpecTablesScreen $screen, Container $c ): object => $screen->withNames( $c->get( Port\ChartNames::class ) ) ),
 			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).
-			Admin\CheckScreen::class              => static fn( object $screen, Container $c ): object => $screen instanceof Admin\CheckScreen ? $screen->withRuns( $c->get( Port\CheckRuns::class ) ) : $screen,
-		) + array_fill_keys( array( Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ), static fn( object $ability, Container $c ): object => $ability instanceof Abilities\BuildAbility ? $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ) : $ability );
+			self::adds( Admin\CheckScreen::class, static fn( Admin\CheckScreen $screen, Container $c ): object => $screen->withRuns( $c->get( Port\CheckRuns::class ) ) ),
+			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
+		);
+	}
+
+	/**
+	 * What gives a service its additions, under its class or the classes named: a service of any other class, as an
+	 * earlier release's container may hold under that name, is given back as it is.
+	 *
+	 * @template T of object
+	 *
+	 * @param class-string<T>               $service What the service is.
+	 * @param Closure(T, Container): object $add     What gives it this release's additions.
+	 * @param class-string                  ...$keys The classes it is kept under, when not its own.
+	 * @return array<class-string, callable(object, Container): object>
+	 */
+	private static function adds( string $service, Closure $add, string ...$keys ): array {
+		return array_fill_keys( array() === $keys ? array( $service ) : $keys, static fn( object $found, Container $c ): object => $found instanceof $service ? $add( $found, $c ) : $found );
 	}
 
 	/**
@@ -87,6 +103,6 @@ final class Additions {
 	 * @return Closure(int, array<string, int>): ?string
 	 */
 	private static function tiles( Container $c ): Closure {
-		return static fn( int $kit, array $picks ): ?string => $c->get( Service\ComposedPictures::class )->tile( $kit, $picks );
+		return static fn( int $kit, array $picks ): ?string => $c->get( Service\ComposedPictures::class )->wanted( $kit, $picks, Service\ComposedPictures::CART );
 	}
 }

@@ -256,6 +256,11 @@ final class ActivationTest extends IntegrationTestCase {
 		self::assertTrue( Plugin::container()->has( InstallHooks::class ), 'the install hooks, built at boot' );
 		self::assertSame( array(), Plugin::container()->hookablesFor( Scope::Everywhere ), 'and registered once' );
 		self::assertSame( 0, has_action( 'rest_api_init', array( Plugin::class, 'registerRest' ) ) );
+		// As a REST request does: the server is built, which fires `rest_api_init` and registers the routes on the server
+		// every later test shares. Called alone first, `registerRest()` handed the REST hookables out and added their
+		// `rest_api_init` callbacks, which the suite drops when the test ends: a later test's server had no route of the
+		// plugin's, and the state route answered 404 (#231).
+		rest_get_server();
 		Plugin::registerRest();
 		self::assertSame( 10, has_action( 'init', array( $this->service( InstallHooks::class ), 'queueWhenBehind' ) ), 'a REST request registers nothing twice' );
 		$hooks = $this->service( InstallHooks::class );

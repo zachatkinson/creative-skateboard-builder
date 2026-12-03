@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotSources;
+use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,13 +24,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.7.0
  */
 final class WooSourceFinds {
-	/**
-	 * WooCommerce's brand taxonomy.
-	 *
-	 * @since 1.7.0
-	 */
-	public const string BRAND = 'product_brand';
-
 	/**
 	 * The products in the sources' categories, of their brands and with their attribute values, whatever their
 	 * status: whether one may be sold is said of each product itself. A category holds what its sub-categories
@@ -71,8 +65,8 @@ final class WooSourceFinds {
 	public static function narrowing( SlotSources $sources ): array {
 		$narrow = array();
 		foreach ( array(
-			'product_cat' => $sources->categories,
-			self::BRAND   => $sources->brands,
+			'product_cat'       => $sources->categories,
+			BrandTaxonomy::NAME => $sources->brands,
 		) as $taxonomy => $terms ) {
 			if ( array() !== $terms ) {
 				$narrow[] = compact( 'taxonomy', 'terms' );

@@ -68,6 +68,42 @@ final class Products {
 	}
 
 	/**
+	 * The products these variations belong to, by ID; none for an ID that is no variation.
+	 *
+	 * @param list<int> $ids The parts' IDs.
+	 * @return array<int, int>
+	 */
+	private static function parents( array $ids ): array {
+		_prime_post_caches( $ids, false, false );
+		$parents = array();
+		foreach ( $ids as $id ) {
+			$post = get_post( $id );
+			if ( null !== $post && 'product_variation' === $post->post_type && $post->post_parent > 0 ) {
+				$parents[ $post->post_parent ] = $post->post_parent;
+			}
+		}
+		return $parents;
+	}
+
+	/**
+	 * The attribute terms these products hold, by taxonomy and slug, read in one query.
+	 *
+	 * @param array<int, int> $parents    The products.
+	 * @param list<string>    $taxonomies The attribute taxonomies.
+	 * @return array<string, array<string, WP_Term>>
+	 */
+	private static function known( array $parents, array $taxonomies ): array {
+		$terms = wp_get_object_terms( array_values( $parents ), $taxonomies );
+		$known = array();
+		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+			if ( $term instanceof WP_Term ) {
+				$known[ $term->taxonomy ][ $term->slug ] = $term;
+			}
+		}
+		return $known;
+	}
+
+	/**
 	 * Before WooCommerce 11.3, reading a variation names it from its attributes, and each attribute's term is asked for
 	 * by its slug: a term query for each variation (WooCommerce 11.2.0,
 	 * includes/data-stores/class-wc-product-variation-data-store-cpt.php:94, generate_product_title(), through
@@ -82,26 +118,13 @@ final class Products {
 		if ( ! defined( 'WC_VERSION' ) || version_compare( WC_VERSION, '11.3', '>=' ) ) {
 			return null;
 		}
-		_prime_post_caches( $ids, false, false );
-		$parents = array();
-		foreach ( $ids as $id ) {
-			$post = get_post( $id );
-			if ( null !== $post && 'product_variation' === $post->post_type && $post->post_parent > 0 ) {
-				$parents[ $post->post_parent ] = $post->post_parent;
-			}
-		}
+		$parents = self::parents( $ids );
 		// Every attribute taxonomy a product has, by WooCommerce's prefix: a variation names its attributes by them.
 		$taxonomies = array_values( array_filter( get_object_taxonomies( 'product' ), static fn( string $name ): bool => str_starts_with( $name, 'pa_' ) ) );
 		if ( array() === $parents || array() === $taxonomies ) {
 			return null;
 		}
-		$terms = wp_get_object_terms( array_values( $parents ), $taxonomies );
-		$known = array();
-		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
-			if ( $term instanceof WP_Term ) {
-				$known[ $term->taxonomy ][ $term->slug ] = $term;
-			}
-		}
+		$known = self::known( $parents, $taxonomies );
 		return static function ( mixed $answer, WP_Term_Query $query ) use ( $known ): mixed {
 			$vars     = $query->query_vars;
 			$taxonomy = (array) ( $vars['taxonomy'] ?? array() );

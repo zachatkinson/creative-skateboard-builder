@@ -60,26 +60,16 @@ final readonly class SavedCheck {
 				continue;
 			}
 			$offered = $candidates[ $slot->key ] ?? array();
-			$part    = null;
-			foreach ( $offered as $candidate ) {
-				if ( $candidate->id === $id ) {
-					$part = $candidate;
+			$part    = self::found( $offered, $id );
+			$reason  = SavedReason::Gone;
+			if ( null !== $part ) {
+				$reason = self::fault( $kit, $engine, $slot->key, $part, $held, $offered );
+				if ( null === $reason ) {
+					$held = $held->with( $slot->key, $part );
+					continue;
 				}
 			}
-			if ( null === $part ) {
-				$reason = SavedReason::Gone;
-			} elseif ( ! $part->covers( $engine->quantity( $kit, $slot->key, $part ) ?? 1 ) ) {
-				$reason = SavedReason::SoldOut;
-			} elseif ( null === $engine->options( $kit, $slot->key, $held, $offered )->offer( $id ) ) {
-				$reason = SavedReason::NoLongerFits;
-			} else {
-				$held = $held->with( $slot->key, $part );
-				continue;
-			}
-			// Not the part itself, nor one the shop holds too few of either: as many as a build takes of it (R7), as the
-			// validator counts them.
-			$key  = $slot->key;
-			$pool = array_values( array_filter( $offered, static fn( Part $candidate ): bool => $candidate->id !== $id && $candidate->covers( $engine->quantity( $kit, $key, $candidate ) ?? 1 ) ) );
+			$pool = self::pool( $kit, $engine, $slot->key, $id, $offered );
 			$from = $part ?? ( $was[ $slot->key ] ?? null );
 			// A part that no longer reads has nothing to be near: the slot's recommendation stands in.
 			$near = null === $from
@@ -90,6 +80,69 @@ final readonly class SavedCheck {
 			}
 			$changes[] = new SavedChange( $slot->key, $id, $reason, $near?->part->id );
 		}
+		return new self( $changes, self::kept( $kit, $held ) );
+	}
+
+	/**
+	 * The slot's part the pick names, or null where the kit no longer offers it.
+	 *
+	 * @param list<Part> $offered The slot's parts.
+	 * @param int        $id      The pick.
+	 */
+	private static function found( array $offered, int $id ): ?Part {
+		$part = null;
+		foreach ( $offered as $candidate ) {
+			if ( $candidate->id === $id ) {
+				$part = $candidate;
+			}
+		}
+		return $part;
+	}
+
+	/**
+	 * Why a part the kit still offers changes: sold out, or held in fewer than a build takes of it (R7), or no longer
+	 * fitting the build before it; null where it stays.
+	 *
+	 * @param Kit        $kit     The kit.
+	 * @param FitEngine  $engine  The engine.
+	 * @param string     $slot    The slot's key.
+	 * @param Part       $part    The part picked.
+	 * @param Picks      $held    The build before it.
+	 * @param list<Part> $offered The slot's parts.
+	 */
+	private static function fault( Kit $kit, FitEngine $engine, string $slot, Part $part, Picks $held, array $offered ): ?SavedReason {
+		if ( ! $part->covers( $engine->quantity( $kit, $slot, $part ) ?? 1 ) ) {
+			return SavedReason::SoldOut;
+		}
+		if ( null === $engine->options( $kit, $slot, $held, $offered )->offer( $part->id ) ) {
+			return SavedReason::NoLongerFits;
+		}
+		return null;
+	}
+
+	/**
+	 * The parts a changed pick may change to: not the part itself, nor one the shop holds too few of either, as many
+	 * as a build takes of it (R7), as the validator counts them.
+	 *
+	 * @param Kit        $kit     The kit.
+	 * @param FitEngine  $engine  The engine.
+	 * @param string     $slot    The slot's key.
+	 * @param int        $id      The pick.
+	 * @param list<Part> $offered The slot's parts.
+	 * @return list<Part>
+	 */
+	private static function pool( Kit $kit, FitEngine $engine, string $slot, int $id, array $offered ): array {
+		return array_values( array_filter( $offered, static fn( Part $candidate ): bool => $candidate->id !== $id && $candidate->covers( $engine->quantity( $kit, $slot, $candidate ) ?? 1 ) ) );
+	}
+
+	/**
+	 * The build as held, a part ID by slot, in step order.
+	 *
+	 * @param Kit   $kit  The kit.
+	 * @param Picks $held The build with each change in its place.
+	 * @return array<string, int>
+	 */
+	private static function kept( Kit $kit, Picks $held ): array {
 		$kept = array();
 		foreach ( $kit->slots->keys() as $key ) {
 			$part = $held->part( $key );
@@ -97,7 +150,7 @@ final readonly class SavedCheck {
 				$kept[ $key ] = $part->id;
 			}
 		}
-		return new self( $changes, $kept );
+		return $kept;
 	}
 
 	/**

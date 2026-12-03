@@ -298,7 +298,7 @@ $cbuild_surface = array(
 	'product_types'     => cbuild_api_list( $cbuild_options, 'productTypes' ),
 	'cart_item_keys'    => cbuild_api_list( $cbuild_options, 'cartKeys' ),
 	'order_item_keys'   => cbuild_api_list( $cbuild_options, 'orderItemKeys' ),
-	'cart_item_fields'  => cbuild_api_list( $cbuild_options, 'cartItemFields' ),
+	'cart_item_fields'  => cbuild_api_list( cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension' ), 'fields' ),
 	'settings_keys'     => cbuild_api_list( $cbuild_options, 'settingsKeys' ),
 	'rest_routes'       => array_map( static fn( string $r ): string => 'cbuild/v1/' . ltrim( $r, '/' ), cbuild_api_matches( $cbuild_php, "/register_rest_route\\(\\s*(?:self::NAMESPACE|RestNamespace::NAME|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" ) ),
 	'rest_error_codes'  => cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*)'(cbuild_[a-z0-9_]+)'/" ),

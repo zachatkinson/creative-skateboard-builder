@@ -50,15 +50,18 @@ final class KeptPartFacts {
 	public function __construct( private PartFacts $facts ) {}
 
 	/**
-	 * Mark these products' rows to be deleted, or every row when none is named. A variation the table has not met yet
-	 * still changes what its parent's row answers for, so its parent is marked too, every post read in one query
-	 * (S12-12).
+	 * Mark these products' rows to be deleted when the request ends, or every row when none is named. A variation the
+	 * table has not met yet still changes what its parent's row answers for, so its parent is marked too, every post
+	 * read in one query (S12-12). The delete is asked for here, at shutdown, once (C-68).
 	 *
 	 * @since 1.7.0
 	 *
 	 * @param int ...$ids Products' and variations' IDs.
 	 */
 	public function forget( int ...$ids ): void {
+		if ( false === has_action( 'shutdown', array( $this, 'settle' ) ) ) {
+			add_action( 'shutdown', array( $this, 'settle' ), 10, 0 );
+		}
 		if ( array() === $ids ) {
 			$this->every = true;
 			return;

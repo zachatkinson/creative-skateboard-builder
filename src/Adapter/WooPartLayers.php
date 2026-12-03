@@ -99,19 +99,32 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 			if ( count( $found ) >= self::PAGE ) {
 				$found = array_merge( ...array_map( fn( string $name ): array => $this->found( array( $name ), self::LOOKED ), $names ) );
 			}
-			foreach ( $found as $id ) {
-				// Held to the name exactly: the file uploaded, or the one WordPress scaled from it.
-				foreach ( array_unique( array( $this->fileName( $id ), wp_basename( (string) get_attached_file( $id ) ) ) ) as $name ) {
-					foreach ( $asked[ $name ] ?? array() as $file ) {
-						$named[ $file ][] = $id;
-					}
-				}
-			}
+			$named = $this->matched( $found, $asked, $named );
 		}
 		foreach ( $named as $file => $ids ) {
 			$ids = array_values( array_unique( $ids ) );
 			sort( $ids );
 			$named[ $file ] = array_slice( $ids, 0, self::LOOKED );
+		}
+		return $named;
+	}
+
+	/**
+	 * The files asked for that these images are, held to the name exactly: the file uploaded, or the one WordPress
+	 * scaled from it.
+	 *
+	 * @param array<int>                  $found The images found.
+	 * @param array<string, list<string>> $asked The files asked for, by name.
+	 * @param array<string, list<int>>    $named The images found for each file so far.
+	 * @return array<string, list<int>>
+	 */
+	private function matched( array $found, array $asked, array $named ): array {
+		foreach ( $found as $id ) {
+			foreach ( array_unique( array( $this->fileName( $id ), wp_basename( (string) get_attached_file( $id ) ) ) ) as $name ) {
+				foreach ( $asked[ $name ] ?? array() as $file ) {
+					$named[ $file ][] = $id;
+				}
+			}
 		}
 		return $named;
 	}

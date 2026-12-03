@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
+use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\NotOffered;
@@ -53,15 +54,9 @@ final class WooShopFacts {
 	 */
 	public function of( int $now, int ...$ids ): array {
 		$products = $this->products->load( ...$ids );
-		$children = array();
-		foreach ( $products as $product ) {
-			if ( $product->is_type( 'variable' ) ) {
-				$children = array_merge( $children, Cast::ints( $product->get_children() ) );
-			}
-		}
-		$all     = $products + $this->products->load( ...$children );
-		$parents = $this->products->parentsOf( $all ) + $all;
-		$owners  = array();
+		$all      = $products + $this->products->load( ...self::children( $products ) );
+		$parents  = $this->products->parentsOf( $all ) + $all;
+		$owners   = array();
 		foreach ( $all as $id => $part ) {
 			$owners[ $id ] = $part->is_type( 'variation' ) ? $part->get_parent_id() : $id;
 		}
@@ -74,30 +69,61 @@ final class WooShopFacts {
 			$facts[ $id ] = new PartFact( $id, 0, false, '', 0, false, null, array(), array(), $now );
 		}
 		foreach ( $all as $id => $part ) {
-			$variation = $part->is_type( 'variation' );
-			$price     = self::minor( $part );
-			$own       = array();
-			foreach ( $variation ? Cast::map( $part->get_attributes() ) : array() as $taxonomy => $value ) {
-				$own[ (string) $taxonomy ] = Cast::str( $value );
-			}
-			$facts[ $id ] = new PartFact(
-				$id,
-				$variation ? $part->get_parent_id() : 0,
-				// A price below nothing, which a filter can give: no part.
-				$price >= 0 && self::sellable( $part, $variation ? ( $parents[ $part->get_parent_id() ] ?? null ) : $part ),
-				$brands[ $owners[ $id ] ] ?? '',
-				max( 0, $price ),
-				$part->is_in_stock(),
-				self::stock( $part ),
-				$own,
-				isset( $specs[ $id ] ) ? $specs[ $id ]->toIndex() : array(),
-				$now,
-				// Its rank, kept with the rest so a warm answer loads no product for smart swaps (D-434); a variation
-				// with none takes its product's, as its other Part specs do.
-				PartRank::own( $part ) ?? ( $variation && isset( $parents[ $part->get_parent_id() ] ) ? PartRank::own( $parents[ $part->get_parent_id() ] ) : null )
-			);
+			$parent       = $part->is_type( 'variation' ) ? ( $parents[ $part->get_parent_id() ] ?? null ) : null;
+			$facts[ $id ] = self::fact( $id, $part, $parent, $brands[ $owners[ $id ] ] ?? '', isset( $specs[ $id ] ) ? $specs[ $id ]->toIndex() : array(), $now );
 		}
 		return $facts;
+	}
+
+	/**
+	 * The variations of the variable products among these.
+	 *
+	 * @param array<int, WC_Product> $products The products.
+	 * @return array<int>
+	 */
+	private static function children( array $products ): array {
+		$children = array();
+		foreach ( $products as $product ) {
+			if ( $product->is_type( 'variable' ) ) {
+				$children = array_merge( $children, Cast::ints( $product->get_children() ) );
+			}
+		}
+		return $children;
+	}
+
+	/**
+	 * One part's facts, as the shop holds them now.
+	 *
+	 * @param int                   $id     The part's ID.
+	 * @param WC_Product            $part   The part.
+	 * @param WC_Product|null       $product A variation's product, where it was loaded; null for a product.
+	 * @param string                $brand  Its brand, or its product's.
+	 * @param array<string, string> $specs  Its indexed specs.
+	 * @param int                   $now    When they were read.
+	 */
+	private static function fact( int $id, WC_Product $part, ?WC_Product $product, string $brand, array $specs, int $now ): PartFact {
+		$variation = $part->is_type( 'variation' );
+		$price     = self::minor( $part );
+		$own       = array();
+		foreach ( $variation ? Cast::map( $part->get_attributes() ) : array() as $taxonomy => $value ) {
+			$own[ (string) $taxonomy ] = Cast::str( $value );
+		}
+		return new PartFact(
+			$id,
+			$variation ? $part->get_parent_id() : 0,
+			// A price below nothing, which a filter can give: no part.
+			$price >= 0 && self::sellable( $part, $variation ? $product : $part ),
+			$brand,
+			max( 0, $price ),
+			$part->is_in_stock(),
+			self::stock( $part ),
+			$own,
+			$specs,
+			$now,
+			// Its rank, kept with the rest so a warm answer loads no product for smart swaps (D-434); a variation
+			// with none takes its product's, as its other Part specs do.
+			PartRank::own( $part ) ?? ( null === $product ? null : PartRank::own( $product ) )
+		);
 	}
 
 	/**
@@ -150,12 +176,12 @@ final class WooShopFacts {
 	 * @return array<int, string>
 	 */
 	private function brands( int ...$ids ): array {
-		if ( ! taxonomy_exists( WooSourceFinds::BRAND ) ) {
+		if ( ! taxonomy_exists( BrandTaxonomy::NAME ) ) {
 			return array();
 		}
 		$terms  = wp_get_object_terms(
 			array_values( array_unique( $ids ) ),
-			WooSourceFinds::BRAND,
+			BrandTaxonomy::NAME,
 			array(
 				'fields'  => 'all_with_object_id',
 				'orderby' => 'name',

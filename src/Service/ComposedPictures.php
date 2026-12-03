@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Canvas;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
@@ -365,10 +366,12 @@ final class ComposedPictures {
 
 	/**
 	 * A preset's tile picture: the cart's square, once made; until then null, and it is asked for as a page asks
-	 * (D-252): once a request, and not on a host that can draw nothing (D-212, S2-3).
+	 * (D-252): once a request, and not on a host that can draw nothing (D-212, S2-3). Kept for a 1.6.0 container
+	 * (D-208); this release's tiles call wanted() (C-104).
 	 *
 	 * @since 1.0.0
 	 * @since 1.7.0 Asked for through wanted().
+	 * @api
 	 *
 	 * @param int                $kit   The kit product's ID.
 	 * @param array<string, int> $picks The preset's picks.
@@ -419,13 +422,9 @@ final class ComposedPictures {
 		if ( null === $found || array() === $picks || ! isset( self::CANVASES[ $purpose ] ) ) {
 			return null;
 		}
-		$asked = array();
-		foreach ( $picks as $slot => $part ) {
-			$filled = $found->slots->get( $slot );
-			if ( null === $filled ) {
-				return null;
-			}
-			$asked[ $slot ] = array( $filled, $part );
+		$asked = SlotPicks::asked( $found->slots, $picks );
+		if ( count( $asked ) !== count( $picks ) ) {
+			return null;
 		}
 		$read  = $this->kits->picked( $asked );
 		$parts = array();
@@ -451,29 +450,15 @@ final class ComposedPictures {
 	}
 
 	/**
-	 * Whether this host can make pictures, for Site Health.
+	 * Whether this host can make pictures, for Site Health: `PictureHealth`'s verdict on these files (C-103).
 	 *
 	 * @since 0.7.0
+	 * @since 1.7.0 The verdict is `PictureHealth::of()`.
 	 *
 	 * @return array{status: string, code: string}
 	 */
 	public function health(): array {
-		$code = self::HEALTH_FINE;
-		foreach ( self::CANVASES as [ , , $type ] ) {
-			if ( null === $this->files->library( $type ) ) {
-				$code = self::HEALTH_NO_LIBRARY;
-			}
-		}
-		if ( self::HEALTH_FINE === $code && ! $this->files->writable() ) {
-			$code = self::HEALTH_UNWRITABLE;
-		}
-		if ( self::HEALTH_FINE === $code && '' !== ( $this->failure?->failure() ?? '' ) ) {
-			$code = PictureHealth::FAILED;
-		}
-		return array(
-			'status' => self::HEALTH_FINE === $code ? Health::GOOD : Health::RECOMMENDED,
-			'code'   => $code,
-		);
+		return PictureHealth::of( $this->files, $this->failure );
 	}
 
 	/**

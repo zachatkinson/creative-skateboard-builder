@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Unread;
 use CreativeBranding\SkateboardBuilder\Port\SpecSource;
@@ -66,6 +67,23 @@ final class TableSpecSource implements SpecSource {
 	 * @return array<int, list<Reading|Unread>>
 	 */
 	public function read( int ...$partIds ): array {
+		$named  = $this->names( ...$partIds );
+		$tables = $this->tables->find( ...array_column( $named, 0 ) );
+		$found  = array_fill_keys( $partIds, array() );
+		foreach ( $named as $id => [ $table, $size ] ) {
+			$found[ $id ] = self::readings( $tables[ $table ] ?? null, $table, $size );
+		}
+		return $found;
+	}
+
+	/**
+	 * The table and size each part names, its own or else its product's, one at a time: those that name neither are
+	 * left out.
+	 *
+	 * @param int ...$partIds Products' and variations' IDs.
+	 * @return array<int, array{0: int, 1: string}>
+	 */
+	private function names( int ...$partIds ): array {
 		$products = $this->products->load( ...$partIds );
 		$parents  = $this->products->parentsOf( $products );
 		$named    = array();
@@ -78,23 +96,30 @@ final class TableSpecSource implements SpecSource {
 				$named[ $id ] = $name;
 			}
 		}
-		$tables = $this->tables->find( ...array_column( $named, 0 ) );
-		$found  = array_fill_keys( $partIds, array() );
-		foreach ( $named as $id => [ $table, $size ] ) {
-			$ref = $table . ':' . $size;
-			if ( ! isset( $tables[ $table ] ) ) {
-				$found[ $id ][] = new Unread( '', (string) $table, Origin::Table, $ref, self::TABLE_MISSING );
-				continue;
-			}
-			$row = $tables[ $table ]->row( $size );
-			if ( null === $row ) {
-				$found[ $id ][] = new Unread( '', $size, Origin::Table, $ref, self::SIZE_MISSING );
-				continue;
-			}
-			foreach ( SpecKey::cases() as $key ) {
-				if ( isset( $row->values[ $key->value ] ) ) {
-					$found[ $id ][] = Reading::from( $key, $row->values[ $key->value ], Origin::Table, $ref );
-				}
+		return $named;
+	}
+
+	/**
+	 * What a part's chart says of it: each value its size's row holds, or why none is read.
+	 *
+	 * @param SpecTable|null $chart The chart, or null where the shop has none by that ID.
+	 * @param int            $table The chart's ID.
+	 * @param string         $size  The size.
+	 * @return list<Reading|Unread>
+	 */
+	private static function readings( ?SpecTable $chart, int $table, string $size ): array {
+		$ref = $table . ':' . $size;
+		if ( null === $chart ) {
+			return array( new Unread( '', (string) $table, Origin::Table, $ref, self::TABLE_MISSING ) );
+		}
+		$row = $chart->row( $size );
+		if ( null === $row ) {
+			return array( new Unread( '', $size, Origin::Table, $ref, self::SIZE_MISSING ) );
+		}
+		$found = array();
+		foreach ( SpecKey::cases() as $key ) {
+			if ( isset( $row->values[ $key->value ] ) ) {
+				$found[] = Reading::from( $key, $row->values[ $key->value ], Origin::Table, $ref );
 			}
 		}
 		return $found;

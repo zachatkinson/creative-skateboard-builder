@@ -150,28 +150,14 @@ final class WooPartLooks implements PartLooks {
 	 */
 	private static function readPart( WC_Product $product, ?WC_Product $variable ): array {
 		$owner      = $variable ?? $product;
-		$attributes = array();
-		if ( null !== $variable ) {
-			foreach ( $product->get_attributes() as $taxonomy => $value ) {
-				// "Any" is an empty value: the variation says nothing of it.
-				if ( is_string( $taxonomy ) && str_starts_with( $taxonomy, 'pa_' ) && is_string( $value ) && '' !== $value ) {
-					$attributes[ $taxonomy ] = array( $value );
-				}
-			}
-		}
+		$attributes = null === $variable ? array() : self::chosen( $product );
 		foreach ( $owner->get_attributes() as $held ) {
 			if ( ! $held instanceof \WC_Product_Attribute || ! $held->is_taxonomy() || isset( $attributes[ $held->get_name() ] ) ) {
 				continue;
 			}
-			if ( null !== $variable && $held->get_variation() ) {
-				continue;
-			}
-			$slugs = array();
-			foreach ( $held->get_terms() ?? array() as $term ) {
-				if ( $term instanceof WP_Term ) {
-					$slugs[] = $term->slug;
-				}
-			}
+			// A variation's own values are the ones it chose: an attribute its product varies by and it leaves at "Any"
+			// says nothing of it.
+			$slugs = null !== $variable && $held->get_variation() ? array() : self::slugs( $held );
 			if ( array() !== $slugs ) {
 				$attributes[ $held->get_name() ] = $slugs;
 			}
@@ -189,6 +175,39 @@ final class WooPartLooks implements PartLooks {
 			'sales'      => Cast::int( $owner->get_total_sales() ),
 			'created'    => null === $created ? 0 : $created->getTimestamp(),
 		);
+	}
+
+	/**
+	 * The global attributes' values a variation chose.
+	 *
+	 * @param WC_Product $variation The variation.
+	 * @return array<string, list<string>>
+	 */
+	private static function chosen( WC_Product $variation ): array {
+		$chosen = array();
+		foreach ( $variation->get_attributes() as $taxonomy => $value ) {
+			// "Any" is an empty value: the variation says nothing of it.
+			if ( is_string( $taxonomy ) && str_starts_with( $taxonomy, 'pa_' ) && is_string( $value ) && '' !== $value ) {
+				$chosen[ $taxonomy ] = array( $value );
+			}
+		}
+		return $chosen;
+	}
+
+	/**
+	 * A global attribute's terms' slugs.
+	 *
+	 * @param \WC_Product_Attribute $held The attribute.
+	 * @return list<string>
+	 */
+	private static function slugs( \WC_Product_Attribute $held ): array {
+		$slugs = array();
+		foreach ( $held->get_terms() ?? array() as $term ) {
+			if ( $term instanceof WP_Term ) {
+				$slugs[] = $term->slug;
+			}
+		}
+		return $slugs;
 	}
 
 	/**

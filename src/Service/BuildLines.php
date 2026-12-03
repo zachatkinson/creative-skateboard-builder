@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\CartLine;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -210,6 +211,23 @@ final class BuildLines {
 	}
 
 	/**
+	 * How many of a part the cart holds outside a kit's line.
+	 *
+	 * @param int                     $part  The part.
+	 * @param string                  $key   The kit's line's cart key.
+	 * @param array<string, CartLine> $lines The cart's lines.
+	 */
+	private static function elsewhere( int $part, string $key, array $lines ): int {
+		$held = 0;
+		foreach ( $lines as $line ) {
+			if ( $line->part === $part && $line->kit !== $key ) {
+				$held += $line->quantity;
+			}
+		}
+		return $held;
+	}
+
+	/**
 	 * How many of a kit's line's build each of its parts allows, for the parts the shop counts: what it has of
 	 * the part, less what the cart holds of it outside this build, over what one build takes of it.
 	 *
@@ -229,24 +247,13 @@ final class BuildLines {
 		foreach ( $build->picks as $slot => $part ) {
 			$each[ $part ] = ( $each[ $part ] ?? 0 ) + $build->quantities[ $slot ];
 		}
-		$asked = array();
-		foreach ( $build->picks as $slot => $part ) {
-			$found = $slots->get( $slot );
-			if ( null !== $found ) {
-				$asked[ $slot ] = array( $found, $part );
-			}
-		}
-		$read = $this->kits->picked( $asked );
+		$read = $this->kits->picked( SlotPicks::asked( $slots, $build->picks ) );
 		foreach ( $build->picks as $slot => $part ) {
 			$stock = ( $read[ $slot ] ?? null )?->stock;
 			if ( null === $stock ) {
 				continue;
 			}
-			foreach ( $lines as $line ) {
-				if ( $line->part === $part && $line->kit !== $key ) {
-					$stock -= $line->quantity;
-				}
-			}
+			$stock        -= self::elsewhere( $part, $key, $lines );
 			$room[ $slot ] = array( $part, intdiv( max( 0, $stock ), $each[ $part ] ) );
 		}
 		return $room;
