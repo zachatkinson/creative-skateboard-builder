@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-03T19:50:57+00:00\n"
+"POT-Creation-Date: 2026-12-03T21:46:47+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -170,8 +170,8 @@ msgstr ""
 #: src/Order/BuildBox.php:88
 #: src/Order/OrderLineWords.php:200
 #: src/Order/WorkshopWords.php:269
-#: templates/account/my-builds.php:58
-#: templates/account/my-builds.php:69
+#: templates/account/my-builds.php:60
+#: templates/account/my-builds.php:71
 #: templates/admin/tickets.php:72
 msgid "Build"
 msgstr ""
@@ -471,7 +471,7 @@ msgstr ""
 
 #: src/Admin/BuildTab/ControlLabels.php:78
 #: src/Privacy/SavedBuildExport.php:48
-#: templates/account/my-builds.php:99
+#: templates/account/my-builds.php:101
 msgid "Name"
 msgstr ""
 
@@ -728,7 +728,7 @@ msgstr ""
 #: src/Front/BuilderView/ReviewRows.php:59
 #: src/Front/BuilderView/StepView.php:189
 #: src/Health/SiteInfo.php:110
-#: templates/account/compare.php:51
+#: templates/account/compare.php:53
 msgid "None"
 msgstr ""
 
@@ -1091,7 +1091,7 @@ msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:152
 #: src/Front/BuilderView/ReviewView.php:151
-#: templates/builder/three-ar.php:41
+#: templates/builder/three-ar.php:43
 msgid "Link to this build"
 msgstr ""
 
@@ -1104,7 +1104,7 @@ msgid "3D view"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:156
-#: templates/builder/three-ar.php:32
+#: templates/builder/three-ar.php:34
 msgid "See it at real size"
 msgstr ""
 
@@ -1513,7 +1513,7 @@ msgstr ""
 #: src/Admin/Check/FindingsTable.php:124
 #: src/Admin/Import/ReportTables.php:65
 #: src/Admin/Import/ReportTables.php:104
-#: templates/account/compare.php:26
+#: templates/account/compare.php:28
 #: templates/admin/import.php:137
 #: templates/admin/import.php:159
 #: templates/admin/parts-table.php:23
@@ -1644,7 +1644,7 @@ msgstr ""
 
 #: src/Admin/Form/KitWords.php:44
 #: src/Front/BuilderView/ChangesView.php:164
-#: templates/account/my-builds.php:42
+#: templates/account/my-builds.php:44
 msgid "Undo"
 msgstr ""
 
@@ -2887,7 +2887,7 @@ msgid "Read on"
 msgstr ""
 
 #: src/Admin/SpecTables/ChartList.php:95
-#: templates/account/my-builds.php:112
+#: templates/account/my-builds.php:114
 msgid "Delete"
 msgstr ""
 
@@ -3350,7 +3350,7 @@ msgid "Recommended for your %s deck"
 msgstr ""
 
 #: src/Front/BuilderView/CardFit.php:142
-#: src/Front/BuilderView/ShelfView.php:133
+#: src/Front/BuilderView/ShelfView.php:131
 msgid "Recommended"
 msgstr ""
 
@@ -3380,74 +3380,72 @@ msgstr ""
 msgid "%1$s: %2$s when you saved, %3$s now"
 msgstr ""
 
-#: src/Front/BuilderView/ChangedWords.php:58
+#. translators: %s: the build's total now.
+#: src/Front/BuilderView/ChangedWords.php:57
 #, php-format
 msgid "Total now: %s"
 msgstr ""
 
-#: src/Front/BuilderView/ChangedWords.php:60
+#. translators: %s: the build's total now.
+#: src/Front/BuilderView/ChangedWords.php:58
 #, php-format
 msgid "Total: %1$s when you saved, %2$s now"
 msgstr ""
 
 #. translators: 1: a slot's label, such as Wheels. 2: a part's name.
-#: src/Front/BuilderView/ChangedWords.php:78
+#: src/Front/BuilderView/ChangedWords.php:76
 #, php-format
 msgid "%1$s: %2$s is no longer in the shop."
 msgstr ""
 
 #. translators: 1: a slot's label, such as Wheels. 2: a part's name.
-#: src/Front/BuilderView/ChangedWords.php:80
+#: src/Front/BuilderView/ChangedWords.php:78
 #: src/Front/Words/RefusalWords.php:99
 #, php-format
 msgid "%1$s: %2$s is sold out."
 msgstr ""
 
 #. translators: 1: a slot's label, such as Trucks. 2: a part's name.
-#: src/Front/BuilderView/ChangedWords.php:82
+#: src/Front/BuilderView/ChangedWords.php:80
 #, php-format
 msgid "%1$s: %2$s no longer fits."
 msgstr ""
 
 #. translators: %s: a slot's label, such as Wheels.
-#: src/Front/BuilderView/ChangedWords.php:96
+#: src/Front/BuilderView/ChangedWords.php:94
 #, php-format
 msgid "%s: the part chosen is no longer in the shop."
 msgstr ""
 
 #. translators: %s: a slot's label, such as Wheels.
-#. translators: %s: a slot's label, such as Trucks.
-#: src/Front/BuilderView/ChangedWords.php:98
+#: src/Front/BuilderView/ChangedWords.php:96
 #: src/Front/Words/RefusalWords.php:73
 #, php-format
 msgid "%s: the part chosen is sold out."
 msgstr ""
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Front/BuilderView/ChangedWords.php:100
+#: src/Front/BuilderView/ChangedWords.php:98
 #, php-format
 msgid "%s: the part chosen no longer fits."
 msgstr ""
 
-#: src/Front/BuilderView/ChangedWords.php:111
+#: src/Front/BuilderView/ChangedWords.php:109
 msgid "Nothing the shop has fits here, so this slot would be left for you to choose again."
 msgstr ""
 
-#: src/Front/BuilderView/ChangedWords.php:113
+#. translators: %s: a part's name.
+#: src/Front/BuilderView/ChangedWords.php:110
 #, php-format
 msgid "Closest fit: %s"
 msgstr ""
 
-#. translators: 1: a slot's label, such as Bearings. 2: a part's name.
-#. translators: 1: a slot's label, such as Wheels. 2: a brand's name, or a size such as 54 mm.
 #. translators: 1: a slot's label, such as Deck. 2: the part's name.
-#. translators: 1: a spec's name, such as Deck width; 2: its value, such as 8.5″.
 #: src/Front/BuilderView/ChangesView.php:46
 #: src/Front/Words/NameWords.php:42
 #: src/Front/Words/NameWords.php:102
 #: src/Order/WorkshopWords.php:236
 #: src/Support/LineWords.php:35
-#: templates/admin/parts-table.php:45
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
@@ -3680,44 +3678,49 @@ msgstr ""
 msgid "Skip to the builder"
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:186
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Front/BuilderView/GuideView.php:185
 #, php-format
 msgid "Deck width %s."
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:188
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Front/BuilderView/GuideView.php:186
 #, php-format
 msgid "Deck width %1$s, for shoe size %2$s."
 msgstr ""
 
 #. translators: %s: a shoe size from the kit's width guide, such as 8.5 to 9.
-#: src/Front/BuilderView/GuideView.php:191
+#: src/Front/BuilderView/GuideView.php:189
 #, php-format
 msgid "No deck for shoe size %s is in stock right now, so the builds take any width."
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:197
+#. translators: %s: wheel sizes, such as 50 mm to 54 mm.
+#: src/Front/BuilderView/GuideView.php:194
 #, php-format
 msgid "Wheels of %s."
 msgstr ""
 
 #. translators: %s: an example amount, such as 150.
-#: src/Front/BuilderView/GuideView.php:217
+#: src/Front/BuilderView/GuideView.php:214
 #, php-format
 msgid "Your budget was left out: type an amount, such as %s."
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:226
+#. translators: %s: the cheapest build's total, such as $184.00.
+#: src/Front/BuilderView/GuideView.php:222
 #, php-format
 msgid "No build comes within your budget. The closest is %s."
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:227
+#. translators: %s: the cheapest build's total, such as $184.00.
+#: src/Front/BuilderView/GuideView.php:223
 msgid "Every build here is within your budget."
 msgstr ""
 
 #. translators: %s: how many builds, such as 3.
-#: src/Front/BuilderView/GuideView.php:232
+#: src/Front/BuilderView/GuideView.php:228
 #, php-format
 msgid "%s build fits and is in stock."
 msgid_plural "%s builds fit and are in stock."
@@ -3725,18 +3728,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: an amount of money, such as $12.00.
-#: src/Front/BuilderView/GuideView.php:258
+#: src/Front/BuilderView/GuideView.php:254
 #, php-format
 msgid "Over your budget by %s."
 msgstr ""
 
 #. translators: %s: a deck width, such as 8.25″.
-#: src/Front/BuilderView/GuideView.php:283
+#: src/Front/BuilderView/GuideView.php:279
 #, php-format
 msgid "Build your own at %s"
 msgstr ""
 
-#: src/Front/BuilderView/HiddenParts.php:63
+#. translators: %s: a number of parts.
+#: src/Front/BuilderView/HiddenParts.php:62
 #, php-format
 msgid "%s part hidden: it does not fit the parts before this step."
 msgid_plural "%s parts hidden: they do not fit the parts before this step."
@@ -3823,46 +3827,50 @@ msgstr ""
 msgid "Start from %s"
 msgstr ""
 
-#: src/Front/BuilderView/RailView.php:41
+#. translators: %s: a step's label, such as Risers, done with nothing picked.
+#: src/Front/BuilderView/RailView.php:40
 #, php-format
 msgid "%s, done"
 msgstr ""
 
-#: src/Front/BuilderView/RailView.php:43
+#. translators: %s: a step's label, such as Risers, done with nothing picked.
+#: src/Front/BuilderView/RailView.php:41
 #, php-format
 msgid "%1$s, done: %2$s"
 msgstr ""
 
-#: src/Front/BuilderView/RailView.php:47
+#. translators: %s: a step's label, such as Trucks.
+#: src/Front/BuilderView/RailView.php:44
 #, php-format
 msgid "%s, current step"
 msgstr ""
 
-#: src/Front/BuilderView/RailView.php:49
+#. translators: %s: a step's label, such as Trucks.
+#: src/Front/BuilderView/RailView.php:45
 #, php-format
 msgid "%s, to come"
 msgstr ""
 
-#: src/Front/BuilderView/RailView.php:69
-#: src/Front/BuilderView/RailView.php:83
+#: src/Front/BuilderView/RailView.php:65
+#: src/Front/BuilderView/RailView.php:79
 #: src/Front/BuilderView/StepView.php:217
 msgid "Review"
 msgstr ""
 
 #. translators: 1: the step's number. 2: how many steps there are. 3: the step's name, such as Trucks.
-#: src/Front/BuilderView/RailView.php:71
+#: src/Front/BuilderView/RailView.php:67
 #, php-format
 msgid "Step %1$s of %2$s: %3$s"
 msgstr ""
 
 #. translators: 1: the step's number. 2: how many steps there are. Read before the step's question.
-#: src/Front/BuilderView/RailView.php:74
+#: src/Front/BuilderView/RailView.php:70
 #, php-format
 msgid "Step %1$s of %2$s:"
 msgstr ""
 
 #. translators: %s: the page's heading, such as "Step 2 of 7: Trucks".
-#: src/Front/BuilderView/RailView.php:119
+#: src/Front/BuilderView/RailView.php:115
 #, php-format
 msgid "Error: %s"
 msgstr ""
@@ -3917,7 +3925,7 @@ msgid "The build is in your cart."
 msgstr ""
 
 #: src/Front/BuilderView/ReviewView.php:152
-#: templates/builder/three-ar.php:43
+#: templates/builder/three-ar.php:45
 msgid "Copy link"
 msgstr ""
 
@@ -3961,65 +3969,67 @@ msgstr ""
 msgid "Brand or name"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:108
+#. translators: %s: a brand the step sells, such as Rascals.
+#: src/Front/BuilderView/ShelfView.php:107
 #, php-format
 msgid "Brand or graphic, like %s"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:110
+#. translators: %s: a brand the step sells, such as Rascals.
+#: src/Front/BuilderView/ShelfView.php:108
 #, php-format
 msgid "Brand or name, like %s"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:123
+#: src/Front/BuilderView/ShelfView.php:121
 msgid "Sort"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:124
+#: src/Front/BuilderView/ShelfView.php:122
 msgid "Apply sort"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:130
+#: src/Front/BuilderView/ShelfView.php:128
 msgid "Price low to high"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:131
+#: src/Front/BuilderView/ShelfView.php:129
 msgid "Price high to low"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:132
+#: src/Front/BuilderView/ShelfView.php:130
 msgid "Newest"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:149
+#: src/Front/BuilderView/ShelfView.php:147
 msgid "Search decks"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:150
+#: src/Front/BuilderView/ShelfView.php:148
 msgid "Search trucks"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:151
+#: src/Front/BuilderView/ShelfView.php:149
 msgid "Search wheels"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:152
+#: src/Front/BuilderView/ShelfView.php:150
 msgid "Search bearings"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:153
+#: src/Front/BuilderView/ShelfView.php:151
 msgid "Search risers"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:154
+#: src/Front/BuilderView/ShelfView.php:152
 msgid "Search hardware"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:155
+#: src/Front/BuilderView/ShelfView.php:153
 msgid "Search grip tape"
 msgstr ""
 
-#: src/Front/BuilderView/ShelfView.php:156
+#: src/Front/BuilderView/ShelfView.php:154
 msgid "Search parts"
 msgstr ""
 
@@ -4067,7 +4077,8 @@ msgstr ""
 msgid "%1$s Total: %2$s. A complete board from about %3$s."
 msgstr ""
 
-#: src/Front/BuilderView/StatusLine.php:58
+#. translators: %s: a number of parts.
+#: src/Front/BuilderView/StatusLine.php:57
 #, php-format
 msgid "%s part no longer fits."
 msgid_plural "%s parts no longer fit."
@@ -4096,75 +4107,76 @@ msgstr ""
 msgid "Nothing the shop has fits the parts before this step. Change an earlier pick to see more."
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:45
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Front/BuilderView/StepWords.php:44
 #, php-format
 msgid "No %s deck is in stock right now."
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:72
+#: src/Front/BuilderView/StepWords.php:71
 msgid "Choose your deck"
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:73
+#: src/Front/BuilderView/StepWords.php:72
 msgid "Choose your trucks"
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:74
+#: src/Front/BuilderView/StepWords.php:73
 msgid "Choose your wheels"
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:75
+#: src/Front/BuilderView/StepWords.php:74
 msgid "Choose your bearings"
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:76
+#: src/Front/BuilderView/StepWords.php:75
 msgid "Choose your risers"
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:77
+#: src/Front/BuilderView/StepWords.php:76
 msgid "Choose your hardware"
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:78
+#: src/Front/BuilderView/StepWords.php:77
 msgid "Choose your grip tape"
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:92
+#: src/Front/BuilderView/StepWords.php:91
 msgid "Choose your deck first."
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:93
+#: src/Front/BuilderView/StepWords.php:92
 msgid "Choose your trucks first."
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:94
+#: src/Front/BuilderView/StepWords.php:93
 msgid "Choose your wheels first."
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:95
+#: src/Front/BuilderView/StepWords.php:94
 msgid "Choose your bearings first."
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:96
+#: src/Front/BuilderView/StepWords.php:95
 msgid "Choose your risers first."
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:97
+#: src/Front/BuilderView/StepWords.php:96
 msgid "Choose your hardware first."
 msgstr ""
 
-#: src/Front/BuilderView/StepWords.php:98
+#: src/Front/BuilderView/StepWords.php:97
 msgid "Choose your grip tape first."
 msgstr ""
 
 #. translators: %s: a step's name, such as Stickers.
-#: src/Front/BuilderView/StepWords.php:100
+#: src/Front/BuilderView/StepWords.php:99
 #, php-format
 msgid "%s: make a choice first."
 msgstr ""
 
 #. translators: %s: a step's name, such as Deck.
-#: src/Front/BuilderView/StepWords.php:111
+#: src/Front/BuilderView/StepWords.php:110
 #, php-format
 msgid "Back: %s"
 msgstr ""
@@ -4193,7 +4205,7 @@ msgid "Build discount: %s"
 msgstr ""
 
 #: src/Front/BuilderView/SummaryView.php:74
-#: templates/builder/bar.php:19
+#: templates/builder/bar.php:21
 msgid "Total"
 msgstr ""
 
@@ -4296,12 +4308,12 @@ msgid "This build cannot be priced at the moment."
 msgstr ""
 
 #: src/Front/CompareView.php:370
-#: templates/account/my-builds.php:96
+#: templates/account/my-builds.php:98
 msgid "The shop no longer sells this kit."
 msgstr ""
 
 #: src/Front/CompareView.php:373
-#: templates/account/my-builds.php:81
+#: templates/account/my-builds.php:83
 msgid "A part has changed since you saved it. Open the build to see which."
 msgstr ""
 
@@ -4317,7 +4329,7 @@ msgstr ""
 msgid "A kit product: its builder at the page's width, then its description, specs and reviews."
 msgstr ""
 
-#. translators: 1: the builder's step, such as "Step 2 of 7: Trucks". 2: the page's own title, such as "Build a complete - Skatehouse".
+#. translators: 1: the builder's step, such as "Step 2 of 7: Trucks". 2: the page's own title, such as "Build a complete - The shop".
 #: src/Front/PageTitle.php:68
 #, php-format
 msgid "%1$s - %2$s"
@@ -4432,8 +4444,7 @@ msgstr ""
 msgid "%s or smaller"
 msgstr ""
 
-#. translators: %s: a US shoe size, such as 9.
-#. translators: %s: a size, such as 59 mm.
+#. translators: %s: a size, such as 59 mm, or a US shoe size, such as 9.
 #: src/Front/WidthGuide.php:150
 #: src/Front/Words.php:97
 #, php-format
@@ -5068,18 +5079,20 @@ msgstr ""
 msgid "Step up: %1$s, %2$s more"
 msgstr ""
 
-#: src/Front/Words/SwapWords.php:51
+#. translators: 1: a part's name. 2: an amount of money, such as $2.00.
+#: src/Front/Words/SwapWords.php:50
 #, php-format
 msgid "Step up: %1$s, %2$s less"
 msgstr ""
 
-#: src/Front/Words/SwapWords.php:53
+#. translators: 1: a part's name. 2: an amount of money, such as $2.00.
+#: src/Front/Words/SwapWords.php:51
 #, php-format
 msgid "Step up: %s, same price"
 msgstr ""
 
 #. translators: %s: slots' labels joined as the site's language joins a list, such as wheels and hardware.
-#: src/Front/Words/SwapWords.php:66
+#: src/Front/Words/SwapWords.php:64
 #, php-format
 msgid "Swapped: %s."
 msgstr ""
@@ -5367,7 +5380,7 @@ msgstr ""
 msgid "%1$s: %2$s × %3$s"
 msgstr ""
 
-#: src/Order/CustomerOrderHooks.php:189
+#: src/Order/EmailPicture.php:77
 msgid "The build, as drawn"
 msgstr ""
 
@@ -5686,56 +5699,56 @@ msgstr ""
 msgid "The Creative Skateboard Builder update did not match its published checksum, so it was not installed."
 msgstr ""
 
-#: templates/account/compare.php:16
+#: templates/account/compare.php:18
 msgid "Back to My builds"
 msgstr ""
 
 #. translators: %s: how many builds are compared at once, such as 3.
-#: templates/account/compare.php:19
+#: templates/account/compare.php:21
 #, php-format
 msgid "Up to %s build is compared at once. This is the first you chose."
 msgid_plural "Up to %s builds are compared at once. These are the first you chose."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/account/compare.php:23
+#: templates/account/compare.php:25
 msgid "Your builds side by side, at today's prices"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/compare.php:31
-#: templates/account/my-builds.php:94
+#: templates/account/compare.php:33
+#: templates/account/my-builds.php:96
 #, php-format
 msgid "Open %s"
 msgstr ""
 
-#: templates/account/compare.php:31
-#: templates/account/my-builds.php:94
+#: templates/account/compare.php:33
+#: templates/account/my-builds.php:96
 msgid "Open"
 msgstr ""
 
-#: templates/account/compare.php:43
+#: templates/account/compare.php:45
 msgid "Differs"
 msgstr ""
 
-#: templates/account/compare.php:64
-#: templates/account/my-builds.php:59
-#: templates/account/my-builds.php:77
+#: templates/account/compare.php:66
+#: templates/account/my-builds.php:61
+#: templates/account/my-builds.php:79
 msgid "Total today"
 msgstr ""
 
-#: templates/account/compare.php:77
+#: templates/account/compare.php:79
 msgid "Price difference"
 msgstr ""
 
 #. translators: %s: the deleted build's name.
-#: templates/account/my-builds.php:36
+#: templates/account/my-builds.php:38
 #, php-format
 msgid "%s is deleted."
 msgstr ""
 
 #. translators: %s: a number of minutes, such as 15.
-#: templates/account/my-builds.php:39
+#: templates/account/my-builds.php:41
 #, php-format
 msgid "You can undo this for %s minute."
 msgid_plural "You can undo this for %s minutes."
@@ -5743,71 +5756,71 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the deleted build's name.
-#: templates/account/my-builds.php:42
+#: templates/account/my-builds.php:44
 #, php-format
 msgid "Undo deleting %s"
 msgstr ""
 
-#: templates/account/my-builds.php:47
+#: templates/account/my-builds.php:49
 msgid "You have no saved builds yet. Save one from the review step of the builder, and it waits for you here."
 msgstr ""
 
-#: templates/account/my-builds.php:49
+#: templates/account/my-builds.php:51
 msgid "Start a build"
 msgstr ""
 
-#: templates/account/my-builds.php:60
-#: templates/account/my-builds.php:84
+#: templates/account/my-builds.php:62
+#: templates/account/my-builds.php:86
 msgid "Saved"
 msgstr ""
 
-#: templates/account/my-builds.php:61
-#: templates/account/my-builds.php:85
+#: templates/account/my-builds.php:63
+#: templates/account/my-builds.php:87
 #: templates/admin/spec-tables.php:61
 msgid "Actions"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:89
+#: templates/account/my-builds.php:91
 #, php-format
 msgid "Compare %s"
 msgstr ""
 
-#: templates/account/my-builds.php:90
+#: templates/account/my-builds.php:92
 msgid "Compare"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:100
+#: templates/account/my-builds.php:102
 #, php-format
 msgid "Name of %s"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:105
+#: templates/account/my-builds.php:107
 #, php-format
 msgid "Rename %s"
 msgstr ""
 
-#: templates/account/my-builds.php:105
+#: templates/account/my-builds.php:107
 msgid "Rename"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:112
+#: templates/account/my-builds.php:114
 #, php-format
 msgid "Delete %s"
 msgstr ""
 
 #. translators: %s: the most builds compared at once, such as 3.
-#: templates/account/my-builds.php:128
+#: templates/account/my-builds.php:130
 #, php-format
 msgid "Tick up to %s build, then compare them side by side at today's prices."
 msgid_plural "Tick up to %s builds, then compare them side by side at today's prices."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/account/my-builds.php:131
+#: templates/account/my-builds.php:133
 msgid "Compare the ticked builds"
 msgstr ""
 
@@ -6085,6 +6098,13 @@ msgstr ""
 msgid "No specs"
 msgstr ""
 
+#. translators: 1: a spec's name, such as Deck width. 2: its value, such as 8.5″.
+#: templates/admin/parts-table.php:44
+#, php-format
+msgctxt "a spec and its value"
+msgid "%1$s: %2$s"
+msgstr ""
+
 #: templates/admin/settings-mapping.php:26
 msgid "Read a spec from a product attribute your shop already fills in: the deck's width from the Width attribute, for one. Choose one of the shop's attributes from the list, which names each as WooCommerce stores it (pa_width), or type the name of an attribute a product has of its own. A variation with no value of its own takes its parent's. The unit is what a value with no unit is in. To remove a line, clear its attribute and its spec. Save to add more lines."
 msgstr ""
@@ -6208,178 +6228,178 @@ msgid "Notes"
 msgstr ""
 
 #: templates/admin/tickets.php:116
-#: templates/builder/progress.php:11
+#: templates/builder/progress.php:13
 msgid "Steps"
 msgstr ""
 
-#: templates/builder/builder.php:18
+#: templates/builder/builder.php:20
 msgid "Skip to the step"
 msgstr ""
 
-#: templates/builder/builder.php:35
+#: templates/builder/builder.php:37
 msgid "Back to the shop"
 msgstr ""
 
-#: templates/builder/review.php:89
+#: templates/builder/review.php:91
 msgid "View cart"
 msgstr ""
 
-#: templates/builder/three-ar.php:33
+#: templates/builder/three-ar.php:35
 msgid "Opens your camera to place the board in the room. Nothing leaves your device."
 msgstr ""
 
-#: templates/builder/three-ar.php:33
+#: templates/builder/three-ar.php:35
 msgid "Opens the board as a 3D model at its real size. Nothing leaves your device."
 msgstr ""
 
-#: templates/builder/three-ar.php:33
+#: templates/builder/three-ar.php:35
 msgid "Shows a code to open this build on your phone."
 msgstr ""
 
-#: templates/builder/three-ar.php:33
+#: templates/builder/three-ar.php:35
 msgid "The graphic isn’t shown at real size, as its image is on another site."
 msgstr ""
 
-#: templates/builder/three-ar.php:33
+#: templates/builder/three-ar.php:35
 msgid "Allow this site to use the camera to see the board at real size, then try again."
 msgstr ""
 
-#: templates/builder/three-ar.php:37
+#: templates/builder/three-ar.php:39
 msgid "See it at real size on your phone"
 msgstr ""
 
-#: templates/builder/three-ar.php:38
+#: templates/builder/three-ar.php:40
 msgid "Scan with your phone to see this board at real size."
 msgstr ""
 
-#: templates/builder/three-ar.php:39
+#: templates/builder/three-ar.php:41
 msgid "A QR code for this build’s link"
 msgstr ""
 
-#: templates/builder/three-ar.php:47
+#: templates/builder/three-ar.php:49
 msgid "Close"
 msgstr ""
 
-#: templates/builder/three-ar.php:51
+#: templates/builder/three-ar.php:53
 msgid "Tap the floor to place the board. Drag or use the Turn buttons to turn it."
 msgstr ""
 
-#: templates/builder/three-ar.php:52
+#: templates/builder/three-ar.php:54
 msgid "Point your phone at the floor."
 msgstr ""
 
-#: templates/builder/three-ar.php:52
+#: templates/builder/three-ar.php:54
 msgid "The board is placed at real size."
 msgstr ""
 
-#: templates/builder/three-ar.php:54
-#: templates/builder/three.php:68
+#: templates/builder/three-ar.php:56
+#: templates/builder/three.php:70
 msgid "Turn left"
 msgstr ""
 
-#: templates/builder/three-ar.php:55
-#: templates/builder/three.php:69
+#: templates/builder/three-ar.php:57
+#: templates/builder/three.php:71
 msgid "Turn right"
 msgstr ""
 
-#: templates/builder/three-ar.php:56
+#: templates/builder/three-ar.php:58
 msgid "Exit"
 msgstr ""
 
-#: templates/builder/three-ar.php:61
+#: templates/builder/three-ar.php:63
 msgid "The board can’t be shown at real size on this device."
 msgstr ""
 
-#: templates/builder/three-open.php:19
+#: templates/builder/three-open.php:21
 msgid "View in 3D"
 msgstr ""
 
-#: templates/builder/three.php:38
+#: templates/builder/three.php:40
 msgid "Sizes true to scale, shapes simplified."
 msgstr ""
 
-#: templates/builder/three.php:38
+#: templates/builder/three.php:40
 msgid "Sizes to scale, with usual sizes where a part lists none. Shapes simplified."
 msgstr ""
 
-#: templates/builder/three.php:40
+#: templates/builder/three.php:42
 msgid "Drag or use the arrow keys to turn the board, and + and − to zoom."
 msgstr ""
 
-#: templates/builder/three.php:40
+#: templates/builder/three.php:42
 msgid "Swipe sideways to turn the board, and pinch to zoom."
 msgstr ""
 
-#: templates/builder/three.php:41
+#: templates/builder/three.php:43
 msgid "Views of the board"
 msgstr ""
 
-#: templates/builder/three.php:42
-msgid "Reset view"
-msgstr ""
-
-#: templates/builder/three.php:43
-msgctxt "a view of the board in 3D"
-msgid "Top"
-msgstr ""
-
 #: templates/builder/three.php:44
-msgctxt "a view of the board in 3D"
-msgid "Underside"
+msgid "Reset view"
 msgstr ""
 
 #: templates/builder/three.php:45
 msgctxt "a view of the board in 3D"
-msgid "Side"
+msgid "Top"
 msgstr ""
 
 #: templates/builder/three.php:46
+msgctxt "a view of the board in 3D"
+msgid "Underside"
+msgstr ""
+
+#: templates/builder/three.php:47
+msgctxt "a view of the board in 3D"
+msgid "Side"
+msgstr ""
+
+#: templates/builder/three.php:48
 msgid "Graphic close-up"
-msgstr ""
-
-#: templates/builder/three.php:53
-msgctxt "a skateboard trick"
-msgid "Ollie"
-msgstr ""
-
-#: templates/builder/three.php:54
-msgctxt "a skateboard trick"
-msgid "Kickflip"
 msgstr ""
 
 #: templates/builder/three.php:55
 msgctxt "a skateboard trick"
-msgid "Heelflip"
+msgid "Ollie"
 msgstr ""
 
 #: templates/builder/three.php:56
 msgctxt "a skateboard trick"
-msgid "Pop shove-it"
+msgid "Kickflip"
 msgstr ""
 
 #: templates/builder/three.php:57
 msgctxt "a skateboard trick"
+msgid "Heelflip"
+msgstr ""
+
+#: templates/builder/three.php:58
+msgctxt "a skateboard trick"
+msgid "Pop shove-it"
+msgstr ""
+
+#: templates/builder/three.php:59
+msgctxt "a skateboard trick"
 msgid "360 flip"
 msgstr ""
 
-#: templates/builder/three.php:60
+#: templates/builder/three.php:62
 msgctxt "skateboard tricks the 3D view plays"
 msgid "Tricks"
 msgstr ""
 
-#: templates/builder/three.php:67
+#: templates/builder/three.php:69
 msgid "Turn and zoom"
 msgstr ""
 
-#: templates/builder/three.php:70
+#: templates/builder/three.php:72
 msgid "Zoom in"
 msgstr ""
 
-#: templates/builder/three.php:71
+#: templates/builder/three.php:73
 msgid "Zoom out"
 msgstr ""
 
-#: templates/builder/three.php:75
+#: templates/builder/three.php:77
 msgid "The 3D view can’t be shown here, so the board is drawn flat."
 msgstr ""
 
