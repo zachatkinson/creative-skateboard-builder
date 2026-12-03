@@ -681,6 +681,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there](#d-1502--gate-31-reads-the-living-documents-the-paths-and-the-plugins-members-they-cite-are-there--2026-12-03)
 - [D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0](#d-1503--a-tables-mount-opens-through-tablemount-as-the-admins-templates-call-it-by-name-and-mount-shipped-in-160--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
+- [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 
 ### Releases and the repository
 
@@ -14515,5 +14516,17 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a self-test that fails because another lane ran it at the same moment is a flake the gate itself made.
 
 **Tests.** Red: three rounds of three concurrent runs gave 8 failures in 9, each `FAILED: a part that matches nothing fails and names the parts` or `FAILED: a part given to a job with no matrix fails`. With the change, nine concurrent runs passed. Deliberate break: the fixed path put back failed the same way.
+
+**Status:** Accepted.
+
+### D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone · 2026-12-03
+
+**Context.** The M17 gate audit (S3) found `tools/gates-selftest.sh` running the whole of `tools/gates.sh` once for each of its 120 snippets, about 0.35 s a run and 37 s in all, though each snippet is there for one gate.
+
+**Decision.** `CBUILD_GATES_ONLY=<gate>` runs one gate of gates.sh, named as the snippets name it (`1`, `1c`, `8b`, `24`). The self-test runs each rejecting snippet with its own gate alone, and each `0-clean` snippet with every gate, so a gate that rejects what it should not is still caught. The gate-30 and gate-32 cases run their gate alone too. Without the variable, gates.sh runs every gate as before.
+
+**Why:** the self-test proves that each gate can fail; running thirty other gates beside it proves nothing more and cost a fifth of `composer gates`.
+
+**Tests.** Red: the audit timed `tools/gates-selftest.sh` at 36.8 s; with each snippet's gate alone it takes 9.3 s here. A snippet of gate 2 run with `CBUILD_GATES_ONLY=3` passes, which is what the self-test now relies on to tell the gates apart; and the self-test still reports a gate that does not reject its snippet. Deliberate break: with `gate()` always false, every snippet's "gate N did not reject" was printed.
 
 **Status:** Accepted.

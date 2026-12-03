@@ -51,7 +51,10 @@ for fixture in "$fixtures"/*.fixture; do
 		*) cp "$fixture" "$root/src/Support/Probe.php" ;;
 	esac
 	code=0
-	out="$(CBUILD_GATES_ROOT="$root" CBUILD_GH="bash $gh_stub/gh.sh" bash "$tools/gates.sh" 2>&1)" || code=$?
+	# A rejecting snippet runs its own gate alone; a clean one runs every gate, so none rejects it (D-1551).
+	only="$gate"
+	if [ "$gate" = 0 ]; then only=''; fi
+	out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY="$only" CBUILD_GH="bash $gh_stub/gh.sh" bash "$tools/gates.sh" 2>&1)" || code=$?
 	rm -rf "$root"
 	count=$((count + 1))
 	if [ "$gate" = 0 ]; then
@@ -69,12 +72,12 @@ mkdir -p "$root/src" "$root/tests/e2e"
 printf '<?php\ndeclare( strict_types=1 );\n' > "$root/creative-skateboard-builder.php"
 printf '<?php\ndeclare( strict_types=1 );\n' > "$root/uninstall.php"
 printf "test.skip( true, 'Quarantined (#404).' );\n" > "$root/tests/e2e/probe.spec.ts"
-out="$(CBUILD_GATES_ROOT="$root" CBUILD_GH="bash $gh_stub/gh.sh" CI='' bash "$tools/gates.sh" 2>&1)" || true
+out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY=32 CBUILD_GH="bash $gh_stub/gh.sh" CI='' bash "$tools/gates.sh" 2>&1)" || true
 if ! grep -q '^Gate 32 skipped: GitHub could not be asked about #404 ' <<<"$out" || ! grep -q '^Gates: clean.$' <<<"$out"; then
 	echo "Gates self-test: gate 32 did not say it was skipped with GitHub out of reach:"; echo "$out"; status=1
 fi
 code=0
-out="$(CBUILD_GATES_ROOT="$root" CBUILD_GH="bash $gh_stub/gh.sh" CI=true bash "$tools/gates.sh" 2>&1)" || code=$?
+out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY=32 CBUILD_GH="bash $gh_stub/gh.sh" CI=true bash "$tools/gates.sh" 2>&1)" || code=$?
 if [ "$code" -eq 0 ] || ! grep -q '^Gate 32: GitHub could not be asked about #404 ' <<<"$out"; then
 	echo "Gates self-test: gate 32 passed under CI with GitHub out of reach."; status=1
 fi
@@ -148,7 +151,7 @@ i18n_repo="$(mktemp -d)"
 	git commit -qam "i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes"
 ) > /dev/null 2>&1
 i18n_floor="$(cat "${i18n_repo}-floor")"
-gate30() { CBUILD_GATES_ROOT="$i18n_repo" CBUILD_I18N_BASE=main CBUILD_I18N_FLOOR="$i18n_floor" bash "$tools/gates.sh" 2>&1 || true; }
+gate30() { CBUILD_GATES_ROOT="$i18n_repo" CBUILD_GATES_ONLY=30 CBUILD_I18N_BASE=main CBUILD_I18N_FLOOR="$i18n_floor" bash "$tools/gates.sh" 2>&1 || true; }
 out="$(gate30)"
 if grep -q '^Gate 30' <<<"$out" || ! grep -q '^Gates: clean.$' <<<"$out"; then
 	echo "Gates self-test: gate 30 rejected the .po alone, a merge, the floor's commit or the i18n: commit:"; echo "$out"; status=1
@@ -160,7 +163,7 @@ out="$(gate30)"
 if ! grep -q '^Gate 30: ' <<<"$out" || ! grep -q 'Lane: the words, with the .mo: languages/fr.mo' <<<"$out"; then
 	echo "Gates self-test: gate 30 did not reject a lane commit carrying a .mo."; echo "$out"; status=1
 fi
-out="$(CBUILD_GATES_ROOT="$i18n_repo" CBUILD_I18N_BASE=no-such-ref bash "$tools/gates.sh" 2>&1 || true)"
+out="$(CBUILD_GATES_ROOT="$i18n_repo" CBUILD_GATES_ONLY=30 CBUILD_I18N_BASE=no-such-ref bash "$tools/gates.sh" 2>&1 || true)"
 if ! grep -q '^Gate 30 skipped: no-such-ref' <<<"$out"; then
 	echo "Gates self-test: gate 30 did not say it was skipped with no base to read against."; status=1
 fi
