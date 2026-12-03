@@ -882,6 +882,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
 - [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
+- [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
 
 ## The decisions
@@ -12468,5 +12469,15 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** the fix belongs where the files are lost, and the detector names this setting for it. Wiping the cache would slow every lane's analysis, and a separate tmpDir for Infection would still let concurrent mutant runs collect each other's files.
 
 **Tests.** Red, both configs at `offloadCollectorData: true`: `bash tools/dcd-cache-selftest.sh` printed "FAIL: phpstan-domain.neon: the analysis after a mutant's lost the dead-code detector's cache (D-1443)", and the same for `phpstan.neon`, exit 1. Green with the setting: "ok" for both, "every case holds."
+
+**Status:** Accepted.
+
+### D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID · 2026-12-02
+
+**Context.** #223. `tools/lane-selftest.sh`'s case "a TERM ends the command and frees the lane" looked for any process named `sleep 37` with `pgrep`. Lanes and partner trees run `composer check` side by side, so another tree's self-test could hold a `sleep 37` of its own, and this tree's case failed while its own sleep was gone (M17, partner 2's gates).
+
+**Decision.** The case's command records its own PID and then becomes the sleep, `bash -c 'echo "$$" > "$1"; exec sleep 37'`, so the PID is the sleep's. The TERM is sent once the PID is written, so it reaches a command that has started, and the case passes only when the lane is free and that one process is gone (`kill -0` fails). A PID file is used, not a marker argument, because `exec` leaves the sleep's own arguments as they were and `pgrep` would still match any tree's.
+
+**Check.** With a stray `sleep 37` from another shell alive, the old case printed `FAILED: a TERM ends the command and frees the lane`, and the new one prints `ok: a TERM ends the command and frees the lane`, the stray left running. A deliberate break, the TERM and its wait taken out, made the new case fail again.
 
 **Status:** Accepted.
