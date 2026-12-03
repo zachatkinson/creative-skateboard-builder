@@ -694,6 +694,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1562 · No date is built from the clock outside the Clock](#d-1562--no-date-is-built-from-the-clock-outside-the-clock--2026-12-03)
 - [D-1574 · A PHPStan run that says nothing fails](#d-1574--a-phpstan-run-that-says-nothing-fails--2026-12-03)
 - [D-1563 · The shopper's scripts are held to one template per piece and no words, the cart's too](#d-1563--the-shoppers-scripts-are-held-to-one-template-per-piece-and-no-words-the-carts-too--2026-12-03)
+- [D-1575 · Gate 34 reads the reason above a wrapped selector](#d-1575--gate-34-reads-the-reason-above-a-wrapped-selector--2026-12-03)
 
 ### Releases and the repository
 
@@ -14707,5 +14708,17 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** the rules are about the shopper's page, every script on it, and every way of writing the same thing.
 
 **Tests.** Red: with the gates as they were, the self-test said "gate 14 did not reject" `14-set-html`, `14-parse-html` and `14-markup-in-the-cart`, "gate 15 did not reject 15-a-sentence-in-a-template-literal", and "gate 28 did not reject" `28-platform-destructured` and `28-platform-by-index`. A template literal of values (`translate(${ x }px, ${ y }px)`) in the builder passes. The tree is clean. Deliberate break: `assets/src/cart` taken out of the folders read, and `14-markup-in-the-cart` passed.
+
+**Status:** Accepted.
+
+### D-1575 · Gate 34 reads the reason above a wrapped selector · 2026-12-03
+
+**Context.** Landing the front's X-1 stack, gate 34 failed on `assets/src/inline/my-builds.css:158`: the `!important` had its reason in a comment, but above a selector Prettier wraps over four lines, so the comment was five lines up and the gate, which read the line before the declaration alone, did not see it. The lead moved the comment inside the rule to land.
+
+**Decision.** Gate 34 also takes as the reason a comment directly before the selector of the rule the declaration is in, however many lines the selector wraps. The selector starts at the first line of code after a brace, a declaration or a comment; the reason holds for its own rule alone, so a comment above an outer rule is still no reason for a rule nested in it (the existing snippet), and one above a rule is none for the next.
+
+**Why:** the reason belongs beside the rule it excuses, and where Prettier puts the selector's lines is not the author's choice.
+
+**Tests.** Red: with a reason above a four-line selector, the self-test said "the clean snippet was rejected: ... probe.css:6: margin: 0 !important;". With the change it passes, and `34-a-reason-above-the-rule-before` (a reason above one rule, an `!important` in the next) and both earlier snippets are still rejected. The tree is clean. Deliberate break: the comment before the selector never counted, and the clean snippet was rejected again.
 
 **Status:** Accepted.

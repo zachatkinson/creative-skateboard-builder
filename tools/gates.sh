@@ -568,22 +568,39 @@ if gate 33; then
 	fi
 fi
 
-# 34. An !important in the plugin's stylesheets without its reason in a comment on its line or the line before: each
-# one is against a rule nothing less outweighs, and says which (docs/AUDIT.md section 2, D-1501). A comment's own
-# mention of !important is not one.
+# 34. An !important in the plugin's stylesheets without its reason in a comment on its line, the line before, or the
+# line before its rule's selector, however many lines Prettier wraps that over (D-1575): each one is against a rule
+# nothing less outweighs, and says which (docs/AUDIT.md section 2, D-1501). A comment's own mention of !important is
+# not one, and a comment above an outer rule is not the reason for a rule nested in it.
 if gate 34; then
 	if [ -d assets/src ]; then
 		hits="$(find assets/src \( -name '*.css' -o -name '*.scss' \) -type f -print0 | sort -z | xargs -0 awk '
-			FNR == 1 { before = "" }
+			function said(text) { return text ~ /^[[:space:]]*(\/\*|\*|\/\/)|\*\/[[:space:]]*$/ }
+			FNR == 1 { before = ""; depth = 0; selector = 0; reason[0] = 0 }
 			{
 				line = $0
-				if (line ~ /!important/ && line !~ /^[[:space:]]*(\/\*|\*|\/\/)/ && line !~ /\/\*|\/\// && before !~ /^[[:space:]]*(\/\*|\*|\/\/)|\*\/[[:space:]]*$/) {
+				# A rule'"'"'s selector, however many lines it wraps, starts at a line of code after a brace, a
+				# declaration or a comment; the comment directly before that line is the reason for the whole rule.
+				if (!said(line) && line !~ /^[[:space:]]*$/ && !selector && line !~ /;[[:space:]]*$/ && line !~ /^[[:space:]]*\}/) {
+					selector = 1
+					led = said(before)
+				}
+				if (line ~ /\{[[:space:]]*$/) {
+					reason[++depth] = selector && led
+					selector = 0
+				}
+				if (line ~ /!important/ && line !~ /^[[:space:]]*(\/\*|\*|\/\/)/ && line !~ /\/\*|\/\// && !said(before) && !reason[depth]) {
 					print FILENAME ":" FNR ": " line
 				}
+				if (line ~ /\}/) {
+					if (depth > 0) depth--
+					selector = 0
+				}
+				if (line ~ /;[[:space:]]*$/) selector = 0
 				before = line
 			}' || true)"
 		if [ -n "$hits" ]; then
-			echo "Gate 34: an !important without its reason in a comment on its line or the line before:"; echo "$hits"; status=1
+			echo "Gate 34: an !important without its reason in a comment on its line, the line before, or before its rule:"; echo "$hits"; status=1
 		fi
 	fi
 fi
