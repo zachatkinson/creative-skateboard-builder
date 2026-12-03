@@ -703,6 +703,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1566 · A self-test whose tool is missing fails under CI](#d-1566--a-self-test-whose-tool-is-missing-fails-under-ci--2026-12-03)
 - [D-1567 · ShellCheck is pinned for Linux x86-64, Linux ARM and macOS ARM](#d-1567--shellcheck-is-pinned-for-linux-x86-64-linux-arm-and-macos-arm--2026-12-03)
 - [D-1569 · PreviousContainerTest compares parameter types by what they take](#d-1569--previouscontainertest-compares-parameter-types-by-what-they-take--2026-12-03)
+- [D-1568 · Gate 32 asks GitHub twice under CI](#d-1568--gate-32-asks-github-twice-under-ci--2026-12-03)
 
 ### Releases and the repository
 
@@ -14836,5 +14837,17 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** the test exists to keep the previous release's callers working, and those care what a parameter takes, not how its type is spelled.
 
 **Tests.** Red: the comparison as it was called `array( 'int|string' )` against `array( 'int' )` a change (`true`). The new case holds `int|string` over `int`, `Foo|null` over `?Foo`, `?\A\Foo` over `A\Foo`, no type and `mixed` over anything, and refuses `int` over `int|string`, `int` where there was no type, and `string` over `int`; the live test passes. Deliberate break: `accepts()` made a plain equality, and the widened case failed.
+
+**Status:** Accepted.
+
+### D-1568 · Gate 32 asks GitHub twice under CI · 2026-12-03
+
+**Context.** The M17 gate audit (F3) found gate 32 failing CI's static job whenever GitHub's API did not answer `gh issue view` once: under `CI`, an issue it could not ask about fails the run, by design (an unread quarantine must not pass), so a blip in the API failed a job with no change made.
+
+**Decision.** Under `CI`, an issue that gets no answer is asked about once more, `CBUILD_GH_RETRY_SECONDS` later (5 by default; the self-test sets 0). An issue still unanswered fails as before; outside `CI` nothing changes.
+
+**Why:** one retry separates a blip from GitHub being out of reach, and costs nothing when it answers.
+
+**Tests.** Red: a stand-in `gh` that fails the first call and answers `OPEN` the second, under `CI`, failed the gate: "GitHub could not be asked about #404 (tests/e2e/probe.spec.ts:1); give gh its token." With the retry it passes, and the stand-in that never answers still fails under `CI` and passes outside it. Deliberate break: the gate as it was, and the self-test said "gate 32 failed under CI on an answer that came the second time" (the red run).
 
 **Status:** Accepted.

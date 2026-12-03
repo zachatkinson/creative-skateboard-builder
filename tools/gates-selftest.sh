@@ -79,11 +79,19 @@ if ! grep -q '^Gate 32 skipped: GitHub could not be asked about #404 ' <<<"$out"
 	echo "Gates self-test: gate 32 did not say it was skipped with GitHub out of reach:"; echo "$out"; status=1
 fi
 code=0
-out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY=32 CBUILD_GH="bash $gh_stub/gh.sh" CI=true bash "$tools/gates.sh" 2>&1)" || code=$?
+out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY=32 CBUILD_GH_RETRY_SECONDS=0 CBUILD_GH="bash $gh_stub/gh.sh" CI=true bash "$tools/gates.sh" 2>&1)" || code=$?
 if [ "$code" -eq 0 ] || ! grep -q '^Gate 32: GitHub could not be asked about #404 ' <<<"$out"; then
 	echo "Gates self-test: gate 32 passed under CI with GitHub out of reach."; status=1
 fi
-count=$((count + 2))
+# And under CI an answer that does not come the first time is asked for again (D-1568): a stand-in that answers OPEN on
+# its second call passes.
+printf '#!/usr/bin/env bash\nif [ -f "%s/asked" ]; then echo OPEN; else touch "%s/asked"; exit 1; fi\n' "$gh_stub" "$gh_stub" > "$gh_stub/late.sh"
+code=0
+out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY=32 CBUILD_GH_RETRY_SECONDS=0 CBUILD_GH="bash $gh_stub/late.sh" CI=true bash "$tools/gates.sh" 2>&1)" || code=$?
+if [ "$code" -ne 0 ]; then
+	echo "Gates self-test: gate 32 failed under CI on an answer that came the second time:"; echo "$out"; status=1
+fi
+count=$((count + 3))
 rm -rf "$root" "$gh_stub"
 # The runs that measure the domain, and the benchmark, must fail when there is nothing for them to measure (D-062).
 empty="$(mktemp -d)"

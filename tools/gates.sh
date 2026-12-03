@@ -539,6 +539,12 @@ if gate 32; then
 			unasked=""
 			while read -r issue where; do
 				state="$("${gh_cli[@]}" issue view "$issue" --json state --jq .state 2> /dev/null || true)"
+				# Under CI an answer that does not come is asked for once more, a few seconds on: a blip in GitHub's API
+				# should not fail the static job with no change made (D-1568).
+				if [ -z "$state" ] && [ -n "${CI:-}" ]; then
+					sleep "${CBUILD_GH_RETRY_SECONDS:-5}"
+					state="$("${gh_cli[@]}" issue view "$issue" --json state --jq .state 2> /dev/null || true)"
+				fi
 				case "$state" in
 					OPEN) ;;
 					'') unasked+=" #${issue} (${where})" ;;
