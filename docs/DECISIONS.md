@@ -895,6 +895,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1445 · What the previous release calls is marked @api, and the index's two unused queries go](#d-1445--what-the-previous-release-calls-is-marked-api-and-the-indexs-two-unused-queries-go--2026-12-03)
 - [D-1446 · Four service members only tests read go, and the order box's unused capability constant](#d-1446--four-service-members-only-tests-read-go-and-the-order-boxs-unused-capability-constant--2026-12-03)
 - [D-1447 · The picture's renderer port and its composed implementation go; the page's renderer stands alone](#d-1447--the-pictures-renderer-port-and-its-composed-implementation-go-the-pages-renderer-stands-alone--2026-12-03)
+- [D-1448 · A layout no longer carries what its board assumed](#d-1448--a-layout-no-longer-carries-what-its-board-assumed--2026-12-03)
 
 ## The decisions
 
@@ -12622,5 +12623,17 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** an interface with one implementation anyone calls, and a class nothing builds, are two more names for the reader to rule out. The test that holds the two drawings together keeps its value without them.
 
 **Tests.** Red, with the two lines out of the baseline: `composer analyse:src` reported `src/Port/PictureRenderer.php:40:Unused ...Port\PictureRenderer::render` and `src/Service/ComposedRenderer.php:49:Unused ...Service\ComposedRenderer::render`. Green after the deletion, with the lines gone; `PictureDrawingsTest` and `PageRendererTest` pass.
+
+**Status:** Accepted.
+
+### D-1448 · A layout no longer carries what its board assumed · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). `Domain\Picture\Layout::$assumed` was a copy of `Board::$assumed`, written by `Layout::of()` and read by no code: the 3D scene reads the board's own list, and the page and the composed picture read only the layers. The baseline held it as a property never read. `Layout` is internal: it is not in `docs/HOOKS.md` or the API snapshot, and 1.6.0 builds it only inside the class (D-1271's check covers no value object, and `git grep 'new Layout(' v1.6.0` finds no other caller of this one).
+
+**Decision.** `Layout` loses `$assumed`. Its constructor is `( width, height, layers, top = array() )`. `LayoutTest`'s thirteen assertions of what was assumed read `Board::of()` from the same picks through a helper, and `PictureSettingsTest`'s one reads it directly, so each case still holds the same list in the same order. The layouts the tests build by hand drop the empty fourth argument; where a fifth gave the top, it is now the fourth.
+
+**Why:** a property only its own tests read is a second answer to keep in step with the first.
+
+**Tests.** Red, with its line out of the baseline: `composer analyse:src` reported `src/Domain/Picture/Layout.php:75:Property ...Domain\Picture\Layout::$assumed is never read`. Green after, with the line gone; `composer test:coverage` holds the domain at 100 % of lines and branches.
 
 **Status:** Accepted.

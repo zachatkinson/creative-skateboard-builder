@@ -13,12 +13,6 @@ parameters:
 			path: src/Adapter/WooPartRanks.php
 
 		-
-			message: '#^Property CreativeBranding\\SkateboardBuilder\\Domain\\Picture\\Layout\:\:\$assumed is never read$#'
-			identifier: shipmonk.deadProperty.neverRead
-			count: 1
-			path: src/Domain/Picture/Layout.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Front\\BuildLink\:\:isClean$#'
 			identifier: shipmonk.deadMethod
 			count: 1

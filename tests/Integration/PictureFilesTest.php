@@ -58,8 +58,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 			array(
 				new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ),
 				new Layer( SlotKey::WHEELS, 300, -500000, 3000000, 300000, 500000 ),
-			),
-			array()
+			)
 		);
 		return Composition::of(
 			$canvas,
@@ -184,7 +183,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 		self::assertNull( $files->draw( $composition ) );
 		self::assertSame( 'kept', file_get_contents( $path ), 'drawn once' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file.
 
-		self::assertSame( PictureFiles::EMPTY, $files->draw( Composition::of( new Canvas( 600, 600, 'image/webp' ), new Layout( 0, 0, array(), array() ), array() ) ) );
+		self::assertSame( PictureFiles::EMPTY, $files->draw( Composition::of( new Canvas( 600, 600, 'image/webp' ), new Layout( 0, 0, array() ), array() ) ) );
 		$none = new WpPictureFiles( array() );
 		self::assertNull( $none->library( 'image/webp' ) );
 		self::assertSame( PictureFiles::NO_LIBRARY, $none->draw( self::composition( new Canvas( 300, 300, 'image/webp' ) ) ), 'a host with neither library makes no picture' );
@@ -262,7 +261,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 		imagepng( $image, $path );
 		$deck = (int) ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( $path );
 		unlink( $path );
-		$layout = new Layout( 2000000, 8000000, array( new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ) ), array() );
+		$layout = new Layout( 2000000, 8000000, array( new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ) ) );
 		$art    = array( 100 => new LayerArt( $deck, (string) wp_get_attachment_url( $deck ), 400, 1600, array() ) );
 		// Down the deck's middle, where the bands are: how far apart the darkest and the lightest are.
 		$spread = static function ( \GdImage $drawn ): int {
