@@ -224,7 +224,5 @@ services:
             members: %currentWorkingDirectory%/tests/Fixtures/previous-release/members.json
             bootOnly: %currentWorkingDirectory%/tests/Fixtures/previous-release/boot-only.json
             neverLoaded: %currentWorkingDirectory%/tests/Fixtures/previous-release/never-loaded.json
-            # What is still to move, each area in its own commit; gone once the last lands.
-            owed: %currentWorkingDirectory%/tests/Fixtures/previous-release/owed-methods.json
         tags:
             - phpstan.rules.rule

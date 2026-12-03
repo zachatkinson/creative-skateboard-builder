@@ -57,24 +57,13 @@ final class PreviousMethodsRule implements Rule {
 	private array $never = array();
 
 	/**
-	 * The calls still to move, as `Class::method`, lower case, until the commits that move them land.
-	 *
-	 * @var array<string, true>
-	 */
-	private array $owed = array();
-
-	/**
 	 * Reads the lists.
 	 *
 	 * @param string $members  The path of `members.json`.
 	 * @param string $bootOnly    The path of `boot-only.json`.
 	 * @param string $neverLoaded The path of `never-loaded.json`; empty for none.
-	 * @param string $owed        The path of the calls still to move, a JSON list; empty for none.
 	 */
-	public function __construct( string $members, string $bootOnly, string $neverLoaded = '', string $owed = '' ) {
-		foreach ( '' === $owed ? array() : self::json( $owed ) as $call ) {
-			$this->owed[ strtolower( is_string( $call ) ? $call : '' ) ] = true;
-		}
+	public function __construct( string $members, string $bootOnly, string $neverLoaded = '' ) {
 		foreach ( self::json( $members ) as $class => $found ) {
 			$methods = is_array( $found ) && is_array( $found['methods'] ?? null ) ? $found['methods'] : array();
 			$this->previous[ strtolower( (string) $class ) ] = array_values( array_map( static fn( mixed $name ): string => strtolower( is_string( $name ) ? $name : '' ), $methods ) );
@@ -114,7 +103,7 @@ final class PreviousMethodsRule implements Rule {
 		$errors = array();
 		foreach ( $scope->getType( $node->var )->getObjectClassReflections() as $class ) {
 			$name = strtolower( $class->getName() );
-			if ( $name === $from || ! isset( $this->previous[ $name ] ) || isset( $this->never[ $name ] ) || isset( $this->owed[ $name . '::' . strtolower( $method ) ] ) || $this->had( $class, $method ) ) {
+			if ( $name === $from || ! isset( $this->previous[ $name ] ) || isset( $this->never[ $name ] ) || $this->had( $class, $method ) ) {
 				continue;
 			}
 			$errors[] = RuleErrorBuilder::message( sprintf( '%s::%s() is not a method of the previous release\'s %s. %s', $class->getName(), $method, $class->getName(), self::RULE ) )
