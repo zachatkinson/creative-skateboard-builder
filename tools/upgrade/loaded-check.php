@@ -9,10 +9,12 @@
  * `loaded.json` in the same folder and fails, naming each:
  *   - a kind that wrote nothing, so the measure is not whole;
  *   - a class of `never-loaded.json` that one of them loaded: its exemption no longer holds, and the method goes on a
- *     class of its own (D-1352);
- *   - with a fixture given, a class the previous release shipped (its `members.json`'s) that was loaded and the
- *     fixture's `loaded.json` does not list, so the fixture is the previous release's as measured. A class this
- *     release adds is no measure of the previous one's, and the fixture cannot list it.
+ *     class of its own (D-1352).
+ * With a fixture given, it notes, and does not fail on, a class the previous release shipped (its `members.json`'s)
+ * that was loaded and the fixture's `loaded.json` does not list: which classes a run loads depends on its timing and
+ * the jobs that run, so CI's runs load some a lane's do not (CI's run 47162605155). The note says to top the fixture
+ * up from the run's own list, which `upgrade.sh` prints. A class this release adds is no measure of the previous
+ * one's, and is never noted.
  *
  *   php tools/upgrade/loaded-check.php <folder> <never-loaded.json> [<the fixture's loaded.json> <members.json>]
  *
@@ -63,24 +65,33 @@ function cbuild_loaded_kinds( string $folder ): array {
  * @param array<string, list<string>> $kinds   Each kind's classes.
  * @param list<string>                $missing The kinds that wrote nothing.
  * @param array<string, string>       $never   The classes exempt as never loaded, each with its reason.
- * @param list<string>|null           $fixture The fixture's classes, when it is checked.
- * @param list<string>|null           $shipped The classes the previous release shipped; null for every class loaded.
  * @return list<string>
  */
-function cbuild_loaded_problems( array $kinds, array $missing, array $never, ?array $fixture, ?array $shipped = null ): array {
+function cbuild_loaded_problems( array $kinds, array $missing, array $never ): array {
 	$problems = array_map( static fn( string $kind ): string => sprintf( 'the %s request recorded no class', $kind ), $missing );
 	foreach ( $kinds as $kind => $classes ) {
 		foreach ( array_intersect( array_keys( $never ), $classes ) as $class ) {
 			$problems[] = sprintf( '%s is loaded in the %s request, so its never-loaded exemption does not hold: its new methods go on a class of their own (D-1352)', $class, $kind );
 		}
 	}
-	if ( null !== $fixture ) {
-		$all = array_values( array_unique( array_merge( ...array_values( $kinds ) ) ) );
-		foreach ( array_diff( null === $shipped ? $all : array_intersect( $all, $shipped ), $fixture ) as $class ) {
-			$problems[] = sprintf( '%s is loaded and the fixture\'s loaded.json does not list it: copy tmp/upgrade/loaded.json to tests/Fixtures/previous-release/loaded.json', $class );
-		}
-	}
 	return $problems;
+}
+
+/**
+ * The previous release's classes loaded that the fixture does not list, one line each, to top it up; none without a
+ * fixture.
+ *
+ * @param array<string, list<string>> $kinds   Each kind's classes.
+ * @param list<string>|null           $fixture The fixture's classes, when it is checked.
+ * @param list<string>                $shipped The classes the previous release shipped.
+ * @return list<string>
+ */
+function cbuild_loaded_notes( array $kinds, ?array $fixture, array $shipped ): array {
+	if ( null === $fixture || array() === $kinds ) {
+		return array();
+	}
+	$all = array_values( array_unique( array_merge( ...array_values( $kinds ) ) ) );
+	return array_values( array_map( static fn( string $class ): string => sprintf( '%s is loaded and the fixture\'s loaded.json does not list it: add it from the loaded classes this run printed', $class ), array_diff( array_intersect( $all, $shipped ), $fixture ) ) );
 }
 
 if ( 'cli' === PHP_SAPI && isset( $_SERVER['argv'][0] ) && realpath( (string) $_SERVER['argv'][0] ) === __FILE__ ) {
@@ -96,9 +107,13 @@ if ( 'cli' === PHP_SAPI && isset( $_SERVER['argv'][0] ) && realpath( (string) $_
 	$cbuild_all                        = array_values( array_unique( array() === $cbuild_kinds ? array() : array_merge( ...array_values( $cbuild_kinds ) ) ) );
 	sort( $cbuild_all );
 	file_put_contents( $cbuild_folder . '/loaded.json', json_encode( $cbuild_all, JSON_PRETTY_PRINT ) . "\n" );
-	$cbuild_problems = cbuild_loaded_problems( $cbuild_kinds, $cbuild_missing, array_filter( $cbuild_never, 'is_string' ), is_array( $cbuild_fixture ) ? array_values( array_filter( $cbuild_fixture, 'is_string' ) ) : null, is_array( $cbuild_members ) ? array_map( 'strval', array_keys( $cbuild_members ) ) : null );
+	$cbuild_problems = cbuild_loaded_problems( $cbuild_kinds, $cbuild_missing, array_filter( $cbuild_never, 'is_string' ) );
+	$cbuild_notes    = cbuild_loaded_notes( $cbuild_kinds, is_array( $cbuild_fixture ) ? array_values( array_filter( $cbuild_fixture, 'is_string' ) ) : null, is_array( $cbuild_members ) ? array_map( 'strval', array_keys( $cbuild_members ) ) : array() );
 	foreach ( $cbuild_problems as $cbuild_line ) {
 		echo $cbuild_line, "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a terminal, not a page.
+	}
+	foreach ( $cbuild_notes as $cbuild_line ) {
+		echo 'Note: ', $cbuild_line, "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a terminal, not a page.
 	}
 	if ( array() === $cbuild_problems ) {
 		printf( "%d of the previous release's classes loaded before the update swaps the files, over %s requests; none of never-loaded.json's.\n", count( $cbuild_all ), implode( ', ', array_keys( $cbuild_kinds ) ) );
