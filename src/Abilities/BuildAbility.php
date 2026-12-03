@@ -16,7 +16,7 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
+use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -130,7 +130,7 @@ abstract class BuildAbility implements Hookable {
 					'minimum'     => 1,
 					'description' => __( 'The kit product\'s ID.', 'creative-skateboard-builder' ),
 				),
-				'picks'    => array( 'description' => __( 'The picks: each of the kit\'s slot keys to a part\'s ID.', 'creative-skateboard-builder' ) ) + StateRoute::picks(),
+				'picks'    => array( 'description' => __( 'The picks: each of the kit\'s slot keys to a part\'s ID.', 'creative-skateboard-builder' ) ) + BuildArguments::picks(),
 				'assembly' => array(
 					'type'        => 'boolean',
 					'description' => __( 'Whether the shop assembles the build. Left out, the kit\'s own default.', 'creative-skateboard-builder' ),
@@ -152,17 +152,17 @@ abstract class BuildAbility implements Hookable {
 	final protected function answer( mixed $input ): array|WP_Error {
 		$wait = null === $this->limit || current_user_can( 'manage_woocommerce' ) ? 0 : ( $this->limit )()->waitFor( get_current_user_id() );
 		if ( $wait > 0 ) {
-			return new WP_Error( 'rest_too_many_requests', StateRoute::tooMany( $wait ), array( 'status' => 429 ) );
+			return new WP_Error( 'rest_too_many_requests', BuildArguments::tooMany( $wait ), array( 'status' => 429 ) );
 		}
 		$input   = Cast::map( $input );
 		$id      = Cast::int( $input['kit'] ?? 0 );
-		$missing = new WP_Error( 'cbuild_kit_not_found', __( 'There is no such kit.', 'creative-skateboard-builder' ), array( 'status' => 404 ) );
+		$missing = BuildArguments::noKit();
 		if ( ! ( $this->kits )()->isPublic( $id ) ) {
 			return $missing;
 		}
 		// A slot the kit does not have is refused as the state route refuses it (S3-5, D-1106).
 		$picks   = Cast::map( $input['picks'] ?? array() );
-		$refused = StateRoute::unknownSlot( ( $this->kits )()->kit( $id ), ...array_keys( $picks ) );
+		$refused = BuildArguments::unknownSlot( ( $this->kits )()->kit( $id ), ...array_keys( $picks ) );
 		if ( null !== $refused ) {
 			return $refused;
 		}
@@ -171,7 +171,7 @@ abstract class BuildAbility implements Hookable {
 		try {
 			$state = ( $this->state )()->of( $id, $picks, null, null, isset( $input['assembly'] ) ? Cast::bool( $input['assembly'] ) : null );
 		} catch ( InvalidMoney ) {
-			return new WP_Error( 'cbuild_no_price', __( 'This build cannot be priced in the shop\'s currency settings.', 'creative-skateboard-builder' ), array( 'status' => 500 ) );
+			return BuildArguments::noPrice();
 		}
 		return null === $state ? $missing : ( $this->writer )()->of( $state );
 	}

@@ -836,6 +836,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1124 · The wheel faces port says why a photo gives no face](#d-1124--the-wheel-faces-port-says-why-a-photo-gives-no-face--2026-12-02)
 - [D-1125 · What is kept of a part forgets its variations too, and the uploads folder and plain text have one home each](#d-1125--what-is-kept-of-a-part-forgets-its-variations-too-and-the-uploads-folder-and-plain-text-have-one-home-each--2026-12-02)
 - [D-1126 · The parts table's look and card columns are left alone while their migration waits](#d-1126--the-parts-tables-look-and-card-columns-are-left-alone-while-their-migration-waits--2026-12-02)
+- [D-1127 · The build request's schema and refusals have one home, Rest\BuildArguments](#d-1127--the-build-requests-schema-and-refusals-have-one-home-restbuildarguments--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12115,6 +12116,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `WheelFaces::of()` answers `array{refused: string}` where the part's photo gives no face, with the domain's code or the adapter's, and null only where the part has no photo. A kept answer that is neither a face nor a refusal is `not_one_wheel`. `SceneView::face()` keeps only a whole face, so the 3D view is as before. Lane 2's Catalogue check (L2-23) words the codes for the shop.
 
 **Tests.** `WheelFacesTest`'s refusals now name their reason, red first (four failures, "Failed asserting that null is identical to Array ( 'refused' => ... )"). `SceneViewTest::test_the_wheels_have_no_face_where_their_photo_gives_none_or_their_picture_is_held_back` adds a refused face, which gives no face and no colour.
+
+### D-1127 · The build request's schema and refusals have one home, Rest\BuildArguments · 2026-12-02
+
+**Context.** The cohesion review's C-108: `Rest\StateRoute` answered the state and also owned the build request's schema (`KEY`, `LOCALE`, `CHIP`, `picks`, `arguments`, `build`, `shelving`) and its refusals (`tooMany`, `unknownSlot`), which the build abilities borrowed from the route. `cbuild_no_price` was built at three places and `cbuild_kit_not_found` at three.
+
+**Decision.** `Rest\BuildArguments` says what a request may ask of a build, as a schema, and words each refusal: `all()`, `picks()`, `tooMany()`, `unknownSlot()`, `noKit()`, `noPrice()` and `unavailable()`. The route and `BuildAbility` read it. `StateRoute::arguments()` stays as a one-line delegate: the API snapshot reads the route's arguments through it, and 1.6.0 called it. The 1.7.0 statics the route had (`tooMany`, `unknownSlot`, `picks`) were never released, so they move without a delegate. The route is 430 lines from 583.
+
+**Tests.** No behaviour changes: `composer api:check` holds the route's arguments' digest, and the route's and the abilities' integration tests stay green.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 
