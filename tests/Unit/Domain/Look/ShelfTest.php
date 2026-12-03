@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfLook;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelved;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
@@ -154,7 +155,7 @@ final class ShelfTest extends TestCase {
 		$parts[]      = self::wheel( 306, '55', 4000, 'bones', false );
 		$shelved[306] = self::shelved( 35, 5, array(), array(), array( 'featured' => true ) );
 		self::assertSame( array( '35:5:0', '30:4:0' ), array_keys( self::cards( self::list( SlotKey::WHEELS, $parts, $shelved )->soldOut ) ), 'the fold in the same order: featured first' );
-		self::assertSame( array( '52mm', '54mm' ), array_map( Shelf::named( ... ), $listing->looks[1]->sizes ) );
+		self::assertSame( array( '52mm', '54mm' ), array_map( SizeName::of( ... ), $listing->looks[1]->sizes ) );
 		self::assertSame( 4, $listing->offered, 'four looks, the sold out among them' );
 		self::assertSame( 3, $listing->matching );
 		self::assertNull( $listing->more );
@@ -332,7 +333,7 @@ final class ShelfTest extends TestCase {
 		self::assertSame( array(), $asking->looks, 'no deck before the width' );
 		self::assertSame(
 			array( array( '8in', 1 ), array( '8.25in', 1 ), array( '8.5in', 1 ), array( '9in', 0 ) ),
-			array_map( static fn( Width $width ): array => array( Shelf::named( $width->width ), $width->inStock ), $asking->widths ),
+			array_map( static fn( Width $width ): array => array( SizeName::of( $width->width ), $width->inStock ), $asking->widths ),
 			'each width, with the looks in stock in it'
 		);
 		$listed = self::list( SlotKey::DECK, $parts, $shelved, new ShelfAsk( Measure::inches( 82500 ) ), Picks::none() );
@@ -352,7 +353,7 @@ final class ShelfTest extends TestCase {
 		$asking  = self::list( SlotKey::DECK, $parts, $shelved, new ShelfAsk(), Picks::none() );
 		self::assertSame(
 			array( '8in', '8.5in', '9in' ),
-			array_map( static fn( Width $width ): string => Shelf::named( $width->width ), $asking->widths ),
+			array_map( static fn( Width $width ): string => SizeName::of( $width->width ), $asking->widths ),
 			'the widest deck first in the shop, the narrowest first in the question'
 		);
 	}
@@ -411,7 +412,7 @@ final class ShelfTest extends TestCase {
 			104 => self::shelved( 3, 3, array( 'rascals' ) ),
 			105 => self::shelved( 4, 4, array( 'rascals' ) ),
 		);
-		$named   = static fn( Listing $listing ): array => array_map( static fn( Width $width ): string => Shelf::named( $width->width ), $listing->elsewhere );
+		$named   = static fn( Listing $listing ): array => array_map( static fn( Width $width ): string => SizeName::of( $width->width ), $listing->elsewhere );
 		$none    = self::list( SlotKey::DECK, $parts, $shelved, new ShelfAsk( Measure::inches( 82500 ), query: 'rascals' ), Picks::none() );
 		self::assertSame( array(), $none->looks );
 		self::assertSame( array( '8in', '8.5in' ), $named( $none ), 'the widths it is in stock in, narrowest first' );
@@ -429,7 +430,7 @@ final class ShelfTest extends TestCase {
 		);
 		$listing = self::list( SlotKey::TRUCKS, $trucks, $shelved, new ShelfAsk(), Parts::picks( array( SlotKey::DECK => Builds::deck( '8.5' ) ) ) );
 		self::assertSame( array( '5:5:0' => 149 ), self::cards( $listing->looks ) );
-		self::assertSame( array( '8.5in' ), array_map( Shelf::named( ... ), $listing->looks[0]->sizes ), 'the 139 does not fit the deck, so it is hidden and no size of the card' );
+		self::assertSame( array( '8.5in' ), array_map( SizeName::of( ... ), $listing->looks[0]->sizes ), 'the 139 does not fit the deck, so it is hidden and no size of the card' );
 	}
 
 	public function test_a_slot_with_no_size_has_brand_chips_alone_and_cards_with_no_sizes(): void {
@@ -491,20 +492,5 @@ final class ShelfTest extends TestCase {
 		[ $parts, $shelved ] = self::wheels();
 		unset( $shelved[304] );
 		self::assertArrayNotHasKey( '20:3:0', self::cards( self::list( SlotKey::WHEELS, $parts, $shelved )->looks ) );
-	}
-
-	// The 1.6.0 audit's S3-3: a size's name is read where it is written, so the two never drift.
-	public function test_a_size_named_reads_back_as_itself_and_nothing_else_reads(): void {
-		foreach ( array( Measure::inches( 82500 ), Measure::inches( 80000 ), Measure::millimetres( 540000 ), Measure::millimetres( 2160000 ) ) as $size ) {
-			$read = Shelf::read( Shelf::named( $size ) );
-			self::assertNotNull( $read );
-			self::assertTrue( $size->equals( $read ), Shelf::named( $size ) );
-			self::assertSame( $size->unit, $read->unit );
-		}
-		foreach ( array( "8.25in\n", '8.25', '8.25 in', 'in', '1234in', '8.12345in', '8.25cm', '', '-8in' ) as $not ) {
-			self::assertNull( Shelf::read( $not ), var_export( $not, true ) );
-		}
-		self::assertSame( 1, preg_match( '/' . Shelf::NAMED . '/', '8.25in' ) );
-		self::assertSame( 0, preg_match( '/' . Shelf::NAMED . '/', "8.25in\n" ) );
 	}
 }

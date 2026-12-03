@@ -12,10 +12,10 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
-use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\InvalidMeasure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
@@ -84,10 +84,10 @@ final readonly class GuidedStart {
 			apply_filters(
 				'cbuild_guided_start',
 				array(
-					'width'  => null === $width ? '' : Shelf::named( $width ),
+					'width'  => null === $width ? '' : SizeName::of( $width ),
 					'wheels' => array(
-						'from' => null === $wheels ? '' : Shelf::named( $wheels->from ),
-						'to'   => null === $wheels?->to ? '' : Shelf::named( $wheels->to ),
+						'from' => null === $wheels ? '' : SizeName::of( $wheels->from ),
+						'to'   => null === $wheels?->to ? '' : SizeName::of( $wheels->to ),
 					),
 				),
 				array(

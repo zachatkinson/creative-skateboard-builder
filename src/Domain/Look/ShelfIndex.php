@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Look;
 
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 use function array_map;
@@ -80,7 +81,7 @@ final readonly class ShelfIndex {
 		}
 		$size = null === $chip ? null : $variant->part->specs->measure( $chip );
 		if ( null !== $size ) {
-			$values[ $chip->value ] = array( Shelf::named( $size ) );
+			$values[ $chip->value ] = array( SizeName::of( $size ) );
 		}
 		return $values;
 	}

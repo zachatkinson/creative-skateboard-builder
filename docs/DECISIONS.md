@@ -882,6 +882,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1217 · The carts' showing of a build is six classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-six-classes-each-with-one-job--2026-12-02)
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
+- [D-1441 · A size's name is a measure's, in SizeName](#d-1441--a-sizes-name-is-a-measures-in-sizename--2026-12-02)
 
 ## The decisions
 
@@ -12337,5 +12338,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** a manual run is what D-1082 gives a job to prove itself on a branch, and the same site and build CI runs every spec on are what the map should measure.
 
 **Tests.** actionlint 1.7.12 and zizmor 1.32.0 (pedantic) pass on the workflow. The run itself is the coordinator's to dispatch.
+
+**Status:** Accepted.
+
+### D-1441 · A size's name is a measure's, in SizeName · 2026-12-02
+
+**Context.** The cohesion review of M17 (C-111): a size's name (`8.25in`, `54mm`), written by `Shelf::named()`, read by `Shelf::read()` and matched by `Shelf::NAMED`, sat on the shelf, which lists a step. Nine other files used it: the chips' index, the step's shelf service, the state route's `width` pattern, the guided start, the remembered width and the state answer's sizes.
+
+**Decision.** `Domain\Measure\SizeName` holds the name: `PATTERN`, `of()` and `read()`, each as it was. The shelf's three members are gone, and every caller names `SizeName`. They were never in `docs/HOOKS.md` or the API snapshot, so this is no public rename. The sort policy the review named as optional (a `ShelfOrder`) stays in the shelf: it is how the shelf lists, its one job. Infection's two allowed cast mutants of `Shelf::read()` move with it to `SizeName.php`.
+
+**Why:** a measure's text form belongs with the measure, so the state route, the build link and the chips read one codec that no listing change can move.
+
+**Tests.** `SizeNameTest`: the names, and S3-3's round trip, moved from `ShelfTest` unchanged. Behaviour does not change, so no red run. Deliberate break: `of()` without its inner `rtrim( ..., '0' )` fails `SizeNameTest::test_a_size_is_named_with_no_trailing_zeros_and_its_unit` ("Failed asserting that two strings are identical."), with two `StepShelfTest` cases and one `BuilderShelfTest` case.
 
 **Status:** Accepted.
