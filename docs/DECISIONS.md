@@ -884,6 +884,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
+- [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
 - [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
 
 ## The decisions
@@ -12492,5 +12493,15 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** setting the PID before the handler can act cannot be done in one step in bash, since `$!` exists only once the background command has started. Holding the stop keeps the trap's one job (end the command, then free the lane) and puts no `kill` on an empty PID.
 
 **Check.** `tools/lane-selftest.sh`'s case "a TERM before the command's PID is noted still ends it, then frees the lane": `CBUILD_LANE_PAUSE=2`, a TERM once the command has written its PID, then at most ten seconds for lane.sh to end. Red on the old handler (with the pause alone added): `FAILED: a TERM before the command's PID is noted still ends it, then frees the lane`. A deliberate break, the check after `child=$!` taken out, failed it again, since the held stop was never acted on. Restored, green.
+
+**Status:** Accepted.
+
+### D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff · 2026-12-03
+
+**Context.** `/audit-milestone` read the milestone's diff alone. D-1091 added a whole-codebase release audit at each release, but outside the skill. In milestone 17 the whole-codebase reads found what no diff review had: the cohesion review (W5-0, W5-1) found 114 findings in code every earlier milestone audit had passed, and reading 1.6.0's calls and constructions whole (D-1271, D-1450) found five constructors that would have broken an update in flight, two of them made by this milestone's own cleanups. Zach asked whether the audit should now be holistic.
+
+**Decision.** `/audit-milestone` step 2 runs three reviews in parallel, each with fresh agents: the diff (spec-reviewer and auditor, as before); the release audit of the whole codebase (D-1091's scopes, every file read whole); and a cohesion read of the whole codebase by area, to one job a class. A second agent tries to disprove every finding before it counts. Step 4 reruns the whole-codebase reads on the scopes the fixes touched until a pass finds no blocker or should-fix.
+
+**Why:** drift builds up between milestones in code no diff touches, and a diff review can't see it; the cost is more agents a milestone, which the fixes they found tonight repaid many times over.
 
 **Status:** Accepted.
