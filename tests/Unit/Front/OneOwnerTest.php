@@ -72,4 +72,8 @@ final class OneOwnerTest extends TestCase {
 	public function test_the_owners_words_and_a_parts_size_are_asked_of_their_own_classes(): void {
 		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), '/StateAnswer::(?:sizeName|size|label|text)\\(/' ), 'C-72: StateAnswer\\OwnerWords and StateAnswer\\SizeWords' );
 	}
+
+	public function test_a_slot_key_and_a_chip_are_read_by_their_owners_patterns(): void {
+		self::assertSame( array(), self::writers( array( 'Front' ), '/\\[a-z\\]\\[a-z0-9_\\]\\{0,31\\}|\\[a-z0-9_%\\.-\\]\\{1,200\\}/' ), 'C-84: Fields::isKey() and BuildArguments::CHIP' );
+	}
 }

@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
+use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -532,12 +533,12 @@ final readonly class BuildLink {
 	private static function chips( mixed $sent ): array {
 		$chips = array();
 		foreach ( is_array( $sent ) ? $sent : array() as $group => $values ) {
-			if ( count( $chips ) === self::CHIPS[0] || ! is_string( $group ) || 1 !== preg_match( '/\A[a-z][a-z0-9_]{0,31}\z/', $group ) || ! is_array( $values ) ) {
+			if ( count( $chips ) === self::CHIPS[0] || ! is_string( $group ) || ! Fields::isKey( $group ) || ! is_array( $values ) ) {
 				continue;
 			}
 			$kept = array();
 			foreach ( $values as $value ) {
-				$value = self::matching( $value, '/\A[a-z0-9_%.-]{1,200}\z/' );
+				$value = self::matching( $value, '/' . BuildArguments::CHIP . '/' );
 				if ( '' !== $value && count( $kept ) < self::CHIPS[1] ) {
 					$kept[] = $value;
 				}
