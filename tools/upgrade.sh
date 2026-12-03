@@ -246,6 +246,9 @@ case "$placed" in placed:[0-9]*|placed:none) ;; *) fail "the build was not place
 placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
 # From here to the update, the classes of the old release's that its requests load are recorded (D-1352): its queue
 # run, a request to its state route for each published kit, and the update's own request (tools/upgrade/loaded.php).
+# The recorder hears a request only while it runs the old release on that release's own files: the release is named
+# beside it (CI's run 47152979296).
+printf '%s' "$from" > tmp/upgrade/loaded-from.txt
 [ "$clean" = 0 ] || npx wp-env run cli -- bash -c "mkdir -p wp-content/mu-plugins && cp $here/tools/upgrade/loaded.php wp-content/mu-plugins/cbuild-loaded.php" >/dev/null 2>&1 || fail "the recorder of loaded classes was not put in place"
 # The old release's jobs, not waited for: a runner a page request started may still be working through them when the
 # update comes, as on a shop, and the update must hold against it (D-378). WP-CLI's runner does nothing while it does.
@@ -287,7 +290,7 @@ if [ "$clean" = 1 ]; then
 	# No class of never-loaded.json is loaded by the old release before the swap, in any kind of request; with no zip
 	# given, the fixture lists every class it loaded, as services.json lists its services (D-1352).
 	fixture=()
-	[ -n "${1:-}" ] || [ -f .wp-env.override.json ] || fixture=(tests/Fixtures/previous-release/loaded.json)
+	[ -n "${1:-}" ] || [ -f .wp-env.override.json ] || fixture=(tests/Fixtures/previous-release/loaded.json tests/Fixtures/previous-release/members.json)
 	# shellcheck disable=SC2001 # sed indents every line of the answer; a parameter expansion would miss the first.
 	said="$(php tools/upgrade/loaded-check.php tmp/upgrade tests/Fixtures/previous-release/never-loaded.json ${fixture[@]+"${fixture[@]}"})" || { echo "$said" | sed 's/^/   /' >&2; fail "$from's loaded classes do not hold the exemptions or the fixture (D-1352)"; }
 	echo "   $said"

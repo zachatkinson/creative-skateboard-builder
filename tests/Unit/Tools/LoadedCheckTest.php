@@ -34,6 +34,14 @@ final class LoadedCheckTest extends TestCase {
 		self::assertSame( array( 'the update request recorded no class', 'B is loaded and the fixture\'s loaded.json does not list it: copy tmp/upgrade/loaded.json to tests/Fixtures/previous-release/loaded.json' ), $problems );
 	}
 
+	// CI's run 47152979296: a request the recorder heard after the swap held a class new in this release, which the
+	// previous release never shipped, so the fixture cannot list it and it says nothing of the previous release.
+	public function test_a_class_the_previous_release_never_shipped_is_not_held_against_the_fixture(): void {
+		$new = 'CreativeBranding\\SkateboardBuilder\\Service\\ShopDecimals';
+		self::assertSame( array(), cbuild_loaded_problems( array( 'queue' => array( 'A', $new ) ), array(), array(), array( 'A' ), array( 'A', 'B' ) ) );
+		self::assertSame( array( 'B is loaded and the fixture\'s loaded.json does not list it: copy tmp/upgrade/loaded.json to tests/Fixtures/previous-release/loaded.json' ), cbuild_loaded_problems( array( 'queue' => array( 'A', 'B', $new ) ), array(), array(), array( 'A' ), array( 'A', 'B' ) ), 'one it shipped still is' );
+	}
+
 	public function test_each_kind_is_read_from_its_file_and_a_missing_one_is_named(): void {
 		$folder = sys_get_temp_dir() . '/cbuild-loaded-' . getmypid();
 		is_dir( $folder ) || mkdir( $folder );
