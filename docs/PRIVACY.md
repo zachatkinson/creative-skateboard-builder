@@ -155,9 +155,9 @@ Order item meta is not personal data the plugin adds: each build's snapshot name
 
 Order item meta is part of the shop's order records and is kept on uninstall (spec: Uninstall). None is written before 0.5.0.
 
-- **The keys.** From 0.5.0 an item of a build carries `_cbuild_id`, `_cbuild_role`, `_cbuild_parent`, `_cbuild_children`, `_cbuild_slot` and, on the kit's item, `_cbuild_snapshot`, with two lines the customer reads, Assembly and Build.
+- **The keys.** From 0.5.0 an item of a build carries `_cbuild_id`, `_cbuild_role`, `_cbuild_parent`, `_cbuild_children`, `_cbuild_slot` and, on the kit's item, `_cbuild_snapshot`, with two lines for people, Assembly and Build. From 1.7.0 those two are stored under `_cbuild_line_assembly` (`yes` or `no`) and `_cbuild_line_build` (each slot's label, part and quantity), which the order screen shows and the customer's pages, emails and the REST API's meta do not (D-1177). An order placed with 1.6.0 or before keeps them under the words "Assembly" and "Build", as it was placed.
 - **What they hold.** They hold an identifier made for the build, order item IDs, slot keys and labels, product IDs, names and SKUs, quantities and the parts' specs: what was bought, as any order item records, and nothing else about the person who bought it.
-- **Erasure.** They are on the order's items, which WooCommerce keeps when it erases a customer's personal data from an order, as it keeps every item of what was bought (`OrderTest` covers what is written).
+- **Erasure.** They are on the order's items, which WooCommerce keeps when it erases a customer's personal data from an order, as it keeps every item of what was bought (`OrderTest` covers what is written, the two lines' keys among it).
 
 ## What leaves the site
 

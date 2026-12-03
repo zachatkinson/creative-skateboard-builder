@@ -240,6 +240,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-517 · cbuild:rendered is sent in the task that draws the answer, not a frame later](#d-517--cbuildrendered-is-sent-in-the-task-that-draws-the-answer-not-a-frame-later--2026-11-26)
 - [D-487 · The state route's view stays private, but for its scene and its 3D switches](#d-487--the-state-routes-view-stays-private-but-for-its-scene-and-its-3d-switches--2026-11-26)
 - [D-1704 · Until an outside shop runs the plugin, a minor release may remove or change a public item, documented and by expand and contract](#d-1704--until-an-outside-shop-runs-the-plugin-a-minor-release-may-remove-or-change-a-public-item-documented-and-by-expand-and-contract--2026-12-03)
+- [D-1705 · The API snapshot reads 1.7.0's job and the order item's two lines from the classes that hold them](#d-1705--the-api-snapshot-reads-170s-job-and-the-order-items-two-lines-from-the-classes-that-hold-them--2026-12-03)
 
 ### The builder page
 
@@ -15836,5 +15837,19 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 Once an outside shop runs the plugin, which the support floor in `tools/upgrade-releases.sh` will mark, the promise holds as written: a deprecation first, and a removal only in a major release. HOOKS.md, README.md and readme.txt say both.
 
 **Why.** A promise the release breaks is worse than a narrower one kept. The one shop is the demo, which updates with each release.
+
+**Status:** Accepted.
+
+### D-1705 · The API snapshot reads 1.7.0's job and the order item's two lines from the classes that hold them · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-3 and DOCS-3. `tools/api-surface.php` built `scheduled_actions` from `Options::jobs()` alone and `order_item_keys` from `Options::orderItemKeys()` alone. 1.7.0 names its new job, `cbuild_import_expiry`, on `Port\ImportExpiry` (D-1584) and the kit's item's two lines for people, `_cbuild_line_assembly` and `_cbuild_line_build`, on `Order\LineKeys` (D-1177), because `Options` shipped in 1.6.0 and takes no new constant (D-1351). So `composer api:check` saw neither. A rename or removal would have passed it, and HOOKS.md had no row for the job. D-1177 waited for the version to reach 1.7.0 to add the keys (M17's F-5b), and the version is there.
+
+**Decision.**
+
+- **The job.** `scheduled_actions` is `Options::jobs()` with `ImportExpiry::JOB`, sorted. It does not go on `Options::jobs()`, which D-1584 keeps as 1.6.0 shipped it. HOOKS.md's Scheduled actions table gains its row.
+- **The two lines.** A group of their own, `shown_order_item_keys`, holds every constant of `LineKeys`. `order_item_keys` stays the list the order screen hides, as M17's F-5b planned: these two are shown. HOOKS.md already lists both with 1.7.0, and PRIVACY.md's order item paragraph now names them.
+- **The guard.** `ApiSurfaceTest` (unit) fails if a `JOB` constant in `src/` names a job the snapshot lacks, or if a `LineKeys` constant is missing from `shown_order_item_keys` or appears in `order_item_keys`.
+
+**Evidence.** Red, before the tool read either class: `test_every_job_the_plugin_schedules_is_in_the_snapshot`, "cbuild_import_expiry / Failed asserting that an array contains 'cbuild_import_expiry'."; `test_the_order_items_lines_for_people_are_in_the_snapshot_apart_from_the_keys_it_hides`, "The snapshot has no shown_order_item_keys." Then `composer api:check` failed on the new groups until `api:snapshot`, and on "docs/HOOKS.md does not list scheduled_actions `cbuild_import_expiry`" until the row went in. Deliberate break: with `ImportExpiry::JOB` left out of the tool and the snapshot written again, the first test failed the same way.
 
 **Status:** Accepted.

@@ -290,7 +290,8 @@ $cbuild_surface = array(
 	'options'           => cbuild_api_list( $cbuild_options, 'names' ),
 	'site_transients'   => cbuild_api_list( $cbuild_options, 'siteTransients' ),
 	'tables'            => $cbuild_tables_list,
-	'scheduled_actions' => cbuild_api_list( $cbuild_options, 'jobs' ),
+	// A job this release added is named on a class of its own, as 1.6.0's Options takes no new constant (D-1351, D-1705).
+	'scheduled_actions' => cbuild_api_sorted( array_merge( cbuild_api_list( $cbuild_options, 'jobs' ), array_filter( array( cbuild_api_const( cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\ImportExpiry' ), 'JOB' ) ) ) ) ),
 	'queue_group'       => cbuild_api_const( $cbuild_options, 'QUEUE_GROUP' ),
 	'log_source'        => cbuild_api_const( $cbuild_options, 'LOG_SOURCE' ),
 	'meta_keys'         => cbuild_api_list( $cbuild_options, 'metaKeys' ),
@@ -298,6 +299,9 @@ $cbuild_surface = array(
 	'product_types'     => cbuild_api_list( $cbuild_options, 'productTypes' ),
 	'cart_item_keys'    => cbuild_api_list( $cbuild_options, 'cartKeys' ),
 	'order_item_keys'   => cbuild_api_list( $cbuild_options, 'orderItemKeys' ),
+	// The kit's item's two lines for people, from 1.7.0: the order screen shows them, so they are not among the keys it
+	// hides above (S10-5, D-1177, D-1705).
+	'shown_order_item_keys' => cbuild_api_sorted( array_values( array_map( 'strval', cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Order\\LineKeys' )?->getConstants() ?? array() ) ) ),
 	'cart_item_fields'  => cbuild_api_list( cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension' ), 'fields' ),
 	'settings_keys'     => cbuild_api_list( $cbuild_options, 'settingsKeys' ),
 	'rest_routes'       => array_map( static fn( string $r ): string => 'cbuild/v1/' . ltrim( $r, '/' ), cbuild_api_matches( $cbuild_php, "/register_rest_route\\(\\s*(?:self::NAMESPACE|RestNamespace::NAME|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" ) ),
