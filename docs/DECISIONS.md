@@ -682,6 +682,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0](#d-1503--a-tables-mount-opens-through-tablemount-as-the-admins-templates-call-it-by-name-and-mount-shipped-in-160--2026-12-03)
 - [D-1520 · No step of /verify or the pre-commit hook hides its reason: each keeps its output in a log and prints its tail on a failure](#d-1520--no-step-of-verify-or-the-pre-commit-hook-hides-its-reason-each-keeps-its-output-in-a-log-and-prints-its-tail-on-a-failure--2026-12-03)
 - [D-1521 · A failing browser step keeps its traces, the focused one included, and a failing gate keeps none](#d-1521--a-failing-browser-step-keeps-its-traces-the-focused-one-included-and-a-failing-gate-keeps-none--2026-12-03)
+- [D-1522 · --full fails when either site is down, and --split's other half runs on its sites made fresh](#d-1522----full-fails-when-either-site-is-down-and---splits-other-half-runs-on-its-sites-made-fresh--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14555,6 +14556,19 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Decision.** Traces are kept by `keep_traces()`, called only when a browser step fails: the half's project, the fresh-lane check, chromium-desktop beside a split, the whole step, and the focused step, which now runs into its own log as the other steps do (D-1520). A gate's failure keeps nothing.
 
 **Tests.** `tools/verify-selftest.sh`, in a worktree with stand-in gates and Python's file server on the stand-in ports: a failing lint beside an old `test-results` keeps no traces, and a focused step that fails keeps the traces it wrote. Red: "FAILED: a gate's failure keeps no browser traces (F5)" and "FAILED: a failing focused browser step keeps its traces (F4)".
+
+**Status:** Accepted.
+
+### D-1522 · --full fails when either site is down, and --split's other half runs on its sites made fresh · 2026-12-03
+
+**Context.** The M17 pipeline audit's B1 and B5. `verify.sh` checked only the browser site, and only to choose: with it down, even `--full`, the gate before every push (D-880), printed "VERIFIED, but wp-env is down" and exited 0, having skipped the integration suite, i18n, Plugin Check, the fresh lane, the browsers and the update. And `--split`'s other half ran chromium-phone on its lane's sites as they were, though the header promised the push's browser step runs on fresh sites (D-1084), the failure D-1024 exists to catch.
+
+**Decision.**
+
+- Both sites are checked, the browser site at `CBUILD_PORT` and the integration site at `CBUILD_TESTS_PORT`. With `--full`, either down fails, naming it. Before a commit, both down skip the sites' steps as before, saying so; one down is a lane half started, and fails, naming it.
+- `--half` runs `npm run env:clean` and `npm run env:start` after its build, through `tools/wp-env.sh` with its lane's ports as `fresh-lane.sh` does, then checks both sites, then runs its project.
+
+**Tests.** `tools/verify-selftest.sh`, with stand-in gates that note their names and no site on the ports: `--full` fails naming both sites; before a commit both down pass with the skip line, and one down fails naming the other; `--half` runs build, env:clean, env:start in that order and then stops on the sites. Red: "FAILED: --full with the sites down fails, naming them (B1)" and "FAILED: --half builds, cleans and starts its sites, then checks them (B5)". A real site's clean and start under `--split` needs a lane, and is left to the landing.
 
 **Status:** Accepted.
 

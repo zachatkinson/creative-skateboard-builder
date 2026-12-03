@@ -111,8 +111,8 @@ check "--split refuses a partner checkout with changes of its own" '[ "$split_b"
 check "--split refuses a tree with changes" '[ "$split_a" = 1 ] && grep -q "needs a clean tree" "$work/split-a.log"'
 check "--split without its lane and checkout is a usage error" '[ "$split_usage" = 2 ]'
 
-# A tree whose gates are stand-ins: each Composer and npm script passes at once but those named, which print a reason
-# and fail (by printf, so Composer's own line, which quotes the script, never holds the reason's words). Its lock files are its last run's, so nothing is installed, and no site answers on its ports.
+# A tree whose gates are stand-ins: each Composer and npm script passes at once, noting its name in CBUILD_STUB_LOG, but
+# those named, which print a reason and fail (by printf, so Composer's own line, which quotes the script, never holds the reason's words). Its lock files are its last run's, so nothing is installed, and no site answers on its ports.
 stub_tree() { # <dir> <failing script…>
 	local dir="$1" fails json
 	shift
@@ -120,7 +120,7 @@ stub_tree() { # <dir> <failing script…>
 	git worktree add -q --detach "$dir" HEAD
 	cp tools/verify.sh tools/browser-map.sh tools/ports.sh "$dir/tools/"
 	for json in composer.json package.json; do
-		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "true" end))' \
+		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "printf \u0027%s\\n\u0027 \(.key) >> \"${CBUILD_STUB_LOG:-/dev/null}\"" end))' \
 			"$dir/$json" > "$dir/$json.new"
 		mv "$dir/$json.new" "$dir/$json"
 	done
@@ -131,7 +131,7 @@ stub_run() { # <dir> <log> <verify.sh's arguments…>; echoes the exit code
 	local dir="$1" log="$2"
 	shift 2
 	set +e
-	( cd "$dir" && TMPDIR="$work" CBUILD_PORT=9993 CBUILD_TESTS_PORT=9994 bash tools/verify.sh "$@" ) > "$log" 2>&1
+	( cd "$dir" && TMPDIR="$work" CBUILD_PORT="${stub_port:-9993}" CBUILD_TESTS_PORT="$(( ${stub_port:-9993} + 1 ))" bash tools/verify.sh "$@" ) > "$log" 2>&1
 	echo $?
 	set -e
 }
@@ -170,5 +170,28 @@ focused="$(stub_run "$work/e" "$work/focused-fail.log")"
 kept_focused="$(find "$work/e/tmp" -path '*kept-results*' -name trace.zip | wc -l | tr -d ' ')"
 git worktree remove --force "$work/e"
 check "a failing focused browser step keeps its traces (F4)" '[ "$focused" = 1 ] && [ "$kept_focused" = 1 ] && grep -q "Traces kept" "$work/focused-fail.log"'
+
+# B1 (D-1522): --full fails with a site down, naming it; before a commit one site down fails, and both down skip the
+# site's steps, saying so. On ports no site answers on.
+stub_tree "$work/f"
+export CBUILD_STUB_LOG="$work/stub.log"
+# shellcheck disable=SC2034 # read by check's eval.
+full_down="$(stub_port=9995 stub_run "$work/f" "$work/full-down.log" --full)"
+check "--full with the sites down fails, naming them (B1)" '[ "$full_down" = 1 ] && grep -q "^FAILED: --full runs on the lane.s two sites, and the browser site on :9995 and the integration site on :9996 is down" "$work/full-down.log"'
+# shellcheck disable=SC2034 # read by check's eval.
+both_down="$(stub_port=9995 stub_run "$work/f" "$work/both-down.log")"
+check "before a commit, both sites down skip their steps, saying so" '[ "$both_down" = 0 ] && grep -q "^VERIFIED, but wp-env is down on :9995 and :9996" "$work/both-down.log"'
+serve 9995
+# shellcheck disable=SC2034 # read by check's eval.
+one_down="$(stub_port=9995 stub_run "$work/f" "$work/one-down.log")"
+check "before a commit, one site down fails, naming it" '[ "$one_down" = 1 ] && grep -q "^FAILED: the integration site on :9996 is down" "$work/one-down.log"'
+# B5 (D-1522): the half cleans and starts its sites before its browsers. Its sites never answer here, so it stops
+# there, naming them.
+: > "$CBUILD_STUB_LOG"
+# shellcheck disable=SC2034 # read by check's eval.
+half="$(stub_port=9997 stub_run "$work/f" "$work/half.log" --half chromium-phone)"
+git worktree remove --force "$work/f"
+check "--half builds, cleans and starts its sites, then checks them (B5)" '[ "$half" = 1 ] && [ "$(tr "\n" " " < "$CBUILD_STUB_LOG")" = "build env:clean env:start " ] && grep -q "^FAILED: the browser site on :9997 and the integration site on :9998 is down after its start" "$work/half.log"'
+unset CBUILD_STUB_LOG
 
 exit "$fail"

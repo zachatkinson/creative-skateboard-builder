@@ -23,8 +23,8 @@
 # left fails here, not first on CI's new sites (D-1024). The whole browser step then runs on those fresh sites.
 #
 # --split (D-570) halves a push's browser step: the other lane's checkout, which must be clean, is moved to this
-# commit (a worktree of the same repository), installs and builds as this run does, and runs chromium-phone on its own
-# sites, while this run takes the other steps and chromium-desktop. The run passes only if both halves do. This tree
+# commit (a worktree of the same repository), installs and builds as this run does, cleans and starts its own sites,
+# and runs chromium-phone on them, while this run takes the other steps and chromium-desktop. The run passes only if both halves do. This tree
 # must be clean too: the other checkout can only stand on a commit. Its log is tmp/split-<lane>.log.
 #
 # One run a lane: a second run on the same sites refuses, as two suites in one test database break each other (27
@@ -81,7 +81,7 @@ case "${1:-}" in
 			usage
 		fi
 		;;
-	# The other half of a split run: packages, the build and one browser project, on this checkout's sites.
+	# The other half of a split run: packages, the build and one browser project, on this checkout's sites made fresh.
 	--half)
 		[ $# -eq 2 ] || usage
 		half="$2"
@@ -202,9 +202,25 @@ if [ "$(cat "$mark" 2> /dev/null)" != "$locks" ]; then
 	echo "$locks" > "$mark"
 fi
 
+# Which of the lane's two sites is down, in words, or nothing when both answer (B1, D-1522).
+sites_down() {
+	local said=''
+	curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || said="the browser site on :${CBUILD_PORT}"
+	if ! curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null; then
+		said="${said:+${said} and }the integration site on :${CBUILD_TESTS_PORT}"
+	fi
+	printf '%s' "$said"
+}
+
 if [ -n "$half" ]; then
 	step npm run build
-	curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || { echo "FAILED: the browser site isn't up on :${CBUILD_PORT}"; exit 1; }
+	# The half's sites are cleaned and started again before its browsers, as the fresh-lane check does this run's
+	# (D-1084), so neither half of the push's browser step leans on what an earlier run left (B5, D-1522). Through the
+	# lane's own scripts (tools/wp-env.sh), never a plain wp-env clean, which would clean another lane's.
+	step npm run env:clean
+	step npm run env:start
+	down="$(sites_down)"
+	[ -z "$down" ] || { echo "FAILED: ${down} is down after its start"; exit 1; }
 	browser npx playwright test "--project=${half}" --workers=1 --reporter=line
 	echo "VERIFIED (${half})"
 	exit 0
@@ -234,9 +250,23 @@ step npm run check
 step npm run build
 step npm run budget
 
-if ! curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null; then
-	echo "VERIFIED, but wp-env is down on :${CBUILD_PORT}: the integration suite, i18n, Plugin Check and the browsers were skipped"
-	exit 0
+# Before a push both sites must be up: --full is the gate every push passes (D-880), and without them it would skip the
+# integration suite, i18n, Plugin Check, the fresh lane, the browsers and the update. Before a commit, both down skips
+# those steps, saying so; one down is a lane half started, and fails (B1, D-1522).
+down="$(sites_down)"
+if [ -n "$down" ]; then
+	if [ "$full" -eq 1 ]; then
+		echo "FAILED: --full runs on the lane's two sites, and ${down} is down. Start them (npm run env:start, in this lane)."
+		exit 1
+	fi
+	case "$down" in
+		*" and "*)
+			echo "VERIFIED, but wp-env is down on :${CBUILD_PORT} and :${CBUILD_TESTS_PORT}: the integration suite, i18n, Plugin Check and the browsers were skipped"
+			exit 0
+			;;
+	esac
+	echo "FAILED: ${down} is down and the other is up. Start it (npm run env:start, in this lane)."
+	exit 1
 fi
 shown env CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all
 step composer i18n:check
