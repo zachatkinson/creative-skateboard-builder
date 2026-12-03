@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -56,7 +56,7 @@ final class StepWords {
 	public static function asked( State $state, string $name ): string {
 		$own      = $state->kit->settings->question( $state->step );
 		$question = '' !== $own ? $own : self::question( $state->step, $name );
-		$said     = StateAnswer::text( $question, 'slot_question', $state->id, $state->step );
+		$said     = OwnerWords::text( $question, 'slot_question', $state->id, $state->step );
 		return '' !== trim( $said ) ? $said : $question;
 	}
 

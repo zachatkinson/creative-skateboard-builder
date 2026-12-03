@@ -11,8 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
-use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\KitAddress;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Support\LineWords;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
@@ -62,7 +62,7 @@ final class KitLineData {
 			return $data;
 		}
 		$query = ( new BuildLink( $build->picks, null, BuildLink::REVIEW, $build->assembly, replace: $build->id ) )->query( $kit->slots );
-		$url   = add_query_arg( array( BuildLink::PARAM => urlencode_deep( $query ) ), $this->address?->of( $build->kit, $kit ) ?? BuilderUrl::of( $build->kit ) );
+		$url   = add_query_arg( array( BuildLink::PARAM => urlencode_deep( $query ) ), KitAddress::of( $this->address, $build->kit, $kit ) );
 		$value = __( 'Edit build', 'creative-skateboard-builder' );
 		$line  = $item['data'] ?? null;
 		/* translators: %s: the kit's name, such as Street complete. */

@@ -9,14 +9,15 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use WC_DateTime;
@@ -49,19 +50,28 @@ final class MyBuildsView {
 	 *
 	 * @param SavedBuilds      $saved    The customer's builds.
 	 * @param BuildState       $builds   Checks and prices each one today.
-	 * @param Kits             $kits     The kits, for their slots and the shop's decimals.
+	 * @param Kits             $kits     The kits: each build's, read together for the page.
 	 * @param Money            $money    Writes an amount as the shop does.
 	 * @param ShareCard        $cards    Names a build its customer did not name.
 	 * @param ComposedPictures $pictures The builds' pictures.
 	 */
 	public function __construct(
 		private SavedBuilds $saved,
-		private BuildState $builds,
+		BuildState $builds,
 		private Kits $kits,
 		private Money $money,
 		private ShareCard $cards,
 		private ComposedPictures $pictures
-	) {}
+	) {
+		$this->check = new SavedBuildCheck( $builds, $money );
+	}
+
+	/**
+	 * Prices each build today as the builder does, none where the shop's currency cannot (C-109, D-1133).
+	 *
+	 * @var SavedBuildCheck
+	 */
+	private SavedBuildCheck $check;
 
 	/**
 	 * Where each kit's builder is, as its Build tab chose (1.2.0, #113): none in a copy an earlier release's container
@@ -84,20 +94,6 @@ final class MyBuildsView {
 		$copy->address = $address;
 		return $copy;
 	}
-
-	/**
-	 * Whether this page may still ask for pictures: it stops at the first refusal.
-	 *
-	 * @var bool
-	 */
-	private bool $asking = true;
-
-	/**
-	 * The pictures this page asked for, by kit and parts: two builds of the same parts ask once.
-	 *
-	 * @var array<string, true>
-	 */
-	private array $asked = array();
 
 	/**
 	 * Reads the builds' parts' meta together (1.2.0); null in a container of an earlier release (D-208).
@@ -129,8 +125,6 @@ final class MyBuildsView {
 	 * @return list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}>
 	 */
 	public function rows( int $user ): array {
-		$this->asking = true;
-		$this->asked  = array();
 		// The builds share their kits' slots: each slot's parts are read once for the page (audit of milestone 8).
 		return $this->kits->together(
 			function () use ( $user ): array {
@@ -164,7 +158,7 @@ final class MyBuildsView {
 				BuildLink::PARAM => urlencode_deep( $query ),
 				self::PARAM      => $build->uuid,
 			),
-			$this->address?->of( $build->kit, $kit ) ?? BuilderUrl::of( $build->kit )
+			KitAddress::of( $this->address, $build->kit, $kit )
 		);
 	}
 
@@ -188,12 +182,7 @@ final class MyBuildsView {
 	 * @param SavedBuild $build The build.
 	 */
 	public function name( SavedBuild $build ): string {
-		try {
-			$state = $this->builds->of( $build->kit, $build->picks, null, State::REVIEW, $build->assembly );
-		} catch ( InvalidMoney ) {
-			$state = null;
-		}
-		return $this->named( $build, $state );
+		return $this->named( $build, $this->check->priced( $build->kit, $build->picks, $build->assembly ) );
 	}
 
 	/**
@@ -218,26 +207,13 @@ final class MyBuildsView {
 	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}
 	 */
 	private function row( SavedBuild $build ): array {
-		try {
-			$state = $this->builds->of( $build->kit, $build->picks, null, State::REVIEW, $build->assembly );
-		} catch ( InvalidMoney ) {
-			$state = null;
-		}
-		$ready   = null !== $state && $state->ready();
-		$name    = $this->named( $build, $state );
-		$picture = null;
+		$state = $this->check->priced( $build->kit, $build->picks, $build->assembly );
+		$ready = null !== $state && $state->ready();
+		$name  = $this->named( $build, $state );
+		// A picture not made yet is asked for as a page asks, once a request, for the next visit (D-205; C-104).
+		$picture = $ready ? $this->pictures->wanted( $build->kit, $build->picks, ComposedPictures::CART ) : null;
 		$photo   = '';
-		if ( $ready ) {
-			$picture = $this->pictures->url( $build->kit, $build->picks, ComposedPictures::CART );
-		}
 		if ( null === $picture ) {
-			$key = $build->kit . ':' . implode( ',', $build->picks );
-			if ( $ready && $this->asking && ! isset( $this->asked[ $key ] ) ) {
-				$this->asked[ $key ] = true;
-				// Made in the background for the next visit, as a page asks (D-205), so carts keep their room; once
-				// the page's share is taken, the rest wait for another visit.
-				$this->asking = $this->pictures->ask( $build->kit, $build->picks, ComposedPictures::FROM_PAGE );
-			}
 			// The deck's photo stands in only where another plugin draws it as it is in the cart's picture (D-309).
 			$id    = $build->picks[ SlotKey::DECK ] ?? 0;
 			$deck  = $id > 0 && $this->pictures->shown( $build->kit, SlotKey::DECK, $id, ComposedPictures::CART ) ? wc_get_product( $id ) : null;
@@ -248,7 +224,7 @@ final class MyBuildsView {
 			'name'    => $name,
 			'picture' => $picture,
 			'photo'   => $photo,
-			'total'   => $ready ? $this->money->text( $state->quote->total, $this->kits->decimals() ) : '',
+			'total'   => $ready ? Amounts::shops( $this->money )->text( $state->quote->total ) : '',
 			'ready'   => $ready,
 			'saved'   => self::when( $build ),
 			'open'    => $this->open( $build ),

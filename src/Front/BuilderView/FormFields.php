@@ -40,6 +40,15 @@ final class FormFields {
 	public const string REVIEW_FORM = 'cbuild-review-form';
 
 	/**
+	 * The key, under the build link's parameter, that the deck width asked travels under, which the step's width
+	 * buttons send (S6-15). Here, not on BuildLink, which 1.6.0 shipped without it: a request that began on 1.6.0 holds
+	 * that BuildLink and can include this release's step template (D-1351, D-1482).
+	 *
+	 * @since 1.7.0
+	 */
+	public const string WIDTH = '_width';
+
+	/**
 	 * A GET form's address and the fields that carry the page's own query: a page at `?page_id=5` is still that
 	 * page after the form is sent, which replaces the address's query with its fields.
 	 *

@@ -9,15 +9,17 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
+use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\UuidPattern;
@@ -59,7 +61,7 @@ final class CompareView {
 	 *
 	 * @param SavedBuilds  $saved   The customer's builds, and what changed in each.
 	 * @param BuildState   $builds  Checks and prices each one today.
-	 * @param Kits         $kits    The kits, for their slots and the shop's decimals.
+	 * @param Kits         $kits    The kits, read together for the table.
 	 * @param Money        $money   Writes an amount as the shop does.
 	 * @param PartCards    $cards   The parts' names.
 	 * @param StateAnswer  $answer  Says a changed build's changes as the builder does.
@@ -68,14 +70,23 @@ final class CompareView {
 	 */
 	public function __construct(
 		private SavedBuilds $saved,
-		private BuildState $builds,
+		BuildState $builds,
 		private Kits $kits,
 		private Money $money,
 		private PartCards $cards,
 		private StateAnswer $answer,
 		private MyBuildsView $view,
 		private ProductMeta $meta
-	) {}
+	) {
+		$this->check = new SavedBuildCheck( $builds, $money );
+	}
+
+	/**
+	 * Prices each build today as the builder does, none where the shop's currency cannot (C-109, D-1133).
+	 *
+	 * @var SavedBuildCheck
+	 */
+	private SavedBuildCheck $check;
 
 	/**
 	 * The UUIDs this request asks to compare, each once, in the order sent; any that is no UUID is left out.
@@ -102,9 +113,11 @@ final class CompareView {
 
 	/**
 	 * What My builds says in place of a compare's table, or null where it shows the table: it shows one of two builds
-	 * or more, and asks for them where fewer of those asked are the customer's own.
+	 * or more, and asks for them where fewer of those asked are the customer's own. It stays here, and callable: 1.6.0's
+	 * account hooks, which a request that began on 1.6.0 can hold, call it (the cohesion review's C-87, D-1352).
 	 *
 	 * @since 1.3.0
+	 * @api
 	 *
 	 * @param array{builds: list<mixed>} $table The table, from table().
 	 */
@@ -149,11 +162,11 @@ final class CompareView {
 	 * @return array{builds: list<array{uuid: string, name: string, open: string|null}>, rows: list<array{label: string, differs: bool, cells: list<array{name: string, price: string, notes: list<string>}>}>, totals: list<array{total: string, notes: list<string>}>, gaps: list<array{text: string, lowest: bool}>}
 	 */
 	private function of( array $builds ): array {
-		$decimals          = $this->kits->decimals();
+		$amounts           = Amounts::shops( $this->money );
 		$columns           = array_map( fn( SavedBuild $build ): array => $this->column( $build ), $builds );
-		$rows              = $this->rows( $columns, $decimals );
-		$rows[]            = $this->assembly( $columns, $decimals );
-		[ $totals, $gaps ] = $this->totals( $columns, $decimals );
+		$rows              = $this->rows( $columns, $amounts );
+		$rows[]            = $this->assembly( $columns, $amounts );
+		[ $totals, $gaps ] = $this->totals( $columns, $amounts );
 		return array(
 			'builds' => array_map(
 				static fn( array $column ): array => array(
@@ -174,10 +187,10 @@ final class CompareView {
 	 * the notes for what changed, and whether the parts differ.
 	 *
 	 * @param list<array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: bool|null, fee: int}> $columns  The builds' columns.
-	 * @param int                                                                                                                                                                                                                                                       $decimals The shop's decimals.
+	 * @param Amounts                                                                                                                                                                                                                                                   $amounts  Writes an amount as the shop does.
 	 * @return list<array{label: string, differs: bool, cells: list<array{name: string, price: string, notes: list<string>}>}>
 	 */
-	private function rows( array $columns, int $decimals ): array {
+	private function rows( array $columns, Amounts $amounts ): array {
 		$labels = array();
 		$ids    = array();
 		foreach ( $columns as $column ) {
@@ -194,7 +207,7 @@ final class CompareView {
 				$shown[] = $part;
 				$cells[] = array(
 					'name'  => null === $part ? '' : ( $names[ $part ]['name'] ?? '' ),
-					'price' => isset( $column['lines'][ $slot ] ) ? $this->money->text( $column['lines'][ $slot ], $decimals ) : '',
+					'price' => isset( $column['lines'][ $slot ] ) ? $amounts->text( $column['lines'][ $slot ] ) : '',
 					'notes' => $column['notes'][ $slot ] ?? array(),
 				);
 			}
@@ -211,10 +224,10 @@ final class CompareView {
 	 * Each build's total with its notes, and the gap to the lowest in words.
 	 *
 	 * @param list<array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: bool|null, fee: int}> $columns  The builds' columns.
-	 * @param int                                                                                                                                                                                                                                                       $decimals The shop's decimals.
+	 * @param Amounts                                                                                                                                                                                                                                                   $amounts  Writes an amount as the shop does.
 	 * @return array{0: list<array{total: string, notes: list<string>}>, 1: list<array{text: string, lowest: bool}>}
 	 */
-	private function totals( array $columns, int $decimals ): array {
+	private function totals( array $columns, Amounts $amounts ): array {
 		$ready  = array_filter( array_map( static fn( array $column ): ?int => $column['total'], $columns ), static fn( ?int $total ): bool => null !== $total );
 		$lowest = array() === $ready ? 0 : min( $ready );
 		$same   = count( $ready ) > 1 && max( $ready ) === $lowest;
@@ -223,7 +236,7 @@ final class CompareView {
 		foreach ( $columns as $column ) {
 			$total    = $column['total'];
 			$totals[] = array(
-				'total' => null === $total ? '' : $this->money->text( $total, $decimals ),
+				'total' => null === $total ? '' : $amounts->text( $total ),
 				'notes' => $column['totals'],
 			);
 			$gaps[]   = match ( true ) {
@@ -241,7 +254,7 @@ final class CompareView {
 				),
 				default => array(
 					/* translators: %s: how much more this build costs than the cheapest of those compared, such as $12.00. */
-					'text'   => sprintf( __( '%s more than the lowest', 'creative-skateboard-builder' ), $this->money->text( $total - $lowest, $decimals ) ),
+					'text'   => sprintf( __( '%s more than the lowest', 'creative-skateboard-builder' ), $amounts->text( $total - $lowest ) ),
 					'lowest' => false,
 				),
 			};
@@ -252,11 +265,11 @@ final class CompareView {
 	/**
 	 * The assembly row: each build's fee, free, or not assembled.
 	 *
-	 * @param list<array{assembly: bool|null, fee: int}> $columns  The builds' columns.
-	 * @param int                                        $decimals The shop's decimals.
+	 * @param list<array{assembly: bool|null, fee: int}> $columns The builds' columns.
+	 * @param Amounts                                    $amounts Writes an amount as the shop does.
 	 * @return array{label: string, differs: bool, cells: list<array{name: string, price: string, notes: list<string>}>}
 	 */
-	private function assembly( array $columns, int $decimals ): array {
+	private function assembly( array $columns, Amounts $amounts ): array {
 		$cells = array();
 		$shown = array();
 		foreach ( $columns as $column ) {
@@ -268,7 +281,7 @@ final class CompareView {
 					0 === $column['fee']         => __( 'Free', 'creative-skateboard-builder' ),
 					default                      => __( 'Assembled', 'creative-skateboard-builder' ),
 				},
-				'price' => null !== $column['assembly'] && $column['assembly'] && $column['fee'] > 0 ? $this->money->text( $column['fee'], $decimals ) : '',
+				'price' => null !== $column['assembly'] && $column['assembly'] && $column['fee'] > 0 ? $amounts->text( $column['fee'] ) : '',
 				'notes' => array(),
 			);
 		}
@@ -318,11 +331,9 @@ final class CompareView {
 	 *                                       can't be priced, and false for the second where it can't be priced.
 	 */
 	private function today( SavedBuild $build ): array {
-		try {
-			return array( $this->builds->of( $build->kit, $build->picks, null, State::REVIEW, $build->assembly ), true );
-		} catch ( InvalidMoney ) {
-			return array( null, false );
-		}
+		$state = $this->check->priced( $build->kit, $build->picks, $build->assembly );
+		// No state is either a kit that no longer reads or a build the shop's currency settings cannot price.
+		return array( $state, null !== $state || null === $this->kits->kit( $build->kit ) );
 	}
 
 	/**
@@ -380,7 +391,7 @@ final class CompareView {
 			return $slots;
 		}
 		foreach ( $state->kit->slots->all() as $slot ) {
-			$slots['labels'][ $slot->key ] = StateAnswer::label( $slot->label, $slot->key, $state->id );
+			$slots['labels'][ $slot->key ] = OwnerWords::label( $slot->label, $slot->key, $state->id );
 		}
 		foreach ( $state->quote->lines as $line ) {
 			$slots['parts'][ $line->slot ] = $line->part;

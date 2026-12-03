@@ -44,6 +44,13 @@ final class Inline {
 	public const string START_STYLES = 'start.css';
 
 	/**
+	 * My builds' list and compare (D-412, D-411, D-528), printed on My builds alone (C-87).
+	 *
+	 * @since 1.7.0
+	 */
+	public const string MY_BUILDS_STYLES = 'my-builds.css';
+
+	/**
 	 * A source's text as the build wrote it, or an empty string where the build has not: a page then prints nothing
 	 * for it, as it would with no script.
 	 *

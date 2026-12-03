@@ -35,7 +35,7 @@ final class KitRedirect {
 	 * @param int $kit The kit product's ID.
 	 */
 	public function of( int $kit ): ?string {
-		$url = $this->address?->of( $kit ) ?? BuilderUrl::of( $kit );
+		$url = KitAddress::of( $this->address, $kit );
 		if ( (string) get_permalink( $kit ) === $url ) {
 			return null;
 		}

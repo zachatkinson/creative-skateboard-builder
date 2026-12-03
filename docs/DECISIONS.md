@@ -462,6 +462,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1383 · Quick Look's USDZ is written in quicklook.ts, named for the USDZ](#d-1383--quick-looks-usdz-is-written-in-quicklookts-named-for-the-usdz--2026-12-02)
 - [D-1384 · The 3D canvas's input gates are input.ts's; steps.ts is the camera's steps alone](#d-1384--the-3d-canvass-input-gates-are-inputtss-stepsts-is-the-cameras-steps-alone--2026-12-02)
 - [D-1385 · The 3D stage's pieces share one callback base, one progress and one window lookup](#d-1385--the-3d-stages-pieces-share-one-callback-base-one-progress-and-one-window-lookup--2026-12-02)
+- [D-1480 · My builds and the share card ask for a build's picture through wanted()](#d-1480--my-builds-and-the-share-card-ask-for-a-builds-picture-through-wanted--2026-12-03)
 
 ### Cart, checkout and orders
 
@@ -512,6 +513,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1138 · A saved build the shop cannot price says so in the compare, and My builds and the compare read their parts through one prime()](#d-1138--a-saved-build-the-shop-cannot-price-says-so-in-the-compare-and-my-builds-and-the-compare-read-their-parts-through-one-prime--2026-12-02)
 - [D-528 · My builds stays in the account's column: its rows stack where the column is narrow](#d-528--my-builds-stays-in-the-accounts-column-its-rows-stack-where-the-column-is-narrow--2026-11-27)
 - [D-1322 · A waiting import's user ID: PRIVACY.md says when it really goes, and no job clears it at the hour](#d-1322--a-waiting-imports-user-id-privacymd-says-when-it-really-goes-and-no-job-clears-it-at-the-hour--2026-12-03)
+- [D-1481 · My builds' rules are an inline stylesheet, not the builder's partials](#d-1481--my-builds-rules-are-an-inline-stylesheet-not-the-builders-partials--2026-12-03)
 
 ### SEO and sharing
 
@@ -600,6 +602,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-425 · The guide's answers take the riding style as its value, so an earlier release's container builds the build's link](#d-425--the-guides-answers-take-the-riding-style-as-its-value-so-an-earlier-releases-container-builds-the-builds-link--2026-11-25)
 - [D-427 · The update check runs every waiting job, once no queue runner holds a batch](#d-427--the-update-check-runs-every-waiting-job-once-no-queue-runner-holds-a-batch--2026-11-25)
 - [D-451 · The admin screens' rules print on style handles of the plugin's own too](#d-451--the-admin-screens-rules-print-on-style-handles-of-the-plugins-own-too--2026-11-26)
+- [D-1482 · A template reads no member the previous release's class lacks: the width's key is FormFields'](#d-1482--a-template-reads-no-member-the-previous-releases-class-lacks-the-widths-key-is-formfields--2026-12-03)
 
 ### Tooling, CI and tests
 
@@ -14367,6 +14370,32 @@ No member is added to a 1.6.0 class (D-1351): CheckScreen and BuildBox gain only
 **Decision.** StoredNames' constants are untyped, as `Options`' are. CI's 7.4 step lints every `src/` file `uninstall.php` requires, read from `uninstall.php` itself, so a class added there is checked with no second list to keep. Any class `uninstall.php` loads stays parseable on PHP 7.4: no typed constants, enums, readonly, or other syntax newer than 7.4.
 
 **Status:** Accepted.
+
+### D-1480 · My builds and the share card ask for a build's picture through wanted() · 2026-12-03
+
+**Context.** The cohesion review's C-104, the front's half: My builds and a build link's share card asked for a composed picture themselves, "the address, else ask as a page asks", which `ComposedPictures::wanted()` already does once a request. My builds kept its own memo, and stopped asking at the first refusal of the page's share of the queue.
+
+**Decision.** `MyBuildsView::row()` and `ShareCard::image()` call `wanted()`. The share card still asks `drawable()` whether to wait for the picture, as before. My builds now asks only where the host has a library to draw with (as the cart does), and no longer stops at the first refusal: a later build's ask is refused by the same count of the queue, one query each. `MyBuildsView`'s two private memo properties go; no member is added to either class (D-1351). `CustomerOrderHooks`' email picture (src/Order) and `ComposedPictures::tile()`'s one caller in `Wiring/Additions` are the lead's.
+
+**Tests.** `OneOwnerTest::test_a_page_asks_for_a_picture_it_shows_through_wanted`. Deliberate break: `url()` in place of `wanted()` in both fails three `ShareCardTest` cases ("Failed asserting that actual size 0 matches expected size 1").
+
+**Status:** Accepted.
+
+### D-1481 · My builds' rules are an inline stylesheet, not the builder's partials · 2026-12-03
+
+My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLES`), outside Stylelint (C-87, S6-28). They are now `assets/src/inline/my-builds.css`, which `tools/inline-assets.cjs` writes as one line and `Support\Inline::text( Inline::MY_BUILDS_STYLES )` prints on the plugin's own handle, as before (D-450).
+
+- **Why inline, not the builder's stylesheet partials.** The brief named the partials, but My builds does not load the builder's sheet: it is an account page with no builder on it, and a theme that dequeues `woocommerce-general` must still get the rules (D-450). Adding the partials would load the builder's styles (budgeted at 10 kB) on My builds, or add a file to ask for. The inline sheets already hold the start button's and the admin's rules the same way (L1-15, L2-29).
+- **Order.** The compare's rules come first in the sheet, then the list's, so Stylelint's `no-descending-specificity` holds. The two sets style different tables, so nothing a page shows changes.
+- **`refused()`.** `CompareView::refused()` stays, marked `@api`: 1.6.0's account hooks call it in a request that began on 1.6.0 (D-1352). Folding it into a forms service waits for the fixture to move to 1.7.0, with C-85.
+
+### D-1482 · A template reads no member the previous release's class lacks: the width's key is FormFields' · 2026-12-03
+
+`templates/builder/step.php` read `BuildLink::WIDTH`, which 1.7.0 had added to 1.6.0's `BuildLink`. A request that began on 1.6.0 holds 1.6.0's `BuildLink`, and after the files are replaced it can include 1.7.0's step template, which would stop with "Undefined constant". This is D-1351's case, reached from a template rather than from `src/`, and the gate audit found it.
+
+- **The move.** The key `_width` is now `Front\BuilderView\FormFields::WIDTH`, on a class new in 1.7.0 that already gives the step's form its field names (`STEP_FORM`, `REVIEW_FORM`). `BuildLink` reads it there, and `BuildLink::WIDTH` is gone, so the key has one owner. The constant was never in a release.
+- **The test.** `tests/Unit/TemplateMembersTest.php` reads each template under `templates/builder`, `templates/account` and `templates/block`. It resolves `use` lines and full names, and refuses any constant or static method that `members.json` says the previous release's class lacks. The admin's templates wait for PreviousMembersTest to scan all of `templates/`.
+- **Left for the admin's lane.** `templates/admin/check.php:146` and `templates/admin/import-list.php:19` call `Admin\Form\Mount::table()`, and 1.6.0's `Mount` has only `close`, `controlid`, `menu`, `open` and `words`. This is the same failure on an admin screen opened during an update.
 
 ### D-1500 · Each meaning of a string carries one translators comment, and make-pot's translators warnings fail a gate · 2026-12-03
 

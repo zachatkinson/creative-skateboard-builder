@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\LineWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -122,16 +123,7 @@ final class SummaryView {
 	private static function assembly( State $state, bool $on, array $fee ): array {
 		$free = 0 === Cast::int( $fee['amount'] ?? null );
 		$said = $state->kit->settings->assembly->said( $on, $free );
-		return array(
-			$said,
-			match ( $said ) {
-				'unsaid' => '',
-				'none'   => __( 'Assembly: not added', 'creative-skateboard-builder' ),
-				'free'   => __( 'Assembly: free', 'creative-skateboard-builder' ),
-				/* translators: %s: the assembly fee, such as $15.00. */
-				'fee'    => sprintf( __( 'Assembly: %s', 'creative-skateboard-builder' ), Cast::str( $fee['text'] ?? null ) ),
-			},
-		);
+		return array( $said, LineWords::assemblyText( $said, Cast::str( $fee['text'] ?? null ) ) );
 	}
 
 	/**

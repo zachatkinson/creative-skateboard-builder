@@ -4639,6 +4639,23 @@ test.describe( "The builder's styles", () => {
 				'0.55'
 			);
 			expect( await dim( chip( '52' ) ), 'the size picked' ).toBe( '1' );
+			// Where the pointer meets a size: the sold-out one says it can't be picked, the other that it can.
+			const pointer = ( shown: Locator ) =>
+				shown.evaluate( ( label ) => {
+					label.scrollIntoView( { block: 'center' } );
+					const box = label.getBoundingClientRect();
+					const under = document.elementFromPoint(
+						box.left + box.width / 2,
+						box.top + box.height / 2
+					);
+					return under ? getComputedStyle( under ).cursor : '';
+				} );
+			expect( await pointer( chip( '54' ) ), 'the sold-out size' ).toBe(
+				'not-allowed'
+			);
+			expect( await pointer( chip( '52' ) ), 'the size picked' ).toBe(
+				'pointer'
+			);
 		} finally {
 			stock( 'instock' );
 			runPhp(
@@ -5278,20 +5295,64 @@ test.describe( 'Motion', () => {
 						root.classList.add( 'cbuild--subtle' )
 					);
 			}
+			// The outline is noted as it is set, not polled for: it is marked 450 ms, and on CI's oldest leg (run
+			// 47152979296) it fell between two polls of an expectation, as its screencast shows it drawn.
+			await page.evaluate( () => {
+				const record = window as unknown as {
+					outlines: { count: number; opacity: string }[];
+				};
+				record.outlines = [];
+				// Noted as each outline is set: the most marked at once, and the outline's opacity then.
+				new MutationObserver( ( changes ) => {
+					const layers = document.querySelectorAll(
+						'#cbuild-picture .cbuild-board__layer[data-outlined]'
+					);
+					const set = changes.some( ( change ) =>
+						( change.target as Element ).hasAttribute(
+							'data-outlined'
+						)
+					);
+					const first = layers[ 0 ];
+					if ( set && first ) {
+						record.outlines.push( {
+							count: layers.length,
+							opacity: getComputedStyle( first, '::after' )
+								.opacity,
+						} );
+					}
+				} ).observe( document.body, {
+					subtree: true,
+					attributes: true,
+					attributeFilter: [ 'data-outlined' ],
+				} );
+			} );
 			await watch( page );
 			await choose( page, 'Builder test trucks 139' );
 			const outlined = page.locator(
 				'#cbuild-picture .cbuild-board__layer[data-outlined]'
 			);
 			// Shown without a move: each truck's layer marked, its outline drawn whole.
-			await expect( outlined ).toHaveCount( 2 );
-			expect(
-				await outlined
-					.first()
-					.evaluate(
-						( layer ) =>
-							getComputedStyle( layer, '::after' ).opacity
+			await expect
+				.poll( () =>
+					page.evaluate(
+						() =>
+							(
+								window as unknown as {
+									outlines: { count: number }[];
+								}
+							 ).outlines.at( -1 )?.count ?? 0
 					)
+				)
+				.toBe( 2 );
+			expect(
+				await page.evaluate(
+					() =>
+						(
+							window as unknown as {
+								outlines: { opacity: string }[];
+							}
+						 ).outlines.at( -1 )?.opacity
+				)
 			).toBe( '1' );
 			const { animations } = await seen( page );
 			const outlines = moment( animations, 'cbuild-outline' );

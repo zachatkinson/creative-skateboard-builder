@@ -580,7 +580,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 			$printed = (string) ob_get_clean();
 			self::assertStringContainsString( '.cbuild-compare{overflow-x:auto', $printed, 'the compare\'s scroll region' );
 			self::assertStringContainsString( '.cbuild-compare__mark{', $printed, 'the Differs mark' );
-			self::assertStringContainsString( 'tbody tr th[scope=row]{display:block', $printed, 'each row\'s name on a phone (D-412)' );
+			self::assertStringContainsString( 'tbody tr th[scope="row"]{display:block', $printed, 'each row\'s name on a phone (D-412)' );
 
 			$GLOBALS['wp_styles'] = new \WP_Styles(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- As above.
 			$this->go_to( wc_get_account_endpoint_url( 'orders' ) );

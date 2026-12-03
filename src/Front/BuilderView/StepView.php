@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
 use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -166,7 +166,7 @@ final class StepView {
 			}
 		}
 		return array(
-			'lead'    => '' !== $lead ? $lead : StateAnswer::text( __( 'Start with a width. Every later step offers only what fits the deck you choose.', 'creative-skateboard-builder' ), 'step_lead', $state->id, $slot ),
+			'lead'    => '' !== $lead ? $lead : OwnerWords::text( __( 'Start with a width. Every later step offers only what fits the deck you choose.', 'creative-skateboard-builder' ), 'step_lead', $state->id, $slot ),
 			'hasLead' => '' !== $lead || ( SlotKey::DECK === $slot && ! isset( $counted[ $slot ] ) && '' === $width ),
 		);
 	}

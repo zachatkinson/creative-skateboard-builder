@@ -347,8 +347,13 @@ $-settle: 4s;
 	margin-block-start: var(--cbuild-gap-small);
 }
 
+/* A sold-out size: dimmed, and its cursor says it can't be picked. The cursor is at four classes' weight, over the
+   chip's pointer at three, which outweighed it while it sat in the :where() with the dimming. */
 :where(.cbuild-chips__control:disabled + .cbuild-chip) {
 	opacity: var(--cbuild-dim);
+}
+
+.cbuild .cbuild-chips__control:disabled + .cbuild-chip {
 	cursor: not-allowed;
 }
 

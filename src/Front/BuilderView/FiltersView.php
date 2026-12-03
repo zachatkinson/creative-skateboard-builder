@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,7 +45,7 @@ final class FiltersView {
 		);
 		$size    = array(
 			'key'    => 'size',
-			'legend' => StateAnswer::sizeName( $slot ),
+			'legend' => SizeWords::sizeName( $slot ),
 			'name'   => BuildLink::PARAM . '[_size]',
 			'any'    => match ( $slot ) {
 				SlotKey::DECK => __( 'Any width', 'creative-skateboard-builder' ),

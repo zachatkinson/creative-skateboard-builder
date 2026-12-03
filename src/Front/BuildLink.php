@@ -15,6 +15,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
+use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -73,13 +75,6 @@ final readonly class BuildLink {
 	 * @since 0.6.0
 	 */
 	public const int MOST = Shelf::MOST;
-
-	/**
-	 * The key the deck width asked travels under, which the step's width buttons send (S6-15).
-	 *
-	 * @since 1.7.0
-	 */
-	public const string WIDTH = '_width';
 
 	/**
 	 * Constructor.
@@ -211,7 +206,7 @@ final readonly class BuildLink {
 	 * @param bool         $own  Whether the step's own filters were sent with it.
 	 */
 	private static function shelfOf( array $sent, bool $own ): ShelfQuery {
-		$width = self::matching( $sent[ self::WIDTH ] ?? null, '/' . SizeName::PATTERN . '/' );
+		$width = self::matching( $sent[ FormFields::WIDTH ] ?? null, '/' . SizeName::PATTERN . '/' );
 		if ( ! $own ) {
 			return new ShelfQuery( $width );
 		}
@@ -228,6 +223,9 @@ final readonly class BuildLink {
 	 * Whether the link says nothing: the page with no build in its address.
 	 *
 	 * @since 0.6.0
+	 * @api Nothing of this release calls it, but 1.6.0's classes do (`tests/Fixtures/previous-release/services.json`),
+	 *      and a request that began on 1.6.0 still runs them (D-208, D-1445). It goes when the fixture moves to 1.7.0
+	 *      (C-85).
 	 */
 	public function isClean(): bool {
 		return array() === $this->picks && null === $this->was && null === $this->step && null === $this->assembly && null === $this->preset
@@ -327,16 +325,16 @@ final readonly class BuildLink {
 	 */
 	private function own(): array {
 		$own = array(
-			'_brand'    => $this->brand,
-			'_size'     => $this->size,
-			'_shown'    => $this->shown > 0 ? (string) $this->shown : '',
-			'_replace'  => $this->replace,
-			'_saved'    => $this->saved,
-			self::WIDTH => $this->shelf->width,
-			'_q'        => $this->shelf->query,
-			'_sort'     => ShelfAsk::SORTS[0] === $this->shelf->sort ? '' : $this->shelf->sort,
-			'_chips'    => $this->shelf->chips,
-			'_guide'    => $this->guide->isEmpty() ? array() : $this->guide->query(),
+			'_brand'          => $this->brand,
+			'_size'           => $this->size,
+			'_shown'          => $this->shown > 0 ? (string) $this->shown : '',
+			'_replace'        => $this->replace,
+			'_saved'          => $this->saved,
+			FormFields::WIDTH => $this->shelf->width,
+			'_q'              => $this->shelf->query,
+			'_sort'           => ShelfAsk::SORTS[0] === $this->shelf->sort ? '' : $this->shelf->sort,
+			'_chips'          => $this->shelf->chips,
+			'_guide'          => $this->guide->isEmpty() ? array() : $this->guide->query(),
 		);
 		return array_filter( $own, static fn ( string|array $value ): bool => '' !== $value && array() !== $value );
 	}
@@ -529,12 +527,12 @@ final readonly class BuildLink {
 	private static function chips( mixed $sent ): array {
 		$chips = array();
 		foreach ( is_array( $sent ) ? $sent : array() as $group => $values ) {
-			if ( count( $chips ) === self::CHIPS[0] || ! is_string( $group ) || 1 !== preg_match( '/\A[a-z][a-z0-9_]{0,31}\z/', $group ) || ! is_array( $values ) ) {
+			if ( count( $chips ) === self::CHIPS[0] || ! is_string( $group ) || ! Fields::isKey( $group ) || ! is_array( $values ) ) {
 				continue;
 			}
 			$kept = array();
 			foreach ( $values as $value ) {
-				$value = self::matching( $value, '/\A[a-z0-9_%.-]{1,200}\z/' );
+				$value = self::matching( $value, '/' . BuildArguments::CHIP . '/' );
 				if ( '' !== $value && count( $kept ) < self::CHIPS[1] ) {
 					$kept[] = $value;
 				}

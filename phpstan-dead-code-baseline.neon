@@ -1,8 +1,2 @@
 parameters:
-	ignoreErrors:
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Front\\BuildLink\:\:isClean$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Front/BuildLink.php
-
+	ignoreErrors: []

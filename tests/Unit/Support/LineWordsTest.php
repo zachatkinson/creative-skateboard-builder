@@ -33,4 +33,13 @@ final class LineWordsTest extends TestCase {
 			array_map( static fn( string $said ): string => LineWords::assemblyLine( $said, $fee ), array( 'unsaid', 'none', 'free', 'fee' ) )
 		);
 	}
+
+	public function test_the_builders_assembly_line_is_the_same_words_as_text_with_the_fee_as_given(): void {
+		$fee = '$15.00 & up';
+		self::assertSame(
+			array( '', 'Assembly: not added', 'Assembly: free', 'Assembly: ' . $fee ),
+			array_map( static fn( string $said ): string => LineWords::assemblyText( $said, $fee ), array( 'unsaid', 'none', 'free', 'fee' ) ),
+			'C-90: the builder\'s summary says it as text, not HTML, so the fee is left as written'
+		);
+	}
 }

@@ -135,7 +135,7 @@ final class StartButton implements Hookable {
 		if ( null === $read || null === $slot || $part < 1 || '' === $text || '' === $hook ) {
 			return;
 		}
-		$base   = $this->address?->of( $kit, $read ) ?? BuilderUrl::of( $kit );
+		$base   = KitAddress::of( $this->address, $kit, $read );
 		$url    = ( new BuildLink() )->pick( $slot->key, $part )->address( $base, $read->slots );
 		$starts = $this->starts( $product, $kit, $slot, $read, $base );
 		self::print( $hook, Cast::int( $said['priority'] ?? 10 ), $url, $text, $starts );

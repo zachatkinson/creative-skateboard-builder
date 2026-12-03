@@ -43,7 +43,6 @@ use CreativeBranding\SkateboardBuilder\Service\Phases;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
-use CreativeBranding\SkateboardBuilder\Service\ShopDecimals;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
@@ -251,7 +250,7 @@ final class StateAnswer {
 		$counted = $state->counted();
 		$slugs   = NamedParts::brands( $all, $counted );
 		$brands  = array() === $slugs ? array() : $this->cards->brands( $slugs );
-		$amounts = new Amounts( $this->money, ShopDecimals::of( $this->money ) );
+		$amounts = Amounts::shops( $this->money );
 		$swaps   = $this->swaps( $state, $amounts->decimals );
 		$cards   = $this->timed( 'cards', fn(): array => $this->cards->cards( NamedParts::parts( $state, array_merge( $offered, $hidden ), $view, $swaps ) ) );
 		$boards  = SlotKey::DECK === $state->step ? $this->timed( 'boards', fn(): array => ( new DeckBoards( $this->artwork, $this->renderer ) )->of( $state, array_merge( $offered, array_map( static fn( ShelfLook $look ): Option => $look->option, NamedParts::looks( $view ) ) ) ) ) : array();
@@ -328,14 +327,16 @@ final class StateAnswer {
 	 * @return array{changes: list<array{slot: string, label: string, was: int, name: string, reason: string, closest: array{id: int, name: string}|null}>, prices: list<array{slot: string, label: string, part: int, name: string, then: string, now: string}>, then: string|null, now: string, picks: array<string, int>, first: string}
 	 */
 	public function reopened( Reopened $reopened ): array {
-		return ( new ReopenedAnswer( $this->cards, new Amounts( $this->money, ShopDecimals::of( $this->money ) ) ) )->of( $reopened );
+		return ( new ReopenedAnswer( $this->cards, Amounts::shops( $this->money ) ) )->of( $reopened );
 	}
 
 	/**
 	 * What a slot's size is called: a deck's width, wheels' diameter.
 	 *
 	 * @since 1.0.0
-	 * @since 1.7.0 `StateAnswer\SizeWords` names it.
+	 * @since 1.7.0 `StateAnswer\SizeWords` names it, and the front asks it there (C-72).
+	 * @api 1.6.0's classes call it (`tests/Fixtures/previous-release/services.json`), and a request that began on 1.6.0
+	 *      still runs them (D-208, D-1445).
 	 *
 	 * @param string $slot The slot's key.
 	 */
@@ -347,7 +348,9 @@ final class StateAnswer {
 	 * A part's size, as the answer carries it, and as a share card names it (D-200).
 	 *
 	 * @since 0.7.0
-	 * @since 1.7.0 `StateAnswer\SizeWords` names it.
+	 * @since 1.7.0 `StateAnswer\SizeWords` names it, and the front asks it there (C-72).
+	 * @api 1.6.0's classes call it (`tests/Fixtures/previous-release/services.json`), and a request that began on 1.6.0
+	 *      still runs them (D-208, D-1445).
 	 *
 	 * @param string $slot The slot's key.
 	 * @param Part   $part The part.
@@ -361,7 +364,8 @@ final class StateAnswer {
 	 * A slot's label, as another plugin would have it said (spec: French and other languages).
 	 *
 	 * @since 0.5.0 Public, for the cart's sentences.
-	 * @since 1.7.0 `StateAnswer\OwnerWords` says it.
+	 * @since 1.7.0 `StateAnswer\OwnerWords` says it. Kept for the order's callers and an
+	 *              earlier release's classes (D-208); the front and the cart ask it (C-72).
 	 *
 	 * @param string $label The owner's label.
 	 * @param string $slot  The slot's key.
@@ -375,7 +379,8 @@ final class StateAnswer {
 	 * Another of the owner's texts, as another plugin would have it said.
 	 *
 	 * @since 0.4.0
-	 * @since 1.7.0 `StateAnswer\OwnerWords` says it.
+	 * @since 1.7.0 `StateAnswer\OwnerWords` says it. Kept for the order's callers and an
+	 *              earlier release's classes (D-208); the front and the cart ask it (C-72).
 	 *
 	 * @param string $text  The owner's words.
 	 * @param string $field Which text it is.

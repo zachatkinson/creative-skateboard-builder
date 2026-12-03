@@ -1,0 +1,83 @@
+<?php
+/**
+ * Each rule the front shares with another part of the plugin, read from its one owner.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
+
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The 1.7.0 cohesion review's cross-lane findings, the front's half (X-1): where a rule already has an owner, the front
+ * calls it, and no class of the front writes it again.
+ */
+final class OneOwnerTest extends TestCase {
+
+	/**
+	 * The files under these folders of `src/` whose code matches the pattern, with the owner left out.
+	 *
+	 * @param list<string> $folders The folders, under `src/`.
+	 * @param string       $pattern The pattern.
+	 * @param string       $owner   The owner's file name, which may.
+	 * @return list<string>
+	 */
+	private static function writers( array $folders, string $pattern, string $owner = '' ): array {
+		$found = array();
+		foreach ( $folders as $folder ) {
+			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				$name = (string) $file;
+				if ( basename( $name ) !== $owner && 1 === preg_match( $pattern, (string) file_get_contents( $name ) ) ) {
+					$found[] = $folder . '/' . basename( $name );
+				}
+			}
+		}
+		sort( $found );
+		return $found;
+	}
+
+	public function test_the_front_reads_the_shops_decimals_from_its_money(): void {
+		self::assertSame( array(), self::writers( array( 'Front' ), '/->kits->decimals\(\)|ShopDecimals::of\(/', 'Amounts.php' ), 'C-64: through StateAnswer\Amounts::shops(), not the kits port' );
+	}
+
+	public function test_amounts_are_written_in_the_decimals_the_shops_money_has(): void {
+		$money           = new FakeMoney();
+		$money->decimals = 0;
+		$amounts         = Amounts::shops( $money );
+		self::assertSame( 0, $amounts->decimals );
+		self::assertSame( '$1,250', $amounts->text( 1250 ), 'a currency without a minor unit' );
+	}
+
+	public function test_a_saved_build_is_priced_today_by_the_saved_builds_check(): void {
+		self::assertSame( array(), self::writers( array( 'Front' ), '/catch \( InvalidMoney \)/' ), 'C-109: through SavedBuildCheck::priced()' );
+	}
+
+	public function test_the_builders_address_falls_back_in_one_place(): void {
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), '/address\?->of\(|\?\? BuilderUrl::of\(/', 'KitAddress.php' ), 'C-82: through KitAddress::of()' );
+	}
+
+	public function test_a_page_asks_for_a_picture_it_shows_through_wanted(): void {
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), '/ComposedPictures::FROM_PAGE/' ), 'C-104: ComposedPictures::wanted() asks for it once a request' );
+	}
+
+	public function test_the_assembly_line_is_worded_by_line_words(): void {
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), "/__\\( 'Assembly: (?:not added|free|%s)'/" ), 'C-90: through Support\\LineWords' );
+	}
+
+	public function test_the_owners_words_and_a_parts_size_are_asked_of_their_own_classes(): void {
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), '/StateAnswer::(?:sizeName|size|label|text)\\(/' ), 'C-72: StateAnswer\\OwnerWords and StateAnswer\\SizeWords' );
+	}
+
+	public function test_a_slot_key_and_a_chip_are_read_by_their_owners_patterns(): void {
+		self::assertSame( array(), self::writers( array( 'Front' ), '/\\[a-z\\]\\[a-z0-9_\\]\\{0,31\\}|\\[a-z0-9_%\\.-\\]\\{1,200\\}/' ), 'C-84: Fields::isKey() and BuildArguments::CHIP' );
+	}
+
+	public function test_the_account_hooks_leave_the_compare_forms_fields_to_it(): void {
+		self::assertSame( array(), self::writers( array( 'Front' ), '/function fields\\( string \\$url \\)/', 'CompareForm.php' ), 'C-79: CompareForm::of()' );
+	}
+}
