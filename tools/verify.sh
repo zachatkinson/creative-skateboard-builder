@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # /verify's steps (.claude/skills/verify/SKILL.md), in order, stopping at the first failure (D-567).
 #
-#   bash tools/verify.sh [--full]                    before a commit; --full before a push
+#   bash tools/verify.sh [--full]                    before a commit; --full to reproduce a CI failure (D-1660)
 #   bash tools/lane.sh 2 bash tools/verify.sh        a second checkout's sites (tools/lane.sh)
 #   bash tools/verify.sh --browser <file…>           prints "full" or "focused" for those changed files, runs nothing
 #   bash tools/verify.sh --full --split <lane> <checkout>
@@ -11,12 +11,12 @@
 # --browser-only); with --full, chromium-desktop and chromium-phone whole. The whole run is chosen before a commit too
 # when a change is where picking tests is least sure: a builder module the browser map doesn't map to its specs
 # (W5-cov), a template, a stylesheet, the browser tests' support files or Playwright's config, or anything focused.sh
-# can't map. Every push runs --full first, and CI runs every project, so nothing reaches main unchecked by the whole
-# browser suite.
+# can't map, or a plan that would cost more than the whole step (D-1530). CI runs every project on every push, and a
+# merge waits for it green, so nothing reaches main unchecked by the whole browser suite (D-1660).
 #
 # --full ends with the update from the previous release (`npm run upgrade`) on this lane's browser site, after the
 # browser step (D-880): a class that release's container builds from these files is checked by the unit suite with no
-# site (tests/Unit/PreviousContainerTest.php), and the update itself before every push, not first in CI.
+# site (tests/Unit/PreviousContainerTest.php), and the update itself by CI's newest leg on every push (D-1660).
 #
 # --full's browser step starts with the fresh-lane check (tools/fresh-lane.sh, D-1084): this lane's sites cleaned and
 # started again, and the browser tests the push touches run on them once, so a test that leans on what an earlier run
@@ -300,7 +300,7 @@ step npm run build
 export CBUILD_BUILT=1
 step npm run budget
 
-# Before a push both sites must be up: --full is the gate every push passes (D-880), and without them it would skip the
+# With --full both sites must be up: it reproduces CI's run (D-880, D-1660), and without them it would skip the
 # integration suite, i18n, Plugin Check, the fresh lane, the browsers and the update. Before a commit, both down skips
 # those steps, saying so; one down is a lane half started, and fails (B1, D-1522).
 down="$(sites_down)"
@@ -359,7 +359,7 @@ echo "== bash tools/focused.sh --browser-only"
 bash tools/focused.sh --browser-only 2>&1 | tee "$log"
 code="${PIPESTATUS[0]}"
 case "$code" in
-	0) echo "VERIFIED (focused browser step; run bash tools/verify.sh --full before pushing)" ;;
+	0) echo "VERIFIED (focused browser step; CI runs the whole set on the push, D-1660)" ;;
 	3)
 		echo "The browser step runs whole: focused.sh can't map a change."
 		browser "${whole[@]}"

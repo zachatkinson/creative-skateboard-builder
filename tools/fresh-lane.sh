@@ -2,7 +2,7 @@
 # The fresh-lane check (D-1024, D-1084): the browser tests a change touches, run once on this lane's sites cleaned and
 # started again, so a test that passes only on a site an earlier run left (a kit another test saved, a fixture's order
 # by ID) fails here and not first in CI, whose sites are always new. `bash tools/verify.sh --full` runs it before its
-# whole browser step, so every push makes it.
+# whole browser step; CI's fresh sites make the same check on every push (D-1660).
 #
 #   bash tools/fresh-lane.sh [<base-ref>]
 #   bash tools/lane.sh 2 bash tools/fresh-lane.sh [<base-ref>]     a second checkout's sites (tools/lane.sh)
