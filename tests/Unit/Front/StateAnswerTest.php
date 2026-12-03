@@ -1682,13 +1682,10 @@ final class StateAnswerTest extends TestCase {
 			 */
 			public function __construct( private array $ranks ) {}
 
-			public function ranks( int ...$parts ): array {
-				$this->asked[] = $parts;
-				return array_intersect_key( $this->ranks, array_flip( $parts ) );
-			}
-
 			public function of( Part ...$parts ): array {
-				return $this->ranks( ...array_map( static fn( Part $part ): int => $part->id, $parts ) );
+				$ids           = array_map( static fn( Part $part ): int => $part->id, $parts );
+				$this->asked[] = $ids;
+				return array_intersect_key( $this->ranks, array_flip( $ids ) );
 			}
 		};
 		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withSwaps( new BuildSwaps( $ranked ) );

@@ -502,6 +502,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1343 · Guided builds keep the three-argument constructor 1.6.0 builds them with](#d-1343--guided-builds-keep-the-three-argument-constructor-160-builds-them-with--2026-12-03)
 - [D-1344 · The specs index drops its source columns](#d-1344--the-specs-index-drops-its-source-columns--2026-12-03)
 - [D-1345 · A kit's documents are written through StoredKit alone](#d-1345--a-kits-documents-are-written-through-storedkit-alone--2026-12-03)
+- [D-1346 · A part's rank is read only from the part as the kits read it](#d-1346--a-parts-rank-is-read-only-from-the-part-as-the-kits-read-it--2026-12-03)
 
 ### Languages
 
@@ -12277,6 +12278,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** Every caller writes through `StoredKit::write( $kit, $key, $document )`, which does the same thing, and the method and its baseline entry go. The specs' snippets name the class in full, with their backslashes doubled inside the template strings, as their other class names are. Seven baseline entries are left.
 
 **Tests.** With the method back and its baseline entry gone, `composer analyse` fails: "189 Unused CreativeBranding\SkateboardBuilder\Adapter\KitProduct::setDocument". With the callers moved and the method removed, analysis is clean, and the 13 integration tests pass (301 tests). The browser fixtures run in this commit's /verify.
+
+### D-1346 · A part's rank is read only from the part as the kits read it · 2026-12-03
+
+**Context.** `Port\PartRanks::ranks( int ...$parts )` loaded products by ID to read their ranks. Since D-434 the builder asks `of( Part ...$parts )` with the rank each part was read with, and nothing in `src/` called `ranks()`. Only `PartRankTest`'s helper did, and two unit tests' doubles implemented it. 1.6.0's container calls `of()` alone (`tests/Fixtures/previous-release/services.json`). The dead-code baseline listed it on the port and the adapter, and the Lead's list after partner 3's merge gave both to lane 3.
+
+**Decision.** `PartRankTest` reads ranks as the builder does: the parts asked about are offered in a kit's wheels slot, read through `Kits::offered()`, and their ranks asked through `of()`, in the order asked. The helper first checks that each one is offered. `ranks()` goes from the port and from `WooPartRanks`, along with the products and meta it needed, so the adapter's constructor takes nothing. 1.6.0 builds it by autowiring, never with `new`. Both baseline entries go, and six are left.
+
+**Tests.** With the helper moved and `ranks()` kept, `composer analyse` without the two entries fails: "49 Unused CreativeBranding\SkateboardBuilder\Adapter\WooPartRanks::ranks" and "34 Unused CreativeBranding\SkateboardBuilder\Port\PartRanks::ranks". With it removed, analysis is clean. `PartRankTest` passes through the kits (5 tests), and so do the unit tests of the state answer, the builder and the containers.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

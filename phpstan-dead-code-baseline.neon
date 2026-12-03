@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartRanks\:\:ranks$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Adapter/WooPartRanks.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Front\\BuildLink\:\:isClean$#'
 			identifier: shipmonk.deadMethod
 			count: 1
@@ -23,12 +17,6 @@ parameters:
 			identifier: shipmonk.deadMethod
 			count: 1
 			path: src/Front/BuildLink.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Port\\PartRanks\:\:ranks$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Port/PartRanks.php
 
 		-
 			message: '#^Property CreativeBranding\\SkateboardBuilder\\Service\\Mismatch\:\:\$item is never read$#'

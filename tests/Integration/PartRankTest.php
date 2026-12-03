@@ -89,16 +89,35 @@ final class PartRankTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * The ranks the builder reads, as a later request reads them.
+	 * The ranks the builder reads, as a later request reads them: the parts offered in a kit's wheels slot, read with
+	 * their ranks, then each one's rank asked as the swaps ask it (D-1346). In the order asked.
 	 *
 	 * @param int ...$parts The parts.
 	 * @return array<int, int>
 	 */
 	private function ranks( int ...$parts ): array {
+		$products = array();
 		foreach ( $parts as $part ) {
 			clean_post_cache( $part );
+			$product    = wc_get_product( $part );
+			$products[] = $product instanceof \WC_Product_Variation ? $product->get_parent_id() : $part;
 		}
-		return $this->service( PartRanks::class )->ranks( ...$parts );
+		$slots                        = KitDocuments::slots();
+		$slots['slots'][2]['sources'] = array( 'products' => array_values( array_unique( $products ) ) );
+		$kit                          = KitFactory::kit( 'Ranked', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
+		$kits                         = $this->service( Kits::class );
+		$wheels                       = $kits->kit( $kit )?->slots->get( 'wheels' );
+		self::assertNotNull( $wheels );
+		$offered = array();
+		foreach ( $kits->offered( $kit, $wheels ) as $part ) {
+			$offered[ $part->id ] = $part;
+		}
+		$asked = array();
+		foreach ( $parts as $part ) {
+			self::assertArrayHasKey( $part, $offered, 'every part asked about is offered' );
+			$asked[] = $offered[ $part ];
+		}
+		return $this->service( PartRanks::class )->of( ...$asked );
 	}
 
 	public function test_the_panel_has_a_labelled_whole_number_field_with_the_parts_own_rank(): void {

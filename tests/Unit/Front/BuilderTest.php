@@ -2198,10 +2198,6 @@ final class BuilderTest extends TestCase {
 	 */
 	private function swapping(): Builder {
 		$ranks = new class() implements PartRanks {
-			public function ranks( int ...$parts ): array {
-				return array();
-			}
-
 			public function of( Part ...$parts ): array {
 				return array();
 			}
