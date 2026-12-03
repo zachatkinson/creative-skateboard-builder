@@ -11789,3 +11789,15 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 **Tests.** `tests/js/e2e-coverage.test.ts`: the VLQ fields, the pieces' offsets and sources, the offsets a function ran (the top level and a skipped block left out), the modules reached, and the message for a build without source maps.
 
 **Status:** Accepted.
+
+### D-1243 · `npm run check` fails while a builder module is in neither of the map's lists · 2026-12-02
+
+**Context.** A map older than the builder would let a new or renamed module pick nothing it reaches.
+
+**Decision.** `npm run browser-map` (`node tools/browser-map.mjs --check`, in `npm run check`) fails on a module under `assets/src/builder/` in neither list, a module or a spec the map names that is gone, and a shared root not run whole. The map names every module: one no test reached, and a file of types, is in `whole`. Until a coverage run's records are committed as the map, every module is in `whole`, which runs the whole set as before W5-cov.
+
+**Why:** the map is regenerated when a module or a spec is added or renamed (W5-cov), and the check is what says it is due.
+
+**Tests.** `tests/js/browser-map.test.ts`: the map from records, the whole list, the shared roots, the records read from nested folders, each kind of staleness, and the repository's own map.
+
+**Status:** Accepted.
