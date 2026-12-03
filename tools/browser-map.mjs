@@ -1,7 +1,8 @@
 /**
  * The browser map, tools/browser-map.json, made from the coverage records a Chromium run writes with
- * CBUILD_COVERAGE_MAP=1 (tests/e2e/support/coverage.ts, W5-cov): each builder module with the browser specs that ran
- * its code, which tools/focused.sh reads before a commit.
+ * CBUILD_COVERAGE_MAP=1 (tests/e2e/support/coverage.ts, W5-cov): each builder module with the browser tests that ran
+ * its code, which tools/focused.sh reads before a commit. A spec is named whole where more than half its tests reach the
+ * module, else by the titles of those that do (D-1247).
  *
  *   node tools/browser-map.mjs [<records folder>…]   the map, from tmp/coverage-map/ or the folders named
  *   node tools/browser-map.mjs --check               fails while a module is in neither of the map's lists
@@ -68,22 +69,77 @@ export function records( folders ) {
 }
 
 /**
- * The map from the records: each module a test reached, with its specs sorted, and the whole-run list.
+ * The tests each spec ran, by their titles: a test run in both projects is one test.
  *
- * @param {{spec: string, modules: string[]}[]} found The records.
- * @param {string[]}                            all   Every builder module.
- * @return {{whole: string[], modules: Record<string, string[]>}} The map.
+ * @param {{spec: string, test: string}[]} found The records.
+ * @return {Record<string, number>} Each spec's count of tests, by spec.
  */
-export function mapOf( found, all ) {
+export function countsOf( found ) {
+	const seen = new Map();
+	for ( const record of found ) {
+		if ( ! seen.has( record.spec ) ) {
+			seen.set( record.spec, new Set() );
+		}
+		seen.get( record.spec ).add( record.test );
+	}
+	return Object.fromEntries(
+		[ ...seen ].sort().map( ( [ spec, tests ] ) => [ spec, tests.size ] )
+	);
+}
+
+/**
+ * The tests that reached each module, by spec: module, then spec, then the tests' titles.
+ *
+ * @param {{spec: string, test: string, modules: string[]}[]} found The records.
+ * @return {Map<string, Map<string, Set<string>>>} The reach.
+ */
+function reachOf( found ) {
 	const reach = new Map();
 	for ( const record of found ) {
 		for ( const module of record.modules ) {
-			if ( ! reach.has( module ) ) {
-				reach.set( module, new Set() );
-			}
-			reach.get( module ).add( record.spec );
+			const specs = reach.get( module ) ?? new Map();
+			const tests = specs.get( record.spec ) ?? new Set();
+			reach.set(
+				module,
+				specs.set( record.spec, tests.add( record.test ) )
+			);
 		}
 	}
+	return reach;
+}
+
+/**
+ * A module's specs: each the titles of the tests that reached it, sorted, or "whole" when they are more than half of
+ * the spec's tests, where running them alone saves less than it risks.
+ *
+ * @param {Map<string, Set<string>>} specs  The tests that reached the module, by spec.
+ * @param {Record<string, number>}   counts Each spec's count of tests.
+ * @return {Record<string, string[] | 'whole'>} The module's entry.
+ */
+function entryOf( specs, counts ) {
+	return Object.fromEntries(
+		[ ...specs ]
+			.sort( ( [ a ], [ b ] ) => a.localeCompare( b ) )
+			.map( ( [ spec, tests ] ) => [
+				spec,
+				tests.size * 2 > ( counts[ spec ] ?? 0 )
+					? 'whole'
+					: [ ...tests ].sort(),
+			] )
+	);
+}
+
+/**
+ * The map from the records: each module a test reached, with its specs and their tests, each spec's count of tests,
+ * and the whole-run list.
+ *
+ * @param {{spec: string, test: string, modules: string[]}[]} found The records.
+ * @param {string[]}                                          all   Every builder module.
+ * @return {{whole: string[], specs: Record<string, number>, modules: Record<string, Record<string, string[] | 'whole'>>}} The map.
+ */
+export function mapOf( found, all ) {
+	const reach = reachOf( found );
+	const counts = countsOf( found );
 	const whole = all.filter(
 		( module ) =>
 			ROOTS.includes( module ) ||
@@ -93,18 +149,18 @@ export function mapOf( found, all ) {
 	const mapped = {};
 	for ( const module of all ) {
 		if ( ! whole.includes( module ) ) {
-			mapped[ module ] = [ ...reach.get( module ) ].sort();
+			mapped[ module ] = entryOf( reach.get( module ), counts );
 		}
 	}
-	return { whole, modules: mapped };
+	return { whole, specs: counts, modules: mapped };
 }
 
 /**
  * What makes the map stale: a module in neither of its lists, a module it names that is gone, a spec it names that is
- * gone, and a shared root it doesn't name as whole.
+ * gone, a module in the map's older shape, and a shared root it doesn't name as whole.
  *
- * @param {{whole: string[], modules: Record<string, string[]>}} map The map.
- * @param {string[]}                                             all Every builder module.
+ * @param {{whole: string[], modules: Record<string, Record<string, unknown>>}} map The map.
+ * @param {string[]}                                                            all Every builder module.
  * @return {string[]} One sentence a problem.
  */
 export function stale( map, all ) {
@@ -116,10 +172,27 @@ export function stale( map, all ) {
 		...named
 			.filter( ( module ) => ! all.includes( module ) )
 			.map( ( module ) => `${ module } is in the map, not the builder.` ),
-		...[ ...new Set( Object.values( map.modules ).flat() ) ]
+		...[
+			...new Set(
+				Object.values( map.modules ).flatMap( ( specs ) =>
+					Array.isArray( specs ) ? specs : Object.keys( specs ?? {} )
+				)
+			),
+		]
 			.filter( ( spec ) => ! existsSync( spec ) )
 			.map(
 				( spec ) => `${ spec } is in the map, not the browser tests.`
+			),
+		...Object.entries( map.modules )
+			.filter(
+				( [ , specs ] ) =>
+					null === specs ||
+					'object' !== typeof specs ||
+					Array.isArray( specs )
+			)
+			.map(
+				( [ module ] ) =>
+					`${ module } is in the map's older shape, a list of specs.`
 			),
 		...ROOTS.filter( ( root ) => ! map.whole.includes( root ) ).map(
 			( root ) => `${ root } is a shared root the map doesn't run whole.`

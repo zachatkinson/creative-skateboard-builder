@@ -23,26 +23,71 @@ afterEach( () => {
 } );
 
 describe( 'the browser map', () => {
-	it( 'gives each module the specs that reached it, sorted, once each', () => {
+	it( 'gives each module its specs, each by the titles of the tests that reached it, sorted, once each', () => {
 		const map = mapOf(
 			[
-				{ spec: 'tests/e2e/b.spec.ts', modules: [ `${ B }/nav.ts` ] },
+				{ spec: 'tests/e2e/b.spec.ts', test: 'z', modules: [] },
+				{ spec: 'tests/e2e/b.spec.ts', test: 'y', modules: [] },
+				{
+					spec: 'tests/e2e/b.spec.ts',
+					test: 'Steps > x',
+					modules: [ `${ B }/nav.ts` ],
+				},
 				{
 					spec: 'tests/e2e/a.spec.ts',
+					test: 'w',
 					modules: [ `${ B }/nav.ts`, `${ B }/bar.ts` ],
 				},
-				{ spec: 'tests/e2e/b.spec.ts', modules: [ `${ B }/nav.ts` ] },
+				{ spec: 'tests/e2e/a.spec.ts', test: 'v', modules: [] },
+				{ spec: 'tests/e2e/a.spec.ts', test: 'u', modules: [] },
+				{
+					spec: 'tests/e2e/b.spec.ts',
+					test: 'Steps > x',
+					modules: [ `${ B }/nav.ts` ],
+				},
 			],
 			[ `${ B }/bar.ts`, `${ B }/nav.ts` ]
 		);
 		expect( map ).toEqual( {
 			whole: [],
+			specs: { 'tests/e2e/a.spec.ts': 3, 'tests/e2e/b.spec.ts': 3 },
 			modules: {
-				[ `${ B }/bar.ts` ]: [ 'tests/e2e/a.spec.ts' ],
-				[ `${ B }/nav.ts` ]: [
-					'tests/e2e/a.spec.ts',
-					'tests/e2e/b.spec.ts',
-				],
+				[ `${ B }/bar.ts` ]: { 'tests/e2e/a.spec.ts': [ 'w' ] },
+				[ `${ B }/nav.ts` ]: {
+					'tests/e2e/a.spec.ts': [ 'w' ],
+					'tests/e2e/b.spec.ts': [ 'Steps > x' ],
+				},
+			},
+		} );
+	} );
+
+	it( 'names a spec whole where more than half its tests reach the module, and by title at half', () => {
+		const map = mapOf(
+			[
+				{
+					spec: 'tests/e2e/a.spec.ts',
+					test: 'u',
+					modules: [ `${ B }/bar.ts` ],
+				},
+				{
+					spec: 'tests/e2e/a.spec.ts',
+					test: 'v',
+					modules: [ `${ B }/bar.ts` ],
+				},
+				{ spec: 'tests/e2e/a.spec.ts', test: 'w', modules: [] },
+				{
+					spec: 'tests/e2e/b.spec.ts',
+					test: 'x',
+					modules: [ `${ B }/bar.ts` ],
+				},
+				{ spec: 'tests/e2e/b.spec.ts', test: 'y', modules: [] },
+			],
+			[ `${ B }/bar.ts` ]
+		);
+		expect( map.modules ).toEqual( {
+			[ `${ B }/bar.ts` ]: {
+				'tests/e2e/a.spec.ts': 'whole',
+				'tests/e2e/b.spec.ts': [ 'x' ],
 			},
 		} );
 	} );
@@ -118,7 +163,10 @@ describe( 'a stale map', () => {
 				{
 					whole: ROOTS,
 					modules: {
-						[ `${ B }/nav.ts` ]: [ 'tests/e2e/smoke.spec.ts' ],
+						[ `${ B }/nav.ts` ]: {
+							'tests/e2e/smoke.spec.ts': 'whole',
+							'tests/e2e/builder.spec.ts': [ 'a test' ],
+						},
 					},
 				},
 				all
@@ -126,22 +174,25 @@ describe( 'a stale map', () => {
 		).toEqual( [] );
 	} );
 
-	it( 'names a module in neither list, a gone module, a gone spec and a root not run whole', () => {
+	it( 'names a module in neither list, a gone module, a gone spec, an entry of the older shape and a root not run whole', () => {
 		expect(
 			stale(
 				{
 					whole: ROOTS.slice( 1 ),
 					modules: {
-						[ `${ B }/gone.ts` ]: [ 'tests/e2e/gone.spec.ts' ],
+						[ `${ B }/gone.ts` ]: {
+							'tests/e2e/gone.spec.ts': 'whole',
+						},
+						[ `${ B }/nav.ts` ]: [ 'tests/e2e/smoke.spec.ts' ],
 					},
 				},
 				all
 			)
 		).toEqual( [
 			`${ B }/name.ts is not in the map.`,
-			`${ B }/nav.ts is not in the map.`,
 			`${ B }/gone.ts is in the map, not the builder.`,
 			'tests/e2e/gone.spec.ts is in the map, not the browser tests.',
+			`${ B }/nav.ts is in the map's older shape, a list of specs.`,
 			`${ B }/name.ts is a shared root the map doesn't run whole.`,
 		] );
 	} );

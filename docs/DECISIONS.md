@@ -11859,3 +11859,39 @@ A mapped module picks from 1 to 7 specs, 3 at the median, and smoke's beside the
 **Tests.** `npm run browser-map` passes on the map. focused.sh's dry run on a change to `three/stage.ts` picks `3d`, `ar`, `board-view` and `smoke`.
 
 **Status:** Accepted.
+
+### D-1247 · The browser map names a spec by its tests' titles where a module reaches half its tests or fewer · 2026-12-02
+
+**Context.** D-1246's map is by spec, and `builder.spec.ts` holds 304 of the run's 499 tests. A pick that holds it was still most of the browser step: a change to `nav.ts` ran 401 tests a project, against 429 for the whole builder set.
+
+**Decision.** `tools/browser-map.mjs` keeps each record's test, by its describe blocks and title (`A > b`, as the records give it). A test run in both projects is one test. The map gains `specs`, each spec's count of tests. Each module's entry is an object from spec to `"whole"`, where the module reaches more than half the spec's tests, or to the sorted titles of the tests that reach it. `npm run browser-map` names an entry of the older shape, a list of specs, as stale.
+
+**Why:** where a module reaches most of a spec, naming its tests saves little, and every test the coverage run didn't see (one added since, one that failed in it) is still run. Where it reaches few, naming them is where the step's time goes.
+
+**Tests.** `tests/js/browser-map.test.ts`: titles by spec, sorted, once across projects; whole above half and titles at half; an entry of the older shape refused.
+
+**Status:** Accepted.
+
+### D-1249 · The browser map is made again at the test level from run 47020155117 · 2026-12-02
+
+**Context.** D-1247's shape needs the map made again. The records already hold each test's title.
+
+**Decision.** `node tools/browser-map.mjs tmp/coverage-runs` on the same four artifacts. The modules in `whole` are D-1246's eleven. A pick's size, in tests a project with smoke's 5, against D-1246's spec-level map and the builder's whole set before W5-cov (429):
+
+| Change | Before W5-cov | By spec | By test |
+| --- | --- | --- | --- |
+| `nav.ts` | 429 | 401 | 147 |
+| `turn.ts` | 429 | 401 | 139 |
+| `press-onward.ts` (a store module) | 429 | 401 | 94 |
+| `chip-actions.ts` | 429 | 423 | 231 |
+| `form-actions.ts` | 429 | 424 | 424 |
+| `three/stage.ts` | 429 | 85 | 80 |
+| `ar-view.ts` | 429 | 85 | 81 |
+
+Over the 73 mapped modules, the median pick is 80 tests (331 by spec) and the mean 130. A module that reaches most of `builder.spec.ts`, as `form-actions.ts` does, still runs it whole.
+
+**Why:** the measured reach, by test, is what D-1247 asks for.
+
+**Tests.** `npm run browser-map` passes on the map. `focused.sh --dry-run` on a change to `nav.ts` runs `shelf` and smoke whole, and 120 named tests of `3d`, `board-view`, `builder` and `guide` by a 14,252-character `-g`.
+
+**Status:** Accepted.
