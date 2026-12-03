@@ -689,6 +689,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1573 · Gate 27 measures keyword-named methods and plain stylesheets, each file once](#d-1573--gate-27-measures-keyword-named-methods-and-plain-stylesheets-each-file-once--2026-12-03)
 - [D-1556 · The domain calls no WordPress function, however it is written](#d-1556--the-domain-calls-no-wordpress-function-however-it-is-written--2026-12-03)
 - [D-1557 · The domain throws only its own exceptions, by type](#d-1557--the-domain-throws-only-its-own-exceptions-by-type--2026-12-03)
+- [D-1558 · Gate 24 reads each command whole](#d-1558--gate-24-reads-each-command-whole--2026-12-03)
 
 ### Releases and the repository
 
@@ -14628,5 +14629,17 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** an exception of the domain's own carries its reason code (D-062); the type is what holds that, and a resolved type cannot be renamed past.
 
 **Tests.** Red: the self-test's snippet of an aliased throw passed gates.sh; `DomainThrowsRuleTest` reports `InvalidArgumentException is thrown in the domain` at line 30 of its data file, where `Bad` is thrown, and not the domain's `InvalidSpec::because()` above it. The domain analysis is clean with the rule on. In the real analysis, `throw new \InvalidArgumentException( 'x' )` added to `src/Domain/Saved/SavedPrices.php` was reported. Deliberate break: with the namespace test always true, the test failed with its expected error not reported.
+
+**Status:** Accepted.
+
+### D-1558 · Gate 24 reads each command whole · 2026-12-03
+
+**Context.** The M17 gate audit (B1, must) found gate 24 missing the forms it exists for. Its first grep put `N:` before each line, so the writer's `^` never matched and `curl … | grep -q` at column 0 passed. Its reader needed `q` or `m` last in the flag cluster, so `grep -qE`, `grep -qF` and `grep -m1` passed. It read each line alone, so a `\` continuation passed. And `set -Eeuo pipefail` did not count as pipefail, so such a script was skipped whole.
+
+**Decision.** Gate 24 reads each script with awk. A line ending in `\` is joined to the next, and reported at its first line. A comment line, a `# pipe-safe:` line, and a trailing comment are left out. The reader is `grep` with any flag cluster holding `q` or `m` (`-qE`, `-Eq`, `-m1`), `--quiet`, `--max-count`, or `head`. The writer is matched on the line's own text. Pipefail is `set -[A-Za-z]*o pipefail` or `set -o pipefail`.
+
+**Why:** the gate is for the shapes people write. Each of these four is common in the tools, and none was held.
+
+**Tests.** Red: with the gate as it was, the self-test said "gate 24 did not reject" each of `24-a-writer-at-the-start-of-the-line`, `24-grep-q-with-another-flag`, `24-grep-m-with-a-count`, `24-a-continued-line` and `24-set-with-more-flags`. Run on the tree, the new gate finds nothing. Deliberate break: the old reader, `-[a-zA-Z]*[qm]`, and `24-grep-m-with-a-count` and `24-grep-q-with-another-flag` were not rejected.
 
 **Status:** Accepted.

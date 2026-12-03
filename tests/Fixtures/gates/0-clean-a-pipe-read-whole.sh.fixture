@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Read whole first, a reader that reads to the end, a pipe-safe line and a comment that names the shape.
+set -Eeuo pipefail
+out="$(curl -s https://example.com/)"
+grep -q ok <<< "$out"
+count="$(git log --oneline | grep -c x)"
+find . -name x | grep -q y # pipe-safe: a folder of a few files
+x=1 # curl a | grep -q b is the shape refused
+echo "$count $x"

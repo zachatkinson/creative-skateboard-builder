@@ -381,12 +381,20 @@ if gate 24; then
 		shells="$(find . -name '*.sh' -not -path './tests/Fixtures/*' 2> /dev/null || true)"
 	fi
 	writer='(^|[|;&({`$]|[[:space:]])(curl|wget|gh|find|cat|git[[:space:]]+(diff|log|show|ls-files|ls-tree)|docker[[:space:]]+logs)[[:space:]]'
-	reader='\|[[:space:]]*(grep[[:space:]]+(-[a-zA-Z]*[qm]|--quiet|--max-count)|head)([[:space:]]|$|\))'
+	reader='[|][[:space:]]*(grep[[:space:]]+(-[a-zA-Z0-9]*[qm][a-zA-Z0-9]*|--quiet|--max-count)|head)([[:space:]]|$|[)])'
 	hits=""
 	while IFS= read -r script; do
 		[ -n "$script" ] && [ -f "$script" ] || continue
-		grep -qE 'set -[a-z]*o pipefail|set -o pipefail' "$script" || continue
-		hits+="$(grep -nE "$reader" "$script" | grep -E "$writer" | grep -vE '^[0-9]+:[[:space:]]*#' | grep -v '# pipe-safe:' | sed "s#^#${script#./}:#" || true)"
+		grep -qE 'set -[A-Za-z]*o pipefail|set -o pipefail' "$script" || continue
+		# Each command whole: a line continued with a backslash is joined to the next, and a comment after the code is
+		# left out, so a writer at the start of the line, or on the line before, is seen (D-1558).
+		hits+="$(awk -v reader="$reader" -v writer="$writer" -v file="${script#./}" '
+			/\\$/ && !/^[[:space:]]*#/ { if (start == 0) start = FNR; text = text substr($0, 1, length($0) - 1) " "; next }
+			{ line = text $0; at = start ? start : FNR; text = ""; start = 0 }
+			line ~ /^[[:space:]]*#/ || line ~ /# pipe-safe:/ { next }
+			{ code = line; sub(/[[:space:]]#.*$/, "", code) }
+			code ~ reader && code ~ writer { print file ":" at ":" line }
+		' "$script")"
 		hits+=$'\n'
 	done <<<"$shells"
 	hits="$(grep -v '^$' <<<"$hits" || true)"
