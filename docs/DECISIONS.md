@@ -882,6 +882,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1222 · Order again names the kit it could not put back, and the part that stopped it](#d-1222--order-again-names-the-kit-it-could-not-put-back-and-the-part-that-stopped-it--2026-12-02)
 - [D-1223 · BuildCart is one door to a check, an attach and the builds they share](#d-1223--buildcart-is-one-door-to-a-check-an-attach-and-the-builds-they-share--2026-12-02)
 - [D-1224 · SpecImport runs an import, and a reader and a plan of their own do the rest](#d-1224--specimport-runs-an-import-and-a-reader-and-a-plan-of-their-own-do-the-rest--2026-12-02)
+- [D-1225 · The order is written, shown and guarded by three classes, and a line's words have one home](#d-1225--the-order-is-written-shown-and-guarded-by-three-classes-and-a-lines-words-have-one-home--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12346,6 +12347,35 @@ The two halves met only through the `$taken` and `$replacing` maps and the cache
 - **Red run:** `ImportPiecesTest::test_a_sheet_is_read_into_a_waiting_import_or_refused_with_why`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\SheetReader" not found`.
 - **Deliberate break,** `ImportPlan::withLayers()` without its clone: `ImportPiecesTest::test_a_plan_with_layers_is_a_copy_and_the_plan_it_came_from_passes_the_column_over` fails at "the plan it was called on reads no layer images".
 - **Restored:** the unit tests pass. `SpecImportTest` and `ContainerTest` now read the layer check through the plan. Infection kills every mutant (100 % MSI) of `SheetReader`, `ImportPlan` and `SpecImport`.
+
+### D-1225 · The order is written, shown and guarded by three classes, and a line's words have one home · 2026-12-02
+
+**Context.** The cohesion review's C-89, C-90 and C-76:
+
+- **C-89.** `Order\OrderHooks` wrote a build to the order (`item`, `tie`, `kit`) and also worded the order's lines (`displayKey`, `displayValue`, `subtotal`, `meta`, `name`).
+- **C-90.** The assembly words for `AssemblyChoice::said()` were written in four places: OrderHooks twice, `Cart\EditLink` and `Front\BuilderView\SummaryView`. "Assembly" and "Build" were each said twice in OrderHooks.
+- **C-76.** `OrderHooks::name()` re-worded `Cart\BuildLine::named()`, which was wording kept in a class that says what a line is.
+
+**Decision.**
+
+| Class | Job |
+| --- | --- |
+| `Order\BuildWriter` | Writes a build to the order's items, then ties its parts to its kit by their IDs. |
+| `Order\OrderLineWords` | Shows a build's lines wherever an order's items are listed. "Assembly" and "Build" are worded once, in its `words()`, which `displayKey()` and `named()` both read. |
+| `Order\KitByHand` | Refuses a kit on the order screen's Add products. |
+| `Support\LineWords` | Words a build's lines the same in the carts and on the order: `named()` (from `BuildLine`), `assembly()` (bare) and `assemblyLine()` (after "Assembly:"). |
+
+`OrderHooks` registers the hooks. Each callback keeps its 1.6.0 name and is one call, because the previous release's container is checked for those names (D-208) and the hooks call services that hold the logic. `EditLink::assembly()`, `ClassicLines` and `CartLineExtension` call `LineWords`.
+
+`SummaryView::assembly()` is lane 1's file, and lane 1 is working in it now. The lead moves it onto `LineWords::assemblyLine()` in the landing tree. Until then, `LineWords`' docblock names it as the last copy.
+
+**Reason.** One job per class (Zach, 2 Dec), and one home for each sentence, so the carts, the order and the builder cannot word the same assembly differently.
+
+**Evidence.**
+
+- **Red run:** `LineWordsTest::test_a_part_is_named_with_its_slot`, `Error: Class "CreativeBranding\SkateboardBuilder\Support\LineWords" not found`.
+- **Deliberate break,** `assemblyLine()` saying "not added" for free assembly: `LineWordsTest.php:31` fails, and so does `OrderTest::test_a_kits_line_on_the_order_says_what_its_amount_is_in_place_of_a_bare_price`.
+- **Restored:** the unit tests and the integration tests over the order, the emails, the cart, Order again, the workshop, privacy and the Store API pass. Infection kills every mutant of `LineWords` (100 % MSI). The three Order classes join OrderHooks in Infection's list of WooCommerce-bound files, which integration tests prove (D-137).
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

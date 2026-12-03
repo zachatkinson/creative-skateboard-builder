@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Support\LineWords;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use WC_Product;
@@ -130,13 +131,8 @@ final class EditLink {
 	 * @return array{key: string, value: string, display: string, raw_key: string}|null
 	 */
 	private static function assembly( string $said, mixed $line ): ?array {
-		$html = match ( $said ) {
-			'unsaid' => null,
-			'none'   => esc_html__( 'not added', 'creative-skateboard-builder' ),
-			'free'   => esc_html__( 'free', 'creative-skateboard-builder' ),
-			'fee'    => $line instanceof WC_Product ? (string) ShopCart::held()?->get_product_price( $line ) : '',
-		};
-		if ( null === $html ) {
+		$html = LineWords::assembly( $said, $line instanceof WC_Product ? (string) ShopCart::held()?->get_product_price( $line ) : '' );
+		if ( '' === $html ) {
 			return null;
 		}
 		return array(

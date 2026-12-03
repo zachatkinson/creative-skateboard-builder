@@ -75,17 +75,4 @@ final class BuildLine {
 			'kit'    => $product instanceof WC_Product ? $product->get_name() : '',
 		);
 	}
-
-	/**
-	 * A part's name with its slot's label.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $label The slot's label.
-	 * @param string $name  The part's name, which may be a link.
-	 */
-	public static function named( string $label, string $name ): string {
-		/* translators: 1: a slot's label, such as Deck; 2: the product's name, which may be a link. */
-		return sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, $name );
-	}
 }

@@ -89,6 +89,10 @@
 			// mutated it until PreviousContainerTest named it, and then Infection could not load it (D-1060).
 			"Cart/LinesIntegration.php",
 			"Order/OrderHooks.php",
+			// OrderHooks' callbacks, apart since C-89 (D-1225): the order's items and their meta through WooCommerce's CRUD.
+			"Order/BuildWriter.php",
+			"Order/KitByHand.php",
+			"Order/OrderLineWords.php",
 			// The workshop's screens (D-219): the order's lines through WooCommerce's CRUD, add_meta_box(), the orders
 			// lists' hooks, and a nonce and a capability before the ticket prints. Each is proven by BuildBoxTest and
 			// TicketTest in wp-env. What they show is decided in Service\OrderReading and Order\WorkshopWords and
