@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Port\Money;
+use CreativeBranding\SkateboardBuilder\Service\ShopDecimals;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
 /**
@@ -59,14 +60,14 @@ final class ShopMoneyTest extends IntegrationTestCase {
 		}
 	}
 
-	// C-64 (D-1131): the shop's decimals are a currency fact, on Money, as WooCommerce gives them.
+	// C-64 (D-1131): the shop's decimals are a currency fact, read from Money's settings (D-1352), as WooCommerce gives them.
 	public function test_the_decimals_are_the_shops(): void {
 		$money = $this->service( Money::class );
 		update_option( 'woocommerce_price_num_decimals', '3' );
-		self::assertSame( 3, $money->decimals() );
+		self::assertSame( 3, ShopDecimals::of( $money ) );
 		self::assertSame( 3, $money->settings()['decimals'] );
 		update_option( 'woocommerce_price_num_decimals', '0' );
-		self::assertSame( 0, $money->decimals(), 'a currency with none' );
+		self::assertSame( 0, ShopDecimals::of( $money ), 'a currency with none' );
 		update_option( 'woocommerce_price_num_decimals', '2' );
 	}
 }

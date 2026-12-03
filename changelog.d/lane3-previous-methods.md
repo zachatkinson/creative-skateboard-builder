@@ -10,3 +10,4 @@
 - For developers: `LayerCheck::needs()` is now `Service\LayerNeeds::of()`, which `SpecImport` takes as an optional last constructor argument (D-1352).
 - For developers: `PartLayers::allNamed()` moves to a port of its own, `Port\NamedLayers`, which `WooPartLayers` implements and `SpecImport::withLayers()` takes as an optional third argument (D-1352).
 - For developers: the erasure marks move to a port of their own, `Port\ErasureMarks`, and `SavedBuilds::erase()` and `erasedSince()` to `Service\ErasedBuilds::erase()` and `since()`. `PrivacyHooks` and `SavedBuildHooks` take it as an optional last constructor argument (D-1352).
+- For developers: `Money::decimals()` is gone from the port; `Service\ShopDecimals::of()` reads the decimals from `Money::settings()` (D-1352).

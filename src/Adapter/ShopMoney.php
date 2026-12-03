@@ -53,7 +53,7 @@ final class ShopMoney implements Money {
 	 *
 	 * @since 1.7.0
 	 */
-	public function decimals(): int {
+	private function decimals(): int {
 		return max( 0, wc_get_price_decimals() );
 	}
 

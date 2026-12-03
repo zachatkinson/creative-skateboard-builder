@@ -213,7 +213,7 @@ final class BuildState {
 		$ids        = array_map( 'array_keys', $parts );
 		$validation = $validator->validate( $kit, $counted, $ids );
 		$discount   = $this->settings->terms()->discount;
-		$decimals   = $this->money->decimals();
+		$decimals   = ShopDecimals::of( $this->money );
 		$pricer     = new Pricer();
 		$presets    = array();
 		try {
