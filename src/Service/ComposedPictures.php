@@ -453,29 +453,15 @@ final class ComposedPictures {
 	}
 
 	/**
-	 * Whether this host can make pictures, for Site Health.
+	 * Whether this host can make pictures, for Site Health: `PictureHealth`'s verdict on these files (C-103).
 	 *
 	 * @since 0.7.0
+	 * @since 1.7.0 The verdict is `PictureHealth::of()`.
 	 *
 	 * @return array{status: string, code: string}
 	 */
 	public function health(): array {
-		$code = self::HEALTH_FINE;
-		foreach ( self::CANVASES as [ , , $type ] ) {
-			if ( null === $this->files->library( $type ) ) {
-				$code = self::HEALTH_NO_LIBRARY;
-			}
-		}
-		if ( self::HEALTH_FINE === $code && ! $this->files->writable() ) {
-			$code = self::HEALTH_UNWRITABLE;
-		}
-		if ( self::HEALTH_FINE === $code && '' !== ( $this->failure?->failure() ?? '' ) ) {
-			$code = PictureHealth::FAILED;
-		}
-		return array(
-			'status' => self::HEALTH_FINE === $code ? Health::GOOD : Health::RECOMMENDED,
-			'code'   => $code,
-		);
+		return PictureHealth::of( $this->files, $this->failure );
 	}
 
 	/**
