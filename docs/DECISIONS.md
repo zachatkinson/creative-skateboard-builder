@@ -882,6 +882,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
 - [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
+- [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 
 ## The decisions
 
@@ -12455,5 +12456,15 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** in the request that replaces the plugin's files, only the previous release's calls reach the new classes; a method it reached only from inside the class runs the new class's own code. Matching by name over-keeps (a call `$x->ranks()` keeps every service's `ranks`), which can only pin too much, never too little. The constructors are still checked, as the test builds every service.
 
 **Tests.** `tests/Unit/Tools/PreviousCallsTest.php` on a small release in a temporary folder: a call on another object, a nullsafe call, a template's call, a static call through `use … as`, a static call on a variable class and callback names are kept, as is `__invoke`; calls on `$this`, through `self::`, `static::` and `parent::`, by the class on itself, and in `vendor/` are not; the list is written as graph.php writes it. On the committed fixture, `KitEditor::fieldOf`, `BuilderView::changedWords` and `BuildCart::consider` are kept and `KitEditor::keyFrom` is dropped. A deliberate break, `BuildCart::consider` renamed, failed PreviousContainerTest with `CreativeBranding\SkateboardBuilder\Service\BuildCart::consider() is gone`.
+
+**Status:** Accepted.
+
+### D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID · 2026-12-02
+
+**Context.** #223. `tools/lane-selftest.sh`'s case "a TERM ends the command and frees the lane" looked for any process named `sleep 37` with `pgrep`. Lanes and partner trees run `composer check` side by side, so another tree's self-test could hold a `sleep 37` of its own, and this tree's case failed while its own sleep was gone (M17, partner 2's gates).
+
+**Decision.** The case's command records its own PID and then becomes the sleep, `bash -c 'echo "$$" > "$1"; exec sleep 37'`, so the PID is the sleep's. The TERM is sent once the PID is written, so it reaches a command that has started, and the case passes only when the lane is free and that one process is gone (`kill -0` fails). A PID file is used, not a marker argument, because `exec` leaves the sleep's own arguments as they were and `pgrep` would still match any tree's.
+
+**Check.** With a stray `sleep 37` from another shell alive, the old case printed `FAILED: a TERM ends the command and frees the lane`, and the new one prints `ok: a TERM ends the command and frees the lane`, the stray left running. A deliberate break, the TERM and its wait taken out, made the new case fail again.
 
 **Status:** Accepted.
