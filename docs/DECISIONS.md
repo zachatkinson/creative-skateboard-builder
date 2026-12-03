@@ -896,7 +896,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1446 · Four service members only tests read go, and the order box's unused capability constant](#d-1446--four-service-members-only-tests-read-go-and-the-order-boxs-unused-capability-constant--2026-12-03)
 - [D-1447 · The picture's renderer port and its composed implementation go; the page's renderer stands alone](#d-1447--the-pictures-renderer-port-and-its-composed-implementation-go-the-pages-renderer-stands-alone--2026-12-03)
 - [D-1448 · A layout no longer carries what its board assumed](#d-1448--a-layout-no-longer-carries-what-its-board-assumed--2026-12-03)
-- [D-1449 · A settings draft keeps the order and the problems, which the screen reads](#d-1449--a-settings-draft-keeps-the-order-and-the-problems-which-the-screen-reads--2026-12-03)
+- [D-1449 · A settings draft keeps the four-argument constructor 1.6.0 builds it with](#d-1449--a-settings-draft-keeps-the-four-argument-constructor-160-builds-it-with--2026-12-03)
 
 ## The decisions
 
@@ -12639,14 +12639,14 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 
 **Status:** Accepted.
 
-### D-1449 · A settings draft keeps the order and the problems, which the screen reads · 2026-12-03
+### D-1449 · A settings draft keeps the four-argument constructor 1.6.0 builds it with · 2026-12-03
 
-**Context.** M17's F-0 (D-1196). `Service\SettingsDraft` carried the mapping lines that read and the built terms as well as the order and the problems. The settings screen's `Admin\Settings\Refused` reads the draft's order and problems, and shows back what was typed from the request itself, so `$mapping` and `$terms` were written by `SettingsEditor::submit()` and read only by tests. The baseline held both as never read.
+**Context.** M17's F-0 (D-1196). `Service\SettingsDraft` carries the mapping lines that read and the built terms as well as the order and the problems. The settings screen reads only the order and the problems, so the dead-code baseline held `$mapping` and `$terms` as never read. A first pass removed both, which narrowed the constructor to two arguments. But 1.6.0's own `SettingsEditor` builds the draft with four (`new SettingsDraft( $mapping, $sources, $problems, $built )`, `src/Service/SettingsEditor.php:135` at v1.6.0). In the request that replaces the files, its code can still run on this release's class (D-208), and then `$mapping` would land in `order` and throw a TypeError mid-update.
 
-**Decision.** `SettingsDraft` is `( order, problems )`; `SettingsEditor::submit()` builds it so (one line in lane 2's file). `SettingsEditorTest`'s eight assertions of the draft's mapping and terms go, and `AssemblyFieldsTest` compares the kit's assembly with the terms the shop saved; what the editor saves is still asserted through the settings it wrote, and whether it saved through `saved()` and the save count. The class is not a service and not public. 1.6.0's own `SettingsEditor` builds the draft with four arguments, so a settings save in the very request that replaces the files could fail; an update request saves no settings, and the screen's next request runs this release's editor.
+**Decision.** `SettingsDraft` keeps `( mapping, order, problems, terms = null )`, and `SettingsEditor::submit()` still fills all four. The two promoted properties carry `@api` with that reason, which the dead-code detector honours, so their baseline lines stay out. The next release that no shop updates from 1.6.0 to can drop them. D-1450 makes PreviousContainerTest catch this kind of change.
 
-**Why:** what the screen shows back is the request's, so a copy on the draft was a second answer nobody asked for, and the assertion "the lines that read are kept for the screen" described a use that no longer exists.
+**Why:** a broken update holds the tag, and two unread properties cost nothing.
 
-**Tests.** Red, with the two lines out of the baseline: `composer analyse:src` reported `src/Service/SettingsDraft.php:38:Property ...SettingsDraft::$mapping is never read` and the same for `$terms`. Green after, with the lines gone; `SettingsEditorTest` and the settings screen's tests pass.
+**Tests.** `composer analyse:src` passes with the two baseline lines gone and the `@api` marks in place. With the two-argument constructor, D-1450's test fails "SettingsDraft was built with 4 arguments and its constructor takes 2 to 2".
 
 **Status:** Accepted.

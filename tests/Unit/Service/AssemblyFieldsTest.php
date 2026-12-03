@@ -84,17 +84,16 @@ final class AssemblyFieldsTest extends TestCase {
 				return null;
 			}
 		};
-		$kit      = ( new KitEditor( new InMemoryKits(), $schemas ) )->draft( array( 'assembly' => $sent ), array(), $separator );
-		$settings = new InMemoryShopSettings();
-		$shop     = ( new SettingsEditor( $settings ) )->submit( array(), array( 'table', 'field', 'attribute' ), $sent + self::OTHER_TERMS, $separator );
+		$kit     = ( new KitEditor( new InMemoryKits(), $schemas ) )->draft( array( 'assembly' => $sent ), array(), $separator );
+		$shop    = ( new SettingsEditor( new InMemoryShopSettings() ) )->submit( array(), array( 'table', 'field', 'attribute' ), $sent + self::OTHER_TERMS, $separator );
 
 		self::assertSame( $document, $kit->documents[ Codes::ASSEMBLY ] ?? $kit->refused[ Codes::ASSEMBLY ] ?? null, 'the kit\'s document is the reader\'s' );
 		$kitRefused  = isset( $kit->refused[ Codes::ASSEMBLY ] );
 		$shopRefused = in_array( SettingsEditor::FEE_INVALID, array_column( $shop->problems, 'code' ), true );
 		self::assertSame( $kitRefused, $shopRefused, 'refused by both or neither' );
 		if ( ! $kitRefused ) {
-			self::assertNotNull( $settings->terms, 'the shop saved its terms' );
-			self::assertSame( $settings->terms->assembly, BuildTerms::assemblyFrom( $kit->documents[ Codes::ASSEMBLY ] ) );
+			self::assertNotNull( $shop->terms );
+			self::assertSame( $shop->terms->assembly, BuildTerms::assemblyFrom( $kit->documents[ Codes::ASSEMBLY ] ) );
 		}
 	}
 
