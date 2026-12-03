@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Port;
 
-use CreativeBranding\SkateboardBuilder\Support\UuidPattern;
+use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 use PHPUnit\Framework\TestCase;
 
 final class UuidsTest extends TestCase {

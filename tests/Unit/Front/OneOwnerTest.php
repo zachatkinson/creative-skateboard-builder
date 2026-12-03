@@ -57,6 +57,10 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( array(), self::writers( array( 'Front', 'Order' ), "/'%\\.4F'|--cbuild-layer-x:|--cbuild-board-ratio:'/" ), 'C-5: Support\\LayerPlace::of() and ratio()' );
 	}
 
+	public function test_the_build_a_cart_line_replaces_is_named_by_the_uuid_pattern(): void {
+		self::assertSame( array(), self::writers( array( 'Front', 'Service' ), '/\\[a-[fz]0-9-\\]\\{1,64\\}/' ), 'CORE-10: Port\\UuidPattern::PATTERN' );
+	}
+
 	public function test_amounts_are_written_in_the_decimals_the_shops_money_has(): void {
 		$money           = new FakeMoney();
 		$money->decimals = 0;

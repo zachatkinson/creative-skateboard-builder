@@ -108,7 +108,7 @@ final class BuildCartTest extends TestCase {
 		$verdict = $this->consider();
 		self::assertNull( $verdict->refusal );
 		self::assertSame( array(), $verdict->problems );
-		self::assertEquals( new Build( 'build-1', self::KIT, self::PICKS, self::QUANTITIES, false ), $verdict->build );
+		self::assertEquals( new Build( CountingUuids::nth( 1 ), self::KIT, self::PICKS, self::QUANTITIES, false ), $verdict->build );
 		self::assertSame( array_values( self::PICKS ), $this->kits->picked, 'each pick is read from the shop itself, once' );
 		self::assertSame( 1, $this->kits->readings, 'and all in one reading of the shop, not one for each part' );
 		self::assertSame( 0, $this->kits->offered, 'and never from what is kept of the slots\' parts' );
@@ -277,8 +277,8 @@ final class BuildCartTest extends TestCase {
 		$this->cart->put( self::KIT, 1, $first->build?->toArray() );
 		self::assertNull( $this->builds->attach( 'line-1' ) );
 		$second = $this->consider();
-		self::assertSame( 'build-2', $second->build?->id, 'once the first is in the cart, the same picks are another build' );
-		self::assertNotSame( 'build-2', $this->consider( array(), array(), 2 )->build?->id, 'and so is another quantity' );
+		self::assertSame( CountingUuids::nth( 2 ), $second->build?->id, 'once the first is in the cart, the same picks are another build' );
+		self::assertNotSame( CountingUuids::nth( 2 ), $this->consider( array(), array(), 2 )->build?->id, 'and so is another quantity' );
 		self::assertNotSame( $second, $this->consider( array(), array( 'assembly' => true ) ) );
 		self::assertNotSame( $second, $this->consider( array( 'risers' => 401 ) ) );
 
@@ -326,12 +326,12 @@ final class BuildCartTest extends TestCase {
 	}
 
 	public function test_a_kits_line_whose_build_was_not_taken_here_is_removed(): void {
-		$forged = ( new Build( 'build-9', self::KIT, self::PICKS, self::QUANTITIES, false ) )->toArray();
+		$forged = ( new Build( CountingUuids::nth( 9 ), self::KIT, self::PICKS, self::QUANTITIES, false ) )->toArray();
 		$key    = $this->cart->put( self::KIT, 1, $forged );
 		self::assertSame( CartRefusal::NoBuild, $this->builds->attach( $key ) );
 		self::assertSame( array(), $this->cart->lines() );
 
-		$key = $this->cart->put( self::KIT, 1, array( 'id' => 'build-1' ) );
+		$key = $this->cart->put( self::KIT, 1, array( 'id' => CountingUuids::nth( 1 ) ) );
 		$this->consider();
 		self::assertSame( CartRefusal::NoBuild, $this->builds->attach( $key ), 'nor one that does not read' );
 		self::assertSame( array(), $this->cart->lines() );
@@ -384,7 +384,7 @@ final class BuildCartTest extends TestCase {
 
 	public function test_a_replace_that_names_no_build_in_the_cart_or_is_no_identifier_takes_nothing_out(): void {
 		[ $old ] = $this->inCart();
-		foreach ( array( 'build-404', '../line-1', array( 'build-1' ), 7 ) as $replace ) {
+		foreach ( array( CountingUuids::nth( 404 ), '../line-1', array( CountingUuids::nth( 1 ) ), 7 ) as $replace ) {
 			$new = $this->consider( array(), array( 'replace' => $replace ) )->build;
 			self::assertNotNull( $new );
 			self::assertNull( $this->builds->attach( $this->cart->put( self::KIT, 1, $new->toArray() ) ) );
@@ -473,7 +473,7 @@ final class BuildCartTest extends TestCase {
 	}
 
 	public function test_a_stored_build_reads_back_and_anything_else_does_not(): void {
-		$build = new Build( 'build-1', self::KIT, array( 'deck' => 103 ), array( 'deck' => 1 ), true );
+		$build = new Build( CountingUuids::nth( 1 ), self::KIT, array( 'deck' => 103 ), array( 'deck' => 1 ), true );
 		self::assertEquals( $build, Build::read( $build->toArray() ) );
 		$first = new Build( 'a', 1, array( 'deck' => 1 ), array( 'deck' => 1 ), false );
 		self::assertEquals( $first, Build::read( $first->toArray() ), 'the smallest of everything' );
@@ -483,7 +483,7 @@ final class BuildCartTest extends TestCase {
 		foreach (
 			array(
 				null,
-				'build-1',
+				CountingUuids::nth( 1 ),
 				array(),
 				array( 'schema_version' => 2 ) + $stored,
 				array( 'schema_version' => '1' ) + $stored,

@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 use CreativeBranding\SkateboardBuilder\Port\Uuids;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -92,7 +93,7 @@ final class BuildCheck {
 		// The kit decides where it says always or never, whatever the request sends (B6, D-651).
 		$assembly = $read->assembled( array_key_exists( 'assembly', $request ) ? self::flag( $request['assembly'] ) : null );
 		$replace  = $request['replace'] ?? null;
-		$replace  = is_string( $replace ) && 1 === preg_match( '/\A[a-z0-9-]{1,64}\z/', $replace ) ? $replace : '';
+		$replace  = is_string( $replace ) && 1 === preg_match( UuidPattern::PATTERN, $replace ) ? $replace : '';
 		$asking   = array( $kit, $asked, $assembly, $quantity, $replace );
 		$verdict  = $this->taken->recall( $asking );
 		if ( null === $verdict ) {
