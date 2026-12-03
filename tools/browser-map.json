@@ -52,6 +52,7 @@
 		"assets/src/builder/show.ts",
 		"assets/src/builder/steady.ts",
 		"assets/src/builder/store-state.ts",
+		"assets/src/builder/tell.ts",
 		"assets/src/builder/three-actions.ts",
 		"assets/src/builder/three-view.ts",
 		"assets/src/builder/three/aim.ts",

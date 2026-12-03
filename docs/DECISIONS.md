@@ -332,6 +332,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1387 · A deck card's board image is found by one preloadOf()](#d-1387--a-deck-cards-board-image-is-found-by-one-preloadof--2026-12-02)
 - [D-1388 · steady.ts keeps the shopper's control in place, summarise() and steadyPress() with it](#d-1388--steadyts-keeps-the-shoppers-control-in-place-summarise-and-steadypress-with-it--2026-12-02)
 - [D-1389 · press-undo.ts's names say undo](#d-1389--press-undotss-names-say-undo--2026-12-02)
+- [D-1390 · The builder's cbuild events are dispatched by one tell()](#d-1390--the-builders-cbuild-events-are-dispatched-by-one-tell--2026-12-02)
 
 ### Accessibility
 
@@ -12412,5 +12413,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** a name that hides the job (the review's "name").
 
 **Tests.** `tests/js/press-contract.test.ts` calls `forgetUndo()`.
+
+**Status:** Accepted.
+
+### D-1390 · The builder's cbuild events are dispatched by one tell() · 2026-12-02
+
+**Context.** C-30 (the M17 cohesion review): five copies of `root?.dispatchEvent( new CustomEvent( 'cbuild:…', { bubbles: true, detail } ) )`, in `ar-view.ts`, `card-actions.ts`, `cart-actions.ts`, `show.ts` and `three-view.ts`.
+
+**Decision.** `tell.ts`'s `tell( name, detail, from = root )` dispatches them. The name is given in full, `'cbuild:pick'` and the like, typed `` `cbuild:${ string }` ``, so each stays a literal that `tools/api-surface.php` finds as a DOM event of the public API. `card-actions.ts` (`cbuild:pick`), `cart-actions.ts` (`cbuild:added`) and `show.ts` (`cbuild:rendered`, from the builder it is handed) use it. `ar-view.ts` (`cbuild:ar`) and `three-view.ts` (`cbuild:3d-failed`) are lane 1's files while View in 2D and View in AR are built, and take it when lane 1 next touches them. The events, their names and their details are unchanged, as `docs/HOOKS.md` sets them out. WooCommerce's `wc-blocks_added_to_cart` is not the builder's and keeps its own dispatch.
+
+**Why:** one fact, one place.
+
+**Tests.** `tests/js/tell.test.ts`: the event's name, its detail, that it bubbles, from the builder by default and from the element handed, and nothing without one. StrykerJS on `tell.ts`, `card-actions.ts`, `cart-actions.ts` and `show.ts`: 100 %.
 
 **Status:** Accepted.

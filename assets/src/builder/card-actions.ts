@@ -11,6 +11,7 @@ import { fields } from './forms';
 import { narrows, nav, picks } from './nav';
 import { root } from './root';
 import { state } from './store-state';
+import { tell } from './tell';
 
 /**
  * How long, in ms, a pointer rests on a deck's card before its board's image is fetched: one passing over the shelf
@@ -73,16 +74,11 @@ export const cardActions = {
 		root?.setAttribute( 'data-picked', '' );
 		swap( state.view, input.value );
 		state.missing = '';
-		root?.dispatchEvent(
-			new CustomEvent( 'cbuild:pick', {
-				bubbles: true,
-				detail: {
-					kit: state.view.kit,
-					slot: state.view.step.slot,
-					part: Number( input.value ),
-				},
-			} )
-		);
+		tell( 'cbuild:pick', {
+			kit: state.view.kit,
+			slot: state.view.step.slot,
+			part: Number( input.value ),
+		} );
 		picks();
 		// A press, a tap or a click is one pick, asked at once; the arrows wait for the last (D-308).
 		const byPress = performance.now() - pressed < PRESSED;
