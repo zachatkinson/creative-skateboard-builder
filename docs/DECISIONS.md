@@ -12470,6 +12470,8 @@ Over the 73 mapped modules, the median pick is 80 tests (331 by spec) and the me
 
 **Tests.** `tests/js/browser-map.test.ts`: the declarations counted, a describe, a step and a comment left out; a spec that grew named, one the same or gone not. `tools/focused-selftest.sh`: a new test in a spec the map names by title runs the spec whole. With the comparison turned round, that case printed its `-g`.
 
+**Made again, 3 December.** From run 47043805092 on `m17-map` (lane 1's b7f5ef24), 1,002 records, with `declared`. Partner 1's new modules are mapped, not whole: `three/frames.ts`, `three/materials.ts` and `three/input.ts` pick `3d` and `ar` whole and 2 tests of `board-view` (81 tests a project with smoke's 5, of the builder set's 436); `route-client.ts` picks 149, by title in `builder`, `3d`, `guide` and `board-view` with `shelf` whole; `tell.ts`, which every step's events go through, reaches most of each spec and picks 426. `share-link.ts` picks 9 tests of `ar`. `three/needs.ts` is mapped now, so 10 modules run whole. The median pick is 81 tests. One desktop test failed in the run on its layout timing ("moves nothing as the pictures load"); its record was written.
+
 **Status:** Accepted.
 
 ### D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held · 2026-12-02

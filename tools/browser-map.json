@@ -1,27 +1,20 @@
 {
 	"about": "Made by tools/browser-map.mjs from a Chromium coverage run (W5-cov). Read by tools/focused.sh.",
-	"tests": 997,
+	"tests": 1002,
 	"whole": [
 		"assets/src/builder/index.ts",
 		"assets/src/builder/kit-search.ts",
 		"assets/src/builder/name.ts",
 		"assets/src/builder/reset.ts",
 		"assets/src/builder/root.ts",
-		"assets/src/builder/route-client.ts",
 		"assets/src/builder/shape.ts",
-		"assets/src/builder/share-link.ts",
 		"assets/src/builder/store-state.ts",
-		"assets/src/builder/tell.ts",
 		"assets/src/builder/three/ar/index.ts",
-		"assets/src/builder/three/frames.ts",
-		"assets/src/builder/three/input.ts",
-		"assets/src/builder/three/materials.ts",
-		"assets/src/builder/three/needs.ts",
 		"assets/src/builder/view.ts",
 		"assets/src/builder/wordpress.d.ts"
 	],
 	"specs": {
-		"tests/e2e/3d.spec.ts": 51,
+		"tests/e2e/3d.spec.ts": 52,
 		"tests/e2e/admin-header.spec.ts": 6,
 		"tests/e2e/admin-kit.spec.ts": 8,
 		"tests/e2e/admin-layout.spec.ts": 6,
@@ -29,7 +22,7 @@
 		"tests/e2e/ar.spec.ts": 22,
 		"tests/e2e/board-view.spec.ts": 7,
 		"tests/e2e/build-tab.spec.ts": 19,
-		"tests/e2e/builder.spec.ts": 304,
+		"tests/e2e/builder.spec.ts": 305,
 		"tests/e2e/cart.spec.ts": 5,
 		"tests/e2e/check.spec.ts": 2,
 		"tests/e2e/focus.spec.ts": 1,
@@ -84,6 +77,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/board-view.spec.ts": [
@@ -195,7 +189,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -346,6 +341,7 @@
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled",
 				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/guide.spec.ts": [
@@ -362,6 +358,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/board-view.spec.ts": [
@@ -473,7 +470,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -486,6 +484,7 @@
 		"assets/src/builder/boxes.ts": {
 			"tests/e2e/3d.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/builder.spec.ts": [
@@ -516,6 +515,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/builder.spec.ts": [
@@ -601,6 +601,7 @@
 		"assets/src/builder/cart-actions.ts": {
 			"tests/e2e/3d.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/builder.spec.ts": [
@@ -618,6 +619,7 @@
 		"assets/src/builder/cart.ts": {
 			"tests/e2e/3d.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/builder.spec.ts": [
@@ -1032,6 +1034,7 @@
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled",
 				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/guide.spec.ts": [
@@ -1184,6 +1187,7 @@
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled",
 				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/guide.spec.ts": [
@@ -1339,6 +1343,7 @@
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled",
 				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/guide.spec.ts": [
@@ -1375,6 +1380,7 @@
 		"assets/src/builder/failure.ts": {
 			"tests/e2e/3d.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > on a desktop the fallback’s message has a place of its own",
 				"3D view (milestone 14) > on a phone the fallback’s message has a place of its own",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
@@ -1405,6 +1411,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/board-view.spec.ts": [
@@ -1522,7 +1529,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -1668,6 +1676,7 @@
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled",
 				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/guide.spec.ts": [
@@ -1707,6 +1716,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/board-view.spec.ts": [
@@ -1803,7 +1813,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -1818,6 +1829,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/builder.spec.ts": [
@@ -1895,7 +1907,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > recommends builds from the answers with why, each starting at the review, and the answers live in the link"
@@ -2045,6 +2058,7 @@
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled",
 				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/guide.spec.ts": [
@@ -2061,6 +2075,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/board-view.spec.ts": [
@@ -2176,7 +2191,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -2192,6 +2208,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/board-view.spec.ts": [
@@ -2307,7 +2324,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -2333,6 +2351,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/builder.spec.ts": [
@@ -2420,6 +2439,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/board-view.spec.ts": [
@@ -2515,7 +2535,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -2529,6 +2550,7 @@
 			"tests/e2e/3d.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/board-view.spec.ts": [
@@ -2605,7 +2627,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -2631,6 +2654,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/board-view.spec.ts": [
@@ -2734,7 +2758,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -2755,6 +2780,139 @@
 				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
 				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
 			]
+		},
+		"assets/src/builder/route-client.ts": {
+			"tests/e2e/3d.spec.ts": [
+				"3D view (milestone 14) > a lost context goes back to the board",
+				"3D view (milestone 14) > a part changed swaps that part’s group alone",
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
+				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/board-view.spec.ts": [
+				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
+			],
+			"tests/e2e/builder.spec.ts": [
+				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show",
+				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme",
+				"A mouse press held while the builder hydrates > goes through on a deck card",
+				"A mouse press held while the builder hydrates > goes through on a ready build",
+				"A mouse press held while the builder hydrates > goes through on a width",
+				"A mouse press that starts before the builder's script runs > goes through on a width",
+				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
+				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
+				"A tap while a step crosses over (#178) > takes Back",
+				"A tap while a step crosses over (#178) > takes a card's pick",
+				"Every control a name of its own (P11) > at 1280 pixels, on a step and at the review",
+				"Every control a name of its own (P11) > at 390 pixels, on a step and at the review",
+				"Motion > Next pressed with its answer a second late moves nothing of the step or the bar when the answer comes, asked at the press or ahead",
+				"Motion > a card settles at a pick, never as a link with a pick loads",
+				"Motion > a part picked is outlined on the board for 600 ms, on each of its layers, by transform and opacity alone",
+				"Motion > a step changes at once where the browser has no view transitions",
+				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
+				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms",
+				"Motion > the outline moves nothing on the page under reduced motion: no layer of the board changes its place or size, and no layout shift",
+				"Motion > the outline moves nothing on the page: no layer of the board changes its place or size, and no layout shift",
+				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time",
+				"Motion > under reduced motion every moment is a fade of 150 ms or less, opacity alone",
+				"Motion > under reduced motion the outline shows at once and fades in 150 ms or less, opacity alone",
+				"Motion > under subtle every moment is a fade of 150 ms or less, opacity alone",
+				"Motion > under subtle the outline shows at once and fades in 150 ms or less, opacity alone",
+				"Motion > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck",
+				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept",
+				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
+				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back",
+				"The board on the stage > is drawn whole inside the stage on kadence at 1000 by 800",
+				"The board on the stage > is drawn whole inside the stage on kadence at 1280 by 900",
+				"The board on the stage > is drawn whole inside the stage on kadence at 390 by 844",
+				"The board on the stage > is drawn whole inside the stage on kadence at 820 by 1180",
+				"The board on the stage > is drawn whole inside the stage on storefront at 1280 by 900",
+				"The board turned over > keeps the button that turns the board clear of either side of it at 1280 by 900, on the review",
+				"The board turned over > keeps the button that turns the board clear of either side of it at 390 by 844, on the review",
+				"The board turned over > keeps the button that turns the board clear of either side of it at 820 by 1180, on the review",
+				"The board turned over > keeps the button under either side of the board on kadence at 390 by 844",
+				"The board turned over > keeps the button under either side of the board on kadence at 820 by 1180",
+				"The board turned over > keeps the button under either side of the board on storefront at 390 by 844",
+				"The board turned over > keeps the button under either side of the board on storefront at 820 by 1180",
+				"The board turned over > the grip step shows the top, filled with the grip and the bolt heads, and the next step the underside",
+				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes",
+				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip",
+				"The builder with JavaScript > a preset with a sold-out part has no tile, and the store draws the rest",
+				"The builder with JavaScript > a reload at a step the store reached opens the same step with the same picks",
+				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
+				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves",
+				"The builder with JavaScript > asks no other host and sets no cookie of its own, from a blank page to the cart (Privacy)",
+				"The builder with JavaScript > asks the route once for picks made in quick succession, and paints each pick before it answers",
+				"The builder with JavaScript > asks the width question again, its options in view, when a width press hits the rate limit",
+				"The builder with JavaScript > copies the build's link and says so",
+				"The builder with JavaScript > describes each card's radio by the rest of its card, on a step the store drew (Accessibility)",
+				"The builder with JavaScript > dims Next until the step has a pick, and a press says what is missing beside it, with no error summary",
+				"The builder with JavaScript > draws no ring on the heading it moves focus to after a press, on a block theme",
+				"The builder with JavaScript > gives the route 10 s to answer, then stops waiting, keeps the step and says the answer did not come (D-364)",
+				"The builder with JavaScript > keeps Next under a press the first deck's answer arrives during, and the press goes through",
+				"The builder with JavaScript > keeps focus on a width and on the assembly switch, and says the new total (Accessibility)",
+				"The builder with JavaScript > keeps the widths open where Change was pressed before the width's answer came",
+				"The builder with JavaScript > lists the decks of the width pressed without loading the page (D-241)",
+				"The builder with JavaScript > moves from step to step without loading the page, and Back and Forward show the steps again",
+				"The builder with JavaScript > opens the deck step on the width question alone, with no count until a width is picked, with JavaScript",
+				"The builder with JavaScript > paints a pick within 100 ms on a CPU slowed four times (Quality bar)",
+				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)",
+				"The builder with JavaScript > passes axe on the 10 s limit after a width press and the rate limit after a pick (D-364)",
+				"The builder with JavaScript > puts focus on each new step's heading, says the step in the title, and says each pick once",
+				"The builder with JavaScript > puts focus on the error summary when Back returns to a step asked for past an empty one, and says Error first",
+				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens a beat after, and leaves focus in it",
+				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens first, and leaves focus in it",
+				"The builder with JavaScript > shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)",
+				"The builder with JavaScript > starts from a preset without loading the page",
+				"The builder with JavaScript > swaps the deck's layer in place on a pick, says the build once, and shows a labelled photo for a part with no layer image (D-195)",
+				"The builder's styles > gives every control a target of at least 44 CSS pixels on a phone",
+				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
+				"The builder's styles > says the chosen card and the focus by a border and an outline in forced colours",
+				"The builder's styles > takes 200 % zoom with nothing scrolling sideways",
+				"The deck drawn at its press > draws the pressed deck's board, whole, before its late answer, with the cue on the rest",
+				"The deck drawn at its press > puts the board back when the answer refuses the deck, and says why",
+				"The deck drawn at its press > under reduced motion draws the pressed deck's board at the press by a fade of 150 ms or less",
+				"The deck swap > fetches a deck's board image while the pointer rests on its card, and asks for a pressed pick at once",
+				"The deck swap > on Slow 4G keeps the old board whole, says it is drawing from 300 ms, and draws the new one whole",
+				"The deck swap > stops the line that says the board is drawing within five seconds, and keeps the board dimmed",
+				"The deck swap > under reduced motion dims the board for a slow answer by a fade of 150 ms or less, with no running line",
+				"The deck swap > under subtle dims the board for a slow answer by a fade of 150 ms or less, with no running line",
+				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
+				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop (D-383)",
+				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)",
+				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a phone (D-383)",
+				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
+				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)",
+				"The keyboard alone > a skip link goes to the step, and the first deck is at most eight presses after it",
+				"The phone bar > keeps the control in focus clear of the stage on top at 390 by 700, going back up the step and after Next",
+				"The phone bar > keeps the control in focus clear of the stage on top at 820 by 1180, going back up the step and after Next",
+				"The phone bar > keeps the parts list open when a pick is answered after it opens",
+				"The phone bar > opens the parts list above itself, and its button moves the build on",
+				"The phone bar > opens the parts list on a press held while a pick is answered",
+				"The phone bar > says \"Show the parts\" whole under the total on kadence, with no marker, and keeps its height",
+				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
+				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height",
+				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none",
+				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
+				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
+			],
+			"tests/e2e/guide.spec.ts": [
+				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
+				"Help me choose > every answer may be left blank, and a budget no build is within keeps the closest, said to be over",
+				"Help me choose > keeps another plugin's element in the place above the builds",
+				"Help me choose > recommends builds from the answers with why, each starting at the review, and the answers live in the link",
+				"Help me choose > skips to the builder from the questions, from the builds, and by keyboard"
+			],
+			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/row.ts": {
 			"tests/e2e/3d.spec.ts": "whole",
@@ -2882,6 +3040,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/board-view.spec.ts": [
@@ -2983,7 +3142,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -2992,6 +3152,19 @@
 				"Help me choose > recommends builds from the answers with why, each starting at the review, and the answers live in the link"
 			],
 			"tests/e2e/shelf.spec.ts": "whole"
+		},
+		"assets/src/builder/share-link.ts": {
+			"tests/e2e/ar.spec.ts": [
+				"See it at real size (milestone 16) > has a target of 44 px or more on a phone",
+				"See it at real size (milestone 16) > hides with the view when it closes",
+				"See it at real size (milestone 16) > hides with the view where the view falls back to the board",
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > makes the same requests with Quick Look as without, but its own chunk",
+				"See it at real size (milestone 16) > moves nothing on the page as it shows",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself",
+				"See it at real size (milestone 16) > shows once the device says yes and the model is made, and a press opens it at once",
+				"See it at real size (milestone 16) > stays unseen while a plugin veils the canvas"
+			]
 		},
 		"assets/src/builder/show.ts": {
 			"tests/e2e/3d.spec.ts": "whole",
@@ -3003,42 +3176,83 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/steady.ts": {
-			"tests/e2e/3d.spec.ts": [
-				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
-				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/board-view.spec.ts": [
+				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
 			],
 			"tests/e2e/builder.spec.ts": [
 				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show",
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme",
+				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme",
 				"A mouse press held while the builder hydrates > goes through on a deck card",
 				"A mouse press held while the builder hydrates > goes through on a width",
 				"A mouse press that starts before the builder's script runs > goes through on a width",
+				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
+				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
+				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"A tap while a step crosses over (#178) > takes Back",
 				"A tap while a step crosses over (#178) > takes a card's pick",
+				"Every control a name of its own (P11) > at 1280 pixels, on a step and at the review",
+				"Every control a name of its own (P11) > at 390 pixels, on a step and at the review",
 				"Motion > Next pressed with its answer a second late moves nothing of the step or the bar when the answer comes, asked at the press or ahead",
 				"Motion > a card settles at a pick, never as a link with a pick loads",
 				"Motion > a part picked is outlined on the board for 600 ms, on each of its layers, by transform and opacity alone",
 				"Motion > a step changes at once where the browser has no view transitions",
+				"Motion > each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace",
 				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
 				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms",
 				"Motion > the outline moves nothing on the page under reduced motion: no layer of the board changes its place or size, and no layout shift",
 				"Motion > the outline moves nothing on the page: no layer of the board changes its place or size, and no layout shift",
 				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time",
+				"Motion > turns the board over in 400 ms by its transform alone",
+				"Motion > turns the board over with a fade under reduced motion",
+				"Motion > under reduced motion each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off",
 				"Motion > under reduced motion every moment is a fade of 150 ms or less, opacity alone",
 				"Motion > under reduced motion the outline shows at once and fades in 150 ms or less, opacity alone",
+				"Motion > under subtle each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off",
 				"Motion > under subtle every moment is a fade of 150 ms or less, opacity alone",
 				"Motion > under subtle the outline shows at once and fades in 150 ms or less, opacity alone",
 				"Motion > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck",
+				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept",
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back",
+				"The board on the stage > is drawn whole inside the stage on kadence at 1000 by 800",
+				"The board on the stage > is drawn whole inside the stage on kadence at 1280 by 900",
+				"The board on the stage > is drawn whole inside the stage on kadence at 390 by 844",
+				"The board on the stage > is drawn whole inside the stage on kadence at 820 by 1180",
+				"The board on the stage > is drawn whole inside the stage on storefront at 1280 by 900",
+				"The board turned over > draws the board at least 261 by 69 with no words over each other, held sideways at 750 by 342 on kadence",
+				"The board turned over > draws the board at least 261 by 69 with no words over each other, held sideways at 750 by 342 on storefront",
+				"The board turned over > draws the board at least 261 by 69 with no words over each other, held sideways at 750 by 342 on twentytwentyfive",
+				"The board turned over > draws the board at least 261 by 69 with no words over each other, held sideways at 844 by 390 on kadence",
+				"The board turned over > draws the board at least 261 by 69 with no words over each other, held sideways at 844 by 390 on storefront",
+				"The board turned over > draws the board at least 261 by 69 with no words over each other, held sideways at 844 by 390 on twentytwentyfive",
+				"The board turned over > keeps the button that turns the board clear of either side of it at 1280 by 900, on the review",
+				"The board turned over > keeps the button that turns the board clear of either side of it at 1280 by 900, on the wheels",
+				"The board turned over > keeps the button that turns the board clear of either side of it at 390 by 844, on the review",
+				"The board turned over > keeps the button that turns the board clear of either side of it at 390 by 844, on the wheels",
+				"The board turned over > keeps the button that turns the board clear of either side of it at 820 by 1180, on the review",
+				"The board turned over > keeps the button that turns the board clear of either side of it at 820 by 1180, on the wheels",
+				"The board turned over > keeps the button under either side of the board on kadence at 390 by 844",
+				"The board turned over > keeps the button under either side of the board on kadence at 820 by 1180",
+				"The board turned over > keeps the button under either side of the board on storefront at 390 by 844",
+				"The board turned over > keeps the button under either side of the board on storefront at 820 by 1180",
+				"The board turned over > marks the side shown on its button by more than colour, each a target of 24 px or more with a focus ring",
+				"The board turned over > the grip step shows the top, filled with the grip and the bolt heads, and the next step the underside",
 				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes",
+				"The brand chips in one row > keeps the chips behind Filters on a phone, every brand there and no N more",
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip",
+				"The builder with JavaScript > a preset with a sold-out part has no tile, and the store draws the rest",
+				"The builder with JavaScript > a reload at a step the store reached opens the same step with the same picks",
 				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
 				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves",
+				"The builder with JavaScript > asks no other host and sets no cookie of its own, from a blank page to the cart (Privacy)",
 				"The builder with JavaScript > asks the route once for picks made in quick succession, and paints each pick before it answers",
 				"The builder with JavaScript > asks the width question again, its options in view, when a width press hits the rate limit",
+				"The builder with JavaScript > copies the build's link and says so",
 				"The builder with JavaScript > describes each card's radio by the rest of its card, on a step the store drew (Accessibility)",
 				"The builder with JavaScript > dims Next until the step has a pick, and a press says what is missing beside it, with no error summary",
 				"The builder with JavaScript > draws no ring on the heading it moves focus to after a press, on a block theme",
@@ -3050,15 +3264,37 @@
 				"The builder with JavaScript > moves from step to step without loading the page, and Back and Forward show the steps again",
 				"The builder with JavaScript > opens the deck step on the width question alone, with no count until a width is picked, with JavaScript",
 				"The builder with JavaScript > paints a pick within 100 ms on a CPU slowed four times (Quality bar)",
+				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)",
 				"The builder with JavaScript > passes axe on the 10 s limit after a width press and the rate limit after a pick (D-364)",
 				"The builder with JavaScript > puts focus on each new step's heading, says the step in the title, and says each pick once",
 				"The builder with JavaScript > puts focus on the error summary when Back returns to a step asked for past an empty one, and says Error first",
+				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens a beat after, and leaves focus in it",
+				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens first, and leaves focus in it",
+				"The builder with JavaScript > sends the form when the state route fails, the server shows the next step, and the build still reaches the cart",
 				"The builder with JavaScript > shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)",
+				"The builder with JavaScript > starts from a preset without loading the page",
 				"The builder with JavaScript > swaps the deck's layer in place on a pick, says the build once, and shows a labelled photo for a part with no layer image (D-195)",
+				"The builder's styles > gives every control a target of at least 44 CSS pixels on a phone",
+				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > says the chosen card and the focus by a border and an outline in forced colours",
+				"The builder's styles > takes 200 % zoom with nothing scrolling sideways",
+				"The deck drawn at its press > draws the pressed deck's board, whole, before its late answer, with the cue on the rest",
 				"The deck drawn at its press > puts the board back when the answer refuses the deck, and says why",
+				"The deck drawn at its press > under reduced motion draws the pressed deck's board at the press by a fade of 150 ms or less",
 				"The deck swap > fetches a deck's board image while the pointer rests on its card, and asks for a pressed pick at once",
 				"The deck swap > on Slow 4G keeps the old board whole, says it is drawing from 300 ms, and draws the new one whole",
+				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive",
+				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
+				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)",
+				"The phone bar > holds the total on a phone and on a desktop, with no summary beside it",
+				"The phone bar > keeps its words readable on kadence's dark colours, and its open parts list too",
+				"The phone bar > keeps its words readable on storefront's dark colours, and its open parts list too",
+				"The phone bar > keeps its words readable on twentytwentyfive's dark colours, and its open parts list too",
 				"The phone bar > keeps the control in focus clear of the stage on top at 390 by 700, going back up the step and after Next",
 				"The phone bar > keeps the control in focus clear of the stage on top at 820 by 1180, going back up the step and after Next",
 				"The phone bar > keeps the parts list open when a pick is answered after it opens",
@@ -3067,16 +3303,32 @@
 				"The phone bar > says \"Show the parts\" whole under the total on kadence, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height",
+				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none",
+				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
+				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled",
+				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
 				"Help me choose > every answer may be left blank, and a budget no build is within keeps the closest, said to be over",
 				"Help me choose > keeps another plugin's element in the place above the builds",
+				"Help me choose > passes axe with the questions open and with the builds",
 				"Help me choose > recommends builds from the answers with why, each starting at the review, and the answers live in the link"
 			],
+			"tests/e2e/shelf.spec.ts": "whole"
+		},
+		"assets/src/builder/tell.ts": {
+			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/board-view.spec.ts": "whole",
+			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/focus.spec.ts": "whole",
+			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/three-actions.ts": {
@@ -3166,6 +3418,14 @@
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},
+		"assets/src/builder/three/frames.ts": {
+			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/board-view.spec.ts": [
+				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
+				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
+			]
+		},
 		"assets/src/builder/three/images.ts": {
 			"tests/e2e/3d.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
@@ -3174,6 +3434,14 @@
 			]
 		},
 		"assets/src/builder/three/index.ts": {
+			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/board-view.spec.ts": [
+				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
+				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
+			]
+		},
+		"assets/src/builder/three/input.ts": {
 			"tests/e2e/3d.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -3196,11 +3464,26 @@
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},
-		"assets/src/builder/three/parts.ts": {
+		"assets/src/builder/three/materials.ts": {
 			"tests/e2e/3d.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
+				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
+			]
+		},
+		"assets/src/builder/three/needs.ts": {
+			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/board-view.spec.ts": [
+				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
+				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
+			]
+		},
+		"assets/src/builder/three/parts.ts": {
+			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},
@@ -3272,6 +3555,7 @@
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > a part changed swaps that part’s group alone",
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
+				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
 			"tests/e2e/board-view.spec.ts": [
@@ -3380,7 +3664,8 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
+				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
+				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -3400,7 +3685,7 @@
 		"tests/e2e/ar.spec.ts": 30,
 		"tests/e2e/board-view.spec.ts": 9,
 		"tests/e2e/build-tab.spec.ts": 23,
-		"tests/e2e/builder.spec.ts": 254,
+		"tests/e2e/builder.spec.ts": 255,
 		"tests/e2e/cart.spec.ts": 7,
 		"tests/e2e/check.spec.ts": 2,
 		"tests/e2e/focus.spec.ts": 2,
