@@ -66,7 +66,7 @@ final class OneOwnerTest extends TestCase {
 	}
 
 	public function test_the_builders_address_falls_back_in_one_place(): void {
-		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), '/address\?->of\(|\?\? BuilderUrl::of\(/', 'KitAddress.php' ), 'C-82: through KitAddress::of()' );
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart', 'Rest' ), '/address\?->of\(|\?\? BuilderUrl::of\(/', 'KitAddress.php' ), 'C-82: through KitAddress::of()' );
 	}
 
 	public function test_a_page_asks_for_a_picture_it_shows_through_wanted(): void {
