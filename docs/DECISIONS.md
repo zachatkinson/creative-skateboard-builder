@@ -833,6 +833,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1121 · The picture and the scene place the wheels by one rule, Board::wheelSide()](#d-1121--the-picture-and-the-scene-place-the-wheels-by-one-rule-boardwheelside--2026-12-02)
 - [D-1122 · Names and chips are ordered by the name search folds](#d-1122--names-and-chips-are-ordered-by-the-name-search-folds--2026-12-02)
 - [D-1123 · The domain measures a SceneShape and the edge writes the contract's shape](#d-1123--the-domain-measures-a-sceneshape-and-the-edge-writes-the-contracts-shape--2026-12-02)
+- [D-1124 · The wheel faces port says why a photo gives no face](#d-1124--the-wheel-faces-port-says-why-a-photo-gives-no-face--2026-12-02)
 - [D-1125 · What is kept of a part forgets its variations too, and the uploads folder and plain text have one home each](#d-1125--what-is-kept-of-a-part-forgets-its-variations-too-and-the-uploads-folder-and-plain-text-have-one-home-each--2026-12-02)
 - [D-1126 · The parts table's look and card columns are left alone while their migration waits](#d-1126--the-parts-tables-look-and-card-columns-are-left-alone-while-their-migration-waits--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
@@ -12106,6 +12107,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `Scene::of()` returns a `Domain\Scene\SceneShape`, a readonly value of what the domain measures: the assumed specs, and each part's sizes and places in micrometres and tenths of a degree, with the grip as its part's ID. `Front\SceneView\SceneContract::of()` writes it in the contract's shape, adding the empty textures and colours in the keys' existing order, and `SceneView` fills them as before. The schema, `cbuild_scene`'s argument and the 3D view see the same answer.
 
 **Tests.** `SceneTest::test_the_domain_measures_a_scene_shape_and_leaves_the_textures_and_colours_to_the_edge`, red first ("Class SceneShape does not exist"). `SceneTest`'s exact scenes now read through `SceneContract`, so the contract's shape is still checked key by key.
+
+### D-1124 · The wheel faces port says why a photo gives no face · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-11: `WheelFace` refuses a photo with its reason (`not_square`, `not_face_on` and the rest), and `WpWheelFaces` refuses a file it will not decode (`too_large`, `unsized`, `unreadable`) and keeps that answer, yet the `WheelFaces` port answered null for all of them. Nothing could tell the shop why a wheel showed no face in the 3D view.
+
+**Decision.** `WheelFaces::of()` answers `array{refused: string}` where the part's photo gives no face, with the domain's code or the adapter's, and null only where the part has no photo. A kept answer that is neither a face nor a refusal is `not_one_wheel`. `SceneView::face()` keeps only a whole face, so the 3D view is as before. Lane 2's Catalogue check (L2-23) words the codes for the shop.
+
+**Tests.** `WheelFacesTest`'s refusals now name their reason, red first (four failures, "Failed asserting that null is identical to Array ( 'refused' => ... )"). `SceneViewTest::test_the_wheels_have_no_face_where_their_photo_gives_none_or_their_picture_is_held_back` adds a refused face, which gives no face and no colour.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

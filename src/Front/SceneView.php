@@ -156,7 +156,9 @@ final class SceneView {
 	 * @return array{url: string, x: int, y: int, size: int, tread: string}|null
 	 */
 	private function face( ?Part $wheels, int $kit ): ?array {
-		return null === $wheels || null === $this->faces || ComposedLayers::AS_IS !== $this->layers->answer( $wheels->id, SlotKey::WHEELS, $kit, self::USE ) ? null : $this->faces->of( $wheels->id );
+		$face = null === $wheels || null === $this->faces || ComposedLayers::AS_IS !== $this->layers->answer( $wheels->id, SlotKey::WHEELS, $kit, self::USE ) ? null : $this->faces->of( $wheels->id );
+		// A refused photo gives the view no face: the wheel is drawn in its colour.
+		return isset( $face['url'], $face['x'], $face['y'], $face['size'], $face['tread'] ) ? $face : null;
 	}
 
 	/**

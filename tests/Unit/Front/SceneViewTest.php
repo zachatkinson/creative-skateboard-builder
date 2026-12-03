@@ -229,6 +229,13 @@ final class SceneViewTest extends TestCase {
 		self::assertNull( $scene['wheels']['face'], 'no face read' );
 		self::assertNull( $scene['wheels']['color'] );
 
+		// The 1.6.0 audit's S1-11 (D-1124): a refused photo says why, for the Catalogue check; the view draws no face.
+		$faces->faces = array( 302 => array( 'refused' => 'not_face_on' ) );
+		$refused      = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		self::assertIsArray( $refused );
+		self::assertNull( $refused['wheels']['face'], 'a refused photo gives no face' );
+		self::assertNull( $refused['wheels']['color'] );
+
 		$faces->faces          = array( 302 => array( 'url' => 'https://example.com/wheel.jpg', 'x' => 0, 'y' => 0, 'size' => 10000, 'tread' => '#000000' ) );
 		$this->layers->answers = array( 302 => array( '3d' => 'blurred' ) );
 		$held                  = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );

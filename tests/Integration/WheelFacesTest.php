@@ -82,7 +82,7 @@ final class WheelFacesTest extends IntegrationTestCase {
 	}
 
 	public function test_a_wheel_seen_at_an_angle_or_no_photo_gives_none(): void {
-		self::assertNull( ( new WpWheelFaces() )->of( self::wheel( 700, 350 ) ) );
+		self::assertSame( array( 'refused' => 'not_face_on' ), ( new WpWheelFaces() )->of( self::wheel( 700, 350 ) ), 'refused, with why (S1-11)' );
 		$bare = new WC_Product_Simple();
 		$bare->set_name( 'Wheel with no photo' );
 		self::assertNull( ( new WpWheelFaces() )->of( $bare->save() ) );
@@ -95,8 +95,8 @@ final class WheelFacesTest extends IntegrationTestCase {
 		self::assertRedWheel( ( new WpWheelFaces( array() ) )->of( $part ) );
 
 		$unread = self::wheel();
-		self::assertNull( ( new WpWheelFaces( array() ) )->of( $unread ), 'a photo nothing can read gives none' );
-		self::assertNull( ( new WpWheelFaces() )->of( $unread ), 'and that answer is kept for the file too' );
+		self::assertSame( array( 'refused' => 'unreadable' ), ( new WpWheelFaces( array() ) )->of( $unread ), 'a photo nothing can read gives none' );
+		self::assertSame( array( 'refused' => 'unreadable' ), ( new WpWheelFaces() )->of( $unread ), 'and that answer is kept for the file too' );
 	}
 
 	// M15's audit: with no medium size the whole photo would be decoded in the shopper's request. A photo over the
@@ -111,8 +111,8 @@ final class WheelFacesTest extends IntegrationTestCase {
 		$log = new FakeLogger();
 
 		self::assertSame( 4096 * 4096, WpWheelFaces::MOST_PIXELS );
-		self::assertNull( ( new WpWheelFaces( array( 'gd' ), $log, 800 * 800 - 1 ) )->of( $part ), 'the whole photo, 800 by 800, over a cap one pixel under it' );
-		self::assertNull( ( new WpWheelFaces( array( 'gd' ), $log, 800 * 800 - 1 ) )->of( $part ), 'the answer kept' );
+		self::assertSame( array( 'refused' => 'too_large' ), ( new WpWheelFaces( array( 'gd' ), $log, 800 * 800 - 1 ) )->of( $part ), 'the whole photo, 800 by 800, over a cap one pixel under it' );
+		self::assertSame( array( 'refused' => 'too_large' ), ( new WpWheelFaces( array( 'gd' ), $log, 800 * 800 - 1 ) )->of( $part ), 'the answer kept' );
 		self::assertCount( 1, $log->lines, 'logged once for the file' );
 		self::assertSame( Logger::WARNING, $log->lines[0]['level'] );
 		self::assertSame( 'too_large', $log->lines[0]['context']['refused'] ?? null );
@@ -128,8 +128,8 @@ final class WheelFacesTest extends IntegrationTestCase {
 		self::assertCount( 1, $log->lines, 'a photo at the cap is read, and nothing logged' );
 
 		$unread = self::wheel();
-		self::assertNull( ( new WpWheelFaces( array(), $log ) )->of( $unread ) );
-		self::assertNull( ( new WpWheelFaces( array(), $log ) )->of( $unread ) );
+		self::assertSame( array( 'refused' => 'unreadable' ), ( new WpWheelFaces( array(), $log ) )->of( $unread ) );
+		self::assertSame( array( 'refused' => 'unreadable' ), ( new WpWheelFaces( array(), $log ) )->of( $unread ) );
 		self::assertCount( 2, $log->lines, 'a photo nothing can read, logged once' );
 		self::assertSame( 'unreadable', $log->lines[1]['context']['refused'] ?? null );
 	}
@@ -141,7 +141,7 @@ final class WheelFacesTest extends IntegrationTestCase {
 		$log = new FakeLogger();
 
 		$over = self::unsized( self::wheel(), true );
-		self::assertNull( ( new WpWheelFaces( array( 'gd' ), $log, 800 * 800 - 1 ) )->of( $over ), 'its listed 800 by 800, over a cap one pixel under it' );
+		self::assertSame( array( 'refused' => 'too_large' ), ( new WpWheelFaces( array( 'gd' ), $log, 800 * 800 - 1 ) )->of( $over ), 'its listed 800 by 800, over a cap one pixel under it' );
 		self::assertCount( 1, $log->lines, 'refused before decoding, and logged' );
 		self::assertSame( 'too_large', $log->lines[0]['context']['refused'] ?? null );
 		self::assertSame( 800 * 800, $log->lines[0]['context']['pixels'] ?? null );
@@ -150,8 +150,8 @@ final class WheelFacesTest extends IntegrationTestCase {
 		self::assertCount( 1, $log->lines, 'a photo listed at the cap is read, and nothing logged' );
 
 		$unknown = self::unsized( self::wheel(), false );
-		self::assertNull( ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $unknown ), 'no size known' );
-		self::assertNull( ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $unknown ), 'the answer kept' );
+		self::assertSame( array( 'refused' => 'unsized' ), ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $unknown ), 'no size known' );
+		self::assertSame( array( 'refused' => 'unsized' ), ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $unknown ), 'the answer kept' );
 		self::assertCount( 2, $log->lines, 'not decoded, and logged once' );
 		self::assertSame( Logger::WARNING, $log->lines[1]['level'] );
 		self::assertSame( 'unsized', $log->lines[1]['context']['refused'] ?? null );
