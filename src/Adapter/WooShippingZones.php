@@ -16,6 +16,7 @@ use WC_Customer;
 use WC_Shipping_Flat_Rate;
 use WC_Shipping_Free_Shipping;
 use WC_Shipping_Zones;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -72,7 +73,7 @@ final class WooShippingZones implements ShippingZones {
 			)
 		);
 		$decimals = wc_get_price_decimals();
-		$minor    = static fn ( float $amount ): int => (int) round( $amount * 10 ** $decimals );
+		$minor    = static fn ( float $amount ): int => MinorUnits::from( $amount, $decimals );
 		$free     = false;
 		$from     = null;
 		$flat     = null;

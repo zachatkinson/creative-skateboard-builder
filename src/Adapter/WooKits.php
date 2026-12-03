@@ -28,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Support\NotOffered;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PartRank;
 use WC_Product;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -755,7 +756,7 @@ final class WooKits implements Kits {
 	 * @param WC_Product $part The part.
 	 */
 	private static function minor( WC_Product $part ): int {
-		return (int) round( Cast::float( wc_get_price_to_display( $part ) ) * 10 ** wc_get_price_decimals() );
+		return MinorUnits::from( Cast::float( wc_get_price_to_display( $part ) ), wc_get_price_decimals() );
 	}
 
 	/**

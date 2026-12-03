@@ -862,6 +862,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both](#d-1203--french-puts-a-no-break-space-before--and--and-a-curly-apostrophe-and-the-check-holds-both--2026-12-02)
 - [D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it](#d-1204--vitest-runs-its-tests-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
 - [D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it](#d-1205--phpunits-unit-suite-runs-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
+- [D-1211 · Money turns into minor units and back in one place](#d-1211--money-turns-into-minor-units-and-back-in-one-place--2026-12-02)
 
 ## The decisions
 
@@ -11922,3 +11923,26 @@ Any other out-of-range field, such as text too long or a choice the field does n
 **Tests.** The unit suite passes, the domain's coverage is 100 % of its lines and branches, and Infection holds 100 % MSI on every changed domain file.
 
 **Status:** Accepted.
+
+### D-1211 · Money turns into minor units and back in one place · 2026-12-02
+
+**Context.** This is M17's L2-24, with the 1.6.0 audit's S4-13: the plugin turned a decimal amount into whole minor units, or back, in five places with two formatters:
+
+- `Cart\CartHooks::priced()` (`wc_format_decimal`);
+- `Adapter\ShopMoney::text()`;
+- `Adapter\WooKits::minor()`;
+- `Adapter\WooShippingZones`;
+- `Service\BuildCart::repriced()` (`number_format`).
+
+A currency of no or three decimals was handled by five copies.
+
+**Decision.** `Domain\Pricing\MinorUnits` has two methods, and all five places now call them:
+
+- `from( string|float, int )`: whole minor units, rounded half away from zero, and none for anything not numeric.
+- `to( int, int )`: a decimal amount with the currency's decimals and a point, as WooCommerce stores a price.
+
+Decimals below none count as none. It is in the domain, not `Support`, because the services may not depend on `Support` (deptrac) and the class needs nothing of WordPress. `ShopMoney` passes `to()`'s amount to `wc_price()` as a float, as its stub asks. `Privacy\PrivacyHooks` has a sixth copy, but it is lane 3's, so it waits for X-1. The commit also drops the `SlotKey` import that `CatalogueCheck` no longer uses (since D-1190).
+
+**Reason.** S4-13: one conversion, tested at none, two and three decimals.
+
+**Evidence.** Red run: `MinorUnitsTest`, `Error: Class "CreativeBranding\SkateboardBuilder\Support\MinorUnits" not found`. Deliberate break, decimals below none passed straight through: `MinorUnitsTest::test_an_amount_is_turned_into_minor_units_and_back@decimals below nothing`. Restored: 11 cases, the unit suite (2,761), and 263 integration tests (Cart, Price, Shipping, Money, Kits, Order) pass. Infection on the class: 100 % (20 of 20 killed).

@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Port\Uuids;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -238,9 +239,9 @@ final class BuildCart {
 	 */
 	public function repriced( string $now, ?array $given, int $decimals ): array {
 		$asked   = null !== $given && $given[1] === $now ? $given[0] : $now;
-		$minor   = (int) round( (float) $asked * 10 ** $decimals );
+		$minor   = MinorUnits::from( $asked, $decimals );
 		$charged = $this->charged( $minor );
-		return array( $asked, $charged === $minor ? null : number_format( $charged / 10 ** $decimals, $decimals, '.', '' ) );
+		return array( $asked, $charged === $minor ? null : MinorUnits::to( $charged, $decimals ) );
 	}
 
 	/**
