@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -66,7 +67,7 @@ final class Offer {
 	private static function ids( mixed $sent ): array {
 		$ids = array();
 		foreach ( is_array( $sent ) ? $sent : array() as $one ) {
-			$id = is_string( $one ) && 1 === preg_match( '/\A[1-9][0-9]{0,18}\z/', $one ) ? (int) $one : 0;
+			$id = PostId::of( $one );
 			if ( $id > 0 ) {
 				$ids[ $id ] = $id;
 			}

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
@@ -25,10 +26,10 @@ final class KitTypeTest extends IntegrationTestCase {
 
 		self::assertTrue( KitType::is( $kit ) );
 		self::assertTrue( KitType::is( $kit->get_id() ) );
-		self::assertTrue( KitType::is( (string) $kit->get_id() ) );
+		self::assertTrue( KitType::is( PostId::of( (string) $kit->get_id() ) ), 'digits are read as an ID first (COH-10)' );
 		self::assertFalse( KitType::is( $part ) );
 		self::assertFalse( KitType::is( $part->get_id() ) );
-		foreach ( array( 0, -1, $kit->get_id() . "\n", null, 'kit', $kit->get_id() + 1000 ) as $not ) {
+		foreach ( array( 0, -1, (string) $kit->get_id(), $kit->get_id() . "\n", null, 'kit', $kit->get_id() + 1000 ) as $not ) {
 			self::assertFalse( KitType::is( $not ), var_export( $not, true ) );
 		}
 	}
