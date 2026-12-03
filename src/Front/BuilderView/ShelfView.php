@@ -60,7 +60,7 @@ final class ShelfView {
 			'width'   => $width,
 			'search'  => array(
 				'shown'  => $offered > self::SEARCHED,
-				'label'  => StepWords::searchLabel( $slot ),
+				'label'  => self::searchLabel( $slot ),
 				'hint'   => self::hint( $slot, $groups ),
 				'name'   => BuildLink::PARAM . '[_q]',
 				'value'  => Cast::str( $shelf['query'] ?? null ),
@@ -137,5 +137,23 @@ final class ShelfView {
 				ShelfAsk::SORTS
 			),
 		);
+	}
+
+	/**
+	 * What a step's search box is called.
+	 *
+	 * @param string $slot The step's slot.
+	 */
+	private static function searchLabel( string $slot ): string {
+		return match ( $slot ) {
+			SlotKey::DECK     => __( 'Search decks', 'creative-skateboard-builder' ),
+			SlotKey::TRUCKS   => __( 'Search trucks', 'creative-skateboard-builder' ),
+			SlotKey::WHEELS   => __( 'Search wheels', 'creative-skateboard-builder' ),
+			SlotKey::BEARINGS => __( 'Search bearings', 'creative-skateboard-builder' ),
+			SlotKey::RISERS   => __( 'Search risers', 'creative-skateboard-builder' ),
+			SlotKey::HARDWARE => __( 'Search hardware', 'creative-skateboard-builder' ),
+			SlotKey::GRIP     => __( 'Search grip tape', 'creative-skateboard-builder' ),
+			default           => __( 'Search parts', 'creative-skateboard-builder' ),
+		};
 	}
 }

@@ -124,7 +124,7 @@ final readonly class PartCard {
 			'classes' => PartClasses::classes( $this->state->id, $slot, $id, $fit, $available, $checked ),
 			// From 1.1.0: the board's image, fetched as the shopper points at a deck's card (D-308).
 			'preload' => DeckThumbnail::preload( $board ),
-		) + ( DeckThumbnail::drawn( $board ) ?? array( 'drawn' => false ) + CardImage::image( $card['image'] ?? null ) );
+		) + ( DeckThumbnail::drawn( $board ) ?? array( 'drawn' => false ) + AnswerImage::image( $card['image'] ?? null ) );
 	}
 
 	/**

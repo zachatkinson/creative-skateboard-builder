@@ -887,6 +887,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
 - [D-1281 · A deck's small image is DeckThumbnail's, and the board's picture keeps the stage's board](#d-1281--a-decks-small-image-is-deckthumbnails-and-the-boards-picture-keeps-the-stages-board--2026-12-02)
 - [D-1282 · What changed is put in words by ChangedWords, and one class says which panel the page shows](#d-1282--what-changed-is-put-in-words-by-changedwords-and-one-class-says-which-panel-the-page-shows--2026-12-02)
+- [D-1283 · A search's words live with the search, and two pieces are named for what they do](#d-1283--a-searchs-words-live-with-the-search-and-two-pieces-are-named-for-what-they-do--2026-12-02)
 
 ## The decisions
 
@@ -12532,5 +12533,15 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Decision.** `ChangedWords` takes `of()` (formerly `changedWords()`), `reason()`, `unnamed()` and `closest()`. ChangesView keeps the panel. `ShownPanel::of()` sets the three flags for both places. `BuilderView::changedWords()`, which 1.6.0 calls, stays as a delegate to `ChangedWords::of()`.
 
 **Why.** One job per class, and one place that decides which of the three the page shows, so the flags cannot disagree.
+
+**Status:** Accepted.
+
+### D-1283 · A search's words live with the search, and two pieces are named for what they do · 2026-12-02
+
+**Context.** The cohesion review's C-3 found StepWords holding a search's words as well as a step's: `noMatch()` (what a search that finds nothing says) and `searchLabel()` (the search box's name). Their only callers were SearchFound and ShelfView. C-12 found two names that said less than their classes do. SearchFound builds the empty-search message, not what was found. CardImage reads any image from the answer for the picture, the presets and the review rows, not only for a card.
+
+**Decision.** `noMatch()` moves into SearchFound, now named `EmptySearch`, as a private method. `searchLabel()` moves into ShelfView as a private method. `CardImage` is renamed `AnswerImage`. StepWords keeps a step's question, its empty reasons, what is missing, and Back. D-1142's list of pieces stands as written, and this entry updates it.
+
+**Why.** Each class holds the words of what it builds, and each name says what the class does. None of these classes was in 1.6.0.
 
 **Status:** Accepted.

@@ -21,7 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * What a step says in words.
  *
- * Its question, why it lists nothing, what is missing, what a search for nothing says, the search's label, and Back.
+ * Its question, why it lists nothing, what is missing, and Back. A search's words live with the search: its label on
+ * the shelf, and what it says when it finds nothing in EmptySearch (C-3).
  *
  * @since 1.7.0
  */
@@ -97,54 +98,6 @@ final class StepWords {
 			SlotKey::GRIP     => __( 'Choose your grip tape first.', 'creative-skateboard-builder' ),
 			/* translators: %s: a step's name, such as Stickers. */
 			default           => sprintf( __( '%s: make a choice first.', 'creative-skateboard-builder' ), $name ),
-		};
-	}
-
-	/**
-	 * "No decks match Rascals.", in the step's own words.
-	 *
-	 * @param string $slot  The step's slot.
-	 * @param string $query What the shopper searched for.
-	 */
-	public static function noMatch( string $slot, string $query ): string {
-		return sprintf(
-			match ( $slot ) {
-				/* translators: %s: what the shopper searched for. */
-				SlotKey::DECK     => __( 'No decks match %s.', 'creative-skateboard-builder' ),
-				/* translators: %s: what the shopper searched for. */
-				SlotKey::TRUCKS   => __( 'No trucks match %s.', 'creative-skateboard-builder' ),
-				/* translators: %s: what the shopper searched for. */
-				SlotKey::WHEELS   => __( 'No wheels match %s.', 'creative-skateboard-builder' ),
-				/* translators: %s: what the shopper searched for. */
-				SlotKey::BEARINGS => __( 'No bearings match %s.', 'creative-skateboard-builder' ),
-				/* translators: %s: what the shopper searched for. */
-				SlotKey::RISERS   => __( 'No risers match %s.', 'creative-skateboard-builder' ),
-				/* translators: %s: what the shopper searched for. */
-				SlotKey::HARDWARE => __( 'No hardware matches %s.', 'creative-skateboard-builder' ),
-				/* translators: %s: what the shopper searched for. */
-				SlotKey::GRIP     => __( 'No grip tape matches %s.', 'creative-skateboard-builder' ),
-				/* translators: %s: what the shopper searched for. */
-				default           => __( 'No parts match %s.', 'creative-skateboard-builder' ),
-			},
-			$query
-		);
-	}
-
-	/**
-	 * What a step's search box is called.
-	 *
-	 * @param string $slot The step's slot.
-	 */
-	public static function searchLabel( string $slot ): string {
-		return match ( $slot ) {
-			SlotKey::DECK     => __( 'Search decks', 'creative-skateboard-builder' ),
-			SlotKey::TRUCKS   => __( 'Search trucks', 'creative-skateboard-builder' ),
-			SlotKey::WHEELS   => __( 'Search wheels', 'creative-skateboard-builder' ),
-			SlotKey::BEARINGS => __( 'Search bearings', 'creative-skateboard-builder' ),
-			SlotKey::RISERS   => __( 'Search risers', 'creative-skateboard-builder' ),
-			SlotKey::HARDWARE => __( 'Search hardware', 'creative-skateboard-builder' ),
-			SlotKey::GRIP     => __( 'Search grip tape', 'creative-skateboard-builder' ),
-			default           => __( 'Search parts', 'creative-skateboard-builder' ),
 		};
 	}
 

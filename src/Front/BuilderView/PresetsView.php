@@ -132,7 +132,7 @@ final class PresetsView {
 		foreach ( $start->picks as $slot => $part ) {
 			$photo = array_merge( $photo, explode( ' ', PartClasses::flagged( array(), $state->id, $slot, $part ) ) );
 		}
-		return CardImage::image( $image ) + array(
+		return AnswerImage::image( $image ) + array(
 			'name'           => $name,
 			'description'    => $description,
 			'hasDescription' => '' !== $description,

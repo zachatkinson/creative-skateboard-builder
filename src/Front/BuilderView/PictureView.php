@@ -122,7 +122,7 @@ final class PictureView {
 							// drawn deck's photo is hidden, and a hidden eager image is still fetched, so it waits too.
 							'loading'  => 0 === $at && ! $drawn ? 'eager' : 'lazy',
 							'priority' => 0 === $at && ! $drawn ? 'high' : 'auto',
-						) + CardImage::image( $item['image'] ?? null );
+						) + AnswerImage::image( $item['image'] ?? null );
 			},
 			Cast::items( $picture['items'] ?? null ),
 			array_keys( Cast::items( $picture['items'] ?? null ) )

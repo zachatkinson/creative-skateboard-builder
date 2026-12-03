@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.7.0
  */
-final class SearchFound {
+final class EmptySearch {
 
 	/**
 	 * What a search that lists nothing says, and the way on (spec: Search, "When nothing is found"): the widths its
@@ -66,7 +66,7 @@ final class SearchFound {
 			/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
 			$text = sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query );
 		} else {
-			$text = StepWords::noMatch( $slot, $query );
+			$text = self::noMatch( $slot, $query );
 		}
 		return array(
 			'shown'     => $shown,
@@ -82,6 +82,36 @@ final class SearchFound {
 				'text'  => __( 'Clear search', 'creative-skateboard-builder' ),
 				'name'  => BuildLink::PARAM . '[_q]',
 			),
+		);
+	}
+
+	/**
+	 * "No decks match Rascals.", in the step's own words.
+	 *
+	 * @param string $slot  The step's slot.
+	 * @param string $query What the shopper searched for.
+	 */
+	private static function noMatch( string $slot, string $query ): string {
+		return sprintf(
+			match ( $slot ) {
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::DECK     => __( 'No decks match %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::TRUCKS   => __( 'No trucks match %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::WHEELS   => __( 'No wheels match %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::BEARINGS => __( 'No bearings match %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::RISERS   => __( 'No risers match %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::HARDWARE => __( 'No hardware matches %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::GRIP     => __( 'No grip tape matches %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				default           => __( 'No parts match %s.', 'creative-skateboard-builder' ),
+			},
+			$query
 		);
 	}
 }

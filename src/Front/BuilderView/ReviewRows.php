@@ -87,7 +87,7 @@ final class ReviewRows {
 	private static function photo( int $kit, string $slot, ?int $part, bool $wrong, array $thumbnails ): array {
 		$own   = $wrong ? array( ThemeClasses::CLASS_REVIEW_ITEM, ThemeClasses::CLASS_REVIEW_ITEM . '--wrong' ) : array( ThemeClasses::CLASS_REVIEW_ITEM );
 		$added = null === $part ? array() : PartClasses::added( $kit, $slot, $part );
-		$photo = null !== $part && isset( $thumbnails[ $slot ] ) ? $thumbnails[ $slot ] : CardImage::image( null );
+		$photo = null !== $part && isset( $thumbnails[ $slot ] ) ? $thumbnails[ $slot ] : AnswerImage::image( null );
 		$marks = true === ( $photo['drawn'] ?? null ) ? array( ThemeClasses::CLASS_REVIEW_PHOTO, ThemeClasses::CLASS_REVIEW_DRAWN ) : array( ThemeClasses::CLASS_REVIEW_PHOTO );
 		unset( $photo['drawn'] );
 		return array(
@@ -121,7 +121,7 @@ final class ReviewRows {
 			'swaps'        => array(),
 			'hasSwaps'     => false,
 			'photoClasses' => ThemeClasses::CLASS_REVIEW_PHOTO,
-		) + CardImage::image( null );
+		) + AnswerImage::image( null );
 	}
 
 	/**
@@ -153,7 +153,7 @@ final class ReviewRows {
 		$thumbnails = array();
 		foreach ( Cast::items( $picture['items'] ?? null ) as $item ) {
 			$item = Cast::map( $item );
-			$thumbnails[ Cast::str( $item['slot'] ?? null ) ] = CardImage::image( $item['image'] ?? null );
+			$thumbnails[ Cast::str( $item['slot'] ?? null ) ] = AnswerImage::image( $item['image'] ?? null );
 		}
 		foreach ( Cast::items( $picture['layers'] ?? null ) as $layer ) {
 			$layer = Cast::map( $layer );
