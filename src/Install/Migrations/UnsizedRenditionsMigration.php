@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Install\Migrations;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
-use CreativeBranding\SkateboardBuilder\Service\RenditionBatch;
+use CreativeBranding\SkateboardBuilder\Port\RenditionBatches;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -34,10 +34,10 @@ final class UnsizedRenditionsMigration implements Migration {
 	 *
 	 * @since 1.2.0
 	 *
-	 * @param Closure(): Reindex               $index  Queues the jobs of the parts whose layer images have no copies, built when the
-	 *                                                 migration runs.
-	 * @param Logger                           $logger Where how many were queued is written.
-	 * @param (Closure(): RenditionBatch)|null $batches @since 1.7.0. Queues one batch's jobs; null only while a 1.6.0
+	 * @param Closure(): Reindex                 $index  Queues the jobs of the parts whose layer images have no copies, built when the
+	 *                                                   migration runs.
+	 * @param Logger                             $logger Where how many were queued is written.
+	 * @param (Closure(): RenditionBatches)|null $batches @since 1.7.0. Queues one batch's jobs; null only while a 1.6.0
 	 *                                                container builds the step, as `RenditionsMigration` (D-1352).
 	 */
 	public function __construct( private Closure $index, private Logger $logger, private ?Closure $batches = null ) {}

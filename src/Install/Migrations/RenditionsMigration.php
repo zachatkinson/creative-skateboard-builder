@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Install\Migrations;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
-use CreativeBranding\SkateboardBuilder\Service\RenditionBatch;
+use CreativeBranding\SkateboardBuilder\Port\RenditionBatches;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -35,14 +35,14 @@ final class RenditionsMigration implements Migration {
 	 * @since 0.8.0
 	 * @since 1.7.0 $batches and $batch.
 	 *
-	 * @param Closure(): Reindex               $index   Queues the jobs of the parts whose layer images have no copies,
-	 *                                                  built when the migration runs: the registry is built on any request
-	 *                                                  that checks the version.
-	 * @param Logger                           $logger  Where how many were queued is written.
-	 * @param (Closure(): RenditionBatch)|null $batches @since 1.7.0. Queues one batch's jobs. Null only while a 1.6.0
+	 * @param Closure(): Reindex                 $index   Queues the jobs of the parts whose layer images have no copies,
+	 *                                                    built when the migration runs: the registry is built on any request
+	 *                                                    that checks the version.
+	 * @param Logger                             $logger  Where how many were queued is written.
+	 * @param (Closure(): RenditionBatches)|null $batches @since 1.7.0. Queues one batch's jobs. Null only while a 1.6.0
 	 *                                                container builds the step: then every job is asked for in one run,
 	 *                                                as 1.6.0 did (D-1352).
-	 * @param int                              $batch   How many parts a run reads, BATCH unless a test sets fewer.
+	 * @param int                                $batch   How many parts a run reads, BATCH unless a test sets fewer.
 	 */
 	public function __construct( private Closure $index, private Logger $logger, private ?Closure $batches = null, private int $batch = self::BATCH ) {}
 

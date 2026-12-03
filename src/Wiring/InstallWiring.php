@@ -19,7 +19,7 @@ use CreativeBranding\SkateboardBuilder\Install\Migrations\UnsizedRenditionsMigra
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
-use CreativeBranding\SkateboardBuilder\Service\RenditionBatch;
+use CreativeBranding\SkateboardBuilder\Port\RenditionBatches;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -48,8 +48,8 @@ final class InstallWiring {
 				}
 				return new MigrationRegistry( ...$migrations );
 			},
-			RenditionsMigration::class        => static fn( Container $c ): object => new RenditionsMigration( $c->lazy( Reindex::class ), $c->get( Logger::class ), $c->lazy( RenditionBatch::class ) ),
-			UnsizedRenditionsMigration::class => static fn( Container $c ): object => new UnsizedRenditionsMigration( $c->lazy( Reindex::class ), $c->get( Logger::class ), $c->lazy( RenditionBatch::class ) ),
+			RenditionsMigration::class        => static fn( Container $c ): object => new RenditionsMigration( $c->lazy( Reindex::class ), $c->get( Logger::class ), $c->lazy( RenditionBatches::class ) ),
+			UnsizedRenditionsMigration::class => static fn( Container $c ): object => new UnsizedRenditionsMigration( $c->lazy( Reindex::class ), $c->get( Logger::class ), $c->lazy( RenditionBatches::class ) ),
 			// The runner, its registry and the nine migrations are built when the schema is behind, not on every request.
 			InstallHooks::class               => static fn( Container $c ): object => new InstallHooks( $c->lazy( MigrationRunner::class ), $c->get( InlineRule::class ), $c->lazy( Reindex::class ), $c->get( MigrationStore::class ) ),
 		);
