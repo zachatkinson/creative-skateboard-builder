@@ -33,6 +33,39 @@
 	--cbuild-bar-height: 4.25rem;
 	--cbuild-duration: 200ms;
 	--cbuild-ease: cubic-bezier(0.2, 0, 0, 1);
+	--cbuild-focus-ring: 6px;
+	--cbuild-dim: 0.55;
+	--cbuild-measure: 40rem;
+	// The page's gutter at the builder's start and end where it is full width: the theme's own root padding, never
+	// under 16 px (D-384). The theme's padding is physical, left and right in either direction (S10-11).
+	--cbuild-gutter-start: max(1rem, var(--wp--style--root--padding-left, 0px));
+	--cbuild-gutter-end: max(1rem, var(--wp--style--root--padding-right, 0px));
+}
+
+/* Right to left, the builder's start is the theme's right padding, and its end the left (S10-11, D-1291). */
+.cbuild:dir(rtl) {
+	--cbuild-gutter-start: max(
+		1rem,
+		var(--wp--style--root--padding-right, 0px)
+	);
+	--cbuild-gutter-end: max(1rem, var(--wp--style--root--padding-left, 0px));
+}
+
+// The panel's words, at most --cbuild-measure wide in its middle (#97, D-321): its padding, and the bar's and the
+// limited line's insets, which line up with them.
+$panel-inset: max(var(--cbuild-gap), (100% - var(--cbuild-measure)) / 2);
+
+// A chosen card: the radio checked, as the shopper's own pick paints it before the server answers.
+$chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked)";
+
+// Read by a screen reader, not shown (S6-12).
+%cbuild-hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 /*
@@ -153,12 +186,8 @@
 }
 
 .cbuild .screen-reader-text {
-	position: absolute;
-	inline-size: 1px;
-	block-size: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
+	@extend %cbuild-hidden;
+
 	overflow-wrap: normal;
 }
 
@@ -257,14 +286,10 @@
 
 /* The step form's default button, pressed by Enter alone: kept out of sight, as a screen reader's text is. */
 .cbuild .cbuild-step__default {
-	position: absolute;
-	inline-size: 1px;
-	block-size: 1px;
+	@extend %cbuild-hidden;
+
 	padding: 0;
-	overflow: hidden;
-	clip-path: inset(50%);
 	border: 0;
-	white-space: nowrap;
 }
 
 :where(.cbuild__stage) {
@@ -308,8 +333,6 @@
 	margin: 0;
 }
 
-/* The step's help, under its question. */
-
 /* A heading the builder moves focus to is where a screen reader starts reading, not a control, and is not boxed when a
    theme outlines anything in focus (a block theme's `:focus`). The error summary keeps its ring. */
 .cbuild :is(.cbuild__heading, .cbuild-changes__heading):focus {
@@ -331,8 +354,7 @@
 @container cbuild (max-width: 63.99rem) {
 	:where(.cbuild[class~="alignfull"])
 		:where(.cbuild__head, .cbuild__body, .cbuild__stage) {
-		// prettier-ignore
-		padding-inline: max(1rem, var(--wp--style--root--padding-left, 0px)) max(1rem, var(--wp--style--root--padding-right, 0px));
+		padding-inline: var(--cbuild-gutter-start) var(--cbuild-gutter-end);
 	}
 }
 
@@ -358,7 +380,7 @@
 	/* The head over the panel, in its column, held as the panel scrolls under it (D-1290). */
 	:where(.cbuild__head) {
 		grid-area: 1 / 2;
-		padding-inline: max(var(--cbuild-gap), (100% - 40rem) / 2);
+		padding-inline: $panel-inset;
 		border-inline-start: 1px solid var(--cbuild-line);
 	}
 
@@ -382,7 +404,7 @@
 	:where(.cbuild__body) {
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding-inline: max(var(--cbuild-gap), (100% - 40rem) / 2);
+		padding-inline: $panel-inset;
 	}
 
 	/* The kit's Layout (D-255): Board size's share of the width at every width, 60 % for the board on large and 50 % on
@@ -464,7 +486,7 @@
 		)
 	) {
 	cursor: not-allowed;
-	opacity: 0.55;
+	opacity: var(--cbuild-dim);
 }
 
 :where(.cbuild-button--primary, .cbuild-step__next) {
@@ -533,14 +555,15 @@
 	:where(.cbuild-progress__list)::after {
 		content: "";
 		flex: 1 0 0;
-		max-inline-size: max(1rem, var(--wp--style--root--padding-left, 0px));
 	}
 
 	:where(.cbuild-progress__list)::before {
+		max-inline-size: var(--cbuild-gutter-start);
 		margin-inline-end: -0.125rem;
 	}
 
 	:where(.cbuild-progress__list)::after {
+		max-inline-size: var(--cbuild-gutter-end);
 		margin-inline-start: -0.125rem;
 	}
 }
@@ -651,11 +674,6 @@
 :where(.cbuild-step, .cbuild-step__fieldset) {
 	display: grid;
 	gap: var(--cbuild-gap);
-}
-
-:where(.cbuild-step__legend) {
-	margin-block-end: var(--cbuild-gap-small);
-	font-size: 1.125em;
 }
 
 :where(
@@ -989,7 +1007,7 @@
 .cbuild .cbuild-chips__control:focus-visible + .cbuild-chip {
 	outline: 2px solid var(--cbuild-focus);
 	outline-offset: 2px;
-	box-shadow: 0 0 0 4px var(--cbuild-focus-contrast);
+	box-shadow: 0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
 }
 
 /* The places above the cards and above the guide's builds for another plugin's element (#151, F41): out of the
@@ -1028,12 +1046,6 @@
 
 .cbuild .cbuild-chips__more:hover {
 	border-color: var(--cbuild-text);
-}
-
-.cbuild .cbuild-chips__more:focus-visible {
-	outline: 2px solid var(--cbuild-focus);
-	outline-offset: 2px;
-	box-shadow: 0 0 0 4px var(--cbuild-focus-contrast);
 }
 
 @container cbuild (width >= 48rem) {
@@ -1132,12 +1144,12 @@
 }
 
 :where(.cbuild-chips__control:disabled + .cbuild-chip) {
-	opacity: 0.55;
+	opacity: var(--cbuild-dim);
 	cursor: not-allowed;
 }
 
 :where(.cbuild-chip--dimmed) {
-	opacity: 0.55;
+	opacity: var(--cbuild-dim);
 }
 
 :where(.cbuild-search__row) {
@@ -1531,24 +1543,15 @@
 }
 
 /* Chosen: the radio checked, as the shopper's own pick paints it before the server answers. */
-:where(
-	.cbuild-card--chosen,
-	.cbuild-card:has(> .cbuild-card__control:checked)
-) {
+:where(#{$chosen}) {
 	border-color: var(--cbuild-accent);
 	box-shadow: inset 0 0 0 2px var(--cbuild-accent);
 }
 
 /* Its mark, so chosen is not said by a colour alone (WCAG 1.4.1): a tick on a disc of the accent at its corner. It
    is drawn, with no words to translate, as the radio's own name says it. */
-:where(
-	.cbuild-card--chosen,
-	.cbuild-card:has(> .cbuild-card__control:checked)
-)::before,
-:where(
-	.cbuild-card--chosen,
-	.cbuild-card:has(> .cbuild-card__control:checked)
-)::after {
+:where(#{$chosen})::before,
+:where(#{$chosen})::after {
 	position: absolute;
 	inset-block-start: var(--cbuild-gap-small);
 	inset-inline-end: var(--cbuild-gap-small);
@@ -1558,18 +1561,12 @@
 	pointer-events: none;
 }
 
-:where(
-	.cbuild-card--chosen,
-	.cbuild-card:has(> .cbuild-card__control:checked)
-)::before {
+:where(#{$chosen})::before {
 	border-radius: 50%;
 	background: var(--cbuild-accent);
 }
 
-:where(
-	.cbuild-card--chosen,
-	.cbuild-card:has(> .cbuild-card__control:checked)
-)::after {
+:where(#{$chosen})::after {
 	background: var(--cbuild-on-accent);
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
 		center / 100% no-repeat;
@@ -1626,11 +1623,14 @@
  * as a share of the board, so the board sets one size: at most 36rem tall, and 60% of the window below that, which
  * the layers' `sizes` assume. A board is the same board in either direction, so its templates give it `dir="ltr"`
  * whatever the page's, and its layers' logical edges are its left and top. The direction is in the markup, not here:
- * the right-to-left stylesheet wp-scripts makes with rtlcss would turn `direction: ltr` into `rtl` (D-203).
+ * the right-to-left stylesheet wp-scripts makes with rtlcss would turn `direction: ltr` into `rtl` (D-203). The
+ * outline shown before a deck is picked takes the same height (S6-8).
  */
-:where(.cbuild-board) {
+:where(.cbuild-board, .cbuild-picture__empty) {
 	--cbuild-board-size: min(60vh, 36rem);
+}
 
+:where(.cbuild-board) {
 	position: relative;
 	display: block;
 	block-size: var(--cbuild-board-size);
@@ -1764,7 +1764,7 @@
 	display: grid;
 	place-items: center;
 	box-sizing: border-box;
-	block-size: min(60vh, 36rem);
+	block-size: var(--cbuild-board-size);
 	aspect-ratio: 1 / 4;
 	margin-inline: auto;
 	padding: var(--cbuild-gap-small);
@@ -2078,12 +2078,7 @@
 
 /* The caption is read, not shown, as the prototype has it: the rail and the footer say the build to the eye. */
 :where(.cbuild__stage .cbuild-picture__description) {
-	position: absolute;
-	inline-size: 1px;
-	block-size: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
+	@extend %cbuild-hidden;
 }
 
 /* The presets. */
@@ -2369,7 +2364,7 @@
 	position: absolute;
 	box-sizing: border-box;
 	border: 2px solid var(--cbuild-accent);
-	border-radius: 4px;
+	border-radius: calc(var(--cbuild-radius) / 2);
 	content: "";
 	inset: 0;
 	opacity: 0;
@@ -2392,8 +2387,8 @@
  * board stays whole meanwhile. With reduced motion, the dim alone.
  */
 :where(.cbuild-picture--drawing) :where(.cbuild-board) {
-	opacity: 0.55;
-	transition: opacity var(--cbuild-duration, 0.2s) ease;
+	opacity: var(--cbuild-dim);
+	transition: opacity var(--cbuild-duration) ease;
 }
 
 :where(.cbuild-picture--drawing) {
@@ -2428,8 +2423,8 @@
 	:where(
 		.cbuild-board > .cbuild-board__layer:not(.cbuild-board__layer--deck)
 	) {
-	opacity: 0.55;
-	transition: opacity var(--cbuild-duration, 0.2s) ease;
+	opacity: var(--cbuild-dim);
+	transition: opacity var(--cbuild-duration) ease;
 }
 
 @keyframes cbuild-drawing {
@@ -2472,11 +2467,7 @@
  */
 @media (forced-colors: active) {
 	/* Chosen: a border, not a colour. */
-	:where(
-		.cbuild-card--chosen,
-		.cbuild-card:has(> .cbuild-card__control:checked),
-		.cbuild-filters__option[aria-pressed="true"]
-	) {
+	:where(#{$chosen}, .cbuild-filters__option[aria-pressed="true"]) {
 		border: 3px solid Highlight;
 	}
 
@@ -2741,8 +2732,7 @@
 /* Full width, the panel's words keep the page's gutter (D-283), and so does the line. */
 @container cbuild (max-width: 63.99rem) {
 	:where(.cbuild[class~="alignfull"] .cbuild__limited) {
-		// prettier-ignore
-		inset-inline: max(1rem, var(--wp--style--root--padding-left, 0px)) max(1rem, var(--wp--style--root--padding-right, 0px));
+		inset-inline: var(--cbuild-gutter-start) var(--cbuild-gutter-end);
 	}
 }
 
@@ -2776,7 +2766,7 @@
 
 	/* The panel's column, as its words are set in it (#97, D-321). */
 	:where(.cbuild__limited) {
-		inset-inline: max(var(--cbuild-gap), (100% - 40rem) / 2);
+		inset-inline: $panel-inset;
 	}
 }
 
@@ -2784,13 +2774,12 @@
    padding, and never less than 16 px (D-384). */
 @container cbuild (max-width: 63.99rem) {
 	:where(.cbuild[class~="alignfull"] .cbuild-bar) {
-		// prettier-ignore
-		padding-inline: max(1rem, var(--wp--style--root--padding-left, 0px)) max(1rem, var(--wp--style--root--padding-right, 0px));
+		padding-inline: var(--cbuild-gutter-start) var(--cbuild-gutter-end);
 	}
 
 	/* What the dimmed Next says, at Next's end. */
 	:where(.cbuild[class~="alignfull"] .cbuild-bar__missing) {
-		inset-inline-end: max(1rem, var(--wp--style--root--padding-right, 0px));
+		inset-inline-end: var(--cbuild-gutter-end);
 	}
 }
 
@@ -3007,7 +2996,7 @@
 .cbuild.cbuild .cbuild-card:has(> .cbuild-card__control:focus-visible) {
 	outline: 2px solid var(--cbuild-focus);
 	outline-offset: 2px;
-	box-shadow: 0 0 0 6px var(--cbuild-focus-contrast);
+	box-shadow: 0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
 }
 
 /* A chosen card, and a pressed filter, keep their inset line in the accent while they have focus. */
@@ -3299,7 +3288,8 @@
 
 /* WebXR's overlay (D-906, D-907): none on the page, and over the camera while the session runs, which the browser marks
    with :xr-overlay. Held against a theme, as a shown overlay outside a session would sit over the page. Its words sit
-   on a dark plate, so they read over any room, and its buttons are 44 px. */
+   on a dark plate, so they read over any room, white as the overlay's words are, and its buttons are a target high and
+   wide. */
 .cbuild.cbuild .cbuild-3d__ar-overlay {
 	display: none;
 }
@@ -3323,7 +3313,6 @@
 	padding-inline: var(--cbuild-gap);
 	border-radius: var(--cbuild-radius);
 	background: rgb(0 0 0 / 75%);
-	color: #fff;
 	text-align: center;
 }
 
@@ -3340,8 +3329,8 @@
 	margin: 0;
 
 	:where(.cbuild-button) {
-		min-block-size: 44px;
-		min-inline-size: 44px;
+		min-block-size: var(--cbuild-target);
+		min-inline-size: var(--cbuild-target);
 	}
 }
 

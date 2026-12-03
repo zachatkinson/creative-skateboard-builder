@@ -8642,6 +8642,44 @@ test.describe( 'The full-width builder on a theme', () => {
 			} );
 		}
 	}
+
+	// S10-11: a theme's root padding is physical, left and right in either direction, so right to left the builder's
+	// start takes the right padding. A theme whose two differ kept them on the wrong sides in the rtl project.
+	test( 'keeps a theme’s left and right padding on their own sides, in either direction', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( PHONE );
+		await page.goto( '/product/builder-test-kit/' );
+		await expect(
+			page.locator( '.cbuild[class~="alignfull"]' )
+		).toHaveCount( 1 );
+		// Set where the builder reads them, over the theme's own on the page's body.
+		await page.locator( '.cbuild' ).evaluate( ( builder: HTMLElement ) => {
+			builder.style.setProperty(
+				'--wp--style--root--padding-left',
+				'20px'
+			);
+			builder.style.setProperty(
+				'--wp--style--root--padding-right',
+				'48px'
+			);
+		} );
+		const sides = await page.evaluate( () =>
+			[ '.cbuild__body', '.cbuild__stage', '.cbuild-bar' ].map(
+				( selector ) => {
+					const style = getComputedStyle(
+						document.querySelector( selector )!
+					);
+					return `${ selector }: ${ style.paddingLeft } ${ style.paddingRight }`;
+				}
+			)
+		);
+		expect( sides ).toEqual( [
+			'.cbuild__body: 20px 48px',
+			'.cbuild__stage: 20px 48px',
+			'.cbuild-bar: 20px 48px',
+		] );
+	} );
 } );
 
 test.describe( 'Every control a name of its own (P11)', () => {

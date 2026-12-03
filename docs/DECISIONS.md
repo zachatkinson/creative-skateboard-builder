@@ -907,6 +907,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1288 · The review shows the returns notice only for a build the shop will assemble](#d-1288--the-review-shows-the-returns-notice-only-for-a-build-the-shop-will-assemble--2026-12-02)
 - [D-1289 · AR's share link is its own module, and the 3D view and AR fail through one sequence](#d-1289--ars-share-link-is-its-own-module-and-the-3d-view-and-ar-fail-through-one-sequence--2026-12-02)
 - [D-1290 · The builder's head comes before its stage in the markup](#d-1290--the-builders-head-comes-before-its-stage-in-the-markup--2026-12-03)
+- [D-1291 · The builder's stylesheet decides each value once, and its gutters follow the builder's direction](#d-1291--the-builders-stylesheet-decides-each-value-once-and-its-gutters-follow-the-builders-direction--2026-12-03)
 
 ## The decisions
 
@@ -12646,6 +12647,25 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why.** The page's h1 first, in the markup and the reading order alike (WCAG 1.3.2 and 2.4.6), with no layout shift and the desktop's one-screen frame kept. The Back link now stays in sight on a desktop as the panel scrolls.
 
 **Tests.** `BuilderPageTest::test_the_builders_h1_comes_before_its_other_headings`: the builder's first heading is the h1. The visual baselines remade on purpose (`bash tools/visual.sh --update-snapshots`).
+
+**Status:** Accepted.
+
+### D-1291 · The builder's stylesheet decides each value once, and its gutters follow the builder's direction · 2026-12-03
+
+**Context.** The 1.6.0 audit's stylesheet minors in `assets/src/builder/style.scss` (L1-18). S6-8: the page's gutter expression five times, the panel's `(100% - 40rem) / 2` three times, and the board's height twice. S10-11: the gutter mapped the inline start to the theme's left padding in either direction, though WordPress's root padding is physical. S6-10: a dead focus rule for More, and the chips' ring band 4 px against everyone else's 6 px. S6-11: a selector no template prints and an orphan comment. S6-12: the visually-hidden block three times. S6-13: `0.55`, `44px`, `4px`, a duration fallback and the AR overlay's `#fff` written beside the properties that hold them, and the chosen card's selector pair written five times.
+
+**Decision.**
+
+- **Public, on `.cbuild`:** `--cbuild-focus-ring` (6px), `--cbuild-dim` (0.55), `--cbuild-measure` (40rem), `--cbuild-gutter-start` and `--cbuild-gutter-end`, each in docs/HOOKS.md from 1.7.0. Every `--cbuild-*` the stylesheet defines is public API (`tools/api-surface.php`), and each is a value a theme can sensibly want to set.
+- **The gutters** are worked out once from the theme's root padding, and `.cbuild:dir(rtl)` swaps them, so the start takes the right padding right to left. `:dir()` follows the builder's own direction, not only the page's.
+- **Source-only repeats** are Sass: `$panel-inset` for the panel's padding and the two insets that line up with it, `$chosen` for the chosen card's selector pair, and `%cbuild-hidden`, extended by the three hidden pieces. The skip link keeps its own rule: it is hidden only until focused, and has no `position` or `white-space` of its own to share.
+- **The board's height** is one `--cbuild-board-size`, set on the board and on the outline shown before a deck is picked. The outline keeps `1 / 4`: the verifier found no ratio exists before a deck (S6-8's second scenario refuted).
+- **The layer's ring** is `calc(var(--cbuild-radius) / 2)`, 4 px as before at the default radius. The overlay's words are white once, on the overlay; the tip inherits it. White stays a literal: it is paired with the overlay's own dark plate, not a theme colour.
+- **Deleted:** `.cbuild .cbuild-chips__more:focus-visible`, which the doubled ring always outweighed, `.cbuild-step__legend` and the orphan comment.
+
+**Why.** Each value decided once. A theme with uneven root padding now gets the right side in either direction. The other rules render as they did, except that the chips' band is 6 px, as on every control (WCAG 2.4.7 and 2.4.11, D-229).
+
+**Tests.** `builder.spec.ts`'s "keeps a theme's left and right padding on their own sides, in either direction": red in the rtl project before the swap (`48px 20px`), green in every project after. Stylelint, `npm run budget` (8.5 kB of the styles' 10 kB) and the browser set at /verify.
 
 **Status:** Accepted.
 
