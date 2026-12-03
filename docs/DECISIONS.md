@@ -334,6 +334,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1389 · press-undo.ts's names say undo](#d-1389--press-undotss-names-say-undo--2026-12-02)
 - [D-1390 · The builder's cbuild events are dispatched by one tell()](#d-1390--the-builders-cbuild-events-are-dispatched-by-one-tell--2026-12-02)
 - [D-1391 · Copying a link is copy-actions.ts's own](#d-1391--copying-a-link-is-copy-actionstss-own--2026-12-02)
+- [D-1392 · The state route's protocol is route-client.ts's; the navigator keeps the timing](#d-1392--the-state-routes-protocol-is-route-clienttss-the-navigator-keeps-the-timing--2026-12-02)
 
 ### Accessibility
 
@@ -12438,5 +12439,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** a module too thin to hold a job of its own (the review's "fold").
 
 **Tests.** The store's Copy link cases run unchanged.
+
+**Status:** Accepted.
+
+### D-1392 · The state route's protocol is route-client.ts's; the navigator keeps the timing · 2026-12-02
+
+**Context.** C-33 (the M17 cohesion review, a judgement call): `navigate.ts`'s `Navigator` scheduled moves and also spoke the state route's protocol: the address a move asks at (`route()`), what an answer means (`viewOf()`), the rate limit's refusal (`Limited`, `limited()`) and the request itself with its 429 (`ask()`).
+
+**Decision.** `route-client.ts` speaks the protocol: `Route` (the endpoint, the post, the language and the fetch, which the navigator's `Deps` extends), `route()`, `viewOf()`, `Limited`, `limited()` and `ask( to, fields, signal, limit )`. `Navigator` keeps when to ask: the wait after a pick, the slow state, the answer asked ahead and its freshness, the limit, the hold for pictures, and history. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); the protocol changes with the route's schema, the timing with the spec's Performance section.
+
+**Tests.** `tests/js/navigate.test.ts` runs unchanged through the navigator.
 
 **Status:** Accepted.

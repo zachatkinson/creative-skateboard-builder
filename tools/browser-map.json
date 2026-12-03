@@ -45,6 +45,7 @@
 		"assets/src/builder/qr.ts",
 		"assets/src/builder/reset.ts",
 		"assets/src/builder/root.ts",
+		"assets/src/builder/route-client.ts",
 		"assets/src/builder/row.ts",
 		"assets/src/builder/say.ts",
 		"assets/src/builder/shape.ts",
