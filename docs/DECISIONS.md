@@ -81,6 +81,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1317 · The admin kit's loader is KitAssets, and Form\Assets passes 1.6.0's calls to it](#d-1317--the-admin-kits-loader-is-kitassets-and-formassets-passes-160s-calls-to-it--2026-12-03)
 - [D-1318 · A screen loaded later registers what it needs on a handle of its own](#d-1318--a-screen-loaded-later-registers-what-it-needs-on-a-handle-of-its-own--2026-12-03)
 - [D-1320 · Whether a sentence starts with its field's label is told one way](#d-1320--whether-a-sentence-starts-with-its-fields-label-is-told-one-way--2026-12-03)
+- [D-1824 · D-208's with-ers stay written out, one in each class](#d-1824--d-208s-with-ers-stay-written-out-one-in-each-class--2026-12-03)
 
 ### Fit rules and pricing in the domain
 
@@ -15927,3 +15928,15 @@ Once an outside shop runs the plugin, which the support floor in `tools/upgrade-
 **Evidence.** Red: `KitCacheTest`, "Class …\Port\KitCache not found" in three cases, and `test_kits_keeps_only_what_the_previous_release_calls_through_it` on `termMoved`. With the port in place, `test_the_kits_and_their_cache_are_one_object` failed, "Failed asserting that two variables reference the same object", until `build()` handed the built service on; that is the deliberate break too. `ContainerTest` counts 40 factories, and its additions case, `IndexJobs`' `cache`, was red first: "Property …\IndexJobs::$cache does not exist". `PreviousContainerTest`, `PreviousReachesTest` and `PreviousMembersTest` pass.
 
 **Status:** Accepted.
+
+### D-1824 · D-208's with-ers stay written out, one in each class · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-13, plausible: D-208's with-er boilerplate cloned in five classes, "check against D-208, then share". Placed in M17's L3-25 and left without a commit or a decision (the 1.7.0 release audit). There are 39 with-ers in `src/` now. Most are the same three statements: clone, set a property, return the copy (`IndexJobs::withRenditions()`, `CatalogueCheck::withLayers()`, `withLooks()` and `withKeptOut()`, `PartFactsRepository::withSchema()`, `WooKits::withMeta()` and `withPrices()`, and the rest). Some set two properties or build what they set (`ImportPlan::withLayers()`, `SpecImport::withLayers()`), and `BuildAbility::withLimit()` sets its own property and is written once, on the abstract class.
+
+**Decision.** Each copy stays, for these reasons:
+
+- **What is shared is the shape, not the code.** Each sets a different property, of a different port's type. A shared helper, a trait's `with( string $property, mixed $value ): static`, would set the property by its name. PHPStan, at level 9 on `src/`, then checks neither the name nor the value's type, where today it checks both on every with-er, and a renamed property would fail only when the with-er ran. The three lines are the cheapest way to keep that check.
+- **D-208 allows sharing but gives no reason to.** It asks only that what a release adds to a class an earlier release built comes through a copy, which only this release's container makes. A trait would meet that too, and it is not what failed before: each break D-208 records was a constructor or a missing binding.
+- **No tool counts them as clones.** The duplication gate (jscpd, 70 tokens, D-895) finds none, and `ContainerTest::test_each_with_this_release_adds_gives_a_copy_and_leaves_the_one_it_was_called_on_as_it_was` holds the copy rule for the with-ers it lists, and D-208 asks a test of each that a copy without its addition works: the rule a shared helper would have enforced is already tested.
+
+**Status:** Accepted. No code changes.
