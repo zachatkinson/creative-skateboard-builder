@@ -65,6 +65,15 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 	font-weight: 600;
 }
 
+// The small measures the pieces share (D-1299): the gap inside one group, as a mark and its words, and half of it;
+// the coloured edge that marks a line; the quick change of a control as it is pressed or shown; and a picture
+// button's inline padding, narrow enough that a pair sits on one line.
+$gap-tight: 0.25rem;
+$gap-hair: 0.125rem;
+$stripe: 0.25rem;
+$quick: 150ms;
+$button-inline: 0.625rem;
+
 // The builder's named breakpoints (D-1298), the one place their widths are written. Each is the builder's own width
 // (its container, cbuild) or, ending in "-screen", the screen's, where the rule is about the page, not the builder.
 // The desktop's two columns start at 64rem and a phone's single column ends at 48rem.

@@ -4,6 +4,8 @@
  * @see ../style.scss
  */
 
+@use "tokens" as *;
+
 /*
  * Motion (spec: Milestone 11, the motion; D-161, D-256, D-305). The board's parts, the total and Add to cart move
  * through the store's motion module, with the Web Animations API; a new step crosses over by the browser's view
@@ -101,7 +103,7 @@
 :root.cbuild-crossing.cbuild-calm::view-transition-group(*),
 :root.cbuild-crossing.cbuild-calm::view-transition-old(*),
 :root.cbuild-crossing.cbuild-calm::view-transition-new(*) {
-	animation-duration: 150ms;
+	animation-duration: $quick;
 	animation-timing-function: linear;
 }
 

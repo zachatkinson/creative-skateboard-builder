@@ -4,6 +4,9 @@
  * @see ../style.scss
  */
 
+// A drawn radio's dot.
+$-dot: 0.625rem;
+
 /* A step. */
 :where(.cbuild-step, .cbuild-step__fieldset) {
 	display: grid;
@@ -61,8 +64,8 @@
 
 :where(.cbuild) :where(input[type="radio"])::before {
 	content: "";
-	inline-size: 0.625rem;
-	block-size: 0.625rem;
+	inline-size: $-dot;
+	block-size: $-dot;
 	border-radius: 50%;
 	background: currentcolor;
 	transform: scale(0);

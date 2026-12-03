@@ -4,6 +4,8 @@
  * @see ../style.scss
  */
 
+@use "tokens" as *;
+
 /* The presets. */
 :where(.cbuild-presets) {
 	display: grid;
@@ -64,11 +66,11 @@
 
 .cbuild :where(.cbuild-guide__question) {
 	display: grid;
-	gap: 0.25rem;
+	gap: $gap-tight;
 }
 
 :where(.cbuild-guide__question > legend) {
-	margin-block-end: 0.25rem;
+	margin-block-end: $gap-tight;
 	font-weight: 600;
 }
 

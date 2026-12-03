@@ -4,11 +4,13 @@
  * @see ../style.scss
  */
 
+@use "tokens" as *;
+
 /* The panel's head: the way back to the shop, small, and the product's name where the builder holds the page's h1,
    above the step's heading and quieter than it (spec: Where it renders). */
 :where(.cbuild__head) {
 	display: grid;
-	gap: 0.25rem;
+	gap: $gap-tight;
 	margin-block-end: var(--cbuild-gap-small);
 }
 

@@ -113,7 +113,7 @@
 }
 
 :where(.cbuild-review__item--wrong) {
-	border-inline-start: 0.25rem solid var(--cbuild-wrong);
+	border-inline-start: $stripe solid var(--cbuild-wrong);
 	padding-inline-start: var(--cbuild-gap-small);
 }
 

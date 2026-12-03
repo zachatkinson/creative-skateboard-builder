@@ -4,6 +4,8 @@
  * @see ../style.scss
  */
 
+@use "tokens" as *;
+
 /*
  * A part picked, outlined (#138, D-413): each layer's ::after, drawn over its box and hidden. The motion module shows
  * it for 600 ms by transform and opacity, or where motion is calm by `data-outlined` and a fade. It sits inside the
@@ -92,7 +94,7 @@
 
 	:where(.cbuild-picture--drawing)
 		:where(.cbuild-board, .cbuild-board__layer) {
-		transition-duration: 150ms;
+		transition-duration: $quick;
 	}
 }
 
@@ -102,7 +104,7 @@
 
 :where(.cbuild--subtle .cbuild-picture--drawing)
 	:where(.cbuild-board, .cbuild-board__layer) {
-	transition-duration: 150ms;
+	transition-duration: $quick;
 }
 
 /* Waiting for the server: the shopper's own pick is painted, and the rest says it is on its way. */

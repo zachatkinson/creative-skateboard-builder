@@ -50,7 +50,7 @@
 	flex-direction: row-reverse;
 	flex-wrap: wrap;
 	align-items: start;
-	gap: 0.25rem var(--cbuild-gap-small);
+	gap: $gap-tight var(--cbuild-gap-small);
 	grid-row: 5;
 	justify-self: end;
 	min-inline-size: 0;
@@ -167,7 +167,7 @@
 
 :where(.cbuild-picture__item) {
 	display: grid;
-	gap: 0.25rem;
+	gap: $gap-tight;
 	align-content: start;
 	font-size: var(--cbuild-small);
 }

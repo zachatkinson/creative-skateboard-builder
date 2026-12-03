@@ -107,14 +107,14 @@
 :where(.cbuild-picture__sides) {
 	display: inline-flex;
 	flex-wrap: wrap;
-	gap: 0.25rem;
+	gap: $gap-tight;
 }
 
 /* Narrow enough that the pair sits on one line in a phone held sideways' words column, 13rem, in a theme's larger
    type: the tick's gap is the type's, not the theme's spacing. */
 .cbuild.cbuild .cbuild-picture__sides .cbuild-button {
 	gap: 0.375em;
-	padding-inline: 0.625rem;
+	padding-inline: $button-inline;
 	font-weight: 400;
 }
 

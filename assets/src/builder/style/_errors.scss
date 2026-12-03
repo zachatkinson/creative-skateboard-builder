@@ -4,6 +4,8 @@
  * @see ../style.scss
  */
 
+@use "tokens" as *;
+
 /* The error summary. */
 :where(.cbuild-errors) {
 	padding: var(--cbuild-gap-small) var(--cbuild-gap);
@@ -14,7 +16,7 @@
 
 :where(.cbuild-errors__list) {
 	display: grid;
-	gap: 0.25rem;
+	gap: $gap-tight;
 }
 
 .cbuild.cbuild :where(.cbuild-errors__list) {

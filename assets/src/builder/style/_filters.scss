@@ -6,6 +6,10 @@
 
 @use "tokens" as *;
 
+// How long the filters wait for the script before they show what it would have laid out: the clipped row and the
+// no-script submits.
+$-settle: 4s;
+
 /* The filters. */
 :where(.cbuild-filters__heading) {
 	min-block-size: var(--cbuild-control);
@@ -38,7 +42,7 @@
 
 	:where(legend) {
 		inline-size: 100%;
-		margin-block-end: 0.25rem;
+		margin-block-end: $gap-tight;
 		font-size: var(--cbuild-small);
 	}
 }
@@ -282,7 +286,7 @@
 				var(--cbuild-target) + 2px
 			); /* a chip, with its border */
 			overflow: clip;
-			animation: cbuild-unclip 0s 4s forwards;
+			animation: cbuild-unclip 0s $-settle forwards;
 		}
 	}
 }
@@ -297,7 +301,7 @@
 		.cbuild .cbuild-chips__options--laying {
 			flex-wrap: nowrap;
 			overflow: clip;
-			animation: cbuild-rewrap 0s 4s forwards;
+			animation: cbuild-rewrap 0s $-settle forwards;
 		}
 
 		.cbuild .cbuild-chips__options--laying > * {
@@ -322,7 +326,7 @@
 		:is(.cbuild-search__go, .cbuild-chips__apply, .cbuild-sort__apply) {
 		position: absolute;
 		visibility: hidden;
-		animation: cbuild-submit-back 0s 4s forwards;
+		animation: cbuild-submit-back 0s $-settle forwards;
 	}
 }
 

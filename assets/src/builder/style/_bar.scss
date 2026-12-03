@@ -128,7 +128,7 @@
 	inset-block-end: 100%;
 	inset-inline: 0;
 	display: grid;
-	gap: 0.25rem;
+	gap: $gap-tight;
 	max-block-size: 60vh;
 	overflow-y: auto;
 	padding: var(--cbuild-gap);
@@ -223,7 +223,7 @@
 	margin: 0;
 	padding: 0.5rem 0.75rem;
 	border: 1px solid var(--cbuild-line);
-	border-inline-start: 0.25rem solid var(--cbuild-wrong);
+	border-inline-start: $stripe solid var(--cbuild-wrong);
 	border-radius: var(--cbuild-radius);
 	background: var(--cbuild-ground);
 	color: var(--cbuild-on-ground);
@@ -241,7 +241,7 @@
 :where(.cbuild-bar__more-lines) {
 	order: 1;
 	flex: 1 0 100%;
-	gap: 0.25rem;
+	gap: $gap-tight;
 	color: var(--cbuild-muted);
 	font-size: var(--cbuild-small);
 }

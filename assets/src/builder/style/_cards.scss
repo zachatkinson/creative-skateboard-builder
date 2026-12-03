@@ -6,6 +6,9 @@
 
 @use "tokens" as *;
 
+// A deck's picture box, 7rem tall whatever the image or the theme (F31, D-399).
+$-deck-block: 7rem;
+
 /* The cards: a native radio each, and its label the whole card. */
 :where(.cbuild-cards) {
 	display: grid;
@@ -64,7 +67,7 @@
 	display: grid;
 	grid-template-columns: 5rem minmax(0, 1fr);
 	align-content: center;
-	gap: 0.125rem var(--cbuild-gap-small);
+	gap: $gap-hair var(--cbuild-gap-small);
 	cursor: pointer;
 }
 
@@ -94,8 +97,8 @@
 // out of the accessibility tree.
 :where(.cbuild-card__about) {
 	display: grid;
-	gap: 0.125rem;
-	margin-block-start: 0.25rem;
+	gap: $gap-hair;
+	margin-block-start: $gap-tight;
 }
 
 :where(.cbuild-card__brand) {
@@ -159,7 +162,7 @@
 :where(.cbuild-card__rating) {
 	display: flex;
 	align-items: center;
-	gap: 0 0.25rem;
+	gap: 0 $gap-tight;
 	color: var(--cbuild-muted);
 	font-size: var(--cbuild-small);
 	white-space: nowrap;
@@ -193,7 +196,7 @@
 	z-index: 1;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.25rem var(--cbuild-gap-small);
+	gap: $gap-tight var(--cbuild-gap-small);
 }
 
 :where(.cbuild-review__swaps) {
@@ -218,10 +221,10 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.25rem var(--cbuild-gap-small);
+	gap: $gap-tight var(--cbuild-gap-small);
 	padding: var(--cbuild-gap-small) var(--cbuild-gap);
 	border: 1px solid var(--cbuild-line);
-	border-inline-start: 0.25rem solid var(--cbuild-accent);
+	border-inline-start: $stripe solid var(--cbuild-accent);
 	border-radius: var(--cbuild-radius);
 	background: var(--cbuild-surface);
 }
@@ -272,7 +275,7 @@
 
 :where(.cbuild-cards--compact) :where(.cbuild-card__photo) {
 	inline-size: 100%;
-	block-size: 7rem;
+	block-size: $-deck-block;
 	aspect-ratio: auto;
 }
 
@@ -281,7 +284,7 @@
 // tall, and the card with it; and before the script, a lazy photo whose `sizes` starts with core's `auto` took core's
 // 1,500 px placeholder height. Set at `.cbuild` weight, as the theme's lists are (D-321).
 .cbuild .cbuild-cards--compact .cbuild-card__photo {
-	block-size: 7rem;
+	block-size: $-deck-block;
 }
 
 :where(.cbuild-cards--compact)
@@ -293,8 +296,8 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: baseline;
-	gap: 0.125rem var(--cbuild-gap-small);
-	margin-block-start: 0.125rem;
+	gap: $gap-hair var(--cbuild-gap-small);
+	margin-block-start: $gap-hair;
 }
 
 :where(.cbuild-cards--compact) :where(.cbuild-card__about > *) {
@@ -375,7 +378,7 @@
 
 :where(.cbuild-hidden__groups, .cbuild-hidden__parts) {
 	display: grid;
-	gap: 0.25rem;
+	gap: $gap-tight;
 }
 
 .cbuild.cbuild :where(.cbuild-hidden__groups, .cbuild-hidden__parts) {

@@ -915,6 +915,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1296 · The builder's stylesheet is one partial per piece, and gate 27 holds stylesheets to 600 lines](#d-1296--the-builders-stylesheet-is-one-partial-per-piece-and-gate-27-holds-stylesheets-to-600-lines--2026-12-03)
 - [D-1297 · The stylesheet's Stylelint adds four cascade rules, its specificity ceiling at today's maximum](#d-1297--the-stylesheets-stylelint-adds-four-cascade-rules-its-specificity-ceiling-at-todays-maximum--2026-12-03)
 - [D-1298 · The stylesheet asks for widths only at twelve named breakpoints, through one mixin, in range syntax](#d-1298--the-stylesheet-asks-for-widths-only-at-twelve-named-breakpoints-through-one-mixin-in-range-syntax--2026-12-03)
+- [D-1299 · The stylesheet's repeated measures are named Sass variables, shared in the tokens or private to a partial](#d-1299--the-stylesheets-repeated-measures-are-named-sass-variables-shared-in-the-tokens-or-private-to-a-partial--2026-12-03)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
@@ -12809,6 +12810,44 @@ Each query is written in range syntax, so the two sides of a pair meet exactly. 
 - Sass's own output, before and after, differs only in the 18 queries respelled from `max-width: 63.99rem`, `min-width: 64rem`, `max-width: 47.99rem`, `min-width: 48rem`, `max-width: 30rem` and `max-width: 25.99rem` to range syntax. Every rule and declaration is byte for byte the same (`diff`, after the respelling).
 - `tests/js/style-breakpoints.test.ts` "asks for a width or a height only at a named breakpoint". Its red run, on the stylesheet before the change, listed seven unnamed queries, among them `@container cbuild (max-width: 63.99rem)`.
 - Deliberate break: `_frame.scss`'s `@include cbuild-at(wide)` written back as `@container cbuild (min-width: 64rem)` fails the test, naming that query.
+
+**Status:** Accepted.
+
+### D-1299 · The stylesheet's repeated measures are named Sass variables, shared in the tokens or private to a partial · 2026-12-03
+
+**Context.** The partials wrote the same small measures as bare numbers:
+
+- 0.25rem 23 times;
+- 0.125rem 6 times;
+- 150ms 3 times;
+- 0.625rem 4 times, for two different jobs.
+
+A piece's own one-off values were bare too: the panel's 23.75rem four times, a deck's 7rem twice, the filters' 4 s fallback three times and a drawn radio's dot twice. Changing any of them meant finding every copy.
+
+**Decision.** `_tokens.scss` names the measures the pieces share:
+
+- `$gap-tight` (0.25rem), the gap inside one group;
+- `$gap-hair` (0.125rem), half of it;
+- `$stripe` (0.25rem), the coloured edge that marks a line;
+- `$quick` (150ms), a control's quick change;
+- `$button-inline` (0.625rem), a picture button's inline padding.
+
+A value one partial alone uses is that partial's private variable:
+
+- `$-panel-min` in `_frame`;
+- `$-deck-block` in `_cards`;
+- `$-settle` in `_filters`;
+- `$-dot` in `_step`.
+
+These are Sass variables, not custom properties. Nothing public is added or renamed, and a theme still restyles the builder through the `--cbuild-*` properties alone. Values that appear once, or that are part of a written calculation, stay where they are.
+
+**Why.** A measure written once is changed once. A Sass variable compiles to the same literal, so the change costs a theme nothing and adds nothing to the built CSS.
+
+**Tests.**
+
+- Sass's output is byte for byte the same before and after (`cmp`).
+- `tests/js/style-measures.test.ts` "are written by name in every partial but the tokens". Its red run on the stylesheet before the change was `expected [ '_bar.scss: gap: 0.25rem;', …(36) ] to deeply equal []`.
+- Deliberate break: one `gap: $gap-tight;` in `_bar.scss` written back as `gap: 0.25rem;` fails the test with `'_bar.scss: gap: 0.25rem;'`.
 
 **Status:** Accepted.
 

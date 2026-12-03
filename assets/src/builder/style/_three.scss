@@ -175,13 +175,13 @@
 :where(.cbuild-3d__places, .cbuild-3d__moves, .cbuild-3d__tricks) {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.25rem;
+	gap: $gap-tight;
 }
 
 .cbuild.cbuild .cbuild-3d__places .cbuild-button,
 .cbuild.cbuild .cbuild-3d__moves .cbuild-button,
 .cbuild.cbuild .cbuild-3d__tricks .cbuild-button {
-	padding-inline: 0.625rem;
+	padding-inline: $button-inline;
 	font-weight: 400;
 }
 
@@ -189,7 +189,7 @@
    the first model is ready, so nothing moves when it shows (D-903). */
 :where(.cbuild-3d__ar) {
 	display: grid;
-	gap: 0.25rem;
+	gap: $gap-tight;
 	justify-items: start;
 }
 

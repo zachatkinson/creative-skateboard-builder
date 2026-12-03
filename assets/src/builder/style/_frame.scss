@@ -6,6 +6,9 @@
 
 @use "tokens" as *;
 
+// The panel's narrowest, beside the stage on a desktop.
+$-panel-min: 23.75rem;
+
 /*
  * The frame (spec: The layout): the rail across the top, then the stage and the panel, the footer pinned at the
  * panel's foot. Narrower than 64rem the stage sits on top, sticky at 40 to 45 % of the screen's height, and the panel
@@ -104,7 +107,7 @@
 @include cbuild-at(wide) {
 	:where(.cbuild__layout) {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) max(23.75rem, 40%);
+		grid-template-columns: minmax(0, 1fr) max($-panel-min, 40%);
 		grid-template-rows: minmax(0, 1fr) auto;
 		// The screen's height under the rail: one row a target high, its list's padding, its own and its rule.
 		// prettier-ignore
@@ -146,15 +149,15 @@
 	/* The kit's Layout (D-255): Board size's share of the width at every width, 60 % for the board on large and 50 % on
 	   balanced (#97), and the stage may take the right side. The panel is never narrower than 380 px. */
 	:where(.cbuild--balanced .cbuild__layout) {
-		grid-template-columns: minmax(0, 1fr) max(23.75rem, 50%);
+		grid-template-columns: minmax(0, 1fr) max($-panel-min, 50%);
 	}
 
 	:where(.cbuild--stage-right .cbuild__layout) {
-		grid-template-columns: max(23.75rem, 40%) minmax(0, 1fr);
+		grid-template-columns: max($-panel-min, 40%) minmax(0, 1fr);
 	}
 
 	:where(.cbuild--stage-right.cbuild--balanced .cbuild__layout) {
-		grid-template-columns: max(23.75rem, 50%) minmax(0, 1fr);
+		grid-template-columns: max($-panel-min, 50%) minmax(0, 1fr);
 	}
 
 	:where(.cbuild--stage-right .cbuild__stage) {
