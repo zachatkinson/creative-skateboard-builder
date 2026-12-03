@@ -10,9 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\Words\NameWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
@@ -136,7 +136,7 @@ final class ReviewRows {
 			'url'    => $url,
 			'text'   => __( 'Change', 'creative-skateboard-builder' ),
 			/* translators: %s: a slot's label, such as Trucks. */
-			'change' => sprintf( __( 'Change %s', 'creative-skateboard-builder' ), Words::inSentence( $label ) ),
+			'change' => sprintf( __( 'Change %s', 'creative-skateboard-builder' ), NameWords::inSentence( $label ) ),
 		);
 	}
 

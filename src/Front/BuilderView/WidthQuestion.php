@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -70,7 +70,7 @@ final class WidthQuestion {
 				'options' => $widths,
 				'hasNone' => array() !== $none,
 				/* translators: %s: widths, such as 7.75″, 8.125″ or 9″. */
-				'none'    => array() === $none ? '' : sprintf( __( 'Nothing in %s is in stock right now.', 'creative-skateboard-builder' ), Words::either( $none ) ),
+				'none'    => array() === $none ? '' : sprintf( __( 'Nothing in %s is in stock right now.', 'creative-skateboard-builder' ), ListWords::either( $none ) ),
 				'guide'   => self::guide( array() === $widths ? array() : WidthGuide::rows( $kit, $sizes ), $sizes ),
 			),
 			$asking,

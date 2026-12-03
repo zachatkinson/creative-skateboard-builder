@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -60,7 +60,7 @@ final class ErrorsView {
 			array_unshift(
 				$errors,
 				array(
-					'text' => Words::problem( $stopped->code, $label( $stopped->slot ) ),
+					'text' => RefusalWords::problem( $stopped->code, $label( $stopped->slot ) ),
 					'url'  => $url( $link->at( $stopped->slot ) ),
 				)
 			);
@@ -72,7 +72,7 @@ final class ErrorsView {
 				$code     = Problem::tryFrom( Cast::str( $problem['code'] ?? null ) );
 				$errors[] = array(
 					// A part the build holds is named: one a preset or a link brought may be one the shopper never saw.
-					'text' => null === $code ? Cast::str( $problem['message'] ?? null ) : Words::named( $code, $label( $slot ), Cast::str( $lines[ $slot ]['name'] ?? null ) ),
+					'text' => null === $code ? Cast::str( $problem['message'] ?? null ) : RefusalWords::named( $code, $label( $slot ), Cast::str( $lines[ $slot ]['name'] ?? null ) ),
 					'url'  => $url( $link->at( in_array( $slot, $steps, true ) ? $slot : $state->step ) ),
 				);
 			}

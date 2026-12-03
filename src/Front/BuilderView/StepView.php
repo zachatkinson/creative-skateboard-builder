@@ -12,7 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -161,7 +162,7 @@ final class StepView {
 		$lead = '';
 		foreach ( SlotKey::RISERS === $slot ? $state->steps : array() as $held ) {
 			foreach ( $held->counted()->findings ?? array() as $finding ) {
-				$lead = '' === $lead ? Words::riserLead( $finding ) : $lead;
+				$lead = '' === $lead ? FindingWords::riserLead( $finding ) : $lead;
 			}
 		}
 		return array(
@@ -187,7 +188,7 @@ final class StepView {
 			'id'      => 'cbuild-' . $state->id . '-' . $slot . '-none',
 			'label'   => SlotKey::RISERS === $slot ? __( 'No risers', 'creative-skateboard-builder' ) : __( 'None', 'creative-skateboard-builder' ),
 			'checked' => ! $required && ! isset( $counted[ $slot ] ),
-			'delta'   => Words::delta( isset( $counted[ $slot ] ) ? 'less' : 'included', Cast::str( $line['amount'] ?? null ) ),
+			'delta'   => PriceWords::delta( isset( $counted[ $slot ] ) ? 'less' : 'included', Cast::str( $line['amount'] ?? null ) ),
 		);
 	}
 

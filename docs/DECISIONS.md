@@ -779,6 +779,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1061 · The Build tab is a class a card, with its save and its wording apart](#d-1061--the-build-tab-is-a-class-a-card-with-its-save-and-its-wording-apart--2026-12-01)
 - [D-1142 · BuilderView is split by piece into src/Front/BuilderView/, a job each](#d-1142--builderview-is-split-by-piece-into-srcfrontbuilderview-a-job-each--2026-12-02)
 - [D-1144 · ShelfView and PartCard are split until each piece has one job](#d-1144--shelfview-and-partcard-are-split-until-each-piece-has-one-job--2026-12-02)
+- [D-1145 · Words is split by seam into Front\\Words\\, a job each, with its old methods kept as delegates](#d-1145--words-is-split-by-seam-into-frontwords-a-job-each-with-its-old-methods-kept-as-delegates--2026-12-02)
 - [D-1062 · Gate 27 holds a class to 600 lines and a method to 60, with the ones over listed to shrink](#d-1062--gate-27-holds-a-class-to-600-lines-and-a-method-to-60-with-the-ones-over-listed-to-shrink--2026-12-01)
 - [D-1063 · The admin styling research's Should items 1 to 4, as built](#d-1063--the-admin-styling-researchs-should-items-1-to-4-as-built--2026-12-01)
 - [D-1064 · The admin styling research's Could items 1 to 3 are not built in M16](#d-1064--the-admin-styling-researchs-could-items-1-to-3-are-not-built-in-m16--2026-12-01)
@@ -11269,6 +11270,27 @@ Logic written twice is written once: the change panel's shape and its closest-fi
 Nothing outside the plugin named these: they are new in 1.7.0.
 
 **Tests.** The unit suite unchanged, `ShelfCountWordsTest` naming `ShowMore`, and 44 served builder pages (four fixture kits, each at its start, the deck step with and without a width, a search, Show more, the next steps, Sort, the review and the grip step) compared byte for byte, nonces aside, before and after.
+
+**Status:** Accepted.
+
+### D-1145 · Words is split by seam into Front\\Words\\, a job each, with its old methods kept as delegates · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-8: `Front\Words` was 779 lines, over gate 27's 600 only through `tools/size-allowed.txt` (D-1062), and its `finding()` 87 lines, over 60. M17's L1-10 asks for it by seam. Zach, 2 December: a class is done when its one job is said in one sentence with no "and" (D-1144). The previous release's container builds `Words` and checks each public method it had (`PreviousContainerTest`, D-208), and the admin, the cart, Site Health, privacy and the state route, in other lanes' files, call `Words::` until X-1.
+
+**Decision.** The words move as they were into `Front\Words\`, a final class a job:
+
+- `FindingWords`: what the fit rules found, as words: a finding's sentence, a card's short label, the risers step's reason and how many parts a reason hides. `finding()` hands each finding to a method for the part it is about (`trucks()`, `wheels()`, `bolts()`, `bearings()`, `grip()`), each under 60 lines.
+- `RefusalWords`: why a build or a pick cannot go on (`refusal()`, `problem()`, `named()`).
+- `PriceWords`: what a part does to the total (`delta()`, `change()`).
+- `CardWords`: the lines a part's card says beside its fit and its price (`also()`, `only()`, `pickedFor()`, `rating()`, `score()`).
+- `SwapWords`: a smart swap's words (`swap()`, `swapped()`).
+- `ListWords`: several values said together, as the page's language joins them (`either()`, `joined()`).
+- `NameWords`: how a part, a slot or a build is named (`boxed()`, `branded()`, `complete()`, `built()`, `inSentence()`).
+- `GuideWords`: the guided start's words (`style()`, `wheelsFor()`, `tier()`, `tierLine()`).
+
+`Words` keeps its own job, a length or a range of them as a person reads it (`measure()`, `span()`). Every method that moved keeps a delegate in `Words` that says nothing of its own, marked `@api` for the previous release's container; the builder's view calls the pieces. `Words` and `Words::finding` leave `tools/size-allowed.txt`. The plan's seams are kept where each held one job; its `RatingWords` was three (ratings, names and lists) and its `ChangeWords` two (the total and a card's lines), so they are split the same way. `Admin\Labels` is still read for a finding's values (S3-14 is not part of L1-10).
+
+**Tests.** The unit and integration suites unchanged in what they assert, naming the class each method is in now; `tests/Support/no-mbstring.php` answers `function_exists()` in the new namespace too, so `NameWords::inSentence()` is still read without mbstring. `PreviousContainerTest` passes with the delegates.
 
 **Status:** Accepted.
 

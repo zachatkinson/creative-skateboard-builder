@@ -10,24 +10,29 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
-use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfLook;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\Words\CardWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\NameWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
-use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
-use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfLook;
-use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
@@ -35,9 +40,9 @@ use CreativeBranding\SkateboardBuilder\Service\Phases;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
-use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
+use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -342,9 +347,9 @@ final class StateAnswer {
 			return array(
 				'kind'   => $kind,
 				'amount' => $amount,
-				'text'   => Words::delta( $kind, $text ),
+				'text'   => PriceWords::delta( $kind, $text ),
 				// Under the card's full price, once the step has a pick (D-249).
-				'change' => null === $step?->counted() ? '' : Words::change( $kind, $text ),
+				'change' => null === $step?->counted() ? '' : PriceWords::change( $kind, $text ),
 			);
 		};
 		$boards = SlotKey::DECK === $state->step ? $this->timed( 'boards', fn(): array => $this->boards( $state, array_merge( $offered, array_map( static fn( ShelfLook $look ): Option => $look->option, null === $view ? array() : array_merge( $view->listing->looks, $view->listing->soldOut ) ) ) ) ) : array();
@@ -380,7 +385,7 @@ final class StateAnswer {
 			'code'     => $problem->code->value,
 			'slot'     => $problem->slot,
 			'part'     => $problem->part,
-			'message'  => Words::problem( $problem->code, $labels[ $problem->slot ] ?? $problem->slot ),
+			'message'  => RefusalWords::problem( $problem->code, $labels[ $problem->slot ] ?? $problem->slot ),
 			'messages' => self::messages( $problem->findings ),
 		);
 
@@ -392,7 +397,7 @@ final class StateAnswer {
 					'rule'    => $group->rule->value,
 					'code'    => $group->code->value,
 					'count'   => $group->count,
-					'message' => Words::hidden( $group->code, $group->count ),
+					'message' => FindingWords::hidden( $group->code, $group->count ),
 				);
 			}
 			$steps[] = array(
@@ -510,7 +515,7 @@ final class StateAnswer {
 			'more'              => $more,
 			// A part a ready build holds that the kit no longer offers is named as its tile named it (F6, #85), though
 			// the ready build is not shown (#104); an ID a link brought that no ready build holds is named by nothing.
-			'refused'           => array_map( static fn( BuildProblem $kept ): array => array_replace( $problem( $kept ), array( 'message' => Words::named( $kept->code, $labels[ $kept->slot ] ?? $kept->slot, null === $kept->part ? '' : $held[ $kept->part ] ?? '' ) ) ), $state->refused ),
+			'refused'           => array_map( static fn( BuildProblem $kept ): array => array_replace( $problem( $kept ), array( 'message' => RefusalWords::named( $kept->code, $labels[ $kept->slot ] ?? $kept->slot, null === $kept->part ? '' : $held[ $kept->part ] ?? '' ) ) ), $state->refused ),
 			'problems'          => array_map( $problem, $state->validation->problems ),
 			'changes'           => $changes,
 			// From 1.3.0: the swaps offered for the build, the same board for less first (#135, D-394, D-396).
@@ -907,7 +912,7 @@ final class StateAnswer {
 	private static function listed( array $card ): array {
 		$rating = $card['rating'] ?? null;
 		unset( $card['large'] );
-		$card['rating'] = null === $rating ? null : $rating + array( 'text' => Words::rating( $rating['average'], $rating['count'] ) );
+		$card['rating'] = null === $rating ? null : $rating + array( 'text' => CardWords::rating( $rating['average'], $rating['count'] ) );
 		return $card;
 	}
 
@@ -1005,7 +1010,7 @@ final class StateAnswer {
 			$items[] = array(
 				'slot'  => $line->slot,
 				'part'  => $line->part,
-				'label' => Words::boxed( $labels[ $line->slot ], $brands[ $part->brand ] ?? '', $size ),
+				'label' => NameWords::boxed( $labels[ $line->slot ], $brands[ $part->brand ] ?? '', $size ),
 				'size'  => $size,
 				'name'  => $name,
 				'image' => $cards[ $line->part ]['image'] ?? null,
@@ -1019,7 +1024,7 @@ final class StateAnswer {
 		}
 		return array(
 			'items'       => $items,
-			'description' => Words::built( $names ),
+			'description' => NameWords::built( $names ),
 			'width'       => $board['width'],
 			'height'      => $board['height'],
 			'layers'      => $board['layers'],
@@ -1187,8 +1192,8 @@ final class StateAnswer {
 				'rule'     => $finding->rule->value,
 				'code'     => $finding->code->value,
 				'severity' => $finding->severity->value,
-				'text'     => Words::finding( $finding ),
-				'short'    => Words::short( $finding ),
+				'text'     => FindingWords::finding( $finding ),
+				'short'    => FindingWords::short( $finding ),
 			);
 		}
 		return $messages;

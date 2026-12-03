@@ -29,8 +29,6 @@ src/Front/StartButton.php::StartButton::place 77 D-1062 over its ceiling as the 
 src/Front/StateAnswer.php::StateAnswer 1150 D-1062 over its ceiling as the gate began
 src/Front/StateAnswer.php::StateAnswer::of 325 D-1062 over its ceiling as the gate began
 src/Front/StateAnswer.php::StateAnswer::shelf 76 D-1062 over its ceiling as the gate began
-src/Front/Words.php::Words 779 D-1062 over its ceiling as the gate began
-src/Front/Words.php::Words::finding 87 D-1062 over its ceiling as the gate began
 src/Health/SiteHealth.php::SiteHealth::info 70 D-1062 over its ceiling as the gate began
 src/Install/Migrations/MigrationRunner.php::MigrationRunner::run 95 D-1062 over its ceiling as the gate began
 src/Rest/StateRoute.php::StateRoute::arguments 84 D-1062 over its ceiling as the gate began

@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\CardWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -183,7 +183,7 @@ final readonly class PartCard {
 				$others[] = $text;
 			}
 		}
-		return array() === $others && array() !== $look ? Words::only( $size ) : Words::also( $others );
+		return array() === $others && array() !== $look ? CardWords::only( $size ) : CardWords::also( $others );
 	}
 
 	/**
@@ -244,7 +244,7 @@ final readonly class PartCard {
 				$picks[] = $named;
 			}
 		}
-		$pickedFor = Words::pickedFor( $picks );
+		$pickedFor = CardWords::pickedFor( $picks );
 		$rating    = $this->rates && isset( $card['rating'] ) ? Cast::map( $card['rating'] ) : array();
 		$rated     = Cast::str( $rating['text'] ?? null );
 		return array(
@@ -252,7 +252,7 @@ final readonly class PartCard {
 			'hasPickedFor' => '' !== $pickedFor,
 			// A star and the short score are seen; the sentence is said (D-393).
 			'rated'        => $rated,
-			'score'        => '' === $rated ? '' : Words::score( Cast::float( $rating['average'] ?? null ), Cast::int( $rating['count'] ?? null ) ),
+			'score'        => '' === $rated ? '' : CardWords::score( Cast::float( $rating['average'] ?? null ), Cast::int( $rating['count'] ?? null ) ),
 			'hasRating'    => '' !== $rated,
 		);
 	}

@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -69,7 +69,7 @@ final class SummaryView {
 			),
 			'hasSaved'       => Cast::int( $saved['amount'] ?? null ) > 0,
 			/* translators: %s: an amount of money, such as $12.00. */
-			'saved'          => sprintf( __( 'Build discount: %s', 'creative-skateboard-builder' ), Words::delta( 'less', Cast::str( $saved['text'] ?? null ) ) ),
+			'saved'          => sprintf( __( 'Build discount: %s', 'creative-skateboard-builder' ), PriceWords::delta( 'less', Cast::str( $saved['text'] ?? null ) ) ),
 			'totalLabel'     => __( 'Total', 'creative-skateboard-builder' ),
 			'total'          => Cast::str( Cast::map( $total['total'] ?? null )['text'] ?? null ),
 			// The full price is no surprise at the review (P9): the board with each recommendation, said as an

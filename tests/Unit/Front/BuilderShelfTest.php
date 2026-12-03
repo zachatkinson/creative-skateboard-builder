@@ -11,9 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
@@ -22,13 +22,13 @@ use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Front\RememberedWidth;
 use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
-use CreativeBranding\SkateboardBuilder\Front\Words;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\TextFolding;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
@@ -752,9 +752,9 @@ final class BuilderShelfTest extends TestCase {
 	}
 
 	public function test_either_names_one_two_or_more_as_a_choice(): void {
-		self::assertSame( '', Words::either( array() ) );
-		self::assertSame( '8″', Words::either( array( '8″' ) ) );
-		self::assertSame( '8″ or 9″', Words::either( array( '8″', '9″' ) ) );
-		self::assertSame( '7.75″, 8.125″ or 9″', Words::either( array( '7.75″', '8.125″', '9″' ) ) );
+		self::assertSame( '', ListWords::either( array() ) );
+		self::assertSame( '8″', ListWords::either( array( '8″' ) ) );
+		self::assertSame( '8″ or 9″', ListWords::either( array( '8″', '9″' ) ) );
+		self::assertSame( '7.75″, 8.125″ or 9″', ListWords::either( array( '7.75″', '8.125″', '9″' ) ) );
 	}
 }

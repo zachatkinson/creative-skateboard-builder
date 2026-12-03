@@ -10,7 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\NameWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -140,7 +141,7 @@ final readonly class CardFit {
 				'recommended' => __( 'Recommended', 'creative-skateboard-builder' ),
 			);
 		}
-		$parts = Words::joined( array_map( static fn( string $slot ): string => Words::inSentence( $label( $slot ) ), $slots ) );
+		$parts = ListWords::joined( array_map( static fn( string $slot ): string => NameWords::inSentence( $label( $slot ) ), $slots ) );
 		return array(
 			/* translators: %s: the parts picked before, such as "trucks and risers". */
 			'fits'        => sprintf( __( 'Fits your %s', 'creative-skateboard-builder' ), $parts ),

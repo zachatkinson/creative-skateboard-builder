@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -190,7 +191,7 @@ final class ChangesView {
 	}
 
 	/**
-	 * Why a pick with no name was left behind: a sentence of its own for each reason, as `Words::problem()` says a
+	 * Why a pick with no name was left behind: a sentence of its own for each reason, as `RefusalWords::problem()` says a
 	 * part chosen, not "a part" in the named sentence's slot (S11-10, D-1143).
 	 *
 	 * @param string $reason `gone`, `sold_out`, or anything else for no longer fitting.
