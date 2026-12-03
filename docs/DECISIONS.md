@@ -879,6 +879,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
 - [D-1220 · The specs import's summary says each count in a sentence of its own](#d-1220--the-specs-imports-summary-says-each-count-in-a-sentence-of-its-own--2026-12-02)
+- [D-1222 · Order again names the kit it could not put back, and the part that stopped it](#d-1222--order-again-names-the-kit-it-could-not-put-back-and-the-part-that-stopped-it--2026-12-02)
 
 ## The decisions
 
@@ -12269,6 +12270,24 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 - **Red run:** `CliTest::test_a_dry_run_says_what_a_file_would_do_and_writes_nothing` failed at CliTest.php:188, and `test_an_import_writes_the_rows_that_read_lists_the_rest_and_exits_1_for_them` at :224.
 - **Deliberate break,** the "stay" count's plural made singular: `+'… 0 part would stay as it is. …'` at CliTest.php:196.
 - **Restored:** CliTest's 10 tests pass.
+
+### D-1222 · Order again names the kit it could not put back, and the part that stopped it · 2026-12-02
+
+**Context.** M17's L2-28, the 1.6.0 audit's S11-19. Order again's refusal (`AgainHooks.php:167-171`) said "A build from that order cannot be bought as it was", naming neither the build nor what stopped it. An order of two builds left the shopper to guess which one.
+
+**Decision.** The notice leads with the kit's name: "Complete from that order cannot be bought as it was, so none of it was added. Build it again to order it." It then gives the cart's own sentences for each problem, through `Cart\Refusals::sentences()`, so the part and its slot are named as the cart names them, for example "Wheels: Wheels is sold out."
+
+- **Its parts.** `AgainHooks` takes the `Refusals` as a second, optional constructor argument, so the previous release's container still builds it with one (D-208).
+- **A build dropped after WooCommerce filled the cart.** Its kit's line was put back but a part's was not, so the notice names the kit with no reason.
+- **The old sentence stays** for a part whose kit line never came back and was not refused here, the one case where the kit is not known.
+
+**Reason.** A refusal says what was refused and why (`docs/UX-RESEARCH.md`, W4: never refuse with no reason), in the cart's words.
+
+**Evidence.**
+
+- **Red run:** `OrderAgainTest::test_a_build_the_shop_would_no_longer_sell_is_not_put_back_and_nothing_of_it_is_left_loose` failed at OrderAgainTest.php:168, and `test_a_build_with_a_part_woocommerce_leaves_out_is_not_put_back_in_pieces` at :181.
+- **Deliberate break,** the lead always the old sentence: both fail again, at :168 and :181.
+- **Restored:** OrderAgainTest, OrderTest and the container's tests pass.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

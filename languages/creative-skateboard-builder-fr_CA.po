@@ -6575,3 +6575,8 @@ msgid "%s row was not written."
 msgid_plural "%s rows were not written."
 msgstr[0] "%s ligne n’a pas été écrite."
 msgstr[1] "%s lignes n’ont pas été écrites."
+
+#. translators: %s: a kit's name, such as Build a complete.
+#, php-format
+msgid "%s from that order cannot be bought as it was, so none of it was added. Build it again to order it."
+msgstr "%s, de cette commande, ne peut pas être acheté tel quel, donc aucune de ses pièces n’a été ajoutée. Refaites le montage pour le commander."
