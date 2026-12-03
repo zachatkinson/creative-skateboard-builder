@@ -78,6 +78,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1316 · PartSpecsLayout's constants move to their readers, and the class stays for 1.6.0 alone](#d-1316--partspecslayouts-constants-move-to-their-readers-and-the-class-stays-for-160-alone--2026-12-03)
 - [D-1317 · The admin kit's loader is KitAssets, and Form\Assets passes 1.6.0's calls to it](#d-1317--the-admin-kits-loader-is-kitassets-and-formassets-passes-160s-calls-to-it--2026-12-03)
 - [D-1318 · A screen loaded later registers what it needs on a handle of its own](#d-1318--a-screen-loaded-later-registers-what-it-needs-on-a-handle-of-its-own--2026-12-03)
+- [D-1320 · Whether a sentence starts with its field's label is told one way](#d-1320--whether-a-sentence-starts-with-its-fields-label-is-told-one-way--2026-12-03)
 
 ### Fit rules and pricing in the domain
 
@@ -14026,5 +14027,28 @@ Red: "Failed asserting that two arrays are identical" (the loader's dependencies
 - FindingsTable names no partition code, and the screen asks `listed()` once and slices nothing.
 
 The integration suite's Catalogue check tests pass unchanged. Red: `Call to undefined method …\Findings::listed()`, and FindingsTable still naming `LOOK_SHARED`.
+
+**Status:** Accepted.
+
+### D-1320 · Whether a sentence starts with its field's label is told one way · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-29 (L2-28). The form's summary (`Form\Mount`) and the Build tab's refusals (`BuildTab\Refusals::said()`) each had their own way to tell whether a sentence starts with its field's label.
+
+- **Mount** checked for the label followed by a space, and otherwise wrote "Label: sentence". A sentence that already began "Label:" was labelled twice.
+- **Refusals** checked for the label, then took off a colon, after a no-break space in French. A sentence with the label and no colon kept a leading space.
+
+**Decision.** `Admin\Form\Labelled` (new in 1.7.0) holds the one rule. A sentence starts with its label where the label is followed by a colon (optionally after spaces or a no-break space) or by a space.
+
+- `with( $label, $text )` gives the sentence as it is, or "Label: sentence" through the same `%1$s: %2$s` string.
+- `without( $label, $text )` gives what follows the label and its colon, or the sentence as it is.
+
+Mount asks `with()` and Refusals asks `without()`.
+
+**Tests.** `LabelledTest`:
+
+- Each case: the label followed by a space, by a colon, or by a French no-break space and colon; no label; another field's word; a longer word that only starts as the label.
+- Mount and Refusals both ask it.
+
+The form, Build tab, import, Part specs and size charts integration tests pass unchanged. Red: `Class "…\Form\Labelled" not found`.
 
 **Status:** Accepted.
