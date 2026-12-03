@@ -77,12 +77,6 @@ final class PreviousMembersTest extends TestCase {
 		'admin\\buildtab\\save reaches admin\\buildtab\\refusals::typedOver()',
 		'admin\\buildtab\\save reaches admin\\buildtab\\refusals::unoffered()',
 		'admin\\buildtab\\save reaches admin\\buildtab\\refusals::unsized()',
-		'admin\\check\\findings reaches service\\checkfinding::parts()',
-		'admin\\check\\findingsentence reaches admin\\labels::specNamed()',
-		'admin\\check\\findingsentence reaches admin\\labels::valueNamed()',
-		'admin\\import\\cells reaches admin\\labels::specNamed()',
-		'admin\\import\\cells reaches admin\\labels::valueNamed()',
-		'service\\health reaches service\\checkfinding::parts()',
 	);
 
 	public function test_no_class_reaches_a_constant_or_static_method_the_previous_releases_class_lacks(): void {

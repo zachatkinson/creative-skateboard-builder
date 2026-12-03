@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\FindingParts;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 
@@ -103,7 +104,7 @@ final readonly class Findings {
 	 * @since 1.7.0
 	 */
 	public function unlaid(): int {
-		return CheckFinding::parts( $this->layers );
+		return FindingParts::count( $this->layers );
 	}
 
 	/**

@@ -135,8 +135,8 @@ final class Health {
 	 */
 	public static function catalogue( array $found ): array {
 		$fixes    = ThingsToFix::among( $found );
-		$parts    = CheckFinding::parts( array_filter( $fixes, static fn( CheckFinding $finding ): bool => $finding->part > 0 ) );
-		$layers   = CheckFinding::parts( array_filter( $found, static fn( CheckFinding $finding ): bool => CatalogueCheck::LAYER_MISSING === $finding->code ) );
+		$parts    = FindingParts::count( array_filter( $fixes, static fn( CheckFinding $finding ): bool => $finding->part > 0 ) );
+		$layers   = FindingParts::count( array_filter( $found, static fn( CheckFinding $finding ): bool => CatalogueCheck::LAYER_MISSING === $finding->code ) );
 		$findings = count( $fixes );
 		$code     = self::CHECK_CLEAR;
 		if ( $findings > 0 ) {

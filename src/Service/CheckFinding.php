@@ -50,15 +50,4 @@ final readonly class CheckFinding {
 	public function isSceneOnly(): bool {
 		return CatalogueCheck::ASSUMED === $this->code && CatalogueCheck::SCENE_ASSUMED === ( $this->values['note'] ?? '' );
 	}
-
-	/**
-	 * How many parts findings are about, each part once however many kits' slots it is found in.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param array<CheckFinding> $found The findings.
-	 */
-	public static function parts( array $found ): int {
-		return count( array_unique( array_map( static fn( CheckFinding $finding ): int => $finding->part, $found ) ) );
-	}
 }

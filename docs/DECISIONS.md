@@ -12468,6 +12468,7 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
     - `Words::between()` becomes `Front\RangeWords::of()`.
   - **Lane 2's stack, after merging the lead's branch again.** It added 39 more reaches. The scanner now also reads a callback, `array( Name::class, 'm' )`, as a static call.
     - **Order.** `BuildWriter` and `OrderLineWords` now write and read the two lines, so the keys go on `Order\LineKeys`. `OrderLines::kitOf()` becomes `Order\PartKitItem::of()`, and `WorkshopView::label()` becomes `Order\OrderSlotLabel::of()`.
+    - **Check and import.** `Labels::specNamed()` and `::valueNamed()` become `Admin\SpecByName::label()` and `::value()`, read by `FindingSentence` and `Import\Cells`. `CheckFinding::parts()` becomes `Service\FindingParts::count()`, read by `Findings` and `Health`.
 - **Moving a method.** A method with two or more callers moves to a new class, never copied into each caller. One reader can name a constant locally.
 - **Until each move lands.** The check's `OWED` list holds what is still to move. It fails both on a reach not listed and on an entry already moved, and it is gone once the last move lands.
 - **Static methods in the other direction.** `calls.php` already pins the static methods the previous release calls on this release's classes (`Name::m(` and `'Name::m'`, D-1271). This check adds the static methods this release calls on the previous release's classes.
