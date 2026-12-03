@@ -11,6 +11,7 @@
  * @var array{uuid: string, name: string}|null $undo The build just deleted, which Undo puts back from the server's copy (D-231).
  * @var array{action: string, fields: array<string, string>}|null $compare Where the compare's form is sent, with the fields that keep its address's query; null where there is no compare (#136).
  * @var string|null $said Why a compare asked for was not shown, or null.
+ * @var string|null $start With nothing saved, the builder the empty state links to; null where no kit is open (S11-21).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -44,7 +45,12 @@ $cbuild_compare = null !== $compare && count( $rows ) > 1;
 	</form>
 <?php endif; ?>
 <?php if ( array() === $rows ) : ?>
-	<p class="cbuild-my-builds__none"><?php esc_html_e( 'You have no saved builds yet. Save one from the review step of the builder, and it waits for you here.', 'creative-skateboard-builder' ); ?></p>
+	<p class="cbuild-my-builds__none">
+		<?php esc_html_e( 'You have no saved builds yet. Save one from the review step of the builder, and it waits for you here.', 'creative-skateboard-builder' ); ?>
+		<?php if ( null !== $start ) : ?>
+			<a href="<?php echo esc_url( $start ); ?>"><?php esc_html_e( 'Start a build', 'creative-skateboard-builder' ); ?></a>
+		<?php endif; ?>
+	</p>
 <?php else : ?>
 	<?php /* The table's own frame, whose width the rules read, so its rows stack where the account's column is narrow (D-528). */ ?>
 <div class="cbuild-my-builds__frame">

@@ -6422,3 +6422,7 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: templates/account/my-builds.php:49
+msgid "Start a build"
+msgstr "Commencer un montage"
