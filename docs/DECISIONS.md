@@ -728,6 +728,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1575 · Gate 34 reads the reason above a wrapped selector](#d-1575--gate-34-reads-the-reason-above-a-wrapped-selector--2026-12-03)
 - [D-1576 · The Stylelint rules' test lints in process](#d-1576--the-stylelint-rules-test-lints-in-process--2026-12-03)
 - [D-1660 · CI runs the full set before a merge; a local --full runs only to reproduce a CI failure or when CI cannot answer](#d-1660--ci-runs-the-full-set-before-a-merge-a-local---full-runs-only-to-reproduce-a-ci-failure-or-when-ci-cannot-answer--2026-12-03)
+- [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
 
 ### Releases and the repository
 
@@ -15345,5 +15346,22 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** CI is the faster and the truer answer now: about 40 runners from fresh images against one Mac whose three lanes ran it at a load of about 21. The early catch stays where it is cheapest, the per-commit gates and focused tests, which take minutes.
 
 **Supersedes:** CLAUDE.md's "`--full` before every push", and the push half of D-570's `--split` (it stays for a local full run). The update run that 1.4.0's breaks made a rule before every push (D-549) runs in CI's newest leg on every push.
+
+**Status:** Accepted.
+
+### D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds · 2026-12-03
+
+**Context.** The lead asked for `verify.sh --full --split` to divide the browser step's projects between the two lanes by `tools/e2e-shards.json`'s measured seconds, instead of giving chromium-phone alone to the other lane. Then D-1660 made a local `--full` only a way to reproduce a CI failure, and the lead narrowed the ask: two lanes only, and dropped if it costs more than about 30 minutes.
+
+**Measure.** No site run was possible here, so these are replayed from `tools/e2e-shards.json`, CI's longest of runs 46853670391 and 47115376774:
+
+| Split | Lane 1 (seconds) | Lane 2 (seconds) | Longest |
+| --- | --- | --- | --- |
+| Today, by project | chromium-desktop, 2038 | chromium-phone, 1956 | 2038 |
+| Pooled, heaviest file first to the lighter lane | 1998 | 1996 | 1998 |
+
+The local logs agree that the two projects take about the same time. chromium-phone took 20.2, 21.8 and 24.1 minutes on the other lane (`tmp/split-2.log` of 30 November, `csb-f/tmp/split-{1,2}.log` of 2 December).
+
+**Decision.** `--split` keeps its split by project. A weighted split saves 40 seconds of a 34-minute step, 2 %. The real imbalance is when each lane starts its browsers. The other lane starts after its build and a fresh start. This lane starts after the static steps, the integration suite, i18n, Plugin Check and the fresh-lane check, which together take most of D-1660's 71 minutes. Equal halves don't touch that. And since D-1660 the split serves only a local reproduction. No second copy of the weights or of the exactly-once check was written.
 
 **Status:** Accepted.
