@@ -26,8 +26,8 @@
    own would take the board's height: it goes up beside the heading and the side line, at their end, where the side
    line leaves room, as the turn does on a short screen. It overhangs the side line's row by what its target needs
    past the two lines, so neither row grows (F7, D-483). */
-@container cbuild (max-width: 63.99rem) {
-	@media not ((orientation: landscape) and (max-height: 30rem)) {
+@include cbuild-at(stacked) {
+	@include cbuild-at(tall-screen) {
 		:where(.cbuild__stage .cbuild-picture__controls) {
 			display: contents;
 		}
@@ -59,8 +59,8 @@
    target. The strip has no room for it, so where the kit offers the view the strip grows to hold the column, and the
    board, its size kept, sits in the middle of the taller strip. It is so in the server's first paint, so nothing moves
    once the page is ready (F7, D-483). */
-@media (orientation: landscape) and (max-height: 30rem) {
-	@container cbuild (width < 64rem) {
+@include cbuild-at(short-screen) {
+	@include cbuild-at(stacked) {
 		.cbuild :where(.cbuild__stage:has(.cbuild-3d__open:not([hidden]))) {
 			block-size: auto;
 			min-block-size: var(--cbuild-stage-height, 34svh);
@@ -333,7 +333,7 @@
 
 /* Stacked, on a tablet or a phone, the open 3D view takes the room it needs: the stage stops sticking and grows to the
    canvas, which keeps a 4 by 3 frame, so the page scrolls past it as past any picture. */
-@container cbuild (max-width: 63.99rem) {
+@include cbuild-at(stacked) {
 	.cbuild .cbuild__stage:has(.cbuild-picture--3d) {
 		position: relative;
 		inset-block-start: auto;
@@ -350,8 +350,8 @@
    board's row, the full width, its 4 by 3 frame was 609 px high on a 390 px screen and lay over View in 3D, which
    closes it (M14's walkthrough, D-524). Its frame is as high as the screen leaves room for, with the camera's row
    under it, and as wide as its column. */
-@media (orientation: landscape) and (max-height: 30rem) {
-	@container cbuild (width < 64rem) {
+@include cbuild-at(short-screen) {
+	@include cbuild-at(stacked) {
 		:where(.cbuild__stage .cbuild-3d__stage) {
 			grid-area: 1 / 2 / -1 / 3;
 		}
@@ -481,7 +481,7 @@ $camera-rows: note, keys, places, tricks, moves;
 	   ending on what changes: WebKit does not look again at a :has() whose changed part is not its last, so with the
 	   flat class inside one test the stage kept the view's room once the view failed, and the board, sized from its
 	   row, was drawn at no size on a phone (webkit-phone at a9555f3, D-723). The stage holds one picture. */
-	@container cbuild (max-width: 63.99rem) {
+	@include cbuild-at(stacked) {
 		.cbuild
 			.cbuild__stage:has(
 				.cbuild-picture--first:not(.cbuild-picture--flat)
@@ -494,8 +494,8 @@ $camera-rows: note, keys, places, tricks, moves;
 
 	/* On a phone held sideways the frame is beside the words' column, as the open view is, and the board in it; the
 	   camera's rows go under both. */
-	@media (orientation: landscape) and (max-height: 30rem) {
-		@container cbuild (width < 64rem) {
+	@include cbuild-at(short-screen) {
+		@include cbuild-at(stacked) {
 			:where(#{$first}) {
 				grid-template-rows:
 					auto auto auto minmax(0, 1fr)

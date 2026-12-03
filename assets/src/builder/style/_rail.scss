@@ -4,6 +4,8 @@
  * @see ../style.scss
  */
 
+@use "tokens" as *;
+
 /*
  * Buttons: the step's Next and Back, Add to cart, the filters, Show more, Use these and Undo, Copy link.
  *
@@ -93,7 +95,7 @@
  * narrower, the seven pills alone fill the row (308 px) and the name sits under the step shown. A theme's larger text
  * or a longer translation wraps the row rather than past the edge.
  */
-@container cbuild (max-width: 47.99rem) {
+@include cbuild-at(phone) {
 	:where(.cbuild-progress__list) {
 		justify-content: space-between;
 		gap: 0.125rem;
@@ -140,7 +142,7 @@
 
 /* Narrower than seven pills and a name: the step shown is a pill of its number too, its name under it, kept inside
    the row at either end. */
-@container cbuild (max-width: 25.99rem) {
+@include cbuild-at(small) {
 	/* Room for the name above the rail's border. Two classes, as the list's other resets: a theme's rule for a list in
 	   its content (Kadence's) took the padding, and the name hung under the border (F25, #123). */
 	.cbuild.cbuild .cbuild-progress__list {
@@ -179,7 +181,7 @@
 	}
 }
 
-@container cbuild (min-width: 64rem) {
+@include cbuild-at(wide) {
 	:where(.cbuild-progress__list) {
 		justify-content: center;
 	}

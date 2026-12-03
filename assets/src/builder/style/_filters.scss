@@ -4,6 +4,8 @@
  * @see ../style.scss
  */
 
+@use "tokens" as *;
+
 /* The filters. */
 :where(.cbuild-filters__heading) {
 	min-block-size: var(--cbuild-control);
@@ -14,7 +16,7 @@
 /* A drawer on a phone (spec: A step), closed until opened or a filter is pressed. Wider than a phone its content
    shows, open or not, and the drawer's own heading goes (audit 21, milestone 6). The phone is the screen's width,
    as for the bar, not the builder's. */
-@media (min-width: 48rem) {
+@include cbuild-at(tablet-screen) {
 	:where(.cbuild-filters)::details-content {
 		content-visibility: visible;
 		display: block;
@@ -142,7 +144,7 @@
 	justify-self: start;
 }
 
-@container cbuild (width < 48rem) {
+@include cbuild-at(phone) {
 	:where(.cbuild-chips--folded .cbuild-chips__body) {
 		display: none;
 	}
@@ -150,7 +152,7 @@
 
 /* As heavy as a plain button's reset and after it, so neither that reset nor a theme's `display` for a button shows
    Filters over chips that are already open (#96). */
-@container cbuild (width >= 48rem) {
+@include cbuild-at(tablet) {
 	.cbuild.cbuild .cbuild-chips__toggle {
 		display: none;
 	}
@@ -255,7 +257,7 @@
 	border-color: var(--cbuild-text);
 }
 
-@container cbuild (width >= 48rem) {
+@include cbuild-at(tablet) {
 	.cbuild .cbuild-chips__chip--past,
 	.cbuild .cbuild-chips__more--idle {
 		position: absolute;
@@ -271,7 +273,7 @@
 	   own height. Without the script, scripting is none and every chip shows. If the script never comes (a blocker,
 	   a policy, an error), the clip is lifted after 4 s, so no brand is cut off and no chip that takes focus is out
 	   of sight (M11's interim audit). */
-	@container cbuild (width >= 48rem) {
+	@include cbuild-at(tablet) {
 		.cbuild:not([data-ready])
 			.cbuild-chips__options--row:not(
 				:has(> .cbuild-chips__more:not([hidden]))
@@ -291,7 +293,7 @@
 	   measured never draw a second line that the fold then takes away (F30, D-405). One line is a chip's height on any
 	   theme, with or without its border counted in. Not while the shopper has opened the rest. Back to wrapping after
 	   4 s, as above, should the store never finish. */
-	@container cbuild (width >= 48rem) {
+	@include cbuild-at(tablet) {
 		.cbuild .cbuild-chips__options--laying {
 			flex-wrap: nowrap;
 			overflow: clip;
@@ -338,7 +340,7 @@
 	}
 }
 
-@container cbuild (width < 48rem) {
+@include cbuild-at(phone) {
 	.cbuild .cbuild-chips__more:not([hidden]) {
 		display: none;
 	}

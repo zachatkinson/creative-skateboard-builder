@@ -4,6 +4,8 @@
  * @see ../style.scss
  */
 
+@use "tokens" as *;
+
 /*
  * Focus (Cowork's 0.8.0 review, F1; D-229). Two tones: a dark ring with a light band on each side of it, so one of
  * the two stands out from whatever is behind it, a theme's dark page or its light one, at 3:1 or better (WCAG 2.4.7,
@@ -37,7 +39,7 @@
 }
 
 /* Without the script, a stage that scrolls with the page has nothing to keep focus clear of (#82). */
-@media (320px <= width < 64rem) {
+@include cbuild-at(stacked-screen) {
 	:root:has(.cbuild .cbuild__stage--bare) {
 		scroll-padding-block-start: calc(
 			var(--cbuild-stage-size, 0px) + 0.5rem

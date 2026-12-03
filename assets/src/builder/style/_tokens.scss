@@ -4,6 +4,9 @@
  * @see ../style.scss
  */
 
+@use "sass:list";
+@use "sass:map";
+
 /* What the builder is drawn with. A theme sets any of these on `.cbuild` to restyle it. */
 .cbuild {
 	--cbuild-text: currentcolor;
@@ -60,6 +63,41 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 	color: var(--cbuild-text);
 	-webkit-text-fill-color: var(--cbuild-on-accent);
 	font-weight: 600;
+}
+
+// The builder's named breakpoints (D-1298), the one place their widths are written. Each is the builder's own width
+// (its container, cbuild) or, ending in "-screen", the screen's, where the rule is about the page, not the builder.
+// The desktop's two columns start at 64rem and a phone's single column ends at 48rem.
+$-breakpoints: (
+	wide: container "(width >= 64rem)",
+	stacked: container "(width < 64rem)",
+	tablet: container "(width >= 48rem)",
+	phone: container "(width < 48rem)",
+	compact: container "(width <= 30rem)",
+	small: container "(width < 26rem)",
+	short-screen: media "(orientation: landscape) and (max-height: 30rem)",
+	tall-screen: media "not ((orientation: landscape) and (max-height: 30rem))",
+	stacked-screen: media "(320px <= width < 64rem)",
+	tiny-screen: media "(width < 320px)",
+	phone-screen: media "(width < 48rem)",
+	tablet-screen: media "(width >= 48rem)",
+);
+
+// Its rules at a named breakpoint.
+@mixin cbuild-at($name) {
+	$query: map.get($-breakpoints, $name);
+	@if not $query {
+		@error "No breakpoint is named #{$name}.";
+	}
+	@if list.nth($query, 1) == container {
+		@container cbuild #{list.nth($query, 2)} {
+			@content;
+		}
+	} @else {
+		@media #{list.nth($query, 2)} {
+			@content;
+		}
+	}
 }
 
 // Read by a screen reader, not shown (S6-12).

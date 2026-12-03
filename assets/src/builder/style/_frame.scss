@@ -51,7 +51,7 @@
 
 /* Narrower than 320 px, as at 400 % zoom on a small screen, the stage scrolls with the page, so it never squeezes the
    panel out (spec: Accessibility, zoom and reflow). */
-@media (width < 320px) {
+@include cbuild-at(tiny-screen) {
 	:where(.cbuild__stage) {
 		position: static;
 	}
@@ -95,13 +95,13 @@
 /* Full width, as the block is unless the editor chose otherwise (D-283), the stacked builder has no theme column to
    hold it off the screen's edges: the panel and the stage keep the theme's own padding, and never less than 16 px
    (D-384). */
-@container cbuild (max-width: 63.99rem) {
+@include cbuild-at(stacked) {
 	:where(.cbuild[class~="alignfull"]) :where(.cbuild__body, .cbuild__stage) {
 		padding-inline: var(--cbuild-gutter-start) var(--cbuild-gutter-end);
 	}
 }
 
-@container cbuild (min-width: 64rem) {
+@include cbuild-at(wide) {
 	:where(.cbuild__layout) {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) max(23.75rem, 40%);

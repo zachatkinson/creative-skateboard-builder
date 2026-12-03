@@ -4,6 +4,8 @@
  * @see ../style.scss
  */
 
+@use "tokens" as *;
+
 /* The change panel and the review. */
 :where(.cbuild-changes, .cbuild-review) {
 	display: grid;
@@ -84,7 +86,7 @@
 }
 
 /* Narrow: the thumbnail, then the slot over the part, the price and Change beside them. */
-@container cbuild (max-width: 30rem) {
+@include cbuild-at(compact) {
 	:where(.cbuild-review__item) {
 		grid-template-columns: 3rem minmax(0, 1fr) auto auto;
 	}

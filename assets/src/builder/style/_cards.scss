@@ -233,7 +233,7 @@
 }
 
 /* A link on its own line in the card: a phone's 44 px target (spec: Targets), its words still small. */
-@container cbuild (max-width: 47.99rem) {
+@include cbuild-at(phone) {
 	:where(
 		.cbuild-card__page,
 		.cbuild-swap:not(.cbuild-button),

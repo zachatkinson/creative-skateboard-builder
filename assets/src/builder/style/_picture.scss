@@ -74,7 +74,7 @@
    button stacked. The button goes up beside the heading and the side line, so the board keeps its own row. The two
    are placed in their rows: left to the grid, they went after the button's, the heading took the board's row with a
    box 1 px high, and the side line was drawn over it (F21, #119). */
-@media (orientation: landscape) and (max-height: 30rem) {
+@include cbuild-at(short-screen) {
 	:where(.cbuild__stage .cbuild-picture__controls) {
 		grid-row: 1 / span 2;
 		align-self: start;
@@ -121,7 +121,7 @@
 }
 
 /* Stacked, on a tablet as on a phone, the stage is a short strip on top: the board turned fills its width (D-280). */
-@container cbuild (max-width: 63.99rem) {
+@include cbuild-at(stacked) {
 	/* As long as the stage is wide, less its edges, at most 32rem, and never thicker on its side than its row is
 	   high, so it stays whole above the button on a phone held sideways too. */
 	:where(.cbuild__stage) :where(.cbuild-board:not(.cbuild-board--bar)) {
@@ -228,7 +228,7 @@
 	block-size: 100%;
 }
 
-@container cbuild (max-width: 63.99rem) {
+@include cbuild-at(stacked) {
 	:where(
 		.cbuild__stage
 			.cbuild-picture--hero
@@ -254,9 +254,9 @@
  * the labelled photos of the parts with no layer image have no room beside it, and the caption, the bar's parts and the
  * review name them, as for a deck's photo (D-303).
  */
-@media (orientation: landscape) and (max-height: 30rem) {
+@include cbuild-at(short-screen) {
 	/* Below the desktop's two columns, where the stage is the strip on top. */
-	@container cbuild (width < 64rem) {
+	@include cbuild-at(stacked) {
 		/* The words' column: as wide as "Show the underside" on one line in a theme's larger type (Twenty Twenty-Five's
 		   19.7 px), which holds the two buttons, Underside and Top, side by side (D-369). */
 		:where(.cbuild__stage .cbuild-picture) {

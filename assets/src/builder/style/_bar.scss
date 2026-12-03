@@ -231,7 +231,7 @@
 }
 
 /* Full width, the panel's words keep the page's gutter (D-283), and so does the line. */
-@container cbuild (max-width: 63.99rem) {
+@include cbuild-at(stacked) {
 	:where(.cbuild[class~="alignfull"] .cbuild__limited) {
 		inset-inline: var(--cbuild-gutter-start) var(--cbuild-gutter-end);
 	}
@@ -254,7 +254,7 @@
 	padding: 0;
 }
 
-@container cbuild (min-width: 64rem) {
+@include cbuild-at(wide) {
 	:where(.cbuild-bar) {
 		margin-block-start: 0;
 		padding: var(--cbuild-gap-small) var(--cbuild-gap);
@@ -273,7 +273,7 @@
 
 /* Full width and stacked, the bar's total and buttons keep the page's gutter as the panel's words do: the theme's own
    padding, and never less than 16 px (D-384). */
-@container cbuild (max-width: 63.99rem) {
+@include cbuild-at(stacked) {
 	:where(.cbuild[class~="alignfull"] .cbuild-bar) {
 		padding-inline: var(--cbuild-gutter-start) var(--cbuild-gutter-end);
 	}
@@ -304,7 +304,7 @@
 }
 
 /* Without it, on a screen narrower than 64rem and wider than 320 px, the stage's own height under a theme's header. */
-@media (320px <= width < 64rem) {
+@include cbuild-at(stacked-screen) {
 	:root:has(.cbuild .cbuild__stage) {
 		// prettier-ignore
 		scroll-padding-block-start: calc(var(--cbuild-stage-size, calc(var(--cbuild-top, 0px) + var(--cbuild-stage-height, 34svh))) + 0.5rem);
@@ -312,7 +312,7 @@
 }
 
 /* Without it, on a phone, room for the bar's tallest: the total over two lines, and Back and Next on a row below. */
-@media (max-width: 47.99rem) {
+@include cbuild-at(phone-screen) {
 	/* A phone's 44 px target for the two links in running text, by their box, not their type (#86). */
 	.cbuild :where(.cbuild__back, .cbuild-save__sign-in a) {
 		display: inline-flex;

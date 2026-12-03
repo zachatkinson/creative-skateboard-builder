@@ -68,7 +68,7 @@
 	display: grid;
 }
 
-@container cbuild (min-width: 64rem) {
+@include cbuild-at(wide) {
 	.cbuild-bar__more-lines {
 		display: grid;
 	}

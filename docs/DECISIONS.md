@@ -914,6 +914,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1295 · One range pattern and one pair of price words (S3-19, S3-20)](#d-1295--one-range-pattern-and-one-pair-of-price-words-s3-19-s3-20--2026-12-03)
 - [D-1296 · The builder's stylesheet is one partial per piece, and gate 27 holds stylesheets to 600 lines](#d-1296--the-builders-stylesheet-is-one-partial-per-piece-and-gate-27-holds-stylesheets-to-600-lines--2026-12-03)
 - [D-1297 · The stylesheet's Stylelint adds four cascade rules, its specificity ceiling at today's maximum](#d-1297--the-stylesheets-stylelint-adds-four-cascade-rules-its-specificity-ceiling-at-todays-maximum--2026-12-03)
+- [D-1298 · The stylesheet asks for widths only at twelve named breakpoints, through one mixin, in range syntax](#d-1298--the-stylesheet-asks-for-widths-only-at-twelve-named-breakpoints-through-one-mixin-in-range-syntax--2026-12-03)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
@@ -12776,6 +12777,38 @@ The specificity ceiling is today's real maximum. Five selectors reach it, each a
 
 - `tests/js/stylelint-rules.test.ts` lints a snippet for each rule through the project's configuration and Stylelint's own command. Its red run was four failures, such as "refuses a property set twice in one block": `expected [] to deeply equal [ 'declaration-block-no-duplicate-properties' ]`.
 - Deliberate break: a block that sets `color` twice, added to `_bar.scss`, fails with "Duplicate property "color" declaration-block-no-duplicate-properties".
+
+**Status:** Accepted.
+
+### D-1298 · The stylesheet asks for widths only at twelve named breakpoints, through one mixin, in range syntax · 2026-12-03
+
+**Context.** The stylesheet wrote its widths 36 times in four spellings. One width might appear as `max-width: 63.99rem`, `width < 64rem` and `min-width: 64rem` in different places. A builder whose container measured 63.995rem matched neither side of the 64rem pair.
+
+**Decision.** `_tokens.scss` holds the builder's twelve named breakpoints in one map, `$-breakpoints`. `@include cbuild-at(<name>)` is the one way a partial asks for a width or a height. A name is the builder's own width, through its `cbuild` container:
+
+- `wide`, 64rem and over;
+- `stacked`, under 64rem;
+- `tablet`, 48rem and over;
+- `phone`, under 48rem;
+- `compact`, 30rem and under;
+- `small`, under 26rem.
+
+A name ending in `-screen` is the screen's width or height, for a rule about the page:
+
+- `short-screen` and `tall-screen`;
+- `stacked-screen`;
+- `tiny-screen`;
+- `phone-screen` and `tablet-screen`.
+
+Each query is written in range syntax, so the two sides of a pair meet exactly. An unknown name stops the build with `@error`. The map is private to the module (`$-`), and nothing public is renamed.
+
+**Why.** One map lets a breakpoint move in one line. Range syntax closes the sub-pixel gaps that the `.99rem` spellings left.
+
+**Tests.**
+
+- Sass's own output, before and after, differs only in the 18 queries respelled from `max-width: 63.99rem`, `min-width: 64rem`, `max-width: 47.99rem`, `min-width: 48rem`, `max-width: 30rem` and `max-width: 25.99rem` to range syntax. Every rule and declaration is byte for byte the same (`diff`, after the respelling).
+- `tests/js/style-breakpoints.test.ts` "asks for a width or a height only at a named breakpoint". Its red run, on the stylesheet before the change, listed seven unnamed queries, among them `@container cbuild (max-width: 63.99rem)`.
+- Deliberate break: `_frame.scss`'s `@include cbuild-at(wide)` written back as `@container cbuild (min-width: 64rem)` fails the test, naming that query.
 
 **Status:** Accepted.
 
