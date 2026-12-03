@@ -955,6 +955,8 @@ From 0.7.0 the builder sets these on the board and its layers, for a theme's rul
 | `--cbuild-layer-width` | 0.7.0 | Its width, as a share of the board's |
 | `--cbuild-layer-height` | 0.7.0 | Its height, as a share of the board's |
 | `--cbuild-bar-size` | 1.0.0 | On the page's root, with JavaScript: the bar's height while it sticks over the page, which the page's scroll padding reads so focus stays clear of it (D-272) |
+| `--cbuild-start-words` | 1.7.0 | On "Build a complete with this deck" (`.cbuild-start__link`), with JavaScript: the words it takes where the theme's own do not read on its fill (#149, D-416). Set from 1.3.0, listed from 1.7.0, when its script came under the API's scan (L1-15) |
+| `--cbuild-start-ink` | 1.7.0 | On the same button: the colour of the outline it takes where the theme draws it as Add to cart's twin (#149, D-416). Set from 1.3.0, listed from 1.7.0 |
 
 From 1.1.0 the builder's motion (spec: Milestone 11; D-256, D-305). Each moment moves `transform` and `opacity` alone, and is cut short by the shopper's next press or pick:
 

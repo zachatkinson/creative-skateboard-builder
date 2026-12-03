@@ -73,6 +73,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-086 · The product screen's script is built TypeScript](#d-086--the-product-screens-script-is-built-typescript--2026-11-10)
 - [D-296 · Each piece of the builder is an Interactivity region of its own, and the root none](#d-296--each-piece-of-the-builder-is-an-interactivity-region-of-its-own-and-the-root-none--2026-11-20)
 - [D-302 · The store asks the state route for its view alone](#d-302--the-store-asks-the-state-route-for-its-view-alone--2026-11-23)
+- [D-1146 · What the plugin prints inline is built from assets/src/inline/ to a PHP file that returns it](#d-1146--what-the-plugin-prints-inline-is-built-from-assetssrcinline-to-a-php-file-that-returns-it--2026-12-02)
 
 ### Fit rules and pricing in the domain
 
@@ -11306,6 +11307,18 @@ Nothing outside the plugin named these: they are new in 1.7.0.
 `Words` keeps its own job, a length or a range of them as a person reads it (`measure()`, `span()`). Every method that moved keeps a delegate in `Words` that says nothing of its own, marked `@api` for the previous release's container; the builder's view calls the pieces. `Words` and `Words::finding` leave `tools/size-allowed.txt`. The plan's seams are kept where each held one job; its `RatingWords` was three (ratings, names and lists) and its `ChangeWords` two (the total and a card's lines), so they are split the same way. `Admin\Labels` is still read for a finding's values (S3-14 is not part of L1-10).
 
 **Tests.** The unit and integration suites unchanged in what they assert, naming the class each method is in now; `tests/Support/no-mbstring.php` answers `function_exists()` in the new namespace too, so `NameWords::inSentence()` is still read without mbstring. `PreviousContainerTest` passes with the delegates.
+
+**Status:** Accepted.
+
+### D-1146 · What the plugin prints inline is built from assets/src/inline/ to a PHP file that returns it · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-10: `StartButton.php` held about 2 kB of script in PHP strings, the start button's match to Add to cart and its jQuery that follows a variation, outside ESLint, tsc, Vitest and StrykerJS; S6-28 and S3-23 name eleven `STYLES` constants outside Stylelint. M17's L1-15 asks for one build step that lanes 2 and 3 use for the stylesheets. The page must still get them inline, with no file to ask for (D-377), and the match script must hold no "<": a block theme's texturizer takes a "<" and a later ">" in a script for a tag and mangles what follows.
+
+**Decision.** Sources live in `assets/src/inline/`: a script as TypeScript whose one export is the empty `export {};` its tests import it by, which the build drops and past which it refuses any import or export, and a stylesheet as CSS. A webpack plugin in the scripts' configuration, `tools/inline-assets.cjs`, writes each to `build/inline/<file>.php`, a file behind the direct-access guard that returns the text as one line: TypeScript's `transpileModule()` takes the types and comments out and changes nothing else, so the code that runs is the code tested, and a script with a "<" once built fails the build; a stylesheet loses its comments and the spaces a browser does not need. `Support\Inline::text()` returns a file's text by a constant naming it, read with `require` so the opcode cache keeps it (gate 5 bars `file_get_contents()` in `src/`), and an empty string where the build has not written it, as a page with no script. `Support\Inline` is in `src/Support` because the admin's and the order screens' stylesheets, lanes 2 and 3, read it too; it is a new file, no lane's. The start button is the first user: `start-match.ts`, `start-follow.ts` and `start.css`, with Vitest cases for each and for the step; the stylesheet builds to the rules the PHP constant held, byte for byte.
+
+**Consequence.** `--cbuild-start-words` and `--cbuild-start-ink`, which the match script has set since 1.3.0, are now in TypeScript the API's scan reads, so HOOKS.md lists them from 1.7.0.
+
+**Why.** One build step keeps the inline code under the same checks as the rest at no cost on the page, and a PHP file needs no read of a file at run time.
 
 **Status:** Accepted.
 

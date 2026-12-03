@@ -295,6 +295,8 @@
         "--cbuild-small",
         "--cbuild-stage-height",
         "--cbuild-stage-size",
+        "--cbuild-start-ink",
+        "--cbuild-start-words",
         "--cbuild-surface",
         "--cbuild-target",
         "--cbuild-text",

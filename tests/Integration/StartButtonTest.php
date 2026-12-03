@@ -360,7 +360,7 @@ final class StartButtonTest extends IntegrationTestCase {
 		self::assertNotContains( 'single_add_to_cart_button', $classes, 'WooCommerce\'s scripts bind to Add to cart\'s class' );
 		self::assertNotContains( 'alt', $classes, 'not the page\'s first action' );
 		// What matches Add to cart's weight and height: one script straight after each button the hook prints.
-		self::assertSame( 1, preg_match( '#</p><script[^>]*>\\s*\\(function\\(s\\)#', $html ), 'the script that matches Add to cart, after the button' );
+		self::assertSame( 1, preg_match( '#</p><script[^>]*>\\s*\\(function \\(script\\)#', $html ), 'the script that matches Add to cart, after the button' );
 		self::assertSame( substr_count( $html, '<p class="cbuild-start">' ), substr_count( $html, '<script' ), 'one script a button' );
 	}
 }
