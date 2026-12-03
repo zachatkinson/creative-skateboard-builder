@@ -72,7 +72,7 @@ final class SpecIndexRepository implements SpecIndex {
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The literal statement below, then only placeholders: one group per row, each of the two literals above.
 		$wpdb->query( $wpdb->prepare( self::REPLACE . implode( ', ', $values ), $args ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %s per spec kept.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id = %d AND spec NOT IN (' . self::marks( '%s', count( $rows ) ) . ')', $kept ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id = %d AND spec NOT IN (' . Marks::of( '%s', count( $rows ) ) . ')', $kept ) );
 	}
 
 	/**
@@ -89,7 +89,7 @@ final class SpecIndexRepository implements SpecIndex {
 			return;
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per part.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id IN (' . self::marks( '%d', count( $partIds ) ) . ')', array( Tables::specs(), ...array_values( $partIds ) ) ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id IN (' . Marks::of( '%d', count( $partIds ) ) . ')', array( Tables::specs(), ...array_values( $partIds ) ) ) );
 	}
 
 	/**
@@ -113,7 +113,7 @@ final class SpecIndexRepository implements SpecIndex {
 			return $this->read[ $key ];
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per part.
-		$found = $wpdb->get_results( $wpdb->prepare( 'SELECT part_id, spec, number, text FROM %i WHERE part_id IN (' . self::marks( '%d', count( $partIds ) ) . ')', array( Tables::specs(), ...array_values( $partIds ) ) ), ARRAY_A );
+		$found = $wpdb->get_results( $wpdb->prepare( 'SELECT part_id, spec, number, text FROM %i WHERE part_id IN (' . Marks::of( '%d', count( $partIds ) ) . ')', array( Tables::specs(), ...array_values( $partIds ) ) ), ARRAY_A );
 		$texts = array();
 		foreach ( self::rows( $found ) as $row ) {
 			$text = self::text( $row );
@@ -190,15 +190,5 @@ final class SpecIndexRepository implements SpecIndex {
 	 */
 	private static function ids( array $column ): array {
 		return array_map( static fn( mixed $id ): int => is_numeric( $id ) ? (int) $id : 0, array_values( $column ) );
-	}
-
-	/**
-	 * A list of placeholders.
-	 *
-	 * @param string $mark  The placeholder.
-	 * @param int    $count How many.
-	 */
-	private static function marks( string $mark, int $count ): string {
-		return implode( ', ', array_fill( 0, $count, $mark ) );
 	}
 }

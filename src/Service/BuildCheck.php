@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
@@ -185,14 +186,7 @@ final class BuildCheck {
 		$picks    = Picks::none();
 		$found    = array();
 		$problems = array();
-		$named    = array();
-		foreach ( $asked as $key => $part ) {
-			$slot = $kit->slots->get( $key );
-			if ( null !== $slot && 0 !== $part ) {
-				$named[ $key ] = array( $slot, $part );
-			}
-		}
-		$parts = $this->kits->picked( $named );
+		$parts    = $this->kits->picked( SlotPicks::asked( $kit->slots, array_filter( $asked, static fn( int $part ): bool => 0 !== $part ) ) );
 		foreach ( $asked as $key => $part ) {
 			$read = $parts[ $key ] ?? null;
 			if ( null === $read ) {

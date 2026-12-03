@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Canvas;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
@@ -421,13 +422,9 @@ final class ComposedPictures {
 		if ( null === $found || array() === $picks || ! isset( self::CANVASES[ $purpose ] ) ) {
 			return null;
 		}
-		$asked = array();
-		foreach ( $picks as $slot => $part ) {
-			$filled = $found->slots->get( $slot );
-			if ( null === $filled ) {
-				return null;
-			}
-			$asked[ $slot ] = array( $filled, $part );
+		$asked = SlotPicks::asked( $found->slots, $picks );
+		if ( count( $asked ) !== count( $picks ) ) {
+			return null;
 		}
 		$read  = $this->kits->picked( $asked );
 		$parts = array();

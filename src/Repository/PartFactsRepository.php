@@ -106,7 +106,7 @@ final class PartFactsRepository implements PartFacts {
 		}
 		$read = 'SELECT part_id, parent_id, sellable, brand, price, in_stock, stock, attributes, specs, read_at FROM %i WHERE context = %s AND ';
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
-		$facts = self::facts( $wpdb->get_results( $wpdb->prepare( $read . 'part_id IN (' . self::marks( count( $ids ) ) . ')', array( Tables::parts(), $context, ...array_values( $ids ) ) ) ) );
+		$facts = self::facts( $wpdb->get_results( $wpdb->prepare( $read . 'part_id IN (' . Marks::of( '%d', count( $ids ) ) . ')', array( Tables::parts(), $context, ...array_values( $ids ) ) ) ) );
 		// Only a product that is no part itself can stand for variations: a second read for those, by the parent's key.
 		$parents = array();
 		foreach ( $facts as $fact ) {
@@ -116,7 +116,7 @@ final class PartFactsRepository implements PartFacts {
 		}
 		if ( array() !== $parents ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
-			$facts += self::facts( $wpdb->get_results( $wpdb->prepare( $read . 'parent_id IN (' . self::marks( count( $parents ) ) . ')', array( Tables::parts(), $context, ...$parents ) ) ) );
+			$facts += self::facts( $wpdb->get_results( $wpdb->prepare( $read . 'parent_id IN (' . Marks::of( '%d', count( $parents ) ) . ')', array( Tables::parts(), $context, ...$parents ) ) ) );
 		}
 		return $facts;
 	}
@@ -135,7 +135,7 @@ final class PartFactsRepository implements PartFacts {
 		if ( array() === $ids ) {
 			return;
 		}
-		$marks = self::marks( count( $ids ) );
+		$marks = Marks::of( '%d', count( $ids ) );
 		$looks = $this->looks();
 		// A part's look and card outlast a rewrite of its facts, a reindex's included (D-289): the look holds nothing
 		// a fact does, and the card is kept only where its price and stock are the same. A save changes the stamp
@@ -161,7 +161,7 @@ final class PartFactsRepository implements PartFacts {
 			return;
 		}
 		$ids   = array_values( $ids );
-		$marks = self::marks( count( $ids ) );
+		$marks = Marks::of( '%d', count( $ids ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
 		$parents = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT parent_id FROM %i WHERE parent_id > 0 AND part_id IN (' . $marks . ')', array( Tables::parts(), ...$ids ) ) );
 		$own     = array_values( array_unique( array_merge( $ids, array_map( static fn( mixed $id ): int => Cast::int( $id ), $parents ) ) ) );
@@ -169,7 +169,7 @@ final class PartFactsRepository implements PartFacts {
 		// and written again with their looks and cards kept (D-289): a reindex forgets every part's facts and none
 		// of its pictures.
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = 0 WHERE part_id IN (' . self::marks( count( $own ) ) . ') OR parent_id IN (' . $marks . ')', array( Tables::parts(), ...$own, ...$ids ) ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = 0 WHERE part_id IN (' . Marks::of( '%d', count( $own ) ) . ') OR parent_id IN (' . $marks . ')', array( Tables::parts(), ...$own, ...$ids ) ) );
 	}
 
 	/**
@@ -197,7 +197,7 @@ final class PartFactsRepository implements PartFacts {
 			return array();
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT part_id, look, card FROM %i WHERE context = %s AND part_id IN (' . self::marks( count( $ids ) ) . ')', array( Tables::parts(), $context, ...array_values( $ids ) ) ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT part_id, look, card FROM %i WHERE context = %s AND part_id IN (' . Marks::of( '%d', count( $ids ) ) . ')', array( Tables::parts(), $context, ...array_values( $ids ) ) ) );
 		$kept = array();
 		$now  = $this->clock->now()->getTimestamp();
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
@@ -245,7 +245,7 @@ final class PartFactsRepository implements PartFacts {
 			}
 			array_push( $args, $context, ...array_keys( $chunk ) );
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one WHEN and one %d per product.
-			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET %i = CASE part_id ' . implode( ' ', $cases ) . ' END WHERE context = %s AND part_id IN (' . self::marks( count( $chunk ) ) . ')', $args ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET %i = CASE part_id ' . implode( ' ', $cases ) . ' END WHERE context = %s AND part_id IN (' . Marks::of( '%d', count( $chunk ) ) . ')', $args ) );
 		}
 	}
 
@@ -264,7 +264,7 @@ final class PartFactsRepository implements PartFacts {
 			return;
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET look = NULL, card = NULL WHERE part_id IN (' . self::marks( count( $ids ) ) . ')', array( Tables::parts(), ...array_values( $ids ) ) ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET look = NULL, card = NULL WHERE part_id IN (' . Marks::of( '%d', count( $ids ) ) . ')', array( Tables::parts(), ...array_values( $ids ) ) ) );
 	}
 
 	/**
@@ -281,7 +281,7 @@ final class PartFactsRepository implements PartFacts {
 			return array();
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
-		$rows   = $wpdb->get_results( $wpdb->prepare( 'SELECT part_id, price, in_stock, stock, look, card FROM %i WHERE context = %s AND ( look IS NOT NULL OR card IS NOT NULL ) AND part_id IN (' . self::marks( count( $fact_ids ) ) . ')', array( Tables::parts(), $context, ...$fact_ids ) ) );
+		$rows   = $wpdb->get_results( $wpdb->prepare( 'SELECT part_id, price, in_stock, stock, look, card FROM %i WHERE context = %s AND ( look IS NOT NULL OR card IS NOT NULL ) AND part_id IN (' . Marks::of( '%d', count( $fact_ids ) ) . ')', array( Tables::parts(), $context, ...$fact_ids ) ) );
 		$before = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 			if ( is_object( $row ) ) {
@@ -472,14 +472,5 @@ final class PartFactsRepository implements PartFacts {
 			}
 		}
 		return $texts;
-	}
-
-	/**
-	 * A list of placeholders for whole numbers.
-	 *
-	 * @param int $count How many.
-	 */
-	private static function marks( int $count ): string {
-		return implode( ', ', array_fill( 0, $count, '%d' ) );
 	}
 }

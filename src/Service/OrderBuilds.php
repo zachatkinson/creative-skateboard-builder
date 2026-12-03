@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -67,15 +68,7 @@ final class OrderBuilds {
 	 */
 	public function snapshot( Build $build, array $labels, array $names, array $skus, string $lead, string $notice, string $days = '' ): array {
 		$kit   = $this->kits->kit( $build->kit );
-		$slots = $kit?->slots;
-		$asked = array();
-		foreach ( $build->picks as $key => $part ) {
-			$slot = $slots?->get( $key );
-			if ( null !== $slot ) {
-				$asked[ $key ] = array( $slot, $part );
-			}
-		}
-		$read  = $this->kits->picked( $asked );
+		$read  = null === $kit ? array() : $this->kits->picked( SlotPicks::asked( $kit->slots, $build->picks ) );
 		$picks = array();
 		foreach ( $build->picks as $key => $part ) {
 			$picks[ $key ] = array(

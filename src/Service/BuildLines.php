@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\CartLine;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -246,14 +247,7 @@ final class BuildLines {
 		foreach ( $build->picks as $slot => $part ) {
 			$each[ $part ] = ( $each[ $part ] ?? 0 ) + $build->quantities[ $slot ];
 		}
-		$asked = array();
-		foreach ( $build->picks as $slot => $part ) {
-			$found = $slots->get( $slot );
-			if ( null !== $found ) {
-				$asked[ $slot ] = array( $found, $part );
-			}
-		}
-		$read = $this->kits->picked( $asked );
+		$read = $this->kits->picked( SlotPicks::asked( $slots, $build->picks ) );
 		foreach ( $build->picks as $slot => $part ) {
 			$stock = ( $read[ $slot ] ?? null )?->stock;
 			if ( null === $stock ) {
