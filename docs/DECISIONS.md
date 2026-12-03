@@ -702,6 +702,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1576 · The Stylelint rules' test lints in process](#d-1576--the-stylelint-rules-test-lints-in-process--2026-12-03)
 - [D-1566 · A self-test whose tool is missing fails under CI](#d-1566--a-self-test-whose-tool-is-missing-fails-under-ci--2026-12-03)
 - [D-1567 · ShellCheck is pinned for Linux x86-64, Linux ARM and macOS ARM](#d-1567--shellcheck-is-pinned-for-linux-x86-64-linux-arm-and-macos-arm--2026-12-03)
+- [D-1569 · PreviousContainerTest compares parameter types by what they take](#d-1569--previouscontainertest-compares-parameter-types-by-what-they-take--2026-12-03)
 
 ### Releases and the repository
 
@@ -14823,5 +14824,17 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** the gate should run the same ShellCheck on every machine that runs it, or say plainly that it can't.
 
 **Tests.** Red: the script as it was, on this Mac with no ShellCheck on the PATH, said "ShellCheck 0.11.0 is not on the PATH (brew install shellcheck), and only its Linux x86-64 release is pinned here." Now the same run downloads the macOS ARM tarball, checks it and reports 82 scripts clean. The Linux ARM pin is untried here; CI's ARM static job is its first run. Deliberate break: the macOS pin's last digit changed, and "ShellCheck's download does not match its pinned SHA-256; nothing was run."
+
+**Status:** Accepted.
+
+### D-1569 · PreviousContainerTest compares parameter types by what they take · 2026-12-03
+
+**Context.** The M17 gate audit (F4) found `PreviousContainerTest` (D-1450) comparing a constructor's parameter types with the previous release's as strings. A parameter widened from `int` to `int|string`, or `?Foo` written `Foo|null`, still takes what the previous release's callers pass, but failed the test, so the safe change was refused and the test invited a workaround.
+
+**Decision.** Each parameter the two lists share is compared by what it takes: no type and `mixed` take everything; otherwise every member of the old type, `?Foo` read as `foo` and `null`, must be a member of the new one, names compared without case or a leading backslash. A narrowed type, another type, or a type where there was none is still a change.
+
+**Why:** the test exists to keep the previous release's callers working, and those care what a parameter takes, not how its type is spelled.
+
+**Tests.** Red: the comparison as it was called `array( 'int|string' )` against `array( 'int' )` a change (`true`). The new case holds `int|string` over `int`, `Foo|null` over `?Foo`, `?\A\Foo` over `A\Foo`, no type and `mixed` over anything, and refuses `int` over `int|string`, `int` where there was no type, and `string` over `int`; the live test passes. Deliberate break: `accepts()` made a plain equality, and the widened case failed.
 
 **Status:** Accepted.
