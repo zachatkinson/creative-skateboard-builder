@@ -68,15 +68,25 @@ final class PageHooks implements Hookable {
 	private ?BuilderPage $built = null;
 
 	/**
+	 * The page's own title, once made.
+	 *
+	 * @var OwnTitle|null
+	 */
+	private ?OwnTitle $own = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.6.0
 	 *
-	 * @param Closure(): BuilderPage $page Makes the renderer, the first time a page asks for a builder: a request that
-	 *                                     shows none builds none of its services.
-	 * @param BuilderPlace           $place Which kit a page shows.
+	 * @param Closure(): BuilderPage     $page Makes the renderer, the first time a page asks for a builder: a request that
+	 *                                         shows none builds none of its services.
+	 * @param BuilderPlace               $place Which kit a page shows.
+	 * @param (Closure(): OwnTitle)|null $title The page's own title, shared with the renderer and made at its first
+	 *                                          ask (1.7.0, D-1799). 1.6.0's container passes none, and the hook
+	 *                                          then holds its own.
 	 */
-	public function __construct( private Closure $page, private BuilderPlace $place ) {}
+	public function __construct( private Closure $page, private BuilderPlace $place, private ?Closure $title = null ) {}
 
 	/**
 	 * Where each kit's builder is, as its Build tab chose (1.2.0, #113): none in a copy an earlier release's container
@@ -98,6 +108,14 @@ final class PageHooks implements Hookable {
 		$copy          = clone $this;
 		$copy->address = $address;
 		return $copy;
+	}
+
+	/**
+	 * The page's own title, the one the renderer reads where the container shares it.
+	 */
+	private function own(): OwnTitle {
+		$this->own ??= null === $this->title ? new OwnTitle() : ( $this->title )();
+		return $this->own;
 	}
 
 	/**
@@ -140,7 +158,7 @@ final class PageHooks implements Hookable {
 	 */
 	public function title( mixed $title ): mixed {
 		$sent = RequestedBuild::sent();
-		if ( PageTitle::asking() || ! is_array( $sent ) || array() === $sent || ! is_singular() ) {
+		if ( $this->own()->asking() || PageTitle::asking() || ! is_array( $sent ) || array() === $sent || ! is_singular() ) {
 			return $title;
 		}
 		$post = get_queried_object();
@@ -155,7 +173,7 @@ final class PageHooks implements Hookable {
 		if ( null === $step || '' === $step ) {
 			return $title;
 		}
-		$around = PageTitle::around( PageTitle::base() );
+		$around = PageTitle::around( $this->own()->read() );
 		return esc_html( $around['before'] . $step . $around['after'] );
 	}
 
@@ -290,7 +308,7 @@ final class PageHooks implements Hookable {
 		register_block_template(
 			'creative-skateboard-builder//' . self::TEMPLATE,
 			array(
-				'title'       => __( 'Skateboard kit', 'creative-skateboard-builder' ),
+				'title'       => __( 'Builder kit', 'creative-skateboard-builder' ),
 				'description' => __( 'A kit product: its builder at the page\'s width, then its description, specs and reviews.', 'creative-skateboard-builder' ),
 				'post_types'  => array( 'product' ),
 				'content'     => self::markup(),

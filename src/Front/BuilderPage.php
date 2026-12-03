@@ -78,11 +78,13 @@ final class BuilderPage {
 	 *
 	 * @since 0.6.0
 	 *
-	 * @param Builder $builder The flow.
-	 * @param Kits    $kits    The shop's kits, for whether a visitor may see one.
-	 * @param Logger  $logger  Where a render that failed is written.
+	 * @param Builder       $builder The flow.
+	 * @param Kits          $kits    The shop's kits, for whether a visitor may see one.
+	 * @param Logger        $logger  Where a render that failed is written.
+	 * @param OwnTitle|null $own     The page's own title, shared with the page's hooks (1.7.0, D-1799); none makes its
+	 *                               own.
 	 */
-	public function __construct( private Builder $builder, private Kits $kits, private Logger $logger ) {}
+	public function __construct( private Builder $builder, private Kits $kits, private Logger $logger, private ?OwnTitle $own = null ) {}
 
 	/**
 	 * The customer's saved builds, for Save build on the review; null in a container that predates them (D-208).
@@ -211,7 +213,7 @@ final class BuilderPage {
 				'page'     => is_singular() ? get_queried_object_id() : 0,
 				'locale'   => determine_locale(),
 				// What goes around each step in the page's title (D-149).
-				'title'    => PageTitle::around( PageTitle::base() ),
+				'title'    => PageTitle::around( ( $this->own ??= new OwnTitle() )->read() ),
 				// What the step says when the route has not answered within the store's limit (D-364).
 				'late'     => __( 'The shop did not answer in time. Try again in a moment.', 'creative-skateboard-builder' ),
 			)

@@ -347,6 +347,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1392 · The state route's protocol is route-client.ts's; the navigator keeps the timing](#d-1392--the-state-routes-protocol-is-route-clienttss-the-navigator-keeps-the-timing--2026-12-02)
 - [D-1792 · The guided start's builds are "Suggested builds"; a preset stays a ready build](#d-1792--the-guided-starts-builds-are-suggested-builds-a-preset-stays-a-ready-build--2026-12-03)
 - [D-1793 · Each problem with a build ends with what to do](#d-1793--each-problem-with-a-build-ends-with-what-to-do--2026-12-03)
+- [D-1799 · The kit is a "Builder kit" in the Site Editor too, and the page's own title is one object's state](#d-1799--the-kit-is-a-builder-kit-in-the-site-editor-too-and-the-pages-own-title-is-one-objects-state--2026-12-03)
 
 ### Accessibility
 
@@ -15910,5 +15911,24 @@ French for both is in the `.po`. PRIVACY.md's line on the policy text names them
 **Why:** CLAUDE.md's rule, and the codebase's own pattern for a fixed cap (`templates/account/compare.php`).
 
 **Tests.** Red: `CountsInSentencesTest::test_no_count_in_a_sentence_is_translated_without_its_plural`, "Failed asserting that two arrays are identical.", listing 'src/Admin/BuildTab/Rules.php:287' to 'src/Admin/SpecTables/SizesField.php:199' (eleven lines). Deliberate break: the width guide's sentence back through `__()` with `%d` failed it at 'src/Admin/BuildTab/WidthGuideCard.php:252'. English output is the same for each, so the site tests that quote them stand.
+
+**Status:** Accepted.
+
+### D-1799 · The kit is a "Builder kit" in the Site Editor too, and the page's own title is one object's state · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-16: the 1.6.0 audit's S11-14 and S3-32, planned for M17's L1-17 and not done.
+
+- **Two names.** The product type is "Builder kit" (`KitHooks`, since 0.4.0, and the Build tab's "Save the product as a Builder kit"), while the block template a kit's page takes was "Skateboard kit" in the Site Editor's list (`PageHooks::template()`, D-274).
+- **A static flag.** `PageTitle::$asking` was static: `base()` set it while it read the page's own title, and the builder's `pre_get_document_title` hook read it to stand aside.
+
+**Decision.**
+
+- **One name, "Builder kit".** It is the name a shop picks in Product data's type list, the one the Build tab and the block's Kit help use, and the readme's since 0.4.0; the template only shows that type's page, so it takes the type's name, as WooCommerce's own templates take their page's ("Single Product", "Product Catalog"). The French is the type's, « Ensemble du configurateur ». HOOKS.md says so. A shop's own product name ("Complete skateboard kit" in SPEC.md's setup) is the shop's and stays.
+- **`Front\OwnTitle`.** A new class whose object holds `asking` as its own state: `read()` sets it, reads `wp_get_document_title()` and clears it in a `finally`, and returns the title as text. The container makes one, shared by `PageHooks` (through a lazy closure, an optional trailing constructor argument, so boot builds nothing more and `ContainerTest`'s boot budget of 43 holds) and `BuilderPage` (an optional trailing argument the container autowires). Built by 1.6.0's container, each makes its own.
+- **`PageTitle::asking()` and `base()` stay** as `@api` for a request that began on 1.6.0, whose `PageHooks` and `BuilderPage` call them statically (D-1352), with the static flag they need; 1.7.0's hook asks both, so a 1.6.0 `base()` in a mixed request is still left alone. They and the flag go in 1.8.0. `around()` stays as it is.
+
+**Why:** one name for one thing (Nielsen's consistency and standards heuristic; docs/AUDIT.md, dimension 12). State on a static outlives the request's objects and is shared by every caller; on an object the container makes it belongs to the page's own services, and a test holds it without resetting a class.
+
+**Tests.** Red: `OwnTitleTest::test_the_kit_template_is_named_as_the_product_type_is` ("Failed asserting that two strings are identical.", -'Builder kit' +'Skateboard kit') and the two `OwnTitle` cases (class not found). Deliberate breaks: "Skateboard kit" back failed the name's case; `read()` without its `finally` failed `test_a_title_that_fails_still_ends_the_asking` ("Failed asserting that true is false."). `ContainerTest`'s boot budget failed (44 built) while `PageHooks` took the title itself, so it takes a closure.
 
 **Status:** Accepted.
