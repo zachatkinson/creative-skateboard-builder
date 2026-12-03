@@ -121,14 +121,35 @@ final class OrderLineWords {
 		$said   = self::assembled( $item );
 		foreach ( $listed as $id => $meta ) {
 			$key = $keys[ $id ];
-			if ( ( ! $screen && self::named( $key, 'Build' ) ) || ( ( ! $screen || 'unsaid' === $said ) && self::named( $key, 'Assembly' ) ) ) {
+			if ( self::leftOut( $key, $screen, $said ) ) {
 				unset( $listed[ $id ] );
 			} elseif ( $screen && self::named( $key, 'Assembly' ) && $meta instanceof stdClass ) {
-				$order               = $item->get_order();
-				$meta->display_value = LineWords::assembly( $said, wc_price( (float) $item->get_subtotal(), array( 'currency' => $order instanceof WC_Order ? $order->get_currency() : '' ) ) );
+				$meta->display_value = LineWords::assembly( $said, self::price( $item ) );
 			}
 		}
 		return $listed;
+	}
+
+	/**
+	 * Whether a kit line's meta is left out: the build, but on the order screen; and the assembly, but on the order
+	 * screen for a kit that assembles.
+	 *
+	 * @param string $key    The meta's key.
+	 * @param bool   $screen Whether the order screen lists it.
+	 * @param string $said   How the line's assembly is worded.
+	 */
+	private static function leftOut( string $key, bool $screen, string $said ): bool {
+		return ( ! $screen && self::named( $key, 'Build' ) ) || ( ( ! $screen || 'unsaid' === $said ) && self::named( $key, 'Assembly' ) );
+	}
+
+	/**
+	 * The kit line's subtotal as a price in the order's currency.
+	 *
+	 * @param WC_Order_Item_Product $item The kit's order item.
+	 */
+	private static function price( WC_Order_Item_Product $item ): string {
+		$order = $item->get_order();
+		return wc_price( (float) $item->get_subtotal(), array( 'currency' => $order instanceof WC_Order ? $order->get_currency() : '' ) );
 	}
 
 	/**
