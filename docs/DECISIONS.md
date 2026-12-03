@@ -867,6 +867,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1213 · The shopper's session and customer are made in one place](#d-1213--the-shoppers-session-and-customer-are-made-in-one-place--2026-12-02)
 - [D-1214 · A part's kit on an order is found one way](#d-1214--a-parts-kit-on-an-order-is-found-one-way--2026-12-02)
 - [D-1215 · What an order keeps of a build is gathered by the service, not the hook](#d-1215--what-an-order-keeps-of-a-build-is-gathered-by-the-service-not-the-hook--2026-12-02)
+- [D-1216 · The cart is reached one null-safe way, and a line's role read one way](#d-1216--the-cart-is-reached-one-null-safe-way-and-a-lines-role-read-one-way--2026-12-02)
 
 ## The decisions
 
@@ -12020,3 +12021,30 @@ The hook reads the cart's products (WooCommerce's `WC_Product`, which the servic
 **Reason.** S4-17: the hook reads, calls one service method and writes; the service gathers and can be tested without WordPress.
 
 **Evidence.** Red run: `OrderBuildsTest::test_a_build_is_sold_with_the_owners_words_as_the_shopper_read_them`, `Error: Call to undefined method ...\Service\OrderBuilds::sold()`. Deliberate break, a kit's empty text said all the same: that test fails at OrderBuildsTest.php:77 ("no text said where the kit has none"). Restored: 9 unit tests and 75 integration tests pass (Order, Email, Workshop, Ticket, translation), and Infection on `OrderBuilds` is 100 %.
+
+### D-1216 · The cart is reached one null-safe way, and a line's role read one way · 2026-12-02
+
+**Context.** This is M17's L2-24, with the 1.6.0 audit's S4-3. The cart's classes decided a line's role their own ways:
+
+- `isset` of the parent's build in `PriceHooks`;
+- `Build::read()` on the line in `ShipHooks`, `ThumbnailHooks` and `AgainHooks`;
+- `Build::read()` on the parent in the coupon.
+
+They also reached the cart three ways: `WooCart::cart()`, its copies in `PriceHooks` and `OrderHooks`, and an unguarded `WC()->cart->`, which is null on a request with no cart.
+
+**Decision.**
+
+- **The cart:** `Support\ShopCart` is the one null-safe way to reach it. `held()` is the cart or null, `items()` its items, and `item( key )` one line; no cart reads as empty. `WooCart`, `OrderHooks`, `PriceHooks`, `LineHooks` and `ShipHooks` use it.
+- **A line's role:** `Cart\LineRoles` reads it. `build()` is a kit line's build, `kit()` a part's kit line (from the lines handed in, or the cart), and `role()` is kit, part or none. `PriceHooks` (prices, the coupon, the count), `ShipHooks`, `ThumbnailHooks` and `AgainHooks` use it. `ShowHooks` adopts both in its split (D-1217).
+- **Two departures from the audit's suggestion:**
+  - `WooCart::read()` is not made the shared reader. It is an adapter, and the cart's hook classes (Presentation) may not depend on adapters (deptrac). `ShopCart` is in `Support`, which both may use. `LineRoles` is in `Cart`, because it reads `Service\Build`, which `Support` may not.
+  - `LineHooks::key()` keeps its own test, any of the plugin's keys, on purpose. It finds a build that has come apart, a part whose kit is gone, which a role reader rightly calls none.
+- **Behaviour:** a part whose kit line's build no longer reads is now no part for the prices and the count, as the verify pass noted the session never holds one (`CartHooks::linePurchasable`).
+
+**Reason.** S4-3: one role, read one way, and one cart that is never assumed.
+
+**Evidence.**
+
+- **Red run:** `LineRolesTest::test_each_line_is_read_as_its_builds_kit_or_part_and_a_missing_cart_as_empty`, `Error: Class "CreativeBranding\SkateboardBuilder\Support\ShopCart" not found`.
+- **Deliberate break,** `kit()` taking any parent line: the same test, `Failed asserting that two strings are identical.`, LineRolesTest.php:54 ("a part whose kit line carries no build is of none").
+- **Restored:** 190 integration tests pass over the cart, prices, coupons, again, shipping, thumbnails, lines, orders and delivery, and with them `CartLinesTest`'s 9.

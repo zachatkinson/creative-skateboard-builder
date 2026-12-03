@@ -11,15 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Order\OrderLines;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Cart;
 use WC_Coupon;
 use WC_Order_Item_Product;
 use WC_Product;
 use WeakMap;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -91,8 +92,7 @@ final class PriceHooks implements Hookable {
 		$items = $cart instanceof WC_Cart ? $cart->get_cart() : array();
 		foreach ( $items as $item ) {
 			$product = $item['data'] ?? null;
-			$kit     = $items[ $item[ Options::CART_PARENT ] ?? '' ] ?? null;
-			if ( ! $product instanceof WC_Product || ! isset( $kit[ Options::CART_BUILD ] ) ) {
+			if ( ! $product instanceof WC_Product || Options::ROLE_PART !== LineRoles::role( $item, $items ) ) {
 				continue;
 			}
 			[ $asked, $price ] = ( $this->builds )()->repriced( (string) $product->get_price(), $this->given[ $product ] ?? null, wc_get_price_decimals() );
@@ -131,10 +131,8 @@ final class PriceHooks implements Hookable {
 			$kit  = OrderLines::kitOf( $values )?->get_product();
 			$line = array();
 		} else {
-			$parent = is_array( $values ) ? ( $values[ Options::CART_PARENT ] ?? null ) : null;
-			$held   = get_object_vars( WC() )['cart'] ?? null;
-			$line   = is_string( $parent ) && $held instanceof WC_Cart ? $held->get_cart_item( $parent ) : array();
-			$kit    = null === Build::read( $line[ Options::CART_BUILD ] ?? null ) ? null : ( $line['data'] ?? null );
+			$line = LineRoles::kit( $values );
+			$kit  = $line['data'] ?? null;
 		}
 		if ( ! $coupon instanceof WC_Coupon || ! $kit instanceof WC_Product ) {
 			return $valid;
@@ -167,7 +165,7 @@ final class PriceHooks implements Hookable {
 		if ( ! $product instanceof WC_Product || null === $was || ! is_string( $price ) ) {
 			return $price;
 		}
-		$with = WC()->cart->display_prices_including_tax();
+		$with = true === ShopCart::held()?->display_prices_including_tax();
 		$own  = array( 'price' => $was[0] );
 		// Each as the cart words a price, so the pair reads as WooCommerce's own sale price does.
 		return wc_format_sale_price(
@@ -187,10 +185,10 @@ final class PriceHooks implements Hookable {
 		if ( ! is_numeric( $count ) ) {
 			return $count;
 		}
-		$items = WC()->cart->get_cart();
+		$items = ShopCart::items();
 		foreach ( $items as $item ) {
-			if ( isset( $items[ $item[ Options::CART_PARENT ] ?? '' ][ Options::CART_BUILD ] ) ) {
-				$count -= $item['quantity'];
+			if ( Options::ROLE_PART === LineRoles::role( $item, $items ) ) {
+				$count -= Cast::int( $item['quantity'] ?? 0 );
 			}
 		}
 		return $count;

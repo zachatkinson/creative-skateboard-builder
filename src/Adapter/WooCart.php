@@ -19,6 +19,7 @@ use WC_Product;
 use WC_Product_Variation;
 use WC_Session;
 use WC_Session_Handler;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -206,8 +207,6 @@ final class WooCart implements Cart {
 	 * The cart, where this request has one.
 	 */
 	private static function cart(): ?WC_Cart {
-		// The property is null on a request with no cart, though WooCommerce declares it a cart: read as it is.
-		$cart = get_object_vars( WC() )['cart'] ?? null;
-		return $cart instanceof WC_Cart ? $cart : null;
+		return ShopCart::held();
 	}
 }

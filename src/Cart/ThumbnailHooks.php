@@ -12,9 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -143,7 +141,7 @@ final class ThumbnailHooks implements Hookable {
 	 * @return array{src: string|null, deck: int, shown: bool, name: string}|null
 	 */
 	private function picture( mixed $line ): ?array {
-		$build = Build::read( is_array( $line ) ? ( $line[ Options::CART_BUILD ] ?? null ) : null );
+		$build = LineRoles::build( $line );
 		$deck  = $build?->picks[ SlotKey::DECK ] ?? null;
 		if ( null === $build || null === $deck ) {
 			return null;

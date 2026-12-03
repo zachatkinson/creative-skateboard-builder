@@ -127,7 +127,7 @@ final class AgainHooks implements Hookable {
 		$kits = array();
 		foreach ( $cart as $key => $line ) {
 			$again = is_array( $line ) ? ( $line[ self::AGAIN ] ?? null ) : null;
-			if ( is_string( $again ) && null !== Build::read( $line[ Options::CART_BUILD ] ?? null ) ) {
+			if ( is_string( $again ) && null !== LineRoles::build( $line ) ) {
 				$kits[ $again ] = (string) $key;
 			}
 		}
@@ -137,7 +137,7 @@ final class AgainHooks implements Hookable {
 			if ( ! is_array( $line ) || ! is_string( $again ) ) {
 				continue;
 			}
-			$build                  = Build::read( $line[ Options::CART_BUILD ] ?? null );
+			$build                  = LineRoles::build( $line );
 			$lines[ (string) $key ] = array(
 				'build'  => $build,
 				'parent' => null === $build ? ( $kits[ $again ] ?? '' ) : '',

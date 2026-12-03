@@ -18,12 +18,12 @@ use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\OrderBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use WC_Cart;
 use WC_Order;
 use WC_Order_Item_Product;
 use WC_Product;
 use WP_Error;
 use stdClass;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -167,8 +167,7 @@ final class OrderHooks implements Hookable {
 		}
 		// Only now the cart, and as it is: a plugin may make an order's items with no cart at all, and WooCommerce
 		// declares a cart where the property is null.
-		$held = get_object_vars( WC() )['cart'] ?? null;
-		$cart = $held instanceof WC_Cart ? $held->get_cart() : array();
+		$cart = ShopCart::items();
 		if ( null !== $build ) {
 			$this->kit( $item, $build, $values, $cart );
 			return;
