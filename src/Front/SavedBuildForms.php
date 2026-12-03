@@ -51,7 +51,7 @@ final class SavedBuildForms {
 		}
 		$uuid = self::uuid();
 		if ( false === wp_verify_nonce( self::posted( SavedBuildHooks::NONCE ), SavedBuildHooks::SAVE === $sent ? SavedBuildHooks::SAVE : $sent . '_' . $uuid ) ) {
-			wc_add_notice( __( 'That form has expired. Please try again.', 'creative-skateboard-builder' ), 'error' );
+			wc_add_notice( __( 'That form has expired. Try again.', 'creative-skateboard-builder' ), 'error' );
 			return SavedBuildHooks::url();
 		}
 		if ( SavedBuildHooks::RESTORE === $sent ) {
@@ -97,7 +97,7 @@ final class SavedBuildForms {
 		if ( ! $done && null !== ( $this->saved )()->find( $user, $uuid ) ) {
 			// Theirs, and the table refused the change: it is in the log. Said as a change, not a save (the M17 second
 			// pass's FRONT-7, D-1635).
-			wc_add_notice( __( 'The build could not be changed just now. Please try again.', 'creative-skateboard-builder' ), 'error' );
+			wc_add_notice( __( 'The shop could not change this build. It is as it was. Try again in a moment.', 'creative-skateboard-builder' ), 'error' );
 			return;
 		}
 		if ( ! $done ) {
@@ -192,6 +192,6 @@ final class SavedBuildForms {
 	 * The notice for a change the table refused: it is in the log.
 	 */
 	private static function failed(): void {
-		wc_add_notice( __( 'The build could not be saved just now. Please try again.', 'creative-skateboard-builder' ), 'error' );
+		wc_add_notice( __( 'The shop could not save this build. Try again in a moment.', 'creative-skateboard-builder' ), 'error' );
 	}
 }

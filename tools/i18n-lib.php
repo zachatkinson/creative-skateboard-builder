@@ -145,7 +145,7 @@ function cbuild_typography( string $locale, string $text ): array {
 /**
  * The copy rules an English source string breaks, each as a sentence (D-1791): the straight apostrophe, as every
  * other English string writes it, never the curly one; and WordPress's screen named as WordPress names it, "Media
- * Library", never "media library".
+ * Library", never "media library"; and no "please" (D-1795), which the plugin's copy never says.
  *
  * @param string $text An English msgid or msgid_plural.
  * @return string[]
@@ -157,6 +157,9 @@ function cbuild_english_copy( string $text ): array {
 	}
 	if ( 1 === preg_match( '/media library/i', str_replace( 'Media Library', '', $text ) ) ) {
 		$problems[] = 'writes "media library" (WordPress names the screen "Media Library", D-1791)';
+	}
+	if ( 1 === preg_match( '/\\bplease\\b/i', $text ) ) {
+		$problems[] = 'says "please" (a message says what happened and what to do, D-1795)';
 	}
 	return $problems;
 }

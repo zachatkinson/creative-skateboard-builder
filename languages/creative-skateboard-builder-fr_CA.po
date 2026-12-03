@@ -4339,12 +4339,12 @@ msgid "%1$s to %2$s"
 msgstr "%1$s à %2$s"
 
 #: src/Front/SavedBuildForms.php:54
-msgid "That form has expired. Please try again."
-msgstr "Ce formulaire a expiré. Veuillez réessayer."
+msgid "That form has expired. Try again."
+msgstr "Ce formulaire a expiré. Réessayez."
 
 #: src/Front/SavedBuildForms.php:100
-msgid "The build could not be changed just now. Please try again."
-msgstr "Le montage n’a pas pu être modifié pour le moment. Veuillez réessayer."
+msgid "The shop could not change this build. It is as it was. Try again in a moment."
+msgstr "La boutique n’a pas pu modifier ce montage. Il est resté tel quel. Réessayez dans un instant."
 
 #: src/Front/SavedBuildForms.php:104
 msgid "That build is not among your saved builds."
@@ -4392,8 +4392,8 @@ msgstr[0] "Vous avez %s montage enregistré, soit le nombre maximal. Supprimez-l
 msgstr[1] "Vous avez %s montages enregistrés, soit le nombre maximal. Supprimez-en un pour en enregistrer un autre."
 
 #: src/Front/SavedBuildForms.php:195
-msgid "The build could not be saved just now. Please try again."
-msgstr "Le montage n’a pas pu être enregistré pour le moment. Veuillez réessayer."
+msgid "The shop could not save this build. Try again in a moment."
+msgstr "La boutique n’a pas pu enregistrer ce montage. Réessayez dans un instant."
 
 #: src/Front/SavedBuildHooks.php:234
 #: src/Front/SavedBuildHooks.php:238

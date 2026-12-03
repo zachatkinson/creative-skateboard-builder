@@ -26,6 +26,7 @@ final class EnglishCopyTest extends TestCase {
 		self::assertSame( array( 'has a curly apostrophe (English strings use the straight one, D-1791)' ), cbuild_english_copy( 'The build’s picture.' ) );
 		self::assertSame( array( 'writes "media library" (WordPress names the screen "Media Library", D-1791)' ), cbuild_english_copy( 'By its ID in the media library.' ) );
 		self::assertSame( array( 'writes "media library" (WordPress names the screen "Media Library", D-1791)' ), cbuild_english_copy( 'Media library images.' ) );
+		self::assertSame( array( 'says "please" (a message says what happened and what to do, D-1795)' ), cbuild_english_copy( 'The build could not be saved. Please try again.' ) );
 	}
 
 	public function test_the_shipped_strings_keep_the_english_copy_rules(): void {

@@ -229,7 +229,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 	public function test_a_form_without_its_nonce_or_from_no_one_changes_nothing(): void {
 		wp_set_current_user( $this->ana );
 		self::assertSame( SavedBuildHooks::url(), $this->post( $this->saveFields( 'stale' ) ) );
-		self::assertSame( array( 'That form has expired. Please try again.' ), self::notices( 'error' ) );
+		self::assertSame( array( 'That form has expired. Try again.' ), self::notices( 'error' ) );
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 
 		wp_set_current_user( 0 );
@@ -285,7 +285,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 						SavedBuildHooks::NONCE => wp_create_nonce( $action . '_' . $uuid ),
 					)
 				);
-				self::assertSame( array( 'The build could not be changed just now. Please try again.' ), self::notices( 'error' ), $action );
+				self::assertSame( array( 'The shop could not change this build. It is as it was. Try again in a moment.' ), self::notices( 'error' ), $action );
 				wc_clear_notices();
 			}
 		} finally {
@@ -306,7 +306,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 				SavedBuildHooks::NONCE => wp_create_nonce( SavedBuildHooks::DELETE . '_' . $uuid ),
 			)
 		);
-		self::assertSame( array( 'That form has expired. Please try again.' ), self::notices( 'error' ), 'Delete\'s nonce does not rename' );
+		self::assertSame( array( 'That form has expired. Try again.' ), self::notices( 'error' ), 'Delete\'s nonce does not rename' );
 		$this->post(
 			array(
 				SavedBuildHooks::FIELD => SavedBuildHooks::RENAME,
@@ -371,12 +371,12 @@ final class SavedBuildsPageTest extends CartTestCase {
 		// Another customer, with the form as it was: their nonce is not the deleted build's.
 		wp_set_current_user( $this->ben );
 		$this->post( $fields );
-		self::assertSame( array( 'That form has expired. Please try again.' ), self::notices( 'error' ) );
+		self::assertSame( array( 'That form has expired. Try again.' ), self::notices( 'error' ) );
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ben ) );
 		// No nonce at all.
 		wp_set_current_user( $this->ana );
 		$this->post( array( SavedBuildHooks::NONCE => '' ) + $fields );
-		self::assertSame( array( 'That form has expired. Please try again.' ), self::notices( 'error' ) );
+		self::assertSame( array( 'That form has expired. Try again.' ), self::notices( 'error' ) );
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 
 		$to = $this->post( $fields );

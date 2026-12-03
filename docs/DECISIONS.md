@@ -517,6 +517,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1322 · A waiting import's user ID: PRIVACY.md says when it really goes, and no job clears it at the hour](#d-1322--a-waiting-imports-user-id-privacymd-says-when-it-really-goes-and-no-job-clears-it-at-the-hour--2026-12-03)
 - [D-1584 · A waiting import, and the ID of the user who sent it, is cleared at its hour by a job of its own](#d-1584--a-waiting-import-and-the-id-of-the-user-who-sent-it-is-cleared-at-its-hour-by-a-job-of-its-own--2026-12-03)
 - [D-1481 · My builds' rules are an inline stylesheet, not the builder's partials](#d-1481--my-builds-rules-are-an-inline-stylesheet-not-the-builders-partials--2026-12-03)
+- [D-1795 · A saved build's failure notices say what happened and what to do, and no string says "please"](#d-1795--a-saved-builds-failure-notices-say-what-happened-and-what-to-do-and-no-string-says-please--2026-12-03)
 
 ### SEO and sharing
 
@@ -15847,5 +15848,23 @@ The change panel's sentences (`ChangedWords`) keep theirs: the panel offers the 
 **Why:** CLAUDE.md's "no concatenated sentences". A language that writes no space between sentences takes it out of the one pattern.
 
 **Tests.** Red: `JoinedSentencesTest::test_no_translation_is_joined_by_a_space_written_in_php`, "Failed asserting that two arrays are identical.", listing 'src/Admin/Settings/Refused.php:130' to 'templates/account/my-builds.php:44' (seven lines). `WordsTest::test_sentences_are_joined_pair_by_pair_through_the_pattern` holds the helper. Deliberate break: the order-again notice joined with `implode( ' ', … )` again failed it at 'src/Cart/AgainHooks.php:278'.
+
+**Status:** Accepted.
+
+### D-1795 · A saved build's failure notices say what happened and what to do, and no string says "please" · 2026-12-03
+
+**Context.** The 1.7.0 release audit's DIFF-9. D-1635's new notice for a Rename or Delete the table refused, "The build could not be changed just now. Please try again.", copied the older save's "The build could not be saved just now. Please try again." Neither says what became of the build, and with "That form has expired. Please try again." they were the plugin's only strings with "please". The rest of the copy says "Try again in a moment." (`BuilderPage`, `BuildArguments`), and docs/AUDIT.md asks that "An error names the problem and the fix."
+
+**Decision.**
+
+- **A refused change:** "The shop could not change this build. It is as it was. Try again in a moment."
+- **A refused save or restore:** "The shop could not save this build. Try again in a moment."
+- **An expired form:** "That form has expired. Try again."
+- **French:** « La boutique n’a pas pu modifier ce montage. Il est resté tel quel. Réessayez dans un instant. », « La boutique n’a pas pu enregistrer ce montage. Réessayez dans un instant. » and « Ce formulaire a expiré. Réessayez. »
+- **The check.** `cbuild_english_copy()` refuses "please" in an English string (D-1791's rule), so `EnglishCopyTest` and `composer i18n:check` hold it.
+
+**Why:** an error says what failed, what state things are in, and what to do (the GOV.UK Design System's error message guidance lists "please" among words to avoid; Nielsen Norman Group's error-message guidelines: say what happened and how to recover). "Please" adds nothing a shopper can act on, and the plugin's other refusals never say it.
+
+**Tests.** Red: `EnglishCopyTest::test_the_shipped_strings_keep_the_english_copy_rules`, "Failed asserting that two arrays are identical.", listing the three strings with 'says "please"'. Deliberate break: "Please try again." back in the expired form's msgid failed it. For the lead's site run: `SavedBuildsPageTest`'s five notices.
 
 **Status:** Accepted.
