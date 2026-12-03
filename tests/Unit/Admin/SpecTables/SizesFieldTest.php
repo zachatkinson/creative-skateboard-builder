@@ -10,11 +10,14 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\SpecTables;
 
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\SizesField;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use PHPUnit\Framework\TestCase;
 
 /**
  * X-1 (D-1295): the deck range's column says its two ends in the builder's one range pattern, written in `Words` alone.
+ * C-58: a figure's choices and a label with its unit are each made in one place, for the kit's columns and the form
+ * with no script alike.
  */
 final class SizesFieldTest extends TestCase {
 
@@ -31,5 +34,24 @@ final class SizesFieldTest extends TestCase {
 			}
 		}
 		self::assertSame( array( 'src/Front/Words.php' ), $written, 'the range pattern is written once' );
+	}
+
+	public function test_a_figures_choices_and_a_label_with_its_unit_are_each_made_once(): void {
+		$columns = array();
+		foreach ( SizesField::of( array() )['field']->toArray()['columns'] as $column ) {
+			$columns[ $column['id'] ] = $column;
+		}
+		foreach ( SizesField::drawn() as $key => $drawn ) {
+			$choices = SizesField::choices( SpecKey::from( $key ) );
+			self::assertSame( $choices, $drawn['choices'], $key );
+			if ( array() !== $choices ) {
+				$elements = array_column( $columns[ $key ]['elements'] ?? array(), 'label', 'value' );
+				self::assertSame( array( '' => 'Not set' ) + $choices, $elements, $key );
+			}
+		}
+		self::assertSame( array( 'new_school' => 'New school', 'old_school' => 'Old school', 'both' => 'Both' ), SizesField::choices( SpecKey::Baseplate ) );
+		self::assertSame( array(), SizesField::choices( SpecKey::AxleWidth ) );
+		self::assertSame( 'Axle (in)', SizesField::withUnit( 'Axle', SpecKey::AxleWidth ) );
+		self::assertSame( 'Deck range (in)', SizesField::of( array() )['field']->toArray()['range']['label'] );
 	}
 }

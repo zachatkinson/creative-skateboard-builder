@@ -79,7 +79,7 @@ final class SizesField {
 			->range(
 				'deck_range',
 				// With its unit, as each measure's column is named (the M15 walkthrough's #22).
-				sprintf( /* translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm. */ _x( '%1$s (%2$s)', 'the label of a field, with its unit', 'creative-skateboard-builder' ), __( 'Deck range', 'creative-skateboard-builder' ), Labels::short( SpecKey::DeckMin ) ?? '' ),
+				self::withUnit( __( 'Deck range', 'creative-skateboard-builder' ), SpecKey::DeckMin ),
 				SpecKey::DeckMin->value,
 				SpecKey::DeckMax->value,
 				__( 'The narrowest deck is wider than the widest deck.', 'creative-skateboard-builder' ),
@@ -120,13 +120,9 @@ final class SizesField {
 		foreach ( self::KEYS as $key ) {
 			$shown[] = $key->value;
 			$column  = Field::of( $key->value, '[specs][' . $key->value . ']', Labels::field( $key ), 'text' );
-			$choices = $key->choices();
+			$choices = self::choices( $key );
 			if ( array() !== $choices ) {
-				$labels = array( '' => __( 'Not set', 'creative-skateboard-builder' ) );
-				foreach ( $choices as $choice ) {
-					$labels[ $choice ] = Labels::choice( $choice );
-				}
-				$column = $column->control( 'select' )->choices( $labels );
+				$column = $column->control( 'select' )->choices( array( '' => __( 'Not set', 'creative-skateboard-builder' ) ) + $choices );
 			}
 			$columns[] = $column;
 		}
@@ -148,16 +144,45 @@ final class SizesField {
 	public static function drawn(): array {
 		$columns = array();
 		foreach ( self::KEYS as $key ) {
-			$choices = array();
-			foreach ( $key->choices() as $choice ) {
-				$choices[ $choice ] = Labels::choice( $choice );
-			}
 			$columns[ $key->value ] = array(
 				'label'   => Labels::field( $key ),
-				'choices' => $choices,
+				'choices' => self::choices( $key ),
 			);
 		}
 		return $columns;
+	}
+
+	/**
+	 * A figure's choices, each with its words; none for a figure that is typed.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param SpecKey $key The figure.
+	 * @return array<string, string>
+	 */
+	public static function choices( SpecKey $key ): array {
+		$choices = array();
+		foreach ( $key->choices() as $choice ) {
+			$choices[ $choice ] = Labels::choice( $choice );
+		}
+		return $choices;
+	}
+
+	/**
+	 * A column's label or heading with the unit its figure is measured in: "Axle (in)".
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string  $words The label.
+	 * @param SpecKey $key   The figure whose unit it takes.
+	 */
+	public static function withUnit( string $words, SpecKey $key ): string {
+		return sprintf(
+			/* translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm. */
+			_x( '%1$s (%2$s)', 'the label of a field, with its unit', 'creative-skateboard-builder' ),
+			$words,
+			Labels::short( $key ) ?? ''
+		);
 	}
 
 	/**
@@ -195,12 +220,7 @@ final class SizesField {
 	 * @return array<string, string>
 	 */
 	private static function headings(): array {
-		$unit = static fn( string $words, SpecKey $key ): string => sprintf(
-			/* translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm. */
-			_x( '%1$s (%2$s)', 'the label of a field, with its unit', 'creative-skateboard-builder' ),
-			$words,
-			Labels::short( $key ) ?? ''
-		);
+		$unit = self::withUnit( ... );
 		return array(
 			SpecKey::AxleWidth->value   => $unit( _x( 'Axle', 'a short column heading for a truck\'s axle width', 'creative-skateboard-builder' ), SpecKey::AxleWidth ),
 			'deck_range'                => $unit( _x( 'Deck', 'a short column heading for the range of deck widths a truck fits', 'creative-skateboard-builder' ), SpecKey::DeckMin ),
