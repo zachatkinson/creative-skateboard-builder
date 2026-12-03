@@ -685,6 +685,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
 - [D-1553 · hook-env's self-test reads the self-tests for the line that clears git's variables, and runs none of them](#d-1553--hook-envs-self-test-reads-the-self-tests-for-the-line-that-clears-gits-variables-and-runs-none-of-them--2026-12-03)
 - [D-1554 · composer lint keeps PHPCS's cache in the checkout's own tmp/](#d-1554--composer-lint-keeps-phpcss-cache-in-the-checkouts-own-tmp--2026-12-03)
+- [D-1555 · The zip holds no empty folder, and assets/ is left out whole](#d-1555--the-zip-holds-no-empty-folder-and-assets-is-left-out-whole--2026-12-03)
 
 ### Releases and the repository
 
@@ -14567,5 +14568,17 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a warm lint takes a few seconds, not half a minute, on each of the many runs a milestone makes.
 
 **Tests.** Red: `time composer lint` took 52.3 s cold here, under three lanes' load (32.9 s in the audit). Warm, with the cache, it took 1.0 s. A violation added to a file the lint reads, linted warm, failed the run (exit 2), and its removal passed: PHPCS keys each file's entry on its contents.
+
+**Status:** Accepted.
+
+### D-1555 · The zip holds no empty folder, and assets/ is left out whole · 2026-12-03
+
+**Context.** The lead's ignore-file check found the zip `composer build` makes shipping an empty `creative-skateboard-builder/assets/` folder. `assets/src` is the only thing git tracks under `assets/`, and `.distignore` and `.gitattributes` each left out `assets/src`, not `assets`, so rsync copied the folder empty.
+
+**Decision.** Both files leave out `assets` whole, one for one as gate 19 holds them (D-346). `tools/build-zip.sh` refuses to zip a stage with an empty folder in it, naming each, as it refuses a dotfile: an empty folder is what an ignore line leaves behind when it names a folder's contents and not the folder. Nothing in `src/` or `templates/` reads a path under `assets/`; the shop's scripts and styles are served from `build/`.
+
+**Why:** a shop's reviewer reads every folder in the zip, and an empty one asks a question the plugin has no answer to.
+
+**Tests.** Red: `unzip -l tmp/creative-skateboard-builder-1.7.0.zip` listed `0  12-03-2026 13:30   creative-skateboard-builder/assets/`, the only empty folder in it, and the new check in `build-zip.sh` refused that stage with "Empty folders would ship". With `assets` left out whole, the zip builds and holds no empty folder. Deliberate break: `assets/src` put back in `.distignore` alone, and gate 19 said the two files differ.
 
 **Status:** Accepted.
