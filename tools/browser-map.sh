@@ -30,3 +30,14 @@ browser_map_count() {
 	[ -f "$browser_map" ] || return 0
 	jq -r --arg spec "$1" '.specs[$spec] // empty' "$browser_map" 2> /dev/null || true
 }
+
+# The tests a builder module the map doesn't map inherits from the mapped modules that import it, in the same lines
+# as browser_map_tests (tools/browser-inherit.mjs, D-1473). Nothing where that can't be trusted.
+browser_map_inherited() {
+	local spec rest
+	[ -f "$browser_map" ] || return 0
+	{ node tools/browser-inherit.mjs "$1" 2> /dev/null || true; } | while IFS="$(printf '\t')" read -r spec rest; do
+		[ -f "$spec" ] && printf '%s\t%s\n' "$spec" "$rest"
+	done
+	return 0
+}

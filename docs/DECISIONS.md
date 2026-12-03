@@ -12470,6 +12470,8 @@ Over the 73 mapped modules, the median pick is 80 tests (331 by spec) and the me
 
 **Tests.** `tests/js/browser-map.test.ts`: the declarations counted, a describe, a step and a comment left out; a spec that grew named, one the same or gone not. `tools/focused-selftest.sh`: a new test in a spec the map names by title runs the spec whole. With the comparison turned round, that case printed its `-g`.
 
+**Made again, 3 December.** From run 47043805092 on `m17-map` (lane 1's b7f5ef24), 1,002 records, with `declared`. Partner 1's new modules are mapped, not whole: `three/frames.ts`, `three/materials.ts` and `three/input.ts` pick `3d` and `ar` whole and 2 tests of `board-view` (81 tests a project with smoke's 5, of the builder set's 436); `route-client.ts` picks 149, by title in `builder`, `3d`, `guide` and `board-view` with `shelf` whole; `tell.ts`, which every step's events go through, reaches most of each spec and picks 426. `share-link.ts` picks 9 tests of `ar`. `three/needs.ts` is mapped now, so 10 modules run whole. The median pick is 81 tests. One desktop test failed in the run on its layout timing ("moves nothing as the pictures load"); its record was written.
+
 **Status:** Accepted.
 
 ### D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held · 2026-12-02
@@ -12775,5 +12777,24 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** one job each (Zach, 2 Dec); the protocol changes with the route's schema, the timing with the spec's Performance section.
 
 **Tests.** `tests/js/navigate.test.ts` runs unchanged through the navigator.
+
+**Status:** Accepted.
+
+### D-1473 · A builder module the map doesn't map inherits its mapped importers' tests; `tools/browser-map-refresh.sh` makes the map again · 2026-12-03
+
+**Context.** Every split adds modules the map has never measured, and until a coverage run each ran the whole builder set before a commit (D-1242). Partner 1's five modules did, until D-1250's remaking.
+
+**Decision.** `tools/browser-inherit.mjs` gives a module that isn't in the map's `modules`, a new one included, the tests of every mapped module that imports it. It follows the imports up through modules the map doesn't map, and joins the tests by spec, a spec whole winning over its titles. focused.sh picks them with smoke's, and verify.sh leaves the module out of its whole run. The imports are read with TypeScript's own `ts.preProcessFile()` (static imports, re-exports and `import()`, a folder by its `index.ts`), so no dependency is added. The module runs the whole set, as before, when:
+
+- it is a shared root or a file of types;
+- it, or an unmapped importer on the way, runs code as it loads: a call, a store, a listener, an element defined or a binding made by a call at its top level (`loadsWithEffects()`, a reading that says yes more often than it must; 9 of the 86 modules today, the shared root `view.ts` among them);
+- a shared root imports it;
+- no mapped module imports it.
+
+`bash tools/browser-map-refresh.sh <branch>` dispatches the coverage parts on the pushed branch, waits, downloads the four parts' records into `tmp/coverage-runs-<run>`, rewrites the map and checks it. The checkout must stand on the branch's pushed head, as `declared` is counted from its files. A run that ends red still makes the map when all four parts uploaded. It commits nothing: the picks are reviewed first. The landing runs it after a stack that adds or splits modules, or adds browser tests.
+
+**Why:** code a test reaches in a module is called from an importer's functions, so the test reaches that importer. Code that runs as the module loads is the exception: no importer's function calls it.
+
+**Tests.** `tests/js/browser-inherit.test.ts`: the imports read, the effects found and not found (a call inside a function or a method is not one), the tests inherited through an unmapped module, and each case that inherits none. `tools/focused-selftest.sh`: a split module inherits its importer's picks, a module run as it loads runs the whole set, and so does a module nothing imports. Deliberate breaks: with the effects check off, the effect case printed its `-g`; with the fallback off, the split module's case lost its picks. The helper's refusals (no branch, a branch not on origin) were run; the dispatch was not, as this lane dispatches no workflow.
 
 **Status:** Accepted.

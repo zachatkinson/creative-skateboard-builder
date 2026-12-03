@@ -26,7 +26,9 @@ ${uses}final class $1 extends IntegrationTestCase {}"
 }
 
 mkdir -p "$work/tools"
-cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$here/browser-map.mjs" "$work/tools/"
+cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$here/browser-map.mjs" "$here/browser-inherit.mjs" "$work/tools/"
+# tools/browser-inherit.mjs reads imports with TypeScript, this checkout's.
+ln -s "$here/../node_modules" "$work/node_modules"
 php_class src/Front/BuilderPage.php Front "final class BuilderPage { public function render(): void { new Helper(); require CBUILD_PATH . 'templates/builder/builder.php'; } }"
 php_class src/Front/Helper.php Front 'final class Helper {}'
 php_class src/Admin/CheckScreen.php Admin "final class CheckScreen { public function render(): void { include CBUILD_PATH . 'templates/admin/check.php'; } }"
@@ -86,7 +88,14 @@ file tests/e2e/smoke.spec.ts "import { test } from './support/test';
 test( 'loads', async () => { await go( '#builder' ); } );"
 file assets/src/builder/three/stage.ts 'export const stage = 1;'
 file assets/src/builder/ar-view.ts 'export const ar = 1;'
-file assets/src/builder/nav.ts 'export const nav = 1;'
+file assets/src/builder/nav.ts "import { split } from './split';
+import './effect';
+export const nav = split;"
+# D-1473: split.ts, which the map doesn't know, is the steps' module's; effect.ts runs code as it loads; alone.ts is
+# imported by nothing.
+file assets/src/builder/split.ts 'export const split = () => 1;'
+file assets/src/builder/effect.ts "document.addEventListener( 'click', () => {} );"
+file assets/src/builder/alone.ts 'export const alone = () => 1;'
 file assets/src/builder/store-state.ts 'export const state = 1;'
 # The browser map (W5-cov): the 3D view and AR reach the 3D spec whole; the steps' module reaches the cart's whole, a
 # spec that is gone, and two of the builder's ten tests by title (D-1247); the bar reaches six of the ten, more than
@@ -196,6 +205,14 @@ if ! node -e '
 	echo "focused self-test: the map's -g '${expr}' matches the wrong tests"
 	status=1
 fi
+# D-1473: a module the map doesn't know inherits its mapped importer's tests; one that runs code as it loads, or that
+# nothing imports, runs the builder's whole set.
+check 'edit assets/src/builder/split.ts "// changed"' \
+	"$pw tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
+	"$pw tests/e2e/builder.spec.ts -g "\'' builder\.spec\.ts (?:Steps (?:> )?picks a deck|opens the builder)$'\' \
+	'  browser tests/e2e/cart.spec.ts  (assets/src/builder/split.ts'"'"'s mapped importers reach most of its tests (tools/browser-map.json))'
+check 'edit assets/src/builder/effect.ts "// changed"' "$builder" '! -g '
+check 'edit assets/src/builder/alone.ts "// changed"' "$builder" '! -g '
 # More than half a spec's tests, or a -g past the limit, runs the spec whole; two modules' tests are one -g.
 check 'edit assets/src/builder/bar.ts "// changed"' \
 	"$pw tests/e2e/builder.spec.ts tests/e2e/smoke.spec.ts" '  browser tests/e2e/builder.spec.ts  (the changes reach 6 of its 10 tests: run whole)' '! -g '
