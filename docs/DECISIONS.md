@@ -442,6 +442,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-530 · The 3D view's places are held to their framing by the pixels a shopper sees](#d-530--the-3d-views-places-are-held-to-their-framing-by-the-pixels-a-shopper-sees--2026-11-27)
 - [D-1381 · The 3D stage puts itself together; Frames schedules its drawing and the Director fits its camera](#d-1381--the-3d-stage-puts-itself-together-frames-schedules-its-drawing-and-the-director-fits-its-camera--2026-12-02)
 - [D-1382 · The 3D parts' surfaces are materials.ts's, and the texture asked for a part is read by name](#d-1382--the-3d-parts-surfaces-are-materialstss-and-the-texture-asked-for-a-part-is-read-by-name--2026-12-02)
+- [D-1383 · Quick Look's USDZ is written in quicklook.ts, named for the USDZ](#d-1383--quick-looks-usdz-is-written-in-quicklookts-named-for-the-usdz--2026-12-02)
 
 ### Cart, checkout and orders
 
@@ -12321,5 +12322,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** one job each (Zach, 2 Dec); a convention three files share is one module's, by name.
 
 **Tests.** `tests/js/three-materials.test.ts`: `asked()` before and after the image arrives, and for a part that asked for none; `bare()` copies without the texture and leaves the material its own. The other 3D tests import from the new homes. StrykerJS on `materials.ts`, `assembly.ts`, `parts.ts` and `ar/export.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1383 · Quick Look's USDZ is written in quicklook.ts, named for the USDZ · 2026-12-02
+
+**Context.** C-17 (the M17 cohesion review): `three/ar/export.ts` made the root AR shares and also wrote Quick Look's USDZ (`usdz()` and the exporter's options, `EXPORT`), whose one production caller is `quicklook.ts`. Two different interfaces were both named `Made`, in `export.ts` and `quicklook.ts`.
+
+**Decision.** `usdz()` and `EXPORT` move into `quicklook.ts`. Its export is named for what it is: the `Usdz` interface (the bytes, and the slots left out) and `usdzOf( board )`, which was `made()`. `export.ts` makes the shared root alone, and keeps its `Made` (the root, what it left out, and its `dispose`), which WebXR's room uses too. Neither name is public API: both live in the AR chunk. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); a name says what the thing is, not that it was made.
+
+**Tests.** `tests/js/three-ar-export.test.ts` and `three-ar-quicklook.test.ts` import from the new homes, and `made`'s case is `usdzOf`'s. StrykerJS on `quicklook.ts` and `export.ts`: 100 %.
 
 **Status:** Accepted.

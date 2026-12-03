@@ -16,11 +16,8 @@ import {
 	type Object3D,
 } from 'three';
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
-import {
-	EXPORT,
-	exportRoot,
-	usdz,
-} from '../../assets/src/builder/three/ar/export';
+import { exportRoot } from '../../assets/src/builder/three/ar/export';
+import { EXPORT, usdz } from '../../assets/src/builder/three/ar/quicklook';
 import { part } from '../../assets/src/builder/three/parts';
 import {
 	COLOURS,
