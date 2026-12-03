@@ -6,3 +6,4 @@
 - For developers: `tools/upgrade/calls.php` reads a member named with a keyword, such as `print()` or `for()`, so `members.json` lists every public member 1.6.0 had (D-1352).
 - For developers: `CheckFinding::isSceneOnly()` is now `Service\SceneOnly::is()` (D-1352).
 - For developers: `npm run upgrade` measures which of the previous release's classes the admin, cron, WP-CLI, update, queue and REST requests load before the files are swapped. A class none of them loads, listed in `never-loaded.json`, may gain methods, and the run fails once a request loads it (D-1352).
+- For developers: `OrderBuilds::sold()` is now `Service\SoldBuild::of()` (D-1352).
