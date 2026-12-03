@@ -255,6 +255,9 @@ ksort( $cbuild_block_attributes );
 $cbuild_tables_list = array_map( static fn( string $t ): string => cbuild_api_const( $cbuild_tables, 'PREFIX' ) . $t, cbuild_api_list( $cbuild_tables, 'all' ) );
 sort( $cbuild_tables_list );
 
+// The Catalogue check's screen and the pieces its form's fields are named in (D-1184).
+$cbuild_check = array_merge( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), cbuild_api_files( $cbuild_root . '/src/Admin/Check', '.php' ) );
+
 $cbuild_surface = array(
 	'filters'           => cbuild_api_matches( $cbuild_php, "/apply_filters(?:_deprecated|_ref_array)?\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
 	'actions'           => cbuild_api_matches( $cbuild_php, "/do_action(?:_deprecated|_ref_array)?\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
@@ -302,9 +305,9 @@ $cbuild_surface = array(
 	// and the form's nonce action. The form's other actions, Run the check and Read every part again, are its own.
 	'admin_fields'      => cbuild_api_sorted(
 		array_merge(
-			cbuild_api_matches( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), "/const (?:string\\s+)?(?:OFFER|NONCE)\\s*=\\s*'([^']+)'/" ),
-			array_map( static fn( string $action ): string => 'cbuild_action=' . $action, cbuild_api_matches( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), "/'(offer)' === \\\$_POST\\['cbuild_action'\\]/" ) ),
-			cbuild_api_matches( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), "/'(cbuild_parts\\[\\])'/" )
+			cbuild_api_matches( $cbuild_check, "/const (?:string\\s+)?(?:OFFER|NONCE)\\s*=\\s*'([^']+)'/" ),
+			array_map( static fn( string $action ): string => 'cbuild_action=' . $action, cbuild_api_matches( $cbuild_check, "/'(offer)' === \\\$_POST\\['cbuild_action'\\]/" ) ),
+			cbuild_api_matches( $cbuild_check, "/'(cbuild_parts\\[\\])'/" )
 		)
 	),
 	'css_classes'       => cbuild_api_list( $cbuild_theme, 'all' ),
@@ -488,6 +491,18 @@ if ( null !== cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuild
 }
 $cbuild_surface['cart_refusals'] = $cbuild_cart_refusals;
 
+// The Catalogue check's finding codes, and its notes, which HOOKS.md lists as public (the 1.6.0 audit's S13-6): each a
+// public string constant of the check's, read from its source, since the service cannot be built here.
+$cbuild_check_codes = array();
+$cbuild_check_file  = $cbuild_root . '/src/Service/CatalogueCheck.php';
+if ( is_file( $cbuild_check_file ) && preg_match_all( "/^\\tpublic const (?:string )?[A-Z_]+\\s*=\\s*'([a-z_]+)';/m", (string) file_get_contents( $cbuild_check_file ), $cbuild_found ) > 0 ) {
+	$cbuild_check_codes = $cbuild_found[1];
+	sort( $cbuild_check_codes );
+}
+$cbuild_surface['check_codes'] = $cbuild_check_codes;
+// When a group joined the snapshot, where its items shipped before it: the changelog is checked from then on.
+$cbuild_joined = array( 'check_codes' => '1.7.0' );
+
 // Groups that describe another group's items, or whose values are too plain a word to look for in the docs, and are
 // held by the snapshot alone.
 $cbuild_details = array( 'block_attributes', 'schema_digests', 'spec_kinds', 'severities', 'sources', 'message_values', 'cli_synopses', 'csv_columns', 'ability_schemas', 'rest_route_args', 'cart_item_fields' );
@@ -567,6 +582,10 @@ foreach ( $cbuild_surface as $cbuild_key => $cbuild_items ) {
 		if ( version_compare( $cbuild_since, $cbuild_plugin_version, '>' ) ) {
 			$cbuild_ahead[ $cbuild_since ] = ( $cbuild_ahead[ $cbuild_since ] ?? 0 ) + 1;
 		}
+		// A group that joined the snapshot after its items shipped: their released entries are left as they were.
+		if ( version_compare( $cbuild_since, $cbuild_joined[ $cbuild_key ] ?? '0.0.0', '<' ) ) {
+			continue;
+		}
 		$cbuild_where = isset( $cbuild_entries[ $cbuild_since ] ) ? $cbuild_since : 'Unreleased';
 		if ( ! str_contains( $cbuild_entries[ $cbuild_where ] ?? '', '`' . $cbuild_item . '`' ) ) {
 			fwrite( STDERR, "CHANGELOG.md's [{$cbuild_where}] entry does not name {$cbuild_key} `{$cbuild_item}`, which docs/HOOKS.md dates to {$cbuild_since}.\n" );
@@ -578,6 +597,49 @@ foreach ( $cbuild_surface as $cbuild_key => $cbuild_items ) {
 foreach ( $cbuild_ahead as $cbuild_since => $cbuild_count ) {
 	fwrite( STDERR, "docs/HOOKS.md dates {$cbuild_count} item(s) to {$cbuild_since}, and the plugin header says {$cbuild_plugin_version}: the version moves with the first item.\n" );
 	$cbuild_status = 1;
+}
+
+// The fifth: from 1.0 nothing public goes without a deprecation first (docs/AUDIT.md; the 1.6.0 audit's S13-4). Each
+// item of the last release's snapshot, read from its tag (CBUILD_API_BASE names a file in its place), is still in the
+// code's, or a `_deprecated` call in the plugin names it, or tools/api-removed.txt lists it with its decision; a new
+// major may drop it. Without a tag to read (a shallow clone), the check says so and passes.
+$cbuild_base = getenv( 'CBUILD_API_BASE' );
+if ( is_string( $cbuild_base ) && '' !== $cbuild_base ) {
+	$cbuild_base_json = is_readable( $cbuild_base ) ? (string) file_get_contents( $cbuild_base ) : '';
+	$cbuild_base_tag  = 'v' . $cbuild_plugin_version;
+} else {
+	$cbuild_base_tag  = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $cbuild_root ) . ' describe --tags --abbrev=0 --match "v[0-9]*" 2>/dev/null' ) );
+	$cbuild_base_json = '' === $cbuild_base_tag ? '' : (string) shell_exec( 'git -C ' . escapeshellarg( $cbuild_root ) . ' show ' . escapeshellarg( $cbuild_base_tag . ':tests/Fixtures/api-surface.json' ) . ' 2>/dev/null' );
+}
+$cbuild_released = json_decode( $cbuild_base_json, true );
+if ( ! is_array( $cbuild_released ) ) {
+	echo "API removals: no release's snapshot to compare with (no tag in this clone), so none are checked.\n";
+} elseif ( (int) $cbuild_plugin_version > (int) ltrim( $cbuild_base_tag, 'v' ) ) {
+	echo "API removals: {$cbuild_plugin_version} is a new major, so items {$cbuild_base_tag} had may go.\n";
+} else {
+	$cbuild_names = static function ( mixed $items ): array {
+		if ( ! is_array( $items ) ) {
+			return '' === (string) $items ? array() : array( (string) $items );
+		}
+		return array_map( 'strval', array_is_list( $items ) ? $items : array_keys( $items ) );
+	};
+	$cbuild_plugin_code = '';
+	foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $cbuild_root . '/src', FilesystemIterator::SKIP_DOTS ) ) as $cbuild_file ) {
+		$cbuild_plugin_code .= str_ends_with( (string) $cbuild_file, '.php' ) ? (string) file_get_contents( (string) $cbuild_file ) : '';
+	}
+	$cbuild_removed_file = $cbuild_root . '/tools/api-removed.txt';
+	$cbuild_removed      = is_readable( $cbuild_removed_file ) ? (string) file_get_contents( $cbuild_removed_file ) : '';
+	foreach ( $cbuild_released as $cbuild_key => $cbuild_items ) {
+		$cbuild_now = $cbuild_names( $cbuild_surface[ $cbuild_key ] ?? array() );
+		foreach ( array_diff( $cbuild_names( $cbuild_items ), $cbuild_now ) as $cbuild_item ) {
+			$cbuild_deprecated = 1 === preg_match( '/_deprecated\w*\(\s*[\'"]' . preg_quote( $cbuild_item, '/' ) . '[\'"]/', $cbuild_plugin_code );
+			$cbuild_listed     = 1 === preg_match( '/^' . preg_quote( $cbuild_key . ' ' . $cbuild_item, '/' ) . ' D-\d+ /m', $cbuild_removed );
+			if ( ! $cbuild_deprecated && ! $cbuild_listed ) {
+				fwrite( STDERR, "{$cbuild_base_tag} had {$cbuild_key} `{$cbuild_item}`, and the code no longer has it: deprecate it first (_deprecated_hook() and the like), or list it in tools/api-removed.txt with the decision that removes it.\n" );
+				$cbuild_status = 1;
+			}
+		}
+	}
 }
 
 if ( 0 === $cbuild_status ) {

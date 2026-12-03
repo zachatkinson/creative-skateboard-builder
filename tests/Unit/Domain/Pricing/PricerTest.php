@@ -19,7 +19,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Pricing\Quote;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -208,7 +207,6 @@ final class PricerTest extends TestCase {
 			self::assertTrue( $accepted );
 		} catch ( InvalidMoney $e ) {
 			self::assertFalse( $accepted );
-			self::assertSame( MoneyError::DiscountOutOfRange, $e->reason );
 			self::assertSame( 'discount_out_of_range', $e->getMessage() );
 		}
 	}

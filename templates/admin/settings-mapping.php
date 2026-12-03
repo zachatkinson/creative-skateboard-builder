@@ -42,7 +42,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			$cbuild_number = $cbuild_index + 1;
 			$cbuild_wrong  = $problems[ $cbuild_number ] ?? array();
 			$cbuild_note   = 'cbuild-mapping-problem-' . $cbuild_number;
-			$cbuild_id     = \CreativeBranding\SkateboardBuilder\Admin\Settings\Ids::mapping( $cbuild_number );
+			$cbuild_id     = \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::mapping( $cbuild_number );
 			?>
 			<fieldset class="cbuild-mapping-line">
 				<legend>

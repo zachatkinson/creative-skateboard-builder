@@ -35,7 +35,7 @@ final class LayoutDocument {
 		$document = array( 'schema_version' => 1 );
 		foreach ( array( 'stage_side', 'board_size', 'search', 'motion' ) as $key ) {
 			if ( is_string( $sent[ $key ] ?? null ) ) {
-				$document[ $key ] = trim( $sent[ $key ] );
+				$document[ $key ] = Typed::text( $sent, $key );
 			}
 		}
 		$document['show_presets'] = Typed::on( $sent, 'show_presets' );

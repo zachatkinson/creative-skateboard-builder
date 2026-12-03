@@ -1,0 +1,285 @@
+/**
+ * Opens the product screen at what an address names, as the Catalogue check's links do (D-083, D-086, D-791): the Part
+ * specs tab, a field of it, a variation's fields, or the part's stock. WooCommerce's product screen opens no tab from
+ * the address, so a link would land on General with the field out of sight.
+ *
+ * WooCommerce's tabs and rows open on a click (assets/js/admin/meta-boxes.js:149), which a native click reaches. Two
+ * things are jQuery's alone: the Variations tab announces its rows with a jQuery event
+ * (assets/js/admin/meta-boxes-product-variation.js:636), which the DOM never hears, and a row opens with a jQuery
+ * animation, whose end only jQuery can promise. So jQuery is used for those two and nothing else. Focus follows the
+ * scroll, and a frame later what has focus is checked to be in view still.
+ */
+import { PANEL, VARIATIONS, drawn } from './part-kit';
+import { REACH } from './reach-event';
+import { settle } from './settle';
+import { enable } from './spec-groups';
+
+/**
+ * As much of a jQuery collection as this script uses.
+ */
+export interface Collection {
+	one: ( event: string, heard: () => void ) => unknown;
+	promise: () => { done: ( finished: () => void ) => unknown };
+}
+
+/**
+ * As much of jQuery as this script uses: a collection of one element, and a callback for when the page is ready.
+ */
+export interface Query {
+	( element: Element ): Collection;
+	( ready: () => void ): unknown;
+}
+
+// How many frames focus waits for a field to be drawn: half a second at 60 a second.
+const FRAMES = 30;
+
+const STOCK = 'cbuild_stock';
+
+const INVENTORY = 'inventory_product_data';
+
+/** The part's stock, in the order it is set: its quantity where managed, its status, whether it is managed. */
+const STOCKS = [ '#_stock', '[name="_stock_status"]', '#_manage_stock' ];
+
+// A group of fields opens from its summary, or in the kit from its card's heading, a div with the button role
+// (D-1066), so that comes first where the fields are grouped.
+const CONTROLS =
+	'summary, [role="button"], input:not([type="hidden"]), select, textarea';
+
+/**
+ * What an address names: the panel, a variation's ID, or nothing of ours.
+ *
+ * @param hash The address's fragment, with its #.
+ */
+export function named( hash: string ): 'panel' | string | null {
+	if ( hash === `#${ PANEL }` ) {
+		return 'panel';
+	}
+	return hash.match( /^#cbuild_variation_(\d+)$/ )?.[ 1 ] ?? null;
+}
+
+/**
+ * The field of the product's panel an address names, by its ID, or nothing.
+ *
+ * @param hash The address's fragment, with its #.
+ */
+export function field( hash: string ): string | null {
+	return hash.match( /^#(cbuild-spec-[a-z]+(?:-[a-z]+)*)$/ )?.[ 1 ] ?? null;
+}
+
+/**
+ * Whether WooCommerce shows a control: it hides what a product's type or settings leave out with jQuery's `hide()`,
+ * which writes `display: none` on the field's wrapper.
+ *
+ * @param control The control.
+ */
+function shown( control: HTMLElement ): boolean {
+	for (
+		let at: HTMLElement | null = control;
+		null !== at;
+		at = at.parentElement
+	) {
+		if ( at.hidden || 'none' === at.style.display ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Opens a field of the server's form and moves to it: its group opened, and its fields enabled before focus moves to
+ * one, since a closed group's are disabled (issue #23).
+ *
+ * @param doc The product screen.
+ * @param own The field.
+ */
+function reachServer( doc: Document, own: HTMLElement ): void {
+	const group = own.closest( 'details' );
+	if ( group ) {
+		group.open = true;
+		enable( group );
+	}
+	own.scrollIntoView( { block: 'center' } );
+	own.focus( { preventScroll: true } );
+	settle( doc.defaultView, own );
+}
+
+/**
+ * Scroll to an element and move focus to its first control that is shown, so a keyboard or a screen reader lands
+ * where the eye does. The kit hides the server's controls it stands in front of. A variation's kit is drawn a few
+ * frames after its script loads, and with every card shut its headings are all it shows (D-1066): where the kit shows
+ * nothing yet, focus waits a frame at a time, up to FRAMES, while the element is on the page.
+ *
+ * @param doc     The product screen.
+ * @param element The element.
+ * @param left    How many frames it may still wait.
+ */
+function land( doc: Document, element: Element | null, left = FRAMES ): void {
+	if ( left === FRAMES ) {
+		element?.scrollIntoView( { block: 'start' } );
+	}
+	const control =
+		Array.from(
+			element?.querySelectorAll< HTMLElement >( CONTROLS ) ?? []
+		).find( ( one ) => null === one.closest( '[hidden]' ) ) ?? null;
+	const frame = doc.defaultView?.requestAnimationFrame;
+	if (
+		null === control &&
+		left > 0 &&
+		frame &&
+		true === element?.isConnected &&
+		null !== element.querySelector( '.cbuild-form' )
+	) {
+		frame.call( doc.defaultView, () => land( doc, element, left - 1 ) );
+		return;
+	}
+	control?.focus( { preventScroll: true } );
+	settle( doc.defaultView, control );
+}
+
+/** What opening an address needs. */
+interface Opening {
+	doc: Document;
+	$: Query;
+	/** What loads the admin kit, where the page has it: what is shown waits for it. */
+	load: ( () => Promise< boolean > ) | undefined;
+}
+
+/**
+ * Show an element, once the kit is drawn where the page loads it.
+ *
+ * @param at      What opening needs.
+ * @param element The element.
+ */
+function show( at: Opening, element: Element | null ): void {
+	if ( at.load ) {
+		void drawn( at.doc.defaultView, at.load ).then( () =>
+			land( at.doc, element )
+		);
+	} else {
+		land( at.doc, element );
+	}
+}
+
+/**
+ * Open one of WooCommerce's tabs.
+ *
+ * @param doc The product screen.
+ * @param id  The tab's panel.
+ */
+function tab( doc: Document, id: string ): void {
+	doc.querySelector< HTMLElement >(
+		`ul.wc-tabs a[href="#${ id }"]`
+	)?.click();
+}
+
+/**
+ * Open a field of the panel. A field the kit stands in front of: the kit moves to its own control for it, once drawn.
+ * Where the kit did not load, the server's control is the field, as before.
+ *
+ * @param at  What opening needs.
+ * @param own The field.
+ */
+function reachField( at: Opening, own: HTMLElement ): void {
+	const { doc, load } = at;
+	tab( doc, PANEL );
+	if ( ! load || ! own.closest( '.cbuild-form' ) ) {
+		reachServer( doc, own );
+		return;
+	}
+	void drawn( doc.defaultView, load ).then( ( loaded ) => {
+		if ( loaded ) {
+			own.dispatchEvent( new CustomEvent( REACH, { bubbles: true } ) );
+		} else {
+			reachServer( doc, own );
+		}
+	} );
+}
+
+/**
+ * Open the Inventory tab at the part's stock: its quantity where it is managed, its status where not (D-791).
+ *
+ * @param doc The product screen.
+ */
+function reachStock( doc: Document ): void {
+	tab( doc, INVENTORY );
+	reachServer(
+		doc,
+		STOCKS.map( ( one ) =>
+			doc.querySelector< HTMLElement >( `#${ INVENTORY } ${ one }` )
+		).find( ( one ) => null !== one && shown( one ) ) ??
+			( doc.getElementById( INVENTORY ) as HTMLElement )
+	);
+}
+
+/**
+ * Open the Variations tab, then the variation once WooCommerce has loaded it, and scroll to its fields. A variation
+ * on a later page is left to WooCommerce's own paging.
+ *
+ * @param at   What opening needs.
+ * @param part The variation's ID.
+ */
+function reachVariation( at: Opening, part: string ): void {
+	const { doc, $ } = at;
+	const box = doc.getElementById( 'woocommerce-product-data' );
+	if ( ! box ) {
+		return;
+	}
+	$( box ).one( 'woocommerce_variations_loaded', () => {
+		const row = Array.from(
+			doc.querySelectorAll< HTMLInputElement >( 'input.variable_post_id' )
+		)
+			.find( ( input ) => input.value === part )
+			?.closest( '.woocommerce_variation' );
+		if ( ! row ) {
+			return;
+		}
+		if ( row.classList.contains( 'closed' ) ) {
+			row.querySelector< HTMLElement >( 'h3' )?.click();
+		}
+		const fields = () =>
+			show( at, row.querySelector( '.cbuild-part-specs' ) ?? row );
+		const content = row.querySelector( '.wc-metabox-content' );
+		if ( content ) {
+			// The row opens with an animation; its fields have no place on the page until it ends.
+			$( content ).promise().done( fields );
+		} else {
+			fields();
+		}
+	} );
+	tab( doc, VARIATIONS );
+}
+
+/**
+ * Opens what the address names.
+ *
+ * @param doc  The product screen.
+ * @param hash The address's fragment, with its #.
+ * @param $    jQuery.
+ * @param load What loads the admin kit, where the page has it: what is shown waits for it.
+ */
+export function open(
+	doc: Document,
+	hash: string,
+	$: Query,
+	load?: () => Promise< boolean >
+): void {
+	const at: Opening = { doc, $, load };
+	// The field's ID is the address without its #, where the address names a field.
+	const own = field( hash ) && doc.getElementById( hash.slice( 1 ) );
+	if ( own ) {
+		reachField( at, own );
+		return;
+	}
+	if ( hash === `#${ STOCK }` ) {
+		reachStock( doc );
+		return;
+	}
+	const part = named( hash );
+	// A field the part does not have opens the panel, so the link still lands on the part's specs.
+	if ( field( hash ) || 'panel' === part ) {
+		tab( doc, PANEL );
+		show( at, doc.getElementById( PANEL ) );
+	} else if ( null !== part ) {
+		reachVariation( at, part );
+	}
+}

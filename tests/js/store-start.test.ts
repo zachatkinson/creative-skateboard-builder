@@ -33,7 +33,8 @@ let reply: () => Response;
 async function fresh( more = '' ) {
 	vi.resetModules();
 	const support = await import( './support/interactivity' );
-	const { NAME } = await import( '../../assets/src/builder/view' );
+	const { NAME } = await import( '../../assets/src/builder/name' );
+	await import( '../../assets/src/builder/view' );
 	support.setConfig( NAME, {
 		cart: window.location.origin + '/wp-json/wc/store/v1/cart',
 		endpoint: window.location.origin + '/wp-json/cbuild/v1/kits/7/state',

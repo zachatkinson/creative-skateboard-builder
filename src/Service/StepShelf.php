@@ -18,12 +18,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Query;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelved;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\InvalidMeasure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 use CreativeBranding\SkateboardBuilder\Port\Ranking;
@@ -163,7 +160,7 @@ final class StepShelf {
 		// A deck the build holds brings its width, as a preset, a link or a saved build does, and skips the question.
 		$held  = SlotKey::DECK === $slot ? $current->picked?->part->specs->measure( SpecKey::DeckWidth ) : null;
 		$ask   = new ShelfAsk(
-			self::width( $query->width ) ?? $held,
+			Shelf::read( $query->width ) ?? $held,
 			$query->chips,
 			$this->folding->fold( $text ),
 			$ranked,
@@ -195,22 +192,5 @@ final class StepShelf {
 			}
 		}
 		return new ShelfView( $listing, $labels, $sizes, $text, in_array( $query->sort, ShelfAsk::SORTS, true ) ? $query->sort : ShelfAsk::SORTS[0], $width, $this->looks->attributes( $named ), $names, $hidden );
-	}
-
-	/**
-	 * A width as a size is named, `8.25in` or `216mm`, or null when it is not one.
-	 *
-	 * @param string $named The width.
-	 */
-	private static function width( string $named ): ?Measure {
-		if ( 1 !== preg_match( '/\A([0-9]{1,3}(?:\.[0-9]{1,4})?)(in|mm)\z/', $named, $parts ) ) {
-			return null;
-		}
-		try {
-			// The parser reads the unit's mark itself, as it reads `8.25in` typed in a field.
-			return MeasureParser::parse( $named, Unit::from( $parts[2] ) );
-		} catch ( InvalidMeasure ) {
-			return null;
-		}
 	}
 }

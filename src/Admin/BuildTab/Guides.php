@@ -9,8 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
@@ -272,10 +271,8 @@ final class Guides {
 	 */
 	private static function rowsField( array $rows ): Field {
 		$inches = Labels::sign( Unit::Inch );
-		return Field::rows(
+		$list   = Rows::of(
 			'guide_rows',
-			Cards::name( 'settings.width_guide.rows' ),
-			__( 'Your rows', 'creative-skateboard-builder' ),
 			array(
 				Field::of( 'shoe', '[shoe]', __( 'Shoe size', 'creative-skateboard-builder' ), 'text' )->rules( required: true, maxLength: SizeGuide::MAX_SHOE ),
 				Field::of( 'from', '[from]', __( 'Deck width from', 'creative-skateboard-builder' ), 'text' )->suffix( $inches )->rules( required: true ),
@@ -283,15 +280,18 @@ final class Guides {
 			),
 			SizeGuide::MAX_ROWS
 		)
-			->words(
-				__( 'Add a row', 'creative-skateboard-builder' ),
-				__( 'Edit the row', 'creative-skateboard-builder' ),
-				__( 'The guide has no rows of your own yet. Add a row for each shoe size, the smallest first.', 'creative-skateboard-builder' ),
-				/* translators: %d: the most rows the width guide takes, 12. */
-				sprintf( __( 'The guide holds %d rows at most.', 'creative-skateboard-builder' ), SizeGuide::MAX_ROWS )
+			->editedBy(
+				RowEdits::of()
+					->words(
+						__( 'Add a row', 'creative-skateboard-builder' ),
+						__( 'Edit the row', 'creative-skateboard-builder' ),
+						__( 'The guide has no rows of your own yet. Add a row for each shoe size, the smallest first.', 'creative-skateboard-builder' ),
+						/* translators: %d: the most rows the width guide takes, 12. */
+						sprintf( __( 'The guide holds %d rows at most.', 'creative-skateboard-builder' ), SizeGuide::MAX_ROWS )
+					)
+					/* translators: 1: a US shoe size, such as 9. 2: the row's new place in the guide. 3: how many rows the guide has. */
+					->ordered( __( 'Shoe size %1$s is now row %2$d of %3$d.', 'creative-skateboard-builder' ) )
 			)
-			/* translators: 1: a US shoe size, such as 9. 2: the row's new place in the guide. 3: how many rows the guide has. */
-			->ordered( __( 'Shoe size %1$s is now row %2$d of %3$d.', 'creative-skateboard-builder' ) )
 			->listed(
 				array_map(
 					static fn( array $row ): array => array(
@@ -301,7 +301,8 @@ final class Guides {
 					),
 					$rows
 				)
-			)
+			);
+		return Field::rows( $list, Cards::name( 'settings.width_guide.rows' ), __( 'Your rows', 'creative-skateboard-builder' ) )
 			->visibleWhen( 'guide_plugins', array( 'false' ) )
 			->at( Cards::IDS . '-' . Cards::GUIDE . '-rows-0-shoe' );
 	}

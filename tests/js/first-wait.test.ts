@@ -4,7 +4,8 @@
  */
 import { afterEach, expect, it, vi } from 'vitest';
 import { setConfig, stores } from './support/interactivity';
-import { NAME } from '../../assets/src/builder/view';
+import { NAME } from '../../assets/src/builder/name';
+import '../../assets/src/builder/view';
 import { SLOW } from '../../assets/src/builder/navigate';
 
 interface Defined {

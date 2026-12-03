@@ -288,6 +288,22 @@ final class ComposedPicturesTest extends TestCase {
 		self::assertSame( array( 'status' => Health::RECOMMENDED, 'code' => ComposedPictures::HEALTH_NO_LIBRARY ), $this->pictures->health(), 'no library says so first: nothing could be drawn anyway' );
 	}
 
+	// The 1.6.0 audit's S12-2: the last failure is kept and reported until a job draws its pictures.
+	public function test_the_last_picture_that_failed_is_reported_until_a_job_draws_its_pictures(): void {
+		$this->pictures->compose( self::KIT, array() );
+		self::assertSame( '', $this->files->failure, 'nothing to draw records nothing' );
+		$this->files->refuse = PictureFiles::MOVE_FAILED;
+		$this->pictures->compose( self::KIT, self::STREET );
+		self::assertSame( PictureFiles::MOVE_FAILED, $this->files->failure );
+		self::assertSame( array( 'status' => Health::RECOMMENDED, 'code' => ComposedPictures::HEALTH_FAILED ), $this->pictures->health() );
+		$this->files->writable = false;
+		self::assertSame( ComposedPictures::HEALTH_UNWRITABLE, $this->pictures->health()['code'], 'the folder is said first' );
+		$this->files->writable = true;
+		$this->files->refuse   = null;
+		$this->pictures->compose( self::KIT, self::STREET );
+		self::assertSame( array( 'status' => Health::GOOD, 'code' => ComposedPictures::HEALTH_FINE ), $this->pictures->health() );
+	}
+
 	// The audit of milestone 7, should-fix: an anonymous page's ask could fill the queue, leaving a shopper's add to
 	// the cart with no picture. A page takes PAGE_MOST of the places; the rest are kept for the cart.
 	public function test_a_pages_asks_take_at_most_their_share_of_the_queue_and_the_cart_keeps_the_rest(): void {

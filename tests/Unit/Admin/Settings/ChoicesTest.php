@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Choices;
-use CreativeBranding\SkateboardBuilder\Admin\Settings\Ids;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Controls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
@@ -42,8 +42,8 @@ final class ChoicesTest extends TestCase {
 	}
 
 	public function test_the_ids_are_the_ones_the_templates_draw(): void {
-		self::assertSame( 'cbuild-mapping-1', Ids::mapping( 1 ) );
-		self::assertSame( 'cbuild-order-0', Ids::order( 0 ) );
-		self::assertSame( 'cbuild-order-2', Ids::order( 2 ) );
+		self::assertSame( 'cbuild-mapping-1', Controls::mapping( 1 ) );
+		self::assertSame( 'cbuild-order-0', Controls::order( 0 ) );
+		self::assertSame( 'cbuild-order-2', Controls::order( 2 ) );
 	}
 }

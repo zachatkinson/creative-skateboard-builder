@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use WC_Product;
 use WP_Term;
 
@@ -166,8 +166,8 @@ final class Cards {
 		return match ( true ) {
 			str_starts_with( $field, self::IDS . '-' . self::GUIDE ) => self::GUIDE,
 			str_starts_with( $field, self::IDS . '-' . self::WHEELS ) => self::WHEELS,
-			self::IDS . '-' . self::DAYS === $field => KitEditor::ASSEMBLY,
-			default => KitEditor::LAYOUT,
+			self::IDS . '-' . self::DAYS === $field => Codes::ASSEMBLY,
+			default => Codes::LAYOUT,
 		};
 	}
 
@@ -196,7 +196,7 @@ final class Cards {
 	 * @param string                           $key   The slot's key.
 	 */
 	public static function slotLabel( array $shown, string $key ): string {
-		foreach ( self::rows( $shown[ KitEditor::SLOTS ] ?? null, 'slots' ) as $slot ) {
+		foreach ( self::rows( $shown[ Codes::SLOTS ] ?? null, 'slots' ) as $slot ) {
 			if ( self::text( $slot, 'key' ) === $key && '' !== self::text( $slot, 'label' ) ) {
 				return self::text( $slot, 'label' );
 			}

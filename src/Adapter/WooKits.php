@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\NotOffered;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PartRank;
@@ -687,7 +688,7 @@ final class WooKits implements Kits {
 	 */
 	private static function sellable( WC_Product $part, ?WC_Product $owner ): bool {
 		return null !== $owner
-			&& ! in_array( $part->get_type(), array( 'variable', Options::PRODUCT_TYPE_KIT ), true )
+			&& ! $part->is_type( 'variable' ) && ! KitType::is( $part )
 			&& 'publish' === $part->get_status()
 			&& 'publish' === $owner->get_status()
 			&& 'hidden' !== $owner->get_catalog_visibility()

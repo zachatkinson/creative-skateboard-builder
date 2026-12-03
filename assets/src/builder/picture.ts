@@ -5,6 +5,7 @@
  * when the 3D view closes or fails.
  */
 import type { Object3D } from 'three';
+import type { Shown } from './shape';
 import type { Scene } from './three/scene';
 
 /**
@@ -99,4 +100,13 @@ export function nudgeOf( value: string | undefined ): Nudge | null {
  */
 export function trickOf( value: string | undefined ): TrickName | null {
 	return TRICKS.find( ( one ) => one === value ) ?? null;
+}
+
+/**
+ * The scene the server measured for a view, where the kit offers 3D and a deck is picked.
+ *
+ * @param view The view.
+ */
+export function scened( view: Shown ): Scene | null {
+	return ( view as Shown & { scene?: Scene | null } ).scene ?? null;
 }

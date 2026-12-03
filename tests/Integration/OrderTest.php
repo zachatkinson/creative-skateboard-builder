@@ -454,7 +454,7 @@ final class OrderTest extends CartTestCase {
 	}
 
 	/**
-	 * What the order screen lists of an item, by key: what includes/admin/meta-boxes/views/html-order-item-meta.php:16
+	 * What the order screen lists of an item, by the key it prints: what includes/admin/meta-boxes/views/html-order-item-meta.php:16
 	 * asks for, less the keys it hides.
 	 *
 	 * @param WC_Order_Item_Product $item The order item.
@@ -467,10 +467,49 @@ final class OrderTest extends CartTestCase {
 		foreach ( $item->get_all_formatted_meta_data( '' ) as $meta ) {
 			if ( ! in_array( $meta->key, $hidden, true ) ) {
 				// Less the paragraph wpautop() puts a value in (includes/class-wc-order-item.php:374).
-				$shown[ $meta->key ] = trim( (string) preg_replace( '#</?p>#', '', $meta->display_value ) );
+				// By what the screen prints, the key's words: a key the plugin stores is a code, worded as it is shown (S10-5).
+				$shown[ wp_strip_all_tags( $meta->display_key ) ] = trim( (string) preg_replace( '#</?p>#', '', $meta->display_value ) );
 			}
 		}
 		return $shown;
+	}
+
+	// The 1.6.0 audit's S10-5 (D-1177): the kit's line keeps its assembly and its build under keys that are codes, and
+	// words them as it is shown, so an order placed in French reads in English on a screen in English.
+	public function test_an_order_placed_under_french_reads_in_english_under_english(): void {
+		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$french = array(
+			'Assembly' => 'Assemblage',
+			'Build'    => 'Montage',
+			'Yes'      => 'Oui',
+			'No'       => 'Non',
+		);
+		$words  = static fn( string $translation, string $text ): string => 'fr_CA' === determine_locale() ? ( $french[ $text ] ?? $translation ) : $translation;
+		add_filter( 'gettext_creative-skateboard-builder', $words, 10, 2 );
+		$GLOBALS['wp_locale_switcher'] = new \WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+		$this->added( true );
+		self::assertTrue( switch_to_locale( 'fr_CA' ) );
+		try {
+			$order = $this->classic();
+		} finally {
+			restore_previous_locale();
+		}
+		$item = self::told( wc_get_order( $order->get_id() ) )[0]['item'];
+		self::assertSame( 'en_US', determine_locale() );
+		$shown = self::screen( $item );
+		self::assertSame( array( 'Assembly', 'Build' ), array_keys( $shown ), 'the keys in the language the screen is in' );
+		self::assertSame( 1, preg_match( '#\A<span class="woocommerce-Price-amount amount">.*15\.00.*</span>\z#s', $shown['Assembly'] ), $shown['Assembly'] );
+		$said = array();
+		foreach ( $item->get_meta_data() as $meta ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as get_formatted_meta_data() applies it.
+			$key = (string) apply_filters( 'woocommerce_order_item_display_meta_key', $meta->key, $meta, $item );
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as get_formatted_meta_data() applies it.
+			$said[ $key ] = apply_filters( 'woocommerce_order_item_display_meta_value', $meta->value, $meta, $item );
+		}
+		self::assertSame( 'Assembly: Yes', 'Assembly: ' . ( $said['Assembly'] ?? '' ) );
+		self::assertArrayNotHasKey( 'Assemblage', $said, 'no French key is stored' );
+		remove_filter( 'gettext_creative-skateboard-builder', $words, 10 );
 	}
 
 	public function test_two_builds_on_an_order_are_each_tied_to_their_own_parts(): void {

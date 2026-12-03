@@ -76,6 +76,10 @@ final class OrderHooks implements Hookable {
 		// src/Internal/Utilities/OrderItemMetaUtil.php:30: the order screen lists every key but these, underscore
 		// or not, and lets a manager edit what it lists.
 		add_filter( 'woocommerce_hidden_order_itemmeta', array( $this, 'hidden' ) );
+		// includes/class-wc-order-item.php:372 and :373: a key and its value as a line's meta is listed. The kit's two
+		// lines for people are stored under codes and worded here, in the language they are read in (S10-5).
+		add_filter( 'woocommerce_order_item_display_meta_key', array( $this, 'displayKey' ), 10, 2 );
+		add_filter( 'woocommerce_order_item_display_meta_value', array( $this, 'displayValue' ), 10, 2 );
 		// includes/class-wc-ajax.php:1292: a manager adds a product to an order on the order's screen. A kit added
 		// there would be a kit's line with no build behind it (D-139).
 		add_filter( 'woocommerce_ajax_add_order_item_validation', array( $this, 'byHand' ), 10, 2 );
@@ -108,6 +112,38 @@ final class OrderHooks implements Hookable {
 	 */
 	public function hidden( mixed $keys ): array {
 		return array_values( array_unique( array_merge( Cast::strings( $keys ), Options::orderItemKeys() ) ) );
+	}
+
+	/**
+	 * The words of a key the kit's item stores as a code: Assembly and Build, in the language the order is read in.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param mixed $key  The key's words so far.
+	 * @param mixed $meta The meta, with its stored key.
+	 */
+	public function displayKey( mixed $key, mixed $meta = null ): mixed {
+		return match ( is_object( $meta ) && isset( $meta->key ) ? $meta->key : null ) {
+			Options::ORDER_ASSEMBLY => __( 'Assembly', 'creative-skateboard-builder' ),
+			Options::ORDER_TOLD     => __( 'Build', 'creative-skateboard-builder' ),
+			default                 => $key,
+		};
+	}
+
+	/**
+	 * The words of the kit's assembly line, stored as `yes` or `no`: Yes or No, in the language the order is read in.
+	 * The order screen words it after, by what was charged (`meta()`).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param mixed $value The value's words so far.
+	 * @param mixed $meta  The meta, with its stored key.
+	 */
+	public function displayValue( mixed $value, mixed $meta = null ): mixed {
+		if ( ! is_object( $meta ) || ! isset( $meta->key ) || Options::ORDER_ASSEMBLY !== $meta->key ) {
+			return $value;
+		}
+		return 'yes' === $value ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' );
 	}
 
 	/**
@@ -245,18 +281,19 @@ final class OrderHooks implements Hookable {
 	}
 
 	/**
-	 * Whether a meta key is one the plugin wrote to a kit's line: the word as the shop's language has it now, or as
-	 * written in English. The key is the word in the language the order was placed in (D-181).
+	 * Whether a meta key is one the plugin wrote to a kit's line: its code from 1.7.0 (D-1177), or, on an order placed
+	 * before, the word as the shop's language has it now, or as written in English. Those keys are the word in the
+	 * language the order was placed in (D-181).
 	 *
 	 * @param string $key  The meta key.
 	 * @param string $word Assembly or Build.
 	 */
 	private static function named( string $key, string $word ): bool {
 		$words = array(
-			'Assembly' => __( 'Assembly', 'creative-skateboard-builder' ),
-			'Build'    => __( 'Build', 'creative-skateboard-builder' ),
+			'Assembly' => array( Options::ORDER_ASSEMBLY, __( 'Assembly', 'creative-skateboard-builder' ) ),
+			'Build'    => array( Options::ORDER_TOLD, __( 'Build', 'creative-skateboard-builder' ) ),
 		);
-		return in_array( $key, array( $word, $words[ $word ] ?? $word ), true );
+		return in_array( $key, array( $word, ...( $words[ $word ] ?? array() ) ), true );
 	}
 
 	/**
@@ -348,7 +385,7 @@ final class OrderHooks implements Hookable {
 		$item->update_meta_data( Options::ORDER_BUILD, $build->id );
 		$item->update_meta_data( Options::ORDER_ROLE, Options::ROLE_KIT );
 		$item->update_meta_data( Options::ORDER_SNAPSHOT, $snapshot );
-		$item->update_meta_data( __( 'Assembly', 'creative-skateboard-builder' ), $build->assembly ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' ) );
-		$item->update_meta_data( __( 'Build', 'creative-skateboard-builder' ), implode( wp_get_list_item_separator(), $told ) );
+		$item->update_meta_data( Options::ORDER_ASSEMBLY, $build->assembly ? 'yes' : 'no' );
+		$item->update_meta_data( Options::ORDER_TOLD, implode( wp_get_list_item_separator(), $told ) );
 	}
 }

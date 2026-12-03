@@ -118,6 +118,28 @@ export function fit( root: Element ): void {
 	}
 }
 
+/** What the bar says over itself while it says something: what a press of the dimmed Next says, and the limit's line. */
+export const OVER = '.cbuild-bar__missing, .cbuild__limited';
+
+/**
+ * How far what the bar says over itself rises above its top while it says something, what a press of the dimmed Next
+ * says (#100) and the limit's line (D-383), in CSS pixels. Empty or hidden, each has no height, and with neither the
+ * bar covers from its own top.
+ *
+ * @param bar The bar.
+ */
+export function above( bar: Element ): number {
+	const top = bar.getBoundingClientRect().top;
+	let rise = 0;
+	for ( const line of bar.querySelectorAll( OVER ) ) {
+		const said = line.getBoundingClientRect();
+		if ( said.height > 0 ) {
+			rise = Math.max( rise, top - said.top );
+		}
+	}
+	return rise;
+}
+
 /**
  * Set the bar's own height on the page while it sticks over the page, for the page's scroll padding to keep focus
  * clear of it: it is as tall as its lines make it, the total, the estimate, and Back and Next on a row of their own
@@ -133,23 +155,12 @@ export function size( root: Element ): void {
 	const shown = view && bar && 0 !== bar.getClientRects().length ? bar : null;
 	// What a press of the dimmed Next says, and the limit's line (D-383), sit over the bar while they say something,
 	// and cover what is under them as the bar does (WCAG 2.4.11). Empty or hidden, each has no height.
-	let above = 0;
-	if ( shown ) {
-		const top = shown.getBoundingClientRect().top;
-		for ( const line of shown.querySelectorAll(
-			'.cbuild-bar__missing, .cbuild__limited'
-		) ) {
-			const said = line.getBoundingClientRect();
-			if ( said.height > 0 ) {
-				above = Math.max( above, top - said.top );
-			}
-		}
-	}
+	const rise = shown ? above( shown ) : 0;
 	// Under the panel on a desktop, the lines lie over the foot of the panel, which scrolls inside itself: its own
 	// scroll padding keeps focus clear of them, sticky or not (D-383).
 	const panel = root.querySelector< HTMLElement >( '.cbuild__body' );
-	if ( panel && above > 0 ) {
-		panel.style.scrollPaddingBlockEnd = `${ Math.ceil( above ) }px`;
+	if ( panel && rise > 0 ) {
+		panel.style.scrollPaddingBlockEnd = `${ Math.ceil( rise ) }px`;
 	} else if ( panel ) {
 		panel.style.removeProperty( 'scroll-padding-block-end' );
 	}
@@ -163,7 +174,7 @@ export function size( root: Element ): void {
 	}
 	page.style.setProperty(
 		'--cbuild-bar-size',
-		`${ Math.ceil( shown.getBoundingClientRect().height + above ) }px`
+		`${ Math.ceil( shown.getBoundingClientRect().height + rise ) }px`
 	);
 }
 

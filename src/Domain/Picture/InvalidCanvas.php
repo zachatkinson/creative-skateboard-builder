@@ -24,7 +24,7 @@ final class InvalidCanvas extends InvalidArgumentException {
 	 *
 	 * @param CanvasError $reason Why.
 	 */
-	private function __construct( public readonly CanvasError $reason ) {
+	private function __construct( CanvasError $reason ) {
 		parent::__construct( $reason->value );
 	}
 

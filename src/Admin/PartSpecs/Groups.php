@@ -47,10 +47,11 @@ final class Groups {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Part  $part  What the panel knows of the parts it draws.
-	 * @param Chart $chart The maker's chart, and where each value in use comes from.
+	 * @param PanelLookups $part  What the panel looks up for the parts it draws.
+	 * @param Chart        $chart The maker's chart field.
+	 * @param InUseNotes   $notes Where each value in use comes from.
 	 */
-	public function __construct( private Part $part, private Chart $chart ) {}
+	public function __construct( private PanelLookups $part, private Chart $chart, private InUseNotes $notes ) {}
 
 	/**
 	 * The panel's groups of fields for one product, each field with its value and where the value in use comes from.
@@ -58,14 +59,12 @@ final class Groups {
 	 * @since 1.7.0
 	 *
 	 * @param WC_Product $product The product or variation.
-	 * @param string     $id      The prefix of each control's ID.
-	 * @param string     $name    The name the fields are sent under.
-	 * @param string     $chart   The name the chart field is sent under.
+	 * @param Inputs     $inputs  Where its fields are named and posted.
 	 * @return list<array{label: string, open: bool, kind: bool, fields: list<array{key: string, id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}> None when no kit takes the product and it holds nothing.
 	 */
-	public function of( WC_Product $product, string $id, string $name, string $chart ): array {
+	public function of( WC_Product $product, Inputs $inputs ): array {
 		$own    = StoredSpecs::fields( $product->get_meta( Options::META_SPECS, true ) );
-		$notes  = $this->chart->inUse( $product );
+		$notes  = $this->notes->inUse( $product );
 		$groups = array();
 		$slots  = $this->part->slots( $product->get_id() );
 		$sets   = $this->part->inSets( $slots );
@@ -76,30 +75,18 @@ final class Groups {
 			$kind = in_array( self::SLOTS[ $keys[0]->value ] ?? '', $slots, true ) || ( $sets && SpecKey::SetSize === $keys[0] );
 			$open = $kind;
 			if ( in_array( SpecKey::AxleWidth, $keys, true ) ) {
-				$fields[] = $this->chart->chartField( $product, Ids::field( $id, SpecWriter::TABLE ), $chart );
+				$fields[] = $this->chart->chartField( $product, Ids::field( $inputs->prefix, SpecWriter::TABLE ), $inputs->name( 'spec_table' ) );
 				$open     = $open || '' !== $fields[0]['value'];
 			}
 			foreach ( $keys as $key ) {
-				$value   = $own[ $key->value ] ?? '';
-				$options = null;
-				if ( SpecKind::Flag === $key->kind() ) {
-					$options = array(
-						'1' => __( 'Yes', 'creative-skateboard-builder' ),
-						'0' => __( 'No', 'creative-skateboard-builder' ),
-					);
-				} elseif ( SpecKind::Choice === $key->kind() ) {
-					$options = array();
-					foreach ( $key->choices() as $choice ) {
-						$options[ $choice ] = Labels::choice( $choice );
-					}
-				} elseif ( null !== $key->unit() ) {
-					$value = Labels::typed( $value );
-				}
+				$options  = self::options( $key );
+				$value    = $own[ $key->value ] ?? '';
+				$value    = null === $options && null !== $key->unit() ? Labels::typed( $value ) : $value;
 				$open     = $open || '' !== $value || isset( $notes[ $key->value ] );
 				$fields[] = array(
 					'key'     => $key->value,
-					'id'      => Ids::field( $id, $key->value ),
-					'name'    => $name . '[' . $key->value . ']',
+					'id'      => Ids::field( $inputs->prefix, $key->value ),
+					'name'    => $inputs->name( 'specs' ) . '[' . $key->value . ']',
 					'label'   => Labels::field( $key ),
 					'value'   => $value,
 					'note'    => $notes[ $key->value ] ?? '',
@@ -121,6 +108,29 @@ final class Groups {
 			return array();
 		}
 		return $groups;
+	}
+
+	/**
+	 * A spec's choices, where it is a list: Yes and No for a flag, the spec's own for a choice; null for a value typed.
+	 *
+	 * @param SpecKey $key The spec.
+	 * @return array<int|string, string>|null
+	 */
+	private static function options( SpecKey $key ): ?array {
+		if ( SpecKind::Flag === $key->kind() ) {
+			return array(
+				'1' => __( 'Yes', 'creative-skateboard-builder' ),
+				'0' => __( 'No', 'creative-skateboard-builder' ),
+			);
+		}
+		if ( SpecKind::Choice !== $key->kind() ) {
+			return null;
+		}
+		$options = array();
+		foreach ( $key->choices() as $choice ) {
+			$options[ $choice ] = Labels::choice( $choice );
+		}
+		return $options;
 	}
 
 	/**

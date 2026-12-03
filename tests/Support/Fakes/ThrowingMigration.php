@@ -19,6 +19,13 @@ use RuntimeException;
 final class ThrowingMigration implements Migration {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param string $problem What its exception says.
+	 */
+	public function __construct( private string $problem = 'the disk is full' ) {}
+
+	/**
 	 * Key.
 	 */
 	public function key(): string {
@@ -35,6 +42,6 @@ final class ThrowingMigration implements Migration {
 		if ( null === $cursor->position ) {
 			return Cursor::at( 5 );
 		}
-		throw new RuntimeException( 'the disk is full' );
+		throw new RuntimeException( $this->problem, 28 );
 	}
 }

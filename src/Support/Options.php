@@ -138,6 +138,15 @@ final class Options {
 	public const ORDER_SNAPSHOT = '_cbuild_snapshot';
 
 	/**
+	 * The kit's item's two lines for people, from 1.7.0 under keys that are codes and worded as they are shown: whether
+	 * the build is assembled (`yes` or `no`), and the build as placed. The order screen lists them, so they are not
+	 * among `orderItemKeys()`, which it hides; 1.6.0 and before wrote them under the words "Assembly" and "Build" in the
+	 * shop's language (S10-5, D-1177).
+	 */
+	public const ORDER_ASSEMBLY = '_cbuild_line_assembly';
+	public const ORDER_TOLD     = '_cbuild_line_build';
+
+	/**
 	 * What `_cbuild_role` holds: the kit's item, or a part's.
 	 */
 	public const ROLE_KIT  = 'kit';
@@ -322,6 +331,14 @@ final class Options {
 	public const CHECK_FRESH = 'cbuild_check_fresh';
 
 	/**
+	 * Why the last composed picture could not be drawn, one of PictureFiles' reasons, until one is drawn (S12-2,
+	 * D-1108). Not autoloaded; it names no shopper.
+	 *
+	 * @since 1.7.0
+	 */
+	public const PICTURE_FAILED = 'cbuild_picture_failed';
+
+	/**
 	 * Every fixed-name option, per site.
 	 *
 	 * @since 0.1.0
@@ -329,7 +346,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function names(): array {
-		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH );
+		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, self::PICTURE_FAILED );
 	}
 
 	/**

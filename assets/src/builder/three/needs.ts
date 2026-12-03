@@ -1,0 +1,53 @@
+/**
+ * What the 3D view's stage needs to open: a renderer to draw with, the parts' textures, and whom it tells.
+ */
+import type { Object3D, PerspectiveCamera, Texture } from 'three';
+import type { Place } from '../picture';
+
+/** What the stage needs of a renderer: three's WebGLRenderer, or a test's double. */
+export interface Drawing {
+	domElement: HTMLCanvasElement;
+	info: {
+		render: { frame: number };
+		memory: { geometries: number; textures: number };
+	};
+	render: ( scene: Object3D, camera: PerspectiveCamera ) => void;
+	setPixelRatio: ( ratio: number ) => void;
+	setSize: ( width: number, height: number, style?: boolean ) => void;
+	dispose: () => void;
+}
+
+export interface Needs {
+	renderer: Drawing;
+	/** A texture at an address, or null where none is loaded; `arrived` is called once it has. */
+	texture: (
+		url: string,
+		arrived: () => void,
+		under: string
+	) => Texture | null;
+	/** Whether the shopper's device asks for reduced motion, read at each move. */
+	reduced: () => boolean;
+	/** The place the view opens on, the kit's choice (D-660); the reset's, the build's, where none. */
+	opens?: Place | undefined;
+	/** The deck's maple, `#rrggbb`, read from the page's `--cbuild-maple` as the view opens; the usual where none. */
+	maple?: string | undefined;
+	/** Told once, when the stage fails and has closed itself. */
+	failed: ( why: unknown ) => void;
+	/**
+	 * Compile a scene's shaders off the main thread, given only where the browser compiles them in parallel
+	 * (`KHR_parallel_shader_compile`): the first frame waits for it, and the lighting is compiled before it is on
+	 * (F48, D-593). Without it, each shader compiles when it is first drawn, as before.
+	 */
+	compile?: (
+		scene: Object3D,
+		camera: PerspectiveCamera
+	) => Promise< unknown >;
+	/** The room's lighting, made once the first frame has been drawn; none in a test. */
+	environment?: (
+		renderer: Drawing
+	) => { texture: Texture; dispose: () => void } | null;
+	/** How much memory the device says it has, in GB, where it says. */
+	memory?: number | undefined;
+	/** Told when the board changes, a part's group swapped or a texture arrived, for AR's export (M16, D-1038). */
+	changed?: ( () => void ) | undefined;
+}

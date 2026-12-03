@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Preset;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -96,7 +96,7 @@ final class Presets {
 		$presets = count( array_filter( Cards::rows( $document, 'presets' ), static fn( array $row ): bool => '' !== Cards::text( $row, 'name' ) ) );
 		return array(
 			'fields' => array(
-				Field::drawn( 'presets', __( 'Presets', 'creative-skateboard-builder' ), Cards::IDS . '-' . KitEditor::PRESETS ),
+				Field::drawn( 'presets', __( 'Presets', 'creative-skateboard-builder' ), Cards::IDS . '-' . Codes::PRESETS ),
 				Field::says(
 					'presets_said',
 					__( 'Presets', 'creative-skateboard-builder' ),

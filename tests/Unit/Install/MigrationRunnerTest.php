@@ -182,7 +182,9 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( Logger::ERROR, $line['level'] );
 		self::assertStringContainsString( 'throwing_1', $line['message'] );
 		self::assertStringContainsString( 'cursor 5', $line['message'] );
-		self::assertStringContainsString( 'the disk is full', $line['message'] );
+		// The class and code, never the message, which may quote what it was given (S13-2, D-1111).
+		self::assertStringContainsString( 'RuntimeException, code 28', $line['message'] );
+		self::assertStringNotContainsString( 'the disk is full', $line['message'] );
 		self::assertStringContainsString( 'attempt 1', $line['message'] );
 		self::assertSame( 'throwing_1', $line['context']['migration'] );
 		self::assertSame( 5, $line['context']['cursor'] );

@@ -321,7 +321,7 @@ final class SpecImport {
 			$ids = array_filter( $ids, static fn( int $id, string $sku ): bool => ( $held[ $id ]['sku'] ?? null ) === $sku, ARRAY_FILTER_USE_BOTH );
 		}
 
-		$owned  = null !== $this->layers && isset( $state->columns[ SpecSheet::LAYER ] ) ? $this->layers->owned( ...array_values( $ids ) ) : array();
+		$layers = $this->layers( $state, $rows, array_slice( $keys, $from, $count ), $ids );
 		$charts = $this->tables->all();
 		$named  = array();
 		foreach ( $charts as $id => $chart ) {
@@ -394,10 +394,10 @@ final class SpecImport {
 				$changes[] = self::change( SpecSheet::SIZE, $now['size'], $draft->size );
 			}
 			// Without the layer images, as a 0.9.0 container builds this class, the column is passed over (D-208).
-			$own               = $owned[ $part ] ?? null;
-			[ $layer, $wrong ] = null === $this->layers ? array( self::KEEP_LAYER, array() ) : $this->layer( (string) $cell( $row, SpecSheet::LAYER ), $part, $own, $this->layers );
-			if ( self::KEEP_LAYER !== $layer && null !== $this->layers && null !== $own ) {
-				$changes[] = self::change( SpecSheet::LAYER, $this->layers->fileName( $own['own'] ), $this->layers->fileName( $layer ) );
+			$own               = $layers?->own( $part );
+			[ $layer, $wrong ] = null === $layers ? array( self::KEEP_LAYER, array() ) : $layers->asked( (string) $cell( $row, SpecSheet::LAYER ), $part );
+			if ( self::KEEP_LAYER !== $layer && null !== $layers && null !== $own ) {
+				$changes[] = self::change( SpecSheet::LAYER, $layers->fileName( $own['own'] ), $layers->fileName( $layer ) );
 			}
 			$outcome            = self::outcome( $from + $at, $part, $now, array( ...$problems, ...$draft->problems, ...$wrong ) );
 			$outcome['layer']   = $layer;
@@ -500,39 +500,24 @@ final class SpecImport {
 	}
 
 	/**
-	 * What a `layer_image` cell asks of a part's own Layer image, and what is wrong with it. An empty cell leaves a
-	 * product's as it is, and takes a variation's own away, so it takes its parent's (D-287).
+	 * The `layer_image` column of some rows, read for them together, or null where the file has no such column or the
+	 * import has no layer images, as a 0.9.0 container builds it (D-208).
 	 *
-	 * @param string                                $cell   The cell.
-	 * @param int                                   $part   The part's ID.
-	 * @param array{own: int, variation: bool}|null $owned  Its own layer image, and whether it is a variation; null
-	 *                                                      where the file has no such column.
-	 * @param PartLayers                            $layers The parts' own layer images, which `withLayers()` gives
-	 *                                                      with the check.
-	 * @return array{0: int, 1: list<array{key: string, code: string, text: string}>} The attachment's ID to set, 0 to
-	 *         take the part's own away, or KEEP_LAYER; and the problems.
+	 * @param ImportState        $state The import.
+	 * @param list<list<string>> $rows  The rows.
+	 * @param list<string>       $keys  Each row's key, as the rows are matched by it.
+	 * @param array<string, int> $ids   The part each key names.
 	 */
-	private function layer( string $cell, int $part, ?array $owned, PartLayers $layers ): array {
-		if ( null === $owned || null === $this->check ) {
-			return array( self::KEEP_LAYER, array() );
+	private function layers( ImportState $state, array $rows, array $keys, array $ids ): ?LayerColumn {
+		$column = $state->columns[ SpecSheet::LAYER ] ?? null;
+		if ( null === $this->layers || null === $this->check || null === $column ) {
+			return null;
 		}
-		$cell = trim( $cell );
-		if ( '' === $cell ) {
-			return array( $owned['variation'] && $owned['own'] > 0 ? 0 : self::KEEP_LAYER, array() );
-		}
-		// The part's own image, by its ID or the name an export writes, is no change: it is not looked up, so another
-		// image with that name doesn't refuse the row, nor checked again (the auditor's 1.0.0 should-fix P1).
-		if ( $owned['own'] > 0 && ( (string) $owned['own'] === $cell || $layers->fileName( $owned['own'] ) === $cell ) ) {
-			return array( self::KEEP_LAYER, array() );
-		}
-		[ $id, $wrong ] = LayerCheck::named( $cell, $layers );
-		if ( array() === $wrong ) {
-			$wrong = $this->check->problems( $id, $this->check->size( $part ), $this->check->cutOut( $part ) );
-		}
-		if ( array() !== $wrong ) {
-			return array( self::KEEP_LAYER, array_map( static fn( array $problem ): array => self::problem( SpecSheet::LAYER, $problem['code'], $problem['text'] ), $wrong ) );
-		}
-		return array( $id === $owned['own'] ? self::KEEP_LAYER : $id, array() );
+		return ( new LayerColumn( $this->check, $this->layers ) )->page(
+			array_map( static fn( string $key ): int => $ids[ $key ] ?? 0, $keys ),
+			array_map( static fn( array $row ): string => $row[ $column ] ?? '', $rows ),
+			array_values( $ids )
+		);
 	}
 
 	/**

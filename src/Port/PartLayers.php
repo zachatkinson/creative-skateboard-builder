@@ -43,6 +43,17 @@ interface PartLayers {
 	public function named( string $file ): array;
 
 	/**
+	 * The images with each of these names, as `named()` finds them, looked up together: a sheet of 2,000 names asks a
+	 * few queries, not one a name (the 1.6.0 audit's S2-4).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string ...$files Files' names, without a folder.
+	 * @return array<string, list<int>> By each name asked, its attachment IDs, lowest first.
+	 */
+	public function allNamed( string ...$files ): array;
+
+	/**
 	 * An image's file name as it was uploaded, or an empty string when it is no image in the Media Library.
 	 *
 	 * @since 1.0.0

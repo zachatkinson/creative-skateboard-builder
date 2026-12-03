@@ -40,10 +40,11 @@ export interface Move {
 	/** What happens without JavaScript: the form sent, the link followed, the page reloaded. */
 	fallback: () => void;
 	/**
-	 * Help me choose's press that made the move, if one did: Show builds or Skip. Handed back with the move's own
-	 * answer alone, so an answer to a later move, or none, never takes it (the auditor's M14 review, F3; D-479).
+	 * The press that made the move, where focus after it depends on it: Help me choose's Show builds or Skip (F35,
+	 * D-516), or a smart swap, by its control's ID, or its Undo (#135, D-397). Handed back with the move's own answer
+	 * alone, so an answer to a later move, or none, never takes it (the auditor's M14 review, F3; D-479).
 	 */
-	press?: 'show' | 'skip';
+	press?: 'show' | 'skip' | 'undo' | { swap: string };
 }
 
 /**

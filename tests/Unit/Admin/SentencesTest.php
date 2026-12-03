@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\ProblemWords;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
-use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
+use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -299,13 +299,11 @@ final class SentencesTest extends TestCase {
 	 * this column takes". Each surface now says the one sentence, with its own field's name where it has one.
 	 */
 	public function test_a_specs_refused_value_is_said_the_same_on_every_surface(): void {
-		$panel  = new \ReflectionMethod( PartSpecsPanel::class, 'problem' );
-		$tables = new \ReflectionMethod( SpecTablesScreen::class, 'figure' );
 		foreach ( array( 'measure_malformed', 'measure_zero_denominator', 'measure_negative', 'spec_not_positive', 'spec_too_many', 'something_new' ) as $code ) {
 			$said = Sentences::specProblem( $code, '0' );
 			self::assertSame( $said, Sentences::rowProblem( $code, '0' ), 'the import and WP-CLI: ' . $code );
-			self::assertSame( 'Deck width was not saved: ' . $said, $panel->invoke( null, 'deck_width', $code, '0' ), 'Part specs: ' . $code );
-			self::assertSame( 'Deck width: ' . $said, $tables->invoke( null, 'Deck width', '0', $code ), 'Spec tables: ' . $code );
+			self::assertSame( 'Deck width was not saved: ' . $said, ProblemWords::of( 'deck_width', $code, '0' ), 'Part specs: ' . $code );
+			self::assertSame( 'Deck width: ' . $said, ChartWords::figure( 'Deck width', '0', $code ), 'Spec tables: ' . $code );
 		}
 		self::assertSame( '"0" must be more than 0.', Sentences::rowProblem( 'spec_not_positive', '0' ), 'a set size of 0 in a CSV' );
 	}

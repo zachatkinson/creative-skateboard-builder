@@ -1,6 +1,6 @@
 /**
- * AR Quick Look's half of the AR chunk (M16, D-902, D-905, D-911, D-912): the USDZ made ahead, and the server's hidden
- * anchor pointed at it, so the press has nothing to wait for.
+ * Makes AR Quick Look's USDZ ahead and points the server's hidden anchor at it, so the press has nothing to wait for:
+ * Quick Look's half of the AR chunk (M16, D-902, D-905, D-911, D-912).
  *
  * - **When:** once the open view settles, `QUIET` after it opens or after its last change, and never on a frame or on
  *   the press. A change during an export makes the next one once it ends. The one that is ready stays the one the
@@ -8,7 +8,7 @@
  * - **One `blob:` at a time:** each new USDZ revokes the previous address, and closing revokes the last.
  * - **The anchor** is the server's (`templates/builder/three-ar.php`): `<a rel="ar" hidden>` holding one `img`, the
  *   form WebKit opens Quick Look from (D-902). Nothing here makes markup: an anchor a theme has changed opens nothing.
- *   Its `href` is the address with D-902's fragment, and Apple's banner where the build can go to the cart.
+ *   Its `href` is the address with D-902's fragment (`fragment.ts`).
  * - **The press** clicks the anchor and leaves its click to WebKit, which opens Quick Look from the anchor's own
  *   handling, and not at all from a click a listener has stopped (`HTMLAnchorElement::handleClick`).
  * - **The banner's tap** comes to the anchor as a `message` event whose data is `TAPPED`, and is handed to the store.
@@ -16,8 +16,9 @@
  */
 import type { Object3D } from 'three';
 import type { Slot } from '../scene';
-import { MOVE } from '../stage';
+import { MOVE } from '../director';
 import { exportRoot, usdz } from './export';
+import { fragment, type Offer } from './fragment';
 
 /** How long the view stays unchanged before the USDZ is made, in milliseconds: the camera's move, so none is cut. */
 export const QUIET = MOVE;
@@ -27,20 +28,6 @@ export const TAPPED = '_apple_ar_quicklook_button_tapped';
 
 /** The USDZ's media type. */
 export const TYPE = 'model/vnd.usdz+zip';
-
-/** Apple's banner: its button's words, the build's name, an optional line under it and the build's total, as text. */
-export interface Banner {
-	action: string;
-	title: string;
-	subtitle?: string;
-	price: string;
-}
-
-/** What the anchor offers: the link Share sends (D-902), and the banner where the build can go to the cart. */
-export interface Offer {
-	link: string;
-	banner?: Banner | null;
-}
 
 /** An export: the USDZ's bytes, and the slots whose texture was asked for and isn't drawn. */
 export interface Made {
@@ -83,35 +70,6 @@ export interface QuickLook {
 }
 
 /**
- * The fragment after the USDZ's address: no pinch off the real size, the link to share, and the banner where there is
- * one, each value escaped.
- *
- * @param offer The link and the banner.
- */
-export function fragment( offer: Offer ): string {
-	const pairs: [ string, string ][] = [
-		[ 'allowsContentScaling', '0' ],
-		[ 'canonicalWebPageURL', offer.link ],
-	];
-	const { banner } = offer;
-	if ( banner ) {
-		pairs.push(
-			[ 'callToAction', banner.action ],
-			[ 'checkoutTitle', banner.title ]
-		);
-		if ( banner.subtitle ) {
-			pairs.push( [ 'checkoutSubtitle', banner.subtitle ] );
-		}
-		pairs.push( [ 'price', banner.price ] );
-	}
-	return pairs
-		.map(
-			( [ key, value ] ) => `${ key }=${ encodeURIComponent( value ) }`
-		)
-		.join( '&' );
-}
-
-/**
  * Whether an element is the anchor WebKit opens Quick Look from: an `a` with `ar` in its `rel`, holding one element,
  * an `img` (D-902).
  *
@@ -147,111 +105,148 @@ function wait( run: () => void, ms: number ): () => void {
 }
 
 /**
+ * Quick Look's half on the server's anchor: each USDZ made once the open view settles, and the anchor pointed at it.
+ */
+class Ahead implements QuickLook {
+	private readonly make: ( board: Object3D ) => Promise< Made >;
+
+	private readonly urls: Pick<
+		typeof URL,
+		'createObjectURL' | 'revokeObjectURL'
+	>;
+
+	private readonly later: ( run: () => void, ms: number ) => () => void;
+
+	/** The link and the banner, as they stand. */
+	private offered: Offer;
+
+	/** The ready USDZ's address, if one is ready. */
+	private url: string | null = null;
+
+	/** What cancels the wait for the view to settle, while there is one. */
+	private cancel: ( () => void ) | null = null;
+
+	/** Whether an export is being made, and whether the view changed meanwhile. */
+	private making = false;
+
+	private again = false;
+
+	private closed = false;
+
+	/**
+	 * Listen for the banner's tap, and wait for the open view to settle.
+	 *
+	 * @param needs The anchor, the board, the offer and whom it tells.
+	 */
+	constructor( private readonly needs: Needs ) {
+		this.make = needs.make ?? made;
+		this.urls = needs.urls ?? URL;
+		this.later = needs.later ?? wait;
+		this.offered = needs.offer;
+		needs.anchor.addEventListener( 'message', this.heard );
+		this.changed();
+	}
+
+	/** Point the anchor at the ready USDZ, with the fragment as it stands. */
+	private write(): void {
+		if ( this.url ) {
+			this.needs.anchor.href = `${ this.url }#${ fragment( this.offered ) }`;
+		}
+	}
+
+	/**
+	 * A message to the anchor: the banner's tap is handed to the store.
+	 *
+	 * @param event The message.
+	 */
+	private readonly heard = ( event: Event ): void => {
+		if ( TAPPED === ( event as MessageEvent ).data ) {
+			this.needs.tapped();
+		}
+	};
+
+	/** Make the board's USDZ, and make it the one the press opens. */
+	private readonly run = async (): Promise< void > => {
+		const { needs, urls } = this;
+		this.cancel = null;
+		const board = needs.board();
+		if ( ! board ) {
+			return;
+		}
+		this.making = true;
+		try {
+			const { bytes, missing } = await this.make( board );
+			if ( this.closed ) {
+				return;
+			}
+			const next = urls.createObjectURL(
+				new Blob( [ bytes ], { type: TYPE } )
+			);
+			if ( this.url ) {
+				urls.revokeObjectURL( this.url );
+			}
+			this.url = next;
+			this.write();
+			needs.ready( missing );
+		} catch ( why ) {
+			if ( ! this.closed ) {
+				needs.failed( why );
+			}
+		} finally {
+			this.making = false;
+			if ( this.again ) {
+				this.again = false;
+				this.changed();
+			}
+		}
+	};
+
+	readonly changed = (): void => {
+		if ( this.closed ) {
+			return;
+		}
+		if ( this.making ) {
+			this.again = true;
+			return;
+		}
+		this.cancel?.();
+		this.cancel = this.later( () => void this.run(), QUIET );
+	};
+
+	readonly offer = ( next: Offer ): void => {
+		this.offered = next;
+		this.write();
+	};
+
+	readonly press = (): boolean => {
+		if ( ! this.url ) {
+			return false;
+		}
+		this.needs.anchor.click();
+		return true;
+	};
+
+	readonly close = (): void => {
+		const { anchor } = this.needs;
+		// A second close finds nothing left to give back.
+		this.closed = true;
+		this.cancel?.();
+		this.cancel = null;
+		anchor.removeEventListener( 'message', this.heard );
+		anchor.removeAttribute( 'href' );
+		if ( this.url ) {
+			this.urls.revokeObjectURL( this.url );
+		}
+		this.url = null;
+	};
+}
+
+/**
  * Open Quick Look's half on the server's anchor, the first USDZ made once the open view settles.
  *
  * @param needs The anchor, the board, the offer and whom it tells.
  * @return The half, or none where the anchor isn't the server's form.
  */
 export function quickLook( needs: Needs ): QuickLook | null {
-	const { anchor } = needs;
-	if ( ! fits( anchor ) ) {
-		return null;
-	}
-	const make = needs.make ?? made;
-	const urls = needs.urls ?? URL;
-	const later = needs.later ?? wait;
-	let { offer } = needs;
-	let url: string | null = null;
-	let cancel: ( () => void ) | null = null;
-	let making = false;
-	let again = false;
-	let closed = false;
-
-	const write = (): void => {
-		if ( url ) {
-			anchor.href = `${ url }#${ fragment( offer ) }`;
-		}
-	};
-
-	const heard = ( event: Event ): void => {
-		if ( TAPPED === ( event as MessageEvent ).data ) {
-			needs.tapped();
-		}
-	};
-
-	const run = async (): Promise< void > => {
-		cancel = null;
-		const board = needs.board();
-		if ( ! board ) {
-			return;
-		}
-		making = true;
-		try {
-			const { bytes, missing } = await make( board );
-			if ( closed ) {
-				return;
-			}
-			const next = urls.createObjectURL(
-				new Blob( [ bytes ], { type: TYPE } )
-			);
-			if ( url ) {
-				urls.revokeObjectURL( url );
-			}
-			url = next;
-			write();
-			needs.ready( missing );
-		} catch ( why ) {
-			if ( ! closed ) {
-				needs.failed( why );
-			}
-		} finally {
-			making = false;
-			if ( again ) {
-				again = false;
-				changed();
-			}
-		}
-	};
-
-	const changed = (): void => {
-		if ( closed ) {
-			return;
-		}
-		if ( making ) {
-			again = true;
-			return;
-		}
-		cancel?.();
-		cancel = later( () => void run(), QUIET );
-	};
-
-	anchor.addEventListener( 'message', heard );
-	changed();
-
-	return {
-		changed,
-		offer( next ) {
-			offer = next;
-			write();
-		},
-		press() {
-			if ( ! url ) {
-				return false;
-			}
-			anchor.click();
-			return true;
-		},
-		close() {
-			// A second close finds nothing left to give back.
-			closed = true;
-			cancel?.();
-			cancel = null;
-			anchor.removeEventListener( 'message', heard );
-			anchor.removeAttribute( 'href' );
-			if ( url ) {
-				urls.revokeObjectURL( url );
-			}
-			url = null;
-		},
-	};
+	return fits( needs.anchor ) ? new Ahead( needs ) : null;
 }
