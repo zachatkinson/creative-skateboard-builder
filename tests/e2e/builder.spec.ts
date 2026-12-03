@@ -22,6 +22,7 @@ import {
 	watchShifts,
 } from './support/held';
 import { addedToCart } from './support/cart';
+import { stateAnswered } from './support/state';
 import { wp } from './support/cli';
 import { login } from './support/login';
 
@@ -7521,10 +7522,17 @@ test.describe( 'The board turned over', () => {
 				] );
 				await page.setViewportSize( { width, height } );
 				await page.goto( fixture().page );
-				await page
-					.locator( '.cbuild-presets' )
-					.getByRole( 'button', { name: 'Start from Street' } )
-					.click();
+				await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
+					'data-ready',
+					''
+				);
+				// The preset's answer waited for as long as it takes, then the review it draws (#227).
+				await stateAnswered( page, () =>
+					page
+						.locator( '.cbuild-presets' )
+						.getByRole( 'button', { name: 'Start from Street' } )
+						.click()
+				);
 				await expect( heading( page ) ).toHaveText(
 					/: Check your build$/
 				);
