@@ -501,6 +501,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1342 · A size's address name and words have one writer](#d-1342--a-sizes-address-name-and-words-have-one-writer--2026-12-02)
 - [D-1343 · Guided builds keep the three-argument constructor 1.6.0 builds them with](#d-1343--guided-builds-keep-the-three-argument-constructor-160-builds-them-with--2026-12-03)
 - [D-1344 · The specs index drops its source columns](#d-1344--the-specs-index-drops-its-source-columns--2026-12-03)
+- [D-1345 · A kit's documents are written through StoredKit alone](#d-1345--a-kits-documents-are-written-through-storedkit-alone--2026-12-03)
 
 ### Languages
 
@@ -12268,6 +12269,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - HOOKS.md's index sources table, PRIVACY.md's row for the table and SPEC.md's data model say the columns are gone from 1.7.0. `npm run upgrade` checks the table's columns after the update, and that it still has rows.
 
 **Tests.** `MigrationTest::test_a_site_on_1_6_0_loses_the_spec_index_source_columns_and_keeps_its_rows` gives the table 1.6.0's columns and rows, at version 8. It then writes a part while the migration waits, runs the migration and reads every row back. A second run finds nothing to drop. Before the change it failed at "behind" (line 260): nothing was waiting. The index's shared cases, `SpecSourcesTest`, `SpecTablesTest` and `ImportScreenTest` read the sources from the indexer's resolution and the values from `specsOf()`. The shared case that said the index's rows carry their sources is gone with the columns.
+
+### D-1345 · A kit's documents are written through StoredKit alone · 2026-12-03
+
+**Context.** `Adapter\KitProduct::setDocument()` was one line, `StoredKit::write( $this, $key, $document )`, and nothing in `src/` called it. The tab and the editor write a kit's documents through `Support\StoredKit` (D-099's "one way to store a document"). Its callers were 74 test and fixture sites: 13 integration tests, `KitFactory`, the browser fixtures `shop.php` and `sample-shop.php`, and three specs' WP-CLI snippets. The dead-code baseline listed it, and the Lead's list after partner 3's merge gave it to lane 3. 1.6.0 defines it but calls it nowhere, so no update's request reaches it.
+
+**Decision.** Every caller writes through `StoredKit::write( $kit, $key, $document )`, which does the same thing, and the method and its baseline entry go. The specs' snippets name the class in full, with their backslashes doubled inside the template strings, as their other class names are. Seven baseline entries are left.
+
+**Tests.** With the method back and its baseline entry gone, `composer analyse` fails: "189 Unused CreativeBranding\SkateboardBuilder\Adapter\KitProduct::setDocument". With the callers moved and the method removed, analysis is clean, and the 13 integration tests pass (301 tests). The browser fixtures run in this commit's /verify.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

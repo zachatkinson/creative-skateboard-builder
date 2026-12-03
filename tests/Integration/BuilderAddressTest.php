@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use DateTimeImmutable;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * #113 (D-348): a kit's Build tab chooses the published page its Builder block is on. The kit's page sends a visitor
@@ -68,7 +69,7 @@ final class BuilderAddressTest extends IntegrationTestCase {
 		clean_post_cache( $this->kit );
 		$kit = wc_get_product( $this->kit );
 		self::assertInstanceOf( KitProduct::class, $kit );
-		$kit->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1 ) + $settings );
+		StoredKit::write( $kit, Options::META_KIT_SETTINGS, array( 'schema_version' => 1 ) + $settings );
 		$kit->save();
 	}
 

@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct\:\:setDocument$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Adapter/KitProduct.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartRanks\:\:ranks$#'
 			identifier: shipmonk.deadMethod
 			count: 1

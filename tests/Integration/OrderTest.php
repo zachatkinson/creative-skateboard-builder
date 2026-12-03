@@ -18,6 +18,7 @@ use WC_Product_Simple;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * Spec, Cart, checkout and orders, Orders; Data model, Order items. Roadmap, milestone 5: both checkouts write the
@@ -299,7 +300,8 @@ final class OrderTest extends CartTestCase {
 
 	public function test_an_assembled_builds_order_keeps_the_lead_time_and_the_returns_notice_as_the_shopper_read_them(): void {
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument(
+		StoredKit::write(
+			$kit,
 			Options::META_KIT_ASSEMBLY,
 			array(
 				'schema_version' => 1,
@@ -329,7 +331,8 @@ final class OrderTest extends CartTestCase {
 	// snapshot still meets its schema. A snapshot made before 1.2.0, with no key, still does.
 	public function test_an_assembled_builds_order_keeps_the_assembly_time_in_business_days_as_sold(): void {
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument(
+		StoredKit::write(
+			$kit,
 			Options::META_KIT_SETTINGS,
 			array(
 				'schema_version' => 1,
@@ -361,7 +364,7 @@ final class OrderTest extends CartTestCase {
 
 		// Kept as sold: the kit's time changed after the order is not the order's.
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'lead_days' => '5' ) );
+		StoredKit::write( $kit, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'lead_days' => '5' ) );
 		$kit->save();
 		self::assertSame( '2-4', wc_get_order( $builds[0]['item']->get_order_id() )->get_item( $builds[0]['item']->get_id() )->get_meta( '_cbuild_snapshot' )['lead_days'] );
 	}
@@ -399,7 +402,8 @@ final class OrderTest extends CartTestCase {
 		self::assertSame( 'not added', self::screen( $builds[1]['item'] )['Assembly'] );
 
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument(
+		StoredKit::write(
+			$kit,
 			Options::META_KIT_ASSEMBLY,
 			array(
 				'schema_version' => 1,
@@ -423,7 +427,7 @@ final class OrderTest extends CartTestCase {
 	// before 1.6.0, whose snapshot has no `assembly_choice`, reads as it did.
 	public function test_a_kit_that_never_assembles_says_nothing_of_assembly_on_the_order(): void {
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'never' ) );
+		StoredKit::write( $kit, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'never' ) );
 		$kit->save();
 		$this->added( true );
 		$order = $this->classic();
@@ -438,7 +442,7 @@ final class OrderTest extends CartTestCase {
 		self::assertNotContains( 'Assembly', $customer, 'nor what the customer reads' );
 
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'shopper' ) );
+		StoredKit::write( $kit, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'shopper' ) );
 		$kit->save();
 		$item = wc_get_order( $order->get_id() )->get_item( $item->get_id() );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );

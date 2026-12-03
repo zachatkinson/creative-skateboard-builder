@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * Roadmap, milestone 8: "saved builds under My builds: save, rename, delete and open, with nonces; owner-only;
@@ -207,7 +208,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertCount( 1, $this->service( SavedBuilds::class )->of( $this->ana ) );
 		$product = wc_get_product( $this->kit );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-		$product->setDocument( \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'save_build' => false ) );
+		StoredKit::write( $product, \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'save_build' => false ) );
 		$product->save();
 
 		$link = BuildLink::read( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ) );

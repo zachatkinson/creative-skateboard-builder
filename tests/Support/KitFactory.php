@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * Makes a saved kit with the domain fixtures' documents, which the schemas accept (KitSchemasTest).
@@ -36,7 +37,7 @@ final class KitFactory {
 		$kit->set_status( 'publish' );
 		foreach ( $documents as $key => $document ) {
 			if ( null !== $document ) {
-				$kit->setDocument( $key, $document );
+				StoredKit::write( $kit, $key, $document );
 			}
 		}
 		$kit->save();

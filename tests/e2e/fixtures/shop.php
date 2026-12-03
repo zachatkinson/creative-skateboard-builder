@@ -72,7 +72,8 @@ foreach ( array(
 		'units'    => $cbuild_slot[2],
 	) + ( 'extras' === $cbuild_key ? array( 'sources' => array( 'products' => array( wc_get_product_id_by_sku( 'smoke-test-deck' ), wc_get_product_id_by_sku( 'panel-test-trucks' ) ) ) ) : array() );
 }
-$cbuild_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_kit,
 	'_cbuild_slots',
 	array(
 		'schema_version' => 1,
@@ -99,7 +100,7 @@ foreach ( array(
 	),
 ) as $cbuild_key => $cbuild_document ) {
 	if ( null === $cbuild_held[ $cbuild_key ] ) {
-		$cbuild_kit->setDocument( $cbuild_key, $cbuild_document );
+		\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_kit, $cbuild_key, $cbuild_document );
 	}
 }
 $cbuild_kit->save();
@@ -145,22 +146,25 @@ $cbuild_kit  = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuil
 $cbuild_kit->set_name( 'Cart test kit' );
 $cbuild_kit->set_slug( 'cart-test-kit' );
 $cbuild_kit->set_status( 'publish' );
-$cbuild_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_kit,
 	'_cbuild_slots',
 	array(
 		'schema_version' => 1,
 		'slots'          => $cbuild_slots,
 	)
 );
-$cbuild_kit->setDocument( '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
-$cbuild_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_kit,
 	'_cbuild_presets',
 	array(
 		'schema_version' => 1,
 		'presets'        => array(),
 	)
 );
-$cbuild_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_kit,
 	'_cbuild_assembly',
 	array(
 		'schema_version' => 1,
@@ -305,16 +309,18 @@ $cbuild_kit  = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuil
 $cbuild_kit->set_name( 'Builder test kit' );
 $cbuild_kit->set_slug( 'builder-test-kit' );
 $cbuild_kit->set_status( 'publish' );
-$cbuild_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_kit,
 	'_cbuild_slots',
 	array(
 		'schema_version' => 1,
 		'slots'          => $cbuild_slots,
 	)
 );
-$cbuild_kit->setDocument( '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
 // Two presets: Street, all in stock, and Cruiser, whose wheels are the part sold out.
-$cbuild_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_kit,
 	'_cbuild_presets',
 	array(
 		'schema_version' => 1,
@@ -346,7 +352,8 @@ $cbuild_kit->setDocument(
 		),
 	)
 );
-$cbuild_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_kit,
 	'_cbuild_assembly',
 	array(
 		'schema_version' => 1,
@@ -530,9 +537,10 @@ $cbuild_shelf_kit                    = new CreativeBranding\SkateboardBuilder\Ad
 $cbuild_shelf_kit->set_name( 'Shelf test kit' );
 $cbuild_shelf_kit->set_slug( 'shelf-test-kit' );
 $cbuild_shelf_kit->set_status( 'publish' );
-$cbuild_shelf_kit->setDocument( '_cbuild_slots', $cbuild_slots );
-$cbuild_shelf_kit->setDocument( '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
-$cbuild_shelf_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_shelf_kit, '_cbuild_slots', $cbuild_slots );
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_shelf_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_shelf_kit,
 	'_cbuild_presets',
 	array(
 		'schema_version' => 1,
@@ -540,7 +548,8 @@ $cbuild_shelf_kit->setDocument(
 	)
 );
 // A kit reads only with every document, its assembly too.
-$cbuild_shelf_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_shelf_kit,
 	'_cbuild_assembly',
 	array(
 		'schema_version' => 1,
@@ -627,16 +636,18 @@ $cbuild_widths_kit                   = new CreativeBranding\SkateboardBuilder\Ad
 $cbuild_widths_kit->set_name( 'Widths test kit' );
 $cbuild_widths_kit->set_slug( 'widths-test-kit' );
 $cbuild_widths_kit->set_status( 'publish' );
-$cbuild_widths_kit->setDocument( '_cbuild_slots', $cbuild_slots );
-$cbuild_widths_kit->setDocument( '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
-$cbuild_widths_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_widths_kit, '_cbuild_slots', $cbuild_slots );
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_widths_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_widths_kit,
 	'_cbuild_presets',
 	array(
 		'schema_version' => 1,
 		'presets'        => array(),
 	)
 );
-$cbuild_widths_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_widths_kit,
 	'_cbuild_assembly',
 	array(
 		'schema_version' => 1,
@@ -671,10 +682,11 @@ $cbuild_three_kit->set_status( 'publish' );
 $cbuild_three_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
-		$cbuild_three_kit->setDocument( $cbuild_key, $cbuild_document );
+		\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_three_kit, $cbuild_key, $cbuild_document );
 	}
 }
-$cbuild_three_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_three_kit,
 	'_cbuild_settings',
 	array(
 		'schema_version' => 1,
@@ -707,10 +719,11 @@ $cbuild_quiet_kit->set_status( 'publish' );
 $cbuild_quiet_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
-		$cbuild_quiet_kit->setDocument( $cbuild_key, $cbuild_document );
+		\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_quiet_kit, $cbuild_key, $cbuild_document );
 	}
 }
-$cbuild_quiet_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_quiet_kit,
 	'_cbuild_settings',
 	array(
 		'schema_version' => 1,
@@ -745,10 +758,11 @@ $cbuild_graphic_kit->set_status( 'publish' );
 $cbuild_graphic_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
-		$cbuild_graphic_kit->setDocument( $cbuild_key, $cbuild_document );
+		\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_graphic_kit, $cbuild_key, $cbuild_document );
 	}
 }
-$cbuild_graphic_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_graphic_kit,
 	'_cbuild_settings',
 	array(
 		'schema_version' => 1,
@@ -780,10 +794,11 @@ $cbuild_first_kit->set_status( 'publish' );
 $cbuild_first_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
-		$cbuild_first_kit->setDocument( $cbuild_key, $cbuild_document );
+		\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_first_kit, $cbuild_key, $cbuild_document );
 	}
 }
-$cbuild_first_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$cbuild_first_kit,
 	'_cbuild_settings',
 	array(
 		'schema_version' => 1,

@@ -179,18 +179,6 @@ final class KitProduct extends WC_Product {
 	}
 
 	/**
-	 * Put a document on the kit, to be stored when the kit is saved. A key that is not one of its documents is left.
-	 *
-	 * @since 0.4.0
-	 *
-	 * @param string               $key      The document's meta key.
-	 * @param array<string, mixed> $document The document.
-	 */
-	public function setDocument( string $key, array $document ): void {
-		StoredKit::write( $this, $key, $document );
-	}
-
-	/**
 	 * The fee as the assembly settings give it, a decimal in text, or '' where they do not read.
 	 */
 	private function fee(): string {

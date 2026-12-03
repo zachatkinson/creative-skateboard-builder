@@ -35,6 +35,7 @@ use RuntimeException;
 use WC_Product_Simple;
 use WP_Block_Type_Registry;
 use WP_Interactivity_API;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * Spec, The builder: the kit's page and the Builder block render one builder, on the server, with the first step
@@ -298,7 +299,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 	public function test_help_me_choose_off_draws_no_guide_and_the_step_follows_the_lead(): void {
 		$product = wc_get_product( $this->kit );
 		self::assertInstanceOf( KitProduct::class, $product );
-		$product->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'guide' => false ) );
+		StoredKit::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'guide' => false ) );
 		$product->save();
 		foreach ( array(
 			'at the start'      => null,
@@ -424,7 +425,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		$slots['slots'][6]['sources'] = array( 'categories' => array( $grips ) );
 		$kit                          = wc_get_product( $this->kit );
 		self::assertInstanceOf( KitProduct::class, $kit );
-		$kit->setDocument( Options::META_KIT_SLOTS, $slots );
+		StoredKit::write( $kit, Options::META_KIT_SLOTS, $slots );
 		$kit->save();
 		foreach ( array( $this->parts['deck 8.5'] => array( 432, 1626, true, 'png' ), $grip => array( 572, 2096, true, 'webp' ) ) as $part => $file ) {
 			$product = wc_get_product( $part );
