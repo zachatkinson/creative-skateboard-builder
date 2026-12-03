@@ -19,6 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The one rule every reader of "Not offered in the builder" takes it by (#116, D-351): a part is kept out where its own
  * box is ticked, or, for a variation, its product's. It reads what WooCommerce has already loaded of the product, so it
  * asks no query of its own where the caller primed the products' meta (`ProductMeta`), as WooKits and the check do.
+ *
+ * @deprecated 1.7.0 Read through `Adapter\PartMeta` and `Domain\Kit\KeptOut` (the 1.6.0 audit's S2-18, D-1631). It stays,
+ *             unchanged, for 1.6.0's callers (`tests/Fixtures/previous-release/members.json`): a request that began on
+ *             1.6.0 can still run them (D-208). 1.8.0 removes it.
  */
 final class NotOffered {
 
@@ -26,6 +30,7 @@ final class NotOffered {
 	 * Whether a product's or a variation's own box is ticked.
 	 *
 	 * @since 1.2.0
+	 * @api 1.6.0's classes reach it (members.json, D-1631).
 	 *
 	 * @param WC_Product $product The product or the variation.
 	 */
@@ -37,6 +42,7 @@ final class NotOffered {
 	 * Whether the shop keeps the part out: its own box, or its product's.
 	 *
 	 * @since 1.2.0
+	 * @api 1.6.0's classes reach it (members.json, D-1631).
 	 *
 	 * @param WC_Product      $part  The part.
 	 * @param WC_Product|null $owner A variation's product, or null for a product or a parent not read.

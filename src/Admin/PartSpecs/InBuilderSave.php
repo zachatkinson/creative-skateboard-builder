@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
-use CreativeBranding\SkateboardBuilder\Support\NotOffered;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KeptOut;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\RankText;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\PartRank;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -42,7 +42,7 @@ final class InBuilderSave {
 		$rank = trim( sanitize_text_field( $sent ) );
 		if ( '' === $rank ) {
 			$product->delete_meta_data( Options::META_RANK );
-		} elseif ( 1 === preg_match( PartRank::PATTERN, $rank ) ) {
+		} elseif ( null !== RankText::read( $rank ) ) {
 			$product->update_meta_data( Options::META_RANK, $rank );
 		}
 	}
@@ -63,12 +63,12 @@ final class InBuilderSave {
 			return;
 		}
 		$ticked = is_string( $sent ) && '1' === sanitize_text_field( $sent );
-		$was    = NotOffered::own( $product );
+		$was    = HeldSettings::notOffered( $product );
 		if ( $was === $ticked ) {
 			return;
 		}
 		if ( $ticked ) {
-			$product->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
+			$product->update_meta_data( Options::META_NOT_OFFERED, KeptOut::MARK );
 		} else {
 			$product->delete_meta_data( Options::META_NOT_OFFERED );
 		}

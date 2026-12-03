@@ -1004,6 +1004,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1449 · A settings draft keeps the four-argument constructor 1.6.0 builds it with](#d-1449--a-settings-draft-keeps-the-four-argument-constructor-160-builds-it-with--2026-12-03)
 - [D-1450 · The update check holds the constructors of the classes the previous release builds with new](#d-1450--the-update-check-holds-the-constructors-of-the-classes-the-previous-release-builds-with-new--2026-12-03)
 - [D-1630 · The services share one fit engine, held by ShopFit, which both containers autowire](#d-1630--the-services-share-one-fit-engine-held-by-shopfit-which-both-containers-autowire--2026-12-03)
+- [D-1631 · A part's and a kit's stored settings: the rules go to the domain, the adapters read through Adapter, the old Support classes stay for 1.6.0](#d-1631--a-parts-and-a-kits-stored-settings-the-rules-go-to-the-domain-the-adapters-read-through-adapter-the-old-support-classes-stay-for-160--2026-12-03)
 
 ## The decisions
 
@@ -14494,5 +14495,22 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** one engine is built per request and given to every service that checks fit, as the audit asked, and 1.6.0's container still builds each service.
 
 **Tests.** Red: `ShopFitTest` failed with "Property ...Service\KitEditor::$fit does not exist" and the same for `CatalogueCheck`. Green: the container gives its one `ShopFit` to all seven, `KitEditor` gives that engine to its two checks, and each built by hand with only its required arguments makes its own. `PreviousContainerTest` passes. Deliberate break: `KitEditor` giving `Notes` an engine of its own failed "notes: Failed asserting that two variables reference the same object".
+
+**Status:** Accepted.
+
+### D-1631 · A part's and a kit's stored settings: the rules go to the domain, the adapters read through Adapter, the old Support classes stay for 1.6.0 · 2026-12-03
+
+**Context.** The 1.6.0 audit's S2-18: `Support\LayerMeta`, `NotOffered`, `PartRank` and `StoredKit` take `WC_Product` and hold rules, while STANDARDS.md defines Support as "small helpers with no domain knowledge". The audit asked to move them to Adapter and their decisions to the domain. deptrac lets Support use WordPress but not the domain, and lets the presentation layers use the domain and WordPress but not the adapters, which is why the four sat in Support: the adapters and the admin both read them. 1.6.0 reaches all four (`members.json`, `loaded.json`).
+
+**Decision.**
+
+- **The rules, in the domain.** `Domain\Picture\DrawnLayer` (a part's own layer image, else its parent's; a number below 1 is none), `Domain\Kit\KeptOut` (`yes` ticks a box; either the part's box or its product's keeps it out), `Domain\Kit\RankText` (a whole number up to nine digits; a variation with none takes its product's) and `Domain\Kit\StoredDocument` (a document is stored as the JSON text of an object, decoded and encoded here).
+- **The reading, in Adapter.** `Adapter\PartMeta` and `Adapter\KitDocuments` read and write the product through WooCommerce's CRUD and ask the domain. The adapters that implement the ports (`WooPartCards`, `WooPartLooks`, `WpLayerImages`, `WooShopFacts`, `WooPartsKeptOut`, `WooKitMeta`, `KitProduct`) and `PartFactsRepository` use them.
+- **The admin, on the product WooCommerce hands it.** The Part specs panel and the Build tab show and save the product WooCommerce hands them and write on that same object before WooCommerce stores it. They read it through `Admin\PartSpecs\HeldSettings` and `Admin\BuildTab\HeldDocuments`, which ask the same domain rules, so no rule is left outside the domain. A port does not fit this release. A new port cannot reach `PartSpecsPanel` or `BuildTab`, which 1.6.0's container autowires (D-1352, D-1630). The ports 1.6.0 binds read the stored product again by ID, while these write to the copy WooCommerce is about to save. The one-line meta reads beside the adapters' are the cost, and they share the keys in `Options`.
+- **The old classes stay.** The four Support classes stay unchanged, marked `@deprecated 1.7.0` and `@api` for 1.6.0's callers, since Support cannot call the domain. 1.8.0 removes them (`m17-x1-moves.md`, For M18).
+
+**Why:** the audit's move, as far as deptrac and the update's request allow. Every rule now has one home in the domain, at 100 % coverage and mutation score.
+
+**Tests.** Red: `RankTextTest` failed with "Error: Class ...Domain\Kit\RankText not found", and `KeptOutTest`, `StoredDocumentTest` and `DrawnLayerTest` likewise. Green: they cover every branch, and Infection kills every mutant in the four classes. The integration suites that cover the readers' callers are the lead's to run: `NotOfferedTest`, `PartRankTest`, `LayerImageFieldTest`, `PartSpecsPanelTest`, `BuildTabTest`, `KitProductTest`, `CartShowTest` and `StateRouteTest`. Deliberate break: `KeptOut::of()` with `&&` failed "its own: Failed asserting that false is true".
 
 **Status:** Accepted.

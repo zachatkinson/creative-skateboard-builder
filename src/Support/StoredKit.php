@@ -20,6 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * tab both read and write them here, through the product's CRUD, so there is one way a document is stored.
  *
  * @since 0.4.0
+ *
+ * @deprecated 1.7.0 Read through `Adapter\KitDocuments` and `Domain\Kit\StoredDocument` (the 1.6.0 audit's S2-18, D-1631). It stays,
+ *             unchanged, for 1.6.0's callers (`tests/Fixtures/previous-release/members.json`): a request that began on
+ *             1.6.0 can still run them (D-208). 1.8.0 removes it.
  */
 final class StoredKit {
 
@@ -28,6 +32,7 @@ final class StoredKit {
 	 * object.
 	 *
 	 * @since 0.4.0
+	 * @api 1.6.0's classes reach it (members.json, D-1631).
 	 *
 	 * @param WC_Product $product The kit.
 	 * @param string     $key     The document's meta key.
@@ -50,6 +55,7 @@ final class StoredKit {
 	 * The documents by the name the kit's services know each by.
 	 *
 	 * @since 0.4.0
+	 * @api 1.6.0's classes reach it (members.json, D-1631).
 	 *
 	 * @param WC_Product $product The kit.
 	 * @return array<string, array<string, mixed>|null>
@@ -66,6 +72,7 @@ final class StoredKit {
 	 * Put a document on the product, to be stored when the product is saved. A key that is not a kit's is left.
 	 *
 	 * @since 0.4.0
+	 * @api 1.6.0's classes reach it (members.json, D-1631).
 	 *
 	 * @param WC_Product           $product  The kit.
 	 * @param string               $key      The document's meta key.

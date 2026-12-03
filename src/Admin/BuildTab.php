@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\CardTitles;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fresh;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\HeldDocuments;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\KeptRefusal;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
@@ -34,7 +35,6 @@ use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 use WC_Product;
 use WP_Post;
 
@@ -234,7 +234,7 @@ final class BuildTab {
 	 * @return list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string}>, add: string}>
 	 */
 	private function sections( WC_Product $product ): array {
-		$stored                 = StoredKit::named( $product );
+		$stored                 = HeldDocuments::of( $product );
 		[ $refused, $problems ] = KeptRefusal::take( $product->get_id() );
 		[ $listed, $errors ]    = $this->listed( $problems );
 

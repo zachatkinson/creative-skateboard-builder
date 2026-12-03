@@ -16,8 +16,6 @@ use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
-use CreativeBranding\SkateboardBuilder\Support\NotOffered;
-use CreativeBranding\SkateboardBuilder\Support\PartRank;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -122,7 +120,7 @@ final class WooShopFacts {
 			$now,
 			// Its rank, kept with the rest so a warm answer loads no product for smart swaps (D-434); a variation
 			// with none takes its product's, as its other Part specs do.
-			PartRank::own( $part ) ?? ( null === $product ? null : PartRank::own( $product ) )
+			PartMeta::rank( $part, $product )
 		);
 	}
 
@@ -166,7 +164,7 @@ final class WooShopFacts {
 		 * @param int        $id        The product's or the variation's ID.
 		 * @param WC_Product $part      The product or the variation.
 		 */
-		return false !== apply_filters( 'cbuild_part_available', ! NotOffered::keptOut( $part, $owner ), $part->get_id(), $part );
+		return false !== apply_filters( 'cbuild_part_available', ! PartMeta::keptOut( $part, $owner ), $part->get_id(), $part );
 	}
 
 	/**
