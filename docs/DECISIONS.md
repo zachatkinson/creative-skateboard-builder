@@ -12297,3 +12297,97 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Tests.** actionlint 1.7.12 and zizmor 1.32.0 (pedantic) pass on the workflow. The run itself is the coordinator's to dispatch.
 
 **Status:** Accepted.
+
+### D-1245 · The coverage fixture leaves out a test's stand-in for a builder script, and reads the build's own text from disk · 2026-12-02
+
+**Context.** CI's coverage run 47020155117 (at a0224728) failed three tests out of 1,000 on D-1241's check that a script was built with a source map. `tests/e2e/3d.spec.ts`'s "an error thrown in the view goes back to the board", on both projects, serves its own `three.js` through `page.route()`. One phone test in `tests/e2e/builder.spec.ts`, "a variable deck's button opens the variation chosen in its form", was given a `view.js` without the map's comment. A failed check also left the test's record unwritten.
+
+**Decision.** The fixture reads each builder script from the build on disk, and refuses the build if that file has no `sourceMappingURL` or no map. A script whose text Chromium gives differently is a test's stand-in, and reaches no module. A script Chromium gives no text for is taken as the build's own.
+
+**Why:** a stand-in's offsets are not the build's, so mapping them would be wrong. A missing text is the same file as loaded. The check that matters, a build made without maps, now reads the build itself.
+
+**Tests.** `tests/js/e2e-coverage.test.ts`'s "from a build on disk" cases: the build's own script with its text or none, a stand-in left out, a build made without maps refused, and a missing map named. With the stand-in check off, "leaves out a test's stand-in for the script" fails: "expected [ 'assets/src/builder/a.ts' ] to deeply equal []".
+
+**Status:** Accepted.
+
+### D-1246 · The browser map is the one CI's coverage run 47020155117 measured · 2026-12-02
+
+**Context.** D-1244's manual run of the four coverage parts at a0224728 wrote 997 records: chromium-desktop and chromium-phone, every spec but `visual`. The three tests D-1245 names wrote none. Their specs, `3d.spec.ts` and `builder.spec.ts`, are in the map through their other tests on both projects.
+
+**Decision.** `tools/browser-map.json` is `node tools/browser-map.mjs tmp/coverage-runs` on that run's artifacts. It maps 73 modules and runs 11 whole:
+
+- the five shared roots;
+- `wordpress.d.ts`, which holds types alone;
+- five modules no test ran a function of: `index.ts` (the block editor's script), `kit-search.ts`, `reset.ts`, `three/needs.ts` and `three/ar/index.ts`.
+
+A mapped module picks from 1 to 7 specs, 3 at the median, and smoke's beside them. The builder's whole set is 8 specs.
+
+- Every module under `three/` picks `3d`, `ar` and `board-view`. `three/ar/*`, `qr.ts` and `qr-dialog.ts` pick `ar` alone.
+- The store's shared modules (`nav.ts`, `turn.ts`, `press-*`, `forms.ts` and the like) pick `builder` with `3d`, `board-view`, `guide` and `shelf`.
+- `cart`, `french`, `smoke` and the admin's specs reach no builder module: their pages don't load its script, or run only its top level.
+
+**Why:** these are the specs the tests ran each module's code in. The run is a full chromium-desktop and chromium-phone pass, the same projects the focused step runs.
+
+**Tests.** `npm run browser-map` passes on the map. focused.sh's dry run on a change to `three/stage.ts` picks `3d`, `ar`, `board-view` and `smoke`.
+
+**Status:** Accepted.
+
+### D-1247 · The browser map names a spec by its tests' titles where a module reaches half its tests or fewer · 2026-12-02
+
+**Context.** D-1246's map is by spec, and `builder.spec.ts` holds 304 of the run's 499 tests. A pick that holds it was still most of the browser step: a change to `nav.ts` ran 401 tests a project, against 429 for the whole builder set.
+
+**Decision.** `tools/browser-map.mjs` keeps each record's test, by its describe blocks and title (`A > b`, as the records give it). A test run in both projects is one test. The map gains `specs`, each spec's count of tests. Each module's entry is an object from spec to `"whole"`, where the module reaches more than half the spec's tests, or to the sorted titles of the tests that reach it. `npm run browser-map` names an entry of the older shape, a list of specs, as stale.
+
+**Why:** where a module reaches most of a spec, naming its tests saves little, and every test the coverage run didn't see (one added since, one that failed in it) is still run. Where it reaches few, naming them is where the step's time goes.
+
+**Tests.** `tests/js/browser-map.test.ts`: titles by spec, sorted, once across projects; whole above half and titles at half; an entry of the older shape refused.
+
+**Status:** Accepted.
+
+### D-1248 · focused.sh runs a spec's named tests by one -g, anchored to the spec and to each title's end · 2026-12-02
+
+**Context.** D-1247's titles must select those tests and no others. Playwright matches `-g` as `new RegExp( g, 'gi' )` against a test's title path joined by spaces: an empty root, the project, the spec's file, its describe blocks, its title and any tags (`_grepTitleWithTags()` in `playwright/lib/common/index.js`, line 2929; `createTitleMatcher()` in `playwright/lib/util.js`, line 131, resets `lastIndex` each time). No spec uses tags.
+
+**Decision.** Each spec run by titles gives one alternative: a space, then `<file> (?:<title>|…)$`. The file and each title are escaped, and the `>` the records put between describe blocks may be there or not, with its space. The leading space and the file keep a title to its spec, and the `$` keeps a title from pulling in one it is the start of. The changes' titles are joined across modules. A spec runs whole when they reach more than half its tests (the map's `specs` count), or when the alternatives pass `CBUILD_GREP_LIMIT` characters, 100,000 by default, under Linux's 131,072 for one argument. The spec with the most titles goes whole first. One `npx playwright test` takes the specs run by titles and the changed tests' own titles (D-324's, unanchored as before) together. Smoke stays whole.
+
+**Why:** one run spares a second start of the suite, and anchoring by spec and title end is what keeps a title like "opens the builder" from running "opens the builder twice".
+
+**Tests.** `tools/focused-selftest.sh`: a module's titles beside a spec run whole, a test under a describe block, no title-prefix or other-spec match (by Node, as Playwright matches), more than half run whole, two modules joined, the limit, and a changed test's title in the same run. Deliberate breaks: without the `$`, "the map's -g … matches the wrong tests"; without the half rule, the six-of-ten case printed its `-g`. On the measured map, `npx playwright test --list` with `nav.ts`'s `-g` lists exactly the 10 named tests of `3d`, `board-view` and `guide`, and a check of every recorded title finds all 120 of nav.ts's named tests matched and no other.
+
+**Status:** Accepted.
+
+### D-1249 · The browser map is made again at the test level from run 47020155117 · 2026-12-02
+
+**Context.** D-1247's shape needs the map made again. The records already hold each test's title.
+
+**Decision.** `node tools/browser-map.mjs tmp/coverage-runs` on the same four artifacts. The modules in `whole` are D-1246's eleven. A pick's size, in tests a project with smoke's 5, against D-1246's spec-level map and the builder's whole set before W5-cov (429):
+
+| Change | Before W5-cov | By spec | By test |
+| --- | --- | --- | --- |
+| `nav.ts` | 429 | 401 | 147 |
+| `turn.ts` | 429 | 401 | 139 |
+| `press-onward.ts` (a store module) | 429 | 401 | 94 |
+| `chip-actions.ts` | 429 | 423 | 231 |
+| `form-actions.ts` | 429 | 424 | 424 |
+| `three/stage.ts` | 429 | 85 | 80 |
+| `ar-view.ts` | 429 | 85 | 81 |
+
+Over the 73 mapped modules, the median pick is 80 tests (331 by spec) and the mean 130. A module that reaches most of `builder.spec.ts`, as `form-actions.ts` does, still runs it whole.
+
+**Why:** the measured reach, by test, is what D-1247 asks for.
+
+**Tests.** `npm run browser-map` passes on the map. `focused.sh --dry-run` on a change to `nav.ts` runs `shelf` and smoke whole, and 120 named tests of `3d`, `board-view`, `builder` and `guide` by a 14,252-character `-g`.
+
+**Status:** Accepted.
+
+### D-1250 · A spec that declares more tests than when the map was made runs whole; the map is made again at each landing that adds browser tests · 2026-12-02
+
+**Context.** D-1247 names tests by title, so a test added after the coverage run has no title in the map. focused.sh would run its spec by the old titles and leave it out.
+
+**Decision.** The map gains `declared`: each spec's count of `test(` declarations a line starts, with `.only`, `.skip`, `.fixme`, `.fail` and `.slow` (`declarations()` in `tools/browser-map.mjs`), counted when the map is made. Before a commit, focused.sh asks `node tools/browser-map.mjs --grown <specs>` which of the specs it would run by title declare more now, and runs those whole. The count is held against the same count when the map was made, never against the run's: a test made in a loop declares once and runs many times, and a test skipped in Chromium declares but doesn't run. A parse is used, not Playwright's `--list`: `--list` loads each spec, and `builder.spec.ts` reads the browser site's fixture as it loads, so it fails with no site. `npm run browser-map` names such specs after its check, and `--stale` names them alone. Neither fails: a grown spec is run whole, which is safe. The map is made again from a coverage dispatch (D-1244) at each landing that adds browser tests, so the grown specs go back to running by title.
+
+**Why:** a commit never waits on a coverage run, and a test the map doesn't know still runs before it.
+
+**Tests.** `tests/js/browser-map.test.ts`: the declarations counted, a describe, a step and a comment left out; a spec that grew named, one the same or gone not. `tools/focused-selftest.sh`: a new test in a spec the map names by title runs the spec whole. With the comparison turned round, that case printed its `-g`.
+
+**Status:** Accepted.

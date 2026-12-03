@@ -31,27 +31,39 @@ export function recording( browser: Browser ): boolean {
 	);
 }
 
+/** A built script as the build holds it: its text, with its source map. */
+interface Built {
+	code: string;
+	map: SourceMap;
+}
+
 /**
- * A built script's source map, read from the build the site serves: the plugin's folder is the checkout. A script
- * built without one is refused, so a map left from an older build is never read against it.
+ * A built script, read from the build the site serves: the plugin's folder is the checkout. A build made without
+ * source maps is refused, so a map left from an older build is never read against it.
  *
  * @param url  The script's address on the site.
- * @param code The script's text, as the page loaded it.
+ * @param root The checkout the site serves.
  */
-function mapOf( url: string, code: string ): SourceMap {
-	const at = new URL( url ).pathname.indexOf( '/build/' );
+function builtOf( url: string, root: string ): Built {
+	const { pathname } = new URL( url );
 	const file = path.join(
-		process.cwd(),
-		new URL( url ).pathname.slice( at + 1 ) + '.map'
+		root,
+		pathname.slice( pathname.indexOf( '/build/' ) + 1 )
 	);
 	try {
+		const code = readFileSync( file, 'utf8' );
 		if ( ! code.includes( '//# sourceMappingURL=' ) ) {
-			throw new Error( `${ url } was built without a source map.` );
+			throw new Error( `${ file } was built without a source map.` );
 		}
-		return JSON.parse( readFileSync( file, 'utf8' ) ) as SourceMap;
+		return {
+			code,
+			map: JSON.parse(
+				readFileSync( `${ file }.map`, 'utf8' )
+			) as SourceMap,
+		};
 	} catch ( error ) {
 		throw new Error(
-			`${ file } can't be read. The coverage map needs the build's source maps: WP_DEVTOOL=source-map npm run build.`,
+			`${ file } or its map can't be read. The coverage map needs the build's source maps: WP_DEVTOOL=source-map npm run build.`,
 			{ cause: error }
 		);
 	}
@@ -59,21 +71,24 @@ function mapOf( url: string, code: string ): SourceMap {
 
 /**
  * The builder's modules the scripts ran code of: those under build/builder/, mapped back through their source maps.
+ * A script whose text isn't the build's is a test's stand-in (`page.route()`), and reaches no module. A script Chromium
+ * gives no text for is the build's, as loaded.
  *
  * @param entries Every page's coverage.
+ * @param root    The checkout the site serves.
  */
-export function modulesOf( entries: Entry[] ): string[] {
+export function modulesOf( entries: Entry[], root = process.cwd() ): string[] {
 	const modules = new Set< string >();
 	for ( const entry of entries ) {
 		if ( ! /\/build\/builder\/[^/?]+\.js(\?|$)/.test( entry.url ) ) {
 			continue;
 		}
-		const code = entry.source ?? '';
-		for ( const module of reached(
-			entry.functions,
-			mapOf( entry.url, code ),
-			code
-		) ) {
+		const built = builtOf( entry.url, root );
+		const code = entry.source || built.code;
+		if ( code !== built.code ) {
+			continue;
+		}
+		for ( const module of reached( entry.functions, built.map, code ) ) {
 			modules.add( module );
 		}
 	}

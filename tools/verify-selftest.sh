@@ -15,17 +15,17 @@ check() {
 
 work="$(mktemp -d)"
 # A browser map of its own, so the cases hold whatever the measured map says (W5-cov): the 3D view and AR map to their
-# specs, as nav.ts does; view.ts is a shared root, run whole; bar.ts is in neither list.
+# specs, as nav.ts does to one test by its title; view.ts is a shared root, run whole; bar.ts is in neither list.
 export CBUILD_BROWSER_MAP="$work/browser-map.json"
 printf '%s\n' '{
 	"whole": [ "assets/src/builder/view.ts" ],
 	"modules": {
-		"assets/src/builder/ar-view.ts": [ "tests/e2e/ar.spec.ts" ],
-		"assets/src/builder/nav.ts": [ "tests/e2e/builder.spec.ts" ],
-		"assets/src/builder/qr-dialog.ts": [ "tests/e2e/ar.spec.ts" ],
-		"assets/src/builder/three-view.ts": [ "tests/e2e/3d.spec.ts" ],
-		"assets/src/builder/three/ar/webxr.ts": [ "tests/e2e/ar.spec.ts" ],
-		"assets/src/builder/three/stage.ts": [ "tests/e2e/3d.spec.ts" ]
+		"assets/src/builder/ar-view.ts": { "tests/e2e/ar.spec.ts": "whole" },
+		"assets/src/builder/nav.ts": { "tests/e2e/builder.spec.ts": [ "Steps > picks a deck" ] },
+		"assets/src/builder/qr-dialog.ts": { "tests/e2e/ar.spec.ts": "whole" },
+		"assets/src/builder/three-view.ts": { "tests/e2e/3d.spec.ts": "whole" },
+		"assets/src/builder/three/ar/webxr.ts": { "tests/e2e/ar.spec.ts": "whole" },
+		"assets/src/builder/three/stage.ts": { "tests/e2e/3d.spec.ts": "whole" }
 	}
 }' > "$CBUILD_BROWSER_MAP"
 
