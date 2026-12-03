@@ -113,9 +113,11 @@ final class CompareView {
 
 	/**
 	 * What My builds says in place of a compare's table, or null where it shows the table: it shows one of two builds
-	 * or more, and asks for them where fewer of those asked are the customer's own.
+	 * or more, and asks for them where fewer of those asked are the customer's own. It stays here, and callable: 1.6.0's
+	 * account hooks, which a request that began on 1.6.0 can hold, call it (the cohesion review's C-87, D-1352).
 	 *
 	 * @since 1.3.0
+	 * @api
 	 *
 	 * @param array{builds: list<mixed>} $table The table, from table().
 	 */

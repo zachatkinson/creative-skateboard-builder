@@ -513,6 +513,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1138 · A saved build the shop cannot price says so in the compare, and My builds and the compare read their parts through one prime()](#d-1138--a-saved-build-the-shop-cannot-price-says-so-in-the-compare-and-my-builds-and-the-compare-read-their-parts-through-one-prime--2026-12-02)
 - [D-528 · My builds stays in the account's column: its rows stack where the column is narrow](#d-528--my-builds-stays-in-the-accounts-column-its-rows-stack-where-the-column-is-narrow--2026-11-27)
 - [D-1322 · A waiting import's user ID: PRIVACY.md says when it really goes, and no job clears it at the hour](#d-1322--a-waiting-imports-user-id-privacymd-says-when-it-really-goes-and-no-job-clears-it-at-the-hour--2026-12-03)
+- [D-1481 · My builds' rules are an inline stylesheet, not the builder's partials](#d-1481--my-builds-rules-are-an-inline-stylesheet-not-the-builders-partials--2026-12-03)
 
 ### SEO and sharing
 
@@ -14372,3 +14373,11 @@ No member is added to a 1.6.0 class (D-1351): CheckScreen and BuildBox gain only
 **Tests.** `OneOwnerTest::test_a_page_asks_for_a_picture_it_shows_through_wanted`. Deliberate break: `url()` in place of `wanted()` in both fails three `ShareCardTest` cases ("Failed asserting that actual size 0 matches expected size 1").
 
 **Status:** Accepted.
+
+### D-1481 · My builds' rules are an inline stylesheet, not the builder's partials · 2026-12-03
+
+My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLES`), outside Stylelint (C-87, S6-28). They are now `assets/src/inline/my-builds.css`, which `tools/inline-assets.cjs` writes as one line and `Support\Inline::text( Inline::MY_BUILDS_STYLES )` prints on the plugin's own handle, as before (D-450).
+
+- **Why inline, not the builder's stylesheet partials.** The brief named the partials, but My builds does not load the builder's sheet: it is an account page with no builder on it, and a theme that dequeues `woocommerce-general` must still get the rules (D-450). Adding the partials would load the builder's styles (budgeted at 10 kB) on My builds, or add a file to ask for. The inline sheets already hold the start button's and the admin's rules the same way (L1-15, L2-29).
+- **Order.** The compare's rules come first in the sheet, then the list's, so Stylelint's `no-descending-specificity` holds. The two sets style different tables, so nothing a page shows changes.
+- **`refused()`.** `CompareView::refused()` stays, marked `@api`: 1.6.0's account hooks call it in a request that began on 1.6.0 (D-1352). Folding it into a forms service waits for the fixture to move to 1.7.0, with C-85.
