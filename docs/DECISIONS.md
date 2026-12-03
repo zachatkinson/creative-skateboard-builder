@@ -691,6 +691,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1557 · The domain throws only its own exceptions, by type](#d-1557--the-domain-throws-only-its-own-exceptions-by-type--2026-12-03)
 - [D-1558 · Gate 24 reads each command whole](#d-1558--gate-24-reads-each-command-whole--2026-12-03)
 - [D-1561 · The database object stays in the repositories, and gate 1b gives way to PHPCS](#d-1561--the-database-object-stays-in-the-repositories-and-gate-1b-gives-way-to-phpcs--2026-12-03)
+- [D-1562 · No date is built from the clock outside the Clock](#d-1562--no-date-is-built-from-the-clock-outside-the-clock--2026-12-03)
 
 ### Releases and the repository
 
@@ -14658,5 +14659,22 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** the rule is that SQL lives in the repositories (CLAUDE.md: Data access); a check that the database object itself can't leave them holds that whatever the variable is called.
 
 **Tests.** Red: with the gates as they were, the self-test said "gate 22 did not reject" `22-postmeta-through-the-prefix` and `22-users-through-the-base-prefix`, and "gate 1 did not reject 1-an-injected-wpdb". PHPStan on a scratch copy of that snippet in `src/Support/` reported `Calling wpdb::delete() is forbidden`. PHPStan reads `global $wpdb;` as `mixed`, so the type ban holds a typed `wpdb` and gate 1's `$wpdb` holds the global. A probe of 1b's two forms under `--stdin-path=src/Repository/Probe.php` gave PHPCS's `InterpolatedNotPrepared` and `NotPrepared`. The tree is clean on all three. Deliberate break: gate 22's new alternative removed, and both snippets passed.
+
+**Status:** Accepted.
+
+### D-1562 · No date is built from the clock outside the Clock · 2026-12-03
+
+**Context.** The M17 gate audit (B9) found gate 3 matching `new DateTime(Immutable)(` with a bracket after, so `new \DateTimeImmutable;` and `new \DateTime ;`, legal PHP that reads the clock, passed it. So did `\DateTimeImmutable::createFromFormat( 'H:i', … )`, which fills the fields its format leaves out from now. PHPStan's disallowed list had no entry for either.
+
+**Decision.**
+
+- **Gate 3** matches `new DateTime` or `new DateTimeImmutable` with or without brackets, and `createFromFormat()` or `date_create_from_format()` given a literal format that neither starts with `!` nor is `U`, nor holds `|`: those reset or give every field, so no field comes from now.
+- **PHPStan** refuses `DateTimeInterface::__construct()`, so `new` of any date class, `WC_DateTime` among them, outside `Adapter\SystemClock`, by type, whatever the class is called in the file. One method is allowed by name: `Front\MyBuildsView::when()`, which builds WooCommerce's date from `'@<seconds>'`, a saved build's moment, and reads no clock.
+
+A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MOMENT` gives every field but the fraction of a second, which PHP sets to 0 there.
+
+**Why:** the Clock is the only clock (CLAUDE.md: Time), and each of these reads it without a function name a grep could see.
+
+**Tests.** Red: with gate 3 as it was, the self-test said "gate 3 did not reject" `3-a-bare-new-datetime` and `3-create-from-format-filled-from-now`. On the tree, gate 3 finds nothing and PHPStan only `MyBuildsView::when()`, now allowed by name: the formats in `Admin\Check\LastRun`, `Admin\SpecTables\ChartList` and `Service\TypedChart` are `U` and `!Y-m-d`. PHPStan on a scratch class in `src/Support/` reported both `new \DateTime( "now" )` and `new \DateTimeImmutable;`. Deliberate break: without the bracket-free alternative, the first snippet passed.
 
 **Status:** Accepted.

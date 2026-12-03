@@ -64,6 +64,16 @@ parameters:
             allowIn:
                 - src/Repository/*
                 - src/Install/*
+        # A DateTime built from nothing, or from a relative time, reads the clock (D-1562); gate 3 refuses the bare form
+        # by text.
+        -
+            method: 'DateTimeInterface::__construct()'
+            message: 'use Port\Clock (UTC)'
+            allowIn:
+                - src/Adapter/SystemClock.php
+            # A saved build's moment, given as a timestamp: WooCommerce's date reads no clock from '@<seconds>'.
+            allowInMethods:
+                - 'CreativeBranding\SkateboardBuilder\Front\MyBuildsView::when()'
     disallowedFunctionCalls:
         -
             function: 'date()'

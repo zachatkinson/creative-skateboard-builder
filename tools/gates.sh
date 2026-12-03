@@ -85,10 +85,11 @@ fi
 
 # 3. Every way of reading the time: the Clock port is the only clock. The functions, WordPress's own that fall back to
 # now (wp_date(), date_i18n(), human_time_diff()), the request's start time, and a date object made from "now", which
-# is what a bare constructor gives. Admin\SiteTime's one wp_date(), on the Clock's moment it is given, writes it in
+# is what a bare constructor gives, with brackets or without, and a date made from a format that leaves a field to
+# now: one with no leading ! and no |, but U (D-1562). Admin\SiteTime's one wp_date(), on the Clock's moment it is given, writes it in
 # the site's formats and reads no time (D-653).
 if gate 3; then
-	hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\s*\(|REQUEST_TIME' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" | grep -vE '^src/Adapter/SystemClock\.php:' | grep -vE '^src/Admin/SiteTime\.php:[0-9]+:\s*\$said\s+= wp_date\( \$format, \$at->getTimestamp\(\) \);$' || true)"
+	hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\b|(createFromFormat|date_create_from_format|date_create_immutable_from_format)\(\s*["'"'"'][^!U"'"'"'][^"'"'"'|]*["'"'"']|REQUEST_TIME' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" | grep -vE '^src/Adapter/SystemClock\.php:' | grep -vE '^src/Admin/SiteTime\.php:[0-9]+:\s*\$said\s+= wp_date\( \$format, \$at->getTimestamp\(\) \);$' || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 3: a clock call outside Adapter\\SystemClock; use Port\\Clock:"; echo "$hits"; status=1
 	fi
