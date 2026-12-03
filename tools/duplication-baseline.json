@@ -3,7 +3,6 @@
 		"src/Domain/Fit/ClosestPart.php <-> src/Domain/Fit/RiserClearance.php (16 lines)",
 		"src/Domain/Fit/ClosestPart.php <-> src/Domain/Fit/SizePicker.php (16 lines)",
 		"src/Domain/Fit/ClosestPart.php <-> src/Domain/Fit/Swapper.php (16 lines)",
-		"src/Domain/Fit/RiserClearance.php <-> src/Domain/Fit/SizePicker.php (17 lines)",
 		"src/Domain/Fit/SizePicker.php <-> src/Domain/Guide/ReadyBuilds.php (9 lines)",
 		"src/Domain/Picture/Board.php <-> src/Domain/Picture/Layout.php (16 lines)"
 	],
@@ -11,7 +10,6 @@
 		"src/Domain/Fit/ClosestPart.php <-> src/Domain/Fit/RiserClearance.php (16 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
 		"src/Domain/Fit/ClosestPart.php <-> src/Domain/Fit/SizePicker.php (16 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
 		"src/Domain/Fit/ClosestPart.php <-> src/Domain/Fit/Swapper.php (16 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
-		"src/Domain/Fit/RiserClearance.php <-> src/Domain/Fit/SizePicker.php (17 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
 		"src/Domain/Fit/SizePicker.php <-> src/Domain/Guide/ReadyBuilds.php (9 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
 		"src/Domain/Picture/Board.php <-> src/Domain/Picture/Layout.php (16 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share."
 	}
