@@ -2,7 +2,7 @@
  * Folds the width question at a width's press, as its answer will, until the answer comes or the route's limit puts it
  * back (F20, #118; D-356).
  */
-import { hold } from './press-undo';
+import { holdUndo } from './press-undo';
 import { root } from './root';
 import type { Shown } from './shape';
 
@@ -40,7 +40,7 @@ export function folding(
 	}
 	return () => {
 		// A press the rate limit or the store's limit stops asks the question again, with the width it pressed (D-364).
-		hold( refolding( known, width, button ) );
+		holdUndo( refolding( known, width, button ) );
 		fold( known, width, pressed );
 	};
 }

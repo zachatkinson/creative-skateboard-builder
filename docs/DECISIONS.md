@@ -331,6 +331,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1386 · What covers the page's edges is measured in clearance.ts; bar.ts fits the bar into the theme](#d-1386--what-covers-the-pages-edges-is-measured-in-clearancets-barts-fits-the-bar-into-the-theme--2026-12-02)
 - [D-1387 · A deck card's board image is found by one preloadOf()](#d-1387--a-deck-cards-board-image-is-found-by-one-preloadof--2026-12-02)
 - [D-1388 · steady.ts keeps the shopper's control in place, summarise() and steadyPress() with it](#d-1388--steadyts-keeps-the-shoppers-control-in-place-summarise-and-steadypress-with-it--2026-12-02)
+- [D-1389 · press-undo.ts's names say undo](#d-1389--press-undotss-names-say-undo--2026-12-02)
 
 ### Accessibility
 
@@ -12399,5 +12400,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** one job each (Zach, 2 Dec).
 
 **Tests.** The store's cases run unchanged. StrykerJS on `steady.ts`, `held-control.ts` and `press-fold.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1389 · press-undo.ts's names say undo · 2026-12-02
+
+**Context.** C-28 (the M17 cohesion review): `press-undo.ts` holds the undo for both `press-fold.ts` and `press-onward.ts`, but its names said "fold" (`unfold`, `forgetFold`, `unfolded`), and its `hold` shared a name with `store-state.ts`'s.
+
+**Decision.** `holdUndo()`, `forgetUndo()` and `undoPress()`, and the variable `undo`. None is public API. Behaviour is unchanged.
+
+**Why:** a name that hides the job (the review's "name").
+
+**Tests.** `tests/js/press-contract.test.ts` calls `forgetUndo()`.
 
 **Status:** Accepted.

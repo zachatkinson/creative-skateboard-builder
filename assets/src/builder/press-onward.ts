@@ -2,7 +2,7 @@
  * Shows at Next's press to another step what its answer will show, until the answer comes or the route's limit puts it
  * back (D-406, D-408, D-512).
  */
-import { hold } from './press-undo';
+import { holdUndo } from './press-undo';
 import type { Shown } from './shape';
 
 /**
@@ -40,7 +40,7 @@ export function onward(
 		return null;
 	}
 	return () => {
-		hold( backward( step, width, ahead ) );
+		holdUndo( backward( step, width, ahead ) );
 		if ( width ) {
 			width.shown = false;
 			if ( step.more ) {
