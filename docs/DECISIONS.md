@@ -831,6 +831,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1119 · A part's card and look are kept by one reader, by part and by price context in both caches](#d-1119--a-parts-card-and-look-are-kept-by-one-reader-by-part-and-by-price-context-in-both-caches--2026-12-02)
 - [D-1120 · The state route answers a failure it did not expect with cbuild_unavailable, logged once an hour a kit](#d-1120--the-state-route-answers-a-failure-it-did-not-expect-with-cbuild_unavailable-logged-once-an-hour-a-kit--2026-12-02)
 - [D-1121 · The picture and the scene place the wheels by one rule, Board::wheelSide()](#d-1121--the-picture-and-the-scene-place-the-wheels-by-one-rule-boardwheelside--2026-12-02)
+- [D-1122 · Names and chips are ordered by the name search folds](#d-1122--names-and-chips-are-ordered-by-the-name-search-folds--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12070,6 +12071,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `Board::wheelSide()` is the one rule: half the axle's overhang past the wheel, in the board's ten-thousandths of a millimetre, and none where the wheel is wider than its axle. `Layout` places each wheel by it and `Scene` turns it into micrometres as it turns every other length. On every real board the scene's places are unchanged: `SceneTest`'s exact places hold.
 
 **Tests.** `SceneTest::test_the_picture_and_the_scene_put_the_wheels_the_same_way_across_the_deck`, red first on a wheel wider than its axle.
+
+### D-1122 · Names and chips are ordered by the name search folds · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-15: `Shelf` ordered the cards' last key, the product's name, and `Chips` ordered a group's values with `strnatcasecmp`, which folds ASCII case alone, so in a French catalogue "Élan" came after "Zero". Folding is the adapter's (`Port\TextFolding`), so the domain cannot fold for itself.
+
+**Decision.** `Service\StepShelf` hands the domain what search already folds: `Shelved::$name` is the product's name folded, and `Shelved::$folded`, new and empty by default, holds each chip value's name folded, by facet and value, the brand's among them. `Shelf` gathers them for `Chips::groups()`, which orders a group's values by the folded name, else by the value as before. The ranked brand chips still come most carried first, the folded name breaking a tie.
+
+**Tests.** `StepShelfTest::test_names_and_chips_are_ordered_by_their_folded_names_so_an_accent_sorts_with_its_letter`, red first; each half broken alone turns it red.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

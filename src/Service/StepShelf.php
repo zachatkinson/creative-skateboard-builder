@@ -149,6 +149,7 @@ final class StepShelf {
 			$attributes = array_diff_key( $fact->attributes, array_flip( $sized ) );
 			$choices    = array();
 			$own        = array();
+			$folded     = array();
 			foreach ( $attributes as $taxonomy => $values ) {
 				if ( 1 === count( $values ) ) {
 					$choices[ $taxonomy ] = $values[0];
@@ -156,18 +157,21 @@ final class StepShelf {
 				foreach ( $values as $value ) {
 					$label                         = $fact->labels[ $taxonomy ][ $value ] ?? $value;
 					$labels[ $taxonomy ][ $value ] = $label;
-					$own[]                         = $this->folding->fold( $label );
+					$fold                          = $this->folding->fold( $label );
+					$own[]                         = $fold;
+					$folded[ $taxonomy ][ $value ] = $fold;
 				}
 			}
-			$brand = $option->part->brand;
-			$words = array( $this->folding->fold( $brands[ $brand ] ?? $brand ), $this->folding->fold( $fact->name ) );
-			$size  = null === $spec ? null : $option->part->specs->measure( $spec );
+			$brand                            = $option->part->brand;
+			$words                            = array( $this->folding->fold( $brands[ $brand ] ?? $brand ), $this->folding->fold( $fact->name ) );
+			$folded[ Shelf::BRAND ][ $brand ] = $words[0];
+			$size                             = null === $spec ? null : $option->part->specs->measure( $spec );
 			if ( null !== $size ) {
 				$words[]                        = Shelf::named( $size );
 				$sizes[ Shelf::named( $size ) ] = $size;
 			}
 			$names[ $fact->product ]      = $fact->name;
-			$shelved[ $option->part->id ] = new Shelved( $fact->product, $fact->photo, $fact->layer, $choices, $attributes, $words, $own, $fact->featured, $fact->sales, $fact->created, $fact->name, $fact->menuOrder );
+			$shelved[ $option->part->id ] = new Shelved( $fact->product, $fact->photo, $fact->layer, $choices, $attributes, $words, $own, $fact->featured, $fact->sales, $fact->created, $words[1], $fact->menuOrder, $folded );
 		}
 		return array( $shelved, $names, $labels, $sizes );
 	}

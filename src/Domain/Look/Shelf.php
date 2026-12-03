@@ -142,7 +142,7 @@ final class Shelf {
 		$counted = self::counted( $looks, $width );
 		$always  = null === $chip ? array( self::BRAND ) : array( self::BRAND, $chip->value );
 		// The brands with the most looks first, so those a desktop shows before "N more" are the step's biggest (#98).
-		$groups = Chips::groups( array_values( array_filter( $found, static fn( Facets $look ): bool => isset( $counted[ $look->key ] ) ) ), $always, $ask->chosen, array( self::BRAND ) );
+		$groups = Chips::groups( array_values( array_filter( $found, static fn( Facets $look ): bool => isset( $counted[ $look->key ] ) ) ), $always, $ask->chosen, array( self::BRAND ), self::folded( $shelved ) );
 		$left   = array_flip( array_map( static fn( Facets $look ): string => $look->key, Chips::filter( $found, $ask->chosen ) ) );
 		$shown  = array_values( array_filter( $looks, static fn( Look $look ): bool => isset( $left[ $look->key ] ) ) );
 
@@ -298,6 +298,22 @@ final class Shelf {
 			}
 		}
 		return $recommended?->part->specs->measure( $spec );
+	}
+
+	/**
+	 * The chips' values' names, folded, by facet and value, from every part shelved (S1-15).
+	 *
+	 * @param array<int, Shelved> $shelved What the shelf knows of each part.
+	 * @return array<string, array<string, string>>
+	 */
+	private static function folded( array $shelved ): array {
+		$folded = array();
+		foreach ( $shelved as $one ) {
+			foreach ( $one->folded as $facet => $values ) {
+				$folded[ $facet ] = ( $folded[ $facet ] ?? array() ) + $values;
+			}
+		}
+		return $folded;
 	}
 
 	/**
