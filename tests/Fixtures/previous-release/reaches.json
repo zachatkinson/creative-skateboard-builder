@@ -1,0 +1,5723 @@
+{
+    "release": "1.6.0",
+    "members": {
+        "Abilities\\CatalogueCheckAbility::CATEGORY": [
+            "Abilities\\BuildAbility"
+        ],
+        "Adapter\\FreshOption::read()": [
+            "Adapter\\OptionImportStore",
+            "Adapter\\OptionReindexStore"
+        ],
+        "Adapter\\Products->load()": [
+            "Adapter\\AttributeSpecSource",
+            "Adapter\\FieldSpecSource",
+            "Adapter\\TableSpecSource",
+            "Adapter\\WooKits",
+            "Adapter\\WooPartCards",
+            "Adapter\\WooPartLooks",
+            "Adapter\\WooPartRanks",
+            "Adapter\\WooPartSpecs"
+        ],
+        "Adapter\\Products->parentsOf()": [
+            "Adapter\\AttributeSpecSource",
+            "Adapter\\FieldSpecSource",
+            "Adapter\\TableSpecSource",
+            "Adapter\\WooKits",
+            "Adapter\\WooPartLooks",
+            "Adapter\\WooPartRanks"
+        ],
+        "Adapter\\ShopMoney::plain()": [
+            "Adapter\\WooPartCards"
+        ],
+        "Adapter\\WooKitMeta::live()": [
+            "Adapter\\WooKits"
+        ],
+        "Adapter\\WooKits::MAX_KITS": [
+            "Adapter\\WooKitMeta"
+        ],
+        "Adapter\\WooPartCards::byAddress()": [
+            "Adapter\\WooCart"
+        ],
+        "Adapter\\WooPartCards::context()": [
+            "Adapter\\WooKits",
+            "Adapter\\WooPartLooks"
+        ],
+        "Adapter\\WooPartCards::stamp()": [
+            "Adapter\\WooPartLooks"
+        ],
+        "Adapter\\WooPartLooks::key()": [
+            "Adapter\\WooPartCards"
+        ],
+        "Adapter\\WpLayerFile::gd()": [
+            "Adapter\\WpLayerImages",
+            "Adapter\\WpPictureFiles",
+            "Adapter\\WpWheelFaces"
+        ],
+        "Adapter\\WpLayerFile::gdReads()": [
+            "Adapter\\WpLayerImages",
+            "Adapter\\WpPictureFiles"
+        ],
+        "Adapter\\WpLayerFile::imagick()": [
+            "Adapter\\WpLayerImages",
+            "Adapter\\WpPictureFiles"
+        ],
+        "Adapter\\WpLayerFile::imagickReads()": [
+            "Adapter\\WpLayerImages",
+            "Adapter\\WpPictureFiles"
+        ],
+        "Adapter\\WpLayerFile::of()": [
+            "Adapter\\WpLayerImages",
+            "Adapter\\WpLayerRenditions",
+            "Adapter\\WpPictureFiles"
+        ],
+        "Adapter\\WpLayerFile::reads()": [
+            "Adapter\\WpLayerImages"
+        ],
+        "Admin\\BuildTab::END": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab::FIELD": [
+            "Admin\\BuildTab\\Cards"
+        ],
+        "Admin\\BuildTab::PANEL": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Assembly::form()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\Cards::DAYS": [
+            "Admin\\BuildTab\\Assembly"
+        ],
+        "Admin\\BuildTab\\Cards::FIELD": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Page",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\BuildTab\\Slots",
+            "Admin\\BuildTab\\Switches"
+        ],
+        "Admin\\BuildTab\\Cards::GUIDE": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Cards::IDS": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Page",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\BuildTab\\Save",
+            "Admin\\BuildTab\\Slots",
+            "Admin\\BuildTab\\Switches"
+        ],
+        "Admin\\BuildTab\\Cards::SOLID": [
+            "Admin\\BuildTab\\Switches"
+        ],
+        "Admin\\BuildTab\\Cards::WHEELS": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Admin\\BuildTab\\Cards::at()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Rules"
+        ],
+        "Admin\\BuildTab\\Cards::group()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Rules"
+        ],
+        "Admin\\BuildTab\\Cards::home()": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Admin\\BuildTab\\Cards::id()": [
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Cards::kinds()": [
+            "Admin\\BuildTab\\Slots"
+        ],
+        "Admin\\BuildTab\\Cards::measure()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Rules"
+        ],
+        "Admin\\BuildTab\\Cards::name()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Page",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\BuildTab\\Switches"
+        ],
+        "Admin\\BuildTab\\Cards::products()": [
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\BuildTab\\Save",
+            "Admin\\BuildTab\\Slots"
+        ],
+        "Admin\\BuildTab\\Cards::rows()": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\BuildTab\\Save",
+            "Admin\\BuildTab\\Slots"
+        ],
+        "Admin\\BuildTab\\Cards::slotLabel()": [
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Cards::terms()": [
+            "Admin\\BuildTab\\Slots"
+        ],
+        "Admin\\BuildTab\\Cards::text()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\BuildTab\\Slots"
+        ],
+        "Admin\\BuildTab\\Cards::ticked()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Rules"
+        ],
+        "Admin\\BuildTab\\Cards::toggle()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\BuildTab\\Switches"
+        ],
+        "Admin\\BuildTab\\Cards::typed()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Rules"
+        ],
+        "Admin\\BuildTab\\Cards::when()": [
+            "Admin\\BuildTab\\Rules"
+        ],
+        "Admin\\BuildTab\\Fields->field()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Page",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\BuildTab\\Slots",
+            "Admin\\BuildTab\\Switches"
+        ],
+        "Admin\\BuildTab\\Fields::wrong()": [
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Slots"
+        ],
+        "Admin\\BuildTab\\Guides::typedOver()": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Guides::wheelsForm()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\Guides::widthForm()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\Layout::label()": [
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Admin\\BuildTab\\Page->field()": [
+            "Admin\\BuildTab\\Layout"
+        ],
+        "Admin\\BuildTab\\Page->form()": [
+            "Admin\\BuildTab\\Layout"
+        ],
+        "Admin\\BuildTab\\Picture::form()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\Picture::layers()": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Presets::form()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\Presets::naming()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\Refusals::first()": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Refusals::notice()": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Refusals::onForm()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\Refusals::problem()": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Refusals::refused()": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Refusals::refusedField()": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Refusals::refusedFields()": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Refusals::said()": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Refusals::section()": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Admin\\BuildTab\\Rules::form()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\Rules::name()": [
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Admin\\BuildTab\\Save::transient()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\Slots::form()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\Slots::fresh()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\Switches::board()": [
+            "Admin\\BuildTab\\Layout"
+        ],
+        "Admin\\BuildTab\\Switches::form()": [
+            "Admin\\BuildTab\\Layout"
+        ],
+        "Admin\\BuildTab\\Switches::ids()": [
+            "Admin\\BuildTab\\Layout"
+        ],
+        "Admin\\BuildTab\\Switches::label()": [
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Admin\\BuilderHooks::PAGE": [
+            "Admin\\CheckScreen",
+            "Admin\\ImportScreen",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\BuilderHooks::TAB_CHECK": [
+            "Admin\\CheckScreen"
+        ],
+        "Admin\\BuilderHooks::TAB_IMPORT": [
+            "Admin\\ImportScreen"
+        ],
+        "Admin\\BuilderHooks::tabs()": [
+            "Admin\\CheckScreen",
+            "Admin\\ImportScreen",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\CheckScreen::url()": [
+            "Health\\SiteHealth"
+        ],
+        "Admin\\Form\\Assets::addresses()": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Admin\\Form\\Assets::enqueue()": [
+            "Admin\\BuildTab",
+            "Admin\\CheckScreen",
+            "Admin\\ImportScreen",
+            "Admin\\SettingsHooks",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\Form\\Assets::later()": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Admin\\Form\\Card->opened()": [
+            "Admin\\Form\\Form"
+        ],
+        "Admin\\Form\\Card->toArray()": [
+            "Admin\\Form\\Form"
+        ],
+        "Admin\\Form\\Card::of()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\BuildTab\\Slots",
+            "Admin\\ImportScreen",
+            "Admin\\PartSpecsPanel",
+            "Admin\\SettingsPage",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\Form\\Errors->for()": [
+            "Admin\\Form\\Form"
+        ],
+        "Admin\\Form\\Errors->toArray()": [
+            "Admin\\Form\\Form"
+        ],
+        "Admin\\Form\\Errors::none()": [
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\Form\\Form",
+            "Admin\\ImportScreen",
+            "Admin\\PartSpecsPanel",
+            "Admin\\SettingsPage",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\Form\\Field->help()": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Admin\\Form\\Field->toArray()": [
+            "Admin\\Form\\Form"
+        ],
+        "Admin\\Form\\Field->visibleWhen()": [
+            "Admin\\BuildTab\\Cards"
+        ],
+        "Admin\\Form\\Field::HELP_LIMIT": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Admin\\Form\\Field::drawn()": [
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Slots",
+            "Admin\\ImportScreen",
+            "Admin\\PartSpecsPanel"
+        ],
+        "Admin\\Form\\Field::of()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Page",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\BuildTab\\Switches",
+            "Admin\\ImportScreen",
+            "Admin\\PartSpecsPanel",
+            "Admin\\SettingsPage",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\Form\\Field::rows()": [
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\SettingsPage",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\Form\\Field::says()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\SettingsPage"
+        ],
+        "Admin\\Form\\Form->control()": [
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\Form\\Mount"
+        ],
+        "Admin\\Form\\Form->hasList()": [
+            "Admin\\Form\\Mount"
+        ],
+        "Admin\\Form\\Form->ids()": [
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\Form\\Errors"
+        ],
+        "Admin\\Form\\Form->refusals()": [
+            "Admin\\Form\\Mount"
+        ],
+        "Admin\\Form\\Form->toArray()": [
+            "Admin\\Form\\Mount"
+        ],
+        "Admin\\Form\\Form::of()": [
+            "Admin\\BuildTab",
+            "Admin\\ImportScreen",
+            "Admin\\PartSpecsPanel",
+            "Admin\\SettingsPage",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\Form\\Mount::close()": [
+            "Admin\\BuildTab",
+            "Admin\\SettingsPage",
+            "templates/admin/import.php",
+            "templates/admin/part-specs.php",
+            "templates/admin/spec-table.php",
+            "templates/admin/spec-tables.php"
+        ],
+        "Admin\\Form\\Mount::menu()": [
+            "Admin\\Form\\Table",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\Form\\Mount::open()": [
+            "Admin\\BuildTab",
+            "Admin\\SettingsPage",
+            "templates/admin/import.php",
+            "templates/admin/part-specs.php",
+            "templates/admin/spec-table.php",
+            "templates/admin/spec-tables.php"
+        ],
+        "Admin\\Form\\Table->beyond()": [
+            "Admin\\ImportScreen"
+        ],
+        "Admin\\Form\\Table->footnote()": [
+            "Admin\\ImportScreen"
+        ],
+        "Admin\\Form\\Table::close()": [
+            "templates/admin/check.php",
+            "templates/admin/import.php"
+        ],
+        "Admin\\Form\\Table::of()": [
+            "Admin\\CheckScreen",
+            "Admin\\ImportScreen"
+        ],
+        "Admin\\ImportScreen::url()": [
+            "Admin\\CheckScreen",
+            "Health\\SiteHealth"
+        ],
+        "Admin\\Labels::choice()": [
+            "Admin\\PartSpecsPanel",
+            "Admin\\SpecTablesScreen",
+            "Front\\Words"
+        ],
+        "Admin\\Labels::field()": [
+            "Admin\\PartSpecsPanel",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\Labels::index()": [
+            "Health\\SiteHealth"
+        ],
+        "Admin\\Labels::measured()": [
+            "Admin\\BuildTab\\Rules"
+        ],
+        "Admin\\Labels::short()": [
+            "Admin\\PartSpecsPanel",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\Labels::sign()": [
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Rules"
+        ],
+        "Admin\\Labels::source()": [
+            "Admin\\Sentences",
+            "Admin\\SettingsPage",
+            "Health\\SiteHealth"
+        ],
+        "Admin\\Labels::spec()": [
+            "Admin\\ImportScreen",
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences",
+            "Admin\\SettingsPage",
+            "Admin\\SpecTablesScreen",
+            "Front\\Words",
+            "Order\\WorkshopWords"
+        ],
+        "Admin\\Labels::typed()": [
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Guides",
+            "Admin\\PartSpecsPanel",
+            "Admin\\SettingsPage",
+            "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\Labels::unit()": [
+            "Admin\\SettingsPage"
+        ],
+        "Admin\\Labels::value()": [
+            "Admin\\ImportScreen",
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences",
+            "Order\\WorkshopWords"
+        ],
+        "Admin\\PartSpecsLayout::PAIRS": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Admin\\PartSpecsLayout::STYLES": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Admin\\PartlySaved::mark()": [
+            "Admin\\BuildTab\\Save",
+            "Admin\\PartSpecsPanel"
+        ],
+        "Admin\\PartlySaved::messages()": [
+            "Admin\\BuildTabHooks"
+        ],
+        "Admin\\Sentences::ends()": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Admin\\Sentences::fileRefused()": [
+            "Admin\\ImportScreen",
+            "Cli\\SpecsCommand"
+        ],
+        "Admin\\Sentences::finding()": [
+            "Abilities\\CatalogueCheckAbility",
+            "Admin\\CheckScreen",
+            "Cli\\CheckCommand"
+        ],
+        "Admin\\Sentences::kit()": [
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Admin\\Sentences::layer()": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Admin\\Sentences::rowProblem()": [
+            "Admin\\ImportScreen",
+            "Cli\\SpecsCommand"
+        ],
+        "Admin\\SiteTime::said()": [
+            "Admin\\CheckScreen"
+        ],
+        "Cart\\Refusals->held()": [
+            "Cart\\LineHooks"
+        ],
+        "Cart\\Refusals->sentences()": [
+            "Cart\\CartHooks",
+            "Cart\\LineHooks"
+        ],
+        "Cart\\Refusals::problems()": [
+            "Cart\\CartHooks",
+            "Cart\\LineHooks"
+        ],
+        "Cart\\ShowHooks::HANDLE": [
+            "Cart\\LinesIntegration"
+        ],
+        "Cart\\ShowHooks::styles()": [
+            "Front\\BuilderPage"
+        ],
+        "Domain\\Fit\\Asking->findings()": [
+            "Domain\\Fit\\Recommender",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Guide\\ReadyBuilds"
+        ],
+        "Domain\\Fit\\Asking::size()": [
+            "Domain\\Fit\\Recommender",
+            "Domain\\Fit\\SizePicker"
+        ],
+        "Domain\\Fit\\BuildValidator->validate()": [
+            "Domain\\Fit\\Swapper",
+            "Service\\BuildState"
+        ],
+        "Domain\\Fit\\ClosestPart->find()": [
+            "Domain\\Fit\\ChangePlanner"
+        ],
+        "Domain\\Fit\\FitEngine->build()": [
+            "Domain\\Fit\\Asking",
+            "Domain\\Fit\\BuildValidator",
+            "Domain\\Guide\\ReadyBuilds"
+        ],
+        "Domain\\Fit\\FitEngine->judge()": [
+            "Domain\\Fit\\ChangePlanner"
+        ],
+        "Domain\\Fit\\FitEngine->options()": [
+            "Domain\\Fit\\ClosestPart",
+            "Domain\\Fit\\Recommender",
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Saved\\SavedCheck"
+        ],
+        "Domain\\Fit\\FitEngine->quantity()": [
+            "Domain\\Fit\\Swapper"
+        ],
+        "Domain\\Fit\\FitEngine::standard()": [
+            "Service\\BuildCart",
+            "Service\\BuildState",
+            "Service\\BuildSwaps",
+            "Service\\CatalogueCheck",
+            "Service\\GuidedBuilds",
+            "Service\\KitEditor",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Fit\\Option->available()": [
+            "Front\\StateAnswer"
+        ],
+        "Domain\\Fit\\Problem::PartBlocked": [
+            "Domain\\Fit\\BuildValidator",
+            "Front\\Words"
+        ],
+        "Domain\\Fit\\Problem::PartNotInSlot": [
+            "Domain\\Fit\\BuildValidator",
+            "Front\\BuilderView",
+            "Front\\Words",
+            "Service\\BuildCart",
+            "Service\\BuildState"
+        ],
+        "Domain\\Fit\\Problem::PartShort": [
+            "Domain\\Fit\\BuildValidator",
+            "Front\\Words",
+            "Service\\BuildCart",
+            "Service\\BuildLines"
+        ],
+        "Domain\\Fit\\Problem::PartSoldOut": [
+            "Domain\\Fit\\BuildValidator",
+            "Front\\Words"
+        ],
+        "Domain\\Fit\\Problem::SlotEmpty": [
+            "Domain\\Fit\\BuildValidator",
+            "Front\\Builder",
+            "Front\\BuilderView",
+            "Front\\Words"
+        ],
+        "Domain\\Fit\\Problem::SlotUnknown": [
+            "Domain\\Fit\\BuildValidator",
+            "Front\\Words",
+            "Rest\\StateRoute",
+            "Service\\BuildCart",
+            "Service\\BuildState"
+        ],
+        "Domain\\Fit\\Problem::tryFrom()": [
+            "Front\\BuilderView"
+        ],
+        "Domain\\Fit\\RiserClearance->risers()": [
+            "Service\\BuildState"
+        ],
+        "Domain\\Fit\\RiserClearance->wheels()": [
+            "Service\\BuildState"
+        ],
+        "Domain\\Fit\\SizePicker->pick()": [
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Look\\Shelf"
+        ],
+        "Domain\\Fit\\SizePicker::decides()": [
+            "Domain\\Look\\Shelf",
+            "Front\\StateAnswer"
+        ],
+        "Domain\\Fit\\SlotOptions->offer()": [
+            "Service\\BuildState"
+        ],
+        "Domain\\Fit\\SlotSize::spec()": [
+            "Domain\\Fit\\ClosestPart",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Look\\Shelf",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Fit\\SwapKind::Better": [
+            "Domain\\Fit\\Swapper",
+            "Service\\BuildSwaps"
+        ],
+        "Domain\\Fit\\SwapKind::Board": [
+            "Domain\\Fit\\Swapper"
+        ],
+        "Domain\\Fit\\SwapKind::Less": [
+            "Domain\\Fit\\Swapper"
+        ],
+        "Domain\\Fit\\Validation->isValid()": [
+            "Service\\State"
+        ],
+        "Domain\\Guide\\ReadyBuilds::affordable()": [
+            "Service\\GuidedBuilds"
+        ],
+        "Domain\\Guide\\ReadyBuilds::width()": [
+            "Service\\GuidedBuilds"
+        ],
+        "Domain\\Guide\\RidingStyle::Bowl": [
+            "Front\\Words"
+        ],
+        "Domain\\Guide\\RidingStyle::Cruising": [
+            "Front\\Words"
+        ],
+        "Domain\\Guide\\RidingStyle::Park": [
+            "Front\\Words"
+        ],
+        "Domain\\Guide\\RidingStyle::Street": [
+            "Admin\\BuildTab\\Refusals",
+            "Front\\Words"
+        ],
+        "Domain\\Guide\\RidingStyle::cases()": [
+            "Admin\\BuildTab\\Guides",
+            "Domain\\Guide\\WheelGuide",
+            "Front\\BuilderView",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Guide\\RidingStyle::from()": [
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Domain\\Guide\\RidingStyle::tryFrom()": [
+            "Admin\\BuildTab\\Refusals",
+            "Front\\GuideAnswers"
+        ],
+        "Domain\\Guide\\Span->fromMiddle()": [
+            "Domain\\Guide\\ReadyBuilds"
+        ],
+        "Domain\\Guide\\Span->holds()": [
+            "Domain\\Guide\\ReadyBuilds"
+        ],
+        "Domain\\Guide\\Tier::Budget": [
+            "Domain\\Guide\\ReadyBuilds",
+            "Front\\Words"
+        ],
+        "Domain\\Guide\\Tier::Mid": [
+            "Domain\\Guide\\ReadyBuilds",
+            "Front\\Words"
+        ],
+        "Domain\\Guide\\Tier::Only": [
+            "Domain\\Guide\\ReadyBuilds",
+            "Front\\Words"
+        ],
+        "Domain\\Guide\\Tier::Premium": [
+            "Domain\\Guide\\ReadyBuilds",
+            "Front\\Words"
+        ],
+        "Domain\\Guide\\WheelGuide::fromFields()": [
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Guide\\WheelGuide::plugins()": [
+            "Admin\\BuildTab\\Guides",
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\Assembly::MAX_DECIMALS": [
+            "Domain\\Kit\\BuildTerms"
+        ],
+        "Domain\\Kit\\Assembly::MAX_LEAD_TIME": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\SettingsPage",
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\Assembly::MAX_RETURNS_NOTICE": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\SettingsPage"
+        ],
+        "Domain\\Kit\\Assembly::fromDocument()": [
+            "Adapter\\KitProduct",
+            "Domain\\Kit\\BuildTerms",
+            "Domain\\Kit\\Kit",
+            "Service\\KitEditor",
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\AssemblyChoice::Always": [
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\AssemblyChoice::Never": [
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\AssemblyChoice::Shopper": [
+            "Domain\\Kit\\KitSettings",
+            "Order\\OrderHooks",
+            "Service\\OrderBuilds"
+        ],
+        "Domain\\Kit\\AssemblyChoice::from()": [
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\AssemblyChoice::tryFrom()": [
+            "Order\\OrderHooks"
+        ],
+        "Domain\\Kit\\BoardView->offers3d()": [
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\BoardView::Both": [
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Switches",
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\BoardView::Flat": [
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Switches",
+            "Domain\\Kit\\KitSettings",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\BoardView::Solid": [
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\Switches",
+            "Domain\\Kit\\KitSettings",
+            "Front\\BuilderView"
+        ],
+        "Domain\\Kit\\BoardView::from()": [
+            "Domain\\Kit\\KitSettings",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\BoardView::read()": [
+            "Admin\\BuildTab\\Switches",
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\BoardView::tryFrom()": [
+            "Admin\\BuildTab\\Switches",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\BuildTerms->toArray()": [
+            "Adapter\\OptionShopSettings",
+            "Admin\\SettingsPage"
+        ],
+        "Domain\\Kit\\BuildTerms::COUPONS": [
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\BuildTerms::DISCOUNT": [
+            "Admin\\SettingsPage",
+            "Health\\SiteHealth",
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\BuildTerms::KIT_DEFAULTS": [
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\BuildTerms::ON_KIT": [
+            "Admin\\SettingsPage"
+        ],
+        "Domain\\Kit\\BuildTerms::ON_PARTS": [
+            "Admin\\SettingsPage",
+            "Health\\SiteHealth",
+            "Service\\BuildCart"
+        ],
+        "Domain\\Kit\\BuildTerms::ORDER": [
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\BuildTerms::ORDERS": [
+            "Admin\\SettingsPage",
+            "Domain\\Look\\Shelf"
+        ],
+        "Domain\\Kit\\BuildTerms::PROXY": [
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\BuildTerms::RATE": [
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\BuildTerms::couponsFrom()": [
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\BuildTerms::discountFrom()": [
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\BuildTerms::headerFrom()": [
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\BuildTerms::orderFrom()": [
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\BuildTerms::rateFrom()": [
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\BuildTerms::read()": [
+            "Adapter\\OptionShopSettings",
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Kit\\DocumentError::BadKey": [
+            "Domain\\Kit\\Fields",
+            "Domain\\Kit\\KitSettings",
+            "Domain\\Kit\\Preset",
+            "Domain\\Kit\\Slot"
+        ],
+        "Domain\\Kit\\DocumentError::BadMeasure": [
+            "Admin\\Sentences",
+            "Domain\\Kit\\Fields",
+            "Domain\\Kit\\LeadDays"
+        ],
+        "Domain\\Kit\\DocumentError::DeckNotFirst": [
+            "Admin\\Sentences",
+            "Domain\\Kit\\Slots"
+        ],
+        "Domain\\Kit\\DocumentError::Duplicate": [
+            "Admin\\Sentences",
+            "Domain\\Guide\\WheelGuide",
+            "Domain\\Kit\\Fields",
+            "Domain\\Kit\\SizeGuide",
+            "Domain\\Kit\\Slots",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\DocumentError::Missing": [
+            "Admin\\Sentences",
+            "Domain\\Kit\\Fields"
+        ],
+        "Domain\\Kit\\DocumentError::NotAnObject": [
+            "Domain\\Kit\\Fields"
+        ],
+        "Domain\\Kit\\DocumentError::OutOfOrder": [
+            "Admin\\Sentences",
+            "Domain\\Guide\\WheelGuide",
+            "Domain\\Kit\\LeadDays",
+            "Domain\\Kit\\RuleSettings",
+            "Domain\\Kit\\SizeGuide"
+        ],
+        "Domain\\Kit\\DocumentError::OutOfRange": [
+            "Admin\\Sentences",
+            "Domain\\Guide\\WheelGuide",
+            "Domain\\Kit\\Fields",
+            "Domain\\Kit\\LeadDays",
+            "Domain\\Kit\\SizeGuide",
+            "Domain\\Picture\\PictureSettings",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\DocumentError::RisersAfterHardware": [
+            "Admin\\Sentences",
+            "Domain\\Kit\\Slots"
+        ],
+        "Domain\\Kit\\DocumentError::SlotNotFilled": [
+            "Admin\\Sentences",
+            "Domain\\Kit\\Kit"
+        ],
+        "Domain\\Kit\\DocumentError::UnknownSlot": [
+            "Admin\\Sentences",
+            "Domain\\Kit\\Kit"
+        ],
+        "Domain\\Kit\\DocumentError::UnknownVersion": [
+            "Domain\\Kit\\Fields"
+        ],
+        "Domain\\Kit\\DocumentError::WrongType": [
+            "Admin\\Sentences",
+            "Domain\\Kit\\Fields"
+        ],
+        "Domain\\Kit\\Fields->choice()": [
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\Fields->flag()": [
+            "Domain\\Kit\\SizeGuide",
+            "Domain\\Kit\\Slot"
+        ],
+        "Domain\\Kit\\Fields->has()": [
+            "Domain\\Kit\\SizeGuide"
+        ],
+        "Domain\\Kit\\Fields->idOrNull()": [
+            "Domain\\Kit\\Preset",
+            "Domain\\Kit\\Slot"
+        ],
+        "Domain\\Kit\\Fields->ids()": [
+            "Domain\\Kit\\SlotSources"
+        ],
+        "Domain\\Kit\\Fields->key()": [
+            "Domain\\Kit\\Slot"
+        ],
+        "Domain\\Kit\\Fields->object()": [
+            "Domain\\Kit\\Preset"
+        ],
+        "Domain\\Kit\\Fields->objectOrEmpty()": [
+            "Domain\\Kit\\Slot"
+        ],
+        "Domain\\Kit\\Fields->path()": [
+            "Domain\\Guide\\WheelGuide",
+            "Domain\\Kit\\SizeGuide",
+            "Domain\\Kit\\Slot"
+        ],
+        "Domain\\Kit\\Fields->rows()": [
+            "Domain\\Guide\\WheelGuide",
+            "Domain\\Kit\\SlotSources"
+        ],
+        "Domain\\Kit\\Fields->rowsFilled()": [
+            "Domain\\Kit\\SizeGuide"
+        ],
+        "Domain\\Kit\\Fields->text()": [
+            "Domain\\Kit\\Preset",
+            "Domain\\Kit\\Slot"
+        ],
+        "Domain\\Kit\\Fields->textOrEmpty()": [
+            "Domain\\Kit\\Preset",
+            "Domain\\Kit\\Slot"
+        ],
+        "Domain\\Kit\\Fields->whole()": [
+            "Domain\\Kit\\Slot"
+        ],
+        "Domain\\Kit\\Fields::document()": [
+            "Domain\\Kit\\Assembly",
+            "Domain\\Kit\\Kit",
+            "Domain\\Kit\\KitLayout",
+            "Domain\\Kit\\KitSettings",
+            "Domain\\Kit\\RuleSettings",
+            "Domain\\Kit\\Slots",
+            "Domain\\Picture\\PictureSettings",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\Fields::isKey()": [
+            "Domain\\Kit\\KitSettings",
+            "Domain\\Kit\\Preset",
+            "Front\\BuildLink",
+            "Service\\BuildCart"
+        ],
+        "Domain\\Kit\\InvalidDocument::because()": [
+            "Domain\\Guide\\WheelGuide",
+            "Domain\\Kit\\Fields",
+            "Domain\\Kit\\Kit",
+            "Domain\\Kit\\KitSettings",
+            "Domain\\Kit\\LeadDays",
+            "Domain\\Kit\\Preset",
+            "Domain\\Kit\\RuleSettings",
+            "Domain\\Kit\\SizeGuide",
+            "Domain\\Kit\\Slot",
+            "Domain\\Kit\\Slots",
+            "Domain\\Picture\\PictureSettings"
+        ],
+        "Domain\\Kit\\InvalidMoney::because()": [
+            "Domain\\Kit\\Assembly",
+            "Domain\\Pricing\\Pricer"
+        ],
+        "Domain\\Kit\\InvalidPart::because()": [
+            "Domain\\Kit\\Part"
+        ],
+        "Domain\\Kit\\Kit::MAX_PRESETS": [
+            "Admin\\BuildTab\\Presets",
+            "Admin\\Sentences"
+        ],
+        "Domain\\Kit\\Kit::fromDocuments()": [
+            "Adapter\\WooKits",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\KitLayout::MOTIONS": [
+            "Admin\\BuildTab\\Layout"
+        ],
+        "Domain\\Kit\\KitLayout::SEARCHES": [
+            "Admin\\BuildTab\\Layout",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Kit\\KitLayout::SIDES": [
+            "Admin\\BuildTab\\Layout"
+        ],
+        "Domain\\Kit\\KitLayout::SIZES": [
+            "Admin\\BuildTab\\Layout"
+        ],
+        "Domain\\Kit\\KitLayout::fromDocument()": [
+            "Domain\\Kit\\Kit",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\KitSettings::MAX_QUESTION": [
+            "Admin\\BuildTab\\Slots",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\KitSettings::OPENS": [
+            "Admin\\BuildTab\\Switches",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\KitSettings::fromDocument()": [
+            "Domain\\Kit\\Kit",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\LeadDays::MAX": [
+            "Admin\\Sentences"
+        ],
+        "Domain\\Kit\\LeadDays::kept()": [
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\LeadDays::read()": [
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\MoneyError::DiscountOutOfRange": [
+            "Domain\\Pricing\\Pricer"
+        ],
+        "Domain\\Kit\\MoneyError::TooManyDecimals": [
+            "Domain\\Kit\\Assembly"
+        ],
+        "Domain\\Kit\\Part->covers()": [
+            "Domain\\Fit\\Option",
+            "Domain\\Saved\\SavedCheck"
+        ],
+        "Domain\\Kit\\PartError::IdNotPositive": [
+            "Domain\\Kit\\Part"
+        ],
+        "Domain\\Kit\\PartError::PriceNegative": [
+            "Domain\\Kit\\Part"
+        ],
+        "Domain\\Kit\\Picks->only()": [
+            "Domain\\Fit\\Asking",
+            "Domain\\Fit\\ChangePlanner",
+            "Domain\\Fit\\FitEngine"
+        ],
+        "Domain\\Kit\\Picks->part()": [
+            "Domain\\Fit\\BuildValidator",
+            "Domain\\Fit\\ChangePlanner",
+            "Domain\\Fit\\ClosestPart",
+            "Domain\\Fit\\FitEngine",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Fit\\Swapper",
+            "Domain\\Picture\\Board",
+            "Domain\\Picture\\Layout",
+            "Domain\\Rule\\BearingRule",
+            "Domain\\Rule\\Reader",
+            "Domain\\Scene\\Scene",
+            "Service\\BuildState"
+        ],
+        "Domain\\Kit\\Picks->slots()": [
+            "Domain\\Fit\\BuildValidator",
+            "Domain\\Fit\\ChangePlanner"
+        ],
+        "Domain\\Kit\\Picks->with()": [
+            "Domain\\Fit\\FitEngine",
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Fit\\Swapper"
+        ],
+        "Domain\\Kit\\Picks::none()": [
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Saved\\SavedCheck",
+            "Front\\SceneView",
+            "Front\\StateAnswer",
+            "Order\\WorkshopView",
+            "Service\\BuildCart",
+            "Service\\BuildState",
+            "Service\\BuildSwaps",
+            "Service\\CatalogueCheck",
+            "Service\\ComposedPictures",
+            "Service\\KitEditor",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Kit\\Preset::MAX_DESCRIPTION": [
+            "Admin\\BuildTab\\Presets"
+        ],
+        "Domain\\Kit\\Preset::MAX_NAME": [
+            "Admin\\BuildTab\\Presets"
+        ],
+        "Domain\\Kit\\Preset::fromFields()": [
+            "Domain\\Kit\\Kit",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\RuleSettings->classLimit()": [
+            "Domain\\Rule\\WheelClearanceRule"
+        ],
+        "Domain\\Kit\\RuleSettings->enabled()": [
+            "Domain\\Rule\\RuleSet"
+        ],
+        "Domain\\Kit\\RuleSettings::DEFAULTS": [
+            "Admin\\BuildTab",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\RuleSettings::MAX_RISER_STEPS": [
+            "Admin\\BuildTab\\Rules"
+        ],
+        "Domain\\Kit\\RuleSettings::fromDocument()": [
+            "Domain\\Kit\\Kit",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\SizeGuide::MAX_ROWS": [
+            "Admin\\BuildTab\\Guides",
+            "Front\\GuideAnswers",
+            "Front\\WidthGuide"
+        ],
+        "Domain\\Kit\\SizeGuide::MAX_SHOE": [
+            "Admin\\BuildTab\\Guides"
+        ],
+        "Domain\\Kit\\SizeGuide::fromFields()": [
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\SizeGuide::plugins()": [
+            "Domain\\Kit\\KitSettings",
+            "Front\\WidthGuide"
+        ],
+        "Domain\\Kit\\Slot::MAX_HELP": [
+            "Admin\\BuildTab\\Slots"
+        ],
+        "Domain\\Kit\\Slot::MAX_LABEL": [
+            "Admin\\BuildTab\\Slots",
+            "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\Slot::MAX_UNITS": [
+            "Admin\\Sentences"
+        ],
+        "Domain\\Kit\\Slot::fromFields()": [
+            "Domain\\Kit\\Slots",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\SlotKey::BEARINGS": [
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Slots",
+            "Domain\\Fit\\BuildValidator",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Rule\\BearingRule",
+            "Front\\Builder",
+            "Front\\BuilderView",
+            "Order\\WorkshopWords",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\SlotKey::DECK": [
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Slots",
+            "Cart\\ThumbnailHooks",
+            "Domain\\Fit\\ClosestPart",
+            "Domain\\Fit\\Recommender",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Fit\\Swapper",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Kit\\Slots",
+            "Domain\\Look\\Shelf",
+            "Domain\\Picture\\Board",
+            "Domain\\Picture\\Layout",
+            "Domain\\Rule\\DeckWidthRule",
+            "Domain\\Rule\\GripRule",
+            "Domain\\Rule\\MountingRule",
+            "Domain\\Scene\\Scene",
+            "Front\\Builder",
+            "Front\\BuilderView",
+            "Front\\MyBuildsView",
+            "Front\\PageRenderer",
+            "Front\\RememberedWidth",
+            "Front\\SceneView",
+            "Front\\ShareCard",
+            "Front\\StateAnswer",
+            "Order\\WorkshopWords",
+            "Service\\BuildSwaps",
+            "Service\\GuidedBuilds",
+            "Service\\KitEditor",
+            "Service\\LayerArtwork",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Kit\\SlotKey::GRIP": [
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Slots",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Picture\\Layout",
+            "Domain\\Rule\\GripRule",
+            "Domain\\Scene\\Scene",
+            "Front\\BuilderView",
+            "Front\\SceneView",
+            "Order\\WorkshopWords",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\SlotKey::HARDWARE": [
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Slots",
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Kit\\Slots",
+            "Domain\\Picture\\Layout",
+            "Domain\\Rule\\BoltLengthRule",
+            "Domain\\Scene\\Scene",
+            "Front\\BuilderView",
+            "Front\\StateAnswer",
+            "Order\\WorkshopWords",
+            "Service\\BuildState",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\SlotKey::RISERS": [
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Slots",
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Kit\\Slots",
+            "Domain\\Rule\\BoltLengthRule",
+            "Domain\\Rule\\WheelClearanceRule",
+            "Domain\\Scene\\Scene",
+            "Front\\Builder",
+            "Front\\BuilderView",
+            "Front\\StateAnswer",
+            "Order\\WorkshopWords",
+            "Service\\BuildState",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\SlotKey::SPACERS": [
+            "Admin\\BuildTab\\Cards",
+            "Domain\\Rule\\BearingRule",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\SlotKey::TRUCKS": [
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Slots",
+            "Domain\\Fit\\ClosestPart",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Picture\\Board",
+            "Domain\\Picture\\Layout",
+            "Domain\\Rule\\BearingRule",
+            "Domain\\Rule\\DeckWidthRule",
+            "Domain\\Rule\\MountingRule",
+            "Domain\\Rule\\WheelClearanceRule",
+            "Front\\BuilderView",
+            "Front\\ShareCard",
+            "Front\\StateAnswer",
+            "Order\\WorkshopWords",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\SlotKey::WHEELS": [
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Slots",
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Picture\\Board",
+            "Domain\\Picture\\Layout",
+            "Domain\\Rule\\BearingRule",
+            "Domain\\Rule\\WheelClearanceRule",
+            "Domain\\Scene\\Scene",
+            "Front\\Builder",
+            "Front\\BuilderView",
+            "Front\\SceneView",
+            "Front\\ShareCard",
+            "Front\\StateAnswer",
+            "Order\\WorkshopWords",
+            "Service\\BuildState",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Kit\\SlotSources::fromFields()": [
+            "Domain\\Kit\\Slot"
+        ],
+        "Domain\\Kit\\Slots->get()": [
+            "Front\\BuildLink"
+        ],
+        "Domain\\Kit\\Slots->keys()": [
+            "Front\\BuildLink"
+        ],
+        "Domain\\Kit\\Slots::KEPT": [
+            "Domain\\Kit\\Slot",
+            "Front\\BuildLink",
+            "Install\\Migrations\\ReservedSlotKeys"
+        ],
+        "Domain\\Kit\\Slots::MAX": [
+            "Abilities\\BuildAbility",
+            "Admin\\BuildTab\\Slots",
+            "Admin\\Sentences",
+            "Domain\\Picture\\PictureSettings",
+            "Front\\BuildLink",
+            "Rest\\StateRoute",
+            "Service\\BuildCart"
+        ],
+        "Domain\\Kit\\Slots::fromDocument()": [
+            "Domain\\Kit\\Kit",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Look\\Chips::MOST": [
+            "Rest\\StateRoute"
+        ],
+        "Domain\\Look\\Chips::filter()": [
+            "Domain\\Look\\Shelf"
+        ],
+        "Domain\\Look\\Chips::groups()": [
+            "Domain\\Look\\Shelf"
+        ],
+        "Domain\\Look\\Look->sizes()": [
+            "Domain\\Look\\Shelf"
+        ],
+        "Domain\\Look\\Looks::names()": [
+            "Domain\\Look\\Shelf"
+        ],
+        "Domain\\Look\\Looks::of()": [
+            "Domain\\Look\\Shelf"
+        ],
+        "Domain\\Look\\Query::matches()": [
+            "Domain\\Look\\Shelf",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Look\\Query::narrow()": [
+            "Domain\\Look\\Shelf"
+        ],
+        "Domain\\Look\\Shelf::BRAND": [
+            "Front\\BuilderView",
+            "Front\\StateAnswer",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Look\\Shelf::MOST": [
+            "Front\\BuildLink",
+            "Front\\Builder",
+            "Rest\\StateRoute"
+        ],
+        "Domain\\Look\\Shelf::SHOWN": [
+            "Domain\\Look\\ShelfAsk",
+            "Front\\BuildLink",
+            "Front\\BuilderView",
+            "Front\\StateAnswer",
+            "Service\\ShelfQuery"
+        ],
+        "Domain\\Look\\Shelf::named()": [
+            "Front\\Builder",
+            "Front\\BuilderView",
+            "Front\\GuidedStart",
+            "Front\\RememberedWidth",
+            "Front\\StateAnswer",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Look\\ShelfAsk::SORTS": [
+            "Front\\BuildLink",
+            "Rest\\StateRoute",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Measure\\InvalidMeasure::because()": [
+            "Domain\\Measure\\Measure",
+            "Domain\\Measure\\MeasureParser"
+        ],
+        "Domain\\Measure\\Measure->atLeast()": [
+            "Domain\\Guide\\Span"
+        ],
+        "Domain\\Measure\\Measure->atMost()": [
+            "Domain\\Guide\\Span"
+        ],
+        "Domain\\Measure\\Measure->compare()": [
+            "Domain\\Look\\Look"
+        ],
+        "Domain\\Measure\\Measure->decimal()": [
+            "Domain\\Look\\Shelf"
+        ],
+        "Domain\\Measure\\Measure->equals()": [
+            "Front\\WidthGuide"
+        ],
+        "Domain\\Measure\\Measure->to()": [
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Guide\\Span",
+            "Domain\\Picture\\Board",
+            "Domain\\Spec\\Specs",
+            "Repository\\SpecIndexRepository"
+        ],
+        "Domain\\Measure\\Measure::inches()": [
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Picture\\Board",
+            "Domain\\Picture\\Layout",
+            "Domain\\Picture\\PictureSettings",
+            "Domain\\Rule\\BoltLengthRule",
+            "Domain\\Scene\\Scene",
+            "Front\\WidthGuide"
+        ],
+        "Domain\\Measure\\Measure::millimetres()": [
+            "Domain\\Guide\\WheelGuide",
+            "Domain\\Rule\\BearingRule"
+        ],
+        "Domain\\Measure\\Measure::of()": [
+            "Domain\\Kit\\Fields",
+            "Domain\\Kit\\SizeGuide",
+            "Domain\\Measure\\MeasureParser"
+        ],
+        "Domain\\Measure\\MeasureError::Malformed": [
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences",
+            "Admin\\SpecTablesScreen",
+            "Domain\\Measure\\MeasureParser"
+        ],
+        "Domain\\Measure\\MeasureError::Negative": [
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences",
+            "Admin\\SpecTablesScreen",
+            "Domain\\Measure\\Measure"
+        ],
+        "Domain\\Measure\\MeasureError::ZeroDenominator": [
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences",
+            "Admin\\SpecTablesScreen",
+            "Domain\\Measure\\MeasureParser"
+        ],
+        "Domain\\Measure\\MeasureParser::parse()": [
+            "Domain\\Spec\\Reading",
+            "Front\\GuidedStart",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Measure\\MeasureParser::read()": [
+            "Domain\\Spec\\Specs",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Measure\\Rounding::decimal()": [
+            "Domain\\Kit\\Fields",
+            "Domain\\Measure\\MeasureParser"
+        ],
+        "Domain\\Measure\\Rounding::halfUp()": [
+            "Domain\\Kit\\Assembly",
+            "Domain\\Measure\\Measure",
+            "Domain\\Measure\\MeasureParser",
+            "Domain\\Pricing\\Pricer",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Measure\\Unit->base()": [
+            "Domain\\Measure\\Measure"
+        ],
+        "Domain\\Measure\\Unit::Inch": [
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Rules",
+            "Admin\\Labels",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Kit\\RuleSettings",
+            "Domain\\Kit\\SizeGuide",
+            "Domain\\Measure\\Measure",
+            "Domain\\Measure\\MeasureParser",
+            "Domain\\Spec\\SpecKey",
+            "Front\\Words",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Measure\\Unit::Millimetre": [
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Rules",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Kit\\RuleSettings",
+            "Domain\\Measure\\Measure",
+            "Domain\\Measure\\MeasureParser",
+            "Domain\\Picture\\Board",
+            "Domain\\Spec\\SpecKey",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Measure\\Unit::cases()": [
+            "Admin\\SettingsPage"
+        ],
+        "Domain\\Measure\\Unit::from()": [
+            "Front\\GuidedStart",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Measure\\Unit::tryFrom()": [
+            "Domain\\Spec\\AttributeMap",
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Picture\\Board->holes()": [
+            "Domain\\Picture\\Layout"
+        ],
+        "Domain\\Picture\\Board::BASEPLATE_MARGIN": [
+            "Domain\\Picture\\Layout",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Picture\\Board::HOLE_COLUMNS": [
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Picture\\Board::HOLE_SPACING": [
+            "Domain\\Picture\\Layout"
+        ],
+        "Domain\\Picture\\Board::USUAL_LENGTH": [
+            "Domain\\Picture\\Layout"
+        ],
+        "Domain\\Picture\\Board::mm()": [
+            "Domain\\Picture\\Layout",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Picture\\Board::of()": [
+            "Domain\\Picture\\Layout",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Picture\\Board::wheelDiameter()": [
+            "Domain\\Picture\\Layout"
+        ],
+        "Domain\\Picture\\Board::wheelWidth()": [
+            "Domain\\Picture\\Layout"
+        ],
+        "Domain\\Picture\\Canvas->extension()": [
+            "Domain\\Picture\\Composition"
+        ],
+        "Domain\\Picture\\CanvasError::NoPixels": [
+            "Domain\\Picture\\Canvas"
+        ],
+        "Domain\\Picture\\CanvasError::NotJpegOrWebp": [
+            "Domain\\Picture\\Canvas"
+        ],
+        "Domain\\Picture\\Composition->isEmpty()": [
+            "Adapter\\WpPictureFiles"
+        ],
+        "Domain\\Picture\\Composition->name()": [
+            "Adapter\\WpPictureFiles",
+            "Service\\ComposedPictures"
+        ],
+        "Domain\\Picture\\Composition::of()": [
+            "Service\\ComposedPictures",
+            "Service\\ComposedRenderer"
+        ],
+        "Domain\\Picture\\InvalidCanvas::because()": [
+            "Domain\\Picture\\Canvas"
+        ],
+        "Domain\\Picture\\LayerError::Opaque": [
+            "Admin\\Sentences",
+            "Domain\\Picture\\LayerImage"
+        ],
+        "Domain\\Picture\\LayerError::TooSmall": [
+            "Admin\\Sentences",
+            "Domain\\Picture\\LayerImage"
+        ],
+        "Domain\\Picture\\LayerError::Unreadable": [
+            "Admin\\Sentences",
+            "Domain\\Picture\\LayerImage"
+        ],
+        "Domain\\Picture\\LayerError::WrongType": [
+            "Admin\\Sentences",
+            "Domain\\Picture\\LayerImage"
+        ],
+        "Domain\\Picture\\LayerImage::TYPES": [
+            "Adapter\\WpLayerFile",
+            "Admin\\PartSpecsPanel"
+        ],
+        "Domain\\Picture\\LayerImage::needs()": [
+            "Admin\\PartSpecsPanel",
+            "Service\\LayerCheck"
+        ],
+        "Domain\\Picture\\LayerImage::problems()": [
+            "Service\\LayerCheck"
+        ],
+        "Domain\\Picture\\Layout->corner()": [
+            "Domain\\Picture\\Composition",
+            "Front\\PageRenderer"
+        ],
+        "Domain\\Picture\\Layout::DRAWN": [
+            "Admin\\BuildTab\\Picture",
+            "Admin\\PartSpecsPanel",
+            "Service\\CatalogueCheck",
+            "Service\\LayerCheck",
+            "Service\\PartRenditions"
+        ],
+        "Domain\\Picture\\Layout::cutOut()": [
+            "Service\\LayerCheck"
+        ],
+        "Domain\\Picture\\Layout::drawn()": [
+            "Admin\\PartSpecsPanel",
+            "Domain\\Picture\\Renditions",
+            "Service\\LayerCheck"
+        ],
+        "Domain\\Picture\\Layout::of()": [
+            "Front\\SceneView",
+            "Front\\StateAnswer",
+            "Order\\WorkshopView",
+            "Service\\ComposedPictures"
+        ],
+        "Domain\\Picture\\Layout::onTop()": [
+            "Front\\BuilderView"
+        ],
+        "Domain\\Picture\\PictureSettings->rank()": [
+            "Domain\\Picture\\Layout"
+        ],
+        "Domain\\Picture\\PictureSettings::fromDocument()": [
+            "Domain\\Kit\\Kit",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Picture\\Renditions::TYPES": [
+            "Adapter\\WpLayerRenditions"
+        ],
+        "Domain\\Picture\\Renditions::drawn()": [
+            "Service\\LayerArtwork",
+            "Service\\PartRenditions"
+        ],
+        "Domain\\Pricing\\Pricer::change()": [
+            "Front\\StateAnswer"
+        ],
+        "Domain\\Pricing\\Pricer::discounted()": [
+            "Service\\BuildCart"
+        ],
+        "Domain\\Rule\\BearingRule::comesWith()": [
+            "Front\\Builder"
+        ],
+        "Domain\\Rule\\BearingRule::included()": [
+            "Domain\\Fit\\BuildValidator",
+            "Domain\\Guide\\ReadyBuilds"
+        ],
+        "Domain\\Rule\\BoltLengthRule::SHORTEST": [
+            "Domain\\Fit\\RiserClearance"
+        ],
+        "Domain\\Rule\\BoltLengthRule::USUAL": [
+            "Domain\\Fit\\SizePicker"
+        ],
+        "Domain\\Rule\\Finding::blocking()": [
+            "Domain\\Fit\\BuildValidator",
+            "Domain\\Fit\\ChangePlanner",
+            "Domain\\Fit\\Option"
+        ],
+        "Domain\\Rule\\Finding::missing()": [
+            "Domain\\Fit\\FitEngine",
+            "Domain\\Rule\\Reader"
+        ],
+        "Domain\\Rule\\Finding::worst()": [
+            "Domain\\Fit\\Option"
+        ],
+        "Domain\\Rule\\InvalidFinding::valueNotNamed()": [
+            "Domain\\Rule\\Finding"
+        ],
+        "Domain\\Rule\\MessageCode->values()": [
+            "Domain\\Rule\\Finding"
+        ],
+        "Domain\\Rule\\MessageCode::AxleAssumed": [
+            "Domain\\Rule\\BearingRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::AxleNarrower": [
+            "Domain\\Rule\\DeckWidthRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::AxleWider": [
+            "Domain\\Rule\\DeckWidthRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::BearingsIncluded": [
+            "Domain\\Rule\\BearingRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::BoltsTooLong": [
+            "Domain\\Rule\\BoltLengthRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::BoltsTooShort": [
+            "Domain\\Rule\\BoltLengthRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::BoreMismatch": [
+            "Domain\\Rule\\BearingRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::DeckAboveRange": [
+            "Domain\\Rule\\DeckWidthRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::DeckBelowRange": [
+            "Domain\\Rule\\DeckWidthRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::GripTooNarrow": [
+            "Domain\\Rule\\GripRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::GripTooShort": [
+            "Domain\\Rule\\GripRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::LengthUnchecked": [
+            "Domain\\Rule\\GripRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::LimitFromClass": [
+            "Domain\\Rule\\WheelClearanceRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::PatternAssumed": [
+            "Domain\\Rule\\MountingRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::PatternMismatch": [
+            "Domain\\Rule\\MountingRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::RiserBoltsShort": [
+            "Domain\\Fit\\RiserClearance",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::RiserNoBolts": [
+            "Domain\\Fit\\RiserClearance",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::RiserNoSlot": [
+            "Domain\\Fit\\RiserClearance",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::RiserNotInStock": [
+            "Domain\\Fit\\RiserClearance",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::SpacersBuiltIn": [
+            "Domain\\Rule\\BearingRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::SpecMissing": [
+            "Admin\\Sentences",
+            "Domain\\Rule\\Finding",
+            "Front\\Words",
+            "Service\\CatalogueCheck"
+        ],
+        "Domain\\Rule\\MessageCode::WheelNeedsRiser": [
+            "Domain\\Fit\\Asking",
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Rule\\WheelClearanceRule",
+            "Front\\Builder",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\MessageCode::WheelNoRiser": [
+            "Domain\\Rule\\WheelClearanceRule",
+            "Front\\Words"
+        ],
+        "Domain\\Rule\\RuleId::R1": [
+            "Domain\\Kit\\RuleSettings",
+            "Domain\\Rule\\DeckWidthRule",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Rule\\RuleId::R2": [
+            "Domain\\Rule\\MountingRule"
+        ],
+        "Domain\\Rule\\RuleId::R3": [
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Kit\\RuleSettings",
+            "Domain\\Rule\\WheelClearanceRule",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Rule\\RuleId::R4": [
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Rule\\BoltLengthRule"
+        ],
+        "Domain\\Rule\\RuleId::R5": [
+            "Domain\\Rule\\BearingRule"
+        ],
+        "Domain\\Rule\\RuleId::R6": [
+            "Domain\\Kit\\RuleSettings",
+            "Domain\\Rule\\GripRule",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Rule\\RuleId::R7": [
+            "Domain\\Fit\\FitEngine"
+        ],
+        "Domain\\Rule\\RuleId::fit()": [
+            "Domain\\Kit\\RuleSettings",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Rule\\RuleSet->check()": [
+            "Domain\\Fit\\FitEngine"
+        ],
+        "Domain\\Rule\\RuleSet->reading()": [
+            "Domain\\Fit\\FitEngine"
+        ],
+        "Domain\\Rule\\RuleSet::standard()": [
+            "Domain\\Fit\\FitEngine"
+        ],
+        "Domain\\Rule\\Severity::Block": [
+            "Domain\\Fit\\BuildValidator",
+            "Domain\\Fit\\FitEngine",
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Rule\\BearingRule",
+            "Domain\\Rule\\BoltLengthRule",
+            "Domain\\Rule\\DeckWidthRule",
+            "Domain\\Rule\\Finding",
+            "Domain\\Rule\\GripRule",
+            "Domain\\Rule\\MountingRule"
+        ],
+        "Domain\\Rule\\Severity::Fits": [
+            "Domain\\Fit\\Recommender",
+            "Domain\\Fit\\Swapper",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Rule\\BearingRule",
+            "Domain\\Rule\\Finding",
+            "Domain\\Rule\\GripRule",
+            "Domain\\Rule\\MountingRule",
+            "Domain\\Rule\\WheelClearanceRule"
+        ],
+        "Domain\\Rule\\Severity::Warn": [
+            "Domain\\Rule\\BoltLengthRule",
+            "Domain\\Rule\\DeckWidthRule",
+            "Domain\\Rule\\WheelClearanceRule"
+        ],
+        "Domain\\Rule\\Source::Kit": [
+            "Domain\\Rule\\DeckWidthRule",
+            "Domain\\Rule\\WheelClearanceRule"
+        ],
+        "Domain\\Rule\\Source::Maker": [
+            "Domain\\Rule\\BearingRule",
+            "Domain\\Rule\\DeckWidthRule",
+            "Domain\\Rule\\GripRule",
+            "Domain\\Rule\\MountingRule",
+            "Domain\\Rule\\WheelClearanceRule"
+        ],
+        "Domain\\Rule\\Source::None": [
+            "Domain\\Rule\\Finding"
+        ],
+        "Domain\\Rule\\Source::Standard": [
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Rule\\BearingRule",
+            "Domain\\Rule\\BoltLengthRule",
+            "Domain\\Rule\\GripRule",
+            "Domain\\Rule\\MountingRule"
+        ],
+        "Domain\\Saved\\SavedCheck::of()": [
+            "Service\\BuildState"
+        ],
+        "Domain\\Saved\\SavedPrices::fromArray()": [
+            "Front\\SavedBuildHooks",
+            "Repository\\SavedBuildRepository"
+        ],
+        "Domain\\Saved\\SavedReason::Gone": [
+            "Domain\\Saved\\SavedCheck"
+        ],
+        "Domain\\Saved\\SavedReason::NoLongerFits": [
+            "Domain\\Saved\\SavedCheck"
+        ],
+        "Domain\\Saved\\SavedReason::SoldOut": [
+            "Domain\\Saved\\SavedCheck"
+        ],
+        "Domain\\Scene\\Scene::assumes()": [
+            "Service\\CatalogueCheck"
+        ],
+        "Domain\\Scene\\Scene::of()": [
+            "Front\\SceneView"
+        ],
+        "Domain\\Scene\\WheelFace::NOT_ONE_WHEEL": [
+            "Adapter\\WpWheelFaces"
+        ],
+        "Domain\\Scene\\WheelFace::read()": [
+            "Adapter\\WpWheelFaces"
+        ],
+        "Domain\\Spec\\AttributeMap->toArray()": [
+            "Adapter\\OptionShopSettings"
+        ],
+        "Domain\\Spec\\AttributeMap::MAX_NAME": [
+            "Admin\\SettingsPage",
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Spec\\AttributeMap::read()": [
+            "Adapter\\OptionShopSettings",
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Spec\\HeightClass::High": [
+            "Admin\\Labels"
+        ],
+        "Domain\\Spec\\HeightClass::Low": [
+            "Admin\\Labels"
+        ],
+        "Domain\\Spec\\HeightClass::Mid": [
+            "Admin\\Labels"
+        ],
+        "Domain\\Spec\\HeightClass::cases()": [
+            "Domain\\Kit\\RuleSettings",
+            "Service\\KitEditor"
+        ],
+        "Domain\\Spec\\HeightClass::of()": [
+            "Domain\\Rule\\WheelClearanceRule",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Spec\\HolePattern::Both": [
+            "Admin\\Labels",
+            "Domain\\Picture\\Board",
+            "Domain\\Rule\\MountingRule"
+        ],
+        "Domain\\Spec\\HolePattern::NewSchool": [
+            "Admin\\Labels",
+            "Domain\\Picture\\Board"
+        ],
+        "Domain\\Spec\\HolePattern::OldSchool": [
+            "Admin\\Labels",
+            "Domain\\Picture\\Board"
+        ],
+        "Domain\\Spec\\HolePattern::USUAL": [
+            "Domain\\Picture\\Board",
+            "Domain\\Rule\\MountingRule"
+        ],
+        "Domain\\Spec\\HolePattern::tryFrom()": [
+            "Domain\\Picture\\Board"
+        ],
+        "Domain\\Spec\\InvalidSpec::because()": [
+            "Domain\\Spec\\Specs"
+        ],
+        "Domain\\Spec\\Origin::Attribute": [
+            "Adapter\\AttributeSpecSource",
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Spec\\SourceOrder"
+        ],
+        "Domain\\Spec\\Origin::Field": [
+            "Adapter\\FieldSpecSource",
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences",
+            "Domain\\Spec\\SourceOrder",
+            "Service\\SpecWriter"
+        ],
+        "Domain\\Spec\\Origin::Table": [
+            "Adapter\\TableSpecSource",
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Spec\\SourceOrder",
+            "Service\\SpecTableEditor"
+        ],
+        "Domain\\Spec\\Origin::cases()": [
+            "Admin\\SettingsPage",
+            "Domain\\Spec\\SourceOrder"
+        ],
+        "Domain\\Spec\\Origin::tryFrom()": [
+            "Admin\\Sentences",
+            "Domain\\Spec\\SourceOrder",
+            "Repository\\SpecIndexRepository"
+        ],
+        "Domain\\Spec\\Reading->row()": [
+            "Domain\\Spec\\Resolution"
+        ],
+        "Domain\\Spec\\Reading::from()": [
+            "Adapter\\FieldSpecSource",
+            "Adapter\\TableSpecSource"
+        ],
+        "Domain\\Spec\\Reading::typed()": [
+            "Adapter\\AttributeSpecSource",
+            "Service\\SpecTableEditor",
+            "Service\\SpecWriter"
+        ],
+        "Domain\\Spec\\Resolution::of()": [
+            "Service\\SpecIndexer"
+        ],
+        "Domain\\Spec\\SourceOrder->names()": [
+            "Adapter\\OptionShopSettings"
+        ],
+        "Domain\\Spec\\SourceOrder->rank()": [
+            "Admin\\PartSpecsPanel",
+            "Domain\\Spec\\Resolution"
+        ],
+        "Domain\\Spec\\SourceOrder::of()": [
+            "Service\\SettingsEditor"
+        ],
+        "Domain\\Spec\\SourceOrder::read()": [
+            "Adapter\\OptionShopSettings"
+        ],
+        "Domain\\Spec\\SpecError::NotPositive": [
+            "Admin\\PartSpecsPanel",
+            "Domain\\Spec\\Specs"
+        ],
+        "Domain\\Spec\\SpecError::TooMany": [
+            "Admin\\PartSpecsPanel",
+            "Domain\\Spec\\Specs"
+        ],
+        "Domain\\Spec\\SpecError::UnknownChoice": [
+            "Domain\\Spec\\Specs"
+        ],
+        "Domain\\Spec\\SpecError::WrongKind": [
+            "Domain\\Spec\\Specs"
+        ],
+        "Domain\\Spec\\SpecKey->choices()": [
+            "Domain\\Spec\\Specs"
+        ],
+        "Domain\\Spec\\SpecKey->kind()": [
+            "Admin\\Labels",
+            "Domain\\Spec\\Reading",
+            "Domain\\Spec\\Specs",
+            "Repository\\SpecIndexRepository"
+        ],
+        "Domain\\Spec\\SpecKey->unit()": [
+            "Admin\\Labels",
+            "Domain\\Spec\\Reading",
+            "Domain\\Spec\\Specs",
+            "Repository\\SpecIndexRepository"
+        ],
+        "Domain\\Spec\\SpecKey::AxleDiameter": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Rule\\BearingRule"
+        ],
+        "Domain\\Spec\\SpecKey::AxleWidth": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Admin\\SpecTablesScreen",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Picture\\Board",
+            "Domain\\Picture\\Layout",
+            "Domain\\Rule\\DeckWidthRule",
+            "Front\\StateAnswer",
+            "Order\\WorkshopWords"
+        ],
+        "Domain\\Spec\\SpecKey::Baseplate": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Admin\\SpecTablesScreen",
+            "Domain\\Picture\\Board",
+            "Domain\\Rule\\MountingRule"
+        ],
+        "Domain\\Spec\\SpecKey::BearingBore": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Rule\\BearingRule"
+        ],
+        "Domain\\Spec\\SpecKey::BearingsIncluded": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Rule\\BearingRule"
+        ],
+        "Domain\\Spec\\SpecKey::BoltLength": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Rule\\BoltLengthRule",
+            "Domain\\Scene\\Scene",
+            "Front\\StateAnswer",
+            "Order\\WorkshopWords"
+        ],
+        "Domain\\Spec\\SpecKey::ConcaveDepth": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Spec\\SpecKey::DeckLength": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Picture\\Board",
+            "Domain\\Picture\\Layout",
+            "Domain\\Rule\\GripRule"
+        ],
+        "Domain\\Spec\\SpecKey::DeckMax": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences",
+            "Admin\\SpecTablesScreen",
+            "Domain\\Rule\\DeckWidthRule",
+            "Service\\SpecTableEditor",
+            "Service\\SpecWriter"
+        ],
+        "Domain\\Spec\\SpecKey::DeckMin": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences",
+            "Admin\\SpecTablesScreen",
+            "Domain\\Rule\\DeckWidthRule",
+            "Service\\SpecTableEditor",
+            "Service\\SpecWriter"
+        ],
+        "Domain\\Spec\\SpecKey::DeckWidth": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Fit\\ClosestPart",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Look\\Shelf",
+            "Domain\\Picture\\Board",
+            "Domain\\Picture\\Layout",
+            "Domain\\Rule\\DeckWidthRule",
+            "Domain\\Rule\\GripRule",
+            "Front\\Builder",
+            "Front\\RememberedWidth",
+            "Front\\StateAnswer",
+            "Order\\WorkshopWords",
+            "Service\\StepShelf"
+        ],
+        "Domain\\Spec\\SpecKey::GripLength": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Picture\\Layout",
+            "Domain\\Rule\\GripRule"
+        ],
+        "Domain\\Spec\\SpecKey::GripWidth": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Picture\\Layout",
+            "Domain\\Rule\\GripRule"
+        ],
+        "Domain\\Spec\\SpecKey::HeightClass": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Rule\\WheelClearanceRule",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Spec\\SpecKey::HolePattern": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Picture\\Board",
+            "Domain\\Rule\\MountingRule"
+        ],
+        "Domain\\Spec\\SpecKey::KickAngle": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Spec\\SpecKey::MaxWheel": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Admin\\SpecTablesScreen",
+            "Domain\\Rule\\WheelClearanceRule"
+        ],
+        "Domain\\Spec\\SpecKey::NoseLength": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Spec\\SpecKey::RiserThickness": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Fit\\Asking",
+            "Domain\\Fit\\RiserClearance",
+            "Domain\\Fit\\SizePicker",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Rule\\BoltLengthRule",
+            "Domain\\Rule\\WheelClearanceRule",
+            "Domain\\Scene\\Scene",
+            "Front\\StateAnswer",
+            "Order\\WorkshopWords"
+        ],
+        "Domain\\Spec\\SpecKey::SetSize": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Fit\\FitEngine"
+        ],
+        "Domain\\Spec\\SpecKey::SpacersBuiltIn": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Rule\\BearingRule"
+        ],
+        "Domain\\Spec\\SpecKey::TailLength": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Spec\\SpecKey::TruckHeight": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Admin\\SpecTablesScreen",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Spec\\SpecKey::WheelDiameter": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Fit\\SlotSize",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Picture\\Board",
+            "Domain\\Rule\\WheelClearanceRule",
+            "Front\\StateAnswer",
+            "Order\\WorkshopWords"
+        ],
+        "Domain\\Spec\\SpecKey::WheelWidth": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Picture\\Board",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Spec\\SpecKey::Wheelbase": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Picture\\Board"
+        ],
+        "Domain\\Spec\\SpecKey::cases()": [
+            "Adapter\\FieldSpecSource",
+            "Adapter\\TableSpecSource",
+            "Admin\\PartSpecsPanel",
+            "Admin\\SettingsPage",
+            "Domain\\Spec\\Resolution",
+            "Repository\\SpecIndexRepository",
+            "Service\\SpecSheet",
+            "Service\\SpecTableEditor",
+            "Service\\SpecWriter"
+        ],
+        "Domain\\Spec\\SpecKey::tryFrom()": [
+            "Admin\\ImportScreen",
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences",
+            "Admin\\SpecTablesScreen",
+            "Domain\\Spec\\AttributeMap",
+            "Domain\\Spec\\Specs",
+            "Front\\Words",
+            "Order\\WorkshopWords",
+            "Repository\\SpecIndexRepository",
+            "Service\\SettingsEditor",
+            "Service\\SpecWriter"
+        ],
+        "Domain\\Spec\\SpecKind::Choice": [
+            "Admin\\PartSpecsPanel",
+            "Domain\\Spec\\SpecKey",
+            "Repository\\SpecIndexRepository"
+        ],
+        "Domain\\Spec\\SpecKind::Count": [
+            "Admin\\Labels",
+            "Domain\\Spec\\Reading",
+            "Domain\\Spec\\SpecKey",
+            "Domain\\Spec\\Specs",
+            "Repository\\SpecIndexRepository"
+        ],
+        "Domain\\Spec\\SpecKind::Flag": [
+            "Admin\\Labels",
+            "Admin\\PartSpecsPanel",
+            "Domain\\Spec\\Reading",
+            "Domain\\Spec\\SpecKey",
+            "Domain\\Spec\\Specs",
+            "Repository\\SpecIndexRepository"
+        ],
+        "Domain\\Spec\\SpecKind::Measure": [
+            "Admin\\SpecTablesScreen",
+            "Domain\\Spec\\SpecKey"
+        ],
+        "Domain\\Spec\\SpecTable->named()": [
+            "Service\\SpecWriter"
+        ],
+        "Domain\\Spec\\SpecTable->toArray()": [
+            "Adapter\\PostSpecTables"
+        ],
+        "Domain\\Spec\\SpecTable::read()": [
+            "Adapter\\PostSpecTables",
+            "Install\\Migrations\\SeedBaseplatesMigration",
+            "Install\\Migrations\\SeedSpecTables",
+            "Service\\SpecTableEditor"
+        ],
+        "Domain\\Spec\\Specs->choice()": [
+            "Domain\\Picture\\Board"
+        ],
+        "Domain\\Spec\\Specs->has()": [
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Spec\\Specs->measure()": [
+            "Domain\\Picture\\Board",
+            "Domain\\Picture\\Layout",
+            "Domain\\Scene\\Scene"
+        ],
+        "Domain\\Spec\\Specs::fromIndex()": [
+            "Adapter\\WooKits",
+            "Admin\\PartSpecsPanel",
+            "Order\\WorkshopView",
+            "Order\\WorkshopWords",
+            "Repository\\SpecIndexRepository",
+            "Service\\LayerCheck"
+        ],
+        "Domain\\Spec\\Specs::none()": [
+            "Domain\\Picture\\Board",
+            "Domain\\Spec\\Reading",
+            "Service\\PartRenditions"
+        ],
+        "Domain\\Spec\\StoredSpecs::SIZE_MISSING": [
+            "Adapter\\TableSpecSource",
+            "Admin\\CheckScreen",
+            "Admin\\Sentences",
+            "Service\\SpecTableEditor",
+            "Service\\SpecWriter"
+        ],
+        "Domain\\Spec\\StoredSpecs::TABLE_MISSING": [
+            "Adapter\\TableSpecSource",
+            "Admin\\CheckScreen",
+            "Admin\\Sentences",
+            "Service\\SpecTableEditor",
+            "Service\\SpecWriter"
+        ],
+        "Domain\\Spec\\StoredSpecs::fields()": [
+            "Adapter\\FieldSpecSource",
+            "Adapter\\WooPartSpecs",
+            "Admin\\PartSpecsPanel"
+        ],
+        "Domain\\Spec\\StoredSpecs::kept()": [
+            "Adapter\\WooPartSpecs",
+            "Admin\\PartSpecsPanel"
+        ],
+        "Domain\\Spec\\StoredSpecs::named()": [
+            "Adapter\\TableSpecSource",
+            "Adapter\\WooPartSpecs",
+            "Admin\\PartSpecsPanel"
+        ],
+        "Domain\\Spec\\TableRow->toArray()": [
+            "Domain\\Spec\\SpecTable"
+        ],
+        "Domain\\Spec\\TableRow::MAX_SIZE": [
+            "Admin\\SpecTablesScreen",
+            "Service\\SpecTableEditor",
+            "Service\\SpecWriter"
+        ],
+        "Domain\\Spec\\TableRow::MAX_SOURCE": [
+            "Admin\\SpecTablesScreen",
+            "Service\\SpecTableEditor"
+        ],
+        "Domain\\Spec\\TableRow::read()": [
+            "Domain\\Spec\\SpecTable"
+        ],
+        "Front\\BuildLink->address()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\BuildLink->assembled()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\BuildLink->at()": [
+            "Front\\Builder",
+            "Front\\BuilderView"
+        ],
+        "Front\\BuildLink->pick()": [
+            "Front\\Builder"
+        ],
+        "Front\\BuildLink->query()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\BuildLink->shared()": [
+            "Front\\BuilderView",
+            "Front\\ShareCard"
+        ],
+        "Front\\BuildLink->shelved()": [
+            "Front\\Builder"
+        ],
+        "Front\\BuildLink::MOST": [
+            "Front\\StateAnswer"
+        ],
+        "Front\\BuildLink::PARAM": [
+            "Cart\\ShowHooks",
+            "Front\\BuilderPage",
+            "Front\\BuilderView",
+            "Front\\CarriedArgs",
+            "Front\\MyBuildsView",
+            "Front\\PageHooks",
+            "Front\\SavedBuildHooks",
+            "Front\\SeoHooks"
+        ],
+        "Front\\BuildLink::REVIEW": [
+            "Cart\\ShowHooks"
+        ],
+        "Front\\BuildLink::read()": [
+            "Front\\BuilderPage",
+            "Front\\SavedBuildHooks",
+            "Rest\\StateRoute"
+        ],
+        "Front\\Builder->show()": [
+            "Front\\BuilderPage"
+        ],
+        "Front\\Builder::bearingsIncluded()": [
+            "Front\\BuilderView",
+            "Front\\StateAnswer"
+        ],
+        "Front\\BuilderAddress->of()": [
+            "Cart\\ShowHooks",
+            "Front\\MyBuildsView",
+            "Front\\PageHooks",
+            "Front\\StartButton",
+            "Rest\\StateRoute"
+        ],
+        "Front\\BuilderPage::STYLE": [
+            "Front\\PageHooks"
+        ],
+        "Front\\BuilderPage::requested()": [
+            "Front\\PageHooks",
+            "Front\\ShareHooks"
+        ],
+        "Front\\BuilderPage::sent()": [
+            "Front\\PageHooks",
+            "Front\\ShareHooks"
+        ],
+        "Front\\BuilderPlace->holds()": [
+            "Rest\\StateRoute"
+        ],
+        "Front\\BuilderPlace->kit()": [
+            "Front\\PageHooks",
+            "Front\\SeoHooks",
+            "Front\\ShareHooks"
+        ],
+        "Front\\BuilderPlace->opens()": [
+            "Front\\BuilderAddress"
+        ],
+        "Front\\BuilderPlace->pages()": [
+            "Admin\\BuildTab\\Page",
+            "Admin\\BuildTab\\Save"
+        ],
+        "Front\\BuilderUrl::from()": [
+            "Front\\BuilderAddress"
+        ],
+        "Front\\BuilderUrl::of()": [
+            "Cart\\ShowHooks",
+            "Front\\MyBuildsView",
+            "Front\\PageHooks",
+            "Front\\StartButton",
+            "Rest\\StateRoute"
+        ],
+        "Front\\BuilderView->of()": [
+            "Front\\Builder"
+        ],
+        "Front\\BuilderView->reopened()": [
+            "Front\\Builder"
+        ],
+        "Front\\BuilderView::REVIEW_FORM": [
+            "templates/builder/bar.php"
+        ],
+        "Front\\BuilderView::STEP_FORM": [
+            "templates/builder/bar.php"
+        ],
+        "Front\\BuilderView::atStart()": [
+            "Front\\Builder"
+        ],
+        "Front\\BuilderView::changedWords()": [
+            "Front\\CompareView"
+        ],
+        "Front\\BuilderView::guide()": [
+            "Front\\Builder"
+        ],
+        "Front\\CarriedArgs::of()": [
+            "Front\\PageHooks"
+        ],
+        "Front\\CompareView::MOST": [
+            "templates/account/my-builds.php"
+        ],
+        "Front\\CompareView::PARAM": [
+            "templates/account/my-builds.php"
+        ],
+        "Front\\CompareView::asked()": [
+            "Front\\SavedBuildHooks"
+        ],
+        "Front\\CompareView::refused()": [
+            "Front\\SavedBuildHooks"
+        ],
+        "Front\\Delivery->said()": [
+            "Front\\StateAnswer"
+        ],
+        "Front\\GuideAnswers->isEmpty()": [
+            "Front\\BuildLink"
+        ],
+        "Front\\GuideAnswers->query()": [
+            "Front\\BuildLink"
+        ],
+        "Front\\GuideAnswers::read()": [
+            "Front\\BuildLink"
+        ],
+        "Front\\GuidedStart->of()": [
+            "Front\\Builder"
+        ],
+        "Front\\MyBuildsView->named()": [
+            "Front\\CompareView"
+        ],
+        "Front\\MyBuildsView->open()": [
+            "Front\\CompareView"
+        ],
+        "Front\\MyBuildsView::PARAM": [
+            "Front\\BuilderPage",
+            "Front\\SavedBuildHooks"
+        ],
+        "Front\\PageHooks::BLOCK": [
+            "Front\\BuilderPlace"
+        ],
+        "Front\\PageRenderer->render()": [
+            "Front\\StateAnswer",
+            "Order\\WorkshopView"
+        ],
+        "Front\\PageTitle::around()": [
+            "Front\\BuilderPage",
+            "Front\\PageHooks"
+        ],
+        "Front\\PageTitle::asking()": [
+            "Front\\PageHooks"
+        ],
+        "Front\\PageTitle::base()": [
+            "Front\\BuilderPage",
+            "Front\\PageHooks"
+        ],
+        "Front\\RememberedWidth->of()": [
+            "Front\\Builder"
+        ],
+        "Front\\SavedBuildHooks::DELETE": [
+            "templates/account/my-builds.php"
+        ],
+        "Front\\SavedBuildHooks::FIELD": [
+            "templates/account/my-builds.php",
+            "templates/builder/review.php"
+        ],
+        "Front\\SavedBuildHooks::KIT": [
+            "Front\\BuilderView"
+        ],
+        "Front\\SavedBuildHooks::NAME": [
+            "templates/account/my-builds.php",
+            "templates/builder/review.php"
+        ],
+        "Front\\SavedBuildHooks::NONCE": [
+            "templates/account/my-builds.php",
+            "templates/builder/review.php"
+        ],
+        "Front\\SavedBuildHooks::RENAME": [
+            "templates/account/my-builds.php"
+        ],
+        "Front\\SavedBuildHooks::RESTORE": [
+            "templates/account/my-builds.php"
+        ],
+        "Front\\SavedBuildHooks::SAVE": [
+            "Front\\BuilderPage",
+            "templates/builder/review.php"
+        ],
+        "Front\\SavedBuildHooks::UNDO_MINUTES": [
+            "templates/account/my-builds.php"
+        ],
+        "Front\\SavedBuildHooks::UUID": [
+            "templates/account/my-builds.php",
+            "templates/builder/review.php"
+        ],
+        "Front\\SavedBuildHooks::url()": [
+            "Front\\BuilderPage"
+        ],
+        "Front\\SceneView->of()": [
+            "Front\\Builder"
+        ],
+        "Front\\ShareCard->of()": [
+            "Front\\BuilderPage"
+        ],
+        "Front\\ShareCard->title()": [
+            "Front\\MyBuildsView"
+        ],
+        "Front\\ShippingWords->line()": [
+            "Front\\Delivery"
+        ],
+        "Front\\Shown::guide()": [
+            "Front\\Builder",
+            "Front\\BuilderView"
+        ],
+        "Front\\Shown::picks()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Shown::ratings()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\StateAnswer->of()": [
+            "Front\\Builder"
+        ],
+        "Front\\StateAnswer->reopened()": [
+            "Front\\Builder",
+            "Front\\CompareView"
+        ],
+        "Front\\StateAnswer::label()": [
+            "Cart\\Refusals",
+            "Cart\\ShowHooks",
+            "Front\\CompareView",
+            "Order\\OrderHooks",
+            "Order\\WorkshopView"
+        ],
+        "Front\\StateAnswer::size()": [
+            "Front\\ShareCard"
+        ],
+        "Front\\StateAnswer::sizeName()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\StateAnswer::text()": [
+            "Front\\BuilderView",
+            "Front\\Delivery",
+            "Front\\WidthGuide",
+            "Order\\OrderHooks"
+        ],
+        "Front\\WidthGuide::defaults()": [
+            "Admin\\BuildTab\\Guides"
+        ],
+        "Front\\WidthGuide::rows()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\WidthGuide::structured()": [
+            "Front\\BuilderView",
+            "Front\\GuidedStart"
+        ],
+        "Front\\Words::also()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::boxed()": [
+            "Front\\StateAnswer"
+        ],
+        "Front\\Words::branded()": [
+            "Front\\ShareCard"
+        ],
+        "Front\\Words::built()": [
+            "Front\\StateAnswer"
+        ],
+        "Front\\Words::change()": [
+            "Front\\StateAnswer"
+        ],
+        "Front\\Words::complete()": [
+            "Front\\ShareCard"
+        ],
+        "Front\\Words::delta()": [
+            "Front\\BuilderView",
+            "Front\\StateAnswer"
+        ],
+        "Front\\Words::either()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::finding()": [
+            "Front\\StateAnswer"
+        ],
+        "Front\\Words::hidden()": [
+            "Front\\StateAnswer"
+        ],
+        "Front\\Words::inSentence()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::joined()": [
+            "Admin\\BuildTab\\Picture",
+            "Admin\\BuildTab\\Slots",
+            "Admin\\Sentences",
+            "Front\\BuilderView",
+            "Health\\SiteHealth",
+            "Privacy\\PrivacyHooks"
+        ],
+        "Front\\Words::measure()": [
+            "Admin\\BuildTab\\Guides",
+            "Front\\Builder",
+            "Front\\BuilderView",
+            "Front\\StateAnswer",
+            "Front\\WidthGuide",
+            "Order\\WorkshopWords"
+        ],
+        "Front\\Words::named()": [
+            "Front\\BuilderView",
+            "Front\\StateAnswer"
+        ],
+        "Front\\Words::only()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::pickedFor()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::problem()": [
+            "Cart\\Refusals",
+            "Front\\BuilderView",
+            "Front\\StateAnswer",
+            "Rest\\StateRoute"
+        ],
+        "Front\\Words::rating()": [
+            "Front\\StateAnswer"
+        ],
+        "Front\\Words::refusal()": [
+            "Cart\\CartHooks",
+            "Cart\\LineHooks",
+            "Cart\\Refusals"
+        ],
+        "Front\\Words::riserLead()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::score()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::short()": [
+            "Front\\StateAnswer"
+        ],
+        "Front\\Words::span()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::style()": [
+            "Admin\\BuildTab\\Guides",
+            "Admin\\BuildTab\\Refusals",
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::swap()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::swapped()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::tier()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::tierLine()": [
+            "Front\\BuilderView"
+        ],
+        "Front\\Words::wheelsFor()": [
+            "Front\\BuilderView"
+        ],
+        "Install\\Activator::activate()": [
+            "creative-skateboard-builder.php"
+        ],
+        "Install\\Activator::owesReindex()": [
+            "Hooks\\InstallHooks"
+        ],
+        "Install\\Activator::settle()": [
+            "Hooks\\InstallHooks"
+        ],
+        "Install\\Deactivator::deactivate()": [
+            "creative-skateboard-builder.php"
+        ],
+        "Install\\Migrations\\Cursor->toArray()": [
+            "Install\\Migrations\\MigrationState"
+        ],
+        "Install\\Migrations\\Cursor::done()": [
+            "Install\\Migrations\\MigrationState",
+            "Install\\Migrations\\NoopMigration",
+            "Install\\Migrations\\RenditionsMigration",
+            "Install\\Migrations\\ReservedSlotKeysMigration",
+            "Install\\Migrations\\SchemaMigration",
+            "Install\\Migrations\\SeedBaseplatesMigration",
+            "Install\\Migrations\\SpecTablesMigration"
+        ],
+        "Install\\Migrations\\Cursor::fromArray()": [
+            "Install\\Migrations\\MigrationState"
+        ],
+        "Install\\Migrations\\Cursor::start()": [
+            "Install\\Migrations\\MigrationState"
+        ],
+        "Install\\Migrations\\InlineRule->allows()": [
+            "Hooks\\InstallHooks"
+        ],
+        "Install\\Migrations\\Migration->key()": [
+            "Install\\Migrations\\MigrationRegistry"
+        ],
+        "Install\\Migrations\\MigrationRegistry->all()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Install\\Migrations\\MigrationRegistry::CLASSES": [
+            "Container"
+        ],
+        "Install\\Migrations\\MigrationRegistry::VERSION": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Install\\Migrations\\MigrationRunner->due()": [
+            "Hooks\\InstallHooks"
+        ],
+        "Install\\Migrations\\MigrationRunner->needed()": [
+            "Hooks\\InstallHooks"
+        ],
+        "Install\\Migrations\\MigrationRunner->queue()": [
+            "Hooks\\InstallHooks"
+        ],
+        "Install\\Migrations\\MigrationRunner->run()": [
+            "Hooks\\InstallHooks"
+        ],
+        "Install\\Migrations\\MigrationRunner::BUDGET": [
+            "Hooks\\InstallHooks"
+        ],
+        "Install\\Migrations\\MigrationRunner::INLINE_BUDGET": [
+            "Hooks\\InstallHooks"
+        ],
+        "Install\\Migrations\\MigrationState::fromArray()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Install\\Migrations\\MigrationStatus::Done": [
+            "Install\\Migrations\\MigrationState"
+        ],
+        "Install\\Migrations\\MigrationStatus::Failed": [
+            "Install\\Migrations\\MigrationState"
+        ],
+        "Install\\Migrations\\MigrationStatus::Pending": [
+            "Install\\Migrations\\MigrationState"
+        ],
+        "Install\\Migrations\\MigrationStatus::Running": [
+            "Install\\Migrations\\MigrationRunner",
+            "Install\\Migrations\\MigrationState"
+        ],
+        "Install\\Migrations\\MigrationStatus::read()": [
+            "Install\\Migrations\\MigrationState"
+        ],
+        "Install\\Migrations\\ReservedSlotKeys::renamed()": [
+            "Install\\Migrations\\ReservedSlotKeysMigration"
+        ],
+        "Install\\Migrations\\RunResult::Continued": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Install\\Migrations\\RunResult::Failed": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Install\\Migrations\\RunResult::Finished": [
+            "Hooks\\InstallHooks",
+            "Install\\Activator",
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Install\\Migrations\\RunResult::Locked": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Install\\Migrations\\RunResult::NotNeeded": [
+            "Install\\Activator",
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Install\\Migrations\\RunResult::Waiting": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Install\\Migrations\\SeedSpecTables::BASEPLATES": [
+            "Install\\Migrations\\SeedBaseplatesMigration"
+        ],
+        "Install\\Migrations\\SeedSpecTables::all()": [
+            "Install\\Migrations\\SpecTablesMigration"
+        ],
+        "Install\\Migrations\\SeedSpecTables::plateSource()": [
+            "Install\\Migrations\\SeedBaseplatesMigration"
+        ],
+        "Install\\NetworkFile::NAME": [
+            "Health\\SiteHealth"
+        ],
+        "Install\\NetworkFile::ensure()": [
+            "Hooks\\InstallHooks",
+            "Install\\Activator"
+        ],
+        "Install\\NetworkFile::inPlace()": [
+            "Health\\SiteHealth",
+            "Privacy\\PrivacyHooks"
+        ],
+        "Install\\NetworkFile::remove()": [
+            "Install\\Uninstaller"
+        ],
+        "Install\\Schema::install()": [
+            "Install\\Migrations\\SchemaMigration"
+        ],
+        "Install\\Schema::missing()": [
+            "Install\\Migrations\\SchemaMigration"
+        ],
+        "Install\\Sites::each()": [
+            "Install\\Activator",
+            "Install\\Deactivator",
+            "Install\\Uninstaller",
+            "Privacy\\PrivacyHooks"
+        ],
+        "Install\\Sites::hasQueueTables()": [
+            "Hooks\\InstallHooks",
+            "Install\\Activator",
+            "Install\\Deactivator",
+            "Install\\Uninstaller"
+        ],
+        "Install\\Uninstaller::run()": [
+            "uninstall.php"
+        ],
+        "Install\\Uninstaller::siteTables()": [
+            "Hooks\\InstallHooks"
+        ],
+        "Order\\OrderBoard::STYLES": [
+            "Order\\BuildBox",
+            "Order\\TicketPage"
+        ],
+        "Order\\OrderBoard::placed()": [
+            "Order\\WorkshopView"
+        ],
+        "Order\\OrderLines::read()": [
+            "Order\\EmailHooks",
+            "Order\\OrdersList",
+            "Order\\WorkshopView"
+        ],
+        "Order\\TicketPage::ACTION": [
+            "Order\\OrdersList",
+            "Order\\WorkshopHooks"
+        ],
+        "Order\\TicketPage::url()": [
+            "Order\\BuildBox",
+            "Order\\OrdersList"
+        ],
+        "Order\\WorkshopView->of()": [
+            "Order\\BuildBox",
+            "Order\\TicketPage"
+        ],
+        "Order\\WorkshopWords::assembled()": [
+            "Order\\WorkshopView"
+        ],
+        "Order\\WorkshopWords::board()": [
+            "Order\\TicketPage"
+        ],
+        "Order\\WorkshopWords::column()": [
+            "Order\\OrdersList"
+        ],
+        "Order\\WorkshopWords::described()": [
+            "Order\\EmailHooks",
+            "Order\\WorkshopView"
+        ],
+        "Order\\WorkshopWords::mismatch()": [
+            "Order\\WorkshopView"
+        ],
+        "Order\\WorkshopWords::refund()": [
+            "Order\\BuildBox"
+        ],
+        "Order\\WorkshopWords::spec()": [
+            "Order\\WorkshopView"
+        ],
+        "Order\\WorkshopWords::steps()": [
+            "Order\\WorkshopView"
+        ],
+        "Order\\WorkshopWords::ticketSpecs()": [
+            "Order\\WorkshopView"
+        ],
+        "Order\\WorkshopWords::title()": [
+            "Order\\WorkshopView"
+        ],
+        "Plugin::boot()": [
+            "creative-skateboard-builder.php"
+        ],
+        "Plugin::container()": [
+            "Install\\Activator",
+            "Install\\Deactivator"
+        ],
+        "Port\\BuilderPosts->blocks()": [
+            "Front\\BuilderPlace"
+        ],
+        "Port\\BuilderPosts->isKit()": [
+            "Front\\BuilderPlace"
+        ],
+        "Port\\BuilderPosts->isPage()": [
+            "Front\\BuilderPlace"
+        ],
+        "Port\\BuilderPosts->pages()": [
+            "Front\\BuilderPlace"
+        ],
+        "Port\\Cart->add()": [
+            "Service\\BuildCart"
+        ],
+        "Port\\Cart->keep()": [
+            "Service\\BuildCart"
+        ],
+        "Port\\Cart->lines()": [
+            "Service\\BuildCart",
+            "Service\\BuildLines"
+        ],
+        "Port\\Cart->remove()": [
+            "Service\\BuildCart",
+            "Service\\BuildLines"
+        ],
+        "Port\\Cart->restore()": [
+            "Service\\BuildCart",
+            "Service\\BuildLines"
+        ],
+        "Port\\Cart->setChildren()": [
+            "Service\\BuildCart"
+        ],
+        "Port\\Cart->setQuantity()": [
+            "Service\\BuildCart",
+            "Service\\BuildLines"
+        ],
+        "Port\\ChartNames->partsByChart()": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Port\\CheckRuns->keep()": [
+            "Admin\\CheckScreen"
+        ],
+        "Port\\CheckRuns->last()": [
+            "Admin\\CheckScreen"
+        ],
+        "Port\\Clock->now()": [
+            "Adapter\\ActionSchedulerQueue",
+            "Adapter\\CacheTally",
+            "Adapter\\WooKits",
+            "Admin\\CheckScreen",
+            "Front\\SavedBuildHooks",
+            "Install\\Migrations\\MigrationRunner",
+            "Repository\\PartFactsRepository",
+            "Rest\\StateRoute",
+            "Service\\ComposedPictures",
+            "Service\\IndexJobs",
+            "Service\\Phases",
+            "Service\\RateLimit",
+            "Service\\SavedBuilds",
+            "Service\\SpecImport",
+            "Service\\SpecIndexer"
+        ],
+        "Port\\ComposedLayers->answer()": [
+            "Front\\SceneView",
+            "Service\\ComposedPictures"
+        ],
+        "Port\\ComposedLayers::AS_IS": [
+            "Front\\SceneView",
+            "Service\\ComposedPictures"
+        ],
+        "Port\\ComposedLayers::BLURRED": [
+            "Service\\ComposedPictures"
+        ],
+        "Port\\ComposedLayers::LEFT_OUT": [
+            "Service\\ComposedPictures"
+        ],
+        "Port\\DocumentSchemas->refusal()": [
+            "Adapter\\WooKits",
+            "Service\\KitEditor"
+        ],
+        "Port\\Files->csv()": [
+            "Cli\\SpecsCommand"
+        ],
+        "Port\\Files->write()": [
+            "Cli\\SpecsCommand"
+        ],
+        "Port\\ImportStore->clear()": [
+            "Service\\SpecImport"
+        ],
+        "Port\\ImportStore->load()": [
+            "Service\\CatalogueCheck",
+            "Service\\Health",
+            "Service\\SpecImport"
+        ],
+        "Port\\ImportStore->save()": [
+            "Service\\SpecImport"
+        ],
+        "Port\\KitMeta->ids()": [
+            "Install\\Migrations\\ReservedSlotKeysMigration"
+        ],
+        "Port\\KitMeta->read()": [
+            "Install\\Migrations\\ReservedSlotKeysMigration"
+        ],
+        "Port\\KitMeta->write()": [
+            "Install\\Migrations\\ReservedSlotKeysMigration"
+        ],
+        "Port\\Kits->all()": [
+            "Admin\\CheckScreen",
+            "Admin\\PartSpecsPanel",
+            "Service\\CatalogueCheck",
+            "Service\\LayerCheck",
+            "Service\\PartRenditions"
+        ],
+        "Port\\Kits->candidates()": [
+            "Service\\CatalogueCheck",
+            "Service\\PartRenditions"
+        ],
+        "Port\\Kits->decimals()": [
+            "Front\\CompareView",
+            "Front\\MyBuildsView",
+            "Front\\StateAnswer",
+            "Service\\BuildCart",
+            "Service\\BuildState",
+            "Service\\GuidedBuilds"
+        ],
+        "Port\\Kits->forget()": [
+            "Service\\IndexJobs"
+        ],
+        "Port\\Kits->ids()": [
+            "Service\\CatalogueCheck"
+        ],
+        "Port\\Kits->isPublic()": [
+            "Front\\BuilderPage",
+            "Front\\MyBuildsView",
+            "Rest\\StateRoute",
+            "Service\\BuildCart"
+        ],
+        "Port\\Kits->kit()": [
+            "Front\\Delivery",
+            "Front\\MyBuildsView",
+            "Front\\RememberedWidth",
+            "Order\\WorkshopView",
+            "Rest\\StateRoute",
+            "Service\\BuildCart",
+            "Service\\BuildLines",
+            "Service\\BuildState",
+            "Service\\ComposedPictures",
+            "Service\\OrderBuilds"
+        ],
+        "Port\\Kits->offered()": [
+            "Service\\BuildState"
+        ],
+        "Port\\Kits->parts()": [
+            "Service\\KitEditor"
+        ],
+        "Port\\Kits->picked()": [
+            "Front\\RememberedWidth",
+            "Service\\BuildCart",
+            "Service\\BuildLines",
+            "Service\\ComposedPictures",
+            "Service\\OrderBuilds"
+        ],
+        "Port\\Kits->slotsOf()": [
+            "Admin\\PartSpecsPanel",
+            "Service\\LayerCheck",
+            "Service\\PartRenditions"
+        ],
+        "Port\\Kits->together()": [
+            "Front\\CompareView",
+            "Front\\MyBuildsView"
+        ],
+        "Port\\Kits->warm()": [
+            "Service\\IndexJobs"
+        ],
+        "Port\\LayerImages->attachment()": [
+            "Service\\PartRenditions"
+        ],
+        "Port\\LayerImages->attachments()": [
+            "Service\\LayerArtwork"
+        ],
+        "Port\\LayerImages->facts()": [
+            "Service\\LayerCheck",
+            "Service\\PartRenditions"
+        ],
+        "Port\\LayerImages->image()": [
+            "Service\\LayerArtwork",
+            "Service\\PartRenditions"
+        ],
+        "Port\\LayerImages->layered()": [
+            "Service\\CatalogueCheck",
+            "Service\\PartRenditions"
+        ],
+        "Port\\LayerRenditions->forget()": [
+            "Service\\PartRenditions"
+        ],
+        "Port\\LayerRenditions->make()": [
+            "Service\\PartRenditions"
+        ],
+        "Port\\LayerRenditions->sources()": [
+            "Service\\LayerArtwork",
+            "Service\\PartRenditions"
+        ],
+        "Port\\Logger->hourly()": [
+            "Adapter\\WpLayerRenditions",
+            "Front\\BuilderPage",
+            "Service\\BuildState",
+            "Service\\ComposedPictures"
+        ],
+        "Port\\Logger->log()": [
+            "Adapter\\WpWheelFaces",
+            "Install\\Migrations\\MigrationRunner",
+            "Install\\Migrations\\RenditionsMigration",
+            "Install\\Migrations\\ReservedSlotKeysMigration",
+            "Install\\Migrations\\SeedBaseplatesMigration",
+            "Service\\IndexJobs",
+            "Service\\SavedBuilds",
+            "Service\\SpecImport"
+        ],
+        "Port\\Logger::ERROR": [
+            "Front\\BuilderPage",
+            "Install\\Migrations\\MigrationRunner",
+            "Service\\BuildState",
+            "Service\\SavedBuilds"
+        ],
+        "Port\\Logger::INFO": [
+            "Install\\Migrations\\RenditionsMigration",
+            "Install\\Migrations\\SeedBaseplatesMigration"
+        ],
+        "Port\\Logger::WARNING": [
+            "Adapter\\WpLayerRenditions",
+            "Adapter\\WpWheelFaces",
+            "Install\\Migrations\\ReservedSlotKeysMigration",
+            "Service\\BuildState",
+            "Service\\ComposedPictures"
+        ],
+        "Port\\MigrationStore->acquireLock()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Port\\MigrationStore->freshSchemaVersion()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Port\\MigrationStore->freshStates()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Port\\MigrationStore->recordSchemaVersion()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Port\\MigrationStore->refreshLock()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Port\\MigrationStore->releaseLock()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Port\\MigrationStore->save()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Port\\MigrationStore->schemaVersion()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Port\\MigrationStore->states()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Port\\Money->currency()": [
+            "Service\\SavedBuilds"
+        ],
+        "Port\\Money->settings()": [
+            "Front\\StateAnswer"
+        ],
+        "Port\\Money->text()": [
+            "Front\\CompareView",
+            "Front\\MyBuildsView",
+            "Front\\ShippingWords",
+            "Front\\StateAnswer",
+            "Service\\GuidedBuilds"
+        ],
+        "Port\\PartCards->brands()": [
+            "Front\\ShareCard",
+            "Front\\StateAnswer",
+            "Service\\StepShelf"
+        ],
+        "Port\\PartCards->cards()": [
+            "Front\\CompareView",
+            "Front\\ShareCard",
+            "Front\\StateAnswer",
+            "Service\\GuidedBuilds"
+        ],
+        "Port\\PartCards->photo()": [
+            "Front\\StateAnswer"
+        ],
+        "Port\\PartCatalogue->holds()": [
+            "Service\\IndexJobs"
+        ],
+        "Port\\PartCatalogue->page()": [
+            "Service\\CatalogueCheck",
+            "Service\\IndexJobs"
+        ],
+        "Port\\PartCatalogue->partsOf()": [
+            "Service\\IndexJobs"
+        ],
+        "Port\\PartCatalogue->reads()": [
+            "Service\\IndexJobs"
+        ],
+        "Port\\PartFacts->clear()": [
+            "Adapter\\WooPartCards"
+        ],
+        "Port\\PartFacts->forget()": [
+            "Adapter\\WooKits"
+        ],
+        "Port\\PartFacts->forgetAll()": [
+            "Adapter\\WooKits"
+        ],
+        "Port\\PartFacts->keep()": [
+            "Adapter\\WooPartCards",
+            "Adapter\\WooPartLooks"
+        ],
+        "Port\\PartFacts->kept()": [
+            "Adapter\\WooPartCards",
+            "Adapter\\WooPartLooks"
+        ],
+        "Port\\PartFacts->of()": [
+            "Adapter\\WooKits"
+        ],
+        "Port\\PartFacts->replace()": [
+            "Adapter\\WooKits"
+        ],
+        "Port\\PartLayers->assign()": [
+            "Service\\SpecImport"
+        ],
+        "Port\\PartLayers->fileName()": [
+            "Service\\SpecExport",
+            "Service\\SpecImport"
+        ],
+        "Port\\PartLayers->named()": [
+            "Service\\LayerCheck"
+        ],
+        "Port\\PartLayers->owned()": [
+            "Service\\SpecExport",
+            "Service\\SpecImport"
+        ],
+        "Port\\PartLooks->attributes()": [
+            "Service\\StepShelf"
+        ],
+        "Port\\PartLooks->looks()": [
+            "Service\\CatalogueCheck",
+            "Service\\StepShelf"
+        ],
+        "Port\\PartRanks->of()": [
+            "Service\\BuildSwaps"
+        ],
+        "Port\\PartSpecs->bySku()": [
+            "Service\\SpecImport"
+        ],
+        "Port\\PartSpecs->page()": [
+            "Service\\SpecExport"
+        ],
+        "Port\\PartSpecs->read()": [
+            "Service\\SpecExport",
+            "Service\\SpecImport"
+        ],
+        "Port\\PartSpecs->write()": [
+            "Service\\SpecImport"
+        ],
+        "Port\\PartsKeptOut->keptOut()": [
+            "Service\\CatalogueCheck"
+        ],
+        "Port\\PartsKeptOut->offer()": [
+            "Admin\\CheckScreen"
+        ],
+        "Port\\PartsKeptOut::PRODUCT": [
+            "Admin\\CheckScreen",
+            "Admin\\Sentences"
+        ],
+        "Port\\PictureFiles->draw()": [
+            "Service\\ComposedPictures"
+        ],
+        "Port\\PictureFiles->library()": [
+            "Service\\ComposedPictures"
+        ],
+        "Port\\PictureFiles->prune()": [
+            "Service\\ComposedPictures"
+        ],
+        "Port\\PictureFiles->url()": [
+            "Service\\ComposedPictures"
+        ],
+        "Port\\PictureFiles->used()": [
+            "Service\\ComposedPictures"
+        ],
+        "Port\\PictureFiles->writable()": [
+            "Service\\ComposedPictures"
+        ],
+        "Port\\ProductMeta->prime()": [
+            "Adapter\\WooKits",
+            "Adapter\\WooPartLooks",
+            "Adapter\\WooPartsKeptOut",
+            "Adapter\\WpLayerImages"
+        ],
+        "Port\\ProductMeta->primeWithParents()": [
+            "Adapter\\WooPartRanks",
+            "Front\\CompareView",
+            "Front\\MyBuildsView"
+        ],
+        "Port\\Queue->cancelAll()": [
+            "Service\\IndexJobs"
+        ],
+        "Port\\Queue->enqueue()": [
+            "Install\\Migrations\\MigrationRunner",
+            "Service\\IndexJobs",
+            "Service\\SpecImport"
+        ],
+        "Port\\Queue->enqueueDistinct()": [
+            "Service\\ComposedPictures",
+            "Service\\IndexJobs"
+        ],
+        "Port\\Queue->enqueueUnique()": [
+            "Install\\Migrations\\MigrationRunner",
+            "Service\\IndexJobs",
+            "Service\\SpecImport"
+        ],
+        "Port\\Queue->failed()": [
+            "Service\\CatalogueCheck",
+            "Service\\Health"
+        ],
+        "Port\\Queue->isPending()": [
+            "Service\\Health",
+            "Service\\SpecImport"
+        ],
+        "Port\\Queue->pending()": [
+            "Service\\ComposedPictures"
+        ],
+        "Port\\Queue->recurringUnique()": [
+            "Service\\ComposedPictures"
+        ],
+        "Port\\Queue->schedule()": [
+            "Install\\Migrations\\MigrationRunner",
+            "Service\\IndexJobs",
+            "Service\\SpecImport"
+        ],
+        "Port\\Queue->scheduleDistinct()": [
+            "Service\\IndexJobs"
+        ],
+        "Port\\Queue->scheduleUnique()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Port\\Ranking->ranked()": [
+            "Service\\StepShelf"
+        ],
+        "Port\\Reindex->requestReindex()": [
+            "Admin\\CheckScreen",
+            "Install\\Activator"
+        ],
+        "Port\\ReindexStore->load()": [
+            "Service\\CatalogueCheck",
+            "Service\\Health",
+            "Service\\IndexJobs"
+        ],
+        "Port\\ReindexStore->save()": [
+            "Service\\IndexJobs"
+        ],
+        "Port\\SavedBuildStore->count()": [
+            "Service\\SavedBuilds"
+        ],
+        "Port\\SavedBuildStore->delete()": [
+            "Service\\SavedBuilds"
+        ],
+        "Port\\SavedBuildStore->find()": [
+            "Service\\SavedBuilds"
+        ],
+        "Port\\SavedBuildStore->forget()": [
+            "Service\\SavedBuilds"
+        ],
+        "Port\\SavedBuildStore->of()": [
+            "Service\\SavedBuilds"
+        ],
+        "Port\\SavedBuildStore->put()": [
+            "Service\\SavedBuilds"
+        ],
+        "Port\\SavedBuildStore::MOST": [
+            "Service\\SavedBuilds"
+        ],
+        "Port\\ShippingZones->rates()": [
+            "Front\\Delivery"
+        ],
+        "Port\\ShopSettings->attributeMapping()": [
+            "Adapter\\AttributeSpecSource",
+            "Admin\\SettingsPage",
+            "Service\\IndexJobs",
+            "Service\\StepShelf"
+        ],
+        "Port\\ShopSettings->indexedFrom()": [
+            "Service\\IndexJobs"
+        ],
+        "Port\\ShopSettings->save()": [
+            "Service\\SettingsEditor"
+        ],
+        "Port\\ShopSettings->sourceOrder()": [
+            "Admin\\SettingsPage",
+            "Service\\SpecIndexer"
+        ],
+        "Port\\ShopSettings->terms()": [
+            "Admin\\BuildTab",
+            "Admin\\SettingsPage",
+            "Service\\BuildCart",
+            "Service\\BuildState",
+            "Service\\RateLimit",
+            "Service\\SettingsEditor",
+            "Service\\StepShelf"
+        ],
+        "Port\\SpecIndex->forget()": [
+            "Service\\IndexJobs"
+        ],
+        "Port\\SpecIndex->partsAfter()": [
+            "Service\\IndexJobs"
+        ],
+        "Port\\SpecIndex->replace()": [
+            "Service\\SpecIndexer"
+        ],
+        "Port\\SpecIndex->specsOf()": [
+            "Adapter\\WooKits",
+            "Service\\PartRenditions"
+        ],
+        "Port\\SpecSource::PARENT_ATTRIBUTE": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Port\\SpecTables->all()": [
+            "Admin\\PartSpecsPanel",
+            "Admin\\SpecTablesScreen",
+            "Service\\SpecExport",
+            "Service\\SpecImport",
+            "Service\\SpecTableEditor"
+        ],
+        "Port\\SpecTables->create()": [
+            "Install\\Migrations\\SpecTablesMigration",
+            "Service\\SpecTableEditor"
+        ],
+        "Port\\SpecTables->delete()": [
+            "Service\\SpecTableEditor"
+        ],
+        "Port\\SpecTables->find()": [
+            "Adapter\\TableSpecSource",
+            "Service\\SpecWriter"
+        ],
+        "Port\\SpecTables->hasSeed()": [
+            "Install\\Migrations\\SpecTablesMigration"
+        ],
+        "Port\\SpecTables->seeded()": [
+            "Install\\Migrations\\SeedBaseplatesMigration"
+        ],
+        "Port\\SpecTables->update()": [
+            "Install\\Migrations\\SeedBaseplatesMigration",
+            "Service\\SpecTableEditor"
+        ],
+        "Port\\Tally->add()": [
+            "Service\\RateLimit"
+        ],
+        "Port\\Tally->salt()": [
+            "Service\\RateLimit"
+        ],
+        "Port\\TextFolding->fold()": [
+            "Service\\StepShelf"
+        ],
+        "Port\\UploadRefused::BIG": [
+            "Adapter\\DiskFiles",
+            "Adapter\\RequestUploads"
+        ],
+        "Port\\UploadRefused::FAILED": [
+            "Adapter\\DiskFiles",
+            "Adapter\\RequestUploads",
+            "Admin\\Sentences",
+            "Cli\\SpecsCommand"
+        ],
+        "Port\\UploadRefused::MISSING": [
+            "Adapter\\DiskFiles",
+            "Adapter\\RequestUploads",
+            "Admin\\Sentences",
+            "Cli\\SpecsCommand"
+        ],
+        "Port\\UploadRefused::NOT_CSV": [
+            "Adapter\\DiskFiles",
+            "Adapter\\RequestUploads",
+            "Admin\\Sentences",
+            "Cli\\SpecsCommand"
+        ],
+        "Port\\Uploads->csv()": [
+            "Admin\\ImportScreen"
+        ],
+        "Port\\Uuids->next()": [
+            "Service\\BuildCart",
+            "Service\\SavedBuilds"
+        ],
+        "Port\\WheelFaces->of()": [
+            "Front\\SceneView"
+        ],
+        "Scope::Admin": [
+            "Container"
+        ],
+        "Scope::Cli": [
+            "Container"
+        ],
+        "Scope::Cron": [
+            "Container"
+        ],
+        "Scope::Everywhere": [
+            "Container"
+        ],
+        "Scope::Rest": [
+            "Container",
+            "Plugin"
+        ],
+        "Scope::Storefront": [
+            "Container"
+        ],
+        "Scope::atBoot()": [
+            "Plugin"
+        ],
+        "Service\\Build::read()": [
+            "Cart\\AgainHooks",
+            "Cart\\CartHooks",
+            "Cart\\LineHooks",
+            "Cart\\PriceHooks",
+            "Cart\\ShipHooks",
+            "Cart\\ShowHooks",
+            "Cart\\ThumbnailHooks",
+            "Front\\Delivery",
+            "Hooks\\PictureHooks",
+            "Order\\OrderHooks",
+            "Service\\BuildCart",
+            "Service\\BuildLines"
+        ],
+        "Service\\BuildAgain::asked()": [
+            "Cart\\AgainHooks"
+        ],
+        "Service\\BuildAgain::whole()": [
+            "Cart\\AgainHooks"
+        ],
+        "Service\\BuildCart->recheck()": [
+            "Service\\BuildLines"
+        ],
+        "Service\\BuildPackages::together()": [
+            "Cart\\ShipHooks"
+        ],
+        "Service\\BuildState->check()": [
+            "Service\\SavedBuilds"
+        ],
+        "Service\\BuildState->of()": [
+            "Front\\Builder",
+            "Front\\CompareView",
+            "Front\\MyBuildsView",
+            "Service\\ComposedPictures",
+            "Service\\SavedBuilds"
+        ],
+        "Service\\BuildState::preset()": [
+            "Service\\CatalogueCheck"
+        ],
+        "Service\\BuildSwaps::slots()": [
+            "Front\\StateAnswer"
+        ],
+        "Service\\CartRefusal::BuildIncomplete": [
+            "Cart\\LineHooks",
+            "Front\\Words"
+        ],
+        "Service\\CartRefusal::BuildRefused": [
+            "Cart\\LineHooks",
+            "Front\\Words",
+            "Service\\BuildCart",
+            "Service\\BuildLines"
+        ],
+        "Service\\CartRefusal::KitNotFound": [
+            "Cart\\CartHooks",
+            "Cart\\Refusals",
+            "Front\\Words",
+            "Service\\BuildCart"
+        ],
+        "Service\\CartRefusal::NoBuild": [
+            "Cart\\CartHooks",
+            "Cart\\Refusals",
+            "Front\\Words",
+            "Service\\BuildCart"
+        ],
+        "Service\\CartRefusal::NoPrice": [
+            "Front\\Words",
+            "Service\\BuildCart"
+        ],
+        "Service\\CartRefusal::NotAdded": [
+            "Front\\Words",
+            "Service\\BuildCart"
+        ],
+        "Service\\CartRefusal::PartLocked": [
+            "Front\\Words",
+            "Service\\BuildLines"
+        ],
+        "Service\\CatalogueCheck->run()": [
+            "Admin\\CheckScreen",
+            "Cli\\CheckCommand"
+        ],
+        "Service\\CatalogueCheck::ASSUMED": [
+            "Admin\\CheckScreen",
+            "Admin\\Sentences",
+            "Service\\Health"
+        ],
+        "Service\\CatalogueCheck::DISAGREE": [
+            "Admin\\CheckScreen",
+            "Admin\\Sentences"
+        ],
+        "Service\\CatalogueCheck::IMPORT_FAILED": [
+            "Admin\\CheckScreen",
+            "Admin\\Sentences",
+            "Service\\Health"
+        ],
+        "Service\\CatalogueCheck::JOBS_FAILED": [
+            "Admin\\Sentences",
+            "Service\\Health"
+        ],
+        "Service\\CatalogueCheck::KIT_UNREAD": [
+            "Admin\\Sentences"
+        ],
+        "Service\\CatalogueCheck::LAYER_MISSING": [
+            "Admin\\CheckScreen",
+            "Admin\\Sentences",
+            "Service\\Health"
+        ],
+        "Service\\CatalogueCheck::LOOK_SHARED": [
+            "Admin\\CheckScreen",
+            "Admin\\Sentences",
+            "Service\\Health"
+        ],
+        "Service\\CatalogueCheck::NOT_OFFERED": [
+            "Admin\\CheckScreen",
+            "Admin\\Sentences",
+            "Service\\Health"
+        ],
+        "Service\\CatalogueCheck::PRESET": [
+            "Admin\\CheckScreen",
+            "Admin\\Sentences"
+        ],
+        "Service\\CatalogueCheck::REINDEX_FAILED": [
+            "Admin\\CheckScreen",
+            "Admin\\Sentences",
+            "Service\\Health"
+        ],
+        "Service\\CatalogueCheck::SCENE_ASSUMED": [
+            "Admin\\CheckScreen",
+            "Admin\\Sentences",
+            "Service\\Health"
+        ],
+        "Service\\CatalogueCheck::SLOT_EMPTY": [
+            "Admin\\Sentences"
+        ],
+        "Service\\CatalogueCheck::SLOT_NO_STOCK": [
+            "Admin\\Sentences"
+        ],
+        "Service\\CatalogueCheck::SPEC_MISSING": [
+            "Admin\\Sentences"
+        ],
+        "Service\\CatalogueCheck::UNREAD": [
+            "Admin\\Sentences"
+        ],
+        "Service\\ComposedPictures->ask()": [
+            "Front\\MyBuildsView",
+            "Front\\ShareCard"
+        ],
+        "Service\\ComposedPictures->drawable()": [
+            "Front\\ShareCard"
+        ],
+        "Service\\ComposedPictures->shown()": [
+            "Front\\MyBuildsView",
+            "Front\\ShareCard"
+        ],
+        "Service\\ComposedPictures->url()": [
+            "Front\\MyBuildsView",
+            "Front\\ShareCard"
+        ],
+        "Service\\ComposedPictures::CANVASES": [
+            "Cart\\ThumbnailHooks",
+            "Front\\ShareCard",
+            "Front\\StateAnswer"
+        ],
+        "Service\\ComposedPictures::CART": [
+            "Cart\\ThumbnailHooks",
+            "Front\\MyBuildsView",
+            "Front\\StateAnswer"
+        ],
+        "Service\\ComposedPictures::EMAIL": [
+            "Order\\EmailHooks"
+        ],
+        "Service\\ComposedPictures::FROM_PAGE": [
+            "Front\\MyBuildsView",
+            "Front\\ShareCard",
+            "Order\\EmailHooks"
+        ],
+        "Service\\ComposedPictures::HEALTH_NO_LIBRARY": [
+            "Health\\SiteHealth"
+        ],
+        "Service\\ComposedPictures::HEALTH_UNWRITABLE": [
+            "Health\\SiteHealth"
+        ],
+        "Service\\ComposedPictures::SHARE": [
+            "Front\\ShareCard"
+        ],
+        "Service\\Csv::delimiter()": [
+            "Service\\SpecImport"
+        ],
+        "Service\\Csv::line()": [
+            "Service\\SpecExport"
+        ],
+        "Service\\Csv::parse()": [
+            "Service\\SpecImport"
+        ],
+        "Service\\GuidedBuilds::width()": [
+            "Front\\GuidedStart"
+        ],
+        "Service\\Health::CHECK_FOUND": [
+            "Health\\SiteHealth"
+        ],
+        "Service\\Health::CHECK_LAYERS": [
+            "Health\\SiteHealth"
+        ],
+        "Service\\Health::CRITICAL": [
+            "Health\\SiteHealth"
+        ],
+        "Service\\Health::GOOD": [
+            "Health\\SiteHealth",
+            "Service\\ComposedPictures"
+        ],
+        "Service\\Health::IMPORT_FAILED": [
+            "Health\\SiteHealth"
+        ],
+        "Service\\Health::IMPORT_STALLED": [
+            "Health\\SiteHealth"
+        ],
+        "Service\\Health::INDEX_BUILDING": [
+            "Admin\\Labels",
+            "Health\\SiteHealth"
+        ],
+        "Service\\Health::INDEX_CURRENT": [
+            "Admin\\Labels"
+        ],
+        "Service\\Health::INDEX_FAILED": [
+            "Admin\\Labels",
+            "Health\\SiteHealth"
+        ],
+        "Service\\Health::INDEX_STALLED": [
+            "Admin\\Labels",
+            "Health\\SiteHealth"
+        ],
+        "Service\\Health::JOBS_FAILED": [
+            "Health\\SiteHealth"
+        ],
+        "Service\\Health::RECOMMENDED": [
+            "Health\\SiteHealth",
+            "Service\\ComposedPictures"
+        ],
+        "Service\\Health::catalogue()": [
+            "Health\\SiteHealth"
+        ],
+        "Service\\Health::since()": [
+            "Service\\CatalogueCheck"
+        ],
+        "Service\\ImportState::DONE": [
+            "Cli\\SpecsCommand"
+        ],
+        "Service\\ImportState::FAILED": [
+            "Admin\\ImportScreen",
+            "Service\\CatalogueCheck",
+            "Service\\Health"
+        ],
+        "Service\\ImportState::RUNNING": [
+            "Admin\\ImportScreen",
+            "Service\\Health",
+            "Service\\SpecImport"
+        ],
+        "Service\\ImportState::WAITING": [
+            "Admin\\ImportScreen",
+            "Service\\SpecImport"
+        ],
+        "Service\\ImportState::fromArray()": [
+            "Service\\CatalogueCheck",
+            "Service\\Health",
+            "Service\\SpecImport"
+        ],
+        "Service\\IndexJobs->reindexNow()": [
+            "Cli\\ReindexCommand"
+        ],
+        "Service\\IndexJobs->requestReindex()": [
+            "Cli\\ReindexCommand"
+        ],
+        "Service\\IndexJobs::JOB_REINDEX": [
+            "Service\\Health"
+        ],
+        "Service\\KitEditor->draft()": [
+            "Admin\\BuildTab\\Save"
+        ],
+        "Service\\KitEditor::ASSEMBLY": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Service\\KitEditor::BLOCKED": [
+            "Admin\\Sentences"
+        ],
+        "Service\\KitEditor::BUILDER_PAGE": [
+            "Admin\\Sentences"
+        ],
+        "Service\\KitEditor::GUIDE_SHOE_TWICE": [
+            "Admin\\Sentences"
+        ],
+        "Service\\KitEditor::GUIDE_WIDTH": [
+            "Admin\\Sentences"
+        ],
+        "Service\\KitEditor::KINDS": [
+            "Admin\\BuildTab\\Slots"
+        ],
+        "Service\\KitEditor::LAYOUT": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Service\\KitEditor::LEAD_DAYS_FORM": [
+            "Admin\\Sentences"
+        ],
+        "Service\\KitEditor::LEAD_DAYS_RANGE": [
+            "Admin\\Sentences"
+        ],
+        "Service\\KitEditor::LEAVE_PRESETS": [
+            "Admin\\Sentences"
+        ],
+        "Service\\KitEditor::NOT_IN_SLOT": [
+            "Admin\\Sentences"
+        ],
+        "Service\\KitEditor::NO_SLOTS": [
+            "Admin\\Sentences"
+        ],
+        "Service\\KitEditor::PICTURE": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Service\\KitEditor::PRESETS": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\BuildTab\\Save"
+        ],
+        "Service\\KitEditor::RULES": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Service\\KitEditor::SETTINGS": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\BuildTab\\Save"
+        ],
+        "Service\\KitEditor::SLOTS": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\BuildTab\\Save",
+            "Admin\\BuildTab\\Slots"
+        ],
+        "Service\\KitEditor::WHEELBASE_RANGE": [
+            "Admin\\Sentences"
+        ],
+        "Service\\KitEditor::WHEEL_SIZE": [
+            "Admin\\Sentences"
+        ],
+        "Service\\KitEditor::fieldOf()": [
+            "Admin\\BuildTab\\Refusals"
+        ],
+        "Service\\KitVisibility->markup()": [
+            "Hooks\\KitHooks"
+        ],
+        "Service\\LayerArtwork->decks()": [
+            "Front\\StateAnswer"
+        ],
+        "Service\\LayerArtwork->of()": [
+            "Front\\SceneView",
+            "Front\\StateAnswer",
+            "Order\\WorkshopView",
+            "Service\\ComposedPictures"
+        ],
+        "Service\\LayerCheck->cutOut()": [
+            "Service\\SpecImport"
+        ],
+        "Service\\LayerCheck->problems()": [
+            "Service\\SpecImport"
+        ],
+        "Service\\LayerCheck->size()": [
+            "Service\\SpecImport"
+        ],
+        "Service\\LayerCheck::AMBIGUOUS": [
+            "Admin\\Sentences"
+        ],
+        "Service\\LayerCheck::NOT_FOUND": [
+            "Admin\\Sentences"
+        ],
+        "Service\\LayerCheck::NOT_IMAGE": [
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences"
+        ],
+        "Service\\LayerCheck::cutOutIn()": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Service\\LayerCheck::named()": [
+            "Service\\SpecImport"
+        ],
+        "Service\\Mismatch::COPIED_WITHOUT_KEYS": [
+            "Order\\WorkshopWords",
+            "Service\\OrderReading"
+        ],
+        "Service\\Mismatch::KIT_REMOVED": [
+            "Order\\WorkshopWords",
+            "Service\\OrderReading"
+        ],
+        "Service\\Mismatch::KIT_WITHOUT_BUILD": [
+            "Order\\WorkshopWords",
+            "Service\\OrderReading"
+        ],
+        "Service\\Mismatch::PART_CHANGED": [
+            "Order\\WorkshopWords",
+            "Service\\OrderReading"
+        ],
+        "Service\\Mismatch::PART_NOT_IN_BUILD": [
+            "Order\\WorkshopWords",
+            "Service\\OrderReading"
+        ],
+        "Service\\Mismatch::PART_REMOVED": [
+            "Order\\WorkshopWords",
+            "Service\\OrderReading"
+        ],
+        "Service\\Mismatch::PART_TWICE": [
+            "Order\\WorkshopWords",
+            "Service\\OrderReading"
+        ],
+        "Service\\Mismatch::QUANTITY_CHANGED": [
+            "Order\\WorkshopWords",
+            "Service\\OrderReading"
+        ],
+        "Service\\Mismatch::SNAPSHOT_UNREAD": [
+            "Order\\WorkshopWords",
+            "Service\\OrderReading"
+        ],
+        "Service\\OrderBuilds::ties()": [
+            "Order\\OrderHooks"
+        ],
+        "Service\\OrderReading->about()": [
+            "Order\\WorkshopView"
+        ],
+        "Service\\OrderReading->toAssemble()": [
+            "Order\\WorkshopView"
+        ],
+        "Service\\OrderReading::of()": [
+            "Order\\OrderLines"
+        ],
+        "Service\\PartRenditions->forget()": [
+            "Service\\IndexJobs"
+        ],
+        "Service\\PartRenditions->make()": [
+            "Service\\IndexJobs"
+        ],
+        "Service\\PartRenditions->missing()": [
+            "Service\\IndexJobs"
+        ],
+        "Service\\PartRenditions->unrenderedParts()": [
+            "Service\\IndexJobs"
+        ],
+        "Service\\Phases->forget()": [
+            "Rest\\StateRoute"
+        ],
+        "Service\\Phases->run()": [
+            "Front\\StateAnswer"
+        ],
+        "Service\\Phases->took()": [
+            "Rest\\StateRoute"
+        ],
+        "Service\\Phases::between()": [
+            "Rest\\StateRoute"
+        ],
+        "Service\\ReindexState::DONE": [
+            "Cli\\ReindexCommand",
+            "Service\\Health"
+        ],
+        "Service\\ReindexState::FAILED": [
+            "Service\\CatalogueCheck",
+            "Service\\Health"
+        ],
+        "Service\\ReindexState::ROWS": [
+            "Service\\IndexJobs"
+        ],
+        "Service\\ReindexState::begin()": [
+            "Service\\IndexJobs"
+        ],
+        "Service\\ReindexState::fromArray()": [
+            "Service\\CatalogueCheck",
+            "Service\\Health",
+            "Service\\IndexJobs"
+        ],
+        "Service\\SavedBuilds->changed()": [
+            "Front\\CompareView"
+        ],
+        "Service\\SavedBuilds->find()": [
+            "Front\\BuilderPage"
+        ],
+        "Service\\SavedBuilds->of()": [
+            "Front\\CompareView",
+            "Front\\MyBuildsView",
+            "Front\\RememberedWidth"
+        ],
+        "Service\\SavedBuilds->reopened()": [
+            "Front\\Builder"
+        ],
+        "Service\\SavedBuilds::FAILED": [
+            "Front\\SavedBuildHooks"
+        ],
+        "Service\\SavedBuilds::FULL": [
+            "Front\\SavedBuildHooks"
+        ],
+        "Service\\SavedBuilds::MOST": [
+            "Front\\SavedBuildHooks"
+        ],
+        "Service\\SavedBuilds::NOT_OFFERED": [
+            "Front\\SavedBuildHooks"
+        ],
+        "Service\\SavedBuilds::SAVED": [
+            "Front\\SavedBuildHooks"
+        ],
+        "Service\\SavedBuilds::UPDATED": [
+            "Front\\SavedBuildHooks"
+        ],
+        "Service\\SavedSources->meta()": [
+            "Hooks\\IndexHooks"
+        ],
+        "Service\\SavedSources->moved()": [
+            "Service\\IndexJobs"
+        ],
+        "Service\\SavedSources->saving()": [
+            "Hooks\\IndexHooks"
+        ],
+        "Service\\SavedSources->terms()": [
+            "Hooks\\IndexHooks"
+        ],
+        "Service\\SettingsEditor->submit()": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::ATTRIBUTE_LONG": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::ATTRIBUTE_MISSING": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::COUPONS_INVALID": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::DISCOUNT_INVALID": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::DUPLICATE": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::FEE_INVALID": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::HEADER_INVALID": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::LEAD_TIME_LONG": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::MAX_LINES": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::ORDER_INVALID": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::ORDER_UNKNOWN": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::RATE_INVALID": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::RETURNS_LONG": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::SPEC_MISSING": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::SPEC_UNKNOWN": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::TOO_MANY": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::UNIT_NOT_MEASURE": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\SettingsEditor::UNIT_UNKNOWN": [
+            "Admin\\SettingsPage"
+        ],
+        "Service\\ShelfQuery::QUERY": [
+            "Front\\BuildLink",
+            "Rest\\StateRoute",
+            "Service\\StepShelf"
+        ],
+        "Service\\SpecExport->text()": [
+            "Admin\\ImportScreen",
+            "Cli\\SpecsCommand"
+        ],
+        "Service\\SpecImport->confirm()": [
+            "Admin\\ImportScreen"
+        ],
+        "Service\\SpecImport->discard()": [
+            "Admin\\ImportScreen",
+            "Cli\\SpecsCommand"
+        ],
+        "Service\\SpecImport->plan()": [
+            "Admin\\ImportScreen",
+            "Cli\\SpecsCommand"
+        ],
+        "Service\\SpecImport->read()": [
+            "Admin\\ImportScreen",
+            "Cli\\SpecsCommand"
+        ],
+        "Service\\SpecImport->resume()": [
+            "Admin\\ImportScreen"
+        ],
+        "Service\\SpecImport->runNow()": [
+            "Cli\\SpecsCommand"
+        ],
+        "Service\\SpecImport->state()": [
+            "Admin\\ImportScreen",
+            "Cli\\SpecsCommand"
+        ],
+        "Service\\SpecImport::BUSY": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::COLUMN_TWICE": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::FILE_BIG": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::FILE_EMPTY": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::FILE_NOT_UTF": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::JOB": [
+            "Service\\Health"
+        ],
+        "Service\\SpecImport::KEY_COLUMN": [
+            "Admin\\Sentences",
+            "Cli\\SpecsCommand"
+        ],
+        "Service\\SpecImport::KEY_MISSING": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::KEY_TWICE": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::MAX_BYTES": [
+            "Admin\\ImportScreen",
+            "Cli\\SpecsCommand"
+        ],
+        "Service\\SpecImport::NO_SPECS": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::PART_MISSING": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::ROWS_MANY": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::SKU_MISMATCH": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::TABLE_TWICE": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::TABLE_UNKNOWN": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecImport::summary()": [
+            "Admin\\ImportScreen",
+            "Cli\\SpecsCommand"
+        ],
+        "Service\\SpecIndexer->index()": [
+            "Service\\IndexJobs"
+        ],
+        "Service\\SpecIndexer->order()": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Service\\SpecIndexer->resolve()": [
+            "Admin\\PartSpecsPanel",
+            "Service\\CatalogueCheck",
+            "Service\\LayerCheck"
+        ],
+        "Service\\SpecSheet::ID": [
+            "Admin\\ImportScreen",
+            "Cli\\SpecsCommand",
+            "Service\\ImportState",
+            "Service\\SpecImport"
+        ],
+        "Service\\SpecSheet::LAYER": [
+            "Admin\\ImportScreen",
+            "Service\\SpecImport"
+        ],
+        "Service\\SpecSheet::NAME": [
+            "Service\\SpecImport"
+        ],
+        "Service\\SpecSheet::SIZE": [
+            "Admin\\ImportScreen",
+            "Service\\SpecImport"
+        ],
+        "Service\\SpecSheet::SKU": [
+            "Admin\\ImportScreen",
+            "Cli\\SpecsCommand",
+            "Service\\ImportState",
+            "Service\\SpecImport"
+        ],
+        "Service\\SpecSheet::TABLE": [
+            "Admin\\ImportScreen",
+            "Service\\SpecImport"
+        ],
+        "Service\\SpecSheet::columns()": [
+            "Service\\SpecExport"
+        ],
+        "Service\\SpecSheet::map()": [
+            "Service\\SpecImport"
+        ],
+        "Service\\SpecSheet::specs()": [
+            "Service\\SpecExport",
+            "Service\\SpecImport"
+        ],
+        "Service\\SpecTableEditor->add()": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor->delete()": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor->save()": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::DATE_INVALID": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::MAX_NAME": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::MAX_ROWS": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::NAME_LONG": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::NAME_MISSING": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::NAME_TAKEN": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::RANGE": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::SIZE_DUPLICATE": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::SIZE_LONG": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::SIZE_MISSING": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::SOURCE_LONG": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::TABLE_MISSING": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecTableEditor::TOO_MANY": [
+            "Admin\\SpecTablesScreen"
+        ],
+        "Service\\SpecWriter->draft()": [
+            "Admin\\PartSpecsPanel",
+            "Service\\SpecImport"
+        ],
+        "Service\\SpecWriter::RANGE": [
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences",
+            "Service\\SpecTableEditor"
+        ],
+        "Service\\SpecWriter::SIZE_LONG": [
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecWriter::SIZE_MISSING": [
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecWriter::TABLE": [
+            "Admin\\PartSpecsPanel"
+        ],
+        "Service\\SpecWriter::TABLE_MISSING": [
+            "Admin\\PartSpecsPanel",
+            "Admin\\Sentences"
+        ],
+        "Service\\SpecWriter::reversed()": [
+            "Service\\SpecTableEditor"
+        ],
+        "Service\\State->at()": [
+            "Front\\Builder"
+        ],
+        "Service\\State->counted()": [
+            "Front\\MyBuildsView",
+            "Front\\SceneView",
+            "Front\\ShareCard",
+            "Front\\StateAnswer",
+            "Service\\ComposedPictures"
+        ],
+        "Service\\State->ready()": [
+            "Front\\ShareCard",
+            "Front\\StateAnswer",
+            "Service\\ComposedPictures"
+        ],
+        "Service\\State->shownPresets()": [
+            "Front\\StateAnswer"
+        ],
+        "Service\\State::REVIEW": [
+            "Front\\BuildLink",
+            "Front\\Builder",
+            "Front\\BuilderView",
+            "Front\\CompareView",
+            "Front\\MyBuildsView",
+            "Front\\ShareCard",
+            "Front\\StateAnswer",
+            "Service\\BuildState",
+            "Service\\BuildSwaps",
+            "Service\\ComposedPictures",
+            "Service\\SavedBuilds"
+        ],
+        "Service\\StateStep->counted()": [
+            "Front\\Builder",
+            "Front\\StateAnswer"
+        ],
+        "Service\\StepShelf->of()": [
+            "Front\\Builder",
+            "Front\\StateAnswer"
+        ],
+        "Service\\Verdict::refused()": [
+            "Service\\BuildCart",
+            "Service\\BuildLines"
+        ],
+        "Service\\Verdict::taken()": [
+            "Service\\BuildCart"
+        ],
+        "Support\\Cast::bool()": [
+            "Abilities\\BuildAbility",
+            "Front\\BuilderView",
+            "Front\\PageHooks",
+            "Front\\SavedBuildHooks",
+            "Rest\\StateRoute"
+        ],
+        "Support\\Cast::float()": [
+            "Adapter\\WooKits",
+            "Adapter\\WooPartCards",
+            "Adapter\\WooShippingZones",
+            "Front\\BuilderView"
+        ],
+        "Support\\Cast::int()": [
+            "Abilities\\BuildAbility",
+            "Adapter\\CacheTally",
+            "Adapter\\WooCart",
+            "Adapter\\WooKits",
+            "Adapter\\WooPartCards",
+            "Adapter\\WooPartLayers",
+            "Adapter\\WooPartLooks",
+            "Cart\\PriceHooks",
+            "Cart\\ShowHooks",
+            "Front\\BuilderPlace",
+            "Front\\BuilderView",
+            "Front\\PageHooks",
+            "Front\\SavedBuildHooks",
+            "Front\\ShareCard",
+            "Front\\StartButton",
+            "Hooks\\CardHooks",
+            "Order\\OrderHooks",
+            "Repository\\PartFactsRepository",
+            "Repository\\ProductMetaRepository",
+            "Repository\\SavedBuildRepository",
+            "Repository\\SpecIndexRepository",
+            "Rest\\StateRoute",
+            "Support\\LayerMeta"
+        ],
+        "Support\\Cast::ints()": [
+            "Adapter\\WooKitMeta",
+            "Adapter\\WooKits",
+            "Adapter\\WooPartCards",
+            "Adapter\\WooPartCatalogue",
+            "Adapter\\WooPartSpecs",
+            "Admin\\PartSpecsPanel",
+            "Hooks\\CardHooks"
+        ],
+        "Support\\Cast::items()": [
+            "Front\\BuilderPlace",
+            "Front\\BuilderView",
+            "Front\\ShareCard",
+            "Front\\WidthGuide"
+        ],
+        "Support\\Cast::map()": [
+            "Abilities\\BuildAbility",
+            "Adapter\\WooCart",
+            "Adapter\\WooKits",
+            "Cart\\AgainHooks",
+            "Front\\BuilderPlace",
+            "Front\\BuilderView",
+            "Front\\GuidedStart",
+            "Front\\PageHooks",
+            "Front\\SavedBuildHooks",
+            "Front\\ShareCard",
+            "Order\\OrderHooks",
+            "Repository\\SavedBuildRepository",
+            "Rest\\StateRoute"
+        ],
+        "Support\\Cast::str()": [
+            "Adapter\\WooCart",
+            "Adapter\\WooKits",
+            "Adapter\\WooShippingZones",
+            "Adapter\\WpLayerRenditions",
+            "Admin\\SettingsPage",
+            "Cart\\AgainHooks",
+            "Front\\BuildLink",
+            "Front\\BuilderPage",
+            "Front\\BuilderView",
+            "Front\\PageHooks",
+            "Front\\SavedBuildHooks",
+            "Front\\ShareCard",
+            "Front\\StartButton",
+            "Health\\SiteHealth",
+            "Hooks\\CardHooks",
+            "Order\\OrderHooks",
+            "Order\\OrderLines",
+            "Order\\TicketPage",
+            "Repository\\PartFactsRepository",
+            "Repository\\ProductMetaRepository",
+            "Repository\\SavedBuildRepository",
+            "Repository\\SpecIndexRepository",
+            "Rest\\StateRoute"
+        ],
+        "Support\\Cast::strings()": [
+            "Adapter\\WooCart",
+            "Cart\\ExpressHooks",
+            "Cart\\ShipHooks",
+            "Front\\BuilderView",
+            "Order\\OrderHooks"
+        ],
+        "Support\\LayerMeta::inUse()": [
+            "Adapter\\WooPartCards",
+            "Adapter\\WooPartLooks"
+        ],
+        "Support\\LayerMeta::own()": [
+            "Adapter\\WpLayerImages",
+            "Admin\\PartSpecsPanel"
+        ],
+        "Support\\NotOffered::keptOut()": [
+            "Adapter\\WooKits"
+        ],
+        "Support\\NotOffered::own()": [
+            "Adapter\\WooPartsKeptOut",
+            "Admin\\PartSpecsPanel"
+        ],
+        "Support\\Options::BLOCK": [
+            "Adapter\\WpBuilderPosts",
+            "Front\\PageHooks"
+        ],
+        "Support\\Options::CACHE_GROUP": [
+            "Adapter\\CacheTally",
+            "Adapter\\WooPartCards",
+            "Adapter\\WooPartLooks",
+            "Install\\Uninstaller"
+        ],
+        "Support\\Options::CART_BUILD": [
+            "Adapter\\WooCart",
+            "Cart\\AgainHooks",
+            "Cart\\CartHooks",
+            "Cart\\LineHooks",
+            "Cart\\PriceHooks",
+            "Cart\\ShipHooks",
+            "Cart\\ShowHooks",
+            "Cart\\ThumbnailHooks",
+            "Hooks\\PictureHooks",
+            "Order\\OrderHooks"
+        ],
+        "Support\\Options::CART_CHILDREN": [
+            "Adapter\\WooCart",
+            "Cart\\AgainHooks",
+            "Cart\\ShipHooks",
+            "Order\\OrderHooks"
+        ],
+        "Support\\Options::CART_PARENT": [
+            "Adapter\\WooCart",
+            "Cart\\AgainHooks",
+            "Cart\\LineHooks",
+            "Cart\\PriceHooks",
+            "Cart\\ShowHooks",
+            "Order\\OrderHooks"
+        ],
+        "Support\\Options::CART_SLOT": [
+            "Adapter\\WooCart",
+            "Cart\\AgainHooks",
+            "Cart\\ShowHooks",
+            "Order\\OrderHooks"
+        ],
+        "Support\\Options::CHECK_FRESH": [
+            "Adapter\\OptionCheckRuns"
+        ],
+        "Support\\Options::CHECK_RUN": [
+            "Adapter\\OptionCheckRuns"
+        ],
+        "Support\\Options::DB_VERSION": [
+            "Privacy\\PrivacyHooks",
+            "Repository\\MigrationRepository"
+        ],
+        "Support\\Options::ENDPOINTS": [
+            "Front\\SavedBuildHooks",
+            "Install\\Deactivator"
+        ],
+        "Support\\Options::IMPORT": [
+            "Adapter\\OptionImportStore"
+        ],
+        "Support\\Options::IMPORT_ROWS": [
+            "Adapter\\OptionImportStore"
+        ],
+        "Support\\Options::JOB_COMPOSE_PICTURE": [
+            "Hooks\\PictureHooks"
+        ],
+        "Support\\Options::JOB_IMPORT": [
+            "Hooks\\ImportHooks"
+        ],
+        "Support\\Options::JOB_INDEX_PART": [
+            "Hooks\\CardHooks",
+            "Hooks\\IndexHooks"
+        ],
+        "Support\\Options::JOB_MIGRATE": [
+            "Hooks\\InstallHooks",
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Support\\Options::JOB_PRUNE_PICTURES": [
+            "Hooks\\PictureHooks"
+        ],
+        "Support\\Options::JOB_REINDEX": [
+            "Hooks\\IndexHooks"
+        ],
+        "Support\\Options::LOG_SOURCE": [
+            "Adapter\\WooCommerceLogger"
+        ],
+        "Support\\Options::META_KIT_ASSEMBLY": [
+            "Adapter\\KitProduct",
+            "Adapter\\WooKits"
+        ],
+        "Support\\Options::META_KIT_LAYOUT": [
+            "Adapter\\WooKits"
+        ],
+        "Support\\Options::META_KIT_PICTURE": [
+            "Adapter\\WooKits"
+        ],
+        "Support\\Options::META_KIT_PRESETS": [
+            "Adapter\\WooKits",
+            "Install\\Migrations\\ReservedSlotKeysMigration"
+        ],
+        "Support\\Options::META_KIT_RULES": [
+            "Adapter\\WooKits"
+        ],
+        "Support\\Options::META_KIT_SETTINGS": [
+            "Adapter\\WooKits"
+        ],
+        "Support\\Options::META_KIT_SLOTS": [
+            "Adapter\\WooKits",
+            "Install\\Migrations\\ReservedSlotKeysMigration"
+        ],
+        "Support\\Options::META_LAYER": [
+            "Adapter\\WooPartLayers",
+            "Admin\\PartSpecsPanel",
+            "Container",
+            "Support\\LayerMeta"
+        ],
+        "Support\\Options::META_NOT_OFFERED": [
+            "Adapter\\WooPartsKeptOut",
+            "Admin\\PartSpecsPanel",
+            "Support\\NotOffered"
+        ],
+        "Support\\Options::META_RANK": [
+            "Admin\\PartSpecsPanel",
+            "Support\\PartRank"
+        ],
+        "Support\\Options::META_SPECS": [
+            "Adapter\\FieldSpecSource",
+            "Adapter\\WooPartSpecs",
+            "Admin\\PartSpecsPanel",
+            "Container"
+        ],
+        "Support\\Options::META_SPEC_TABLE": [
+            "Adapter\\TableSpecSource",
+            "Adapter\\WooPartSpecs",
+            "Admin\\PartSpecsPanel",
+            "Container",
+            "Repository\\ChartNamesRepository"
+        ],
+        "Support\\Options::META_TABLE_ROWS": [
+            "Adapter\\PostSpecTables"
+        ],
+        "Support\\Options::META_TABLE_SEED": [
+            "Adapter\\PostSpecTables"
+        ],
+        "Support\\Options::MIGRATIONS": [
+            "Repository\\MigrationRepository"
+        ],
+        "Support\\Options::MIGRATION_LOCK": [
+            "Repository\\MigrationRepository"
+        ],
+        "Support\\Options::ORDER_BUILD": [
+            "Cart\\AgainHooks",
+            "Cart\\PriceHooks",
+            "Order\\OrderHooks",
+            "Order\\OrderLines"
+        ],
+        "Support\\Options::ORDER_CHILDREN": [
+            "Order\\OrderHooks"
+        ],
+        "Support\\Options::ORDER_PARENT": [
+            "Cart\\PriceHooks",
+            "Order\\OrderHooks"
+        ],
+        "Support\\Options::ORDER_ROLE": [
+            "Cart\\AgainHooks",
+            "Cart\\PriceHooks",
+            "Order\\EmailHooks",
+            "Order\\OrderHooks",
+            "Order\\OrderLines"
+        ],
+        "Support\\Options::ORDER_SLOT": [
+            "Cart\\AgainHooks",
+            "Order\\OrderHooks",
+            "Order\\OrderLines"
+        ],
+        "Support\\Options::ORDER_SNAPSHOT": [
+            "Cart\\AgainHooks",
+            "Order\\OrderHooks",
+            "Order\\OrderLines"
+        ],
+        "Support\\Options::POST_TYPE_SPEC_TABLE": [
+            "Adapter\\PostSpecTables",
+            "Hooks\\SpecTableHooks"
+        ],
+        "Support\\Options::PREFERENCES_SCOPE": [
+            "Install\\Uninstaller"
+        ],
+        "Support\\Options::PRODUCT_TYPE_KIT": [
+            "Adapter\\KitProduct",
+            "Adapter\\WooKitMeta",
+            "Adapter\\WooKits",
+            "Adapter\\WpBuilderPosts",
+            "Admin\\BuildTab",
+            "Cart\\CartHooks",
+            "Container",
+            "Front\\PageHooks",
+            "Hooks\\KitHooks",
+            "Order\\OrderHooks",
+            "Order\\OrderLines"
+        ],
+        "Support\\Options::QUEUE_GROUP": [
+            "Adapter\\ActionSchedulerQueue",
+            "Install\\Uninstaller"
+        ],
+        "Support\\Options::REINDEX": [
+            "Adapter\\OptionReindexStore"
+        ],
+        "Support\\Options::REINDEX_OWED": [
+            "Install\\Activator"
+        ],
+        "Support\\Options::RENDITIONS_FAILED": [
+            "Adapter\\WpLayerRenditions",
+            "Health\\SiteHealth"
+        ],
+        "Support\\Options::ROLE_KIT": [
+            "Cart\\AgainHooks",
+            "Cart\\PriceHooks",
+            "Cart\\ShowHooks",
+            "Order\\EmailHooks",
+            "Order\\OrderHooks"
+        ],
+        "Support\\Options::ROLE_PART": [
+            "Cart\\PriceHooks",
+            "Cart\\ShowHooks",
+            "Order\\EmailHooks",
+            "Order\\OrderHooks"
+        ],
+        "Support\\Options::SETTINGS": [
+            "Adapter\\OptionShopSettings",
+            "Hooks\\IndexHooks"
+        ],
+        "Support\\Options::SETTING_ATTRIBUTE_MAPPING": [
+            "Adapter\\OptionShopSettings"
+        ],
+        "Support\\Options::SETTING_SOURCE_ORDER": [
+            "Adapter\\OptionShopSettings"
+        ],
+        "Support\\Options::TRANSIENT_PREFIX": [
+            "Adapter\\CacheTally",
+            "Adapter\\WooCommerceLogger",
+            "Adapter\\WpWheelFaces",
+            "Admin\\BuildTab\\Save",
+            "Admin\\PartSpecsPanel",
+            "Install\\Uninstaller"
+        ],
+        "Support\\Options::UPDATE_MANIFEST": [
+            "Updates\\HttpManifestSource"
+        ],
+        "Support\\Options::UPLOADS_FOLDER": [
+            "Adapter\\WpLayerRenditions",
+            "Adapter\\WpPictureFiles",
+            "Install\\Uninstaller"
+        ],
+        "Support\\Options::jobs()": [
+            "Install\\Deactivator"
+        ],
+        "Support\\Options::kitDocumentNames()": [
+            "Adapter\\WooKits",
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Save",
+            "Support\\StoredKit"
+        ],
+        "Support\\Options::kitDocuments()": [
+            "Adapter\\KitProduct",
+            "Support\\StoredKit"
+        ],
+        "Support\\Options::metaKeys()": [
+            "Install\\Uninstaller"
+        ],
+        "Support\\Options::names()": [
+            "Install\\Uninstaller"
+        ],
+        "Support\\Options::orderItemKeys()": [
+            "Order\\OrderHooks"
+        ],
+        "Support\\Options::postTypes()": [
+            "Install\\Uninstaller"
+        ],
+        "Support\\Options::productTypes()": [
+            "Cart\\ExpressHooks"
+        ],
+        "Support\\Options::siteTransients()": [
+            "Install\\Uninstaller"
+        ],
+        "Support\\PartRank::PATTERN": [
+            "Admin\\PartSpecsPanel",
+            "Repository\\PartFactsRepository"
+        ],
+        "Support\\PartRank::own()": [
+            "Adapter\\WooKits",
+            "Adapter\\WooPartRanks",
+            "Admin\\PartSpecsPanel"
+        ],
+        "Support\\Requirements::notice()": [
+            "Plugin",
+            "creative-skateboard-builder.php"
+        ],
+        "Support\\Requirements::platformShortfall()": [
+            "creative-skateboard-builder.php",
+            "uninstall.php"
+        ],
+        "Support\\Requirements::printNotice()": [
+            "creative-skateboard-builder.php"
+        ],
+        "Support\\Requirements::woocommerceShortfall()": [
+            "Plugin"
+        ],
+        "Support\\StoredKit::named()": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\Save"
+        ],
+        "Support\\StoredKit::read()": [
+            "Adapter\\KitProduct",
+            "Adapter\\WooKitMeta"
+        ],
+        "Support\\StoredKit::write()": [
+            "Adapter\\KitProduct",
+            "Adapter\\WooKitMeta",
+            "Admin\\BuildTab\\Save"
+        ],
+        "Support\\Tables::BUILDS": [
+            "Install\\NetworkFile"
+        ],
+        "Support\\Tables::PREFIX": [
+            "Install\\NetworkFile"
+        ],
+        "Support\\Tables::all()": [
+            "Install\\NetworkFile",
+            "Install\\Schema",
+            "Install\\Uninstaller"
+        ],
+        "Support\\Tables::builds()": [
+            "Install\\Schema",
+            "Repository\\SavedBuildRepository"
+        ],
+        "Support\\Tables::name()": [
+            "Install\\Schema",
+            "Install\\Uninstaller"
+        ],
+        "Support\\Tables::parts()": [
+            "Install\\Schema",
+            "Repository\\PartFactsRepository"
+        ],
+        "Support\\Tables::specs()": [
+            "Install\\Schema",
+            "Repository\\SpecIndexRepository"
+        ],
+        "Support\\ThemeClasses::CLASS_BAR_PHOTO": [
+            "Front\\BuilderView"
+        ],
+        "Support\\ThemeClasses::CLASS_EDIT": [
+            "Cart\\ShowHooks"
+        ],
+        "Support\\ThemeClasses::CLASS_KIT": [
+            "Cart\\ShowHooks"
+        ],
+        "Support\\ThemeClasses::CLASS_LAYER": [
+            "Front\\BuilderView"
+        ],
+        "Support\\ThemeClasses::CLASS_PART": [
+            "Cart\\ShowHooks"
+        ],
+        "Support\\ThemeClasses::CLASS_PICTURE_ITEM": [
+            "Front\\BuilderView"
+        ],
+        "Support\\ThemeClasses::CLASS_PRESET_DRAWN": [
+            "Front\\BuilderView"
+        ],
+        "Support\\ThemeClasses::CLASS_PRESET_PHOTO": [
+            "Front\\BuilderView"
+        ],
+        "Support\\ThemeClasses::CLASS_QUANTITY": [
+            "Cart\\ShowHooks"
+        ],
+        "Support\\ThemeClasses::CLASS_REVIEW_DRAWN": [
+            "Front\\BuilderView"
+        ],
+        "Support\\ThemeClasses::CLASS_REVIEW_ITEM": [
+            "Front\\BuilderView"
+        ],
+        "Support\\ThemeClasses::CLASS_REVIEW_PHOTO": [
+            "Front\\BuilderView"
+        ],
+        "Support\\ThemeClasses::CLASS_THREE_CANVAS": [
+            "Front\\BuilderView"
+        ],
+        "Support\\ThemeClasses::all()": [
+            "Support\\Options"
+        ],
+        "Updates\\HttpManifestSource::flush()": [
+            "Updates\\Updater"
+        ],
+        "Updates\\Manifest::RELEASES": [
+            "Updates\\Updater"
+        ],
+        "Updates\\Manifest::fromArray()": [
+            "Updates\\HttpManifestSource"
+        ],
+        "Updates\\ManifestSource->fresh()": [
+            "Updates\\Updater"
+        ],
+        "Updates\\ManifestSource->latest()": [
+            "Updates\\Updater"
+        ],
+        "Updates\\Updater::MANIFEST_URL": [
+            "Plugin"
+        ]
+    },
+    "templates": [
+        {
+            "template": "templates/account/compare.php",
+            "from": "src/Front/SavedBuildHooks.php:288",
+            "variables": [
+                "$asked",
+                "$back",
+                "$said",
+                "$table",
+                "$this"
+            ]
+        },
+        {
+            "template": "templates/account/my-builds.php",
+            "from": "src/Front/SavedBuildHooks.php:300",
+            "variables": [
+                "$action",
+                "$asked",
+                "$back",
+                "$compare",
+                "$gone",
+                "$rows",
+                "$said",
+                "$table",
+                "$this",
+                "$undo"
+            ]
+        },
+        {
+            "template": "templates/admin/build-tab.php",
+            "from": "src/Admin/BuildTab.php:266",
+            "variables": [
+                "$marker",
+                "$mount",
+                "$product_object",
+                "$sections",
+                "$this"
+            ]
+        },
+        {
+            "template": "templates/admin/builder-header.php",
+            "from": "src/Admin/SpecTablesScreen.php:296 > templates/admin/spec-table.php:44",
+            "variables": [
+                "$_GET",
+                "$action",
+                "$adding",
+                "$asking",
+                "$back",
+                "$cbuild_header",
+                "$charts",
+                "$choice",
+                "$choices",
+                "$columns",
+                "$delete",
+                "$failed",
+                "$form",
+                "$found",
+                "$id",
+                "$key",
+                "$limits",
+                "$list",
+                "$lose",
+                "$name",
+                "$nonce",
+                "$notice",
+                "$problem",
+                "$problems",
+                "$rows",
+                "$tables",
+                "$tabs",
+                "$this",
+                "$wrong"
+            ]
+        },
+        {
+            "template": "templates/admin/builder-header.php",
+            "from": "src/Admin/SpecTablesScreen.php:256 > templates/admin/spec-tables.php:38",
+            "variables": [
+                "$_GET",
+                "$adding",
+                "$asking",
+                "$back",
+                "$cbuild_header",
+                "$charts",
+                "$failed",
+                "$id",
+                "$list",
+                "$name",
+                "$nonce",
+                "$notice",
+                "$problem",
+                "$tables",
+                "$tabs",
+                "$this"
+            ]
+        },
+        {
+            "template": "templates/admin/builder-header.php",
+            "from": "src/Admin/ImportScreen.php:308 > templates/admin/import.php:44",
+            "variables": [
+                "$_GET",
+                "$back",
+                "$cbuild_header",
+                "$change",
+                "$changes",
+                "$choose",
+                "$counts",
+                "$entry",
+                "$failed",
+                "$file",
+                "$left",
+                "$listed",
+                "$matched",
+                "$mine",
+                "$more",
+                "$nonce",
+                "$notice",
+                "$part",
+                "$problems",
+                "$row",
+                "$rows",
+                "$state",
+                "$status",
+                "$step",
+                "$steps",
+                "$summary",
+                "$table",
+                "$tables",
+                "$tabs",
+                "$this",
+                "$token",
+                "$wrong"
+            ]
+        },
+        {
+            "template": "templates/admin/builder-header.php",
+            "from": "src/Admin/CheckScreen.php:379 > templates/admin/check.php:58",
+            "variables": [
+                "$alike",
+                "$aside",
+                "$asked",
+                "$back",
+                "$bare",
+                "$beyond",
+                "$cbuild_header",
+                "$count",
+                "$drawn",
+                "$elsewhere",
+                "$finding",
+                "$fixes",
+                "$found",
+                "$kept",
+                "$kits",
+                "$layers",
+                "$left",
+                "$looks",
+                "$more",
+                "$most",
+                "$nonce",
+                "$none",
+                "$offer",
+                "$offered",
+                "$others",
+                "$out",
+                "$past",
+                "$ran",
+                "$rows",
+                "$said",
+                "$scene",
+                "$scenes",
+                "$scenic",
+                "$stale",
+                "$table",
+                "$tabs",
+                "$this",
+                "$unlaid",
+                "$when"
+            ]
+        },
+        {
+            "template": "templates/admin/check.php",
+            "from": "src/Admin/CheckScreen.php:379",
+            "variables": [
+                "$alike",
+                "$aside",
+                "$asked",
+                "$back",
+                "$bare",
+                "$beyond",
+                "$count",
+                "$drawn",
+                "$elsewhere",
+                "$finding",
+                "$fixes",
+                "$found",
+                "$kept",
+                "$kits",
+                "$layers",
+                "$left",
+                "$looks",
+                "$more",
+                "$most",
+                "$nonce",
+                "$none",
+                "$offer",
+                "$offered",
+                "$others",
+                "$out",
+                "$past",
+                "$ran",
+                "$rows",
+                "$said",
+                "$scene",
+                "$scenes",
+                "$scenic",
+                "$stale",
+                "$table",
+                "$tabs",
+                "$this",
+                "$unlaid",
+                "$when"
+            ]
+        },
+        {
+            "template": "templates/admin/import.php",
+            "from": "src/Admin/ImportScreen.php:308",
+            "variables": [
+                "$_GET",
+                "$back",
+                "$change",
+                "$changes",
+                "$choose",
+                "$counts",
+                "$entry",
+                "$failed",
+                "$file",
+                "$left",
+                "$listed",
+                "$matched",
+                "$mine",
+                "$more",
+                "$nonce",
+                "$notice",
+                "$part",
+                "$problems",
+                "$row",
+                "$rows",
+                "$state",
+                "$status",
+                "$step",
+                "$steps",
+                "$summary",
+                "$table",
+                "$tables",
+                "$tabs",
+                "$this",
+                "$token",
+                "$wrong"
+            ]
+        },
+        {
+            "template": "templates/admin/order-board.php",
+            "from": "src/Order/TicketPage.php:190 > templates/admin/tickets.php:125",
+            "variables": [
+                "$_GET",
+                "$back",
+                "$cbuild_board",
+                "$cbuild_build",
+                "$cbuild_described",
+                "$cbuild_page",
+                "$cbuild_problem",
+                "$cbuild_row",
+                "$cbuild_spec",
+                "$handle",
+                "$id",
+                "$ids",
+                "$more",
+                "$most",
+                "$nonce",
+                "$order",
+                "$orders",
+                "$pages",
+                "$skipped",
+                "$this",
+                "$view"
+            ]
+        },
+        {
+            "template": "templates/admin/order-board.php",
+            "from": "src/Order/BuildBox.php:116 > templates/admin/order-build.php:81",
+            "variables": [
+                "$cbuild_at",
+                "$cbuild_board",
+                "$cbuild_build",
+                "$cbuild_described",
+                "$cbuild_heading",
+                "$cbuild_problem",
+                "$cbuild_problems",
+                "$cbuild_row",
+                "$cbuild_spec",
+                "$order",
+                "$print",
+                "$refund",
+                "$subject",
+                "$this",
+                "$view"
+            ]
+        },
+        {
+            "template": "templates/admin/order-build.php",
+            "from": "src/Order/BuildBox.php:116",
+            "variables": [
+                "$order",
+                "$print",
+                "$refund",
+                "$subject",
+                "$this",
+                "$view"
+            ]
+        },
+        {
+            "template": "templates/admin/part-specs.php",
+            "from": "src/Admin/PartSpecsPanel.php:294",
+            "variables": [
+                "$groups",
+                "$kit",
+                "$layer",
+                "$loop",
+                "$offer",
+                "$product",
+                "$rank",
+                "$scripts",
+                "$this",
+                "$variation",
+                "$whole"
+            ]
+        },
+        {
+            "template": "templates/admin/part-specs.php",
+            "from": "src/Admin/PartSpecsPanel.php:268",
+            "variables": [
+                "$groups",
+                "$kit",
+                "$layer",
+                "$offer",
+                "$product_object",
+                "$rank",
+                "$scripts",
+                "$this",
+                "$whole"
+            ]
+        },
+        {
+            "template": "templates/admin/settings-mapping.php",
+            "from": "src/Admin/SettingsPage.php:586",
+            "variables": [
+                "$attributes",
+                "$blank",
+                "$key",
+                "$lines",
+                "$map",
+                "$max",
+                "$problem",
+                "$problems",
+                "$specs",
+                "$taxonomy",
+                "$this",
+                "$unit",
+                "$units",
+                "$units_at"
+            ]
+        },
+        {
+            "template": "templates/admin/settings-order.php",
+            "from": "src/Admin/SettingsPage.php:606",
+            "variables": [
+                "$order",
+                "$origin",
+                "$places",
+                "$problem",
+                "$sources",
+                "$this"
+            ]
+        },
+        {
+            "template": "templates/admin/settings-terms.php",
+            "from": "src/Admin/SettingsPage.php:404",
+            "variables": [
+                "$field",
+                "$group",
+                "$name",
+                "$problem",
+                "$row",
+                "$rows",
+                "$this",
+                "$typed",
+                "$wrong"
+            ]
+        },
+        {
+            "template": "templates/admin/spec-table-delete.php",
+            "from": "src/Admin/SpecTablesScreen.php:263",
+            "variables": [
+                "$_GET",
+                "$adding",
+                "$asking",
+                "$back",
+                "$charts",
+                "$failed",
+                "$id",
+                "$list",
+                "$lose",
+                "$name",
+                "$nonce",
+                "$notice",
+                "$problem",
+                "$tables",
+                "$tabs",
+                "$this"
+            ]
+        },
+        {
+            "template": "templates/admin/spec-table.php",
+            "from": "src/Admin/SpecTablesScreen.php:296",
+            "variables": [
+                "$_GET",
+                "$action",
+                "$adding",
+                "$asking",
+                "$back",
+                "$charts",
+                "$choice",
+                "$choices",
+                "$columns",
+                "$delete",
+                "$failed",
+                "$form",
+                "$found",
+                "$id",
+                "$key",
+                "$limits",
+                "$list",
+                "$lose",
+                "$name",
+                "$nonce",
+                "$notice",
+                "$problem",
+                "$problems",
+                "$rows",
+                "$tables",
+                "$tabs",
+                "$this",
+                "$wrong"
+            ]
+        },
+        {
+            "template": "templates/admin/spec-tables.php",
+            "from": "src/Admin/SpecTablesScreen.php:256",
+            "variables": [
+                "$_GET",
+                "$adding",
+                "$asking",
+                "$back",
+                "$charts",
+                "$failed",
+                "$id",
+                "$list",
+                "$name",
+                "$nonce",
+                "$notice",
+                "$problem",
+                "$tables",
+                "$tabs",
+                "$this"
+            ]
+        },
+        {
+            "template": "templates/admin/tickets.php",
+            "from": "src/Order/TicketPage.php:190",
+            "variables": [
+                "$_GET",
+                "$back",
+                "$handle",
+                "$id",
+                "$ids",
+                "$more",
+                "$most",
+                "$nonce",
+                "$order",
+                "$orders",
+                "$pages",
+                "$skipped",
+                "$this",
+                "$view"
+            ]
+        },
+        {
+            "template": "templates/block/kit.php",
+            "from": "src/Front/PageHooks.php:341",
+            "variables": [
+                "$this"
+            ]
+        },
+        {
+            "template": "templates/builder/bar.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:58",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/builder.php",
+            "from": "src/Front/BuilderPage.php:223",
+            "variables": [
+                "$base",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/changes.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:50",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/errors.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:39",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/guide.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:44",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/picture.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:27",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/presets.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:49",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/progress.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:23",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/review.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:51",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/step.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:47",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/swapped.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:46",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/three-ar.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:27 > templates/builder/picture.php:55 > templates/builder/three.php:73",
+            "variables": [
+                "$base",
+                "$cbuild_assumed",
+                "$cbuild_class",
+                "$cbuild_first",
+                "$cbuild_layout",
+                "$cbuild_name",
+                "$cbuild_tricks",
+                "$cbuild_value",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/three-open.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:27 > templates/builder/picture.php:52",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_first",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/three.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:27 > templates/builder/picture.php:55",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_first",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        },
+        {
+            "template": "templates/builder/tile.php",
+            "from": "src/Front/BuilderPage.php:223 > templates/builder/builder.php:44 > templates/builder/guide.php:66",
+            "variables": [
+                "$base",
+                "$cbuild_class",
+                "$cbuild_layout",
+                "$head",
+                "$kit",
+                "$level",
+                "$link",
+                "$process",
+                "$shown",
+                "$this",
+                "$titled"
+            ]
+        }
+    ]
+}

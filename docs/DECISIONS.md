@@ -604,6 +604,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-427 · The update check runs every waiting job, once no queue runner holds a batch](#d-427--the-update-check-runs-every-waiting-job-once-no-queue-runner-holds-a-batch--2026-11-25)
 - [D-451 · The admin screens' rules print on style handles of the plugin's own too](#d-451--the-admin-screens-rules-print-on-style-handles-of-the-plugins-own-too--2026-11-26)
 - [D-1482 · A template reads no member the previous release's class lacks: the width's key is FormFields'](#d-1482--a-template-reads-no-member-the-previous-releases-class-lacks-the-widths-key-is-formfields--2026-12-03)
+- [D-1610 · The update check holds the previous release's reaches on this release's classes, every class, not only the services](#d-1610--the-update-check-holds-the-previous-releases-reaches-on-this-releases-classes-every-class-not-only-the-services--2026-12-03)
+- [D-1612 · A constant or static method new on a class the previous release shipped is reached from another class, or goes on a class of its own](#d-1612--a-constant-or-static-method-new-on-a-class-the-previous-release-shipped-is-reached-from-another-class-or-goes-on-a-class-of-its-own--2026-12-03)
 
 ### Tooling, CI and tests
 
@@ -14474,5 +14476,44 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a member a template reaches by name is reached as surely as one a class reaches, and the fix is the one D-1351 sets: new behaviour goes on a new class.
 
 **Tests.** Red: `TemplateMembersTest::test_no_admin_template_calls_a_static_member_the_previous_releases_class_lacks` failed with `check.php reaches Admin\Form\Mount::table()` and `import-list.php reaches Admin\Form\Mount::table()`. The test reads the admin's templates. Read over every template, it also reports `templates/builder/step.php reaching Front\BuildLink::WIDTH`, which is the front's, so PreviousMembersTest's reading of `templates/` is the gate agent's. Deliberate break: `check.php` calling `Mount::table()` again made the test fail on it.
+
+**Status:** Accepted.
+
+### D-1610 · The update check holds the previous release's reaches on this release's classes, every class, not only the services · 2026-12-03
+
+**Context.** The second pass's CORE-2. 1.7.0 removed `Domain\Look\Shelf::named()`, which 1.6.0's `StepShelf` calls, and both are in `loaded.json`. A request that began on 1.6.0 and loads 1.7.0's `Shelf` after the files are replaced stops with "Call to undefined method". The gates held this release's reaches on 1.6.0's classes (D-1351, D-1352, D-1482), 1.6.0's calls on the services (`services.json`, D-1271) and 1.6.0's constructors (D-1450), but nothing held 1.6.0's own code reaching a member this release removed from any other class: a constant, a static call, or an instance call. The first run found 28.
+
+**Decision.**
+
+- **The check.** `tests/Unit/PreviousReachesTest` holds each of the previous release's reaches against this release's classes. A reach is the member gone, no longer public, or, called with `::`, no longer static. A class this release removed is reported where it is named with `::`; with `->` only the previous release's own copy of it can be the object, so the call runs its own code.
+- **What a reach is.** In the previous release's main files, `src/` and `templates/`: each `Name::CONST`, `Name::m(` and `array( Name::class, 'm' )`, read by `tools/upgrade/calls.php`'s `cbuild_calls_members_in()`; and each `$this->prop->m(` and `$param->m(` where the property, a promoted constructor parameter or the function's parameter is typed with one plugin class. The scanner reads no types, and `tools/upgrade/` is the pipeline agent's, so the typed reads are `tests/Support/PreviousReaches`' own. A closure's and an arrow function's parameters hold for their bodies alone. A reach a class makes on itself runs its own old code and is left out, as `calls.php` leaves it out.
+- **This release's members, by reflection.** Inherited members count, as PHP finds them. The three classes whose parent is WordPress's or WooCommerce's (`KitProduct`, `SettingsPage`, `LinesIntegration`) cannot load without them, so their own files are read instead.
+- **A fixture, not the tag.** `tests/Fixtures/previous-release/reaches.json` holds the previous release's version, its 1,180 reaches and its template includes (D-1611), written by `php tests/Support/write-previous-reaches.php <folder> <version>` from `git archive`. The unit suite then needs no tag and no history, as `members.json` and `constructions.json` need none, and the file is made again with them each release. Where the tag is in the checkout, as in CI's full clones and every lane, a second test makes the list again from `git archive` and holds the fixture to it, so it cannot go stale unseen.
+- **Every class, not the loaded ones.** `loaded.json` measures the update's own request. Front and admin requests in flight when the files are replaced load any class, so every reach is held. The cost is a few delegates for one release.
+- **The fixes.** Each removed member is back as `@api`, with the reason, delegating to its new home as `ComposedPictures::url()` does (6cadc6a4). No code of this release calls them, and they go in 1.8.0 (`m17-x1-moves.md`, For M18):
+  - `Domain\Look\Shelf::named()`, to `Measure\SizeName::of()` (D-1441);
+  - `Domain\Guide\ReadyBuilds::affordable()`, to `Budget::covers()` (D-1442);
+  - `Support\ThemeClasses::CLASS_BAR_PHOTO`, with its 1.6.0 value and untyped, as `uninstall.php` loads the class (D-1478);
+  - `Cart\ShowHooks::HANDLE`, to `CartAssets::HANDLE`;
+  - 19 `Service\KitEditor` constants, not 17: the 18 codes 1.6.0's Build tab and `Sentences` read, to `KitEditor\Codes`, and `KINDS`, to `KitEditor\SlotsDocument::KINDS`. Each has its own docblock, as the dead-code detector reads `@api` per constant;
+  - beyond the finding: `Admin\Form\Table::close()`, to `Mount::close()` (1.6.0's `check.php` and `import.php`), `Table::footnote()` (1.6.0's `ImportScreen`, the one instance call found), `Front\BuilderView::STEP_FORM` and `::REVIEW_FORM`, to `BuilderView\FormFields` (1.6.0's `bar.php`), and `Front\SavedBuildHooks::UNDO_MINUTES`, to `UndoStore::MINUTES` (1.6.0's `my-builds.php`).
+- **Not covered.** An instance call on a variable typed only by a docblock, or by an assignment, is not read. PHPStan's `PreviousMethodsRule` holds the other direction with types; this one has the previous release's source alone, with no analysis of it.
+
+**Why:** the update's request is the one D-208 guards, and a member gone from a class the old code names is the same fatal error from the other side. A fixture keeps the check in the unit suite, where a removal is caught before a lane lands it.
+
+**Tests.** Red, before the fixes: `PreviousReachesTest::test_the_previous_releases_code_reaches_no_member_this_releases_class_lacks` failed with 28 reaches, among them `'Domain\Look\Shelf::named() (Front\Builder, Front\BuilderView, Front\GuidedStart, Front\RememberedWidth, Front\StateAnswer, Service\StepShelf)'`, `'Cart\ShowHooks::HANDLE (Cart\LinesIntegration)'` and `'Admin\Form\Table->footnote() (Admin\ImportScreen)'`. The reader's own cases: a typed property, a promoted one, a parameter, a closure's and an arrow function's parameters for their bodies alone, a scalar, an outside class and a union of two classes; a member gone, private or no longer static. `ShelfTest`, `ReadyBuildsTest` and `TableTest` hold each delegate to its new home.
+
+**Status:** Accepted.
+
+### D-1612 · A constant or static method new on a class the previous release shipped is reached from another class, or goes on a class of its own · 2026-12-03
+
+**Context.** The second pass's CORE-8. `Install\Uninstaller::deleteErased()`, public static and new in 1.7.0, broke STANDARDS' rule, and no gate saw it: `PreviousMembersTest` counts only reaches from another class (D-1351), and its one caller was `self::`. A `self::` call cannot fail at run time, since it always runs the class that holds it, but a public member invites the next caller from another class, which is the break the rule guards. Read over every class 1.6.0 shipped, the same blind spot held `Install\Migrations\RenditionsMigration::BATCH`, which only tests read.
+
+**Decision.**
+
+- **The check.** `PreviousReachesTest::test_a_constant_or_static_method_new_on_a_class_the_previous_release_shipped_is_reached_from_another_class` reflects each class of `members.json`. Each public constant and public static method it declares itself that the previous release's class lacked must be reached by name from another class in `src/` or `templates/`, where `PreviousMembersTest` judges the reach, with its boot-only exemptions (D-1351). The four new members that boot-only classes reach (`Activator::settleOwed()`, `MigrationRunner::behind()`, `NetworkFile::ensureForNetworkAdmin()` from `InstallHooks`, and `Options::SOURCE_META` from `ServiceWiring`) pass, as D-1351 decided. The three classes that cannot load without WordPress or WooCommerce are read from their files.
+- **The moves.** `deleteErased()` becomes `Install\ErasedTimes::delete()`, which `uninstall.php` requires below the floors with the classes it already loads, so it is plain PHP 7.4 (D-1478; `php -l` on `php:7.4-cli` passes for it, `Uninstaller.php` and `uninstall.php`). `BATCH` becomes `Install\Migrations\RenditionsRunSize::PARTS`, which the step's constructor defaults to and the benchmark and the step's test read. Private would also have passed for `deleteErased()`, but the rule says no static method, and a class of its own says so plainly.
+
+**Tests.** Red: the test failed with `'Install\Migrations\RenditionsMigration::BATCH'` and `'Install\Uninstaller::deleteerased()'`. Green after the moves; `UninstallTest` still takes the erased times out.
 
 **Status:** Accepted.

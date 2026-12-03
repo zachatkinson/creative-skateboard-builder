@@ -367,4 +367,10 @@ final class ReadyBuildsTest extends TestCase {
 		self::assertSame( '8.0000', $width( '8', '8.25', $none ), 'none left is sold out, whatever the shop says' );
 		self::assertNull( $width( '8', '8.5', array( Parts::of( array( 'deck_length' => '32' ), 109 ) ) ), 'a deck with no width is in no row' );
 	}
+
+	public function test_affordable_is_kept_for_the_previous_release_and_keeps_what_the_budget_covers(): void {
+		self::assertSame( array( 0, 1 ), ReadyBuilds::affordable( array( 15000, 20000, 30000 ), 20000 ), '1.6.0\'s GuidedBuilds (D-1610)' );
+		self::assertSame( array( 2 ), ReadyBuilds::affordable( array( 30000, 25000, 20000 ), 100 ), 'the cheapest alone where it covers none' );
+		self::assertSame( array( 0, 1 ), ReadyBuilds::affordable( array( 30000, 25000 ), null ) );
+	}
 }

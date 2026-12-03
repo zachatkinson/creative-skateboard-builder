@@ -82,6 +82,23 @@ final readonly class ReadyBuilds {
 	}
 
 	/**
+	 * The builds a budget covers, by their place among the builds: each whose total is no more than it, or, where it
+	 * covers none, the cheapest alone, the first of two as cheap. Every build where there is no budget.
+	 *
+	 * @since 1.3.0
+	 * @since 1.7.0 Asks `Budget::covers()`, which holds the rule now (C-113, D-1442).
+	 * @api 1.6.0's GuidedBuilds calls it, and a request that began on 1.6.0 still runs it on this release's
+	 *      ReadyBuilds (D-208, D-1610). It goes in 1.8.0.
+	 *
+	 * @param list<int> $totals Each build's total, in minor units.
+	 * @param int|null  $budget The budget, in minor units, or null for none.
+	 * @return list<int>
+	 */
+	public static function affordable( array $totals, ?int $budget ): array {
+		return Budget::covers( $totals, $budget );
+	}
+
+	/**
 	 * The width the builds are made at, from a row of the width guide: of the decks in stock in the row, the width
 	 * nearest its middle, or nearest its first width where it has no end; the narrower of two as near. Null where the
 	 * shop has no deck in stock in the row.
