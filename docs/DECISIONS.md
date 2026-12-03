@@ -691,6 +691,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1529 · focused.sh maps the static tools' configs to nothing, and a fixture to the tests that read it](#d-1529--focusedsh-maps-the-static-tools-configs-to-nothing-and-a-fixture-to-the-tests-that-read-it--2026-12-03)
 - [D-1530 · A focused browser run is one Playwright call and never costs more than the whole step](#d-1530--a-focused-browser-run-is-one-playwright-call-and-never-costs-more-than-the-whole-step--2026-12-03)
 - [D-1532 · The update's queue measure runs on a quiet queue with a probe job of its own](#d-1532--the-updates-queue-measure-runs-on-a-quiet-queue-with-a-probe-job-of-its-own--2026-12-03)
+- [D-1531 · A PHP class runs the browser specs that drive what it serves](#d-1531--a-php-class-runs-the-browser-specs-that-drive-what-it-serves--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14747,6 +14748,41 @@ The measure queued the old release's jobs and ran them by ID through WP-CLI. A r
 Red: both cases fail against the tree before the change. Deliberate break: the filter returning true and the check removed, both fail again.
 
 **Site proof** (for the lead): `npm run upgrade` on a lane, twice under load. Each run should record the queue kind.
+
+**Status:** Accepted.
+
+### D-1531 · A PHP class runs the browser specs that drive what it serves · 2026-12-03
+
+**Context.** The M17 pipeline audit's U1. A PHP class added browser specs only when it, or a class one step out, required a template under `templates/builder/`. `BuildState`, `BuildCart`, `CartPricing`, `StateRoute` and `SettingsPage` each picked no browser test before a commit, although `cart.spec.ts`, the builder's specs and `settings.spec.ts` drive them. `/verify` still printed "VERIFIED (focused browser step…)".
+
+The finding's better fix, PHP coverage per browser test as W5-cov records the builder's modules, needs a site to build and to prove. This change reads the code instead.
+
+**Decision.**
+
+- **The reach:** a new `tools/browser-php.mjs` gives the specs that drive a changed class through what it serves. Every class that uses it is followed up through `src/`, transitively. A user names the class in full, by its short name beside it in its folder, or as the port it implements, as `focused.sh`'s `referrers_of()` reads them. The container, the plugin's entry and the wiring lists, which name every class, are left out.
+- **What adds specs:** each class on the way adds:
+  - the builder's specs, when it renders `templates/builder/` or is a REST route;
+  - the spec named after a template it names, or after the template's first word;
+  - `cart.spec.ts` and the specs that use `support/cart.ts`, when it hooks a WooCommerce cart, checkout or order filter;
+  - the spec named after the class, less a Page, Screen, Hooks, Tab, View, Panel or Layout ending, or after its folder.
+- **Wide by design:** the reach errs toward more specs, never fewer. Stopping at the first class that serves (measured over every class in `src/`: 246 against 316 of 498 declared tests on average) missed specs for 303 classes, so the full reach is kept. D-1530's cap keeps it from costing more than the whole step.
+- **In focused.sh:** every class `map_class()` meets, and every class a wiring change names, goes to `browser-php.mjs` once, after the files are read, and each spec it gives is picked with its reason.
+
+**Proof** (a scratch worktree of the tree, a comment added to each class, `focused.sh --dry-run --browser-only`). Before the change, each picked no browser test.
+
+- `BuildState`: 15 specs, `StateRoute`'s builder specs among them.
+- `BuildCart` and `CartPricing`: 15, `cart.spec.ts` by `AgainHooks`' cart hook.
+- `StateRoute`: the 8 builder specs.
+- `SettingsPage`: `settings.spec.ts`.
+
+**Tests.** `tools/focused-selftest.sh`:
+
+- a service a REST route uses runs the builder's specs, with the route named in the reason;
+- a domain class a cart hook uses runs `cart.spec.ts` and the spec that imports `support/cart.ts`;
+- `SettingsPage` runs `settings.spec.ts`;
+- an adapter whose port's users serve nothing runs no browser test.
+
+Red: each case's "did not print". Deliberate break: the cart hook test off, the cart case fails.
 
 **Status:** Accepted.
 

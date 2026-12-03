@@ -13,8 +13,10 @@
 #   src/<A>/<B>.php        the integration tests that name the class in full (a use statement or \A\B::class), and
 #                          the tests that name a class using it (one step out: a class in src/ or tests/Support/ that
 #                          names it, or names it beside it in its namespace). An adapter counts its port's users too.
-#                          With none, the whole suite. A class that requires a template under templates/builder/, or
-#                          uses one that does, adds the builder's specs.
+#                          With none, the whole suite. And the browser specs that drive it through what it serves,
+#                          followed up through the classes that use it (tools/browser-php.mjs, U1): the builder's for
+#                          a class that renders its templates or a REST route, the spec named after a template it
+#                          names, after it or its folder, and the cart's for WooCommerce's cart hooks.
 #   tests/Support/<X>.php  the same, for the tests' own helpers.
 #   src/Container.php      the tests that name a class named on its changed lines; src/Wiring/'s lists the same.
 #   templates/<d>/<t>.php  the classes that require it (or the template that requires it, followed up), mapped as
@@ -162,6 +164,7 @@ map_class() {
 	local file="$1" fq short refs ref found=0 test port
 	fq="$(class_of "$file")"
 	short="${fq##*\\}"
+	case "$file" in src/*) echo "$file" >> "$work/php" ;; esac
 	if [ -f "$file" ] && grep -q 'templates/builder/' "$file"; then
 		pick_builder_specs "$file renders the builder's templates"
 	fi
@@ -327,6 +330,7 @@ map_wiring() {
 		class="src/$(printf '%s' "$name" | tr '\134' '/').php"
 		[ -f "$class" ] || continue
 		found=1
+		echo "$class" >> "$work/php"
 		tests="$(tests_naming "$(class_of "$class")")"
 		[ -n "$tests" ] || { map_class "$class"; continue; }
 		for test in $tests; do
@@ -442,6 +446,18 @@ while IFS= read -r file; do
 		*) pick full "$file" "can't be mapped with confidence" ;;
 	esac
 done < "$work/changed"
+
+# The browser specs that drive a changed class through what it serves, read from the code (U1, D-1531): the classes
+# that use it, followed up through src/, and each that renders the builder, is a REST route, names a template, hooks
+# WooCommerce's cart or is named after a spec (tools/browser-php.mjs). The cost cap below keeps a wide reach from
+# costing more than the whole step.
+if [ -s "$work/php" ]; then
+	# shellcheck disable=SC2046 # one word a path, none with spaces
+	node tools/browser-php.mjs $(sort -u "$work/php") > "$work/php-specs"
+	while IFS="$(printf '\t')" read -r spec why; do
+		[ -n "$spec" ] && pick e2e "$spec" "$why"
+	done < "$work/php-specs"
+fi
 
 # The browser projects a change needs beyond Chromium's two (D-919): a stylesheet is drawn by every engine, so it adds
 # Firefox and WebKit; words, a template or a translated string, add fr-ca and rtl; the French translation alone runs

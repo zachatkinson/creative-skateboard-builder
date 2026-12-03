@@ -26,7 +26,8 @@ ${uses}final class $1 extends IntegrationTestCase {}"
 }
 
 mkdir -p "$work/tools"
-cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$here/browser-map.mjs" "$here/browser-inherit.mjs" "$work/tools/"
+cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$here/browser-map.mjs" "$here/browser-inherit.mjs" \
+	"$here/browser-php.mjs" "$work/tools/"
 # tools/browser-inherit.mjs reads imports with TypeScript, this checkout's.
 ln -s "$here/../node_modules" "$work/node_modules"
 php_class src/Front/BuilderPage.php Front "final class BuilderPage { public function render(): void { new Helper(); require CBUILD_PATH . 'templates/builder/builder.php'; } }"
@@ -38,7 +39,13 @@ php_class src/Adapter/WpThings.php Adapter "use ${ns}\\Port\\Things;
 final class WpThings implements Things {}"
 php_class src/Service/UsesThings.php Service "use ${ns}\\Port\\Things;
 final class UsesThings { public function __construct( private Things \$things ) {} }"
-php_class src/Rest/StateRoute.php Rest "final class StateRoute { private const SCHEMA = 'state.json'; }"
+php_class src/Rest/StateRoute.php Rest "final class StateRoute { private const SCHEMA = 'state.json'; public function get(): array { return ( new \\${ns}\\Service\\StateMaker() )->make(); } }"
+# U1: classes only the browser drives, through a route, WooCommerce's cart or a screen named after its spec.
+php_class src/Service/StateMaker.php Service 'final class StateMaker { public function make(): array { return array(); } }'
+php_class src/Domain/Price.php Domain 'final class Price {}'
+php_class src/Service/CartLines.php Service "use ${ns}\\Domain\\Price;
+final class CartLines { public function register(): void { add_filter( 'woocommerce_cart_item_price', array( \$this, 'price' ) ); } }"
+php_class src/Admin/SettingsPage.php Admin 'final class SettingsPage { public function render(): void {} }'
 file src/Container.php "<?php
 namespace ${ns};
 final class Container {
@@ -83,6 +90,12 @@ import { login } from './support/login';
 test( 'checks', async () => { await login(); } );"
 file tests/e2e/build-tab.spec.ts "import { test } from './support/test';
 test( 'saves', async () => {} );"
+file tests/e2e/settings.spec.ts "import { test } from './support/test';
+test( 'saves the settings', async () => {} );"
+file tests/e2e/support/cart.ts 'export const add = 1;'
+file tests/e2e/checkout.spec.ts "import { test } from './support/test';
+import { add } from './support/cart';
+test( 'pays', async () => { await add(); } );"
 file tests/e2e/visual.spec.ts "import { test } from './support/test';
 test( 'looks', async () => { await go( '.cbuild__stage' ); } );"
 file tests/e2e/3d.spec.ts "import { test } from './support/test';
@@ -260,6 +273,14 @@ check 'sed -i.bak "s/const helper/const finder/" tests/e2e/builder.spec.ts && rm
 	"$pw tests/e2e/builder.spec.ts" '! -g '
 check 'edit tests/e2e/support/login.ts "// changed"' \
 	"$pw tests/e2e/check.spec.ts"
+# U1: a class the browser drives through what it serves runs the specs that load it, its users followed up.
+check 'edit src/Service/StateMaker.php "// changed"' \
+	"$builder" '  browser tests/e2e/builder.spec.ts  (src/Rest/StateRoute.php is a REST route the builder reads, and uses src/Service/StateMaker.php)'
+check 'edit src/Domain/Price.php "// changed"' \
+	"$pw tests/e2e/cart.spec.ts tests/e2e/checkout.spec.ts" '!builder.spec.ts'
+check 'edit src/Admin/SettingsPage.php "// changed"' \
+	"$pw tests/e2e/settings.spec.ts" '  browser tests/e2e/settings.spec.ts  (src/Admin/SettingsPage.php is named after it)'
+check 'edit src/Adapter/WpThings.php "// changed"' '!npx playwright'
 check 'edit tests/Support/IntegrationTestCase.php "// changed"' \
 	'+ bash tools/integration.sh' '!--filter'
 check 'edit src/Domain/Lonely.php "// changed"' \
@@ -275,7 +296,7 @@ check 'edit schema/state.json " "' \
 # An admin stylesheet no spec is named after runs every spec, on every engine: past the cost.
 check 'edit assets/src/admin/form/style.css ".y { color: blue; }"' \
 	"$pw" '!--project=firefox' '!fr-ca' \
-	"The plan runs 27 tests on 6 projects, 162 in all, past the whole Chromium step's 54: that step runs instead, and the other projects are left to verify.sh --full's set and CI."
+	"The plan runs 29 tests on 6 projects, 174 in all, past the whole Chromium step's 58: that step runs instead, and the other projects are left to verify.sh --full's set and CI."
 edit assets/src/admin/form/style.css '.y { color: blue; }'
 count=$((count + 1))
 code=0
