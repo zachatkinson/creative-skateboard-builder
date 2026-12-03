@@ -75,7 +75,7 @@ final class Groups {
 			$kind = in_array( self::SLOTS[ $keys[0]->value ] ?? '', $slots, true ) || ( $sets && SpecKey::SetSize === $keys[0] );
 			$open = $kind;
 			if ( in_array( SpecKey::AxleWidth, $keys, true ) ) {
-				$fields[] = $this->chart->chartField( $product, Ids::field( $inputs->prefix, SpecWriter::TABLE ), $inputs->name( 'spec_table' ) );
+				$fields[] = $this->chart->chartField( $product, $inputs->id( SpecWriter::TABLE ), $inputs->name( 'spec_table' ) );
 				$open     = $open || '' !== $fields[0]['value'];
 			}
 			foreach ( $keys as $key ) {
@@ -85,7 +85,7 @@ final class Groups {
 				$open     = $open || '' !== $value || isset( $notes[ $key->value ] );
 				$fields[] = array(
 					'key'     => $key->value,
-					'id'      => Ids::field( $inputs->prefix, $key->value ),
+					'id'      => $inputs->id( $key->value ),
 					'name'    => $inputs->name( 'specs' ) . '[' . $key->value . ']',
 					'label'   => Labels::field( $key ),
 					'value'   => $value,

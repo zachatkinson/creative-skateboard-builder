@@ -48,11 +48,11 @@ final class Layer {
 	 * @since 1.7.0
 	 *
 	 * @param WC_Product $product The product or variation.
-	 * @param string     $prefix  The prefix of the product's or the variation's controls.
+	 * @param string     $id      Its control's ID, as `Inputs::id()` gives it.
 	 * @param string     $name    The name it is sent under.
 	 * @return array{id: string, name: string, value: string, open: bool, note: string, src: string, box: array{int, int}|null, caption: string, choose: string, remove: string, title: string, types: list<string>}
 	 */
-	public function field( WC_Product $product, string $prefix, string $name ): array {
+	public function field( WC_Product $product, string $id, string $name ): array {
 		$own   = LayerMeta::own( $product );
 		$size  = $this->needs->size( $product );
 		$shown = $own;
@@ -84,7 +84,7 @@ final class Layer {
 		}
 		$src = $shown > 0 ? wp_get_attachment_image_url( $shown, 'full' ) : false;
 		return array(
-			'id'      => Ids::field( $prefix, 'layer' ),
+			'id'      => $id,
 			'name'    => $name,
 			'value'   => 0 === $own ? '' : (string) $own,
 			// Open where the picture draws the part, or it has an image: the same rule as the specs' groups (issue #16).
