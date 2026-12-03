@@ -349,6 +349,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1792 · The guided start's builds are "Suggested builds"; a preset stays a ready build](#d-1792--the-guided-starts-builds-are-suggested-builds-a-preset-stays-a-ready-build--2026-12-03)
 - [D-1793 · Each problem with a build ends with what to do](#d-1793--each-problem-with-a-build-ends-with-what-to-do--2026-12-03)
 - [D-1799 · The kit is a "Builder kit" in the Site Editor too, and the page's own title is one object's state](#d-1799--the-kit-is-a-builder-kit-in-the-site-editor-too-and-the-pages-own-title-is-one-objects-state--2026-12-03)
+- [D-1803 · The error summary and the Catalogue check's lists are h2s, and a test reads each page's outline](#d-1803--the-error-summary-and-the-catalogue-checks-lists-are-h2s-and-a-test-reads-each-pages-outline--2026-12-03)
 
 ### Accessibility
 
@@ -15943,5 +15944,21 @@ French for both is in the `.po`. PRIVACY.md's line on the policy text names them
 **Why:** a translation can then put the row's name first (D-1635's reason for the arrows).
 
 **Tests.** Red: `GuidesTest::test_each_rows_remove_is_named_by_one_pattern_with_its_row`, "Failed asserting that null is identical to 'Remove Row 2'." Deliberate break: an empty `removeNamed` failed it, "Failed asserting that two strings are identical." For the lead's site run: `BuildTabTest`'s markup at line 1498 now expects the pattern.
+
+**Status:** Accepted.
+
+### D-1803 · The error summary and the Catalogue check's lists are h2s, and a test reads each page's outline · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-9 and UX-10. The builder's error summary (`templates/builder/errors.php`) is headed by an h3 and comes before the step's h2, so with the product's h1 the outline went h1, h3, h2. The Catalogue check's lists (`templates/admin/check.php`) were h3s straight under the page's h1, with the first h2, "Read every part again", after them. Both skip a level (WCAG 1.3.1, axe's heading-order).
+
+**Decision.**
+
+- **The summary's heading is an h2,** the step's level, as GOV.UK's error summary heads itself, at the top of the main content. The summary keeps its place and stays the focus target (D-167, D-326); `.cbuild.cbuild`'s block margins for an h2 (none, D-419) apply, and the list keeps its gap under it.
+- **The check's lists are h2s,** each a section of the page as "Read every part again" is. `CheckScreenTest` expects them so.
+- **`HeadingOutlineTest`** reads the builder's template and each admin screen that draws the builder's header, with each `require __DIR__` in its place, and refuses a heading more than one level below the one before it, starting under the page's h1. A heading with `role="none"` (the picture's title, D-1290) and one in a `<dialog>` (the QR code's) are left out.
+
+**Why:** GOV.UK Design System, [Error summary](https://design-system.service.gov.uk/components/error-summary/) (an h2 title); W3C WAI, [Headings](https://www.w3.org/WAI/tutorials/page-structure/headings/) ("Skipping heading ranks can be confusing and should be avoided where possible").
+
+**Tests.** Red: `HeadingOutlineTest::test_no_heading_skips_a_level`, "Failed asserting that two arrays are identical.", with 'h3 at errors.php:14, after h1 at builder.php:42' and 'h3 at check.php:186, after h1 at builder-header.php:35'. Deliberate break: the summary back to an h3 failed it at 'errors.php:15'. For the lead's site run: `CheckScreenTest` (eight lines) and `BuilderPageTest::test_a_step_past_one_the_build_leaves_empty_stays_there_and_says_why`.
 
 **Status:** Accepted.

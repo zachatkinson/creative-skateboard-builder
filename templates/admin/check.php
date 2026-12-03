@@ -183,7 +183,8 @@ $cbuild_found = $lists ?? array(
 		// Parts kept out on purpose can be picked and offered again, a box each (D-633).
 		$cbuild_pick = 'cbuild-kept' === $cbuild_id;
 		?>
-		<h3 id="<?php echo esc_attr( $cbuild_id ); ?>"><?php echo esc_html( $cbuild_heading ); ?></h3>
+		<?php // An h2 under the page's h1, as Read every part again's is (UX-10, D-1803). ?>
+		<h2 id="<?php echo esc_attr( $cbuild_id ); ?>"><?php echo esc_html( $cbuild_heading ); ?></h2>
 		<?php if ( '' !== $cbuild_intro ) : ?>
 			<p><?php echo esc_html( $cbuild_intro ); ?></p>
 		<?php endif; ?>

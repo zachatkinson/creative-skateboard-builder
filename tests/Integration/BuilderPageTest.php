@@ -812,6 +812,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		$errors = $dom->query( '//div[contains(@class,"cbuild-errors")]' )->item( 0 );
 		self::assertNotNull( $errors );
 		self::assertFalse( $errors->hasAttribute( 'hidden' ) );
+		self::assertSame( 1, $dom->query( '//div[contains(@class,"cbuild-errors")]/h2[contains(@class,"cbuild-errors__heading")]' )->length, 'an h2, as the step\'s heading after it (UX-9)' );
 		self::assertSame( 'Deck: nothing is chosen yet. Choose a part.', self::text( $dom, '//div[contains(@class,"cbuild-errors")]//a' ) );
 	}
 
