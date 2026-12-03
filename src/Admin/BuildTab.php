@@ -18,7 +18,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Page;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Presets;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Refusals;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Save;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Slots;
@@ -451,7 +451,7 @@ final class BuildTab {
 			array_merge( ...array_column( $cards, 'fields' ) ),
 			array_column( $cards, 'card' )
 		);
-		return $form->failed( Refusals::onForm( $form, $this->kept ) )->listedByHost();
+		return $form->failed( RefusalPlaces::onForm( $form, $this->kept ) )->listedByHost();
 	}
 
 	/**

@@ -31,6 +31,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Guides {
 
 	/**
+	 * The width guide's first field, which a notice of its section leads to (C-92).
+	 */
+	public const WIDTH_FIRST = 'guide_shown';
+
+	/**
+	 * The width guide's list of rows, which a refused row is summed up on.
+	 */
+	public const WIDTH_ROWS = 'guide_rows';
+
+	/**
+	 * The wheel guide's first field, which a notice of its section leads to (C-92).
+	 */
+	public const WHEELS_FIRST = 'wheels_' . RidingStyle::Street->value . '_from';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.6.0

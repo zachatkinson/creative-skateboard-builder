@@ -15,70 +15,31 @@ use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
-use WC_Admin_Meta_Boxes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * The tab's refusal wording (D-895): a problem as a sentence that names its field, that a section or a field of the
- * settings was not saved, where each notice leads, and where the admin kit's summary shows each.
+ * Words the tab's refusals (D-895): a problem as a sentence that names its field, and that a section or a field of
+ * the settings was not saved. Where each notice leads and where the admin kit's summary shows each are
+ * `RefusalPlaces`' (the cohesion review's C-92, D-1232).
  *
  * @since 1.6.0
  */
 final class Refusals {
 
 	/**
-	 * The switches a notice names by their own labels (`Switches::label()`).
-	 */
-	private const SWITCHES = array( 'guide', 'picks', 'ratings', 'board_view', 'tricks', 'ar', 'save_build', 'build_link' );
-
-	/**
-	 * What was not saved, each on the field of the form that holds it: the field whose control it names, or the list
-	 * or the part the server drew that the control is in, or for a whole section the section's first field. The field's
-	 * own control is named by its sentence without the field's name, which the summary says itself; anything deeper,
-	 * such as a row of a list, keeps its whole sentence (D-609).
+	 * As `RefusalPlaces::onForm()` says it.
 	 *
 	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param Form                                                   $form The form, as yet with none.
 	 * @param list<array{field: string, text: string, said: string}> $kept What was not saved, as the tab read it.
 	 */
 	public static function onForm( Form $form, array $kept ): Errors {
-		$homes = array();
-		foreach ( $form->ids() as $field ) {
-			$control = $form->control( $field );
-			if ( null !== $control ) {
-				$homes[ $control ] = $field;
-			}
-		}
-		// The lists and the sections, by the start their controls share.
-		$homes += array(
-			Cards::IDS . '-rules-r3-risers'           => 'r3_risers',
-			Cards::IDS . '-picture-layers'            => 'layers',
-			Cards::IDS . '-' . Cards::GUIDE . '-rows' => 'guide_rows',
-			Cards::IDS . '-' . Cards::GUIDE           => 'guide_shown',
-			Cards::IDS . '-' . Cards::WHEELS          => 'wheels_' . RidingStyle::Street->value . '_from',
-			Cards::IDS . '-' . Codes::RULES           => 'r1_on',
-			Cards::IDS . '-' . Codes::ASSEMBLY        => 'default_on',
-			Cards::IDS . '-' . Codes::PICTURE         => 'layers',
-			Cards::IDS . '-' . Codes::LAYOUT          => 'stage_side',
-			Cards::IDS . '-' . Codes::SETTINGS        => 'stage_side',
-		);
-		$errors = Errors::none();
-		foreach ( $kept as $problem ) {
-			$best = '';
-			foreach ( array_keys( $homes ) as $control ) {
-				if ( ( $problem['field'] === $control || str_starts_with( $problem['field'], $control . '-' ) ) && strlen( $control ) > strlen( $best ) ) {
-					$best = $control;
-				}
-			}
-			if ( '' !== $best ) {
-				$errors = $errors->with( $homes[ $best ], $problem['field'] === $best ? $problem['said'] : $problem['text'] );
-			}
-		}
-		return $errors;
+		return RefusalPlaces::onForm( $form, $kept );
 	}
 
 	/**
@@ -145,21 +106,16 @@ final class Refusals {
 	}
 
 	/**
-	 * The settings' fields refused, each with the path of its first problem (D-385).
+	 * As `RefusalPlaces::refusedFields()` says it.
 	 *
 	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
 	 * @return array<string, string>
 	 */
 	public static function refusedFields( array $problems ): array {
-		$fields = array();
-		foreach ( $problems as $problem ) {
-			if ( Codes::SETTINGS === $problem['document'] ) {
-				$fields[ Codes::fieldOf( $problem['path'] ) ] ??= $problem['path'];
-			}
-		}
-		return $fields;
+		return RefusalPlaces::refusedFields( $problems );
 	}
 
 	/**
@@ -182,53 +138,42 @@ final class Refusals {
 	}
 
 	/**
-	 * The section a document's notice leads to. The settings document (D-354) is shown in three: the Width guide where
-	 * each of its problems is the guide's, Assembly where each is the assembly time's (#142), and Layout otherwise.
+	 * As `RefusalPlaces::section()` says it.
 	 *
 	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param string                                                                                   $document The document's name.
 	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
 	 */
 	public static function section( string $document, array $problems = array() ): string {
-		if ( Codes::SETTINGS !== $document ) {
-			return Cards::IDS . '-' . $document;
-		}
-		$paths = array_column( array_filter( $problems, static fn( array $problem ): bool => Codes::SETTINGS === $problem['document'] ), 'path' );
-		$homes = array_unique( array_map( static fn( string $path ): string => Cards::home( Cards::id( Codes::SETTINGS, $path ) ), $paths ) );
-		return Cards::IDS . '-' . ( 1 === count( $homes ) ? $homes[ array_key_first( $homes ) ] : Codes::LAYOUT );
+		return RefusalPlaces::section( $document, $problems );
 	}
 
 	/**
-	 * Where a section's notice leads: its first refused field, which the tab shows as typed (the walkthrough of M15,
-	 * finding 7; D-772), or the section where none is named. The section itself is the server's, behind the admin kit,
-	 * and a link to it led nowhere.
+	 * As `RefusalPlaces::first()` says it.
 	 *
 	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param string                                                                                   $document The document's name.
 	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
 	 */
 	public static function first( string $document, array $problems ): string {
-		foreach ( $problems as $problem ) {
-			if ( $document === $problem['document'] ) {
-				return Cards::id( $document, $problem['path'] );
-			}
-		}
-		return self::section( $document, $problems );
+		return RefusalPlaces::first( $document, $problems );
 	}
 
 	/**
-	 * A notice after the save, which leads to its field.
+	 * As `RefusalPlaces::notice()` says it.
 	 *
 	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param string $field The field's ID.
 	 * @param string $text  The sentence.
 	 */
 	public static function notice( string $field, string $text ): void {
-		// WooCommerce prints its notices through wp_kses_post(), and what was typed is in these.
-		WC_Admin_Meta_Boxes::add_error( sprintf( '<a href="#%s">%s</a>', esc_attr( $field ), esc_html( $text ) ) );
+		RefusalPlaces::notice( $field, $text );
 	}
 
 	/**
@@ -329,7 +274,7 @@ final class Refusals {
 		$rules    = array( 'range_tolerance', 'axle_fit', 'axle_warn', 'limits.low', 'limits.mid', 'limits.high', 'over', 'riser' );
 		$assembly = array( 'fee', 'lead_time', 'lead_days', 'returns_notice', 'assembly' );
 		$layout   = array( 'start_button', 'swaps', 'stage_side', 'board_size', 'search', 'motion' );
-		$switches = array( ...self::SWITCHES, 'view_3d' );
+		$switches = array( ...Switches::ids(), 'view_3d' );
 		return array_combine( $slots, array_map( array( Slots::class, 'label' ), $slots ) )
 			+ array_combine( $rules, array_map( array( Rules::class, 'label' ), $rules ) )
 			+ array_combine( $assembly, array_map( array( Assembly::class, 'label' ), $assembly ) )

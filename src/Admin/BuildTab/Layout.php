@@ -29,6 +29,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Layout {
 
 	/**
+	 * The field a notice of the layout's section, or of the settings', leads to (C-92).
+	 */
+	public const FIRST = 'stage_side';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.6.0

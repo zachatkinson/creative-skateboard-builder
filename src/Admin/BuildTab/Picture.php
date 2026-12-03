@@ -29,6 +29,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Picture {
 
 	/**
+	 * The layers' list: the picture's first field, which a notice of its section leads to (C-92).
+	 */
+	public const FIRST = 'layers';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.6.0

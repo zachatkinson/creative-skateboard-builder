@@ -27,6 +27,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Rules {
 
 	/**
+	 * The field a notice of the rules' section leads to (C-92).
+	 */
+	public const FIRST = 'r1_on';
+
+	/**
+	 * The risers' list, which a refused riser is summed up on.
+	 */
+	public const RISERS = 'r3_risers';
+
+	/**
 	 * How many empty rows the riser suggestions end with.
 	 */
 	private const SPARE = 2;

@@ -26,6 +26,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Assembly {
 
 	/**
+	 * The field a notice of the assembly's section leads to (C-92).
+	 */
+	public const FIRST = 'default_on';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.6.0

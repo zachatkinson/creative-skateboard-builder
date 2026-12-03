@@ -889,6 +889,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1229 · Mount prints a table's mount as it prints a form's](#d-1229--mount-prints-a-tables-mount-as-it-prints-a-forms--2026-12-02)
 - [D-1230 · A table's title column and phone view are said in one shape](#d-1230--a-tables-title-column-and-phone-view-are-said-in-one-shape--2026-12-02)
 - [D-1231 · The admin kit's shared words are translated in KitWords, and a table says how many more](#d-1231--the-admin-kits-shared-words-are-translated-in-kitwords-and-a-table-says-how-many-more--2026-12-02)
+- [D-1232 · The Build tab's refusals are placed apart from their words](#d-1232--the-build-tabs-refusals-are-placed-apart-from-their-words--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12545,6 +12546,27 @@ All three actions classes join the screens in Infection's list of request-bound 
 - **Deliberate break,** the footnote only past one row: `TableTest.php:254` fails, "null is identical to 'And 1 more.'". The integration tests' 5 and 2 rows missed this break, so the boundary test was added.
 - **Mutation:** Infection scores 100 % on `KitWords`, `Table` and `Mount`.
 - **Restored:** the unit tests and the integration tests over the Catalogue check, the import, the spec charts and the mounts pass.
+
+### D-1232 · The Build tab's refusals are placed apart from their words · 2026-12-02
+
+**Context.** The cohesion review's C-92. `BuildTab\Refusals` gave itself three jobs in its own docblock: wording the refusals, saying where each notice leads, and saying where the admin kit's summary shows each. The placing job (`onForm`, `section`, `first`, `refusedFields`, `notice`) held its own table of field ids, and its `SWITCHES` repeated the switches' list.
+
+**Decision.**
+
+- `BuildTab\RefusalPlaces` places the refusals: `onForm()`, `section()`, `first()`, `refusedFields()` and `notice()`. `Refusals` keeps the words.
+- Each card names the field a notice of its section lands on: `Rules::FIRST` and `RISERS`, `Assembly::FIRST`, `Picture::FIRST`, `Layout::FIRST`, and `Guides::WIDTH_FIRST`, `WIDTH_ROWS` and `WHEELS_FIRST`.
+- `onForm()` tries the controls longest first and stops at the first that starts the refused field, in place of keeping a running best.
+- The labels take the switches from `Switches::ids()`.
+- `Refusals`' five moved methods stay as `@api` delegates, because the previous release calls them from outside the class (D-208, D-1271).
+- `RefusalPlaces` is mutated: only the delegates in `Refusals` stay out of Infection's list.
+
+**Reason.** One job per class (Zach, 2 Dec). The cards own their fields, and the routing table no longer keeps its own copy of them.
+
+**Evidence.**
+
+- **Red run:** `RefusalPlacesTest`, `Error: Undefined constant …\Admin\BuildTab\Rules::FIRST` and `Error: Class "…\Admin\BuildTab\RefusalPlaces" not found`.
+- **Deliberate break,** the assembly's section summed up on the layout's field: `RefusalPlacesTest.php:64` fails.
+- **Mutation:** Infection scores 100 % on `RefusalPlaces`. The tests for a list's own refusal, the settings alone, a start with no hyphen after it, the longest start, and `first()` and `refusedFields()` kill the thirteen mutants the first run left.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

@@ -88,7 +88,7 @@ final class Save {
 		$shown    = array_replace( $stored, $draft->documents, $draft->refused );
 		$problems = self::refusals( $draft, $shown );
 		if ( Guides::typedOver( $sent ) ) {
-			Refusals::notice(
+			RefusalPlaces::notice(
 				Cards::IDS . '-' . Cards::GUIDE . '-plugins',
 				__( 'Width guide: the rows you typed were not saved, since "Use the builder\'s rows" is ticked. Untick it and save again to keep them.', 'creative-skateboard-builder' )
 			);
@@ -168,12 +168,12 @@ final class Save {
 		foreach ( array_keys( $typed ) as $name ) {
 			$problems[] = array(
 				'document' => $name,
-				'field'    => Refusals::section( $name ),
+				'field'    => RefusalPlaces::section( $name ),
 				'error'    => Cards::IDS . '-error-cut-' . $name,
 				'text'     => $text,
 			);
 		}
-		Refusals::notice( BuildTab::PANEL, $text );
+		RefusalPlaces::notice( BuildTab::PANEL, $text );
 		PartlySaved::mark();
 		set_transient(
 			self::transient( $product->get_id() ),
@@ -196,12 +196,12 @@ final class Save {
 		foreach ( array_keys( $draft->refused ) as $name ) {
 			if ( Codes::SETTINGS === $name && isset( $draft->documents[ $name ] ) ) {
 				// The rest of the settings was saved: each field refused is named alone, and leads to itself (D-385).
-				foreach ( Refusals::refusedFields( $draft->problems ) as $field => $path ) {
-					Refusals::notice( Cards::id( Codes::SETTINGS, $path ), Refusals::refusedField( $field ) );
+				foreach ( RefusalPlaces::refusedFields( $draft->problems ) as $field => $path ) {
+					RefusalPlaces::notice( Cards::id( Codes::SETTINGS, $path ), Refusals::refusedField( $field ) );
 				}
 				continue;
 			}
-			Refusals::notice( Refusals::first( $name, $draft->problems ), Refusals::refused( $name ) );
+			RefusalPlaces::notice( RefusalPlaces::first( $name, $draft->problems ), Refusals::refused( $name ) );
 		}
 		$problems = array();
 		foreach ( $draft->problems as $at => $problem ) {
@@ -214,7 +214,7 @@ final class Save {
 				'text'     => $text,
 				'said'     => Refusals::said( $problem, $shown ),
 			);
-			Refusals::notice( $field, $text );
+			RefusalPlaces::notice( $field, $text );
 		}
 		if ( array() !== $draft->refused || array() !== $draft->problems ) {
 			PartlySaved::mark();
@@ -231,7 +231,7 @@ final class Save {
 	private static function unoffered( KitDraft $draft, array $shown ): void {
 		foreach ( $draft->unoffered as $kept ) {
 			$part = (int) ( $kept['values']['part'] ?? 0 );
-			Refusals::notice(
+			RefusalPlaces::notice(
 				Cards::id( Codes::PRESETS, $kept['path'] ),
 				sprintf(
 					/* translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks. */
@@ -253,7 +253,7 @@ final class Save {
 	private static function unsized( KitDraft $draft, array $shown ): void {
 		foreach ( $draft->notes as $note ) {
 			$row = array_search( $note['slot'], array_column( Cards::rows( $shown[ Codes::SLOTS ] ?? null, 'slots' ), 'key' ), true );
-			Refusals::notice(
+			RefusalPlaces::notice(
 				Cards::IDS . '-slots' . ( false === $row ? '' : '-' . $row . '-units' ),
 				sprintf(
 					/* translators: 1: a number of parts. 2: a slot's label, such as Wheels. */
