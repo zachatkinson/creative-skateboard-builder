@@ -26,11 +26,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A kit's line's item data: what it charges for assembly, and Edit build, which opens its builder at the review with
  * the build in its address and the build it replaces, so that the add there takes this one's place (spec: Review and
- * add to cart; D-157; the 1.6.0 audit's S4-4 and S4-15, D-1217).
+ * add to cart; D-157; the 1.6.0 audit's S4-4 and S4-15, D-1217). It places both entries for each cart that prints
+ * them, so it is named for the line's data, not for the link alone (the cohesion review's C-75).
  *
  * @since 1.7.0 From 0.5.0 to 1.6.0, in `ShowHooks`.
  */
-final class EditLink {
+final class KitLineData {
 
 	/**
 	 * Constructor.
