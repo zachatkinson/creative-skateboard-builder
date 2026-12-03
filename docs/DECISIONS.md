@@ -11813,3 +11813,15 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 **Tests.** `tests/js/browser-map.test.ts`: the map from records, the whole list, the shared roots, the records read from nested folders, each kind of staleness, and the repository's own map.
 
 **Status:** Accepted.
+
+### D-1244 · A manual run of CI's browsers job makes the browser map's records · 2026-12-02
+
+**Context.** The map must come from a coverage run, and the site-free lane has no site. CI's browser parts each start a site of their own.
+
+**Decision.** On a `workflow_dispatch` whose `part` input holds "coverage map" alone, the scope job adds four browser parts, "coverage map, desktop 1" to "coverage map, phone 2": chromium-desktop and chromium-phone, each in two shards (`--shard=<n>/2`), so none nears the job's 60 minutes. Each builds again with `WP_DEVTOOL=source-map` on the site the job started, runs with `CBUILD_COVERAGE_MAP=1`, and uploads `tmp/coverage-map` as `coverage-map-<index>` unless the run was cancelled, as a test that failed still ran code. `gh workflow run ci.yml --ref <branch> -f job=browsers -f part='coverage map'` runs the four alone. The input reaches the script through `CBUILD_PART` in the step's env, never pasted into it, as zizmor's template-injection audit asks. A pull request's and main's runs are unchanged, as is a manual run of the browsers job that names another part or none: no rebuild, no source maps.
+
+**Why:** a manual run is what D-1082 gives a job to prove itself on a branch, and the same site and build CI runs every spec on are what the map should measure.
+
+**Tests.** actionlint 1.7.12 and zizmor 1.32.0 (pedantic) pass on the workflow. The run itself is the coordinator's to dispatch.
+
+**Status:** Accepted.
