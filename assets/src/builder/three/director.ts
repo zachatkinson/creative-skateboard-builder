@@ -6,6 +6,8 @@ import { Vector3, type PerspectiveCamera } from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Place } from '../picture';
 import { aim, distance } from './aim';
+import type { Deck } from './scene';
+import { ends, mm } from './shapes';
 import { steps, type Step } from './steps';
 
 /** How long a camera move takes where motion is allowed, in milliseconds. */
@@ -159,11 +161,26 @@ export class Director {
 	};
 
 	/**
-	 * The canvas changed its shape: where the shopper has not moved the camera since it was last sent somewhere, it
-	 * goes there again at once, fitted to the new shape.
+	 * Fit the camera to a deck: its length, or its width where that is the more, is what the canvas holds (C-14).
+	 *
+	 * @param deck The deck.
 	 */
-	refit(): void {
-		if ( ! this.touched && ! this.move ) {
+	fit( deck: Deck ): void {
+		const { nose, tail } = ends( deck );
+		this.length = Math.max( nose - tail, mm( deck.width ) );
+	}
+
+	/**
+	 * The canvas changed its shape: the camera takes it, and where a scene is drawn and the shopper has not moved the
+	 * camera since it was last sent somewhere, it goes there again at once, fitted to the new shape.
+	 *
+	 * @param aspect The canvas's width over its height.
+	 * @param shown  Whether a scene is drawn yet.
+	 */
+	shape( aspect: number, shown: boolean ): void {
+		this.camera.aspect = aspect;
+		this.camera.updateProjectionMatrix();
+		if ( shown && ! this.touched && ! this.move ) {
 			this.go( this.sentTo, true );
 		}
 	}

@@ -440,6 +440,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-518 · The 3D view's Side place: level with the deck's edge, turned 17 degrees toward the nose](#d-518--the-3d-views-side-place-level-with-the-decks-edge-turned-17-degrees-toward-the-nose--2026-11-26)
 - [D-520 · Every Yoast test runs wherever Yoast's tests run, from one filter](#d-520--every-yoast-test-runs-wherever-yoasts-tests-run-from-one-filter--2026-11-27)
 - [D-530 · The 3D view's places are held to their framing by the pixels a shopper sees](#d-530--the-3d-views-places-are-held-to-their-framing-by-the-pixels-a-shopper-sees--2026-11-27)
+- [D-1381 · The 3D stage puts itself together; Frames schedules its drawing and the Director fits its camera](#d-1381--the-3d-stage-puts-itself-together-frames-schedules-its-drawing-and-the-director-fits-its-camera--2026-12-02)
 
 ### Cart, checkout and orders
 
@@ -12295,5 +12296,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** a manual run is what D-1082 gives a job to prove itself on a branch, and the same site and build CI runs every spec on are what the map should measure.
 
 **Tests.** actionlint 1.7.12 and zizmor 1.32.0 (pedantic) pass on the workflow. The run itself is the coordinator's to dispatch.
+
+**Status:** Accepted.
+
+### D-1381 · The 3D stage puts itself together; Frames schedules its drawing and the Director fits its camera · 2026-12-02
+
+**Context.** C-14 (the M17 cohesion review): `three/stage.ts` put the stage together and also ran the on-demand frame scheduler (the shown, lent, frame, visible, waiting, ready and measured fields, the observers, `invalidate`, `draw`, `bring`, `lend` and the compile gate), sized the canvas, and held the camera's fit rule, the only reason it read `shapes.ts`. C-19: `pixels.ts` had one caller, the sizing.
+
+**Decision.** `three/frames.ts`'s `Frames` schedules the stage's drawing for the canvas: a frame on demand while the canvas shows, one asked for out of sight held until it shows, nothing before the first scene, once closed or while AR's session has the renderer (D-906), the first frame held for the compile (F48), and a new size of the canvas at the capped pixel ratio as one more thing that asks for a frame. `pixels.ts`'s `ratio()` and `RATIO` move into it. The stage hands it what a frame draws, what lands a trick out of sight and what takes a new shape; `opened()` says whether a scene is the first. `Director.fit( deck )` holds the fit rule, the deck's length or its width where that is the more, and `Director.shape( aspect, shown )` takes the canvas's shape and sends the camera again where the shopper hasn't moved it. Stage keeps the parts, the camera, the player, the lighting and the listeners together. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); the scheduler and the sizing meet in `invalidate`, so they stay one piece, and the fit rule is the camera's.
+
+**Tests.** `tests/js/three-stage.test.ts`'s stage cases run unchanged through the stage; two new `Director.fit` cases hold the length and the width rule. StrykerJS on `frames.ts`, `stage.ts` and `director.ts`: every mutant killed but one, marked equivalent (a failure has closed the frames, so `draw` returning true asks for nothing); a third new case, a renderer given back after the stage has closed, kills the last.
 
 **Status:** Accepted.
