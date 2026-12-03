@@ -823,6 +823,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1111 · Every log line of the integration suite is checked for an email or IP address](#d-1111--every-log-line-of-the-integration-suite-is-checked-for-an-email-or-ip-address--2026-12-02)
 - [D-1112 · api:check compares the API with the last release's, and holds the Catalogue check's codes](#d-1112--apicheck-compares-the-api-with-the-last-releases-and-holds-the-catalogue-checks-codes--2026-12-02)
 - [D-1113 · The container's lists live in src/Wiring/, read once a request, and what boots waits for its first ask](#d-1113--the-containers-lists-live-in-srcwiring-read-once-a-request-and-what-boots-waits-for-its-first-ask--2026-12-02)
+- [D-1114 · One writer puts a part's kept specs on its meta](#d-1114--one-writer-puts-a-parts-kept-specs-on-its-meta--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -11740,6 +11741,14 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 **For the next release.** `PreviousContainerTest` reads only the previous `Container.php`. From 1.8.0 that container names `src/Wiring/`'s classes, which the test then takes from the release under test. The test and `tools/upgrade.sh`'s fixture copy should take the previous release's `src/Wiring/` too, in a namespace of its own, when 1.8.0 first updates from 1.7.0.
 
 **Tests.** `ContainerTest::test_every_service_the_lists_name_is_built_from_them`; `ContainerTest::test_a_request_builds_no_migration_command_or_kits_before_one_is_wanted`, red on the old tree; `InstallHooksTest::test_a_request_with_the_schema_current_builds_no_runner`; `CliTest`'s cases for the first word.
+
+### D-1114 · One writer puts a part's kept specs on its meta · 2026-12-02
+
+**Context.** D-1180 left one clone in the duplication baseline: `Adapter\WooPartSpecs::write()` (the specs import) and `Admin\PartSpecs\SpecsSave::store()` (the Part specs panel) each wrote a part's kept specs and its spec table to its meta with the same twelve lines, and its one home was a writer in `Support`, lane 3's folder.
+
+**Decision.** `Support\SpecsMeta::put()` puts what `StoredSpecs::kept()` gives on the product, each meta deleted where the part keeps none, and leaves the save to its caller. Both writers call it, and the clone's line is out of the baseline. It takes the kept array, not the values, because deptrac's Support layer may use WordPress alone, not the domain.
+
+**Tests.** `SpecsMetaTest::test_a_parts_kept_specs_and_its_table_are_put_on_it_and_deleted_when_it_keeps_none`; `PartSpecsPanelTest` and `ImportScreenTest` unchanged.
 
 ### D-1207 · What a press makes before its answer is held to the server's answer by shared JSON fixtures · 2026-12-02
 
