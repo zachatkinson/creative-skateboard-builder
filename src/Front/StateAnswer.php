@@ -43,7 +43,6 @@ use CreativeBranding\SkateboardBuilder\Service\Phases;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
-use CreativeBranding\SkateboardBuilder\Service\ShopDecimals;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
@@ -251,7 +250,7 @@ final class StateAnswer {
 		$counted = $state->counted();
 		$slugs   = NamedParts::brands( $all, $counted );
 		$brands  = array() === $slugs ? array() : $this->cards->brands( $slugs );
-		$amounts = new Amounts( $this->money, ShopDecimals::of( $this->money ) );
+		$amounts = Amounts::shops( $this->money );
 		$swaps   = $this->swaps( $state, $amounts->decimals );
 		$cards   = $this->timed( 'cards', fn(): array => $this->cards->cards( NamedParts::parts( $state, array_merge( $offered, $hidden ), $view, $swaps ) ) );
 		$boards  = SlotKey::DECK === $state->step ? $this->timed( 'boards', fn(): array => ( new DeckBoards( $this->artwork, $this->renderer ) )->of( $state, array_merge( $offered, array_map( static fn( ShelfLook $look ): Option => $look->option, NamedParts::looks( $view ) ) ) ) ) : array();
@@ -328,7 +327,7 @@ final class StateAnswer {
 	 * @return array{changes: list<array{slot: string, label: string, was: int, name: string, reason: string, closest: array{id: int, name: string}|null}>, prices: list<array{slot: string, label: string, part: int, name: string, then: string, now: string}>, then: string|null, now: string, picks: array<string, int>, first: string}
 	 */
 	public function reopened( Reopened $reopened ): array {
-		return ( new ReopenedAnswer( $this->cards, new Amounts( $this->money, ShopDecimals::of( $this->money ) ) ) )->of( $reopened );
+		return ( new ReopenedAnswer( $this->cards, Amounts::shops( $this->money ) ) )->of( $reopened );
 	}
 
 	/**

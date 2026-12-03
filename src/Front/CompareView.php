@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
@@ -59,7 +60,7 @@ final class CompareView {
 	 *
 	 * @param SavedBuilds  $saved   The customer's builds, and what changed in each.
 	 * @param BuildState   $builds  Checks and prices each one today.
-	 * @param Kits         $kits    The kits, for their slots and the shop's decimals.
+	 * @param Kits         $kits    The kits, read together for the table.
 	 * @param Money        $money   Writes an amount as the shop does.
 	 * @param PartCards    $cards   The parts' names.
 	 * @param StateAnswer  $answer  Says a changed build's changes as the builder does.
@@ -149,11 +150,11 @@ final class CompareView {
 	 * @return array{builds: list<array{uuid: string, name: string, open: string|null}>, rows: list<array{label: string, differs: bool, cells: list<array{name: string, price: string, notes: list<string>}>}>, totals: list<array{total: string, notes: list<string>}>, gaps: list<array{text: string, lowest: bool}>}
 	 */
 	private function of( array $builds ): array {
-		$decimals          = $this->kits->decimals();
+		$amounts           = Amounts::shops( $this->money );
 		$columns           = array_map( fn( SavedBuild $build ): array => $this->column( $build ), $builds );
-		$rows              = $this->rows( $columns, $decimals );
-		$rows[]            = $this->assembly( $columns, $decimals );
-		[ $totals, $gaps ] = $this->totals( $columns, $decimals );
+		$rows              = $this->rows( $columns, $amounts );
+		$rows[]            = $this->assembly( $columns, $amounts );
+		[ $totals, $gaps ] = $this->totals( $columns, $amounts );
 		return array(
 			'builds' => array_map(
 				static fn( array $column ): array => array(
@@ -174,10 +175,10 @@ final class CompareView {
 	 * the notes for what changed, and whether the parts differ.
 	 *
 	 * @param list<array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: bool|null, fee: int}> $columns  The builds' columns.
-	 * @param int                                                                                                                                                                                                                                                       $decimals The shop's decimals.
+	 * @param Amounts                                                                                                                                                                                                                                                   $amounts  Writes an amount as the shop does.
 	 * @return list<array{label: string, differs: bool, cells: list<array{name: string, price: string, notes: list<string>}>}>
 	 */
-	private function rows( array $columns, int $decimals ): array {
+	private function rows( array $columns, Amounts $amounts ): array {
 		$labels = array();
 		$ids    = array();
 		foreach ( $columns as $column ) {
@@ -194,7 +195,7 @@ final class CompareView {
 				$shown[] = $part;
 				$cells[] = array(
 					'name'  => null === $part ? '' : ( $names[ $part ]['name'] ?? '' ),
-					'price' => isset( $column['lines'][ $slot ] ) ? $this->money->text( $column['lines'][ $slot ], $decimals ) : '',
+					'price' => isset( $column['lines'][ $slot ] ) ? $amounts->text( $column['lines'][ $slot ] ) : '',
 					'notes' => $column['notes'][ $slot ] ?? array(),
 				);
 			}
@@ -211,10 +212,10 @@ final class CompareView {
 	 * Each build's total with its notes, and the gap to the lowest in words.
 	 *
 	 * @param list<array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: bool|null, fee: int}> $columns  The builds' columns.
-	 * @param int                                                                                                                                                                                                                                                       $decimals The shop's decimals.
+	 * @param Amounts                                                                                                                                                                                                                                                   $amounts  Writes an amount as the shop does.
 	 * @return array{0: list<array{total: string, notes: list<string>}>, 1: list<array{text: string, lowest: bool}>}
 	 */
-	private function totals( array $columns, int $decimals ): array {
+	private function totals( array $columns, Amounts $amounts ): array {
 		$ready  = array_filter( array_map( static fn( array $column ): ?int => $column['total'], $columns ), static fn( ?int $total ): bool => null !== $total );
 		$lowest = array() === $ready ? 0 : min( $ready );
 		$same   = count( $ready ) > 1 && max( $ready ) === $lowest;
@@ -223,7 +224,7 @@ final class CompareView {
 		foreach ( $columns as $column ) {
 			$total    = $column['total'];
 			$totals[] = array(
-				'total' => null === $total ? '' : $this->money->text( $total, $decimals ),
+				'total' => null === $total ? '' : $amounts->text( $total ),
 				'notes' => $column['totals'],
 			);
 			$gaps[]   = match ( true ) {
@@ -241,7 +242,7 @@ final class CompareView {
 				),
 				default => array(
 					/* translators: %s: how much more this build costs than the cheapest of those compared, such as $12.00. */
-					'text'   => sprintf( __( '%s more than the lowest', 'creative-skateboard-builder' ), $this->money->text( $total - $lowest, $decimals ) ),
+					'text'   => sprintf( __( '%s more than the lowest', 'creative-skateboard-builder' ), $amounts->text( $total - $lowest ) ),
 					'lowest' => false,
 				),
 			};
@@ -252,11 +253,11 @@ final class CompareView {
 	/**
 	 * The assembly row: each build's fee, free, or not assembled.
 	 *
-	 * @param list<array{assembly: bool|null, fee: int}> $columns  The builds' columns.
-	 * @param int                                        $decimals The shop's decimals.
+	 * @param list<array{assembly: bool|null, fee: int}> $columns The builds' columns.
+	 * @param Amounts                                    $amounts Writes an amount as the shop does.
 	 * @return array{label: string, differs: bool, cells: list<array{name: string, price: string, notes: list<string>}>}
 	 */
-	private function assembly( array $columns, int $decimals ): array {
+	private function assembly( array $columns, Amounts $amounts ): array {
 		$cells = array();
 		$shown = array();
 		foreach ( $columns as $column ) {
@@ -268,7 +269,7 @@ final class CompareView {
 					0 === $column['fee']         => __( 'Free', 'creative-skateboard-builder' ),
 					default                      => __( 'Assembled', 'creative-skateboard-builder' ),
 				},
-				'price' => null !== $column['assembly'] && $column['assembly'] && $column['fee'] > 0 ? $this->money->text( $column['fee'], $decimals ) : '',
+				'price' => null !== $column['assembly'] && $column['assembly'] && $column['fee'] > 0 ? $amounts->text( $column['fee'] ) : '',
 				'notes' => array(),
 			);
 		}

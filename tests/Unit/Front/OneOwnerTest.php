@@ -1,0 +1,55 @@
+<?php
+/**
+ * Each rule the front shares with another part of the plugin, read from its one owner.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
+
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The 1.7.0 cohesion review's cross-lane findings, the front's half (X-1): where a rule already has an owner, the front
+ * calls it, and no class of the front writes it again.
+ */
+final class OneOwnerTest extends TestCase {
+
+	/**
+	 * The files under these folders of `src/` whose code matches the pattern, with the owner left out.
+	 *
+	 * @param list<string> $folders The folders, under `src/`.
+	 * @param string       $pattern The pattern.
+	 * @param string       $owner   The owner's file name, which may.
+	 * @return list<string>
+	 */
+	private static function writers( array $folders, string $pattern, string $owner = '' ): array {
+		$found = array();
+		foreach ( $folders as $folder ) {
+			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				$name = (string) $file;
+				if ( basename( $name ) !== $owner && 1 === preg_match( $pattern, (string) file_get_contents( $name ) ) ) {
+					$found[] = $folder . '/' . basename( $name );
+				}
+			}
+		}
+		sort( $found );
+		return $found;
+	}
+
+	public function test_the_front_reads_the_shops_decimals_from_its_money(): void {
+		self::assertSame( array(), self::writers( array( 'Front' ), '/->kits->decimals\(\)|ShopDecimals::of\(/', 'Amounts.php' ), 'C-64: through StateAnswer\Amounts::shops(), not the kits port' );
+	}
+
+	public function test_amounts_are_written_in_the_decimals_the_shops_money_has(): void {
+		$money           = new FakeMoney();
+		$money->decimals = 0;
+		$amounts         = Amounts::shops( $money );
+		self::assertSame( 0, $amounts->decimals );
+		self::assertSame( '$1,250', $amounts->text( 1250 ), 'a currency without a minor unit' );
+	}
+}

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\Money;
@@ -49,7 +50,7 @@ final class MyBuildsView {
 	 *
 	 * @param SavedBuilds      $saved    The customer's builds.
 	 * @param BuildState       $builds   Checks and prices each one today.
-	 * @param Kits             $kits     The kits, for their slots and the shop's decimals.
+	 * @param Kits             $kits     The kits: each build's, read together for the page.
 	 * @param Money            $money    Writes an amount as the shop does.
 	 * @param ShareCard        $cards    Names a build its customer did not name.
 	 * @param ComposedPictures $pictures The builds' pictures.
@@ -248,7 +249,7 @@ final class MyBuildsView {
 			'name'    => $name,
 			'picture' => $picture,
 			'photo'   => $photo,
-			'total'   => $ready ? $this->money->text( $state->quote->total, $this->kits->decimals() ) : '',
+			'total'   => $ready ? Amounts::shops( $this->money )->text( $state->quote->total ) : '',
 			'ready'   => $ready,
 			'saved'   => self::when( $build ),
 			'open'    => $this->open( $build ),
