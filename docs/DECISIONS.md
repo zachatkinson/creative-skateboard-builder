@@ -822,6 +822,12 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1110 · Before WooCommerce 11.3, a batch's variations are named from one read of their parents' terms](#d-1110--before-woocommerce-113-a-batchs-variations-are-named-from-one-read-of-their-parents-terms--2026-12-02)
 - [D-1111 · Every log line of the integration suite is checked for an email or IP address](#d-1111--every-log-line-of-the-integration-suite-is-checked-for-an-email-or-ip-address--2026-12-02)
 - [D-1112 · api:check compares the API with the last release's, and holds the Catalogue check's codes](#d-1112--apicheck-compares-the-api-with-the-last-releases-and-holds-the-catalogue-checks-codes--2026-12-02)
+- [D-1113 · The container's lists live in src/Wiring/, read once a request, and what boots waits for its first ask](#d-1113--the-containers-lists-live-in-srcwiring-read-once-a-request-and-what-boots-waits-for-its-first-ask--2026-12-02)
+- [D-1114 · One writer puts a part's kept specs on its meta](#d-1114--one-writer-puts-a-parts-kept-specs-on-its-meta--2026-12-02)
+- [D-1115 · The state route's answer is written by one piece a part, and StateAnswer puts them together](#d-1115--the-state-routes-answer-is-written-by-one-piece-a-part-and-stateanswer-puts-them-together--2026-12-02)
+- [D-1116 · WooKits answers the Kits port, and four pieces do its reading](#d-1116--wookits-answers-the-kits-port-and-four-pieces-do-its-reading--2026-12-02)
+- [D-1117 · Gate 27 reads the TypeScript, in npm run check, with no allow list](#d-1117--gate-27-reads-the-typescript-in-npm-run-check-with-no-allow-list--2026-12-02)
+- [D-1118 · The services' long methods are cut at their phases](#d-1118--the-services-long-methods-are-cut-at-their-phases--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -11721,6 +11727,68 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 
 **Tests.** `SiteHealthTest::test_a_picture_that_failed_to_draw_is_reported_until_one_is_drawn`; `ComposedPicturesTest::test_the_last_picture_that_failed_is_reported_until_a_job_draws_its_pictures`.
 
+### D-1113 · The container's lists live in src/Wiring/, read once a request, and what boots waits for its first ask · 2026-12-02
+
+**Context.** The 1.6.0 audit's S2-2, S2-17 and S12-8, and Zach's rule of one job a class (2 Dec). `Container` was 757 lines and `factories()` 386, so every new service grew one class with four lists in it. `factories()` and `additions()` made their 60 closures again on every build. The two build abilities' factories were one block twice, and the saved sources' meta list sat in the container. `InstallHooks` took a built `MigrationRunner`, so every request built the runner, its registry and the nine migrations to learn that the schema was current. `CliHooks` took the three commands built, so every WP-CLI call, a host's `wp cron event run` each minute among them, built their graphs. The state route's factory read the kits as the REST API started, against its own comment.
+
+**Decision.**
+
+- `Container` builds each service once and hands it out; nothing else. Its lists move to `src/Wiring/`, one class a concern, each in one sentence: `Bindings` names each port's adapter; `Hookables` lists the classes that attach hooks, in order, with their scopes; `Additions` gives a service what later releases add to it (D-208); and one class a layer builds that layer's services that need more than their constructor's types: `InstallWiring`, `AdminWiring` (with Site Health), `RouteWiring` (the state route and the abilities), `HooksWiring` (the background hooks, the privacy tools and WP-CLI), `CartWiring`, `OrderWiring`, `FrontWiring` and `ServiceWiring`. A lane edits its own layer's file.
+- The container reads all the lists at its first build and keeps them for the request. All at once, so a request that is updating the plugin builds from the lists of the release it began with. It keeps `bindings()`, `factories()` and `hookableClasses()` as private static methods by those names, because `tools/upgrade/graph.php` and `PreviousContainerTest` ask a previous release's container for their keys by name.
+- `Container` names each layer's class in `factories()`, so the dead-code check sees each list read. `Container::lazy()` makes the closure a constructor takes for a service built at its first ask, in place of 50 copies of the same four lines. The two build abilities share `RouteWiring::build()`, and the saved sources' meta list is `Options::SOURCE_META` (S2-17).
+- `InstallHooks` takes the runner as a closure and the migration store, and asks `MigrationRunner::behind()` first, so a request whose schema is current builds no runner. Its constructor still takes a built runner and no store, as the previous release's factory gives them. The state route takes the kits as a closure, its constructor still taking them built.
+- `Hooks\CliCommands` registers `wp cbuild` only on a WP-CLI call whose first word may reach it: `cbuild`, `help`, `cli`, or none, which shows the help. It builds a command just before adding it, since WP-CLI reads the synopsis from the object as it is added (D-078's reason for objects, still held). `Hooks\CliHooks` stays, with its constructor, for the previous release's container, which builds it by its types.
+- Deptrac's Core layer, the container's, holds `src/Wiring/`.
+
+**Why not a container library.** The container is hand-written, no magic, as its docblock has said since 0.1.0, and a dependency needs Zach.
+
+**For the next release.** `PreviousContainerTest` reads only the previous `Container.php`. From 1.8.0 that container names `src/Wiring/`'s classes, which the test then takes from the release under test. The test and `tools/upgrade.sh`'s fixture copy should take the previous release's `src/Wiring/` too, in a namespace of its own, when 1.8.0 first updates from 1.7.0.
+
+**Tests.** `ContainerTest::test_every_service_the_lists_name_is_built_from_them`; `ContainerTest::test_a_request_builds_no_migration_command_or_kits_before_one_is_wanted`, red on the old tree; `InstallHooksTest::test_a_request_with_the_schema_current_builds_no_runner`; `CliTest`'s cases for the first word.
+
+### D-1114 · One writer puts a part's kept specs on its meta · 2026-12-02
+
+**Context.** D-1180 left one clone in the duplication baseline: `Adapter\WooPartSpecs::write()` (the specs import) and `Admin\PartSpecs\SpecsSave::store()` (the Part specs panel) each wrote a part's kept specs and its spec table to its meta with the same twelve lines, and its one home was a writer in `Support`, lane 3's folder.
+
+**Decision.** `Support\SpecsMeta::put()` puts what `StoredSpecs::kept()` gives on the product, each meta deleted where the part keeps none, and leaves the save to its caller. Both writers call it, and the clone's line is out of the baseline. It takes the kept array, not the values, because deptrac's Support layer may use WordPress alone, not the domain.
+
+**Tests.** `SpecsMetaTest::test_a_parts_kept_specs_and_its_table_are_put_on_it_and_deleted_when_it_keeps_none`; `PartSpecsPanelTest` and `ImportScreenTest` unchanged.
+
+### D-1115 · The state route's answer is written by one piece a part, and StateAnswer puts them together · 2026-12-02
+
+**Context.** L3-17 (S3-8, S3-3): `Front\StateAnswer` was 1,214 lines, its `of()` 325 and its `shelf()` 76, on the size list since D-1062. The plan grouped its methods into five classes by where they sat; the one-job rule (one sentence with no "and") splits finer.
+
+**Decision.** `StateAnswer` writes a build's state down as the state route's answer: it keeps its constructor and its `with…()` methods (D-208), times its phases, and puts together what its pieces in `src/Front/StateAnswer/` write. `of()` is 43 lines and hands its second half to `rest()`. Each piece has one job:
+
+- `Amounts`: an amount and its text, as the shop writes it.
+- `OptionPage`: which of a step's options are listed: the address's filters, those in stock first, a page, and the one the step counts.
+- `NamedParts`: the parts and brands the answer names, so each is asked for in one call.
+- `OptionAnswer`: an option as listed, with what it does to the total, its card, its board and the ready builds that pick it.
+- `DeckBoards`: each deck drawn alone (D-308).
+- `StepsAnswer`, `TotalAnswer`, `ChangesAnswer`, `PresetAnswers` (with the tile's picture), `SwapsAnswer` (with whether `cbuild_swaps` offers them), `ProblemAnswer` (a problem and a refused pick with its sentence), `PictureAnswer` (what is in the box, and the board), `ShelfAnswer` (the step's shelf; `of()` is 27 lines, its looks and chips in their own methods), `ReopenedAnswer` (a saved build as it reopens).
+- `StepFilters`, `FindingMessages`, `SummaryNotes` (`cbuild_summary_notes`).
+- `OwnerWords`: the owner's words through `cbuild_slot_label`, `cbuild_preset_label` and `cbuild_kit_text`. `SizeWords`: a part's size and what it is called.
+
+`StateAnswer::reopened()`, `size()`, `sizeName()`, `label()` and `text()` stay, each one line that calls its piece: the previous release's callers use them (PreviousContainerTest's `services.json`), and their callers in this release are lane 1's and lane 2's files (`Front/*`, `Cart/*`, `Order/*`), which lane 3 does not edit. Moving those callers to the pieces is for the landing tree. The answer is the same byte for byte: no test changed, and only the order the owner's texts are asked in through their filters moved: the kit's texts, then the presets', then the steps' help.
+
+**Tests.** `StateAnswerTest`, `StateAnswerDetailTest`, `BuilderTest`, `BuilderShelfTest` and `StateRouteTest` unchanged. Two cases the split's mutants showed missing: `test_a_link_to_a_ready_build_with_two_parts_gone_names_each` and `test_a_build_with_nothing_to_swap_asks_no_plugin_about_swaps`. Infection on the pieces: 99 % MSI; the one mutant left, `SlotSize::spec( $slot )?->value` in `ShelfAnswer::groups()`, was in `StateAnswer::shelf()` before, and only a slot with no size spec reaches it.
+
+### D-1116 · WooKits answers the Kits port, and four pieces do its reading · 2026-12-02
+
+**Context.** L3-19 (S4-5): `Adapter\WooKits` was 781 lines, on the size list since D-1062, with four jobs the 1.6.0 audit named: reading kits, finding a slot's parts, keeping the parts' rows, and reading the shop's facts.
+
+**Decision.** `WooKits` answers the `Kits` port from WooCommerce, 421 lines: each public method is the port's, `withMeta()` (D-208) or `isPublic()`, and it holds the request's slot parts while work is done together. Its constructor is 1.6.0's, and builds the rows' keeper from the `PartFacts` it is given. The pieces, each one job:
+
+- `WooKitReading`: reads a kit product's documents into its kit, each checked against its schema.
+- `WooSourceFinds`: finds the products a slot's categories, brands and attribute values take, and holds a variation to the values asked for. It holds the brand taxonomy's name.
+- `WooSlotParts`: turns what is known of those products into the slot's parts.
+- `WooShopFacts`: reads what the shop says now of products, as the rows kept of them; whether a part may be sold, its brand, price and stock are its private parts. It is made for each read, so the copy `withMeta()` makes reads the meta together.
+- `KeptPartFacts`: keeps the parts' rows: what moved is forgotten once, and a row missing or past its hour is read again. `WooKits::settle()` stays the `shutdown` callback, as `PartsTableTest` reads it.
+
+The plan put `slotsOf()` and `isPublic()` with the reader and `decimals()` with the shop's facts; they are the port's, so they stay on `WooKits`. `warm()` now reads the shop before what moved is forgotten, not after: forgetting deletes rows and reads none, so the rows written are the same.
+
+**Tests.** `WooKitsTest`, `PartsTableTest`, `KeptLooksTest` and the state route's benchmark unchanged.
+
 ### D-1207 · What a press makes before its answer is held to the server's answer by shared JSON fixtures · 2026-12-02
 
 **Context.** The 1.6.0 audit's S5-2: at a press the store copies display rules the server's answer then sets again (D-356): the ready builds, the bar's estimate line and Next, the deck step's lead, each card's pick, price line and recommendation, the width question's fold and the guided start, and Next's width line and Back. Nothing held the two copies together. `builder.spec.ts` holds the layout shift at 0 on the paths it presses, so a rule changed on one side alone would shift the page with every test green.
@@ -11777,3 +11845,30 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 **Tests.** The unit suite passes, the domain's coverage is 100 % of its lines and branches, and Infection holds 100 % MSI on every changed domain file.
 
 **Status:** Accepted.
+
+### D-1117 · Gate 27 reads the TypeScript, in npm run check, with no allow list · 2026-12-02
+
+**Context.** L3-27 (S5-1's gate): gate 27 measured `src/`'s PHP alone, so `view.ts` grew to 2,823 lines and `stage()` to 710 with nothing to stop it. L1-13 and lane 2's admin splits have landed, and no TypeScript module, class or function in `assets/src` is over its ceiling now.
+
+**Decision.** `tools/gate-size-ts.mjs` holds the TypeScript to PHP's ceilings: a module or a class over 600 lines, or a function, method or arrow function over 60, counted with the TypeScript compiler from its keyword to its closing brace; tests and type declarations are left out. It runs in `npm run check`, not in `tools/gates.sh`, because the static job that runs `composer gates` installs no Node packages and the compiler is one. It has no allow list: the size list is to be empty by 1.7.0 and refuse any entry after (memory: no size exceptions), so a piece over its ceiling is split. `tests/js/gate-size-ts.test.ts` is its self-test: a function of 61 lines, an arrow, a method and a module of 601 are refused, and one line fewer passes.
+
+**Left.** S5-3's grep gate on `as unknown as` waits: seven casts remain in `assets/src`, among them `moments.ts:110`'s `money.currency`, which S5-3 removes in lane 1.
+
+### D-1118 · The services' long methods are cut at their phases · 2026-12-02
+
+**Context.** L3-23: four lane 3 methods were on the size list since D-1062: `BuildState::of` (107 lines), `StepShelf::of` (117), `MigrationRunner::run` (95) and `IndexJobs::runReindex` (73). The 1.6.0 audit also found `IndexJobs` indexing, forgetting and warming parts with the same lines twice (S2-16), and logging `'error'` where `Logger::ERROR` exists (S2-15).
+
+**Decision.** Each is cut where its work changes phase, every piece a private method of the same class, since each class keeps one job:
+
+- `BuildState::of()` reads the kit and puts the state together; `candidates()` gives each slot's parts, `walk()` walks the steps with the counted and the estimated build (D-213), and `priced()` validates and prices the build, its estimate and its presets, giving back the discount it used.
+- `StepShelf::of()` finds the step and asks the shelf; `shelve()` makes each offered part a shelved look, `ask()` builds what the shelf is asked, with the search engine's ranking where the kit allows it, and `hidden()` counts the parts that don't fit but match a search that lists nothing.
+- `MigrationRunner::run()` takes the lock and walks the registry; `migrate()` runs one migration batch by batch, its time passed by reference so the budget between migrations is checked as before, and `failed()` records a batch's failure and queues the retry.
+- `IndexJobs::runReindex()` runs a batch and saves the place; `batch()` reads it, `standing()` gives the parts a product stands for now and forgets a row that stands for none, and `refresh()` indexes parts and forgets and warms what builds are told of them. `indexPart()` and the reindex call `refresh()` and keep their difference: a save makes its renditions, a batch queues a job for each part missing them. Both logs use `Logger::ERROR`; `SpecImport.php:442`'s is lane 2's file.
+
+The four lines are out of the size list.
+
+The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `build()`, what a request asks of the build, and `shelving()`, what it asks of the shelf; `PriceBuildAbility::outputSchema()` (62) takes the total's schema from `total()`. The schemas are the same, key for key (L3-18's size half; its S12-9 and S3-22 are not built). And `SceneView::of()` (61) asks `face()` for the wheels' outer face, held back with its layer where `cbuild_composed_layer` says so (L3-22's `SceneView` line; S1-8 and S1-9 are not built).
+
+**Left.** S13-12, a `MigrationTest` case that asks the shop while a migration waits with a column held back, is not built.
+
+**Tests.** Unchanged. Infection on `BuildState`, `StepShelf` and `MigrationRunner`: 100 % covered MSI, the two timeouts at `MigrationRunner`'s cursor loop as before.

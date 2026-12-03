@@ -94,6 +94,10 @@ final class ContainerTest extends TestCase {
 			$service = $container->get( $id );
 			self::assertInstanceOf( $type, ( new \ReflectionProperty( $service, $property ) )->getValue( $service ), $id );
 		}
+		// 1.7.0's: the build abilities' rate limit (D-1107), on their parent.
+		foreach ( array( \CreativeBranding\SkateboardBuilder\Abilities\CheckBuildAbility::class, \CreativeBranding\SkateboardBuilder\Abilities\PriceBuildAbility::class ) as $ability ) {
+			self::assertInstanceOf( \Closure::class, ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Abilities\BuildAbility::class, 'limit' ) )->getValue( $container->get( $ability ) ), $ability );
+		}
 		self::assertNull( ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Front\StateAnswer::class, 'artwork' ) )->getValue( ( new \ReflectionClass( \CreativeBranding\SkateboardBuilder\Front\StateAnswer::class ) )->newInstanceWithoutConstructor() ), 'none without the container' );
 	}
 
@@ -137,6 +141,39 @@ final class ContainerTest extends TestCase {
 			self::assertNotNull( $read->getValue( $copy ), $class . ' ' . $property );
 			self::assertNull( $read->getValue( $earlier ), $class . ' ' . $property . ': the one it was called on' );
 		}
+	}
+
+	// S2-2, D-1113: the lists moved into src/Wiring/, one class a concern. Every service they name is built from them,
+	// each port as its adapter.
+	public function test_every_service_the_lists_name_is_built_from_them(): void {
+		$lists = array();
+		foreach ( array( 'bindings', 'factories', 'hookableClasses' ) as $list ) {
+			$lists[ $list ] = (array) ( new \ReflectionMethod( Container::class, $list ) )->invoke( null );
+		}
+		$ids = array_values( array_unique( array_merge( array_keys( $lists['bindings'] ), array_keys( $lists['factories'] ), array_keys( $lists['hookableClasses'] ) ) ) );
+		foreach ( $ids as $id ) {
+			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
+		}
+		self::assertSame( array( 40, 39, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit and the commands aside' );
+	}
+
+	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
+	// schema was current; every WP-CLI call built the three commands' graphs; the state route read the kits as the REST
+	// API started. Each now waits for its first ask.
+	public function test_a_request_builds_no_migration_command_or_kits_before_one_is_wanted(): void {
+		$container = new Container();
+		$container->set( MigrationStore::class, new InMemoryMigrationStore() );
+		$container->hookablesFor( ...Scope::cases() );
+		foreach ( array( MigrationRunner::class, MigrationRegistry::class, \CreativeBranding\SkateboardBuilder\Cli\SpecsCommand::class, \CreativeBranding\SkateboardBuilder\Cli\CheckCommand::class, \CreativeBranding\SkateboardBuilder\Cli\ReindexCommand::class, \CreativeBranding\SkateboardBuilder\Port\Kits::class ) as $later ) {
+			self::assertFalse( $container->has( $later ), $later );
+		}
+		// The lists are read at the first build and kept: in 1.6.0 each build made every list's closures again.
+		$lists = new \ReflectionProperty( Container::class, 'lists' );
+		$kept  = (array) $lists->getValue( $container );
+		$built = count( (array) ( new \ReflectionProperty( Container::class, 'instances' ) )->getValue( $container ) );
+		$container->get( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
+		self::assertSame( $kept, $lists->getValue( $container ), 'the same closures, kept' );
+		self::assertLessThanOrEqual( 43, $built, 'what every scope\'s hookables build at boot' );
 	}
 
 	public function test_set_replaces_a_service_and_has_reports_it(): void {
@@ -217,7 +254,7 @@ final class ContainerTest extends TestCase {
 		$scopes = array(
 			'Everywhere' => array( 'Hooks\\InstallHooks', 'Hooks\\IndexHooks', 'Hooks\\CardHooks', 'Hooks\\SpecTableHooks', 'Hooks\\ImportHooks', 'Hooks\\PictureHooks', 'Hooks\\KitHooks', 'Cart\\CartHooks', 'Cart\\LineHooks', 'Cart\\PriceHooks', 'Cart\\ShowHooks', 'Cart\\ShipHooks', 'Cart\\ExpressHooks', 'Cart\\AgainHooks', 'Cart\\ThumbnailHooks', 'Order\\OrderHooks', 'Order\\EmailHooks', 'Privacy\\PrivacyHooks', 'Front\\PageHooks', 'Front\\SavedBuildHooks', 'Abilities\\CatalogueCheckAbility', 'Abilities\\CheckBuildAbility', 'Abilities\\PriceBuildAbility' ),
 			'Admin'      => array( 'Order\\WorkshopHooks', 'Admin\\SettingsHooks', 'Admin\\PartSpecsHooks', 'Admin\\BuildTabHooks', 'Admin\\BuilderHooks', 'Health\\SiteHealth' ),
-			'Cli'        => array( 'Hooks\\CliHooks', 'Health\\SiteHealth' ),
+			'Cli'        => array( 'Hooks\\CliCommands', 'Health\\SiteHealth' ),
 			'Cron'       => array( 'Health\\SiteHealth' ),
 			'Rest'       => array( 'Health\\SiteHealth', 'Rest\\StateRoute' ),
 			'Storefront' => array( 'Front\\StartButton', 'Front\\SeoHooks', 'Front\\ShareHooks' ),

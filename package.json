@@ -33,8 +33,9 @@
 		"mutate:js": "bash tools/mutate-js.sh",
 		"budget": "node tools/budget.mjs",
 		"lhci": "bash tools/lhci.sh",
-		"check": "npm run lint:js && npm run lint:css && npm run lint:md && npm run format:check && npm run typecheck && npm run private-apis && npm run duplication && npm run test:js",
+		"check": "npm run lint:js && npm run lint:css && npm run lint:md && npm run format:check && npm run typecheck && npm run private-apis && npm run size && npm run duplication && npm run test:js",
 		"private-apis": "node tools/private-apis.mjs",
+		"size": "node tools/gate-size-ts.mjs",
 		"duplication": "node tools/duplication.mjs"
 	},
 	"devDependencies": {

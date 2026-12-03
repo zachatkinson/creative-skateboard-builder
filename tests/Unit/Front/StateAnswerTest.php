@@ -1770,6 +1770,19 @@ final class StateAnswerTest extends TestCase {
 		self::assertSame( array(), $this->swapping( self::COMPLETE, State::REVIEW )['swaps'] );
 	}
 
+	// L3-17 (S3-8): a build with nothing to swap does not ask a plugin whether to offer swaps.
+	public function test_a_build_with_nothing_to_swap_asks_no_plugin_about_swaps(): void {
+		$asked = 0;
+		$GLOBALS['cbuild_test_filters']['cbuild_swaps'] = static function ( bool $offers ) use ( &$asked ): bool {
+			++$asked;
+			return $offers;
+		};
+		self::assertSame( array(), $this->swapping( array(), SlotKey::DECK )['swaps'] );
+		self::assertSame( 0, $asked );
+		$this->swapping( self::COMPLETE, State::REVIEW );
+		self::assertSame( 1, $asked, 'a build with swaps asks once' );
+	}
+
 	// The 1.6.0 audit's S3-2: a step's size chips are headed and worded by its slot's size spec, bearings and grip too.
 	public function test_a_bearings_step_with_two_bores_heads_its_chips_with_the_bore(): void {
 		$parts                      = Shop::parts();

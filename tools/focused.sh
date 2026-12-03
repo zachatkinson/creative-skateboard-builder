@@ -16,7 +16,7 @@
 #                          With none, the whole suite. A class that requires a template under templates/builder/, or
 #                          uses one that does, adds the builder's specs.
 #   tests/Support/<X>.php  the same, for the tests' own helpers.
-#   src/Container.php      the tests that name a class named on its changed lines.
+#   src/Container.php      the tests that name a class named on its changed lines; src/Wiring/'s lists the same.
 #   templates/<d>/<t>.php  the classes that require it (or the template that requires it, followed up), mapped as
 #                          above; the builder's specs for templates/builder/; an e2e spec named <t>.spec.ts.
 #   schema/<s>.json        the classes and tests that name the file, and the scripts that import its types.
@@ -119,7 +119,7 @@ referrers_of() {
 	{
 		grep -rlE "$(class_pattern "$fq")" src tests/Support --include='*.php' 2> /dev/null || true
 		grep -lw "$short" "$(dirname "$file")"/*.php 2> /dev/null || true
-	} | grep -vxF -e "$file" -e src/Container.php -e src/Plugin.php | grep -v 'TestCase\.php$' | sort -u || true
+	} | grep -vxF -e "$file" -e src/Container.php -e src/Plugin.php | grep -v -e 'TestCase\.php$' -e '^src/Wiring/' | sort -u || true
 }
 # The ports (src/Port/) a class implements, by the names its use statements give them.
 ports_of() {
@@ -387,7 +387,7 @@ while IFS= read -r file; do
 		tests/e2e/*.spec.ts)
 			if [ -f "$file" ]; then map_spec "$file"; else pick none "$file" "removed"; fi ;;
 		tests/e2e/support/*.ts) map_support "$file" ;;
-		src/Container.php) map_wiring "$file" ;;
+		src/Container.php | src/Wiring/*.php) map_wiring "$file" ;;
 		src/*.php | tests/Support/*.php) map_class "$file" ;;
 		templates/*.php) map_template "$file" "" ;;
 		assets/src/*)

@@ -174,6 +174,14 @@ final class Options {
 	public const META_LAYER = '_cbuild_layer';
 
 	/**
+	 * The meta whose save may move a part's specs or its picture, which the index follows (D-127; in the container
+	 * before 1.7.0, S2-17).
+	 *
+	 * @since 1.7.0
+	 */
+	public const SOURCE_META = array( self::META_SPECS, self::META_SPEC_TABLE, self::META_LAYER );
+
+	/**
 	 * Product meta: "Not offered in the builder", ticked on a part's Part specs (#116, D-351). `yes` when ticked; a
 	 * part with none is offered.
 	 *

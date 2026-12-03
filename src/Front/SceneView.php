@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
@@ -114,10 +115,8 @@ final class SceneView {
 		);
 		if ( null !== $scene['wheels'] ) {
 			$scene['wheels']['texture'] = $texture( SlotKey::WHEELS );
-			// The photo is the wheel's picture too: held back with its layer where cbuild_composed_layer says so.
-			$wheels                  = $counted[ SlotKey::WHEELS ] ?? null;
-			$face                    = null === $wheels || null === $this->faces || ComposedLayers::AS_IS !== $this->layers->answer( $wheels->id, SlotKey::WHEELS, $state->id, self::USE ) ? null : $this->faces->of( $wheels->id );
-			$scene['wheels']['face'] = null === $face ? null : array(
+			$face                       = $this->face( $counted[ SlotKey::WHEELS ] ?? null, $state->id );
+			$scene['wheels']['face']    = null === $face ? null : array(
 				'url'  => $face['url'],
 				'x'    => $face['x'],
 				'y'    => $face['y'],
@@ -144,6 +143,18 @@ final class SceneView {
 		 */
 		$said = apply_filters( 'cbuild_scene', $scene, $state->id, array_map( static fn( $part ): int => $part->id, $counted ) );
 		return is_array( $said ) && is_array( $said['deck'] ?? null ) ? self::theirTexture( $scene, $said ) : $scene;
+	}
+
+	/**
+	 * The wheels' outer face, from their photo. The photo is the wheel's picture too: held back with its layer where
+	 * `cbuild_composed_layer` says so.
+	 *
+	 * @param Part|null $wheels The wheels counted, or none.
+	 * @param int       $kit    The kit product's ID.
+	 * @return array{url: string, x: int, y: int, size: int, tread: string}|null
+	 */
+	private function face( ?Part $wheels, int $kit ): ?array {
+		return null === $wheels || null === $this->faces || ComposedLayers::AS_IS !== $this->layers->answer( $wheels->id, SlotKey::WHEELS, $kit, self::USE ) ? null : $this->faces->of( $wheels->id );
 	}
 
 	/**

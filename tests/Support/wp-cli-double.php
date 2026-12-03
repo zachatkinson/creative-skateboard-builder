@@ -19,6 +19,13 @@ namespace {
 			/** @var array<string, object> */
 			public static array $commands = array();
 
+			/** @var list<string> The call's words, as WP-CLI's runner holds them. */
+			public static array $arguments = array( 'cbuild' );
+
+			public static function get_runner(): object {
+				return (object) array( 'arguments' => self::$arguments );
+			}
+
 			public static function reset(): void {
 				self::$lines  = array();
 				self::$items  = array();

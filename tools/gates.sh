@@ -334,7 +334,8 @@ fi
 # counted from its keyword to its closing brace (tools/gate-size.php). One that must stay over for now is listed in
 # tools/size-allowed.txt with its lines and the decision that says why; it may shrink and never grow, and its line
 # comes out once it is under its ceiling or gone. In the repository, a listed file that is gone is stale too; the
-# self-test's tree holds a snippet alone.
+# self-test's tree holds a snippet alone. The TypeScript is held to the same ceilings by tools/gate-size-ts.mjs in npm
+# run check, which has the compiler this job does not install (D-1117).
 if [ -d src ]; then
 	whole=0
 	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then whole=1; fi

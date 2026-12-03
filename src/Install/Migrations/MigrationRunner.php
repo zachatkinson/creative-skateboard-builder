@@ -78,7 +78,20 @@ final class MigrationRunner {
 	 * @phpstan-impure A run in between changes the answer.
 	 */
 	public function needed(): bool {
-		return version_compare( $this->store->schemaVersion(), MigrationRegistry::VERSION, '<' );
+		return self::behind( $this->store );
+	}
+
+	/**
+	 * Whether a store's schema version is behind the code's, asked before a runner is built (S12-8).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param MigrationStore $store Where the version is kept.
+	 *
+	 * @phpstan-impure A run in between changes the answer.
+	 */
+	public static function behind( MigrationStore $store ): bool {
+		return version_compare( $store->schemaVersion(), MigrationRegistry::VERSION, '<' );
 	}
 
 	/**
@@ -183,57 +196,9 @@ final class MigrationRunner {
 					return RunResult::Continued;
 				}
 				$worked = true;
-				if ( MigrationStatus::Running !== $state->status ) {
-					// Pending or failed: a new attempt. A running one is a continued run, resumed from its cursor.
-					$state = $state->started( $now );
-					$this->store->save( $state->key, $state->toArray() );
-				}
-				try {
-					while ( true ) {
-						$cursor = $migration->run( $state->cursor );
-						$now    = $this->clock->now()->getTimestamp();
-						// The lock before the state: a run whose batch outlived its lock was taken over, and writes
-						// nothing over the new holder's cursor, nor the version, which is the new holder's to record.
-						if ( ! $this->store->refreshLock( $now ) ) {
-							return RunResult::Locked;
-						}
-						if ( $cursor->done ) {
-							$state = $state->finished( $now );
-							$this->store->save( $state->key, $state->toArray() );
-							break;
-						}
-						$state = $state->advanced( $cursor );
-						$this->store->save( $state->key, $state->toArray() );
-						if ( $now >= $deadline ) {
-							$this->continueLater( $insideJob );
-							return RunResult::Continued;
-						}
-					}
-				} catch ( Throwable $e ) {
-					$failedAt = $this->clock->now()->getTimestamp();
-					$retryAt  = $failedAt + self::retryDelay( $state->attempts );
-					$this->logger->log(
-						Logger::ERROR,
-						sprintf( 'Migration %s failed on attempt %d at cursor %s: %s, code %s', $migration->key(), $state->attempts, $state->cursor->position ?? 'start', $e::class, (string) $e->getCode() ),
-						array(
-							'migration' => $migration->key(),
-							'attempt'   => $state->attempts,
-							'cursor'    => $state->cursor->position,
-							'exception' => $e::class,
-							'retry_at'  => $retryAt,
-						)
-					);
-					// As after a batch: a run that was taken over records nothing and schedules nothing.
-					if ( ! $this->store->refreshLock( $failedAt ) ) {
-						return RunResult::Locked;
-					}
-					$this->store->save( $state->key, $state->failed( $e->getMessage(), $retryAt )->toArray() );
-					if ( $insideJob ) {
-						$this->queue->schedule( $retryAt, Options::JOB_MIGRATE );
-					} else {
-						$this->queue->scheduleUnique( $retryAt, Options::JOB_MIGRATE );
-					}
-					return RunResult::Failed;
+				$result = $this->migrate( $migration, $state, $now, $deadline, $insideJob );
+				if ( null !== $result ) {
+					return $result;
 				}
 			}
 			$this->store->recordSchemaVersion( MigrationRegistry::VERSION );
@@ -241,6 +206,86 @@ final class MigrationRunner {
 		} finally {
 			$this->store->releaseLock();
 		}
+	}
+
+	/**
+	 * Run one migration from its cursor, batch by batch, until it is done, the budget closes, the lock is lost or a
+	 * batch fails.
+	 *
+	 * @param Migration      $migration The migration.
+	 * @param MigrationState $state     Where it is.
+	 * @param int            $now       The time, a UTC timestamp, moved on as each batch ends.
+	 * @param int            $deadline  When the budget closes.
+	 * @param bool           $insideJob Whether the run is the queued action itself.
+	 * @return RunResult|null How the run ends, or null where the migration is done and the next may start.
+	 */
+	private function migrate( Migration $migration, MigrationState $state, int &$now, int $deadline, bool $insideJob ): ?RunResult {
+		if ( MigrationStatus::Running !== $state->status ) {
+			// Pending or failed: a new attempt. A running one is a continued run, resumed from its cursor.
+			$state = $state->started( $now );
+			$this->store->save( $state->key, $state->toArray() );
+		}
+		try {
+			while ( true ) {
+				$cursor = $migration->run( $state->cursor );
+				$now    = $this->clock->now()->getTimestamp();
+				// The lock before the state: a run whose batch outlived its lock was taken over, and writes
+				// nothing over the new holder's cursor, nor the version, which is the new holder's to record.
+				if ( ! $this->store->refreshLock( $now ) ) {
+					return RunResult::Locked;
+				}
+				if ( $cursor->done ) {
+					$state = $state->finished( $now );
+					$this->store->save( $state->key, $state->toArray() );
+					break;
+				}
+				$state = $state->advanced( $cursor );
+				$this->store->save( $state->key, $state->toArray() );
+				if ( $now >= $deadline ) {
+					$this->continueLater( $insideJob );
+					return RunResult::Continued;
+				}
+			}
+		} catch ( Throwable $e ) {
+			return $this->failed( $migration, $state, $e, $insideJob );
+		}
+		return null;
+	}
+
+	/**
+	 * A batch failed: log it, record the failure and when to try again, and queue the retry, unless the run was
+	 * taken over, which records nothing and schedules nothing.
+	 *
+	 * @param Migration      $migration The migration.
+	 * @param MigrationState $state     Where it was.
+	 * @param Throwable      $e         The failure.
+	 * @param bool           $insideJob Whether the run is the queued action itself.
+	 */
+	private function failed( Migration $migration, MigrationState $state, Throwable $e, bool $insideJob ): RunResult {
+		$failedAt = $this->clock->now()->getTimestamp();
+		$retryAt  = $failedAt + self::retryDelay( $state->attempts );
+		$this->logger->log(
+			Logger::ERROR,
+			sprintf( 'Migration %s failed on attempt %d at cursor %s: %s, code %s', $migration->key(), $state->attempts, $state->cursor->position ?? 'start', $e::class, (string) $e->getCode() ),
+			array(
+				'migration' => $migration->key(),
+				'attempt'   => $state->attempts,
+				'cursor'    => $state->cursor->position,
+				'exception' => $e::class,
+				'retry_at'  => $retryAt,
+			)
+		);
+		// As after a batch: a run that was taken over records nothing and schedules nothing.
+		if ( ! $this->store->refreshLock( $failedAt ) ) {
+			return RunResult::Locked;
+		}
+		$this->store->save( $state->key, $state->failed( $e->getMessage(), $retryAt )->toArray() );
+		if ( $insideJob ) {
+			$this->queue->schedule( $retryAt, Options::JOB_MIGRATE );
+		} else {
+			$this->queue->scheduleUnique( $retryAt, Options::JOB_MIGRATE );
+		}
+		return RunResult::Failed;
 	}
 
 	/**

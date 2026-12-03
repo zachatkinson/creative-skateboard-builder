@@ -48,7 +48,7 @@ deptrac:
     - name: Core
       collectors:
         - type: classLike
-          value: ^CreativeBranding\\SkateboardBuilder\\(Plugin|Container|Hookable|Scope)$
+          value: ^CreativeBranding\\SkateboardBuilder\\(Plugin|Container|Hookable|Scope|Wiring\\.+)$
     - name: WordPress
       collectors:
         - type: classLike

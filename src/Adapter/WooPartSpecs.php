@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WP_Query;
+use CreativeBranding\SkateboardBuilder\Support\SpecsMeta;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -164,17 +165,7 @@ final class WooPartSpecs implements PartSpecs {
 		if ( null === $product ) {
 			return;
 		}
-		$kept = StoredSpecs::kept( $fields, $table, $size );
-		foreach ( array(
-			Options::META_SPECS      => $kept['fields'],
-			Options::META_SPEC_TABLE => $kept['named'],
-		) as $key => $value ) {
-			if ( null === $value ) {
-				$product->delete_meta_data( $key );
-			} else {
-				$product->update_meta_data( $key, $value );
-			}
-		}
+		SpecsMeta::put( $product, StoredSpecs::kept( $fields, $table, $size ) );
 		$product->save();
 	}
 }
