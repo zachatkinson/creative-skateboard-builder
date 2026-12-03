@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\RowsTable;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
+use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -83,8 +84,8 @@ final class SizesField {
 				SpecKey::DeckMax->value,
 				__( 'The narrowest deck is wider than the widest deck.', 'creative-skateboard-builder' ),
 				array(
-					/* translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5. */
-					'both' => __( '%1$s to %2$s', 'creative-skateboard-builder' ),
+					// The builder's one range pattern, its two ends left for the kit to fill (D-1295).
+					'both' => Words::between( '%1$s', '%2$s' ),
 					/* translators: %s: the narrowest deck a truck fits, with no widest given. */
 					'from' => __( 'From %s', 'creative-skateboard-builder' ),
 					/* translators: %s: the widest deck a truck fits, with no narrowest given. */
