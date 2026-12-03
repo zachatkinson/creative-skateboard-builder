@@ -252,32 +252,29 @@ final class SavedBuildHooks implements Hookable {
 	}
 
 	/**
-	 * My builds' content.
+	 * My builds' content: a compare, or the list, as `MyBuildsPage` says, in its template (the 1.7.0 release audit's
+	 * COH-6).
 	 *
 	 * @since 0.8.0
 	 */
 	public function page(): void {
-		$asked = null === $this->compare ? null : CompareView::asked();
-		$said  = null;
-		if ( null !== $asked && null !== $this->compare ) {
-			$table = ( $this->compare )()->table( get_current_user_id(), $asked );
-			$said  = CompareView::refused( $table );
-			if ( null === $said ) {
-				$back = self::url();
-				require CBUILD_PATH . 'templates/account/compare.php';
-				return;
-			}
+		$page     = new MyBuildsPage( $this->view, $this->compare, fn(): ?UndoStore => $this->undo(), $this->start );
+		$user     = get_current_user_id();
+		$compared = $page->compared( $user );
+		$said     = $compared['said'] ?? null;
+		if ( null !== $compared && null === $said ) {
+			$table = $compared['table'];
+			$back  = self::url();
+			require CBUILD_PATH . 'templates/account/compare.php';
+			return;
 		}
-		$rows   = ( $this->view )()->rows( get_current_user_id() );
 		$action = self::url();
-		// One Compare button and a box a build, only where there are two builds to compare (#136, D-411; S6-18).
-		$compare = null === $this->compare || count( $rows ) < 2 ? null : CompareForm::of( $action );
-		$gone    = $this->undo()?->offer( get_current_user_id() );
-		$undo    = null === $gone ? null : array(
-			'uuid' => $gone->uuid,
-			'name' => ( $this->view )()->name( $gone ),
-		);
-		$start   = array() === $rows && null !== $this->start ? ( $this->start )()->of() : null;
+		$listed = $page->listed( $user, $action );
+		// The template's variables, by the names 1.6.0's copy of it reads too (D-1611).
+		$rows    = $listed['rows'];
+		$compare = $listed['compare'];
+		$undo    = $listed['undo'];
+		$start   = $listed['start'];
 		require CBUILD_PATH . 'templates/account/my-builds.php';
 	}
 

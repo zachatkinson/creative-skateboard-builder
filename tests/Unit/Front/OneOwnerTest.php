@@ -114,4 +114,14 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( array(), self::writers( array( 'Cart', 'Order', 'Front', 'Hooks' ), '/BuildAgain::whole\\(/' ), 'COH-4: Service\\OrderAgain::whole()' );
 	}
 
+	public function test_my_builds_view_is_put_together_by_my_builds_page(): void {
+		$hooks = (string) file_get_contents( __DIR__ . '/../../../src/Front/SavedBuildHooks.php' );
+		$found = array();
+		foreach ( array( 'CompareView::asked(', 'CompareView::refused(', 'CompareForm::of(', '->offer(', '->rows(', '->of()' ) as $call ) {
+			if ( str_contains( $hooks, $call ) ) {
+				$found[] = $call;
+			}
+		}
+		self::assertSame( array(), $found, 'COH-6: Front\\MyBuildsPage, which page() asks' );
+	}
 }
