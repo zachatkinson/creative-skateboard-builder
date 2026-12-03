@@ -240,8 +240,3 @@ parameters:
 			count: 1
 			path: src/Service/SettingsDraft.php
 
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Support\\Options\:\:cssClasses$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Support/Options.php

@@ -838,6 +838,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1126 · The parts table's look and card columns are left alone while their migration waits](#d-1126--the-parts-tables-look-and-card-columns-are-left-alone-while-their-migration-waits--2026-12-02)
 - [D-1127 · The build request's schema and refusals have one home, Rest\BuildArguments](#d-1127--the-build-requests-schema-and-refusals-have-one-home-restbuildarguments--2026-12-02)
 - [D-1128 · My builds' hooks only register: the forms, Undo's rules and a saved build's array each have their own home](#d-1128--my-builds-hooks-only-register-the-forms-undos-rules-and-a-saved-builds-array-each-have-their-own-home--2026-12-02)
+- [D-1129 · Options::cssClasses() goes, and three install statics are private, as the update check freed them](#d-1129--optionscssclasses-goes-and-three-install-statics-are-private-as-the-update-check-freed-them--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12145,6 +12146,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - `SavedBuildHooks` registers the hooks. `answer()` is a one-line delegate, which 1.6.0 called. It is given the session through `withSession()` (D-208), lazily, so a request builds nothing more at boot. A copy built by 1.6.0's container offers no Undo. `fields()`, which C-79 moves to `CompareView`, stays for lane 1's L1-16.
 
 **Tests.** `UndoStoreTest` covers Undo's rules with a Clock double: one offer to the customer who deleted the build, fifteen minutes to the second, no Undo after an erasure, a copy that does not read dropped, and no write with nothing kept. `SavedBuildTest::test_a_build_is_kept_as_a_plain_array_and_read_back_only_when_whole` covers the serialiser. Both were red first, and the saved builds' integration tests stay green.
+
+### D-1129 · Options::cssClasses() goes, and three install statics are private, as the update check freed them · 2026-12-02
+
+**Context.** The cohesion review's C-110 and the C-57 narrowing (D-1271). The 1.6.0 fixture no longer pins `Support\Options::cssClasses()`, a delegate to `ThemeClasses::all()` that only `OptionsTest` called and the dead-code baseline excused. It also freed three statics that only their own class calls: `Install\Schema::sql()`, `Uninstaller::deletePreferences()` and `Uninstaller::deleteUploads()`.
+
+**Decision.** `cssClasses()` is deleted, with its baseline line, and `OptionsTest` reads `ThemeClasses::all()`, which the API tool calls by name (`@api`). The three statics are private. The rest of lane 3's freed list is left for now and named in the lane's report. `cartKeys()` and `settingsKeys()` stay because the API tool reads them by name. `KitProduct::setDocument()` stays as the tests' helper. `IndexJobs::requestRenditions()` and `BuildLink::isClean()` stay because 1.6.0 still calls them.
+
+**Tests.** No behaviour changes. `OptionsTest` keeps its assertions against `ThemeClasses::all()`, and `composer analyse` passes with one baseline entry fewer.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

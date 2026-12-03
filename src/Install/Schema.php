@@ -62,10 +62,8 @@ final class Schema {
 	 * The full CREATE TABLE set as one string, dbDelta style. The specs index: one row per part and spec, the value
 	 * as a number or a short text, where it came from and when. Saved builds: a customer's picks under a UUID.
 	 * Parts, from 0.4.0: one row per part and price context, what the shop says of it beside its specs (D-116).
-	 *
-	 * @since 0.1.0
 	 */
-	public static function sql(): string {
+	private static function sql(): string {
 		global $wpdb;
 		$charset = $wpdb->get_charset_collate();
 		$specs   = Tables::specs();

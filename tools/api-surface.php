@@ -234,7 +234,7 @@ function cbuild_api_source_const( string $file, string $name ): array {
 
 $cbuild_php     = cbuild_api_php_files( $cbuild_root );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );
-// The classes a theme may style live in their own class from 1.6.0 (D-1094); Options::cssClasses() returns its list.
+// The classes a theme may style live in their own class from 1.6.0 (D-1094).
 $cbuild_theme = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\ThemeClasses' );
 $cbuild_tables  = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Tables' );
 $cbuild_assets  = array_merge( cbuild_api_files( $cbuild_root . '/assets/src', '.ts' ), cbuild_api_files( $cbuild_root . '/assets/src', '.js' ) );

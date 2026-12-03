@@ -430,17 +430,6 @@ final class Options {
 	}
 
 	/**
-	 * Every class docs/HOOKS.md promises a theme, in the cart and in the builder.
-	 *
-	 * @since 0.6.0
-	 *
-	 * @return list<string>
-	 */
-	public static function cssClasses(): array {
-		return ThemeClasses::all();
-	}
-
-	/**
 	 * Every key the plugin puts on a cart line.
 	 *
 	 * @since 0.5.0

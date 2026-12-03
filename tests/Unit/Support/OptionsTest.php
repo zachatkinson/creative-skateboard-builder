@@ -73,9 +73,9 @@ final class OptionsTest extends TestCase {
 		preg_match_all( '/^\| `(cbuild-[a-z0-9_-]+)` \| \d+\.\d+\.\d+ \|/m', implode( '', $tables[1] ), $rows );
 		self::assertNotSame( array(), $rows[1] );
 		self::assertContains( 'cbuild-board__layer', $rows[1], 'the classes are read from their tables' );
-		self::assertSame( array(), array_values( array_diff( $rows[1], Options::cssClasses() ) ) );
-		self::assertContains( 'cbuild-board__layer', Options::cssClasses(), 'the board\'s layers, which cbuild_part_classes reaches' );
-		self::assertContains( 'cbuild-cart-picture', Options::cssClasses() );
+		self::assertSame( array(), array_values( array_diff( $rows[1], ThemeClasses::all() ) ) );
+		self::assertContains( 'cbuild-board__layer', ThemeClasses::all(), 'the board\'s layers, which cbuild_part_classes reaches' );
+		self::assertContains( 'cbuild-cart-picture', ThemeClasses::all() );
 	}
 
 	// Cowork's 1.5.0 review, F6 (#205): HOOKS.md said to set `--cbuild-maple` on `.cbuild-builder`, a class no element
@@ -83,7 +83,7 @@ final class OptionsTest extends TestCase {
 	// code's `class="…"`, as an Interactivity class directive, in a template's class variable, or in the API's list.
 	public function test_every_class_a_selector_in_the_docs_names_is_one_the_plugin_prints(): void {
 		$root    = dirname( __DIR__, 3 );
-		$printed = array_fill_keys( Options::cssClasses(), true );
+		$printed = array_fill_keys( ThemeClasses::all(), true );
 		foreach ( array( 'templates', 'src' ) as $folder ) {
 			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
 				if ( ! str_ends_with( (string) $file, '.php' ) ) {
@@ -191,7 +191,7 @@ final class OptionsTest extends TestCase {
 		self::assertSame( array(), array_values( array_diff( $own, array_keys( $printed ) ) ), 'a class named the builder\'s own that no template prints' );
 		self::assertSame( array(), array_values( array_intersect( $own, $rows[1] ) ), 'a class both public and the builder\'s own' );
 		foreach ( array( 'cbuild-3d__ar', 'cbuild-3d__ar-button', 'cbuild-3d__ar-note', 'cbuild-3d__ar-failed', 'cbuild-3d__ar-overlay', 'cbuild-3d__qr' ) as $class ) {
-			self::assertContains( $class, Options::cssClasses(), 'See it at real size\'s classes are in the API\'s snapshot' );
+			self::assertContains( $class, ThemeClasses::all(), 'See it at real size\'s classes are in the API\'s snapshot' );
 		}
 	}
 
