@@ -8,6 +8,7 @@
  *   node tools/browser-map.mjs --check               fails while a module is in neither of the map's lists
  *   node tools/browser-map.mjs --stale               names the specs that declare more tests than the map knows
  *   node tools/browser-map.mjs --grown <spec>…       of the specs given, those that declare more (focused.sh)
+ *   node tools/browser-map.mjs --declared <spec>…    "<spec><TAB><its declared tests>" a line (focused.sh's cost, S2)
  *
  * A module the map names as whole runs every builder spec: a shared root, which every part of the script is built on,
  * a file of types alone, and a module no test reached. A module in neither list is one the map is older than, and
@@ -335,6 +336,16 @@ function main( args ) {
 	const map = () => JSON.parse( readFileSync( MAP, 'utf8' ) );
 	if ( '--stale' === args[ 0 ] ) {
 		report( map() );
+		return 0;
+	}
+	if ( '--declared' === args[ 0 ] ) {
+		args.slice( 1 )
+			.filter( ( spec ) => existsSync( spec ) )
+			.forEach( ( spec ) =>
+				console.log(
+					`${ spec }\t${ declarations( readFileSync( spec, 'utf8' ) ) }`
+				)
+			);
 		return 0;
 	}
 	if ( '--grown' === args[ 0 ] ) {

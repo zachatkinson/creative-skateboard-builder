@@ -689,6 +689,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1527 · The site scripts keep their lanes apart, their records whole and their failures' evidence](#d-1527--the-site-scripts-keep-their-lanes-apart-their-records-whole-and-their-failures-evidence--2026-12-03)
 - [D-1528 · A /verify builds once, and the scripts run alone build first](#d-1528--a-verify-builds-once-and-the-scripts-run-alone-build-first--2026-12-03)
 - [D-1529 · focused.sh maps the static tools' configs to nothing, and a fixture to the tests that read it](#d-1529--focusedsh-maps-the-static-tools-configs-to-nothing-and-a-fixture-to-the-tests-that-read-it--2026-12-03)
+- [D-1530 · A focused browser run is one Playwright call and never costs more than the whole step](#d-1530--a-focused-browser-run-is-one-playwright-call-and-never-costs-more-than-the-whole-step--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14697,6 +14698,30 @@ Every case fails against the scripts before this change.
 - `api-surface.json` runs nothing.
 
 The three-quarters case names one more test, as the suite grew by one. Red: "'edit phpstan.neon …' printed 'full /verify:'" and "'edit tests/Fixtures/previous-schemas/state.json " "' did not print '+ bash tools/integration.sh --filter RollbackTest'".
+
+**Status:** Accepted.
+
+### D-1530 · A focused browser run is one Playwright call and never costs more than the whole step · 2026-12-03
+
+**Context.** The M17 pipeline audit's S2 and S8.
+
+- S2: a template or translated-string change added fr-ca and rtl, and a stylesheet added the four Firefox and WebKit projects, over every picked spec. One focused step ran 1,523 tests in 1.1 hours and another 1,746 in 1.5 hours, while the whole step is about 900 tests in 47 minutes.
+- S8: a focused run called Playwright twice, once for the whole specs and once for the titled ones, and each call ran the global setup and its login.
+
+**Decision.**
+
+- **S2, the plan's cost:** before it runs, `focused.sh` weighs the browser plan. Each spec run whole counts its declared tests (`node tools/browser-map.mjs --declared`, the map's own count of `test(` lines), and each test named by title counts one, all times the plan's projects.
+- **S2, the cap:** a plan past the whole Chromium step's cost (every spec's declared tests but visual's, twice) is not run. With `--browser-only`, `focused.sh` exits 3 and `verify.sh` runs its whole step. A plain run runs that step itself, and the other projects are left to `verify.sh --full`'s set and CI. The line says so with both numbers. A template change on the real tree weighs 418 tests on four projects, 1,672, against 1,022.
+- **S8:** one Playwright call. When any test is picked by title, each whole spec joins the `-g` as its file's name between spaces (` cart\.spec\.ts `). Every one of its tests' full titles holds that (" project file titles"), and no other spec's does.
+
+**Tests.** `tools/focused-selftest.sh`, whose fixture gains a twenty-test spec so the whole step outweighs the small plans:
+
+- the map's cases print one call, whole specs in its `-g`;
+- the `-g` matches a whole spec's test and no test of a spec outside the plan;
+- an admin stylesheet that picks every spec on six projects runs the Chromium step and prints the cost line;
+- `--browser-only` exits 3 there.
+
+Red: the "did not print" of each changed case, and "--browser-only past the whole step's cost exited 0, not 3".
 
 **Status:** Accepted.
 

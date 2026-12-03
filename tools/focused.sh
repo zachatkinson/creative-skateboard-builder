@@ -622,6 +622,35 @@ projects=(--project=chromium-desktop --project=chromium-phone ${engines[@]+"${en
 if [ "$french_only" -eq 1 ] && [ "${#locales[@]}" -gt 0 ]; then
 	projects=(${locales[@]+"${locales[@]}"})
 fi
+# The browser plan never costs more than the whole step (S2, D-1531): its tests, a spec run whole counting each test it
+# declares and a test named by its title one, times its projects, against every spec's declared tests times the whole
+# step's two Chromium projects. Past that, the whole Chromium step is the cheaper run: --browser-only exits 3 for its
+# caller to run it, and a plain run runs it, leaving the other projects to verify.sh --full's set and CI.
+if [ "$e2e_all" -eq 1 ] || [ -n "$whole_specs" ] || [ -n "$title_specs" ] || [ -n "$map_specs" ]; then
+	all_specs="$(find tests/e2e -maxdepth 1 -name '*.spec.ts' ! -name visual.spec.ts | sort)"
+	# shellcheck disable=SC2086 # one word a spec path, none with spaces
+	node tools/browser-map.mjs --declared $all_specs > "$work/declared"
+	every="$(awk -F '\t' '{ n += $2 } END { print n + 0 }' "$work/declared")"
+	if [ "$e2e_all" -eq 1 ]; then
+		planned="$every"
+	else
+		named="$( { printf '%s\n' "$titles"; awk -F '\t' -v keep="$(printf '%s\n' "$map_specs" | tr '\n' '\034')" '
+			BEGIN { n = split(keep, k, "\034"); for (i = 1; i <= n; i++) if (k[i] != "") w[k[i]] = 1 }
+			$1 == "e2e-map" && ($2 in w) { print $2 "\t" $4 }' "$picks"; } | sed '/^$/d' | sort -u | grep -c . || true)"
+		planned="$(printf '%s\n' "$whole_specs" | awk -F '\t' -v named="$named" '
+			NR == FNR { d[$1] = $2; next }
+			$0 != "" { n += d[$0] }
+			END { print n + named }' "$work/declared" -)"
+	fi
+	cost=$((planned * ${#projects[@]}))
+	whole_cost=$((every * 2))
+	if [ "$cost" -gt "$whole_cost" ]; then
+		echo "The plan runs ${planned} tests on ${#projects[@]} projects, ${cost} in all, past the whole Chromium step's ${whole_cost}: that step runs instead, and the other projects are left to verify.sh --full's set and CI."
+		[ "$browser_only" -eq 0 ] || exit 3
+		e2e_all=1
+		projects=(--project=chromium-desktop --project=chromium-phone)
+	fi
+fi
 if [ "$browser_only" -eq 1 ]; then
 	build=0
 	int_all=0
@@ -636,18 +665,24 @@ fi
 if [ "$e2e_all" -eq 1 ]; then
 	run npx playwright test "${projects[@]}"
 else
-	if [ -n "$whole_specs" ]; then
+	specs="$(printf '%s\n%s\n%s\n' "$whole_specs" "$title_specs" "$map_specs" | sed '/^$/d' | sort -u)"
+	if [ -z "$specs" ]; then
+		: # No browser test: the plan is the integration suite's alone.
+	elif [ -z "$title_specs" ] && [ -z "$map_specs" ]; then
 		# shellcheck disable=SC2046 # one word a spec path, none with spaces
-		run npx playwright test "${projects[@]}" $(printf '%s\n' "$whole_specs")
-	fi
-	if [ -n "$title_specs" ] || [ -n "$map_specs" ]; then
-		# A changed test's title, unanchored as before, and the map's tests, each anchored to its spec (D-1247), in
-		# one run.
+		run npx playwright test "${projects[@]}" $(printf '%s\n' "$specs")
+	else
+		# One run, so the global setup and its login happen once (S8, D-1530): a changed test's title, unanchored as
+		# before; the map's tests, each anchored to its spec (D-1247); and each spec run whole as its file's name between
+		# spaces, which every one of its tests' full titles holds (" <project> <file> <titles>").
 		grep_expr="$( {
 			[ -z "$titles" ] || printf '%s\n' "$titles" | sed 's/[][\\.*^$?+(){}|/]/\\&/g'
 			[ -z "$map_expr" ] || printf '%s\n' "$map_expr"
+			for spec in $whole_specs; do
+				printf ' %s \n' "$(printf '%s' "${spec#tests/e2e/}" | sed 's/[][\\.*^$?+(){}|/]/\\&/g')"
+			done
 		} | paste -sd '|' -)"
 		# shellcheck disable=SC2046 # one word a spec path, none with spaces
-		run npx playwright test "${projects[@]}" $(printf '%s\n%s\n' "$title_specs" "$map_specs" | sed '/^$/d' | sort -u) -g "$grep_expr"
+		run npx playwright test "${projects[@]}" $(printf '%s\n' "$specs") -g "$grep_expr"
 	fi
 fi
