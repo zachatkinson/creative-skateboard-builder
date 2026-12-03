@@ -487,6 +487,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-375 · The kit's assembly time in business days, and the parts and their quantities, for a plugin that dates a delivery](#d-375--the-kits-assembly-time-in-business-days-and-the-parts-and-their-quantities-for-a-plugin-that-dates-a-delivery--2026-11-24)
 - [D-488 · The delivery filters are given the kit line an Edit build would replace, by its cart key](#d-488--the-delivery-filters-are-given-the-kit-line-an-edit-build-would-replace-by-its-cart-key--2026-11-26)
 - [D-489 · Creative Checkout answers the delivery filters for a shopper with no address](#d-489--creative-checkout-answers-the-delivery-filters-for-a-shopper-with-no-address--2026-11-26)
+- [D-1314 · The ticket's specs are chosen by a class of their own, and the previous release's call to the words still answers](#d-1314--the-tickets-specs-are-chosen-by-a-class-of-their-own-and-the-previous-releases-call-to-the-words-still-answers--2026-12-03)
 
 ### Saved builds and privacy
 
@@ -13916,5 +13917,20 @@ The first run found three more constructors that changed since 1.6.0, each also 
 **Why:** CSS under the CSS linter, and one way to print it (`CLAUDE.md`'s Markup rules; S6-28).
 
 **Tests.** `InlineStylesTest`: no class in `src/Admin` adds inline styles or holds a `STYLES` constant but `InlineStyles` and the kept `PartSpecsLayout`; each sheet named exists; the scrolling rule is in `admin-scroll.css` alone. Red: "Failed asserting that two arrays are identical", listing `CheckScreen`, `PartSpecs/Assets`, `ImportScreen`, `BuildTab`, `SpecTablesScreen` and `BuilderHooks`.
+
+**Status:** Accepted.
+
+### D-1314 · The ticket's specs are chosen by a class of their own, and the previous release's call to the words still answers · 2026-12-03
+
+**Context.** The cohesion review's C-97: `WorkshopWords::TICKET_SPECS` and `ticketSpecs()` choose which specs the assembly ticket shows, by slot and through `cbuild_ticket_specs`. They answer keys, not words. The finding moves them to WorkshopView, their only caller. But WorkshopView shipped in 1.6.0, and D-1351 refuses a new static method on such a class. 1.6.0's own WorkshopView also calls `WorkshopWords::ticketSpecs()` (`src/Order/WorkshopView.php:124` at v1.6.0), and that code may run on this release's classes in the update's request (D-208, D-1450).
+
+**Decision.**
+
+- `Order\TicketSpecs` (new in 1.7.0) holds the slots' specs and the filter, as `of( $slot, $kit )`. This release's WorkshopView asks it.
+- `WorkshopWords::ticketSpecs()` stays as a one-line delegate, marked `@deprecated` and `@api`, until the previous release is 1.7.0.
+- WorkshopWords holds words alone.
+- The filter, its arguments and its documentation in `docs/HOOKS.md` are unchanged.
+
+**Tests.** `TicketSpecsTest` takes the ticket-spec cases from WorkshopWordsTest. `WorkshopWordsTest` checks that the words hold no `TICKET_SPECS` and that the delegate answers as `TicketSpecs::of()`. Red: `Class "CreativeBranding\SkateboardBuilder\Order\TicketSpecs" not found`, and "Failed asserting that an array does not have the key 'TICKET_SPECS'".
 
 **Status:** Accepted.

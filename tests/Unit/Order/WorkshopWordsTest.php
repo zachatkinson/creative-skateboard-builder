@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Order;
 
+use CreativeBranding\SkateboardBuilder\Order\TicketSpecs;
 use CreativeBranding\SkateboardBuilder\Order\WorkshopWords;
 use CreativeBranding\SkateboardBuilder\Service\Mismatch;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -52,28 +53,9 @@ final class WorkshopWordsTest extends TestCase {
 		self::assertSame( $sentence, WorkshopWords::mismatch( $mismatch, $label, $sold ) );
 	}
 
-	public function test_the_ticket_shows_the_specs_that_matter_for_each_slot_and_a_filter_changes_them(): void {
-		self::assertSame( array( 'deck_width' ), WorkshopWords::ticketSpecs( 'deck', 77 ) );
-		self::assertSame( array( 'axle_width' ), WorkshopWords::ticketSpecs( 'trucks', 77 ) );
-		self::assertSame( array( 'wheel_diameter' ), WorkshopWords::ticketSpecs( 'wheels', 77 ) );
-		self::assertSame( array( 'riser_thickness' ), WorkshopWords::ticketSpecs( 'risers', 77 ) );
-		self::assertSame( array( 'bolt_length' ), WorkshopWords::ticketSpecs( 'hardware', 77 ) );
-		self::assertSame( array(), WorkshopWords::ticketSpecs( 'grip', 77 ) );
-		self::assertSame( array(), WorkshopWords::ticketSpecs( 'bearings', 77 ) );
-
-		$asked                                               = array();
-		$GLOBALS['cbuild_test_filters']['cbuild_ticket_specs'] = static function ( array $specs, string $slot, int $kit ) use ( &$asked ): mixed {
-			$asked[] = array( $specs, $slot, $kit );
-			return match ( $slot ) {
-				'deck'   => array( 'deck_width', 'deck_length', 3, 'deck_width', array() ),
-				'wheels' => array( 'wheel_diameter', 'wheel_diameter', 'wheel_width' ),
-				default  => 'nothing',
-			};
-		};
-		self::assertSame( array( 'deck_width', 'deck_length' ), WorkshopWords::ticketSpecs( 'deck', 77 ), 'what is no text is left out, and each key is said once' );
-		self::assertSame( array( 'wheel_diameter', 'wheel_width' ), WorkshopWords::ticketSpecs( 'wheels', 77 ), 'a list, numbered from 0, after a key said twice' );
-		self::assertSame( array(), WorkshopWords::ticketSpecs( 'trucks', 78 ), 'an answer that is no list shows none' );
-		self::assertSame( array( array( array( 'deck_width' ), 'deck', 77 ), array( array( 'wheel_diameter' ), 'wheels', 77 ), array( array( 'axle_width' ), 'trucks', 78 ) ), $asked );
+	public function test_the_words_choose_no_spec_and_the_previous_releases_call_still_answers(): void {
+		self::assertArrayNotHasKey( 'TICKET_SPECS', ( new \ReflectionClass( WorkshopWords::class ) )->getConstants(), 'which specs the ticket shows is TicketSpecs\' job (C-97)' );
+		self::assertSame( TicketSpecs::of( 'trucks', 77 ), WorkshopWords::ticketSpecs( 'trucks', 77 ), '1.6.0\'s WorkshopView asks the words (D-208)' );
 	}
 
 	/**
