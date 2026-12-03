@@ -34,6 +34,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 use WP_Post;
@@ -160,7 +161,7 @@ final class BuildTab {
 		// product saved as a kit for the first time is shown again, as one.
 		global $post;
 		$product = $post instanceof WP_Post ? wc_get_product( $post->ID ) : null;
-		if ( ! $product instanceof WC_Product || ! $product->is_type( Options::PRODUCT_TYPE_KIT ) ) {
+		if ( ! $product instanceof WC_Product || ! KitType::is( $product ) ) {
 			return;
 		}
 		// A preset's Photo opens the media library's modal, whose scripts come before this one (D-252).
@@ -202,7 +203,7 @@ final class BuildTab {
 			return;
 		}
 		$marker   = self::FIELD . '[' . self::END . ']';
-		$sections = $product_object->is_type( Options::PRODUCT_TYPE_KIT ) ? $this->sections( $product_object ) : array();
+		$sections = KitType::is( $product_object ) ? $this->sections( $product_object ) : array();
 		// The admin kit stands in front of the sections, which are its form with no script (D-609).
 		$mount = array() === $sections ? array( '', '' ) : array( Mount::open( $this->form( $product_object->get_id() ) ), Mount::close() );
 		include CBUILD_PATH . 'templates/admin/build-tab.php';
@@ -217,7 +218,7 @@ final class BuildTab {
 	 */
 	public function save( mixed $product ): void {
 		// Any code can fire the hook, so the capability is checked here as well as by WooCommerce.
-		if ( ! $product instanceof WC_Product || ! $product->is_type( Options::PRODUCT_TYPE_KIT ) || ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! $product instanceof WC_Product || ! KitType::is( $product ) || ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
 		$sent = PostedTab::read();

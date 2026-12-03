@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
+use CreativeBranding\SkateboardBuilder\Support\KitType;
 use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
@@ -124,7 +125,7 @@ final class CartHooks implements Hookable {
 	 */
 	public function sent( mixed $data, mixed $request ): mixed {
 		$id = is_array( $data ) && is_numeric( $data['id'] ?? null ) ? (int) $data['id'] : 0;
-		if ( ! is_array( $data ) || ! $request instanceof WP_REST_Request || ! self::isKit( $id ) ) {
+		if ( ! is_array( $data ) || ! $request instanceof WP_REST_Request || ! KitType::is( $id ) ) {
 			return $data;
 		}
 		$verdict = ( $this->builds )()->consider( $id, $request->get_param( self::REQUEST ), is_numeric( $data['quantity'] ?? null ) ? (int) $data['quantity'] : 1 );
@@ -161,7 +162,7 @@ final class CartHooks implements Hookable {
 	public function validate( mixed $passed, mixed $product, mixed $quantity = 1, mixed $variation = 0, mixed $chosen = array(), mixed $item = array() ): mixed {
 		unset( $variation, $chosen );
 		$id = is_numeric( $product ) ? (int) $product : 0;
-		if ( true !== $passed || ! self::isKit( $id ) ) {
+		if ( true !== $passed || ! KitType::is( $id ) ) {
 			return $passed;
 		}
 		$builds = ( $this->builds )();
@@ -193,7 +194,7 @@ final class CartHooks implements Hookable {
 	public function itemData( mixed $item, mixed $product, mixed $variation = 0, mixed $quantity = 1 ): mixed {
 		unset( $variation );
 		$id = is_numeric( $product ) ? (int) $product : 0;
-		if ( ! is_array( $item ) || isset( $item[ Options::CART_BUILD ] ) || ! self::isKit( $id ) ) {
+		if ( ! is_array( $item ) || isset( $item[ Options::CART_BUILD ] ) || ! KitType::is( $id ) ) {
 			return $item;
 		}
 		$verdict = ( $this->builds )()->consider( $id, self::posted(), is_numeric( $quantity ) ? (int) $quantity : 1 );
@@ -213,7 +214,7 @@ final class CartHooks implements Hookable {
 	 * @param mixed $product     The product.
 	 */
 	public function purchasable( mixed $purchasable, mixed $product ): mixed {
-		if ( ! $product instanceof WC_Product || Options::PRODUCT_TYPE_KIT !== $product->get_type() ) {
+		if ( ! $product instanceof WC_Product || ! KitType::is( $product ) ) {
 			return $purchasable;
 		}
 		return array_key_exists( 'price', $product->get_changes() ) || ( $this->builds )()->admits( $product->get_id() );
@@ -231,7 +232,7 @@ final class CartHooks implements Hookable {
 	 */
 	public function linePurchasable( mixed $purchasable, mixed $key, mixed $values, mixed $product ): mixed {
 		unset( $key );
-		if ( ! $product instanceof WC_Product || Options::PRODUCT_TYPE_KIT !== $product->get_type() ) {
+		if ( ! $product instanceof WC_Product || ! KitType::is( $product ) ) {
 			return $purchasable;
 		}
 		return null !== Build::read( is_array( $values ) ? ( $values[ Options::CART_BUILD ] ?? null ) : null );
@@ -248,7 +249,7 @@ final class CartHooks implements Hookable {
 	public function priced( mixed $item ): mixed {
 		$product = is_array( $item ) ? ( $item['data'] ?? null ) : null;
 		$build   = is_array( $item ) ? Build::read( $item[ Options::CART_BUILD ] ?? null ) : null;
-		if ( $product instanceof WC_Product && null !== $build && Options::PRODUCT_TYPE_KIT === $product->get_type() ) {
+		if ( $product instanceof WC_Product && null !== $build && KitType::is( $product ) ) {
 			$product->set_price( MinorUnits::to( ( $this->builds )()->fee( $build ), wc_get_price_decimals() ) );
 		}
 		return $item;
@@ -288,16 +289,6 @@ final class CartHooks implements Hookable {
 		// other, whose message becomes the notice.
 		$refused = new RouteException( esc_html( $refusal->value ), esc_html( RefusalWords::refusal( $refusal ) ), 400 );
 		throw $refused;
-	}
-
-	/**
-	 * Whether a product is a kit.
-	 *
-	 * @param int $id A product's ID.
-	 */
-	private static function isKit( int $id ): bool {
-		$product = $id > 0 ? wc_get_product( $id ) : null;
-		return $product instanceof WC_Product && Options::PRODUCT_TYPE_KIT === $product->get_type();
 	}
 
 	/**

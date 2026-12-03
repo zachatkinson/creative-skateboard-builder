@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\KitType;
 use WC_Product;
 use WP_Error;
 
@@ -35,7 +35,7 @@ final class KitByHand {
 	 * @return mixed The error, with the plugin's reason on it for a kit.
 	 */
 	public static function byHand( mixed $error, mixed $product = null ): mixed {
-		if ( $error instanceof WP_Error && $product instanceof WC_Product && $product->is_type( Options::PRODUCT_TYPE_KIT ) ) {
+		if ( $error instanceof WP_Error && $product instanceof WC_Product && KitType::is( $product ) ) {
 			/* translators: %s: the kit's name. */
 			$error->add( 'cbuild_kit_by_hand', sprintf( __( '%s is put together in the builder, so it cannot be added to an order here. Add its parts instead.', 'creative-skateboard-builder' ), $product->get_name() ) );
 		}

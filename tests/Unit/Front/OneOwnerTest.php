@@ -100,4 +100,9 @@ final class OneOwnerTest extends TestCase {
 	public function test_the_rest_namespace_is_written_once(): void {
 		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Support', 'Wiring' ), "/'cbuild\\/v1/", 'RestNamespace.php' ), 'S3-22, DIFF-5: Rest\\RestNamespace::NAME' );
 	}
+
+	public function test_whether_a_product_is_a_kit_is_asked_of_kit_type(): void {
+		$pattern = '/is_type\\( Options::PRODUCT_TYPE_KIT|PRODUCT_TYPE_KIT [!=]== (?:\\$\\w+->get_type|WC_Product_Factory::get_product_type)|get_type\\(\\), Options::productTypes\\(\\)/';
+		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Support', 'Wiring' ), $pattern, 'KitType.php' ), 'S4-12, D-1109, COH-2: Support\\KitType::is()' );
+	}
 }
