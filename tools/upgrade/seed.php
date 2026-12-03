@@ -246,10 +246,12 @@ if ( 'layer' === ( $cbuild_args[0] ?? '' ) ) {
 // 0.8.0 on: a customer's saved build, made by the old release's own service, from its first kit's first preset.
 // `jobs`: one of each job the old release registers, queued for its runner, so the measure of the classes a queue run
 // loads before the update reads a run of every kind of job (tools/upgrade/loaded.php, D-1352). Each part job is for a
-// product of the shop, each picture job for a published kit with no picks, as an empty cart composes it.
+// product of the shop, each picture job for a published kit with no picks, as an empty cart composes it. It prints the
+// jobs and their IDs, `jobs: <hook> <count>, …|<id> <id> …`, for upgrade.sh to run them by ID.
 if ( 'jobs' === ( $cbuild_args[0] ?? '' ) ) {
 	$group  = 'creative-skateboard-builder';
 	$queued = array();
+	$ids    = array();
 	$kits   = wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 3, 'return' => 'ids', 'status' => 'publish' ) );
 	$parts  = wc_get_products( array( 'type' => 'simple', 'limit' => 3, 'return' => 'ids' ) );
 	$runs   = array(
@@ -264,11 +266,11 @@ if ( 'jobs' === ( $cbuild_args[0] ?? '' ) ) {
 			continue;
 		}
 		foreach ( $each as $job ) {
-			as_enqueue_async_action( $hook, $job, $group );
+			$ids[] = (int) as_enqueue_async_action( $hook, $job, $group );
 		}
 		$queued[] = $hook . ' ' . count( $each );
 	}
-	echo 'jobs: ' . implode( ', ', $queued ) . "\n";
+	echo 'jobs: ' . implode( ', ', $queued ) . '|' . implode( ' ', $ids ) . "\n";
 	return;
 }
 

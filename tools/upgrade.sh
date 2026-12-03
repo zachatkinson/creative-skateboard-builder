@@ -251,8 +251,11 @@ placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
 # update comes, as on a shop, and the update must hold against it (D-378). WP-CLI's runner does nothing while it does.
 if [ "$clean" = 1 ]; then
 	queued="$(wp eval-file "$here/tools/upgrade/seed.php" jobs | tail -n 1)"
-	case "$queued" in jobs:*cbuild_*) ;; *) fail "the old release's jobs were not queued for the measure: $queued" ;; esac
+	case "$queued" in jobs:*cbuild_*'|'[0-9]*) ;; *) fail "the old release's jobs were not queued for the measure: $queued" ;; esac
+	# Run by ID, as a runner a page request started could take them first, after the recorder has gone.
 	settle
+	# shellcheck disable=SC2086 # One ID a word.
+	wp action-scheduler action run ${queued#*|} >/dev/null
 fi
 wp action-scheduler run --group=creative-skateboard-builder >/dev/null
 echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed"
