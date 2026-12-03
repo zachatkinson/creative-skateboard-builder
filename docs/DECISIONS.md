@@ -880,6 +880,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
 - [D-1220 · The specs import's summary says each count in a sentence of its own](#d-1220--the-specs-imports-summary-says-each-count-in-a-sentence-of-its-own--2026-12-02)
 - [D-1222 · Order again names the kit it could not put back, and the part that stopped it](#d-1222--order-again-names-the-kit-it-could-not-put-back-and-the-part-that-stopped-it--2026-12-02)
+- [D-1223 · BuildCart is one door to a check, an attach and the builds they share](#d-1223--buildcart-is-one-door-to-a-check-an-attach-and-the-builds-they-share--2026-12-02)
 
 ## The decisions
 
@@ -12288,6 +12289,34 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 - **Red run:** `OrderAgainTest::test_a_build_the_shop_would_no_longer_sell_is_not_put_back_and_nothing_of_it_is_left_loose` failed at OrderAgainTest.php:168, and `test_a_build_with_a_part_woocommerce_leaves_out_is_not_put_back_in_pieces` at :181.
 - **Deliberate break,** the lead always the old sentence: both fail again, at :168 and :181.
 - **Restored:** OrderAgainTest, OrderTest and the container's tests pass.
+
+### D-1223 · BuildCart is one door to a check, an attach and the builds they share · 2026-12-02
+
+**Context.** The cohesion review's C-63 (W5-1). `Service\BuildCart` (425 lines) held two jobs:
+
+- it decided whether a build may be bought: read the request, then consider, judge, examine and recheck;
+- it put an accepted build's lines in the cart: attach, with Edit build's replace and the rollback.
+
+The two halves met only through the `$taken` and `$replacing` maps and the cached verdict.
+
+**Decision.** Four classes in `Service`, each with one job:
+
+| Class | Job |
+| --- | --- |
+| `BuildCheck` | Decides whether a build may be bought (`consider`, `recheck`). |
+| `BuildAttach` | Puts a taken build's lines in the cart and ties them to the kit's line (`attach`, `answering`). |
+| `TakenBuilds` | Holds what this request decided until the lines are in: each taken build with the build it replaces, and the last verdict. `claim()` forgets the verdict, because the cart is about to change. |
+| `HeldBuild` | Finds a build's lines already in the cart, and how many the cart holds. Both halves read it for Edit build's add (D-157). |
+
+`BuildCart` stays as the cart hooks' one door (CartHooks, AgainHooks, PriceHooks and BuildLines hold it lazily, D-208). Its constructor is unchanged, and each method is one call to `BuildCheck`, `BuildAttach`, `TakenBuilds` or `CartPricing` (D-1212).
+
+**Reason.** One job per class (Zach, 2 Dec). The judging can now be tested without the cart's writes, and the writes without a request.
+
+**Evidence.**
+
+- **Red run:** `TakenBuildsTest::test_a_build_is_held_from_being_taken_until_it_is_claimed_once`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\TakenBuilds" not found`.
+- **Deliberate break,** `claim()` not forgetting the verdict: three tests fail, at TakenBuildsTest.php:60, BuildCartTest.php:276 and :374.
+- **Restored:** the unit tests pass, and so do the integration tests over the cart, Order again, the prices and the Store API. Infection kills every mutant (100 % MSI) of `BuildCheck`, `BuildAttach`, `TakenBuilds`, `HeldBuild` and `BuildCart`.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 
