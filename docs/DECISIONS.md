@@ -913,6 +913,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1294 · The 3D view's off-page canvases are OffscreenCanvas, so gate 14 can read its entry](#d-1294--the-3d-views-off-page-canvases-are-offscreencanvas-so-gate-14-can-read-its-entry--2026-12-03)
 - [D-1295 · One range pattern and one pair of price words (S3-19, S3-20)](#d-1295--one-range-pattern-and-one-pair-of-price-words-s3-19-s3-20--2026-12-03)
 - [D-1296 · The builder's stylesheet is one partial per piece, and gate 27 holds stylesheets to 600 lines](#d-1296--the-builders-stylesheet-is-one-partial-per-piece-and-gate-27-holds-stylesheets-to-600-lines--2026-12-03)
+- [D-1297 · The stylesheet's Stylelint adds four cascade rules, its specificity ceiling at today's maximum](#d-1297--the-stylesheets-stylelint-adds-four-cascade-rules-its-specificity-ceiling-at-todays-maximum--2026-12-03)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
@@ -12753,6 +12754,28 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 - `npm run budget`, Stylelint and Prettier pass.
 - `tests/js/gate-size-ts.test.ts` "refuses a stylesheet of 601 lines, and reads every one in assets/src".
 - Deliberate break: the unsplit stylesheet put back fails the gate with "assets/src/builder/style.scss: 3552 lines, over 600".
+
+**Status:** Accepted.
+
+### D-1297 · The stylesheet's Stylelint adds four cascade rules, its specificity ceiling at today's maximum · 2026-12-03
+
+**Context.** WordPress's Stylelint configuration leaves out four checks that keep a stylesheet's cascade readable. The stylesheet is split into partials (D-1296), so a duplicate or an overriding rule can now sit in another file from the rule it fights.
+
+**Decision.** `.stylelintrc.json` adds four rules:
+
+- `declaration-block-no-duplicate-properties`;
+- `no-descending-specificity`;
+- `max-nesting-depth` at 3;
+- `selector-max-specificity` at `0,6,0`.
+
+The specificity ceiling is today's real maximum. Five selectors reach it, each a two-class root weight (`.cbuild.cbuild`, D-321) put over a theme's rule, or a `:has()` reaching into the bar. They are found by linting at `0,5,0`. Today's stylesheet passes all four rules with no change and no disabling comment. The optimisation that follows (D-1298 onward) may lower the ceiling, never raise it.
+
+**Why.** A duplicate property hides the first value. A weaker selector placed after a stronger one for the same element reads as if it wins when it does not. Deep nesting and heavy selectors are how a theme's rules end up outweighed by accident. With the rules in place, each of these fails `npm run lint:css` where it is written.
+
+**Tests.**
+
+- `tests/js/stylelint-rules.test.ts` lints a snippet for each rule through the project's configuration and Stylelint's own command. Its red run was four failures, such as "refuses a property set twice in one block": `expected [] to deeply equal [ 'declaration-block-no-duplicate-properties' ]`.
+- Deliberate break: a block that sets `color` twice, added to `_bar.scss`, fails with "Duplicate property "color" declaration-block-no-duplicate-properties".
 
 **Status:** Accepted.
 
