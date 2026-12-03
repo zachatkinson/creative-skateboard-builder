@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Repository;
 
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
+use CreativeBranding\SkateboardBuilder\Support\OptionCache;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -42,9 +43,8 @@ final class MigrationRepository implements MigrationStore {
 	 * @since 0.1.0
 	 */
 	public function freshSchemaVersion(): string {
-		global $wpdb;
-		$stored = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, Options::DB_VERSION ) );
-		return is_string( $stored ) && '' !== $stored ? $stored : '0';
+		$stored = self::read( Options::DB_VERSION );
+		return null !== $stored && '' !== $stored ? $stored : '0';
 	}
 
 	/**
@@ -99,7 +99,7 @@ final class MigrationRepository implements MigrationStore {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public function freshStates(): array {
-		$this->forgetCached( Options::MIGRATIONS );
+		OptionCache::forget( Options::MIGRATIONS );
 		return $this->states();
 	}
 
@@ -149,8 +149,8 @@ final class MigrationRepository implements MigrationStore {
 			$this->held = $mine;
 			return true;
 		}
-		$held = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, Options::MIGRATION_LOCK ) );
-		if ( ! is_string( $held ) ) {
+		$held = self::read( Options::MIGRATION_LOCK );
+		if ( null === $held ) {
 			return false;
 		}
 		$since = explode( ':', $held, 2 )[0];
@@ -235,29 +235,24 @@ final class MigrationRepository implements MigrationStore {
 	 * @since 0.1.0
 	 */
 	public function lockValue(): ?string {
-		global $wpdb;
-		$held = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, Options::MIGRATION_LOCK ) );
-		return is_string( $held ) ? $held : null;
+		return self::read( Options::MIGRATION_LOCK );
 	}
 
 	/**
 	 * The lock is written around the options API, so its cached copy, and the note that it did not exist, go.
 	 */
 	private function forgetLockCache(): void {
-		$this->forgetCached( Options::MIGRATION_LOCK );
+		OptionCache::forget( Options::MIGRATION_LOCK );
 	}
 
 	/**
-	 * Drop an option's cached copy, and the note that it did not exist, so the next read is the table's.
+	 * An option's value as the table holds it now, past any cache, or null where there is none.
 	 *
 	 * @param string $option The option.
 	 */
-	private function forgetCached( string $option ): void {
-		wp_cache_delete( $option, 'options' );
-		$notoptions = wp_cache_get( 'notoptions', 'options' );
-		if ( is_array( $notoptions ) && isset( $notoptions[ $option ] ) ) {
-			unset( $notoptions[ $option ] );
-			wp_cache_set( 'notoptions', $notoptions, 'options' );
-		}
+	private static function read( string $option ): ?string {
+		global $wpdb;
+		$stored = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, $option ) );
+		return is_string( $stored ) ? $stored : null;
 	}
 }

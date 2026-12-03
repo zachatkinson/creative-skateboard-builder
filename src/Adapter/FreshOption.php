@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Support\OptionCache;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -32,12 +34,7 @@ final class FreshOption {
 	 * @return array<mixed>|null The stored array, or null when there is none or it is not one.
 	 */
 	public static function read( string $option ): ?array {
-		wp_cache_delete( $option, 'options' );
-		$missing = wp_cache_get( 'notoptions', 'options' );
-		if ( is_array( $missing ) && isset( $missing[ $option ] ) ) {
-			unset( $missing[ $option ] );
-			wp_cache_set( 'notoptions', $missing, 'options' );
-		}
+		OptionCache::forget( $option );
 		$stored = get_option( $option, null );
 		return is_array( $stored ) ? $stored : null;
 	}

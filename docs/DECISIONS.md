@@ -839,6 +839,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1127 · The build request's schema and refusals have one home, Rest\BuildArguments](#d-1127--the-build-requests-schema-and-refusals-have-one-home-restbuildarguments--2026-12-02)
 - [D-1128 · My builds' hooks only register: the forms, Undo's rules and a saved build's array each have their own home](#d-1128--my-builds-hooks-only-register-the-forms-undos-rules-and-a-saved-builds-array-each-have-their-own-home--2026-12-02)
 - [D-1129 · Options::cssClasses() goes, and three install statics are private, as the update check freed them](#d-1129--optionscssclasses-goes-and-three-install-statics-are-private-as-the-update-check-freed-them--2026-12-02)
+- [D-1130 · Install, privacy export and option-cache logic leave the hooks and the repository's copies](#d-1130--install-privacy-export-and-option-cache-logic-leave-the-hooks-and-the-repositorys-copies--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12154,6 +12155,18 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `cssClasses()` is deleted, with its baseline line, and `OptionsTest` reads `ThemeClasses::all()`, which the API tool calls by name (`@api`). The three statics are private. The rest of lane 3's freed list is left for now and named in the lane's report. `cartKeys()` and `settingsKeys()` stay because the API tool reads them by name. `KitProduct::setDocument()` stays as the tests' helper. `IndexJobs::requestRenditions()` and `BuildLink::isClean()` stay because 1.6.0 still calls them.
 
 **Tests.** No behaviour changes. `OptionsTest` keeps its assertions against `ThemeClasses::all()`, and `composer analyse` passes with one baseline entry fewer.
+
+### D-1130 · Install, privacy export and option-cache logic leave the hooks and the repository's copies · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-9 and S7-6, and S2-7 (L3-24). Undo's rules left the hooks in D-1128, but three hook bodies still held logic. `InstallHooks::networkFile()` checked who may write the network file, and `InstallHooks::askWhenOwed()` checked the reindex mark and the queue's tables. `PrivacyHooks::export()` wrote each saved build's export item, its prices and part names, inside the hook class. S2-7 found two copies of one cache drop: `MigrationRepository::forgetCached()` and `Adapter\FreshOption::read()`'s first lines. It also found three copies of one `SELECT option_value` in the repository.
+
+**Decision.**
+
+- `Install\NetworkFile::ensureForNetworkAdmin()` holds the rule: on a network, not on admin-ajax.php, and only for someone who may manage network plugins. `Install\Activator::settleOwed(Closure)` asks for an owed reindex once the queue is there, and builds the reindex only then. Each hook now makes one call.
+- The export item has its own class, `Privacy\SavedBuildExport`, with one job: one saved build as an export item. `PrivacyHooks::export()` finds the user and the builds and hands each build over.
+- `Support\OptionCache::forget()` is the one cache drop, and `FreshOption` and `MigrationRepository` both use it. The repository's three reads of an option's row go through one private `read()`.
+
+**Tests.** `OptionCacheTest` (integration) has three cases. Another process rewrites the reindex state around the options API, or adds it after the cache noted it missing, or takes the migrations' lock. Each read must see the table. With `forget()` emptied, the first two fail. It also runs under `test:integration:object-cache`, where the cache outlives the request. `PrivacyTest`, `InstallHooksTest` and `MigrationTest` keep the hooks' behaviour.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 
