@@ -227,6 +227,15 @@ final class StateRoute implements Hookable {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function arguments(): array {
+		return self::build() + self::shelving();
+	}
+
+	/**
+	 * What a request asks of the build: the kit, the picks, the step, assembly, the language, a link and the page.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function build(): array {
 		$picks = self::picks();
 		return array(
 			'id'       => array(
@@ -261,12 +270,22 @@ final class StateRoute implements Hookable {
 				'type'        => 'integer',
 				'minimum'     => 1,
 			),
-			'width'    => array(
+		);
+	}
+
+	/**
+	 * What a request asks of the step's shelf: its width, chips, search, sort and page.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function shelving(): array {
+		return array(
+			'width' => array(
 				'description' => __( 'The deck width the shelf lists, as its widths name one: 8.25in.', 'creative-skateboard-builder' ),
 				'type'        => 'string',
 				'pattern'     => Shelf::NAMED,
 			),
-			'chips'    => array(
+			'chips' => array(
 				'description'          => __( 'The chips chosen: each group\'s name to the values chosen in it.', 'creative-skateboard-builder' ),
 				'type'                 => 'object',
 				'maxProperties'        => Chips::MOST,
@@ -282,17 +301,17 @@ final class StateRoute implements Hookable {
 				),
 				'additionalProperties' => false,
 			),
-			'q'        => array(
+			'q'     => array(
 				'description' => __( 'What the shopper searched the step for.', 'creative-skateboard-builder' ),
 				'type'        => 'string',
 				'maxLength'   => ShelfQuery::QUERY,
 			),
-			'sort'     => array(
+			'sort'  => array(
 				'description' => __( 'The order the shelf lists the step in.', 'creative-skateboard-builder' ),
 				'type'        => 'string',
 				'enum'        => ShelfAsk::SORTS,
 			),
-			'from'     => array(
+			'from'  => array(
 				'description' => __( 'Where the shelf\'s page starts, as the last answer\'s more said.', 'creative-skateboard-builder' ),
 				'type'        => 'integer',
 				'minimum'     => 0,

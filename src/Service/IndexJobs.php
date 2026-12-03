@@ -265,23 +265,15 @@ final class IndexJobs implements Reindex {
 	 */
 	public function indexPart( int $id, int $attempt = 0 ): void {
 		try {
-			$parts = $this->catalogue->partsOf( $id );
-			if ( ! in_array( $id, $parts, true ) ) {
-				$this->index->forget( $id );
-			}
+			$parts = $this->standing( $id );
 			if ( array() !== $parts ) {
-				$this->indexer->index( ...$parts );
-				// What a build is told of these parts holds their specs as the index had them. Theirs alone: the
-				// rest of the shop's parts stay as they are while the reindex runs.
-				$this->kits->forget( ...$parts );
-				// And written again here, in the background, so that no visitor's request reads the shop for them.
-				$this->kits->warm( ...$parts );
+				$this->refresh( $parts );
 				// And the layer images at the sizes the picture now draws these parts at (D-194).
 				$this->renditions?->make( ...$parts );
 			}
 		} catch ( Throwable $failure ) {
 			$this->logger->log(
-				'error',
+				Logger::ERROR,
 				'A part could not be indexed.',
 				array(
 					'part'    => $id,
@@ -355,32 +347,9 @@ final class IndexJobs implements Reindex {
 			return;
 		}
 		try {
-			if ( ReindexState::ROWS === $state->phase ) {
-				$held     = $this->index->partsAfter( $state->position, self::BATCH );
-				$position = array() === $held ? $state->position : $held[ count( $held ) - 1 ];
-				// A row's product may no longer be a part: made variable, or deleted, while the plugin was off.
-				// It is read as the parts it stands for now, as a save of it would be.
-				$parts = array();
-				foreach ( $held as $id ) {
-					$stands = $this->catalogue->partsOf( $id );
-					if ( ! in_array( $id, $stands, true ) ) {
-						$this->index->forget( $id );
-					}
-					array_push( $parts, ...$stands );
-				}
-				$parts = array_unique( $parts );
-			} else {
-				$held     = $this->catalogue->page( $state->position + 1, self::BATCH );
-				$parts    = $held;
-				$position = $state->position + 1;
-			}
+			[ $held, $parts, $position ] = $this->batch( $state );
 			if ( array() !== $parts ) {
-				$this->indexer->index( ...$parts );
-				// What a build is told of these parts holds their specs as the index had them. Theirs alone: the
-				// rest of the shop's parts stay as they are while the reindex runs.
-				$this->kits->forget( ...$parts );
-				// And written again here, in the background, so that no visitor's request reads the shop for them.
-				$this->kits->warm( ...$parts );
+				$this->refresh( $parts );
 				// A part whose layer image has no resized copy gets its own job, which makes them as a save's does: a
 				// batch of a hundred decks drawn here would outrun the queue's time (Cowork's 0.7.0 recheck, N1).
 				foreach ( $this->renditions?->missing( ...$parts ) ?? array() as $part ) {
@@ -391,7 +360,7 @@ final class IndexJobs implements Reindex {
 			$failed = ( $this->state() ?? $state )->failed( $failure->getMessage() );
 			$this->store->save( $failed->toArray() );
 			$this->logger->log(
-				'error',
+				Logger::ERROR,
 				'A batch of the reindex failed.',
 				array(
 					'phase'    => $state->phase,
@@ -421,6 +390,55 @@ final class IndexJobs implements Reindex {
 			// Plain, not unique: this action is still running, and the unique check counts it.
 			$this->queue->enqueue( self::JOB_REINDEX );
 		}
+	}
+
+	/**
+	 * The parts a product stands for now. A product that is no longer a part, made variable or deleted while the
+	 * plugin was off, has its row forgotten.
+	 *
+	 * @param int $id A product's or a variation's ID.
+	 * @return list<int>
+	 */
+	private function standing( int $id ): array {
+		$parts = $this->catalogue->partsOf( $id );
+		if ( ! in_array( $id, $parts, true ) ) {
+			$this->index->forget( $id );
+		}
+		return $parts;
+	}
+
+	/**
+	 * Index these parts, and keep what a build is told of them as the index has them.
+	 *
+	 * @param non-empty-list<int> $parts Parts' IDs.
+	 */
+	private function refresh( array $parts ): void {
+		$this->indexer->index( ...$parts );
+		// What a build is told of these parts holds their specs as the index had them. Theirs alone: the rest of the
+		// shop's parts stay as they are while the reindex runs.
+		$this->kits->forget( ...$parts );
+		// And written again here, in the background, so that no visitor's request reads the shop for them.
+		$this->kits->warm( ...$parts );
+	}
+
+	/**
+	 * The reindex's next batch: the rows after the saved place, each read as the parts it stands for now, or the
+	 * shop's next page of parts.
+	 *
+	 * @param ReindexState $state Where the reindex is.
+	 * @return array{list<int>, list<int>, int} The IDs held, the parts they stand for, and the place after them.
+	 */
+	private function batch( ReindexState $state ): array {
+		if ( ReindexState::ROWS !== $state->phase ) {
+			$held = $this->catalogue->page( $state->position + 1, self::BATCH );
+			return array( $held, $held, $state->position + 1 );
+		}
+		$held  = $this->index->partsAfter( $state->position, self::BATCH );
+		$parts = array();
+		foreach ( $held as $id ) {
+			array_push( $parts, ...$this->standing( $id ) );
+		}
+		return array( $held, array_values( array_unique( $parts ) ), array() === $held ? $state->position : $held[ count( $held ) - 1 ] );
 	}
 
 	/**

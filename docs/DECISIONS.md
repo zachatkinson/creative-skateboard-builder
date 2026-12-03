@@ -827,6 +827,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1115 · The state route's answer is written by one piece a part, and StateAnswer puts them together](#d-1115--the-state-routes-answer-is-written-by-one-piece-a-part-and-stateanswer-puts-them-together--2026-12-02)
 - [D-1116 · WooKits answers the Kits port, and four pieces do its reading](#d-1116--wookits-answers-the-kits-port-and-four-pieces-do-its-reading--2026-12-02)
 - [D-1117 · Gate 27 reads the TypeScript, in npm run check, with no allow list](#d-1117--gate-27-reads-the-typescript-in-npm-run-check-with-no-allow-list--2026-12-02)
+- [D-1118 · The services' long methods are cut at their phases](#d-1118--the-services-long-methods-are-cut-at-their-phases--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -11852,3 +11853,22 @@ The plan put `slotsOf()` and `isPublic()` with the reader and `decimals()` with 
 **Decision.** `tools/gate-size-ts.mjs` holds the TypeScript to PHP's ceilings: a module or a class over 600 lines, or a function, method or arrow function over 60, counted with the TypeScript compiler from its keyword to its closing brace; tests and type declarations are left out. It runs in `npm run check`, not in `tools/gates.sh`, because the static job that runs `composer gates` installs no Node packages and the compiler is one. It has no allow list: the size list is to be empty by 1.7.0 and refuse any entry after (memory: no size exceptions), so a piece over its ceiling is split. `tests/js/gate-size-ts.test.ts` is its self-test: a function of 61 lines, an arrow, a method and a module of 601 are refused, and one line fewer passes.
 
 **Left.** S5-3's grep gate on `as unknown as` waits: seven casts remain in `assets/src`, among them `moments.ts:110`'s `money.currency`, which S5-3 removes in lane 1.
+
+### D-1118 · The services' long methods are cut at their phases · 2026-12-02
+
+**Context.** L3-23: four lane 3 methods were on the size list since D-1062: `BuildState::of` (107 lines), `StepShelf::of` (117), `MigrationRunner::run` (95) and `IndexJobs::runReindex` (73). The 1.6.0 audit also found `IndexJobs` indexing, forgetting and warming parts with the same lines twice (S2-16), and logging `'error'` where `Logger::ERROR` exists (S2-15).
+
+**Decision.** Each is cut where its work changes phase, every piece a private method of the same class, since each class keeps one job:
+
+- `BuildState::of()` reads the kit and puts the state together; `candidates()` gives each slot's parts, `walk()` walks the steps with the counted and the estimated build (D-213), and `priced()` validates and prices the build, its estimate and its presets, giving back the discount it used.
+- `StepShelf::of()` finds the step and asks the shelf; `shelve()` makes each offered part a shelved look, `ask()` builds what the shelf is asked, with the search engine's ranking where the kit allows it, and `hidden()` counts the parts that don't fit but match a search that lists nothing.
+- `MigrationRunner::run()` takes the lock and walks the registry; `migrate()` runs one migration batch by batch, its time passed by reference so the budget between migrations is checked as before, and `failed()` records a batch's failure and queues the retry.
+- `IndexJobs::runReindex()` runs a batch and saves the place; `batch()` reads it, `standing()` gives the parts a product stands for now and forgets a row that stands for none, and `refresh()` indexes parts and forgets and warms what builds are told of them. `indexPart()` and the reindex call `refresh()` and keep their difference: a save makes its renditions, a batch queues a job for each part missing them. Both logs use `Logger::ERROR`; `SpecImport.php:442`'s is lane 2's file.
+
+The four lines are out of the size list.
+
+The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `build()`, what a request asks of the build, and `shelving()`, what it asks of the shelf; `PriceBuildAbility::outputSchema()` (62) takes the total's schema from `total()`. The schemas are the same, key for key (L3-18's size half; its S12-9 and S3-22 are not built). And `SceneView::of()` (61) asks `face()` for the wheels' outer face, held back with its layer where `cbuild_composed_layer` says so (L3-22's `SceneView` line; S1-8 and S1-9 are not built).
+
+**Left.** S13-12, a `MigrationTest` case that asks the shop while a migration waits with a column held back, is not built.
+
+**Tests.** Unchanged. Infection on `BuildState`, `StepShelf` and `MigrationRunner`: 100 % covered MSI, the two timeouts at `MigrationRunner`'s cursor loop as before.
