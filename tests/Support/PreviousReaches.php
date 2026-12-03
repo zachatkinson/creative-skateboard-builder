@@ -46,11 +46,12 @@ final class PreviousReaches {
 
 	/**
 	 * The fixture for the release in a folder: its version, its reaches (`of()`), its template includes
-	 * (`TemplateScopes::of()`) and its public methods' signatures (`MethodSignatures::of()`).
+	 * (`TemplateScopes::of()`), its public methods' signatures (`MethodSignatures::of()`) and the types its templates
+	 * say they are given (`TemplateTypes::of()`, D-1762).
 	 *
 	 * @param string $root    The release's folder.
 	 * @param string $release Its version.
-	 * @return array{release: string, members: array<string, list<string>>, templates: list<array{template: string, from: string, variables: list<string>}>, signatures: array<string, string>}
+	 * @return array{release: string, members: array<string, list<string>>, templates: list<array{template: string, from: string, variables: list<string>}>, signatures: array<string, string>, types: array<string, array<string, string>>}
 	 */
 	public static function fixture( string $root, string $release ): array {
 		return array(
@@ -58,6 +59,7 @@ final class PreviousReaches {
 			'members'    => self::of( $root ),
 			'templates'  => TemplateScopes::of( $root ),
 			'signatures' => MethodSignatures::of( $root ),
+			'types'      => TemplateTypes::of( $root ),
 		);
 	}
 

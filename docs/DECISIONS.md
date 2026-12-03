@@ -1075,6 +1075,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1638 · The mutants the final runs found: SavedCheck's pool, the kits' order, the shelf's schema and the saved check's tuple](#d-1638--the-mutants-the-final-runs-found-savedchecks-pool-the-kits-order-the-shelfs-schema-and-the-saved-checks-tuple--2026-12-03)
 - [D-1760 · The updater hashes an earlier filter's file for its own package, asks the source to forget, and names one user agent · 2026-12-03](#d-1760--the-updater-hashes-an-earlier-filters-file-for-its-own-package-asks-the-source-to-forget-and-names-one-user-agent--2026-12-03)
 - [D-1761 · Every decode of a layer image or a wheel photo is held to one pixel cap, and the wheel photos use the layers' libraries · 2026-12-03](#d-1761--every-decode-of-a-layer-image-or-a-wheel-photo-is-held-to-one-pixel-cap-and-the-wheel-photos-use-the-layers-libraries--2026-12-03)
+- [D-1762 · The template check holds each variable's type and array keys as the previous release passes them · 2026-12-03](#d-1762--the-template-check-holds-each-variables-type-and-array-keys-as-the-previous-release-passes-them--2026-12-03)
 
 ## The decisions
 
@@ -15788,5 +15789,19 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 - **One cap, one list.** `WpWheelFaces::MOST_PIXELS` stays, as 1.6.0 shipped it, with `PixelCap::MOST` as its value. Its default libraries are `WpLayerFile::LIBRARIES`, and its Imagick read decodes a PNG, WebP or AVIF through `WpLayerFile::imagick()`, keeping only the JPEG read, which layers never take.
 
 **Tests.** Red: `PixelCapTest::test_a_layer_file_over_the_cap_or_of_no_known_size_is_not_decoded`, "over the cap, as its header says, refused before GD reads it. Failed asserting that an instance of class GdImage is null." Break: the check taken out of `gd()`, and the same failure.
+
+**Status:** Accepted.
+
+### D-1762 · The template check holds each variable's type and array keys as the previous release passes them · 2026-12-03
+
+**Context.** The release audit's DIFF-1, DIFF-2 and DIFF-3. D-1611's check held a template to the names of the variables 1.6.0's caller sets, not their types. 1.7.0's `templates/admin/check.php` read `$offered` as the sentence, where 1.6.0's `CheckScreen` passes `int|null` (so a request that began on 1.6.0 showed an empty notice, or a bare count), and `templates/admin/spec-tables.php` read `$cbuild_chart['read']`, a key 1.6.0's `SpecTablesScreen` never sets ("Undefined array key", an empty cell).
+
+**Decision.**
+
+- **The check.** `tests/Support/TemplateTypes` reads each template's first docblock (`@var <type> $name`), and `reaches.json` holds the previous release's under `types`, made by `write-previous-reaches.php` with the rest (D-1610). `PreviousTemplateScopesTest` fails where this release's template no longer takes a type as 1.6.0 passes it: each member of the old union must be in the new one (`mixed` takes anything); an array shape keeps each old key with a type that takes the old one, an old optional key stays optional, and a key the old shape lacked is optional (`key?:`), so the template reads it with a default; `list<…>` and other generics take their arguments the same way. A template's docblock is its contract with its caller, and the old one is the old caller's.
+- **The fixes, each a default from the old caller's values.** `check.php` takes `string|int|null $offered` and words a count with `Admin\Check\OfferedWords::said()`, from 1.6.0's `$left` and `$most`. `spec-tables.php` takes `read?: string` and falls back to `read_on`. Each default goes once the previous release is 1.7.0 (`m17-x1-moves.md`).
+- **What it cannot see.** A variable no 1.6.0 docblock typed, and a type the docblock got wrong. Sixteen 1.6.0 templates type their variables, every admin one among them.
+
+**Tests.** Red: `PreviousTemplateScopesTest::test_a_template_takes_each_variable_with_the_type_and_keys_the_previous_release_passes` with `'templates/admin/check.php: $offered takes string, not int|null'` and `'templates/admin/spec-tables.php: $charts takes list<array{… read_on: string, read: string, …}>, not …'`. `PreviousTemplatesTest` renders both with 1.6.0's variables: with the old templates it failed "Failed asserting that '<div class="wrap">…' does not contain "notice-success"" and on the warning "Undefined array key "read"".
 
 **Status:** Accepted.

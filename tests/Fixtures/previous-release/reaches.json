@@ -7605,5 +7605,156 @@
         "updates\\updater::register": "0|",
         "updates\\updater::tested": "2|string,string",
         "updates\\updater::verify": "2|mixed,mixed"
+    },
+    "types": {
+        "templates/account/compare.php": {
+            "$table": "array{builds: list<array{uuid: string, name: string, open: string|null}>, rows: list<array{label: string, differs: bool, cells: list<array{name: string, price: string, notes: list<string>}>}>, totals: list<array{total: string, notes: list<string>}>, gaps: list<array{text: string, lowest: bool}>, more: bool}",
+            "$back": "string"
+        },
+        "templates/account/my-builds.php": {
+            "$rows": "list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}>",
+            "$action": "string",
+            "$undo": "array{uuid: string, name: string}|null",
+            "$compare": "array{action: string, fields: array<string, string>}|null",
+            "$said": "string|null"
+        },
+        "templates/admin/build-tab.php": {
+            "$marker": "string",
+            "$mount": "array{string, string}",
+            "$sections": "list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string, card?: array{count: string}}>, add: string}>"
+        },
+        "templates/admin/builder-header.php": {
+            "$cbuild_header": "array{title: string, sentence: string, crumbs: list<array{label: string, url: string}>, tabs: list<array{label: string, url: string, current: bool}>, action: array{label: string, link?: string, post?: string, nonce?: string, do?: string}|null}"
+        },
+        "templates/admin/check.php": {
+            "$tabs": "list<array{label: string, url: string, current: bool}>",
+            "$ran": "bool",
+            "$count": "int",
+            "$rows": "list<array{kit: string, about: string, link: string, says: string, part: int}>",
+            "$more": "int",
+            "$unlaid": "int",
+            "$bare": "list<array{kit: string, about: string, link: string, says: string, part: int}>",
+            "$past": "int",
+            "$alike": "list<array{kit: string, about: string, link: string, says: string, part: int}>",
+            "$beyond": "int",
+            "$scene": "list<array{kit: string, about: string, link: string, says: string, part: int}>",
+            "$drawn": "int",
+            "$kept": "list<array{kit: string, about: string, link: string, says: string, part: int}>",
+            "$aside": "int",
+            "$none": "bool",
+            "$nonce": "string",
+            "$back": "string",
+            "$asked": "bool",
+            "$when": "string",
+            "$stale": "bool",
+            "$others": "int",
+            "$offered": "int|null",
+            "$left": "int",
+            "$most": "int",
+            "$elsewhere": "string",
+            "$offer": "string",
+            "$table": "\\CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Table|null"
+        },
+        "templates/admin/import.php": {
+            "$tabs": "list<array{label: string, url: string, current: bool}>",
+            "$notice": "string",
+            "$failed": "bool",
+            "$problems": "list<string>",
+            "$status": "string",
+            "$counts": "array{rows: int, done: int, changed: int, same: int, refused: int}",
+            "$wrong": "list<array{row: int, part: string, column: string, problem: string}>",
+            "$changes": "list<array{row: int, part: string, column: string, from: string, to: string}>",
+            "$more": "array{wrong: int, changes: int}",
+            "$token": "string",
+            "$mine": "bool",
+            "$nonce": "string",
+            "$file": "string",
+            "$back": "string",
+            "$step": "string",
+            "$steps": "array<string, string>",
+            "$choose": "\\CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Form",
+            "$part": "string",
+            "$matched": "string",
+            "$tables": "array{changes: \\CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Table, wrong: \\CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Table}"
+        },
+        "templates/admin/order-board.php": {
+            "$cbuild_board": "array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}",
+            "$cbuild_described": "string"
+        },
+        "templates/admin/order-build.php": {
+            "$view": "array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<array{label: string, value: string}>, ticket: list<array{label: string, value: string}>}>, problems: list<string>, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, description: string, steps: list<string>}>, assembles: bool}",
+            "$print": "string",
+            "$refund": "string"
+        },
+        "templates/admin/part-specs.php": {
+            "$groups": "list<array{label: string, open: bool, fields: list<array{id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}>",
+            "$whole": "bool",
+            "$layer": "array{id: string, name: string, value: string, open: bool, note: string, src: string, box: array{int, int}|null, caption: string, choose: string, remove: string, title: string, types: list<string>}|null",
+            "$offer": "array{id: string, name: string, checked: bool, label: string, note: string}|null",
+            "$rank": "array{id: string, name: string, value: string, open: bool, label: string, note: string}|null",
+            "$scripts": "list<string>",
+            "$kit": "array{specs: \\CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Form|null, builder: \\CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Form|null}"
+        },
+        "templates/admin/settings-mapping.php": {
+            "$lines": "list<array{attribute: string, spec: string, unit: string}>",
+            "$problems": "array<int, list<string>>",
+            "$units_at": "array<int, true>",
+            "$attributes": "array<string, string>",
+            "$specs": "array<string, string>",
+            "$units": "array<string, string>",
+            "$max": "int"
+        },
+        "templates/admin/settings-order.php": {
+            "$order": "list<string>",
+            "$problem": "string",
+            "$sources": "array<string, string>",
+            "$places": "list<string>"
+        },
+        "templates/admin/settings-terms.php": {
+            "$rows": "list<array<string, mixed>>"
+        },
+        "templates/admin/spec-table-delete.php": {
+            "$id": "int",
+            "$name": "string",
+            "$nonce": "string",
+            "$back": "string",
+            "$lose": "string"
+        },
+        "templates/admin/spec-table.php": {
+            "$id": "int",
+            "$name": "string",
+            "$rows": "list<array{size: string, source: string, read_on: string, specs: array<string, string>}>",
+            "$columns": "array<string, array{label: string, choices: array<string, string>}>",
+            "$problems": "array<int, list<string>>",
+            "$wrong": "array<int, array<string, true>>",
+            "$limits": "array{name: int, size: int, source: int}",
+            "$notice": "string",
+            "$failed": "bool",
+            "$nonce": "string",
+            "$action": "string",
+            "$delete": "string",
+            "$back": "string",
+            "$form": "\\CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Form"
+        },
+        "templates/admin/spec-tables.php": {
+            "$charts": "list<array{id: int, name: string, sizes: int, parts: int, read_on: string, url: string, delete: string, question: string, lose: string}>",
+            "$list": "array<string, mixed>",
+            "$adding": "\\CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Form",
+            "$notice": "string",
+            "$failed": "bool",
+            "$name": "string",
+            "$problem": "string",
+            "$nonce": "string",
+            "$back": "string",
+            "$tabs": "list<array{label: string, url: string, current: bool}>"
+        },
+        "templates/admin/tickets.php": {
+            "$pages": "list<array{id: string, order: array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<mixed>, assembles: bool}, build: array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<array{label: string, value: string}>, ticket: list<array{label: string, value: string}>}>, problems: list<string>, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, description: string, steps: list<string>}, which: string, problems: list<string>}>",
+            "$skipped": "list<string>",
+            "$more": "int",
+            "$most": "int",
+            "$back": "string",
+            "$handle": "string"
+        }
     }
 }
