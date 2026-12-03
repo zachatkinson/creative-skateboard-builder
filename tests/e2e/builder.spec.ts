@@ -21,6 +21,7 @@ import {
 	themeHeader,
 	watchShifts,
 } from './support/held';
+import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import { login } from './support/login';
 
@@ -1522,31 +1523,26 @@ test.describe( 'The builder with JavaScript', () => {
 		await expect( heading( page ) ).toHaveText(
 			'Step 8 of 8: Check your build'
 		);
-		// The review's own, or the phone bar's where the review's is hidden: one at each width (P11).
-		await page
-			.locator( '.cbuild' )
-			.getByRole( 'button', { name: 'Add to cart' } )
-			.click();
-		await expect
-			.poll( async () => {
-				const cart = await (
-					await page.request.get( '/wp-json/wc/store/v1/cart' )
-				).json();
-				return cart.items.map(
-					( item: { name: string } ) => item.name
-				);
-			} )
-			.toEqual(
-				expect.arrayContaining( [
-					'Builder test kit',
-					'Builder test deck 8.0',
-					'Builder test trucks 139',
-					'Builder test wheels 58',
-					'Builder test risers 1/4',
-					'Builder test bearings',
-					'Builder test grip',
-				] )
-			);
+		// The review's own, or the phone bar's where the review's is hidden: one at each width (P11). The add's own
+		// answer, then the cart, not a 5 s poll (#225).
+		expect(
+			await addedToCart( page, () =>
+				page
+					.locator( '.cbuild' )
+					.getByRole( 'button', { name: 'Add to cart' } )
+					.click()
+			)
+		).toEqual(
+			expect.arrayContaining( [
+				'Builder test kit',
+				'Builder test deck 8.0',
+				'Builder test trucks 139',
+				'Builder test wheels 58',
+				'Builder test risers 1/4',
+				'Builder test bearings',
+				'Builder test grip',
+			] )
+		);
 	} );
 
 	test( "puts focus on each new step's heading, says the step in the title, and says each pick once", async ( {
