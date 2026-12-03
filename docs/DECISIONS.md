@@ -546,6 +546,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-513 · In French a smart swap is a remplacement, not an échange](#d-513--in-french-a-smart-swap-is-a-remplacement-not-an-échange--2026-11-26)
 - [D-1143 · A part with no name is said by sentences of its own, and the change panel's words have one home in ChangesView](#d-1143--a-part-with-no-name-is-said-by-sentences-of-its-own-and-the-change-panels-words-have-one-home-in-changesview--2026-12-02)
 - [D-1321 · A measure typed with the unit's sign the admin shows reads as its unit](#d-1321--a-measure-typed-with-the-units-sign-the-admin-shows-reads-as-its-unit--2026-12-03)
+- [D-1500 · Each meaning of a string carries one translators comment, and make-pot's translators warnings fail a gate](#d-1500--each-meaning-of-a-string-carries-one-translators-comment-and-make-pots-translators-warnings-fail-a-gate--2026-12-03)
 
 ### Performance
 
@@ -14359,5 +14360,23 @@ No member is added to a 1.6.0 class (D-1351): CheckScreen and BuildBox gain only
 **Context.** D-1351 moved two option names to `Support\StoredNames`, which `uninstall.php` loads itself below the floors (D-043), and wrote its constants typed (`public const string`), syntax from PHP 8.3. On PHP 7.4 the uninstall then died on a parse error: the zip lifecycle's "uninstall it on PHP 7.4, below the floor" failed on both legs of run 47112172331 (ec602778), "Error: There has been a critical error on this website", and `php -l src/Support/StoredNames.php` fails on `php:7.4-cli`. CI's 7.4 parse step listed its files by hand and never had StoredNames.
 
 **Decision.** StoredNames' constants are untyped, as `Options`' are. CI's 7.4 step lints every `src/` file `uninstall.php` requires, read from `uninstall.php` itself, so a class added there is checked with no second list to keep. Any class `uninstall.php` loads stays parseable on PHP 7.4: no typed constants, enums, readonly, or other syntax newer than 7.4.
+
+**Status:** Accepted.
+
+### D-1500 · Each meaning of a string carries one translators comment, and make-pot's translators warnings fail a gate · 2026-12-03
+
+**Context.** The 1.6.0 audit's S10-3 (X-1). `wp i18n make-pot` gave 41 warnings: strings with placeholders whose `translators:` comment it could not see, and msgids carrying different comments in different places. 20 were in the admin, the cart, WP-CLI, the order and `Support`. A comment it can't see stands on its own line before a ternary's `? sprintf(` or `: sprintf(`, or before a chained `->fixed(` or `->ordered(`, so it belongs to the branch or the call and not to the gettext call.
+
+**Decision.**
+
+- Each such comment moves inside the call, just before `__()`, `_n()` or `_x()`, where make-pot reads it.
+- Where one msgid means different things, each meaning gets its own context. `%1$s: %2$s` for a field's or a spec's label and why it was refused (`Form\Labelled`, `SpecTables\ChartWords`) is `_x( …, 'a label and why it was refused' )` with one comment. `%1$s, %2$s` for a rule and one of its settings (`BuildTab\Refusals`) is `_x( …, 'a rule and one of its settings' )`. French gets both entries.
+- Where one msgid means one thing, its places share one comment. `Support\LineWords` and `Order\WorkshopWords` say "1: a slot's label, such as Deck. 2: the part's name." `Cli\SpecsCommand` says what `templates/admin/import.php` says, "%s: a number of parts."
+- `"%s"`, a preset's name in quotes (`BuildTab\Slots`), stays a msgid. French quotes with « », so the quotes need translating, and make-pot's "without translatable content" is not a translators warning.
+- `tools/i18n-translators.sh` reads make-pot's output and fails on either translators warning. `tools/i18n-translators-selftest.sh` runs in `composer gates`. It is turned on in `composer i18n:check` once the front's strings are done (the front's and the templates' 21 warnings are with the lead).
+
+**Why:** a translator reading a placeholder with no comment guesses what fills it, and a msgid with two comments shows them only one meaning. A context costs one `.po` entry. A shared comment costs nothing.
+
+**Tests.** Red: `tools/i18n-translators.sh` on make-pot's output at 1d84d0cd listed 20 strings in these folders, among them `Slot: %s` (`Slots.php:97`) and `%1$s: %2$s` with 6 comments (`Labelled.php:37`). After the change it lists none of them. The self-test fails a missing comment from a file and from standard input, and different comments. It passes a string without translatable content and clean output. Deliberate break: without the different-comments pattern, the self-test failed "one msgid with different comments fails".
 
 **Status:** Accepted.

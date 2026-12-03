@@ -251,8 +251,7 @@ final class WidthGuideCard {
 						/* translators: %d: the most rows the width guide takes, 12. */
 						sprintf( __( 'The guide holds %d rows at most.', 'creative-skateboard-builder' ), SizeGuide::MAX_ROWS )
 					)
-					/* translators: 1: a US shoe size, such as 9. 2: the row's new place in the guide. 3: how many rows the guide has. */
-					->ordered( __( 'Shoe size %1$s is now row %2$d of %3$d.', 'creative-skateboard-builder' ) )
+					->ordered( /* translators: 1: a US shoe size, such as 9. 2: the row's new place in the guide. 3: how many rows the guide has. */ __( 'Shoe size %1$s is now row %2$d of %3$d.', 'creative-skateboard-builder' ) )
 			)
 			->listed(
 				array_map(

@@ -200,7 +200,7 @@ final class Refusals {
 		if ( 1 === preg_match( '/\A(r[1-6])\.(.+)\z/', $path, $found ) ) {
 			$field = (string) preg_replace( '/\Arisers\[\d+\]\./', '', $found[2] );
 			/* translators: 1: a rule's name, such as Wheels clear the trucks. 2: a setting's label. */
-			return sprintf( __( '%1$s, %2$s', 'creative-skateboard-builder' ), Rules::name( $found[1] ), self::labels()[ $field ] ?? $found[2] );
+			return sprintf( _x( '%1$s, %2$s', 'a rule and one of its settings', 'creative-skateboard-builder' ), Rules::name( $found[1] ), self::labels()[ $field ] ?? $found[2] );
 		}
 		return self::labels()[ $path ] ?? CardTitles::of( $document );
 	}

@@ -161,7 +161,7 @@ final class SpecsCommand {
 				' ',
 				array(
 					__( 'Dry run: nothing was written.', 'creative-skateboard-builder' ),
-					/* translators: %s: how many parts the file would change. */
+					/* translators: %s: a number of parts. */
 					sprintf( _n( '%s part would change.', '%s parts would change.', $changed, 'creative-skateboard-builder' ), number_format_i18n( $changed ) ),
 					/* translators: %s: how many parts the file would leave as they are. */
 					sprintf( _n( '%s part would stay as it is.', '%s parts would stay as they are.', $same, 'creative-skateboard-builder' ), number_format_i18n( $same ) ),

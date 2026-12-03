@@ -82,7 +82,7 @@ final class ChartWords {
 		if ( SpecTableEditor::RANGE === $code ) {
 			return __( 'The narrowest deck is wider than the widest deck. Check the two figures on this row.', 'creative-skateboard-builder' );
 		}
-		/* translators: 1: a spec's name. 2: why what was typed was refused, a sentence. */
-		return sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, SpecProblem::sentence( $code, $typed ) );
+		/* translators: 1: a field's or a spec's label. 2: why what was typed in it was refused, a sentence. */
+		return sprintf( _x( '%1$s: %2$s', 'a label and why it was refused', 'creative-skateboard-builder' ), $label, SpecProblem::sentence( $code, $typed ) );
 	}
 }

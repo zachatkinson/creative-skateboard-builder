@@ -66,8 +66,7 @@ final class WorkshopWords {
 			case Mismatch::PART_TWICE:
 				return '' === $mismatch->slot
 					? __( 'The build\'s kit line is on the order twice.', 'creative-skateboard-builder' )
-					/* translators: %s: a slot's label, such as Trucks. */
-					: sprintf( __( 'The %s line is on the order twice.', 'creative-skateboard-builder' ), $label );
+					: sprintf( /* translators: %s: a slot's label, such as Trucks. */ __( 'The %s line is on the order twice.', 'creative-skateboard-builder' ), $label );
 			case Mismatch::PART_CHANGED:
 				/* translators: 1: a slot's label, such as Trucks; 2: the product the line now holds; 3: the product the build was sold with. */
 				return sprintf( __( 'The %1$s line is now %2$s. The build was sold with %3$s.', 'creative-skateboard-builder' ), $label, $mismatch->name, $sold );
@@ -253,10 +252,8 @@ final class WorkshopWords {
 	public static function assembled( bool $assembly, int $boards ): string {
 		$count = number_format_i18n( $boards );
 		return $assembly
-			/* translators: %s: a number of boards. */
-			? sprintf( _n( '%s board, assembled by the shop.', '%s boards, assembled by the shop.', $boards, 'creative-skateboard-builder' ), $count )
-			/* translators: %s: a number of boards. */
-			: sprintf( _n( '%s board, not assembled. The parts ship as they are.', '%s boards, not assembled. The parts ship as they are.', $boards, 'creative-skateboard-builder' ), $count );
+			? sprintf( /* translators: %s: a number of boards. */ _n( '%s board, assembled by the shop.', '%s boards, assembled by the shop.', $boards, 'creative-skateboard-builder' ), $count )
+			: sprintf( /* translators: %s: a number of boards. */ _n( '%s board, not assembled. The parts ship as they are.', '%s boards, not assembled. The parts ship as they are.', $boards, 'creative-skateboard-builder' ), $count );
 	}
 
 	/**

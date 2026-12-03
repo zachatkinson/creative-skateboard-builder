@@ -6401,3 +6401,18 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: 1: a field's or a spec's label. 2: why what was typed in it was refused, a sentence.
+#: src/Admin/Form/Labelled.php:36
+#: src/Admin/SpecTables/ChartWords.php:86
+#, php-format
+msgctxt "a label and why it was refused"
+msgid "%1$s: %2$s"
+msgstr "%1$s : %2$s"
+
+#. translators: 1: a rule's name, such as Wheels clear the trucks. 2: a setting's label.
+#: src/Admin/BuildTab/Refusals.php:203
+#, php-format
+msgctxt "a rule and one of its settings"
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"

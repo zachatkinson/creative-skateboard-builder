@@ -114,10 +114,9 @@ final class WheelGuideCard {
 			self::title(),
 			0 === $own
 				? __( 'The builder\'s sizes', 'creative-skateboard-builder' )
-				/* translators: %d: how many riding styles have wheel sizes of the kit's own. */
-				: sprintf( _n( 'Your own sizes for %d style', 'Your own sizes for %d styles', $own, 'creative-skateboard-builder' ), $own )
+				: sprintf( /* translators: %d: how many riding styles have wheel sizes of the kit's own. */ _n( 'Your own sizes for %d style', 'Your own sizes for %d styles', $own, 'creative-skateboard-builder' ), $own )
 		);
-		$card = Card::of( 'wheels_card', self::title(), $styles )
+		$card     = Card::of( 'wheels_card', self::title(), $styles )
 			->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ) )
 			->closed( 'wheels_said' );
 		return array(

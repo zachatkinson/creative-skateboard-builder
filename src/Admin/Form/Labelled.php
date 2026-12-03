@@ -33,8 +33,7 @@ final class Labelled {
 	 */
 	public static function with( string $label, string $text ): string {
 		return null === self::after( $label, $text )
-			/* translators: 1: a field's label, 2: why the server refused its value. */
-			? sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, $text )
+			? sprintf( /* translators: 1: a field's or a spec's label. 2: why what was typed in it was refused, a sentence. */ _x( '%1$s: %2$s', 'a label and why it was refused', 'creative-skateboard-builder' ), $label, $text )
 			: $text;
 	}
 
