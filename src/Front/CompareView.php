@@ -147,21 +147,43 @@ final class CompareView {
 	 * @return array{builds: list<array{uuid: string, name: string, open: string|null}>, rows: list<array{label: string, differs: bool, cells: list<array{name: string, price: string, notes: list<string>}>}>, totals: list<array{total: string, notes: list<string>}>, gaps: list<array{text: string, lowest: bool}>}
 	 */
 	private function of( array $builds ): array {
-		$decimals = $this->kits->decimals();
-		$columns  = array();
-		$labels   = array();
-		$ids      = array();
-		foreach ( $builds as $build ) {
-			$column    = $this->column( $build );
-			$columns[] = $column;
-			foreach ( $column['labels'] as $slot => $label ) {
-				$labels[ $slot ] ??= $label;
-			}
-			$ids = array( ...$ids, ...array_values( $column['parts'] ) );
+		$decimals          = $this->kits->decimals();
+		$columns           = array_map( fn( SavedBuild $build ): array => $this->column( $build ), $builds );
+		$rows              = $this->rows( $columns, $decimals );
+		$rows[]            = $this->assembly( $columns, $decimals );
+		[ $totals, $gaps ] = $this->totals( $columns, $decimals );
+		return array(
+			'builds' => array_map(
+				static fn( array $column ): array => array(
+					'uuid' => $column['uuid'],
+					'name' => $column['name'],
+					'open' => $column['open'],
+				),
+				$columns
+			),
+			'rows'   => $rows,
+			'totals' => $totals,
+			'gaps'   => $gaps,
+		);
+	}
+
+	/**
+	 * A row a slot any build holds, in the order the builds first name them: each build's part in it, its price and
+	 * the notes for what changed, and whether the parts differ.
+	 *
+	 * @param list<array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: bool|null, fee: int}> $columns  The builds' columns.
+	 * @param int                                                                                                                                                                                                                                                       $decimals The shop's decimals.
+	 * @return list<array{label: string, differs: bool, cells: list<array{name: string, price: string, notes: list<string>}>}>
+	 */
+	private function rows( array $columns, int $decimals ): array {
+		$labels = array();
+		$ids    = array();
+		foreach ( $columns as $column ) {
+			$labels += $column['labels'];
+			$ids     = array( ...$ids, ...array_values( $column['parts'] ) );
 		}
 		$names = $this->cards->cards( array_values( array_unique( $ids ) ) );
-
-		$rows = array();
+		$rows  = array();
 		foreach ( $labels as $slot => $label ) {
 			$cells = array();
 			$shown = array();
@@ -180,8 +202,17 @@ final class CompareView {
 				'cells'   => $cells,
 			);
 		}
-		$rows[] = $this->assembly( $columns, $decimals );
+		return $rows;
+	}
 
+	/**
+	 * Each build's total with its notes, and the gap to the lowest in words.
+	 *
+	 * @param list<array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: bool|null, fee: int}> $columns  The builds' columns.
+	 * @param int                                                                                                                                                                                                                                                       $decimals The shop's decimals.
+	 * @return array{0: list<array{total: string, notes: list<string>}>, 1: list<array{text: string, lowest: bool}>}
+	 */
+	private function totals( array $columns, int $decimals ): array {
 		$ready  = array_filter( array_map( static fn( array $column ): ?int => $column['total'], $columns ), static fn( ?int $total ): bool => null !== $total );
 		$lowest = array() === $ready ? 0 : min( $ready );
 		$same   = count( $ready ) > 1 && max( $ready ) === $lowest;
@@ -213,19 +244,7 @@ final class CompareView {
 				),
 			};
 		}
-		return array(
-			'builds' => array_map(
-				static fn( array $column ): array => array(
-					'uuid' => $column['uuid'],
-					'name' => $column['name'],
-					'open' => $column['open'],
-				),
-				$columns
-			),
-			'rows'   => $rows,
-			'totals' => $totals,
-			'gaps'   => $gaps,
-		);
+		return array( $totals, $gaps );
 	}
 
 	/**

@@ -10,9 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
+use CreativeBranding\SkateboardBuilder\Port\Uuids;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -69,6 +71,13 @@ final readonly class BuildLink {
 	 * @since 0.6.0
 	 */
 	public const int MOST = Shelf::MOST;
+
+	/**
+	 * The key the deck width asked travels under, which the step's width buttons send (S6-15).
+	 *
+	 * @since 1.7.0
+	 */
+	public const string WIDTH = '_width';
 
 	/**
 	 * Constructor.
@@ -145,20 +154,20 @@ final readonly class BuildLink {
 			array() === $was ? null : $was,
 			$step,
 			'1' === $assembly || '0' === $assembly ? '1' === $assembly : null,
-			null !== $preset && $preset < 6 ? $preset : null,
+			null !== $preset && $preset < Kit::MAX_PRESETS ? $preset : null,
 			$own ? self::matching( $sent['_brand'] ?? null, '/\A[a-z0-9_%-]{1,200}\z/' ) : '',
 			$own ? self::matching( $sent['_size'] ?? null, '/\A[a-z0-9._-]{1,32}\z/' ) : '',
 			! $own || null === $shown || $shown <= self::PAGE ? 0 : min( self::MOST, $shown ),
 			self::matching( $sent['_replace'] ?? null, '/\A[a-f0-9-]{1,64}\z/' ),
 			self::left( $sent ),
 			new ShelfQuery(
-				self::matching( $sent['_width'] ?? null, '/\A[0-9]{1,3}(?:\.[0-9]{1,4})?(?:in|mm)\z/' ),
+				self::matching( $sent[ self::WIDTH ] ?? null, '/' . Shelf::NAMED . '/' ),
 				$own ? self::chips( $sent['_chips'] ?? null ) : array(),
 				$own ? self::text( $sent['_q'] ?? null ) : '',
 				$own && in_array( $sent['_sort'] ?? null, ShelfAsk::SORTS, true ) ? Cast::str( $sent['_sort'] ) : ShelfAsk::SORTS[0]
 			),
 			null !== $step && null === $on,
-			self::matching( $sent['_saved'] ?? null, '/\A[a-f0-9-]{36}\z/' ),
+			self::matching( $sent['_saved'] ?? null, Uuids::PATTERN ),
 			GuideAnswers::read( $sent['_guide'] ?? null ),
 			self::ids( $sent['_undo'] ?? null )
 		);
@@ -216,40 +225,33 @@ final readonly class BuildLink {
 		if ( array() !== $was ) {
 			$query['_was'] = $was;
 		}
-		if ( '' !== $this->brand ) {
-			$query['_brand'] = $this->brand;
-		}
-		if ( '' !== $this->size ) {
-			$query['_size'] = $this->size;
-		}
-		if ( $this->shown > 0 ) {
-			$query['_shown'] = (string) $this->shown;
-		}
-		if ( '' !== $this->replace ) {
-			$query['_replace'] = $this->replace;
-		}
-		if ( '' !== $this->saved ) {
-			$query['_saved'] = $this->saved;
-		}
-		if ( '' !== $this->shelf->width ) {
-			$query['_width'] = $this->shelf->width;
-		}
-		if ( '' !== $this->shelf->query ) {
-			$query['_q'] = $this->shelf->query;
-		}
-		if ( ShelfAsk::SORTS[0] !== $this->shelf->sort ) {
-			$query['_sort'] = $this->shelf->sort;
-		}
-		if ( array() !== $this->shelf->chips ) {
-			$query['_chips'] = $this->shelf->chips;
-		}
-		if ( ! $this->guide->isEmpty() ) {
-			$query['_guide'] = $this->guide->query();
-		}
+		$query += $this->own();
 		if ( array() !== $undo ) {
 			$query['_undo'] = $undo;
 		}
 		return $query;
+	}
+
+	/**
+	 * The builder's own parameters past the picks and `_was`, in the link's order: the step's filters, Show more, the
+	 * build replaced or saved, the shelf and the guided start's answers. Each is left out when it says nothing.
+	 *
+	 * @return array<string, string|array<string, string>|array<string, list<string>>>
+	 */
+	private function own(): array {
+		$own = array(
+			'_brand'    => $this->brand,
+			'_size'     => $this->size,
+			'_shown'    => $this->shown > 0 ? (string) $this->shown : '',
+			'_replace'  => $this->replace,
+			'_saved'    => $this->saved,
+			self::WIDTH => $this->shelf->width,
+			'_q'        => $this->shelf->query,
+			'_sort'     => ShelfAsk::SORTS[0] === $this->shelf->sort ? '' : $this->shelf->sort,
+			'_chips'    => $this->shelf->chips,
+			'_guide'    => $this->guide->isEmpty() ? array() : $this->guide->query(),
+		);
+		return array_filter( $own, static fn ( string|array $value ): bool => '' !== $value && array() !== $value );
 	}
 
 	/**
@@ -416,8 +418,8 @@ final readonly class BuildLink {
 	private static function ids( mixed $sent ): array {
 		$ids = array();
 		foreach ( is_array( $sent ) ? $sent : array() as $key => $value ) {
-			$id = self::number( $value );
-			if ( null !== $id && $id > 0 && is_string( $key ) && Fields::isKey( $key ) && ! isset( Slots::KEPT[ $key ] ) && count( $ids ) < Slots::MAX ) {
+			$id = Cast::id( $value );
+			if ( $id > 0 && is_string( $key ) && Fields::isKey( $key ) && ! isset( Slots::KEPT[ $key ] ) && count( $ids ) < Slots::MAX ) {
 				$ids[ $key ] = $id;
 			}
 		}

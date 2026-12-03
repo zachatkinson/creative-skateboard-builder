@@ -167,30 +167,9 @@ final class Builder {
 	 */
 	public function show( int $kit, BuildLink $link, string $base ): ?array {
 		if ( '' !== $link->saved && null !== $this->saved ) {
-			// Opened from My builds: a build that changed since it was saved says so before its review, with the
-			// closest parts in place (spec: A saved build that has changed, D-254). One that has not opens as it was.
-			$reopened = $this->saved->reopened( get_current_user_id(), $link->saved );
-			if ( null === $reopened || $kit !== $reopened->build->kit ) {
-				return $this->show( $kit, new BuildLink( $link->picks, null, $link->step, $link->assembly ), $base );
-			}
-			$shown = $this->show( $kit, new BuildLink( $reopened->check->picks, null, State::REVIEW, $reopened->build->assembly ), $base );
-			if ( null === $shown ) {
-				return null;
-			}
-			$panel           = $this->writer->reopened( $reopened );
-			$shown['view']   = ChangesView::reopened( $shown['view'], $panel, $shown['state'], $reopened->build->assembly );
-			$shown['answer'] = $shown['answer'] + array( 'reopened' => $panel );
-			return $shown;
+			return $this->reopen( $kit, $link, $base, $this->saved );
 		}
-		if ( null !== $this->remembered && '' === $link->shelf->width && ! isset( $link->picks[ SlotKey::DECK ] ) ) {
-			// A width asked for, or the deck's, comes first; otherwise a signed-in customer's last saved build brings
-			// theirs, and skips the question (spec: The deck's width first, "Remembered").
-			$width = $this->remembered->of( $kit );
-			if ( '' !== $width ) {
-				$shelf = $link->shelf;
-				$link  = $link->shelved( new ShelfQuery( $width, $shelf->chips, $shelf->query, $shelf->sort, $shelf->from, $shelf->shown, $shelf->ranked ) );
-			}
-		}
+		$link  = $this->remembering( $kit, $link );
 		$state = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
 		if ( null === $state ) {
 			return null;
@@ -204,57 +183,12 @@ final class Builder {
 				return null;
 			}
 		}
-		$steps = self::steps( $state );
-		if ( $link->asked && SlotKey::RISERS === $link->step && ! in_array( SlotKey::RISERS, $steps, true ) && in_array( SlotKey::RISERS, $state->kit->slots->keys(), true ) ) {
-			// Asked for by a link, as Add risers at the review asks, the risers slot is a step though nothing needs it
-			// (spec: Risers, "Anyone can add them"). A step's form naming it gives way as before: its Next was made
-			// before the form's own pick of smaller wheels.
-			$steps = array_values( array_intersect( $state->kit->slots->keys(), array_merge( $steps, array( SlotKey::RISERS ) ) ) );
-		}
-		$stopped = null;
-		$step    = $state->step;
-		if ( State::REVIEW !== $step && ! in_array( $step, $steps, true ) ) {
-			// A slot that is no step now gives way to the first step after it, and the last to the review.
-			$step = array_values( array_intersect( $state->kit->slots->after( $step ), $steps ) )[0] ?? State::REVIEW;
-		}
-		$unseen = self::risersNeeded( $state ) && ! isset( $link->picks[ SlotKey::RISERS ] ) && ! in_array( SlotKey::RISERS, $link->none, true );
-		foreach ( $state->steps as $about ) {
-			if ( $about->slot->key === $step ) {
-				break;
-			}
-			if ( SlotKey::RISERS === $about->slot->key && $unseen ) {
-				// The wheels just made risers a step, after the page's Next had named the step past it: the shopper sees
-				// the riser the build now counts before going on. Its form sends the pick, or No risers.
-				$step = SlotKey::RISERS;
-				break;
-			}
-			if ( $about->slot->required && null === $about->counted() && in_array( $about->slot->key, $steps, true ) ) {
-				$stopped = new BuildProblem( Problem::SlotEmpty, $about->slot->key, null );
-				$step    = $about->slot->key;
-				break;
-			}
-		}
-		$state = $state->at( $step );
-		// The address of what is shown: the step landed on, with the asked step's filters and shelf only where it is that step,
-		// and the picks before only while their change is being explained.
-		$shown = $link->at( $step );
-		if ( $step === $link->step ) {
-			$shown = $shown->filtered( $link->brand, $link->size )->shelved( $link->shelf )->showing( $link->shown );
-		}
-		if ( null !== $state->changes && null !== $link->was ) {
-			$shown = $shown->after( $link->was );
-		}
-		// The guided start's answers stay in the address of the start they were given at, and in no other (#134).
-		if ( PresetsView::atStart( $state, $shown ) ) {
-			$shown = $shown->guided( $link->guide );
-		}
-		if ( null === $state->changes && array() !== $link->undo ) {
-			// A smart swap's Undo stays with the build it made until the next move (D-397).
-			$shown = $shown->undoing( $link->undo );
-		}
-		$link   = $shown;
-		$answer = $this->writer->of( $state, $link );
-		$view   = $this->view->of( $state, $answer, $link, $base, $steps, $stopped, $moved['said'] ?? '' );
+		$steps              = self::asked( $state, $link );
+		[ $step, $stopped ] = self::landing( $state, $link, $steps );
+		$state              = $state->at( $step );
+		$link               = self::shownAt( $state, $link, $step );
+		$answer             = $this->writer->of( $state, $link );
+		$view               = $this->view->of( $state, $answer, $link, $base, $steps, $stopped, $moved['said'] ?? '' );
 		if ( null !== $this->guided && $link->guide->asked && PresetsView::atStart( $state, $link ) && Shown::guide( $state->id, $state->kit->settings ) ) {
 			$view['guide'] = GuideView::guide( $state, $answer, $link, $base, $this->guided->of( $state, $link->guide ) );
 		}
@@ -269,6 +203,129 @@ final class Builder {
 			'answer' => $answer,
 			'view'   => $view,
 		);
+	}
+
+	/**
+	 * What the builder shows for a build opened from My builds: one that changed since it was saved says so before its
+	 * review, with the closest parts in place (spec: A saved build that has changed, D-254). One that has not opens as
+	 * it was, and one that is not the customer's, or not this kit's, opens as the address's picks alone.
+	 *
+	 * @param int         $kit   The kit product's ID.
+	 * @param BuildLink   $link  The address, naming the saved build.
+	 * @param string      $base  The address of the page the builder is on.
+	 * @param SavedBuilds $saved The customer's saved builds.
+	 * @return array{state: State, answer: array<string, mixed>, view: array<string, mixed>}|null
+	 *
+	 * @throws InvalidMoney When the build cannot be priced in the shop's currency settings.
+	 */
+	private function reopen( int $kit, BuildLink $link, string $base, SavedBuilds $saved ): ?array {
+		$reopened = $saved->reopened( get_current_user_id(), $link->saved );
+		if ( null === $reopened || $kit !== $reopened->build->kit ) {
+			return $this->show( $kit, new BuildLink( $link->picks, null, $link->step, $link->assembly ), $base );
+		}
+		$shown = $this->show( $kit, new BuildLink( $reopened->check->picks, null, State::REVIEW, $reopened->build->assembly ), $base );
+		if ( null === $shown ) {
+			return null;
+		}
+		$panel           = $this->writer->reopened( $reopened );
+		$shown['view']   = ChangesView::reopened( $shown['view'], $panel, $shown['state'], $reopened->build->assembly );
+		$shown['answer'] = $shown['answer'] + array( 'reopened' => $panel );
+		return $shown;
+	}
+
+	/**
+	 * The address with the width a signed-in customer's last saved build brings, which skips the question, where it asks
+	 * none and holds no deck: a width asked for, or the deck's, comes first (spec: The deck's width first, "Remembered").
+	 *
+	 * @param int       $kit  The kit product's ID.
+	 * @param BuildLink $link The address.
+	 */
+	private function remembering( int $kit, BuildLink $link ): BuildLink {
+		if ( null === $this->remembered || '' !== $link->shelf->width || isset( $link->picks[ SlotKey::DECK ] ) ) {
+			return $link;
+		}
+		$width = $this->remembered->of( $kit );
+		if ( '' === $width ) {
+			return $link;
+		}
+		$shelf = $link->shelf;
+		return $link->shelved( new ShelfQuery( $width, $shelf->chips, $shelf->query, $shelf->sort, $shelf->from, $shelf->shown, $shelf->ranked ) );
+	}
+
+	/**
+	 * The build's steps, with the risers slot among them where a link asks for it, as Add risers at the review asks,
+	 * though nothing needs it (spec: Risers, "Anyone can add them"). A step's form naming it gives way as before: its
+	 * Next was made before the form's own pick of smaller wheels.
+	 *
+	 * @param State     $state The build's state.
+	 * @param BuildLink $link  The address.
+	 * @return list<string>
+	 */
+	private static function asked( State $state, BuildLink $link ): array {
+		$steps = self::steps( $state );
+		$slots = $state->kit->slots->keys();
+		if ( $link->asked && SlotKey::RISERS === $link->step && ! in_array( SlotKey::RISERS, $steps, true ) && in_array( SlotKey::RISERS, $slots, true ) ) {
+			return array_values( array_intersect( $slots, array_merge( $steps, array( SlotKey::RISERS ) ) ) );
+		}
+		return $steps;
+	}
+
+	/**
+	 * The step the build lands on, and the problem that stopped it short of the one asked, if any. A slot that is no
+	 * step now gives way to the first step after it, and the last to the review. An earlier required step left empty
+	 * stops it there; risers the wheels just made a step stop it there too, so the shopper sees the riser the build
+	 * now counts before going on (their form sends the pick, or No risers).
+	 *
+	 * @param State        $state The build's state.
+	 * @param BuildLink    $link  The address.
+	 * @param list<string> $steps The build's steps.
+	 * @return array{0: string, 1: BuildProblem|null}
+	 */
+	private static function landing( State $state, BuildLink $link, array $steps ): array {
+		$step = $state->step;
+		if ( State::REVIEW !== $step && ! in_array( $step, $steps, true ) ) {
+			$step = array_values( array_intersect( $state->kit->slots->after( $step ), $steps ) )[0] ?? State::REVIEW;
+		}
+		$unseen = self::risersNeeded( $state ) && ! isset( $link->picks[ SlotKey::RISERS ] ) && ! in_array( SlotKey::RISERS, $link->none, true );
+		foreach ( $state->steps as $about ) {
+			if ( $about->slot->key === $step ) {
+				break;
+			}
+			if ( SlotKey::RISERS === $about->slot->key && $unseen ) {
+				return array( SlotKey::RISERS, null );
+			}
+			if ( $about->slot->required && null === $about->counted() && in_array( $about->slot->key, $steps, true ) ) {
+				return array( $about->slot->key, new BuildProblem( Problem::SlotEmpty, $about->slot->key, null ) );
+			}
+		}
+		return array( $step, null );
+	}
+
+	/**
+	 * The address of what is shown: the step landed on, with the asked step's filters and shelf only where it is that
+	 * step, and the picks before only while their change is being explained. The guided start's answers stay in the
+	 * address of the start they were given at, and in no other (#134); a smart swap's Undo stays with the build it made
+	 * until the next move (D-397).
+	 *
+	 * @param State     $state The build's state, at the step landed on.
+	 * @param BuildLink $link  The address, as asked.
+	 * @param string    $step  The step landed on.
+	 */
+	private static function shownAt( State $state, BuildLink $link, string $step ): BuildLink {
+		$shown = $link->at( $step );
+		if ( $step === $link->step ) {
+			$shown = $shown->filtered( $link->brand, $link->size )->shelved( $link->shelf )->showing( $link->shown );
+		}
+		if ( null !== $state->changes && null !== $link->was ) {
+			$shown = $shown->after( $link->was );
+		}
+		if ( PresetsView::atStart( $state, $shown ) ) {
+			$shown = $shown->guided( $link->guide );
+		}
+		if ( null === $state->changes && array() !== $link->undo ) {
+			$shown = $shown->undoing( $link->undo );
+		}
+		return $shown;
 	}
 
 	/**

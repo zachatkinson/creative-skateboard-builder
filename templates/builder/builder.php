@@ -10,12 +10,10 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <?php
 // The root is no region: each piece in it is one of its own, so the browser hydrates the builder a piece at a task, and
-// no one task holds the page for long (D-296). What the root shows is the kit's, so it is written here; the store keeps
-// aria-busy.
-$cbuild_layout = $shown['view']['layout'];
-$cbuild_class  = 'cbuild' . ( $cbuild_layout['stageRight'] ? ' cbuild--stage-right' : '' ) . ( $cbuild_layout['balanced'] ? ' cbuild--balanced' : '' ) . ( $cbuild_layout['subtle'] ? ' cbuild--subtle' : '' );
+// no one task holds the page for long (D-296). What the root shows is the kit's, so it is written here, its classes
+// from the kit's layout (BuilderPage::root()); the store keeps aria-busy.
 ?>
-<div class="<?php echo esc_attr( $cbuild_class ); ?>" data-kit="<?php echo esc_attr( (string) $shown['view']['kit'] ); ?>" aria-busy="false">
+<div class="<?php echo esc_attr( $root ); ?>" data-kit="<?php echo esc_attr( (string) $shown['view']['kit'] ); ?>" aria-busy="false">
 	<?php // The builder's first stop: past the rail to the step, seen once focused (spec: Accessibility, keyboard order). ?>
 	<a class="cbuild__skip" href="#cbuild-heading"><?php esc_html_e( 'Skip to the step', 'creative-skateboard-builder' ); ?></a>
 	<p class="cbuild__status screen-reader-text" role="status" aria-live="polite" data-wp-interactive="creative-skateboard-builder" data-wp-init="callbacks.init" data-wp-watch="callbacks.busy" data-wp-on-window--popstate="actions.back" data-wp-on-window--resize="actions.fit" data-wp-text="state.status"></p>

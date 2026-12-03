@@ -165,62 +165,15 @@ final class BuilderPage {
 				// builder the theme's title and form (PageHooks::kitLayout()), so it says so here (spec: Resilience, S12-1).
 				return self::failed( $titled ? get_the_title( $kit ) : '', __( 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.', 'creative-skateboard-builder' ) );
 			}
-			wp_interactivity_state(
-				self::STORE,
-				array(
-					'view'    => $shown['view'],
-					// Said by the store after a pick, never on load: the page has just been read out.
-					'status'  => '',
-					'pending' => false,
-					// Set by the store once Add to cart has put the build in the cart without a page load (D-155).
-					'added'   => false,
-					// Set by the store where the browser has a clipboard to write to (D-156).
-					'canCopy' => false,
-					// Save build, for a signed-in customer (D-217).
-					'account' => $this->account(),
-					// Set by the store, which turns the board over with the button by it; without the script the
-					// step's own side is shown (#46).
-					'canTurn' => false,
-					// Whether the turn's two buttons show: once the store runs, and not while the 3D view is open, whose
-					// own Top and Underside move its camera (D-522). The store works it out; the server's page has neither.
-					'turns'   => false,
-					// Set by the store once it runs: the shelf's chips and Sort then send themselves, and their Apply
-					// buttons, for a page with no script, are hidden (D-266).
-					'live'    => false,
-					// Set by the store once a turn is seen, so the board turns where motion is allowed, never on load.
-					'turning' => false,
-					// What a press of the step's dimmed Next says is missing, set by the store (#100). The store dims
-					// Next itself once it runs, so without the script nothing is dimmed and the form is sent as before.
-					'missing' => '',
-				)
-			);
-			// Where the store asks for the next view: the state route, for this page, in its language (D-148), and the
-			// page's title around the step.
-			wp_interactivity_config(
-				self::STORE,
-				array(
-					// Where Add to cart sends the build with JavaScript: the Store API's cart (D-155).
-					'cart'     => rest_url( 'wc/store/v1/cart' ),
-					'endpoint' => rest_url( 'cbuild/v1/kits/' . $kit . '/state' ),
-					'page'     => is_singular() ? get_queried_object_id() : 0,
-					'locale'   => determine_locale(),
-					// What goes around each step in the page's title (D-149).
-					'title'    => PageTitle::around( PageTitle::base() ),
-					// What the step says when the route has not answered within the store's limit (D-364).
-					'late'     => __( 'The shop did not answer in time. Try again in a moment.', 'creative-skateboard-builder' ),
-				)
-			);
-			// The block's own render enqueues it; the kit's page has no block.
-			wp_enqueue_script_module( self::MODULE );
-			wp_enqueue_style( self::STYLE );
-			// A build added here without a page load shows in the page's Mini-Cart, grouped (D-158).
-			ShowHooks::styles();
+			$this->publish( $kit, $shown['view'] );
 			// The panel's head: a way back to the shop for a theme whose header has none, and the h1 where the builder
 			// takes the theme's title's place (spec: Where it renders).
 			$head = array(
 				'shop'  => (string) wc_get_page_permalink( 'shop' ),
 				'title' => $titled ? get_the_title( $kit ) : '',
 			);
+			// The root's classes, from the kit's layout (S6-18).
+			$root = self::root( $shown['view'] );
 			ob_start();
 			require CBUILD_PATH . 'templates/builder/builder.php';
 			$html = (string) ob_get_clean();
@@ -242,6 +195,84 @@ final class BuilderPage {
 			);
 			return self::failed( $titled ? get_the_title( $kit ) : '', $failure->getMessage() );
 		}
+	}
+
+	/**
+	 * Give the page the builder's store: its state, with the view the server drew, and where it asks for the next one;
+	 * then its script and styles.
+	 *
+	 * @param int                  $kit  The kit product's ID.
+	 * @param array<string, mixed> $view The view the server drew.
+	 */
+	private function publish( int $kit, array $view ): void {
+		wp_interactivity_state(
+			self::STORE,
+			array(
+				'view'    => $view,
+				// Said by the store after a pick, never on load: the page has just been read out.
+				'status'  => '',
+				'pending' => false,
+				// Set by the store once Add to cart has put the build in the cart without a page load (D-155).
+				'added'   => false,
+				// Set by the store where the browser has a clipboard to write to (D-156).
+				'canCopy' => false,
+				// Save build, for a signed-in customer (D-217).
+				'account' => $this->account(),
+				// Set by the store, which turns the board over with the button by it; without the script the
+				// step's own side is shown (#46).
+				'canTurn' => false,
+				// Whether the turn's two buttons show: once the store runs, and not while the 3D view is open, whose
+				// own Top and Underside move its camera (D-522). The store works it out; the server's page has neither.
+				'turns'   => false,
+				// Set by the store once it runs: the shelf's chips and Sort then send themselves, and their Apply
+				// buttons, for a page with no script, are hidden (D-266).
+				'live'    => false,
+				// Set by the store once a turn is seen, so the board turns where motion is allowed, never on load.
+				'turning' => false,
+				// What a press of the step's dimmed Next says is missing, set by the store (#100). The store dims
+				// Next itself once it runs, so without the script nothing is dimmed and the form is sent as before.
+				'missing' => '',
+			)
+		);
+		// Where the store asks for the next view: the state route, for this page, in its language (D-148), and the
+		// page's title around the step.
+		wp_interactivity_config(
+			self::STORE,
+			array(
+				// Where Add to cart sends the build with JavaScript: the Store API's cart (D-155).
+				'cart'     => rest_url( 'wc/store/v1/cart' ),
+				'endpoint' => rest_url( 'cbuild/v1/kits/' . $kit . '/state' ),
+				'page'     => is_singular() ? get_queried_object_id() : 0,
+				'locale'   => determine_locale(),
+				// What goes around each step in the page's title (D-149).
+				'title'    => PageTitle::around( PageTitle::base() ),
+				// What the step says when the route has not answered within the store's limit (D-364).
+				'late'     => __( 'The shop did not answer in time. Try again in a moment.', 'creative-skateboard-builder' ),
+			)
+		);
+		// The block's own render enqueues it; the kit's page has no block.
+		wp_enqueue_script_module( self::MODULE );
+		wp_enqueue_style( self::STYLE );
+		// A build added here without a page load shows in the page's Mini-Cart, grouped (D-158).
+		ShowHooks::styles();
+	}
+
+	/**
+	 * The builder's root classes, from the kit's layout: the stage's side, the board's size and its motion.
+	 *
+	 * @param array<string, mixed> $view The view the server drew.
+	 */
+	private static function root( array $view ): string {
+		$layout = Cast::map( $view['layout'] ?? null );
+		$class  = 'cbuild';
+		foreach ( array(
+			'stageRight' => 'cbuild--stage-right',
+			'balanced'   => 'cbuild--balanced',
+			'subtle'     => 'cbuild--subtle',
+		) as $key => $modifier ) {
+			$class .= true === ( $layout[ $key ] ?? null ) ? ' ' . $modifier : '';
+		}
+		return $class;
 	}
 
 	/**
