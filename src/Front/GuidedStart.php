@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\GuidedBuilds;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -44,8 +45,9 @@ final readonly class GuidedStart {
 	 *
 	 * @param PartCards $cards The parts' cards, for a build's picture.
 	 * @param Money     $money Writes an amount as the shop does.
+	 * @param ShopFit   $fit   The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
 	 */
-	public function __construct( private PartCards $cards, private Money $money ) {}
+	public function __construct( private PartCards $cards, private Money $money, private ShopFit $fit = new ShopFit() ) {}
 
 	/**
 	 * What the answers recommend at a build's start.
@@ -101,7 +103,7 @@ final readonly class GuidedStart {
 		$from   = self::size( $sizes['from'] ?? null );
 		$wheels = null === $from ? null : new Span( $from, self::size( $sizes['to'] ?? null ) );
 
-		$made = ( new GuidedBuilds( null, $this->cards, $this->money ) )->of( $state, $width, $wheels, $answers->budget );
+		$made = ( new GuidedBuilds( null, $this->cards, $this->money, $this->fit ) )->of( $state, $width, $wheels, $answers->budget );
 		return array(
 			'shoe'   => null === $row ? '' : $row['shoe'],
 			'width'  => $width,

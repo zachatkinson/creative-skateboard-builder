@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Swap;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Swapper;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SwapKind;
@@ -41,8 +40,9 @@ final class BuildSwaps {
 	 * @since 1.3.0
 	 *
 	 * @param PartRanks $ranks The shop's ranks of its parts.
+	 * @param ShopFit   $fit   The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
 	 */
-	public function __construct( private PartRanks $ranks ) {}
+	public function __construct( private PartRanks $ranks, private ShopFit $fit = new ShopFit() ) {}
 
 	/**
 	 * The slots whose picks are asked about, in step order: on the review every picked slot's but the deck's, on a
@@ -99,7 +99,7 @@ final class BuildSwaps {
 		}
 		// Each part carries the rank it was read with, so no product is loaded for the ranks (D-434).
 		$ranks   = $this->ranks->of( ...$asked );
-		$swapper = new Swapper( FitEngine::standard(), $state->discount );
+		$swapper = new Swapper( $this->fit->engine, $state->discount );
 		$board   = $review ? $swapper->board( $state->kit, $build, $candidates ) : null;
 		$swaps   = null === $board ? array() : array( $board );
 		foreach ( $slots as $slot ) {

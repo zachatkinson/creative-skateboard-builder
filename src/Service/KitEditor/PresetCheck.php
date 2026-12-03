@@ -38,8 +38,9 @@ final class PresetCheck {
 	 *
 	 * @param Kits             $kits     Finds the parts a slot's sources take.
 	 * @param DocumentProblems $problems What is wrong with a document.
+	 * @param FitEngine        $engine   The shop's one fit engine (S2-22, D-1630).
 	 */
-	public function __construct( private Kits $kits, private DocumentProblems $problems ) {}
+	public function __construct( private Kits $kits, private DocumentProblems $problems, private FitEngine $engine ) {}
 
 	/**
 	 * The presets document to save, what is wrong with it, the parts its slots no longer offer, and each slot's parts
@@ -124,7 +125,7 @@ final class PresetCheck {
 		}
 
 		$found     = array();
-		$validator = new BuildValidator( FitEngine::standard() );
+		$validator = new BuildValidator( $this->engine );
 		$ids       = array();
 		foreach ( $kit->slots->all() as $slot ) {
 			$parts[ $slot->key ] ??= $this->kits->parts( $slot->sources );

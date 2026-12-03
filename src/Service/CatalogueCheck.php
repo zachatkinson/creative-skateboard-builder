@@ -111,6 +111,7 @@ final class CatalogueCheck {
 	 * @param ReindexStore  $reindex   Where the reindex is.
 	 * @param ImportStore   $import    The import in hand.
 	 * @param Queue         $queue     The background queue.
+	 * @param ShopFit       $fit       The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
 	 */
 	public function __construct(
 		private Kits $kits,
@@ -118,7 +119,8 @@ final class CatalogueCheck {
 		private SpecIndexer $indexer,
 		private ReindexStore $reindex,
 		private ImportStore $import,
-		private Queue $queue
+		private Queue $queue,
+		private ShopFit $fit = new ShopFit()
 	) {}
 
 	/**
@@ -336,7 +338,7 @@ final class CatalogueCheck {
 	 * @return list<CheckFinding>
 	 */
 	private function kit( int $id, Kit $kit, array $slots ): array {
-		$engine = FitEngine::standard();
+		$engine = $this->fit->engine;
 		$found  = array();
 		$parts  = array();
 		foreach ( $slots as $slot => $candidates ) {

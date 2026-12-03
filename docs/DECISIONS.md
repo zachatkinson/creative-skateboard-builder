@@ -1003,6 +1003,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1448 · A layout no longer carries what its board assumed](#d-1448--a-layout-no-longer-carries-what-its-board-assumed--2026-12-03)
 - [D-1449 · A settings draft keeps the four-argument constructor 1.6.0 builds it with](#d-1449--a-settings-draft-keeps-the-four-argument-constructor-160-builds-it-with--2026-12-03)
 - [D-1450 · The update check holds the constructors of the classes the previous release builds with new](#d-1450--the-update-check-holds-the-constructors-of-the-classes-the-previous-release-builds-with-new--2026-12-03)
+- [D-1630 · The services share one fit engine, held by ShopFit, which both containers autowire](#d-1630--the-services-share-one-fit-engine-held-by-shopfit-which-both-containers-autowire--2026-12-03)
 
 ## The decisions
 
@@ -14474,5 +14475,24 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a member a template reaches by name is reached as surely as one a class reaches, and the fix is the one D-1351 sets: new behaviour goes on a new class.
 
 **Tests.** Red: `TemplateMembersTest::test_no_admin_template_calls_a_static_member_the_previous_releases_class_lacks` failed with `check.php reaches Admin\Form\Mount::table()` and `import-list.php reaches Admin\Form\Mount::table()`. The test reads the admin's templates. Read over every template, it also reports `templates/builder/step.php reaching Front\BuildLink::WIDTH`, which is the front's, so PreviousMembersTest's reading of `templates/` is the gate agent's. Deliberate break: `check.php` calling `Mount::table()` again made the test fail on it.
+
+**Status:** Accepted.
+
+### D-1630 · The services share one fit engine, held by ShopFit, which both containers autowire · 2026-12-03
+
+**Context.** The 1.6.0 audit's S2-22: `FitEngine::standard()` was built at nine service call sites, not injected. The plan was one engine bound in the container and given to each. But 1.6.0's container builds this release's services in the update's request (D-208), and it autowires every class-typed constructor parameter, nullable or not. It cannot build a `FitEngine`: the engine's `RuleSet` takes an array. A trailing `?FitEngine $engine = null` on `BuildSwaps` made `PreviousContainerTest` fail for `BuildSwaps`, `StateAnswer`, `Builder`, `BuilderPage` and `CompareView`: "Cannot resolve parameter $rules of ...Domain\Rule\RuleSet". D-1352's note on `LayerNeeds` found the same of a port: only a concrete class both containers can build may be a new constructor parameter.
+
+**Decision.**
+
+- `Service\ShopFit` holds the engine. It takes no constructor arguments, so both containers autowire it, and the container builds it once.
+- `CatalogueCheck`, `StepShelf`, `BuildState`, `BuildSwaps`, `GuidedBuilds`, `KitEditor` and `Front\GuidedStart` take it as an optional trailing `ShopFit $fit = new ShopFit()`. Built with 1.6.0's arguments, by its container's code or its `new` (`GuidedBuilds` is built with three, D-1450), each makes its own, as each call made one before.
+- `GuidedStart` passes its engine to the `GuidedBuilds` it builds. `KitEditor` passes its engine to `KitEditor\Notes` and `KitEditor\PresetCheck`, new in 1.7.0, which take a `FitEngine` as a required argument.
+- The domain keeps `FitEngine::standard()`, which `ShopFit` calls.
+- The ninth site, `BuildCheck::check()`, is lane 1's file in this wave and is left to the lead.
+- In 1.8.0 the parameters become required (`m17-x1-moves.md`, For M18).
+
+**Why:** one engine is built per request and given to every service that checks fit, as the audit asked, and 1.6.0's container still builds each service.
+
+**Tests.** Red: `ShopFitTest` failed with "Property ...Service\KitEditor::$fit does not exist" and the same for `CatalogueCheck`. Green: the container gives its one `ShopFit` to all seven, `KitEditor` gives that engine to its two checks, and each built by hand with only its required arguments makes its own. `PreviousContainerTest` passes. Deliberate break: `KitEditor` giving `Notes` an engine of its own failed "notes: Failed asserting that two variables reference the same object".
 
 **Status:** Accepted.
