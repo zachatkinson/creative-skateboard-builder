@@ -260,6 +260,16 @@ final class StateAnswerDetailTest extends TestCase {
 		self::assertSame( array( 'Deck: the part chosen is not one this kit offers here.' ), array_column( $refused, 'message' ) );
 	}
 
+	// L3-17 (S3-8): a link to a ready build two of whose parts have gone names each, as its tile names it.
+	public function test_a_link_to_a_ready_build_with_two_parts_gone_names_each(): void {
+		$parts                    = Shop::parts();
+		$parts[ SlotKey::DECK ]   = array_values( array_filter( $parts[ SlotKey::DECK ], static fn( Part $part ): bool => 103 !== $part->id ) );
+		$parts[ SlotKey::WHEELS ] = array_values( array_filter( $parts[ SlotKey::WHEELS ], static fn( Part $part ): bool => 302 !== $part->id ) );
+		$this->stock( $parts, true );
+		$refused = $this->bare()->of( $this->state( self::PARK, 'review' ) )['refused'];
+		self::assertSame( array( 'Deck: Part 103 is no longer offered here.', 'Wheels: Part 302 is no longer offered here.' ), array_column( $refused, 'message' ) );
+	}
+
 	// Spec, Performance: card data is loaded only for what the answer names, in one call, each part once.
 	public function test_the_cards_are_asked_for_once_each_in_one_list(): void {
 		$this->bare()->of( $this->state( array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149 ), SlotKey::DECK ) );

@@ -824,6 +824,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1112 · api:check compares the API with the last release's, and holds the Catalogue check's codes](#d-1112--apicheck-compares-the-api-with-the-last-releases-and-holds-the-catalogue-checks-codes--2026-12-02)
 - [D-1113 · The container's lists live in src/Wiring/, read once a request, and what boots waits for its first ask](#d-1113--the-containers-lists-live-in-srcwiring-read-once-a-request-and-what-boots-waits-for-its-first-ask--2026-12-02)
 - [D-1114 · One writer puts a part's kept specs on its meta](#d-1114--one-writer-puts-a-parts-kept-specs-on-its-meta--2026-12-02)
+- [D-1115 · The state route's answer is written by one piece a part, and StateAnswer puts them together](#d-1115--the-state-routes-answer-is-written-by-one-piece-a-part-and-stateanswer-puts-them-together--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -11749,6 +11750,25 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 **Decision.** `Support\SpecsMeta::put()` puts what `StoredSpecs::kept()` gives on the product, each meta deleted where the part keeps none, and leaves the save to its caller. Both writers call it, and the clone's line is out of the baseline. It takes the kept array, not the values, because deptrac's Support layer may use WordPress alone, not the domain.
 
 **Tests.** `SpecsMetaTest::test_a_parts_kept_specs_and_its_table_are_put_on_it_and_deleted_when_it_keeps_none`; `PartSpecsPanelTest` and `ImportScreenTest` unchanged.
+
+### D-1115 · The state route's answer is written by one piece a part, and StateAnswer puts them together · 2026-12-02
+
+**Context.** L3-17 (S3-8, S3-3): `Front\StateAnswer` was 1,214 lines, its `of()` 325 and its `shelf()` 76, on the size list since D-1062. The plan grouped its methods into five classes by where they sat; the one-job rule (one sentence with no "and") splits finer.
+
+**Decision.** `StateAnswer` writes a build's state down as the state route's answer: it keeps its constructor and its `with…()` methods (D-208), times its phases, and puts together what its pieces in `src/Front/StateAnswer/` write. `of()` is 43 lines and hands its second half to `rest()`. Each piece has one job:
+
+- `Amounts`: an amount and its text, as the shop writes it.
+- `OptionPage`: which of a step's options are listed: the address's filters, those in stock first, a page, and the one the step counts.
+- `NamedParts`: the parts and brands the answer names, so each is asked for in one call.
+- `OptionAnswer`: an option as listed, with what it does to the total, its card, its board and the ready builds that pick it.
+- `DeckBoards`: each deck drawn alone (D-308).
+- `StepsAnswer`, `TotalAnswer`, `ChangesAnswer`, `PresetAnswers` (with the tile's picture), `SwapsAnswer` (with whether `cbuild_swaps` offers them), `ProblemAnswer` (a problem and a refused pick with its sentence), `PictureAnswer` (what is in the box, and the board), `ShelfAnswer` (the step's shelf; `of()` is 27 lines, its looks and chips in their own methods), `ReopenedAnswer` (a saved build as it reopens).
+- `StepFilters`, `FindingMessages`, `SummaryNotes` (`cbuild_summary_notes`).
+- `OwnerWords`: the owner's words through `cbuild_slot_label`, `cbuild_preset_label` and `cbuild_kit_text`. `SizeWords`: a part's size and what it is called.
+
+`StateAnswer::reopened()`, `size()`, `sizeName()`, `label()` and `text()` stay, each one line that calls its piece: the previous release's callers use them (PreviousContainerTest's `services.json`), and their callers in this release are lane 1's and lane 2's files (`Front/*`, `Cart/*`, `Order/*`), which lane 3 does not edit. Moving those callers to the pieces is for the landing tree. The answer is the same byte for byte: no test changed, and only the order the owner's texts are asked in through their filters moved: the kit's texts, then the presets', then the steps' help.
+
+**Tests.** `StateAnswerTest`, `StateAnswerDetailTest`, `BuilderTest`, `BuilderShelfTest` and `StateRouteTest` unchanged. Two cases the split's mutants showed missing: `test_a_link_to_a_ready_build_with_two_parts_gone_names_each` and `test_a_build_with_nothing_to_swap_asks_no_plugin_about_swaps`. Infection on the pieces: 99 % MSI; the one mutant left, `SlotSize::spec( $slot )?->value` in `ShelfAnswer::groups()`, was in `StateAnswer::shelf()` before, and only a slot with no size spec reaches it.
 
 ### D-1207 · What a press makes before its answer is held to the server's answer by shared JSON fixtures · 2026-12-02
 
