@@ -45,6 +45,13 @@ final class PreviousMembersTest extends TestCase {
 		self::assertSame( array( 'of', 'label', 'plain' ), $declared['methods'], 'nor is a private or protected method (D-1352)' );
 	}
 
+	public function test_a_method_named_as_a_keyword_is_recorded_and_reached(): void {
+		require_once __DIR__ . '/../../tools/upgrade/calls.php';
+		$read = cbuild_calls_members_in( '<?php namespace A; final class Page { public function print() {} public function for( $x ) {} public function empty( $w ) {} public static function list() {} } final class Other { public function f() { return Page::list(); } }' );
+		self::assertSame( array( 'print', 'for', 'empty', 'list' ), $read['declared']['a\\page']['methods'], 'a keyword is a method\'s name after `function`' );
+		self::assertSame( 'list', $read['reached'][0]['member'] ?? '', 'and after `::` (D-1352)' );
+	}
+
 	public function test_a_callback_names_a_static_call_as_the_scanner_reads_it(): void {
 		require_once __DIR__ . '/../../tools/upgrade/calls.php';
 		$reached = cbuild_calls_members_in( '<?php namespace A; use B\\Card; final class Tab { public function f( array $k ): array { return array_map( array( Card::class, \'label\' ), $k ) + array_map( [ Card::class, \'title\' ], $k ) + array( Card::class, \'x\', 1 ); } }' )['reached'];

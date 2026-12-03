@@ -12506,6 +12506,7 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
   - `Sentences::ids()` became `Admin\IdList::of()`, read by `Sentences` and `FindingSentence`.
   - `Field::ROWS` became `Form\RowsType::NAME`.
   - `MyBuildsView::prime()` became `Front\BuildPartsMeta::prime()`, read by My builds and the compare.
+- **Keywords as names.** The scanner took a member's name only as a plain name token. So 1.6.0's `Errors::for()`, `Table::empty()` and `TicketPage::print()`, and the `USE` and `EMPTY` constants, were missing from `members.json`, and the rule reported three calls 1.6.0 could take. A name now is any word PHP accepts there, after `function`, `const`, `case`, `::` and `->`.
 - **The cache.** PHPStan's result cache does not see a change to the JSON files. After changing them locally, run `vendor/bin/phpstan clear-result-cache`. CI starts without a cache.
 
 **Evidence.** Red run on `src/`, before any move: 117 errors with the identifier `cbuild.previousMethod`, among them `SavedBuildRepository.php:98` and `UndoStore.php:66`, both on `SavedBuild::toArray()`.

@@ -677,6 +677,7 @@
     "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Errors": {
         "constants": [],
         "methods": [
+            "for",
             "isempty",
             "none",
             "toarray",
@@ -711,6 +712,7 @@
             "ordered",
             "placeholder",
             "range",
+            "readonly",
             "rows",
             "rules",
             "says",
@@ -753,6 +755,7 @@
         "methods": [
             "beyond",
             "close",
+            "empty",
             "filtered",
             "footnote",
             "kept",
@@ -2590,7 +2593,9 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\SceneView": {
-        "constants": [],
+        "constants": [
+            "USE"
+        ],
         "methods": [
             "__construct",
             "of",
@@ -3146,6 +3151,7 @@
             "__construct",
             "ids",
             "pages",
+            "print",
             "url"
         ]
     },
@@ -3454,6 +3460,7 @@
     "CreativeBranding\\SkateboardBuilder\\Port\\PictureFiles": {
         "constants": [
             "DRAW_FAILED",
+            "EMPTY",
             "LAYER_UNREADABLE",
             "MOVE_FAILED",
             "NO_FOLDER",
