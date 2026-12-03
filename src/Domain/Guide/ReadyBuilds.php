@@ -151,33 +151,6 @@ final readonly class ReadyBuilds {
 	}
 
 	/**
-	 * The builds a budget covers, by their place among the builds: each whose total is no more than it, or, where it
-	 * covers none, the cheapest alone, the first of two as cheap. Every build where there is no budget.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param list<int> $totals Each build's total, in minor units.
-	 * @param int|null  $budget The budget, in minor units, or null for none.
-	 * @return list<int>
-	 */
-	public static function affordable( array $totals, ?int $budget ): array {
-		if ( null === $budget ) {
-			return array_keys( $totals );
-		}
-		$kept     = array();
-		$cheapest = array();
-		foreach ( $totals as $at => $total ) {
-			if ( $total <= $budget ) {
-				$kept[] = $at;
-			}
-			if ( array() === $cheapest || $total < $totals[ $cheapest[0] ] ) {
-				$cheapest = array( $at );
-			}
-		}
-		return array() === $kept ? $cheapest : $kept;
-	}
-
-	/**
 	 * One tier's build, slot by slot, with its key; or null where a slot the kit requires has nothing to take, or the
 	 * engine does not find every part of the whole fits.
 	 *

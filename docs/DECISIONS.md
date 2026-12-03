@@ -883,6 +883,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
 - [D-1441 · A size's name is a measure's, in SizeName](#d-1441--a-sizes-name-is-a-measures-in-sizename--2026-12-02)
+- [D-1442 · What a budget covers is a class of its own, Budget](#d-1442--what-a-budget-covers-is-a-class-of-its-own-budget--2026-12-02)
 
 ## The decisions
 
@@ -12350,5 +12351,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** a measure's text form belongs with the measure, so the state route, the build link and the chips read one codec that no listing change can move.
 
 **Tests.** `SizeNameTest`: the names, and S3-3's round trip, moved from `ShelfTest` unchanged. Behaviour does not change, so no red run. Deliberate break: `of()` without its inner `rtrim( ..., '0' )` fails `SizeNameTest::test_a_size_is_named_with_no_trailing_zeros_and_its_unit` ("Failed asserting that two strings are identical."), with two `StepShelfTest` cases and one `BuilderShelfTest` case.
+
+**Status:** Accepted.
+
+### D-1442 · What a budget covers is a class of its own, Budget · 2026-12-02
+
+**Context.** The cohesion review of M17 (C-113): `ReadyBuilds::affordable()` read the ready builds' totals against a shopper's budget. `ReadyBuilds` chooses the builds' parts; keeping those a budget covers is a second job, and its only caller, `GuidedBuilds`, calls it after the builds are priced.
+
+**Decision.** `Domain\Guide\Budget::covers( totals, budget )` holds the rule as it was: every build at or under the budget, else the cheapest alone, the first of two as cheap, and every build where there is no budget (D-401). `ReadyBuilds::affordable()` is gone; `GuidedBuilds` calls `Budget::covers()` on the same line. It was never in `docs/HOOKS.md` or the API snapshot. The whole amount's turn into minor units stays in `GuidedBuilds`, which lane 3 owns (S2-19's decimals and D-1211's `MinorUnits` are its).
+
+**Why:** one job a class (the split-to-cohesion rule Zach set on 2 December), and the budget rule can change without touching how parts are chosen.
+
+**Tests.** `BudgetTest` holds `ReadyBuildsTest`'s budget case, moved unchanged. Behaviour does not change, so no red run. Deliberate break: `<=` to `<` in `covers()` fails `BudgetTest::test_a_budget_keeps_the_builds_it_covers_or_the_cheapest_where_it_covers_none` at BudgetTest.php:22, "a build at the budget is in it", "Failed asserting that two arrays are identical."
 
 **Status:** Accepted.
