@@ -107,7 +107,9 @@ function cbuild_size_name( array $cbuild_tokens, int $cbuild_at ): ?string {
 		if ( '&' === $cbuild_token || ( is_array( $cbuild_token ) && T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG === $cbuild_token[0] ) ) {
 			continue;
 		}
-		return is_array( $cbuild_token ) && T_STRING === $cbuild_token[0] ? $cbuild_token[1] : null;
+		// A method may be named as a keyword (`print`, `for`, `empty`, `list`, `default`, `parent`), which the tokenizer
+		// gives as that keyword's token after `function` (D-1573).
+		return is_array( $cbuild_token ) && 1 === preg_match( '/\A[A-Za-z_][A-Za-z0-9_]*\z/', $cbuild_token[1] ) ? $cbuild_token[1] : null;
 	}
 	return null;
 }
@@ -123,10 +125,11 @@ $cbuild_dirs = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $c
 foreach ( $cbuild_dirs as $cbuild_file ) {
 	if ( $cbuild_file instanceof SplFileInfo && 'php' === $cbuild_file->getExtension() ) {
 		$cbuild_path  = str_replace( '\\', '/', $cbuild_file->getPathname() );
-		$cbuild_over += cbuild_size_measure( $cbuild_path );
-		$cbuild_all  += cbuild_size_measure( $cbuild_path, true );
+		$cbuild_all += cbuild_size_measure( $cbuild_path, true );
 	}
 }
+// Measured once, every one, and those over their ceilings taken from them (D-1573).
+$cbuild_over = array_filter( $cbuild_all, static fn( array $cbuild_size ): bool => $cbuild_size[0] > $cbuild_size[1] );
 ksort( $cbuild_over );
 
 $cbuild_allowed = array();

@@ -686,6 +686,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1553 · hook-env's self-test reads the self-tests for the line that clears git's variables, and runs none of them](#d-1553--hook-envs-self-test-reads-the-self-tests-for-the-line-that-clears-gits-variables-and-runs-none-of-them--2026-12-03)
 - [D-1554 · composer lint keeps PHPCS's cache in the checkout's own tmp/](#d-1554--composer-lint-keeps-phpcss-cache-in-the-checkouts-own-tmp--2026-12-03)
 - [D-1555 · The zip holds no empty folder, and assets/ is left out whole](#d-1555--the-zip-holds-no-empty-folder-and-assets-is-left-out-whole--2026-12-03)
+- [D-1573 · Gate 27 measures keyword-named methods and plain stylesheets, each file once](#d-1573--gate-27-measures-keyword-named-methods-and-plain-stylesheets-each-file-once--2026-12-03)
 
 ### Releases and the repository
 
@@ -14580,5 +14581,21 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a shop's reviewer reads every folder in the zip, and an empty one asks a question the plugin has no answer to.
 
 **Tests.** Red: `unzip -l tmp/creative-skateboard-builder-1.7.0.zip` listed `0  12-03-2026 13:30   creative-skateboard-builder/assets/`, the only empty folder in it, and the new check in `build-zip.sh` refused that stage with "Empty folders would ship". With `assets` left out whole, the zip builds and holds no empty folder. Deliberate break: `assets/src` put back in `.distignore` alone, and gate 19 said the two files differ.
+
+**Status:** Accepted.
+
+### D-1573 · Gate 27 measures keyword-named methods and plain stylesheets, each file once · 2026-12-03
+
+**Context.** The M17 gate audit found three faults in the size gates. Gate 27's PHP scanner (B3) took only a `T_STRING` after `function`, but `token_get_all()` gives `T_PRINT`, `T_FOR`, `T_EMPTY`, `T_LIST`, `T_DEFAULT` and the like for a method named as a keyword, so nine live methods (`TicketPage::print`, `Errors::for`, `KitWords::list`, `Table::empty`, `ShowHooks::parent` and others) were never measured. It also measured each file twice (S5). And the TypeScript gate (G8) measured `.scss` but not the nine `.css` files under `assets/src/inline` and `assets/src/admin/form`.
+
+**Decision.**
+
+- **Names.** After `function`, any identifier-shaped token is the name, as `cbuild_calls_named()` in `tools/upgrade/calls.php` reads one.
+- **Once.** Each file is measured once, every class-like and function, and those over their ceilings are taken from that.
+- **Stylesheets.** `tools/gate-size-ts.mjs` measures `.css` as it measures `.scss`.
+
+**Why:** a gate that cannot see a method by its name lets that method grow without limit, and the cost of reading twice bought nothing.
+
+**Tests.** Red: with the scanner as it was, the self-test said "gate 27 did not reject 27-a-method-named-print". On the tree, the fixed scanner finds no method over 60 lines and no stylesheet over 600. Deliberate break: `T_STRING` alone again, and the snippet was not rejected. Gate 27's time fell from 0.88 s to 0.54 s.
 
 **Status:** Accepted.
