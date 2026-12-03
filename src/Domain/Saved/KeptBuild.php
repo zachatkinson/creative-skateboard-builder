@@ -13,15 +13,15 @@ use DateTimeImmutable;
 use DateTimeZone;
 
 /**
- * A saved build read back from what `SavedBuild::toArray()` gave. Not on `SavedBuild`, which a request that began on
- * 1.6.0 can hold without it (D-1351).
+ * A saved build as it is kept, written and read back. Not on `SavedBuild`, which a request that began on 1.6.0 can
+ * hold without either (D-1351, D-1352).
  *
  * @since 1.7.0
  */
 final class KeptBuild {
 
 	/**
-	 * How a time is kept: UTC, to the second, with no zone written. `SavedBuild::toArray()` writes it.
+	 * How a time is kept: UTC, to the second, with no zone written. `write()` writes it.
 	 *
 	 * @since 1.7.0
 	 */
@@ -52,6 +52,29 @@ final class KeptBuild {
 			}
 		}
 		return new SavedBuild( $kept['uuid'], $kept['user'], $kept['kit'], $picks, $kept['assembly'], $kept['name'], $created, $updated, SavedPrices::fromArray( $kept['prices'] ?? null ) );
+	}
+
+	/**
+	 * A saved build as a plain array, as the table's columns and the Undo copy keep it: the times in UTC to the second (C-80, D-1128).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param SavedBuild $build The build.
+	 * @return array{uuid: string, user: int, kit: int, picks: array<string, int>, assembly: bool, name: string, created: string, updated: string, prices: array{currency: string, lines: array<string, int>, total: int}|null}
+	 */
+	public static function write( SavedBuild $build ): array {
+		$utc = new DateTimeZone( 'UTC' );
+		return array(
+			'uuid'     => $build->uuid,
+			'user'     => $build->user,
+			'kit'      => $build->kit,
+			'picks'    => $build->picks,
+			'assembly' => $build->assembly,
+			'name'     => $build->name,
+			'created'  => $build->created->setTimezone( $utc )->format( self::MOMENT ),
+			'updated'  => $build->updated->setTimezone( $utc )->format( self::MOMENT ),
+			'prices'   => $build->prices?->toArray(),
+		);
 	}
 
 	/**

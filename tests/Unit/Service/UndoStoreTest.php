@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\KeptBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
@@ -68,7 +69,7 @@ final class UndoStoreTest extends TestCase {
 		$this->undo->keep( self::build() );
 		$offered = $this->undo->offer( self::ANA );
 		self::assertNotNull( $offered );
-		self::assertSame( self::build()->toArray(), $offered->toArray(), 'the build whole, prices and times included' );
+		self::assertSame( KeptBuild::write( self::build() ), KeptBuild::write( $offered ), 'the build whole, prices and times included' );
 		self::assertNotNull( $this->undo->take( self::ANA, self::build()->uuid ), 'Undo still finds it after the offer' );
 		self::assertNull( $this->undo->offer( self::ANA ), 'the next view offers nothing' );
 		self::assertSame( array(), $this->session->kept );
@@ -103,7 +104,7 @@ final class UndoStoreTest extends TestCase {
 		$this->undo->keep( self::build() );
 		$kept = $this->session->kept[ UndoStore::KEY ];
 		self::assertIsArray( $kept );
-		self::assertSame( self::build()->toArray() + array( 'shown' => false, 'deleted' => $this->clock->now()->getTimestamp() ), $kept, 'kept as 1.6.0 kept it, so a copy from before the update still reads' );
+		self::assertSame( KeptBuild::write( self::build() ) + array( 'shown' => false, 'deleted' => $this->clock->now()->getTimestamp() ), $kept, 'kept as 1.6.0 kept it, so a copy from before the update still reads' );
 		$this->session->kept[ UndoStore::KEY ] = array( 'created' => 'yesterday' ) + $kept;
 		self::assertNull( $this->undo->take( self::ANA, self::build()->uuid ) );
 		self::assertSame( array(), $this->session->kept, 'an unparsed time drops the copy (S3-9)' );

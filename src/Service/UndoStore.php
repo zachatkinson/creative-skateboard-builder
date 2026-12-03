@@ -63,7 +63,7 @@ final class UndoStore {
 	public function keep( SavedBuild $build ): void {
 		$this->session->set(
 			self::KEY,
-			$build->toArray() + array(
+			KeptBuild::write( $build ) + array(
 				'shown'   => false,
 				'deleted' => $this->clock->now()->getTimestamp(),
 			)

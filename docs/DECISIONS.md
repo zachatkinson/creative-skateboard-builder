@@ -12498,6 +12498,8 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - **One allow-list.** The boot-only classes and their proofs move from `PreviousMembersTest` to `tests/Fixtures/previous-release/boot-only.json`, which both checks read.
   - Every `src/Wiring` class joins it. `src/Wiring` is new in 1.7.0, and only this release's `Container` reads it (`Container.php:45` and `:201`). A request that began on 1.6.0 holds 1.6.0's `Container`, so the wiring never runs there.
 - **The first run found 117 calls.** About 60 were the wiring's. The other 27 methods move, each area in its own commit. Until each lands, `owed-methods.json` holds what is still to move, and it is gone once the last lands.
+- **The moves.**
+  - **Domain.** `Fields::span()` becomes `Domain\Kit\RowSpan::of()`, and `Fields::keyed()` becomes `KeyedFields::of()`. Both read through the members `Fields` had in 1.6.0. `Board::wheelSide()` becomes `Domain\Picture\WheelSide::of()`, and `SavedBuild::toArray()` becomes `KeptBuild::write()`, beside its `read()`. These are classes with one job each, not wrappers: each reads or writes one thing.
 - **The cache.** PHPStan's result cache does not see a change to the JSON files. After changing them locally, run `vendor/bin/phpstan clear-result-cache`. CI starts without a cache.
 
 **Evidence.** Red run on `src/`, before any move: 117 errors with the identifier `cbuild.previousMethod`, among them `SavedBuildRepository.php:98` and `UndoStore.php:66`, both on `SavedBuild::toArray()`.

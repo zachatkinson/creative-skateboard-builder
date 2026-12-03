@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Guide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\RowSpan;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 
 use function array_column;
@@ -95,7 +96,7 @@ final readonly class WheelGuide {
 				$refused = InvalidDocument::because( DocumentError::Duplicate, $row->path( 'style' ) );
 				throw $refused;
 			}
-			[ $from, $to ] = $row->span( self::SMALLEST, self::LARGEST );
+			[ $from, $to ] = RowSpan::of( $row, self::SMALLEST, self::LARGEST );
 			$own[ $style ] = new Span( Measure::millimetres( $from ), Measure::millimetres( $to ?? $from ) );
 		}
 		return new self( $own );

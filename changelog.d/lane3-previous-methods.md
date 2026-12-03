@@ -1,3 +1,4 @@
 ### Changed
 
 - For developers: a release adds no method that its code calls on an object of a class the previous release shipped. PHPStan's `PreviousMethodsRule` checks this against the previous release's classes, and it shares the boot-only list with `PreviousMembersTest` in `tests/Fixtures/previous-release/boot-only.json` (D-1352).
+- For developers: `Fields::span()` and `::keyed()` move to `Domain\Kit\RowSpan::of()` and `KeyedFields::of()`, `Board::wheelSide()` to `Domain\Picture\WheelSide::of()`, and `SavedBuild::toArray()` to `KeptBuild::write()` (D-1352).

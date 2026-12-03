@@ -95,7 +95,7 @@ final class SavedBuildRepository implements SavedBuildStore {
 	public function put( SavedBuild $build ): bool {
 		global $wpdb;
 		$picks   = (string) wp_json_encode( self::document( $build ) );
-		$kept    = $build->toArray();
+		$kept    = KeptBuild::write( $build );
 		$created = $kept['created'];
 		$updated = $kept['updated'];
 		$changed = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET kit_id = %d, picks = %s, assembly = %d, name = %s, updated_at = %s WHERE user_id = %d AND uuid = %s', Tables::builds(), $build->kit, $picks, $build->assembly ? 1 : 0, $build->name, $updated, $build->user, $build->uuid ) );

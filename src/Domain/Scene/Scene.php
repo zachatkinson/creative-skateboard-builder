@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Board;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\WheelSide;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\HeightClass;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
@@ -201,7 +202,7 @@ final class Scene {
 			'diameter' => self::um( $board->wheel ),
 			'width'    => $wide,
 			'contact'  => intdiv( $wide, 2 ),
-			'places'   => self::places( self::um( $board->out ), self::um( $board->wheelSide() ), $under ),
+			'places'   => self::places( self::um( $board->out ), self::um( WheelSide::of( $board ) ), $under ),
 		);
 	}
 

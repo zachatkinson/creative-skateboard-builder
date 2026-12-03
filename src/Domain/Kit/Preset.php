@@ -44,7 +44,7 @@ final readonly class Preset {
 	 */
 	public static function fromFields( Fields $fields ): self {
 		$chosen = $fields->object( 'picks' );
-		$picks  = $chosen->keyed( static fn( string $slot ): int => $chosen->whole( $slot, 1, PHP_INT_MAX ) );
+		$picks  = KeyedFields::of( $chosen, static fn( string $slot ): int => $chosen->whole( $slot, 1, PHP_INT_MAX ) );
 		return new self( $fields->text( 'name', self::MAX_NAME ), $fields->textOrEmpty( 'description', self::MAX_DESCRIPTION ), $picks, $fields->idOrNull( 'image' ) );
 	}
 }

@@ -395,37 +395,6 @@ final readonly class Fields {
 	}
 
 	/**
-	 * A row's span: its `from`, and its `to` where it gives one, each an amount from $least to $most, and the `to` no
-	 * less than the `from`. The width guide's and the wheel guide's rows read so (the 1.6.0 audit's S1-13).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param int $least The smallest either may be, in ten-thousandths.
-	 * @param int $most  The largest either may be.
-	 * @return array{int, ?int}
-	 *
-	 * @throws InvalidDocument When either is not an amount or is out of range, or the `to` is below the `from`.
-	 */
-	public function span( int $least, int $most ): array {
-		$from = $this->amount( 'from' );
-		$to   = $this->amountOrNull( 'to' );
-		foreach ( array(
-			'from' => $from,
-			'to'   => $to,
-		) as $key => $size ) {
-			if ( null !== $size && ( $size < $least || $size > $most ) ) {
-				$refused = InvalidDocument::because( DocumentError::OutOfRange, $this->path( $key ) );
-				throw $refused;
-			}
-		}
-		if ( null !== $to && $to < $from ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfOrder, $this->path( 'to' ) );
-			throw $refused;
-		}
-		return array( $from, $to );
-	}
-
-	/**
 	 * A list's items, none when the field is left out.
 	 *
 	 * @param string $key The field.
@@ -528,31 +497,6 @@ final readonly class Fields {
 			$names[] = (string) $name;
 		}
 		return $names;
-	}
-
-	/**
-	 * The object's fields as a map keyed by slot: each name must be a key, as isKey() reads one, and each value is
-	 * what $read makes of it. A preset's picks and a kit's slot questions read so (the 1.6.0 audit's S1-13).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @template T
-	 *
-	 * @param \Closure(string): T $read Reads one field by its name.
-	 * @return array<string, T>
-	 *
-	 * @throws InvalidDocument When a name is not a key, or as $read throws.
-	 */
-	public function keyed( \Closure $read ): array {
-		$keyed = array();
-		foreach ( $this->names() as $name ) {
-			if ( ! self::isKey( $name ) ) {
-				$refused = InvalidDocument::because( DocumentError::BadKey, $this->path( $name ) );
-				throw $refused;
-			}
-			$keyed[ $name ] = $read( $name );
-		}
-		return $keyed;
 	}
 
 	/**
