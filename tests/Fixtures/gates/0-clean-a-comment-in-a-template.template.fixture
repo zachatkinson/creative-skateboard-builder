@@ -1,0 +1,5 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+?>
+<?php // When the route has not answered in time (D-364), the step keeps what it shows. ?>
+<p></p>

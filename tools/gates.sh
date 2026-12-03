@@ -3,6 +3,7 @@
 #   1. SQL outside src/Repository/ and src/Install/, and SQL built from strings anywhere.
 #   2. Banned functions.
 #   3. Any reading of the time outside Adapter\SystemClock (times go through Port\Clock, in UTC).
+#   Gates 1, 2 and 3 read templates/ as well as the code (S8-4).
 #   4. A file without declare( strict_types=1 ).
 #   5. An outbound request anywhere but Updates\HttpManifestSource (and the package download in Updates\Updater).
 #   6. WordPress or WooCommerce in src/Domain.
@@ -39,10 +40,13 @@ cd "${CBUILD_GATES_ROOT:-$tools/..}"
 status=0
 main=creative-skateboard-builder.php
 php_files=(src "$main" uninstall.php)
+# Gates 1 to 3 read the templates too: a template runs PHP as a class does (S8-4). A comment there can follow `<?php`.
+gate_files=(src templates "$main" uninstall.php)
+comment='^[^:]+:[0-9]+:\s*(<\?php\s+)?(\*|//|#)'
 
 # 1. The database outside src/Repository/ and src/Install/: $wpdb by either name (Support\Tables reads its prefix and
 # nothing else), and wpdb's reading methods on any variable, so an alias does not slip by.
-hits="$(grep -rnE '\$wpdb|\$GLOBALS\[\s*.wpdb.\s*\]|->(get_results|get_row|get_var|get_col)\(' "${php_files[@]}" --include='*.php' | grep -vE '^src/(Repository|Install)/' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE '^src/Support/Tables\.php:[0-9]+:\s*(global \$wpdb;|return \$wpdb->prefix )' || true)"
+hits="$(grep -rnE '\$wpdb|\$GLOBALS\[\s*.wpdb.\s*\]|->(get_results|get_row|get_var|get_col)\(' "${gate_files[@]}" --include='*.php' | grep -vE '^src/(Repository|Install)/' | grep -vE "$comment" | grep -vE '^src/Support/Tables\.php:[0-9]+:\s*(global \$wpdb;|return \$wpdb->prefix )' || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 1: direct SQL outside src/Repository/ and src/Install/:"; echo "$hits"; status=1
 fi
@@ -55,7 +59,7 @@ fi
 
 # 1c. The database's clock in a statement: times come from Port\Clock and are bound as values. Matched in capitals, as
 # SQL is written here.
-hits="$(grep -rnE '(^|[^A-Za-z_])(NOW|CURDATE|CURTIME|SYSDATE|UTC_TIMESTAMP|UTC_DATE|UTC_TIME|UNIX_TIMESTAMP|LOCALTIME|LOCALTIMESTAMP)\s*\(\s*\)|(^|[^A-Za-z_])CURRENT_(TIMESTAMP|DATE|TIME)([^A-Za-z_]|$)' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+hits="$(grep -rnE '(^|[^A-Za-z_])(NOW|CURDATE|CURTIME|SYSDATE|UTC_TIMESTAMP|UTC_DATE|UTC_TIME|UNIX_TIMESTAMP|LOCALTIME|LOCALTIMESTAMP)\s*\(\s*\)|(^|[^A-Za-z_])CURRENT_(TIMESTAMP|DATE|TIME)([^A-Za-z_]|$)' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 1c: the database's clock in SQL; bind a time from Port\\Clock:"; echo "$hits"; status=1
 fi
@@ -63,7 +67,7 @@ fi
 # 2. Banned functions. Flushing the whole object cache, or its run-time copy, empties every other plugin's entries with
 # the builder's: the builder changes a key, or flushes its own group where the cache can (D-066). A list is joined by
 # Front\Words::joined() in the plugin's own words; wp_sprintf()'s %l takes WordPress's translation of them (D-460).
-hits="$(grep -rnE '(^|[^a-zA-Z_>$])(eval|extract|unserialize|maybe_unserialize|query_posts|create_function|base64_decode|exec|shell_exec|system|passthru|popen|proc_open|var_dump|print_r|var_export|error_log|wp_cache_flush|wp_cache_flush_runtime|wp_sprintf|wp_sprintf_l)\s*\(' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+hits="$(grep -rnE '(^|[^a-zA-Z_>$])(eval|extract|unserialize|maybe_unserialize|query_posts|create_function|base64_decode|exec|shell_exec|system|passthru|popen|proc_open|var_dump|print_r|var_export|error_log|wp_cache_flush|wp_cache_flush_runtime|wp_sprintf|wp_sprintf_l)\s*\(' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 2: banned function:"; echo "$hits"; status=1
 fi
@@ -72,7 +76,7 @@ fi
 # now (wp_date(), date_i18n(), human_time_diff()), the request's start time, and a date object made from "now", which
 # is what a bare constructor gives. Admin\SiteTime's one wp_date(), on the Clock's moment it is given, writes it in
 # the site's formats and reads no time (D-653).
-hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\s*\(|REQUEST_TIME' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE '^src/Adapter/SystemClock\.php:' | grep -vE '^src/Admin/SiteTime\.php:[0-9]+:\s*\$said\s+= wp_date\( \$format, \$at->getTimestamp\(\) \);$' || true)"
+hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\s*\(|REQUEST_TIME' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" | grep -vE '^src/Adapter/SystemClock\.php:' | grep -vE '^src/Admin/SiteTime\.php:[0-9]+:\s*\$said\s+= wp_date\( \$format, \$at->getTimestamp\(\) \);$' || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 3: a clock call outside Adapter\\SystemClock; use Port\\Clock:"; echo "$hits"; status=1
 fi

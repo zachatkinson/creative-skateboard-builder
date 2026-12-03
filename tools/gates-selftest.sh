@@ -15,10 +15,11 @@ for fixture in "$fixtures"/*.fixture; do
 	name="$(basename "$fixture" .fixture)"
 	gate="${name%%-*}"
 	root="$(mktemp -d)"
-	mkdir -p "$root/src/Support" "$root/languages"
+	mkdir -p "$root/src/Support" "$root/languages" "$root/templates"
 	printf '<?php\ndeclare( strict_types=1 );\n' > "$root/creative-skateboard-builder.php"
 	printf '<?php\ndeclare( strict_types=1 );\n' > "$root/uninstall.php"
 	case "$name" in
+		*.template) mkdir -p "$root/templates/admin"; cp "$fixture" "$root/templates/admin/probe.php" ;;
 		*.pot) cp "$fixture" "$root/languages/creative-skateboard-builder.pot" ;;
 		*.po) cp "$fixture" "$root/languages/creative-skateboard-builder-fr_CA.po" ;;
 		*.yml) mkdir -p "$root/.github/workflows"; cp "$fixture" "$root/.github/workflows/release.yml" ;;
