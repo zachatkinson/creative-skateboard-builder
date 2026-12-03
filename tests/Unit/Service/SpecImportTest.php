@@ -874,7 +874,7 @@ final class SpecImportTest extends TestCase {
 		$indexer       = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source );
 		$check         = new LayerCheck( $images, $indexer, $kits );
 		$needs         = $together ? new LayerNeeds( $indexer, $kits ) : null;
-		$this->import  = ( new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, $needs ) )->withLayers( $check, $layers );
+		$this->import  = ( new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, $needs ) )->withLayers( $check, $layers, $together ? $layers : null );
 		return array( $this->import, $layers, $images, $kits );
 	}
 
@@ -893,8 +893,8 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( 1, $kits->read, 'the kits once for the page' );
 	}
 
-	// D-1352: an import a 1.6.0 container built, without LayerNeeds, asks LayerCheck a part at a time, as 1.6.0's did,
-	// and plans the same page.
+	// D-1352: an import built with 1.6.0's arguments, without LayerNeeds and NamedLayers, asks LayerCheck a part at a
+	// time and the layers a name at a time, as 1.6.0's did, and plans the same page.
 	public function test_an_import_built_as_the_previous_release_builds_it_asks_each_part_and_plans_the_same(): void {
 		[ , , , $kits ] = $this->layered();
 		$this->parts->add( 8, 'GR-1', array(), 0, '', 'Grip' );
@@ -902,10 +902,11 @@ final class SpecImportTest extends TestCase {
 		$kits->read = 0;
 		$together   = $this->plan();
 		self::assertSame( 1, $kits->read, 'built with LayerNeeds: the kits once for the page' );
-		[ , , , $kits ] = $this->layered( false );
+		[ , $layers, , $kits ] = $this->layered( false );
 		self::assertSame( array(), $this->import->read( "id,layer_image\n7,kelly.webp\n9,stage.webp\n" ) );
 		$kits->read = 0;
 		self::assertSame( $together, $this->plan(), 'the same plan' );
+		self::assertSame( array(), $layers->lookedUp, 'without NamedLayers, each name is asked alone' );
 		self::assertSame( 2, $kits->read, 'without it: the kits for the new image\'s part, once for its size and again for its cut-out' );
 	}
 

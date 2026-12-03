@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,12 +52,14 @@ final class LayerColumn {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param LayerCheck      $check      Checks an image as the Layer image field does.
-	 * @param PartLayers      $layers     The parts' own layer images, and the Media Library's by name.
-	 * @param LayerNeeds|null $layerNeeds What the picture needs of the page's parts, read together; without it,
-	 *                                    `$check` is asked part by part (D-1352).
+	 * @param LayerCheck       $check      Checks an image as the Layer image field does.
+	 * @param PartLayers       $layers     The parts' own layer images, and the Media Library's by name.
+	 * @param LayerNeeds|null  $layerNeeds What the picture needs of the page's parts, read together; without it,
+	 *                                     `$check` is asked part by part (D-1352).
+	 * @param NamedLayers|null $named     The images by the page's names, looked up together; without it, `$layers`
+	 *                                    is asked name by name (D-1352).
 	 */
-	public function __construct( private LayerCheck $check, private PartLayers $layers, private ?LayerNeeds $layerNeeds = null ) {}
+	public function __construct( private LayerCheck $check, private PartLayers $layers, private ?LayerNeeds $layerNeeds = null, private ?NamedLayers $named = null ) {}
 
 	/**
 	 * The column of a page of rows, read for them together.
@@ -81,9 +84,27 @@ final class LayerColumn {
 				}
 			}
 		}
-		$page->images = array() === $names ? array() : $this->layers->allNamed( ...array_values( $names ) );
+		$page->images = array() === $names ? array() : $this->imagesOf( array_values( $names ) );
 		$page->needs  = array() === $asked ? array() : $this->needsOf( array_values( $asked ) );
 		return $page;
+	}
+
+	/**
+	 * The images each name names: from `NamedLayers` for the page together, or from `PartLayers` a name at a time, as
+	 * 1.6.0's import asked, where the import was built without it (D-1352).
+	 *
+	 * @param list<string> $names Files' names.
+	 * @return array<string, list<int>>
+	 */
+	private function imagesOf( array $names ): array {
+		if ( null !== $this->named ) {
+			return $this->named->allNamed( ...$names );
+		}
+		$images = array();
+		foreach ( $names as $name ) {
+			$images[ $name ] = $this->layers->named( $name );
+		}
+		return $images;
 	}
 
 	/**

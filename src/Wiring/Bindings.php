@@ -71,6 +71,7 @@ final class Bindings {
 			Port\LayerImages::class     => Adapter\WpLayerImages::class,
 			Port\PartsKeptOut::class    => Adapter\WooPartsKeptOut::class,
 			Port\PartLayers::class      => Adapter\WooPartLayers::class,
+			Port\NamedLayers::class     => Adapter\WooPartLayers::class,
 			Port\LayerRenditions::class => Adapter\WpLayerRenditions::class,
 			Port\PictureFiles::class    => Adapter\WpPictureFiles::class,
 			Port\ProductMeta::class     => Repository\ProductMetaRepository::class,

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
@@ -50,13 +51,14 @@ final class ImportPlan {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param LayerCheck      $check  Checks an image as the Layer image field does.
-	 * @param PartLayers      $layers The parts' own layer images, and the Media Library's by name.
-	 * @param LayerNeeds|null $needs  What the picture needs of the page's parts, or null to ask `$check` part by part.
+	 * @param LayerCheck       $check  Checks an image as the Layer image field does.
+	 * @param PartLayers       $layers The parts' own layer images, and the Media Library's by name.
+	 * @param LayerNeeds|null  $needs  What the picture needs of the page's parts, or null to ask `$check` part by part.
+	 * @param NamedLayers|null $named The images by the page's names together, or null to ask `$layers` name by name.
 	 */
-	public function withLayers( LayerCheck $check, PartLayers $layers, ?LayerNeeds $needs = null ): self {
+	public function withLayers( LayerCheck $check, PartLayers $layers, ?LayerNeeds $needs = null, ?NamedLayers $named = null ): self {
 		$copy         = clone $this;
-		$copy->column = new LayerColumn( $check, $layers, $needs );
+		$copy->column = new LayerColumn( $check, $layers, $needs, $named );
 		return $copy;
 	}
 
