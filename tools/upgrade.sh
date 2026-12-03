@@ -287,13 +287,17 @@ left="$(wp post list --post_type=attachment --post_mime_type=application/zip --f
 [ "$left" = "0|0" ] || fail "the uploaded zip was left behind: $left (attachments|files)"
 echo "   version|status|schema: $state; no zip left in uploads."
 if [ "$clean" = 1 ]; then
-	# No class of never-loaded.json is loaded by the old release before the swap, in any kind of request; with no zip
-	# given, the fixture lists every class it loaded, as services.json lists its services (D-1352).
+	# No class of never-loaded.json is loaded by the old release before the swap, in any kind of request. With no zip
+	# given, a class it loaded that the fixture does not list is a note, not a failure: CI's runs load some a lane's do
+	# not (CI's run 47162605155). The run's own list is printed on one line, so the fixture can be topped up from CI's
+	# log (D-1352).
 	fixture=()
 	[ -n "${1:-}" ] || [ -f .wp-env.override.json ] || fixture=(tests/Fixtures/previous-release/loaded.json tests/Fixtures/previous-release/members.json)
 	# shellcheck disable=SC2001 # sed indents every line of the answer; a parameter expansion would miss the first.
 	said="$(php tools/upgrade/loaded-check.php tmp/upgrade tests/Fixtures/previous-release/never-loaded.json ${fixture[@]+"${fixture[@]}"})" || { echo "$said" | sed 's/^/   /' >&2; fail "$from's loaded classes do not hold the exemptions or the fixture (D-1352)"; }
-	echo "   $said"
+	# shellcheck disable=SC2001 # as above.
+	echo "$said" | sed 's/^/   /'
+	echo "   This run's loaded classes: $(php -r 'echo json_encode( json_decode( (string) file_get_contents( $argv[1] ) ) );' tmp/upgrade/loaded.json)"
 fi
 # The release's own jobs after the update, then the data read by this release: the order with its lines, the old
 # release's kits and their presets, its saved build, and no failed job of the plugin's. The update's own jobs are due a
