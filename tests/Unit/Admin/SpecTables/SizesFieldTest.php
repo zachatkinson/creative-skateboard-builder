@@ -49,6 +49,8 @@ final class SizesFieldTest extends TestCase {
 				self::assertSame( array( '' => 'Not set' ) + $choices, $elements, $key );
 			}
 		}
+		self::assertContains( SpecKey::Baseplate->value, array_keys( SizesField::drawn() ), 'the form with no script draws the figures' );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Admin\Labels::field( SpecKey::Baseplate ), SizesField::drawn()[ SpecKey::Baseplate->value ]['label'] ?? null );
 		self::assertSame( array( 'new_school' => 'New school', 'old_school' => 'Old school', 'both' => 'Both' ), SizesField::choices( SpecKey::Baseplate ) );
 		self::assertSame( array(), SizesField::choices( SpecKey::AxleWidth ) );
 		self::assertSame( 'Axle (in)', SizesField::withUnit( 'Axle', SpecKey::AxleWidth ) );

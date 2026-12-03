@@ -24,6 +24,7 @@ final class LabelledTest extends TestCase {
 		self::assertSame( 'Width: Enter a number.', Labelled::with( 'Width', 'Width: Enter a number.' ), 'nor twice where it already has the colon' );
 		self::assertSame( 'Width: Enter a number.', Labelled::with( 'Width', 'Enter a number.' ) );
 		self::assertSame( 'Wheel width: Width is too small.', Labelled::with( 'Wheel width', 'Width is too small.' ), 'another field\'s word is not its label' );
+		self::assertSame( 'Width (in): Enter a number.', Labelled::with( 'Width (in)', 'Width (in): Enter a number.' ), 'a label read as it is written, brackets and all' );
 	}
 
 	public function test_a_sentence_is_said_without_its_label_for_a_summary_that_says_it_before(): void {

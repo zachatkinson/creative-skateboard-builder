@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Service\UnitSigns;
 use PHPUnit\Framework\TestCase;
 
@@ -33,6 +34,15 @@ final class UnitSignsTest extends TestCase {
 		self::assertSame( '8,25 po mm', UnitSigns::inMarks( '8,25 po mm', self::FRENCH ), 'a sign not at the end' );
 		self::assertSame( '54 mm', UnitSigns::inMarks( '54 mm', self::FRENCH ), 'a sign that is its mark is the parser\'s' );
 		self::assertSame( '7 pouces', UnitSigns::inMarks( '7 pouces', self::FRENCH ), 'another word' );
+		self::assertSame( '8 IN', UnitSigns::inMarks( '8 IN', array( 'in' => 'IN' ) ), 'a sign that is its mark in capitals is still the parser\'s' );
+		self::assertSame( '8 in', UnitSigns::inMarks( '8 po.', array( 'in' => 'po.' ) ), 'a sign read as it is written' );
+		self::assertSame( '8 pox', UnitSigns::inMarks( '8 pox', array( 'in' => 'po.' ) ), 'its point a point' );
+	}
+
+	public function test_only_a_measure_reads_the_sign(): void {
+		self::assertSame( '8,25 in', UnitSigns::typedWith( SpecKey::DeckWidth, '8,25 po', self::FRENCH ) );
+		self::assertSame( 'Tempo', UnitSigns::typedWith( SpecKey::Baseplate, 'Tempo', self::FRENCH ), 'a choice as typed' );
+		self::assertSame( '8.25 in', UnitSigns::typed( SpecKey::DeckWidth, '8.25 in' ) );
 	}
 
 	public function test_in_english_the_signs_are_the_marks_and_nothing_changes(): void {

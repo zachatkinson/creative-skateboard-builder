@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -47,6 +48,32 @@ final class UnitSigns {
 	 */
 	public static function marked( string $text ): string {
 		return self::inMarks( $text, self::signs() );
+	}
+
+	/**
+	 * A spec's value as typed, its sign read as its mark where the spec is a measure; a choice, a count or a flag as
+	 * typed.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param SpecKey $key  The spec.
+	 * @param string  $text What was typed.
+	 */
+	public static function typed( SpecKey $key, string $text ): string {
+		return self::typedWith( $key, $text, self::signs() );
+	}
+
+	/**
+	 * `typed()`, with these signs.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param SpecKey               $key   The spec.
+	 * @param string                $text  What was typed.
+	 * @param array<string, string> $signs Each sign, by the mark the parser reads.
+	 */
+	public static function typedWith( SpecKey $key, string $text, array $signs ): string {
+		return null === $key->unit() ? $text : self::inMarks( $text, $signs );
 	}
 
 	/**
