@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly as AssemblyCard;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
-use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -278,30 +277,5 @@ final class Terms {
 			return $field->rules( required: true, min: $term['min'] ?? null, max: $term['most'] );
 		}
 		return isset( $term['max'] ) ? $field->rules( maxLength: $term['max'] ) : $field;
-	}
-
-	/**
-	 * The terms as their fields show them: a decimal with the shop's separator.
-	 *
-	 * @since 1.7.0 From 0.4.0 to 1.6.0, `SettingsPage::typed()`.
-	 *
-	 * @param BuildTerms $terms The terms.
-	 * @return array<string, string>
-	 */
-	public static function shown( BuildTerms $terms ): array {
-		$stored   = $terms->toArray();
-		$assembly = $terms->assembly;
-		$text     = static fn( mixed $value ): string => is_string( $value ) ? $value : '';
-		return array(
-			'discount'       => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
-			'coupons'        => $terms->fixedCoupons,
-			'recommended'    => $terms->recommendedOrder,
-			'rate'           => (string) $terms->rateLimit,
-			'header'         => $terms->proxyHeader,
-			'default_on'     => true === ( $assembly['default_on'] ?? false ) ? '1' : '',
-			'fee'            => Labels::typed( $text( $assembly['fee'] ?? '' ) ),
-			'lead_time'      => $text( $assembly['lead_time'] ?? '' ),
-			'returns_notice' => $text( $assembly['returns_notice'] ?? '' ),
-		);
 	}
 }

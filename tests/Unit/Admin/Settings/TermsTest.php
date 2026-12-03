@@ -15,6 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * C-39: which card holds which term is said in Cards alone, and Terms describes each term once, in the cards' order.
+ * C-41: Terms describes; reading the stored terms back as the fields show them is the page's (SettingsPage::terms()).
  */
 final class TermsTest extends TestCase {
 
@@ -26,5 +27,9 @@ final class TermsTest extends TestCase {
 		self::assertSame( 'Trusted proxy header', Terms::described()['header']['label'] );
 		self::assertSame( 'checkbox', Terms::described()['default_on']['type'] );
 		self::assertSame( 'textarea', Terms::described()['returns_notice']['type'] );
+	}
+
+	public function test_terms_describes_and_reads_nothing_back(): void {
+		self::assertSame( array( 'described', 'rows', 'field' ), array_values( array_map( static fn( \ReflectionMethod $method ): string => $method->getName(), ( new \ReflectionClass( Terms::class ) )->getMethods( \ReflectionMethod::IS_PUBLIC ) ) ) );
 	}
 }
