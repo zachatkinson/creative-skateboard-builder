@@ -370,6 +370,8 @@ final class SavedBuildsTest extends TestCase {
 		self::assertNull( $this->store->erased( self::ANA ), 'and forgotten then' );
 
 		self::assertSame( 0, ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( 0 ), 'no one signed in' );
+		( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( 1 );
+		self::assertNotNull( $this->store->erased( 1 ), 'the first user is a customer too' );
 		self::assertNull( $this->store->erased( 0 ) );
 		$this->store->markErased( 0, 5 );
 		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( 0, 0 ), 'user 0 owns nothing' );

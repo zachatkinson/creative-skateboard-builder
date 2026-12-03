@@ -896,18 +896,23 @@ final class SpecImportTest extends TestCase {
 	// D-1352: an import built with 1.6.0's arguments, without LayerNeeds and NamedLayers, asks LayerCheck a part at a
 	// time and the layers a name at a time, as 1.6.0's did, and plans the same page.
 	public function test_an_import_built_as_the_previous_release_builds_it_asks_each_part_and_plans_the_same(): void {
-		[ , , , $kits ] = $this->layered();
+		[ $import, $layers, , $kits ] = $this->layered();
 		$this->parts->add( 8, 'GR-1', array(), 0, '', 'Grip' );
-		self::assertSame( array(), $this->import->read( "id,layer_image\n7,kelly.webp\n9,stage.webp\n" ) );
+		$layers->own[8]  = 0;
+		$kits->slotsOf[8] = array( 'grip' );
+		$sheet           = "id,layer_image\n7,kelly.webp\n9,stage.webp\n8,katie.png\n";
+		self::assertSame( array(), $import->read( $sheet ) );
 		$kits->read = 0;
 		$together   = $this->plan();
 		self::assertSame( 1, $kits->read, 'built with LayerNeeds: the kits once for the page' );
 		[ , $layers, , $kits ] = $this->layered( false );
-		self::assertSame( array(), $this->import->read( "id,layer_image\n7,kelly.webp\n9,stage.webp\n" ) );
+		$layers->own[8]  = 0;
+		$kits->slotsOf[8] = array( 'grip' );
+		self::assertSame( array(), $this->import->read( $sheet ) );
 		$kits->read = 0;
 		self::assertSame( $together, $this->plan(), 'the same plan' );
 		self::assertSame( array(), $layers->lookedUp, 'without NamedLayers, each name is asked alone' );
-		self::assertSame( 2, $kits->read, 'without it: the kits for the new image\'s part, once for its size and again for its cut-out' );
+		self::assertSame( 4, $kits->read, 'without it: the kits for each new image\'s part, once for its size and again for its cut-out' );
 	}
 
 	// Cowork's 1.0.0 request (D-287): the column takes an attachment's ID or an image's file name, and the change

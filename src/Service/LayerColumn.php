@@ -85,7 +85,7 @@ final class LayerColumn {
 			}
 		}
 		$page->images = array() === $names ? array() : $this->imagesOf( array_values( $names ) );
-		$page->needs  = array() === $asked ? array() : $this->needsOf( array_values( $asked ) );
+		$page->needs  = array() === $asked ? array() : $this->needsOf( $asked );
 		return $page;
 	}
 
@@ -111,7 +111,7 @@ final class LayerColumn {
 	 * What the picture needs of each part: from `LayerNeeds` for the page together, or from `LayerCheck` a part at a
 	 * time, as 1.6.0's import asked, where the import was built without it (D-1352).
 	 *
-	 * @param list<int> $parts The parts' IDs.
+	 * @param array<int, int> $parts The parts' IDs, by themselves.
 	 * @return array<int, array{size: array{int, int}|null, cutOut: bool}>
 	 */
 	private function needsOf( array $parts ): array {

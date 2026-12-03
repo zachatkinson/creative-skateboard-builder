@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
@@ -105,6 +106,8 @@ final class LayerCheckTest extends TestCase {
 		);
 		self::assertNotNull( $needs[7]['size'] );
 		self::assertSame( array(), $this->needs->of(), 'no part, no answer' );
+		$this->kits->slotsOf[10] = array( 'hardware', SlotKey::WHEELS );
+		self::assertSame( Layout::drawn( SlotKey::WHEELS, Specs::fromIndex( array() ) ), $this->needs->of( 10 )[10]['size'], 'drawn at the first slot the picture draws, wherever it is in the list' );
 	}
 
 	// The auditor's 1.1.0 minor 4: one rule for a cut-out, which the Part specs panel and the CSV both ask (F18, #103).
