@@ -1,7 +1,20 @@
 const wordpress = require( '@wordpress/scripts/config/eslint.config.cjs' );
+const sonarjs = require( 'eslint-plugin-sonarjs' );
 
 module.exports = [
 	...wordpress,
+	{
+		// Cognitive complexity, at most 15 per function, SonarSource's default (docs/STANDARDS.md; approved by Zach
+		// 3 Dec 2026, D-1475). Only this rule of eslint-plugin-sonarjs runs, and only on the plugin's own scripts, not
+		// on the tests. Interim ceiling (D-1476): 17, today's worst (builder/three/shapes.ts face(), measured on
+		// 667b1492), so the branch stays green while M17's lanes bring every function to 15. It only comes down, and
+		// drops to 15 at X-1 once the lanes have landed.
+		files: [ 'assets/src/**/*.{js,ts}' ],
+		plugins: { sonarjs },
+		rules: {
+			'sonarjs/cognitive-complexity': [ 'error', 17 ],
+		},
+	},
 	{
 		// WordPress provides the @wordpress/* packages at runtime: the build marks them external
 		// (@wordpress/dependency-extraction-webpack-plugin), so they are not installed for the browser bundle.
