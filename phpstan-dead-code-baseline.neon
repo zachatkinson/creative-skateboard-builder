@@ -43,12 +43,6 @@ parameters:
 			path: src/Port/PartRanks.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Port\\PictureRenderer\:\:render$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Port/PictureRenderer.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Port\\SpecIndex\:\:rowsOf$#'
 			identifier: shipmonk.deadMethod
 			count: 1
@@ -59,12 +53,6 @@ parameters:
 			identifier: shipmonk.deadMethod
 			count: 1
 			path: src/Repository/SpecIndexRepository.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Service\\ComposedRenderer\:\:render$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Service/ComposedRenderer.php
 
 		-
 			message: '#^Property CreativeBranding\\SkateboardBuilder\\Service\\Mismatch\:\:\$item is never read$#'

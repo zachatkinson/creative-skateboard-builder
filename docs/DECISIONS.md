@@ -894,6 +894,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1444 · The log port keeps the three levels the plugin logs at](#d-1444--the-log-port-keeps-the-three-levels-the-plugin-logs-at--2026-12-03)
 - [D-1445 · What the previous release calls is marked @api, and the index's two unused queries go](#d-1445--what-the-previous-release-calls-is-marked-api-and-the-indexs-two-unused-queries-go--2026-12-03)
 - [D-1446 · Four service members only tests read go, and the order box's unused capability constant](#d-1446--four-service-members-only-tests-read-go-and-the-order-boxs-unused-capability-constant--2026-12-03)
+- [D-1447 · The picture's renderer port and its composed implementation go; the page's renderer stands alone](#d-1447--the-pictures-renderer-port-and-its-composed-implementation-go-the-pages-renderer-stands-alone--2026-12-03)
 
 ## The decisions
 
@@ -12609,5 +12610,17 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** a member only its own test reaches holds the test to code no shopper or owner runs. A constant the class it names does not read is the same value written twice, and only the literal satisfies the lint.
 
 **Tests.** Red, with the four lines out of the baseline, `composer analyse:src` reported each unused (the commit quotes them). Green after, with the lines gone.
+
+**Status:** Accepted.
+
+### D-1447 · The picture's renderer port and its composed implementation go; the page's renderer stands alone · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). D-195 and D-196 made `Port\PictureRenderer` the one interface for drawing a layout, with `Front\PageRenderer` for the page and `Service\ComposedRenderer` for the composed picture. Since then the composed pictures call `Domain\Picture\Composition::of()` directly, and every caller of the page's renderer names `PageRenderer`. Nothing built `ComposedRenderer`, and nothing called through the port, so the baseline held `PictureRenderer::render()` and `ComposedRenderer::render()`. Neither is in the previous release's list (D-1271) or the public API: both were `@internal`.
+
+**Decision.** `Port\PictureRenderer` and `Service\ComposedRenderer` are deleted, and `PageRenderer` no longer implements the port (one line in lane 1's file, outside the files lane 1 has in flight). `ComposedRendererTest` becomes `PictureDrawingsTest`: the same check that one layout drawn both ways puts each layer at the same share of the board, with `Composition::of()` in place of the renderer that only wrapped it. `docs/PICTURE.md` says so. A 3D or other third drawing, when it comes, can bring an interface back with its second caller.
+
+**Why:** an interface with one implementation anyone calls, and a class nothing builds, are two more names for the reader to rule out. The test that holds the two drawings together keeps its value without them.
+
+**Tests.** Red, with the two lines out of the baseline: `composer analyse:src` reported `src/Port/PictureRenderer.php:40:Unused ...Port\PictureRenderer::render` and `src/Service/ComposedRenderer.php:49:Unused ...Service\ComposedRenderer::render`. Green after the deletion, with the lines gone; `PictureDrawingsTest` and `PageRendererTest` pass.
 
 **Status:** Accepted.
