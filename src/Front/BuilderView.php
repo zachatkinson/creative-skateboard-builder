@@ -56,7 +56,7 @@ final class BuilderView {
 	 *
 	 * @since 1.3.0
 	 * @api The previous release's container builds this class during an update and keeps its public methods
-	 *      (PreviousContainerTest, D-208); the builder itself calls PresetsView (D-1142).
+	 *      (PreviousContainerTest, D-208); the builder itself calls GuideView (D-1142).
 	 *
 	 * @param State                     $state       The build's state.
 	 * @param array<string, mixed>      $answer      The state's answer, for the shop's currency.
@@ -70,7 +70,7 @@ final class BuilderView {
 	}
 
 	/**
-	 * Whether the builder is at its start, as `PresetsView::atStart()` says.
+	 * Whether the builder is at its start, as `BuildLink::atStart()` says.
 	 *
 	 * @since 1.3.0
 	 * @api The previous release's container keeps this public method (PreviousContainerTest, D-208; D-1142).
@@ -79,7 +79,7 @@ final class BuilderView {
 	 * @param BuildLink $link  The address.
 	 */
 	public static function atStart( State $state, BuildLink $link ): bool {
-		return PresetsView::atStart( $state, $link );
+		return $link->atStart( $state );
 	}
 
 	/**
@@ -122,7 +122,7 @@ final class BuilderView {
 			'clean'  => $base,
 			'action' => $action,
 			'carry'  => $carry,
-		) + self::titled( $state, $rail, $review, array() !== $errors ) + ShownPanel::of( $panel, $review ) + array(
+		) + RailView::titled( $state, $rail, $review, array() !== $errors ) + ShownPanel::of( $panel, $review ) + array(
 			'layout'   => self::layout( $state ),
 			'status'   => $status,
 			'errors'   => ErrorsView::shown( $errors ),
@@ -144,25 +144,6 @@ final class BuilderView {
 			'bar'      => BarView::bar( $summary, $step, $shown, $review, $panel, BarView::back( $review, $step, $steps, $link, $url, $label ) ),
 			'picture'  => $picture,
 			'review'   => $shown,
-		);
-	}
-
-	/**
-	 * The page's heading, the step's count, and the document's title, which says Error first where something keeps
-	 * the build from going on.
-	 *
-	 * @param State                                               $state  The build's state.
-	 * @param array{name: string, heading: string, count: string} $rail The step rail's words.
-	 * @param bool                                                $review Whether the review is shown.
-	 * @param bool                                                $wrong  Whether there are errors.
-	 * @return array{heading: string, count: string, title: string}
-	 */
-	private static function titled( State $state, array $rail, bool $review, bool $wrong ): array {
-		return array(
-			'heading' => $review ? __( 'Check your build', 'creative-skateboard-builder' ) : StepWords::asked( $state, $rail['name'] ),
-			'count'   => $rail['count'],
-			/* translators: %s: the page's heading, such as "Step 2 of 7: Trucks". */
-			'title'   => $wrong ? sprintf( __( 'Error: %s', 'creative-skateboard-builder' ), $rail['heading'] ) : $rail['heading'],
 		);
 	}
 

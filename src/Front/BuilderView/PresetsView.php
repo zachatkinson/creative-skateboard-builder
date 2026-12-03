@@ -47,7 +47,7 @@ final class PresetsView {
 	public static function presets( array $answer, BuildLink $link, State $state, callable $label ): array {
 		$tiles = array();
 		// At the start alone: on the first step, with nothing picked. A build begun is the shopper's own.
-		if ( self::atStart( $state, $link ) ) {
+		if ( $link->atStart( $state ) ) {
 			// The answer lists every preset in the kit's order, each saying whether a shopper is offered it (#104) and its
 			// place among the kit's, which `cbuild[preset]` takes. One not shown has no tile (D-336).
 			foreach ( Cast::items( $answer['presets'] ?? null ) as $preset ) {
@@ -95,19 +95,6 @@ final class PresetsView {
 			}
 		}
 		return array( array_values( $notes ), $whole );
-	}
-
-	/**
-	 * Whether the builder is at its start: on the first step, with nothing picked and no preset. The ready builds and
-	 * the guided start show there alone; a build begun is the shopper's own.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param State     $state The build's state.
-	 * @param BuildLink $link  The address.
-	 */
-	public static function atStart( State $state, BuildLink $link ): bool {
-		return array() === $link->picks && null === $link->preset && ( $state->kit->slots->keys()[0] ?? '' ) === $state->step;
 	}
 
 	/**

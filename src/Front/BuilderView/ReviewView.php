@@ -48,7 +48,7 @@ final class ReviewView {
 	 */
 	public static function review( State $state, array $answer, BuildLink $link, callable $url, array $steps, array $counted, array $lines, callable $label, array $summary, array $swaps = array() ): array {
 		return array(
-			'heading'   => __( 'Check your build', 'creative-skateboard-builder' ),
+			'heading'   => self::heading(),
 			'items'     => ReviewRows::rows( $state, $answer, $link, $url, $steps, $counted, $lines, $label, $swaps ),
 			// Under the parts, for a rider who wants risers when nothing asks for them (spec: The review, D-246).
 			'addRisers' => array(
@@ -188,5 +188,12 @@ final class ReviewView {
 			'name'  => $name,
 			'value' => $value,
 		);
+	}
+
+	/**
+	 * The review's heading, which the page's heading says too while the review is shown.
+	 */
+	public static function heading(): string {
+		return __( 'Check your build', 'creative-skateboard-builder' );
 	}
 }

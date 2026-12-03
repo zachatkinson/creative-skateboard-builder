@@ -890,6 +890,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1283 · A search's words live with the search, and two pieces are named for what they do](#d-1283--a-searchs-words-live-with-the-search-and-two-pieces-are-named-for-what-they-do--2026-12-02)
 - [D-1284 · Where a kit's page sends a visitor is KitRedirect's, and the block's wrapper is BlockWrapper's](#d-1284--where-a-kits-page-sends-a-visitor-is-kitredirects-and-the-blocks-wrapper-is-blockwrappers--2026-12-02)
 - [D-1285 · Save build's state is SaveBuildState's, and the request's build is read by BuildLink](#d-1285--save-builds-state-is-savebuildstates-and-the-requests-build-is-read-by-buildlink--2026-12-02)
+- [D-1286 · The rail makes the page's heading and title, and the address says whether the build is at its start](#d-1286--the-rail-makes-the-pages-heading-and-title-and-the-address-says-whether-the-build-is-at-its-start--2026-12-02)
 
 ## The decisions
 
@@ -12565,5 +12566,15 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Decision.** `SaveBuildState::of()` works out Save build's state, from the page's SavedBuilds, which is null in a container that predates them (D-208). `BuildLink::requested()` and `BuildLink::sent()` read the request. 1.6.0's hooks call `BuilderPage::requested()` and `::sent()`, so both stay as one-line delegates until the update check's fixture is 1.7.0's, as C-9 and C-85 leave `BuilderView`'s four and `BuildLink::isClean()`.
 
 **Why.** The renderer renders, and the address's reading lives with the address.
+
+**Status:** Accepted.
+
+### D-1286 · The rail makes the page's heading and title, and the address says whether the build is at its start · 2026-12-02
+
+**Context.** The cohesion review's C-4 found the page's heading and title made in two places. RailView made the title ("Step 2 of 7: Trucks") under the key `heading`, and `BuilderView::titled()` turned it into the shown heading and added "Error: ". "Check your build" was also written twice, in BuilderView and in ReviewView. C-7 found `PresetsView::atStart()` answering a question about the address, not about presets: is the build at its start, with no picks and no preset?
+
+**Decision.** `RailView::titled()` makes the heading, the count and the title, and the rail's key is now `title`. `ReviewView::heading()` writes "Check your build" once. `BuildLink::atStart( State )` answers whether the build is at its start. `BuilderView::atStart()`, which 1.6.0 calls, delegates to it.
+
+**Why.** Each rule has one owner.
 
 **Status:** Accepted.

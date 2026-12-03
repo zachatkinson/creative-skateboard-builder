@@ -18,7 +18,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -189,7 +188,7 @@ final class Builder {
 		$link               = self::shownAt( $state, $link, $step );
 		$answer             = $this->writer->of( $state, $link );
 		$view               = $this->view->of( $state, $answer, $link, $base, $steps, $stopped, $moved['said'] ?? '' );
-		if ( null !== $this->guided && $link->guide->asked && PresetsView::atStart( $state, $link ) && Shown::guide( $state->id, $state->kit->settings ) ) {
+		if ( null !== $this->guided && $link->guide->asked && $link->atStart( $state ) && Shown::guide( $state->id, $state->kit->settings ) ) {
 			$view['guide'] = GuideView::guide( $state, $answer, $link, $base, $this->guided->of( $state, $link->guide ) );
 		}
 		// The 3D view's scene, only where the kit's 3D view is on (#139, D-470): null before a deck with a width, as
@@ -319,7 +318,7 @@ final class Builder {
 		if ( null !== $state->changes && null !== $link->was ) {
 			$shown = $shown->after( $link->was );
 		}
-		if ( PresetsView::atStart( $state, $shown ) ) {
+		if ( $shown->atStart( $state ) ) {
 			$shown = $shown->guided( $link->guide );
 		}
 		if ( null === $state->changes && array() !== $link->undo ) {

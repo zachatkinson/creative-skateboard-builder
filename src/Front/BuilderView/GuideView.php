@@ -59,7 +59,7 @@ final class GuideView {
 			'offered' => $offered,
 			// At the start, until a width is pressed: that is the shopper's own answer, and the decks need the room.
 			// Builds asked for stay with the width they bring (D-404).
-			'shown'   => $offered && PresetsView::atStart( $state, $link ) && ( '' === $link->shelf->width || null !== $recommended ),
+			'shown'   => $offered && $link->atStart( $state ) && ( '' === $link->shelf->width || null !== $recommended ),
 			'asked'   => $offered && null !== $recommended,
 			'summary' => null === $recommended ? __( 'Help me choose', 'creative-skateboard-builder' ) : __( 'Change your answers', 'creative-skateboard-builder' ),
 			'intro'   => __( 'Answer what you know and leave the rest. Each answer is optional.', 'creative-skateboard-builder' ),
