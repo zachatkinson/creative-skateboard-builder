@@ -1308,6 +1308,11 @@ final class StateRouteTest extends IntegrationTestCase {
 
 	public function test_nothing_kept_for_the_limit_names_an_address(): void {
 		global $wpdb;
+		// Only this test's rows: a test that commits, as those on the real tables do, can leave a count whose two
+		// minutes have passed, which get_transient() then reads as gone.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- as below.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_cbuild_rate_' ) . '%', $wpdb->esc_like( '_transient_timeout_cbuild_rate_' ) . '%' ) );
+		wp_cache_flush();
 		$this->terms( 10 );
 		$this->statuses( 3 );
 
