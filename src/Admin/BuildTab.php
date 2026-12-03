@@ -13,7 +13,8 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fresh;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Guides;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Page;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
@@ -370,7 +371,6 @@ final class BuildTab {
 	 */
 	private function groups( array $shown, array $known, int $kit, Fields $fields ): array {
 		$settings = $shown[ Codes::SETTINGS ];
-		$guides   = new Guides( $fields );
 		return array(
 			Codes::SLOTS    => array(
 				Slots::title(),
@@ -403,14 +403,14 @@ final class BuildTab {
 				$this->layout( $fields )->groups( $shown[ Codes::LAYOUT ], $settings, $kit ),
 			),
 			Cards::GUIDE    => array(
-				Guides::title( Cards::GUIDE ),
+				WidthGuideCard::title(),
 				__( 'Under the deck step\'s question "What width do you ride?", "Not sure of your width?" opens a table of shoe sizes and the deck widths each rides.', 'creative-skateboard-builder' ),
-				$guides->width( $settings ),
+				( new WidthGuideCard( $fields ) )->groups( $settings ),
 			),
 			Cards::WHEELS   => array(
-				Guides::title( Cards::WHEELS ),
+				WheelGuideCard::title(),
 				__( 'Before the first step, "Help me choose" asks where the shopper skates and recommends wheels in these sizes, and its ready builds have them. Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ),
-				$guides->wheels( $settings ),
+				( new WheelGuideCard( $fields ) )->groups( $settings ),
 			),
 		);
 	}
@@ -443,8 +443,8 @@ final class BuildTab {
 			Assembly::form( $shown[ Codes::ASSEMBLY ] ?? array(), $settings ),
 			Picture::form( $shown[ Codes::PICTURE ] ?? array(), $shown[ Codes::SLOTS ] ?? array() ),
 			$this->layout( new Fields() )->form( $shown[ Codes::LAYOUT ] ?? array(), $settings, $kit ),
-			Guides::widthForm( $settings ),
-			Guides::wheelsForm( $settings ),
+			WidthGuideCard::form( $settings ),
+			WheelGuideCard::form( $settings ),
 		);
 		$form     = Form::of(
 			self::FORM,

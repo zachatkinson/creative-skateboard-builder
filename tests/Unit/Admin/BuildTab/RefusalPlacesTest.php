@@ -11,12 +11,13 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Guides;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Refusals;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
@@ -32,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 final class RefusalPlacesTest extends TestCase {
 
 	public function test_a_sections_refusal_is_summed_up_on_the_field_its_card_names_first(): void {
-		$ids    = array( Rules::FIRST, Rules::RISERS, Assembly::FIRST, Picture::FIRST, Layout::FIRST, Guides::WIDTH_FIRST, Guides::WIDTH_ROWS, Guides::WHEELS_FIRST, 'own' );
+		$ids    = array( Rules::FIRST, Rules::RISERS, Assembly::FIRST, Picture::FIRST, Layout::FIRST, WidthGuideCard::FIRST, WidthGuideCard::ROWS, WheelGuideCard::FIRST, 'own' );
 		$fields = array_map( static fn( string $id ): Field => Field::of( $id, '[' . $id . ']', $id, 'text' ), $ids );
 		$fields = array_map( static fn( Field $field ): Field => 'own' === $field->id ? $field->at( 'cbuild-own-control' ) : $field, $fields );
 		$form   = Form::of( 'f', $fields, array( Card::of( 'c', 'C', $ids ) ) );
@@ -67,10 +68,10 @@ final class RefusalPlacesTest extends TestCase {
 				Assembly::FIRST      => 'said of ' . Codes::ASSEMBLY,
 				Picture::FIRST       => 'said of ' . Codes::PICTURE,
 				Layout::FIRST        => 'said of ' . Codes::LAYOUT,
-				Guides::WIDTH_FIRST  => 'said of ' . Cards::GUIDE,
-				Guides::WHEELS_FIRST => 'said of ' . Cards::WHEELS,
+				WidthGuideCard::FIRST  => 'said of ' . Cards::GUIDE,
+				WheelGuideCard::FIRST => 'said of ' . Cards::WHEELS,
 				Rules::RISERS        => 'all of rules-r3-risers-2-height',
-				Guides::WIDTH_ROWS   => 'all of ' . Cards::GUIDE . '-rows-1',
+				WidthGuideCard::ROWS   => 'all of ' . Cards::GUIDE . '-rows-1',
 				'own'                => 'said of own',
 			),
 			RefusalPlaces::onForm( $form, $kept )->toArray(),

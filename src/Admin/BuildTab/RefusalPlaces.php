@@ -49,9 +49,9 @@ final class RefusalPlaces {
 		$homes += array(
 			Cards::IDS . '-rules-r3-risers'           => Rules::RISERS,
 			Cards::IDS . '-picture-layers'            => Picture::FIRST,
-			Cards::IDS . '-' . Cards::GUIDE . '-rows' => Guides::WIDTH_ROWS,
-			Cards::IDS . '-' . Cards::GUIDE           => Guides::WIDTH_FIRST,
-			Cards::IDS . '-' . Cards::WHEELS          => Guides::WHEELS_FIRST,
+			Cards::IDS . '-' . Cards::GUIDE . '-rows' => WidthGuideCard::ROWS,
+			Cards::IDS . '-' . Cards::GUIDE           => WidthGuideCard::FIRST,
+			Cards::IDS . '-' . Cards::WHEELS          => WheelGuideCard::FIRST,
 			Cards::IDS . '-' . Codes::RULES           => Rules::FIRST,
 			Cards::IDS . '-' . Codes::ASSEMBLY        => Assembly::FIRST,
 			Cards::IDS . '-' . Codes::PICTURE         => Picture::FIRST,

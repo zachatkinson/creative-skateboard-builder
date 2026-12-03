@@ -11,7 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Guides;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Page;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Presets;
@@ -35,8 +36,8 @@ final class BuildTabLabelsTest extends TestCase {
 		self::assertSame( 'Preset 2, ' . Presets::label( 'name' ), self::named( Codes::PRESETS, 'presets[1].name', $shown ) );
 		self::assertSame( Rules::name( 'r1' ) . ', ' . Rules::label( 'axle_fit' ), self::named( Codes::RULES, 'r1.axle_fit', $shown ) );
 		self::assertSame( Rules::label( 'over' ), substr( self::named( Codes::RULES, 'r3.risers[0].over', $shown ), strlen( Rules::name( 'r3' ) . ', ' ) ) );
-		self::assertSame( Guides::label( 'width_guide.shown' ), self::named( Codes::SETTINGS, 'width_guide.shown', $shown ) );
-		self::assertSame( 'Width guide, row 3, ' . Guides::label( 'from' ), self::named( Codes::SETTINGS, 'width_guide.rows[2].from', $shown ) );
+		self::assertSame( WidthGuideCard::label( 'width_guide.shown' ), self::named( Codes::SETTINGS, 'width_guide.shown', $shown ) );
+		self::assertSame( 'Width guide, row 3, ' . WidthGuideCard::label( 'from' ), self::named( Codes::SETTINGS, 'width_guide.rows[2].from', $shown ) );
 		self::assertSame( Picture::label( 'wheelbase' ), self::named( Codes::PICTURE, 'wheelbase', $shown ) );
 		self::assertSame( Page::label(), self::named( Codes::SETTINGS, 'builder_page', $shown ) );
 		self::assertSame( Switches::label( 'view_3d' ), self::named( Codes::SETTINGS, 'view_3d', $shown ) );
@@ -48,7 +49,8 @@ final class BuildTabLabelsTest extends TestCase {
 			array( Presets::class, array( 'name', 'description', 'photo', 'show_presets' ) ),
 			array( Rules::class, array( 'range_tolerance', 'axle_fit', 'axle_warn', 'limits.low', 'limits.mid', 'limits.high', 'over', 'riser', 'check_length' ) ),
 			array( Picture::class, array( 'layers', 'wheelbase' ) ),
-			array( Guides::class, array( 'width_guide.shown', 'width_guide.plugins', 'shoe', 'from', 'to', 'wheel.from', 'wheel.to' ) ),
+			array( WidthGuideCard::class, array( 'width_guide.shown', 'width_guide.plugins', 'shoe', 'from', 'to' ) ),
+			array( WheelGuideCard::class, array( 'from', 'to' ) ),
 			array( Switches::class, array( 'guide', 'picks', 'ratings', 'tricks', 'save_build', 'build_link', 'board_view', 'view_3d_opens', 'view_3d', 'ar' ) ),
 		);
 		foreach ( $cards as [ $card, $keys ] ) {
@@ -62,8 +64,8 @@ final class BuildTabLabelsTest extends TestCase {
 		foreach ( array( Codes::SLOTS => Slots::title(), Codes::RULES => Rules::title(), Codes::PRESETS => Presets::title(), Codes::PICTURE => Picture::title(), Codes::LAYOUT => \CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout::title(), Codes::ASSEMBLY => Assembly::title() ) as $document => $title ) {
 			self::assertSame( $title, self::named( $document, '', array() ), $document );
 		}
-		self::assertSame( 'Wheel guide', Guides::title( Cards::WHEELS ) );
-		self::assertSame( 'Width guide', Guides::title( Cards::GUIDE ) );
+		self::assertSame( 'Wheel guide', WheelGuideCard::title() );
+		self::assertSame( 'Width guide', WidthGuideCard::title() );
 	}
 
 	public function test_a_switch_the_kit_says_nothing_of_is_on(): void {

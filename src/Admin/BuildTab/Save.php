@@ -87,7 +87,7 @@ final class Save {
 		// The kit as the owner now sees it: what was saved, what was refused as typed, and what was left alone.
 		$shown    = array_replace( $stored, $draft->documents, $draft->refused );
 		$problems = self::refusals( $draft, $shown );
-		if ( Guides::typedOver( $sent ) ) {
+		if ( WidthGuideCard::typedOver( $sent ) ) {
 			RefusalPlaces::notice(
 				Cards::IDS . '-' . Cards::GUIDE . '-plugins',
 				__( 'Width guide: the rows you typed were not saved, since "Use the builder\'s rows" is ticked. Untick it and save again to keep them.', 'creative-skateboard-builder' )

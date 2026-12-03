@@ -890,6 +890,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1230 · A table's title column and phone view are said in one shape](#d-1230--a-tables-title-column-and-phone-view-are-said-in-one-shape--2026-12-02)
 - [D-1231 · The admin kit's shared words are translated in KitWords, and a table says how many more](#d-1231--the-admin-kits-shared-words-are-translated-in-kitwords-and-a-table-says-how-many-more--2026-12-02)
 - [D-1232 · The Build tab's refusals are placed apart from their words](#d-1232--the-build-tabs-refusals-are-placed-apart-from-their-words--2026-12-02)
+- [D-1233 · The width guide and the wheel guide are a card each](#d-1233--the-width-guide-and-the-wheel-guide-are-a-card-each--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12567,6 +12568,27 @@ All three actions classes join the screens in Infection's list of request-bound 
 - **Red run:** `RefusalPlacesTest`, `Error: Undefined constant …\Admin\BuildTab\Rules::FIRST` and `Error: Class "…\Admin\BuildTab\RefusalPlaces" not found`.
 - **Deliberate break,** the assembly's section summed up on the layout's field: `RefusalPlacesTest.php:64` fails.
 - **Mutation:** Infection scores 100 % on `RefusalPlaces`. The tests for a list's own refusal, the settings alone, a start with no hyphen after it, the longest start, and `first()` and `refusedFields()` kill the thirteen mutants the first run left.
+
+### D-1233 · The width guide and the wheel guide are a card each · 2026-12-02
+
+**Context.** The cohesion review's C-93. `BuildTab\Guides` held two cards that share nothing but `Fields`: the width guide and the wheel guide. It read the width guide twice, once in `width()` and once in `widthForm()`. Its `typedOver()` was a check that only the save makes.
+
+**Decision.**
+
+- **`BuildTab\WidthGuideCard`** draws the width guide. It holds `groups()`, `form()`, `typedOver()`, `label()`, `title()`, `FIRST` and `ROWS`, and reads the guide once through a private `kept()`.
+- **`BuildTab\WheelGuideCard`** draws the wheel guide. It holds `groups()`, `form()`, `label()`, `title()` and `FIRST`.
+- **`Guides`** keeps only the previous release's five calls, each one call to a card, `@api` (D-208, D-1271).
+- **`typedOver()` stays with the width card,** not in `Save` as the review suggested. It compares what was sent with the rows the card draws as the builder's. `Save` is out of Infection's reach (a request and transients), and the 1.6.0 audit's S13-3 put this check under mutation testing, which keeping it in the card preserves.
+- **The callers move to the cards:** `BuildTab`, `Save`, `Refusals` and `RefusalPlaces`. Each label key loses its prefix: the wheel card's are `from` and `to`.
+
+**Reason.** One job per class (Zach, 2 Dec): one card per class.
+
+**Evidence.**
+
+- **Red run:** `GuidesTest` and `RefusalPlacesTest`, `Error: Class "…\Admin\BuildTab\WidthGuideCard" not found`.
+- **Deliberate break,** `kept()` reading the builder's rows backwards: `GuidesTest.php:72` and `:101` fail.
+- **Mutation:** Infection scores 100 % on `WidthGuideCard`, `WheelGuideCard`, `Guides` and `RefusalPlaces`.
+- **Restored:** the unit tests, the Build tab's integration tests and `composer check` pass.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

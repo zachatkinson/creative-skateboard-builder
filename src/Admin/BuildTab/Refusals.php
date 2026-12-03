@@ -186,7 +186,7 @@ final class Refusals {
 	private static function named( string $document, string $path, array $shown ): string {
 		$found = array();
 		if ( 1 === preg_match( '/\Awheel_guide\.([a-z]+)\.(from|to)\z/', $path, $found ) && null !== RidingStyle::tryFrom( $found[1] ) ) {
-			$label = Guides::label( 'wheel.' . $found[2] );
+			$label = WheelGuideCard::label( $found[2] );
 			/* translators: 1: a riding style, such as Street. 2: a field's label, such as Smallest wheel. */
 			return sprintf( __( 'Wheel guide, %1$s, %2$s', 'creative-skateboard-builder' ), Words::style( RidingStyle::from( $found[1] ) ), $label );
 		}
@@ -216,7 +216,7 @@ final class Refusals {
 	 * @param string $field The field's key in the row.
 	 */
 	private static function widthRow( int $at, string $field ): string {
-		$label = in_array( $field, array( 'shoe', 'from', 'to' ), true ) ? Guides::label( $field ) : '';
+		$label = in_array( $field, array( 'shoe', 'from', 'to' ), true ) ? WidthGuideCard::label( $field ) : '';
 		if ( '' === $label ) {
 			/* translators: %d: a row's number in the width guide, 1 to 12. */
 			return sprintf( __( 'Width guide, row %d', 'creative-skateboard-builder' ), $at + 1 );
@@ -286,11 +286,11 @@ final class Refusals {
 				'show_presets'      => Presets::label( 'show_presets' ),
 				'wheelbase'         => Picture::label( 'wheelbase' ),
 				'builder_page'      => Page::label(),
-				'width_guide'       => Guides::title( Cards::GUIDE ),
-				'width_guide.rows'  => Guides::title( Cards::GUIDE ),
-				'width_guide.shown' => Guides::label( 'width_guide.shown' ),
-				'wheel_guide'       => Guides::title( Cards::WHEELS ),
-				'wheel_guide.rows'  => Guides::title( Cards::WHEELS ),
+				'width_guide'       => WidthGuideCard::title(),
+				'width_guide.rows'  => WidthGuideCard::title(),
+				'width_guide.shown' => WidthGuideCard::label( 'width_guide.shown' ),
+				'wheel_guide'       => WheelGuideCard::title(),
+				'wheel_guide.rows'  => WheelGuideCard::title(),
 			);
 	}
 
