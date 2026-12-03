@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotSources;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
+use CreativeBranding\SkateboardBuilder\Port\KitCache;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
@@ -45,7 +46,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 0.4.0
  */
-final class WooKits implements Kits {
+final class WooKits implements Kits, KitCache {
 
 	/**
 	 * The most kits a shop's list holds.

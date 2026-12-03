@@ -217,6 +217,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-474 · The 3D view is off until a kit turns it on, and its trick buttons show only then](#d-474--the-3d-view-is-off-until-a-kit-turns-it-on-and-its-trick-buttons-show-only-then--2026-11-26)
 - [D-476 · The 3D view is on for a new kit, and off for a kit saved before 1.4.0](#d-476--the-3d-view-is-on-for-a-new-kit-and-off-for-a-kit-saved-before-140--2026-11-26)
 - [D-1312 · The Settings tab's terms are described one to a method, in the order Cards holds them](#d-1312--the-settings-tabs-terms-are-described-one-to-a-method-in-the-order-cards-holds-them--2026-12-03)
+- [D-1823 · What is kept of the kits' parts is a port of its own, `KitCache`](#d-1823--what-is-kept-of-the-kits-parts-is-a-port-of-its-own-kitcache--2026-12-03)
 
 ### The state route and the public API
 
@@ -15909,5 +15910,20 @@ Once an outside shop runs the plugin, which the support floor in `tools/upgrade-
 **Decision.** The rules are `Domain\Kit\KeepRules`: `until()` and `believed()` for the hour, and `cardKept()` for the card, given what the row held and what is written now as price, in stock and stock. The look's rule, that it outlasts any rewrite, is its class comment, since nothing has to be decided for it. The domain is the place rather than a service, because the repository has to ask while it writes and deptrac lets a repository reach the domain but no service. `PartFactsRepository` reads the row and asks; its private `KEPT_FOR` and `same()` are gone, which nothing outside the class reached. The purge of the parts table (S12-3, S12-10) is group C's and is not touched here. `KeptLooksTest` is unchanged.
 
 **Evidence.** Red: `KeepRulesTest::test_the_repository_only_stores`, "PartFactsRepository decides HOUR_IN_SECONDS", and the two rule cases, "Class …\Domain\Kit\KeepRules not found". Deliberate break, the card kept with the stock left out of the comparison: `test_a_card_outlasts_a_rewrite_only_while_its_price_and_stock_are_the_same` failed. `KeptLooksTest` runs in a lane.
+
+**Status:** Accepted.
+
+### D-1823 · What is kept of the kits' parts is a port of its own, `KitCache` · 2026-12-03
+
+**Context.** The 1.6.0 audit's S2-19: `Port\Kits` had 14 methods, and `decimals()` two sources. The decimals half is D-1581 (`ShopDecimals`, with `Kits::decimals()` kept `@api`). The split was placed in M17's L3-25 and left without a commit (the 1.7.0 release audit).
+
+**Decision.**
+
+- **`Port\KitCache`** holds the three methods that tell what is kept of the parts (D-116) that something moved, or fill it in: `forget()`, `warm()` and `termMoved()`. `WooKits` answers both ports, and the container gives one object under both: `KitCache` is a factory that asks for `Kits`.
+- **`Port\Kits` drops `termMoved()`**, which 1.6.0's code never called through the port (its `CardHooks` called it on a closure's untyped answer, which is still `WooKits`, which keeps the method). It keeps `forget()` and `warm()` as `@api`: 1.6.0's `IndexJobs` calls them through `Kits` (`reaches.json`), and they go once the previous release is 1.7.0, as `decimals()` does. Kits has 13 methods now and 10 then.
+- **`CardHooks` and `IndexJobs` are given `KitCache`.** `CardHooks`' constructor takes a closure, so 1.6.0's container, which passes one answering `Kits`, still builds it. `IndexJobs` keeps `Kits` in its constructor, since 1.6.0's container builds it by reflection and, asked for a `KitCache` it has no binding for, would stop the request that replaces the files (D-208). It is given the cache by `withCache()`, which only this release's container calls (`Wiring\Additions`); a copy 1.6.0 built tells `Kits`, which answers the same.
+- **The container hands an already-built service on as it is.** `build()` gave a factory's answer the additions of its class (D-208) even when the factory answered with a service already built, so `KitCache` got a second copy of `WooKits` through `withMeta()` and `withPrices()`, and `forget()` on it would not have emptied the parts `together()` holds on the first. A factory's answer that is already one of the built services now skips that step.
+
+**Evidence.** Red: `KitCacheTest`, "Class …\Port\KitCache not found" in three cases, and `test_kits_keeps_only_what_the_previous_release_calls_through_it` on `termMoved`. With the port in place, `test_the_kits_and_their_cache_are_one_object` failed, "Failed asserting that two variables reference the same object", until `build()` handed the built service on; that is the deliberate break too. `ContainerTest` counts 40 factories, and its additions case, `IndexJobs`' `cache`, was red first: "Property …\IndexJobs::$cache does not exist". `PreviousContainerTest`, `PreviousReachesTest` and `PreviousMembersTest` pass.
 
 **Status:** Accepted.

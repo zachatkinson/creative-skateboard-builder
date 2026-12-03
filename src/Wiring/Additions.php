@@ -47,7 +47,7 @@ final class Additions {
 	 */
 	public static function of(): array {
 		return array_merge(
-			self::adds( Service\IndexJobs::class, static fn( Service\IndexJobs $jobs, Container $c ): object => $jobs->withRenditions( $c->get( Service\PartRenditions::class ) ) ),
+			self::adds( Service\IndexJobs::class, static fn( Service\IndexJobs $jobs, Container $c ): object => $jobs->withRenditions( $c->get( Service\PartRenditions::class ) )->withCache( $c->get( Port\KitCache::class ) ) ),
 			self::adds( Service\CatalogueCheck::class, static fn( Service\CatalogueCheck $check, Container $c ): object => $check->withLayers( $c->get( Port\LayerImages::class ) )->withLooks( $c->get( Port\PartLooks::class ) )->withKeptOut( $c->get( Port\PartsKeptOut::class ) ) ),
 			self::adds( Front\StateAnswer::class, static fn( Front\StateAnswer $answer, Container $c ): object => $answer->withArtwork( $c->get( Service\LayerArtwork::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withPictures( self::tiles( $c ) )->withPhases( $c->get( Service\Phases::class ) )->withSwaps( $c->get( Service\BuildSwaps::class ) ) ),
 			self::adds( Admin\PartSpecsPanel::class, static fn( Admin\PartSpecsPanel $panel, Container $c ): object => $panel->withImages( $c->get( Port\LayerImages::class ) ) ),
