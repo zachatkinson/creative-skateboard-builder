@@ -848,15 +848,19 @@ jobs:
         env:
           SLUG: ${{ matrix.slug }}
         run: |
-          if ! grep -qx passed "tmp/units/unit-${SLUG}--checks/checks.txt" 2>/dev/null; then
+          # In the artifact's folder, or straight in tmp/units where it was the lone match.
+          if ! cat "tmp/units/unit-${SLUG}--checks/checks.txt" tmp/units/checks.txt 2>/dev/null | grep -qx passed; then
             echo "Plugin Check, the zip's lifecycle or the update did not pass, or did not finish."; exit 1
           fi
+      # Whatever the step above found, so a failed update still shows what the shards ran.
       - name: Every shard passed, and the shards ran each project's whole list once
-        if: env.CBUILD_PASSED != 'true'
+        if: ${{ !cancelled() && env.CBUILD_PASSED != 'true' }}
         env:
           PROJECTS: ${{ matrix.projects }}
           MOTION: ${{ matrix.motion }}
         run: |
+          # The verify's own exit, not tee's: the default shell runs without pipefail.
+          set -o pipefail
           read -r -a projects <<<"$PROJECTS"
           # A leg's Chromium projects keep the motion traces; only Chromium can slow its CPU and keep a trace.
           motion=()

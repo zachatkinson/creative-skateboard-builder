@@ -39,6 +39,8 @@ check "a test the list doesn't hold fails" "shard '$work/extra' 0 \"\$(report ex
 check "a project's shard missing fails" "mkdir -p '$work/none' && ! verify '$work/none' no-js && grep -qF 'not 1 to 1' '$work/out'"
 check "a leg's project with no motion trace fails" "! verify '$work/pass' --motion=no-js no-js && grep -qF 'no shard kept a motion trace' '$work/out'"
 check "and passes with one" "shard '$work/motion' 3 \"\$(report expected passed one two)\" && verify '$work/motion' --motion=no-js no-js"
+mkdir -p "$work/flat" && cp "$work/pass/unit/"*.json "$work/flat/"
+check "a lone shard downloaded straight into the folder is read" "verify '$work/flat' no-js && grep -qF '2 passed' '$work/out'"
 cp -R "$work/pass/unit" "$work/pass/twice"
 check "a shard reported twice fails" "! verify '$work/pass' no-js && grep -qF 'are [1, 1], not 1 to 1' '$work/out'"
 

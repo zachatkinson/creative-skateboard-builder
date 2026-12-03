@@ -14,7 +14,8 @@
 //   node tools/e2e-shards.mjs plan                   every project's shards and estimated minutes; fails unless each
 //                                                    file of a project is in exactly one of its shards, none empty
 //   node tools/e2e-shards.mjs verify <dir> [--motion=<project>]... <project>...
-//       Reads each shard job's folder, <dir>/<artifact>/{meta,report,list}.json, and fails unless every shard of each
+//       Reads each shard job's folder, <dir>/<artifact>/{meta,report,list}.json (or <dir> itself, where
+//       download-artifact put a lone artifact), and fails unless every shard of each
 //       project named is there once, every one listed the same tests, each of those tests ran in exactly one shard
 //       with none failed or flaky, and no shard ran a test the list doesn't hold. It prints each project's passed,
 //       skipped and failed counts. Each project named by --motion= must have kept a motion trace in some shard (D-306).
@@ -141,9 +142,13 @@ const tests = ( path ) => {
 
 const verify = ( dir, projects, traced ) => {
 	const errors = [];
-	const folders = readdirSync( dir, { withFileTypes: true } )
-		.filter( ( entry ) => entry.isDirectory() )
-		.map( ( entry ) => join( dir, entry.name ) );
+	// download-artifact puts each artifact in a folder of its name, but a lone match straight into <dir>.
+	const folders = [
+		dir,
+		...readdirSync( dir, { withFileTypes: true } )
+			.filter( ( entry ) => entry.isDirectory() )
+			.map( ( entry ) => join( dir, entry.name ) ),
+	];
 	const metas = folders.flatMap( ( folder ) => {
 		try {
 			return [
