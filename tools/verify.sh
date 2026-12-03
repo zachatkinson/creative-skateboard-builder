@@ -276,6 +276,9 @@ if [ "$(types_digest)" != "$types_before" ]; then
 fi
 step npm run check
 step npm run build
+# This tree's build, from here on: build-zip.sh (Plugin Check's zip and the update's), fresh-lane.sh and visual.sh build
+# again only without it (S6, B8, D-1528).
+export CBUILD_BUILT=1
 step npm run budget
 
 # Before a push both sites must be up: --full is the gate every push passes (D-880), and without them it would skip the

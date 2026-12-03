@@ -16,14 +16,34 @@ for other in "$constant" "$stable" "$package"; do
 	fi
 done
 # The build's output goes to a log, printed when it fails: webpack writes its errors to stdout, which this script keeps
-# for the zip's path, and `>/dev/null` hid them (F9, D-1527).
-mkdir -p tmp
-if ! npm run build > tmp/build-zip-build.log 2>&1; then
-	tail -n 60 tmp/build-zip-build.log >&2
-	echo "npm run build failed (its whole output: tmp/build-zip-build.log)." >&2
-	exit 1
+# for the zip's path, and `>/dev/null` hid them (F9, D-1527). CBUILD_BUILT=1 says the caller has just built this tree,
+# as /verify has, and the build is not made again (S6, D-1528).
+if [ "${CBUILD_BUILT:-}" != 1 ]; then
+	mkdir -p tmp
+	if ! npm run build > tmp/build-zip-build.log 2>&1; then
+		tail -n 60 tmp/build-zip-build.log >&2
+		echo "npm run build failed (its whole output: tmp/build-zip-build.log)." >&2
+		exit 1
+	fi
 fi
+# A zip made from this very tree is reused: plugin-check.sh and upgrade.sh each ask for one in a --full /verify, and
+# the second made the same zip again (S6, D-1528). The tree is its commit, the changes to it, the untracked files and
+# build/, which git ignores. Outside a git checkout there is no key, and nothing is reused.
 zip="tmp/creative-skateboard-builder-${version}.zip"
+key=""
+if git rev-parse --verify --quiet HEAD > /dev/null 2>&1; then
+	key="$({
+		git rev-parse HEAD
+		git diff HEAD --binary
+		git ls-files --others --exclude-standard -z | xargs -0 shasum 2> /dev/null
+		find build -type f -print0 2> /dev/null | sort -z | xargs -0 shasum 2> /dev/null
+	} | shasum | cut -d' ' -f1)"
+fi
+if [ -n "$key" ] && [ -s "$zip" ] && [ "$(cat "$zip.key" 2> /dev/null || true)" = "$key" ]; then
+	echo "$zip"
+	exit 0
+fi
+rm -f "$zip.key"
 stage="$(mktemp -d)/creative-skateboard-builder"
 mkdir -p "$stage"
 # No dotfile ships, whatever tool left it: caches and configs are all dot-prefixed. .distignore lists the rest.
@@ -87,4 +107,5 @@ mkdir -p tmp
 rm -f "$zip"
 ( cd "$(dirname "$stage")" && zip -qr "$OLDPWD/$zip" creative-skateboard-builder )
 rm -rf "$(dirname "$stage")"
+[ -z "$key" ] || echo "$key" > "$zip.key"
 echo "$zip"

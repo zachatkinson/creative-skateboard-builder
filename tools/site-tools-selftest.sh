@@ -6,7 +6,9 @@
 # - tools/upgrade/loaded.php's records from many requests at once all land (F7);
 # - tools/plugin-check.sh removes its copy when the check fails (F9);
 # - tools/upgrade/upload.mjs keeps the page's picture and HTML when the upload screen fails (F8);
-# - tools/build-zip.sh prints the build's own errors when it fails (F9);
+# - tools/build-zip.sh prints the build's own errors when it fails (F9), builds nothing under CBUILD_BUILT=1 and makes
+#   the zip once per tree (S6);
+# - tools/visual.sh builds when run on its own, and tools/verify.sh says it has built (B8);
 # - Playwright's config makes no Firefox home folder in $TMPDIR (F10).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
@@ -110,7 +112,7 @@ kill "$server" 2> /dev/null || true
 wait "$server" 2> /dev/null || true
 check "upload.mjs keeps the failed page's picture and HTML, and still fails (F8)" "[ \"\$code\" != 0 ] && [ -s '$up/tmp/upgrade/upload-failure.png' ] && grep -q 'File not found' '$up/tmp/upgrade/upload-failure.html' && grep -q 'upload-failure.png' '$up/out'"
 
-# F9: build-zip.sh in a throwaway repository, with stand-ins for npm and composer.
+# F9 and S6: build-zip.sh in a throwaway repository, with stand-ins for npm and composer.
 bz="$work/bz"
 git init -q -b main "$bz"
 mkdir -p "$bz/tools" "$bz/bin" "$bz/src" "$bz/build"
@@ -138,6 +140,30 @@ BZ_BUILD_FAILS=1 bz_run
 code=$?
 set -e
 check "build-zip.sh prints the build's own error when the build fails (F9)" "[ \"\$code\" != 0 ] && grep -q 'ERROR in ./assets/src/builder/view.ts' '$work/bz.out'"
+: > "$work/bz.log"
+check "under CBUILD_BUILT=1 it makes the zip with no build (S6)" "CBUILD_BUILT=1 bz_run && [ -s '$bz/tmp/creative-skateboard-builder-1.0.0.zip' ] && ! grep -q '^npm' '$work/bz.log'"
+: > "$work/bz.log"
+check "a second call on the same tree reuses the zip (S6)" "CBUILD_BUILT=1 bz_run && [ ! -s '$work/bz.log' ] && grep -qx 'tmp/creative-skateboard-builder-1.0.0.zip' '$work/bz.out'"
+echo 'changed' > "$bz/build/index.js"
+check "and a changed build makes it again (S6)" "CBUILD_BUILT=1 bz_run && grep -q '^composer install' '$work/bz.log'"
+: > "$work/bz.log"
+echo 'more' >> "$bz/readme.txt"
+check "as does a changed file (S6)" "CBUILD_BUILT=1 bz_run && grep -q '^composer install' '$work/bz.log'"
+
+# B8 and S6: visual.sh, run on its own, builds before anything else; verify.sh says it has built, straight after its build.
+vs="$work/vs"
+mkdir -p "$vs/tools" "$vs/bin"
+cp tools/visual.sh tools/ports.sh "$vs/tools/"
+ln -s "$root/node_modules" "$vs/node_modules"
+printf '#!/usr/bin/env bash\necho "npm $*" >> "%s"\nexit 1\n' "$work/vs.log" > "$vs/bin/npm"
+chmod +x "$vs/bin/npm"
+set +e
+( cd "$vs" && PATH="$vs/bin:$PATH" CBUILD_VISUAL_KEEP_SITE=1 WP_BASE_URL=http://127.0.0.1:9 bash tools/visual.sh ) > /dev/null 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "visual.sh run on its own builds first, and a failed build stops it (B8)" "[ \"\$code\" != 0 ] && grep -qx 'npm run build' '$work/vs.log'"
+check "verify.sh says it has built, straight after its build step (S6, B8)" "awk '/^step npm run build\$/ { b = NR } /^export CBUILD_BUILT=1\$/ && b && NR - b <= 4 { ok = 1 } END { exit !ok }' tools/verify.sh"
 
 # F10: a load of the config, a Chromium-only listing (whose specs may not load without a site), makes no folder in
 # $TMPDIR.

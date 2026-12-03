@@ -13,6 +13,12 @@ site="${WP_BASE_URL:-http://localhost:$CBUILD_PORT}"
 version=$(node -p "require('./node_modules/@playwright/test/package.json').version")
 image="mcr.microsoft.com/playwright:v${version}-noble"
 
+# The site serves this checkout's build/, and a baseline made from a stale one would be wrong: the build is made first,
+# unless CBUILD_BUILT=1 says the caller has just made it (B8, D-1528).
+if [ "${CBUILD_BUILT:-}" != 1 ]; then
+	npm run build
+fi
+
 # A used site holds whatever earlier runs of the fixture left, which only ever adds: a page another branch published
 # was in every theme's header and moved each picture by a part of a pixel. So the browser site is reset first, through
 # the lane's own scripts as `npm run env:clean` and `env:start` do it (a raw `wp-env reset` loses the lane's port, and

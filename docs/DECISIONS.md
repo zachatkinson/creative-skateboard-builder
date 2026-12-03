@@ -687,6 +687,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1523 · The integration toolchain is installed again when its lock changes, and the unit report is made once a /verify](#d-1523--the-integration-toolchain-is-installed-again-when-its-lock-changes-and-the-unit-report-is-made-once-a-verify--2026-12-03)
 - [D-1526 · An empty answer from WP-CLI comes with its call, exit code and stderr](#d-1526--an-empty-answer-from-wp-cli-comes-with-its-call-exit-code-and-stderr--2026-12-03)
 - [D-1527 · The site scripts keep their lanes apart, their records whole and their failures' evidence](#d-1527--the-site-scripts-keep-their-lanes-apart-their-records-whole-and-their-failures-evidence--2026-12-03)
+- [D-1528 · A /verify builds once, and the scripts run alone build first](#d-1528--a-verify-builds-once-and-the-scripts-run-alone-build-first--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14649,6 +14650,30 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 - a Chromium-only listing makes no folder in `$TMPDIR`.
 
 Every case fails against the scripts before this change.
+
+**Status:** Accepted.
+
+### D-1528 · A /verify builds once, and the scripts run alone build first · 2026-12-03
+
+**Context.** The M17 pipeline audit's S6 and B8. A `--full` `/verify` built the assets three times (its own step, then `build-zip.sh` for Plugin Check and again for the update) and made the zip twice (12 s and 10 s each). `fresh-lane.sh` and `visual.sh`, run on their own as their headers show, drove browsers against whatever `build/` held, and a visual baseline made from a stale build is wrong.
+
+**Decision.**
+
+- `verify.sh` exports `CBUILD_BUILT=1` straight after its `npm run build` step: this tree is built.
+- `build-zip.sh` builds only without it.
+- `build-zip.sh` keeps a key of the tree beside the zip (`<zip>.key`) and hands back the same zip while the key holds, so `upgrade.sh` reuses Plugin Check's. The key covers the commit, the diff, the untracked files and `build/`'s files. Outside a git checkout there is no key and nothing is reused.
+- `fresh-lane.sh` (through its `CBUILD_NPM`) and `visual.sh` run `npm run build` first unless `CBUILD_BUILT=1`.
+- CI's visual job may build before `visual.sh`, so it builds twice until `ci.yml` sets `CBUILD_BUILT=1` there. `ci.yml` was outside this change's files.
+
+**Tests.**
+
+- `tools/site-tools-selftest.sh`:
+  - `build-zip.sh` under `CBUILD_BUILT=1` makes the zip with no npm call;
+  - a second call on the same tree reuses it;
+  - a changed `build/` file or tracked file makes it again;
+  - `visual.sh` run alone builds first, and a failed build stops it;
+  - `verify.sh` exports the flag within four lines of its build step.
+- `tools/fresh-lane-selftest.sh`: run alone it builds, then cleans and starts; a failed build cleans nothing. Its other cases run with the flag, as `verify.sh` calls it.
 
 **Status:** Accepted.
 
