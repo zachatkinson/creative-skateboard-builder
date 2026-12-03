@@ -51,16 +51,6 @@ final class PreviousMembersTest extends TestCase {
 	 */
 	private const OWED = array(
 		'adapter\\creativesearchranking reaches support\\cast::id()',
-		'admin\\buildtab\\guides reaches admin\\labels::labelled()',
-		'admin\\buildtab\\picture reaches admin\\labels::labelled()',
-		'admin\\buildtab\\refusals reaches admin\\buildtab\\assembly::label()',
-		'admin\\buildtab\\rules reaches admin\\labels::labelled()',
-		'admin\\check\\findings reaches service\\health::toFix()',
-		'admin\\partspecs\\problemwords reaches admin\\sentences::specProblem()',
-		'admin\\settings\\terms reaches admin\\buildtab\\assembly::timeLabel()',
-		'admin\\spectables\\chartlist reaches admin\\sitetime::day()',
-		'admin\\spectables\\chartwords reaches admin\\sentences::specProblem()',
-		'cli\\checkcommand reaches service\\health::toFix()',
 		'domain\\fit\\buildvalidator reaches domain\\rule\\bearingrule::fills()',
 		'domain\\fit\\swapper reaches domain\\pricing\\pricer::cost()',
 		'domain\\guide\\readybuilds reaches domain\\pricing\\pricer::cost()',

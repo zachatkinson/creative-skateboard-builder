@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
@@ -172,9 +173,9 @@ final class Rules {
 	 */
 	private function first( array $r1 ): array {
 		return array(
-			$this->text( 'r1', 'range_tolerance', Labels::labelled( __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ), $r1['range_tolerance'] ?? '', __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ),
-			$this->text( 'r1', 'axle_fit', Labels::labelled( __( 'With no range: the axle fits within', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ), $r1['axle_fit'] ?? '', __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ),
-			$this->text( 'r1', 'axle_warn', Labels::labelled( __( 'With no range: the axle warns within', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ), $r1['axle_warn'] ?? '', __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ),
+			$this->text( 'r1', 'range_tolerance', UnitLabel::of( __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ), $r1['range_tolerance'] ?? '', __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ),
+			$this->text( 'r1', 'axle_fit', UnitLabel::of( __( 'With no range: the axle fits within', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ), $r1['axle_fit'] ?? '', __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ),
+			$this->text( 'r1', 'axle_warn', UnitLabel::of( __( 'With no range: the axle warns within', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ), $r1['axle_warn'] ?? '', __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ),
 		);
 	}
 
@@ -187,18 +188,18 @@ final class Rules {
 	private function third( array $r3 ): array {
 		$limits = is_array( $r3['limits'] ?? null ) ? $r3['limits'] : array();
 		$third  = array(
-			$this->text( 'r3', 'limits.low', Labels::labelled( __( 'Largest wheel on a low truck', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ), $limits['low'] ?? '', __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ),
-			$this->text( 'r3', 'limits.mid', Labels::labelled( __( 'Largest wheel on a mid truck', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ), $limits['mid'] ?? '' ),
-			$this->text( 'r3', 'limits.high', Labels::labelled( __( 'Largest wheel on a high truck', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ), $limits['high'] ?? '' ),
+			$this->text( 'r3', 'limits.low', UnitLabel::of( __( 'Largest wheel on a low truck', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ), $limits['low'] ?? '', __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ),
+			$this->text( 'r3', 'limits.mid', UnitLabel::of( __( 'Largest wheel on a mid truck', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ), $limits['mid'] ?? '' ),
+			$this->text( 'r3', 'limits.high', UnitLabel::of( __( 'Largest wheel on a high truck', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ), $limits['high'] ?? '' ),
 		);
 		$risers = Cards::rows( $r3, 'risers' );
 		$spare  = min( RuleSettings::MAX_RISER_STEPS, count( $risers ) + self::SPARE );
 		for ( $at = 0; $at < $spare; ++$at ) {
 			$row = $risers[ $at ] ?? array();
 			/* translators: %d: a row's number. */
-			$third[] = $this->text( 'r3', 'risers.' . $at . '.over', Labels::labelled( sprintf( __( 'Suggestion %d: for a wheel over the limit by up to', 'creative-skateboard-builder' ), $at + 1 ), Labels::sign( Unit::Millimetre ) ), $row['over'] ?? '' );
+			$third[] = $this->text( 'r3', 'risers.' . $at . '.over', UnitLabel::of( sprintf( __( 'Suggestion %d: for a wheel over the limit by up to', 'creative-skateboard-builder' ), $at + 1 ), Labels::sign( Unit::Millimetre ) ), $row['over'] ?? '' );
 			/* translators: %d: a row's number. */
-			$third[] = $this->text( 'r3', 'risers.' . $at . '.riser', Labels::labelled( sprintf( __( 'Suggestion %d: the riser to suggest', 'creative-skateboard-builder' ), $at + 1 ), Labels::sign( Unit::Inch ) ), $row['riser'] ?? '' );
+			$third[] = $this->text( 'r3', 'risers.' . $at . '.riser', UnitLabel::of( sprintf( __( 'Suggestion %d: the riser to suggest', 'creative-skateboard-builder' ), $at + 1 ), Labels::sign( Unit::Inch ) ), $row['riser'] ?? '' );
 		}
 		return $third;
 	}

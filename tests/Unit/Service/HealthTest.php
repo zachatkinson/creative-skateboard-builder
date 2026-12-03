@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryImportStore;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
+use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryReindexStore;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -270,8 +271,8 @@ final class HealthTest extends TestCase {
 		self::assertSame( Health::CHECK_FOUND, Health::catalogue( $work )['code'] );
 		self::assertSame( 3, Health::catalogue( $work )['findings'] );
 		self::assertSame( 0, Health::catalogue( $work )['parts'], 'background work names no part' );
-		self::assertSame( $work, Health::toFix( $work ) );
+		self::assertSame( $work, ThingsToFix::among( $work ) );
 		$kept = new CheckFinding( CatalogueCheck::NOT_OFFERED, 21 );
-		self::assertSame( array( $work[0] ), Health::toFix( array( $kept, $work[0] ) ), 'a list, what is not to fix taken out before it' );
+		self::assertSame( array( $work[0] ), ThingsToFix::among( array( $kept, $work[0] ) ), 'a list, what is not to fix taken out before it' );
 	}
 }

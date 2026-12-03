@@ -76,21 +76,7 @@ final class Labels {
 	 * @param Unit $unit The unit.
 	 */
 	public static function unit( Unit $unit ): string {
-		return self::labelled( Unit::Inch === $unit ? __( 'Inches', 'creative-skateboard-builder' ) : __( 'Millimetres', 'creative-skateboard-builder' ), self::sign( $unit ) );
-	}
-
-	/**
-	 * A field's label with its unit's short sign: "Smallest wheel (mm)", "Plus petite roue (mm)" in French. Every label
-	 * with a unit is drawn here, so a translation names each unit one way (the 1.6.0 audit's S3-30, D-1176).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $label The label, translated.
-	 * @param string $sign  The unit's sign, from `sign()` or `short()`.
-	 */
-	public static function labelled( string $label, string $sign ): string {
-		/* translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm. */
-		return sprintf( _x( '%1$s (%2$s)', 'the label of a field, with its unit', 'creative-skateboard-builder' ), $label, $sign );
+		return UnitLabel::of( Unit::Inch === $unit ? __( 'Inches', 'creative-skateboard-builder' ) : __( 'Millimetres', 'creative-skateboard-builder' ), self::sign( $unit ) );
 	}
 
 	/**
@@ -139,7 +125,7 @@ final class Labels {
 		if ( null === $short ) {
 			return self::spec( $key );
 		}
-		return self::labelled( self::spec( $key ), $short );
+		return UnitLabel::of( self::spec( $key ), $short );
 	}
 
 	/**

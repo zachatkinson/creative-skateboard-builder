@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -73,7 +74,7 @@ final class LabelsTest extends TestCase {
 		self::assertSame( 'in', Labels::sign( Unit::Inch ) );
 		self::assertSame( 'mm', Labels::sign( Unit::Millimetre ) );
 		// A label with a unit is drawn in one place, the unit's name among them (the 1.6.0 audit's S3-30, D-1176).
-		self::assertSame( 'Smallest wheel (mm)', Labels::labelled( 'Smallest wheel', Labels::sign( Unit::Millimetre ) ) );
+		self::assertSame( 'Smallest wheel (mm)', UnitLabel::of( 'Smallest wheel', Labels::sign( Unit::Millimetre ) ) );
 		self::assertSame( 'Inches (in)', Labels::unit( Unit::Inch ) );
 		self::assertSame( 'Millimetres (mm)', Labels::unit( Unit::Millimetre ) );
 	}

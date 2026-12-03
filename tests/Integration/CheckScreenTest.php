@@ -32,6 +32,7 @@ use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -220,7 +221,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
 		self::assertStringContainsString( 'The check found 1 thing to fix.', $page, 'the Catalogue check' );
 		self::assertSame( 1, Health::catalogue( $found )['findings'], 'Site Health' );
-		self::assertSame( array( CatalogueCheck::REINDEX_FAILED ), array_map( static fn ( $finding ): string => $finding->code, Health::toFix( $found ) ), 'WP-CLI, which exits 1 for these alone' );
+		self::assertSame( array( CatalogueCheck::REINDEX_FAILED ), array_map( static fn ( $finding ): string => $finding->code, ThingsToFix::among( $found ) ), 'WP-CLI, which exits 1 for these alone' );
 	}
 
 	public function test_background_work_that_failed_is_listed_with_a_link_to_the_queue(): void {

@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Admin\SiteTime;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
+use DateTimeImmutable;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -55,7 +56,7 @@ final class ChartList {
 				'parts'    => $this->parts[ $id ] ?? 0,
 				'read_on'  => $days[0] ?? '',
 				// The page with no script says the day as the site writes dates (the 1.6.0 audit's S6-24).
-				'read'     => SiteTime::day( $days[0] ?? '' ),
+				'read'     => self::day( $days[0] ?? '' ),
 				'url'      => add_query_arg( array( 'table' => $id ), $this->page ),
 				'delete'   => add_query_arg(
 					array(
@@ -117,5 +118,20 @@ final class ChartList {
 			_n( '%s part names this chart and will lose its figures.', '%s parts name this chart and will lose its figures.', $parts, 'creative-skateboard-builder' ),
 			number_format_i18n( $parts )
 		);
+	}
+
+	/**
+	 * A day, kept as YYYY-MM-DD, as the site writes dates; '' for one that is not a day. Here, not on `SiteTime`, which
+	 * a request that began on 1.6.0 can hold without it (D-1351).
+	 *
+	 * @param string $day The day.
+	 */
+	private static function day( string $day ): string {
+		// The day at the site's midnight, so the site's zone says the same day.
+		$at = DateTimeImmutable::createFromFormat( '!Y-m-d', $day, wp_timezone() );
+		if ( false === $at || $at->format( 'Y-m-d' ) !== $day ) {
+			return '';
+		}
+		return SiteTime::said( $at )[0];
 	}
 }

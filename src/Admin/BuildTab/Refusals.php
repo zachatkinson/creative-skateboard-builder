@@ -344,9 +344,9 @@ final class Refusals {
 			'name'               => __( 'Name', 'creative-skateboard-builder' ),
 			'description'        => __( 'Description', 'creative-skateboard-builder' ),
 			'fee'                => __( 'Fee', 'creative-skateboard-builder' ),
-			'lead_time'          => Assembly::label( 'lead_time' ),
-			'lead_days'          => Assembly::label( 'lead_days' ),
-			'returns_notice'     => Assembly::label( 'returns_notice' ),
+			'lead_time'          => AssemblyFields::label( 'lead_time' ),
+			'lead_days'          => AssemblyFields::label( 'lead_days' ),
+			'returns_notice'     => AssemblyFields::label( 'returns_notice' ),
 			'range_tolerance'    => __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ),
 			'axle_fit'           => __( 'The axle fits within', 'creative-skateboard-builder' ),
 			'axle_warn'          => __( 'The axle warns within', 'creative-skateboard-builder' ),
@@ -370,7 +370,7 @@ final class Refusals {
 			'wheel_guide'        => __( 'Wheel guide', 'creative-skateboard-builder' ),
 			'wheel_guide.rows'   => __( 'Wheel guide', 'creative-skateboard-builder' ),
 			'view_3d'            => __( '3D view', 'creative-skateboard-builder' ),
-			'assembly'           => Assembly::label( 'assembly' ),
+			'assembly'           => AssemblyFields::label( 'assembly' ),
 		) + array_combine( self::SWITCHES, array_map( array( Switches::class, 'label' ), self::SWITCHES ) );
 	}
 

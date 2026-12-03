@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
@@ -104,11 +105,11 @@ final class Guides {
 			$groups[] = Cards::group(
 				$id . '-' . $style->value,
 				array(
-					$this->fields->field( $id . '-' . $style->value . '-from', $name . '[' . $style->value . '][from]', Labels::labelled( __( 'Smallest wheel', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
+					$this->fields->field( $id . '-' . $style->value . '-from', $name . '[' . $style->value . '][from]', UnitLabel::of( __( 'Smallest wheel', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
 					$this->fields->field(
 						$id . '-' . $style->value . '-to',
 						$name . '[' . $style->value . '][to]',
-						Labels::labelled( __( 'Largest wheel', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ),
+						UnitLabel::of( __( 'Largest wheel', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ),
 						'text',
 						Cards::measure( $row['to'] ?? '' ),
 						/* translators: 1: the smallest wheel size the builder recommends, such as 50 mm. 2: the largest, such as 54 mm. */
@@ -247,11 +248,11 @@ final class Guides {
 			$id,
 			array(
 				$this->fields->field( $id . '-shoe', $name . '[shoe]', __( 'Shoe size', 'creative-skateboard-builder' ), 'text', Cards::text( $row, 'shoe' ), array( 'max' => SizeGuide::MAX_SHOE ) ),
-				$this->fields->field( $id . '-from', $name . '[from]', Labels::labelled( __( 'Deck width from', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
+				$this->fields->field( $id . '-from', $name . '[from]', UnitLabel::of( __( 'Deck width from', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
 				$this->fields->field(
 					$id . '-to',
 					$name . '[to]',
-					Labels::labelled( __( 'Deck width to', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ),
+					UnitLabel::of( __( 'Deck width to', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ),
 					'text',
 					Cards::measure( $row['to'] ?? '' ),
 					array( 'note' => __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) )
