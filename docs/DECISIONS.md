@@ -844,6 +844,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1132 · The composed picture is drawn by PictureRaster, and WpPictureFiles keeps the folder](#d-1132--the-composed-picture-is-drawn-by-pictureraster-and-wppicturefiles-keeps-the-folder--2026-12-02)
 - [D-1133 · What changed in a saved build is SavedBuildCheck's](#d-1133--what-changed-in-a-saved-build-is-savedbuildchecks--2026-12-02)
 - [D-1134 · Whether swaps are offered is SwapsOffer's](#d-1134--whether-swaps-are-offered-is-swapsoffers--2026-12-02)
+- [D-1135 · Whether a slot takes a product is WooSlotParts' rule, read once a request](#d-1135--whether-a-slot-takes-a-product-is-wooslotparts-rule-read-once-a-request--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12213,6 +12214,18 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `Front\StateAnswer\SwapsOffer::wanted()` holds the decision, and the filter's name and arguments do not change. `SwapsAnswer` only carries the swaps it is given. `StateAnswer` asks `SwapsOffer` before it works out any swaps.
 
 **Tests.** `StateAnswerTest::test_swaps_are_offered_where_a_slot_can_swap_and_the_plugin_answers_true` covers three cases: a whole build at its review is offered swaps, the deck step of an empty build is not, and a plugin answering `1` turns them off. With a loose truth test in place of `true ===`, the last case fails. The existing filter tests still pass.
+
+### D-1135 · Whether a slot takes a product is WooSlotParts' rule, read once a request · 2026-12-02
+
+**Context.** The cohesion review's C-65 and C-66. `WooKits::slotsOf()` had its own copy of the rule for when a slot takes a product, which `WooSlotParts::of()` also holds. On every call, for every slot, it worked out the slot's narrowing twice and read each attribute's slugs with `get_terms`. `WooSourceFinds` held `holdsTo()` and `slugged()`, which hold a variation to the values asked for. That is the parts' rule, not finding products.
+
+**Decision.**
+
+- `WooSlotParts::takes()` is the one rule: the product or its owner is named, or the sources find the owner and a variation's own values are among those asked for.
+- `holdsTo()` and `slugged()` move to `WooSlotParts`.
+- `slotsOf()` works out each slot's narrowing once. It keeps what the sources find and the slugs they ask for once a request, keyed by the narrowing and the terms' last change, and reads neither where there is no narrowing.
+
+**Tests.** `WooKitsTest::test_a_variable_product_gives_its_variations_and_each_is_narrowed_by_its_own_value` asks for the slots of three variations of one narrowed kit: the 149, the 139 and one of any size. They give trucks, none and trucks, and `pa_size`'s slugs are read once. With the slugs read again on each call, as before, the test fails: "Failed asserting that 3 is identical to 1".
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

@@ -82,6 +82,13 @@ final class WooKits implements Kits {
 	private array $finds = array();
 
 	/**
+	 * The attribute values each slot's sources ask for, by slug, read once a request beside `$finds` (C-65).
+	 *
+	 * @var array<string, array<string, list<string>>>
+	 */
+	private array $slugged = array();
+
+	/**
 	 * Reads several products' meta in one query, for "Not offered in the builder" (1.2.0); null in a container of 1.1.0.
 	 *
 	 * @var ProductMeta|null
@@ -417,10 +424,13 @@ final class WooKits implements Kits {
 		$keys  = array();
 		foreach ( $kits as $kit ) {
 			foreach ( $kit->slots->all() as $slot ) {
-				$sources                 = $slot->sources;
-				$finds                   = wp_cache_get_last_changed( 'terms' ) . (string) wp_json_encode( WooSourceFinds::narrowing( $sources ) );
-				$this->finds[ $finds ] ??= WooSourceFinds::found( $sources );
-				if ( in_array( $product, $sources->products, true ) || in_array( $owner, $sources->products, true ) || ( array() !== WooSourceFinds::narrowing( $sources ) && WooSourceFinds::holdsTo( $own, WooSourceFinds::slugged( $sources->attributes ) ) && in_array( $owner, $this->finds[ $finds ], true ) ) ) {
+				$sources   = $slot->sources;
+				$narrowing = WooSourceFinds::narrowing( $sources );
+				// What the sources find and the values they ask for, read once a request for each narrowing.
+				$finds                     = wp_cache_get_last_changed( 'terms' ) . (string) wp_json_encode( $narrowing );
+				$this->finds[ $finds ]   ??= array() === $narrowing ? array() : WooSourceFinds::found( $sources );
+				$this->slugged[ $finds ] ??= array() === $narrowing ? array() : WooSlotParts::slugged( $sources->attributes );
+				if ( WooSlotParts::takes( $sources, $product, $owner, $own, $this->finds[ $finds ], $this->slugged[ $finds ] ) ) {
 					$keys[ $slot->key ] = $slot->key;
 				}
 			}

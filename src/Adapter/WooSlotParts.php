@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotSources;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -46,10 +47,10 @@ final class WooSlotParts {
 		}
 		$chosen = array();
 		// What the sources find, and then what they name: a named product is not narrowed.
-		foreach ( array( array( $found, WooSourceFinds::slugged( $sources->attributes ) ), array( $sources->products, array() ) ) as [ $ids, $attributes ] ) {
+		foreach ( array( array( $found, self::slugged( $sources->attributes ) ), array( $sources->products, array() ) ) as [ $ids, $attributes ] ) {
 			foreach ( $ids as $id ) {
 				foreach ( $variations[ $id ] ?? array() as $variation ) {
-					if ( WooSourceFinds::holdsTo( $variation->attributes, $attributes ) ) {
+					if ( self::holdsTo( $variation->attributes, $attributes ) ) {
 						$chosen[ $variation->id ] = $variation;
 					}
 				}
@@ -66,5 +67,70 @@ final class WooSlotParts {
 			$parts[] = new Part( $id, $fact->brand, Specs::fromIndex( $fact->specs ), $fact->price, $fact->inStock, $fact->stock, $fact->rank );
 		}
 		return $parts;
+	}
+
+	/**
+	 * Whether a slot takes a product: it, or the product it is a variation of, is named; or the slot's categories,
+	 * brands and attributes find its owner, and a variation's own values are among those asked for (C-65, D-1135).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param SlotSources                 $sources The slot's sources.
+	 * @param int                         $product The product's ID.
+	 * @param int                         $owner   It, or the product it is a variation of.
+	 * @param array<string, string>       $own     A variation's own values, by taxonomy; none for a product.
+	 * @param list<int>                   $found   The products the sources' categories, brands and attributes find.
+	 * @param array<string, list<string>> $slugged The attribute values asked for, by taxonomy, from `slugged()`.
+	 */
+	public static function takes( SlotSources $sources, int $product, int $owner, array $own, array $found, array $slugged ): bool {
+		if ( in_array( $product, $sources->products, true ) || in_array( $owner, $sources->products, true ) ) {
+			return true;
+		}
+		return in_array( $owner, $found, true ) && self::holdsTo( $own, $slugged );
+	}
+
+	/**
+	 * Whether a variation's own values are among those asked for. One that takes any value of an attribute is, and
+	 * so is a product that is no variation, which has no values of its own.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param array<string, string>       $own        The variation's own values, by taxonomy.
+	 * @param array<string, list<string>> $attributes The attribute values asked for, by taxonomy and slug.
+	 */
+	public static function holdsTo( array $own, array $attributes ): bool {
+		foreach ( $attributes as $taxonomy => $slugs ) {
+			if ( ! in_array( $own[ $taxonomy ] ?? '', array( '', ...$slugs ), true ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * The attribute values asked for, by slug: one read for each attribute, however many variations are held to
+	 * them (S12-4). One that asks for no value is left out, and takes any.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param list<array{taxonomy: string, terms: list<int>}> $attributes The attribute values asked for.
+	 * @return array<string, list<string>> By taxonomy.
+	 */
+	public static function slugged( array $attributes ): array {
+		$slugged = array();
+		foreach ( $attributes as $attribute ) {
+			if ( array() !== $attribute['terms'] ) {
+				$slugs                             = get_terms(
+					array(
+						'taxonomy'   => $attribute['taxonomy'],
+						'include'    => $attribute['terms'],
+						'fields'     => 'id=>slug',
+						'hide_empty' => false,
+					)
+				);
+				$slugged[ $attribute['taxonomy'] ] = Cast::strings( $slugs );
+			}
+		}
+		return $slugged;
 	}
 }
