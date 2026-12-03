@@ -601,6 +601,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-425 · The guide's answers take the riding style as its value, so an earlier release's container builds the build's link](#d-425--the-guides-answers-take-the-riding-style-as-its-value-so-an-earlier-releases-container-builds-the-builds-link--2026-11-25)
 - [D-427 · The update check runs every waiting job, once no queue runner holds a batch](#d-427--the-update-check-runs-every-waiting-job-once-no-queue-runner-holds-a-batch--2026-11-25)
 - [D-451 · The admin screens' rules print on style handles of the plugin's own too](#d-451--the-admin-screens-rules-print-on-style-handles-of-the-plugins-own-too--2026-11-26)
+- [D-1482 · A template reads no member the previous release's class lacks: the width's key is FormFields'](#d-1482--a-template-reads-no-member-the-previous-releases-class-lacks-the-widths-key-is-formfields--2026-12-03)
 
 ### Tooling, CI and tests
 
@@ -14381,3 +14382,11 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 - **Why inline, not the builder's stylesheet partials.** The brief named the partials, but My builds does not load the builder's sheet: it is an account page with no builder on it, and a theme that dequeues `woocommerce-general` must still get the rules (D-450). Adding the partials would load the builder's styles (budgeted at 10 kB) on My builds, or add a file to ask for. The inline sheets already hold the start button's and the admin's rules the same way (L1-15, L2-29).
 - **Order.** The compare's rules come first in the sheet, then the list's, so Stylelint's `no-descending-specificity` holds. The two sets style different tables, so nothing a page shows changes.
 - **`refused()`.** `CompareView::refused()` stays, marked `@api`: 1.6.0's account hooks call it in a request that began on 1.6.0 (D-1352). Folding it into a forms service waits for the fixture to move to 1.7.0, with C-85.
+
+### D-1482 · A template reads no member the previous release's class lacks: the width's key is FormFields' · 2026-12-03
+
+`templates/builder/step.php` read `BuildLink::WIDTH`, which 1.7.0 had added to 1.6.0's `BuildLink`. A request that began on 1.6.0 holds 1.6.0's `BuildLink`, and after the files are replaced it can include 1.7.0's step template, which would stop with "Undefined constant". This is D-1351's case, reached from a template rather than from `src/`, and the gate audit found it.
+
+- **The move.** The key `_width` is now `Front\BuilderView\FormFields::WIDTH`, on a class new in 1.7.0 that already gives the step's form its field names (`STEP_FORM`, `REVIEW_FORM`). `BuildLink` reads it there, and `BuildLink::WIDTH` is gone, so the key has one owner. The constant was never in a release.
+- **The test.** `tests/Unit/TemplateMembersTest.php` reads each template under `templates/builder`, `templates/account` and `templates/block`. It resolves `use` lines and full names, and refuses any constant or static method that `members.json` says the previous release's class lacks. The admin's templates wait for PreviousMembersTest to scan all of `templates/`.
+- **Left for the admin's lane.** `templates/admin/check.php:146` and `templates/admin/import-list.php:19` call `Admin\Form\Mount::table()`, and 1.6.0's `Mount` has only `close`, `controlid`, `menu`, `open` and `words`. This is the same failure on an admin screen opened during an update.

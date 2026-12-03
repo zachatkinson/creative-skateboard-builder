@@ -127,7 +127,7 @@ defined( 'ABSPATH' ) || exit;
 			<p class="cbuild-found__text" data-wp-text="state.view.step.found.text"></p>
 			<p class="cbuild-found__ways">
 				<template data-wp-each--width="state.view.step.found.widths" data-wp-each-key="context.width.value">
-					<button class="cbuild-button cbuild-found__width" type="submit" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuildLink::PARAM . '[' . \CreativeBranding\SkateboardBuilder\Front\BuildLink::WIDTH . ']' ); ?>" data-wp-bind--value="context.width.value" data-wp-text="context.width.label"></button>
+					<button class="cbuild-button cbuild-found__width" type="submit" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuildLink::PARAM . '[' . \CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields::WIDTH . ']' ); ?>" data-wp-bind--value="context.width.value" data-wp-text="context.width.label"></button>
 				</template>
 				<a class="cbuild-found__why" href="#cbuild-hidden" data-wp-bind--hidden="!state.view.step.found.why.shown" data-wp-text="state.view.step.found.why.text"></a>
 				<button class="cbuild-button cbuild-found__clear" type="submit" value="" data-wp-bind--name="state.view.step.found.clear.name" data-wp-bind--hidden="!state.view.step.found.clear.shown" data-wp-text="state.view.step.found.clear.text"></button>

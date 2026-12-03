@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -74,13 +75,6 @@ final readonly class BuildLink {
 	 * @since 0.6.0
 	 */
 	public const int MOST = Shelf::MOST;
-
-	/**
-	 * The key the deck width asked travels under, which the step's width buttons send (S6-15).
-	 *
-	 * @since 1.7.0
-	 */
-	public const string WIDTH = '_width';
 
 	/**
 	 * Constructor.
@@ -212,7 +206,7 @@ final readonly class BuildLink {
 	 * @param bool         $own  Whether the step's own filters were sent with it.
 	 */
 	private static function shelfOf( array $sent, bool $own ): ShelfQuery {
-		$width = self::matching( $sent[ self::WIDTH ] ?? null, '/' . SizeName::PATTERN . '/' );
+		$width = self::matching( $sent[ FormFields::WIDTH ] ?? null, '/' . SizeName::PATTERN . '/' );
 		if ( ! $own ) {
 			return new ShelfQuery( $width );
 		}
@@ -331,16 +325,16 @@ final readonly class BuildLink {
 	 */
 	private function own(): array {
 		$own = array(
-			'_brand'    => $this->brand,
-			'_size'     => $this->size,
-			'_shown'    => $this->shown > 0 ? (string) $this->shown : '',
-			'_replace'  => $this->replace,
-			'_saved'    => $this->saved,
-			self::WIDTH => $this->shelf->width,
-			'_q'        => $this->shelf->query,
-			'_sort'     => ShelfAsk::SORTS[0] === $this->shelf->sort ? '' : $this->shelf->sort,
-			'_chips'    => $this->shelf->chips,
-			'_guide'    => $this->guide->isEmpty() ? array() : $this->guide->query(),
+			'_brand'          => $this->brand,
+			'_size'           => $this->size,
+			'_shown'          => $this->shown > 0 ? (string) $this->shown : '',
+			'_replace'        => $this->replace,
+			'_saved'          => $this->saved,
+			FormFields::WIDTH => $this->shelf->width,
+			'_q'              => $this->shelf->query,
+			'_sort'           => ShelfAsk::SORTS[0] === $this->shelf->sort ? '' : $this->shelf->sort,
+			'_chips'          => $this->shelf->chips,
+			'_guide'          => $this->guide->isEmpty() ? array() : $this->guide->query(),
 		);
 		return array_filter( $own, static fn ( string|array $value ): bool => '' !== $value && array() !== $value );
 	}
