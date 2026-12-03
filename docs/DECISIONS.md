@@ -605,6 +605,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-451 · The admin screens' rules print on style handles of the plugin's own too](#d-451--the-admin-screens-rules-print-on-style-handles-of-the-plugins-own-too--2026-11-26)
 - [D-1482 · A template reads no member the previous release's class lacks: the width's key is FormFields'](#d-1482--a-template-reads-no-member-the-previous-releases-class-lacks-the-widths-key-is-formfields--2026-12-03)
 - [D-1610 · The update check holds the previous release's reaches on this release's classes, every class, not only the services](#d-1610--the-update-check-holds-the-previous-releases-reaches-on-this-releases-classes-every-class-not-only-the-services--2026-12-03)
+- [D-1611 · A template gives a default to each variable the previous release's caller does not set](#d-1611--a-template-gives-a-default-to-each-variable-the-previous-releases-caller-does-not-set--2026-12-03)
 - [D-1612 · A constant or static method new on a class the previous release shipped is reached from another class, or goes on a class of its own](#d-1612--a-constant-or-static-method-new-on-a-class-the-previous-release-shipped-is-reached-from-another-class-or-goes-on-a-class-of-its-own--2026-12-03)
 
 ### Tooling, CI and tests
@@ -14502,6 +14503,26 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** the update's request is the one D-208 guards, and a member gone from a class the old code names is the same fatal error from the other side. A fixture keeps the check in the unit suite, where a removal is caught before a lane lands it.
 
 **Tests.** Red, before the fixes: `PreviousReachesTest::test_the_previous_releases_code_reaches_no_member_this_releases_class_lacks` failed with 28 reaches, among them `'Domain\Look\Shelf::named() (Front\Builder, Front\BuilderView, Front\GuidedStart, Front\RememberedWidth, Front\StateAnswer, Service\StepShelf)'`, `'Cart\ShowHooks::HANDLE (Cart\LinesIntegration)'` and `'Admin\Form\Table->footnote() (Admin\ImportScreen)'`. The reader's own cases: a typed property, a promoted one, a parameter, a closure's and an arrow function's parameters for their bodies alone, a scalar, an outside class and a union of two classes; a member gone, private or no longer static. `ShelfTest`, `ReadyBuildsTest` and `TableTest` hold each delegate to its new home.
+
+**Status:** Accepted.
+
+### D-1611 · A template gives a default to each variable the previous release's caller does not set · 2026-12-03
+
+**Context.** The second pass's FRONT-1 and FRONT-2. 1.7.0's `templates/builder/builder.php` read `$root`, and `templates/account/my-builds.php` read `$start` and dropped its own count of the rows before the compare. 1.6.0's `BuilderPage::render()` and `SavedBuildHooks::page()` set neither, and a request that began on 1.6.0 can include this release's template once the files are replaced (D-1482). The root then lost its `cbuild` class, with "Undefined variable $root", and My builds showed the compare beside one build. `TemplateMembersTest` reads only `Class::MEMBER` reaches.
+
+**Decision.**
+
+- **The check: the old caller's variables, read from its source.** The brief offered two checks: hold each template to the variables the previous release passes, or require every template to give a default to every variable it reads. The first is sounder. A default on every variable would also default `$shown` and `$view`, which every caller sets, and a template drawn from an invented `$shown` is a page that hides the break instead of showing it. The first asks a default only where an old caller can leave one out, and names the caller.
+- **How.** `tests/Support/TemplateScopes` reads each include of a template in the previous release's `src/` (`CBUILD_PATH . 'templates/…'`), with the variables in scope there: the enclosing function's parameters, every variable it names before the include, and `$this`. A template's own includes (`__DIR__ . '/…'`) add the parent's variables before the line, followed down. It over-counts a little (a variable set in one branch counts) and never under-counts. The 37 places are in `reaches.json` beside the reaches (D-1610). `PreviousTemplateScopesTest` reads each of this release's templates, and those it includes, for a variable named outside `isset()` and `empty()`, not before `??` or `??=`, not set by an assignment, a `foreach` or a parameter before it, and not in the old caller's scope.
+- **The fixes, each a default from the old caller's own variables.**
+  - `builder.php`: `$cbuild_root` is `$root`, else the class worked out from `$shown['view']['layout']` as 1.6.0's template did.
+  - `my-builds.php`: `$cbuild_start` is `$start ?? null`, and the compare shows only with two builds or more, the template's own count back beside the page's.
+  - Beyond the finding, the check found two admin templates: `check.php` read `$lists`, which 1.6.0's `CheckScreen` gives as `$rows`/`$more`, `$bare`/`$past`, `$scene`/`$drawn`, `$alike`/`$beyond` and `$kept`/`$aside`, so `$cbuild_found` builds the lists from those; and `order-build.php` read `$problems`, which 1.6.0's `BuildBox` did not set. Its list moves to `Order\BoxProblems::of()`, which `BuildBox` and the template's default both ask, as the admin's templates compute nothing (`OfferedWordsTest`).
+- Each default goes once the previous release is 1.7.0 (`m17-x1-moves.md`, For M18).
+
+**Why:** a page rendered across the update is a page a shopper or a shop manager sees, and this is the one class of the update's breaks a member check cannot see.
+
+**Tests.** Red, before the fixes: `PreviousTemplateScopesTest::test_a_template_reads_no_variable_the_previous_releases_caller_does_not_set_without_a_default` failed with `'templates/builder/builder.php: $root, included from src/Front/BuilderPage.php:223'`, `my-builds.php: $start`, `check.php: $lists` and `order-build.php: $problems`. `tests/Integration/PreviousTemplatesTest` renders `my-builds.php` and `order-build.php` with 1.6.0's variables alone and fails on any warning: with the old templates it failed "Undefined variable $start", "Undefined variable $problems", and found the compare beside one build. The reader's own cases: a function's variables before the include and not another function's or after it, a parent template's variables, and a read after `??`, `??=`, `isset()`, an assignment, a `foreach` and a parameter.
 
 **Status:** Accepted.
 

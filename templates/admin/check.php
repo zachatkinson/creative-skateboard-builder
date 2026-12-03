@@ -27,6 +27,31 @@ declare( strict_types=1 );
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+// 1.6.0's CheckScreen sets no `$lists`: it gives each list's rows and how many it leaves out as variables of their own,
+// and a request that began on it can include this template once the files are replaced (D-1611).
+$cbuild_found = $lists ?? array(
+	'fixes'  => array(
+		'rows' => $rows,
+		'more' => $more,
+	),
+	'layers' => array(
+		'rows' => $bare,
+		'more' => $past,
+	),
+	'scenes' => array(
+		'rows' => $scene,
+		'more' => $drawn,
+	),
+	'looks'  => array(
+		'rows' => $alike,
+		'more' => $beyond,
+	),
+	'out'    => array(
+		'rows' => $kept,
+		'more' => $aside,
+	),
+);
 ?>
 <div class="wrap">
 	<?php
@@ -71,7 +96,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	// The admin styling research's Should 1 (D-1063): one notice, the result with when it ran and, where the catalogue
 	// changed since, the stale run's sentence, not a notice each.
 	if ( $ran ) {
-		if ( 0 === $count && 0 === $unlaid && array() === $lists['looks']['rows'] && array() === $lists['scenes']['rows'] ) {
+		if ( 0 === $count && 0 === $unlaid && array() === $cbuild_found['looks']['rows'] && array() === $cbuild_found['scenes']['rows'] ) {
 			$cbuild_kind   = 'success';
 			$cbuild_result = __( 'The check found nothing to fix.', 'creative-skateboard-builder' );
 		} elseif ( 0 === $count ) {
@@ -103,38 +128,38 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php
 	$cbuild_fix   = __( 'What to fix', 'creative-skateboard-builder' );
 	$cbuild_lists = array(
-		array( 'cbuild-found', __( 'What it found', 'creative-skateboard-builder' ), '', $lists['fixes']['rows'], $lists['fixes']['more'], $cbuild_fix ),
+		array( 'cbuild-found', __( 'What it found', 'creative-skateboard-builder' ), '', $cbuild_found['fixes']['rows'], $cbuild_found['fixes']['more'], $cbuild_fix ),
 		array(
 			'cbuild-unlaid',
 			__( 'Parts with no layer image', 'creative-skateboard-builder' ),
 			/* translators: %s: a number of parts. */
 			sprintf( _n( '%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', '%s parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', $unlaid, 'creative-skateboard-builder' ), number_format_i18n( $unlaid ) ),
-			$lists['layers']['rows'],
-			$lists['layers']['more'],
+			$cbuild_found['layers']['rows'],
+			$cbuild_found['layers']['more'],
 			$cbuild_fix,
 		),
 		array(
 			'cbuild-scene',
 			__( 'Sizes the 3D view assumes', 'creative-skateboard-builder' ),
 			__( 'These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is.', 'creative-skateboard-builder' ),
-			$lists['scenes']['rows'],
-			$lists['scenes']['more'],
+			$cbuild_found['scenes']['rows'],
+			$cbuild_found['scenes']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),
 		),
 		array(
 			'cbuild-shared',
 			__( 'Variations that share a card', 'creative-skateboard-builder' ),
 			__( 'The builder shows a product\'s variations that share a photo and a layer image as one card, and asks for what tells them apart after the pick. Give a variation a photo of its own to give it a card of its own.', 'creative-skateboard-builder' ),
-			$lists['looks']['rows'],
-			$lists['looks']['more'],
+			$cbuild_found['looks']['rows'],
+			$cbuild_found['looks']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),
 		),
 		array(
 			'cbuild-kept',
 			__( 'Parts kept out of the builder', 'creative-skateboard-builder' ),
 			__( 'Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part\'s Part specs to offer it again.', 'creative-skateboard-builder' ),
-			$lists['out']['rows'],
-			$lists['out']['more'],
+			$cbuild_found['out']['rows'],
+			$cbuild_found['out']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),
 		),
 	);
