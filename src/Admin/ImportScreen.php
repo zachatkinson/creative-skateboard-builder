@@ -280,7 +280,7 @@ final class ImportScreen {
 	 *
 	 * @return array<string, string> Each step's name, by step.
 	 */
-	public static function steps(): array {
+	private static function steps(): array {
 		return array(
 			self::STEP_CHOOSE => __( 'Choose the file', 'creative-skateboard-builder' ),
 			self::STEP_CHECK  => __( 'Check what changes', 'creative-skateboard-builder' ),

@@ -184,18 +184,6 @@ final class CheckScreen {
 	}
 
 	/**
-	 * The kinds of finding, as the table names them.
-	 *
-	 * @since 1.5.0
-	 * @api The previous release's container (PreviousContainerTest, D-208); `Check\FindingsTable::kinds()` is their home.
-	 *
-	 * @return array<string, string>
-	 */
-	public static function kinds(): array {
-		return FindingsTable::kinds();
-	}
-
-	/**
 	 * Draw the tab.
 	 *
 	 * @since 0.3.0

@@ -116,19 +116,6 @@ final class BuildCart {
 	}
 
 	/**
-	 * What a part of a build is charged at: the shop's price for it, less the build discount of the shop's
-	 * settings, rounded half up to the minor unit as the builder's total rounds it.
-	 *
-	 * @since 0.5.0
-	 * @api The previous release's container (PreviousContainerTest, D-208); `CartPricing` is its home (D-1212).
-	 *
-	 * @param int $price The shop's price, in minor units.
-	 */
-	public function charged( int $price ): int {
-		return $this->pricing->charged( $price );
-	}
-
-	/**
 	 * A part's line's price, each time the cart's totals are worked out. The price the shop asks is what the
 	 * line's product says, unless that is the price this gave it the last time: then it is the price asked then, so
 	 * the discount comes off once however often the totals are worked out.

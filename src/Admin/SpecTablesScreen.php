@@ -274,28 +274,6 @@ final class SpecTablesScreen {
 	}
 
 	/**
-	 * The charts as the list shows them, by name (D-641).
-	 *
-	 * @since 1.5.0
-	 * @api The previous release's container (PreviousContainerTest, D-208); `SpecTables\ChartList` is their home.
-	 *
-	 * @return list<array{id: int, name: string, sizes: int, parts: int, read_on: string, read: string, url: string, delete: string, question: string, lose: string}>
-	 */
-	public function charts(): array {
-		return $this->listed( $this->tables->all() )->charts();
-	}
-
-	/**
-	 * The form that adds a chart, with what was refused on its field (D-641).
-	 *
-	 * @since 1.5.0
-	 * @api The previous release's container (PreviousContainerTest, D-208); `SpecTables\ChartForms` is its home.
-	 */
-	public function adding(): Form {
-		return ChartForms::adding( $this->refused );
-	}
-
-	/**
 	 * A chart's form, with what was refused (D-641); null for a chart that is gone.
 	 *
 	 * @since 1.5.0

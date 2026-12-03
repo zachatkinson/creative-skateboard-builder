@@ -167,20 +167,6 @@ final class KitEditor {
 	}
 
 	/**
-	 * A key for a new slot the rules do not read, from its label: lower-case letters, digits and underscores,
-	 * starting with a letter, 32 at most. A label with nothing a key can hold gives `slot`.
-	 *
-	 * @since 0.4.0
-	 * @api Kept for the update's request: the previous release's code may call it while this release's files are in
-	 *      place (tests/Unit/PreviousContainerTest.php fails on a service method that is gone). SlotsDocument holds it.
-	 *
-	 * @param string $label The slot's label.
-	 */
-	public static function keyFrom( string $label ): string {
-		return SlotsDocument::keyFrom( $label );
-	}
-
-	/**
 	 * Each document sent, made by its translator, and the slots' questions, or null where no slots were sent. A section
 	 * that was not sent, or is not a list of fields, makes no document.
 	 *
