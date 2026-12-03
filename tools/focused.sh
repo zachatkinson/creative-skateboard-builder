@@ -21,8 +21,9 @@
 #                          above; the builder's specs for templates/builder/; an e2e spec named <t>.spec.ts.
 #   schema/<s>.json        the classes and tests that name the file, and the scripts that import its types.
 #   assets/src/builder/*   a module tools/browser-map.json maps: the tests a coverage run saw reach it, a spec whole
-#                          or by those tests' titles, and smoke's (W5-cov, D-1247). A shared root, a module the map
-#                          runs whole or doesn't know, a new one and the styles: the builder's specs.
+#                          or by those tests' titles, and smoke's (W5-cov, D-1247). A module the map doesn't map,
+#                          a new one included: its mapped importers' tests (D-1473). A shared root, a module that
+#                          runs code as it loads or that nothing mapped imports, and the styles: the builder's specs.
 #                          assets/src/<d>/<x>.ts elsewhere: the spec named after <x>, after a file that imports it, or
 #                          after <d>. npm run build runs first.
 #   tests/Integration/*    the changed test classes.
@@ -104,15 +105,24 @@ builder_specs() {
 # (D-1247), and smoke's whole, which loads the builder and so finds a module that breaks the bundle it shares. Fails,
 # picking nothing, for any other module.
 pick_mapped_specs() {
-	local file="$1" tests spec title
-	git cat-file -e "${base}:${file}" 2> /dev/null || return 1
-	tests="$(browser_map_tests "$file")"
+	git cat-file -e "${base}:${1}" 2> /dev/null || return 1
+	pick_map_lines "$1" "$(browser_map_tests "$1")" "$1 reaches"
+}
+# A builder module the map doesn't map, a new one included: the tests of the mapped modules that import it, directly or
+# through unmapped ones, and smoke's (D-1473). Fails, picking nothing, where that can't be trusted.
+pick_inherited_specs() {
+	pick_map_lines "$1" "$(browser_map_inherited "$1")" "$1's mapped importers reach"
+}
+# Picks a module's lines from the map, "<spec><TAB>whole" or "<spec><TAB><title>", each with the reason given. Fails
+# with none.
+pick_map_lines() {
+	local file="$1" tests="$2" who="$3" spec title
 	[ -n "$tests" ] || return 1
 	while IFS="$(printf '\t')" read -r spec title; do
 		if [ "$title" = whole ]; then
-			pick e2e "$spec" "$file reaches most of its tests (tools/browser-map.json)"
+			pick e2e "$spec" "$who most of its tests (tools/browser-map.json)"
 		else
-			pick e2e-map "$spec" "$file reaches these tests (tools/browser-map.json)" "$title"
+			pick e2e-map "$spec" "$who these tests (tools/browser-map.json)" "$title"
 		fi
 	done <<< "$tests"
 	[ -f tests/e2e/smoke.spec.ts ] && pick e2e tests/e2e/smoke.spec.ts "smoke loads the builder's bundle, $file's"
@@ -208,7 +218,8 @@ map_script() {
 	name="${name%%.*}"
 	case "$file" in
 		assets/src/builder/*)
-			pick_mapped_specs "$file" || pick_builder_specs "$file is the builder's, which the browser map runs whole or doesn't know"
+			pick_mapped_specs "$file" || pick_inherited_specs "$file" \
+				|| pick_builder_specs "$file is the builder's, which the browser map runs whole or doesn't know"
 			return 0
 			;;
 	esac
