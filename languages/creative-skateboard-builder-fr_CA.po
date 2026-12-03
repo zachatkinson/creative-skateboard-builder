@@ -209,8 +209,8 @@ msgid "Under the deck step's question \"What width do you ride?\", \"Not sure of
 msgstr "Sous la question de l’étape de la planche, « Quelle largeur roulez-vous ? », « Vous ne connaissez pas votre largeur ? » ouvre un tableau des pointures et des largeurs de planche qui conviennent à chacune."
 
 #: src/Admin/BuildTab.php:357
-msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its ready builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
-msgstr "Avant la première étape, « Aidez-moi à choisir » demande où le client patine et recommande des roues de ces tailles, que ses modèles prêts ont aussi. Laissez un style vide pour les tailles du configurateur, tirées de guides de roues publiés."
+msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
+msgstr "Avant la première étape, « Aidez-moi à choisir » demande où le client patine et recommande des roues de ces tailles, que ses montages suggérés ont aussi. Laissez un style vide pour les tailles du configurateur, tirées de guides de roues publiés."
 
 #: src/Admin/BuildTab/Assembly.php:116
 #: src/Admin/BuildTab/AssemblyFields.php:133
@@ -1112,12 +1112,12 @@ msgid "Save with the 3D view or both chosen to choose its trick buttons and wher
 msgstr "Enregistrez avec la vue 3D ou les deux pour choisir ses boutons de figures et l’endroit où elle s’ouvre."
 
 #: src/Admin/BuildTab/Switches.php:246
-msgid "At the builder's start, offers a few optional questions that recommend ready builds. Off, the builder starts at its first step with no questions."
-msgstr "Au début du configurateur, propose quelques questions facultatives qui recommandent des modèles prêts. Désactivé, le configurateur commence à sa première étape, sans questions."
+msgid "At the builder's start, offers a few optional questions that lead to suggested builds. Off, the builder starts at its first step with no questions."
+msgstr "Au début du configurateur, propose quelques questions facultatives qui mènent à des montages suggérés. Désactivé, le configurateur commence à sa première étape, sans questions."
 
 #: src/Admin/BuildTab/Switches.php:247
-msgid "A card whose part a ready build uses says which, such as \"Picked for Street\". Off, no card says it."
-msgstr "Une fiche dont la pièce sert à un modèle prêt l’indique, par exemple « Choisi pour Rue ». Désactivé, aucune fiche ne l’indique."
+msgid "A card whose part a suggested build uses says which, such as \"Picked for Street\". Off, no card says it."
+msgstr "Une fiche dont la pièce sert à un montage suggéré l’indique, par exemple « Choisi pour Rue ». Désactivé, aucune fiche ne l’indique."
 
 #: src/Admin/BuildTab/Switches.php:248
 msgid "A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce's star ratings are off."
@@ -1129,13 +1129,13 @@ msgstr "La vue 3D propose des boutons qui jouent un ollie, un kickflip, un heelf
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:261
-msgid "A few optional questions at the builder's start that recommend ready builds."
-msgstr "Quelques questions facultatives au début du configurateur, qui recommandent des montages prêts."
+msgid "A few optional questions at the builder's start that lead to suggested builds."
+msgstr "Quelques questions facultatives au début du configurateur, qui mènent à des montages suggérés."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:262
-msgid "A card whose part a ready build uses says which, such as \"Picked for Street\"."
-msgstr "Une carte dont un montage prêt utilise la pièce le dit, par exemple « Choisi pour Rue »."
+msgid "A card whose part a suggested build uses says which, such as \"Picked for Street\"."
+msgstr "Une carte dont un montage suggéré utilise la pièce le dit, par exemple « Choisi pour Rue »."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:263
@@ -4848,24 +4848,24 @@ msgid "Wheels of %s suit cruising."
 msgstr "Des roues de %s conviennent à la balade."
 
 #: src/Front/Words/GuideWords.php:78
-msgctxt "a ready build from the guided start"
+msgctxt "a suggested build from the guided start"
 msgid "Budget build"
 msgstr "Montage économique"
 
 #: src/Front/Words/GuideWords.php:79
-msgctxt "a ready build from the guided start"
+msgctxt "a suggested build from the guided start"
 msgid "Mid-range build"
 msgstr "Montage intermédiaire"
 
 #: src/Front/Words/GuideWords.php:80
-msgctxt "a ready build from the guided start"
+msgctxt "a suggested build from the guided start"
 msgid "High-end build"
 msgstr "Montage haut de gamme"
 
 #: src/Front/Words/GuideWords.php:81
-msgctxt "a ready build from the guided start"
-msgid "Ready build"
-msgstr "Montage prêt"
+msgctxt "a suggested build from the guided start"
+msgid "Suggested build"
+msgstr "Montage suggéré"
 
 #: src/Front/Words/GuideWords.php:94
 msgid "The lowest-priced part that fits in each slot."

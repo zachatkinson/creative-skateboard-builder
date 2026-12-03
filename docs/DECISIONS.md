@@ -344,6 +344,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1390 · The builder's cbuild events are dispatched by one tell()](#d-1390--the-builders-cbuild-events-are-dispatched-by-one-tell--2026-12-02)
 - [D-1391 · Copying a link is copy-actions.ts's own](#d-1391--copying-a-link-is-copy-actionstss-own--2026-12-02)
 - [D-1392 · The state route's protocol is route-client.ts's; the navigator keeps the timing](#d-1392--the-state-routes-protocol-is-route-clienttss-the-navigator-keeps-the-timing--2026-12-02)
+- [D-1792 · The guided start's builds are "Suggested builds"; a preset stays a ready build](#d-1792--the-guided-starts-builds-are-suggested-builds-a-preset-stays-a-ready-build--2026-12-03)
 
 ### Accessibility
 
@@ -15792,5 +15793,22 @@ French is not read by a person (D-260), so the i18n checks hold the change.
 **Why:** the straight apostrophe is what nearly every English string already writes, so the change is eleven strings, not a thousand. "Media Library" is WordPress's own name for the screen the note sends the shop to.
 
 **Tests.** Red: `EnglishCopyTest::test_the_shipped_strings_keep_the_english_copy_rules`, "Failed asserting that two arrays are identical.", its first line '"A rider photo for its tile, by its ID in the media library. Without one, the tile shows the build’s picture." has a curly apostrophe'. Deliberate break: "can’t" put back in the 3D view's msgid failed it with that string.
+
+**Status:** Accepted.
+
+### D-1792 · The guided start's builds are "Suggested builds"; a preset stays a ready build · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-14, the 1.6.0 audit's S11-4, planned for M17's L1-17 and L2-28 and not done. The guided start's tiers were named under the context "a ready build from the guided start", its one-build tier was "Ready build", and the Build tab's Help me choose and Picked for switches said the guide "recommends ready builds". "Ready build" is the presets' name ("Start from a ready build", "Show ready builds"; SPEC.md glosses a preset as one). So one name meant two things in English. The French already told them apart only in places: « Montage prêt » for the tier, « modèle prêt » for a preset, and « modèle prêt » again in the switches' notes.
+
+**Decision.** Zach approved "Suggested build" with the 1.6.0 audit (S11-4).
+
+- **The tiers.** `GuideWords::tier()` names the one-build tier "Suggested build", and all four take the context "a suggested build from the guided start". Budget, Mid-range and High-end keep their names.
+- **The admin.** The Help me choose switch's note and help say the questions "lead to suggested builds"; the Picked for switch's note and help say "a suggested build"; the Wheel guide's note says "its suggested builds". The readme's feature line says the same.
+- **Presets** keep "ready build" everywhere: "Start from a ready build", "Show ready builds".
+- **French.** « Montage suggéré » for the tier, and « montages suggérés » in the switches' and the Wheel guide's notes, where they said « modèles prêts », the presets' word. A preset stays « modèle prêt ».
+
+**Why:** one name for one thing (docs/AUDIT.md, dimension 12; UX-RESEARCH.md's consistency). A shop that sets up both presets and the guide sees two names for two features.
+
+**Tests.** Red: `WordsTest::test_each_tier_of_a_recommended_build_has_its_name_and_its_line` ("Failed asserting that two arrays are identical.", +'Ready build'), `BuilderViewTest::test_builds_over_the_budget_say_by_how_much_and_no_deck_for_the_shoe_size_is_said` and two `SwitchesTest` cases, which now expect the new words.
 
 **Status:** Accepted.

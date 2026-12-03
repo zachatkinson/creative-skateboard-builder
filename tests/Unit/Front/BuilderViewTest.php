@@ -1115,7 +1115,7 @@ final class BuilderViewTest extends TestCase {
 			),
 			$guide['reasons']
 		);
-		self::assertSame( array( 'Ready build' ), array_column( $guide['tiles'], 'name' ) );
+		self::assertSame( array( 'Suggested build' ), array_column( $guide['tiles'], 'name' ) );
 		self::assertSame( array( array( 'text' => 'Over your budget by $40.00.' ) ), $guide['tiles'][0]['notes'] );
 		self::assertSame(
 			array(

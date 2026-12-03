@@ -523,7 +523,7 @@ final class WordsTest extends TestCase {
 				'budget'  => array( 'Budget build', 'The lowest-priced part that fits in each slot.' ),
 				'mid'     => array( 'Mid-range build', 'A part from the middle of the prices in each slot.' ),
 				'premium' => array( 'High-end build', 'The highest-priced part that fits in each slot.' ),
-				'only'    => array( 'Ready build', 'The one build the shop can make from these answers.' ),
+				'only'    => array( 'Suggested build', 'The one build the shop can make from these answers.' ),
 			),
 			$words
 		);

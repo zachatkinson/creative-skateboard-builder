@@ -354,7 +354,7 @@ final class BuildTab {
 			),
 			Cards::WHEELS   => array(
 				WheelGuideCard::title(),
-				__( 'Before the first step, "Help me choose" asks where the shopper skates and recommends wheels in these sizes, and its ready builds have them. Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ),
+				__( 'Before the first step, "Help me choose" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ),
 				( new WheelGuideCard( $fields ) )->groups( $settings ),
 			),
 		);
