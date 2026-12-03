@@ -1222,12 +1222,13 @@ final class BuilderTest extends TestCase {
 			'chips'   => array(
 				'shown'  => false,
 				'groups' => array(),
-				'apply'  => 'Apply',
+				'apply'  => 'Apply filters',
 				'toggle' => 'Filters',
 			),
 			'sort'    => array(
 				'shown'   => false,
 				'label'   => 'Sort',
+				'apply'   => 'Apply sort',
 				'name'    => 'cbuild[_sort]',
 				'options' => array(
 					array( 'value' => 'recommended', 'text' => 'Recommended', 'selected' => true ),

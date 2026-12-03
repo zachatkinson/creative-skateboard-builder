@@ -69,7 +69,8 @@ final class ShelfView {
 			'chips'   => array(
 				'shown'  => $tools && array() !== $groups,
 				'groups' => $groups,
-				'apply'  => __( 'Apply', 'creative-skateboard-builder' ),
+				// Named apart from Sort's, which the same form holds (the 1.6.0 audit's S11-13).
+				'apply'  => __( 'Apply filters', 'creative-skateboard-builder' ),
 				// A phone folds the chips behind this button (spec: Phone); it says how many narrow the cards.
 				'toggle' => ChipsView::toggle( $groups ),
 			),
@@ -114,12 +115,13 @@ final class ShelfView {
 	 *
 	 * @param string $sort  The order the shelf is in, or empty.
 	 * @param bool   $shown Whether Sort shows.
-	 * @return array{shown: bool, label: string, name: string, options: list<array{value: string, text: string, selected: bool}>}
+	 * @return array{shown: bool, label: string, apply: string, name: string, options: list<array{value: string, text: string, selected: bool}>}
 	 */
 	private static function sort( string $sort, bool $shown ): array {
 		return array(
 			'shown'   => $shown,
 			'label'   => __( 'Sort', 'creative-skateboard-builder' ),
+			'apply'   => __( 'Apply sort', 'creative-skateboard-builder' ),
 			'name'    => BuildLink::PARAM . '[_sort]',
 			'options' => array_map(
 				static fn( string $value ): array => array(

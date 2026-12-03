@@ -3933,9 +3933,13 @@ msgstr "Marque ou nom, comme %s"
 msgid "Search"
 msgstr "Rechercher"
 
-#: src/Front/BuilderView/ShelfView.php:249
-msgid "Apply"
-msgstr "Appliquer"
+#: src/Front/BuilderView/ShelfView.php:73
+msgid "Apply filters"
+msgstr "Appliquer les filtres"
+
+#: src/Front/BuilderView/ShelfView.php:125
+msgid "Apply sort"
+msgstr "Appliquer le tri"
 
 #. translators: %s: how many sold-out looks the fold holds.
 #: src/Front/BuilderView/ShelfView.php:259

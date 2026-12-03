@@ -266,7 +266,10 @@ test.describe( 'A long step', () => {
 		await alder.locator( 'input' ).focus();
 		await page.keyboard.press( 'Space' );
 		if ( ! javaScriptEnabled ) {
-			await page.locator( '.cbuild-chips__apply' ).click();
+			// Named apart from Sort's, in the same form (the 1.6.0 audit's S11-13).
+			await page
+				.getByRole( 'button', { name: 'Apply filters', exact: true } )
+				.click();
 		}
 		await expect( cards( page ) ).toHaveCount( 11 );
 		await expect(
@@ -307,7 +310,9 @@ test.describe( 'A long step', () => {
 			.locator( '.cbuild-sort__select' )
 			.selectOption( 'price-desc' );
 		if ( ! javaScriptEnabled ) {
-			await page.locator( '.cbuild-sort__apply' ).click();
+			await page
+				.getByRole( 'button', { name: 'Apply sort', exact: true } )
+				.click();
 		}
 		// Deck 46 is the dearest in stock at 8.25″: 96.00.
 		await expect(
