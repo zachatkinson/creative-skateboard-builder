@@ -28,6 +28,13 @@ on:
         type: string
         required: false
         default: ''
+      # A draft's lighter set of legs and browser groups, to prove a change to it without a draft pull request (D-1479).
+      form:
+        description: Every leg and project, as a ready pull request's run, or a draft's lighter set
+        type: choice
+        required: false
+        default: full
+        options: [full, draft]
 
 permissions:
   contents: read
@@ -86,11 +93,16 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           # A manual run's part, read by the coverage map's parts below; passed by env, never pasted into the script.
           CBUILD_PART: ${{ inputs.part }}
+          CBUILD_FORM: ${{ inputs.form }}
           GH_TOKEN: ${{ github.token }}
         run: |
           full=true
           browsers=every
-          if [ "${GITHUB_EVENT_NAME}" = pull_request ] && [ "${DRAFT}" = true ]; then
+          if [ "${GITHUB_EVENT_NAME}" = workflow_dispatch ] && [ "${CBUILD_FORM:-}" = draft ]; then
+            # A manual run in a draft's form takes a draft's legs and groups (D-1479).
+            DRAFT=true
+          fi
+          if [ "${DRAFT}" = true ] && { [ "${GITHUB_EVENT_NAME}" = pull_request ] || [ "${GITHUB_EVENT_NAME}" = workflow_dispatch ]; }; then
             # A draft is work in progress: the lighter run on each push, everything once it is marked ready (D-041).
             # GitHub does not merge a draft, so nothing reaches main without the full run. Its newest leg runs one
             # desktop and one phone engine, as the oldest leg does; every project runs once it is ready (D-085).
