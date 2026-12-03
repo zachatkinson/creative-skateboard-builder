@@ -36,6 +36,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ShowHooks implements Hookable {
 
 	/**
+	 * The handle of the carts' styles and of the Cart and Checkout blocks' script.
+	 *
+	 * @since 0.5.0
+	 * @since 1.7.0 `CartAssets::HANDLE`, which registers them now.
+	 * @api 1.6.0's LinesIntegration reads it, and a request that began on 1.6.0 still runs it on this release's
+	 *      ShowHooks (D-208, D-1610). It goes in 1.8.0.
+	 */
+	public const HANDLE = CartAssets::HANDLE;
+
+	/**
 	 * Where each kit's builder is, as its Build tab chose (1.2.0, #113): none in a copy an earlier release's container
 	 * built, which asks `BuilderUrl::of()` as 1.1.0 did (D-208).
 	 *

@@ -73,15 +73,46 @@ final class Rows {
 	 * @param list<string>               $columns Its column ids, in order.
 	 * @param list<array<string, mixed>> $shapes  Each column as the script reads it.
 	 * @param int                        $max     The most rows it holds.
+	 * @param list<Field>                $fields  Its columns, as they were given.
 	 */
 	private function __construct(
 		public readonly string $id,
 		private readonly array $columns,
 		private readonly array $shapes,
 		private readonly int $max,
+		private readonly array $fields,
 	) {
 		$this->edits = RowEdits::of();
 		$this->table = RowsTable::of();
+	}
+
+	/**
+	 * Its columns, as `of()` was given them.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return list<Field>
+	 */
+	public function fields(): array {
+		return $this->fields;
+	}
+
+	/**
+	 * How the shop owner edits its rows.
+	 *
+	 * @since 1.7.0
+	 */
+	public function edits(): RowEdits {
+		return $this->edits;
+	}
+
+	/**
+	 * How its table draws its rows.
+	 *
+	 * @since 1.7.0
+	 */
+	public function table(): RowsTable {
+		return $this->table;
 	}
 
 	/**
@@ -111,7 +142,7 @@ final class Rows {
 			self::column( $id, $column, $ids );
 			$described[ $column->id ] = $column->toArray();
 		}
-		return new self( $id, array_keys( $described ), array_values( $described ), $max );
+		return new self( $id, array_keys( $described ), array_values( $described ), $max, array_values( $columns ) );
 	}
 
 	/**

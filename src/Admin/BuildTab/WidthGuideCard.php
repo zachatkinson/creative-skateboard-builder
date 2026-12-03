@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows};
+use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows, RowsField};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
@@ -263,7 +263,7 @@ final class WidthGuideCard {
 					$rows
 				)
 			);
-		return Field::rows( $list, Cards::name( 'settings.width_guide.rows' ), __( 'Your rows', 'creative-skateboard-builder' ) )
+		return RowsField::of( $list, Cards::name( 'settings.width_guide.rows' ), __( 'Your rows', 'creative-skateboard-builder' ) )
 			->visibleWhen( 'guide_plugins', array( 'false' ) )
 			->at( Cards::IDS . '-' . Cards::GUIDE . '-rows-0-shoe' );
 	}

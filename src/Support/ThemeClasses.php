@@ -41,6 +41,17 @@ final class ThemeClasses {
 	public const CLASS_CART_PICTURE = 'cbuild-cart-picture';
 	public const CLASS_PICTURE_ITEM = 'cbuild-picture__item';
 	public const CLASS_LAYER        = 'cbuild-board__layer';
+
+	/**
+	 * The bar's small board, which 1.7.0 no longer draws (S6-3, D-1139). Untyped, as uninstall.php loads this class
+	 * (D-1478).
+	 *
+	 * @since 1.0.0
+	 * @api 1.6.0's BuilderView reads it, and a request that began on 1.6.0 still runs it on this release's
+	 *      ThemeClasses (D-208, D-1610). No class of this release reads it; it goes in 1.8.0.
+	 */
+	public const CLASS_BAR_PHOTO = 'cbuild-bar__photo';
+
 	public const CLASS_REVIEW_ITEM  = 'cbuild-review__item';
 	public const CLASS_PRESET_PHOTO = 'cbuild-preset__photo';
 

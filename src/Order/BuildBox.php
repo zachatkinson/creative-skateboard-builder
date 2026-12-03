@@ -104,7 +104,7 @@ final class BuildBox {
 			return;
 		}
 		$view     = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );
-		$problems = array_merge( $view['problems'], ...array_column( $view['builds'], 'problems' ) );
+		$problems = BoxProblems::of( $view );
 		$print    = array() === $view['builds'] ? '' : TicketPage::url( array( $order->get_id() ) );
 		$refund   = $view['assembles'] ? WorkshopWords::refund() : '';
 		include CBUILD_PATH . 'templates/admin/order-build.php';

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowEdits;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowsTable;
@@ -97,7 +98,7 @@ final class SizesField {
 			->drawnBy( self::table() )
 			->listed( $listed );
 		return array(
-			'field' => Field::rows( $sizes, 'cbuild_rows', __( 'Sizes', 'creative-skateboard-builder' ) )->at( 'cbuild-row-1-size' ),
+			'field' => RowsField::of( $sizes, 'cbuild_rows', __( 'Sizes', 'creative-skateboard-builder' ) )->at( 'cbuild-row-1-size' ),
 			'sent'  => $sent,
 		);
 	}

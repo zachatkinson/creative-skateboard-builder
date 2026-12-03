@@ -609,6 +609,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-427 · The update check runs every waiting job, once no queue runner holds a batch](#d-427--the-update-check-runs-every-waiting-job-once-no-queue-runner-holds-a-batch--2026-11-25)
 - [D-451 · The admin screens' rules print on style handles of the plugin's own too](#d-451--the-admin-screens-rules-print-on-style-handles-of-the-plugins-own-too--2026-11-26)
 - [D-1482 · A template reads no member the previous release's class lacks: the width's key is FormFields'](#d-1482--a-template-reads-no-member-the-previous-releases-class-lacks-the-widths-key-is-formfields--2026-12-03)
+- [D-1610 · The update check holds the previous release's reaches on this release's classes, every class, not only the services](#d-1610--the-update-check-holds-the-previous-releases-reaches-on-this-releases-classes-every-class-not-only-the-services--2026-12-03)
+- [D-1611 · A template gives a default to each variable the previous release's caller does not set](#d-1611--a-template-gives-a-default-to-each-variable-the-previous-releases-caller-does-not-set--2026-12-03)
+- [D-1612 · A constant or static method new on a class the previous release shipped is reached from another class, or goes on a class of its own](#d-1612--a-constant-or-static-method-new-on-a-class-the-previous-release-shipped-is-reached-from-another-class-or-goes-on-a-class-of-its-own--2026-12-03)
+- [D-1613 · EmailHooks' alias stays for the update checks alone, with the right reason](#d-1613--emailhooks-alias-stays-for-the-update-checks-alone-with-the-right-reason--2026-12-03)
+- [D-1614 · Field keeps 1.6.0's list calls and signature, and its new calls go on classes of their own](#d-1614--field-keeps-160s-list-calls-and-signature-and-its-new-calls-go-on-classes-of-their-own--2026-12-03)
 
 ### Tooling, CI and tests
 
@@ -15444,6 +15449,90 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Why:** D-1475's limit, now held as written.
 
 **Tests.** `composer analyse` and ESLint pass at 15. Deliberate break: at 14, `phpstan-domain.neon` reported "Cognitive complexity for" functions in the domain (`complexity.functionLike`), so the rule reads the code; ESLint found none at 14.
+
+**Status:** Accepted.
+
+### D-1610 · The update check holds the previous release's reaches on this release's classes, every class, not only the services · 2026-12-03
+
+**Context.** The second pass's CORE-2. 1.7.0 removed `Domain\Look\Shelf::named()`, which 1.6.0's `StepShelf` calls, and both are in `loaded.json`. A request that began on 1.6.0 and loads 1.7.0's `Shelf` after the files are replaced stops with "Call to undefined method". The gates held this release's reaches on 1.6.0's classes (D-1351, D-1352, D-1482), 1.6.0's calls on the services (`services.json`, D-1271) and 1.6.0's constructors (D-1450), but nothing held 1.6.0's own code reaching a member this release removed from any other class: a constant, a static call, or an instance call. The first run found 28.
+
+**Decision.**
+
+- **The check.** `tests/Unit/PreviousReachesTest` holds each of the previous release's reaches against this release's classes. A reach is the member gone, no longer public, or, called with `::`, no longer static. A class this release removed is reported where it is named with `::`; with `->` only the previous release's own copy of it can be the object, so the call runs its own code.
+- **What a reach is.** In the previous release's main files, `src/` and `templates/`: each `Name::CONST`, `Name::m(` and `array( Name::class, 'm' )`, read by `tools/upgrade/calls.php`'s `cbuild_calls_members_in()`; and each `$this->prop->m(` and `$param->m(` where the property, a promoted constructor parameter or the function's parameter is typed with one plugin class. The scanner reads no types, and `tools/upgrade/` is the pipeline agent's, so the typed reads are `tests/Support/PreviousReaches`' own. A closure's and an arrow function's parameters hold for their bodies alone. A reach a class makes on itself runs its own old code and is left out, as `calls.php` leaves it out.
+- **This release's members, by reflection.** Inherited members count, as PHP finds them. The three classes whose parent is WordPress's or WooCommerce's (`KitProduct`, `SettingsPage`, `LinesIntegration`) cannot load without them, so their own files are read instead.
+- **A fixture, not the tag.** `tests/Fixtures/previous-release/reaches.json` holds the previous release's version, its 1,180 reaches and its template includes (D-1611), written by `php tests/Support/write-previous-reaches.php <folder> <version>` from `git archive`. The unit suite then needs no tag and no history, as `members.json` and `constructions.json` need none, and the file is made again with them each release. Where the tag is in the checkout, as in CI's full clones and every lane, a second test makes the list again from `git archive` and holds the fixture to it, so it cannot go stale unseen.
+- **Every class, not the loaded ones.** `loaded.json` measures the update's own request. Front and admin requests in flight when the files are replaced load any class, so every reach is held. The cost is a few delegates for one release.
+- **The fixes.** Each removed member is back as `@api`, with the reason, delegating to its new home as `ComposedPictures::url()` does (6cadc6a4). No code of this release calls them, and they go in 1.8.0 (`m17-x1-moves.md`, For M18):
+  - `Domain\Look\Shelf::named()`, to `Measure\SizeName::of()` (D-1441);
+  - `Domain\Guide\ReadyBuilds::affordable()`, to `Budget::covers()` (D-1442);
+  - `Support\ThemeClasses::CLASS_BAR_PHOTO`, with its 1.6.0 value and untyped, as `uninstall.php` loads the class (D-1478);
+  - `Cart\ShowHooks::HANDLE`, to `CartAssets::HANDLE`;
+  - 19 `Service\KitEditor` constants, not 17: the 18 codes 1.6.0's Build tab and `Sentences` read, to `KitEditor\Codes`, and `KINDS`, to `KitEditor\SlotsDocument::KINDS`. Each has its own docblock, as the dead-code detector reads `@api` per constant;
+  - beyond the finding: `Admin\Form\Table::close()`, to `Mount::close()` (1.6.0's `check.php` and `import.php`), `Table::footnote()` (1.6.0's `ImportScreen`, the one instance call found), `Front\BuilderView::STEP_FORM` and `::REVIEW_FORM`, to `BuilderView\FormFields` (1.6.0's `bar.php`), and `Front\SavedBuildHooks::UNDO_MINUTES`, to `UndoStore::MINUTES` (1.6.0's `my-builds.php`).
+- **Not covered.** An instance call on a variable typed only by a docblock, or by an assignment, is not read. PHPStan's `PreviousMethodsRule` holds the other direction with types; this one has the previous release's source alone, with no analysis of it.
+
+**Why:** the update's request is the one D-208 guards, and a member gone from a class the old code names is the same fatal error from the other side. A fixture keeps the check in the unit suite, where a removal is caught before a lane lands it.
+
+**Tests.** Red, before the fixes: `PreviousReachesTest::test_the_previous_releases_code_reaches_no_member_this_releases_class_lacks` failed with 28 reaches, among them `'Domain\Look\Shelf::named() (Front\Builder, Front\BuilderView, Front\GuidedStart, Front\RememberedWidth, Front\StateAnswer, Service\StepShelf)'`, `'Cart\ShowHooks::HANDLE (Cart\LinesIntegration)'` and `'Admin\Form\Table->footnote() (Admin\ImportScreen)'`. The reader's own cases: a typed property, a promoted one, a parameter, a closure's and an arrow function's parameters for their bodies alone, a scalar, an outside class and a union of two classes; a member gone, private or no longer static. `ShelfTest`, `ReadyBuildsTest` and `TableTest` hold each delegate to its new home.
+
+**Status:** Accepted.
+
+### D-1611 · A template gives a default to each variable the previous release's caller does not set · 2026-12-03
+
+**Context.** The second pass's FRONT-1 and FRONT-2. 1.7.0's `templates/builder/builder.php` read `$root`, and `templates/account/my-builds.php` read `$start` and dropped its own count of the rows before the compare. 1.6.0's `BuilderPage::render()` and `SavedBuildHooks::page()` set neither, and a request that began on 1.6.0 can include this release's template once the files are replaced (D-1482). The root then lost its `cbuild` class, with "Undefined variable $root", and My builds showed the compare beside one build. `TemplateMembersTest` reads only `Class::MEMBER` reaches.
+
+**Decision.**
+
+- **The check: the old caller's variables, read from its source.** The brief offered two checks: hold each template to the variables the previous release passes, or require every template to give a default to every variable it reads. The first is sounder. A default on every variable would also default `$shown` and `$view`, which every caller sets, and a template drawn from an invented `$shown` is a page that hides the break instead of showing it. The first asks a default only where an old caller can leave one out, and names the caller.
+- **How.** `tests/Support/TemplateScopes` reads each include of a template in the previous release's `src/` (`CBUILD_PATH . 'templates/…'`), with the variables in scope there: the enclosing function's parameters, every variable it names before the include, and `$this`. A template's own includes (`__DIR__ . '/…'`) add the parent's variables before the line, followed down. It over-counts a little (a variable set in one branch counts) and never under-counts. The 37 places are in `reaches.json` beside the reaches (D-1610). `PreviousTemplateScopesTest` reads each of this release's templates, and those it includes, for a variable named outside `isset()` and `empty()`, not before `??` or `??=`, not set by an assignment, a `foreach` or a parameter before it, and not in the old caller's scope.
+- **The fixes, each a default from the old caller's own variables.**
+  - `builder.php`: `$cbuild_root` is `$root`, else the class worked out from `$shown['view']['layout']` as 1.6.0's template did.
+  - `my-builds.php`: `$cbuild_start` is `$start ?? null`, and the compare shows only with two builds or more, the template's own count back beside the page's.
+  - Beyond the finding, the check found two admin templates: `check.php` read `$lists`, which 1.6.0's `CheckScreen` gives as `$rows`/`$more`, `$bare`/`$past`, `$scene`/`$drawn`, `$alike`/`$beyond` and `$kept`/`$aside`, so `$cbuild_found` builds the lists from those; and `order-build.php` read `$problems`, which 1.6.0's `BuildBox` did not set. Its list moves to `Order\BoxProblems::of()`, which `BuildBox` and the template's default both ask, as the admin's templates compute nothing (`OfferedWordsTest`).
+- Each default goes once the previous release is 1.7.0 (`m17-x1-moves.md`, For M18).
+
+**Why:** a page rendered across the update is a page a shopper or a shop manager sees, and this is the one class of the update's breaks a member check cannot see.
+
+**Tests.** Red, before the fixes: `PreviousTemplateScopesTest::test_a_template_reads_no_variable_the_previous_releases_caller_does_not_set_without_a_default` failed with `'templates/builder/builder.php: $root, included from src/Front/BuilderPage.php:223'`, `my-builds.php: $start`, `check.php: $lists` and `order-build.php: $problems`. `tests/Integration/PreviousTemplatesTest` renders `my-builds.php` and `order-build.php` with 1.6.0's variables alone and fails on any warning: with the old templates it failed "Undefined variable $start", "Undefined variable $problems", and found the compare beside one build. The reader's own cases: a function's variables before the include and not another function's or after it, a parent template's variables, and a read after `??`, `??=`, `isset()`, an assignment, a `foreach` and a parameter.
+
+**Status:** Accepted.
+
+### D-1612 · A constant or static method new on a class the previous release shipped is reached from another class, or goes on a class of its own · 2026-12-03
+
+**Context.** The second pass's CORE-8. `Install\Uninstaller::deleteErased()`, public static and new in 1.7.0, broke STANDARDS' rule, and no gate saw it: `PreviousMembersTest` counts only reaches from another class (D-1351), and its one caller was `self::`. A `self::` call cannot fail at run time, since it always runs the class that holds it, but a public member invites the next caller from another class, which is the break the rule guards. Read over every class 1.6.0 shipped, the same blind spot held `Install\Migrations\RenditionsMigration::BATCH`, which only tests read.
+
+**Decision.**
+
+- **The check.** `PreviousReachesTest::test_a_constant_or_static_method_new_on_a_class_the_previous_release_shipped_is_reached_from_another_class` reflects each class of `members.json`. Each public constant and public static method it declares itself that the previous release's class lacked must be reached by name from another class in `src/` or `templates/`, where `PreviousMembersTest` judges the reach, with its boot-only exemptions (D-1351). The four new members that boot-only classes reach (`Activator::settleOwed()`, `MigrationRunner::behind()`, `NetworkFile::ensureForNetworkAdmin()` from `InstallHooks`, and `Options::SOURCE_META` from `ServiceWiring`) pass, as D-1351 decided. The three classes that cannot load without WordPress or WooCommerce are read from their files.
+- **The moves.** `deleteErased()` becomes `Install\ErasedTimes::delete()`, which `uninstall.php` requires below the floors with the classes it already loads, so it is plain PHP 7.4 (D-1478; `php -l` on `php:7.4-cli` passes for it, `Uninstaller.php` and `uninstall.php`). `BATCH` becomes `Install\Migrations\RenditionsRunSize::PARTS`, which the step's constructor defaults to and the benchmark and the step's test read. Private would also have passed for `deleteErased()`, but the rule says no static method, and a class of its own says so plainly.
+
+**Tests.** Red: the test failed with `'Install\Migrations\RenditionsMigration::BATCH'` and `'Install\Uninstaller::deleteerased()'`. Green after the moves; `UninstallTest` still takes the erased times out.
+
+**Status:** Accepted.
+
+### D-1613 · EmailHooks' alias stays for the update checks alone, with the right reason · 2026-12-03
+
+**Context.** The second pass's ADMIN-2. `src/Order/EmailHooks.php` aliases `CustomerOrderHooks` (C-98) for 1.6.0's container, which builds `new Order\EmailHooks( … )`. The verifier confirmed that no request reaches it: 1.6.0 registers EmailHooks in `Scope::Everywhere` (`src/Container.php:567` at v1.6.0), so `Plugin::boot()` loads 1.6.0's own class in every request before a file is replaced, and `loaded.json` lists it. The comment's reason, that 1.6.0's code may run on this release's class in the update's request, was wrong.
+
+**Decision.** The alias stays, with its comment corrected: only the update checks reach it. `PreviousContainerTest` and `tools/upgrade/graph.php`'s services pass build each of 1.6.0's services from this release's classes whatever a request had loaded, and neither reads `boot-only.json`. With the file gone, `PreviousContainerTest` failed "Order\EmailHooks is gone" and "is not built: Class ... not found", and `npm run upgrade`'s graph would fail the same way. `tools/upgrade/` is the pipeline agent's, so its exemption, and the alias's removal with `WorkshopWords::ticketSpecs()` through the never-loaded route, are listed for the lead.
+
+**Status:** Accepted.
+
+### D-1614 · Field keeps 1.6.0's list calls and signature, and its new calls go on classes of their own · 2026-12-03
+
+**Context.** The landing's update test (cc5224f5), which now opens 1.6.0's admin screens before the swap (B11, D-1540), failed: "Admin\Form\Field is loaded in the admin request, so its never-loaded exemption does not hold" (D-1352). The exemption said no request loads 1.6.0's `Field` before the swap, so 1.7.0's `helpWhereFits()` was safe; a 1.6.0 admin screen loads it. Checking every method, not just the exemption's two, found three breaks. 1.7.0's code calls `helpWhereFits()`, which 1.6.0's `Field` lacks. 1.7.0's `Field::rows()` took a `Rows` where 1.6.0's took an id, columns and a limit, so either release's call on the other's copy fails with a TypeError; no check compared parameters. And 1.6.0's screens chain 13 list methods on `Field::rows()`'s result (`listed()`, `words()`, `ordered()`, `distinct()`, `fixed()`, `carries()`, `narrow()`, `titled()`, `headed()`, `figures()`, `linking()`, `compact()`, `range()`), which 1.7.0 moved to `Rows`. `PreviousReachesTest` read calls on typed variables only, not a chain on a static call's result, so it did not see them.
+
+**Decision.**
+
+- `never-loaded.json` is empty, so `PreviousMethodsRule` and `PreviousMembersTest` judge `Field` like any other class. Red: PHPStan's three `cbuild.previousMethod` errors on `Field::helpWhereFits()` (`InBuilderForm.php:45`, `SpecsForm.php:130` and `:136`).
+- `helpWhereFits()` moves to `Admin\Form\FittedHelp::on()`, which calls only 1.6.0's `help()` and `HELP_LIMIT`.
+- `Field::rows()` takes 1.6.0's parameters again, as `@api`, and makes its `Rows` itself. The 13 list methods and `ROWS_LIMIT` come back as `@api` delegates to `Rows`, `RowEdits` and `RowsTable`. This release's screens make a list's field with `Admin\Form\RowsField::of( Rows, name, label )`, which replays the list through those 1.6.0 calls in the order the list holds them, so it draws with either release's `Field`. `RowsFieldTest` holds that its output is what 1.6.0's chain makes. `Rows` gives its column fields, edits and table for the replay; it is new in 1.7.0.
+- `PreviousReachesTest` follows a call chain while each method returns its own class (`: self` or `: static` in the release's source). That is its red: 13 `Admin\Form\Field->…()` reaches from 1.6.0's `SettingsPage`, `SpecTablesScreen` and the Build tab's `Guides`, `Picture` and `Rules`.
+- The fixture holds 1.6.0's public methods' signatures (`tests/Support/MethodSignatures.php`), and a new case requires each method both releases have to need as many arguments in both, each of the same type. A parameter added at the end with a default stays safe. Red: "admin\form\field::rows took (string, string, string, array, int), needing 5, and takes (rows, string, string), needing 3", the only one.
+- `loaded.json` gains the 42 classes the run noted, mostly `Admin\BuildTab\*` and `RequestUploads`.
+
+**Consequences.** A class may hold `@api` members for the previous release that are longer than its own: `Field` is 589 lines with them. They go in 1.8.0 once `reaches.json` is 1.7.0's.
 
 **Status:** Accepted.
 

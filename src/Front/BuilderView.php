@@ -51,6 +51,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class BuilderView {
 
 	/**
+	 * The step's form's ID.
+	 *
+	 * @since 0.6.0
+	 * @since 1.7.0 `BuilderView\FormFields::STEP_FORM`, which names the forms' fields now.
+	 * @api 1.6.0's `templates/builder/bar.php` reads it, and a request that began on 1.6.0 can be running that
+	 *      template when it loads this release's BuilderView (D-208, D-1610). It goes in 1.8.0.
+	 */
+	public const string STEP_FORM = FormFields::STEP_FORM;
+
+	/**
+	 * The review's form's ID, as the step's.
+	 *
+	 * @since 0.6.0
+	 * @since 1.7.0 `BuilderView\FormFields::REVIEW_FORM`.
+	 * @api As `STEP_FORM`. It goes in 1.8.0.
+	 */
+	public const string REVIEW_FORM = FormFields::REVIEW_FORM;
+
+	/**
 	 * The guide's questions and the builds it recommends, as `GuideView::guide()` gives them.
 	 *
 	 * @since 1.3.0

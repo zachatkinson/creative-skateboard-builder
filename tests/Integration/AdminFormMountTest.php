@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Admin\Form\TableMount;
@@ -174,7 +175,7 @@ final class AdminFormMountTest extends IntegrationTestCase {
 
 	public function test_a_form_with_a_list_carries_the_kits_own_words_for_it_translated(): void {
 		$columns = array( Field::of( 'size', '[size]', 'Shoe size', 'text' ) );
-		$listed  = Form::of( 'f', array( Field::rows( Rows::of( 'guide', $columns, 3 ), 'cbuild[guide]', 'Width guide' ) ), array() );
+		$listed  = Form::of( 'f', array( RowsField::of( Rows::of( 'guide', $columns, 3 ), 'cbuild[guide]', 'Width guide' ) ), array() );
 		$json    = json_decode( (string) self::read( Mount::open( $listed ) . Mount::close() )->query( '//script' )?->item( 0 )?->textContent, true );
 		self::assertIsArray( $json );
 		self::assertSame(

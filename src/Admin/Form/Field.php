@@ -44,6 +44,13 @@ final class Field {
 	public const HELP_LIMIT = 140;
 
 	/**
+	 * The most rows a list holds.
+	 *
+	 * @api Kept for a request that began on 1.6.0 (D-208, D-1614); `Rows::LIMIT` is its home. It goes in 1.8.0.
+	 */
+	public const ROWS_LIMIT = Rows::LIMIT;
+
+	/**
 	 * What the field says of itself beyond its id, name, label and type, keyed as the script reads it.
 	 *
 	 * @var array<string, mixed>
@@ -149,23 +156,24 @@ final class Field {
 	}
 
 	/**
-	 * A list of rows as a field of its form: a table the shop owner adds to, edits in a modal and removes from, which
-	 * its `Rows` describe (docs/ADMIN-KIT.md). Each row posts as the list's name with its place and the column's name
-	 * after it: `cbuild[guide][0][size]`.
+	 * A list of rows as a field of its form (docs/ADMIN-KIT.md): this release's screens make one with `RowsField::of()`.
 	 *
+	 * @api Kept with 1.6.0's parameters for a request that began on 1.6.0, whose screens call it (D-208, D-1614). It goes
+	 *      in 1.8.0.
 	 * @since 1.5.0
-	 * @since 1.7.0 Takes the list's `Rows`, which hold its id, its columns, its rows, its edits and its table.
 	 *
-	 * @param Rows   $rows  The list.
-	 * @param string $name  The input name its rows are posted under.
-	 * @param string $label Its label, translated.
+	 * @param string      $id      Its id, as of() takes it.
+	 * @param string      $name    The input name its rows are posted under.
+	 * @param string      $label   Its label, translated.
+	 * @param list<Field> $columns Its columns, each posted inside its row: a name that starts with "[".
+	 * @param int         $max     The most rows it holds, ROWS_LIMIT at most.
 	 *
 	 * @throws InvalidArgumentException A list that cannot be drawn.
 	 */
-	public static function rows( Rows $rows, string $name, string $label ): self {
-		self::named( $rows->id, $name, $label );
-		$made       = new self( $rows->id, $name, $label, RowsType::NAME );
-		$made->rows = $rows;
+	public static function rows( string $id, string $name, string $label, array $columns, int $max ): self {
+		self::named( $id, $name, $label );
+		$made       = new self( $id, $name, $label, RowsType::NAME );
+		$made->rows = Rows::of( $id, $columns, $max );
 		return $made;
 	}
 
@@ -180,20 +188,6 @@ final class Field {
 		$copy        = clone $this;
 		$copy->value = $value;
 		return $copy;
-	}
-
-	/**
-	 * The field with a note the page draws under it as its help, where the note is within HELP_LIMIT characters. A note
-	 * is written for the page, and one that names a long attribute or chart can be over the limit, so the field is then
-	 * drawn without (the 1.6.0 cohesion review's §1.13, D-1180; the cohesion review's C-42).
-	 *
-	 * @since 1.7.0 From `PartSpecs\NoteAsHelp::on()`.
-	 *
-	 * @param string $note The note, translated, or ''.
-	 */
-	public function helpWhereFits( string $note ): self {
-		// Counted in characters by the pattern alone, which needs no mbstring (#72).
-		return '' === $note || preg_match_all( '/./us', $note ) > self::HELP_LIMIT ? $this : $this->help( $note );
 	}
 
 	/**
@@ -353,6 +347,172 @@ final class Field {
 	}
 
 	/**
+	 * The list with its rows, each keyed by its columns' ids.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param list<array<string, string>> $rows The rows.
+	 */
+	public function listed( array $rows ): self {
+		$list = $this->listOnly( 'rows' );
+		return $this->relisted( $list->listed( $rows ) );
+	}
+
+	/**
+	 * The list with the words its buttons and its empty table say.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string $add  Add's words.
+	 * @param string $edit Edit's words.
+	 * @param string $none What an empty table says.
+	 * @param string $full What a full list says.
+	 */
+	public function words( string $add, string $edit, string $none, string $full ): self {
+		$list = $this->listOnly( 'words' );
+		return $this->relisted( $list->editedBy( $list->edits()->words( $add, $edit, $none, $full ) ) );
+	}
+
+	/**
+	 * The list in an order the shop owner sets, with what is said when a row moves.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string $moved What is said when a row moves.
+	 */
+	public function ordered( string $moved ): self {
+		$list = $this->listOnly( 'an order' );
+		return $this->relisted( $list->editedBy( $list->edits()->ordered( $moved ) ) );
+	}
+
+	/**
+	 * The list with no two rows alike in its columns, and what is said of one that is.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param list<string> $columns The columns.
+	 * @param string       $message What is said of a row like another.
+	 */
+	public function distinct( array $columns, string $message ): self {
+		$list = $this->listOnly( 'rows kept apart' );
+		return $this->relisted( $list->editedBy( $list->edits()->distinct( $columns, $message ) ) );
+	}
+
+	/**
+	 * The list's rows fixed, in an order the shop owner sets.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string $moved What is said when a row moves.
+	 */
+	public function fixed( string $moved ): self {
+		$list = $this->listOnly( 'a fixed set' );
+		return $this->relisted( $list->editedBy( $list->edits()->fixed( $moved ) ) );
+	}
+
+	/**
+	 * The list with columns each row carries that its table does not show.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param list<string> $columns The columns.
+	 */
+	public function carries( array $columns ): self {
+		$list = $this->listOnly( 'columns carried' );
+		return $this->relisted( $list->carries( $columns ) );
+	}
+
+	/**
+	 * The list's table with a range: two columns shown as one.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string                $id        The range's id.
+	 * @param string                $label     Its label, translated.
+	 * @param string                $from      The column it starts from.
+	 * @param string                $to        The column it ends at.
+	 * @param string                $message   What is said of a range that ends before it starts.
+	 * @param array<string, string> $words     Its words for both, from and to.
+	 * @param string                $separator The decimal separator.
+	 *
+	 * @throws InvalidArgumentException A field that is no list, or a range it does not fit.
+	 */
+	public function range( string $id, string $label, string $from, string $to, string $message, array $words, string $separator = '.' ): self {
+		return $this->relisted( $this->listOnly( 'range' )->range( $id, $label, $from, $to, $message, $words, $separator ) );
+	}
+
+	/**
+	 * The list's table on a phone: its title column, and the columns under it.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string       $title   The title column.
+	 * @param list<string> $columns The columns under it.
+	 */
+	public function narrow( string $title, array $columns = array() ): self {
+		$list = $this->listOnly( 'phone columns' );
+		return $this->relisted( $list->drawnBy( $list->table()->narrow( $title, $columns ) ) );
+	}
+
+	/**
+	 * The list's table with the column each row is named by.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string $title The column.
+	 */
+	public function titled( string $title ): self {
+		$list = $this->listOnly( 'title' );
+		return $this->relisted( $list->drawnBy( $list->table()->titled( $title ) ) );
+	}
+
+	/**
+	 * The list's table with its columns' headings.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param array<string, string> $headings Each column's heading.
+	 */
+	public function headed( array $headings ): self {
+		$list = $this->listOnly( 'headings' );
+		return $this->relisted( $list->drawnBy( $list->table()->headed( $headings ) ) );
+	}
+
+	/**
+	 * The list's table with columns of figures.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param list<string> $columns The columns.
+	 */
+	public function figures( array $columns ): self {
+		$list = $this->listOnly( 'figures' );
+		return $this->relisted( $list->drawnBy( $list->table()->figures( $columns ) ) );
+	}
+
+	/**
+	 * The list's table with columns that link.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param list<string> $columns The columns.
+	 */
+	public function linking( array $columns ): self {
+		$list = $this->listOnly( 'links' );
+		return $this->relisted( $list->drawnBy( $list->table()->linking( $columns ) ) );
+	}
+
+	/**
+	 * The list's table drawn compact.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 */
+	public function compact(): self {
+		$list = $this->listOnly( 'density' );
+		return $this->relisted( $list->drawnBy( $list->table()->compact() ) );
+	}
+
+	/**
 	 * The field as the script reads it.
 	 *
 	 * @since 1.5.0
@@ -399,6 +559,31 @@ final class Field {
 	private function with( string $key, mixed $value ): self {
 		$copy                = clone $this;
 		$copy->extra[ $key ] = $value;
+		return $copy;
+	}
+
+	/**
+	 * The list's rows, refused for any other field.
+	 *
+	 * @param string $what What was asked of it.
+	 *
+	 * @throws InvalidArgumentException A field that is no list.
+	 */
+	private function listOnly( string $what ): Rows {
+		if ( null === $this->rows ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" is not a list, so it takes no %s.', $this->id, $what ) ) );
+		}
+		return $this->rows;
+	}
+
+	/**
+	 * A copy with its list's rows changed.
+	 *
+	 * @param Rows $rows The rows.
+	 */
+	private function relisted( Rows $rows ): self {
+		$copy       = clone $this;
+		$copy->rows = $rows;
 		return $copy;
 	}
 }

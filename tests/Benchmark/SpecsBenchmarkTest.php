@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RenditionsMigration;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\RenditionsRunSize;
 use CreativeBranding\SkateboardBuilder\Port\ImportStore;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
@@ -369,9 +370,9 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		} while ( $cursor instanceof Cursor && ! $cursor->done );
 		$queued = count( as_get_scheduled_actions( array( 'hook' => IndexJobs::JOB_PART, 'status' => 'pending', 'per_page' => -1 ), 'ids' ) );
 		$times  = array_column( $batches, 0 );
-		self::say( sprintf( 'renditions update: %d parts queued in %d runs of %d, %.2f s in all; a run %.0f ms at its slowest and %d queries at its most', $queued, count( $batches ), RenditionsMigration::BATCH, array_sum( $times ), 1000 * max( $times ), max( array_column( $batches, 1 ) ) ) );
+		self::say( sprintf( 'renditions update: %d parts queued in %d runs of %d, %.2f s in all; a run %.0f ms at its slowest and %d queries at its most', $queued, count( $batches ), RenditionsRunSize::PARTS, array_sum( $times ), 1000 * max( $times ), max( array_column( $batches, 1 ) ) ) );
 		self::assertSame( self::PARTS, $queued, 'each drawn part once' );
-		self::assertGreaterThanOrEqual( self::PARTS / RenditionsMigration::BATCH, count( $batches ), 'a batch a run' );
+		self::assertGreaterThanOrEqual( self::PARTS / RenditionsRunSize::PARTS, count( $batches ), 'a batch a run' );
 		self::assertLessThan( self::REQUEST, max( $times ), 'a run is one request of the update\'s' );
 		as_unschedule_all_actions( IndexJobs::JOB_PART );
 	}

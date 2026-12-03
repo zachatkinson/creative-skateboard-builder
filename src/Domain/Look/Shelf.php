@@ -76,6 +76,20 @@ final class Shelf {
 	public function __construct( private SizePicker $sizes, private string $order ) {}
 
 	/**
+	 * A size as the chips and the route name it: `8.25in`, `54mm`.
+	 *
+	 * @since 1.0.0
+	 * @since 1.7.0 Asks `Measure\SizeName::of()`, which writes the name now (C-111, D-1441).
+	 * @api 1.6.0's StepShelf, StateAnswer, Builder, BuilderView, GuidedStart and RememberedWidth call it, and a
+	 *      request that began on 1.6.0 still runs them on this release's Shelf (D-208, D-1610). It goes in 1.8.0.
+	 *
+	 * @param Measure $size The size.
+	 */
+	public static function named( Measure $size ): string {
+		return SizeName::of( $size );
+	}
+
+	/**
 	 * The step's listing.
 	 *
 	 * @since 1.0.0

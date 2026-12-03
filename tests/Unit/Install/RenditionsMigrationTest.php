@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RenditionsMigration;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\RenditionsRunSize;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\UnsizedRenditionsMigration;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
@@ -152,7 +153,7 @@ final class RenditionsMigrationTest extends TestCase {
 		self::assertTrue( $migration->run( $second )->done, 'the last batch, with nothing after it' );
 		self::assertSame( array( 101, 102, 103, 104, 105 ), $queued() );
 		self::assertSame( array( 2, 2, 2, 1 ), array_column( array_column( $logger->lines, 'context' ), 'parts' ), 'each run logs the batch it read, the one run again too' );
-		self::assertSame( 200, RenditionsMigration::BATCH );
+		self::assertSame( 200, RenditionsRunSize::PARTS );
 
 		// D-1352: built as 1.6.0's container builds it, with no batches, one run asks for every job, as 1.6.0's step did.
 		$all    = new FakeQueue();

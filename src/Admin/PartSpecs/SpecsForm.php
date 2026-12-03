@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\FittedHelp;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
@@ -127,13 +128,13 @@ final class SpecsForm {
 			$made = $made->suffix( $unit );
 		}
 		if ( null === $key || null === $reading || '' !== $field['value'] ) {
-			return $made->helpWhereFits( $field['note'] );
+			return FittedHelp::on( $made, $field['note'] );
 		}
 		$text = null === $key->unit() ? $reading->text : Labels::typed( $reading->text );
 		if ( Origin::Field !== $reading->origin && $order->rank( $reading->origin ) < $order->rank( Origin::Field ) ) {
 			return $made->value( $text )->readOnly( $field['note'] );
 		}
-		return ( null === $field['options'] ? $made->placeholder( $text ) : $made )->helpWhereFits( $field['note'] );
+		return FittedHelp::on( null === $field['options'] ? $made->placeholder( $text ) : $made, $field['note'] );
 	}
 
 	/**
