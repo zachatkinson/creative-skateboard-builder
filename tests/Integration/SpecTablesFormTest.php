@@ -448,7 +448,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( array( 'title' => 'size', 'columns' => array( 'axle_width' ) ), $sizes['narrow'], 'a phone shows the size and its axle width (D-792)' );
 		// As core's tables are (D-1000): the size the title, short headings with their units, the figures at their end,
 		// a source's addresses as links, compact rows.
-		self::assertSame( 'size', $sizes['titled'] );
+		self::assertSame( array( 'title' => 'size' ), $sizes['titled'] );
 		self::assertSame(
 			array(
 				'axle_width'   => 'Axle (in)',

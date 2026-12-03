@@ -7,6 +7,7 @@
  * it, row-names.ts names its rows' buttons, phone-view.ts fits it to a phone, and picked.ts acts on the rows picked.
  */
 import type { Field, View } from '@wordpress/dataviews';
+import { titleFields, type Narrow, type Titled } from './title-column';
 
 /** A row: its id, a value by column id, and the addresses its linked columns go to. */
 export type Record_ = Record< string, string > & { id: string };
@@ -37,12 +38,6 @@ export type Picked = {
 		cancel: string;
 	};
 };
-
-/** What a table shows at a phone's width: its title column, the column under it, and the columns beside them. */
-export type Narrow = { title: string; description?: string; columns: string[] };
-
-/** A table's title column, as DataViews' primary column at every width, and the column under it in grey. */
-type Titled = { title: string; description?: string };
 
 /** How wide a column of sentences is drawn, in DataViews' `layout.styles`. */
 type Sized = Record< string, { minWidth: string; maxWidth: string } >;
@@ -110,14 +105,9 @@ export function titledView( table: TableDescription, view: View ): View {
 			? view
 			: ( { ...view, layout: { ...view.layout, ...styles } } as View );
 	}
-	const own = [ titled.title, titled.description ];
 	return {
 		...view,
-		fields: ( view.fields ?? [] ).filter( ( id ) => ! own.includes( id ) ),
-		titleField: titled.title,
-		...( undefined === titled.description
-			? {}
-			: { descriptionField: titled.description } ),
+		...titleFields( titled, view.fields ?? [] ),
 		layout: { ...view.layout, ...styles },
 	} as View;
 }

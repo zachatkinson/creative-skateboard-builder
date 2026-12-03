@@ -887,6 +887,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1227 · The Build tab draws, the save reads what it needs, and a new kit's defaults have a class](#d-1227--the-build-tab-draws-the-save-reads-what-it-needs-and-a-new-kits-defaults-have-a-class--2026-12-02)
 - [D-1228 · Each Builder tab's form is acted on apart from its page](#d-1228--each-builder-tabs-form-is-acted-on-apart-from-its-page--2026-12-02)
 - [D-1229 · Mount prints a table's mount as it prints a form's](#d-1229--mount-prints-a-tables-mount-as-it-prints-a-forms--2026-12-02)
+- [D-1230 · A table's title column and phone view are said in one shape](#d-1230--a-tables-title-column-and-phone-view-are-said-in-one-shape--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12493,6 +12494,28 @@ All three actions classes join the screens in Infection's list of request-bound 
 - **Red run:** `AdminFormMountTest::test_a_tables_mount_holds_its_description_and_the_servers_table_as_it_was`, `Error: Call to undefined method …\Admin\Form\Mount::table()`.
 - **Deliberate break,** `shell()` writing the form's summary after the script: `AdminFormMountTest.php:108` fails.
 - **Restored:** 63 integration tests over the mounts, the Catalogue check and the import pass.
+
+### D-1230 · A table's title column and phone view are said in one shape · 2026-12-02
+
+**Context.** The cohesion review's C-47. A screen's `Table` and a list's `RowsTable` each built the title column and the phone view in their own way, and each ran its own "column named twice" check. The JSON shapes differed as well: a table's title was `{ title, description? }`, while a list's was a bare string. On the script side, `table.ts`, `list-layout.ts` and `phone-view.ts` each turned a title into DataViews' `titleField` and `descriptionField` themselves.
+
+**Decision.**
+
+- `Admin\Form\TitleColumn` says a title, `{ title, description? }`, and a phone view, `{ title, description?, columns }`, in one shape for both tables. It refuses a column under itself or a column named twice, naming the column.
+- `Table` still checks that it has each column it names. `RowsTable` records them for `Rows::drawnBy()`.
+- A list's `titled` is now `{ title }`, as a table's is.
+- In the script, `form/title-column.ts` holds the two types and `titleFields()`. `table.ts`'s `titledView()`, `list-layout.ts`'s `listView()` and `phone-view.ts`'s `shownView()` all draw through it. `describe.ts` reads the same types.
+- The coordinator chose to fix this in full and not defer it. Partner 2's admin script refactors were merged first.
+
+**Reason.** One job per class (Zach, 2 Dec): the title column is described in one place, on each side of the wire.
+
+**Evidence.**
+
+- **Red run, PHP:** `TitleColumnTest`, `Error: Class "…\Admin\Form\TitleColumn" not found`.
+- **Red run, script:** `admin-form-list.test.ts`, "draws its title, short headings, figures at their end, addresses as links and compact rows where it says": `AssertionError: expected { type: 'table', …(5) } to deeply equal …`. The old `listView()` filtered and used the list's title as a string.
+- **Deliberate break,** `titleFields()` dropping the description: eight Vitest tests fail, among them `admin-form-table.test.ts`, "makes the title and the column under it the primary column, taken out of the others".
+- **Mutation:** StrykerJS on `title-column.ts`, `table.ts`, `phone-view.ts` and `list-layout.ts` scores 100 %. Infection scores 100 % on `TitleColumn`, `Table` and `RowsTable`; `RowsTableTest` kills the four mutants `RowsTable` already had.
+- **Restored:** 1,376 Vitest tests and the unit tests pass, and so do 134 integration tests over the spec charts, the check, the import, the mounts and the Build tab.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

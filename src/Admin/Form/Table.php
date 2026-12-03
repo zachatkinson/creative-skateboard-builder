@@ -333,18 +333,7 @@ final class Table {
 	 * @throws InvalidArgumentException A column the table has not, or one named twice.
 	 */
 	public function narrow( string $title, string $description = '', array $columns = array() ): self {
-		$under = '' === $description ? array() : array( $description );
-		$named = array( $title, ...$under, ...$columns );
-		foreach ( $named as $column ) {
-			$this->known( $column );
-		}
-		if ( count( $named ) !== count( array_unique( $named ) ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" names a column twice for a phone.', $this->id ) ) );
-		}
-		return $this->with(
-			'narrow',
-			array( 'title' => $title ) + ( '' === $description ? array() : array( 'description' => $description ) ) + array( 'columns' => array_values( $columns ) )
-		);
+		return $this->shaped( 'narrow', TitleColumn::narrow( $title, $description, $columns ) );
 	}
 
 	/**
@@ -360,21 +349,7 @@ final class Table {
 	 * @throws InvalidArgumentException A column the table has not, or the same column twice.
 	 */
 	public function titled( string $title, string $description = '' ): self {
-		$this->known( $title );
-		if ( '' === $description ) {
-			return $this->with( 'titled', array( 'title' => $title ) );
-		}
-		$this->known( $description );
-		if ( $title === $description ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" shows its column "%s" under itself.', $this->id, $title ) ) );
-		}
-		return $this->with(
-			'titled',
-			array(
-				'title'       => $title,
-				'description' => $description,
-			)
-		);
+		return $this->shaped( 'titled', TitleColumn::titled( $title, $description ) );
 	}
 
 	/**
@@ -486,6 +461,21 @@ final class Table {
 			),
 			$this->extra
 		);
+	}
+
+	/**
+	 * A copy with a title or a phone's view, once the table has each column it names.
+	 *
+	 * @param string                                                             $key   What, as the script reads it.
+	 * @param array{title: string, description?: string, columns?: list<string>} $shape The title or the phone's view.
+	 *
+	 * @throws InvalidArgumentException A column the table has not.
+	 */
+	private function shaped( string $key, array $shape ): self {
+		foreach ( TitleColumn::named( $shape ) as $column ) {
+			$this->known( $column );
+		}
+		return $this->with( $key, $shape );
 	}
 
 	/**

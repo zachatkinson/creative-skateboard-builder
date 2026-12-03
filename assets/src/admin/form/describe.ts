@@ -14,6 +14,7 @@ import type {
 	FormValidity,
 } from '@wordpress/dataviews';
 import { PlainDate } from './date';
+import type { Narrow, Titled } from './title-column';
 
 /** A value as DataForm's data holds it. */
 export type Value = string | number | boolean;
@@ -67,11 +68,11 @@ export type ListDescription = FieldDescription & {
 	/** From D-640: the columns a row carries and posts, shown neither in the table nor the modal. */
 	carried?: string[];
 	/** From D-792: what a phone's width shows of the table, as Field::narrow() describes it. */
-	narrow?: { title: string; description?: string; columns: string[] };
+	narrow?: Narrow;
 	/** From D-640: two columns shown as one range. */
 	range?: RangeDescription;
-	/** From D-1000: the table's title column at every width, as Field::titled() names it. */
-	titled?: string;
+	/** From D-1000: the table's title column at every width, as RowsTable::titled() says it (C-47). */
+	titled?: Titled;
 	/** From D-1000: the table's short headings, by column, as Field::headed() gives them. */
 	headed?: Record< string, string >;
 	/** From D-1000: the columns of figures, drawn at their cells' end. */

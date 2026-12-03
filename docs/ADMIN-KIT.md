@@ -80,7 +80,7 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
     - `distinct( columns, message )`: the modal refuses a row whose values in those columns are another row's, and says the message.
   - **`RowsTable`, how the table draws the rows** (`RowsTable::of()`), each column named by its id or the range's:
     - `narrow( title, columns )`: what the table shows at a phone's width, 782 pixels and under: the title column, as DataViews' primary column, and the columns beside it. A row's Edit shows the rest. Without it, every column is shown (D-792);
-    - `titled( title )`: the column drawn as DataViews' title, bold and given the spare width at every width (D-1000);
+    - `titled( title )`: the column drawn as DataViews' title, bold and given the spare width at every width (D-1000), said in a screen table's shape, `{ title }` (`TitleColumn`, D-1230);
     - `headed( headings )`: a short heading for each column named, such as "Axle (in)"; the label stays the column's name in the modal and the words a screen reader reads (D-1000);
     - `figures( columns )`: columns of numbers, aligned to their end (D-1000);
     - `linking( columns )`: columns whose addresses draw as links named by their site, held between 10 and 16 rem (D-1000);
