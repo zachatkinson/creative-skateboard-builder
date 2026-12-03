@@ -424,18 +424,29 @@ final class WooKits implements Kits {
 		$keys  = array();
 		foreach ( $kits as $kit ) {
 			foreach ( $kit->slots->all() as $slot ) {
-				$sources   = $slot->sources;
-				$narrowing = WooSourceFinds::narrowing( $sources );
-				// What the sources find and the values they ask for, read once a request for each narrowing.
-				$finds                     = wp_cache_get_last_changed( 'terms' ) . (string) wp_json_encode( $narrowing );
-				$this->finds[ $finds ]   ??= array() === $narrowing ? array() : WooSourceFinds::found( $sources );
-				$this->slugged[ $finds ] ??= array() === $narrowing ? array() : WooSlotParts::slugged( $sources->attributes );
-				if ( WooSlotParts::takes( $sources, $product, $owner, $own, $this->finds[ $finds ], $this->slugged[ $finds ] ) ) {
+				if ( $this->takes( $slot->sources, $product, $owner, $own ) ) {
 					$keys[ $slot->key ] = $slot->key;
 				}
 			}
 		}
 		return array_values( $keys );
+	}
+
+	/**
+	 * Whether a slot's sources take a part. What the sources find and the values they ask for are read once a request
+	 * for each narrowing.
+	 *
+	 * @param SlotSources           $sources Where the slot's parts come from.
+	 * @param int                   $product The part's ID.
+	 * @param int                   $owner   Its product's ID: its own, or a variation's parent's.
+	 * @param array<string, string> $own     A variation's own attribute values, by taxonomy.
+	 */
+	private function takes( SlotSources $sources, int $product, int $owner, array $own ): bool {
+		$narrowing                 = WooSourceFinds::narrowing( $sources );
+		$finds                     = wp_cache_get_last_changed( 'terms' ) . (string) wp_json_encode( $narrowing );
+		$this->finds[ $finds ]   ??= array() === $narrowing ? array() : WooSourceFinds::found( $sources );
+		$this->slugged[ $finds ] ??= array() === $narrowing ? array() : WooSlotParts::slugged( $sources->attributes );
+		return WooSlotParts::takes( $sources, $product, $owner, $own, $this->finds[ $finds ], $this->slugged[ $finds ] );
 	}
 
 	/**
