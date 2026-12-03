@@ -9,6 +9,7 @@
 		"assets/src/builder/root.ts",
 		"assets/src/builder/route-client.ts",
 		"assets/src/builder/shape.ts",
+		"assets/src/builder/share-link.ts",
 		"assets/src/builder/store-state.ts",
 		"assets/src/builder/tell.ts",
 		"assets/src/builder/three/ar/index.ts",

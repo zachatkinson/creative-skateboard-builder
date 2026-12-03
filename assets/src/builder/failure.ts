@@ -10,7 +10,7 @@ import type { State } from './shape';
  *
  * @param selector The element's selector.
  */
-export function focusIn( selector: string ): boolean {
+function focusIn( selector: string ): boolean {
 	const block = root?.querySelector( selector );
 	return true === block?.contains( block.ownerDocument.activeElement );
 }
@@ -32,7 +32,7 @@ export function words( selector: string ): string {
  * @param warning What the console says failed.
  * @param why     What failed.
  */
-export function failed(
+function failed(
 	state: State,
 	said: string,
 	warning: string,
@@ -41,4 +41,35 @@ export function failed(
 	state.status = words( said );
 	// eslint-disable-next-line no-console
 	console.warn( warning, why );
+}
+
+/**
+ * What failed, as `fail()` says it: the block focus may be in, what failing changes, the server's words and the
+ * console's, how the page is told, and where focus goes back to (C-31).
+ */
+export type Failure = {
+	inside: string;
+	fall: () => void;
+	said: string;
+	warning: string;
+	why: unknown;
+	told: () => void;
+	back: () => void;
+};
+
+/**
+ * Fail one of the builder's views: whether focus was in it is read first, then it falls, the status region and the
+ * console say it, the page is told, and focus that was in it goes back where the view says.
+ *
+ * @param state   The store's state.
+ * @param failure What failed.
+ */
+export function fail( state: State, failure: Failure ): void {
+	const within = focusIn( failure.inside );
+	failure.fall();
+	failed( state, failure.said, failure.warning, failure.why );
+	failure.told();
+	if ( within ) {
+		failure.back();
+	}
 }

@@ -905,6 +905,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1286 · The rail makes the page's heading and title, and the address says whether the build is at its start](#d-1286--the-rail-makes-the-pages-heading-and-title-and-the-address-says-whether-the-build-is-at-its-start--2026-12-02)
 - [D-1287 · A problem's words, a form's field and a Back link are each made once](#d-1287--a-problems-words-a-forms-field-and-a-back-link-are-each-made-once--2026-12-02)
 - [D-1288 · The review shows the returns notice only for a build the shop will assemble](#d-1288--the-review-shows-the-returns-notice-only-for-a-build-the-shop-will-assemble--2026-12-02)
+- [D-1289 · AR's share link is its own module, and the 3D view and AR fail through one sequence](#d-1289--ars-share-link-is-its-own-module-and-the-3d-view-and-ar-fail-through-one-sequence--2026-12-02)
 
 ## The decisions
 
@@ -12615,6 +12616,21 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Decision.** The review shows the notice only for a build that will be assembled: the shopper chose assembly, or the kit says Always. The answer's `total.assembly` gives that, from `Kit::assembled()` and so `AssemblyChoice::decides()`. The lead time already reads it, and the order's snapshot keeps the notice by the same flag (`$build->assembly`, OrderBuilds.php:135). The review asks that one rule, not a second copy. The unit test that pinned the notice for a shopper with assembly off is corrected to the owner's intent.
 
 **Why.** The notice is about returning an assembled board, and the owner's help text says who sees it.
+
+**Status:** Accepted.
+
+### D-1289 · AR's share link is its own module, and the 3D view and AR fail through one sequence · 2026-12-02
+
+**Context.** Partner 1's TypeScript cohesion work skipped four findings in lane 1's files:
+
+- C-23: ar-view.ts ran AR's session and also made the build's share link. qr-dialog.ts imported ar-view for that link, so `pressAr()` had to take the dialog opener as a parameter to avoid an import cycle.
+- C-29: `realised()` and `resetAr()` were exported, but only their own file calls them.
+- C-30's tail: `cbuild:ar` and `cbuild:3d-failed` built their own CustomEvent.
+- C-31: three-view's `fell()` and ar-view's `unrealised()` ran the same failure sequence.
+
+**Decision.** `share-link.ts` holds `shareable()`. qr-dialog imports it, and ar-view imports both, so `pressAr( state )` opens the dialog itself. `realised()` and `resetAr()` are module-private. Both events go through `tell()`, each with its full `cbuild:` name as a literal for the API check. `failure.ts`'s `fail( state, failure )` runs the shared sequence in order: read whether focus was inside, fall, say it, tell the page, and send focus back where the view says. `failed()` and `focusIn()` become private to failure.ts.
+
+**Why.** One job per module, and one failure sequence for both views.
 
 **Status:** Accepted.
 

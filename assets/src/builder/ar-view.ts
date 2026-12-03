@@ -4,10 +4,13 @@
  */
 import { offered } from './ar-offered';
 import type { Renderer } from './picture';
-import { failed, focusIn, words } from './failure';
+import { fail, words } from './failure';
+import { coded } from './qr-dialog';
 import { root } from './root';
 import { scened } from './picture';
 import type { State } from './shape';
+import { shareable } from './share-link';
+import { tell } from './tell';
 import type { Offer } from './three/ar/fragment';
 import type { QuickLook } from './three/ar/quicklook';
 import type { WebXr } from './three/ar/webxr';
@@ -20,22 +23,6 @@ let quick: QuickLook | null = null;
 
 /** WebXR's half of AR, while the open view offers it (M16, D-906). */
 let session: WebXr | null = null;
-
-/**
- * The link AR's Share sends (D-902): the build's where the kit offers Link to this build, and the builder page's
- * otherwise.
- *
- * @param state The store's state.
- */
-export function shareable( state: State ): string {
-	const review = state.view.review;
-	if ( ! review ) {
-		return window.location.href;
-	}
-	// Without the build's link, the builder page's address as the server writes it: on plain permalinks its query is
-	// the page (`?page_id=N`), which the link's origin and path alone lose (S5-6, D-1136).
-	return false === review.shares ? review.page : review.link;
-}
 
 /**
  * What AR's anchor offers for a view: the link Share sends (D-902), and Quick Look's Add to cart banner where the
@@ -67,17 +54,12 @@ function tapped(): void {
  * @param outcome Which: Quick Look was handed the model or the session started, or AR failed on the device.
  * @param mode    Quick Look or WebXR.
  */
-export function realised(
+function realised(
 	state: State,
 	outcome: 'opened' | 'failed',
 	mode: 'quick-look' | 'webxr' = 'quick-look'
 ): void {
-	root?.dispatchEvent(
-		new CustomEvent( 'cbuild:ar', {
-			bubbles: true,
-			detail: { kit: state.view.kit, mode, outcome },
-		} )
-	);
+	tell( 'cbuild:ar', { kit: state.view.kit, mode, outcome } );
 }
 
 /**
@@ -95,20 +77,20 @@ function unrealised(
 	mode: 'quick-look' | 'webxr',
 	why: unknown
 ): void {
-	const within = focusIn( '.cbuild-3d__ar' );
-	state.ar.failed = true;
-	state.ar.ready = false;
-	failed(
-		state,
-		'.cbuild-3d__ar-failed',
-		`See it at real size failed (${ mode }).`,
-		why
-	);
-	realised( state, 'failed', mode );
-	if ( within ) {
-		// Stryker disable next-line OptionalChaining: equivalent, as the focus was found in AR's block under root.
-		root?.querySelector< HTMLElement >( '.cbuild-3d__canvas' )?.focus();
-	}
+	fail( state, {
+		inside: '.cbuild-3d__ar',
+		fall: () => {
+			state.ar.failed = true;
+			state.ar.ready = false;
+		},
+		said: '.cbuild-3d__ar-failed',
+		warning: `See it at real size failed (${ mode }).`,
+		why,
+		told: () => realised( state, 'failed', mode ),
+		back: () =>
+			// Stryker disable next-line OptionalChaining: equivalent, as the focus was found in AR's block under root.
+			root?.querySelector< HTMLElement >( '.cbuild-3d__canvas' )?.focus(),
+	} );
 }
 
 /**
@@ -328,7 +310,7 @@ function immersed(
 /**
  * Give AR's models, its session and its listener back: as the view closes, and for tests, which give each its own page.
  */
-export function resetAr(): void {
+function resetAr(): void {
 	quick?.close();
 	quick = null;
 	session?.close();
@@ -359,12 +341,8 @@ export function offerAgain( state: State ): void {
  * own.
  *
  * @param state The store's state.
- * @param coded What opens the QR dialog.
  */
-export async function pressAr(
-	state: State,
-	coded: ( state: State ) => Promise< void >
-): Promise< void > {
+export async function pressAr( state: State ): Promise< void > {
 	if ( session ) {
 		state.ar.denied = false;
 		session.press();
