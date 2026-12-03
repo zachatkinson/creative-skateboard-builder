@@ -51,7 +51,8 @@ final class KeptPartFacts {
 
 	/**
 	 * Mark these products' rows to be deleted, or every row when none is named. A variation the table has not met yet
-	 * still changes what its parent's row answers for, so its parent is marked too.
+	 * still changes what its parent's row answers for, so its parent is marked too, every post read in one query
+	 * (S12-12).
 	 *
 	 * @since 1.7.0
 	 *
@@ -62,6 +63,7 @@ final class KeptPartFacts {
 			$this->every = true;
 			return;
 		}
+		_prime_post_caches( $ids, false, false );
 		foreach ( $ids as $id ) {
 			$this->moved[ $id ] = $id;
 			$parent             = Cast::int( wp_get_post_parent_id( $id ) );
