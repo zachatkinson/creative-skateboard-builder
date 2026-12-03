@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-03T15:34:46+00:00\n"
+"POT-Creation-Date: 2026-12-03T16:10:41+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -380,7 +380,7 @@ msgstr ""
 
 #: src/Admin/BuildTab/CardTitles.php:41
 #: src/Cart/KitLineData.php:140
-#: src/Front/CompareView.php:275
+#: src/Front/CompareView.php:276
 #: src/Order/OrderLineWords.php:199
 #: src/Order/OrdersList.php:47
 #: src/Privacy/SavedBuildExport.php:60
@@ -3331,45 +3331,45 @@ msgid "Hide the parts"
 msgstr ""
 
 #. translators: 1: the picked deck's width, such as 8.25″. 2: the width asked, such as 8.5″.
-#: src/Front/BuilderView/CardFit.php:88
+#: src/Front/BuilderView/CardFit.php:89
 #, php-format
 msgid "Picked in %1$s. Not made in %2$s."
 msgstr ""
 
 #. translators: %s: a deck's width, such as 8.25″.
-#: src/Front/BuilderView/CardFit.php:133
+#: src/Front/BuilderView/CardFit.php:134
 #, php-format
 msgid "Fits your %s deck"
 msgstr ""
 
 #. translators: %s: a deck's width, such as 8.25″.
-#: src/Front/BuilderView/CardFit.php:135
+#: src/Front/BuilderView/CardFit.php:136
 #, php-format
 msgid "Recommended for your %s deck"
 msgstr ""
 
-#: src/Front/BuilderView/CardFit.php:141
+#: src/Front/BuilderView/CardFit.php:142
 #: src/Front/BuilderView/ShelfView.php:133
 msgid "Recommended"
 msgstr ""
 
 #. translators: %s: the parts picked before, such as "trucks and risers".
-#: src/Front/BuilderView/CardFit.php:147
+#: src/Front/BuilderView/CardFit.php:148
 #, php-format
 msgid "Fits your %s"
 msgstr ""
 
 #. translators: %s: the parts picked before, such as "trucks and risers".
-#: src/Front/BuilderView/CardFit.php:149
+#: src/Front/BuilderView/CardFit.php:150
 #, php-format
 msgid "Recommended for your %s"
 msgstr ""
 
-#: src/Front/BuilderView/CardFit.php:162
+#: src/Front/BuilderView/CardFit.php:163
 msgid "Fits, with a note"
 msgstr ""
 
-#: src/Front/BuilderView/CardFit.php:165
+#: src/Front/BuilderView/CardFit.php:166
 msgid "Does not fit"
 msgstr ""
 
@@ -3588,7 +3588,7 @@ msgid "Fix these before going on"
 msgstr ""
 
 #: src/Front/BuilderView/FiltersView.php:41
-#: src/Front/StateAnswer/ShelfAnswer.php:146
+#: src/Front/StateAnswer/ShelfAnswer.php:149
 msgid "Brand"
 msgstr ""
 
@@ -4003,7 +4003,7 @@ msgid "Search parts"
 msgstr ""
 
 #. translators: 1: how many parts are listed. 2: how many match.
-#: src/Front/BuilderView/ShowMore.php:45
+#: src/Front/BuilderView/ShowMore.php:44
 #, php-format
 msgid "%1$s of %2$s part shown"
 msgid_plural "%1$s of %2$s parts shown"
@@ -4011,7 +4011,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: how many looks are listed. 2: how many match.
-#: src/Front/BuilderView/ShowMore.php:70
+#: src/Front/BuilderView/ShowMore.php:77
 #, php-format
 msgid "Showing %1$s of %2$s"
 msgid_plural "Showing %1$s of %2$s"
@@ -4019,7 +4019,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: how many Show more added. 2: how many are listed. 3: how many match. No noun: decks, wheels and so on (#84).
-#: src/Front/BuilderView/ShowMore.php:72
+#: src/Front/BuilderView/ShowMore.php:79
 #, php-format
 msgid "%1$s more shown, %2$s of %3$s."
 msgid_plural "%1$s more shown, %2$s of %3$s."
@@ -4027,7 +4027,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: how many more the button lists: parts, or looks on the shelf. No noun (#84).
-#: src/Front/BuilderView/ShowMore.php:92
+#: src/Front/BuilderView/ShowMore.php:112
 #, php-format
 msgid "Show %s more"
 msgid_plural "Show %s more"
@@ -4252,51 +4252,51 @@ msgstr ""
 msgid "Deck width by shoe size"
 msgstr ""
 
-#: src/Front/CompareView.php:111
+#: src/Front/CompareView.php:112
 msgid "Choose two or three of your saved builds to compare."
 msgstr ""
 
-#: src/Front/CompareView.php:230
+#: src/Front/CompareView.php:231
 msgid "No total to compare"
 msgstr ""
 
-#: src/Front/CompareView.php:234
+#: src/Front/CompareView.php:235
 msgid "Same total"
 msgstr ""
 
-#: src/Front/CompareView.php:238
+#: src/Front/CompareView.php:239
 msgid "Lowest total"
 msgstr ""
 
 #. translators: %s: how much more this build costs than the cheapest of those compared, such as $12.00.
-#: src/Front/CompareView.php:243
+#: src/Front/CompareView.php:244
 #, php-format
 msgid "%s more than the lowest"
 msgstr ""
 
-#: src/Front/CompareView.php:266
+#: src/Front/CompareView.php:267
 #: src/Order/WorkshopWords.php:209
 msgid "Not assembled"
 msgstr ""
 
-#: src/Front/CompareView.php:267
+#: src/Front/CompareView.php:268
 msgid "Free"
 msgstr ""
 
-#: src/Front/CompareView.php:268
+#: src/Front/CompareView.php:269
 msgid "Assembled"
 msgstr ""
 
-#: src/Front/CompareView.php:327
+#: src/Front/CompareView.php:356
 msgid "This build cannot be priced at the moment."
 msgstr ""
 
-#: src/Front/CompareView.php:329
+#: src/Front/CompareView.php:359
 #: templates/account/my-builds.php:96
 msgid "The shop no longer sells this kit."
 msgstr ""
 
-#: src/Front/CompareView.php:331
+#: src/Front/CompareView.php:362
 #: templates/account/my-builds.php:81
 msgid "A part has changed since you saved it. Open the build to see which."
 msgstr ""
@@ -4325,56 +4325,56 @@ msgstr ""
 msgid "%1$s to %2$s"
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:55
+#: src/Front/SavedBuildForms.php:54
 msgid "That form has expired. Please try again."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:72
+#: src/Front/SavedBuildForms.php:103
 msgid "That build is not among your saved builds."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:74
+#: src/Front/SavedBuildForms.php:107
 msgid "The build is renamed."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:76
+#: src/Front/SavedBuildForms.php:110
 msgid "The build is deleted."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:95
-#: src/Front/SavedBuildForms.php:104
+#: src/Front/SavedBuildForms.php:127
+#: src/Front/SavedBuildForms.php:136
 msgid "The build is back in My builds."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:98
+#: src/Front/SavedBuildForms.php:130
 msgid "That build can no longer be brought back."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:133
+#: src/Front/SavedBuildForms.php:165
 msgid "The build is saved. It is listed below."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:134
+#: src/Front/SavedBuildForms.php:166
 msgid "Your saved build is updated."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:135
+#: src/Front/SavedBuildForms.php:167
 msgid "Builds of this kit are not saved."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:138
+#: src/Front/SavedBuildForms.php:170
 msgid "This build could not be saved: a part is missing or no longer fits. Open it in the builder to check it."
 msgstr ""
 
 #. translators: %s: how many builds a customer may keep, such as 100.
-#: src/Front/SavedBuildForms.php:155
+#: src/Front/SavedBuildForms.php:187
 #, php-format
 msgid "You have %s saved build, the most kept. Delete it to save another."
 msgid_plural "You have %s saved builds, the most kept. Delete one to save another."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Front/SavedBuildForms.php:162
+#: src/Front/SavedBuildForms.php:194
 msgid "The build could not be saved just now. Please try again."
 msgstr ""
 

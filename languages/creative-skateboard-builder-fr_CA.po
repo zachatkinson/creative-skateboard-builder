@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-03T15:34:50+00:00\n"
+"PO-Revision-Date: 2026-12-03T16:10:45+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.7.0\n"
@@ -379,7 +379,7 @@ msgstr "Disposition"
 
 #: src/Admin/BuildTab/CardTitles.php:41
 #: src/Cart/KitLineData.php:140
-#: src/Front/CompareView.php:275
+#: src/Front/CompareView.php:276
 #: src/Order/OrderLineWords.php:199
 #: src/Order/OrdersList.php:47
 #: src/Privacy/SavedBuildExport.php:60
@@ -3330,45 +3330,45 @@ msgid "Hide the parts"
 msgstr "Masquer les pièces"
 
 #. translators: 1: the picked deck's width, such as 8.25″. 2: the width asked, such as 8.5″.
-#: src/Front/BuilderView/CardFit.php:88
+#: src/Front/BuilderView/CardFit.php:89
 #, php-format
 msgid "Picked in %1$s. Not made in %2$s."
 msgstr "Choisie en %1$s. N’existe pas en %2$s."
 
 #. translators: %s: a deck's width, such as 8.25″.
-#: src/Front/BuilderView/CardFit.php:133
+#: src/Front/BuilderView/CardFit.php:134
 #, php-format
 msgid "Fits your %s deck"
 msgstr "Compatible avec votre planche de %s"
 
 #. translators: %s: a deck's width, such as 8.25″.
-#: src/Front/BuilderView/CardFit.php:135
+#: src/Front/BuilderView/CardFit.php:136
 #, php-format
 msgid "Recommended for your %s deck"
 msgstr "Recommandé pour votre planche de %s"
 
-#: src/Front/BuilderView/CardFit.php:141
+#: src/Front/BuilderView/CardFit.php:142
 #: src/Front/BuilderView/ShelfView.php:133
 msgid "Recommended"
 msgstr "Recommandé"
 
 #. translators: %s: the parts picked before, such as "trucks and risers".
-#: src/Front/BuilderView/CardFit.php:147
+#: src/Front/BuilderView/CardFit.php:148
 #, php-format
 msgid "Fits your %s"
 msgstr "Compatible avec vos pièces : %s"
 
 #. translators: %s: the parts picked before, such as "trucks and risers".
-#: src/Front/BuilderView/CardFit.php:149
+#: src/Front/BuilderView/CardFit.php:150
 #, php-format
 msgid "Recommended for your %s"
 msgstr "Recommandé pour vos pièces : %s"
 
-#: src/Front/BuilderView/CardFit.php:162
+#: src/Front/BuilderView/CardFit.php:163
 msgid "Fits, with a note"
 msgstr "Compatible, avec une remarque"
 
-#: src/Front/BuilderView/CardFit.php:165
+#: src/Front/BuilderView/CardFit.php:166
 msgid "Does not fit"
 msgstr "Non compatible"
 
@@ -3587,7 +3587,7 @@ msgid "Fix these before going on"
 msgstr "Corrigez ces points avant de continuer"
 
 #: src/Front/BuilderView/FiltersView.php:41
-#: src/Front/StateAnswer/ShelfAnswer.php:146
+#: src/Front/StateAnswer/ShelfAnswer.php:149
 msgid "Brand"
 msgstr "Marque"
 
@@ -4002,7 +4002,7 @@ msgid "Search parts"
 msgstr "Rechercher des pièces"
 
 #. translators: 1: how many parts are listed. 2: how many match.
-#: src/Front/BuilderView/ShowMore.php:45
+#: src/Front/BuilderView/ShowMore.php:44
 #, php-format
 msgid "%1$s of %2$s part shown"
 msgid_plural "%1$s of %2$s parts shown"
@@ -4010,7 +4010,7 @@ msgstr[0] "Pièce affichée : %1$s sur %2$s"
 msgstr[1] "Pièces affichées : %1$s sur %2$s"
 
 #. translators: 1: how many looks are listed. 2: how many match.
-#: src/Front/BuilderView/ShowMore.php:70
+#: src/Front/BuilderView/ShowMore.php:77
 #, php-format
 msgid "Showing %1$s of %2$s"
 msgid_plural "Showing %1$s of %2$s"
@@ -4018,7 +4018,7 @@ msgstr[0] "%1$s affiché sur %2$s"
 msgstr[1] "%1$s affichés sur %2$s"
 
 #. translators: 1: how many Show more added. 2: how many are listed. 3: how many match. No noun: decks, wheels and so on (#84).
-#: src/Front/BuilderView/ShowMore.php:72
+#: src/Front/BuilderView/ShowMore.php:79
 #, php-format
 msgid "%1$s more shown, %2$s of %3$s."
 msgid_plural "%1$s more shown, %2$s of %3$s."
@@ -4026,7 +4026,7 @@ msgstr[0] "%1$s de plus affiché, %2$s sur %3$s."
 msgstr[1] "%1$s de plus affichés, %2$s sur %3$s."
 
 #. translators: %s: how many more the button lists: parts, or looks on the shelf. No noun (#84).
-#: src/Front/BuilderView/ShowMore.php:92
+#: src/Front/BuilderView/ShowMore.php:112
 #, php-format
 msgid "Show %s more"
 msgid_plural "Show %s more"
@@ -4251,51 +4251,51 @@ msgstr "Vous ne connaissez pas votre largeur ?"
 msgid "Deck width by shoe size"
 msgstr "Largeur de planche selon la pointure"
 
-#: src/Front/CompareView.php:111
+#: src/Front/CompareView.php:112
 msgid "Choose two or three of your saved builds to compare."
 msgstr "Choisissez deux ou trois de vos montages enregistrés à comparer."
 
-#: src/Front/CompareView.php:230
+#: src/Front/CompareView.php:231
 msgid "No total to compare"
 msgstr "Aucun total à comparer"
 
-#: src/Front/CompareView.php:234
+#: src/Front/CompareView.php:235
 msgid "Same total"
 msgstr "Même total"
 
-#: src/Front/CompareView.php:238
+#: src/Front/CompareView.php:239
 msgid "Lowest total"
 msgstr "Total le plus bas"
 
 #. translators: %s: how much more this build costs than the cheapest of those compared, such as $12.00.
-#: src/Front/CompareView.php:243
+#: src/Front/CompareView.php:244
 #, php-format
 msgid "%s more than the lowest"
 msgstr "%s de plus que le plus bas"
 
-#: src/Front/CompareView.php:266
+#: src/Front/CompareView.php:267
 #: src/Order/WorkshopWords.php:209
 msgid "Not assembled"
 msgstr "Non assemblée"
 
-#: src/Front/CompareView.php:267
+#: src/Front/CompareView.php:268
 msgid "Free"
 msgstr "Gratuit"
 
-#: src/Front/CompareView.php:268
+#: src/Front/CompareView.php:269
 msgid "Assembled"
 msgstr "Assemblée"
 
-#: src/Front/CompareView.php:327
+#: src/Front/CompareView.php:356
 msgid "This build cannot be priced at the moment."
 msgstr "Le prix de ce montage ne peut pas être établi pour le moment."
 
-#: src/Front/CompareView.php:329
+#: src/Front/CompareView.php:359
 #: templates/account/my-builds.php:96
 msgid "The shop no longer sells this kit."
 msgstr "Le magasin ne vend plus cet ensemble."
 
-#: src/Front/CompareView.php:331
+#: src/Front/CompareView.php:362
 #: templates/account/my-builds.php:81
 msgid "A part has changed since you saved it. Open the build to see which."
 msgstr "Une pièce a changé depuis l’enregistrement. Ouvrez le montage pour voir laquelle."
@@ -4324,56 +4324,56 @@ msgstr "%1$s - %2$s"
 msgid "%1$s to %2$s"
 msgstr "%1$s à %2$s"
 
-#: src/Front/SavedBuildForms.php:55
+#: src/Front/SavedBuildForms.php:54
 msgid "That form has expired. Please try again."
 msgstr "Ce formulaire a expiré. Veuillez réessayer."
 
-#: src/Front/SavedBuildForms.php:72
+#: src/Front/SavedBuildForms.php:103
 msgid "That build is not among your saved builds."
 msgstr "Ce montage ne fait pas partie de vos montages enregistrés."
 
-#: src/Front/SavedBuildForms.php:74
+#: src/Front/SavedBuildForms.php:107
 msgid "The build is renamed."
 msgstr "Le montage est renommé."
 
-#: src/Front/SavedBuildForms.php:76
+#: src/Front/SavedBuildForms.php:110
 msgid "The build is deleted."
 msgstr "Le montage est supprimé."
 
-#: src/Front/SavedBuildForms.php:95
-#: src/Front/SavedBuildForms.php:104
+#: src/Front/SavedBuildForms.php:127
+#: src/Front/SavedBuildForms.php:136
 msgid "The build is back in My builds."
 msgstr "Le montage est de retour dans Mes montages."
 
-#: src/Front/SavedBuildForms.php:98
+#: src/Front/SavedBuildForms.php:130
 msgid "That build can no longer be brought back."
 msgstr "Ce montage ne peut plus être rétabli."
 
-#: src/Front/SavedBuildForms.php:133
+#: src/Front/SavedBuildForms.php:165
 msgid "The build is saved. It is listed below."
 msgstr "Le montage est enregistré. Il figure ci-dessous."
 
-#: src/Front/SavedBuildForms.php:134
+#: src/Front/SavedBuildForms.php:166
 msgid "Your saved build is updated."
 msgstr "Votre montage enregistré est mis à jour."
 
-#: src/Front/SavedBuildForms.php:135
+#: src/Front/SavedBuildForms.php:167
 msgid "Builds of this kit are not saved."
 msgstr "Les montages de cet ensemble ne sont pas enregistrés."
 
-#: src/Front/SavedBuildForms.php:138
+#: src/Front/SavedBuildForms.php:170
 msgid "This build could not be saved: a part is missing or no longer fits. Open it in the builder to check it."
 msgstr "Ce montage n’a pas pu être enregistré : une pièce manque ou n’est plus compatible. Ouvrez-le dans le configurateur pour le vérifier."
 
 #. translators: %s: how many builds a customer may keep, such as 100.
-#: src/Front/SavedBuildForms.php:155
+#: src/Front/SavedBuildForms.php:187
 #, php-format
 msgid "You have %s saved build, the most kept. Delete it to save another."
 msgid_plural "You have %s saved builds, the most kept. Delete one to save another."
 msgstr[0] "Vous avez %s montage enregistré, soit le nombre maximal. Supprimez-le pour en enregistrer un autre."
 msgstr[1] "Vous avez %s montages enregistrés, soit le nombre maximal. Supprimez-en un pour en enregistrer un autre."
 
-#: src/Front/SavedBuildForms.php:162
+#: src/Front/SavedBuildForms.php:194
 msgid "The build could not be saved just now. Please try again."
 msgstr "Le montage n’a pas pu être enregistré pour le moment. Veuillez réessayer."
 
