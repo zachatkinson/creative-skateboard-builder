@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 
@@ -56,7 +56,7 @@ final class SettingsHooks implements Hookable {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Which tab is shown; nothing is saved.
 		$tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 		if ( 'woocommerce_page_wc-settings' === $screen && 'cbuild' === $tab ) {
-			Assets::enqueue( 'settings', CBUILD_PATH, CBUILD_URL );
+			KitAssets::enqueue( 'settings', CBUILD_PATH, CBUILD_URL );
 		}
 	}
 

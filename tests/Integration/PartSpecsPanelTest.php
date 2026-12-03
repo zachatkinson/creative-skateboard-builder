@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -212,7 +212,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertSame( CBUILD_URL . 'build/admin/part-specs.js', $script->src );
 		self::assertSame( array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ), array_slice( $script->deps, 0, 3 ), 'the Layer image field\'s button opens the media modal (0.7.0)' );
 		self::assertContains( 'wp-components', $script->deps, 'and what the admin kit it loads needs, before it (D-621)' );
-		self::assertTrue( wp_style_is( Assets::STYLE, 'enqueued' ), 'with the kit\'s styles' );
+		self::assertTrue( wp_style_is( KitAssets::STYLE, 'enqueued' ), 'with the kit\'s styles' );
 		self::assertTrue( did_action( 'wp_enqueue_media' ) > 0, 'with its templates and settings' );
 		self::assertSame( $built['version'], $script->ver );
 		self::assertMatchesRegularExpression( '/^[0-9a-f]{20}$/', $script->ver );
@@ -222,8 +222,8 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 		wp_dequeue_script( 'cbuild-part-specs' );
 		wp_deregister_script( 'cbuild-part-specs' );
-		wp_dequeue_style( Assets::STYLE );
-		wp_deregister_style( Assets::STYLE );
+		wp_dequeue_style( KitAssets::STYLE );
+		wp_deregister_style( KitAssets::STYLE );
 
 		wp_deregister_style( 'woocommerce_admin_styles' );
 		wp_deregister_script( 'wc-admin-variation-meta-boxes' );

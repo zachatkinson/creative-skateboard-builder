@@ -76,6 +76,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1146 · What the plugin prints inline is built from assets/src/inline/ to a PHP file that returns it](#d-1146--what-the-plugin-prints-inline-is-built-from-assetssrcinline-to-a-php-file-that-returns-it--2026-12-02)
 - [D-1313 · The admin's styles are stylesheets under Stylelint, printed inline through one helper](#d-1313--the-admins-styles-are-stylesheets-under-stylelint-printed-inline-through-one-helper--2026-12-03)
 - [D-1316 · PartSpecsLayout's constants move to their readers, and the class stays for 1.6.0 alone](#d-1316--partspecslayouts-constants-move-to-their-readers-and-the-class-stays-for-160-alone--2026-12-03)
+- [D-1317 · The admin kit's loader is KitAssets, and Form\Assets passes 1.6.0's calls to it](#d-1317--the-admin-kits-loader-is-kitassets-and-formassets-passes-160s-calls-to-it--2026-12-03)
 
 ### Fit rules and pricing in the domain
 
@@ -13966,5 +13967,20 @@ The indent is one private `indent( $side )`. The page passes `inline-start`; the
 So the finding is met, except for the deletion, which waits for the release after.
 
 **Tests.** `PartSpecsLayoutTest`: no file in `src/` but the class itself names PartSpecsLayout, and its pairs are SpecsForm's. Red: "Failed asserting that two arrays are identical" with `+ 0 => 'SpecsForm.php'`, and "Undefined constant …\SpecsForm::PAIRS".
+
+**Status:** Accepted.
+
+### D-1317 · The admin kit's loader is KitAssets, and Form\Assets passes 1.6.0's calls to it · 2026-12-03
+
+**Context.** The cohesion review's C-61. `Admin\Form\Assets` loads the admin kit's scripts and styles. Its generic name clashed with `PartSpecs\Assets`, which had to import it as `Kit`. 1.6.0's screens call `Assets::enqueue()`, `later()` and `addresses()` (`BuildTab`, `CheckScreen`, `ImportScreen`, `SettingsHooks`, `SpecTablesScreen` and `PartSpecsPanel` at v1.6.0). That code may run on this release's classes in the update's request (D-208, D-1450).
+
+**Decision.**
+
+- The code is `Form\KitAssets` (new in 1.7.0), and every caller of this release names it.
+- `Form\Assets` keeps `STYLE`, `SCRIPT` and the three static methods, each a one-line call to KitAssets. They are marked `@deprecated 1.7.0` and `@api`, and go once the previous release is 1.7.0.
+- Assets' private constants go with the code.
+- No member is added to Assets (D-1351).
+
+**Tests.** `KitAssetsTest`: no file in `src/` but Assets itself names `Admin\Form\Assets`; Assets holds only its two handles, equal to KitAssets', and its three methods. Red: `Class "…\Form\KitAssets" not found`, and "Failed asserting that two arrays are identical" listing `CheckScreen.php`, `SettingsHooks.php`, `Assets.php` and `ImportScreen.php`.
 
 **Status:** Accepted.

@@ -17,7 +17,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\FindingsTable;
 use CreativeBranding\SkateboardBuilder\Admin\Check\ImageHost;
 use CreativeBranding\SkateboardBuilder\Admin\Check\LastRun;
 use CreativeBranding\SkateboardBuilder\Admin\Check\Offer;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -124,7 +124,7 @@ final class CheckScreen {
 	public function styles(): void {
 		InlineStyles::add( self::STYLE, array(), InlineStyles::SCROLL, InlineStyles::CHECK );
 		// The admin kit draws every finding in one table in front of the server's lists (D-633).
-		Assets::enqueue( 'check', CBUILD_PATH, CBUILD_URL );
+		KitAssets::enqueue( 'check', CBUILD_PATH, CBUILD_URL );
 	}
 
 	/**

@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
@@ -118,7 +118,7 @@ final class ImportScreen {
 	public function styles(): void {
 		InlineStyles::add( self::STYLE, array(), InlineStyles::SCROLL, InlineStyles::IMPORT );
 		// The admin kit draws the file's form and the import's tables in front of the server's (D-631).
-		Assets::enqueue( 'import', CBUILD_PATH, CBUILD_URL );
+		KitAssets::enqueue( 'import', CBUILD_PATH, CBUILD_URL );
 	}
 
 

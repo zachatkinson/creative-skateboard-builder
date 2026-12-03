@@ -26,7 +26,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Save;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Slots;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
@@ -166,7 +166,7 @@ final class BuildTab {
 		// A preset's Photo opens the media library's modal, whose scripts come before this one (D-252).
 		wp_enqueue_media();
 		// A checkout that was never built has no script; the tab saves without it, and the zip is checked for it.
-		Assets::enqueue( 'build-tab', CBUILD_PATH, CBUILD_URL, self::SCRIPT_AFTER );
+		KitAssets::enqueue( 'build-tab', CBUILD_PATH, CBUILD_URL, self::SCRIPT_AFTER );
 	}
 
 	/**

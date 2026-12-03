@@ -7,7 +7,7 @@
 const path = require( 'node:path' );
 
 /**
- * The screens on the admin kit, by their entries, as src/Admin/Form/Assets.php names them. Never the builder's, the
+ * The screens on the admin kit, by their entries, as src/Admin/Form/KitAssets.php names them. Never the builder's, the
  * carts' or Part specs' own script, which have the 15 kB budget.
  */
 const SCREENS = [

@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartActions;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartForms;
@@ -117,7 +117,7 @@ final class SpecTablesScreen {
 	 */
 	public function styles(): void {
 		InlineStyles::add( self::STYLE, array(), InlineStyles::SPEC_TABLES );
-		Assets::enqueue( 'spec-tables', CBUILD_PATH, CBUILD_URL );
+		KitAssets::enqueue( 'spec-tables', CBUILD_PATH, CBUILD_URL );
 	}
 
 	/**
