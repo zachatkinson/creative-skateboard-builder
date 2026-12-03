@@ -154,30 +154,14 @@ final class TicketPage {
 		if ( false === wp_verify_nonce( $nonce, self::ACTION ) ) {
 			wp_die( esc_html__( 'This link to the assembly tickets has expired. Go back to the order and print it again.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
-		[ $ids, $more ] = self::ids(
+		[ $ids, $more ]       = self::ids(
 			isset( $_GET['orders'] ) && is_string( $_GET['orders'] ) ? sanitize_text_field( wp_unslash( $_GET['orders'] ) ) : '',
 			isset( $_GET['more'] ) && is_string( $_GET['more'] ) ? sanitize_text_field( wp_unslash( $_GET['more'] ) ) : ''
 		);
-		$orders         = array();
-		$skipped        = array();
-		foreach ( $ids as $id ) {
-			$order = wc_get_order( $id );
-			if ( $order instanceof WC_Order && ! self::mayOpen( $order ) ) {
-				// Named by its ID alone: the user may not see its number, customer or note.
-				$skipped[] = (string) $id;
-				continue;
-			}
-			$view = $order instanceof WC_Order ? $this->view->of( $order ) : null;
-			if ( null === $view || array() === $view['builds'] ) {
-				$skipped[] = null === $view ? (string) $id : $view['number'];
-				continue;
-			}
-			$orders[] = $view;
-		}
-		$pages = self::pages( $orders );
-		$most  = self::MOST;
-		$back  = wp_get_referer();
-		$back  = false === $back ? admin_url( OrderUtil::custom_orders_table_usage_is_enabled() ? 'admin.php?page=wc-orders' : 'edit.php?post_type=shop_order' ) : $back;
+		[ $orders, $skipped ] = $this->views( $ids );
+		$pages                = self::pages( $orders );
+		$most                 = self::MOST;
+		$back                 = self::back();
 		if ( ! headers_sent() ) {
 			nocache_headers();
 			header( 'Content-Type: text/html; charset=' . Cast::str( get_option( 'blog_charset' ), 'UTF-8' ) );
@@ -188,6 +172,40 @@ final class TicketPage {
 		wp_add_inline_script( self::HANDLE, self::SCRIPT );
 		$handle = self::HANDLE;
 		include CBUILD_PATH . 'templates/admin/tickets.php';
+	}
+
+	/**
+	 * The orders picked that have a build to print, and those skipped: one the user may not open, named by its ID
+	 * alone, as the user may not see its number, customer or note; one that is gone, by its ID; and one with no build,
+	 * by its number.
+	 *
+	 * @param list<int> $ids The orders picked.
+	 * @return array{list<View>, list<string>}
+	 */
+	private function views( array $ids ): array {
+		$orders  = array();
+		$skipped = array();
+		foreach ( $ids as $id ) {
+			$order = wc_get_order( $id );
+			$view  = $order instanceof WC_Order && self::mayOpen( $order ) ? $this->view->of( $order ) : null;
+			if ( null === $view || array() === $view['builds'] ) {
+				$skipped[] = null === $view ? (string) $id : $view['number'];
+				continue;
+			}
+			$orders[] = $view;
+		}
+		return array( $orders, $skipped );
+	}
+
+	/**
+	 * Where the page's back link goes: the page that opened it, else the orders list.
+	 */
+	private static function back(): string {
+		$back = wp_get_referer();
+		if ( false !== $back ) {
+			return $back;
+		}
+		return admin_url( OrderUtil::custom_orders_table_usage_is_enabled() ? 'admin.php?page=wc-orders' : 'edit.php?post_type=shop_order' );
 	}
 
 	/**
