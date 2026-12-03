@@ -933,6 +933,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
+- [D-1477 · CI's static job installs the npm packages, which the gates' focused self-test needs](#d-1477--cis-static-job-installs-the-npm-packages-which-the-gates-focused-self-test-needs--2026-12-03)
 - [D-1475 · A function's cognitive complexity is at most 15, held by PHPStan and ESLint](#d-1475--a-functions-cognitive-complexity-is-at-most-15-held-by-phpstan-and-eslint--2026-12-03)
 - [D-1476 · The cognitive complexity limit starts at today's worst and drops to 15 at X-1](#d-1476--the-cognitive-complexity-limit-starts-at-todays-worst-and-drops-to-15-at-x-1--2026-12-03)
 - [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
@@ -13403,3 +13404,11 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** a ceiling at the worst score lists nothing and exempts no function, so it is not an allow-list: any function may go up to it, but every one over 15 is in the measurement and is fixed in milestone 17. A baseline file would let the 62 stay as they are; a ceiling makes the last of them the one that holds the limit up.
 
 **Status:** Accepted. Superseded at X-1, when the limits are 15.
+
+### D-1477 · CI's static job installs the npm packages, which the gates' focused self-test needs · 2026-12-03
+
+**Context.** `composer gates` runs `tools/focused-selftest.sh`. Since the browser map landed (W5-cov, D-1473), a module the map doesn't know inherits its importers' tests through `tools/browser-inherit.mjs`, which imports `typescript`. CI's static job set up PHP and Composer alone, so the import failed, the module fell back to the builder's whole set, and the self-test failed on 1f20d43a: "'edit assets/src/builder/split.ts \"// changed\"' did not print '+ npx playwright test --project=chromium-desktop --project=chromium-phone tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts'" (run 47096455903, job 144218617505). Every checkout where the gates ran before had `node_modules`, so no local run saw it.
+
+**Decision.** The static job sets up Node from `.nvmrc` with npm's cache and runs `npm ci` before its first check, so the gates run where their tools are installed. The self-test is not weakened, and no case is skipped when TypeScript is missing.
+
+**Status:** Accepted.
