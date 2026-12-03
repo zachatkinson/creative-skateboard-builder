@@ -258,6 +258,8 @@ final class MigrationTest extends IntegrationTestCase {
 				$suppress  = $wpdb->suppress_errors( true );
 				$responses = array();
 				try {
+					// The route registered here, as StateRouteTest does: an earlier test may have left the plugin's hooks off.
+					$this->service( \CreativeBranding\SkateboardBuilder\Rest\StateRoute::class )->register();
 					do_action( 'rest_api_init', rest_get_server() );
 					foreach ( array( array(), array( 'picks' => array( 'deck' => $deck->get_id() ) ) ) as $query ) {
 						$request = new \WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $kit . '/state' );
@@ -269,12 +271,13 @@ final class MigrationTest extends IntegrationTestCase {
 					wp_delete_post( $kit, true );
 					$deck->delete( true );
 					wp_delete_term( $decks, 'product_cat' );
+					// The schema put back whatever the asks said, so no later test meets the columns dropped.
+					$this->service( MigrationRunner::class )->run();
 				}
 				$said = array_map( static fn( array $error ): string => (string) ( $error['error_str'] ?? '' ), array_slice( is_array( $EZSQL_ERROR ) ? $EZSQL_ERROR : array(), $errors ) );
 				self::assertSame( array( 200, 200 ), $responses, 'the builder answers' );
 				self::assertSame( array(), $said, 'and asks the database nothing the old schema lacks' );
-
-				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ), 'the waiting migration ran' );
 				self::assertContains( 'look', $wpdb->get_col( 'SHOW COLUMNS FROM ' . $parts ) ); // phpcs:ignore
 			}
 		);
