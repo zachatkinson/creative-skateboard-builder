@@ -1011,6 +1011,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1635 · Translated sentences and phrases are joined through patterns, and Compare's and a refused change's words say what is so](#d-1635--translated-sentences-and-phrases-are-joined-through-patterns-and-compares-and-a-refused-changes-words-say-what-is-so--2026-12-03)
 - [D-1636 · The kits' order and the chips' limits are written once, and the classes 1.7.0 adds carry their @since](#d-1636--the-kits-order-and-the-chips-limits-are-written-once-and-the-classes-170-adds-carry-their-since--2026-12-03)
 - [D-1637 · The Build tab's row selectors are written once, the mapping's help describes its lines, and the stylesheets drop the bar's board](#d-1637--the-build-tabs-row-selectors-are-written-once-the-mappings-help-describes-its-lines-and-the-stylesheets-drop-the-bars-board--2026-12-03)
+- [D-1638 · The mutants the final runs found: SavedCheck's pool, the kits' order, the shelf's schema and the saved check's tuple](#d-1638--the-mutants-the-final-runs-found-savedchecks-pool-the-kits-order-the-shelfs-schema-and-the-saved-checks-tuple--2026-12-03)
 
 ## The decisions
 
@@ -14654,5 +14655,28 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 - **Deliberate breaks.**
   - The help left off the Attribute failed both `MappingWordsTest` cases.
   - `:not(.cbuild-board--bar)` put back in `_picture.scss` failed `StylesheetClassesTest`.
+
+**Status:** Accepted.
+
+### D-1638 · The mutants the final runs found: SavedCheck's pool, the kits' order, the shelf's schema and the saved check's tuple · 2026-12-03
+
+**Context.** The X-3 lane's final runs.
+
+- **The domain's run.** `composer infection` on `src/Domain` at the lane's head left five mutants in `Domain\Saved\SavedCheck` that no test killed. They were in its pool (lines 114 and 135), from the D-1475 refactor, which is older than this lane. One `Coalesce` mutant there was caught by static analysis alone, and `tools/infection-static-allowed.txt` does not list it.
+- **The diff run.** `composer infection:diff` from f4849484 left six:
+  - `KitOrder`'s `(int)` cast;
+  - four `ArrayItemRemoval` mutants in the shelf's arguments of `BuildArguments`;
+  - `BuildState::check()`'s `candidates()[0]`.
+
+**Decision.**
+
+- **SavedCheck.** `fault()` keeps `?? 1`, and a test now holds it: a part with none left, on backorder and with no set size, is sold out. `pool()` leaves out a part whose count is unknown, a slot of more than one with no set size, because R7 refuses it in any build. Its `?? 1` and the mutants on it were equivalent, so they go. A test holds that a sold-out part is no replacement even where it is the nearest.
+- **KitOrder.** It reads the menu order through `Cast::int()`.
+- **BuildArguments.** `ChipLimitsTest` holds the shelf's `width`, `chips` and `sort` arguments whole.
+- **BuildState.** `check()` takes the slots' parts by destructuring (`[ $offered ] = ...`). A list and the same parts keyed by ID read alike there, so the index's mutant was equivalent.
+
+**Why:** both floors are 100 % in the domain and 98 % on the diff, with no static-only kill off the list.
+
+**Tests.** Red: Infection's escapes, as listed. Infection on `SavedCheck` alone: 35 mutants, covered MSI 100 %, no static-only kill. Deliberate break: `fault()` with `?? 0` failed `test_a_part_with_none_left_and_no_set_size_is_sold_out`, where 'no_fit' came in place of 'sold_out'. Leaving out the pool's stock test fails no test: the rules hold stock too (R7). Infection has no mutator that drops a conjunct, so that check stays as the spec words it.
 
 **Status:** Accepted.

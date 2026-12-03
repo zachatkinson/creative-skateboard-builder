@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -32,7 +34,7 @@ final class KitOrder {
 	public static function sort( array $kits ): array {
 		$rank = array();
 		foreach ( $kits as $kit ) {
-			$rank[ $kit ] = array( (int) get_post_field( 'menu_order', $kit ), $kit );
+			$rank[ $kit ] = array( Cast::int( get_post_field( 'menu_order', $kit ) ), $kit );
 		}
 		asort( $rank );
 		return array_keys( $rank );

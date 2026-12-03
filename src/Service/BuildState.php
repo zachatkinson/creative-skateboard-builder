@@ -310,7 +310,8 @@ final class BuildState {
 		if ( null === $kit ) {
 			return null;
 		}
-		return SavedCheck::of( $kit, $this->fit->engine, $picks, $this->candidates( $id, $kit )[0], array() );
+		[ $offered ] = $this->candidates( $id, $kit );
+		return SavedCheck::of( $kit, $this->fit->engine, $picks, $offered, array() );
 	}
 
 	/**

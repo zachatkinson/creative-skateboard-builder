@@ -138,4 +138,19 @@ final class SavedCheckTest extends TestCase {
 		self::assertSame( array(), $check->changes );
 		self::assertSame( self::SAVED, $check->picks );
 	}
+
+	// Infection on the domain (D-1638): a part the shop sells on backorder with none left, and no set size, is sold out
+	// for a slot of eight, before the rules are asked.
+	public function test_a_part_with_none_left_and_no_set_size_is_sold_out(): void {
+		$parts                      = Shop::parts();
+		$parts[ SlotKey::BEARINGS ] = array( Shop::priced( Parts::of( array( 'bearing_bore' => '8' ), 501 ), 200, true, 0 ) );
+		self::assertSame( array( array( SlotKey::BEARINGS, 501, 'sold_out', null ) ), self::said( self::check( $parts ) ) );
+	}
+
+	// The same: a part sold out is no replacement, though it is the nearest.
+	public function test_the_closest_replacement_is_one_the_shop_holds(): void {
+		$parts                    = Shop::parts();
+		$parts[ SlotKey::WHEELS ] = array_map( static fn( Part $part ): Part => 303 === $part->id ? $part : Shop::priced( $part, $part->price, false, 0 ), $parts[ SlotKey::WHEELS ] );
+		self::assertSame( array( array( SlotKey::WHEELS, 302, 'sold_out', 303 ) ), self::said( self::check( $parts ) ), '52 mm is nearer, and sold out too' );
+	}
 }

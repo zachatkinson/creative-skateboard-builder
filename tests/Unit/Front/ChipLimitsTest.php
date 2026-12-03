@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Chips;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use PHPUnit\Framework\TestCase;
@@ -35,5 +36,45 @@ final class ChipLimitsTest extends TestCase {
 		foreach ( $read as $values ) {
 			self::assertCount( ChipLimits::VALUES, $values );
 		}
+	}
+
+	// The shelf's arguments whole, so none of their keys goes unnoticed.
+	public function test_the_shelfs_arguments_are_described_and_bounded(): void {
+		$all = BuildArguments::all();
+		self::assertSame(
+			array(
+				'description' => 'The deck width the shelf lists, as its widths name one: 8.25in.',
+				'type'        => 'string',
+				'pattern'     => SizeName::PATTERN,
+			),
+			$all['width']
+		);
+		self::assertSame(
+			array(
+				'description'          => 'The chips chosen: each group\'s name to the values chosen in it.',
+				'type'                 => 'object',
+				'maxProperties'        => Chips::MOST,
+				'patternProperties'    => array(
+					BuildArguments::KEY => array(
+						'type'     => 'array',
+						'maxItems' => ChipLimits::VALUES,
+						'items'    => array(
+							'type'    => 'string',
+							'pattern' => BuildArguments::CHIP,
+						),
+					),
+				),
+				'additionalProperties' => false,
+			),
+			$all['chips']
+		);
+		self::assertSame(
+			array(
+				'description' => 'The order the shelf lists the step in.',
+				'type'        => 'string',
+				'enum'        => array( 'recommended', 'price-asc', 'price-desc', 'newest' ),
+			),
+			$all['sort']
+		);
 	}
 }
