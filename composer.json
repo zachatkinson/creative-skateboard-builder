@@ -78,6 +78,7 @@
 			"bash tools/e2e-shards-selftest.sh",
 			"bash tools/linux-lane-selftest.sh",
 			"bash tools/fresh-lane-selftest.sh",
+			"bash tools/site-tools-selftest.sh",
 			"bash tools/dcd-cache-selftest.sh phpstan-domain.neon",
 			"bash tools/shellcheck.sh",
 			"@php tools/changelog.php --check"

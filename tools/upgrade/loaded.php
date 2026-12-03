@@ -41,11 +41,28 @@ function cbuild_loaded_record( string $kind ): void {
 		return;
 	}
 	$file = WP_PLUGIN_DIR . '/creative-skateboard-builder/tmp/upgrade/loaded-' . $kind . '.json';
-	$was  = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array();
 	$now  = array_filter( get_declared_classes(), static fn( string $c ): bool => str_starts_with( $c, 'CreativeBranding\\SkateboardBuilder\\' ) );
-	$all  = array_values( array_unique( array_merge( is_array( $was ) ? array_filter( $was, 'is_string' ) : array(), $now ) ) );
-	sort( $all );
-	file_put_contents( $file, (string) wp_json_encode( $all, JSON_PRETTY_PRINT ) );
+	// Read, joined and written back under an exclusive lock: a queue runner a page request started records beside WP-CLI's,
+	// and two writers at once used to lose one's classes, letting a never-loaded class pass unrecorded (F7, D-1527).
+	$handle = fopen( $file, 'c+' );
+	if ( false === $handle ) {
+		return;
+	}
+	try {
+		if ( ! flock( $handle, LOCK_EX ) ) {
+			return;
+		}
+		$was = json_decode( (string) stream_get_contents( $handle ), true );
+		$all = array_values( array_unique( array_merge( is_array( $was ) ? array_filter( $was, 'is_string' ) : array(), $now ) ) );
+		sort( $all );
+		ftruncate( $handle, 0 );
+		rewind( $handle );
+		fwrite( $handle, (string) wp_json_encode( $all, JSON_PRETTY_PRINT ) );
+		fflush( $handle );
+		flock( $handle, LOCK_UN );
+	} finally {
+		fclose( $handle );
+	}
 }
 
 /**

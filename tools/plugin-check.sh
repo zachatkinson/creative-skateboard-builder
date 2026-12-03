@@ -10,10 +10,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 zip="$(bash tools/build-zip.sh)"
 copy=cbuild-check
+# The copy goes whatever happens: a failed check used to leave it in the browser site's plugins (F9, D-1527).
+# shellcheck disable=SC2329 # called by the trap.
+remove_copy() { npx wp-env run cli -- bash -c "rm -rf wp-content/plugins/${copy}" > /dev/null 2>&1 || true; }
+trap remove_copy EXIT
 npx wp-env run cli -- bash -c "rm -rf wp-content/plugins/${copy} && mkdir -p wp-content/plugins/${copy}" >/dev/null
 npx wp-env run cli -- bash -c "cd wp-content/plugins/${copy} && unzip -qo /var/www/html/wp-content/plugins/creative-skateboard-builder/${zip} && mv creative-skateboard-builder/* . && rmdir creative-skateboard-builder" >/dev/null
 out="$(npx wp-env run cli -- wp plugin check "${copy}" --slug=creative-skateboard-builder --format=csv --fields=line,column,type,code,message 2>&1)" || { echo "$out"; exit 1; }
-npx wp-env run cli -- bash -c "rm -rf wp-content/plugins/${copy}" >/dev/null
 echo "$out"
 if grep -E ',(ERROR|WARNING),' <<<"$out" | grep -qvE ',plugin_updater_detected,'; then
 	echo "Plugin Check found problems." >&2

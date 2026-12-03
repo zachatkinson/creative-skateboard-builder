@@ -15,7 +15,15 @@ for other in "$constant" "$stable" "$package"; do
 		exit 1
 	fi
 done
-npm run build >/dev/null
+# The build's output goes to a log, printed when it fails: webpack writes its errors to stdout, which this script keeps
+# for the zip's path, and `>/dev/null` hid them (F9, D-1527).
+mkdir -p tmp
+if ! npm run build > tmp/build-zip-build.log 2>&1; then
+	tail -n 60 tmp/build-zip-build.log >&2
+	echo "npm run build failed (its whole output: tmp/build-zip-build.log)." >&2
+	exit 1
+fi
+zip="tmp/creative-skateboard-builder-${version}.zip"
 stage="$(mktemp -d)/creative-skateboard-builder"
 mkdir -p "$stage"
 # No dotfile ships, whatever tool left it: caches and configs are all dot-prefixed. .distignore lists the rest.
@@ -76,7 +84,7 @@ if [ -n "$empty" ]; then
 	exit 1
 fi
 mkdir -p tmp
-rm -f "tmp/creative-skateboard-builder-${version}.zip"
-( cd "$(dirname "$stage")" && zip -qr "$OLDPWD/tmp/creative-skateboard-builder-${version}.zip" creative-skateboard-builder )
+rm -f "$zip"
+( cd "$(dirname "$stage")" && zip -qr "$OLDPWD/$zip" creative-skateboard-builder )
 rm -rf "$(dirname "$stage")"
-echo "tmp/creative-skateboard-builder-${version}.zip"
+echo "$zip"

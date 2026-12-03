@@ -686,6 +686,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1525 · A bare /verify takes its lane's lock, and the shell locks clear a dead holder's lock under a clearer's lock](#d-1525--a-bare-verify-takes-its-lanes-lock-and-the-shell-locks-clear-a-dead-holders-lock-under-a-clearers-lock--2026-12-03)
 - [D-1523 · The integration toolchain is installed again when its lock changes, and the unit report is made once a /verify](#d-1523--the-integration-toolchain-is-installed-again-when-its-lock-changes-and-the-unit-report-is-made-once-a-verify--2026-12-03)
 - [D-1526 · An empty answer from WP-CLI comes with its call, exit code and stderr](#d-1526--an-empty-answer-from-wp-cli-comes-with-its-call-exit-code-and-stderr--2026-12-03)
+- [D-1527 · The site scripts keep their lanes apart, their records whole and their failures' evidence](#d-1527--the-site-scripts-keep-their-lanes-apart-their-records-whole-and-their-failures-evidence--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14614,6 +14615,40 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 - #229's cause is not found: no site here to repeat it on. The issue gets a comment saying what the next failure will print.
 
 **Tests.** `tools/wp-env-retry-selftest.sh`, with WP-CLI stand-ins that fail to boot and say why on stderr only: wp-env.sh's version failure carries the reason; e2e-site.sh says WP-CLI gave no address, and why, and not that the lane is wrong; `wp.sh`'s empty answer names the call, its exit code and its stderr. Red (old `wp()` in a scratch repro): "upgrade: the queue's batches could not be counted: ''", alone; the three cases fail against the old scripts.
+
+**Status:** Accepted.
+
+### D-1527 · The site scripts keep their lanes apart, their records whole and their failures' evidence · 2026-12-03
+
+**Context.** The M17 pipeline audit's B4, F7, F8, F9 and F10:
+
+- B4: `object-cache.sh` used one Redis container name on every lane, so one lane's `up` or `down` removed another's server mid-suite.
+- F7: `loaded.php` read, joined and wrote `loaded-<kind>.json` without a lock, so two queue runners at once lost one's classes.
+- F8: `upload.mjs` kept nothing when the upload screen failed.
+- F9: `plugin-check.sh` left its `cbuild-check` copy when the check failed, and `build-zip.sh` sent the build's stdout, where webpack prints its errors, to `/dev/null`.
+- F10: `playwright.config.ts` made a new Firefox home folder in `$TMPDIR` at every load: 6,943 of them. `lock.ts`'s doc also said a waiter never gives up on a live holder, which it does after twice `staleAfter`.
+
+**Decision.**
+
+- **B4:** the container is `cbuild-redis-<CBUILD_TESTS_PORT>`, and its network alias stays `cbuild-redis`. The drop-in (`tools/object-cache/object-cache.php`) still reaches it by that alias on the lane's own network.
+- **F7:** `loaded.php` opens the file with `c+` and holds `flock(LOCK_EX)` across the read, the join and the write.
+- **F8:** `upload.mjs` saves the page's screenshot and HTML to `tmp/upgrade/upload-failure.png` and `.html` in a `catch`, says where, and rethrows. `CBUILD_UPLOAD_TIMEOUT` sets each step's wait (60 s).
+- **F9, Plugin Check:** `plugin-check.sh` removes the copy in an `EXIT` trap.
+- **F9, the build:** `build-zip.sh` writes the build to `tmp/build-zip-build.log` and prints its last 60 lines when it fails.
+- **F10:**
+  - one Firefox home a lane and parallel worker, `tmp/firefox-home-<port>-<TEST_PARALLEL_INDEX>`, used again by each run, so workers that run at once never share one;
+  - `lock.ts`'s doc says what the loop does; the loop is unchanged.
+
+**Tests.** A new `tools/site-tools-selftest.sh` in `composer gates`, with stand-ins for docker, npx, npm, composer and WordPress:
+
+- lane 2's server is named and aliased right, and lane 3's `down` removes lane 3's alone;
+- forty PHP requests at once all record (the old file kept 36);
+- Plugin Check's failure keeps its answer and removes the copy;
+- an empty site's login page leaves the picture and HTML;
+- a failing build's own error is printed;
+- a Chromium-only listing makes no folder in `$TMPDIR`.
+
+Every case fails against the scripts before this change.
 
 **Status:** Accepted.
 
