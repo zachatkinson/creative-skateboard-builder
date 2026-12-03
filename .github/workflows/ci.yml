@@ -261,7 +261,12 @@ jobs:
       - run: composer lint
       - run: composer analyse
       - run: composer arch
+      # Gate 32 asks GitHub, through gh, whether each quarantine's issue is still open, and fails here if it can't
+      # (D-1253). The workflow's token is read-only, and the repository's issues are public.
       - run: composer gates
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
       - name: Unit tests with the domain's coverage floors (100 % of src/Domain's lines and branches)
         run: composer test:coverage
       - run: composer api:check

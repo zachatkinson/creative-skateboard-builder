@@ -12,10 +12,6 @@
             "needs": 0,
             "takes": []
         },
-        "outputSchema": {
-            "needs": 0,
-            "takes": []
-        },
         "allowed": {
             "needs": 0,
             "takes": []
@@ -30,10 +26,6 @@
             "needs": 0,
             "takes": []
         },
-        "outputSchema": {
-            "needs": 0,
-            "takes": []
-        },
         "run": {
             "needs": 0,
             "takes": [
@@ -41,10 +33,6 @@
             ]
         },
         "register": {
-            "needs": 0,
-            "takes": []
-        },
-        "inputSchema": {
             "needs": 0,
             "takes": []
         }
@@ -54,10 +42,6 @@
             "needs": 0,
             "takes": []
         },
-        "outputSchema": {
-            "needs": 0,
-            "takes": []
-        },
         "run": {
             "needs": 0,
             "takes": [
@@ -65,10 +49,6 @@
             ]
         },
         "register": {
-            "needs": 0,
-            "takes": []
-        },
-        "inputSchema": {
             "needs": 0,
             "takes": []
         }
@@ -220,20 +200,8 @@
             "needs": 0,
             "takes": []
         },
-        "get_virtual": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
         "get_catalog_visibility": {
             "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "set_catalog_visibility": {
-            "needs": 1,
             "takes": [
                 ""
             ]
@@ -252,18 +220,6 @@
                 ""
             ]
         },
-        "get_regular_price": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_sale_price": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
         "document": {
             "needs": 1,
             "takes": [
@@ -274,20 +230,7 @@
             "needs": 0,
             "takes": []
         },
-        "setDocument": {
-            "needs": 2,
-            "takes": [
-                "string",
-                "array"
-            ]
-        },
         "get_name": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_slug": {
             "needs": 0,
             "takes": [
                 ""
@@ -299,31 +242,7 @@
                 ""
             ]
         },
-        "get_date_modified": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
         "get_status": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_featured": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_description": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_short_description": {
             "needs": 0,
             "takes": [
                 ""
@@ -335,61 +254,7 @@
                 ""
             ]
         },
-        "get_global_unique_id": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_customs_commodity_code": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_customs_country_of_origin": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_customs_description": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_date_on_sale_from": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_date_on_sale_to": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
         "get_total_sales": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_tax_status": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_tax_class": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_manage_stock": {
             "needs": 0,
             "takes": [
                 ""
@@ -401,103 +266,13 @@
                 ""
             ]
         },
-        "get_stock_status": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_backorders": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_low_stock_amount": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_sold_individually": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_weight": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_length": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_width": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_height": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_dimensions": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_upsell_ids": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_cross_sell_ids": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
         "get_parent_id": {
             "needs": 0,
             "takes": [
                 ""
             ]
         },
-        "get_reviews_allowed": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_purchase_note": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
         "get_attributes": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_default_attributes": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_menu_order": {
             "needs": 0,
             "takes": [
                 ""
@@ -515,61 +290,7 @@
                 ""
             ]
         },
-        "get_tag_ids": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_brand_ids": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_gallery_image_ids": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_shipping_class_id": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_downloads": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_download_expiry": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_downloadable": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_download_limit": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
         "get_image_id": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_rating_counts": {
             "needs": 0,
             "takes": [
                 ""
@@ -587,333 +308,11 @@
                 ""
             ]
         },
-        "set_name": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_slug": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_date_created": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "set_date_modified": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "set_status": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_featured": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_description": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_short_description": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_sku": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_global_unique_id": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_customs_commodity_code": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_customs_country_of_origin": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_customs_description": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
         "set_price": {
             "needs": 1,
             "takes": [
                 ""
             ]
-        },
-        "set_regular_price": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_sale_price": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_date_on_sale_from": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "set_date_on_sale_to": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "set_total_sales": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_tax_status": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_tax_class": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_manage_stock": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_stock_quantity": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_stock_status": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "set_backorders": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_low_stock_amount": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_sold_individually": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_weight": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_length": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_width": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_height": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_upsell_ids": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_cross_sell_ids": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_parent_id": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_reviews_allowed": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_purchase_note": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_attributes": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_default_attributes": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_menu_order": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_post_password": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_category_ids": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_tag_ids": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_brand_ids": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_virtual": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_shipping_class_id": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_downloadable": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_downloads": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_download_limit": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_download_expiry": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_gallery_image_ids": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_image_id": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "set_rating_counts": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_average_rating": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_review_count": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "validate_props": {
-            "needs": 0,
-            "takes": []
         },
         "delete": {
             "needs": 0,
@@ -921,47 +320,13 @@
                 ""
             ]
         },
-        "supports": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "exists": {
-            "needs": 0,
-            "takes": []
-        },
         "is_type": {
             "needs": 1,
             "takes": [
                 ""
             ]
         },
-        "is_downloadable": {
-            "needs": 0,
-            "takes": []
-        },
-        "is_virtual": {
-            "needs": 0,
-            "takes": []
-        },
         "is_featured": {
-            "needs": 0,
-            "takes": []
-        },
-        "is_sold_individually": {
-            "needs": 0,
-            "takes": []
-        },
-        "is_viewable": {
-            "needs": 0,
-            "takes": []
-        },
-        "is_publicly_viewable": {
-            "needs": 0,
-            "takes": []
-        },
-        "is_visible": {
             "needs": 0,
             "takes": []
         },
@@ -971,27 +336,7 @@
                 ""
             ]
         },
-        "has_dimensions": {
-            "needs": 0,
-            "takes": []
-        },
-        "has_weight": {
-            "needs": 0,
-            "takes": []
-        },
         "is_in_stock": {
-            "needs": 0,
-            "takes": []
-        },
-        "needs_shipping": {
-            "needs": 0,
-            "takes": []
-        },
-        "is_taxable": {
-            "needs": 0,
-            "takes": []
-        },
-        "is_shipping_taxable": {
             "needs": 0,
             "takes": []
         },
@@ -1000,48 +345,6 @@
             "takes": []
         },
         "backorders_allowed": {
-            "needs": 0,
-            "takes": []
-        },
-        "backorders_require_notification": {
-            "needs": 0,
-            "takes": []
-        },
-        "is_on_backorder": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "has_enough_stock": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "has_attributes": {
-            "needs": 0,
-            "takes": []
-        },
-        "has_child": {
-            "needs": 0,
-            "takes": []
-        },
-        "child_has_dimensions": {
-            "needs": 0,
-            "takes": []
-        },
-        "child_has_weight": {
-            "needs": 0,
-            "takes": []
-        },
-        "has_file": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "has_options": {
             "needs": 0,
             "takes": []
         },
@@ -1057,53 +360,7 @@
             "needs": 0,
             "takes": []
         },
-        "get_stock_managed_by_id": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_price_html": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_cogs_value_html": {
-            "needs": 0,
-            "takes": []
-        },
         "get_formatted_name": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_min_purchase_quantity": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_max_purchase_quantity": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_purchase_quantity_step": {
-            "needs": 0,
-            "takes": []
-        },
-        "add_to_cart_url": {
-            "needs": 0,
-            "takes": []
-        },
-        "single_add_to_cart_text": {
-            "needs": 0,
-            "takes": []
-        },
-        "add_to_cart_aria_describedby": {
-            "needs": 0,
-            "takes": []
-        },
-        "add_to_cart_text": {
-            "needs": 0,
-            "takes": []
-        },
-        "add_to_cart_description": {
             "needs": 0,
             "takes": []
         },
@@ -1115,60 +372,13 @@
                 ""
             ]
         },
-        "get_shipping_class": {
-            "needs": 0,
-            "takes": []
-        },
         "get_attribute": {
             "needs": 1,
             "takes": [
                 ""
             ]
         },
-        "get_rating_count": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_file": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_file_download_path": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "get_price_suffix": {
-            "needs": 0,
-            "takes": [
-                "",
-                ""
-            ]
-        },
         "get_availability": {
-            "needs": 0,
-            "takes": []
-        },
-        "set_cogs_value": {
-            "needs": 1,
-            "takes": [
-                "?float"
-            ]
-        },
-        "get_cogs_value": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_cogs_effective_value": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_cogs_total_value": {
             "needs": 0,
             "takes": []
         },
@@ -1184,199 +394,7 @@
                 ""
             ]
         },
-        "get_variation_default_attributes": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_gallery_attachment_ids": {
-            "needs": 0,
-            "takes": []
-        },
-        "set_stock": {
-            "needs": 0,
-            "takes": [
-                "",
-                ""
-            ]
-        },
-        "reduce_stock": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "increase_stock": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "check_stock_status": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_related": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_child": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "get_price_html_from_text": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_price_html_from_to": {
-            "needs": 2,
-            "takes": [
-                "",
-                ""
-            ]
-        },
-        "list_attributes": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_price_including_tax": {
-            "needs": 0,
-            "takes": [
-                "",
-                ""
-            ]
-        },
-        "get_display_price": {
-            "needs": 0,
-            "takes": [
-                "",
-                ""
-            ]
-        },
-        "get_price_excluding_tax": {
-            "needs": 0,
-            "takes": [
-                "",
-                ""
-            ]
-        },
-        "adjust_price": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "get_categories": {
-            "needs": 0,
-            "takes": [
-                "",
-                "",
-                ""
-            ]
-        },
-        "get_tags": {
-            "needs": 0,
-            "takes": [
-                "",
-                "",
-                ""
-            ]
-        },
-        "get_post_data": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_parent": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_upsells": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_cross_sells": {
-            "needs": 0,
-            "takes": []
-        },
-        "has_default_attributes": {
-            "needs": 0,
-            "takes": []
-        },
         "get_variation_id": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_variation_description": {
-            "needs": 0,
-            "takes": []
-        },
-        "has_all_attributes_set": {
-            "needs": 0,
-            "takes": []
-        },
-        "parent_is_visible": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_total_stock": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_formatted_variation_attributes": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "variable_product_sync": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "sync_attributes": {
-            "needs": 1,
-            "takes": [
-                "",
-                ""
-            ]
-        },
-        "get_matching_variation": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "enable_dimensions_display": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_rating_html": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "sync_average_rating": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "sync_rating_count": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "get_files": {
-            "needs": 0,
-            "takes": []
-        },
-        "grouped_product_sync": {
             "needs": 0,
             "takes": []
         },
@@ -1392,20 +410,6 @@
             "needs": 0,
             "takes": []
         },
-        "set_clone_mode": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "get_clone_mode": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_data_store": {
-            "needs": 0,
-            "takes": []
-        },
         "get_id": {
             "needs": 0,
             "takes": []
@@ -1414,44 +418,8 @@
             "needs": 0,
             "takes": []
         },
-        "get_data": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_data_keys": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_extra_data_keys": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_meta_data": {
-            "needs": 0,
-            "takes": []
-        },
         "get_meta": {
             "needs": 0,
-            "takes": [
-                "",
-                "",
-                ""
-            ]
-        },
-        "meta_exists": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "set_meta_data": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "add_meta_data": {
-            "needs": 2,
             "takes": [
                 "",
                 "",
@@ -1472,89 +440,7 @@
                 ""
             ]
         },
-        "delete_meta_data_value": {
-            "needs": 2,
-            "takes": [
-                "",
-                ""
-            ]
-        },
-        "delete_meta_data_by_mid": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "get_meta_cache_key": {
-            "needs": 0,
-            "takes": []
-        },
-        "generate_meta_cache_key": {
-            "needs": 2,
-            "takes": [
-                "",
-                ""
-            ]
-        },
-        "prime_raw_meta_data_cache": {
-            "needs": 2,
-            "takes": [
-                "",
-                ""
-            ]
-        },
-        "delete_meta_cache": {
-            "needs": 0,
-            "takes": []
-        },
-        "read_meta_data": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "init_meta_data": {
-            "needs": 0,
-            "takes": [
-                "array"
-            ]
-        },
-        "save_meta_data": {
-            "needs": 0,
-            "takes": []
-        },
-        "set_id": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "set_defaults": {
-            "needs": 0,
-            "takes": []
-        },
-        "set_object_read": {
-            "needs": 0,
-            "takes": [
-                ""
-            ]
-        },
-        "get_object_read": {
-            "needs": 0,
-            "takes": []
-        },
-        "set_props": {
-            "needs": 1,
-            "takes": [
-                "",
-                ""
-            ]
-        },
         "get_changes": {
-            "needs": 0,
-            "takes": []
-        },
-        "apply_changes": {
             "needs": 0,
             "takes": []
         }
@@ -1627,12 +513,6 @@
             "takes": []
         },
         "indexedFrom": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "indexed": {
             "needs": 1,
             "takes": [
                 "mixed"
@@ -2063,12 +943,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartRanks": {
-        "ranks": {
-            "needs": 0,
-            "takes": [
-                "int"
-            ]
-        },
         "of": {
             "needs": 0,
             "takes": [
@@ -2828,10 +1702,6 @@
         "render": {
             "needs": 0,
             "takes": []
-        },
-        "kinds": {
-            "needs": 0,
-            "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Assets": {
@@ -2909,10 +1779,6 @@
             "takes": []
         },
         "render": {
-            "needs": 0,
-            "takes": []
-        },
-        "steps": {
             "needs": 0,
             "takes": []
         },
@@ -3158,10 +2024,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\SettingsPage": {
-        "output": {
-            "needs": 0,
-            "takes": []
-        },
         "form": {
             "needs": 0,
             "takes": []
@@ -3185,48 +2047,6 @@
             "takes": []
         },
         "get_id": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_label": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_settings_ui_page": {
-            "needs": 0,
-            "takes": []
-        },
-        "add_settings_ui_body_class": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "add_settings_slot": {
-            "needs": 0,
-            "takes": []
-        },
-        "add_settings_page": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "get_settings": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_settings_for_section": {
-            "needs": 1,
-            "takes": [
-                ""
-            ]
-        },
-        "get_sections": {
-            "needs": 0,
-            "takes": []
-        },
-        "output_sections": {
             "needs": 0,
             "takes": []
         }
@@ -3261,14 +2081,6 @@
             "takes": []
         },
         "render": {
-            "needs": 0,
-            "takes": []
-        },
-        "charts": {
-            "needs": 0,
-            "takes": []
-        },
-        "adding": {
             "needs": 0,
             "takes": []
         },
@@ -3477,22 +2289,6 @@
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\LinesIntegration": {
         "get_name": {
-            "needs": 0,
-            "takes": []
-        },
-        "initialize": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_script_handles": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_editor_script_handles": {
-            "needs": 0,
-            "takes": []
-        },
-        "get_script_data": {
             "needs": 0,
             "takes": []
         }
@@ -3716,13 +2512,6 @@
     },
     "CreativeBranding\\SkateboardBuilder\\Cli\\SpecsCommand": {
         "export": {
-            "needs": 1,
-            "takes": [
-                "array",
-                "array"
-            ]
-        },
-        "import": {
             "needs": 1,
             "takes": [
                 "array",
@@ -4100,12 +2889,6 @@
                 "?int"
             ]
         },
-        "leave": {
-            "needs": 1,
-            "takes": [
-                "string"
-            ]
-        },
         "at": {
             "needs": 1,
             "takes": [
@@ -4135,12 +2918,6 @@
             "needs": 1,
             "takes": [
                 "array"
-            ]
-        },
-        "replacing": {
-            "needs": 1,
-            "takes": [
-                "string"
             ]
         },
         "shelved": {
@@ -4207,12 +2984,6 @@
                 "string"
             ]
         },
-        "steps": {
-            "needs": 1,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Service\\State"
-            ]
-        },
         "bearingsIncluded": {
             "needs": 1,
             "takes": [
@@ -4242,10 +3013,6 @@
             "takes": [
                 "CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds"
             ]
-        },
-        "account": {
-            "needs": 0,
-            "takes": []
         },
         "render": {
             "needs": 3,
@@ -4503,10 +3270,6 @@
             "needs": 0,
             "takes": []
         },
-        "elsewhere": {
-            "needs": 0,
-            "takes": []
-        },
         "block": {
             "needs": 0,
             "takes": []
@@ -4687,10 +3450,6 @@
             "needs": 0,
             "takes": []
         },
-        "keptUncached": {
-            "needs": 0,
-            "takes": []
-        },
         "tags": {
             "needs": 0,
             "takes": []
@@ -4718,10 +3477,6 @@
             "takes": [
                 "mixed"
             ]
-        },
-        "seoPlugin": {
-            "needs": 0,
-            "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\ShippingWords": {
@@ -5420,12 +4175,6 @@
             "needs": 0,
             "takes": []
         },
-        "retryDelay": {
-            "needs": 1,
-            "takes": [
-                "int"
-            ]
-        },
         "queue": {
             "needs": 0,
             "takes": []
@@ -5573,10 +4322,6 @@
             "needs": 0,
             "takes": []
         },
-        "content": {
-            "needs": 0,
-            "takes": []
-        },
         "inPlace": {
             "needs": 0,
             "takes": []
@@ -5596,10 +4341,6 @@
             "takes": []
         },
         "missing": {
-            "needs": 0,
-            "takes": []
-        },
-        "sql": {
             "needs": 0,
             "takes": []
         }
@@ -5622,22 +4363,6 @@
             "takes": []
         },
         "site": {
-            "needs": 0,
-            "takes": []
-        },
-        "deletePreferences": {
-            "needs": 0,
-            "takes": []
-        },
-        "deleteUploads": {
-            "needs": 0,
-            "takes": []
-        },
-        "deleteJobs": {
-            "needs": 0,
-            "takes": []
-        },
-        "deleteJobsBySql": {
             "needs": 0,
             "takes": []
         },
@@ -6013,10 +4738,6 @@
                 "mixed"
             ]
         },
-        "stop": {
-            "needs": 0,
-            "takes": []
-        },
         "boot": {
             "needs": 0,
             "takes": []
@@ -6026,10 +4747,6 @@
             "takes": []
         },
         "container": {
-            "needs": 0,
-            "takes": []
-        },
-        "woocommerceVersion": {
             "needs": 0,
             "takes": []
         },
@@ -6594,12 +5311,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Port\\PartRanks": {
-        "ranks": {
-            "needs": 0,
-            "takes": [
-                "int"
-            ]
-        },
         "of": {
             "needs": 0,
             "takes": [
@@ -6909,29 +5620,6 @@
                 "int"
             ]
         },
-        "rowsOf": {
-            "needs": 1,
-            "takes": [
-                "int"
-            ]
-        },
-        "partsBetween": {
-            "needs": 4,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\SpecKey",
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\Measure",
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\Measure",
-                "int"
-            ]
-        },
-        "partsWith": {
-            "needs": 3,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\SpecKey",
-                "string",
-                "int"
-            ]
-        },
         "partsAfter": {
             "needs": 2,
             "takes": [
@@ -7142,10 +5830,6 @@
         "clearLock": {
             "needs": 0,
             "takes": []
-        },
-        "lockValue": {
-            "needs": 0,
-            "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Repository\\PartFactsRepository": {
@@ -7271,29 +5955,6 @@
                 "int"
             ]
         },
-        "rowsOf": {
-            "needs": 1,
-            "takes": [
-                "int"
-            ]
-        },
-        "partsBetween": {
-            "needs": 4,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\SpecKey",
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\Measure",
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\Measure",
-                "int"
-            ]
-        },
-        "partsWith": {
-            "needs": 3,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\SpecKey",
-                "string",
-                "int"
-            ]
-        },
         "partsAfter": {
             "needs": 2,
             "takes": [
@@ -7320,10 +5981,6 @@
             "takes": []
         },
         "routes": {
-            "needs": 0,
-            "takes": []
-        },
-        "arguments": {
             "needs": 0,
             "takes": []
         },
@@ -7375,12 +6032,6 @@
             "needs": 1,
             "takes": [
                 "string"
-            ]
-        },
-        "charged": {
-            "needs": 1,
-            "takes": [
-                "int"
             ]
         },
         "repriced": {
@@ -7772,12 +6423,6 @@
             "takes": [
                 "string"
             ]
-        },
-        "keyFrom": {
-            "needs": 1,
-            "takes": [
-                "string"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Service\\LayerArtwork": {
@@ -7862,10 +6507,6 @@
             "takes": [
                 "int"
             ]
-        },
-        "unrendered": {
-            "needs": 0,
-            "takes": []
         },
         "unrenderedParts": {
             "needs": 0,
@@ -8303,18 +6944,6 @@
             "needs": 0,
             "takes": []
         },
-        "cssClasses": {
-            "needs": 0,
-            "takes": []
-        },
-        "cartKeys": {
-            "needs": 0,
-            "takes": []
-        },
-        "cartItemFields": {
-            "needs": 0,
-            "takes": []
-        },
         "orderItemKeys": {
             "needs": 0,
             "takes": []
@@ -8324,10 +6953,6 @@
             "takes": []
         },
         "postTypes": {
-            "needs": 0,
-            "takes": []
-        },
-        "settingsKeys": {
             "needs": 0,
             "takes": []
         }
@@ -8357,12 +6982,6 @@
         "notice": {
             "needs": 0,
             "takes": []
-        },
-        "noticeMarkup": {
-            "needs": 1,
-            "takes": [
-                "string"
-            ]
         },
         "printNotice": {
             "needs": 1,

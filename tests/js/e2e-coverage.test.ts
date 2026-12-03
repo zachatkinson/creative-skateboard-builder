@@ -1,5 +1,8 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { modulesOf } from '../e2e/support/coverage';
 import { ranOffsets, reached } from '../e2e/support/reached';
 import { fields, pieces } from '../e2e/support/source-map';
@@ -116,34 +119,87 @@ describe( 'the modules reached', () => {
 		).toEqual( [] );
 	} );
 
-	it( 'refuses a builder script built without a source map, though an older build left one', () => {
+	describe( 'from a build on disk', () => {
 		const url =
-			'http://localhost/wp-content/plugins/x/build/builder/view.js';
-		let caught: unknown = null;
-		try {
-			modulesOf( [
-				{ url, source: 'export const a = 1;', functions: [] },
-			] );
-		} catch ( error ) {
-			caught = error;
-		}
-		expect( ( caught as Error ).message ).toContain(
-			'WP_DEVTOOL=source-map npm run build'
-		);
-		expect( ( caught as Error ).cause ).toEqual(
-			new Error( `${ url } was built without a source map.` )
-		);
-	} );
+			'http://localhost/wp-content/plugins/x/build/builder/view.js?ver=1';
+		const code = '0123;\n//# sourceMappingURL=view.js.map';
+		const ran = [
+			{
+				functionName: 'f',
+				ranges: [ { startOffset: 0, endOffset: 4, count: 1 } ],
+			},
+		];
+		let root = '';
 
-	it( 'says how to build the source maps a builder script lacks', () => {
-		expect( () =>
-			modulesOf( [
-				{
-					url: 'http://localhost/wp-content/plugins/x/build/builder/none.js?ver=1',
-					source: 'a;\n//# sourceMappingURL=none.js.map',
-					functions: [],
-				},
-			] )
-		).toThrow( 'WP_DEVTOOL=source-map npm run build' );
+		beforeEach( () => {
+			root = mkdtempSync( path.join( tmpdir(), 'cbuild-coverage-' ) );
+			mkdirSync( path.join( root, 'build', 'builder' ), {
+				recursive: true,
+			} );
+			writeFileSync( path.join( root, 'build/builder/view.js' ), code );
+			writeFileSync(
+				path.join( root, 'build/builder/view.js.map' ),
+				JSON.stringify( { sources: [ A ], mappings: 'AAAA' } )
+			);
+		} );
+
+		afterEach( () => {
+			rmSync( root, { recursive: true, force: true } );
+		} );
+
+		it( "maps the build's own script, with its text or with none given", () => {
+			expect(
+				modulesOf( [ { url, source: code, functions: ran } ], root )
+			).toEqual( [ 'assets/src/builder/a.ts' ] );
+			expect( modulesOf( [ { url, functions: ran } ], root ) ).toEqual( [
+				'assets/src/builder/a.ts',
+			] );
+		} );
+
+		it( "leaves out a test's stand-in for the script", () => {
+			expect(
+				modulesOf(
+					[
+						{
+							url,
+							source: 'throw new Error( "A test’s error." );',
+							functions: ran,
+						},
+					],
+					root
+				)
+			).toEqual( [] );
+		} );
+
+		it( 'refuses a build made without source maps, though an older build left one', () => {
+			writeFileSync(
+				path.join( root, 'build/builder/view.js' ),
+				'0123;'
+			);
+			let caught: unknown = null;
+			try {
+				modulesOf( [ { url, functions: ran } ], root );
+			} catch ( error ) {
+				caught = error;
+			}
+			expect( ( caught as Error ).message ).toContain(
+				'WP_DEVTOOL=source-map npm run build'
+			);
+			expect( ( caught as Error ).cause ).toEqual(
+				new Error(
+					`${ path.join(
+						root,
+						'build/builder/view.js'
+					) } was built without a source map.`
+				)
+			);
+		} );
+
+		it( 'says how to build the source map a script lacks', () => {
+			rmSync( path.join( root, 'build/builder/view.js.map' ) );
+			expect( () =>
+				modulesOf( [ { url, functions: ran } ], root )
+			).toThrow( 'WP_DEVTOOL=source-map npm run build' );
+		} );
 	} );
 } );
