@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Rule;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 /**
@@ -53,14 +52,11 @@ final readonly class DeckWidthRule implements Rule {
 	 * @return list<Finding>
 	 */
 	public function check( Picks $picks, RuleSettings $settings ): array {
-		$read  = new Reader( RuleId::R1, $picks );
-		$width = $read->measure( SlotKey::DECK, SpecKey::DeckWidth );
-		$min   = $read->optional( SlotKey::TRUCKS, SpecKey::DeckMin );
-		$max   = $read->optional( SlotKey::TRUCKS, SpecKey::DeckMax );
-		if ( null !== $min || null !== $max ) {
-			return $this->inRange( $read, $width, $min, $max, $settings );
+		$read = new Reader( RuleId::R1, $picks );
+		if ( null !== $read->optional( SlotKey::TRUCKS, SpecKey::DeckMin ) || null !== $read->optional( SlotKey::TRUCKS, SpecKey::DeckMax ) ) {
+			return $this->inRange( $read, $settings );
 		}
-		return $this->onAxle( $read, $width, $settings );
+		return $this->onAxle( $read, $settings );
 	}
 
 	/**
@@ -68,13 +64,13 @@ final readonly class DeckWidthRule implements Rule {
 	 * (D-062).
 	 *
 	 * @param Reader       $read     What the picks say.
-	 * @param Measure|null $width    The deck's width.
-	 * @param Measure|null $min      The narrowest deck the truck's maker publishes.
-	 * @param Measure|null $max      The widest.
 	 * @param RuleSettings $settings The kit's rule settings.
 	 * @return list<Finding>
 	 */
-	private function inRange( Reader $read, ?Measure $width, ?Measure $min, ?Measure $max, RuleSettings $settings ): array {
+	private function inRange( Reader $read, RuleSettings $settings ): array {
+		$width = $read->measure( SlotKey::DECK, SpecKey::DeckWidth );
+		$min   = $read->optional( SlotKey::TRUCKS, SpecKey::DeckMin );
+		$max   = $read->optional( SlotKey::TRUCKS, SpecKey::DeckMax );
 		if ( null === $width ) {
 			return $read->missing();
 		}
@@ -98,12 +94,12 @@ final readonly class DeckWidthRule implements Rule {
 	 * What the rule finds against the truck's axle, where its maker publishes no range.
 	 *
 	 * @param Reader       $read     What the picks say.
-	 * @param Measure|null $width    The deck's width.
 	 * @param RuleSettings $settings The kit's rule settings.
 	 * @return list<Finding>
 	 */
-	private function onAxle( Reader $read, ?Measure $width, RuleSettings $settings ): array {
-		$axle = $read->measure( SlotKey::TRUCKS, SpecKey::AxleWidth );
+	private function onAxle( Reader $read, RuleSettings $settings ): array {
+		$width = $read->measure( SlotKey::DECK, SpecKey::DeckWidth );
+		$axle  = $read->measure( SlotKey::TRUCKS, SpecKey::AxleWidth );
 		if ( null === $width || null === $axle ) {
 			return $read->missing();
 		}
