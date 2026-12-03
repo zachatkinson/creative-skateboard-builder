@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
 use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
+use CreativeBranding\SkateboardBuilder\Service\TableDraft;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -47,7 +48,7 @@ final class ChartActions {
 		$id     = isset( $_POST['cbuild_table'] ) && is_string( $_POST['cbuild_table'] ) ? absint( wp_unslash( $_POST['cbuild_table'] ) ) : 0;
 		$name   = isset( $_POST['cbuild_name'] ) && is_string( $_POST['cbuild_name'] ) ? sanitize_text_field( wp_unslash( $_POST['cbuild_name'] ) ) : '';
 		if ( 'delete' === $action ) {
-			return new ChartAnswer( SpecTablesScreen::url( array( 'notice' => $this->editor->delete( $id ) ? 'deleted' : 'missing' ) ) );
+			return $this->deleted( $id );
 		}
 		if ( 'add' === $action ) {
 			$draft = $this->editor->add( $name );
@@ -59,16 +60,38 @@ final class ChartActions {
 		} else {
 			return new ChartAnswer();
 		}
-		if ( $draft->saved() ) {
-			return new ChartAnswer(
-				SpecTablesScreen::url(
-					array(
-						'table'  => 'add' === $action ? $draft->id : $id,
-						'notice' => 'add' === $action ? 'added' : 'saved',
-					)
-				)
-			);
+		return self::answer( 'add' === $action, $id, $name, $rows, $draft );
+	}
+
+	/**
+	 * A chart deleted: back to the list, which says whether it was there to delete.
+	 *
+	 * @param int $id The chart.
+	 */
+	private function deleted( int $id ): ChartAnswer {
+		return new ChartAnswer( SpecTablesScreen::url( array( 'notice' => $this->editor->delete( $id ) ? 'deleted' : 'missing' ) ) );
+	}
+
+	/**
+	 * A chart added or saved: on to it, saying so; or, refused, the form again as it was sent, with why.
+	 *
+	 * @param bool                                                                                     $added Whether it was added, not saved.
+	 * @param int                                                                                      $id    The chart saved.
+	 * @param string                                                                                   $name  The name sent.
+	 * @param list<array{size: string, source: string, read_on: string, specs: array<string, string>}> $rows  The rows sent.
+	 * @param TableDraft                                                                               $draft What the editor made of it.
+	 */
+	private static function answer( bool $added, int $id, string $name, array $rows, TableDraft $draft ): ChartAnswer {
+		if ( ! $draft->saved() ) {
+			return new ChartAnswer( null, new Refusal( $name, $rows, $draft ) );
 		}
-		return new ChartAnswer( null, new Refusal( $name, $rows, $draft ) );
+		return new ChartAnswer(
+			SpecTablesScreen::url(
+				array(
+					'table'  => $added ? $draft->id : $id,
+					'notice' => $added ? 'added' : 'saved',
+				)
+			)
+		);
 	}
 }
