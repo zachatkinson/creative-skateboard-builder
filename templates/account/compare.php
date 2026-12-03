@@ -15,7 +15,8 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <p class="cbuild-compare__back"><a href="<?php echo esc_url( $back ); ?>"><?php esc_html_e( 'Back to My builds', 'creative-skateboard-builder' ); ?></a></p>
 <?php if ( $table['more'] ) : ?>
-	<p class="cbuild-compare__said"><?php esc_html_e( 'Up to three builds are compared at once. These are the first three you chose.', 'creative-skateboard-builder' ); ?></p>
+	<?php // How many are compared at once is CompareView::MOST's to say (S6-26). ?>
+	<p class="cbuild-compare__said"><?php /* translators: %s: how many builds are compared at once, such as 3. */ echo esc_html( sprintf( _n( 'Up to %s build is compared at once. This is the first you chose.', 'Up to %s builds are compared at once. These are the first you chose.', CreativeBranding\SkateboardBuilder\Front\CompareView::MOST, 'creative-skateboard-builder' ), number_format_i18n( CreativeBranding\SkateboardBuilder\Front\CompareView::MOST ) ) ); ?></p>
 <?php endif; ?>
 <div class="cbuild-compare" role="region" aria-labelledby="cbuild-compare-caption" tabindex="0">
 	<table class="cbuild-compare__table shop_table">

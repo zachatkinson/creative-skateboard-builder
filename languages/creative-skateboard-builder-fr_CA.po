@@ -5676,9 +5676,12 @@ msgstr "La mise à jour de Creative Skateboard Builder ne correspondait pas à s
 msgid "Back to My builds"
 msgstr "Retour à Mes montages"
 
-#: templates/account/compare.php:18
-msgid "Up to three builds are compared at once. These are the first three you chose."
-msgstr "On compare jusqu’à trois montages à la fois. Voici les trois premiers que vous avez choisis."
+#. translators: %s: how many builds are compared at once, such as 3.
+#: templates/account/compare.php:19
+msgid "Up to %s build is compared at once. This is the first you chose."
+msgid_plural "Up to %s builds are compared at once. These are the first you chose."
+msgstr[0] "On compare jusqu’à %s montage à la fois. Voici le premier que vous avez choisi."
+msgstr[1] "On compare jusqu’à %s montages à la fois. Voici les premiers que vous avez choisis."
 
 #: templates/account/compare.php:22
 msgid "Your builds side by side, at today's prices"
