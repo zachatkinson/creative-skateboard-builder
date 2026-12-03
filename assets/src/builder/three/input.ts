@@ -1,11 +1,17 @@
 /**
- * A finger on the 3D view's canvas turns the board about its upright alone (F14): Chrome hands the controls a swipe's
- * first moves before it takes the page's pan, which turned the camera as the page scrolled. So under one finger the
- * pitch is held, and a drag is the controls' only once it has gone further sideways than up or down: until it has gone
- * `SWIPE` pixels it is no one's, and one that goes up or down is the page's to the end. Two fingers pinch as before;
- * the buttons and the keys are the stage's own and unchanged.
+ * Gates the shopper's input on the 3D view's canvas ahead of the controls (C-18):
+ *
+ * - **Keys** (F49, D-589): the arrow keys turn and tilt the camera, + and − zoom.
+ * - **The wheel** (F51) zooms only once the canvas has focus, or with Ctrl or ⌘ held, as an embedded map does.
+ * - **Fingers** (F14): one finger turns the board about its upright alone.
+ *
+ * Fingers, in full: Chrome hands the controls a swipe's first moves before it takes the page's pan, which turned the
+ * camera as the page scrolled. So under one finger the pitch is held, and a drag is the controls' only once it has gone
+ * further sideways than up or down: until it has gone `SWIPE` pixels it is no one's, and one that goes up or down is
+ * the page's to the end. Two fingers pinch as before.
  */
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { Step } from './steps';
 
 /** How far, in CSS pixels, one finger's drag goes before it is a turn of the board or the page's swipe (F14). */
 export const SWIPE = 8;
@@ -74,5 +80,57 @@ export function fingers(
 		for ( const ended of [ 'pointerup', 'pointercancel' ] as const ) {
 			canvas.removeEventListener( ended, up );
 		}
+	};
+}
+
+/** The step each key makes. */
+const KEYED: Record< string, Step > = {
+	ArrowLeft: 'left',
+	ArrowRight: 'right',
+	ArrowUp: 'up',
+	ArrowDown: 'down',
+	'+': 'in',
+	'=': 'in',
+	'-': 'out',
+	'−': 'out',
+};
+
+/**
+ * Listen on the canvas for the keys, and for the wheel ahead of the controls.
+ *
+ * @param canvas The canvas.
+ * @param view   The canvas's window.
+ * @param nudged What takes a step.
+ * @return What takes the listeners off again.
+ */
+export function keyed(
+	canvas: HTMLCanvasElement,
+	view: Window,
+	nudged: ( which: Step ) => void
+): () => void {
+	const keys = ( event: KeyboardEvent ): void => {
+		const which = KEYED[ event.key ];
+		if ( ! which || event.altKey || event.ctrlKey || event.metaKey ) {
+			return;
+		}
+		event.preventDefault();
+		nudged( which );
+	};
+	// Otherwise the wheel is kept from the controls, which listen on the canvas after this, and the page scrolls. A
+	// pinch is touch, not the wheel, and still zooms.
+	const wheel = ( event: WheelEvent ): void => {
+		if (
+			view.document.activeElement !== canvas &&
+			! event.ctrlKey &&
+			! event.metaKey
+		) {
+			event.stopImmediatePropagation();
+		}
+	};
+	canvas.addEventListener( 'keydown', keys );
+	canvas.addEventListener( 'wheel', wheel, { capture: true } );
+	return () => {
+		canvas.removeEventListener( 'keydown', keys );
+		canvas.removeEventListener( 'wheel', wheel, { capture: true } );
 	};
 }

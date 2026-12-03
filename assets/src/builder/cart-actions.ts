@@ -11,6 +11,7 @@ import { browser, fields, leaving } from './forms';
 import { getConfig, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { state } from './store-state';
 import { told } from './say';
+import { tell } from './tell';
 
 /**
  * Whether an add is on its way: a second press while it is would put a second build in the cart.
@@ -53,16 +54,11 @@ export const cartActions = {
 				cancelable: true,
 			} )
 		);
-		root?.dispatchEvent(
-			new CustomEvent( 'cbuild:added', {
-				bubbles: true,
-				detail: {
-					kit: item.id,
-					picks: item.cbuild.picks,
-					assembly: item.cbuild.assembly ?? false,
-				},
-			} )
-		);
+		tell( 'cbuild:added', {
+			kit: item.id,
+			picks: item.cbuild.picks,
+			assembly: item.cbuild.assembly ?? false,
+		} );
 		state.added = true;
 		told( state, form.ownerDocument );
 		carted( board( true === state.view.picture?.turned ), calm( root ) );

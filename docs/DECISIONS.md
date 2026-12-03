@@ -329,6 +329,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-510 · On a phone the bar's buttons stay beside the total, Next's words breaking inside it](#d-510--on-a-phone-the-bars-buttons-stay-beside-the-total-nexts-words-breaking-inside-it--2026-11-26)
 - [D-512 · Next's press shows what its answer will: the deck step's width line goes, and the first step's bar takes the next step's Back](#d-512--nexts-press-shows-what-its-answer-will-the-deck-steps-width-line-goes-and-the-first-steps-bar-takes-the-next-steps-back--2026-11-26)
 - [D-521 · The turn's buttons hold their place from the first paint, so the board keeps its size as the store starts](#d-521--the-turns-buttons-hold-their-place-from-the-first-paint-so-the-board-keeps-its-size-as-the-store-starts--2026-11-27)
+- [D-1386 · What covers the page's edges is measured in clearance.ts; bar.ts fits the bar into the theme](#d-1386--what-covers-the-pages-edges-is-measured-in-clearancets-barts-fits-the-bar-into-the-theme--2026-12-02)
+- [D-1387 · A deck card's board image is found by one preloadOf()](#d-1387--a-deck-cards-board-image-is-found-by-one-preloadof--2026-12-02)
+- [D-1388 · steady.ts keeps the shopper's control in place, summarise() and steadyPress() with it](#d-1388--steadyts-keeps-the-shoppers-control-in-place-summarise-and-steadypress-with-it--2026-12-02)
+- [D-1389 · press-undo.ts's names say undo](#d-1389--press-undotss-names-say-undo--2026-12-02)
+- [D-1390 · The builder's cbuild events are dispatched by one tell()](#d-1390--the-builders-cbuild-events-are-dispatched-by-one-tell--2026-12-02)
+- [D-1391 · Copying a link is copy-actions.ts's own](#d-1391--copying-a-link-is-copy-actionstss-own--2026-12-02)
+- [D-1392 · The state route's protocol is route-client.ts's; the navigator keeps the timing](#d-1392--the-state-routes-protocol-is-route-clienttss-the-navigator-keeps-the-timing--2026-12-02)
 
 ### Accessibility
 
@@ -441,6 +448,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-518 · The 3D view's Side place: level with the deck's edge, turned 17 degrees toward the nose](#d-518--the-3d-views-side-place-level-with-the-decks-edge-turned-17-degrees-toward-the-nose--2026-11-26)
 - [D-520 · Every Yoast test runs wherever Yoast's tests run, from one filter](#d-520--every-yoast-test-runs-wherever-yoasts-tests-run-from-one-filter--2026-11-27)
 - [D-530 · The 3D view's places are held to their framing by the pixels a shopper sees](#d-530--the-3d-views-places-are-held-to-their-framing-by-the-pixels-a-shopper-sees--2026-11-27)
+- [D-1381 · The 3D stage puts itself together; Frames schedules its drawing and the Director fits its camera](#d-1381--the-3d-stage-puts-itself-together-frames-schedules-its-drawing-and-the-director-fits-its-camera--2026-12-02)
+- [D-1382 · The 3D parts' surfaces are materials.ts's, and the texture asked for a part is read by name](#d-1382--the-3d-parts-surfaces-are-materialstss-and-the-texture-asked-for-a-part-is-read-by-name--2026-12-02)
+- [D-1383 · Quick Look's USDZ is written in quicklook.ts, named for the USDZ](#d-1383--quick-looks-usdz-is-written-in-quicklookts-named-for-the-usdz--2026-12-02)
+- [D-1384 · The 3D canvas's input gates are input.ts's; steps.ts is the camera's steps alone](#d-1384--the-3d-canvass-input-gates-are-inputtss-stepsts-is-the-cameras-steps-alone--2026-12-02)
+- [D-1385 · The 3D stage's pieces share one callback base, one progress and one window lookup](#d-1385--the-3d-stages-pieces-share-one-callback-base-one-progress-and-one-window-lookup--2026-12-02)
 
 ### Cart, checkout and orders
 
@@ -12592,5 +12604,149 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Decision.** `ProblemText::reasons()` and `ProblemText::of()` take the first two. `FormFields::pair()` makes a field, and FormFields' own build fields go through it. `StepView::backTo()` makes a Back link to a step, and both the step's Back and the bar's Back use it, the bar's for the last step and for the step ahead.
 
 **Why.** One of each, so the words and the fields cannot drift apart.
+
+**Status:** Accepted.
+
+### D-1381 · The 3D stage puts itself together; Frames schedules its drawing and the Director fits its camera · 2026-12-02
+
+**Context.** C-14 (the M17 cohesion review): `three/stage.ts` put the stage together and also ran the on-demand frame scheduler (the shown, lent, frame, visible, waiting, ready and measured fields, the observers, `invalidate`, `draw`, `bring`, `lend` and the compile gate), sized the canvas, and held the camera's fit rule, the only reason it read `shapes.ts`. C-19: `pixels.ts` had one caller, the sizing.
+
+**Decision.** `three/frames.ts`'s `Frames` schedules the stage's drawing for the canvas: a frame on demand while the canvas shows, one asked for out of sight held until it shows, nothing before the first scene, once closed or while AR's session has the renderer (D-906), the first frame held for the compile (F48), and a new size of the canvas at the capped pixel ratio as one more thing that asks for a frame. `pixels.ts`'s `ratio()` and `RATIO` move into it. The stage hands it what a frame draws, what lands a trick out of sight and what takes a new shape; `opened()` says whether a scene is the first. `Director.fit( deck )` holds the fit rule, the deck's length or its width where that is the more, and `Director.shape( aspect, shown )` takes the canvas's shape and sends the camera again where the shopper hasn't moved it. Stage keeps the parts, the camera, the player, the lighting and the listeners together. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); the scheduler and the sizing meet in `invalidate`, so they stay one piece, and the fit rule is the camera's.
+
+**Tests.** `tests/js/three-stage.test.ts`'s stage cases run unchanged through the stage; two new `Director.fit` cases hold the length and the width rule. StrykerJS on `frames.ts`, `stage.ts` and `director.ts`: every mutant killed but one, marked equivalent (a failure has closed the frames, so `draw` returning true asks for nothing); a third new case, a renderer given back after the stage has closed, kills the last.
+
+**Status:** Accepted.
+
+### D-1382 · The 3D parts' surfaces are materials.ts's, and the texture asked for a part is read by name · 2026-12-02
+
+**Context.** C-15, C-16 and C-20 (the M17 cohesion review): `three/parts.ts` built each slot's group and also made the materials, the ply stripes and the texture-arrival protocol. The texture asked for a part waits on its material's `userData.texture` until its image arrives (F1); that key was written in `parts.ts`, read in `dispose.ts` and `ar/export.ts`, and set aside and put back around a clone in `ar/export.ts`, with no name. `dispose.ts` had one caller, `assembly.ts`.
+
+**Decision.** `three/materials.ts` makes each part's surface: `Textures`, `COLOURS`, `rgb()`, `stripes()`, `material()` and `textured()` move there from `parts.ts`, which builds the groups alone. It names the convention: `asked( material )` is the texture asked for it, whether or not its image has arrived, and `bare( material )` is a copy without it, the material keeping its own. `dispose()` gives the GPU back for the assembly that takes parts off, so it moves into `assembly.ts` and reads `asked()`; `ar/export.ts` calls `asked()` and `bare()`. `parts.ts` keeps `TRUCK` and `BOLT`, which are sizes. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); a convention three files share is one module's, by name.
+
+**Tests.** `tests/js/three-materials.test.ts`: `asked()` before and after the image arrives, and for a part that asked for none; `bare()` copies without the texture and leaves the material its own. The other 3D tests import from the new homes. StrykerJS on `materials.ts`, `assembly.ts`, `parts.ts` and `ar/export.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1383 · Quick Look's USDZ is written in quicklook.ts, named for the USDZ · 2026-12-02
+
+**Context.** C-17 (the M17 cohesion review): `three/ar/export.ts` made the root AR shares and also wrote Quick Look's USDZ (`usdz()` and the exporter's options, `EXPORT`), whose one production caller is `quicklook.ts`. Two different interfaces were both named `Made`, in `export.ts` and `quicklook.ts`.
+
+**Decision.** `usdz()` and `EXPORT` move into `quicklook.ts`. Its export is named for what it is: the `Usdz` interface (the bytes, and the slots left out) and `usdzOf( board )`, which was `made()`. `export.ts` makes the shared root alone, and keeps its `Made` (the root, what it left out, and its `dispose`), which WebXR's room uses too. Neither name is public API: both live in the AR chunk. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); a name says what the thing is, not that it was made.
+
+**Tests.** `tests/js/three-ar-export.test.ts` and `three-ar-quicklook.test.ts` import from the new homes, and `made`'s case is `usdzOf`'s. StrykerJS on `quicklook.ts` and `export.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1384 · The 3D canvas's input gates are input.ts's; steps.ts is the camera's steps alone · 2026-12-02
+
+**Context.** C-18 (the M17 cohesion review): `three/steps.ts` mapped a camera step to a controls call and also put the canvas's key and wheel listeners on (`keyed()`, called only by the stage). The wheel's gate is an input gate like `touch.ts`'s `fingers()`.
+
+**Decision.** `touch.ts` becomes `input.ts`, which gates the shopper's input on the canvas ahead of the controls: the keys, the wheel and the fingers. `keyed()` and its key map move there. `steps.ts` keeps `KEYS`, `Step` and `steps()`, what a turn, a tilt or a zoom does to the controls, for the keys and the buttons alike. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); the three listeners share one reason to change, how the canvas takes a shopper's hand.
+
+**Tests.** `tests/js/three-stage.test.ts` imports `SWIPE` from `input.ts`; the cases run unchanged. StrykerJS on `input.ts` and `steps.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1385 · The 3D stage's pieces share one callback base, one progress and one window lookup · 2026-12-02
+
+**Context.** C-21 and C-22 (the M17 cohesion review): `{ closed, invalidate }` was written out in `assembly.ts`, `lighting.ts` and `player.ts`; a move's and a trick's clamped progress were each worked out in `director.ts` and `player.ts`; `ownerDocument.defaultView ?? window` was in `stage.ts`, `lighting.ts` and `index.ts`; `index.ts`'s `Opened` restated `stage.ts`'s `Staged`. `Director.placed()` was public with one caller, the director itself.
+
+**Decision.** `needs.ts` gives `Staging`, what each piece asks of the stage, which `Assembled` is and `Lit` and `Played` extend, and `windowOf( canvas )`. `director.ts` gives `progress( now, start, duration )`, from 0 to 1, which the director's move and the player's trick both read; it sits beside `ease()` because a trick is a move of the board. `Opened` is `Staged & { gl }`. `placed()` is private. Behaviour is unchanged.
+
+**Why:** one fact, one place (Zach, 2 Dec).
+
+**Tests.** `tests/js/three-stage.test.ts`: `progress()` before the start, part way and past the end. StrykerJS on `director.ts`, `player.ts`, `needs.ts` and `lighting.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1386 · What covers the page's edges is measured in clearance.ts; bar.ts fits the bar into the theme · 2026-12-02
+
+**Context.** C-24 (the M17 cohesion review): `bar.ts` fitted the phone bar into the theme and also measured what sits over a control for the scroll padding: `OVER`, `above()`, `size()` and `stage()`, the last of which measures the stage's foot, not the bar. `clearance.ts`'s `measure()` was their main caller.
+
+**Decision.** The four move into `clearance.ts`, which keeps the control in focus clear of what covers the page's edges: it keeps their sizes on the page for the scroll padding and brings a control they cover into view. `bar.ts` keeps `unclip()`, `taken()` and `fit()`. `phone-actions.ts` takes `size()` from `clearance.ts`. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec).
+
+**Tests.** `tests/js/bar.test.ts` imports the four from `clearance.ts`; its cases run unchanged.
+
+**Status:** Accepted.
+
+### D-1387 · A deck card's board image is found by one preloadOf() · 2026-12-02
+
+**Context.** C-25 (the M17 cohesion review): `board-image.ts`'s `pointedAt()` and `board-swap.ts`'s `swap()` each found a card's board image with the same `options.find( … )?.preload`, and `pointedAt()` also read the card's radio through the store's `getElement()`, inside the image cache.
+
+**Decision.** `board-image.ts`'s `preloadOf( view, value )` finds it, none for anything in the list that is no card; `swap()` calls it, and the card's action in `card-actions.ts` reads its own radio and calls it. `pointedAt()` is gone, and `board-image.ts` no longer reads the store's element. Behaviour is unchanged.
+
+**Why:** one fact, one place; the image cache needs no store.
+
+**Tests.** `tests/js/board-image.test.ts`: a card's image by its value, none for a value no card has or a list with no card, and nothing else in the list mistaken for one. StrykerJS on `board-image.ts`, `board-swap.ts` and `card-actions.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1388 · steady.ts keeps the shopper's control in place, summarise() and steadyPress() with it · 2026-12-02
+
+**Context.** C-26 and C-27 (the M17 cohesion review): `press-fold.ts`'s `summarise()`, which hands focus to a folded summary after any view on the same step, used none of the fold's state, and `steady.ts` was its one caller. `held-control.ts` noted the control under a press and also kept WebKit from focusing a pressed button's ancestor (`steadyPress()`); its header said "and".
+
+**Decision.** Both move into `steady.ts`, which keeps the control the shopper is on where it was on the screen: through a view on the same step, and through a press WebKit would otherwise scroll away. `held-control.ts` notes the control under a press alone, and `builder-callbacks.ts` takes `steadyPress()` from `steady.ts`. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec).
+
+**Tests.** The store's cases run unchanged. StrykerJS on `steady.ts`, `held-control.ts` and `press-fold.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1389 · press-undo.ts's names say undo · 2026-12-02
+
+**Context.** C-28 (the M17 cohesion review): `press-undo.ts` holds the undo for both `press-fold.ts` and `press-onward.ts`, but its names said "fold" (`unfold`, `forgetFold`, `unfolded`), and its `hold` shared a name with `store-state.ts`'s.
+
+**Decision.** `holdUndo()`, `forgetUndo()` and `undoPress()`, and the variable `undo`. None is public API. Behaviour is unchanged.
+
+**Why:** a name that hides the job (the review's "name").
+
+**Tests.** `tests/js/press-contract.test.ts` calls `forgetUndo()`.
+
+**Status:** Accepted.
+
+### D-1390 · The builder's cbuild events are dispatched by one tell() · 2026-12-02
+
+**Context.** C-30 (the M17 cohesion review): five copies of `root?.dispatchEvent( new CustomEvent( 'cbuild:…', { bubbles: true, detail } ) )`, in `ar-view.ts`, `card-actions.ts`, `cart-actions.ts`, `show.ts` and `three-view.ts`.
+
+**Decision.** `tell.ts`'s `tell( name, detail, from = root )` dispatches them. The name is given in full, `'cbuild:pick'` and the like, typed `` `cbuild:${ string }` ``, so each stays a literal that `tools/api-surface.php` finds as a DOM event of the public API. `card-actions.ts` (`cbuild:pick`), `cart-actions.ts` (`cbuild:added`) and `show.ts` (`cbuild:rendered`, from the builder it is handed) use it. `ar-view.ts` (`cbuild:ar`) and `three-view.ts` (`cbuild:3d-failed`) are lane 1's files while View in 2D and View in AR are built, and take it when lane 1 next touches them. The events, their names and their details are unchanged, as `docs/HOOKS.md` sets them out. WooCommerce's `wc-blocks_added_to_cart` is not the builder's and keeps its own dispatch.
+
+**Why:** one fact, one place.
+
+**Tests.** `tests/js/tell.test.ts`: the event's name, its detail, that it bubbles, from the builder by default and from the element handed, and nothing without one. StrykerJS on `tell.ts`, `card-actions.ts`, `cart-actions.ts` and `show.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1391 · Copying a link is copy-actions.ts's own · 2026-12-02
+
+**Context.** C-32 (the M17 cohesion review): `clipboard.ts` (27 lines) held `copied()`, whose one caller was `copy-actions.ts`, and no test imported it.
+
+**Decision.** `copied()` folds into `copy-actions.ts` as a module function. Behaviour is unchanged.
+
+**Why:** a module too thin to hold a job of its own (the review's "fold").
+
+**Tests.** The store's Copy link cases run unchanged.
+
+**Status:** Accepted.
+
+### D-1392 · The state route's protocol is route-client.ts's; the navigator keeps the timing · 2026-12-02
+
+**Context.** C-33 (the M17 cohesion review, a judgement call): `navigate.ts`'s `Navigator` scheduled moves and also spoke the state route's protocol: the address a move asks at (`route()`), what an answer means (`viewOf()`), the rate limit's refusal (`Limited`, `limited()`) and the request itself with its 429 (`ask()`).
+
+**Decision.** `route-client.ts` speaks the protocol: `Route` (the endpoint, the post, the language and the fetch, which the navigator's `Deps` extends), `route()`, `viewOf()`, `Limited`, `limited()` and `ask( to, fields, signal, limit )`. `Navigator` keeps when to ask: the wait after a pick, the slow state, the answer asked ahead and its freshness, the limit, the hold for pictures, and history. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); the protocol changes with the route's schema, the timing with the spec's Performance section.
+
+**Tests.** `tests/js/navigate.test.ts` runs unchanged through the navigator.
 
 **Status:** Accepted.

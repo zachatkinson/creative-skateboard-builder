@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { chosen, foretell } from '../../assets/src/builder/pick-mark';
 import { folding } from '../../assets/src/builder/press-fold';
 import { onward } from '../../assets/src/builder/press-onward';
-import { forgetFold } from '../../assets/src/builder/press-undo';
+import { forgetUndo } from '../../assets/src/builder/press-undo';
 import type { Shown } from '../../assets/src/builder/shape';
 
 /** A press: a part's radio picked, a width pressed, or Next to a step. */
@@ -143,7 +143,7 @@ function press( fixture: Fixture ): ( view: Shown ) => unknown {
 }
 
 afterEach( () => {
-	forgetFold();
+	forgetUndo();
 } );
 
 describe( 'a press', () => {

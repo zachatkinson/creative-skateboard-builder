@@ -12,12 +12,12 @@ import {
 	SRGBColorSpace,
 	WebGLRenderer,
 } from 'three';
-import type { Place, Renderer } from '../picture';
+import type { Place } from '../picture';
 import { environment } from './environment';
 import { images } from './images';
 import { maple } from './maple';
-import type { Drawing, Needs } from './needs';
-import { stage } from './stage';
+import { windowOf, type Drawing, type Needs } from './needs';
+import { stage, type Staged } from './stage';
 import { TRICKS } from './tricks';
 
 export { TRICKS as tricks };
@@ -49,11 +49,7 @@ export interface Opening {
  * The 3D view's renderer, with its board for AR's export (M16, D-904), and for WebXR's session its WebGL renderer and
  * the stage's lend of it (D-906).
  */
-export type Opened = Renderer & {
-	board: () => Object3D;
-	lend: () => () => void;
-	gl: WebGLRenderer;
-};
+export type Opened = Staged & { gl: WebGLRenderer };
 
 /**
  * A WebGL 2 renderer on the canvas, transparent, in sRGB, and tone mapped so a graphic keeps its colours.
@@ -99,7 +95,7 @@ function compiling( renderer: WebGLRenderer ): Pick< Needs, 'compile' > {
  */
 export function open( opening: Opening ): Opened {
 	const { canvas } = opening;
-	const view = canvas.ownerDocument.defaultView ?? window;
+	const view = windowOf( canvas );
 	// Canvases off the page, to read a colour with and to draw images on: the chunk's own, made here (gate 14).
 	const sheet = (): HTMLCanvasElement =>
 		view.document.createElement( 'canvas' );

@@ -13,11 +13,14 @@
  *   handling, and not at all from a click a listener has stopped (`HTMLAnchorElement::handleClick`).
  * - **The banner's tap** comes to the anchor as a `message` event whose data is `TAPPED`, and is handed to the store.
  * - **What was left out** of each export, a slot whose texture was asked for and isn't drawn, is told with it.
+ * - **The USDZ:** three's `USDZExporter` with Quick Look's options, 2048-pixel textures so the deck's rendition stays
+ *   whole, on a horizontal plane (C-17: written here, its one caller, from the root `export.ts` makes).
  */
-import type { Object3D } from 'three';
+import type { Group, Object3D } from 'three';
+import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
 import type { Slot } from '../scene';
 import { MOVE } from '../director';
-import { exportRoot, usdz } from './export';
+import { exportRoot } from './export';
 import { fragment, type Offer } from './fragment';
 
 /** How long the view stays unchanged before the USDZ is made, in milliseconds: the camera's move, so none is cut. */
@@ -29,8 +32,18 @@ export const TAPPED = '_apple_ar_quicklook_button_tapped';
 /** The USDZ's media type. */
 export const TYPE = 'model/vnd.usdz+zip';
 
-/** An export: the USDZ's bytes, and the slots whose texture was asked for and isn't drawn. */
-export interface Made {
+/** The exporter's options (D-905). */
+export const EXPORT = {
+	quickLookCompatible: true,
+	maxTextureSize: 2048,
+	ar: {
+		anchoring: { type: 'plane' },
+		planeAnchoring: { alignment: 'horizontal' },
+	},
+} as const;
+
+/** A USDZ made: its bytes, and the slots whose texture was asked for and isn't drawn. */
+export interface Usdz {
 	bytes: ArrayBuffer;
 	missing: Slot[];
 }
@@ -49,8 +62,8 @@ export interface Needs {
 	failed: ( why: unknown ) => void;
 	/** Told when the banner's button is tapped. */
 	tapped: () => void;
-	/** The export, `made()` by default. */
-	make?: ( board: Object3D ) => Promise< Made >;
+	/** The export, `usdzOf()` by default. */
+	make?: ( board: Object3D ) => Promise< Usdz >;
 	/** The addresses, the page's `URL` by default. */
 	urls?: Pick< typeof URL, 'createObjectURL' | 'revokeObjectURL' >;
 	/** A wait, the page's timer by default; it gives back what cancels it. */
@@ -84,11 +97,24 @@ export function fits( anchor: Element ): boolean {
 }
 
 /**
+ * The USDZ of a root, for Quick Look.
+ *
+ * @param root The export's root.
+ */
+export async function usdz( root: Group ): Promise< ArrayBuffer > {
+	const bytes = await new USDZExporter().parseAsync( root, EXPORT );
+	return bytes.buffer.slice(
+		bytes.byteOffset,
+		bytes.byteOffset + bytes.byteLength
+	) as ArrayBuffer;
+}
+
+/**
  * The board's USDZ and what it left out (D-904, D-905).
  *
  * @param board The 3D view's board.
  */
-export async function made( board: Object3D ): Promise< Made > {
+export async function usdzOf( board: Object3D ): Promise< Usdz > {
 	const { root, missing } = exportRoot( board );
 	return { bytes: await usdz( root ), missing };
 }
@@ -108,7 +134,7 @@ function wait( run: () => void, ms: number ): () => void {
  * Quick Look's half on the server's anchor: each USDZ made once the open view settles, and the anchor pointed at it.
  */
 class Ahead implements QuickLook {
-	private readonly make: ( board: Object3D ) => Promise< Made >;
+	private readonly make: ( board: Object3D ) => Promise< Usdz >;
 
 	private readonly urls: Pick<
 		typeof URL,
@@ -139,7 +165,7 @@ class Ahead implements QuickLook {
 	 * @param needs The anchor, the board, the offer and whom it tells.
 	 */
 	constructor( private readonly needs: Needs ) {
-		this.make = needs.make ?? made;
+		this.make = needs.make ?? usdzOf;
 		this.urls = needs.urls ?? URL;
 		this.later = needs.later ?? wait;
 		this.offered = needs.offer;

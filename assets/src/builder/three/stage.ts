@@ -1,7 +1,7 @@
 /**
  * The 3D view's stage (M14, #139): the world drawn on its canvas a frame at a time, only when something has changed
  * and the canvas shows. It is the picture's second renderer, behind the same interface as the 2D board (SPEC: Ready
- * for 3D); its camera, its tricks, its lighting and its parts are each a module of their own.
+ * for 3D); its frames, its camera, its tricks, its lighting and its parts are each a module of their own.
  *
  * - **On demand.** A frame is drawn when a part, the camera or the canvas's size changes, and while a camera move or a
  *   trick plays; at rest nothing is drawn.
@@ -20,16 +20,15 @@
 import type { Group, PerspectiveCamera } from 'three';
 import type { Place, Renderer, Trick } from '../picture';
 import { Assembly } from './assembly';
-import { COLOURS } from './parts';
-import { ends, mm } from './shapes';
+import { COLOURS } from './materials';
 import type { Slot } from './scene';
-import { ratio } from './pixels';
-import { keyed, type Step } from './steps';
+import { Frames } from './frames';
+import type { Step } from './steps';
 import { lighting } from './lighting';
-import { fingers } from './touch';
+import { fingers, keyed } from './input';
 import { world as made } from './world';
 import { Director } from './director';
-import type { Drawing, Needs } from './needs';
+import { windowOf, type Drawing, type Needs } from './needs';
 import { Player } from './player';
 
 /** What a test reads of a stage: the frames drawn, the renderer's memory and each slot's group. */
@@ -81,19 +80,8 @@ class Stage {
 	private readonly lights: ReturnType< typeof lighting >;
 	private readonly parts: Assembly;
 	private readonly maple: string;
-	private shown = false;
 	private closed = false;
-	// While AR's session has the renderer (D-906).
-	private lent = false;
-	private frame = 0;
-	private visible = true;
-	private waiting = false;
-	// Frames wait for the first compile, where there is one.
-	private ready: boolean;
-	// Stryker disable next-line StringLiteral: no size reads as an empty string or as any other word, so the first is always measured.
-	private measured = '';
-	private readonly seen: IntersectionObserver | null;
-	private readonly sized: ResizeObserver | null;
+	private readonly frames: Frames;
 	private readonly unkey: () => void;
 	private readonly untouch: () => void;
 
@@ -106,71 +94,54 @@ class Stage {
 		this.renderer = needs.renderer;
 		this.canvas = this.renderer.domElement;
 		const { canvas } = this;
-		this.view = canvas.ownerDocument.defaultView ?? window;
+		this.view = windowOf( canvas );
 		( {
 			world: this.world,
 			camera: this.camera,
 			board: this.board,
 			controls: this.controls,
 		} = made( canvas ) );
-		this.ready = ! needs.compile;
 		this.maple = needs.maple ?? COLOURS.maple;
+		this.frames = new Frames( this.view, {
+			renderer: this.renderer,
+			memory: needs.memory,
+			draw: ( now ) => this.draw( now ),
+			hidden: () => this.player.hidden(),
+			resized: ( aspect, shown ) => this.director.shape( aspect, shown ),
+		} );
+		const { invalidate } = this.frames;
 		this.director = new Director(
 			this.camera,
 			this.controls,
 			this.view,
 			needs.reduced,
-			this.invalidate
+			invalidate
 		);
 		this.player = new Player( this.board, this.controls, this.view, {
 			closed: () => this.closed,
 			reduced: needs.reduced,
-			visible: () => this.visible,
-			invalidate: this.invalidate,
-			bring: () => this.bring(),
+			visible: () => this.frames.visible,
+			invalidate,
+			bring: () => this.frames.bring(),
 			go: ( place ) => this.director.go( place ),
 		} );
 		this.parts = new Assembly( this.board, this.maple, needs, {
 			closed: () => this.closed,
-			invalidate: this.invalidate,
+			invalidate,
 		} );
 		this.lights = lighting( needs, this.renderer, this.world, this.camera, {
 			closed: () => this.closed,
-			invalidate: this.invalidate,
+			invalidate,
 			fail: ( why ) => this.fail( why ),
 		} );
-		this.seen = this.watch();
-		this.sized =
-			'function' === typeof this.view.ResizeObserver
-				? new this.view.ResizeObserver( () => this.size() )
-				: null;
-		this.sized?.observe( canvas );
-		this.view.document.addEventListener( 'visibilitychange', this.shows );
 		this.unkey = keyed( canvas, this.view, ( which ) =>
 			this.nudge( which )
 		);
 		canvas.addEventListener( 'webglcontextlost', this.lost );
 		this.controls.addEventListener( 'start', this.director.yields );
-		this.controls.addEventListener( 'change', this.invalidate );
+		this.controls.addEventListener( 'change', invalidate );
 		this.untouch = fingers( canvas, this.controls, this.view );
-		this.size();
-	}
-
-	/**
-	 * Watch whether the canvas is on the screen, where the browser can say.
-	 */
-	private watch(): IntersectionObserver | null {
-		const { view } = this;
-		const seen =
-			'function' === typeof view.IntersectionObserver
-				? new view.IntersectionObserver( ( entries ) => {
-						this.visible =
-							entries.at( -1 )?.isIntersecting ?? this.visible;
-						this.shows();
-					} )
-				: null;
-		seen?.observe( this.canvas );
-		return seen;
+		this.frames.size();
 	}
 
 	/**
@@ -185,73 +156,23 @@ class Stage {
 	}
 
 	/**
-	 * Ask for a frame: drawn on the next one, unless the canvas is out of sight, where it waits.
-	 */
-	private readonly invalidate = (): void => {
-		// Nothing is drawn before the first scene, nor once closed, nor while AR's session has the renderer.
-		if ( this.closed || ! this.shown || this.lent ) {
-			return;
-		}
-		if ( ! this.visible || this.view.document.hidden ) {
-			this.waiting = true;
-			this.player.hidden();
-			return;
-		}
-		if ( 0 === this.frame ) {
-			this.frame = this.view.requestAnimationFrame( this.draw );
-		}
-	};
-
-	/**
-	 * Draw one frame, and ask for the next while a move or a trick is still playing.
+	 * Draw one frame: the camera first, then the board. A failure closes the stage.
 	 *
 	 * @param now The frame's time.
+	 * @return Whether a move or a trick still plays.
 	 */
-	private readonly draw = ( now: number ): void => {
-		this.frame = 0;
-		if ( this.closed || ! this.ready ) {
-			return;
-		}
+	private draw( now: number ): boolean {
 		try {
-			// The camera first, then the board.
 			const moving = this.director.step( now );
 			const playing = this.player.step( now );
 			this.renderer.render( this.world, this.camera );
 			this.lights.light();
-			if ( moving || playing ) {
-				this.invalidate();
-			}
+			return moving || playing;
 		} catch ( error ) {
 			this.fail( error );
+			// Stryker disable next-line BooleanLiteral: the failure has closed the frames, which ask for nothing more.
+			return false;
 		}
-	};
-
-	/**
-	 * The canvas's size: the drawing's, at the capped pixel ratio, and the camera's aspect. Where the shopper has not
-	 * moved the camera since it was last sent somewhere, it goes there again, fitted to the new shape.
-	 *
-	 * @param again Whether to size it even where its size has not changed: AR gives the renderer back sized for the
-	 *              session's layer, and three's sizes, not the canvas's, are what changed (D-906).
-	 */
-	private size( again = false ): void {
-		const { canvas, renderer, camera } = this;
-		const width = Math.max( 1, canvas.clientWidth );
-		const height = Math.max( 1, canvas.clientHeight );
-		const pixels = ratio( this.view.devicePixelRatio, this.needs.memory );
-		// The same size again draws nothing: a resize observer may report one that has not changed.
-		const now = `${ width } ${ height } ${ pixels }`;
-		if ( ! again && now === this.measured ) {
-			return;
-		}
-		this.measured = now;
-		renderer.setPixelRatio( pixels );
-		renderer.setSize( width, height, false );
-		camera.aspect = width / height;
-		camera.updateProjectionMatrix();
-		if ( this.shown ) {
-			this.director.refit();
-		}
-		this.invalidate();
 	}
 
 	/**
@@ -266,37 +187,9 @@ class Stage {
 		this.director.nudge( which );
 	}
 
-	/**
-	 * A trick asked from a button the canvas is out of sight of, as on a phone where the buttons run below the
-	 * screen's height: the canvas brought into view, since a trick is over once played. A turn or a zoom stays where
-	 * it left the board, so it waits to be seen and the pressed button stays in view (D-602).
-	 */
-	private bring(): void {
-		this.waiting = true;
-		// Smoothly: no trick plays under reduced motion.
-		this.canvas.scrollIntoView?.( {
-			block: 'nearest',
-			behavior: 'smooth',
-		} );
-	}
-
 	private readonly lost = ( event: Event ): void => {
 		event.preventDefault();
 		this.fail( event );
-	};
-
-	private readonly shows = (): void => {
-		if ( ! this.visible || this.view.document.hidden ) {
-			// A trick landed out of sight is drawn at rest once the canvas shows again; one still waiting to be seen waits.
-			if ( this.player.hidden() ) {
-				this.waiting = true;
-			}
-			return;
-		}
-		if ( this.waiting ) {
-			this.waiting = false;
-			this.invalidate();
-		}
 	};
 
 	/**
@@ -305,16 +198,7 @@ class Stage {
 	 * @return What gives it back, once.
 	 */
 	lend(): () => void {
-		this.lent = true;
-		this.view.cancelAnimationFrame( this.frame );
-		this.frame = 0;
-		return () => {
-			if ( ! this.lent || this.closed ) {
-				return;
-			}
-			this.lent = false;
-			this.size( true );
-		};
+		return this.frames.lend();
 	}
 
 	/**
@@ -329,15 +213,13 @@ class Stage {
 		}
 		try {
 			const changed = this.parts.place( scene );
-			const { nose, tail } = ends( scene.deck );
-			const { director } = this;
-			director.length = Math.max( nose - tail, mm( scene.deck.width ) );
+			const { director, frames } = this;
+			director.fit( scene.deck );
 			const turned = director.top !== onTop;
-			const first = ! this.shown;
 			director.top = onTop;
-			this.shown = true;
-			if ( first ) {
-				this.compiled();
+			const first = frames.opened();
+			if ( first && this.needs.compile ) {
+				frames.wait( this.needs.compile( this.world, this.camera ) );
 			}
 			if ( first || turned ) {
 				director.go(
@@ -345,7 +227,7 @@ class Stage {
 					first
 				);
 			} else if ( changed ) {
-				this.invalidate();
+				frames.invalidate();
 			}
 			if ( changed ) {
 				this.needs.changed?.();
@@ -353,21 +235,6 @@ class Stage {
 		} catch ( error ) {
 			this.fail( error );
 		}
-	}
-
-	/**
-	 * The first frame waits for the board's shaders, compiled off the main thread; one that fails to compile there
-	 * compiles when it is drawn, as without (F48).
-	 */
-	private compiled(): void {
-		if ( ! this.needs.compile ) {
-			return;
-		}
-		const onward = (): void => {
-			this.ready = true;
-			this.invalidate();
-		};
-		this.needs.compile( this.world, this.camera ).then( onward, onward );
 	}
 
 	/**
@@ -406,7 +273,7 @@ class Stage {
 		} else {
 			this.player.rest();
 		}
-		this.invalidate();
+		this.frames.invalidate();
 	}
 
 	/**
@@ -417,17 +284,13 @@ class Stage {
 			return;
 		}
 		this.closed = true;
-		const { view, canvas, controls } = this;
-		view.cancelAnimationFrame( this.frame );
-		this.frame = 0;
+		const { canvas, controls } = this;
+		this.frames.close();
 		this.player.close();
-		this.seen?.disconnect();
-		this.sized?.disconnect();
-		view.document.removeEventListener( 'visibilitychange', this.shows );
 		this.unkey();
 		canvas.removeEventListener( 'webglcontextlost', this.lost );
 		controls.removeEventListener( 'start', this.director.yields );
-		controls.removeEventListener( 'change', this.invalidate );
+		controls.removeEventListener( 'change', this.frames.invalidate );
 		this.untouch();
 		controls.dispose();
 		this.parts.close();

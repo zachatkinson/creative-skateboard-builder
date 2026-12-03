@@ -7,9 +7,14 @@
 		"assets/src/builder/name.ts",
 		"assets/src/builder/reset.ts",
 		"assets/src/builder/root.ts",
+		"assets/src/builder/route-client.ts",
 		"assets/src/builder/shape.ts",
 		"assets/src/builder/store-state.ts",
+		"assets/src/builder/tell.ts",
 		"assets/src/builder/three/ar/index.ts",
+		"assets/src/builder/three/frames.ts",
+		"assets/src/builder/three/input.ts",
+		"assets/src/builder/three/materials.ts",
 		"assets/src/builder/three/needs.ts",
 		"assets/src/builder/view.ts",
 		"assets/src/builder/wordpress.d.ts"
@@ -876,14 +881,6 @@
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/shelf.spec.ts": "whole"
-		},
-		"assets/src/builder/clipboard.ts": {
-			"tests/e2e/ar.spec.ts": [
-				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"The builder with JavaScript > copies the build's link and says so"
-			]
 		},
 		"assets/src/builder/copy-actions.ts": {
 			"tests/e2e/ar.spec.ts": [
@@ -3160,25 +3157,6 @@
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},
-		"assets/src/builder/three/dispose.ts": {
-			"tests/e2e/3d.spec.ts": [
-				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
-				"3D view (milestone 14) > closing gives back every geometry and texture",
-				"3D view (milestone 14) > hides the side line while the view is open, and shows it again once it closes",
-				"3D view (milestone 14) > keeps focus on View in 3D after a press that gave it none, opened and closed",
-				"3D view (milestone 14) > on a phone held sideways in English, the open view covers none of the controls, and View in 3D closes it",
-				"3D view (milestone 14) > on a phone held sideways in French, the open view covers none of the controls, and View in 3D closes it",
-				"3D view (milestone 14) > the caption leaves out the side it is seen from while the view is open",
-				"3D view (milestone 14) > while open, one Top and one Underside show, the view’s, and the board’s come back on close as they were"
-			],
-			"tests/e2e/ar.spec.ts": [
-				"See it at real size (milestone 16) > hides with the view when it closes",
-				"See it at real size (milestone 16) > hides with the view where the view falls back to the board",
-				"See it at real size (milestone 16) > with WebXR > ends the session on a lost context, falls back to the board and gives the focus to View in 3D"
-			]
-		},
 		"assets/src/builder/three/environment.ts": {
 			"tests/e2e/3d.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
@@ -3225,13 +3203,6 @@
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},
-		"assets/src/builder/three/pixels.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
-			"tests/e2e/board-view.spec.ts": [
-				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
-			]
-		},
 		"assets/src/builder/three/player.ts": {
 			"tests/e2e/3d.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
@@ -3268,13 +3239,6 @@
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
-				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
-			]
-		},
-		"assets/src/builder/three/touch.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
-			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},

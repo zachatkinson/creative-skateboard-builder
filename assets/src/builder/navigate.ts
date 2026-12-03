@@ -21,6 +21,8 @@
  *   view, may say it is a step of its own though a pick brought it: the change panel (D-152).
  */
 
+import { Limited, ask, limited, route, type Route } from './route-client';
+
 /**
  * What the store shows: the server's view, of which the navigator reads the address alone.
  */
@@ -50,14 +52,7 @@ export interface Move {
 /**
  * What the navigator works with, given by the store or a test.
  */
-export interface Deps {
-	/** The state route's address for the kit, as WordPress writes it. */
-	endpoint: string;
-	/** The post the builder is on. */
-	page: number;
-	/** The page's language. */
-	locale: string;
-	fetch: ( input: string, init?: RequestInit ) => Promise< Response >;
+export interface Deps extends Route {
 	/**
 	 * Shows a view, told how the move that brought it treats history: a pick replaces, a step pushes. Answers how
 	 * history treats the view as shown, which is the move's unless the view is a step of its own. The move's press
@@ -82,27 +77,6 @@ export interface Deps {
 	settle?: ( view: View ) => Promise< void > | null;
 }
 
-/**
- * The route's refusal past its rate limit, in its own words.
- */
-class Limited {
-	/**
-	 * @param message What the route says, which names when to try again.
-	 */
-	constructor( readonly message: string ) {}
-}
-
-/**
- * A refusal in the words given, or null, the form's fallback, where there are none to say.
- *
- * @param message The words, which may be none or no text.
- */
-function limited( message: unknown ): Limited | null {
-	return 'string' === typeof message && '' !== message
-		? new Limited( message )
-		: null;
-}
-
 /** How long a pick waits for the next before the route is asked. */
 export const WAIT = 150;
 
@@ -117,51 +91,6 @@ export const LIMIT = 10000;
 
 /** How long an answer asked ahead may stand for the move, in ms: past it, the move asks again (D-355). */
 export const FRESH = 60_000;
-
-const PARAM = 'cbuild';
-
-/**
- * The state route's address for a move: the build link's fields alone, then the page, the language and the view.
- *
- * @param deps   The endpoint, page and language.
- * @param fields The move's fields.
- */
-export function route(
-	deps: Deps,
-	fields: Iterable< [ string, string ] >
-): string {
-	const url = new URL( deps.endpoint );
-	let any = false;
-	for ( const [ name, value ] of fields ) {
-		if ( name.startsWith( PARAM + '[' ) ) {
-			url.searchParams.append( name, value );
-			any = true;
-		}
-	}
-	if ( ! any ) {
-		// The clean page: a build link that says nothing, so that the answer still carries the view.
-		url.searchParams.append( PARAM, '' );
-	}
-	// A builder on an archive or a template has no post: the route takes none then, and would refuse 0.
-	if ( deps.page > 0 ) {
-		url.searchParams.append( 'page', String( deps.page ) );
-	}
-	url.searchParams.append( 'locale', deps.locale );
-	// The view alone, which is all the store draws: WordPress trims the answer to it (rest_filter_response_fields,
-	// wp-includes/rest-api.php:953). The raw shelf and options stay in the route's answer for anyone else (#89).
-	url.searchParams.append( '_fields', 'view' );
-	return url.toString();
-}
-
-/**
- * The view an answer carries, or null: a view is whatever the server sent with an address in it.
- *
- * @param body The answer, parsed.
- */
-function viewOf( body: unknown ): View | null {
-	const view = ( body as { view?: { url?: unknown } } | null )?.view;
-	return typeof view?.url === 'string' ? ( view as View ) : null;
-}
 
 export class Navigator {
 	private timer: ReturnType< typeof setTimeout > | undefined;
@@ -224,11 +153,7 @@ export class Navigator {
 			at: Date.now(),
 			// Its own request: no later move aborts it, and an answer no move takes is dropped. Its history and what
 			// happens without JavaScript are the move's that takes it.
-			view: this.ask(
-				{ fields: list, fallback: () => undefined },
-				giving.signal,
-				limit
-			),
+			view: ask( this.deps, list, giving.signal, limit ),
 		};
 	}
 
@@ -246,17 +171,16 @@ export class Navigator {
 		const ahead = this.ahead;
 		this.ahead = undefined;
 		const fields = [ ...move.fields ];
-		const now = { ...move, fields };
 		if (
 			undefined === ahead ||
 			ahead.url !== route( this.deps, fields ) ||
 			Date.now() - ahead.at >= FRESH
 		) {
-			return this.ask( now, signal );
+			return ask( this.deps, fields, signal );
 		}
 		return ahead.view.then( ( view ) =>
 			view instanceof Limited || null === view
-				? this.ask( now, signal )
+				? ask( this.deps, fields, signal )
 				: view
 		);
 	}
@@ -338,46 +262,5 @@ export class Navigator {
 		if ( undefined === this.slow ) {
 			this.slow = setTimeout( () => this.deps.pending( true ), SLOW );
 		}
-	}
-
-	/**
-	 * The route's view for a move, or null for any failure.
-	 *
-	 * @param move   Where to go.
-	 * @param signal Aborts the request.
-	 * @param limit  A timer that gives the request up, cleared once it is answered or has failed.
-	 */
-	private async ask(
-		move: Move,
-		signal: AbortSignal,
-		limit?: ReturnType< typeof setTimeout >
-	): Promise< View | Limited | null > {
-		let body: unknown;
-		try {
-			const response = await this.deps.fetch(
-				route( this.deps, move.fields ),
-				{
-					signal,
-					headers: { Accept: 'application/json' },
-					credentials: 'same-origin',
-				}
-			);
-			if ( 429 === response.status ) {
-				// Whatever the answer is, null or text included, as an object: its message, if it has one.
-				const { message } = Object( await response.json() ) as {
-					message?: unknown;
-				};
-				return limited( message );
-			}
-			if ( ! response.ok ) {
-				return null;
-			}
-			body = await response.json();
-		} catch {
-			// Unread, the body stays undefined, which is no view.
-		} finally {
-			clearTimeout( limit );
-		}
-		return viewOf( body );
 	}
 }

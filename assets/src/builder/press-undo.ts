@@ -1,31 +1,31 @@
 /**
- * Keeps the undo of what a press showed ahead of its answer, until the answer comes or the route's limit stops the
- * press (D-364).
+ * Keeps the undo of what a press showed ahead of its answer, a width folded (`press-fold.ts`) or the next step shown
+ * at Next's press (`press-onward.ts`), until the answer comes or the route's limit stops the press (D-364, C-28).
  */
 
-/** Undo a fold made at a press, until the answer comes. */
-let unfold: ( () => void ) | undefined;
+/** What undoes what the last press showed ahead of its answer, until the answer comes. */
+let undo: ( () => void ) | undefined;
 
 /**
  * A press showed something ahead of its answer: keep what undoes it.
  *
- * @param undo What undoes it.
+ * @param undoes What undoes it.
  */
-export function hold( undo: () => void ): void {
-	unfold = undo;
+export function holdUndo( undoes: () => void ): void {
+	undo = undoes;
 }
 
 /**
- * A view is shown: a fold made at its press is the view's from now.
+ * A view is shown: what its press showed is the view's from now.
  */
-export function forgetFold(): void {
-	unfold = undefined;
+export function forgetUndo(): void {
+	undo = undefined;
 }
 
 /**
- * The route's limit stopped a press: undo the fold made at it, if any.
+ * The route's limit stopped a press: undo what it showed, if anything.
  */
-export function unfolded(): void {
-	unfold?.();
-	unfold = undefined;
+export function undoPress(): void {
+	undo?.();
+	undo = undefined;
 }

@@ -1,0 +1,142 @@
+/**
+ * The 3D view's materials (C-15, D-1383): makes each part's surface, in its texture once the image has arrived and in
+ * its colour until then, or where it never does. The texture asked for is kept on the material, so whatever gives the
+ * material back or copies it reads it through `asked()` and `bare()`, never by its key.
+ */
+import {
+	DataTexture,
+	type Material,
+	MeshStandardMaterial,
+	RepeatWrapping,
+	SRGBColorSpace,
+	type Texture,
+} from 'three';
+
+/**
+ * What a part asks for its textures: the texture at an address, handed to `use` once its image has arrived, or null
+ * where there is none to draw. Where the image fails, `use` is never called. The image is drawn over `under`, the
+ * part's colour, so its transparent pixels show the part, not the colour they store (F46, D-588).
+ */
+export interface Textures {
+	load: (
+		url: string | null | undefined,
+		use: ( texture: Texture ) => void,
+		under: string
+	) => Texture | null;
+}
+
+/** The colours of a part with no texture, and of the parts that never have one. */
+export const COLOURS = {
+	maple: '#dcbf8f',
+	grip: '#26272b',
+	truck: '#b8bcc2',
+	wheel: '#f4f1ea',
+	bolt: '#2f3034',
+	riser: '#1f2023',
+	ply: [ '#e7cf9f', '#c9a26a' ],
+} as const;
+
+/**
+ * The plies' stripes for the deck's edge: a band a ply, two maple tones in turn, one pixel wide and repeated along it.
+ *
+ * @param plies How many plies.
+ */
+export function stripes( plies: number ): DataTexture {
+	const count = Math.max( 1, Math.round( plies ) );
+	const data = new Uint8Array( count * 4 );
+	for ( let at = 0; at < count; at++ ) {
+		const tone = COLOURS.ply[ at % 2 ] ?? COLOURS.maple;
+		data.set( [ ...rgb( tone ), 255 ], at * 4 );
+	}
+	const texture = new DataTexture( data, 1, count );
+	texture.colorSpace = SRGBColorSpace;
+	texture.wrapS = RepeatWrapping;
+	texture.needsUpdate = true;
+	return texture;
+}
+
+/**
+ * A colour's red, green and blue, from `#rrggbb`.
+ *
+ * @param hex The colour.
+ */
+export function rgb( hex: string ): [ number, number, number ] {
+	const channel = ( at: number ): number =>
+		Number.parseInt( hex.slice( at, at + 2 ), 16 );
+	return [ channel( 1 ), channel( 3 ), channel( 5 ) ];
+}
+
+/**
+ * A material in a texture that is ready, or in the colour where there is none.
+ *
+ * @param texture   The part's texture, or null.
+ * @param colour    The colour without one.
+ * @param roughness How rough the surface is.
+ * @param metalness How metal it is.
+ */
+export function material(
+	texture: Texture | null,
+	colour: string,
+	roughness: number,
+	metalness = 0
+): MeshStandardMaterial {
+	return new MeshStandardMaterial( {
+		color: null === texture ? colour : 0xffffff,
+		map: texture,
+		roughness,
+		metalness,
+	} );
+}
+
+/**
+ * A material in a part's colour, which takes the part's texture once its image arrives (F1): until then, and where it
+ * fails, the colour shows, where a map with no image would draw black. The texture is kept on the material, so it is
+ * given back with it whether or not its image came.
+ *
+ * @param textures  Where the texture comes from.
+ * @param url       The texture's address, or none.
+ * @param colour    The part's colour.
+ * @param roughness How rough the surface is.
+ */
+export function textured(
+	textures: Textures,
+	url: string | null | undefined,
+	colour: string,
+	roughness: number
+): MeshStandardMaterial {
+	const made = material( null, colour, roughness );
+	made.userData.texture = textures.load(
+		url,
+		( arrived ) => {
+			made.map = arrived;
+			made.color.set( '#ffffff' );
+			made.needsUpdate = true;
+		},
+		colour
+	);
+	return made;
+}
+
+/**
+ * The texture asked for a material, whether or not its image has arrived; none where the part asked for none. It is
+ * the material's map once its image has arrived, and until then waits on the material, not as its map (F1).
+ *
+ * @param of The material.
+ */
+export function asked( of: Material ): Texture | null | undefined {
+	return of.userData.texture as Texture | null | undefined;
+}
+
+/**
+ * A material's copy without the texture asked for it: three copies `userData` through JSON, and a texture kept there
+ * would be drawn to a data URL for nothing. The material itself keeps it.
+ *
+ * @param of The material.
+ */
+export function bare( of: MeshStandardMaterial ): MeshStandardMaterial {
+	const kept = of.userData;
+	of.userData = {};
+	const copy = of.clone();
+	of.userData = kept;
+	return copy;
+}

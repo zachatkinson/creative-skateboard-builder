@@ -6,6 +6,8 @@ import { Vector3, type PerspectiveCamera } from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Place } from '../picture';
 import { aim, distance } from './aim';
+import type { Deck } from './scene';
+import { ends, mm } from './shapes';
 import { steps, type Step } from './steps';
 
 /** How long a camera move takes where motion is allowed, in milliseconds. */
@@ -19,6 +21,21 @@ export const MOVE = 500;
 export function ease( t: number ): number {
 	// Stryker disable next-line EqualityOperator: both halves meet at 0.5, where each gives 0.5.
 	return t < 0.5 ? 2 * t * t : 1 - ( -2 * t + 2 ) ** 2 / 2;
+}
+
+/**
+ * How far a move or a trick is at a frame, from 0 to 1: none before it starts, and whole once its time is up (C-21).
+ *
+ * @param now      The frame's time.
+ * @param start    When it started.
+ * @param duration How long it takes.
+ */
+export function progress(
+	now: number,
+	start: number,
+	duration: number
+): number {
+	return Math.max( Math.min( ( now - start ) / duration, 1 ), 0 );
 }
 
 /** A camera move under way: when it started, and where the camera and the point it turns about go from and to. */
@@ -74,7 +91,7 @@ export class Director {
 	 *
 	 * @param place The place.
 	 */
-	placed( place: Place ): { position: Vector3; target: Vector3 } {
+	private placed( place: Place ): { position: Vector3; target: Vector3 } {
 		const { from, at, near } = aim( place, this.top );
 		const along = ( this.length / 2 ) * at;
 		const target = new Vector3( along, -20, 0 );
@@ -127,8 +144,8 @@ export class Director {
 		if ( ! move ) {
 			return false;
 		}
-		const t = Math.min( ( now - move.start ) / MOVE, 1 );
-		const k = ease( Math.max( t, 0 ) );
+		const t = progress( now, move.start, MOVE );
+		const k = ease( t );
 		this.camera.position.lerpVectors( move.from, move.to, k );
 		this.controls.target.lerpVectors( move.at, move.target, k );
 		this.controls.update();
@@ -159,11 +176,26 @@ export class Director {
 	};
 
 	/**
-	 * The canvas changed its shape: where the shopper has not moved the camera since it was last sent somewhere, it
-	 * goes there again at once, fitted to the new shape.
+	 * Fit the camera to a deck: its length, or its width where that is the more, is what the canvas holds (C-14).
+	 *
+	 * @param deck The deck.
 	 */
-	refit(): void {
-		if ( ! this.touched && ! this.move ) {
+	fit( deck: Deck ): void {
+		const { nose, tail } = ends( deck );
+		this.length = Math.max( nose - tail, mm( deck.width ) );
+	}
+
+	/**
+	 * The canvas changed its shape: the camera takes it, and where a scene is drawn and the shopper has not moved the
+	 * camera since it was last sent somewhere, it goes there again at once, fitted to the new shape.
+	 *
+	 * @param aspect The canvas's width over its height.
+	 * @param shown  Whether a scene is drawn yet.
+	 */
+	shape( aspect: number, shown: boolean ): void {
+		this.camera.aspect = aspect;
+		this.camera.updateProjectionMatrix();
+		if ( shown && ! this.touched && ! this.move ) {
 			this.go( this.sentTo, true );
 		}
 	}
