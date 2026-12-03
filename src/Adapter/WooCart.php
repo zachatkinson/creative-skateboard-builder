@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Port\CartLine;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Cart;
-use WC_Customer;
 use WC_Product;
 use WC_Product_Variation;
 use WC_Session;
@@ -184,11 +183,7 @@ final class WooCart implements Cart {
 	 */
 	public function shopper(): void {
 		// Nobody is asked for where no shown price depends on where they are (Cowork's review of milestone 5, D-139).
-		if ( ( get_object_vars( WC() )['customer'] ?? null ) instanceof WC_Customer || ! WooPartCards::byAddress() ) {
-			return;
-		}
-		WC()->initialize_session();
-		WC()->customer = new WC_Customer( get_current_user_id(), true );
+		Shopper::ensure( WooPartCards::byAddress() );
 	}
 
 	/**

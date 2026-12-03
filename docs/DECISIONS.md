@@ -864,6 +864,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it](#d-1205--phpunits-unit-suite-runs-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
 - [D-1211 · Money turns into minor units and back in one place](#d-1211--money-turns-into-minor-units-and-back-in-one-place--2026-12-02)
 - [D-1212 · The cart's prices for a build are worked out by a class of their own](#d-1212--the-carts-prices-for-a-build-are-worked-out-by-a-class-of-their-own--2026-12-02)
+- [D-1213 · The shopper's session and customer are made in one place](#d-1213--the-shoppers-session-and-customer-are-made-in-one-place--2026-12-02)
 
 ## The decisions
 
@@ -11963,3 +11964,18 @@ The previous release's container and its hooks call the four on `BuildCart` (D-2
 **Evidence.** Red runs: `CartPricingTest`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\CartPricing" not found`; `BuildCartTest::test_assembly_is_what_the_request_says_and_the_kits_default_when_it_says_nothing`, `' Yes '`, `Failed asserting that false is true.` Deliberate break, `repriced()` asking the line's price each time: `CartPricingTest::test_a_lines_price_is_the_shops_less_the_discount_taken_once_however_often_it_is_asked`, CartPricingTest.php:71. Restored: 50 unit tests (with the container tests) and 125 integration tests (Cart, Price, Coupon, Again, KeptLooks) pass, and Infection on both classes is 100 %.
 
 One problem was not caused by this change: the integration filter widened with `Container` fails `CartInvariantTest` and `CartPriceTest` (404s) on HEAD's code too. That is a test-order effect of that filter alone; the tests pass alone and in the full suite.
+
+### D-1213 · The shopper's session and customer are made in one place · 2026-12-02
+
+**Context.** M17's L2-24, with the 1.6.0 audit's S4-11. Two adapters each made the shopper's session and customer, as `wc_load_cart()` makes them, behind different guards:
+
+- `WooCart::shopper()` made them where a shown price goes by address;
+- `WooShippingZones::customer()` made them where the shopper is signed in or has a session cookie.
+
+A change in how WooCommerce makes the customer needed two edits.
+
+**Decision.** `Adapter\Shopper::ensure( bool $needed )` returns the customer WooCommerce loaded. Where it loaded none, it makes the session and the customer if the caller needs them, and returns none if not. It never makes the cart (D-138). Each adapter keeps its own guard and passes it as `$needed`: `WooPartCards::byAddress()` in one, the sign-in or the cookie in the other. `WooCart` loses its `WC_Customer` import.
+
+**Reason.** S4-11: one maker of the shopper, with each caller saying when it needs one.
+
+**Evidence.** Red run: `ShopperTest::test_a_customer_is_made_only_where_needed_and_one_loaded_is_kept`, `Error: Class "CreativeBranding\SkateboardBuilder\Adapter\Shopper" not found`. Deliberate break, the `$needed` guard taken out: a customer made for a guest with no session, `Failed asserting that WC_Customer Object ... is null`, ShopperTest.php:31. Restored: 118 integration tests pass (Shopper, Delivery, CartPrice, StateRoute, CartAdd), with `DeliveryTest`'s guest with no session and `CartPriceTest`'s route that makes no cart.
