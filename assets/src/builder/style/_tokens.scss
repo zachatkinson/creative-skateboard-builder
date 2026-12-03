@@ -74,6 +74,40 @@ $stripe: 0.25rem;
 $quick: 150ms;
 $button-inline: 0.625rem;
 
+// The blocks the pieces share (D-1300): a tile's box, as a card's, a preset's and a review row's; a part's square
+// thumbnail, the picture fitted into it whole; the focus ring; and the places the board takes in the picture.
+@mixin cbuild-tile {
+	padding: var(--cbuild-gap-small);
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+}
+
+@mixin cbuild-thumb {
+	block-size: auto;
+	aspect-ratio: 1;
+	object-fit: contain;
+	border-radius: calc(var(--cbuild-radius) / 2);
+}
+
+@mixin cbuild-focus-ring {
+	outline: 2px solid var(--cbuild-focus);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
+}
+
+// The stage's title over the side it shows, in the stage's first column, where its controls are laid out in rows.
+@mixin cbuild-heading-over-side {
+	:where(.cbuild__stage .cbuild-picture__heading) {
+		grid-area: 1 / 1;
+	}
+
+	:where(.cbuild__stage .cbuild-picture__side) {
+		grid-area: 2 / 1;
+	}
+}
+
+$board-places: ".cbuild-board:not(.cbuild-board--bar), .cbuild-picture__empty, .cbuild-picture--hero .cbuild-picture__items";
+
 // The builder's named breakpoints (D-1298), the one place their widths are written. Each is the builder's own width
 // (its container, cbuild) or, ending in "-screen", the screen's, where the rule is about the page, not the builder.
 // The desktop's two columns start at 64rem and a phone's single column ends at 48rem.

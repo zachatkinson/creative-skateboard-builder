@@ -84,13 +84,7 @@
 		padding-block-end: 0;
 	}
 
-	:where(.cbuild__stage .cbuild-picture__heading) {
-		grid-area: 1 / 1;
-	}
-
-	:where(.cbuild__stage .cbuild-picture__side) {
-		grid-area: 2 / 1;
-	}
+	@include cbuild-heading-over-side;
 
 	/* Each a line high and no more: a theme's margins for a heading and a paragraph, and Storefront's heading's
 	   line-height of 1.6, took 142 px of a strip 109 px high on Storefront. Two classes, over a theme's rule for them in
@@ -272,12 +266,7 @@
 			max-inline-size: 100%;
 		}
 
-		:where(.cbuild__stage)
-			:where(
-				.cbuild-board:not(.cbuild-board--bar),
-				.cbuild-picture__empty,
-				.cbuild-picture--hero .cbuild-picture__items
-			) {
+		:where(.cbuild__stage) :where(#{$board-places}) {
 			grid-area: 1 / 2 / -1 / 3;
 		}
 

@@ -29,9 +29,7 @@
 	grid-template-columns: 3rem minmax(5rem, auto) minmax(0, 1fr) auto auto;
 	align-items: center;
 	gap: 0 var(--cbuild-gap-small);
-	padding: var(--cbuild-gap-small);
-	border: 1px solid var(--cbuild-line);
-	border-radius: var(--cbuild-radius);
+	@include cbuild-tile;
 	background: var(--cbuild-surface);
 }
 
@@ -49,10 +47,7 @@
 :where(.cbuild-review__photo) {
 	display: block;
 	inline-size: 100%;
-	block-size: auto;
-	aspect-ratio: 1;
-	object-fit: contain;
-	border-radius: calc(var(--cbuild-radius) / 2);
+	@include cbuild-thumb;
 }
 
 :where(.cbuild-review__slot) {

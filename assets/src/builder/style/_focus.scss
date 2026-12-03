@@ -17,9 +17,7 @@
  */
 .cbuild.cbuild :focus-visible:not(.cbuild-card__control),
 .cbuild.cbuild .cbuild-card:has(> .cbuild-card__control:focus-visible) {
-	outline: 2px solid var(--cbuild-focus);
-	outline-offset: 2px;
-	box-shadow: 0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
+	@include cbuild-focus-ring;
 }
 
 /* A chosen card, and a pressed filter, keep their inset line in the accent while they have focus. */

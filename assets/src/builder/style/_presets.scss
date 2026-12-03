@@ -23,9 +23,7 @@
 	display: grid;
 	align-content: start;
 	gap: var(--cbuild-gap-small);
-	padding: var(--cbuild-gap-small);
-	border: 1px solid var(--cbuild-line);
-	border-radius: var(--cbuild-radius);
+	@include cbuild-tile;
 }
 
 :where(.cbuild-preset__photo) {

@@ -916,6 +916,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1297 · The stylesheet's Stylelint adds four cascade rules, its specificity ceiling at today's maximum](#d-1297--the-stylesheets-stylelint-adds-four-cascade-rules-its-specificity-ceiling-at-todays-maximum--2026-12-03)
 - [D-1298 · The stylesheet asks for widths only at twelve named breakpoints, through one mixin, in range syntax](#d-1298--the-stylesheet-asks-for-widths-only-at-twelve-named-breakpoints-through-one-mixin-in-range-syntax--2026-12-03)
 - [D-1299 · The stylesheet's repeated measures are named Sass variables, shared in the tokens or private to a partial](#d-1299--the-stylesheets-repeated-measures-are-named-sass-variables-shared-in-the-tokens-or-private-to-a-partial--2026-12-03)
+- [D-1300 · The stylesheet's repeated blocks are mixins, not placeholders, so the cascade's order holds](#d-1300--the-stylesheets-repeated-blocks-are-mixins-not-placeholders-so-the-cascades-order-holds--2026-12-03)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
@@ -12848,6 +12849,39 @@ These are Sass variables, not custom properties. Nothing public is added or rena
 - Sass's output is byte for byte the same before and after (`cmp`).
 - `tests/js/style-measures.test.ts` "are written by name in every partial but the tokens". Its red run on the stylesheet before the change was `expected [ '_bar.scss: gap: 0.25rem;', …(36) ] to deeply equal []`.
 - Deliberate break: one `gap: $gap-tight;` in `_bar.scss` written back as `gap: 0.25rem;` fails the test with `'_bar.scss: gap: 0.25rem;'`.
+
+**Status:** Accepted.
+
+### D-1300 · The stylesheet's repeated blocks are mixins, not placeholders, so the cascade's order holds · 2026-12-03
+
+**Context.** jscpd already reads the stylesheet: the duplication gate (D-895) scans `assets/src` in every format, `.scss` included. At its 70-token threshold it found no clone in the stylesheet. At 40 tokens, which suits CSS's short declarations, it found 13.
+
+**Decision.** Twelve of the 13 are folded. Mixins are used, not placeholders: a placeholder emits its rule where it is defined, which would reorder the cascade.
+
+In `_tokens.scss`:
+
+- `cbuild-tile`, the box shared by a card, a preset and a review row;
+- `cbuild-thumb`, a part's square thumbnail;
+- `cbuild-focus-ring`;
+- `cbuild-heading-over-side`;
+- `$board-places`, the three things that take the board's place in the picture.
+
+In the partials:
+
+- `_bar`'s `-ground` and `-clear-of-bar($bar)`;
+- `_filters`' `-pill($colour)`;
+- `_three`'s `-camera-rows($from)`;
+- the cards' tick, written once with `&::before, &::after`.
+
+The one clone left is `_bar`'s three `:root:has()` rules, which keep focus clear of the bar. They share their shape and not their values, so they stay.
+
+**Why.** A block written once is changed once. A mixin emits the same declarations in the same place, so nothing in the cascade moves.
+
+**Tests.**
+
+- Sass's compressed output is byte for byte the same before and after (`cmp`, 59,009 B).
+- Red run: jscpd at 40 tokens over `assets/src/builder/style` listed 13 clones before and 1 after.
+- The duplication gate is unchanged, with 9 clones, all in its baseline.
 
 **Status:** Accepted.
 

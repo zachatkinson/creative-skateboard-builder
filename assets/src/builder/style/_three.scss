@@ -37,13 +37,7 @@
 			justify-self: end;
 		}
 
-		:where(.cbuild__stage .cbuild-picture__heading) {
-			grid-area: 1 / 1;
-		}
-
-		:where(.cbuild__stage .cbuild-picture__side) {
-			grid-area: 2 / 1;
-		}
+		@include cbuild-heading-over-side;
 
 		:where(.cbuild__stage .cbuild-3d__open) {
 			grid-area: 1 / 1 / span 2;
@@ -376,6 +370,15 @@ $first: ".cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)";
 // The camera's rows under the frame, in order.
 $camera-rows: note, keys, places, tricks, moves;
 
+// The camera's rows in order, the first in the given row of the picture.
+@mixin -camera-rows($from) {
+	@each $row in $camera-rows {
+		:where(#{$first}) :where(.cbuild-3d__#{$row}) {
+			grid-row: list.index($camera-rows, $row) + $from;
+		}
+	}
+}
+
 @media (scripting: enabled) {
 	:where(#{$first}) {
 		grid-template-rows:
@@ -409,20 +412,11 @@ $camera-rows: note, keys, places, tricks, moves;
 
 	/* The board, the outline before a part is picked and a deck's photo share the frame's cell, placed in it, so none
 	   takes a column of its own beside the frame. */
-	:where(#{$first})
-		:where(
-			.cbuild-board:not(.cbuild-board--bar),
-			.cbuild-picture__empty,
-			.cbuild-picture--hero .cbuild-picture__items
-		) {
+	:where(#{$first}) :where(#{$board-places}) {
 		grid-column: 1 / -1;
 	}
 
-	@each $row in $camera-rows {
-		:where(#{$first}) :where(.cbuild-3d__#{$row}) {
-			grid-row: list.index($camera-rows, $row) + 3;
-		}
-	}
+	@include -camera-rows(3);
 
 	:where(#{$first}) :where(.cbuild-3d__ar) {
 		grid-row: 9;
@@ -507,20 +501,11 @@ $camera-rows: note, keys, places, tricks, moves;
 				margin-block: 0;
 			}
 
-			:where(#{$first})
-				:where(
-					.cbuild-board:not(.cbuild-board--bar),
-					.cbuild-picture__empty,
-					.cbuild-picture--hero .cbuild-picture__items
-				) {
+			:where(#{$first}) :where(#{$board-places}) {
 				grid-area: 1 / 2 / 5 / 3;
 			}
 
-			@each $row in $camera-rows {
-				:where(#{$first}) :where(.cbuild-3d__#{$row}) {
-					grid-row: list.index($camera-rows, $row) + 4;
-				}
-			}
+			@include -camera-rows(4);
 
 			:where(#{$first}) :where(.cbuild-picture__controls) {
 				grid-area: 3 / 1;

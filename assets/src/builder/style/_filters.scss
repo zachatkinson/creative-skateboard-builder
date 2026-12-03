@@ -10,6 +10,19 @@
 // no-script submits.
 $-settle: 4s;
 
+// A filter's pill: a round-ended outline in the theme's own type, in the given colour.
+@mixin -pill($colour) {
+	padding-block: 0;
+	padding-inline: 1em;
+	border: 1px solid var(--cbuild-line);
+	border-radius: calc(var(--cbuild-target) / 2);
+	background: transparent;
+	box-shadow: none;
+	color: $colour;
+	font-size: inherit;
+	font-weight: 600;
+}
+
 /* The filters. */
 :where(.cbuild-filters__heading) {
 	min-block-size: var(--cbuild-control);
@@ -183,15 +196,7 @@ $-settle: 4s;
 	align-items: center;
 	gap: 0.375em;
 	min-block-size: var(--cbuild-target);
-	padding-block: 0;
-	padding-inline: 1em;
-	border: 1px solid var(--cbuild-line);
-	border-radius: calc(var(--cbuild-target) / 2);
-	background: transparent;
-	box-shadow: none;
-	color: var(--cbuild-text);
-	font-size: inherit;
-	font-weight: 600;
+	@include -pill(var(--cbuild-text));
 	line-height: 1.2;
 	cursor: pointer;
 }
@@ -218,9 +223,7 @@ $-settle: 4s;
 }
 
 .cbuild .cbuild-chips__control:focus-visible + .cbuild-chip {
-	outline: 2px solid var(--cbuild-focus);
-	outline-offset: 2px;
-	box-shadow: 0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
+	@include cbuild-focus-ring;
 }
 
 /* The places above the cards and above the guide's builds for another plugin's element (#151, F41): out of the
@@ -243,15 +246,7 @@ $-settle: 4s;
 	align-items: center;
 	min-block-size: var(--cbuild-target);
 	margin: 0;
-	padding-block: 0;
-	padding-inline: 1em;
-	border: 1px solid var(--cbuild-line);
-	border-radius: calc(var(--cbuild-target) / 2);
-	background: transparent;
-	box-shadow: none;
-	color: var(--cbuild-accent);
-	font-size: inherit;
-	font-weight: 600;
+	@include -pill(var(--cbuild-accent));
 	line-height: 1.2;
 	white-space: nowrap;
 	cursor: pointer;

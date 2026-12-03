@@ -24,9 +24,7 @@ $-deck-block: 7rem;
 	display: grid;
 	align-content: start;
 	gap: var(--cbuild-gap-small);
-	padding: var(--cbuild-gap-small);
-	border: 1px solid var(--cbuild-line);
-	border-radius: var(--cbuild-radius);
+	@include cbuild-tile;
 	background: var(--cbuild-surface);
 }
 
@@ -79,10 +77,7 @@ $-deck-block: 7rem;
 	grid-row: 1 / span 4;
 	align-self: center;
 	inline-size: 5rem;
-	block-size: auto;
-	aspect-ratio: 1;
-	object-fit: contain;
-	border-radius: calc(var(--cbuild-radius) / 2);
+	@include cbuild-thumb;
 }
 
 :where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden])))) {
@@ -351,15 +346,12 @@ $-deck-block: 7rem;
 		.cbuild-card:has(
 			> .cbuild-card__body > .cbuild-card__photo:not([hidden])
 		)
-)::before,
-:where(
-	.cbuild-cards:not(.cbuild-cards--compact)
-		.cbuild-card:has(
-			> .cbuild-card__body > .cbuild-card__photo:not([hidden])
-		)
-)::after {
-	inset-inline-start: var(--cbuild-gap-small);
-	inset-inline-end: auto;
+) {
+	&::before,
+	&::after {
+		inset-inline-start: var(--cbuild-gap-small);
+		inset-inline-end: auto;
+	}
 }
 
 :where(.cbuild-card--sold-out) :where(.cbuild-card__body) {

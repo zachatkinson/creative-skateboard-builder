@@ -6,6 +6,20 @@
 
 @use "tokens" as *;
 
+// Focus kept clear of the bar: the bar's height as given, any bar of the theme's below it (D-163) and a little air.
+@mixin -clear-of-bar($bar) {
+	scroll-padding-block-end: calc(
+		#{$bar} + var(--cbuild-bar-offset, 0px) + 0.5rem
+	);
+}
+
+// The bar's ground: the page's, with a line over it.
+@mixin -ground {
+	border-block-start: 1px solid var(--cbuild-line);
+	background: var(--cbuild-ground);
+	color: var(--cbuild-on-ground);
+}
+
 /*
  * The phone bar: at the foot of the screen while the builder is on it, and no further. Sticky, not fixed, so it
  * stops where the builder ends and never covers the theme's footer. Its contents sit at its foot: where the total
@@ -25,9 +39,7 @@
 	min-block-size: var(--cbuild-bar-height);
 	margin-block-start: var(--cbuild-gap);
 	padding: var(--cbuild-gap-small);
-	border-block-start: 1px solid var(--cbuild-line);
-	background: var(--cbuild-ground);
-	color: var(--cbuild-on-ground);
+	@include -ground;
 }
 
 /* The total beside Back and Next where it fits, and a row of its own above them where it does not: the two buttons
@@ -132,9 +144,7 @@
 	max-block-size: 60vh;
 	overflow-y: auto;
 	padding: var(--cbuild-gap);
-	border-block-start: 1px solid var(--cbuild-line);
-	background: var(--cbuild-ground);
-	color: var(--cbuild-on-ground);
+	@include -ground;
 }
 
 /* The footer's buttons at the reader's own base size, not a theme's larger body text, so Back and Next fit beside
@@ -293,8 +303,7 @@
 /* With the script, the bar's own height as it is drawn, wherever it sticks over the page, a narrow column on a desktop
    too (D-272). */
 :root:has(.cbuild .cbuild-bar:not([hidden])) {
-	// prettier-ignore
-	scroll-padding-block-end: calc(var(--cbuild-bar-size, 0px) + var(--cbuild-bar-offset, 0px) + 0.5rem);
+	@include -clear-of-bar(var(--cbuild-bar-size, 0px));
 }
 
 /* The stage that sticks on top, narrower than 64rem, keeps focus clear of it too (WCAG 2.4.11; the auditor's M10
@@ -321,9 +330,13 @@
 	}
 
 	:root:has(.cbuild .cbuild-bar:not([hidden])) {
-		// The bar, and any bar of the theme's own below it (D-163), on one line for Stylelint.
-		// prettier-ignore
-		scroll-padding-block-end: calc(var(--cbuild-bar-size, calc(var(--cbuild-bar-height, 4.25rem) + 3.25rem)) + var(--cbuild-bar-offset, 0px) + 0.5rem);
+		// The bar, and any bar of the theme's own below it (D-163).
+		@include -clear-of-bar(
+			var(
+				--cbuild-bar-size,
+				calc(var(--cbuild-bar-height, 4.25rem) + 3.25rem)
+			)
+		);
 	}
 
 	/* While the bar gives the estimate (D-230) it is taller: room for the estimate over three lines, as French on the
@@ -331,7 +344,6 @@
 	:root:has(
 		.cbuild .cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
 	) {
-		// prettier-ignore
-		scroll-padding-block-end: calc(var(--cbuild-bar-size, 10rem) + var(--cbuild-bar-offset, 0px) + 0.5rem);
+		@include -clear-of-bar(var(--cbuild-bar-size, 10rem));
 	}
 }
