@@ -965,6 +965,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1299 · The stylesheet's repeated measures are named Sass variables, shared in the tokens or private to a partial](#d-1299--the-stylesheets-repeated-measures-are-named-sass-variables-shared-in-the-tokens-or-private-to-a-partial--2026-12-03)
 - [D-1300 · The stylesheet's repeated blocks are mixins, not placeholders, so the cascade's order holds](#d-1300--the-stylesheets-repeated-blocks-are-mixins-not-placeholders-so-the-cascades-order-holds--2026-12-03)
 - [D-1301 · The stylesheet's 23 rules CSS coverage never saw: two deleted, the rest tested or kept with a reason · 2026-12-03](#d-1301--the-stylesheets-23-rules-css-coverage-never-saw-two-deleted-the-rest-tested-or-kept-with-a-reason--2026-12-03)
+- [D-1302 · A function over the complexity limit in a class 1.6.0 shipped is split onto a new class · 2026-12-03](#d-1302--a-function-over-the-complexity-limit-in-a-class-160-shipped-is-split-onto-a-new-class--2026-12-03)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
@@ -13703,6 +13704,19 @@ The one clone left is `_bar`'s three `:root:has()` rules, which keep focus clear
 **Why:** a rule CSS coverage misses is not dead until no template and no state can make it apply. Two could not; the rest can, and the ones a test can reach now each have a test that fails without them.
 
 **Numbers.** `build/builder/style-index.css`: 58,818 B raw, 8,494 B with Brotli at 11 and 454 rules before; 58,687 B, 8,471 B and 452 rules after. The visual suite passes with its baselines unchanged.
+
+**Status:** Accepted.
+
+### D-1302 · A function over the complexity limit in a class 1.6.0 shipped is split onto a new class · 2026-12-03
+
+**Context.** Three functions moved from lane 3 to lane 1 were over the cognitive complexity limit of 15 (D-1476): `SceneView::of()` at 16, `ShelfAnswer::sizesOf()` at 16 and `SavedBuildForms::answer()` at 22 (it was `SavedBuildHooks::answer()` at 20 before C-79 moved it). `SceneView` shipped in 1.6.0; the other two are new in 1.7.0. The lane's brief adds no member of any kind, constant, static or instance method, to a class 1.6.0 shipped (D-1351).
+
+**Decision.**
+
+- `SceneView::of()` keeps its guards, the picks and the `cbuild_scene` filter. Putting the textures, the wheels' face and the tread colour on the scene is `Front\SceneView\SceneTextures`, a new class, built in `of()` with the layers' answers, the faces, the drawn parts' art and the kit. `SceneView`'s private `face()`, `url()` and `TYPE` go to it, so `SceneView` gains nothing and only loses private members.
+- `ShelfAnswer::sizesOf()` and `SavedBuildForms::answer()` are split into private named steps in their own classes, which 1.6.0 never had.
+
+**Why:** a request that began on 1.6.0 can hold 1.6.0's `SceneView`, and the rule holds whatever the member's visibility, so the new step is a class of its own, named for its one job. A private member taken away is never reached from outside the class.
 
 **Status:** Accepted.
 

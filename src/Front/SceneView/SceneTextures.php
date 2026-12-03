@@ -1,0 +1,127 @@
+<?php
+/**
+ * The textures on the 3D view's scene.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Front\SceneView;
+
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
+use CreativeBranding\SkateboardBuilder\Front\SceneView;
+use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
+use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Puts each drawn part's texture on the scene, and the wheels' face from their photo: a part `cbuild_composed_layer`
+ * answers other than `as_is` for the 3D view has none, so the view draws its colour (D-475). Split from
+ * `SceneView::of()` to keep each step under the complexity limit (D-1302).
+ *
+ * @phpstan-import-type Shape from SceneContract
+ *
+ * @since 1.7.0
+ */
+final readonly class SceneTextures {
+
+	/**
+	 * The rendition's type a texture is: WebP, which every browser with WebGL 2 decodes into a texture.
+	 */
+	private const string TYPE = 'image/webp';
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param ComposedLayers       $layers  Another plugin's answer for each part's layer, by use.
+	 * @param WheelFaces|null      $faces   The wheels' faces, or none, and the wheels have none.
+	 * @param array<int, LayerArt> $art     The drawn parts' layer images, by part ID.
+	 * @param int                  $kit     The kit product's ID.
+	 */
+	public function __construct( private ComposedLayers $layers, private ?WheelFaces $faces, private array $art, private int $kit ) {}
+
+	/**
+	 * The scene with its textures, and the wheels' face and tread colour where their photo gives them.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param Shape               $scene   The scene in the contract's shape, its textures empty.
+	 * @param array<string, Part> $counted The part the build counts in each slot.
+	 * @return array<string, mixed>
+	 */
+	public function onto( array $scene, array $counted ): array {
+		$grip                     = $this->texture( $counted[ SlotKey::GRIP ] ?? null, SlotKey::GRIP );
+		$scene['deck']['texture'] = array(
+			'top'    => $grip,
+			'bottom' => $this->texture( $counted[ SlotKey::DECK ] ?? null, SlotKey::DECK ),
+		);
+		if ( null !== $scene['wheels'] ) {
+			$scene['wheels'] = $this->wheels( $scene['wheels'], $counted[ SlotKey::WHEELS ] ?? null );
+		}
+		if ( null !== $scene['grip'] ) {
+			$scene['grip']['texture'] = $grip;
+		}
+		return $scene;
+	}
+
+	/**
+	 * The wheels with their texture, and their face and tread colour from their photo. The domain gives no colour;
+	 * `cbuild_scene`, after this, may give its own.
+	 *
+	 * @param array<string, mixed> $wheels The scene's wheels.
+	 * @param Part|null            $part   The wheels counted, or none.
+	 * @return array<string, mixed>
+	 */
+	private function wheels( array $wheels, ?Part $part ): array {
+		$wheels['texture'] = $this->texture( $part, SlotKey::WHEELS );
+		$face              = $this->face( $part );
+		$wheels['face']    = null === $face ? null : array(
+			'url'  => $face['url'],
+			'x'    => $face['x'],
+			'y'    => $face['y'],
+			'size' => $face['size'],
+		);
+		if ( null !== $face ) {
+			$wheels['color'] = $face['tread'];
+		}
+		return $wheels;
+	}
+
+	/**
+	 * A part's texture's address, or null where the part is not drawn or another plugin answered other than `as_is`.
+	 *
+	 * @param Part|null $part The part counted in the slot, or none.
+	 * @param string    $slot The slot's key.
+	 */
+	private function texture( ?Part $part, string $slot ): ?string {
+		$drawn = null === $part ? null : ( $this->art[ $part->id ] ?? null );
+		if ( null === $part || null === $drawn || ComposedLayers::AS_IS !== $this->layers->answer( $part->id, $slot, $this->kit, SceneView::USE ) ) {
+			return null;
+		}
+		$made = $drawn->sources[ self::TYPE ] ?? array();
+		// The largest WebP rendition made, two pixels to the millimetre where the image has them, or the image's own
+		// file before its renditions are made.
+		return array() === $made ? $drawn->url : $made[ count( $made ) - 1 ]['url'];
+	}
+
+	/**
+	 * The wheels' outer face, from their photo. The photo is the wheel's picture too: held back with its layer where
+	 * `cbuild_composed_layer` says so.
+	 *
+	 * @param Part|null $wheels The wheels counted, or none.
+	 * @return array{url: string, x: int, y: int, size: int, tread: string}|null
+	 */
+	private function face( ?Part $wheels ): ?array {
+		$face = null === $wheels || null === $this->faces || ComposedLayers::AS_IS !== $this->layers->answer( $wheels->id, SlotKey::WHEELS, $this->kit, SceneView::USE ) ? null : $this->faces->of( $wheels->id );
+		// A refused photo gives the view no face: the wheel is drawn in its colour.
+		return isset( $face['url'], $face['x'], $face['y'], $face['size'], $face['tread'] ) ? $face : null;
+	}
+}
