@@ -513,6 +513,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1138 · A saved build the shop cannot price says so in the compare, and My builds and the compare read their parts through one prime()](#d-1138--a-saved-build-the-shop-cannot-price-says-so-in-the-compare-and-my-builds-and-the-compare-read-their-parts-through-one-prime--2026-12-02)
 - [D-528 · My builds stays in the account's column: its rows stack where the column is narrow](#d-528--my-builds-stays-in-the-accounts-column-its-rows-stack-where-the-column-is-narrow--2026-11-27)
 - [D-1322 · A waiting import's user ID: PRIVACY.md says when it really goes, and no job clears it at the hour](#d-1322--a-waiting-imports-user-id-privacymd-says-when-it-really-goes-and-no-job-clears-it-at-the-hour--2026-12-03)
+- [D-1584 · A waiting import, and the ID of the user who sent it, is cleared at its hour by a job of its own](#d-1584--a-waiting-import-and-the-id-of-the-user-who-sent-it-is-cleared-at-its-hour-by-a-job-of-its-own--2026-12-03)
 - [D-1481 · My builds' rules are an inline stylesheet, not the builder's partials](#d-1481--my-builds-rules-are-an-inline-stylesheet-not-the-builders-partials--2026-12-03)
 
 ### SEO and sharing
@@ -14360,7 +14361,7 @@ The ID names no one outside the site, is readable only by a user who can manage 
 
 **Tests.** Docs only.
 
-**Status:** Accepted.
+**Status:** Superseded by D-1584, which clears the import at its hour with a job of its own: the name goes on a new class, which D-1351 allows, and not on `Options`.
 
 ### D-1323 · The Catalogue check's offered sentence and the Build box's problems are made before their templates · 2026-12-03
 
@@ -14533,3 +14534,22 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 - **CORE-10, the build an edited one replaces.** The cart's check read its ID with `[a-z0-9-]{1,64}` and the build link with `[a-f0-9-]{1,64}`. Both now read it with `UuidPattern::PATTERN`, which moves from `Support` to `Port`, beside `Port\Uuids`, since a service may read a port and not `Support` (deptrac). The ID is a cart build's, which `Uuids::next()` has always given as `wp_generate_uuid4()` (`WpUuids` at v1.6.0), so 36 characters of lower-case hex and hyphens is every ID a cart can hold, and anything else names no build there. `UuidPattern` is new in 1.7.0, so the move renames nothing released. The tests' `CountingUuids` gives IDs of that shape, so the tests' edits replace as a shop's do.
 - **ADMIN-1, the customer's order hooks hold no logic.** `CustomerOrderHooks` kept every job it had as `EmailHooks`. Each now has its class, and each callback is one call: `EmailPicture::under()` (the picture or the words under a kit's line, `cbuild_email_picture` and the ask through `ComposedPictures::wanted()`), `EmailNotes::after()` (the lead time and returns notice), `PartRowIndent` (the part row's class and its one indent rule, on the page and in the emails) and `KitThumbnail::of()`. `KitLineBuild::of()` finds the build whose kit is a line. The hooks keep only the email being written, which the picture needs and which only the hooks see. The callbacks' names and the constructor stay, since 1.6.0's container builds this class as `EmailHooks` (D-1450). `CustomerOrderHooksTest` holds that the file prints nothing, loops over nothing and reads no order's lines.
 - **ADMIN-7.** `CustomerOrderHooks` says `@since 1.7.0 From 0.8.0 to 1.6.0, Order\EmailHooks.`, as the classes split from `OrderHooks` do. Its methods keep their own versions.
+
+### D-1584 · A waiting import, and the ID of the user who sent it, is cleared at its hour by a job of its own · 2026-12-03
+
+**Context.** The 1.6.0 audit's S9-4. D-1322 reworded PRIVACY.md rather than clear a waiting import at its hour, because the job's name would need a new constant on `Support\Options`, which shipped in 1.6.0 (D-1351), and could not be `cbuild_import`. A new class can hold the name, so the retention can be bounded.
+
+**Decision.**
+
+- **The job.** `SpecImport::read()`, once a file waits, cancels any clear already queued and schedules one, unique, at the file's `at` plus `KEEP` plus one second, through the queue port. The clear's handler reads the import's `state()`, which already deletes an import that waited past its hour. An import confirmed, put away or replaced since is left alone, and only the file read last has a clear.
+- **Where the name is.** `Port\ImportExpiry::JOB`, `cbuild_import_expiry`. The import that queues it is a service, the deactivation that cancels it is in `Install`, and both may read a port but not each other or `Support` (deptrac). Not on `Options` or `SpecImport`, which shipped in 1.6.0 and take no new constant (D-1351). Not `cbuild_import`, for D-1322's reason: a pending action there tells `resume()` and Site Health that a batch is queued.
+- **The handler.** `Hooks\ImportExpiryHooks`, registered everywhere as `ImportHooks` is, since the queue runs on any request. It is its own class, as a hookable is wired by its class, and `ImportHooks` shipped in 1.6.0.
+- **Deactivation and uninstall.** `Deactivator::site()` cancels the job after `Options::jobs()`, as `Options::jobs()` cannot list it. Uninstall already deletes every action of the plugin's group.
+- **The update.** 1.6.0 schedules no such job, so a request that began on 1.6.0 never meets one. `SpecImport` and `ImportHooks` keep their 1.6.0 constructors and members (D-1450, D-1351); `SpecImport::read()` calls only `cancelAll()` and `scheduleUnique()`, which 1.6.0's `Queue` has (D-1352).
+- **The docs.** PRIVACY.md says the ID goes an hour and a second after the file was read at most, and lists the action. D-1322 is superseded.
+
+**Why:** a user ID kept "until something reads it" has no bound a shop can state. A bound of an hour is what the import's own rule already was.
+
+**Tests.** Red: `SpecImportTest::test_a_waiting_imports_sender_is_forgotten_at_its_hour_with_nothing_reading_it` failed with "the sender's ID is still stored after the import's hour / Failed asserting that an array is null." It reads two files ten minutes apart, runs the queue's due job past the second's hour, and checks the clear is at the later file's hour. `test_the_clear_leaves_an_import_that_is_confirmed_or_still_within_its_hour` holds the handler to `state()`'s rule. `ActivationTest` holds that deactivation cancels the job. `test_a_batch_that_fails_is_logged_and_tried_again_then_the_import_stops` now lists the clear beside the retry. Deliberate break: without the `scheduleUnique()` call, the red test failed the same way.
+
+**Status:** Accepted.

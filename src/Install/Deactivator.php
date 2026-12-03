@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Plugin;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -52,6 +53,8 @@ final class Deactivator {
 			foreach ( Options::jobs() as $job ) {
 				$queue->cancelAll( $job );
 			}
+			// Its name is the port's, as `Options` shipped in 1.6.0 and takes no new constant (S9-4, D-1351, D-1584).
+			$queue->cancelAll( ImportExpiry::JOB );
 		}
 		Plugin::container()->get( MigrationStore::class )->clearLock();
 		// What rewrite rules were flushed for: anything may rebuild them without My builds while the plugin is off.
