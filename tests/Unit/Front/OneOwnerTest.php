@@ -52,4 +52,8 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( 0, $amounts->decimals );
 		self::assertSame( '$1,250', $amounts->text( 1250 ), 'a currency without a minor unit' );
 	}
+
+	public function test_a_saved_build_is_priced_today_by_the_saved_builds_check(): void {
+		self::assertSame( array(), self::writers( array( 'Front' ), '/catch \( InvalidMoney \)/' ), 'C-109: through SavedBuildCheck::priced()' );
+	}
 }

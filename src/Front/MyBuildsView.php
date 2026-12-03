@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
@@ -18,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use WC_DateTime;
@@ -57,12 +57,21 @@ final class MyBuildsView {
 	 */
 	public function __construct(
 		private SavedBuilds $saved,
-		private BuildState $builds,
+		BuildState $builds,
 		private Kits $kits,
 		private Money $money,
 		private ShareCard $cards,
 		private ComposedPictures $pictures
-	) {}
+	) {
+		$this->check = new SavedBuildCheck( $builds, $money );
+	}
+
+	/**
+	 * Prices each build today as the builder does, none where the shop's currency cannot (C-109, D-1133).
+	 *
+	 * @var SavedBuildCheck
+	 */
+	private SavedBuildCheck $check;
 
 	/**
 	 * Where each kit's builder is, as its Build tab chose (1.2.0, #113): none in a copy an earlier release's container
@@ -189,12 +198,7 @@ final class MyBuildsView {
 	 * @param SavedBuild $build The build.
 	 */
 	public function name( SavedBuild $build ): string {
-		try {
-			$state = $this->builds->of( $build->kit, $build->picks, null, State::REVIEW, $build->assembly );
-		} catch ( InvalidMoney ) {
-			$state = null;
-		}
-		return $this->named( $build, $state );
+		return $this->named( $build, $this->check->priced( $build->kit, $build->picks, $build->assembly ) );
 	}
 
 	/**
@@ -219,11 +223,7 @@ final class MyBuildsView {
 	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}
 	 */
 	private function row( SavedBuild $build ): array {
-		try {
-			$state = $this->builds->of( $build->kit, $build->picks, null, State::REVIEW, $build->assembly );
-		} catch ( InvalidMoney ) {
-			$state = null;
-		}
+		$state   = $this->check->priced( $build->kit, $build->picks, $build->assembly );
 		$ready   = null !== $state && $state->ready();
 		$name    = $this->named( $build, $state );
 		$picture = null;

@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
@@ -19,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
+use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\UuidPattern;
@@ -69,14 +69,23 @@ final class CompareView {
 	 */
 	public function __construct(
 		private SavedBuilds $saved,
-		private BuildState $builds,
+		BuildState $builds,
 		private Kits $kits,
 		private Money $money,
 		private PartCards $cards,
 		private StateAnswer $answer,
 		private MyBuildsView $view,
 		private ProductMeta $meta
-	) {}
+	) {
+		$this->check = new SavedBuildCheck( $builds, $money );
+	}
+
+	/**
+	 * Prices each build today as the builder does, none where the shop's currency cannot (C-109, D-1133).
+	 *
+	 * @var SavedBuildCheck
+	 */
+	private SavedBuildCheck $check;
 
 	/**
 	 * The UUIDs this request asks to compare, each once, in the order sent; any that is no UUID is left out.
@@ -319,11 +328,9 @@ final class CompareView {
 	 *                                       can't be priced, and false for the second where it can't be priced.
 	 */
 	private function today( SavedBuild $build ): array {
-		try {
-			return array( $this->builds->of( $build->kit, $build->picks, null, State::REVIEW, $build->assembly ), true );
-		} catch ( InvalidMoney ) {
-			return array( null, false );
-		}
+		$state = $this->check->priced( $build->kit, $build->picks, $build->assembly );
+		// No state is either a kit that no longer reads or a build the shop's currency settings cannot price.
+		return array( $state, null !== $state || null === $this->kits->kit( $build->kit ) );
 	}
 
 	/**
