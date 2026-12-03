@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Order\EmailHooks;
+use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
@@ -40,7 +40,7 @@ final class OrderEmailTest extends CartTestCase {
 			)
 		);
 		$kit->save();
-		$this->service( EmailHooks::class )->register();
+		$this->service( CustomerOrderHooks::class )->register();
 		// WooCommerce makes its mailer once, and hooks the order's details on in its constructor
 		// (includes/class-wc-emails.php:239, :246);
 		// the suite puts the hooks back as they were before each test, so a mailer made in an earlier test has lost
@@ -202,7 +202,7 @@ final class OrderEmailTest extends CartTestCase {
 		$kit->set_image_id( 0 );
 		$kit->save();
 		$with  = substr_count( self::email( $order, false ), 'alt="Placeholder"' );
-		$hooks = $this->service( \CreativeBranding\SkateboardBuilder\Order\EmailHooks::class );
+		$hooks = $this->service( \CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class );
 		remove_filter( 'woocommerce_order_item_thumbnail', array( $hooks, 'thumbnail' ) );
 		$without = substr_count( self::email( $order, false ), 'alt="Placeholder"' );
 		add_filter( 'woocommerce_order_item_thumbnail', array( $hooks, 'thumbnail' ), 10, 2 );

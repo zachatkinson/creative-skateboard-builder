@@ -488,6 +488,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-488 · The delivery filters are given the kit line an Edit build would replace, by its cart key](#d-488--the-delivery-filters-are-given-the-kit-line-an-edit-build-would-replace-by-its-cart-key--2026-11-26)
 - [D-489 · Creative Checkout answers the delivery filters for a shopper with no address](#d-489--creative-checkout-answers-the-delivery-filters-for-a-shopper-with-no-address--2026-11-26)
 - [D-1314 · The ticket's specs are chosen by a class of their own, and the previous release's call to the words still answers](#d-1314--the-tickets-specs-are-chosen-by-a-class-of-their-own-and-the-previous-releases-call-to-the-words-still-answers--2026-12-03)
+- [D-1315 · The customer's order hooks are named for the customer's order, and 1.6.0's name is an alias of them](#d-1315--the-customers-order-hooks-are-named-for-the-customers-order-and-160s-name-is-an-alias-of-them--2026-12-03)
 
 ### Saved builds and privacy
 
@@ -13932,5 +13933,21 @@ The first run found three more constructors that changed since 1.6.0, each also 
 - The filter, its arguments and its documentation in `docs/HOOKS.md` are unchanged.
 
 **Tests.** `TicketSpecsTest` takes the ticket-spec cases from WorkshopWordsTest. `WorkshopWordsTest` checks that the words hold no `TICKET_SPECS` and that the delegate answers as `TicketSpecs::of()`. Red: `Class "CreativeBranding\SkateboardBuilder\Order\TicketSpecs" not found`, and "Failed asserting that an array does not have the key 'TICKET_SPECS'".
+
+**Status:** Accepted.
+
+### D-1315 · The customer's order hooks are named for the customer's order, and 1.6.0's name is an alias of them · 2026-12-03
+
+**Context.** The cohesion review's C-98. `Order\EmailHooks` serves My account and the order-received page as well as the emails: `pageStyles()`, the picture under the kit's line, and `rowClass()`. A part row's indent was written twice: `INDENT` for the page, and a string in `styles()` for the emails. 1.6.0's container builds `new Order\EmailHooks( … )` and registers it (`src/Container.php:347` at v1.6.0, `constructions.json`, `services.json`). In the update's request that code may run on this release's classes (D-208, D-1450), so the old name has to build the same object.
+
+**Decision.** The class is `Order\CustomerOrderHooks`, and the wiring, the hookables list and the tests name it. `src/Order/EmailHooks.php` holds only `class_alias( CustomerOrderHooks::class, __NAMESPACE__ . '\\EmailHooks' )`, behind the direct-access guard. The autoloader loads it when 1.6.0's code asks for the old name, so `EmailHooks` *is* `CustomerOrderHooks`: the same constructor and the same methods, with no copy to keep in step. The file goes once the previous release is 1.7.0.
+
+The alias's second argument is a string, not `EmailHooks::class`, because PHPStan cannot see the alias it makes.
+
+The indent is one private `indent( $side )`. The page passes `inline-start`; the emails pass `left` or `right`, since Outlook reads no logical property.
+
+**Why an alias and not a copy:** a thin subclass cannot extend a final class, and a delegate per public method (nine of them, hooked by 1.6.0) would be a second class to keep in step.
+
+**Tests.** `CustomerOrderHooksTest`: the old name reflects as `CustomerOrderHooks`, and the indent rule is written once. Red: "Failed asserting that two strings are identical" (`CustomerOrderHooksTest.php:23`) and "Failed asserting that 2 is identical to 1" (`:28`).
 
 **Status:** Accepted.
