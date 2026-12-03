@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryCart;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -70,12 +71,15 @@ final class BuildCartTest extends TestCase {
 
 	private BuildCart $builds;
 
+	private FakeMoney $money;
+
 	protected function setUp(): void {
 		$this->kits     = new InMemoryKits();
 		$this->cart     = new InMemoryCart();
 		$this->settings = new InMemoryShopSettings();
 		$this->uuids    = new CountingUuids();
-		$this->builds   = new BuildCart( $this->kits, $this->cart, $this->settings, $this->uuids );
+		$this->money    = new FakeMoney();
+		$this->builds   = new BuildCart( $this->kits, $this->cart, $this->settings, $this->uuids, $this->money );
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
 	}
 
@@ -255,11 +259,11 @@ final class BuildCartTest extends TestCase {
 	}
 
 	public function test_a_build_the_shops_settings_cannot_price_is_refused(): void {
-		$this->kits->decimals = 9;
+		$this->money->decimals = 9;
 		self::assertSame( CartRefusal::NoPrice, $this->consider( array(), array( 'assembly' => true ) )->refusal, 'the fee has no such minor unit' );
 		self::assertFalse( $this->builds->admits( self::KIT ) );
 
-		$this->kits->decimals  = 2;
+		$this->money->decimals = 2;
 		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '10' ) );
 		self::assertNull( $this->consider( array(), array( 'assembly' => true ), 2 )->refusal, 'another request, once the settings are right, with the discount the shop set' );
 	}
@@ -460,7 +464,7 @@ final class BuildCartTest extends TestCase {
 	// The previous release's container calls these on BuildCart (D-208): each answers as CartPricing does.
 	public function test_the_carts_prices_asked_of_the_build_service_are_cart_pricings(): void {
 		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '10', BuildTerms::COUPONS => BuildTerms::ON_PARTS ) );
-		$pricing               = new CartPricing( $this->kits, $this->settings );
+		$pricing               = new CartPricing( $this->kits, $this->settings, new FakeMoney() );
 		$build                 = new Build( 'a', self::KIT, self::PICKS, self::QUANTITIES, true );
 		self::assertSame( array( '70', '63.00' ), $this->builds->repriced( '70', null, 2 ) );
 		self::assertTrue( $this->builds->couponTakes( true, false, true, false, false ) );

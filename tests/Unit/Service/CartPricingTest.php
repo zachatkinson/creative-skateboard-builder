@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\CartPricing;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
@@ -35,10 +36,13 @@ final class CartPricingTest extends TestCase {
 
 	private CartPricing $pricing;
 
+	private FakeMoney $money;
+
 	protected function setUp(): void {
 		$this->kits     = new InMemoryKits();
 		$this->settings = new InMemoryShopSettings();
-		$this->pricing  = new CartPricing( $this->kits, $this->settings );
+		$this->money    = new FakeMoney();
+		$this->pricing  = new CartPricing( $this->kits, $this->settings, $this->money );
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
 	}
 
@@ -51,9 +55,9 @@ final class CartPricingTest extends TestCase {
 		self::assertSame( 0, $this->pricing->fee( $without ) );
 		self::assertSame( 0, $this->pricing->fee( new Build( 'c', 9, self::PICKS, self::QUANTITIES, true ) ), 'a kit that no longer reads' );
 
-		$this->kits->decimals = 0;
+		$this->money->decimals = 0;
 		self::assertSame( Shop::kit()->assembly->fee( 0 ), $this->pricing->fee( $with ), "in the shop's own minor units" );
-		$this->kits->decimals = 9;
+		$this->money->decimals = 9;
 		self::assertSame( 0, $this->pricing->fee( $with ), 'a fee with no such minor unit' );
 	}
 

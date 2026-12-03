@@ -45,6 +45,10 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( array(), self::writers( array( 'Front' ), '/->kits->decimals\(\)|ShopDecimals::of\(/', 'Amounts.php' ), 'C-64: through StateAnswer\Amounts::shops(), not the kits port' );
 	}
 
+	public function test_no_code_asks_the_kits_port_for_the_shops_decimals(): void {
+		self::assertSame( array(), self::writers( array( 'Abilities', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service' ), '/->kits->decimals\(\)/' ), 'C-64: Service\ShopDecimals::of(), or StateAnswer\Amounts::shops() in the front' );
+	}
+
 	public function test_amounts_are_written_in_the_decimals_the_shops_money_has(): void {
 		$money           = new FakeMoney();
 		$money->decimals = 0;

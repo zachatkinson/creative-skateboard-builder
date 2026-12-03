@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Service\BuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\TakenBuilds;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryCart;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -65,7 +66,7 @@ final class TakenBuildsTest extends TestCase {
 		$cart  = new InMemoryCart();
 		$taken = new TakenBuilds();
 		$kits->add( 77, Shop::kit(), Shop::parts() );
-		$check  = new BuildCheck( $kits, $cart, new InMemoryShopSettings(), new CountingUuids(), $taken );
+		$check  = new BuildCheck( $kits, $cart, new InMemoryShopSettings(), new CountingUuids(), $taken, new FakeMoney() );
 		$attach = new BuildAttach( $cart, $taken );
 
 		$build = $check->consider( 77, array( 'picks' => BuildCartTest::PICKS ), 1 )->build;

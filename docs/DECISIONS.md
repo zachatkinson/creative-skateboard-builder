@@ -537,6 +537,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1351 · A release adds no constant or static method to a class the previous release shipped](#d-1351--a-release-adds-no-constant-or-static-method-to-a-class-the-previous-release-shipped--2026-12-03)
 - [D-1352 · A release adds no method its code calls on an object of a class the previous release shipped](#d-1352--a-release-adds-no-method-its-code-calls-on-an-object-of-a-class-the-previous-release-shipped--2026-12-03)
 - [D-1353 · Lane 3's cohesion findings move each job to its own class](#d-1353--lane-3s-cohesion-findings-move-each-job-to-its-own-class--2026-12-03)
+- [D-1581 · The cart's services read the shop's decimals from its money, and `Kits::decimals()` stays for 1.6.0's callers](#d-1581--the-carts-services-read-the-shops-decimals-from-its-money-and-kitsdecimals-stays-for-160s-callers--2026-12-03)
 
 ### Languages
 
@@ -14495,5 +14496,21 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** D-1500's reasons. The gate is on now that no string trips it, so a new one can't.
 
 **Tests.** Red: `tools/i18n-translators.sh` on make-pot's output at f4849484 listed 21 strings, among them `The string "%1$s: %2$s" has 4 different translator comments. (src/Front/BuilderView/ChangesView.php:46)` and `The string "Total now: %s" contains placeholders but has no "translators:" comment`. After: "Translators gate: clean." Deliberate break: `RefusalWords`' comment back to "such as Trucks" made the gate fail with `The string "%s: the part chosen is sold out." has 2 different translator comments.`
+
+**Status:** Accepted.
+
+### D-1581 · The cart's services read the shop's decimals from its money, and `Kits::decimals()` stays for 1.6.0's callers · 2026-12-03
+
+**Context.** The cohesion review's C-64: how many decimals a price has is a currency fact, and it sat on the kits port. The front reads it through `StateAnswer\Amounts::shops()`, and `BuildState` and `GuidedBuilds` through `Service\ShopDecimals::of()`. `BuildCheck` and `CartPricing` still asked `Kits::decimals()`.
+
+**Decision.**
+
+- **Each layer's route.** The services ask `ShopDecimals::of( Money )`: it is a service of its own, and `Amounts` is the front's writer of money text, which a service may not reach (deptrac). The front keeps `Amounts::shops()`, which reads `ShopDecimals` itself.
+- **How the money arrives.** `BuildCart` takes the shop's `Money` as a fifth constructor parameter and passes it to `BuildCheck` and `CartPricing`, which are new in 1.7.0. `Port\Money` is bound in both containers, which autowire `BuildCart`, as `BuildState`'s fourth parameter already shows (`PreviousContainerTest`). No release builds `BuildCart` with `new`, so no construction count changes (D-1450). The decimals are read when asked, not when built, so a change to the currency's settings is seen by the next price.
+- **`Kits::decimals()` stays,** with `WooKits::decimals()`, marked `@api`. 1.6.0's `BuildCart`, `BuildState`, `GuidedBuilds`, `StateAnswer`, `CompareView` and `MyBuildsView` call it (`git grep` at v1.6.0, and `members.json` lists it on both). A request that began on 1.6.0 can run them on this release's adapter, so removing it would stop that request (D-208, D-1352). It goes once the previous release is 1.7.0.
+
+**Why:** the currency's decimals have one owner, the money, and the kits port loses a reader it should not have once 1.6.0 is no longer updated from.
+
+**Tests.** Red: `OneOwnerTest::test_no_code_asks_the_kits_port_for_the_shops_decimals` failed with `+    0 => 'Service/BuildCheck.php',` and `'Service/CartPricing.php'`. `CartPricingTest` and `BuildCartTest` now set the decimals on the money. Deliberate break: `CartPricing` asking `$this->kits->decimals()` again failed the guard and `CartPricingTest::test_the_kits_line_costs_the_assembly_fee_and_nothing_without_assembly` ("Failed asserting that 1500 is identical to 15.").
 
 **Status:** Accepted.

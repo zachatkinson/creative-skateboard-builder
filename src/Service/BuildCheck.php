@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Port\Uuids;
 
@@ -52,8 +53,9 @@ final class BuildCheck {
 	 * @param ShopSettings $settings The shop's settings, for the build discount.
 	 * @param Uuids        $uuids    Gives each build its identifier.
 	 * @param TakenBuilds  $taken    Where a build taken waits for its lines.
+	 * @param Money        $money    The shop's currency, for its decimals (C-64).
 	 */
-	public function __construct( private Kits $kits, private Cart $cart, private ShopSettings $settings, private Uuids $uuids, private TakenBuilds $taken ) {}
+	public function __construct( private Kits $kits, private Cart $cart, private ShopSettings $settings, private Uuids $uuids, private TakenBuilds $taken, private Money $money ) {}
 
 	/**
 	 * Whether a build of a kit may go to the cart.
@@ -140,7 +142,7 @@ final class BuildCheck {
 			return Verdict::refused( CartRefusal::BuildRefused, $problems );
 		}
 		try {
-			( new Pricer() )->quote( $kit, $options, $assembly, $this->settings->terms()->discount, $this->kits->decimals() );
+			( new Pricer() )->quote( $kit, $options, $assembly, $this->settings->terms()->discount, ShopDecimals::of( $this->money ) );
 		} catch ( InvalidMoney ) {
 			return Verdict::refused( CartRefusal::NoPrice );
 		}
