@@ -194,6 +194,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-620 · The admin kit draws a unit after a field, a read-only field with its source, and a kit once it is ready](#d-620--the-admin-kit-draws-a-unit-after-a-field-a-read-only-field-with-its-source-and-a-kit-once-it-is-ready--2026-11-29)
 - [D-1319 · The Catalogue check's lists are named once, by Findings](#d-1319--the-catalogue-checks-lists-are-named-once-by-findings--2026-12-03)
 - [D-1323 · The Catalogue check's offered sentence and the Build box's problems are made before their templates](#d-1323--the-catalogue-checks-offered-sentence-and-the-build-boxs-problems-are-made-before-their-templates--2026-12-03)
+- [D-1820 · The catalogue and the specs sheet page the shop with one query, which differs only on the variable type](#d-1820--the-catalogue-and-the-specs-sheet-page-the-shop-with-one-query-which-differs-only-on-the-variable-type--2026-12-03)
 
 ### Kits and their settings
 
@@ -15873,5 +15874,15 @@ Once an outside shop runs the plugin, which the support floor in `tools/upgrade-
 **Decision.** They must match: the same page must stay the same page after either form is sent. `FormFields::form()` is the one reader. It drops the address's fragment first, since a fragment is no part of the query; before, `?page_id=7#top` sent `page_id=7#top`. It still leaves out a list. `CompareForm::of()` asks it and keeps its own shape, an action and a map of fields, which `templates/account/my-builds.php` prints. Both classes are new in 1.7.0, so nothing 1.6.0 reaches changes.
 
 **Evidence.** Red: `FormFieldsTest::test_the_compare_form_carries_the_same_fields_as_the_builders_forms`, "Error: Call to undefined function …\Front\wp_parse_url()" (the compare read the address its own way); `test_the_compare_form_parses_no_address_of_its_own`; and `test_a_fragment_is_no_field_and_a_list_in_the_query_is_left_out`, `'value' => '7#cbuild'` where `'7'` was expected. Deliberate break, the fragment kept: that case failed the same way. `CompareBuildsTest::test_the_compare_form_keeps_the_query_my_builds_address_has_as_fields` asks for what the helper gives, and is the lead's to run in a lane.
+
+**Status:** Accepted.
+
+### D-1820 · The catalogue and the specs sheet page the shop with one query, which differs only on the variable type · 2026-12-03
+
+**Context.** The 1.6.0 audit's S4-10, left without a commit in milestone 17 (the 1.7.0 release audit). `WooPartCatalogue::page()` and `WooPartSpecs::page()` each wrote the same `wc_get_products()` query, and `Products::load()` a third copy of its type list, so a fix to one (the statuses asked for, say) would miss the others. The two pages differ on `variable`: the catalogue leaves the variable type out, the specs sheet keeps it.
+
+**Decision.** Both are right, for their own job, as D-076 decided: a variable product is not a part, so the catalogue, which the index and the Catalogue check page, leaves it out and pages its variations; the specs sheet gives it a row, since it names the chart its variations take their sizes from and holds the values they inherit, and an export without it could not be imported back unchanged. The query is now written once, in the new `Adapter\ProductPages::ids( $page, $size, $variable )`, with the type list in `ProductPages::types()`, which `Products::load()` asks as well. `ProductPages` is a class of its own, so no class 1.6.0 shipped gains a static method (D-1612), and both `page()` methods keep their signatures.
+
+**Evidence.** Red: `ProductPagesTest::test_the_query_is_written_once`, "WooPartCatalogue lists the product types itself". `test_the_catalogue_and_the_specs_sheet_ask_one_query_but_for_the_variable_type` holds both queries' arguments; deliberate break, the catalogue asking with the variable type: it failed on the type list.
 
 **Status:** Accepted.

@@ -54,18 +54,8 @@ final class WooPartSpecs implements PartSpecs {
 	 * @return list<int>
 	 */
 	public function page( int $page, int $size ): array {
-		$found = wc_get_products(
-			array(
-				'type'    => array_merge( array_keys( wc_get_product_types() ), array( 'variation' ) ),
-				'status'  => array_keys( get_post_stati() ),
-				'limit'   => $size,
-				'page'    => $page,
-				'orderby' => 'ID',
-				'order'   => 'ASC',
-				'return'  => 'ids',
-			)
-		);
-		return array_values( Cast::ints( $found ) );
+		// A variable product has a row, as D-076 decided: it names its variations' chart and holds what they inherit.
+		return ProductPages::ids( $page, $size, true );
 	}
 
 	/**

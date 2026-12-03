@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Parts through WooCommerce's CRUD: every product type but the variable one, and variations.
+ * Parts through WooCommerce's CRUD: every product type but the variable one, and variations (ProductPages).
  *
  * @since 0.3.0
  */
@@ -33,19 +33,7 @@ final class WooPartCatalogue implements PartCatalogue {
 	 * @return list<int>
 	 */
 	public function page( int $page, int $size ): array {
-		$types = array_diff( array_keys( wc_get_product_types() ), array( 'variable' ) );
-		$found = wc_get_products(
-			array(
-				'type'    => array_merge( array_values( $types ), array( 'variation' ) ),
-				'status'  => array_keys( get_post_stati() ),
-				'limit'   => $size,
-				'page'    => $page,
-				'orderby' => 'ID',
-				'order'   => 'ASC',
-				'return'  => 'ids',
-			)
-		);
-		return array_values( Cast::ints( $found ) );
+		return ProductPages::ids( $page, $size, false );
 	}
 
 	/**
