@@ -447,15 +447,17 @@ if gate 30; then
 		if git rev-parse --verify --quiet "${i18n_base}^{commit}" > /dev/null; then
 			i18n_not=()
 			if git cat-file -e "${i18n_floor}^{commit}" 2> /dev/null; then i18n_not=(--not "$i18n_floor"); fi
-			hits=""
-			while IFS= read -r sha; do
-				[ -n "$sha" ] || continue
-				case "$(git log -1 --format=%s "$sha")" in i18n:*) continue ;; esac
-				made="$(env -u GIT_LITERAL_PATHSPECS git diff-tree --no-commit-id --name-only -r "$sha" -- 'languages/*.pot' 'languages/*.mo' 'languages/*.l10n.php' 'languages/*.json' | tr '\n' ' ')"
-				if [ -n "$made" ]; then hits+="$(git log -1 --format='%h %s' "$sha"): ${made}"$'\n'; fi
-			done <<<"$(git rev-list --no-merges "${i18n_base}..HEAD" ${i18n_not[@]+"${i18n_not[@]}"})"
+			# One pass over the history, not three git processes a commit (D-1552): each commit that touches a generated
+			# file, headed "@<hash><tab><subject>" with its files under it; --full-history keeps a side branch's commits a
+			# merge's simplification would hide.
+			hits="$(env -u GIT_LITERAL_PATHSPECS git log --no-merges --full-history --format='@%h%x09%s' --name-only "${i18n_base}..HEAD" ${i18n_not[@]+"${i18n_not[@]}"} -- 'languages/*.pot' 'languages/*.mo' 'languages/*.l10n.php' 'languages/*.json' | awk '
+				function flush() { if (head != "" && files != "") print head ": " files; head = ""; files = "" }
+				/^@/ { flush(); tab = index($0, "\t"); subject = substr($0, tab + 1); head = (subject ~ /^i18n:/) ? "" : substr($0, 2, tab - 2) " " subject; next }
+				/^$/ { next }
+				head != "" { files = files $0 " " }
+				END { flush() }')"
 			if [ -n "$hits" ]; then
-				echo "Gate 30: a commit not headed \"i18n:\" carries the translations' generated files; commit the .po alone and run tools/land-i18n.sh on the landing tree:"; printf '%s' "$hits"; status=1
+				echo "Gate 30: a commit not headed \"i18n:\" carries the translations' generated files; commit the .po alone and run tools/land-i18n.sh on the landing tree:"; echo "$hits"; status=1
 			fi
 		else
 			echo "Gate 30 skipped: ${i18n_base} is not in this history, so no commit can be read against it."

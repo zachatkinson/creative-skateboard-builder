@@ -682,6 +682,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0](#d-1503--a-tables-mount-opens-through-tablemount-as-the-admins-templates-call-it-by-name-and-mount-shipped-in-160--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
+- [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
 
 ### Releases and the repository
 
@@ -14528,5 +14529,17 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** the self-test proves that each gate can fail; running thirty other gates beside it proves nothing more and cost a fifth of `composer gates`.
 
 **Tests.** Red: the audit timed `tools/gates-selftest.sh` at 36.8 s; with each snippet's gate alone it takes 9.3 s here. A snippet of gate 2 run with `CBUILD_GATES_ONLY=3` passes, which is what the self-test now relies on to tell the gates apart; and the self-test still reports a gate that does not reject its snippet. Deliberate break: with `gate()` always false, every snippet's "gate N did not reject" was printed.
+
+**Status:** Accepted.
+
+### D-1552 · Gate 30 reads the history in one pass · 2026-12-03
+
+**Context.** The M17 gate audit (S1) timed gate 30 at 10.6 s of gates.sh's 16.9 s. It started three git processes for each commit since `origin/main`, 445 of them then, so it grew with the branch.
+
+**Decision.** Gate 30 reads the history in one `git log --no-merges --full-history --name-only` over the generated files' paths, and awk leaves out the commits headed `i18n:`. `--full-history` keeps a side branch's commits that a merge's simplification would hide. What it refuses, and how it says so, is unchanged.
+
+**Why:** the same answer in 0.06 s, and a cost that no longer grows with the milestone.
+
+**Tests.** Red: gate 30 alone, the old loop over this branch's 450 commits, took 15.1 s here (10.6 s in the audit), and the one pass 0.26 s, listing the same nothing. The self-test's three gate-30 cases (a lane's `.mo` refused, the `.po` alone, a merge, the floor and the `i18n:` commit passed, no base skipped) pass on the new code. Deliberate break: with the awk's `i18n:` test dropped, the self-test said "gate 30 rejected the .po alone, a merge, the floor's commit or the i18n: commit".
 
 **Status:** Accepted.
