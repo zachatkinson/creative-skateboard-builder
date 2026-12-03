@@ -884,6 +884,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
 - [D-1441 · A size's name is a measure's, in SizeName](#d-1441--a-sizes-name-is-a-measures-in-sizename--2026-12-02)
 - [D-1442 · What a budget covers is a class of its own, Budget](#d-1442--what-a-budget-covers-is-a-class-of-its-own-budget--2026-12-02)
+- [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
 
 ## The decisions
 
@@ -12363,5 +12364,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** one job a class (the split-to-cohesion rule Zach set on 2 December), and the budget rule can change without touching how parts are chosen.
 
 **Tests.** `BudgetTest` holds `ReadyBuildsTest`'s budget case, moved unchanged. Behaviour does not change, so no red run. Deliberate break: `<=` to `<` in `covers()` fails `BudgetTest::test_a_budget_keeps_the_builds_it_covers_or_the_cheapest_where_it_covers_none` at BudgetTest.php:22, "a build at the budget is in it", "Failed asserting that two arrays are identical."
+
+**Status:** Accepted.
+
+### D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them · 2026-12-02
+
+**Context.** Every lane met "Internal error: DCD cache file not found for hash … Please clear the PHPStan result cache" from `composer analyse` and from Infection's static-analysis step, and cleared `tmp/cache/phpstan*` by hand. The two configs already have separate tmpDirs (`tmp/cache/phpstan`, `tmp/cache/phpstan-domain`), so they were not sharing a cache. The cause is in shipmonk/dead-code-detector 1.4.2. With `cache.offloadCollectorData` at its default, true, each file's collected usages are written to `<tmpDir>/dcd/<hash>.dat` and the result cache keeps only the hash (`Cache/UsageCacheStorage.php:46-73`). After every analysis `DeadCodeRule::processNode()` calls `gc()` (`Rule/DeadCodeRule.php:207`), which deletes each file that run did not read (`UsageCacheStorage.php:113-148`). Infection checks each domain mutant with `phpstan-domain.neon`, `--tmp-file` and `--instead-of`. That run saves no result cache, but it still runs the rule, so its `gc()` deletes the unmutated class's usages file while the saved result cache still names it. The next analysis then stops. An editor running PHPStan the same way does it to `phpstan.neon`.
+
+**Decision.** Both configs set `shipmonkDeadCode.cache.offloadCollectorData: false`, the detector's own switch. The usages stay inside PHPStan's result cache, which a run with `--tmp-file` never writes, so no file is left for `gc()` to delete. The caches are not wiped on any run. A warm domain analysis took 2.2 s with the setting against 2.9 s before. The domain's result cache grows from 1.7 MB to 2.5 MB; src's is 13 MB with it. `tools/dcd-cache-selftest.sh` runs each config as a lane does, in a tmpDir of its own: analysed, then a mutant of `ReadyBuilds` with one more constant read analysed with `--tmp-file` and `--instead-of`, then analysed again. `composer gates` runs its `phpstan-domain.neon` case (about 5 s), the path Infection takes in every lane. The `phpstan.neon` case analyses all of `src/` three times (about 35 s), so it runs only when the script is called with no argument.
+
+**Why:** the fix belongs where the files are lost, and the detector names this setting for it. Wiping the cache would slow every lane's analysis, and a separate tmpDir for Infection would still let concurrent mutant runs collect each other's files.
+
+**Tests.** Red, both configs at `offloadCollectorData: true`: `bash tools/dcd-cache-selftest.sh` printed "FAIL: phpstan-domain.neon: the analysis after a mutant's lost the dead-code detector's cache (D-1443)", and the same for `phpstan.neon`, exit 1. Green with the setting: "ok" for both, "every case holds."
 
 **Status:** Accepted.

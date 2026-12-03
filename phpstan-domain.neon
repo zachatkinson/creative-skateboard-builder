@@ -6,6 +6,13 @@ parameters:
     paths:
         - src/Domain
     treatPhpDocTypesAsCertain: false
+    # Infection runs this config on each mutant with --tmp-file and --instead-of, which saves no result cache. With
+    # its collected usages offloaded to tmpDir/dcd, the detector's gc() then deleted every file that run did not read,
+    # among them the one the saved result cache names for the unmutated class, and the next analysis failed with "DCD
+    # cache file not found" (D-1443). Kept in the result cache, the usages have no files to lose.
+    shipmonkDeadCode:
+        cache:
+            offloadCollectorData: false
     reportUnmatchedIgnoredErrors: true
     # The dead-code detector (D-1196) reads usage from the whole plugin, which phpstan.neon analyses with src/Domain
     # in it; here the domain is alone, so every member the services call would read as unused.
