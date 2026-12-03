@@ -169,8 +169,11 @@ final class SavedBuildHooks implements Hookable {
 	 * @param (Closure(): ErasedBuilds)|null $erased @since 1.7.0. Whether a customer's builds were erased since a
 	 *                                              Delete, for Undo. Null only while a 1.6.0 container builds it,
 	 *                                              which offers no Undo, as 1.6.0 did not (D-1352).
+	 * @param (Closure(): StartAddress)|null $start  @since 1.7.0. Where My builds with nothing saved links. Null only
+	 *                                              while a 1.6.0 container builds it, which links nowhere, as 1.6.0
+	 *                                              (D-1352).
 	 */
-	public function __construct( private Closure $saved, private Closure $view, private Clock $clock, private ?Closure $erased = null ) {}
+	public function __construct( private Closure $saved, private Closure $view, private Clock $clock, private ?Closure $erased = null, private ?Closure $start = null ) {}
 
 	/**
 	 * Builds My builds' compare when it is asked; none in a copy an earlier release's container built (D-208).
@@ -307,7 +310,7 @@ final class SavedBuildHooks implements Hookable {
 			'uuid' => $gone->uuid,
 			'name' => ( $this->view )()->name( $gone ),
 		);
-		$start   = array() === $rows ? ( $this->view )()->start() : null;
+		$start   = array() === $rows && null !== $this->start ? ( $this->start )()->of() : null;
 		require CBUILD_PATH . 'templates/account/my-builds.php';
 	}
 

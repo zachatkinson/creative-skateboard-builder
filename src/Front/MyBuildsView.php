@@ -121,28 +121,6 @@ final class MyBuildsView {
 	}
 
 	/**
-	 * Where My builds with nothing saved sends the customer: the builder of the first kit a visitor may see, by menu
-	 * order and then ID, as the start button chooses; null where there is none (the 1.6.0 audit's S11-21).
-	 *
-	 * @since 1.7.0
-	 */
-	public function start(): ?string {
-		$every = $this->kits->all();
-		$open  = array();
-		foreach ( array_keys( $every ) as $kit ) {
-			if ( $this->kits->isPublic( $kit ) ) {
-				$open[ $kit ] = array( (int) get_post_field( 'menu_order', $kit ), $kit );
-			}
-		}
-		if ( array() === $open ) {
-			return null;
-		}
-		asort( $open );
-		$kit = (int) array_key_first( $open );
-		return $this->address?->of( $kit, $every[ $kit ]['kit'] ) ?? BuilderUrl::of( $kit );
-	}
-
-	/**
 	 * The customer's builds, the last saved first, as the template prints them.
 	 *
 	 * @since 0.8.0

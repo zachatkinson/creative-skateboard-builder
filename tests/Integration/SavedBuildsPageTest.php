@@ -616,6 +616,20 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertSame( 0, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]//a' )->length, 'no kit, no link' );
 	}
 
+	// D-1352: built as 1.6.0's container builds it, with no start, the empty state links nowhere, as 1.6.0's.
+	public function test_my_builds_built_as_the_previous_release_builds_it_links_nowhere_with_none_saved(): void {
+		wp_set_current_user( $this->ana );
+		$hooks = $this->service( SavedBuildHooks::class );
+		$this->container()->set( SavedBuildHooks::class, new SavedBuildHooks( fn(): SavedBuilds => $this->service( SavedBuilds::class ), fn(): MyBuildsView => $this->service( MyBuildsView::class ), new FakeClock() ) );
+		try {
+			$dom = new \DOMXPath( self::html( $this->page() ) );
+			self::assertSame( 1, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]' )->length );
+			self::assertSame( 0, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]//a' )->length );
+		} finally {
+			$this->container()->set( SavedBuildHooks::class, $hooks );
+		}
+	}
+
 	/**
 	 * The page's markup, for the signed-in customer.
 	 */
