@@ -330,6 +330,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-521 · The turn's buttons hold their place from the first paint, so the board keeps its size as the store starts](#d-521--the-turns-buttons-hold-their-place-from-the-first-paint-so-the-board-keeps-its-size-as-the-store-starts--2026-11-27)
 - [D-1386 · What covers the page's edges is measured in clearance.ts; bar.ts fits the bar into the theme](#d-1386--what-covers-the-pages-edges-is-measured-in-clearancets-barts-fits-the-bar-into-the-theme--2026-12-02)
 - [D-1387 · A deck card's board image is found by one preloadOf()](#d-1387--a-deck-cards-board-image-is-found-by-one-preloadof--2026-12-02)
+- [D-1388 · steady.ts keeps the shopper's control in place, summarise() and steadyPress() with it](#d-1388--steadyts-keeps-the-shoppers-control-in-place-summarise-and-steadypress-with-it--2026-12-02)
 
 ### Accessibility
 
@@ -12386,5 +12387,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** one fact, one place; the image cache needs no store.
 
 **Tests.** `tests/js/board-image.test.ts`: a card's image by its value, none for a value no card has or a list with no card, and nothing else in the list mistaken for one. StrykerJS on `board-image.ts`, `board-swap.ts` and `card-actions.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1388 · steady.ts keeps the shopper's control in place, summarise() and steadyPress() with it · 2026-12-02
+
+**Context.** C-26 and C-27 (the M17 cohesion review): `press-fold.ts`'s `summarise()`, which hands focus to a folded summary after any view on the same step, used none of the fold's state, and `steady.ts` was its one caller. `held-control.ts` noted the control under a press and also kept WebKit from focusing a pressed button's ancestor (`steadyPress()`); its header said "and".
+
+**Decision.** Both move into `steady.ts`, which keeps the control the shopper is on where it was on the screen: through a view on the same step, and through a press WebKit would otherwise scroll away. `held-control.ts` notes the control under a press alone, and `builder-callbacks.ts` takes `steadyPress()` from `steady.ts`. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec).
+
+**Tests.** The store's cases run unchanged. StrykerJS on `steady.ts`, `held-control.ts` and `press-fold.ts`: 100 %.
 
 **Status:** Accepted.

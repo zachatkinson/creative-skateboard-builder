@@ -177,28 +177,3 @@ function refold( builder: HTMLElement, kept: boolean ): void {
 			}
 		} );
 }
-
-/**
- * A control the view folds away, as a width once chosen is, hands focus to its fold's summary: the line that now says
- * the width, with Change (the spec reviewer's M10 minor M1). Not where the view has put focus elsewhere already, as
- * Skip in Help me choose's questions does (F35, D-516).
- *
- * @param builder The builder's element.
- * @param anchor  The control.
- * @param focused Whether it had focus before the view changed.
- */
-export function summarise(
-	builder: HTMLElement,
-	anchor: HTMLElement,
-	focused: boolean
-): void {
-	const now = builder.ownerDocument.activeElement;
-	const shut =
-		focused && ( now === anchor || now === builder.ownerDocument.body )
-			? anchor.closest( 'details:not([open])' )
-			: null;
-	const summary = shut?.querySelector< HTMLElement >( ':scope > summary' );
-	if ( summary && ! summary.hidden ) {
-		summary.focus();
-	}
-}

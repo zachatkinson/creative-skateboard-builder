@@ -1,6 +1,6 @@
 /**
- * Keeps the control under a press where it is under the pointer: noted, for a view on the same step to hold in place,
- * and kept from the focus WebKit would give its ancestor, which scrolls the page.
+ * Notes the control under a press, from the pointer going down to its coming up, for a view on the same step to hold
+ * in place (`steady.ts`).
  */
 
 /**
@@ -39,30 +39,4 @@ export function release(): void {
  */
 export function heldControl(): HTMLElement | null {
 	return held;
-}
-
-/**
- * Keeps a press on a button inside an element the page can focus, the picture's figure among them, from focusing
- * that element: WebKit focuses no button a pointer presses but hands focus to the nearest such ancestor, and scrolls it
- * into view, which moved the button from under the pointer before the click landed. The click still fires.
- *
- * @param event The mouse going down, on the builder it is listened for on.
- */
-export function steadyPress( event: Event ): void {
-	const builder = event.currentTarget as Element;
-	const control = ( event.target as Element ).closest( 'button' );
-	// A button cannot hold another, so the nearest such element that is no button is the button's own ancestor; it
-	// counts only inside the builder, and a button the page focuses itself is left alone.
-	const focusable = ':not(button)[tabindex="-1"]';
-	const inside = builder.querySelectorAll< Element >(
-		`${ focusable } button`
-	);
-	const within = [ ...inside ].some(
-		( button ) =>
-			button === control &&
-			builder.contains( button.closest( focusable ) )
-	);
-	if ( within ) {
-		event.preventDefault();
-	}
 }

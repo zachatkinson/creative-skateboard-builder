@@ -1,7 +1,12 @@
 /**
- * Keeps the control the shopper is on where it was on the screen while a view on the same step is shown (D-185).
+ * Keeps the control the shopper is on where it was on the screen (D-185):
+ *
+ * - **A view on the same step** is shown with the control where it was, and a control the view folds away hands focus
+ *   to its fold's summary.
+ * - **A press in WebKit** on a button inside an element the page can focus keeps that element from taking focus, which
+ *   would scroll the button from under the pointer (C-26, C-27).
  */
-import { refolds, summarise } from './press-fold';
+import { refolds } from './press-fold';
 import { heldControl } from './held-control';
 import { root } from './root';
 
@@ -77,5 +82,56 @@ function hold(
 			return;
 		}
 		window.scrollBy( 0, moved );
+	}
+}
+
+/**
+ * A control the view folds away, as a width once chosen is, hands focus to its fold's summary: the line that now says
+ * the width, with Change (the spec reviewer's M10 minor M1). Not where the view has put focus elsewhere already, as
+ * Skip in Help me choose's questions does (F35, D-516).
+ *
+ * @param builder The builder's element.
+ * @param anchor  The control.
+ * @param focused Whether it had focus before the view changed.
+ */
+export function summarise(
+	builder: HTMLElement,
+	anchor: HTMLElement,
+	focused: boolean
+): void {
+	const now = builder.ownerDocument.activeElement;
+	const shut =
+		focused && ( now === anchor || now === builder.ownerDocument.body )
+			? anchor.closest( 'details:not([open])' )
+			: null;
+	const summary = shut?.querySelector< HTMLElement >( ':scope > summary' );
+	if ( summary && ! summary.hidden ) {
+		summary.focus();
+	}
+}
+
+/**
+ * Keeps a press on a button inside an element the page can focus, the picture's figure among them, from focusing
+ * that element: WebKit focuses no button a pointer presses but hands focus to the nearest such ancestor, and scrolls it
+ * into view, which moved the button from under the pointer before the click landed. The click still fires.
+ *
+ * @param event The mouse going down, on the builder it is listened for on.
+ */
+export function steadyPress( event: Event ): void {
+	const builder = event.currentTarget as Element;
+	const control = ( event.target as Element ).closest( 'button' );
+	// A button cannot hold another, so the nearest such element that is no button is the button's own ancestor; it
+	// counts only inside the builder, and a button the page focuses itself is left alone.
+	const focusable = ':not(button)[tabindex="-1"]';
+	const inside = builder.querySelectorAll< Element >(
+		`${ focusable } button`
+	);
+	const within = [ ...inside ].some(
+		( button ) =>
+			button === control &&
+			builder.contains( button.closest( focusable ) )
+	);
+	if ( within ) {
+		event.preventDefault();
 	}
 }
