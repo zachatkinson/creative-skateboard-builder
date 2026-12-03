@@ -17,7 +17,6 @@
 		"assets/src/builder/chip-actions.ts",
 		"assets/src/builder/chips.ts",
 		"assets/src/builder/clearance.ts",
-		"assets/src/builder/clipboard.ts",
 		"assets/src/builder/copy-actions.ts",
 		"assets/src/builder/count.ts",
 		"assets/src/builder/cut.ts",

@@ -333,6 +333,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1388 · steady.ts keeps the shopper's control in place, summarise() and steadyPress() with it](#d-1388--steadyts-keeps-the-shoppers-control-in-place-summarise-and-steadypress-with-it--2026-12-02)
 - [D-1389 · press-undo.ts's names say undo](#d-1389--press-undotss-names-say-undo--2026-12-02)
 - [D-1390 · The builder's cbuild events are dispatched by one tell()](#d-1390--the-builders-cbuild-events-are-dispatched-by-one-tell--2026-12-02)
+- [D-1391 · Copying a link is copy-actions.ts's own](#d-1391--copying-a-link-is-copy-actionstss-own--2026-12-02)
 
 ### Accessibility
 
@@ -12425,5 +12426,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** one fact, one place.
 
 **Tests.** `tests/js/tell.test.ts`: the event's name, its detail, that it bubbles, from the builder by default and from the element handed, and nothing without one. StrykerJS on `tell.ts`, `card-actions.ts`, `cart-actions.ts` and `show.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1391 · Copying a link is copy-actions.ts's own · 2026-12-02
+
+**Context.** C-32 (the M17 cohesion review): `clipboard.ts` (27 lines) held `copied()`, whose one caller was `copy-actions.ts`, and no test imported it.
+
+**Decision.** `copied()` folds into `copy-actions.ts` as a module function. Behaviour is unchanged.
+
+**Why:** a module too thin to hold a job of its own (the review's "fold").
+
+**Tests.** The store's Copy link cases run unchanged.
 
 **Status:** Accepted.
