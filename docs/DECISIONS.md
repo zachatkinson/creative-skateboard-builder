@@ -892,6 +892,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1232 · The Build tab's refusals are placed apart from their words](#d-1232--the-build-tabs-refusals-are-placed-apart-from-their-words--2026-12-02)
 - [D-1233 · The width guide and the wheel guide are a card each](#d-1233--the-width-guide-and-the-wheel-guide-are-a-card-each--2026-12-02)
 - [D-1234 · Site Health's Info tab is filled apart from its tests](#d-1234--site-healths-info-tab-is-filled-apart-from-its-tests--2026-12-02)
+- [D-1235 · One reader of the failed background work](#d-1235--one-reader-of-the-failed-background-work--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12610,6 +12611,26 @@ All three actions classes join the screens in Infection's list of request-bound 
 - **Red run:** `SiteHealthTest::test_the_info_tab_is_filled_by_site_info_and_anything_else_is_left_as_it_is`, `Error: Class "…\Health\SiteInfo" not found`.
 - **Deliberate break,** `SiteInfo` writing its section under another key: `SiteHealthTest.php:480` and `:508` fail.
 - **Restored:** 91 integration tests over Site Health, the grip's renditions and the state route pass, and so does `composer check`.
+
+### D-1235 · One reader of the failed background work · 2026-12-02
+
+**Context.** The cohesion review's C-52. Site Health (`Health::jobs()`) and the Catalogue check (`CatalogueCheck::work()`) each read the failed background work themselves: the reindex's state, the failed jobs counted from `Health::since()`, and the import's state.
+
+**Decision.**
+
+- `Service\FailedWork` reads all three once. `read()` gives the reindex, the import, and the jobs that failed since the last reindex finished. `since()` moves to it from `Health`.
+- `Health::jobs()` and `CatalogueCheck::work()` build it from the stores they already hold, so neither constructor changes and the previous release's container still builds both (D-208).
+- `Health::since()` stays as an `@api` delegate (D-1271).
+- The review's optional half, splitting `CatalogueCheck` into kit checks and part-source checks, is not taken here. `CatalogueCheck` is 479 lines, and its three kinds of check share the run's caches of slots and parts. That split is a finding of its own, left for the release audit to weigh.
+
+**Reason.** One job per class (Zach, 2 Dec): there is one reader of the background work.
+
+**Evidence.**
+
+- **Red run:** `FailedWorkTest`, `Error: Class "…\Service\FailedWork" not found`.
+- **Deliberate break,** `read()` counting failed jobs from the beginning: `FailedWorkTest.php:40` and `HealthTest.php:143` fail.
+- **Mutation:** Infection scores 100 % on `FailedWork`, `Health` and `CatalogueCheck`.
+- **Restored:** `composer check` passes.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 
