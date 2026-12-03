@@ -191,6 +191,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-609 · The Build tab on the admin kit: Slots and Presets as the server draws them, the rest DataForm's, plain rule names, tricks shown as the 3D view is ticked](#d-609--the-build-tab-on-the-admin-kit-slots-and-presets-as-the-server-draws-them-the-rest-dataforms-plain-rule-names-tricks-shown-as-the-3d-view-is-ticked--2026-11-29)
 - [D-620 · The admin kit draws a unit after a field, a read-only field with its source, and a kit once it is ready](#d-620--the-admin-kit-draws-a-unit-after-a-field-a-read-only-field-with-its-source-and-a-kit-once-it-is-ready--2026-11-29)
 - [D-1319 · The Catalogue check's lists are named once, by Findings](#d-1319--the-catalogue-checks-lists-are-named-once-by-findings--2026-12-03)
+- [D-1323 · The Catalogue check's offered sentence and the Build box's problems are made before their templates](#d-1323--the-catalogue-checks-offered-sentence-and-the-build-boxs-problems-are-made-before-their-templates--2026-12-03)
 
 ### Kits and their settings
 
@@ -14094,5 +14095,23 @@ Red: "Failed asserting that two strings are identical" at `UnitSignsTest.php:44`
 The ID names no one outside the site, is readable only by a user who can manage WooCommerce, and is removed by any of the reads above. A line that says so is the proportionate fix.
 
 **Tests.** Docs only.
+
+**Status:** Accepted.
+
+### D-1323 · The Catalogue check's offered sentence and the Build box's problems are made before their templates · 2026-12-03
+
+**Context.** The 1.6.0 audit's S6-18, lane 2's half (L2-28): logic in templates.
+
+- `templates/admin/check.php:74-90` made the sentence after a press of "Offer in the builder again", with its counts.
+- `templates/admin/order-build.php:19-22` merged the order's problems with each build's.
+
+**Decision.**
+
+- `Admin\Check\OfferedWords::said()` (new in 1.7.0) makes the sentence, or '' where nothing was offered. CheckScreen passes it as `$offered`, a string, and the template prints it; `$left` and `$most` leave the template.
+- `BuildBox::render()` merges the problems in one expression and passes `$problems`.
+
+No member is added to a 1.6.0 class (D-1351): CheckScreen and BuildBox gain only lines in methods they had. `builder.php` and `my-builds.php` are lane 1's half.
+
+**Tests.** `OfferedWordsTest`: the sentence for none, one, many, and many with one or more left; neither template holds the computation. The Catalogue check, workshop and order integration tests pass unchanged. Red: `Class "…\Check\OfferedWords" not found`.
 
 **Status:** Accepted.

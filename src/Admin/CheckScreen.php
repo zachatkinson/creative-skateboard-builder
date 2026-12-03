@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\CheckAnswer;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingRows;
 use CreativeBranding\SkateboardBuilder\Admin\Check\Findings;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingsTable;
+use CreativeBranding\SkateboardBuilder\Admin\Check\OfferedWords;
 use CreativeBranding\SkateboardBuilder\Admin\Check\ImageHost;
 use CreativeBranding\SkateboardBuilder\Admin\Check\LastRun;
 use CreativeBranding\SkateboardBuilder\Admin\Check\Offer;
@@ -167,9 +168,7 @@ final class CheckScreen {
 		$asked     = $answer->asked;
 		$when      = self::when( $answer->ran );
 		$stale     = $answer->stale;
-		$offered   = $answer->offered['offered'] ?? null;
-		$left      = $answer->offered['left'] ?? 0;
-		$most      = Offer::LIMIT;
+		$offered   = OfferedWords::said( $answer->offered['offered'] ?? null, $answer->offered['left'] ?? 0, Offer::LIMIT );
 		$offer     = FindingsTable::OFFER;
 		$elsewhere = ImageHost::elsewhere( $kits );
 		include CBUILD_PATH . 'templates/admin/check.php';

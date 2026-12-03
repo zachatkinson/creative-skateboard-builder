@@ -16,9 +16,7 @@
  * @var string                                                               $when  When the findings shown were made, as a sentence, or ''.
  * @var bool                                                                 $stale Whether they are the last run's and the catalogue changed since (D-790).
  * @var int                                                                  $others How many of the table's rows its Kind filter leaves out as it opens.
- * @var int|null                                                             $offered How many parts this request offered again, or null.
- * @var int                                                                  $left  How many parts picked this request left for the next press (D-803).
- * @var int                                                                  $most  The most parts one press offers again.
+ * @var string                                                               $offered What this request's press of "Offer in the builder again" did, or ''.
  * @var string                                                               $elsewhere The other host the 3D view's images are on, or ''.
  * @var string                                                               $offer The id of the button that offers the parts picked again.
  * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Table|null             $table The kit's table of every finding, or null with none.
@@ -62,23 +60,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</p>
 		</div>
 	<?php endif; ?>
-	<?php
-	if ( null !== $offered ) {
-		$cbuild_offered = 0 === $offered
-			? __( 'None of the parts picked was kept out, so nothing changed.', 'creative-skateboard-builder' )
-			/* translators: %s: a number of parts. */
-			: sprintf( _n( '%s part is offered in the builder again.', '%s parts are offered in the builder again.', $offered, 'creative-skateboard-builder' ), number_format_i18n( $offered ) );
-		if ( $left > 0 ) {
-			$cbuild_offered .= ' ' . sprintf(
-				/* translators: 1: a number of parts, 2: the most parts one press offers, such as 100. */
-				_n( '%1$s more part picked was left for the next press: one press offers %2$s at most.', '%1$s more parts picked were left for the next press: one press offers %2$s at most.', $left, 'creative-skateboard-builder' ),
-				number_format_i18n( $left ),
-				number_format_i18n( $most )
-			);
-		}
-		echo '<div class="notice notice-success inline" role="status"><p>' . esc_html( $cbuild_offered ) . '</p></div>';
-	}
-	?>
+	<?php if ( '' !== $offered ) : ?>
+		<div class="notice notice-success inline" role="status"><p><?php echo esc_html( $offered ); ?></p></div>
+	<?php endif; ?>
 
 	<?php if ( $asked ) : ?>
 		<div class="notice notice-success inline" role="status"><p><?php esc_html_e( 'Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is.', 'creative-skateboard-builder' ); ?></p></div>
