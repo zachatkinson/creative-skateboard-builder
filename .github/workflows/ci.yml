@@ -709,6 +709,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: npm run upgrade
+      # The site tools' self-test case that drives a browser (upload.mjs keeps the failed page, F8): the static job has
+      # no browser and leaves it out, saying so; here Chromium is installed, and the flag fails a run that skips it
+      # (D-1661).
+      - name: The site tools' self-test, with its browser case
+        env:
+          CBUILD_REQUIRE_BROWSER: '1'
+        run: bash tools/site-tools-selftest.sh
       - name: The marker that every step passed
         run: mkdir -p tmp/e2e-unit && echo passed > tmp/e2e-unit/checks.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

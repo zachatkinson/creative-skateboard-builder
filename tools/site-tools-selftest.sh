@@ -104,7 +104,17 @@ set -e
 check "plugin-check.sh fails with Plugin Check's answer, and removes its copy all the same (F9)" "[ \"\$code\" != 0 ] && grep -q 'the check could not run' '$work/pc.out' && tail -n 1 '$work/pc.log' | grep -q 'rm -rf wp-content/plugins/cbuild-check'"
 
 # F8: the login form never comes, and what the browser had is kept: the site is an empty folder served on a port of its
-# own, whose login page is a 404.
+# own, whose login page is a 404. It needs Playwright's Chromium. CI's static job has no browser, so the case says so and
+# is left out there; the update's job, which has one and runs upload.mjs for real, sets CBUILD_REQUIRE_BROWSER=1 and runs
+# it (D-1661).
+if ! node -e "const fs=require('fs');process.exit(fs.existsSync(require('playwright').chromium.executablePath())?0:1)" 2> /dev/null; then
+	if [ "${CBUILD_REQUIRE_BROWSER:-}" = 1 ]; then
+		echo "FAILED: upload.mjs's case needs Playwright's Chromium, and CBUILD_REQUIRE_BROWSER=1 says it must run (F8)"
+		fail=1
+	else
+		echo "skipped: upload.mjs keeps the failed page's picture and HTML (F8): no Playwright Chromium here; the update's job runs it"
+	fi
+else
 up="$work/up"
 mkdir -p "$up/site"
 python3 -m http.server 9989 --bind 127.0.0.1 --directory "$up/site" > /dev/null 2>&1 &
@@ -118,6 +128,7 @@ set -e
 kill "$server" 2> /dev/null || true
 wait "$server" 2> /dev/null || true
 check "upload.mjs keeps the failed page's picture and HTML, and still fails (F8)" "[ \"\$code\" != 0 ] && [ -s '$up/tmp/upgrade/upload-failure.png' ] && grep -q 'File not found' '$up/tmp/upgrade/upload-failure.html' && grep -q 'upload-failure.png' '$up/out'"
+fi
 
 # F9 and S6: build-zip.sh in a throwaway repository, with stand-ins for npm and composer.
 bz="$work/bz"

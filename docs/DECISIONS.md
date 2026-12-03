@@ -738,6 +738,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1575 · Gate 34 reads the reason above a wrapped selector](#d-1575--gate-34-reads-the-reason-above-a-wrapped-selector--2026-12-03)
 - [D-1576 · The Stylelint rules' test lints in process](#d-1576--the-stylelint-rules-test-lints-in-process--2026-12-03)
 - [D-1660 · CI runs the full set before a merge; a local --full runs only to reproduce a CI failure or when CI cannot answer](#d-1660--ci-runs-the-full-set-before-a-merge-a-local---full-runs-only-to-reproduce-a-ci-failure-or-when-ci-cannot-answer--2026-12-03)
+- [D-1661 · A self-test case that needs a browser runs in the job that has one, and the static job says it left it out](#d-1661--a-self-test-case-that-needs-a-browser-runs-in-the-job-that-has-one-and-the-static-job-says-it-left-it-out--2026-12-03)
 - [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
 
 ### Releases and the repository
@@ -15738,7 +15739,7 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Decision.** Zach, 3 Dec: "is it time to rely more heavily on [CI] and less on local verify … that doesnt work if it runs twice as long as ci", then "lets fucking go".
 
 - **A commit** runs `/verify` as before: the fast gates, and the integration and browser tests that cover the change (D-567, D-324). Nothing leaves the machine red.
-- **A push** needs no local `--full`. CI runs the set on every push to the pull request; a draft runs its lighter set, and `gh workflow run ci.yml --ref <branch> -f form=full` runs the full set on a draft whenever the whole of it is wanted (D-1479).
+- **A push** needs no local `--full`. CI runs the set on every push to the pull request; a draft runs its lighter set, and `gh workflow run ci.yml --ref <branch> -f job=browsers -f form=full` (with `-f job=integration` for the variants) runs the full set on a draft whenever the whole of it is wanted (D-1479).
 - **A merge** waits for the full set green in CI, as before (D-041, D-223).
 - **A local `--full`** runs to reproduce a CI failure, or when CI cannot answer (an outage, a queue, a runner's Docker Hub pull).
 - **Landings are batched** into one push, since a newer push cancels the run before it (concurrency on the branch): a stack lands, the next waits for its run, or both go together.
@@ -15746,5 +15747,15 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Why:** CI is the faster and the truer answer now: about 40 runners from fresh images against one Mac whose three lanes ran it at a load of about 21. The early catch stays where it is cheapest, the per-commit gates and focused tests, which take minutes.
 
 **Supersedes:** CLAUDE.md's "`--full` before every push", and the push half of D-570's `--split` (it stays for a local full run). The update run that 1.4.0's breaks made a rule before every push (D-549) runs in CI's newest leg on every push.
+
+**Status:** Accepted.
+
+### D-1661 · A self-test case that needs a browser runs in the job that has one, and the static job says it left it out · 2026-12-03
+
+**Context.** The pipeline audit's F8 case in `tools/site-tools-selftest.sh` runs `tools/upgrade/upload.mjs` against a page that never shows the login form, and checks the failed page's picture and HTML are kept. It drives Playwright's Chromium. CI's static job, which runs `composer gates` and so the self-test, has no browser: run 47217128714 failed there with "FAILED: upload.mjs keeps the failed page's picture and HTML, and still fails (F8)". It passed in every lane, where Chromium is installed.
+
+**Decision.** Without Playwright's Chromium the case prints "skipped: … the update's job runs it" and the self-test holds. CI's job for Plugin Check, the zip and the update, which installs Chromium and runs `upload.mjs` for real, runs the self-test again with `CBUILD_REQUIRE_BROWSER=1`, under which a missing Chromium fails it rather than skipping.
+
+**Why:** installing a browser in the static job would add its minutes to every run for one case; the update's job has one already. The flag keeps the case from skipping unseen where it must run, as D-1566 holds a missing tool under CI.
 
 **Status:** Accepted.
