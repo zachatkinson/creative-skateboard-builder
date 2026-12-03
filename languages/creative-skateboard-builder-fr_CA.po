@@ -5550,6 +5550,13 @@ msgstr "Premier enregistrement"
 msgid "Saved last"
 msgstr "Dernier enregistrement"
 
+#. translators: 1: a spec's name, such as Deck width. 2: its value, such as 8.5″.
+#: templates/admin/parts-table.php:44
+#, php-format
+msgctxt "a spec and its value"
+msgid "%1$s: %2$s"
+msgstr "%1$s : %2$s"
+
 #. translators: 1: a part's name, such as Indy 139. 2: what it cost when the build was saved, such as $54.00.
 #: src/Privacy/SavedBuildExport.php:94
 #, php-format

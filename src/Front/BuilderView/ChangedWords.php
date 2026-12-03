@@ -54,10 +54,8 @@ final class ChangedWords {
 			'changes' => $changes,
 			'prices'  => $prices,
 			'totals'  => null === $reopened['then']
-				/* translators: %s: the build's total now. */
-				? sprintf( __( 'Total now: %s', 'creative-skateboard-builder' ), $reopened['now'] )
-				/* translators: 1: the build's total when it was saved. 2: its total now. */
-				: sprintf( __( 'Total: %1$s when you saved, %2$s now', 'creative-skateboard-builder' ), $reopened['then'], $reopened['now'] ),
+				? sprintf( /* translators: %s: the build's total now. */ __( 'Total now: %s', 'creative-skateboard-builder' ), $reopened['now'] )
+				: sprintf( /* translators: 1: the build's total when it was saved. 2: its total now. */ __( 'Total: %1$s when you saved, %2$s now', 'creative-skateboard-builder' ), $reopened['then'], $reopened['now'] ),
 		);
 	}
 
@@ -109,7 +107,6 @@ final class ChangedWords {
 	public static function closest( ?string $name ): string {
 		return null === $name
 			? __( 'Nothing the shop has fits here, so this slot would be left for you to choose again.', 'creative-skateboard-builder' )
-			/* translators: %s: a part's name. */
-			: sprintf( __( 'Closest fit: %s', 'creative-skateboard-builder' ), $name );
+			: sprintf( /* translators: %s: a part's name. */ __( 'Closest fit: %s', 'creative-skateboard-builder' ), $name );
 	}
 }

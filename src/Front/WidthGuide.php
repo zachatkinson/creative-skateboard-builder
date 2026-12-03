@@ -146,7 +146,7 @@ final class WidthGuide {
 				'to'   => Measure::inches( 82500 ),
 			),
 			array(
-				/* translators: %s: a US shoe size, such as 9. */
+				/* translators: %s: a size, such as 59 mm, or a US shoe size, such as 9. */
 				'shoe' => sprintf( __( '%s and larger', 'creative-skateboard-builder' ), number_format_i18n( 9.5, 1 ) ),
 				'from' => Measure::inches( 82500 ),
 				'to'   => null,

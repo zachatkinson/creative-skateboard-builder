@@ -550,6 +550,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1143 · A part with no name is said by sentences of its own, and the change panel's words have one home in ChangesView](#d-1143--a-part-with-no-name-is-said-by-sentences-of-its-own-and-the-change-panels-words-have-one-home-in-changesview--2026-12-02)
 - [D-1321 · A measure typed with the unit's sign the admin shows reads as its unit](#d-1321--a-measure-typed-with-the-units-sign-the-admin-shows-reads-as-its-unit--2026-12-03)
 - [D-1500 · Each meaning of a string carries one translators comment, and make-pot's translators warnings fail a gate](#d-1500--each-meaning-of-a-string-carries-one-translators-comment-and-make-pots-translators-warnings-fail-a-gate--2026-12-03)
+- [D-1580 · The front's and the templates' translators comments are done, and the translators gate runs in `composer i18n:check`](#d-1580--the-fronts-and-the-templates-translators-comments-are-done-and-the-translators-gate-runs-in-composer-i18ncheck--2026-12-03)
 
 ### Performance
 
@@ -14474,5 +14475,25 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a member a template reaches by name is reached as surely as one a class reaches, and the fix is the one D-1351 sets: new behaviour goes on a new class.
 
 **Tests.** Red: `TemplateMembersTest::test_no_admin_template_calls_a_static_member_the_previous_releases_class_lacks` failed with `check.php reaches Admin\Form\Mount::table()` and `import-list.php reaches Admin\Form\Mount::table()`. The test reads the admin's templates. Read over every template, it also reports `templates/builder/step.php reaching Front\BuildLink::WIDTH`, which is the front's, so PreviousMembersTest's reading of `templates/` is the gate agent's. Deliberate break: `check.php` calling `Mount::table()` again made the test fail on it.
+
+**Status:** Accepted.
+
+### D-1580 · The front's and the templates' translators comments are done, and the translators gate runs in `composer i18n:check` · 2026-12-03
+
+**Context.** D-1500 cleared the admin's, the cart's and the order's translators warnings and left the front's and the templates' 21 for X-2, with the gate off until then.
+
+**Decision.**
+
+- **A comment make-pot could not see.** In `ChangedWords`, `GuideView`, `HiddenParts`, `RailView`, `ShelfView`, `StatusLine`, `StepWords` and `SwapWords`, a comment on its own line before a ternary's `? sprintf(` or `: sprintf(` moves inside the call, just before `__()` or `_n()`, as D-1500 did.
+- **One meaning, one comment.**
+  - `%s: the part chosen is sold out.` says "a slot's label, such as Wheels." in `ChangedWords` and `RefusalWords`.
+  - `%s and larger` says "a size, such as 59 mm, or a US shoe size, such as 9." in `Words::span()` and `WidthGuide`. Both are a size and what is larger than it, and French says both the same way.
+  - `%1$s: %2$s` for a slot's label and the part (`ChangesView`, `NameWords` twice, `WorkshopWords`, `LineWords`) shares "1: a slot's label, such as Deck. 2: the part's name." In `NameWords::boxed()` the part is named by its brand or its size, which is the part's name in that place.
+- **Another meaning, its own context.** `templates/admin/parts-table.php`'s spec and its value is `_x( '%1$s: %2$s', 'a spec and its value' )`. French gets the entry, `%1$s : %2$s` with U+00A0 before the colon, as the other three contexts have.
+- **The gate.** `composer i18n:check` writes make-pot's output to `tmp/i18n-make-pot.log` and runs `tools/i18n-translators.sh` on it before `tools/i18n-check.php`. A make-pot that fails prints its output and stops the check.
+
+**Why:** D-1500's reasons. The gate is on now that no string trips it, so a new one can't.
+
+**Tests.** Red: `tools/i18n-translators.sh` on make-pot's output at f4849484 listed 21 strings, among them `The string "%1$s: %2$s" has 4 different translator comments. (src/Front/BuilderView/ChangesView.php:46)` and `The string "Total now: %s" contains placeholders but has no "translators:" comment`. After: "Translators gate: clean." Deliberate break: `RefusalWords`' comment back to "such as Trucks" made the gate fail with `The string "%s: the part chosen is sold out." has 2 different translator comments.`
 
 **Status:** Accepted.
