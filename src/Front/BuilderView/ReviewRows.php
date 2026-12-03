@@ -157,7 +157,7 @@ final class ReviewRows {
 		}
 		foreach ( Cast::items( $picture['layers'] ?? null ) as $layer ) {
 			$layer = Cast::map( $layer );
-			$drawn = SlotKey::DECK === Cast::str( $layer['slot'] ?? null ) ? BoardPicture::drawn( array( 'layers' => array( $layer ) ) ) : null;
+			$drawn = SlotKey::DECK === Cast::str( $layer['slot'] ?? null ) ? DeckThumbnail::drawn( array( 'layers' => array( $layer ) ) ) : null;
 			if ( null !== $drawn ) {
 				// Kept, so the row marks it drawn as the card is (D-398).
 				$thumbnails[ SlotKey::DECK ] = $drawn;

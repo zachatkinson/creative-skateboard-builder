@@ -71,7 +71,7 @@ final class ChipsView {
 	 * @param int    $count How many chips the group has.
 	 * @return array{shown: bool, id: string, texts: list<string>, fewer: string}
 	 */
-	public static function rest( string $slot, string $name, int $count ): array {
+	private static function rest( string $slot, string $name, int $count ): array {
 		$shown = Shelf::BRAND === $name;
 		$texts = array();
 		for ( $left = 1; $shown && $left <= $count; $left++ ) {

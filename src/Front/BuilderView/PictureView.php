@@ -39,7 +39,7 @@ final class PictureView {
 		$picture = self::hero( Cast::map( $answer['picture'] ?? null ) );
 		$hero    = $picture['hero'];
 		unset( $picture['hero'] );
-		$board = BoardPicture::board( $picture, $state->id, null );
+		$board = BoardPicture::board( $picture, $state->id );
 		$top   = BoardPicture::top( $picture, $state->id );
 		return array(
 			'heading'     => __( 'Your board', 'creative-skateboard-builder' ),

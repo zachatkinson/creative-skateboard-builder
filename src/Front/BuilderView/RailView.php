@@ -34,7 +34,7 @@ final class RailView {
 	 * @param string $label  The step's label.
 	 * @param string $pick   The part picked in a step done, or empty.
 	 */
-	public static function place( int $number, int $at, string $label, string $pick ): string {
+	private static function place( int $number, int $at, string $label, string $pick ): string {
 		if ( $number < $at ) {
 			return '' === $pick
 				/* translators: %s: a step's label, such as Risers, done with nothing picked. */

@@ -93,7 +93,7 @@ final class ShelfView {
 	 * @param string                     $slot   The step's slot.
 	 * @param list<array<string, mixed>> $groups The step's chip groups, as the view has them.
 	 */
-	public static function hint( string $slot, array $groups ): string {
+	private static function hint( string $slot, array $groups ): string {
 		$example = '';
 		foreach ( $groups as $group ) {
 			if ( Shelf::BRAND === ( $group['key'] ?? null ) ) {

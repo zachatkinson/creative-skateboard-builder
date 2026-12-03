@@ -167,7 +167,7 @@ final class ReviewView {
 	 * @param string $total The build's total, as the shop writes money.
 	 * @return array{action: string, title: string, price: string}
 	 */
-	public static function banner( string $add, int $kit, string $total ): array {
+	private static function banner( string $add, int $kit, string $total ): array {
 		$plain = static fn( string $text ): string => html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		return array(
 			'action' => $plain( $add ),

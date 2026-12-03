@@ -66,7 +66,7 @@ final class StepWords {
 	 * @param string $slot The step's slot.
 	 * @param string $name The step's name, as the kit gives it.
 	 */
-	public static function question( string $slot, string $name ): string {
+	private static function question( string $slot, string $name ): string {
 		return match ( $slot ) {
 			SlotKey::DECK     => __( 'Choose your deck', 'creative-skateboard-builder' ),
 			SlotKey::TRUCKS   => __( 'Choose your trucks', 'creative-skateboard-builder' ),

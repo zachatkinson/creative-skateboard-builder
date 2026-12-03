@@ -56,8 +56,8 @@ final class PartClasses {
 	public static function added( int $kit, string $slot, int $part ): array {
 		$classes = array();
 		/**
-		 * Filter the classes of a part in the builder: its card in a step, its place in the picture and the bar's
-		 * photo, and its line and, from 1.3.0, its thumbnail in the review. The builder's own come first and are kept
+		 * Filter the classes of a part in the builder: its card in a step, its place in the picture, and its line and,
+		 * from 1.3.0, its thumbnail in the review. From 1.7.0 the bar draws no photo (S6-3). The builder's own come first and are kept
 		 * whatever the answer: what is added is made safe for a class attribute and put after them.
 		 *
 		 * @since 0.6.0

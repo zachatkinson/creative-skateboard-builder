@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BoardPicture;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\DeckThumbnail;
 use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\GuidedStart;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
@@ -650,7 +651,7 @@ final class BuilderTest extends TestCase {
 		self::assertSame( array( false, 'https://shop.test/101.jpg' ), array( $card['drawn'], $card['src'] ) );
 
 		// An image with no pixels across or along has no shape to draw at, rather than dividing by nothing.
-		$drawn = new \ReflectionMethod( BoardPicture::class, 'drawn' );
+		$drawn = new \ReflectionMethod( DeckThumbnail::class, 'drawn' );
 		$board = static fn( int $width, int $height ): array => array(
 			'layers' => array(
 				array(
@@ -701,8 +702,8 @@ final class BuilderTest extends TestCase {
 	// height, or an image with no file, preloads nothing, rather than dividing by nothing or asking for no address;
 	// and a source that is not a map is not read.
 	public function test_a_deck_cards_preload_and_small_picture_need_a_height_a_file_and_sources_that_are_maps(): void {
-		$preload = new \ReflectionMethod( BoardPicture::class, 'preload' );
-		$drawn   = new \ReflectionMethod( BoardPicture::class, 'drawn' );
+		$preload = new \ReflectionMethod( DeckThumbnail::class, 'preload' );
+		$drawn   = new \ReflectionMethod( DeckThumbnail::class, 'drawn' );
 		$webp    = array(
 			'type'   => 'image/webp',
 			'srcset' => 'https://shop.test/deck.webp 105w',
@@ -809,7 +810,7 @@ final class BuilderTest extends TestCase {
 					),
 				),
 			);
-			$board   = ( new \ReflectionMethod( BoardPicture::class, 'board' ) )->invoke( null, $picture, self::KIT, null );
+			$board   = ( new \ReflectionMethod( BoardPicture::class, 'board' ) )->invoke( null, $picture, self::KIT );
 			self::assertSame( array( 'shown' => false, 'style' => '', 'layers' => array() ), $board, $width . ' by ' . $length );
 		}
 	}

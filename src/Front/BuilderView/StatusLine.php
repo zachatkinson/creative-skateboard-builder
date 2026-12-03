@@ -31,7 +31,7 @@ final class StatusLine {
 	 * @param string      $total       The total, as the shop writes money.
 	 * @param string|null $estimate    The estimate, or null.
 	 */
-	public static function said( string $description, string $total, ?string $estimate ): string {
+	private static function said( string $description, string $total, ?string $estimate ): string {
 		if ( null === $estimate ) {
 			/* translators: 1: the build in a sentence. 2: the build's total, such as $184.00. */
 			return sprintf( __( '%1$s Total: %2$s.', 'creative-skateboard-builder' ), $description, $total );

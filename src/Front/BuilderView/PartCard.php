@@ -123,8 +123,8 @@ final readonly class PartCard {
 		) + $this->fit->of( $option, $card, $checked, $size ) + $this->said( $option, $card ) + array(
 			'classes' => PartClasses::classes( $this->state->id, $slot, $id, $fit, $available, $checked ),
 			// From 1.1.0: the board's image, fetched as the shopper points at a deck's card (D-308).
-			'preload' => BoardPicture::preload( $board ),
-		) + ( BoardPicture::drawn( $board ) ?? array( 'drawn' => false ) + CardImage::image( $card['image'] ?? null ) );
+			'preload' => DeckThumbnail::preload( $board ),
+		) + ( DeckThumbnail::drawn( $board ) ?? array( 'drawn' => false ) + CardImage::image( $card['image'] ?? null ) );
 	}
 
 	/**
