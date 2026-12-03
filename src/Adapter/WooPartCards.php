@@ -355,6 +355,34 @@ final class WooPartCards implements PartCards {
 	}
 
 	/**
+	 * Whether a kept card has this release's shape: its texts, and the fields later releases added, which a card kept
+	 * before them lacks and is read again with.
+	 *
+	 * @param array<mixed> $kept The card as kept.
+	 * @phpstan-assert-if-true array{name: string, url: string, price: string, stock: string, stock_class: string, photo: bool, large: mixed, rating: mixed} $kept
+	 */
+	private static function current( array $kept ): bool {
+		foreach ( array( 'name', 'url', 'price', 'stock', 'stock_class' ) as $text ) {
+			if ( ! is_string( $kept[ $text ] ?? null ) ) {
+				return false;
+			}
+		}
+		// `photo` from 1.0.0, read again with its layer image; `large` from 1.1.0; `rating` from 1.3.0 (#137).
+		return is_bool( $kept['photo'] ?? null ) && array_key_exists( 'large', $kept ) && array_key_exists( 'rating', $kept );
+	}
+
+	/**
+	 * Whether a kept rating reads as one: its average and its count. A whole average comes back from the parts table's
+	 * JSON as an integer: 4.0 is written `4`.
+	 *
+	 * @param mixed $rating The rating as kept.
+	 * @phpstan-assert-if-true array{average: float|int, count: int} $rating
+	 */
+	private static function rated( mixed $rating ): bool {
+		return is_array( $rating ) && ( is_float( $rating['average'] ?? null ) || is_int( $rating['average'] ?? null ) ) && is_int( $rating['count'] ?? null );
+	}
+
+	/**
 	 * A kept card, when it is one: a cache can hand back anything.
 	 *
 	 * @param mixed $kept What the entry holds for a context.
@@ -365,30 +393,15 @@ final class WooPartCards implements PartCards {
 			return null;
 		}
 		$image = $kept['image'] ?? null;
-		foreach ( array( 'name', 'url', 'price', 'stock', 'stock_class' ) as $text ) {
-			if ( ! is_string( $kept[ $text ] ?? null ) ) {
-				return null;
-			}
-		}
-		// A card kept before 1.0.0 has no `photo`, and is read again with its layer image.
-		if ( ! is_bool( $kept['photo'] ?? null ) ) {
-			return null;
-		}
-		// A card kept before 1.1.0 has no `large`, and is read again with it.
-		if ( ! array_key_exists( 'large', $kept ) ) {
+		if ( ! self::current( $kept ) ) {
 			return null;
 		}
 		$large = $kept['large'];
 		if ( ( null !== $image && ! self::kept( $image ) ) || ( null !== $large && ! self::kept( $large ) ) ) {
 			return null;
 		}
-		// A card kept before 1.3.0 has no `rating`, and is read again with it (#137).
-		if ( ! array_key_exists( 'rating', $kept ) ) {
-			return null;
-		}
-		// A whole average comes back from the parts table's JSON as an integer: 4.0 is written `4`.
 		$rating = $kept['rating'];
-		if ( null !== $rating && ! ( is_array( $rating ) && ( is_float( $rating['average'] ?? null ) || is_int( $rating['average'] ?? null ) ) && is_int( $rating['count'] ?? null ) ) ) {
+		if ( null !== $rating && ! self::rated( $rating ) ) {
 			return null;
 		}
 		return array(
