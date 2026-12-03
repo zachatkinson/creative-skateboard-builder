@@ -322,9 +322,8 @@ final class OrderHooks implements Hookable {
 		if ( ! is_string( $name ) || ! $item instanceof WC_Order_Item_Product || Options::ROLE_PART !== $item->get_meta( Options::ORDER_ROLE ) ) {
 			return $name;
 		}
-		$order = $item->get_order();
-		$kit   = $order instanceof WC_Order ? $order->get_item( Cast::int( $item->get_meta( Options::ORDER_PARENT ) ) ) : false;
-		$sold  = $kit instanceof WC_Order_Item_Product ? Cast::map( $kit->get_meta( Options::ORDER_SNAPSHOT ) ) : array();
+		$kit   = OrderLines::kitOf( $item );
+		$sold  = null === $kit ? array() : Cast::map( $kit->get_meta( Options::ORDER_SNAPSHOT ) );
 		$slot  = Cast::str( $item->get_meta( Options::ORDER_SLOT ) );
 		$label = Cast::str( Cast::map( Cast::map( $sold['picks'] ?? null )[ $slot ] ?? null )['label'] ?? null );
 		if ( '' === $label ) {

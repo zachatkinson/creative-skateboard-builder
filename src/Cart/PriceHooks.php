@@ -13,11 +13,10 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Order\OrderLines;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Cart;
 use WC_Coupon;
-use WC_Order;
 use WC_Order_Item_Product;
 use WC_Product;
 use WeakMap;
@@ -129,7 +128,7 @@ final class PriceHooks implements Hookable {
 			// item (includes/class-wc-discounts.php:115, includes/abstracts/abstract-wc-order.php:1950).
 			// WC_Coupon::is_valid_for_product() is declared to take a cart item's array, so the kit's own answer is
 			// asked with none.
-			$kit  = self::kitItem( $values )?->get_product();
+			$kit  = OrderLines::kitOf( $values )?->get_product();
 			$line = array();
 		} else {
 			$parent = is_array( $values ) ? ( $values[ Options::CART_PARENT ] ?? null ) : null;
@@ -151,27 +150,6 @@ final class PriceHooks implements Hookable {
 			$this->asking = false;
 		}
 		return ( $this->builds )()->couponTakes( $coupon->is_type( 'fixed_product' ), true === $valid, $coupon->is_valid_for_product( $kit, $line ), $left, $barred );
-	}
-
-	/**
-	 * The kit's item of a part's item on an order: the one its `_cbuild_parent` names, or, where that item has
-	 * gone, the kit's item of the same build.
-	 *
-	 * @param WC_Order_Item_Product $item The order item.
-	 */
-	private static function kitItem( WC_Order_Item_Product $item ): ?WC_Order_Item_Product {
-		$order = Options::ROLE_PART === $item->get_meta( Options::ORDER_ROLE ) ? $item->get_order() : null;
-		if ( ! $order instanceof WC_Order ) {
-			return null;
-		}
-		$named = $order->get_item( Cast::int( $item->get_meta( Options::ORDER_PARENT ) ) );
-		$build = $item->get_meta( Options::ORDER_BUILD );
-		foreach ( array_merge( array( $named ), array_values( $order->get_items() ) ) as $other ) {
-			if ( $other instanceof WC_Order_Item_Product && Options::ROLE_KIT === $other->get_meta( Options::ORDER_ROLE ) && $build === $other->get_meta( Options::ORDER_BUILD ) ) {
-				return $other;
-			}
-		}
-		return null;
 	}
 
 	/**

@@ -865,6 +865,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1211 · Money turns into minor units and back in one place](#d-1211--money-turns-into-minor-units-and-back-in-one-place--2026-12-02)
 - [D-1212 · The cart's prices for a build are worked out by a class of their own](#d-1212--the-carts-prices-for-a-build-are-worked-out-by-a-class-of-their-own--2026-12-02)
 - [D-1213 · The shopper's session and customer are made in one place](#d-1213--the-shoppers-session-and-customer-are-made-in-one-place--2026-12-02)
+- [D-1214 · A part's kit on an order is found one way](#d-1214--a-parts-kit-on-an-order-is-found-one-way--2026-12-02)
 
 ## The decisions
 
@@ -11979,3 +11980,18 @@ A change in how WooCommerce makes the customer needed two edits.
 **Reason.** S4-11: one maker of the shopper, with each caller saying when it needs one.
 
 **Evidence.** Red run: `ShopperTest::test_a_customer_is_made_only_where_needed_and_one_loaded_is_kept`, `Error: Class "CreativeBranding\SkateboardBuilder\Adapter\Shopper" not found`. Deliberate break, the `$needed` guard taken out: a customer made for a guest with no session, `Failed asserting that WC_Customer Object ... is null`, ShopperTest.php:31. Restored: 118 integration tests pass (Shopper, Delivery, CartPrice, StateRoute, CartAdd), with `DeliveryTest`'s guest with no session and `CartPriceTest`'s route that makes no cart.
+
+### D-1214 · A part's kit on an order is found one way · 2026-12-02
+
+**Context.** M17's L2-24, with the 1.6.0 audit's S4-18. A part's kit item on an order was found two ways:
+
+- `Cart\PriceHooks::kitItem()` tried the item `_cbuild_parent` names, then the kit's item of the same build;
+- `Order\OrderHooks::name()` tried `_cbuild_parent` alone.
+
+So where `_cbuild_parent` was stale, the coupon found the kit and the item's name lost its slot.
+
+**Decision.** `Order\OrderLines::kitOf()` finds it, with `PriceHooks::kitItem()`'s fallback, and the coupon and `OrderHooks::name()` both call it. `kitItem()` is removed, and so are `PriceHooks`' unused `Cast` and `WC_Order` imports.
+
+**Reason.** S4-18: one way to find a part's kit on an order.
+
+**Evidence.** Red run: in `OrderTest::test_a_part_is_named_with_its_slot_wherever_the_order_lists_it`, a grip whose `_cbuild_parent` names item 999999 gives `-'Grip: Grip'` and `+'Grip'`, at OrderTest.php:555. Deliberate break, `kitOf()` without the same-build fallback: the same assertion fails at :555. Restored: 105 integration tests pass (Order, Coupon, Price, Workshop, Email).
