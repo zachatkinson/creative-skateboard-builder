@@ -103,7 +103,7 @@ The plugin's [readme.txt](readme.txt) answers the common questions: how it sits 
 
 ## Extending it
 
-Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed in [docs/HOOKS.md](docs/HOOKS.md), each with the version it arrived in. From 1.0.0 the public API follows [Semantic Versioning](https://semver.org): no minor or patch release removes or renames any of it, and a deprecation comes first.
+Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed in [docs/HOOKS.md](docs/HOOKS.md), each with the version it arrived in. From 1.0.0 the public API follows [Semantic Versioning](https://semver.org): no minor or patch release removes or renames any of it, and a deprecation comes first. Until a shop other than the demo runs the plugin, a minor release may still remove or change an item: HOOKS.md and the changelog name each one, and the previous release's code keeps working through the update ([D-1704](docs/DECISIONS.md)).
 
 For example, a theme can leave "Build a complete with this deck" off its cruiser decks' pages:
 

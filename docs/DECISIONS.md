@@ -61,6 +61,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-138 · The reviews of milestone 5, the rest: logic in services, the snapshot's schema, the shopper with no cart](#d-138--the-reviews-of-milestone-5-the-rest-logic-in-services-the-snapshots-schema-the-shopper-with-no-cart--2026-11-11)
 - [D-139 · Claude in Cowork's review of pull request #33: WooCommerce 11.3.0, the address only where a price needs it, a coupon on the order, the SKU](#d-139--claude-in-coworks-review-of-pull-request-33-woocommerce-1130-the-address-only-where-a-price-needs-it-a-coupon-on-the-order-the-sku--2026-11-11)
 - [D-222 · The audit of milestone 8: one reading of an order's builds, the emails' language, and what My builds and the network cost](#d-222--the-audit-of-milestone-8-one-reading-of-an-orders-builds-the-emails-language-and-what-my-builds-and-the-network-cost--2026-11-17)
+- [D-1701 · The milestone 17 plan's owner calls, as recorded: two shapes left, O19 to milestone 18, 1.7.0's screen reader row owed, and the release audit's bar](#d-1701--the-milestone-17-plans-owner-calls-as-recorded-two-shapes-left-o19-to-milestone-18-170s-screen-reader-row-owed-and-the-release-audits-bar--2026-12-03)
+- [D-1703 · Every finding is fixed, the minors with it, unless it needs an owner call](#d-1703--every-finding-is-fixed-the-minors-with-it-unless-it-needs-an-owner-call--2026-12-03)
 
 ### Architecture
 
@@ -237,6 +239,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-478 · A ready build drawn from the layers is marked drawn, and Help me choose's builds get a place](#d-478--a-ready-build-drawn-from-the-layers-is-marked-drawn-and-help-me-chooses-builds-get-a-place--2026-11-26)
 - [D-517 · cbuild:rendered is sent in the task that draws the answer, not a frame later](#d-517--cbuildrendered-is-sent-in-the-task-that-draws-the-answer-not-a-frame-later--2026-11-26)
 - [D-487 · The state route's view stays private, but for its scene and its 3D switches](#d-487--the-state-routes-view-stays-private-but-for-its-scene-and-its-3d-switches--2026-11-26)
+- [D-1704 · Until an outside shop runs the plugin, a minor release may remove or change a public item, documented and by expand and contract](#d-1704--until-an-outside-shop-runs-the-plugin-a-minor-release-may-remove-or-change-a-public-item-documented-and-by-expand-and-contract--2026-12-03)
 
 ### The builder page
 
@@ -515,6 +518,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1322 · A waiting import's user ID: PRIVACY.md says when it really goes, and no job clears it at the hour](#d-1322--a-waiting-imports-user-id-privacymd-says-when-it-really-goes-and-no-job-clears-it-at-the-hour--2026-12-03)
 - [D-1584 · A waiting import, and the ID of the user who sent it, is cleared at its hour by a job of its own](#d-1584--a-waiting-import-and-the-id-of-the-user-who-sent-it-is-cleared-at-its-hour-by-a-job-of-its-own--2026-12-03)
 - [D-1481 · My builds' rules are an inline stylesheet, not the builder's partials](#d-1481--my-builds-rules-are-an-inline-stylesheet-not-the-builders-partials--2026-12-03)
+- [D-1702 · Sign in to save goes to the shop's My account page, with a return to the build](#d-1702--sign-in-to-save-goes-to-the-shops-my-account-page-with-a-return-to-the-build--2026-12-03)
 
 ### SEO and sharing
 
@@ -12604,7 +12608,7 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
   - **Domain.** `Fields::span()` becomes `Domain\Kit\RowSpan::of()`, and `Fields::keyed()` becomes `KeyedFields::of()`. Both read through the members `Fields` had in 1.6.0. `Board::wheelSide()` becomes `Domain\Picture\WheelSide::of()`, and `SavedBuild::toArray()` becomes `KeptBuild::write()`, beside its `read()`. These are classes with one job each, not wrappers: each reads or writes one thing.
   - **Service, no wiring.** `CheckFinding::isSceneOnly()` becomes `Service\SceneOnly::is()`, read by Site Health's `ThingsToFix` and the Catalogue check's `Findings` and `FindingsTable`. `CheckFinding` stays a value with only its 1.6.0 constructor. A one-job class, not a renamed successor: `CheckFinding` is built by 1.6.0's check and read by every finding's sentence, and the question is asked of a finding, not by it.
   - **Order, no wiring.** `OrderBuilds::sold()` becomes `Service\SoldBuild::of()`. It is built from the kits and `OrderBuilds`, whose 1.6.0 `snapshot()` it calls. `BuildWriter`, new in 1.7.0, takes the kits' closure beside the orders' one, and `OrderHooks` passes the one it already had. A one-job class, not a successor: `OrderBuilds` keeps the snapshot and the ties, which 1.6.0's callers use.
-  - **The layer column, an optional parameter.** `LayerCheck::needs()` becomes `Service\LayerNeeds::of()`, built from the spec indexer and the kits, and `LayerCheck::size()` and `cutOut()` ask it for one part. The import's `LayerColumn` asks it for a page. `SpecImport` takes it as an optional trailing constructor parameter, `?LayerNeeds $needs = null` (D-1450 counts arguments), and passes it through `ImportPlan::withLayers()` to `LayerColumn`. Built with 1.6.0's seven arguments, the column asks `LayerCheck` part by part, as 1.6.0 did; `SpecImportTest` plans the same page both ways. Both containers autowire a nullable class parameter (`Container.php`'s `build()` in each), so the container passes it in both. It becomes required in 1.8.0 (`m17-x1-moves.md`, For M18).
+  - **The layer column, an optional parameter.** `LayerCheck::needs()` becomes `Service\LayerNeeds::of()`, built from the spec indexer and the kits, and `LayerCheck::size()` and `cutOut()` ask it for one part. The import's `LayerColumn` asks it for a page. `SpecImport` takes it as an optional trailing constructor parameter, `?LayerNeeds $needs = null` (D-1450 counts arguments), and passes it through `ImportPlan::withLayers()` to `LayerColumn`. Built with 1.6.0's seven arguments, the column asks `LayerCheck` part by part, as 1.6.0 did; `SpecImportTest` plans the same page both ways. Both containers autowire a nullable class parameter (`Container.php`'s `build()` in each), so the container passes it in both. It becomes required in 1.8.0 (`docs/reviews/M17.md`, For M18).
   - **Ports: a new interface per capability.** `PartLayers::allNamed()` moves to a new port, `Port\NamedLayers`, which `WooPartLayers` implements beside `PartLayers`, and `PartLayers` is back to its 1.6.0 shape. It reaches `LayerColumn` through `SpecImport::withLayers()`'s new optional third argument, which 1.7.0's `Additions` passes. Without it, as 1.6.0's container adds the layers, each name is looked up with `named()`, as 1.6.0 did. A constructor parameter typed with a port does not work here: 1.6.0's container autowires a nullable class parameter too, finds no binding for the new port, and fails to build `SpecImport`. `PreviousContainerTest` showed it ("Port\NamedLayers is not instantiable and has no binding"), so the port comes through the existing with-method. A concrete class such as `LayerNeeds` autowires in both containers, so it can be a constructor parameter. `ContainerTest`'s count of bindings moves from 42 to 43.
   - **The erasure, a port and optional closures.** `SavedBuildStore::erased()` and `markErased()` move to a new port, `Port\ErasureMarks`, which `SavedBuildRepository` implements beside `SavedBuildStore`. `SavedBuilds::erase()` and `erasedSince()` move to `Service\ErasedBuilds::erase()` and `since()`, built from the store, the marks and the clock. `PrivacyHooks` and `SavedBuildHooks` take `?Closure $erased = null` as an optional trailing constructor parameter, which 1.7.0's wiring passes. Their 1.6.0 factories pass none: the eraser then deletes with `forget()` and notes nothing, and My builds offers no Undo, as 1.6.0 did not. `UndoStore`, new in 1.7.0, takes the closure. Both paths are integration tests. A closure, not the port: these two are built by hand in both containers' factories, and an optional closure is how they already take services.
   - **The decimals, through a 1.6.0 member.** `Money::decimals()` leaves the port, and `ShopMoney`'s becomes private. `Service\ShopDecimals::of( Money )` reads `settings()['decimals']`, which 1.6.0's `Money` had, with the same value (`max( 0, wc_get_price_decimals() )` in both). `StateAnswer`, `BuildState` and `GuidedBuilds` call it. No wiring: the money each holds already answers it. C-64 holds, as the decimals still come from the money, not the kits.
@@ -15467,7 +15471,7 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 - **This release's members, by reflection.** Inherited members count, as PHP finds them. The three classes whose parent is WordPress's or WooCommerce's (`KitProduct`, `SettingsPage`, `LinesIntegration`) cannot load without them, so their own files are read instead.
 - **A fixture, not the tag.** `tests/Fixtures/previous-release/reaches.json` holds the previous release's version, its 1,180 reaches and its template includes (D-1611), written by `php tests/Support/write-previous-reaches.php <folder> <version>` from `git archive`. The unit suite then needs no tag and no history, as `members.json` and `constructions.json` need none, and the file is made again with them each release. Where the tag is in the checkout, as in CI's full clones and every lane, a second test makes the list again from `git archive` and holds the fixture to it, so it cannot go stale unseen.
 - **Every class, not the loaded ones.** `loaded.json` measures the update's own request. Front and admin requests in flight when the files are replaced load any class, so every reach is held. The cost is a few delegates for one release.
-- **The fixes.** Each removed member is back as `@api`, with the reason, delegating to its new home as `ComposedPictures::url()` does (6cadc6a4). No code of this release calls them, and they go in 1.8.0 (`m17-x1-moves.md`, For M18):
+- **The fixes.** Each removed member is back as `@api`, with the reason, delegating to its new home as `ComposedPictures::url()` does (6cadc6a4). No code of this release calls them, and they go in 1.8.0 (`docs/reviews/M17.md`, For M18):
   - `Domain\Look\Shelf::named()`, to `Measure\SizeName::of()` (D-1441);
   - `Domain\Guide\ReadyBuilds::affordable()`, to `Budget::covers()` (D-1442);
   - `Support\ThemeClasses::CLASS_BAR_PHOTO`, with its 1.6.0 value and untyped, as `uninstall.php` loads the class (D-1478);
@@ -15494,7 +15498,7 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
   - `builder.php`: `$cbuild_root` is `$root`, else the class worked out from `$shown['view']['layout']` as 1.6.0's template did.
   - `my-builds.php`: `$cbuild_start` is `$start ?? null`, and the compare shows only with two builds or more, the template's own count back beside the page's.
   - Beyond the finding, the check found two admin templates: `check.php` read `$lists`, which 1.6.0's `CheckScreen` gives as `$rows`/`$more`, `$bare`/`$past`, `$scene`/`$drawn`, `$alike`/`$beyond` and `$kept`/`$aside`, so `$cbuild_found` builds the lists from those; and `order-build.php` read `$problems`, which 1.6.0's `BuildBox` did not set. Its list moves to `Order\BoxProblems::of()`, which `BuildBox` and the template's default both ask, as the admin's templates compute nothing (`OfferedWordsTest`).
-- Each default goes once the previous release is 1.7.0 (`m17-x1-moves.md`, For M18).
+- Each default goes once the previous release is 1.7.0 (`docs/reviews/M17.md`, For M18).
 
 **Why:** a page rendered across the update is a page a shopper or a shop manager sees, and this is the one class of the update's breaks a member check cannot see.
 
@@ -15551,7 +15555,7 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 - `GuidedStart` passes its engine to the `GuidedBuilds` it builds. `KitEditor` passes its engine to `KitEditor\Notes` and `KitEditor\PresetCheck`, new in 1.7.0, which take a `FitEngine` as a required argument.
 - The domain keeps `FitEngine::standard()`, which `ShopFit` calls.
 - The ninth site, `BuildCheck::check()`, is lane 1's file in this wave and is left to the lead.
-- In 1.8.0 the parameters become required (`m17-x1-moves.md`, For M18).
+- In 1.8.0 the parameters become required (`docs/reviews/M17.md`, For M18).
 
 **Why:** one engine is built per request and given to every service that checks fit, as the audit asked, and 1.6.0's container still builds each service.
 
@@ -15568,7 +15572,7 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 - **The rules, in the domain.** `Domain\Picture\DrawnLayer` (a part's own layer image, else its parent's; a number below 1 is none), `Domain\Kit\KeptOut` (`yes` ticks a box; either the part's box or its product's keeps it out), `Domain\Kit\RankText` (a whole number up to nine digits; a variation with none takes its product's) and `Domain\Kit\StoredDocument` (a document is stored as the JSON text of an object, decoded and encoded here).
 - **The reading, in Adapter.** `Adapter\PartMeta` and `Adapter\KitDocuments` read and write the product through WooCommerce's CRUD and ask the domain. The adapters that implement the ports (`WooPartCards`, `WooPartLooks`, `WpLayerImages`, `WooShopFacts`, `WooPartsKeptOut`, `WooKitMeta`, `KitProduct`) and `PartFactsRepository` use them.
 - **The admin, on the product WooCommerce hands it.** The Part specs panel and the Build tab show and save the product WooCommerce hands them and write on that same object before WooCommerce stores it. They read it through `Admin\PartSpecs\HeldSettings` and `Admin\BuildTab\HeldDocuments`, which ask the same domain rules, so no rule is left outside the domain. A port does not fit this release. A new port cannot reach `PartSpecsPanel` or `BuildTab`, which 1.6.0's container autowires (D-1352, D-1630). The ports 1.6.0 binds read the stored product again by ID, while these write to the copy WooCommerce is about to save. The one-line meta reads beside the adapters' are the cost, and they share the keys in `Options`.
-- **The old classes stay.** The four Support classes stay unchanged, marked `@deprecated 1.7.0` and `@api` for 1.6.0's callers, since Support cannot call the domain. 1.8.0 removes them (`m17-x1-moves.md`, For M18).
+- **The old classes stay.** The four Support classes stay unchanged, marked `@deprecated 1.7.0` and `@api` for 1.6.0's callers, since Support cannot call the domain. 1.8.0 removes them (`docs/reviews/M17.md`, For M18).
 
 **Why:** the audit's move, as far as deptrac and the update's request allow. Every rule now has one home in the domain, at 100 % coverage and mutation score.
 
@@ -15604,7 +15608,7 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 - **`Service\RouteTerms`.** It holds the two settings' keys, the rate's default, least and most, `read()`, `rateFrom()` and `headerFrom()`. It reads the settings in the shape the build terms write them, so the route takes `RouteTerms::read( $settings->terms()->toArray() )` and needs no new port. While `BuildTerms` keeps its copy for 1.6.0, the rules are written once, there, and `RouteTerms`' constants and readers ask it: a second copy failed the duplication gate ("New clone: src/Domain/Kit/BuildTerms.php:172 and src/Service/RouteTerms.php:66 (31 lines)"). 1.8.0 moves the bodies into `RouteTerms`.
 - **Callers move.** `RateLimit`, `MinuteCount`, `SettingsEditor`, the settings page, its Terms fields and problem words, and Site Health's info read `RouteTerms`.
 - **`BuildTerms` keeps its copies.** It keeps the two properties and their readers unchanged, marked `@api` for 1.6.0's callers. It still writes them in `toArray()`, which is how the settings round-trip. `RouteTermsTest` holds the two readings to the same answer.
-- **In 1.8.0.** The copies in `BuildTerms` go, and `RouteTerms` reads the option through a port of its own (`m17-x1-moves.md`, For M18).
+- **In 1.8.0.** The copies in `BuildTerms` go, and `RouteTerms` reads the option through a port of its own (`docs/reviews/M17.md`, For M18).
 
 **Why:** the route's settings now have their own home outside the domain, and this release's code reads them only there. The domain's copy lasts one release, for the update's request.
 
@@ -15777,5 +15781,60 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Risk.** Until 1.8.0, whoever can write to the releases repository can replace a zip and the hash beside it, as in 1.6.0. Milestone 18's signed manifest must still be read by 1.7.0's updater, as L3-13 required of 1.6.0's.
 
 **Corrects:** D-1100's "Milestone 17 signs the manifest".
+
+**Status:** Accepted.
+
+### D-1701 · The milestone 17 plan's owner calls, as recorded: two shapes left, O19 to milestone 18, 1.7.0's screen reader row owed, and the release audit's bar · 2026-12-03
+
+**Context.** `docs/reviews/M17.md`, "Owner calls to record", proposed eight calls for the lead to record here and flag to Zach. The 1.7.0 release audit (SPEC-22) found none recorded. Zach's standing approval for milestone 17 is to decide, record and flag; none of these needed his answer before code. Sign in (S14-9 with O9) is D-1702.
+
+**Decision.**
+
+- **S12-5, the Spec tables list's query per chart:** left, by D-800, as the 1.6.0 audit itself suggested. One screen may run up to 200 `WP_Query`s, recorded as cost.
+- **S3-7, a Catalogue finding mapped three ways:** left. The screen's rows, the ability's JSON and the CLI's table are different shapes on purpose, and one mapper with options would be a fourth. Revisit when a fourth surface appears.
+- **O19, grip sheets sized "9 × 33 in" in one attribute:** a spec with two dimensions is new behaviour, which D-1091 keeps out of milestone 17. It moves to milestone 18 ("For M18" in `docs/reviews/M17.md`).
+- **O2 and O4:** D-1099's waiver covers 1.1.0 to 1.6.0 only. `docs/A11Y.md`'s 1.7.0 row reads "Owed" for the VoiceOver and NVDA passes, and the hallway test (O4) stays open, both Zach's.
+- **O12, #59, the demo's emails:** Zach's to close when done; nothing in the code can show it.
+- **The release audit's bar (F-4):** as 1.6.0's (D-1091), only security, data loss or a broken update holds the v1.7.0 tag. The rest is fixed in milestone 17 where it can be (D-1703), and what is moved is listed under "For M18" with its decision.
+- **The device pass (D-1097):** its findings before the release audit join milestone 17; those after the tag go to milestone 18 with Cowork's review.
+
+**Why.** Each is the plan's proposal, unchanged: the reasons are the plan's and the 1.6.0 audit's.
+
+**Status:** Accepted. Flagged to Zach in the release audit's report.
+
+### D-1702 · Sign in to save goes to the shop's My account page, with a return to the build · 2026-12-03
+
+**Context.** The 1.6.0 audit's S14-9 with O9: the review's "Sign in to save this build" links to `wp_login_url()` (`ReviewView::keep()`, D-217), WordPress's own form, where a WooCommerce shop signs its customers in on My account. M17.md proposed the change for L1-17 "unless Zach says otherwise"; he did not. The 1.7.0 release audit (SPEC-17) found it neither built nor recorded.
+
+**Decision.** Where the shop has a My account page, the link is `wc_get_page_permalink( 'myaccount' )` with the build's address as `redirect_to`; where it has none, it stays `wp_login_url()` with the build, as now. WooCommerce does not read `redirect_to` itself. Checked in WooCommerce 11.3.1: `WC_Form_Handler::process_login()` (`includes/class-wc-form-handler.php:1258-1268`) sends the customer to `$_POST['redirect']`, else to the referer, else to My account, through `woocommerce_login_redirect` and `wp_validate_redirect()`. `templates/myaccount/form-login.php` (`@version 9.9.0`) prints no `redirect` field but runs `woocommerce_login_form` (:47). So the plugin answers `woocommerce_login_form` with a hidden `redirect` field holding the request's `redirect_to`, only when `wp_validate_redirect()` keeps it on the site. WooCommerce then checks it again.
+
+**Why.** WooCommerce's own practice: My account is where a customer signs in or registers, in the shop's theme, and the return keeps D-217's promise that signing in brings them back to the same build.
+
+**Built:** not in this commit. The change needs an integration test of the field and the redirect, and the builder's browser case at `tests/e2e/builder.spec.ts` (Sign in's address), so it goes to a lane with a site. The lead places it.
+
+**Status:** Accepted (Zach's standing approval: decide, record, flag).
+
+### D-1703 · Every finding is fixed, the minors with it, unless it needs an owner call · 2026-12-03
+
+**Context.** Release audits grade each finding blocker, should-fix or minor (AUDIT.md). AUDIT.md's rule fixes a should-fix in the milestone unless Zach defers it in writing; it says nothing of minors, and earlier milestones listed some for later.
+
+**Decision.** Zach, 3 December 2026: every minor and "could" finding is fixed, not listed, unless it needs his call. A minor that is moved names its decision and goes on the next milestone's list ("For M18" in `docs/reviews/M17.md` for 1.7.0). As D-1660 and D-1479 do for CI, this records a call he made on the day.
+
+**Why.** Minors listed for later collected milestone after milestone, and the 1.6.0 audit's fixes became a milestone of their own (D-1091).
+
+**Status:** Accepted.
+
+### D-1704 · Until an outside shop runs the plugin, a minor release may remove or change a public item, documented and by expand and contract · 2026-12-03
+
+**Context.** HOOKS.md's "Stability from 1.0.0", README.md and readme.txt promised that no minor or patch release removes, renames or changes anything public, with a deprecation first. 1.7.0 removes `cbuild-bar__photo` and the bar's `cbuild-bar__picture` with its `--top` and `--turning` modifiers (D-1141), refuses a slot key the kit lacks with a 400 where the abilities answered `slot_unknown` (D-1106), and rate-limits the abilities (D-1101). Zach, 2 December: "since the plugin isnt officially public/released yet i dont see the problem" (D-1141); removals need no ask while only the demo runs the plugin. The 1.7.0 release audit (DOCS-2) found the public promise untrue.
+
+**Decision.** The promise is reworded so it is true. While only the demo runs the plugin:
+
+- **A removal or change is documented:** in HOOKS.md beside the item, in the changelog's Removed or Changed section, and, for an item the last release's snapshot had with no deprecation call, in `tools/api-removed.txt` with its decision.
+- **It follows expand and contract:** a member that a request begun on the previous release can reach stays `@api` and delegates for one release, and the next removes it (D-1351, D-1352, D-1610). Stored data follows it as well (D-1344).
+
+Once an outside shop runs the plugin, which the support floor in `tools/upgrade-releases.sh` will mark, the promise holds as written: a deprecation first, and a removal only in a major release. HOOKS.md, README.md and readme.txt say both.
+
+**Why.** A promise the release breaks is worse than a narrower one kept. The one shop is the demo, which updates with each release.
 
 **Status:** Accepted.

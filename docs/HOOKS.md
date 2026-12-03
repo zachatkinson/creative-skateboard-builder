@@ -73,7 +73,7 @@ Everything another plugin, a theme or a shop's own code may rely on, added as it
 
 ## Stability from 1.0.0
 
-**From 1.0.0 this list is frozen, and Semantic Versioning holds** (docs/AUDIT.md, dimension 10). No minor or patch release removes or renames anything here or changes what it means.
+**From 1.0.0 this list is frozen, and Semantic Versioning holds** (docs/AUDIT.md, dimension 10). No minor or patch release removes or renames anything here or changes what it means, with one exception until a shop other than the demo runs the plugin (D-1704). Until then a minor release may remove or change an item, and each is documented: beside the item here, in the changelog's Removed or Changed section and, where the last release's snapshot had it, in `tools/api-removed.txt` with its decision. A member that code of the previous release can reach during the update stays `@api` for one release and goes in the next (expand and contract). Once another shop runs the plugin, the rules below hold without exception.
 
 - **REST responses** only gain fields; a removal or a rename is a `v2` namespace, with `v1` kept until the next major release.
 - **A hook to retire** is deprecated first, with `apply_filters_deprecated()` or `do_action_deprecated()`, and kept until the next major release and for at least six months.
@@ -704,7 +704,7 @@ A kit's line raised past what the shop has of a part is refused as `cbuild_build
 | `cbuild-step__above-cards` | 1.3.0 | An empty `<div>` in the step's form, just above its card list, which the builder renders for another plugin's own element and never draws into. Out of the layout while empty; hidden, with the cards, while the deck step asks its width (#151, D-407). |
 | `cbuild-guide__above-builds` | 1.4.0 | An empty `<div>` in Help me choose's builds, just above their tiles, which the builder renders for another plugin's own element and never draws into, such as a notice about a tile (F41, #164). Out of the layout while empty; hidden with the builds until the shopper asks for them. |
 
-**Removed in 1.7.0:** `cbuild-bar__photo`, the bar's small picture of the deck's photo (0.6.0). The stage stays in view at every width, so the bar drew it hidden at every width; it is gone with the bar's link to the picture (D-1141). The classes another plugin adds no longer reach the bar.
+**Removed in 1.7.0:** `cbuild-bar__photo`, the bar's small picture of the deck's photo (0.6.0). The stage stays in view at every width, so the bar drew it hidden at every width; it is gone with the bar's link to the picture, `cbuild-bar__picture`, and that link's modifiers `cbuild-bar__picture--top` and `cbuild-bar__picture--turning`, which this file described in 1.6.0 (D-1141). The classes another plugin adds no longer reach the bar.
 
 **Places another plugin may add its own element.** From 1.2.0, the stage (`.cbuild__stage`) and the step's form (`.cbuild-step`), such as a button over the board or a notice above the step (#143, D-376). From 1.3.0 (`@since 1.3.0`), also the place just above the step's cards (`.cbuild-step__above-cards`), where a notice about the cards comes in with them (#151, D-407). From 1.4.0 (`@since 1.4.0`), also the place just above Help me choose's builds (`.cbuild-guide__above-builds`), where a notice about a tile sits by it rather than first in the step's form below (F41, #164):
 
