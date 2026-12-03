@@ -31,6 +31,8 @@ for fixture in "$fixtures"/*.fixture; do
 		16-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/block.json" ;;
 		28-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
 		29-*) mkdir -p "$root/templates/builder"; cp "$fixture" "$root/templates/builder/probe.php" ;;
+		*.size-allowed.txt) mkdir -p "$root/tools"; cp "$fixture" "$root/tools/size-allowed.txt" ;;
+		*.neon) cp "$fixture" "$root/phpstan-dead-code-baseline.neon" ;;
 		*.gitattributes) cp "$fixture" "$root/.gitattributes" ;;
 		*.distignore) cp "$fixture" "$root/.distignore" ;;
 		*.readme.txt) cp "$fixture" "$root/readme.txt" ;;

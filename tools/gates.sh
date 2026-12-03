@@ -613,5 +613,23 @@ if gate 34; then
 	fi
 fi
 
+# 35. The size list and the dead-code baseline are closed (Zach, 2 December: empty by 1.7.0, then refused; D-1117,
+# D-1196). Once both are empty, an entry in tools/size-allowed.txt or an ignored error in phpstan-dead-code-baseline.neon
+# fails: a class over its ceiling is split, and unused code is deleted, not listed (D-1571). Both were empty when it
+# came on, at the landing of M17's X-1 lanes.
+if gate 35; then
+	hits=""
+	if [ -f tools/size-allowed.txt ]; then
+		hits+="$(grep -nvE '^[[:space:]]*(#|$)' tools/size-allowed.txt | sed 's#^#tools/size-allowed.txt:#' || true)"$'\n'
+	fi
+	if [ -f phpstan-dead-code-baseline.neon ]; then
+		hits+="$(grep -nE '^[[:space:]]*(message|rawMessage|identifier):' phpstan-dead-code-baseline.neon | sed 's#^#phpstan-dead-code-baseline.neon:#' || true)"$'\n'
+	fi
+	hits="$(grep -v '^$' <<<"$hits" || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 35: the size list and the dead-code baseline are closed; split the class or delete the unused code:"; echo "$hits"; status=1
+	fi
+fi
+
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi
 exit "$status"

@@ -705,6 +705,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1569 · PreviousContainerTest compares parameter types by what they take](#d-1569--previouscontainertest-compares-parameter-types-by-what-they-take--2026-12-03)
 - [D-1568 · Gate 32 asks GitHub twice under CI](#d-1568--gate-32-asks-github-twice-under-ci--2026-12-03)
 - [D-1570 · PHPStan holds gate 2's last four names](#d-1570--phpstan-holds-gate-2s-last-four-names--2026-12-03)
+- [D-1571 · The size list and the dead-code baseline are closed](#d-1571--the-size-list-and-the-dead-code-baseline-are-closed--2026-12-03)
 
 ### Releases and the repository
 
@@ -14862,5 +14863,17 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** a call through a callback or a variable is the same call; PHPStan resolves it, a grep does not.
 
 **Tests.** Red: with `phpstan.neon` as it was, `array_map( "wp_cache_flush_runtime", array() )` in a scratch class in `src/Support/` was not reported (0 errors). Now it, `wp_cache_flush()` and `wp_sprintf_l()` are each reported with their reason, and the tree analyses clean. Deliberate break: the red run.
+
+**Status:** Accepted.
+
+### D-1571 · The size list and the dead-code baseline are closed · 2026-12-03
+
+**Context.** Zach's rule of 2 December: the size list and the dead-code baseline are empty by 1.7.0, and the gates refuse any entry after (D-1117, D-1196). The M17 gate audit (G2) found both still taking entries: `tools/gate-size.php` honours `tools/size-allowed.txt`, which is empty of entries, and `phpstan-dead-code-baseline.neon` held four, one (`BuildLink::isClean`) on this branch, which the X-1 agents are clearing.
+
+**Decision.** Gate 35 refuses any entry in `tools/size-allowed.txt` (a line that is neither blank nor a comment) and any ignored error in `phpstan-dead-code-baseline.neon` (a `message:`, `rawMessage:` or `identifier:` line). The brief's rule was to turn the refusal on only when both lists are empty; on the landing at dbe85bfa both are (`ignoreErrors: []`, and the size list holds comments alone), so it is on from this commit, with no switch. Gate 27's reading of the allow list stays harmless and can go in a later cleanup.
+
+**Why:** a list that only shrinks still admits a new entry by the same edit that adds the class; a refusal makes empty the only state.
+
+**Tests.** Red: with gate 35 absent, the self-test said "gate 35 did not reject" `35-an-entry-in-the-size-list.size-allowed.txt` and `35-an-entry-in-the-dead-code-baseline.neon`; a list of comments alone (`0-clean-an-empty-size-list`) passes, and so does the tree. Deliberate break: the comment filter dropped, and the clean list was refused.
 
 **Status:** Accepted.
