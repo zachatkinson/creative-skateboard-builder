@@ -1078,6 +1078,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1762 · The template check holds each variable's type and array keys as the previous release passes them · 2026-12-03](#d-1762--the-template-check-holds-each-variables-type-and-array-keys-as-the-previous-release-passes-them--2026-12-03)
 - [D-1763 · A composed picture draws nothing when the deck has no layer image · 2026-12-03](#d-1763--a-composed-picture-draws-nothing-when-the-deck-has-no-layer-image--2026-12-03)
 - [D-1764 · AR's Share works the page's address out from the build's link when a cached page has no `page` · 2026-12-03](#d-1764--ars-share-works-the-pages-address-out-from-the-builds-link-when-a-cached-page-has-no-page--2026-12-03)
+- [D-1765 · A delete the saved builds' table refuses is logged as a refused write is · 2026-12-03](#d-1765--a-delete-the-saved-builds-table-refuses-is-logged-as-a-refused-write-is--2026-12-03)
 
 ## The decisions
 
@@ -15825,5 +15826,15 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Decision.** Where `page` is missing, `shareable()` works the address out from `review.link`'s origin and path, as 1.6.0's `view.ts` did, the same kind of guard as `navigate.ts`'s for a page cached before the config had its fields. It goes once the previous release is 1.7.0.
 
 **Tests.** Red: `share-link.test.ts`, "works the page's address out from the link on a page 1.6.0 rendered, which has no page", Expected "<https://shop.example/build/>", Received undefined.
+
+**Status:** Accepted.
+
+### D-1765 · A delete the saved builds' table refuses is logged as a refused write is · 2026-12-03
+
+**Context.** The release audit's DIFF-6. My builds tells a customer whose Delete the table refused that it could not be changed, and `SavedBuildForms::change()` says "it is in the log", but only `SavedBuilds::put()` logged. A refused Rename went through `put()`; a refused Delete left no line of the plugin's own.
+
+**Decision.** `SavedBuilds::delete()` logs "A saved build could not be deleted." at `Logger::ERROR` with the UUID alone, as the milestone 8 audit set for a refused write, when the store refuses and the build is still the customer's. A UUID that is not theirs is no refusal and logs nothing.
+
+**Tests.** Red: `SavedBuildsTest::test_a_delete_the_table_refuses_is_logged_and_one_of_no_build_of_theirs_is_not`, "Failed asserting that two arrays are identical" (no line). The in-memory store's `refuse` now refuses a delete too.
 
 **Status:** Accepted.

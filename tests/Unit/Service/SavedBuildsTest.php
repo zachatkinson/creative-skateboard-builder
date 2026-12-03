@@ -329,6 +329,31 @@ final class SavedBuildsTest extends TestCase {
 	}
 
 	/**
+	 * The release audit's DIFF-6: a delete the table refuses is logged as a refused write is, by the UUID alone, and
+	 * My builds' "it is in the log" holds for Delete as for Rename. A UUID that is not theirs is no refusal.
+	 */
+	public function test_a_delete_the_table_refuses_is_logged_and_one_of_no_build_of_theirs_is_not(): void {
+		$kept                = $this->builds->save( self::ANA, self::KIT, self::COMPLETE, true, 'Street' );
+		$this->store->refuse = true;
+		self::assertFalse( $this->builds->delete( self::ANA, $kept['uuid'] ) );
+		self::assertSame(
+			array(
+				array(
+					'level'   => 'error',
+					'message' => 'A saved build could not be deleted.',
+					'context' => array( 'uuid' => $kept['uuid'] ),
+				),
+			),
+			array_map( static fn( array $line ): array => array( 'level' => $line['level'], 'message' => $line['message'], 'context' => $line['context'] ), $this->logger->lines )
+		);
+		$this->store->refuse = false;
+		self::assertFalse( $this->builds->delete( self::ANA, '00000000-0000-4000-8000-000000000000' ) );
+		self::assertCount( 1, $this->logger->lines, 'a build that is not theirs: nothing refused, nothing logged' );
+		self::assertTrue( $this->builds->delete( self::ANA, $kept['uuid'] ) );
+		self::assertCount( 1, $this->logger->lines );
+	}
+
+	/**
 	 * No one is user 0: a row the table holds for it, as a row left by a deleted account might, is never found, listed,
 	 * changed or forgotten, and a build with no UUID is never looked up. User 1, the site's first account, is a customer
 	 * like any other.

@@ -229,7 +229,8 @@ final class SavedBuilds {
 	}
 
 	/**
-	 * Delete one of a customer's builds. False when they have none with that UUID.
+	 * Delete one of a customer's builds. False when they have none with that UUID, or when the table refuses: that is
+	 * said in WooCommerce's log by the UUID alone, as a refused write is (DIFF-6, D-1765).
 	 *
 	 * @since 0.8.0
 	 *
@@ -237,7 +238,16 @@ final class SavedBuilds {
 	 * @param string $uuid The build's UUID.
 	 */
 	public function delete( int $user, string $uuid ): bool {
-		return $user > 0 && $this->store->delete( $user, $uuid );
+		if ( $user < 1 ) {
+			return false;
+		}
+		if ( $this->store->delete( $user, $uuid ) ) {
+			return true;
+		}
+		if ( null !== $this->store->find( $user, $uuid ) ) {
+			$this->logger->log( Logger::ERROR, 'A saved build could not be deleted.', array( 'uuid' => $uuid ) );
+		}
+		return false;
 	}
 
 	/**
