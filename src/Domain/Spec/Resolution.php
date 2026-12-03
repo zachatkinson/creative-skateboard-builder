@@ -39,12 +39,7 @@ final readonly class Resolution {
 		$kept          = array();
 		$disagreements = array();
 		foreach ( SpecKey::cases() as $key ) {
-			$winner = null;
-			foreach ( $readings as $reading ) {
-				if ( $reading->key === $key && ( null === $winner || $order->rank( $reading->origin ) < $order->rank( $winner->origin ) ) ) {
-					$winner = $reading;
-				}
-			}
+			$winner = self::winner( $order, $key, $readings );
 			if ( null === $winner ) {
 				continue;
 			}
@@ -60,6 +55,23 @@ final readonly class Resolution {
 			}
 		}
 		return new self( $kept, $disagreements );
+	}
+
+	/**
+	 * The reading of a spec that the source order ranks first, the first given among equals; null where none reads it.
+	 *
+	 * @param SourceOrder    $order    Which source wins.
+	 * @param SpecKey        $key      The spec.
+	 * @param array<Reading> $readings Every reading.
+	 */
+	private static function winner( SourceOrder $order, SpecKey $key, array $readings ): ?Reading {
+		$winner = null;
+		foreach ( $readings as $reading ) {
+			if ( $reading->key === $key && ( null === $winner || $order->rank( $reading->origin ) < $order->rank( $winner->origin ) ) ) {
+				$winner = $reading;
+			}
+		}
+		return $winner;
 	}
 
 	/**

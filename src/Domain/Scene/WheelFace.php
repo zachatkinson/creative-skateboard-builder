@@ -157,7 +157,7 @@ final class WheelFace {
 		foreach ( $grid as $y => $row ) {
 			foreach ( $row as $x => $pixel ) {
 				$ground = self::ground( $pixel );
-				if ( ( $x < $block || $x >= $side - $block ) && ( $y < $block || $y >= $side - $block ) ) {
+				if ( self::edge( $x, $block, $side ) && self::edge( $y, $block, $side ) ) {
 					++$corner;
 					$plain += $ground ? 1 : 0;
 				}
@@ -167,6 +167,17 @@ final class WheelFace {
 			}
 		}
 		return array( $at, $plain * 10 >= 9 * $corner );
+	}
+
+	/**
+	 * Whether a sample's column or row is within a block of the grid's edge.
+	 *
+	 * @param int $at    The column or row.
+	 * @param int $block How many samples a corner's block holds across.
+	 * @param int $side  How many rows the grid has.
+	 */
+	private static function edge( int $at, int $block, int $side ): bool {
+		return $at < $block || $at >= $side - $block;
 	}
 
 	/**

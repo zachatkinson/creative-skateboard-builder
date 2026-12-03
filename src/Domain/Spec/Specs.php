@@ -74,28 +74,54 @@ final readonly class Specs {
 		$unit    = $key->unit();
 		$choices = $key->choices();
 		if ( null !== $unit ) {
-			if ( ! $value instanceof Measure ) {
-				return SpecError::WrongKind;
-			}
-			$value = $value->to( $unit );
-			return 0 === $value->tenThousandths ? SpecError::NotPositive : $value;
+			return $value instanceof Measure ? self::positive( $value->to( $unit ) ) : SpecError::WrongKind;
 		}
 		if ( array() !== $choices ) {
-			if ( ! is_string( $value ) ) {
-				return SpecError::WrongKind;
-			}
-			return in_array( $value, $choices, true ) ? $value : SpecError::UnknownChoice;
+			return is_string( $value ) ? ( in_array( $value, $choices, true ) ? $value : SpecError::UnknownChoice ) : SpecError::WrongKind;
 		}
 		if ( SpecKind::Flag === $key->kind() ) {
 			return is_bool( $value ) ? $value : SpecError::WrongKind;
 		}
-		if ( ! is_int( $value ) ) {
-			return SpecError::WrongKind;
-		}
-		if ( $value < 1 ) {
+		return is_int( $value ) ? self::inRange( $value ) : SpecError::WrongKind;
+	}
+
+	/**
+	 * A measure, or why none of nothing can be a spec.
+	 *
+	 * @param Measure $measure The measure, in its key's unit.
+	 */
+	private static function positive( Measure $measure ): Measure|SpecError {
+		return 0 === $measure->tenThousandths ? SpecError::NotPositive : $measure;
+	}
+
+	/**
+	 * A count, or why it cannot be one: under one, or over the most a part can hold.
+	 *
+	 * @param int $count The count.
+	 */
+	private static function inRange( int $count ): int|SpecError {
+		if ( $count < 1 ) {
 			return SpecError::NotPositive;
 		}
-		return $value > self::MAX_COUNT ? SpecError::TooMany : $value;
+		return $count > self::MAX_COUNT ? SpecError::TooMany : $count;
+	}
+
+	/**
+	 * A value as the index stores it, read into its key's kind: a measure in the key's unit (null where the text is
+	 * not one), a flag from `1` or `0`, a count from digits, and any other text as it is.
+	 *
+	 * @param SpecKey $key  The spec.
+	 * @param string  $text The text the index holds.
+	 */
+	private static function stored( SpecKey $key, string $text ): Measure|string|bool|int|null {
+		$unit = $key->unit();
+		if ( null !== $unit ) {
+			return MeasureParser::read( $text, $unit );
+		}
+		if ( SpecKind::Flag === $key->kind() ) {
+			return in_array( $text, array( '0', '1' ), true ) ? '1' === $text : $text;
+		}
+		return SpecKind::Count === $key->kind() && ctype_digit( $text ) ? (int) $text : $text;
 	}
 
 	/**
@@ -116,15 +142,7 @@ final readonly class Specs {
 			if ( null === $key ) {
 				continue;
 			}
-			$unit  = $key->unit();
-			$value = $text;
-			if ( null !== $unit ) {
-				$value = MeasureParser::read( $text, $unit );
-			} elseif ( SpecKind::Flag === $key->kind() ) {
-				$value = in_array( $text, array( '0', '1' ), true ) ? '1' === $text : $text;
-			} elseif ( SpecKind::Count === $key->kind() ) {
-				$value = ctype_digit( $text ) ? (int) $text : $text;
-			}
+			$value  = self::stored( $key, $text );
 			$fitted = null === $value ? SpecError::WrongKind : self::fitted( $key, $value );
 			if ( ! $fitted instanceof SpecError ) {
 				$specs = new self( array( $key->value => $fitted ) + $specs->values );
