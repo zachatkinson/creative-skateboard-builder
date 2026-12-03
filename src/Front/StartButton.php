@@ -256,12 +256,8 @@ final class StartButton implements Hookable {
 		if ( array() === $kits ) {
 			return null;
 		}
-		$rank = array();
-		foreach ( array_keys( $kits ) as $kit ) {
-			$rank[ $kit ] = (int) get_post_field( 'menu_order', $kit );
-		}
-		uksort( $kits, static fn( int $a, int $b ): int => array( $rank[ $a ], $a ) <=> array( $rank[ $b ], $b ) );
-		foreach ( $kits as $kit => $slot ) {
+		foreach ( KitOrder::sort( array_keys( $kits ) ) as $kit ) {
+			$slot = $kits[ $kit ];
 			foreach ( $every->offered( $kit, $slot ) as $part ) {
 				if ( $part->inStock && in_array( $part->id, $ids, true ) ) {
 					return array(

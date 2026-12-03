@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Rest;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Chips;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
@@ -168,7 +169,7 @@ final class BuildArguments {
 				'patternProperties'    => array(
 					self::KEY => array(
 						'type'     => 'array',
-						'maxItems' => 20,
+						'maxItems' => ChipLimits::VALUES,
 						'items'    => array(
 							'type'    => 'string',
 							'pattern' => self::CHIP,

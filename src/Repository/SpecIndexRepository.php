@@ -141,10 +141,9 @@ final class SpecIndexRepository implements SpecIndex {
 	}
 
 	/**
-	 * The candidate queries and the reindex's walk, named so the benchmark can ask the database for the plan of the very statements
-	 * that run.
+	 * The reindex's walk: the next parts with rows, by ID.
 	 */
-	public const AFTER = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
+	private const string AFTER = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
 
 	/**
 	 * The write's head: every column but the two source columns, unused from 1.7.0, whose empty defaults fill them

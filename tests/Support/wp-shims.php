@@ -33,6 +33,12 @@ if ( ! function_exists( 'esc_html__' ) ) {
 		return esc_html( $text );
 	}
 }
+if ( ! function_exists( 'get_post_field' ) ) {
+	function get_post_field( string $field, int $post ): mixed {
+		// A unit test sets a post's menu order under its ID.
+		return 'menu_order' === $field ? ( $GLOBALS['cbuild_test_menu_order'][ $post ] ?? 0 ) : '';
+	}
+}
 if ( ! function_exists( 'apply_filters' ) ) {
 	function apply_filters( string $hook, $value, ...$args ) {
 		// A unit test answers a filter by putting a callable under the hook's name.

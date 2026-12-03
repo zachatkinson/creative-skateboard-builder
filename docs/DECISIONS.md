@@ -1009,6 +1009,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1633 · The state route's rate limit and proxy header read through Service\RouteTerms, outside the domain](#d-1633--the-state-routes-rate-limit-and-proxy-header-read-through-servicerouteterms-outside-the-domain--2026-12-03)
 - [D-1634 · The plugin's own code calls the words' new homes, and a unit test refuses an import nothing uses](#d-1634--the-plugins-own-code-calls-the-words-new-homes-and-a-unit-test-refuses-an-import-nothing-uses--2026-12-03)
 - [D-1635 · Translated sentences and phrases are joined through patterns, and Compare's and a refused change's words say what is so](#d-1635--translated-sentences-and-phrases-are-joined-through-patterns-and-compares-and-a-refused-changes-words-say-what-is-so--2026-12-03)
+- [D-1636 · The kits' order and the chips' limits are written once, and the classes 1.7.0 adds carry their @since](#d-1636--the-kits-order-and-the-chips-limits-are-written-once-and-the-classes-170-adds-carry-their-since--2026-12-03)
 
 ## The decisions
 
@@ -14594,5 +14595,33 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** CLAUDE.md asks for no concatenated sentences, and a notice should name what failed.
 
 **Tests.** Red: `JoinedSentencesTest` listed the ten lines ('src/Health/SiteHealth.php:273' to 'templates/admin/build-tab.php:90'), "Failed asserting that two arrays are identical." `CompareViewTest`'s two cases now expect the new sentence. Integration, for the lead's site run: `BuildTabTest::test_each_arrows_name_is_one_pattern_a_translation_can_reorder` (a gettext filter puts the legend first) and `SavedBuildsPageTest::test_a_change_the_table_refuses_is_said_as_a_change` (a `query` filter empties the UPDATE and DELETE). Deliberate break: the Board view note joined with `' '` again failed `JoinedSentencesTest` at 'src/Admin/BuildTab/Switches.php:202'.
+
+**Status:** Accepted.
+
+### D-1636 · The kits' order and the chips' limits are written once, and the classes 1.7.0 adds carry their @since · 2026-12-03
+
+**Context.** The M17 second pass's FRONT-5, FRONT-6, CORE-9 and CORE-11.
+
+- **FRONT-5.** `StartAddress` and `StartButton` each wrote "by menu order, then by ID".
+- **FRONT-6.** `BuildLink` kept `array( 4, 20 )` of its own, while the route's schema read `Chips::MOST` and a literal 20.
+- **CORE-9.** `SpecIndexRepository::AFTER`'s docblock still named the candidate queries and the benchmark, both gone, and the constant was public though only the class reads it.
+- **CORE-11.** `ShelfIndex`, `ShelfStep` and `SizeName`, new in 1.7.0, had no `@since`.
+
+**Decision.**
+
+- **`Front\KitOrder::sort()`.** It returns kits by menu order, then by ID. `StartAddress` takes the first public kit from it, and `StartButton` walks the kits in its order. The unit shims gain `get_post_field()` for the menu order.
+- **`Domain\Look\ChipLimits`.** It is a new class, because `Chips` shipped in 1.6.0 and takes no new constant (D-1351). It holds `GROUPS`, which is `Chips::MOST`, and `VALUES = 20`. `BuildLink` reads both, and its private `CHIPS` goes. The route's `maxItems` reads `VALUES`.
+- **`AFTER`.** It is `private const string`, with the docblock "The reindex's walk". 1.6.0's own class reads only `self::AFTER`, and no other class of 1.6.0's reads it.
+- **`@since 1.7.0`.** The three classes carry it. `ClassSinceTest` refuses a class in `src` that `members.json` does not list and whose docblock has no `@since`.
+
+**Why:** one home for each rule, so the two cannot drift.
+
+**Tests.**
+
+- **Red.** `KitOrderTest` failed with "Error: Class ...Front\KitOrder not found". `ChipLimitsTest` failed with "Error: Class ...Domain\Look\ChipValues not found" (the class was later named `ChipLimits`). `ClassSinceTest` listed the three classes, "Failed asserting that two arrays are identical."
+- **Deliberate breaks.**
+  - `KitOrder` with `arsort()` failed both of its cases.
+  - `BuildLink` keeping 20 of its own, with `ChipLimits::VALUES` at 19, failed `ChipLimitsTest`: "Failed asserting that actual size 20 matches expected size 19."
+  - The three classes without `@since` failed `ClassSinceTest`.
 
 **Status:** Accepted.

@@ -16,6 +16,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 /**
  * What picks the part each card on a step shows: the kit, the slot, the build so far and the sizes it asks for.
+ *
+ * @since 1.7.0
  */
 final readonly class ShelfStep {
 

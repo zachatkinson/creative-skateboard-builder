@@ -18,6 +18,8 @@ use function array_values;
 /**
  * Reads, for each of a step's looks, the values its chips filter by (D-247), the words its search reads (D-248) and
  * what orders it, from what the shelf knows of its parts.
+ *
+ * @since 1.7.0
  */
 final readonly class ShelfIndex {
 

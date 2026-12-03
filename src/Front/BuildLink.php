@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
@@ -120,11 +121,6 @@ final readonly class BuildLink {
 		public GuideAnswers $guide = new GuideAnswers(),
 		public array $undo = array()
 	) {}
-
-	/**
-	 * The most chip groups a link carries, and values a group.
-	 */
-	private const array CHIPS = array( 4, 20 );
 
 	/**
 	 * Read what a request sent under `cbuild`.
@@ -526,13 +522,13 @@ final readonly class BuildLink {
 	private static function chips( mixed $sent ): array {
 		$chips = array();
 		foreach ( is_array( $sent ) ? $sent : array() as $group => $values ) {
-			if ( count( $chips ) === self::CHIPS[0] || ! is_string( $group ) || ! Fields::isKey( $group ) || ! is_array( $values ) ) {
+			if ( count( $chips ) === ChipLimits::GROUPS || ! is_string( $group ) || ! Fields::isKey( $group ) || ! is_array( $values ) ) {
 				continue;
 			}
 			$kept = array();
 			foreach ( $values as $value ) {
 				$value = self::matching( $value, '/' . BuildArguments::CHIP . '/' );
-				if ( '' !== $value && count( $kept ) < self::CHIPS[1] ) {
+				if ( '' !== $value && count( $kept ) < ChipLimits::VALUES ) {
 					$kept[] = $value;
 				}
 			}

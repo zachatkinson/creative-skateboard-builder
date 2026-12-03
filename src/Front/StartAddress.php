@@ -42,17 +42,8 @@ final class StartAddress {
 	 */
 	public function of(): ?string {
 		$every = $this->kits->all();
-		$open  = array();
-		foreach ( array_keys( $every ) as $kit ) {
-			if ( $this->kits->isPublic( $kit ) ) {
-				$open[ $kit ] = array( (int) get_post_field( 'menu_order', $kit ), $kit );
-			}
-		}
-		if ( array() === $open ) {
-			return null;
-		}
-		asort( $open );
-		$kit = (int) array_key_first( $open );
-		return $this->address->of( $kit, $every[ $kit ]['kit'] );
+		$open  = array_values( array_filter( array_keys( $every ), $this->kits->isPublic( ... ) ) );
+		$kit   = KitOrder::sort( $open )[0] ?? null;
+		return null === $kit ? null : $this->address->of( $kit, $every[ $kit ]['kit'] );
 	}
 }
