@@ -22,8 +22,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PartSpecsLayout {
 
 	/**
-	 * The panel's own styles: a group's heading is a target 34 pixels high, past the 24 WCAG 2.2 asks for, where
-	 * the browser's own is 18. Added to WooCommerce's admin style sheet, so the plugin ships no file for a few rules.
+	 * The panel's own styles, as 1.6.0 printed them: a group's heading is a target 34 pixels high, past the 24 WCAG 2.2
+	 * asks for, where the browser's own is 18.
+	 *
+	 * @deprecated 1.7.0 The panel prints assets/src/inline/admin-part-specs.css (`InlineStyles::PART_SPECS`, L2-29).
+	 *
+	 * @api 1.6.0's PartSpecsPanel adds it to its style (`src/Admin/PartSpecsPanel.php:216` at v1.6.0), and its code may
+	 *      run on this class in the update's request (D-208, D-1450); it goes once the previous release is 1.7.0.
 	 */
 	public const STYLES = '.cbuild-part-specs summary{padding:8px 12px;cursor:pointer;font-weight:600}'
 		// The layer's preview: the part's box at the template's scale, on a chequer that shows what is transparent.

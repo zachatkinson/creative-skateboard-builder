@@ -122,11 +122,7 @@ final class CheckScreen {
 	 * @since 0.3.0
 	 */
 	public function styles(): void {
-		// A handle of the plugin's own with no file, not one another enqueues: WordPress prints what is added to it
-		// and asks for nothing (D-450).
-		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, '.cbuild-scroll{overflow-x:auto;margin:0 0 16px}.cbuild-check__run{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.cbuild-check__run .submit{margin:0;padding:0}.cbuild-check__run p{margin:0}' );
-		wp_enqueue_style( self::STYLE );
+		InlineStyles::add( self::STYLE, array(), InlineStyles::SCROLL, InlineStyles::CHECK );
 		// The admin kit draws every finding in one table in front of the server's lists (D-633).
 		Assets::enqueue( 'check', CBUILD_PATH, CBUILD_URL );
 	}

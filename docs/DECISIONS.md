@@ -74,6 +74,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-296 · Each piece of the builder is an Interactivity region of its own, and the root none](#d-296--each-piece-of-the-builder-is-an-interactivity-region-of-its-own-and-the-root-none--2026-11-20)
 - [D-302 · The store asks the state route for its view alone](#d-302--the-store-asks-the-state-route-for-its-view-alone--2026-11-23)
 - [D-1146 · What the plugin prints inline is built from assets/src/inline/ to a PHP file that returns it](#d-1146--what-the-plugin-prints-inline-is-built-from-assetssrcinline-to-a-php-file-that-returns-it--2026-12-02)
+- [D-1313 · The admin's styles are stylesheets under Stylelint, printed inline through one helper](#d-1313--the-admins-styles-are-stylesheets-under-stylelint-printed-inline-through-one-helper--2026-12-03)
 
 ### Fit rules and pricing in the domain
 
@@ -13896,5 +13897,24 @@ The first run found three more constructors that changed since 1.6.0, each also 
 **Context.** `composer gates` runs `tools/focused-selftest.sh`. Since the browser map landed (W5-cov, D-1473), a module the map doesn't know inherits its importers' tests through `tools/browser-inherit.mjs`, which imports `typescript`. CI's static job set up PHP and Composer alone, so the import failed, the module fell back to the builder's whole set, and the self-test failed on 1f20d43a: "'edit assets/src/builder/split.ts \"// changed\"' did not print '+ npx playwright test --project=chromium-desktop --project=chromium-phone tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts'" (run 47096455903, job 144218617505). Every checkout where the gates ran before had `node_modules`, so no local run saw it.
 
 **Decision.** The static job sets up Node from `.nvmrc` with npm's cache and runs `npm ci` before its first check, so the gates run where their tools are installed. The self-test is not weakened, and no case is skipped when TypeScript is missing.
+
+**Status:** Accepted.
+
+### D-1313 · The admin's styles are stylesheets under Stylelint, printed inline through one helper · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-23 and S6-28 (L2-29) and the cohesion review's C-62. Six admin classes held their CSS in PHP strings, outside Stylelint: `BuildTab::STYLES` (with two `!important`s, S3-23), `BuilderHooks::STYLES`, `ImportScreen::STYLES`, `SpecTablesScreen::STYLES`, `PartSpecsLayout::STYLES` and a literal in `CheckScreen::styles()`. Each screen repeated the register-with-no-file, add and enqueue steps, and the scrolling table's rule was written in both the check's and the import's.
+
+**Decision.** Each screen's rules are a stylesheet in `assets/src/inline/` (`admin-header.css`, `admin-build-tab.css`, `admin-check.css`, `admin-import.css`, `admin-spec-tables.css`, `admin-part-specs.css`, and `admin-scroll.css` for the one scrolling rule), which L1-15's build step writes as one line and `Support\Inline::text()` reads. `Admin\InlineStyles` (new in 1.7.0) names them and `add( $handle, $needs, ...$sheets )` registers the handle with no file, adds the sheets in order and enqueues it (D-450 unchanged). The built CSS is the old strings', but for spaces and quotes.
+
+- **Each `!important` keeps its reason in its stylesheet:** WooCommerce 11.3.1 pads a panel field as `padding:5px 20px 5px 162px!important` (`assets/css/admin.css`), and Select2 sets its box's width in its style attribute.
+- **Stylelint's disables carry their reasons:** `selector-class-pattern` where a sheet styles WordPress's or WooCommerce's own classes, and `plugin-wpds/no-token-fallback-values` in the header, whose tokens carry core's values for WordPress 7.0 (D-1020).
+- **`PartSpecsLayout::STYLES` stays,** marked deprecated: 1.6.0's `PartSpecsPanel::styles()` reads it in the update's request (D-208).
+- **Left to their lanes' or later items:** `EmailHooks::INDENT` (C-98), and the cart's and the order's `STYLES` (`CartAssets`, `BuildBox`, `TicketPage`, `OrderBoard`, which 1.6.0's `BuildBox` and `TicketPage` read).
+
+- **The unit bootstrap defines `CBUILD_PATH`** as a plugin folder with nothing built in it (`tests/Support/unbuilt-plugin/`, which does not exist). CI's unit job builds nothing, so an inline sheet reads as empty in every checkout alike. `BuilderHooksTest` checks the header's rules in their source, written to one line as the build writes them.
+
+**Why:** CSS under the CSS linter, and one way to print it (`CLAUDE.md`'s Markup rules; S6-28).
+
+**Tests.** `InlineStylesTest`: no class in `src/Admin` adds inline styles or holds a `STYLES` constant but `InlineStyles` and the kept `PartSpecsLayout`; each sheet named exists; the scrolling rule is in `admin-scroll.css` alone. Red: "Failed asserting that two arrays are identical", listing `CheckScreen`, `PartSpecs/Assets`, `ImportScreen`, `BuildTab`, `SpecTablesScreen` and `BuilderHooks`.
 
 **Status:** Accepted.

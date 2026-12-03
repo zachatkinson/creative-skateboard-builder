@@ -58,11 +58,6 @@ final class SpecTablesScreen {
 	private const STYLE = 'cbuild-spec-tables';
 
 	/**
-	 * The screen's only styles: a row's fields sit side by side where there is room and wrap where there is not.
-	 */
-	private const STYLES = '.cbuild-field{display:inline-block;margin:0 16px 12px 0;vertical-align:top}.cbuild-chart-row{margin:0 0 16px;padding:0}.cbuild-chart-row legend{font-weight:600;padding:0 0 8px}';
-
-	/**
 	 * A save or an add that was refused, kept to draw again as it was typed.
 	 *
 	 * @var Refusal|null
@@ -121,11 +116,7 @@ final class SpecTablesScreen {
 	 * @since 0.3.0
 	 */
 	public function styles(): void {
-		// A handle of the plugin's own with no file, not one another enqueues: WordPress prints what is added to it
-		// and asks for nothing (D-450).
-		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, self::STYLES );
-		wp_enqueue_style( self::STYLE );
+		InlineStyles::add( self::STYLE, array(), InlineStyles::SPEC_TABLES );
 		Assets::enqueue( 'spec-tables', CBUILD_PATH, CBUILD_URL );
 	}
 

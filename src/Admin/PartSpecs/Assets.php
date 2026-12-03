@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\BuiltScript;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Assets as Kit;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsLayout;
+use CreativeBranding\SkateboardBuilder\Admin\InlineStyles;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -55,11 +55,7 @@ final class Assets {
 	 * @since 1.7.0
 	 */
 	public static function load(): void {
-		// A handle of the plugin's own with no file, not one another enqueues: WordPress prints what is added to it
-		// and asks for nothing (D-450).
-		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, PartSpecsLayout::STYLES );
-		wp_enqueue_style( self::STYLE );
+		InlineStyles::add( self::STYLE, array(), InlineStyles::PART_SPECS );
 		// A checkout that was never built has no script; the screen works without it, and the zip is checked for it.
 		$built = BuiltScript::read( self::BUILT, CBUILD_PATH );
 		if ( null === $built || false === $built['version'] ) {
