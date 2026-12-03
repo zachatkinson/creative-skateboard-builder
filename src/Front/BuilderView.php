@@ -70,7 +70,7 @@ final class BuilderView {
 	}
 
 	/**
-	 * Whether the builder is at its start, as `BuildLink::atStart()` says.
+	 * Whether the builder is at its start, as `BuildStart::is()` says.
 	 *
 	 * @since 1.3.0
 	 * @api The previous release's container keeps this public method (PreviousContainerTest, D-208; D-1142).
@@ -79,7 +79,7 @@ final class BuilderView {
 	 * @param BuildLink $link  The address.
 	 */
 	public static function atStart( State $state, BuildLink $link ): bool {
-		return $link->atStart( $state );
+		return BuildStart::is( $state, $link );
 	}
 
 	/**

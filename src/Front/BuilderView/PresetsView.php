@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuildStart;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
@@ -46,7 +47,7 @@ final class PresetsView {
 	public static function presets( array $answer, BuildLink $link, State $state, callable $label ): array {
 		$tiles = array();
 		// At the start alone: on the first step, with nothing picked. A build begun is the shopper's own.
-		if ( $link->atStart( $state ) ) {
+		if ( BuildStart::is( $state, $link ) ) {
 			// The answer lists every preset in the kit's order, each saying whether a shopper is offered it (#104) and its
 			// place among the kit's, which `cbuild[preset]` takes. One not shown has no tile (D-336).
 			foreach ( Cast::items( $answer['presets'] ?? null ) as $preset ) {
