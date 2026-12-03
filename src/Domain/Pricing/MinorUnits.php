@@ -9,6 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Pricing;
 
+use function is_numeric;
+use function max;
+use function number_format;
+use function round;
+
 /**
  * Turns a decimal amount, as the shop holds a price, into whole minor units, as the plugin works with money, and
  * back: the one place the currency's decimals are applied (the 1.6.0 audit's S4-13, D-1211). A currency of no
