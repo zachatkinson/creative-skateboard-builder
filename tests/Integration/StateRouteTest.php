@@ -443,6 +443,23 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( 200, $this->ask()->get_status(), 'and answered again once the failure is gone' );
 	}
 
+	// The release audit's SEC-7: the once-an-hour mark was keyed by the kit ID the request named, before it is checked,
+	// so while the route failed each ID asked wrote an options row of its own. It is keyed by the failure's class.
+	public function test_a_failure_before_the_kit_is_read_writes_one_mark_whatever_kit_is_named(): void {
+		$route = Plugin::container()->get( \CreativeBranding\SkateboardBuilder\Rest\StateRoute::class );
+		$fail  = new \ReflectionMethod( $route, 'unavailable' );
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		foreach ( array( 900000001, 900000002, 900000003 ) as $kit ) {
+			$fail->invoke( $route, $kit, new \RuntimeException( 'The limiter broke.' ) );
+		}
+		global $wpdb;
+		$marks = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_cbuild_logged_route' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test reads the marks' rows.
+		self::assertSame( 1, $marks, 'one mark for the failure, not one for each ID a visitor names' );
+		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		self::assertCount( 1, $logged );
+		self::assertStringContainsString( '900000001', $logged[0], 'the kit asked about stays in the line' );
+	}
+
 	public function test_a_build_link_is_answered_with_the_view_the_page_would_show(): void {
 		// Plain permalinks, where a form must carry the page's own ID: a multisite's site may have others.
 		$this->set_permalink_structure( '' );

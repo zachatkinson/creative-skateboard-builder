@@ -1079,6 +1079,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1763 · A composed picture draws nothing when the deck has no layer image · 2026-12-03](#d-1763--a-composed-picture-draws-nothing-when-the-deck-has-no-layer-image--2026-12-03)
 - [D-1764 · AR's Share works the page's address out from the build's link when a cached page has no `page` · 2026-12-03](#d-1764--ars-share-works-the-pages-address-out-from-the-builds-link-when-a-cached-page-has-no-page--2026-12-03)
 - [D-1765 · A delete the saved builds' table refuses is logged as a refused write is · 2026-12-03](#d-1765--a-delete-the-saved-builds-table-refuses-is-logged-as-a-refused-write-is--2026-12-03)
+- [D-1766 · The state route's once-an-hour failure mark is keyed by the failure's class, not the kit named · 2026-12-03](#d-1766--the-state-routes-once-an-hour-failure-mark-is-keyed-by-the-failures-class-not-the-kit-named--2026-12-03)
 
 ## The decisions
 
@@ -15836,5 +15837,15 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Decision.** `SavedBuilds::delete()` logs "A saved build could not be deleted." at `Logger::ERROR` with the UUID alone, as the milestone 8 audit set for a refused write, when the store refuses and the build is still the customer's. A UUID that is not theirs is no refusal and logs nothing.
 
 **Tests.** Red: `SavedBuildsTest::test_a_delete_the_table_refuses_is_logged_and_one_of_no_build_of_theirs_is_not`, "Failed asserting that two arrays are identical" (no line). The in-memory store's `refuse` now refuses a delete too.
+
+**Status:** Accepted.
+
+### D-1766 · The state route's once-an-hour failure mark is keyed by the failure's class, not the kit named · 2026-12-03
+
+**Context.** The release audit's SEC-7. D-1120 logs a failure the route did not expect once an hour "for the kit", with `hourly( 'route_' . $kit )`. The ID is the request's, matched only by the route's pattern, and a failure in the rate limiter or the kit's own read comes before `isPublic()` checks it. On a site with no persistent object cache, each ID named while the route failed wrote a `_transient_cbuild_logged_route_<id>` row, which D-119 avoids for the limiter's own rows.
+
+**Decision.** The mark is `route_<md5 of the failure's class>`: one row for each kind of failure, whatever a visitor names. The log line keeps `kit`, `class` and `error`, so the kit asked about is still in it. A throw inside the limiter is still not counted against the address, as there is no limiter to count with; the rows it can write are now bounded by the classes that fail. PRIVACY.md's `cbuild_logged_<what>` row names it.
+
+**Tests.** Red: `StateRouteTest::test_a_failure_before_the_kit_is_read_writes_one_mark_whatever_kit_is_named`, "one mark for the failure, not one for each ID a visitor names. Failed asserting that 3 is identical to 1." `test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once` still holds.
 
 **Status:** Accepted.
