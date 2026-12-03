@@ -141,7 +141,7 @@ final class ShareCard {
 	 * @return array{0: array{src: string, width: int, height: int, type: string}|null, 1: bool}
 	 */
 	private function image( State $state, array $picks, array $picture ): array {
-		$composed = $this->pictures->url( $state->id, $picks, ComposedPictures::SHARE );
+		$composed = $this->pictures->wanted( $state->id, $picks, ComposedPictures::SHARE );
 		if ( null !== $composed ) {
 			[ $width, $height, $type ] = ComposedPictures::CANVASES[ ComposedPictures::SHARE ];
 			return array(
@@ -154,13 +154,10 @@ final class ShareCard {
 				false,
 			);
 		}
-		// A picture this host can draw is asked for, and the page waits for it; one that cannot be, with no layer image
-		// to draw or no library, is never made, and the fallback is the card for good (the audit of the fixes; D-212).
+		// A picture this host can draw has been asked for (wanted()), and the page waits for it; one that cannot be, with
+		// no layer image to draw or no library, is never made, and the fallback is the card for good (D-212, C-104).
 		$waiting = $this->pictures->drawable( $state->id, $picks, ComposedPictures::SHARE );
-		if ( $waiting ) {
-			$this->pictures->ask( $state->id, $picks, ComposedPictures::FROM_PAGE );
-		}
-		$deck = $picks[ SlotKey::DECK ] ?? null;
+		$deck    = $picks[ SlotKey::DECK ] ?? null;
 		if ( null !== $deck && ! $this->pictures->shown( $state->id, SlotKey::DECK, $deck, ComposedPictures::SHARE ) ) {
 			// A deck another plugin blurs or leaves out of the share card has no stand-in: its photo and its layer are
 			// the artwork the card keeps from a link preview (#106; D-309).

@@ -96,20 +96,6 @@ final class MyBuildsView {
 	}
 
 	/**
-	 * Whether this page may still ask for pictures: it stops at the first refusal.
-	 *
-	 * @var bool
-	 */
-	private bool $asking = true;
-
-	/**
-	 * The pictures this page asked for, by kit and parts: two builds of the same parts ask once.
-	 *
-	 * @var array<string, true>
-	 */
-	private array $asked = array();
-
-	/**
 	 * Reads the builds' parts' meta together (1.2.0); null in a container of an earlier release (D-208).
 	 *
 	 * @var ProductMeta|null
@@ -139,8 +125,6 @@ final class MyBuildsView {
 	 * @return list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}>
 	 */
 	public function rows( int $user ): array {
-		$this->asking = true;
-		$this->asked  = array();
 		// The builds share their kits' slots: each slot's parts are read once for the page (audit of milestone 8).
 		return $this->kits->together(
 			function () use ( $user ): array {
@@ -223,22 +207,13 @@ final class MyBuildsView {
 	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}
 	 */
 	private function row( SavedBuild $build ): array {
-		$state   = $this->check->priced( $build->kit, $build->picks, $build->assembly );
-		$ready   = null !== $state && $state->ready();
-		$name    = $this->named( $build, $state );
-		$picture = null;
+		$state = $this->check->priced( $build->kit, $build->picks, $build->assembly );
+		$ready = null !== $state && $state->ready();
+		$name  = $this->named( $build, $state );
+		// A picture not made yet is asked for as a page asks, once a request, for the next visit (D-205; C-104).
+		$picture = $ready ? $this->pictures->wanted( $build->kit, $build->picks, ComposedPictures::CART ) : null;
 		$photo   = '';
-		if ( $ready ) {
-			$picture = $this->pictures->url( $build->kit, $build->picks, ComposedPictures::CART );
-		}
 		if ( null === $picture ) {
-			$key = $build->kit . ':' . implode( ',', $build->picks );
-			if ( $ready && $this->asking && ! isset( $this->asked[ $key ] ) ) {
-				$this->asked[ $key ] = true;
-				// Made in the background for the next visit, as a page asks (D-205), so carts keep their room; once
-				// the page's share is taken, the rest wait for another visit.
-				$this->asking = $this->pictures->ask( $build->kit, $build->picks, ComposedPictures::FROM_PAGE );
-			}
 			// The deck's photo stands in only where another plugin draws it as it is in the cart's picture (D-309).
 			$id    = $build->picks[ SlotKey::DECK ] ?? 0;
 			$deck  = $id > 0 && $this->pictures->shown( $build->kit, SlotKey::DECK, $id, ComposedPictures::CART ) ? wc_get_product( $id ) : null;

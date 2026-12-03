@@ -462,6 +462,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1383 · Quick Look's USDZ is written in quicklook.ts, named for the USDZ](#d-1383--quick-looks-usdz-is-written-in-quicklookts-named-for-the-usdz--2026-12-02)
 - [D-1384 · The 3D canvas's input gates are input.ts's; steps.ts is the camera's steps alone](#d-1384--the-3d-canvass-input-gates-are-inputtss-stepsts-is-the-cameras-steps-alone--2026-12-02)
 - [D-1385 · The 3D stage's pieces share one callback base, one progress and one window lookup](#d-1385--the-3d-stages-pieces-share-one-callback-base-one-progress-and-one-window-lookup--2026-12-02)
+- [D-1480 · My builds and the share card ask for a build's picture through wanted()](#d-1480--my-builds-and-the-share-card-ask-for-a-builds-picture-through-wanted--2026-12-03)
 
 ### Cart, checkout and orders
 
@@ -14359,5 +14360,15 @@ No member is added to a 1.6.0 class (D-1351): CheckScreen and BuildBox gain only
 **Context.** D-1351 moved two option names to `Support\StoredNames`, which `uninstall.php` loads itself below the floors (D-043), and wrote its constants typed (`public const string`), syntax from PHP 8.3. On PHP 7.4 the uninstall then died on a parse error: the zip lifecycle's "uninstall it on PHP 7.4, below the floor" failed on both legs of run 47112172331 (ec602778), "Error: There has been a critical error on this website", and `php -l src/Support/StoredNames.php` fails on `php:7.4-cli`. CI's 7.4 parse step listed its files by hand and never had StoredNames.
 
 **Decision.** StoredNames' constants are untyped, as `Options`' are. CI's 7.4 step lints every `src/` file `uninstall.php` requires, read from `uninstall.php` itself, so a class added there is checked with no second list to keep. Any class `uninstall.php` loads stays parseable on PHP 7.4: no typed constants, enums, readonly, or other syntax newer than 7.4.
+
+**Status:** Accepted.
+
+### D-1480 · My builds and the share card ask for a build's picture through wanted() · 2026-12-03
+
+**Context.** The cohesion review's C-104, the front's half: My builds and a build link's share card asked for a composed picture themselves, "the address, else ask as a page asks", which `ComposedPictures::wanted()` already does once a request. My builds kept its own memo, and stopped asking at the first refusal of the page's share of the queue.
+
+**Decision.** `MyBuildsView::row()` and `ShareCard::image()` call `wanted()`. The share card still asks `drawable()` whether to wait for the picture, as before. My builds now asks only where the host has a library to draw with (as the cart does), and no longer stops at the first refusal: a later build's ask is refused by the same count of the queue, one query each. `MyBuildsView`'s two private memo properties go; no member is added to either class (D-1351). `CustomerOrderHooks`' email picture (src/Order) and `ComposedPictures::tile()`'s one caller in `Wiring/Additions` are the lead's.
+
+**Tests.** `OneOwnerTest::test_a_page_asks_for_a_picture_it_shows_through_wanted`. Deliberate break: `url()` in place of `wanted()` in both fails three `ShareCardTest` cases ("Failed asserting that actual size 0 matches expected size 1").
 
 **Status:** Accepted.
