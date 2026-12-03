@@ -520,6 +520,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1584 · A waiting import, and the ID of the user who sent it, is cleared at its hour by a job of its own](#d-1584--a-waiting-import-and-the-id-of-the-user-who-sent-it-is-cleared-at-its-hour-by-a-job-of-its-own--2026-12-03)
 - [D-1481 · My builds' rules are an inline stylesheet, not the builder's partials](#d-1481--my-builds-rules-are-an-inline-stylesheet-not-the-builders-partials--2026-12-03)
 - [D-1702 · Sign in to save goes to the shop's My account page, with a return to the build](#d-1702--sign-in-to-save-goes-to-the-shops-my-account-page-with-a-return-to-the-build--2026-12-03)
+- [D-1707 · The builder's forms and My builds' compare read a page's address into a GET form through one helper](#d-1707--the-builders-forms-and-my-builds-compare-read-a-pages-address-into-a-get-form-through-one-helper--2026-12-03)
 
 ### SEO and sharing
 
@@ -12382,7 +12383,7 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - `Port\ShopperSession` keeps a value for the shopper between requests, and `Adapter\WooShopperSession` answers it from `WC()->session`.
 - `Service\UndoStore` keeps the build just deleted and holds Undo's rules: `keep()`, `take()`, `offer()` and `drop()`. A copy that does not read, or has no time, is dropped as it is read, and a view of My builds with nothing kept writes nothing to the session. It keeps the copy under `cbuild_deleted` in 1.6.0's flat shape, so a copy made before the update still reads.
 - `Front\SavedBuildForms` answers the forms and says each notice once.
-- `SavedBuildHooks` registers the hooks. `answer()` is a one-line delegate, which 1.6.0 called. It is given the session through `withSession()` (D-208), lazily, so a request builds nothing more at boot. A copy built by 1.6.0's container offers no Undo. `fields()`, which C-79 moves to `CompareView`, stays for lane 1's L1-16.
+- `SavedBuildHooks` registers the hooks. `answer()` is a one-line delegate, which 1.6.0 called. It is given the session through `withSession()` (D-208), lazily, so a request builds nothing more at boot. A copy built by 1.6.0's container offers no Undo. `fields()`, which C-79 moves to `CompareView`, stays for lane 1's L1-16. Corrected by D-1707: C-79 moved it to `Front\CompareForm::of()`, which now asks `FormFields::form()`.
 
 **Tests.** `UndoStoreTest` covers Undo's rules with a Clock double: one offer to the customer who deleted the build, fifteen minutes to the second, no Undo after an erasure, a copy that does not read dropped, and no write with nothing kept. `SavedBuildTest::test_a_build_is_kept_as_a_plain_array_and_read_back_only_when_whole` covers the serialiser. Both were red first, and the saved builds' integration tests stay green.
 
@@ -15862,5 +15863,15 @@ Once an outside shop runs the plugin, which the support floor in `tools/upgrade-
 **Decision.** `cbuild_changelog_fragment()` refuses a line holding a byte from 0x00 to 0x08, 0x0B to 0x1F or 0x7F, naming the line and the byte. A tab is text. The fragment reads `Service\UserRateLimit::wait()` again.
 
 **Evidence.** Red: `ChangelogFragmentTest::test_a_fragment_holding_a_control_byte_is_refused_with_its_line`, "Failed asserting that Array &0 [ 'Changed' => Binary String: 0x2d2060…" is identical to "line 3: a control byte (0x00); a fragment is text". With the check in and the fragment as it was, `composer changelog:check` printed "lane3-previous-methods.md: line 14: a control byte (0x00); a fragment is text". Deliberate break, the class narrowed to 0x7F: the red test failed the same way.
+
+**Status:** Accepted.
+
+### D-1707 · The builder's forms and My builds' compare read a page's address into a GET form through one helper · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-16 (plausible), placed in M17's L1-16 and left unsettled; the 1.7.0 release audit's SPEC-24. Both the builder's forms (`FormFields::form()`) and My builds' compare (`CompareForm::of()`, where C-79 moved `SavedBuildHooks::fields()`, not to `CompareView` as D-1128 says) are sent by GET, which replaces the action's query with the form's fields. So both carry the page's own query, `?page_id=7` on a site without pretty permalinks, as hidden fields. They did it two ways. The builder's split on `?` with `parse_str()` and left out a value that is a list. The compare's used `wp_parse_url()` and `wp_parse_str()` and kept a list as an empty field, which the form would send as `name=` in place of the list.
+
+**Decision.** They must match: the same page must stay the same page after either form is sent. `FormFields::form()` is the one reader. It drops the address's fragment first, since a fragment is no part of the query; before, `?page_id=7#top` sent `page_id=7#top`. It still leaves out a list. `CompareForm::of()` asks it and keeps its own shape, an action and a map of fields, which `templates/account/my-builds.php` prints. Both classes are new in 1.7.0, so nothing 1.6.0 reaches changes.
+
+**Evidence.** Red: `FormFieldsTest::test_the_compare_form_carries_the_same_fields_as_the_builders_forms`, "Error: Call to undefined function …\Front\wp_parse_url()" (the compare read the address its own way); `test_the_compare_form_parses_no_address_of_its_own`; and `test_a_fragment_is_no_field_and_a_list_in_the_query_is_left_out`, `'value' => '7#cbuild'` where `'7'` was expected. Deliberate break, the fragment kept: that case failed the same way. `CompareBuildsTest::test_the_compare_form_keeps_the_query_my_builds_address_has_as_fields` asks for what the helper gives, and is the lead's to run in a lane.
 
 **Status:** Accepted.

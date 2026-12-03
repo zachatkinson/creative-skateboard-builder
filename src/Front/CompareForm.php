@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -32,16 +34,11 @@ final class CompareForm {
 	 * @return array{action: string, fields: array<string, string>}
 	 */
 	public static function of( string $url ): array {
-		$query = (string) wp_parse_url( $url, PHP_URL_QUERY );
-		$args  = array();
-		wp_parse_str( $query, $args );
-		$fields = array();
-		foreach ( $args as $key => $value ) {
-			$fields[ (string) $key ] = is_string( $value ) ? $value : '';
-		}
+		// The builder's forms read an address the same way, so the two carry the same fields (S3-16, D-1707).
+		[ $action, $fields ] = FormFields::form( $url );
 		return array(
-			'action' => '' === $query ? $url : (string) strtok( $url, '?' ),
-			'fields' => $fields,
+			'action' => $action,
+			'fields' => array_column( $fields, 'value', 'name' ),
 		);
 	}
 }

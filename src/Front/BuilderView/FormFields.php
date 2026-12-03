@@ -50,13 +50,15 @@ final class FormFields {
 
 	/**
 	 * A GET form's address and the fields that carry the page's own query: a page at `?page_id=5` is still that
-	 * page after the form is sent, which replaces the address's query with its fields.
+	 * page after the form is sent, which replaces the address's query with its fields. The one reader of an address
+	 * into a GET form: the builder's forms and My builds' compare (`CompareForm::of()`) carry the same fields (S3-16,
+	 * D-1707). A fragment is no part of the query, and a list in it has no one field to carry it, so it is left out.
 	 *
 	 * @param string $base The page's address.
 	 * @return array{string, list<array{name: string, value: string}>}
 	 */
 	public static function form( string $base ): array {
-		$parts = explode( '?', $base, 2 );
+		$parts = explode( '?', explode( '#', $base, 2 )[0], 2 );
 		$carry = array();
 		parse_str( $parts[1] ?? '', $query );
 		foreach ( $query as $name => $value ) {
