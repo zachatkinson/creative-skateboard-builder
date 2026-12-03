@@ -106,40 +106,6 @@ final class BuilderPage {
 	}
 
 	/**
-	 * Save build's part of the store's state: whether a customer is signed in, where the form posts, its nonce, and
-	 * the saved build the page was opened from where it is theirs. Nothing of a customer's for a visitor signed out,
-	 * whose page a cache may keep.
-	 *
-	 * @since 0.8.0
-	 *
-	 * @return array{signedIn: bool, action: string, nonce: string, saved: string}
-	 */
-	private function account(): array {
-		$user = get_current_user_id();
-		if ( null === $this->saved || $user < 1 ) {
-			return array(
-				'signedIn' => false,
-				'action'   => '',
-				'nonce'    => '',
-				'saved'    => '',
-			);
-		}
-		// The page now holds this customer's nonce. WordPress sends them no-cache headers (wp-includes/class-wp.php:443);
-		// a page cache that reads only this constant is told too (spec: Security).
-		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The page caches' own constant, which they read by this name.
-		}
-		$sent = isset( $_GET[ MyBuildsView::PARAM ] ) && is_string( $_GET[ MyBuildsView::PARAM ] ) ? sanitize_text_field( wp_unslash( $_GET[ MyBuildsView::PARAM ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read and checked against its owner, nothing changed.
-		return array(
-			'signedIn' => true,
-			'action'   => SavedBuildHooks::url(),
-			'nonce'    => wp_create_nonce( SavedBuildHooks::SAVE ),
-			// Honoured only for its owner (spec: Security; D-217).
-			'saved'    => null === $this->saved->find( $user, $sent ) ? '' : $sent,
-		);
-	}
-
-	/**
 	 * The builder's markup for a kit, or an empty string where there is none to show.
 	 *
 	 * @since 0.6.0
@@ -217,7 +183,7 @@ final class BuilderPage {
 				// Set by the store where the browser has a clipboard to write to (D-156).
 				'canCopy' => false,
 				// Save build, for a signed-in customer (D-217).
-				'account' => $this->account(),
+				'account' => ( new SaveBuildState( $this->saved ) )->of(),
 				// Set by the store, which turns the board over with the button by it; without the script the
 				// step's own side is shown (#46).
 				'canTurn' => false,
@@ -358,23 +324,23 @@ final class BuilderPage {
 	}
 
 	/**
-	 * The build in the address of this request. A GET's query is read and nothing is changed by it, so no nonce is
-	 * asked for: a build link is shared, and each ID in it is checked by the state before anything is shown.
+	 * The build in the address of this request, as `BuildLink::requested()` reads it. 1.6.0's hooks call it here, so it
+	 * stays until the update check's fixture is 1.7.0's (C-83, D-1285).
 	 *
 	 * @since 0.6.0
+	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).
 	 */
 	public static function requested(): BuildLink {
-		return BuildLink::read( self::sent() );
+		return BuildLink::requested();
 	}
 
 	/**
-	 * What this request sent under `cbuild`, as text, unread: for a page that passes a build on to the builder's own,
-	 * which reads it there.
+	 * What this request sent under `cbuild`, as `BuildLink::sent()` reads it. Kept as `requested()` is.
 	 *
 	 * @since 0.6.0
+	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).
 	 */
 	public static function sent(): mixed {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- as requested() says.
-		return isset( $_GET[ BuildLink::PARAM ] ) ? map_deep( wp_unslash( $_GET[ BuildLink::PARAM ] ), 'sanitize_text_field' ) : null;
+		return BuildLink::sent();
 	}
 }

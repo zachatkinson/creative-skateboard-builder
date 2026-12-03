@@ -889,6 +889,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1282 · What changed is put in words by ChangedWords, and one class says which panel the page shows](#d-1282--what-changed-is-put-in-words-by-changedwords-and-one-class-says-which-panel-the-page-shows--2026-12-02)
 - [D-1283 · A search's words live with the search, and two pieces are named for what they do](#d-1283--a-searchs-words-live-with-the-search-and-two-pieces-are-named-for-what-they-do--2026-12-02)
 - [D-1284 · Where a kit's page sends a visitor is KitRedirect's, and the block's wrapper is BlockWrapper's](#d-1284--where-a-kits-page-sends-a-visitor-is-kitredirects-and-the-blocks-wrapper-is-blockwrappers--2026-12-02)
+- [D-1285 · Save build's state is SaveBuildState's, and the request's build is read by BuildLink](#d-1285--save-builds-state-is-savebuildstates-and-the-requests-build-is-read-by-buildlink--2026-12-02)
 
 ## The decisions
 
@@ -12554,5 +12555,15 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Decision.** `KitRedirect::of( $kit )` decides where the visitor goes and reads the request. PageHooks makes one with its address, which is null in a copy an earlier release's container built, so D-208 holds. `BlockWrapper::wrap()` puts the block's classes and style on the root. One private `ownKit()` answers which kit's own page this is. PageHooks' constructor and `withAddress()` stay as 1.6.0's container calls them. The address fallback in other lanes' files waits for the lead.
 
 **Why.** A hook class only hooks, and each rule has one owner.
+
+**Status:** Accepted.
+
+### D-1285 · Save build's state is SaveBuildState's, and the request's build is read by BuildLink · 2026-12-02
+
+**Context.** The cohesion review's C-83 found BuilderPage doing two jobs besides rendering. It worked out Save build's state: the user, the nonce, `DONOTCACHEPAGE`, and the saved build in the address checked against its owner. It also read the build in the request for PageHooks and ShareHooks.
+
+**Decision.** `SaveBuildState::of()` works out Save build's state, from the page's SavedBuilds, which is null in a container that predates them (D-208). `BuildLink::requested()` and `BuildLink::sent()` read the request. 1.6.0's hooks call `BuilderPage::requested()` and `::sent()`, so both stay as one-line delegates until the update check's fixture is 1.7.0's, as C-9 and C-85 leave `BuilderView`'s four and `BuildLink::isClean()`.
+
+**Why.** The renderer renders, and the address's reading lives with the address.
 
 **Status:** Accepted.

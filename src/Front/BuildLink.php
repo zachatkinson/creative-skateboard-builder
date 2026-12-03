@@ -483,4 +483,25 @@ final readonly class BuildLink {
 	private static function matching( mixed $value, string $pattern ): string {
 		return is_string( $value ) && 1 === preg_match( $pattern, $value ) ? $value : '';
 	}
+
+	/**
+	 * The build in the address of this request. A GET's query is read and nothing is changed by it, so no nonce is
+	 * asked for: a build link is shared, and each ID in it is checked by the state before anything is shown.
+	 *
+	 * @since 1.7.0 From 0.6.0, `BuilderPage::requested()`.
+	 */
+	public static function requested(): BuildLink {
+		return self::read( self::sent() );
+	}
+
+	/**
+	 * What this request sent under `cbuild`, as text, unread: for a page that passes a build on to the builder's own,
+	 * which reads it there.
+	 *
+	 * @since 1.7.0 From 0.6.0, `BuilderPage::sent()`.
+	 */
+	public static function sent(): mixed {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- as requested() says.
+		return isset( $_GET[ self::PARAM ] ) ? map_deep( wp_unslash( $_GET[ self::PARAM ] ), 'sanitize_text_field' ) : null;
+	}
 }

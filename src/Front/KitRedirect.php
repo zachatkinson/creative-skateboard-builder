@@ -43,7 +43,7 @@ final class KitRedirect {
 		// and judged by CarriedArgs (M14's audit, F10). WordPress has no function that gives the request: `wp` hands it
 		// to a listener, which a copy an earlier release's container built would not be (D-208).
 		$args = CarriedArgs::of( self::requested(), $GLOBALS['wp'] ?? null );
-		$sent = BuilderPage::sent();
+		$sent = BuildLink::sent();
 		if ( is_array( $sent ) && array() !== $sent ) {
 			$args[ BuildLink::PARAM ] = urlencode_deep( $sent );
 		}
