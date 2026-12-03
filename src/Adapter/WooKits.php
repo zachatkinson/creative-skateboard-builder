@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
+use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -327,10 +328,8 @@ final class WooKits implements Kits {
 		if ( null !== $this->held ) {
 			$this->held = array();
 		}
+		// The kept rows ask to be settled when the request ends (C-68).
 		$this->kept->forget( ...$ids );
-		if ( false === has_action( 'shutdown', array( $this, 'settle' ) ) ) {
-			add_action( 'shutdown', array( $this, 'settle' ), 10, 0 );
-		}
 	}
 
 	/**
@@ -369,10 +368,12 @@ final class WooKits implements Kits {
 
 	/**
 	 * Delete the rows of what moved in this request, in one go: a product's save tells of the same product a dozen
-	 * times over, once for each taxonomy it sets, and a row is deleted once. Run when the request ends, and before
-	 * this request reads a row.
+	 * times over, once for each taxonomy it sets, and a row is deleted once. The kept rows run it themselves when the
+	 * request ends, and before this request reads a row (C-68); this is for a caller that must see them settled
+	 * sooner, as the tests of a save's request do.
 	 *
 	 * @since 0.4.0
+	 * @api
 	 */
 	public function settle(): void {
 		$this->kept->settle();
@@ -387,7 +388,7 @@ final class WooKits implements Kits {
 	 * @param string $taxonomy The term's taxonomy.
 	 */
 	public function termMoved( string $taxonomy ): void {
-		if ( WooSourceFinds::BRAND === $taxonomy || str_starts_with( $taxonomy, 'pa_' ) ) {
+		if ( BrandTaxonomy::NAME === $taxonomy || str_starts_with( $taxonomy, 'pa_' ) ) {
 			$this->forget();
 		}
 	}

@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
+use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\NotOffered;
@@ -175,12 +176,12 @@ final class WooShopFacts {
 	 * @return array<int, string>
 	 */
 	private function brands( int ...$ids ): array {
-		if ( ! taxonomy_exists( WooSourceFinds::BRAND ) ) {
+		if ( ! taxonomy_exists( BrandTaxonomy::NAME ) ) {
 			return array();
 		}
 		$terms  = wp_get_object_terms(
 			array_values( array_unique( $ids ) ),
-			WooSourceFinds::BRAND,
+			BrandTaxonomy::NAME,
 			array(
 				'fields'  => 'all_with_object_id',
 				'orderby' => 'name',

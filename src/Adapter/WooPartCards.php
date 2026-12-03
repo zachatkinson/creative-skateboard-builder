@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\PriceContext;
+use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\LayerMeta;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
@@ -185,7 +186,7 @@ final class WooPartCards implements PartCards {
 		}
 		$terms = get_terms(
 			array(
-				'taxonomy'               => 'product_brand',
+				'taxonomy'               => BrandTaxonomy::NAME,
 				'slug'                   => $slugs,
 				'hide_empty'             => false,
 				// The names alone are read: no order, and none of the terms' meta. Nor WooCommerce's filter of the

@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots as KitSlots;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\SlotsDocument;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -224,7 +225,7 @@ final class Slots {
 				)
 			),
 		);
-		if ( taxonomy_exists( 'product_brand' ) ) {
+		if ( taxonomy_exists( BrandTaxonomy::NAME ) ) {
 			$fields[] = $this->fields->field(
 				$id . '-sources-brands',
 				$name . '[brands][]',
@@ -235,7 +236,7 @@ final class Slots {
 					'class'    => 'wc-taxonomy-term-search',
 					'multiple' => true,
 					'data'     => array(
-						'taxonomy'    => 'product_brand',
+						'taxonomy'    => BrandTaxonomy::NAME,
 						'return_id'   => 'id',
 						'placeholder' => __( 'Search for a brand', 'creative-skateboard-builder' ),
 					),
