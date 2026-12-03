@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Front\SceneView\SceneContract;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -84,7 +83,15 @@ final class SceneTest extends TestCase {
 	private static function scene( Picks $picks, ?PictureSettings $settings = null ): array {
 		$scene = Scene::of( $picks, $settings );
 		self::assertNotNull( $scene );
-		return SceneContract::of( $scene );
+		return array(
+			'assumed' => array_map( static fn( SpecKey $key ): string => $key->value, $scene->assumed ),
+			'deck'    => $scene->deck,
+			'trucks'  => $scene->trucks,
+			'wheels'  => $scene->wheels,
+			'risers'  => $scene->risers,
+			'bolts'   => $scene->bolts,
+			'grip'    => $scene->grip,
+		);
 	}
 
 	/**
@@ -176,10 +183,6 @@ final class SceneTest extends TestCase {
 						array( -234950, 20638 ),
 					),
 				),
-				'texture'   => array(
-					'top'    => null,
-					'bottom' => null,
-				),
 			),
 			$scene['deck']
 		);
@@ -243,7 +246,6 @@ final class SceneTest extends TestCase {
 					array( 207963, 0, -66175 ),
 					array( -207963, 0, -66175 ),
 				),
-				'color'     => null,
 			),
 			self::part( self::scene( self::whole() ), 'trucks' )
 		);
@@ -314,7 +316,7 @@ final class SceneTest extends TestCase {
 	}
 
 	// The 1.6.0 audit's S1-8 (D-1123): the domain wrote the route's `view.scene`, its empty textures and colours
-	// included. It measures a SceneShape; the edge writes the contract's shape, unchanged.
+	// included. It measures a SceneShape and leaves them to the edge (Front\SceneView\SceneContract, SceneContractTest).
 	public function test_the_domain_measures_a_scene_shape_and_leaves_the_textures_and_colours_to_the_edge(): void {
 		$shape = Scene::of( self::whole() );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Domain\Scene\SceneShape::class, $shape );
@@ -322,12 +324,6 @@ final class SceneTest extends TestCase {
 		self::assertArrayNotHasKey( 'color', (array) $shape->trucks );
 		self::assertArrayNotHasKey( 'texture', (array) $shape->wheels );
 		self::assertSame( 606, $shape->grip );
-		$scene = self::scene( self::whole() );
-		self::assertSame( array( 'assumed', 'deck', 'trucks', 'wheels', 'risers', 'bolts', 'grip' ), array_keys( $scene ) );
-		self::assertSame( array( 'top' => null, 'bottom' => null ), self::part( $scene, 'deck' )['texture'] );
-		self::assertSame( array( 'part' => 606, 'texture' => null ), $scene['grip'] );
-		self::assertNull( self::part( $scene, 'trucks' )['color'] );
-		self::assertSame( array( null, null ), array( self::part( $scene, 'wheels' )['texture'], self::part( $scene, 'wheels' )['color'] ) );
 	}
 
 	// The audit's F9: the axle's height is measured once, here, and the trucks and the wheels are drawn from it alike.
@@ -461,13 +457,7 @@ final class SceneTest extends TestCase {
 		);
 		$bolts = self::part( $scene, 'bolts' );
 		self::assertSame( array( 505, 25400 ), array( $bolts['part'], $bolts['length'] ), 'a 1 in bolt' );
-		self::assertSame(
-			array(
-				'part'    => 606,
-				'texture' => null,
-			),
-			$scene['grip']
-		);
+		self::assertSame( 606, $scene['grip'] );
 	}
 
 	/**
