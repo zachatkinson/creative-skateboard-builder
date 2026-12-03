@@ -696,6 +696,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1563 · The shopper's scripts are held to one template per piece and no words, the cart's too](#d-1563--the-shoppers-scripts-are-held-to-one-template-per-piece-and-no-words-the-carts-too--2026-12-03)
 - [D-1575 · Gate 34 reads the reason above a wrapped selector](#d-1575--gate-34-reads-the-reason-above-a-wrapped-selector--2026-12-03)
 - [D-1559 · The previous release's members are held across src/ and every template, inherited members and callbacks included](#d-1559--the-previous-releases-members-are-held-across-src-and-every-template-inherited-members-and-callbacks-included--2026-12-03)
+- [D-1560 · PreviousMethodsRule reads callables and array callbacks too](#d-1560--previousmethodsrule-reads-callables-and-array-callbacks-too--2026-12-03)
 
 ### Releases and the repository
 
@@ -14738,5 +14739,17 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** a template runs in the same request as the classes, and a callback runs as a call; the rule is about what the code reaches, however it is written.
 
 **Tests.** Red: `test_a_callback_names_a_static_call_as_the_scanner_reads_it` failed with the three new forms missing from the list, `test_a_class_has_the_members_it_inherits_from_the_releases_own_classes` failed with an empty list against `array( 'made', 'own', 'size' )`, and the template fixture test failed until `missing()` took folders. `members.json` written again from `git archive v1.6.0` gained 29 inherited members over ten classes, and the live test is green on `src/` and `templates/`. Deliberate break on the merged test: a template `templates/zz-probe.php` reading `BuildLink::WIDTH` through a `use` line and calling `\CreativeBranding\SkateboardBuilder\Admin\Form\Mount::table()` by its full name failed it with `zz-probe.php reaches admin\form\mount::table()` and `zz-probe.php reaches front\buildlink::WIDTH`.
+
+**Status:** Accepted.
+
+### D-1560 · PreviousMethodsRule reads callables and array callbacks too · 2026-12-03
+
+**Context.** The M17 gate audit (B6) found `PreviousMethodsRule` (D-1352) reading direct method calls alone. `WooKits::withPrices()`, new since 1.6.0, was reported as `$kits->withPrices()`, but not as `$kits->withPrices( ... )` or as `array( $kits, 'withPrices' )`, a value or `add_filter()`'s callback. A callback runs later as a call on the object the request already holds, the risk the rule exists for.
+
+**Decision.** The rule also reads a first-class callable (PHPStan's `MethodCallableNode`, through its original call) and a two-item array whose type is a constant array naming an object and a method (`ConstantArrayType::findTypeAndMethodNames()`). Each goes through the same check as a call.
+
+**Why:** the rule is about the method a request reaches on the previous release's object; how the code names it does not change that.
+
+**Tests.** Red: with the rule as it was, `PreviousMethodsRuleTest` expected `WooPartLooks::withPrices()` (new since 1.6.0) at lines 32 and 33 of `data/Caller.php`, as `$looks->withPrices( ... )` and `array( $looks, 'withPrices' )`, and got neither; `array( $looks, 'looks' )`, a method 1.6.0 had, is not reported. The array form reads only a method the class has now, so the data's callbacks use a real one. The tree analyses clean. Deliberate break: the first-class callable no longer unwrapped, and line 32 went unreported.
 
 **Status:** Accepted.
