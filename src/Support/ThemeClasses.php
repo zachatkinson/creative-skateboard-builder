@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Every class a theme may style, in one place, so the templates, the cart's hooks, docs/HOOKS.md's tests and the API
- * snapshot (through `Options::cssClasses()`) read the same names. Moved out of `Options` (D-1094), which names what the
+ * snapshot (through `ThemeClasses::all()`) read the same names. Moved out of `Options` (D-1094), which names what the
  * plugin stores; these name what it prints.
  */
 final class ThemeClasses {
@@ -43,8 +43,8 @@ final class ThemeClasses {
 	public const CLASS_LAYER        = 'cbuild-board__layer';
 
 	/**
-	 * The bar's small board, which 1.7.0 no longer draws (S6-3, D-1139). Untyped, as uninstall.php loads this class
-	 * (D-1478).
+	 * The bar's small picture of the deck's photo, which 1.7.0 no longer draws (S6-3, D-1141). Untyped, as
+	 * uninstall.php loads this class (D-1478).
 	 *
 	 * @since 1.0.0
 	 * @api 1.6.0's BuilderView reads it, and a request that began on 1.6.0 still runs it on this release's
