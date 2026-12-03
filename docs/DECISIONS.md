@@ -896,12 +896,22 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1217 · The carts' showing of a build is six classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-six-classes-each-with-one-job--2026-12-02)
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
+- [D-1441 · A size's name is a measure's, in SizeName](#d-1441--a-sizes-name-is-a-measures-in-sizename--2026-12-02)
+- [D-1442 · What a budget covers is a class of its own, Budget](#d-1442--what-a-budget-covers-is-a-class-of-its-own-budget--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
 - [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
-- [D-1441 · A size's name is a measure's, in SizeName](#d-1441--a-sizes-name-is-a-measures-in-sizename--2026-12-02)
-- [D-1442 · What a budget covers is a class of its own, Budget](#d-1442--what-a-budget-covers-is-a-class-of-its-own-budget--2026-12-02)
+- [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
+- [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
+- [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
+- [D-1444 · The log port keeps the three levels the plugin logs at](#d-1444--the-log-port-keeps-the-three-levels-the-plugin-logs-at--2026-12-03)
+- [D-1445 · What the previous release calls is marked @api, and the index's two unused queries go](#d-1445--what-the-previous-release-calls-is-marked-api-and-the-indexs-two-unused-queries-go--2026-12-03)
+- [D-1446 · Four service members only tests read go, and the order box's unused capability constant](#d-1446--four-service-members-only-tests-read-go-and-the-order-boxs-unused-capability-constant--2026-12-03)
+- [D-1447 · The picture's renderer port and its composed implementation go; the page's renderer stands alone](#d-1447--the-pictures-renderer-port-and-its-composed-implementation-go-the-pages-renderer-stands-alone--2026-12-03)
+- [D-1448 · A layout no longer carries what its board assumed](#d-1448--a-layout-no-longer-carries-what-its-board-assumed--2026-12-03)
+- [D-1449 · A settings draft keeps the four-argument constructor 1.6.0 builds it with](#d-1449--a-settings-draft-keeps-the-four-argument-constructor-160-builds-it-with--2026-12-03)
+- [D-1450 · The update check holds the constructors of the classes the previous release builds with new](#d-1450--the-update-check-holds-the-constructors-of-the-classes-the-previous-release-builds-with-new--2026-12-03)
 
 ## The decisions
 
@@ -12496,6 +12506,30 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 
 **Status:** Accepted.
 
+### D-1441 · A size's name is a measure's, in SizeName · 2026-12-02
+
+**Context.** The cohesion review of M17 (C-111): a size's name (`8.25in`, `54mm`), written by `Shelf::named()`, read by `Shelf::read()` and matched by `Shelf::NAMED`, sat on the shelf, which lists a step. Nine other files used it: the chips' index, the step's shelf service, the state route's `width` pattern, the guided start, the remembered width and the state answer's sizes.
+
+**Decision.** `Domain\Measure\SizeName` holds the name: `PATTERN`, `of()` and `read()`, each as it was. The shelf's three members are gone, and every caller names `SizeName`. They were never in `docs/HOOKS.md` or the API snapshot, so this is no public rename. The sort policy the review named as optional (a `ShelfOrder`) stays in the shelf: it is how the shelf lists, its one job. Infection's two allowed cast mutants of `Shelf::read()` move with it to `SizeName.php`.
+
+**Why:** a measure's text form belongs with the measure, so the state route, the build link and the chips read one codec that no listing change can move.
+
+**Tests.** `SizeNameTest`: the names, and S3-3's round trip, moved from `ShelfTest` unchanged. Behaviour does not change, so no red run. Deliberate break: `of()` without its inner `rtrim( ..., '0' )` fails `SizeNameTest::test_a_size_is_named_with_no_trailing_zeros_and_its_unit` ("Failed asserting that two strings are identical."), with two `StepShelfTest` cases and one `BuilderShelfTest` case.
+
+**Status:** Accepted.
+
+### D-1442 · What a budget covers is a class of its own, Budget · 2026-12-02
+
+**Context.** The cohesion review of M17 (C-113): `ReadyBuilds::affordable()` read the ready builds' totals against a shopper's budget. `ReadyBuilds` chooses the builds' parts; keeping those a budget covers is a second job, and its only caller, `GuidedBuilds`, calls it after the builds are priced.
+
+**Decision.** `Domain\Guide\Budget::covers( totals, budget )` holds the rule as it was: every build at or under the budget, else the cheapest alone, the first of two as cheap, and every build where there is no budget (D-401). `ReadyBuilds::affordable()` is gone; `GuidedBuilds` calls `Budget::covers()` on the same line. It was never in `docs/HOOKS.md` or the API snapshot. The whole amount's turn into minor units stays in `GuidedBuilds`, which lane 3 owns (S2-19's decimals and D-1211's `MinorUnits` are its).
+
+**Why:** one job a class (the split-to-cohesion rule Zach set on 2 December), and the budget rule can change without touching how parts are chosen.
+
+**Tests.** `BudgetTest` holds `ReadyBuildsTest`'s budget case, moved unchanged. Behaviour does not change, so no red run. Deliberate break: `<=` to `<` in `covers()` fails `BudgetTest::test_a_budget_keeps_the_builds_it_covers_or_the_cheapest_where_it_covers_none` at BudgetTest.php:22, "a build at the budget is in it", "Failed asserting that two arrays are identical."
+
+**Status:** Accepted.
+
 ### D-1245 · The coverage fixture leaves out a test's stand-in for a builder script, and reads the build's own text from disk · 2026-12-02
 
 **Context.** CI's coverage run 47020155117 (at a0224728) failed three tests out of 1,000 on D-1241's check that a script was built with a source map. `tests/e2e/3d.spec.ts`'s "an error thrown in the view goes back to the board", on both projects, serves its own `three.js` through `page.route()`. One phone test in `tests/e2e/builder.spec.ts`, "a variable deck's button opens the variation chosen in its form", was given a `view.js` without the map's comment. A failed check also left the test's record unwritten.
@@ -12652,26 +12686,136 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 
 **Status:** Accepted.
 
-### D-1441 · A size's name is a measure's, in SizeName · 2026-12-02
+### D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them · 2026-12-02
 
-**Context.** The cohesion review of M17 (C-111): a size's name (`8.25in`, `54mm`), written by `Shelf::named()`, read by `Shelf::read()` and matched by `Shelf::NAMED`, sat on the shelf, which lists a step. Nine other files used it: the chips' index, the step's shelf service, the state route's `width` pattern, the guided start, the remembered width and the state answer's sizes.
+**Context.** Every lane met "Internal error: DCD cache file not found for hash … Please clear the PHPStan result cache" from `composer analyse` and from Infection's static-analysis step, and cleared `tmp/cache/phpstan*` by hand. The two configs already have separate tmpDirs (`tmp/cache/phpstan`, `tmp/cache/phpstan-domain`), so they were not sharing a cache. The cause is in shipmonk/dead-code-detector 1.4.2. With `cache.offloadCollectorData` at its default, true, each file's collected usages are written to `<tmpDir>/dcd/<hash>.dat` and the result cache keeps only the hash (`Cache/UsageCacheStorage.php:46-73`). After every analysis `DeadCodeRule::processNode()` calls `gc()` (`Rule/DeadCodeRule.php:207`), which deletes each file that run did not read (`UsageCacheStorage.php:113-148`). Infection checks each domain mutant with `phpstan-domain.neon`, `--tmp-file` and `--instead-of`. That run saves no result cache, but it still runs the rule, so its `gc()` deletes the unmutated class's usages file while the saved result cache still names it. The next analysis then stops. An editor running PHPStan the same way does it to `phpstan.neon`.
 
-**Decision.** `Domain\Measure\SizeName` holds the name: `PATTERN`, `of()` and `read()`, each as it was. The shelf's three members are gone, and every caller names `SizeName`. They were never in `docs/HOOKS.md` or the API snapshot, so this is no public rename. The sort policy the review named as optional (a `ShelfOrder`) stays in the shelf: it is how the shelf lists, its one job. Infection's two allowed cast mutants of `Shelf::read()` move with it to `SizeName.php`.
+**Decision.** Both configs set `shipmonkDeadCode.cache.offloadCollectorData: false`, the detector's own switch. The usages stay inside PHPStan's result cache, which a run with `--tmp-file` never writes, so no file is left for `gc()` to delete. The caches are not wiped on any run. A warm domain analysis took 2.2 s with the setting against 2.9 s before. The domain's result cache grows from 1.7 MB to 2.5 MB; src's is 13 MB with it. `tools/dcd-cache-selftest.sh` runs each config as a lane does, in a tmpDir of its own: analysed, then a mutant of `ReadyBuilds` with one more constant read analysed with `--tmp-file` and `--instead-of`, then analysed again. `composer gates` runs its `phpstan-domain.neon` case (about 5 s), the path Infection takes in every lane. The `phpstan.neon` case analyses all of `src/` three times (about 35 s), so it runs only when the script is called with no argument.
 
-**Why:** a measure's text form belongs with the measure, so the state route, the build link and the chips read one codec that no listing change can move.
+**Why:** the fix belongs where the files are lost, and the detector names this setting for it. Wiping the cache would slow every lane's analysis, and a separate tmpDir for Infection would still let concurrent mutant runs collect each other's files.
 
-**Tests.** `SizeNameTest`: the names, and S3-3's round trip, moved from `ShelfTest` unchanged. Behaviour does not change, so no red run. Deliberate break: `of()` without its inner `rtrim( ..., '0' )` fails `SizeNameTest::test_a_size_is_named_with_no_trailing_zeros_and_its_unit` ("Failed asserting that two strings are identical."), with two `StepShelfTest` cases and one `BuilderShelfTest` case.
+**Tests.** Red, both configs at `offloadCollectorData: true`: `bash tools/dcd-cache-selftest.sh` printed "FAIL: phpstan-domain.neon: the analysis after a mutant's lost the dead-code detector's cache (D-1443)", and the same for `phpstan.neon`, exit 1. Green with the setting: "ok" for both, "every case holds."
 
 **Status:** Accepted.
 
-### D-1442 · What a budget covers is a class of its own, Budget · 2026-12-02
+### D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID · 2026-12-02
 
-**Context.** The cohesion review of M17 (C-113): `ReadyBuilds::affordable()` read the ready builds' totals against a shopper's budget. `ReadyBuilds` chooses the builds' parts; keeping those a budget covers is a second job, and its only caller, `GuidedBuilds`, calls it after the builds are priced.
+**Context.** #223. `tools/lane-selftest.sh`'s case "a TERM ends the command and frees the lane" looked for any process named `sleep 37` with `pgrep`. Lanes and partner trees run `composer check` side by side, so another tree's self-test could hold a `sleep 37` of its own, and this tree's case failed while its own sleep was gone (M17, partner 2's gates).
 
-**Decision.** `Domain\Guide\Budget::covers( totals, budget )` holds the rule as it was: every build at or under the budget, else the cheapest alone, the first of two as cheap, and every build where there is no budget (D-401). `ReadyBuilds::affordable()` is gone; `GuidedBuilds` calls `Budget::covers()` on the same line. It was never in `docs/HOOKS.md` or the API snapshot. The whole amount's turn into minor units stays in `GuidedBuilds`, which lane 3 owns (S2-19's decimals and D-1211's `MinorUnits` are its).
+**Decision.** The case's command records its own PID and then becomes the sleep, `bash -c 'echo "$$" > "$1"; exec sleep 37'`, so the PID is the sleep's. The TERM is sent once the PID is written, so it reaches a command that has started, and the case passes only when the lane is free and that one process is gone (`kill -0` fails). A PID file is used, not a marker argument, because `exec` leaves the sleep's own arguments as they were and `pgrep` would still match any tree's.
 
-**Why:** one job a class (the split-to-cohesion rule Zach set on 2 December), and the budget rule can change without touching how parts are chosen.
+**Check.** With a stray `sleep 37` from another shell alive, the old case printed `FAILED: a TERM ends the command and frees the lane`, and the new one prints `ok: a TERM ends the command and frees the lane`, the stray left running. A deliberate break, the TERM and its wait taken out, made the new case fail again.
 
-**Tests.** `BudgetTest` holds `ReadyBuildsTest`'s budget case, moved unchanged. Behaviour does not change, so no red run. Deliberate break: `<=` to `<` in `covers()` fails `BudgetTest::test_a_budget_keeps_the_builds_it_covers_or_the_cheapest_where_it_covers_none` at BudgetTest.php:22, "a build at the budget is in it", "Failed asserting that two arrays are identical."
+**Status:** Accepted.
+
+### D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane · 2026-12-02
+
+**Context.** Found while fixing #223 (D-1411): a `sleep 37` started under `tools/lane.sh` outlived the TERM sent to it, with the lane already free. lane.sh starts the command in the background and notes its PID on the next line, `child=$!`. Bash runs a trap between two commands, so a TERM can land after the command has started and before its PID is noted. The handler then found `child` empty, killed nothing, freed the lane and exited, and the command ran on in a lane that looked free.
+
+**Decision.** The handler, `forward()`, notes the stop and acts on it only once there is a PID to end; `stop()` ends the command, waits for it and frees the lane. lane.sh checks for a noted stop twice: before it starts the command, so a stop that came first never starts it, and right after `child=$!`, so a stop that came in the window ends the command it just started. In every order the command is ended before the lane is freed. A test-only variable, `CBUILD_LANE_PAUSE`, sleeps between the start and `child=$!`, so the self-test hits the window every time; nothing else sets it.
+
+**Why:** setting the PID before the handler can act cannot be done in one step in bash, since `$!` exists only once the background command has started. Holding the stop keeps the trap's one job (end the command, then free the lane) and puts no `kill` on an empty PID.
+
+**Check.** `tools/lane-selftest.sh`'s case "a TERM before the command's PID is noted still ends it, then frees the lane": `CBUILD_LANE_PAUSE=2`, a TERM once the command has written its PID, then at most ten seconds for lane.sh to end. Red on the old handler (with the pause alone added): `FAILED: a TERM before the command's PID is noted still ends it, then frees the lane`. A deliberate break, the check after `child=$!` taken out, failed it again, since the held stop was never acted on. Restored, green.
+
+**Status:** Accepted.
+
+### D-1444 · The log port keeps the three levels the plugin logs at · 2026-12-03
+
+**Context.** M17's F-0a (Zach, 2 Dec) and the dead-code baseline (D-1196). `Port\Logger` named all eight of PSR-3's levels. The plugin logs at `ERROR`, `WARNING` and `INFO` only, so the detector listed `EMERGENCY`, `ALERT`, `CRITICAL`, `NOTICE` and `DEBUG` as unused, and the baseline held them.
+
+**Decision.** The five go. `Adapter\WooCommerceLogger` still hands WooCommerce's logger the level as a string, so a level comes back as one constant when code first logs at it. Nothing outside the plugin reads the constants: the port is not in `docs/HOOKS.md` or the API snapshot.
+
+**Why:** a constant nobody uses is a choice the reader has to rule out each time a line is logged. The baseline is to be empty by 1.7.0 (D-1196), and a level kept for later is what it was written down to clear.
+
+**Tests.** Red: with the five lines out of `phpstan-dead-code-baseline.neon`, `composer analyse:src` reported `src/Port/Logger.php:23:Unused CreativeBranding\SkateboardBuilder\Port\Logger::EMERGENCY`, and the same for `ALERT` (:24), `CRITICAL` (:25), `NOTICE` (:28) and `DEBUG` (:30). Green with the constants deleted.
+
+**Status:** Accepted.
+
+### D-1445 · What the previous release calls is marked @api, and the index's two unused queries go · 2026-12-03
+
+**Context.** M17's F-0: the dead-code baseline (D-1196) is to be empty by 1.7.0. Of its entries in the port, the repositories, the install code, the container and the abilities, three kinds were left. Some members have no caller in this release but are in `tests/Fixtures/previous-release/services.json`, which D-1271 narrowed to what 1.6.0 calls from outside each class: in the request that replaces the plugin's files, 1.6.0's classes already loaded still call them. Two queries, `SpecIndex::partsBetween()` and `::partsWith()`, had no caller but their own contract tests. A static factory, `MigrationState::pending()`, was called by tests alone. And the three abilities each named themselves twice, once in `NAME` and once in the string they registered.
+
+**Decision.**
+
+- Marked `@api`, each with the reason, which the detector's `apiPhpDoc` provider reads: `Container::set()` and `::has()`, `Port\MigrationStore::state()` and `Repository\MigrationRepository::state()`, `Install\Migrations\MigrationRegistry::keys()`, and `Port\Reindex::requestRenditions()` with `Service\IndexJobs::requestRenditions()`. 1.6.0's `RenditionsMigration` calls the last on the new `IndexJobs`. The others are pinned by D-1271's match by name, which keeps more than it must on purpose, and PreviousContainerTest fails without them.
+- `partsBetween()` and `partsWith()` go from the port, the repository (with their two statements) and the in-memory index, with their two contract cases. The table's `spec_number` and `spec_text` keys, which served them, stay: changing a table after milestone 1 is Zach's to approve, and a key nothing reads costs a little on each write only. `SpecIndexRepositoryTest`'s check that every read uses an index now explains the three reads left.
+- `MigrationState::pending()` goes. The tests build a pending state with the constructor.
+- Each ability registers under `self::NAME`. `tools/api-surface.php` reads the name from the constant where an ability registers under it, so the API snapshot still lists the three.
+
+**Why:** an `@api` mark says why a member with no caller stays, at the member, where a baseline line says nothing. A query or a factory only its own tests call is code to keep correct for no reader.
+
+**Tests.** Red for each deletion with its baseline lines out: `composer analyse:src` reported the member unused (the commits quote the lines). Green after, with each line gone from the baseline. The contract cases left run on both the repository and the in-memory index.
+
+**Status:** Accepted.
+
+### D-1446 · Four service members only tests read go, and the order box's unused capability constant · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). Four baseline entries in the services and the order box had no caller in `src/`: `KitDraft::refuses()`, `OrderReading::has()` and `PartRenditions::unrendered()`, which tests alone called, and `BuildBox::CAPABILITY`, which the box spelled out as `'edit_shop_orders'` in its two checks instead. None is in the previous release's list (D-1271) or in `docs/HOOKS.md`.
+
+**Decision.**
+
+- `KitDraft::refuses()` goes with its one test. The draft's `refused` keys, which the Build tab's save reads, are what the test above it already holds.
+- `OrderReading::has()` goes. The order box decides from its view's builds and problems; the reading's tests assert its builds and mismatches instead.
+- `PartRenditions::unrendered()` goes. It was `count()` of `unrenderedParts()`, which Site Health and the update call, and its note on Site Health's direct test moves to that method. Its tests count `unrenderedParts()`.
+- `BuildBox::CAPABILITY` goes. Checking it in place of the literal makes WordPress's coding standard warn that it cannot tell the capability (`WordPress.WP.Capabilities.Undetermined`), which the lint refuses, so the two checks keep `'edit_shop_orders'`, as `TicketPage` and `OrdersList` do.
+
+**Why:** a member only its own test reaches holds the test to code no shopper or owner runs. A constant the class it names does not read is the same value written twice, and only the literal satisfies the lint.
+
+**Tests.** Red, with the four lines out of the baseline, `composer analyse:src` reported each unused (the commit quotes them). Green after, with the lines gone.
+
+**Status:** Accepted.
+
+### D-1447 · The picture's renderer port and its composed implementation go; the page's renderer stands alone · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). D-195 and D-196 made `Port\PictureRenderer` the one interface for drawing a layout, with `Front\PageRenderer` for the page and `Service\ComposedRenderer` for the composed picture. Since then the composed pictures call `Domain\Picture\Composition::of()` directly, and every caller of the page's renderer names `PageRenderer`. Nothing built `ComposedRenderer`, and nothing called through the port, so the baseline held `PictureRenderer::render()` and `ComposedRenderer::render()`. Neither is in the previous release's list (D-1271) or the public API: both were `@internal`.
+
+**Decision.** `Port\PictureRenderer` and `Service\ComposedRenderer` are deleted, and `PageRenderer` no longer implements the port (one line in lane 1's file, outside the files lane 1 has in flight). `ComposedRendererTest` becomes `PictureDrawingsTest`: the same check that one layout drawn both ways puts each layer at the same share of the board, with `Composition::of()` in place of the renderer that only wrapped it. `docs/PICTURE.md` says so. A 3D or other third drawing, when it comes, can bring an interface back with its second caller.
+
+**Why:** an interface with one implementation anyone calls, and a class nothing builds, are two more names for the reader to rule out. The test that holds the two drawings together keeps its value without them.
+
+**Tests.** Red, with the two lines out of the baseline: `composer analyse:src` reported `src/Port/PictureRenderer.php:40:Unused ...Port\PictureRenderer::render` and `src/Service/ComposedRenderer.php:49:Unused ...Service\ComposedRenderer::render`. Green after the deletion, with the lines gone; `PictureDrawingsTest` and `PageRendererTest` pass.
+
+**Status:** Accepted.
+
+### D-1448 · A layout no longer carries what its board assumed · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). `Domain\Picture\Layout::$assumed` was a copy of `Board::$assumed`, written by `Layout::of()` and read by no code: the 3D scene reads the board's own list, and the page and the composed picture read only the layers. The baseline held it as a property never read. `Layout` is internal: it is not in `docs/HOOKS.md` or the API snapshot, and 1.6.0 builds it only inside the class (D-1271's check covers no value object, and `git grep 'new Layout(' v1.6.0` finds no other caller of this one).
+
+**Decision.** `Layout` loses `$assumed`. Its constructor is `( width, height, layers, top = array() )`. `LayoutTest`'s thirteen assertions of what was assumed read `Board::of()` from the same picks through a helper, and `PictureSettingsTest`'s one reads it directly, so each case still holds the same list in the same order. The layouts the tests build by hand drop the empty fourth argument; where a fifth gave the top, it is now the fourth.
+
+**Why:** a property only its own tests read is a second answer to keep in step with the first.
+
+**Tests.** Red, with its line out of the baseline: `composer analyse:src` reported `src/Domain/Picture/Layout.php:75:Property ...Domain\Picture\Layout::$assumed is never read`. Green after, with the line gone; `composer test:coverage` holds the domain at 100 % of lines and branches.
+
+**Status:** Accepted.
+
+### D-1449 · A settings draft keeps the four-argument constructor 1.6.0 builds it with · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). `Service\SettingsDraft` carries the mapping lines that read and the built terms as well as the order and the problems. The settings screen reads only the order and the problems, so the dead-code baseline held `$mapping` and `$terms` as never read. A first pass removed both, which narrowed the constructor to two arguments. But 1.6.0's own `SettingsEditor` builds the draft with four (`new SettingsDraft( $mapping, $sources, $problems, $built )`, `src/Service/SettingsEditor.php:135` at v1.6.0). In the request that replaces the files, its code can still run on this release's class (D-208), and then `$mapping` would land in `order` and throw a TypeError mid-update.
+
+**Decision.** `SettingsDraft` keeps `( mapping, order, problems, terms = null )`, and `SettingsEditor::submit()` still fills all four. The two promoted properties carry `@api` with that reason, which the dead-code detector honours, so their baseline lines stay out. The next release that no shop updates from 1.6.0 to can drop them. D-1450 makes PreviousContainerTest catch this kind of change.
+
+**Why:** a broken update holds the tag, and two unread properties cost nothing.
+
+**Tests.** `composer analyse:src` passes with the two baseline lines gone and the `@api` marks in place. With the two-argument constructor, D-1450's test fails "SettingsDraft was built with 4 arguments and its constructor takes 2 to 2".
+
+**Status:** Accepted.
+
+### D-1450 · The update check holds the constructors of the classes the previous release builds with new · 2026-12-03
+
+**Context.** PreviousContainerTest (D-208, D-880) and `npm run upgrade` check that the previous release's container builds each of its services from this release's classes, and that the public methods its code calls take what it passes (D-1271). A value class that release builds itself with `new` is no service, so nothing checked its constructor. D-1449's first pass narrowed `SettingsDraft` to two arguments while 1.6.0's `SettingsEditor` builds it with four, and every gate passed. In the update's request, the old code may run on the new class, and a constructor that no longer takes what it passes throws mid-update.
+
+**Decision.** `tools/upgrade/calls.php` records each `new Name(` the release writes, resolved through the file's namespace and `use` lines, with how many arguments it passes. Given a third argument, it writes `tests/Fixtures/previous-release/constructions.json`: each class of the release's own built from outside itself, with every count. It leaves out `new self`, `new static`, a class naming itself inside itself (that is its own old code), a call that unpacks its arguments (no count to read), anonymous classes, and classes the release does not declare. 1.6.0 builds 139 such classes. A new PreviousContainerTest case fails when one is gone or its constructor needs more arguments than a count, or declares fewer. `upgrade.sh`'s message for stale fixtures says to rebuild the file too. It does not check that the file is fresh, since the upgrade run calls no host PHP.
+
+The first run found three more constructors that changed since 1.6.0, each also on a path 1.6.0's code can take:
+
+- `Domain\Fit\Swapper`: 1.6.0's `BuildSwaps` passes the engine alone (`src/Service/BuildSwaps.php:102` at v1.6.0), and S1-2 made `$discount` required. It now defaults to 0, which is no discount, as 1.6.0 priced.
+- `Domain\Fit\ChangeList`: 1.6.0's `ChangePlanner` passes the build as it was first (`:59`, `:87`), and D-1210 removed `$before`. It is back as the first parameter, marked `@api` with that reason, and `ChangePlanner` passes it.
+- `Domain\Fit\HiddenGroup`: 1.6.0's `SlotOptions` passes the first finding fourth (`:56`), and D-1210 removed `$example`. It is back as an optional fourth parameter, marked `@api`. This release passes three, and a fourth argument from 1.6.0 lands on it.
+
+**Why:** the update's request is the one D-208 guards, and the services' check could not see this kind of break. The counts come from the release's code, so no hand-kept list goes stale.
+
+**Tests.** Red: with 5227a743's two-argument `SettingsDraft`, the new case failed "...Service\SettingsDraft was built with 4 arguments and its constructor takes 2 to 2", and also reported `ChangeList` (4 against 3 to 3), `HiddenGroup` (4 against 3 to 3) and `Swapper` (1 against 2 to 2). Green after D-1449 and the three fixes. `PreviousCallsTest` covers the constructions: a trailing comma, nested brackets, a `use` alias, a relative name, `new self`, `new static`, the class naming itself, an unpacked call, an anonymous class and an undeclared class. `SwapperTest` builds a swapper with the engine alone.
 
 **Status:** Accepted.

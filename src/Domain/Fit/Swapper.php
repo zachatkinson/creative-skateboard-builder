@@ -50,9 +50,12 @@ final readonly class Swapper {
 	 *
 	 * @param FitEngine $engine   The engine.
 	 * @param int       $discount The build discount in basis points, so each part is priced as the build pays for it
-	 *                            (from 1.7.0, the 1.6.0 audit's S1-2). 0 is none.
+	 *                            (from 1.7.0, the 1.6.0 audit's S1-2). 0 is none, and the default: 1.6.0's
+	 *                            BuildSwaps builds a swapper with the engine alone (`src/Service/BuildSwaps.php:102`
+	 *                            at v1.6.0), and its code may run on this class in the update's request (D-208,
+	 *                            D-1450).
 	 */
-	public function __construct( private FitEngine $engine, private int $discount ) {
+	public function __construct( private FitEngine $engine, private int $discount = 0 ) {
 		$this->validator = new BuildValidator( $engine );
 	}
 

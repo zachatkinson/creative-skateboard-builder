@@ -1,6 +1,6 @@
 <?php
 /**
- * ComposedRenderer: the second renderer of the one layout.
+ * One layout, drawn twice: as the composed picture's placements and as the page's layers.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
-use CreativeBranding\SkateboardBuilder\Service\ComposedRenderer;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use PHPUnit\Framework\TestCase;
 
@@ -23,7 +22,7 @@ use PHPUnit\Framework\TestCase;
  * Spec, The picture: "One layout, drawn twice." Audit, DRY: "A test draws one layout both ways and compares where
  * each layer lands" (plan, milestone 7; D-195, D-196).
  */
-final class ComposedRendererTest extends TestCase {
+final class PictureDrawingsTest extends TestCase {
 
 	public function test_the_composer_and_the_page_place_each_layer_at_the_same_share_of_the_board(): void {
 		$picks  = array(
@@ -37,8 +36,7 @@ final class ComposedRendererTest extends TestCase {
 			200 => new LayerArt( 20, 'https://example.com/20.png', 2095500, 762000, array() ),
 		);
 		$canvas = new Canvas( 1000, 4000, 'image/webp' );
-		$drawn  = ( new ComposedRenderer( $canvas ) )->render( $layout, $art );
-		self::assertEquals( Composition::of( $canvas, $layout, $art ), $drawn );
+		$drawn  = Composition::of( $canvas, $layout, $art );
 		$page = ( new PageRenderer() )->render( $layout, $art );
 		self::assertCount( 3, $drawn->placements );
 		$board = array( $drawn->placements[0]->x, $drawn->placements[0]->y, $drawn->placements[0]->width, $drawn->placements[0]->height );

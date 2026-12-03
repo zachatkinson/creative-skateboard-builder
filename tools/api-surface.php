@@ -159,6 +159,27 @@ function cbuild_api_matches( array $files, string $pattern ): array {
 }
 
 /**
+ * The abilities registered in these files: each name given to wp_register_ability() as a literal, or as the class's
+ * own `self::NAME`, read from the constant in the same file (D-1445).
+ *
+ * @param string[] $files PHP files.
+ * @return string[]
+ */
+function cbuild_api_abilities( array $files ): array {
+	$out = array();
+	foreach ( $files as $file ) {
+		$code = (string) file_get_contents( $file );
+		if ( preg_match_all( "/wp_register_ability\\(\\s*'([^']+)'/", $code, $m ) ) {
+			$out = array_merge( $out, $m[1] );
+		}
+		if ( 1 === preg_match( '/wp_register_ability\\(\\s*self::NAME\\b/', $code ) && 1 === preg_match( "/const (?:string )?NAME\\s*=\\s*'([^']+)';/", $code, $name ) ) {
+			$out[] = $name[1];
+		}
+	}
+	return cbuild_api_sorted( $out );
+}
+
+/**
  * A list sorted and unique, as cbuild_api_matches() gives each.
  *
  * @param string[] $items Items.
@@ -278,7 +299,7 @@ $cbuild_surface = array(
 	'settings_keys'     => cbuild_api_list( $cbuild_options, 'settingsKeys' ),
 	'rest_routes'       => array_map( static fn( string $r ): string => 'cbuild/v1/' . ltrim( $r, '/' ), cbuild_api_matches( $cbuild_php, "/register_rest_route\\(\\s*(?:self::NAMESPACE|Options::REST_NAMESPACE|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" ) ),
 	'rest_error_codes'  => cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*)'(cbuild_[a-z0-9_]+)'/" ),
-	'abilities'         => cbuild_api_matches( $cbuild_php, "/wp_register_ability\\(\\s*'([^']+)'/" ),
+	'abilities'         => cbuild_api_abilities( $cbuild_php ),
 	'cli_commands'      => cbuild_api_matches( $cbuild_php, "/WP_CLI::add_command\\(\\s*'([^']+)'/" ),
 	'blocks'            => $cbuild_blocks,
 	'block_attributes'  => $cbuild_block_attributes,
@@ -369,7 +390,7 @@ if ( is_file( $cbuild_root . '/src/Service/SpecSheet.php' ) ) {
 	$cbuild_columns = ( 'CreativeBranding\\SkateboardBuilder\\Service\\SpecSheet' )::columns();
 	foreach ( cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) as $cbuild_ability_file ) {
 		$cbuild_ability_class = 'CreativeBranding\\SkateboardBuilder\\Abilities\\' . basename( $cbuild_ability_file, '.php' );
-		$cbuild_ability_names = cbuild_api_matches( array( $cbuild_ability_file ), "/wp_register_ability\\(\\s*'([^']+)'/" );
+		$cbuild_ability_names = cbuild_api_abilities( array( $cbuild_ability_file ) );
 		if ( array() === $cbuild_ability_names || ! method_exists( $cbuild_ability_class, 'outputSchema' ) ) {
 			continue;
 		}

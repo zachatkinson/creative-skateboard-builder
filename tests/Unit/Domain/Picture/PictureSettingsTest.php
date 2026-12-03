@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layer;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\Board;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -87,7 +88,7 @@ final class PictureSettingsTest extends TestCase {
 		$given  = Layout::of( self::board( array( 'deck_width' => '8.25', 'deck_length' => '32', 'wheelbase' => '15' ) ) );
 		$anchor = Layout::of( self::board( array( 'deck_width' => '8.25', 'deck_length' => '32' ) ), $settings );
 		self::assertEquals( $given->layers, $anchor->layers, 'drawn as though the deck gave 15 in' );
-		self::assertSame( array( SpecKey::Wheelbase ), $anchor->assumed, 'the deck still gives none, which the description may say' );
+		self::assertSame( array( SpecKey::Wheelbase ), Board::of( self::board( array( 'deck_width' => '8.25', 'deck_length' => '32' ) ), $settings )?->assumed, 'the deck still gives none, which the description may say' );
 
 		$own = Layout::of( self::board(), $settings );
 		self::assertEquals( Layout::of( self::board() )->layers, $own->layers, 'a deck that gives its wheelbase keeps it' );

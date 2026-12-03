@@ -31,6 +31,10 @@ parameters:
     # paths, so a member only a test calls reads as dead. The provider for PHPStan's own extensions loads each class
     # for real, which the WordPress and WooCommerce stubs can't give; the plugin ships no PHPStan extension.
     shipmonkDeadCode:
+        # A run with --tmp-file and --instead-of, as an editor's or Infection's, saves no result cache, yet the
+        # detector's gc() deleted the offloaded usages it did not read, which the saved cache still named (D-1443).
+        cache:
+            offloadCollectorData: false
         usageProviders:
             phpstan:
                 enabled: false

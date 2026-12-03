@@ -85,6 +85,8 @@ final class MigrationRegistry {
 	 * The keys, oldest first.
 	 *
 	 * @since 0.1.0
+	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.6.0 calls `keys()` by name, on
+	 *      a kit's slots.
 	 *
 	 * @return list<string>
 	 */

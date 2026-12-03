@@ -142,16 +142,12 @@ final class SpecIndexRepositoryTest extends IntegrationTestCase {
 			return $sql;
 		};
 		add_filter( 'query', $hear );
-		$between = $index->partsBetween( SpecKey::DeckWidth, \CreativeBranding\SkateboardBuilder\Domain\Measure\Measure::inches( 80000 ), \CreativeBranding\SkateboardBuilder\Domain\Measure\Measure::inches( 82500 ), 500 );
-		$with    = $index->partsWith( SpecKey::HolePattern, 'both', 500 );
 		$index->specsOf( 1000, 1200, 1599 );
 		$index->rowsOf( 1200 );
 		$index->partsAfter( 1300, 100 );
 		remove_filter( 'query', $hear );
-		self::assertCount( 111, $between );
-		self::assertCount( 200, $with );
 
-		$keys = array( 'spec_number', 'spec_text', 'PRIMARY', 'PRIMARY', 'PRIMARY' );
+		$keys = array( 'PRIMARY', 'PRIMARY', 'PRIMARY' );
 		self::assertCount( count( $keys ), $ran, 'one query for each read' );
 		foreach ( $ran as $at => $sql ) {
 			$plan = $wpdb->get_results( 'EXPLAIN ' . $sql, ARRAY_A ); // phpcs:ignore

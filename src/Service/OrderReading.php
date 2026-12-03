@@ -92,15 +92,6 @@ final readonly class OrderReading {
 	}
 
 	/**
-	 * Whether the order has anything the workshop reads: a build, or a line that should have been one.
-	 *
-	 * @since 0.8.0
-	 */
-	public function has(): bool {
-		return array() !== $this->builds || array() !== $this->mismatches;
-	}
-
-	/**
 	 * The mismatches of one build, or with an empty identifier those of no build.
 	 *
 	 * @since 0.8.0

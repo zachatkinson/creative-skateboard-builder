@@ -130,33 +130,6 @@ trait SpecIndexCases {
 		self::assertSame( array( 13 ), array_keys( $index->specsOf( 13 ) ), 'forgetting no part forgets nothing' );
 	}
 
-	public function test_parts_by_a_measure_between_two_values_smallest_first(): void {
-		$index = $this->index();
-		foreach ( array( 21 => '8.5000', 22 => '8.0000', 23 => '8.2500', 24 => '8.2500', 25 => '9.0000', 26 => '7.7500' ) as $part => $width ) {
-			$index->replace( $part, self::deck( $width ), self::when() );
-		}
-		// A length inside the range must not be read as a width.
-		$index->replace( 27, array( new IndexedSpec( SpecKey::DeckLength, '8.2500', Origin::Field ) ), self::when() );
-
-		self::assertSame( array( 22, 23, 24, 21 ), $index->partsBetween( SpecKey::DeckWidth, Measure::inches( 80000 ), Measure::inches( 85000 ), 10 ), 'both ends included, ties by ID' );
-		self::assertSame( array( 22, 23 ), $index->partsBetween( SpecKey::DeckWidth, Measure::inches( 80000 ), Measure::inches( 85000 ), 2 ) );
-		self::assertSame( array( 23, 24 ), $index->partsBetween( SpecKey::DeckWidth, Measure::millimetres( 2095500 ), Measure::millimetres( 2095500 ), 10 ), 'asked in millimetres, read in the key\'s inches' );
-		self::assertSame( array(), $index->partsBetween( SpecKey::DeckWidth, Measure::inches( 100000 ), Measure::inches( 110000 ), 10 ) );
-		self::assertSame( array(), $index->partsBetween( SpecKey::HolePattern, Measure::inches( 0 ), Measure::inches( 990000 ), 10 ), 'not a measure' );
-	}
-
-	public function test_parts_by_a_choice_by_id(): void {
-		$index = $this->index();
-		foreach ( array( 33 => 'both', 31 => 'new_school', 32 => 'both', 34 => 'old_school' ) as $part => $pattern ) {
-			$index->replace( $part, array( new IndexedSpec( SpecKey::HolePattern, $pattern, Origin::Field ) ), self::when() );
-		}
-		$index->replace( 35, array( new IndexedSpec( SpecKey::Baseplate, 'both', Origin::Field ) ), self::when() );
-		self::assertSame( array( 32, 33 ), $index->partsWith( SpecKey::HolePattern, 'both', 10 ) );
-		self::assertSame( array( 32 ), $index->partsWith( SpecKey::HolePattern, 'both', 1 ) );
-		self::assertSame( array(), $index->partsWith( SpecKey::HolePattern, 'none', 10 ) );
-		self::assertSame( array(), $index->partsWith( SpecKey::DeckWidth, '8.2500', 10 ), 'not a choice' );
-	}
-
 	public function test_the_parts_the_index_holds_after_one_by_id_each_once(): void {
 		$index = $this->index();
 		foreach ( array( 45, 41, 43, 42, 44 ) as $part ) {

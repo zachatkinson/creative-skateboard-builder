@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 final class MigrationStateTest extends TestCase {
 
 	public function test_pending_then_started_advanced_finished(): void {
-		$state = MigrationState::pending( 'm' );
+		$state = new MigrationState( 'm', MigrationStatus::Pending, Cursor::start() );
 		self::assertSame( MigrationStatus::Pending, $state->status );
 		self::assertFalse( $state->isDone() );
 		self::assertSame( 0, $state->attempts );
@@ -42,7 +42,7 @@ final class MigrationStateTest extends TestCase {
 	}
 
 	public function test_a_second_start_keeps_the_first_start_and_counts_the_attempt(): void {
-		$state = MigrationState::pending( 'm' )->started( 100 )->advanced( Cursor::at( 2 ) )->failed( 'boom', 160 );
+		$state = ( new MigrationState( 'm', MigrationStatus::Pending, Cursor::start() ) )->started( 100 )->advanced( Cursor::at( 2 ) )->failed( 'boom', 160 );
 		self::assertSame( MigrationStatus::Failed, $state->status );
 		self::assertSame( 'boom', $state->error );
 		self::assertSame( 2, $state->cursor->position, 'the cursor stays for the resume' );
@@ -55,7 +55,7 @@ final class MigrationStateTest extends TestCase {
 	}
 
 	public function test_round_trips_through_the_store(): void {
-		$state = MigrationState::pending( 'm' )->started( 100 )->advanced( Cursor::at( 'p' ) )->failed( 'e', 160 );
+		$state = ( new MigrationState( 'm', MigrationStatus::Pending, Cursor::start() ) )->started( 100 )->advanced( Cursor::at( 'p' ) )->failed( 'e', 160 );
 		$back  = MigrationState::fromArray( 'm', $state->toArray() );
 		self::assertSame( $state->toArray(), $back->toArray() );
 		self::assertSame(
@@ -74,11 +74,11 @@ final class MigrationStateTest extends TestCase {
 			$state->toArray(),
 			'what the store holds, field by field'
 		);
-		self::assertSame( 2, MigrationState::pending( 'd' )->started( 1 )->finished( 2 )->toArray()['finished_at'] );
+		self::assertSame( 2, ( new MigrationState( 'd', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->finished( 2 )->toArray()['finished_at'] );
 		self::assertSame( 160, $back->retryAt );
 		self::assertSame( 'm', $back->key );
 
-		$done = MigrationState::pending( 'd' )->started( 1 )->finished( 2 );
+		$done = ( new MigrationState( 'd', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->finished( 2 );
 		self::assertTrue( MigrationState::fromArray( 'd', $done->toArray() )->isDone() );
 	}
 
@@ -104,12 +104,12 @@ final class MigrationStateTest extends TestCase {
 	}
 
 	public function test_a_failed_state_waits_until_its_moment_and_a_new_start_clears_it(): void {
-		$failed = MigrationState::pending( 'm' )->started( 100 )->failed( 'boom', 160 );
+		$failed = ( new MigrationState( 'm', MigrationStatus::Pending, Cursor::start() ) )->started( 100 )->failed( 'boom', 160 );
 		self::assertTrue( $failed->isWaiting( 159 ) );
 		self::assertFalse( $failed->isWaiting( 160 ), 'due at the moment itself' );
 		self::assertNull( $failed->started( 200 )->retryAt, 'the next attempt starts clean' );
-		self::assertFalse( MigrationState::pending( 'm' )->isWaiting( 0 ), 'only a failure waits' );
-		self::assertFalse( MigrationState::pending( 'm' )->started( 1 )->isWaiting( 0 ) );
+		self::assertFalse( ( new MigrationState( 'm', MigrationStatus::Pending, Cursor::start() ) )->isWaiting( 0 ), 'only a failure waits' );
+		self::assertFalse( ( new MigrationState( 'm', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->isWaiting( 0 ) );
 		$running = MigrationState::fromArray(
 			'm',
 			array(

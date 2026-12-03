@@ -98,7 +98,7 @@ final class GripRenditionsTest extends CartTestCase {
 			self::made( $image ),
 			'its index job made them'
 		);
-		self::assertSame( 0, $this->service( PartRenditions::class )->unrendered() );
+		self::assertSame( 0, count( $this->service( PartRenditions::class )->unrenderedParts() ) );
 	}
 
 	public function test_a_grip_with_its_size_has_its_layer_image_made_at_that_sheets_sizes(): void {
@@ -206,7 +206,7 @@ final class GripRenditionsTest extends CartTestCase {
 
 		self::workAll();
 		self::assertSame( self::SIZES, self::made( $image )['webp'] ?? array() );
-		self::assertSame( 0, $this->service( PartRenditions::class )->unrendered() );
+		self::assertSame( 0, count( $this->service( PartRenditions::class )->unrenderedParts() ) );
 
 		// Run again, as a second request may: done once, so nothing is queued.
 		self::assertSame( RunResult::NotNeeded, $runner->run() );

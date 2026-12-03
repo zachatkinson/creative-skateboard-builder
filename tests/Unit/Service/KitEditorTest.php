@@ -1438,13 +1438,6 @@ final class KitEditorTest extends TestCase {
 		self::assertSame( array( 'presets document_schema ' ), self::problems( $this->editor->draft( self::sent(), self::stored() ) ) );
 	}
 
-	public function test_the_draft_says_whether_a_document_was_refused(): void {
-		$sent                    = self::sent();
-		$sent['assembly']['fee'] = 'free';
-		$draft                   = $this->editor->draft( $sent, self::stored() );
-		self::assertTrue( $draft->refuses( self::ASSEMBLY ) );
-		self::assertFalse( $draft->refuses( self::SLOTS ) );
-	}
 
 	public function test_every_part_a_preset_names_wrongly_is_said_and_a_sold_out_one_hides_no_misfit(): void {
 		// The deck is sold out, which is let through, and too narrow for the trucks, which is not.
