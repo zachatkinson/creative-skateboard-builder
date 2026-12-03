@@ -80,10 +80,41 @@ final class SettingsEditor {
 	 *                                     with.
 	 */
 	public function submit( array $lines, array $order, ?array $terms = null, string $separator = '.' ): SettingsDraft {
-		$mapping  = array();
 		$problems = array();
-		$seen     = array();
-		$number   = 0;
+		$mapping  = self::mapping( $lines, $problems );
+		if ( count( $mapping ) > self::MAX_LINES ) {
+			$problems[] = array(
+				'code' => self::TOO_MANY,
+				'line' => 0,
+			);
+		}
+		$sources = SourceOrder::of( $order );
+		if ( null === $sources ) {
+			$problems[] = array(
+				'code' => self::ORDER_INVALID,
+				'line' => 0,
+			);
+		}
+		$built = null === $terms ? null : $this->built( $terms, $separator, $problems );
+		$draft = new SettingsDraft( $mapping, $sources, $problems, $built );
+		if ( null !== $sources && $draft->saved() ) {
+			$this->settings->save( $mapping, $sources, $built );
+		}
+		return $draft;
+	}
+
+	/**
+	 * The mapping's lines that read, in their order; each that does not is a problem, by its line number. A line
+	 * left empty is skipped.
+	 *
+	 * @param array<mixed>                                         $lines    The mapping as typed.
+	 * @param list<array{code: string, line: int, field?: string}> $problems What is wrong, added to.
+	 * @return list<AttributeMap>
+	 */
+	private static function mapping( array $lines, array &$problems ): array {
+		$mapping = array();
+		$seen    = array();
+		$number  = 0;
 		foreach ( $lines as $line ) {
 			++$number;
 			$row       = SentFields::map( $line );
@@ -108,33 +139,23 @@ final class SettingsEditor {
 			$seen[ $spec ][ $attribute ] = $number;
 			$mapping[]                   = $map;
 		}
-		if ( count( $mapping ) > self::MAX_LINES ) {
-			$problems[] = array(
-				'code' => self::TOO_MANY,
-				'line' => 0,
-			);
+		return $mapping;
+	}
+
+	/**
+	 * The terms as typed, read, or null where any is wrong; each that is wrong is a problem naming its field.
+	 *
+	 * @param array<mixed>                                         $terms     The terms as typed.
+	 * @param string                                               $separator The decimal separator the shop types.
+	 * @param list<array{code: string, line: int, field?: string}> $problems  What is wrong, added to.
+	 */
+	private function built( array $terms, string $separator, array &$problems ): ?BuildTerms {
+		$stored = self::terms( $terms, $separator, $this->settings->terms()->recommendedOrder );
+		$wrong  = self::wrong( $stored );
+		foreach ( $wrong as $code => $field ) {
+			$problems[] = compact( 'code', 'field' ) + array( 'line' => 0 );
 		}
-		$sources = SourceOrder::of( $order );
-		if ( null === $sources ) {
-			$problems[] = array(
-				'code' => self::ORDER_INVALID,
-				'line' => 0,
-			);
-		}
-		$built = null;
-		if ( null !== $terms ) {
-			$stored = self::terms( $terms, $separator, $this->settings->terms()->recommendedOrder );
-			$wrong  = self::wrong( $stored );
-			$built  = array() === $wrong ? BuildTerms::read( $stored ) : null;
-			foreach ( $wrong as $code => $field ) {
-				$problems[] = compact( 'code', 'field' ) + array( 'line' => 0 );
-			}
-		}
-		$draft = new SettingsDraft( $mapping, $sources, $problems, $built );
-		if ( null !== $sources && $draft->saved() ) {
-			$this->settings->save( $mapping, $sources, $built );
-		}
-		return $draft;
+		return array() === $wrong ? BuildTerms::read( $stored ) : null;
 	}
 
 	/**
