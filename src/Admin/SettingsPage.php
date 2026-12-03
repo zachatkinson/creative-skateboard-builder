@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use WC_Admin_Settings;
 use WC_Settings_Page;
@@ -277,14 +278,15 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	private function shown( BuildTerms $terms ): array {
 		$stored   = $terms->toArray();
+		$route    = RouteTerms::read( $stored );
 		$assembly = $terms->assembly;
 		$text     = static fn( mixed $value ): string => is_string( $value ) ? $value : '';
 		return array(
 			'discount'       => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
 			'coupons'        => $terms->fixedCoupons,
 			'recommended'    => $terms->recommendedOrder,
-			'rate'           => (string) $terms->rateLimit,
-			'header'         => $terms->proxyHeader,
+			'rate'           => (string) $route->rateLimit,
+			'header'         => $route->proxyHeader,
 			'default_on'     => true === ( $assembly['default_on'] ?? false ) ? '1' : '',
 			'fee'            => Labels::typed( $text( $assembly['fee'] ?? '' ) ),
 			'lead_time'      => $text( $assembly['lead_time'] ?? '' ),

@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
-use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -111,7 +111,7 @@ final class ShelfView {
 	}
 
 	/**
-	 * Sort, a select of the step's GET form, its orders those the shelf reads (`ShelfAsk::SORTS`), the first by default.
+	 * Sort, a select of the step's GET form, its orders those the shelf reads (`ShelfSort`), the first by default.
 	 *
 	 * @param string $sort  The order the shelf is in, or empty.
 	 * @param bool   $shown Whether Sort shows.
@@ -124,17 +124,17 @@ final class ShelfView {
 			'apply'   => __( 'Apply sort', 'creative-skateboard-builder' ),
 			'name'    => BuildLink::PARAM . '[_sort]',
 			'options' => array_map(
-				static fn( string $value ): array => array(
-					'value'    => $value,
-					'text'     => match ( $value ) {
-						'price-asc'  => __( 'Price low to high', 'creative-skateboard-builder' ),
-						'price-desc' => __( 'Price high to low', 'creative-skateboard-builder' ),
-						'newest'     => __( 'Newest', 'creative-skateboard-builder' ),
-						default      => __( 'Recommended', 'creative-skateboard-builder' ),
+				static fn( ShelfSort $order ): array => array(
+					'value'    => $order->value,
+					'text'     => match ( $order ) {
+						ShelfSort::Recommended => __( 'Recommended', 'creative-skateboard-builder' ),
+						ShelfSort::PriceUp     => __( 'Price low to high', 'creative-skateboard-builder' ),
+						ShelfSort::PriceDown   => __( 'Price high to low', 'creative-skateboard-builder' ),
+						ShelfSort::Newest      => __( 'Newest', 'creative-skateboard-builder' ),
 					},
-					'selected' => $value === $sort || ( '' === $sort && ShelfAsk::SORTS[0] === $value ),
+					'selected' => $order->value === $sort || ( '' === $sort && ShelfSort::Recommended === $order ),
 				),
-				ShelfAsk::SORTS
+				ShelfSort::cases()
 			),
 		);
 	}

@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
-use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
@@ -373,7 +373,7 @@ final class StateRoute implements Hookable {
 			null === $request['width'] ? '' : Cast::str( $request['width'] ),
 			$read->chips,
 			$read->query,
-			null === $request['sort'] ? ShelfAsk::SORTS[0] : Cast::str( $request['sort'] ),
+			null === $request['sort'] ? ShelfSort::Recommended->value : Cast::str( $request['sort'] ),
 			Cast::int( $request['from'] )
 		);
 	}

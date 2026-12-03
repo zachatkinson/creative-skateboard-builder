@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
-use CreativeBranding\SkateboardBuilder\Service\SentFields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
+use CreativeBranding\SkateboardBuilder\Service\SentFields;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -71,7 +71,7 @@ final class SettingsDocument {
 		$document = self::board( $document, $sent, $stored );
 		// Where the 3D view opens (1.5.0, the options audit's T2, D-660): only a place it offers is stored; anything else
 		// sent is left out, so the view opens on the build.
-		$document = self::field( $document, $sent, $stored, 'view_3d_opens', static fn( string $opens ): ?string => in_array( $opens, KitSettings::OPENS, true ) ? $opens : null );
+		$document = self::field( $document, $sent, $stored, 'view_3d_opens', static fn( string $opens ): ?string => ViewOpens::tryFrom( $opens )?->value );
 		// Who decides assembly, from 1.5.0 (B6, D-651): one of its choices, stored as sent (S2-5); anything else keeps
 		// the kit's too, and one with none stored leaves it out, the shopper's.
 		$document = self::field( $document, $sent, $stored, 'assembly', static fn( string $assembly ): ?string => null === AssemblyChoice::tryFrom( $assembly ) ? null : $assembly, true );

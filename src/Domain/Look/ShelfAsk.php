@@ -19,8 +19,10 @@ final readonly class ShelfAsk {
 
 	/**
 	 * The orders a shopper can choose (D-243).
+	 *
+	 * @api 1.6.0's classes read it (members.json); this release reads `ShelfSort` (S1-12, D-1632).
 	 */
-	public const array SORTS = array( 'recommended', 'price-asc', 'price-desc', 'newest' );
+	public const array SORTS = array( ShelfSort::Recommended->value, ShelfSort::PriceUp->value, ShelfSort::PriceDown->value, ShelfSort::Newest->value );
 
 	/**
 	 * Constructor.

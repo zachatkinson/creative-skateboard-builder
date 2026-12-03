@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -81,6 +82,7 @@ final class SiteInfo {
 		}
 		$terms   = $settings->terms();
 		$written = $terms->toArray();
+		$route   = RouteTerms::read( $written );
 		return array(
 			'order'    => array(
 				'label' => __( 'Which source wins', 'creative-skateboard-builder' ),
@@ -102,13 +104,13 @@ final class SiteInfo {
 			),
 			'rate'     => array(
 				'label' => __( 'Requests a minute from one address', 'creative-skateboard-builder' ),
-				'value' => $terms->rateLimit,
+				'value' => $route->rateLimit,
 			),
 			// A header's name, never an address.
 			'proxy'    => array(
 				'label' => __( 'Trusted proxy header', 'creative-skateboard-builder' ),
-				'value' => '' === $terms->proxyHeader ? __( 'None', 'creative-skateboard-builder' ) : $terms->proxyHeader,
-				'debug' => $terms->proxyHeader,
+				'value' => '' === $route->proxyHeader ? __( 'None', 'creative-skateboard-builder' ) : $route->proxyHeader,
+				'debug' => $route->proxyHeader,
 			),
 			'assembly' => array(
 				'label' => __( 'A new kit starts with assembly chosen', 'creative-skateboard-builder' ),

@@ -22,7 +22,7 @@ enum HeightClass: string {
 	/**
 	 * The class a truck is taken to have when it gives none: the one that hides the fewest wheels.
 	 */
-	public const USUAL = self::High;
+	public const self USUAL = self::High;
 
 	/**
 	 * The class a spec's value names, and the usual one when the truck gives none.

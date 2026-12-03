@@ -21,25 +21,33 @@ final readonly class KitLayout {
 
 	/**
 	 * The stage's sides on a desktop, the default first.
+	 *
+	 * @api 1.6.0's classes read it (members.json); this release reads `StageSide` (S1-12, D-1632).
 	 */
-	public const array SIDES = array( 'left', 'right' );
+	public const array SIDES = array( StageSide::Left->value, StageSide::Right->value );
 
 	/**
 	 * The board's sizes on a desktop, the default first: large takes 60 % of the width, balanced 50 %.
+	 *
+	 * @api 1.6.0's classes read it (members.json); this release reads `BoardSize` (S1-12, D-1632).
 	 */
-	public const array SIZES = array( 'large', 'balanced' );
+	public const array SIZES = array( BoardSize::Large->value, BoardSize::Balanced->value );
 
 	/**
 	 * The searches, the default first: Creative Search where it is active and the builder's own otherwise, or the
 	 * builder's own always.
+	 *
+	 * @api 1.6.0's classes read it (members.json); this release reads `ShelfSearch` (S1-12, D-1632).
 	 */
-	public const array SEARCHES = array( 'creative_search', 'own' );
+	public const array SEARCHES = array( ShelfSearch::CreativeSearch->value, ShelfSearch::Own->value );
 
 	/**
 	 * The motion, the default first (milestone 11, D-256): playful moves the board's parts, and subtle fades them for
 	 * every shopper, as reduced motion does.
+	 *
+	 * @api 1.6.0's classes read it (members.json); this release reads `Motion` (S1-12, D-1632).
 	 */
-	public const array MOTIONS = array( 'playful', 'subtle' );
+	public const array MOTIONS = array( Motion::Playful->value, Motion::Subtle->value );
 
 	/**
 	 * Constructor.
@@ -64,11 +72,11 @@ final readonly class KitLayout {
 	 */
 	public static function fromDocument( mixed $document ): self {
 		if ( null === $document ) {
-			return new self( self::SIDES[0], self::SIZES[0], self::SEARCHES[0], self::MOTIONS[0], true );
+			return new self( StageSide::Left->value, BoardSize::Large->value, ShelfSearch::CreativeSearch->value, Motion::Playful->value, true );
 		}
 		$root = Fields::document( $document );
 		// A layout saved before 1.1.0 has no show_presets, and shows its ready builds as it did.
 		$shows = ! $root->has( 'show_presets' ) || $root->flag( 'show_presets' );
-		return new self( $root->choice( 'stage_side', self::SIDES ), $root->choice( 'board_size', self::SIZES ), $root->choice( 'search', self::SEARCHES ), $root->choice( 'motion', self::MOTIONS ), $shows );
+		return new self( $root->choice( 'stage_side', StageSide::values() ), $root->choice( 'board_size', BoardSize::values() ), $root->choice( 'search', ShelfSearch::values() ), $root->choice( 'motion', Motion::values() ), $shows );
 	}
 }

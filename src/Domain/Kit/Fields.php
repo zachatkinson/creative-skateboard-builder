@@ -34,7 +34,7 @@ final readonly class Fields {
 	/**
 	 * The only version of each document so far.
 	 */
-	public const VERSION = 1;
+	public const int VERSION = 1;
 
 	/**
 	 * The most ids one list may hold, as the schemas say.

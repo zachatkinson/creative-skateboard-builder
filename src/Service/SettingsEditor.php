@@ -173,8 +173,8 @@ final class SettingsEditor {
 		return array(
 			BuildTerms::DISCOUNT     => AssemblyFields::decimal( SentFields::text( $sent, 'discount' ), $separator ),
 			BuildTerms::COUPONS      => SentFields::text( $sent, 'coupons' ),
-			BuildTerms::RATE         => 1 === preg_match( '/\A\d{1,4}\z/', $rate ) ? (int) $rate : null,
-			BuildTerms::PROXY        => SentFields::text( $sent, 'header' ),
+			RouteTerms::RATE         => 1 === preg_match( '/\A\d{1,4}\z/', $rate ) ? (int) $rate : null,
+			RouteTerms::PROXY        => SentFields::text( $sent, 'header' ),
 			BuildTerms::KIT_DEFAULTS => array( 'assembly' => AssemblyFields::document( $sent, $separator ) ),
 			BuildTerms::ORDER        => '' === $ordered ? $order : $ordered,
 		);
@@ -195,13 +195,13 @@ final class SettingsEditor {
 		if ( null === BuildTerms::couponsFrom( $stored[ BuildTerms::COUPONS ] ) ) {
 			$wrong[ self::COUPONS_INVALID ] = 'coupons';
 		}
-		if ( null === BuildTerms::rateFrom( $stored[ BuildTerms::RATE ] ) ) {
+		if ( null === RouteTerms::rateFrom( $stored[ RouteTerms::RATE ] ) ) {
 			$wrong[ self::RATE_INVALID ] = 'rate';
 		}
 		if ( null === BuildTerms::orderFrom( $stored[ BuildTerms::ORDER ] ) ) {
 			$wrong[ self::ORDER_UNKNOWN ] = 'recommended';
 		}
-		if ( null === BuildTerms::headerFrom( $stored[ BuildTerms::PROXY ] ) ) {
+		if ( null === RouteTerms::headerFrom( $stored[ RouteTerms::PROXY ] ) ) {
 			$wrong[ self::HEADER_INVALID ] = 'header';
 		}
 		try {

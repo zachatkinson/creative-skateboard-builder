@@ -1005,6 +1005,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1450 · The update check holds the constructors of the classes the previous release builds with new](#d-1450--the-update-check-holds-the-constructors-of-the-classes-the-previous-release-builds-with-new--2026-12-03)
 - [D-1630 · The services share one fit engine, held by ShopFit, which both containers autowire](#d-1630--the-services-share-one-fit-engine-held-by-shopfit-which-both-containers-autowire--2026-12-03)
 - [D-1631 · A part's and a kit's stored settings: the rules go to the domain, the adapters read through Adapter, the old Support classes stay for 1.6.0](#d-1631--a-parts-and-a-kits-stored-settings-the-rules-go-to-the-domain-the-adapters-read-through-adapter-the-old-support-classes-stay-for-160--2026-12-03)
+- [D-1632 · The domain's sets of choices are backed enums; the constants 1.6.0 reads keep their values beside them](#d-1632--the-domains-sets-of-choices-are-backed-enums-the-constants-160-reads-keep-their-values-beside-them--2026-12-03)
+- [D-1633 · The state route's rate limit and proxy header read through Service\RouteTerms, outside the domain](#d-1633--the-state-routes-rate-limit-and-proxy-header-read-through-servicerouteterms-outside-the-domain--2026-12-03)
 
 ## The decisions
 
@@ -14512,5 +14514,41 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** the audit's move, as far as deptrac and the update's request allow. Every rule now has one home in the domain, at 100 % coverage and mutation score.
 
 **Tests.** Red: `RankTextTest` failed with "Error: Class ...Domain\Kit\RankText not found", and `KeptOutTest`, `StoredDocumentTest` and `DrawnLayerTest` likewise. Green: they cover every branch, and Infection kills every mutant in the four classes. The integration suites that cover the readers' callers are the lead's to run: `NotOfferedTest`, `PartRankTest`, `LayerImageFieldTest`, `PartSpecsPanelTest`, `BuildTabTest`, `KitProductTest`, `CartShowTest` and `StateRouteTest`. Deliberate break: `KeptOut::of()` with `&&` failed "its own: Failed asserting that false is true".
+
+**Status:** Accepted.
+
+### D-1632 · The domain's sets of choices are backed enums; the constants 1.6.0 reads keep their values beside them · 2026-12-03
+
+**Context.** The 1.6.0 audit's S1-12: STANDARDS.md says enums stand in for string constants, and the domain kept its choices as string arrays (`ShelfAsk::SORTS`, `KitLayout`'s four, `KitSettings::OPENS`, `BuildTerms::ORDERS`), with some constants untyped (`StoredSpecs`, `Fields::VERSION`). 1.6.0's classes read the arrays (`members.json`), and a request that began on 1.6.0 can still run them (D-208). A release adds no constant to a class 1.6.0 shipped (D-1351).
+
+**Decision.**
+
+- **Seven new enums.** `Domain\Look\ShelfSort`, and in `Domain\Kit`: `ViewOpens`, `StageSide`, `BoardSize`, `ShelfSearch`, `Motion` and `RecommendedOrder`. Each case is written in the old order, the default first.
+- **`values()`.** The six whose values a settings document's field or the route's schema lists have a `values()` that returns them as a `non-empty-list<string>`, written out case by case. A shared trait over `cases()` would give PHPStan only a `list<string>`, which `Fields::choice()` refuses.
+- **The old constants stay.** Each keeps its value, is now written from the enum's cases (`array( StageSide::Left->value, ... )`) and is marked `@api` for 1.6.0. `ChoicesTest` holds each one equal to its enum.
+- **Callers move.** The domain, the services, the route, the front and the admin read the enums. A label map is keyed by the case's value, and the Sort select matches on the case, with no default arm.
+- **Typed constants.** `Fields::VERSION`, `StoredSpecs`' two codes, `WheelFace`'s codes and `HeightClass::USUAL` and `HolePattern::USUAL` (as `self`) are typed. The private array constants of the enums `SpecKey`, `Severity`, `MessageCode` and `Unit` stay untyped. PHPCompatibility 2.1 reads `const array` inside an enum as a constant named `array` and fails the lint (PHPCompatibility.Keywords.ForbiddenNames.arrayFound).
+- **Left to the lead.** `Domain\Look\Shelf.php:296` still reads `BuildTerms::ORDERS[1]`. It is lane 3's file in this wave, and `RecommendedOrder::MenuOrder->value` is the change.
+
+**Why:** what STANDARDS asks, with the constants 1.6.0 reads kept and tied to the enums, so the two cannot drift.
+
+**Tests.** Red: `ChoicesTest` failed with "Error: Class ...Domain\Look\ShelfSort not found". Green: each enum's values are in order with the default first, and each old constant equals its enum. The existing tests of the layout, the settings, the build terms, the shelf's link and the Sort select pass unchanged. Deliberate break: `ShelfSort`'s cases swapped (`PriceDown` before `PriceUp`) failed both cases.
+
+**Status:** Accepted.
+
+### D-1633 · The state route's rate limit and proxy header read through Service\RouteTerms, outside the domain · 2026-12-03
+
+**Context.** The 1.6.0 audit's S1-17: `Domain\Kit\BuildTerms` kept the state route's rate limit and trusted proxy header, with their keys, bounds and readers, beside the commerce terms. Those two are the route's settings, not the shop's commerce. 1.6.0's classes read `BuildTerms`' `rateLimit`, `proxyHeader`, `RATE`, `PROXY`, `RATE_MIN`, `RATE_MAX`, `rateFrom()` and `headerFrom()` (`members.json`). The `ShopSettings` port and its adapter are 1.6.0's, so neither may gain a method (D-1352).
+
+**Decision.**
+
+- **`Service\RouteTerms`.** It holds the two settings' keys, the rate's default, least and most, `read()`, `rateFrom()` and `headerFrom()`. It reads the settings in the shape the build terms write them, so the route takes `RouteTerms::read( $settings->terms()->toArray() )` and needs no new port. While `BuildTerms` keeps its copy for 1.6.0, the rules are written once, there, and `RouteTerms`' constants and readers ask it: a second copy failed the duplication gate ("New clone: src/Domain/Kit/BuildTerms.php:172 and src/Service/RouteTerms.php:66 (31 lines)"). 1.8.0 moves the bodies into `RouteTerms`.
+- **Callers move.** `RateLimit`, `MinuteCount`, `SettingsEditor`, the settings page, its Terms fields and problem words, and Site Health's info read `RouteTerms`.
+- **`BuildTerms` keeps its copies.** It keeps the two properties and their readers unchanged, marked `@api` for 1.6.0's callers. It still writes them in `toArray()`, which is how the settings round-trip. `RouteTermsTest` holds the two readings to the same answer.
+- **In 1.8.0.** The copies in `BuildTerms` go, and `RouteTerms` reads the option through a port of its own (`m17-x1-moves.md`, For M18).
+
+**Why:** the route's settings now have their own home outside the domain, and this release's code reads them only there. The domain's copy lasts one release, for the update's request.
+
+**Tests.** Red: `RouteTermsTest` failed with "Error: Class ...Service\RouteTerms not found". Green: the settings read with each malformed one as its default; the rate's bounds, 10 and 6,000, on both sides; a header's name of up to 64 characters starting with a letter; and both readings agree. `RateLimitTest` and `SettingsEditorTest` pass unchanged. Deliberate break: `read()` defaulting to `RATE_MIN` in place of `RATE_DEFAULT` failed `test_the_settings_are_read_and_anything_else_is_the_default` and `test_the_build_terms_read_them_the_same_way` ("Failed asserting that two arrays are identical.").
 
 **Status:** Accepted.
