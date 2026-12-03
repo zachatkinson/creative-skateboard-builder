@@ -680,6 +680,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1501 · Each !important in the plugin's stylesheets carries its reason beside it, and gate 34 holds it](#d-1501--each-important-in-the-plugins-stylesheets-carries-its-reason-beside-it-and-gate-34-holds-it--2026-12-03)
 - [D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there](#d-1502--gate-31-reads-the-living-documents-the-paths-and-the-plugins-members-they-cite-are-there--2026-12-03)
 - [D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0](#d-1503--a-tables-mount-opens-through-tablemount-as-the-admins-templates-call-it-by-name-and-mount-shipped-in-160--2026-12-03)
+- [D-1660 · CI runs the full set before a merge; a local --full runs only to reproduce a CI failure or when CI cannot answer](#d-1660--ci-runs-the-full-set-before-a-merge-a-local---full-runs-only-to-reproduce-a-ci-failure-or-when-ci-cannot-answer--2026-12-03)
 
 ### Releases and the repository
 
@@ -14502,5 +14503,23 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a member a template reaches by name is reached as surely as one a class reaches, and the fix is the one D-1351 sets: new behaviour goes on a new class.
 
 **Tests.** Red: `TemplateMembersTest::test_no_admin_template_calls_a_static_member_the_previous_releases_class_lacks` failed with `check.php reaches Admin\Form\Mount::table()` and `import-list.php reaches Admin\Form\Mount::table()`. The test reads the admin's templates. Read over every template, it also reports `templates/builder/step.php reaching Front\BuildLink::WIDTH`, which is the front's, so PreviousMembersTest's reading of `templates/` is the gate agent's. Deliberate break: `check.php` calling `Mount::table()` again made the test fail on it.
+
+**Status:** Accepted.
+
+### D-1660 · CI runs the full set before a merge; a local --full runs only to reproduce a CI failure or when CI cannot answer · 2026-12-03
+
+**Context.** CLAUDE.md asked for `bash tools/verify.sh --full` before every push, so a failure showed locally before CI's hour. D-1479 sharded CI's browser legs by measured time: the first sharded run on #218 (47194457064, 67ea4d9a) was green in 26 minutes, its longest job 25, where the unsharded draft took 66. A local `--full` takes about 71 minutes in one lane (`verify-full3.log`), so it no longer fails fast: it fails later than CI, holds a lane an agent could use, and starts from a lane's long-lived sites, which hid the fixture-order bugs CI's fresh sites found (D-1195's v1.5.0 run, the WP-CLI 3 change).
+
+**Decision.** Zach, 3 Dec: "is it time to rely more heavily on [CI] and less on local verify … that doesnt work if it runs twice as long as ci", then "lets fucking go".
+
+- **A commit** runs `/verify` as before: the fast gates, and the integration and browser tests that cover the change (D-567, D-324). Nothing leaves the machine red.
+- **A push** needs no local `--full`. CI runs the set on every push to the pull request; a draft runs its lighter set, and `gh workflow run ci.yml --ref <branch> -f form=full` runs the full set on a draft whenever the whole of it is wanted (D-1479).
+- **A merge** waits for the full set green in CI, as before (D-041, D-223).
+- **A local `--full`** runs to reproduce a CI failure, or when CI cannot answer (an outage, a queue, a runner's Docker Hub pull).
+- **Landings are batched** into one push, since a newer push cancels the run before it (concurrency on the branch): a stack lands, the next waits for its run, or both go together.
+
+**Why:** CI is the faster and the truer answer now: about 40 runners from fresh images against one Mac whose three lanes ran it at a load of about 21. The early catch stays where it is cheapest, the per-commit gates and focused tests, which take minutes.
+
+**Supersedes:** CLAUDE.md's "`--full` before every push", and the push half of D-570's `--split` (it stays for a local full run). The update run that 1.4.0's breaks made a rule before every push (D-549) runs in CI's newest leg on every push.
 
 **Status:** Accepted.
