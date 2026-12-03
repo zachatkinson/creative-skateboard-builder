@@ -4,7 +4,7 @@
  */
 import type { Field } from '@wordpress/dataviews';
 import { fieldsOf, type ListDescription, type Row } from './describe';
-import { reversed, spanned } from './list-range';
+import { spanned } from './list-range';
 import { headed, linksOf } from './cells';
 
 /** A list's column, as DataForm and DataViews take it. */
@@ -68,29 +68,4 @@ export function shapedOf( list: ListDescription, columns: Column[] ): Column[] {
 				: {} ),
 		};
 	} );
-}
-
-/**
- * The modal's validity for a row: the range's first control held invalid with its message while the range runs
- * backwards (D-640), and nothing otherwise.
- *
- * @param list The list.
- * @param row  The row the modal holds.
- */
-export function backwards( list: ListDescription, row: Row ) {
-	const { range } = list;
-	return undefined !== range && reversed( row, range )
-		? {
-				[ range.id ]: {
-					children: {
-						[ range.from ]: {
-							custom: {
-								type: 'invalid' as const,
-								message: range.message,
-							},
-						},
-					},
-				},
-			}
-		: undefined;
 }

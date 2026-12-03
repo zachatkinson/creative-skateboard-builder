@@ -27,7 +27,7 @@ import {
 	type Description,
 } from './form/describe';
 import { buttons } from './form/buttons';
-import { describe } from './form/mount';
+import { describe } from './form/printed';
 
 /** What the modal is drawn from: the server's form and its words. */
 export type Adding = {

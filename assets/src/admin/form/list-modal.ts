@@ -7,7 +7,7 @@ import { DataForm, type Form } from '@wordpress/dataviews';
 import { createElement, type FormEvent } from '@wordpress/element';
 import type { KitWords, ListDescription, Row } from './describe';
 import { buttons } from './buttons';
-import { backwards, type Column } from './list-columns';
+import type { Column } from './list-columns';
 import { reversed } from './list-range';
 import { clashes, shown } from './rows';
 
@@ -49,6 +49,31 @@ export function checked(
 		return { refused: range.message };
 	}
 	return { row };
+}
+
+/**
+ * The modal's validity for a row: the range's first control held invalid with its message while the range runs
+ * backwards (D-640), and nothing otherwise.
+ *
+ * @param list The list.
+ * @param row  The row the modal holds.
+ */
+function backwards( list: ListDescription, row: Row ) {
+	const { range } = list;
+	return undefined !== range && reversed( row, range )
+		? {
+				[ range.id ]: {
+					children: {
+						[ range.from ]: {
+							custom: {
+								type: 'invalid' as const,
+								message: range.message,
+							},
+						},
+					},
+				},
+			}
+		: undefined;
 }
 
 /**

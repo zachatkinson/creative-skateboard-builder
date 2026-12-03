@@ -11,7 +11,7 @@ import { Button } from '@wordpress/components';
 import { DataViews, type View } from '@wordpress/dataviews';
 import { createElement, createRoot, useState } from '@wordpress/element';
 import { buttons } from './form/buttons';
-import { described } from './form/describe';
+import { described } from './form/printed';
 import { reach } from './form/reach';
 import { keptView, shownView, useNarrow } from './form/phone-view';
 import { keepMenusNamed } from './form/row-names';

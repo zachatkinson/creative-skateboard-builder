@@ -3,7 +3,8 @@
  * mount gives the page back (D-630).
  */
 import type { View } from '@wordpress/dataviews';
-import { describeTable, viewOf, type TableDescription } from './table';
+import { describeTable } from './printed';
+import { viewOf, type TableDescription } from './table';
 import { savedView } from './views';
 
 /** What draws a table into a box, and takes it away. */

@@ -10,7 +10,6 @@
 import type { Field, Form, FormValidity } from '@wordpress/dataviews';
 import {
 	dataOf,
-	described,
 	fieldsOf,
 	formOf,
 	validityOf,
@@ -23,6 +22,7 @@ import {
 	type Value,
 } from './describe';
 import { drawnEdit } from './drawn';
+import { describe } from './printed';
 import { post, release } from './list-post';
 import { takeOver, write } from './inputs';
 import { guard } from './leaving';
@@ -47,20 +47,6 @@ export type Drawing = {
 
 /** What draws DataForm into a box. */
 export type Draw = ( where: HTMLElement, props: Drawn ) => Drawing;
-
-/**
- * The form's description, from the JSON the server printed beside it.
- *
- * @param  kit The mount.
- * @throws {Error} A description that can't be read: the server form is left as it is.
- */
-export function describe( kit: HTMLElement ): Description {
-	return described< Description >(
-		kit,
-		'.cbuild-form__description',
-		`The form ${ kit.dataset.cbuildForm ?? '' }`
-	);
-}
 
 /**
  * A form's lists, by ID.
