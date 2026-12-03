@@ -1,0 +1,22 @@
+/**
+ * The error summary.
+ *
+ * @see ../style.scss
+ */
+
+/* The error summary. */
+:where(.cbuild-errors) {
+	padding: var(--cbuild-gap-small) var(--cbuild-gap);
+	border: 2px solid var(--cbuild-wrong);
+	border-inline-start-width: 0.5rem;
+	border-radius: var(--cbuild-radius);
+}
+
+:where(.cbuild-errors__list) {
+	display: grid;
+	gap: 0.25rem;
+}
+
+.cbuild.cbuild :where(.cbuild-errors__list) {
+	margin-block-start: var(--cbuild-gap-small);
+}

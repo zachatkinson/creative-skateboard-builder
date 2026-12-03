@@ -1,0 +1,388 @@
+/**
+ * A step's cards.
+ *
+ * @see ../style.scss
+ */
+
+@use "tokens" as *;
+
+/* The cards: a native radio each, and its label the whole card. */
+:where(.cbuild-cards) {
+	display: grid;
+	grid-template-columns: repeat(
+		auto-fill,
+		minmax(min(100%, var(--cbuild-card-width)), 1fr)
+	);
+	gap: var(--cbuild-gap-small);
+}
+
+:where(.cbuild-card) {
+	position: relative;
+	display: grid;
+	align-content: start;
+	gap: var(--cbuild-gap-small);
+	padding: var(--cbuild-gap-small);
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+	background: var(--cbuild-surface);
+}
+
+:where(.cbuild-card__control) {
+	/* The radio is not drawn: the chosen card says so with its border and its mark (the prototype; #68). It lies
+	   over the whole card, unseen, so a press anywhere on it, the padding included, is a press of the radio, and
+	   voice control and switch access, which press a control where it is, press the card. The card's link and
+	   sizes sit above it. */
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+:where(.cbuild-card__control:disabled) {
+	cursor: default;
+}
+
+:where(.cbuild-card__page, .cbuild-card .cbuild-sizes) {
+	position: relative;
+	z-index: 1;
+}
+
+/*
+ * Every step's card puts the part's picture at its start, beside its words, as the deck step's compact cards do
+ * (#131, D-391): a square 5rem box, the size the square product photos of trucks, wheels and bearings still show
+ * their colour and finish at, then the brand, the name and the look, the full price large and what it changes in
+ * smaller type (D-249). The box is square whatever the image, which is fitted into it, so nothing moves as it loads:
+ * by its shape, not a height, which a theme's `img { height: auto }` would win over. The words take the rest of the
+ * card's width, the theme's smallest step from the picture, and the chosen card's tick sits on the picture's corner
+ * rather than over them, so they wrap no more than beside the 5.5rem photo phones had before.
+ */
+:where(.cbuild-card__body) {
+	display: grid;
+	grid-template-columns: 5rem minmax(0, 1fr);
+	align-content: center;
+	gap: 0.125rem var(--cbuild-gap-small);
+	cursor: pointer;
+}
+
+:where(.cbuild-card__body > :not(.cbuild-card__photo)) {
+	grid-column: 2;
+}
+
+:where(.cbuild-card__photo) {
+	grid-row: 1 / span 4;
+	align-self: center;
+	inline-size: 5rem;
+	block-size: auto;
+	aspect-ratio: 1;
+	object-fit: contain;
+	border-radius: calc(var(--cbuild-radius) / 2);
+}
+
+:where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden])))) {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+:where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden]))) > *) {
+	grid-column: 1;
+}
+
+// The card's details, which describe its radio: a grid of its own, not display: contents, which older Safari left
+// out of the accessibility tree.
+:where(.cbuild-card__about) {
+	display: grid;
+	gap: 0.125rem;
+	margin-block-start: 0.25rem;
+}
+
+:where(.cbuild-card__brand) {
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+}
+
+:where(.cbuild-card__name) {
+	font-weight: 700;
+}
+
+:where(.cbuild-card__look) {
+	color: var(--cbuild-muted);
+}
+
+:where(.cbuild-card__price) {
+	font-size: 1.25rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+}
+
+:where(.cbuild-card__delta) {
+	font-size: var(--cbuild-small);
+	font-variant-numeric: tabular-nums;
+}
+
+/* From a pick's press to its answer the line is kept, empty, for the server's words, so the answer moves nothing
+   under it (F20, #118; D-356). */
+:where(.cbuild-card__delta:empty)::before {
+	content: "\a0";
+}
+
+:where(
+	.cbuild-card__also,
+	.cbuild-card__stock,
+	.cbuild-card__fit,
+	.cbuild-card__recommended,
+	.cbuild-card__notes
+) {
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+}
+
+/* A part's rating beside its price where the card has room, under it where it hasn't, and a ready build's pick on its
+   own line under the stock and the fit (#137, D-392, D-393): a card with both grows by a line at most, wherever its
+   price row has room. Five stars, filled to the nearest half from the line's start, and the short score are seen;
+   the sentence is what is said. */
+:where(.cbuild-card__priced) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 0.5rem;
+}
+
+:where(.cbuild-card__picked) {
+	font-size: var(--cbuild-small);
+	font-weight: 600;
+}
+
+:where(.cbuild-card__rating) {
+	display: flex;
+	align-items: center;
+	gap: 0 0.25rem;
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+	white-space: nowrap;
+}
+
+/* One star before the score, as "★ 4.5 (2)": five in a row did not fit beside a price on a desktop's card (D-393). */
+:where(.cbuild-card__star) {
+	flex: none;
+	inline-size: 1em;
+	block-size: 1em;
+	background: var(--cbuild-text);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	// Drawn, never pressed: a press on it is the card's, as on its words.
+	pointer-events: none;
+}
+
+/* A card with no notes leaves no gap for them; the list holds its template, so it is never :empty. */
+:where(.cbuild-card__notes:not(:has(li))) {
+	display: none;
+}
+
+:where(.cbuild-card__page) {
+	font-size: var(--cbuild-small);
+}
+
+/* Smart swaps (#135, D-397): links under the picked card and under a review row, over the card's radio, which lies
+   over the whole card. Only the picked card has any, so a plain card is as tall as before. */
+:where(.cbuild-card__swaps, .cbuild-review__swaps) {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem var(--cbuild-gap-small);
+}
+
+:where(.cbuild-review__swaps) {
+	grid-column: 2 / -1;
+}
+
+:where(.cbuild-swap:not(.cbuild-button)) {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 1.5rem;
+	font-size: var(--cbuild-small);
+}
+
+/* A list whose picked card has swaps keeps each card its own height, so the line they take makes no plain card in its
+   row taller (#135, D-397). */
+:where(.cbuild-cards:has(.cbuild-card__swaps:not([hidden])) > li) {
+	align-self: start;
+}
+
+/* After a swap: what it swapped, and Undo. */
+:where(.cbuild-swapped) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem var(--cbuild-gap-small);
+	padding: var(--cbuild-gap-small) var(--cbuild-gap);
+	border: 1px solid var(--cbuild-line);
+	border-inline-start: 0.25rem solid var(--cbuild-accent);
+	border-radius: var(--cbuild-radius);
+	background: var(--cbuild-surface);
+}
+
+:where(.cbuild-swapped__undo) {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 1.5rem;
+}
+
+/* A link on its own line in the card: a phone's 44 px target (spec: Targets), its words still small. */
+@container cbuild (max-width: 47.99rem) {
+	:where(
+		.cbuild-card__page,
+		.cbuild-swap:not(.cbuild-button),
+		.cbuild-swapped__undo
+	) {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--cbuild-target);
+	}
+}
+
+/*
+ * The deck step's compact cards (F14, #99): the deck small and upright at the start, its board's cut-out on the
+ * card's own ground, or its photo; then the brand, the name, the price, its change and the stock on one line where
+ * they fit, and the widths, named or counted (D-399), about 134 px high. At most two columns, so six show at once on a desktop, and one in a panel
+ * narrower than two of them, a phone's. The picture's box is the column's width and 7rem tall, whatever the image
+ * (BuilderView's CARD_DECK), so nothing moves as it loads; the image is fitted into it. The words keep clear of the
+ * chosen card's tick, picked or not, so a pick moves nothing. The picture and the words are the builder's gap apart,
+ * the space the cards keep, so the words do not press against a tall deck (#130, D-377).
+ */
+:where(.cbuild-cards--compact) {
+	grid-template-columns: repeat(
+		auto-fill,
+		minmax(
+			min(100%, max(15rem, calc((100% - var(--cbuild-gap-small)) / 2))),
+			1fr
+		)
+	);
+}
+
+:where(.cbuild-cards--compact) :where(.cbuild-card__body) {
+	grid-template-columns: 3.5rem minmax(0, 1fr);
+	column-gap: var(--cbuild-gap);
+	padding-inline-end: 1.75rem;
+}
+
+:where(.cbuild-cards--compact) :where(.cbuild-card__photo) {
+	inline-size: 100%;
+	block-size: 7rem;
+	aspect-ratio: auto;
+}
+
+// The deck's box is 7rem tall whatever the theme (F31, D-399). Kadence and Storefront set `img { height: auto }`, which
+// outranks a `:where()` rule, so a deck's upright layer image was drawn at the column's width and its own shape, 211 px
+// tall, and the card with it; and before the script, a lazy photo whose `sizes` starts with core's `auto` took core's
+// 1,500 px placeholder height. Set at `.cbuild` weight, as the theme's lists are (D-321).
+.cbuild .cbuild-cards--compact .cbuild-card__photo {
+	block-size: 7rem;
+}
+
+:where(.cbuild-cards--compact)
+	:where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden])))) {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+:where(.cbuild-cards--compact) :where(.cbuild-card__about) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.125rem var(--cbuild-gap-small);
+	margin-block-start: 0.125rem;
+}
+
+:where(.cbuild-cards--compact) :where(.cbuild-card__about > *) {
+	flex-basis: 100%;
+}
+
+// The stock beside the price and its change where the line has room, so a deck's card is a line shorter (F31, D-399).
+:where(.cbuild-cards--compact)
+	:where(.cbuild-card__priced, .cbuild-card__delta, .cbuild-card__stock) {
+	flex-basis: auto;
+}
+
+:where(.cbuild-cards--compact) :where(.cbuild-card__about > :empty) {
+	display: none;
+}
+
+/* Chosen: the radio checked, as the shopper's own pick paints it before the server answers. */
+:where(#{$chosen}) {
+	border-color: var(--cbuild-accent);
+	box-shadow: inset 0 0 0 2px var(--cbuild-accent);
+}
+
+/* Its mark, so chosen is not said by a colour alone (WCAG 1.4.1): a tick on a disc of the accent at its corner. It
+   is drawn, with no words to translate, as the radio's own name says it. */
+:where(#{$chosen})::before,
+:where(#{$chosen})::after {
+	position: absolute;
+	inset-block-start: var(--cbuild-gap-small);
+	inset-inline-end: var(--cbuild-gap-small);
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
+	content: "";
+	pointer-events: none;
+}
+
+:where(#{$chosen})::before {
+	border-radius: 50%;
+	background: var(--cbuild-accent);
+}
+
+:where(#{$chosen})::after {
+	background: var(--cbuild-on-accent);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+		center / 100% no-repeat;
+}
+
+/* Beside a square picture the tick sits on the picture's corner, in its column, so the words keep their width (#131,
+   D-391). A deck's compact card keeps it at the end, its words clear of it (D-322). */
+:where(
+	.cbuild-cards:not(.cbuild-cards--compact)
+		.cbuild-card:has(
+			> .cbuild-card__body > .cbuild-card__photo:not([hidden])
+		)
+)::before,
+:where(
+	.cbuild-cards:not(.cbuild-cards--compact)
+		.cbuild-card:has(
+			> .cbuild-card__body > .cbuild-card__photo:not([hidden])
+		)
+)::after {
+	inset-inline-start: var(--cbuild-gap-small);
+	inset-inline-end: auto;
+}
+
+:where(.cbuild-card--sold-out) :where(.cbuild-card__body) {
+	cursor: not-allowed;
+}
+
+:where(.cbuild-card--sold-out) :where(.cbuild-card__photo) {
+	opacity: 0.5;
+}
+
+/* The parts that do not fit. */
+:where(.cbuild-hidden__summary) {
+	min-block-size: var(--cbuild-target);
+	cursor: pointer;
+}
+
+:where(.cbuild-hidden__groups, .cbuild-hidden__parts) {
+	display: grid;
+	gap: 0.25rem;
+}
+
+.cbuild.cbuild :where(.cbuild-hidden__groups, .cbuild-hidden__parts) {
+	margin-block-start: var(--cbuild-gap-small);
+}
+
+:where(.cbuild-hidden__reasons) {
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+}

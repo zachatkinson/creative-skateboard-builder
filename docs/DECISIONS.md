@@ -912,6 +912,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1293 · Two sentences are joined by a translatable pattern, ListWords::sentences()](#d-1293--two-sentences-are-joined-by-a-translatable-pattern-listwordssentences--2026-12-03)
 - [D-1294 · The 3D view's off-page canvases are OffscreenCanvas, so gate 14 can read its entry](#d-1294--the-3d-views-off-page-canvases-are-offscreencanvas-so-gate-14-can-read-its-entry--2026-12-03)
 - [D-1295 · One range pattern and one pair of price words (S3-19, S3-20)](#d-1295--one-range-pattern-and-one-pair-of-price-words-s3-19-s3-20--2026-12-03)
+- [D-1296 · The builder's stylesheet is one partial per piece, and gate 27 holds stylesheets to 600 lines](#d-1296--the-builders-stylesheet-is-one-partial-per-piece-and-gate-27-holds-stylesheets-to-600-lines--2026-12-03)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
@@ -12730,6 +12731,28 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why.** One string written in one place: a translator's comment or a fix to either reaches every range and every card.
 
 **Tests.** `WordsTest`: "a range is written in one pattern for sizes and widths" and "a card's change against the pick says the same price and included as the delta does".
+
+**Status:** Accepted.
+
+### D-1296 · The builder's stylesheet is one partial per piece, and gate 27 holds stylesheets to 600 lines · 2026-12-03
+
+**Context.** `assets/src/builder/style.scss` was 3,552 lines, and no size gate read stylesheets. Zach's rule is one job per file (memory: split to cohesion), and gate 27 held TypeScript alone.
+
+**Decision.** The stylesheet is 21 partials under `assets/src/builder/style/`, one per piece of the builder in the order its rules had, each with one sentence for its job:
+
+- `tokens`, the values every piece is drawn with: the `--cbuild-*` properties and the Sass they share (`$panel-inset`, `$chosen`, `cbuild-pressed`, `%cbuild-hidden`);
+- `base`, `frame`, `rail`, `errors`, `step`, `skip`, `width-guide`, `filters`, `head`, `cards`, `board`, `picture`, `presets`, `review`, `waiting`, `forced-colours`, `bar`, `motion`, `focus` and `three`.
+
+`style.scss` keeps its docblock and the `@use` lines in order. A partial that reads the shared Sass loads `tokens` with `@use "tokens" as *`, which emits its CSS once, at its first load, where it was. `three` loads `sass:list` itself. The largest partial is `three`, at 537 lines. Gate 27 (`tools/gate-size-ts.mjs`) now reads every `.scss` file under `assets/src` against the module's 600-line ceiling, with no allow list.
+
+**Why.** Each partial holds one piece, so a change to the bar reads the bar's rules alone, and a stylesheet can't grow back past a reviewable size. Cutting the file into contiguous ranges keeps the cascade's order, so the split changes nothing a browser sees.
+
+**Tests.**
+
+- Proof of no change: `build/builder/style-index.css` and `style-index-rtl.css` are byte for byte the same before and after (`cmp`).
+- `npm run budget`, Stylelint and Prettier pass.
+- `tests/js/gate-size-ts.test.ts` "refuses a stylesheet of 601 lines, and reads every one in assets/src".
+- Deliberate break: the unsplit stylesheet put back fails the gate with "assets/src/builder/style.scss: 3552 lines, over 600".
 
 **Status:** Accepted.
 

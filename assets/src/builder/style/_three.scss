@@ -1,0 +1,537 @@
+/**
+ * The 3D view.
+ *
+ * @see ../style.scss
+ */
+
+@use "sass:list";
+@use "tokens" as *;
+
+/*
+ * The 3D view (1.4.0, #139). Its wrapper lays its pieces into the picture's own rows: View in 3D at the start of the
+ * turn's row, under the board, its place kept while the script loads so nothing moves when it shows; once pressed, the
+ * canvas in the board's row, the board and the parts' photos hidden, and the camera's buttons under the canvas. The
+ * board comes back with the message under it where the view can't be shown.
+ */
+:where(.cbuild-3d:not([hidden])) {
+	display: contents;
+}
+
+/* View in 3D, in the turn's row (F7, D-483): at the row's start, before the turn. */
+:where(.cbuild__stage .cbuild-3d__open) {
+	margin-inline-end: auto;
+}
+
+/* Stacked and upright, the turn's row has no room for View in 3D beside Underside and Top at 320 px, and a row of its
+   own would take the board's height: it goes up beside the heading and the side line, at their end, where the side
+   line leaves room, as the turn does on a short screen. It overhangs the side line's row by what its target needs
+   past the two lines, so neither row grows (F7, D-483). */
+@container cbuild (max-width: 63.99rem) {
+	@media not ((orientation: landscape) and (max-height: 30rem)) {
+		:where(.cbuild__stage .cbuild-picture__controls) {
+			display: contents;
+		}
+
+		:where(.cbuild__stage .cbuild-picture__turn) {
+			grid-row: 5;
+			justify-self: end;
+		}
+
+		:where(.cbuild__stage .cbuild-picture__heading) {
+			grid-area: 1 / 1;
+		}
+
+		:where(.cbuild__stage .cbuild-picture__side) {
+			grid-area: 2 / 1;
+		}
+
+		:where(.cbuild__stage .cbuild-3d__open) {
+			grid-area: 1 / 1 / span 2;
+			justify-self: end;
+			align-self: start;
+			margin-block-end: calc(var(--cbuild-target) * -1 + 2.25rem);
+			margin-inline-end: 0;
+		}
+	}
+}
+
+/* On a phone held sideways the words' column, already full in French, holds View in 3D after the turn, with its 44 px
+   target. The strip has no room for it, so where the kit offers the view the strip grows to hold the column, and the
+   board, its size kept, sits in the middle of the taller strip. It is so in the server's first paint, so nothing moves
+   once the page is ready (F7, D-483). */
+@media (orientation: landscape) and (max-height: 30rem) {
+	@container cbuild (width < 64rem) {
+		.cbuild :where(.cbuild__stage:has(.cbuild-3d__open:not([hidden]))) {
+			block-size: auto;
+			min-block-size: var(--cbuild-stage-height, 34svh);
+		}
+	}
+}
+
+:where(.cbuild-3d__open--waiting) {
+	visibility: hidden;
+}
+
+.cbuild-picture--3d > .cbuild-board,
+.cbuild-picture--3d > .cbuild-picture__items,
+.cbuild-picture--3d > .cbuild-picture__empty {
+	display: none;
+}
+
+/* The side line names the board's side, which the 3D view's camera does not keep: it goes, its row kept, so the
+   canvas is where the board was (F13, D-484). */
+.cbuild-picture--3d > .cbuild-picture__side {
+	visibility: hidden;
+}
+
+/* So does the caption's side sentence, which a screen reader reads with the figure: open at Top, it said "Seen from
+   underneath." (F50, D-587). Out of the caption entirely, since the caption's text alone moves nothing. */
+.cbuild-picture--3d .cbuild-picture__seen {
+	display: none;
+}
+
+/* While the view is open the turn's buttons are hidden, since the view's own Top and Underside move its camera, and
+   their row, empty, takes no room (M14's walkthrough, D-522). */
+.cbuild-picture--3d .cbuild-picture__turn {
+	min-block-size: 0;
+	padding-block-end: 0;
+}
+
+/* Its width is its cell's, never its contents': Firefox sized the picture's column from the 4 by 3 frame's height,
+   and the canvas ran past the edge of a phone's screen. */
+:where(.cbuild-3d__stage:not([hidden])) {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+	gap: var(--cbuild-gap-small);
+	min-block-size: 0;
+	min-inline-size: 0;
+	contain: inline-size;
+}
+
+:where(.cbuild__stage .cbuild-3d__stage) {
+	grid-row: 3;
+	grid-column: 1 / -1;
+	margin-block: var(--cbuild-gap-small);
+}
+
+/* The canvas is clear, so the frame's ground is the 3D view's: the builder's own, which follows the theme and its dark
+   scheme, or a theme's own for the view alone (D-500). */
+:where(.cbuild-3d__frame) {
+	position: relative;
+	min-block-size: 16rem;
+	border-radius: calc(var(--cbuild-radius) / 2);
+	background: var(--cbuild-3d-ground, var(--cbuild-ground));
+}
+
+:where(.cbuild-3d__canvas) {
+	position: absolute;
+	inset: 0;
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	border-radius: calc(var(--cbuild-radius) / 2);
+	cursor: grab;
+}
+
+:where(
+	.cbuild-3d__note,
+	.cbuild-3d__keys,
+	.cbuild-3d__failed,
+	.cbuild-3d__ar-note,
+	.cbuild-3d__ar-failed
+) {
+	margin: 0;
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+}
+
+/* A row of its own, after the picture's others: in the labels' row, as it was, it took the picture's one column and
+   pushed the labels into a column of their own beside it, where it ran into them (M14's walkthrough, D-525). */
+:where(.cbuild__stage .cbuild-3d__failed) {
+	grid-row: 6;
+	grid-column: 1 / -1;
+}
+
+/* Pressed while the view is open, marked as the board's sides are: filled in the accent, in bold. */
+.cbuild.cbuild .cbuild-3d__open[aria-pressed="true"] {
+	@include cbuild-pressed;
+}
+
+/* One wording of the hint: a phone's gestures where the pointer is coarse, the keys where it is fine (F49, D-589). */
+.cbuild-3d__keys-touch {
+	display: none;
+}
+
+@media (pointer: coarse) {
+	.cbuild-3d__keys-touch {
+		display: inline;
+	}
+
+	.cbuild-3d__keys-fine {
+		display: none;
+	}
+}
+
+:where(.cbuild-3d__places, .cbuild-3d__moves, .cbuild-3d__tricks) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+}
+
+.cbuild.cbuild .cbuild-3d__places .cbuild-button,
+.cbuild.cbuild .cbuild-3d__moves .cbuild-button,
+.cbuild.cbuild .cbuild-3d__tricks .cbuild-button {
+	padding-inline: 0.625rem;
+	font-weight: 400;
+}
+
+/* See it at real size (1.6.0, M16): its place kept, unseen and out of the tab order, until the device has said yes and
+   the first model is ready, so nothing moves when it shows (D-903). */
+:where(.cbuild-3d__ar) {
+	display: grid;
+	gap: 0.25rem;
+	justify-items: start;
+}
+
+:where(.cbuild-3d__ar:not(.cbuild-3d__ar--ready)) {
+	visibility: hidden;
+}
+
+/* The camera's line and the desktop's in one place, the taller one's, so the view's rows don't move when the store says
+   which it is: a desktop's shorter line pulled them down as the view opened. The other is unseen, and unheard. */
+:where(.cbuild-3d__ar-says) {
+	display: grid;
+}
+
+:where(.cbuild-3d__ar-says) > * {
+	grid-area: 1 / 1;
+}
+
+:where(.cbuild-3d__ar-unsaid) {
+	visibility: hidden;
+}
+
+/* Where a pointer is coarse, a phone's or a tablet's, Quick Look opens the camera; where none is, as on a Mac, it opens
+   the model alone, and the note says so (the options audit's W6, D-1074). The other line is unseen, and unheard. */
+@media (any-pointer: coarse) {
+	:where(.cbuild-3d__ar-model) {
+		visibility: hidden;
+	}
+}
+
+@media not (any-pointer: coarse) {
+	:where(.cbuild-3d__ar-camera) {
+		visibility: hidden;
+	}
+}
+
+/* The QR dialog on a desktop (D-1046): the code at a size a phone reads from a screen, with the link and Copy link under
+   it. Its parent shows it, so it is never opened unseen. */
+:where(.cbuild-3d__qr) {
+	max-inline-size: min(28rem, calc(100vw - 2rem));
+	padding: var(--cbuild-gap);
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+	background: var(--cbuild-ground);
+	color: inherit;
+}
+
+:where(.cbuild-3d__qr)::backdrop {
+	background: rgb(0 0 0 / 50%);
+}
+
+:where(.cbuild-3d__qr-heading) {
+	margin-block: 0 var(--cbuild-gap-small);
+}
+
+:where(.cbuild-3d__qr-code) {
+	display: block;
+	inline-size: 12.5rem;
+	block-size: auto;
+	margin-block: var(--cbuild-gap-small);
+	margin-inline: auto;
+	image-rendering: pixelated;
+}
+
+:where(.cbuild-3d__qr-share) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--cbuild-gap-small);
+
+	:where(label) {
+		inline-size: 100%;
+		font-size: var(--cbuild-small);
+	}
+}
+
+/* WebXR's overlay (D-906, D-907): none on the page, and over the camera while the session runs, which the browser marks
+   with :xr-overlay. Held against a theme, as a shown overlay outside a session would sit over the page. Its words sit
+   on a dark plate, so they read over any room, white as the overlay's words are, and its buttons are a target high and
+   wide. */
+.cbuild.cbuild .cbuild-3d__ar-overlay {
+	display: none;
+}
+
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown -- WebXR DOM Overlays' own pseudo-class, not yet in Stylelint's list. */
+.cbuild.cbuild .cbuild-3d__ar-overlay:xr-overlay {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	box-sizing: border-box;
+	padding-block: max(var(--cbuild-gap), env(safe-area-inset-top))
+		max(var(--cbuild-gap), env(safe-area-inset-bottom));
+	padding-inline: var(--cbuild-gap);
+	color: #fff;
+}
+
+:where(.cbuild-3d__ar-tip, .cbuild-3d__ar-live) {
+	align-self: center;
+	margin: 0;
+	padding-block: var(--cbuild-gap-small);
+	padding-inline: var(--cbuild-gap);
+	border-radius: var(--cbuild-radius);
+	background: rgb(0 0 0 / 75%);
+	text-align: center;
+}
+
+:where(.cbuild-3d__ar-live):empty,
+:where(.cbuild-3d__ar-live):not(:has(> :not([hidden]))) {
+	visibility: hidden;
+}
+
+:where(.cbuild-3d__ar-controls) {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--cbuild-gap-small);
+	margin: 0;
+
+	:where(.cbuild-button) {
+		min-block-size: var(--cbuild-target);
+		min-inline-size: var(--cbuild-target);
+	}
+}
+
+/* While a trick plays the trick buttons say they are disabled, and still take focus, so it stays where it was. */
+.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"] {
+	color: var(--cbuild-muted);
+	cursor: not-allowed;
+}
+
+/* With reduced motion, or the kit's Motion subtle, no trick is offered: a button that did nothing would say less than
+   none (D-503). */
+@media (prefers-reduced-motion: reduce) {
+	.cbuild.cbuild .cbuild-3d__tricks {
+		display: none;
+	}
+}
+
+.cbuild.cbuild--subtle .cbuild-3d__tricks {
+	display: none;
+}
+
+/* Stacked, on a tablet or a phone, the open 3D view takes the room it needs: the stage stops sticking and grows to the
+   canvas, which keeps a 4 by 3 frame, so the page scrolls past it as past any picture. */
+@container cbuild (max-width: 63.99rem) {
+	.cbuild .cbuild__stage:has(.cbuild-picture--3d) {
+		position: relative;
+		inset-block-start: auto;
+		block-size: auto;
+	}
+
+	:where(.cbuild-3d__frame) {
+		aspect-ratio: 4 / 3;
+		min-block-size: 0;
+	}
+}
+
+/* On a phone held sideways the open view goes where the board was, beside the words' column, never across it: in the
+   board's row, the full width, its 4 by 3 frame was 609 px high on a 390 px screen and lay over View in 3D, which
+   closes it (M14's walkthrough, D-524). Its frame is as high as the screen leaves room for, with the camera's row
+   under it, and as wide as its column. */
+@media (orientation: landscape) and (max-height: 30rem) {
+	@container cbuild (width < 64rem) {
+		:where(.cbuild__stage .cbuild-3d__stage) {
+			grid-area: 1 / 2 / -1 / 3;
+		}
+
+		:where(.cbuild-3d__frame) {
+			aspect-ratio: auto;
+			block-size: max(10rem, 100svh - 8rem);
+		}
+	}
+}
+
+/*
+ * The board opens in 3D (1.5.0, the kit's Board view the 3D view, #156, D-690). Wherever the script runs the picture is
+ * laid out for the 3D view from the server's first paint: the stage's pieces join the picture's rows, the frame in the
+ * board's row with the board drawn in its place, and the camera's rows under it, unseen, so nothing moves as the view
+ * opens. Where the view can't be shown the store marks the picture flat, and it is the 2D picture's layout again;
+ * without the script, scripting is none and it is the 2D picture alone.
+ */
+// The picture laid out for the 3D view from the first paint, in the stage (S5-10: written once).
+$first: ".cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)";
+
+// The camera's rows under the frame, in order.
+$camera-rows: note, keys, places, tricks, moves;
+
+@media (scripting: enabled) {
+	:where(#{$first}) {
+		grid-template-rows:
+			auto auto minmax(0, 1fr)
+			auto auto auto auto auto auto auto;
+	}
+
+	:where(.cbuild-picture--first:not(.cbuild-picture--flat))
+		:where(.cbuild-3d__stage:not([hidden])) {
+		display: contents;
+	}
+
+	:where(#{$first})
+		:where(
+			.cbuild-3d__frame,
+			.cbuild-3d__note,
+			.cbuild-3d__keys,
+			.cbuild-3d__places,
+			.cbuild-3d__tricks,
+			.cbuild-3d__moves,
+			.cbuild-3d__ar
+		) {
+		grid-column: 1 / -1;
+		min-inline-size: 0;
+	}
+
+	:where(#{$first}) :where(.cbuild-3d__frame) {
+		grid-row: 3;
+		margin-block: var(--cbuild-gap-small);
+	}
+
+	/* The board, the outline before a part is picked and a deck's photo share the frame's cell, placed in it, so none
+	   takes a column of its own beside the frame. */
+	:where(#{$first})
+		:where(
+			.cbuild-board:not(.cbuild-board--bar),
+			.cbuild-picture__empty,
+			.cbuild-picture--hero .cbuild-picture__items
+		) {
+		grid-column: 1 / -1;
+	}
+
+	@each $row in $camera-rows {
+		:where(#{$first}) :where(.cbuild-3d__#{$row}) {
+			grid-row: list.index($camera-rows, $row) + 3;
+		}
+	}
+
+	:where(#{$first}) :where(.cbuild-3d__ar) {
+		grid-row: 9;
+		margin-block-start: var(--cbuild-gap-small);
+	}
+
+	:where(#{$first})
+		:where(
+			.cbuild-3d__keys,
+			.cbuild-3d__places,
+			.cbuild-3d__tricks,
+			.cbuild-3d__moves
+		) {
+		margin-block-start: var(--cbuild-gap-small);
+	}
+
+	:where(#{$first}) :where(.cbuild-picture__controls, .cbuild-picture__turn) {
+		grid-row: 10;
+	}
+
+	/* Until it opens the canvas and the camera's rows take their room unseen, and the frame's ground is the board's. */
+	.cbuild-picture--first:not(.cbuild-picture--3d, .cbuild-picture--flat)
+		:is(
+			.cbuild-3d__canvas,
+			.cbuild-3d__note,
+			.cbuild-3d__keys,
+			.cbuild-3d__places,
+			.cbuild-3d__tricks,
+			.cbuild-3d__moves
+		) {
+		visibility: hidden;
+	}
+
+	.cbuild-picture--first:not(.cbuild-picture--3d, .cbuild-picture--flat)
+		.cbuild-3d__frame {
+		background: none;
+	}
+
+	/* As the open view has them: the labelled photos and the turn out of its rows, the side line unseen in its own. A
+	   deck's photo in the board's place stays until the view opens, as the board does. */
+	.cbuild-picture--first:not(.cbuild-picture--flat, .cbuild-picture--hero)
+		> .cbuild-picture__items {
+		display: none;
+	}
+
+	.cbuild-picture--first:not(.cbuild-picture--flat) > .cbuild-picture__side {
+		visibility: hidden;
+	}
+
+	.cbuild-picture--first:not(.cbuild-picture--flat) .cbuild-picture__turn {
+		min-block-size: 0;
+		padding-block-end: 0;
+	}
+
+	/* Stacked, the stage takes the 3D view's room from the first paint, as the open view does. Two :has() tests, each
+	   ending on what changes: WebKit does not look again at a :has() whose changed part is not its last, so with the
+	   flat class inside one test the stage kept the view's room once the view failed, and the board, sized from its
+	   row, was drawn at no size on a phone (webkit-phone at a9555f3, D-723). The stage holds one picture. */
+	@container cbuild (max-width: 63.99rem) {
+		.cbuild
+			.cbuild__stage:has(
+				.cbuild-picture--first:not(.cbuild-picture--flat)
+			):has(.cbuild-3d:not([hidden])) {
+			position: relative;
+			inset-block-start: auto;
+			block-size: auto;
+		}
+	}
+
+	/* On a phone held sideways the frame is beside the words' column, as the open view is, and the board in it; the
+	   camera's rows go under both. */
+	@media (orientation: landscape) and (max-height: 30rem) {
+		@container cbuild (width < 64rem) {
+			:where(#{$first}) {
+				grid-template-rows:
+					auto auto auto minmax(0, 1fr)
+					auto auto auto auto auto;
+			}
+
+			:where(#{$first}) :where(.cbuild-3d__frame) {
+				grid-area: 1 / 2 / 5 / 3;
+				margin-block: 0;
+			}
+
+			:where(#{$first})
+				:where(
+					.cbuild-board:not(.cbuild-board--bar),
+					.cbuild-picture__empty,
+					.cbuild-picture--hero .cbuild-picture__items
+				) {
+				grid-area: 1 / 2 / 5 / 3;
+			}
+
+			@each $row in $camera-rows {
+				:where(#{$first}) :where(.cbuild-3d__#{$row}) {
+					grid-row: list.index($camera-rows, $row) + 4;
+				}
+			}
+
+			:where(#{$first}) :where(.cbuild-picture__controls) {
+				grid-area: 3 / 1;
+			}
+		}
+	}
+}
+
+/* Without the script the board's view is the 2D picture: no camera, no rows for it. */
+@media (scripting: none) {
+	.cbuild-picture--first .cbuild-3d__stage {
+		display: none;
+	}
+}

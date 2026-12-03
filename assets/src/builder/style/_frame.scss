@@ -1,0 +1,170 @@
+/**
+ * The frame's layout at each width.
+ *
+ * @see ../style.scss
+ */
+
+@use "tokens" as *;
+
+/*
+ * The frame (spec: The layout): the rail across the top, then the stage and the panel, the footer pinned at the
+ * panel's foot. Narrower than 64rem the stage sits on top, sticky at 40 to 45 % of the screen's height, and the panel
+ * scrolls with the page under it; on a phone the board is turned a quarter turn to fill that space. From 64rem the
+ * stage is on the left, the panel 40 % of the width on the right (50 % on a balanced layout, never under 380 pixels),
+ * and the two together the screen's height, the panel scrolling inside itself. A theme with a sticky header sets `--cbuild-top` to its height.
+ */
+:where(.cbuild) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* Narrower than 64rem the rail heads the sheet, under the stage, as the prototype has it (D-268): the frame's
+   pieces join the builder's own grid, and the stage goes first. Keyboard and reading order stay the markup's. */
+:where(.cbuild__layout) {
+	display: contents;
+}
+
+:where(.cbuild__stage) {
+	order: -1;
+}
+
+/* The step form's default button, pressed by Enter alone: kept out of sight, as a screen reader's text is. */
+.cbuild .cbuild-step__default {
+	@extend %cbuild-hidden;
+
+	padding: 0;
+	border: 0;
+}
+
+:where(.cbuild__stage) {
+	position: sticky;
+	inset-block-start: var(--cbuild-top, 0px);
+	z-index: 2;
+	display: grid;
+	box-sizing: border-box;
+	block-size: var(--cbuild-stage-height, 34svh);
+	padding: var(--cbuild-gap-small) var(--cbuild-gap-small) 0;
+	overflow: hidden;
+	background: var(--cbuild-ground);
+	color: var(--cbuild-on-ground);
+}
+
+/* Narrower than 320 px, as at 400 % zoom on a small screen, the stage scrolls with the page, so it never squeezes the
+   panel out (spec: Accessibility, zoom and reflow). */
+@media (width < 320px) {
+	:where(.cbuild__stage) {
+		position: static;
+	}
+}
+
+:where(.cbuild__panel) {
+	display: grid;
+	align-content: start;
+	min-inline-size: 0;
+}
+
+:where(.cbuild__body) {
+	display: grid;
+	align-content: start;
+	gap: var(--cbuild-gap);
+	min-inline-size: 0;
+	padding-block: var(--cbuild-gap);
+}
+
+/* Two classes, over a theme's rule for a heading in its content, as Kadence's `.single-content h2` with 1.5em above
+   (#96). */
+.cbuild .cbuild__heading {
+	margin: 0;
+}
+
+/* A heading the builder moves focus to is where a screen reader starts reading, not a control, and is not boxed when a
+   theme outlines anything in focus (a block theme's `:focus`). The error summary keeps its ring. */
+.cbuild :is(.cbuild__heading, .cbuild-changes__heading):focus {
+	outline: none;
+}
+
+:where(.cbuild__heading + .cbuild-step__lead) {
+	color: var(--cbuild-muted);
+}
+
+/* Its margin at the words' reset's weight, after it (D-419). */
+.cbuild.cbuild :where(.cbuild__heading + .cbuild-step__lead) {
+	margin-block-start: calc(var(--cbuild-gap-small) - var(--cbuild-gap));
+}
+
+/* Full width, as the block is unless the editor chose otherwise (D-283), the stacked builder has no theme column to
+   hold it off the screen's edges: the panel and the stage keep the theme's own padding, and never less than 16 px
+   (D-384). */
+@container cbuild (max-width: 63.99rem) {
+	:where(.cbuild[class~="alignfull"]) :where(.cbuild__body, .cbuild__stage) {
+		padding-inline: var(--cbuild-gutter-start) var(--cbuild-gutter-end);
+	}
+}
+
+@container cbuild (min-width: 64rem) {
+	:where(.cbuild__layout) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) max(23.75rem, 40%);
+		grid-template-rows: minmax(0, 1fr) auto;
+		// The screen's height under the rail: one row a target high, its list's padding, its own and its rule.
+		// prettier-ignore
+		block-size: calc(100svh - var(--cbuild-top, 0px) - var(--cbuild-target) - 2 * var(--cbuild-gap-small) - 0.5rem - 1px);
+	}
+
+	:where(.cbuild__stage) {
+		order: 0;
+		position: relative;
+		inset-block-start: auto;
+		grid-area: 1 / 1 / span 2;
+		block-size: auto;
+		padding: var(--cbuild-gap);
+	}
+
+	/* The panel, and the footer pinned under it: a row of the frame's own, after the panel in the markup so that,
+	   stacked, its sticky foot may rise as high as the builder's top (D-382). */
+	:where(.cbuild__panel) {
+		grid-area: 1 / 2;
+		grid-template-rows: minmax(0, 1fr);
+		align-content: stretch;
+		min-block-size: 0;
+		border-inline-start: 1px solid var(--cbuild-line);
+	}
+
+	:where(.cbuild__layout > .cbuild-bar) {
+		grid-area: 2 / 2;
+		border-inline-start: 1px solid var(--cbuild-line);
+	}
+
+	/* The panel's contents stop at 40rem and sit in its middle, so a wide panel keeps a line short enough to read; the
+	   panel itself still fills its share, and scrolls at its own edge (#97, D-321). */
+	:where(.cbuild__body) {
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding-inline: $panel-inset;
+	}
+
+	/* The kit's Layout (D-255): Board size's share of the width at every width, 60 % for the board on large and 50 % on
+	   balanced (#97), and the stage may take the right side. The panel is never narrower than 380 px. */
+	:where(.cbuild--balanced .cbuild__layout) {
+		grid-template-columns: minmax(0, 1fr) max(23.75rem, 50%);
+	}
+
+	:where(.cbuild--stage-right .cbuild__layout) {
+		grid-template-columns: max(23.75rem, 40%) minmax(0, 1fr);
+	}
+
+	:where(.cbuild--stage-right.cbuild--balanced .cbuild__layout) {
+		grid-template-columns: max(23.75rem, 50%) minmax(0, 1fr);
+	}
+
+	:where(.cbuild--stage-right .cbuild__stage) {
+		grid-column: 2;
+	}
+
+	:where(.cbuild--stage-right .cbuild__panel),
+	:where(.cbuild--stage-right .cbuild__layout > .cbuild-bar) {
+		grid-column: 1;
+		border-inline-start: 0;
+		border-inline-end: 1px solid var(--cbuild-line);
+	}
+}

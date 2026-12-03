@@ -1,0 +1,153 @@
+/**
+ * The builder's motion.
+ *
+ * @see ../style.scss
+ */
+
+/*
+ * Motion (spec: Milestone 11, the motion; D-161, D-256, D-305). The board's parts, the total and Add to cart move
+ * through the store's motion module, with the Web Animations API; a new step crosses over by the browser's view
+ * transition, timed here. Each moves `transform` and `opacity` alone, and none waits on a tap. Where the shopper asks
+ * for reduced motion, or the kit's Motion is subtle, the store fades instead (`cbuild-calm` on the page's root for a
+ * step), in 150 ms, and nothing slides.
+ *
+ * The view transition's pseudo-elements hang off the page's root, not the builder's, so their timing reads
+ * `--cbuild-duration` and `--cbuild-ease` with the same values as fallbacks: a theme that changes them sets them on
+ * `:root` as well as on `.cbuild`.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	/* A card settles when the shopper picks it, never as a page or a step is drawn with it picked: the store marks the
+	   builder at a pick (M11 audit, finding 8). */
+	:where(.cbuild[data-ready][data-picked]:not(.cbuild--subtle))
+		:where(.cbuild-card:has(> .cbuild-card__control:checked)) {
+		animation: cbuild-settle var(--cbuild-duration) var(--cbuild-ease);
+	}
+
+	/*
+	 * Every rule for a view transition holds only while the builder's own runs (`cbuild-crossing` on the page's root,
+	 * which the store sets for its life), so a transition of the theme's or another plugin's is left as it is.
+	 */
+	:root.cbuild-crossing:not(.cbuild-calm)
+		:where(.cbuild-picture__item, .cbuild-board__layer) {
+		view-transition-class: cbuild-part;
+		view-transition-name: match-element;
+	}
+
+	/* Next step: the panel's content slides 16 px the way the shopper is going, and the rail's marker follows. */
+	:root.cbuild-crossing:not(.cbuild-calm) :where(.cbuild__panel) {
+		view-transition-name: cbuild-panel;
+	}
+
+	/* The footer stays where it is, and over the panel's words where it sticks over them on a phone: after the panel
+	   since D-382, it has a group of its own, drawn after the panel's. */
+	:root.cbuild-crossing:not(.cbuild-calm) :where(.cbuild-bar) {
+		view-transition-name: cbuild-bar;
+	}
+
+	:root.cbuild-crossing:not(.cbuild-calm)
+		:where(.cbuild-progress__step--current) {
+		view-transition-name: cbuild-marker;
+	}
+
+	:root.cbuild-crossing::view-transition-group(*),
+	:root.cbuild-crossing::view-transition-old(*),
+	:root.cbuild-crossing::view-transition-new(*) {
+		animation-duration: var(--cbuild-duration, 200ms);
+		animation-timing-function: var(
+			--cbuild-ease,
+			cubic-bezier(0.2, 0, 0, 1)
+		);
+	}
+
+	/*
+	 * The groups the builder names take their new size and place at once: where the old and new boxes differ, the
+	 * browser's own group animation moves `width` and `height`, which Chrome cannot composite (its trace's
+	 * kUnsupportedCSSProperty), and the spec holds every moment to transform and opacity (D-306). The panel's content
+	 * and the rail's marker slide in their own pseudo-elements instead, by transform alone.
+	 */
+	:root.cbuild-crossing::view-transition-group(cbuild-panel),
+	:root.cbuild-crossing::view-transition-group(cbuild-marker),
+	:root.cbuild-crossing::view-transition-group(*.cbuild-part) {
+		animation-name: none;
+	}
+
+	/* The bar does not move: its group neither grows nor fades, and shows its new state from the start (D-382). */
+	:root.cbuild-crossing::view-transition-group(cbuild-bar),
+	:root.cbuild-crossing::view-transition-new(cbuild-bar) {
+		animation: none;
+	}
+
+	:root.cbuild-crossing::view-transition-old(cbuild-bar) {
+		display: none;
+	}
+
+	:root.cbuild-crossing::view-transition-new(cbuild-panel),
+	:root.cbuild-crossing::view-transition-new(cbuild-marker) {
+		animation-name: cbuild-panel-in;
+	}
+
+	:root.cbuild-crossing::view-transition-old(cbuild-panel),
+	:root.cbuild-crossing::view-transition-old(cbuild-marker) {
+		animation-name: cbuild-panel-out;
+	}
+
+	/* A part new to the picture slides up into its place. */
+	:root.cbuild-crossing::view-transition-new(*.cbuild-part):only-child {
+		animation-name: cbuild-arrive;
+	}
+}
+
+/* Where motion is calm a step fades, whatever the media query: the store sets the class only then. */
+:root.cbuild-crossing.cbuild-calm::view-transition-group(*),
+:root.cbuild-crossing.cbuild-calm::view-transition-old(*),
+:root.cbuild-crossing.cbuild-calm::view-transition-new(*) {
+	animation-duration: 150ms;
+	animation-timing-function: linear;
+}
+
+/* The page under the builder's transition still takes taps. */
+:root.cbuild-crossing::view-transition {
+	pointer-events: none;
+}
+
+/* The grip lays down from the nose, at the top of the board. */
+:where(.cbuild-board--top .cbuild-board__layer--grip) {
+	transform-origin: 50% 0;
+}
+
+@keyframes cbuild-panel-in {
+	from {
+		opacity: 0;
+		transform: translateX(var(--cbuild-panel-shift, 16px));
+	}
+}
+
+@keyframes cbuild-panel-out {
+	to {
+		opacity: 0;
+		transform: translateX(calc(-1 * var(--cbuild-panel-shift, 16px)));
+	}
+}
+
+/* Back, the other way; in a right-to-left page, the start edge is on the right. */
+:root.cbuild-back,
+:root[dir="rtl"]:not(.cbuild-back) {
+	--cbuild-panel-shift: -16px;
+}
+
+:root[dir="rtl"].cbuild-back {
+	--cbuild-panel-shift: 16px;
+}
+
+@keyframes cbuild-settle {
+	from {
+		transform: scale(0.97);
+	}
+}
+
+@keyframes cbuild-arrive {
+	from {
+		opacity: 0;
+		transform: translateY(0.5rem);
+	}
+}

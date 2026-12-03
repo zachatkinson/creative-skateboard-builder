@@ -1,0 +1,46 @@
+/**
+ * The focus ring.
+ *
+ * @see ../style.scss
+ */
+
+/*
+ * Focus (Cowork's 0.8.0 review, F1; D-229). Two tones: a dark ring with a light band on each side of it, so one of
+ * the two stands out from whatever is behind it, a theme's dark page or its light one, at 3:1 or better (WCAG 2.4.7,
+ * 2.4.11). The theme's own colours are not trusted for it: a dark theme's "contrast" preset can be dark too, which
+ * left focus unseen on the demo. Outside `:where()`, and twice the builder's class, so it wins over a theme's focus
+ * style on a button or a link, as `[hidden]` does; a theme restyles it through the two properties. Forced colours
+ * drop the box-shadow and keep the outline, in the system's Highlight.
+ * A card's ring is the card's, and not the radio's inside it, which is what has focus.
+ */
+.cbuild.cbuild :focus-visible:not(.cbuild-card__control),
+.cbuild.cbuild .cbuild-card:has(> .cbuild-card__control:focus-visible) {
+	outline: 2px solid var(--cbuild-focus);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
+}
+
+/* A chosen card, and a pressed filter, keep their inset line in the accent while they have focus. */
+.cbuild.cbuild .cbuild-card--chosen:has(> .cbuild-card__control:focus-visible),
+.cbuild.cbuild .cbuild-card:has(> .cbuild-card__control:checked:focus-visible),
+.cbuild.cbuild .cbuild-filters__option[aria-pressed="true"]:focus-visible {
+	box-shadow:
+		inset 0 0 0 1px var(--cbuild-accent),
+		0 0 0 6px var(--cbuild-focus-contrast);
+}
+
+@media (forced-colors: active) {
+	.cbuild.cbuild :focus-visible:not(.cbuild-card__control),
+	.cbuild.cbuild .cbuild-card:has(> .cbuild-card__control:focus-visible) {
+		outline-color: Highlight;
+	}
+}
+
+/* Without the script, a stage that scrolls with the page has nothing to keep focus clear of (#82). */
+@media (320px <= width < 64rem) {
+	:root:has(.cbuild .cbuild__stage--bare) {
+		scroll-padding-block-start: calc(
+			var(--cbuild-stage-size, 0px) + 0.5rem
+		);
+	}
+}

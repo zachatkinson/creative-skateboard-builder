@@ -1,0 +1,337 @@
+/**
+ * The phone bar.
+ *
+ * @see ../style.scss
+ */
+
+@use "tokens" as *;
+
+/*
+ * The phone bar: at the foot of the screen while the builder is on it, and no further. Sticky, not fixed, so it
+ * stops where the builder ends and never covers the theme's footer. Its contents sit at its foot: where the total
+ * takes two lines, as it does at 390 pixels once the board's picture takes its place beside it, the bar grows
+ * upward and Next stays under the thumb (a press on it held as the first deck's answer came was dropped by WebKit,
+ * when Next rose by 12 pixels). At the bar's own height, foot and middle are the same place.
+ */
+:where(.cbuild-bar) {
+	position: sticky;
+	display: flex;
+	flex-wrap: wrap;
+	inset-block-end: var(--cbuild-bar-offset, 0px);
+	z-index: 10;
+	align-items: flex-end;
+	gap: var(--cbuild-gap-small);
+	box-sizing: border-box;
+	min-block-size: var(--cbuild-bar-height);
+	margin-block-start: var(--cbuild-gap);
+	padding: var(--cbuild-gap-small);
+	border-block-start: 1px solid var(--cbuild-line);
+	background: var(--cbuild-ground);
+	color: var(--cbuild-on-ground);
+}
+
+/* The total beside Back and Next where it fits, and a row of its own above them where it does not: the two buttons
+   stay together at the end. The bar breaks lines between words, never inside an amount. */
+:where(.cbuild-bar__parts) {
+	flex: 1 1 0;
+	min-inline-size: 7.5rem;
+	overflow-wrap: normal;
+}
+
+/* Back and Next beside the total wherever their narrowest fits there (#153, D-510). The line is broken at their
+   narrowest, Next's words each on a line of their own, and they grow back to their widest before the total takes the
+   rest: on a phone in the theme's content width, and in French at the review, their widest had put them on a row of
+   their own under the total, up to 199 px of bar. Where even their narrowest does not fit, they still take that row. */
+:where(.cbuild-bar__actions) {
+	display: flex;
+	flex: 1000 1 0;
+	gap: var(--cbuild-gap-small);
+	min-inline-size: min-content;
+	max-inline-size: max-content;
+	margin-inline-start: auto;
+}
+
+:where(.cbuild-bar__total) {
+	min-block-size: var(--cbuild-target);
+	cursor: pointer;
+	font-weight: 600;
+}
+
+/* The total, and "Show the parts" whole under it (Cowork's recheck, N6). Not under :where(): Kadence's and
+   Storefront's rules for a summary make it a list item, with the theme's marker beside it, and at 412 pixels the
+   words broke over two lines. On a line of its own the bar is as high whatever the total is, so Next stays put as a
+   pick widens it. */
+.cbuild .cbuild-bar__total {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	list-style: none;
+}
+
+.cbuild .cbuild-bar__total::-webkit-details-marker {
+	display: none;
+}
+
+/* "Total" over the sum, as the prototype's footer has it (D-285). A screen reader hears the total in its own words. */
+:where(.cbuild-bar__label) {
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+	font-weight: 400;
+}
+
+/* The amount, with the estimate on a line under it while one is given (Cowork's 0.8.0 review, F2; D-230). */
+:where(.cbuild-bar__amount) {
+	display: flex;
+	flex-direction: column;
+
+	> :first-child {
+		white-space: nowrap;
+	}
+}
+
+:where(.cbuild-bar__estimate) {
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+	font-weight: 400;
+	line-height: 1.25;
+}
+
+/* Its line is kept on a step while there is no estimate, so the one an answer brings, or takes away, moves neither
+   the total nor the buttons beside it (F20, #118; D-356). Over the builder's own `[hidden]`, as the turn's row is. Only
+   once the build has a part, which the store marks at the first pick's press: a blank build can have no estimate, and
+   the line would take a row of decks from the first view (F24; D-374). */
+.cbuild
+	.cbuild-bar--started:not(.cbuild-bar--review)
+	.cbuild-bar__estimate[hidden] {
+	display: block;
+	visibility: hidden;
+}
+
+:where(.cbuild-bar__more) {
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+/* "Show the parts" while the list is shut and "Hide the parts" while it is open. Not under :where(), so that a
+   theme's own rule for a span does not show both. */
+.cbuild-bar__parts[open] .cbuild-bar__more--show,
+.cbuild-bar__parts:not([open]) .cbuild-bar__more--hide {
+	display: none;
+}
+
+/* The parts list opens above the bar, so the bar and its button stay where the thumb is (W7). */
+:where(.cbuild-bar__lines) {
+	position: absolute;
+	inset-block-end: 100%;
+	inset-inline: 0;
+	display: grid;
+	gap: 0.25rem;
+	max-block-size: 60vh;
+	overflow-y: auto;
+	padding: var(--cbuild-gap);
+	border-block-start: 1px solid var(--cbuild-line);
+	background: var(--cbuild-ground);
+	color: var(--cbuild-on-ground);
+}
+
+/* The footer's buttons at the reader's own base size, not a theme's larger body text, so Back and Next fit beside
+   the total on a phone. At two classes' weight, as the plain button's reset (D-321): a theme's padding for every
+   `button` outweighed it at no weight and put the bar's buttons under the total (D-417). */
+.cbuild.cbuild :where(.cbuild-bar__next, .cbuild-bar__back) {
+	flex: none;
+	padding-inline: 0.875rem;
+	font-size: 1rem;
+}
+
+/* Next's and Add to cart's words break between them inside the button, as evenly as they can, where the bar is short
+   of room (#153, D-510): never inside a word, and the button keeps the 44 px target. A theme's `nowrap` for a button
+   is set aside at the same two classes' weight. */
+.cbuild.cbuild :where(.cbuild-bar__next) {
+	flex: 0 1 auto;
+	text-align: center;
+	text-wrap: balance;
+	white-space: normal;
+	overflow-wrap: normal;
+}
+
+:where(.cbuild-bar__back) {
+	text-decoration: none;
+}
+
+/*
+ * The step's Next until the step has a pick (#100): dimmed in the builder's muted words on its surface, not the
+ * accent, and still a button that takes focus and a press, which then says what is missing. The muted words are the
+ * step's help text's, AA on the bar's ground; the border is in them too, so the button's edge reads at 3:1. At two
+ * classes' weight, as a plain button's reset (D-321): Kadence's `button` and `button:focus` and Storefront's `button`
+ * and `button:hover` (an element and a pseudo-class) outweighed it at no weight or one class, and Next stayed lit.
+ */
+.cbuild.cbuild :where(.cbuild-bar__next[aria-disabled="true"]) {
+	border-color: var(--cbuild-muted);
+	background: var(--cbuild-surface);
+	color: var(--cbuild-muted);
+	cursor: not-allowed;
+
+	/* In forced colours, the system's colour for what is not available yet. */
+	@media (forced-colors: active) {
+		border-color: GrayText;
+		color: GrayText;
+	}
+}
+
+/*
+ * What a press of the dimmed Next says is missing, above the bar at Next's end: the bar keeps its height, so Next
+ * stays under the thumb, and the words cover none of the bar's own. Placed by the bar, not by Back and Next: on a
+ * phone in a theme's content width they take a row under the total, and the words above them lay over the estimate
+ * (the M11 walkthrough). Always in the page, so the live region is there before it speaks, and nothing to see while
+ * it says nothing. A tap goes through it to the card under it (W7): a pick is what it asks for, and clears it.
+ */
+:where(.cbuild-bar__missing) {
+	position: absolute;
+	inset-block-end: calc(100% + var(--cbuild-gap-small));
+	inset-inline-end: var(--cbuild-gap-small);
+	box-sizing: border-box;
+	inline-size: max-content;
+	max-inline-size: min(20rem, calc(100% - 2 * var(--cbuild-gap-small)));
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+	background: var(--cbuild-ground);
+	color: var(--cbuild-on-ground);
+	font-size: var(--cbuild-small);
+	pointer-events: none;
+}
+
+:where(.cbuild-bar__missing:empty) {
+	padding: 0;
+	border: 0;
+}
+
+/*
+ * The limit's line (D-364): over the bar, across the panel's column, where a shopper scrolled to the card they pressed
+ * sees it. Drawn at the builder's top it was off the screen above them, and at full width it had no gutter. Out of the
+ * page's flow, it moves nothing as it comes or goes, and a press passes through it (D-383).
+ */
+:where(.cbuild__limited) {
+	position: absolute;
+	inset-block-end: calc(100% + var(--cbuild-gap-small));
+	inset-inline: var(--cbuild-gap-small);
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--cbuild-line);
+	border-inline-start: 0.25rem solid var(--cbuild-wrong);
+	border-radius: var(--cbuild-radius);
+	background: var(--cbuild-ground);
+	color: var(--cbuild-on-ground);
+	pointer-events: none;
+}
+
+/* Full width, the panel's words keep the page's gutter (D-283), and so does the line. */
+@container cbuild (max-width: 63.99rem) {
+	:where(.cbuild[class~="alignfull"] .cbuild__limited) {
+		inset-inline: var(--cbuild-gutter-start) var(--cbuild-gutter-end);
+	}
+}
+
+/* The delivery line and notes, on a line of their own under the total and the buttons. */
+:where(.cbuild-bar__more-lines) {
+	order: 1;
+	flex: 1 0 100%;
+	gap: 0.25rem;
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+}
+
+/* Their lines are spaced by the gap alone, at two classes' weight: a theme's margin for a paragraph or a list in its
+   content, as Kadence's `.single-content p` (a class and an element), outranked the reset at no weight, 32 px under
+   each line on a phone at the review (#150, D-417). */
+.cbuild-bar .cbuild-bar__more-lines > * {
+	margin: 0;
+	padding: 0;
+}
+
+@container cbuild (min-width: 64rem) {
+	:where(.cbuild-bar) {
+		margin-block-start: 0;
+		padding: var(--cbuild-gap-small) var(--cbuild-gap);
+	}
+
+	/* At Next's end, inside the bar's wider padding. */
+	:where(.cbuild-bar__missing) {
+		inset-inline-end: var(--cbuild-gap);
+	}
+
+	/* The panel's column, as its words are set in it (#97, D-321). */
+	:where(.cbuild__limited) {
+		inset-inline: $panel-inset;
+	}
+}
+
+/* Full width and stacked, the bar's total and buttons keep the page's gutter as the panel's words do: the theme's own
+   padding, and never less than 16 px (D-384). */
+@container cbuild (max-width: 63.99rem) {
+	:where(.cbuild[class~="alignfull"] .cbuild-bar) {
+		padding-inline: var(--cbuild-gutter-start) var(--cbuild-gutter-end);
+	}
+
+	/* What the dimmed Next says, at Next's end. */
+	:where(.cbuild[class~="alignfull"] .cbuild-bar__missing) {
+		inset-inline-end: var(--cbuild-gutter-end);
+	}
+}
+
+/*
+ * Focus never goes under the bar (spec: The total, "It never covers the control in focus"; WCAG 2.4.11). A browser
+ * scrolls a focused control into view only when it is outside the scrolling box's padding, so the padding is the
+ * page's: the one rule outside the builder's root, and only while a bar is shown (D-160).
+ */
+
+/* With the script, the bar's own height as it is drawn, wherever it sticks over the page, a narrow column on a desktop
+   too (D-272). */
+:root:has(.cbuild .cbuild-bar:not([hidden])) {
+	// prettier-ignore
+	scroll-padding-block-end: calc(var(--cbuild-bar-size, 0px) + var(--cbuild-bar-offset, 0px) + 0.5rem);
+}
+
+/* The stage that sticks on top, narrower than 64rem, keeps focus clear of it too (WCAG 2.4.11; the auditor's M10
+   review, 1): with the script its foot as it is drawn, which is 0 where it stands beside the panel. */
+:root:has(.cbuild .cbuild__stage) {
+	scroll-padding-block-start: calc(var(--cbuild-stage-size, 0px) + 0.5rem);
+}
+
+/* Without it, on a screen narrower than 64rem and wider than 320 px, the stage's own height under a theme's header. */
+@media (320px <= width < 64rem) {
+	:root:has(.cbuild .cbuild__stage) {
+		// prettier-ignore
+		scroll-padding-block-start: calc(var(--cbuild-stage-size, calc(var(--cbuild-top, 0px) + var(--cbuild-stage-height, 34svh))) + 0.5rem);
+	}
+}
+
+/* Without it, on a phone, room for the bar's tallest: the total over two lines, and Back and Next on a row below. */
+@media (max-width: 47.99rem) {
+	/* A phone's 44 px target for the two links in running text, by their box, not their type (#86). */
+	.cbuild :where(.cbuild__back, .cbuild-save__sign-in a) {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--cbuild-target);
+	}
+
+	:root:has(.cbuild .cbuild-bar:not([hidden])) {
+		// The bar, and any bar of the theme's own below it (D-163), on one line for Stylelint.
+		// prettier-ignore
+		scroll-padding-block-end: calc(var(--cbuild-bar-size, calc(var(--cbuild-bar-height, 4.25rem) + 3.25rem)) + var(--cbuild-bar-offset, 0px) + 0.5rem);
+	}
+
+	/* While the bar gives the estimate (D-230) it is taller: room for the estimate over three lines, as French on the
+	   narrowest phone can need, so focus stays clear of it with or without the script. */
+	:root:has(
+		.cbuild .cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
+	) {
+		// prettier-ignore
+		scroll-padding-block-end: calc(var(--cbuild-bar-size, 10rem) + var(--cbuild-bar-offset, 0px) + 0.5rem);
+	}
+}
