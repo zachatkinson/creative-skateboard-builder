@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Repository;
 
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -53,6 +54,12 @@ final class PartFactsRepository implements PartFacts {
 	private const string RANK = '_rank';
 
 	/**
+	 * The schema version from which the look and card columns are there: 1.0.0's, whose last migration added them
+	 * (D-289). A version is only ever raised, so it never changes.
+	 */
+	private const string LOOKS_FROM = '7';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.0.0
@@ -60,6 +67,28 @@ final class PartFactsRepository implements PartFacts {
 	 * @param Clock $clock When a look or a card was kept, and whether it still is.
 	 */
 	public function __construct( private Clock $clock ) {}
+
+	/**
+	 * Where the schema's version is read, to leave the look and card columns alone until they are there (1.7.0,
+	 * S13-12): none in a copy an earlier release's container built, which takes them as there.
+	 *
+	 * @var MigrationStore|null
+	 */
+	private ?MigrationStore $schema = null;
+
+	/**
+	 * The same, leaving the look and card columns alone while the migration that adds them waits (S13-12, D-1126).
+	 * Only this release's container calls it (D-208).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param MigrationStore $schema Where the schema's version is kept.
+	 */
+	public function withSchema( MigrationStore $schema ): self {
+		$copy         = clone $this;
+		$copy->schema = $schema;
+		return $copy;
+	}
 
 	/**
 	 * The rows of these products and of their variations, by ID.
@@ -112,7 +141,8 @@ final class PartFactsRepository implements PartFacts {
 		// each is kept against, so it is read again then.
 		$fact_ids = array_map( static fn( PartFact $fact ): int => $fact->id, $facts );
 		$before   = array();
-		if ( array() !== $fact_ids ) {
+		$looks    = $this->looks();
+		if ( $looks && array() !== $fact_ids ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
 			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT part_id, price, in_stock, stock, look, card FROM %i WHERE context = %s AND ( look IS NOT NULL OR card IS NOT NULL ) AND part_id IN (' . self::marks( count( $fact_ids ) ) . ')', array( Tables::parts(), $context, ...$fact_ids ) ) );
 			foreach ( is_array( $rows ) ? $rows : array() as $row ) {
@@ -131,7 +161,7 @@ final class PartFactsRepository implements PartFacts {
 				$look     = is_object( $old ) && is_string( $old->look ?? null ) ? $old->look : null;
 				$same     = is_object( $old ) && Cast::int( $old->price ?? null ) === $fact->price && ( 1 === Cast::int( $old->in_stock ?? null ) ) === $fact->inStock && ( null === ( $old->stock ?? null ) ? null : Cast::int( $old->stock ) ) === $fact->stock;
 				$card     = $same && is_string( $old->card ?? null ) ? $old->card : null;
-				$values[] = '(%d, %s, %d, %d, %s, %d, %d, ' . ( null === $fact->stock ? 'NULL' : '%d' ) . ', %s, %s, %d, ' . ( null === $look ? 'NULL' : '%s' ) . ', ' . ( null === $card ? 'NULL' : '%s' ) . ')';
+				$values[] = '(%d, %s, %d, %d, %s, %d, %d, ' . ( null === $fact->stock ? 'NULL' : '%d' ) . ', %s, %s, %d' . ( $looks ? ', ' . ( null === $look ? 'NULL' : '%s' ) . ', ' . ( null === $card ? 'NULL' : '%s' ) : '' ) . ')';
 				array_push( $args, $fact->id, $context, $fact->of, $fact->sellable ? 1 : 0, $fact->brand, $fact->price, $fact->inStock ? 1 : 0 );
 				if ( null !== $fact->stock ) {
 					$args[] = $fact->stock;
@@ -144,7 +174,7 @@ final class PartFactsRepository implements PartFacts {
 				}
 			}
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one group per row, its NULLs written in.
-			$wpdb->query( $wpdb->prepare( 'REPLACE INTO %i (part_id, context, parent_id, sellable, brand, price, in_stock, stock, attributes, specs, read_at, look, card) VALUES ' . implode( ', ', $values ), $args ) );
+			$wpdb->query( $wpdb->prepare( 'REPLACE INTO %i (part_id, context, parent_id, sellable, brand, price, in_stock, stock, attributes, specs, read_at' . ( $looks ? ', look, card' : '' ) . ') VALUES ' . implode( ', ', $values ), $args ) );
 		}
 	}
 
@@ -193,7 +223,7 @@ final class PartFactsRepository implements PartFacts {
 	 */
 	public function kept( string $context, int ...$ids ): array {
 		global $wpdb;
-		if ( array() === $ids ) {
+		if ( array() === $ids || ! $this->looks() ) {
 			return array();
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
@@ -223,6 +253,9 @@ final class PartFactsRepository implements PartFacts {
 	 */
 	public function keep( string $context, string $column, array $values ): void {
 		global $wpdb;
+		if ( ! $this->looks() ) {
+			return;
+		}
 		foreach ( array_chunk( $values, self::KEPT, true ) as $chunk ) {
 			$cases = array();
 			$args  = array( Tables::parts(), $column );
@@ -257,11 +290,20 @@ final class PartFactsRepository implements PartFacts {
 	 */
 	public function clear( int ...$ids ): void {
 		global $wpdb;
-		if ( array() === $ids ) {
+		if ( array() === $ids || ! $this->looks() ) {
 			return;
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET look = NULL, card = NULL WHERE part_id IN (' . self::marks( count( $ids ) ) . ')', array( Tables::parts(), ...array_values( $ids ) ) ) );
+	}
+
+	/**
+	 * Whether the look and card columns are there: the schema has reached the version that added them, 1.0.0's 7
+	 * (`PartsLooksMigration`, D-289), or no store says otherwise. Until then a part's look and card are read each
+	 * time, as they were before 1.0.0 (S13-12, D-1126). The version is an autoloaded option, so this asks nothing.
+	 */
+	private function looks(): bool {
+		return null === $this->schema || version_compare( $this->schema->schemaVersion(), self::LOOKS_FROM, '>=' );
 	}
 
 	/**

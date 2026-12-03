@@ -221,6 +221,65 @@ final class MigrationTest extends IntegrationTestCase {
 		);
 	}
 
+	// The 1.6.0 audit's S13-12: the shop keeps working while a migration waits (AUDIT.md, Upgrades). An update swaps the
+	// files and queues the migrations; until the job runs, the code meets the schema it left behind. Here the parts
+	// table lacks the look and card columns, as 0.9.0 left it, and the state route is asked before the runner.
+	public function test_the_state_route_answers_with_no_database_error_while_a_migration_waits(): void {
+		global $wpdb;
+		$parts = Tables::parts();
+		$this->withRealTables(
+			function () use ( $wpdb, $parts ): void {
+				global $EZSQL_ERROR;
+				delete_option( Options::DB_VERSION );
+				delete_option( Options::MIGRATIONS );
+				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$wpdb->query( 'ALTER TABLE ' . $parts . ' DROP COLUMN look, DROP COLUMN card' ); // phpcs:ignore
+				$states = get_option( Options::MIGRATIONS );
+				self::assertIsArray( $states );
+				unset( $states['schema_3'] );
+				update_option( Options::MIGRATIONS, $states, false );
+				update_option( Options::DB_VERSION, '6', true );
+
+				$decks = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
+				$deck  = new \WC_Product_Simple();
+				$deck->set_name( 'Deck 8.25' );
+				$deck->set_status( 'publish' );
+				$deck->set_regular_price( '60' );
+				$deck->update_meta_data( Options::META_SPECS, array( 'deck_width' => '8.2500' ) );
+				$deck->save();
+				wp_set_object_terms( $deck->get_id(), array( $decks ), 'product_cat' );
+				$slots                        = KitDocuments::slots();
+				$slots['slots']               = array( $slots['slots'][0] );
+				$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
+				$kit                          = KitFactory::kit( 'While it waits', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
+				wp_cache_flush();
+
+				$errors    = is_array( $EZSQL_ERROR ) ? count( $EZSQL_ERROR ) : 0;
+				$suppress  = $wpdb->suppress_errors( true );
+				$responses = array();
+				try {
+					do_action( 'rest_api_init', rest_get_server() );
+					foreach ( array( array(), array( 'picks' => array( 'deck' => $deck->get_id() ) ) ) as $query ) {
+						$request = new \WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $kit . '/state' );
+						$request->set_query_params( $query );
+						$responses[] = rest_get_server()->dispatch( $request )->get_status();
+					}
+				} finally {
+					$wpdb->suppress_errors( $suppress );
+					wp_delete_post( $kit, true );
+					$deck->delete( true );
+					wp_delete_term( $decks, 'product_cat' );
+				}
+				$said = array_map( static fn( array $error ): string => (string) ( $error['error_str'] ?? '' ), array_slice( is_array( $EZSQL_ERROR ) ? $EZSQL_ERROR : array(), $errors ) );
+				self::assertSame( array( 200, 200 ), $responses, 'the builder answers' );
+				self::assertSame( array(), $said, 'and asks the database nothing the old schema lacks' );
+
+				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				self::assertContains( 'look', $wpdb->get_col( 'SHOW COLUMNS FROM ' . $parts ) ); // phpcs:ignore
+			}
+		);
+	}
+
 	// Audit 19, milestone 6 (D-169): 0.6.0 refuses a slot keyed with a word the build link keeps for itself, which a
 	// kit saved by 0.5.0 may hold. 0.5.0 left schema version 3 with its four migrations done.
 	public function test_a_site_on_0_5_0_with_a_slot_keyed_review_has_it_renamed_and_the_kit_reads(): void {

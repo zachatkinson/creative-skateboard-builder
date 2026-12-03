@@ -833,6 +833,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1121 · The picture and the scene place the wheels by one rule, Board::wheelSide()](#d-1121--the-picture-and-the-scene-place-the-wheels-by-one-rule-boardwheelside--2026-12-02)
 - [D-1122 · Names and chips are ordered by the name search folds](#d-1122--names-and-chips-are-ordered-by-the-name-search-folds--2026-12-02)
 - [D-1125 · What is kept of a part forgets its variations too, and the uploads folder and plain text have one home each](#d-1125--what-is-kept-of-a-part-forgets-its-variations-too-and-the-uploads-folder-and-plain-text-have-one-home-each--2026-12-02)
+- [D-1126 · The parts table's look and card columns are left alone while their migration waits](#d-1126--the-parts-tables-look-and-card-columns-are-left-alone-while-their-migration-waits--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12088,6 +12089,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `KeptByStamp::forget()` forgets a part's variations with it, so the cards adapter only gathers what moved and hands it on. `Adapter\UploadsFolder::of( $sub )` says where one of the plugin's uploads folders is, and both file stores read it; jscpd's baseline loses their clone. `Support\PlainText::of()` turns WordPress's markup into plain text, and the four lane 3 copies call it; `ShopMoney::plain()` stays, since it is a port's answer, and delegates. The unused imports are gone. `WooPartCards::stamp()`, `byAddress()` and `context()` and `WooPartLooks::key()` stay as `@api` delegates while 1.6.0's fixture pins them; they go with C-57's caller-only comparison. The admin's three copies (CardSummaries, Assembly, EditLink) and the front's two (PageTitle, ReviewView) are other lanes' files; they move to `PlainText` with their lanes' items.
 
 **Tests.** No test changes: the adapters' integration tests (58) and the unit suite stay green. Breaking `forget()` so it leaves the variations turns `WooPartCardsTest::test_a_variation_has_its_own_name_and_price_and_its_parents_photo_where_it_has_none` red.
+
+### D-1126 · The parts table's look and card columns are left alone while their migration waits · 2026-12-02
+
+**Context.** The 1.6.0 audit's S13-12: a site updated from before 1.0.0 runs its migrations in the background, so its first requests come while `cbuild_parts` has no `look` or `card` column. The state route read and wrote both on every ask, and each was a database error: five on one kit's two asks.
+
+**Decision.** `PartFactsRepository` leaves the two columns alone until the schema's version reaches 7, the version 1.0.0's last migration (`PartsLooksMigration`, D-289) raised it to. Until then `kept()` holds nothing, `keep()` and `clear()` do nothing, and `replace()` writes the facts without them, so a part's look and card are read from the shop each time, as before 1.0.0. The version comes through the `MigrationStore` port, given by `withSchema()` (D-208); it is an autoloaded option, so the check asks the database nothing. A copy built by 1.6.0's container has no store and takes the columns as there, as it did. A first install runs the whole schema at once, so its columns are there a moment before the version says so; it reads looks afresh for that moment and no more.
+
+**Tests.** `MigrationTest::test_the_state_route_answers_with_no_database_error_while_a_migration_waits`, red first: with the columns dropped and the version at 6, the route answers 200 twice with no new error in `$EZSQL_ERROR`.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 
