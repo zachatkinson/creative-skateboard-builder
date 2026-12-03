@@ -779,8 +779,10 @@ jobs:
           mapfile -t filters < <(node tools/e2e-shards.mjs filters "$PROJECT" "$SHARD")
           [ "${#filters[@]}" -gt 0 ]
           PLAYWRIGHT_JSON_OUTPUT_FILE=tmp/e2e-unit/report.json npm run test:e2e -- "--project=${PROJECT}" --reporter=list,json "${filters[@]}"
-      # The project's whole list, made once the run has made the fixtures its specs read as they load.
+      # The project's whole list, made once the run has made the fixtures its specs read as they load; after a failed
+      # run as well, so e2e-merge names what failed and counts the rest.
       - name: The project's list of tests
+        if: ${{ !cancelled() && hashFiles('tmp/e2e-unit/report.json') != '' }}
         env:
           PROJECT: ${{ matrix.project }}
           SHARD: ${{ matrix.shard }}
@@ -789,8 +791,9 @@ jobs:
           motion="$(find tmp/motion-traces -type f 2>/dev/null | wc -l)"
           jq -nc --arg project "$PROJECT" --argjson shard "$SHARD" --argjson motion "$motion" '$ARGS.named' > tmp/e2e-unit/meta.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !cancelled() && hashFiles('tmp/e2e-unit/meta.json') != '' }}
         with:
-          # Read by e2e-merge only.
+          # Read by e2e-merge only, which fails a shard whose report holds a failure as one that never uploaded.
           retention-days: 3
           name: unit-${{ matrix.slug }}--${{ matrix.project }}-${{ matrix.shard }}
           path: tmp/e2e-unit
