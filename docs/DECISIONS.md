@@ -539,6 +539,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1353 · Lane 3's cohesion findings move each job to its own class](#d-1353--lane-3s-cohesion-findings-move-each-job-to-its-own-class--2026-12-03)
 - [D-1581 · The cart's services read the shop's decimals from its money, and `Kits::decimals()` stays for 1.6.0's callers](#d-1581--the-carts-services-read-the-shops-decimals-from-its-money-and-kitsdecimals-stays-for-160s-callers--2026-12-03)
 - [D-1582 · X-2's cohesion moves: each rule read from its one owner in the services, the route and the order](#d-1582--x-2s-cohesion-moves-each-rule-read-from-its-one-owner-in-the-services-the-route-and-the-order--2026-12-03)
+- [D-1583 · The second pass's findings in the cart's check and the customer's order hooks](#d-1583--the-second-passs-findings-in-the-carts-check-and-the-customers-order-hooks--2026-12-03)
 
 ### Languages
 
@@ -14523,3 +14524,9 @@ The cross-lane findings of the cohesion review that the X-1 agents left while la
 - **C-34, a sent field.** `AssemblyFields` drops its private `text()`, a copy of `SentFields::text()` docblock and all, and reads its four fields through `SentFields::text()` and `SentFields::on()`. `on()` is `'' !== text()`, which is what `default_on` was.
 - **C-82, the builder's address.** `Rest\StateRoute::base()` asks `Front\KitAddress::of()` for the kit's builder when the request names no page that holds it, as My builds, the start button, the kit's page and the cart's Edit build do. `Rest` and `Front` are both the presentation layer in `deptrac.yaml`, so `KitAddress` stays where it is. `StateRoute` gains no member.
 - **C-5, a layer's place on a board.** `Order\OrderBoard::placed()` writes each layer's place and the board's ratio through `Support\LayerPlace::of()` and `ratio()`, as the builder's `BoardPicture` does, and its private `share()` goes. The four shares, their four decimals and the ratio are what they were. `OrderBoard` shipped in 1.6.0 and gains no member; `LayerPlace` is new in 1.7.0.
+
+### D-1583 · The second pass's findings in the cart's check and the customer's order hooks · 2026-12-03
+
+The milestone's second-pass review (`m17-second-pass.md`) sent four findings to X-2, one bullet each as it lands.
+
+- **CORE-3, a part's ID with a trailing newline.** `BuildCheck::id()` reads a part's ID with `\A` and `\z`, as `Support\PositiveId::of()` does since S2-14, so `"103\n"` is no part. It keeps its own copy, as `flag()` keeps its copy of `Cast::bool()` (D-1212): a service may not call `Support`. `BuildCartTest` sends `"103\n"` among the IDs that are no part.

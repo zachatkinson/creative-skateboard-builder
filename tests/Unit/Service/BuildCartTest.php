@@ -186,7 +186,7 @@ final class BuildCartTest extends TestCase {
 
 	public function test_a_pick_is_an_id_as_a_number_or_as_a_form_sends_it_and_anything_else_is_no_part(): void {
 		self::assertSame( self::PICKS, $this->consider( array( 'deck' => '103' ) )->build?->picks );
-		foreach ( array( 0, -103, '0103', '103 ', '1e2', 103.0, true, array( 103 ), '1234567890123456789' ) as $sent ) {
+		foreach ( array( 0, -103, '0103', '103 ', "103\n", '1e2', 103.0, true, array( 103 ), '1234567890123456789' ) as $sent ) {
 			$verdict = $this->consider( array( 'deck' => $sent ) );
 			self::assertSame( CartRefusal::BuildRefused, $verdict->refusal, var_export( $sent, true ) );
 			self::assertContains( array( 'part_not_in_slot', 'deck', null ), self::problems( $verdict ) );

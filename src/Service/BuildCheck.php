@@ -243,13 +243,14 @@ final class BuildCheck {
 
 	/**
 	 * A part's ID as a request gives it: a whole number of one or more, or the same as digits, as a form sends
-	 * it. Anything else is 0, which is no part.
+	 * it. Anything else is 0, which is no part. `\z`, not `$`, so digits with a trailing newline are not an ID, as
+	 * `Support\PositiveId::of()` reads one; a service may not call it (deptrac).
 	 *
 	 * @param mixed $sent What was sent.
 	 */
 	private static function id( mixed $sent ): int {
 		$text = is_int( $sent ) ? (string) $sent : $sent;
-		return is_string( $text ) && 1 === preg_match( '/^[1-9][0-9]{0,17}$/', $text ) ? (int) $text : 0;
+		return is_string( $text ) && 1 === preg_match( '/\A[1-9][0-9]{0,17}\z/', $text ) ? (int) $text : 0;
 	}
 
 	/**
