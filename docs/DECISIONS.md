@@ -11790,6 +11790,18 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 
 **Status:** Accepted.
 
+### D-1242 · focused.sh and verify.sh pick a builder module's specs from the map; a shared root, a new module or one the map doesn't know runs the whole set · 2026-12-02
+
+**Context.** W5-cov's second half: the map is read before a commit.
+
+**Decision.** `tools/browser-map.sh`, sourced by both scripts, gives the specs the map names for a module, each still a file. `tools/focused.sh` picks those and smoke's for a builder module that was there before the change; a shared root (`name.ts`, `root.ts`, `shape.ts`, `store-state.ts`, `view.ts`), a module the map runs whole, a module it doesn't know, a new module and the styles run every builder spec, as before. `tools/verify.sh`'s whole browser step leaves out a builder `.ts` file the map maps; the templates, the styles, the tests' support and Playwright's config still run it whole. D-1199's list is gone: the 3D view and AR are modules of the map like any other. `/verify --full`, the landing and CI still run every spec.
+
+**Why:** a module no run has measured has no measured reach, so it is run as it was before the map. Smoke loads the builder, so it finds a module that breaks the bundle every spec shares.
+
+**Tests.** `tools/focused-selftest.sh` (a mapped module, a gone spec left out, a shared root, an unknown module, a new module the map already names, no map) and `tools/verify-selftest.sh` (mapped modules focused, beside an unmapped one whole, no map whole), each against a map of its own (`CBUILD_BROWSER_MAP`). A deliberate break failed the 3D view's and AR's cases in each: the map's key misspelt in `browser_map_specs` for focused.sh, `browser_for` without its map check for verify.sh.
+
+**Status:** Accepted.
+
 ### D-1243 · `npm run check` fails while a builder module is in neither of the map's lists · 2026-12-02
 
 **Context.** A map older than the builder would let a new or renamed module pick nothing it reaches.

@@ -26,7 +26,7 @@ ${uses}final class $1 extends IntegrationTestCase {}"
 }
 
 mkdir -p "$work/tools"
-cp "$here/focused.sh" "$here/ports.sh" "$work/tools/"
+cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$work/tools/"
 php_class src/Front/BuilderPage.php Front "final class BuilderPage { public function render(): void { new Helper(); require CBUILD_PATH . 'templates/builder/builder.php'; } }"
 php_class src/Front/Helper.php Front 'final class Helper {}'
 php_class src/Admin/CheckScreen.php Admin "final class CheckScreen { public function render(): void { include CBUILD_PATH . 'templates/admin/check.php'; } }"
@@ -86,6 +86,19 @@ file tests/e2e/smoke.spec.ts "import { test } from './support/test';
 test( 'loads', async () => { await go( '#builder' ); } );"
 file assets/src/builder/three/stage.ts 'export const stage = 1;'
 file assets/src/builder/ar-view.ts 'export const ar = 1;'
+file assets/src/builder/nav.ts 'export const nav = 1;'
+file assets/src/builder/store-state.ts 'export const state = 1;'
+# The browser map (W5-cov): the 3D view and AR reach their spec, the steps' module the cart's, and a module the map
+# names reaches a spec that is gone; the shared roots run whole. later.ts is mapped, but not yet in the repository.
+file tools/browser-map.json '{
+	"whole": [ "assets/src/builder/store-state.ts", "assets/src/builder/view.ts" ],
+	"modules": {
+		"assets/src/builder/ar-view.ts": [ "tests/e2e/3d.spec.ts" ],
+		"assets/src/builder/later.ts": [ "tests/e2e/cart.spec.ts" ],
+		"assets/src/builder/nav.ts": [ "tests/e2e/cart.spec.ts", "tests/e2e/gone.spec.ts" ],
+		"assets/src/builder/three/stage.ts": [ "tests/e2e/3d.spec.ts" ]
+	}
+}'
 file assets/src/types/state.d.ts 'export type State = object;'
 file assets/src/builder/view.ts "import type { State } from '../types/state';"
 file assets/src/admin/settle.ts 'export const settle = 1;'
@@ -144,11 +157,20 @@ check 'edit templates/admin/check.php "<p></p>"' \
 	'+ bash tools/integration.sh --filter CheckScreenTest' "$pw $words tests/e2e/check.spec.ts"
 check 'edit assets/src/builder/view.ts "// changed"' \
 	'+ npm run build' "$builder" '!tools/integration.sh'
-# D-1199: the 3D view and AR run their own specs and smoke's, not the builder's whole set.
+# W5-cov: a module the browser map maps runs the specs it names and smoke's, not the builder's whole set; D-1199's 3D
+# view and AR are such modules. A spec the map names that is gone is left out.
 check 'edit assets/src/builder/three/stage.ts "// changed"' \
 	'+ npm run build' "$pw tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" '!builder.spec.ts' '!cart.spec.ts'
 check 'edit assets/src/builder/ar-view.ts "// changed"' \
 	"$pw tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" '!builder.spec.ts'
+check 'edit assets/src/builder/nav.ts "// changed"' \
+	"$pw tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
+	'  browser tests/e2e/cart.spec.ts  (assets/src/builder/nav.ts reaches it (tools/browser-map.json))' '!builder.spec.ts' '!gone.spec.ts'
+# A shared root, a module the map doesn't know, and a new one the map already names run the builder's whole set.
+check 'edit assets/src/builder/store-state.ts "// changed"' "$builder" '!3d.spec.ts'
+check 'file assets/src/builder/fresh.ts "export const fresh = 1;"' "$builder"
+check 'file assets/src/builder/later.ts "export const later = 1;"' "$builder"
+check 'edit assets/src/builder/nav.ts "// changed"; rm tools/browser-map.json' "$builder"
 check 'edit assets/src/admin/settle.ts "// changed"' \
 	'+ npm run build' "$pw tests/e2e/build-tab.spec.ts"
 # A new module nothing imports yet: grep finds no importer, which must not end the run (D-581).
