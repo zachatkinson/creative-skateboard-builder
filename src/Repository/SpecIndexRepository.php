@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Repository;
 
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -158,46 +157,6 @@ final class SpecIndexRepository implements SpecIndex {
 	}
 
 	/**
-	 * The parts whose measure for a spec is from one value to another, smallest first.
-	 *
-	 * @since 0.3.0
-	 *
-	 * @param SpecKey $key   A measure's key.
-	 * @param Measure $from  The least.
-	 * @param Measure $to    The most.
-	 * @param int     $limit How many at most.
-	 * @return list<int>
-	 */
-	public function partsBetween( SpecKey $key, Measure $from, Measure $to, int $limit ): array {
-		global $wpdb;
-		$unit = $key->unit();
-		if ( null === $unit ) {
-			return array();
-		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is the constant below, a literal with placeholders.
-		return self::ids( $wpdb->get_col( $wpdb->prepare( self::BETWEEN, Tables::specs(), $key->value, $from->to( $unit )->decimal(), $to->to( $unit )->decimal(), $limit ) ) );
-	}
-
-	/**
-	 * The parts whose choice for a spec is this one, by ID.
-	 *
-	 * @since 0.3.0
-	 *
-	 * @param SpecKey $key    A choice's key.
-	 * @param string  $choice The value.
-	 * @param int     $limit  How many at most.
-	 * @return list<int>
-	 */
-	public function partsWith( SpecKey $key, string $choice, int $limit ): array {
-		global $wpdb;
-		if ( SpecKind::Choice !== $key->kind() ) {
-			return array();
-		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is the constant below, a literal with placeholders.
-		return self::ids( $wpdb->get_col( $wpdb->prepare( self::WITH, Tables::specs(), $key->value, $choice, $limit ) ) );
-	}
-
-	/**
 	 * The parts the index holds anything for, after a part ID, by ID.
 	 *
 	 * @since 0.3.0
@@ -216,9 +175,7 @@ final class SpecIndexRepository implements SpecIndex {
 	 * The candidate queries and the reindex's walk, named so the benchmark can ask the database for the plan of the very statements
 	 * that run.
 	 */
-	public const BETWEEN = 'SELECT part_id FROM %i WHERE spec = %s AND number BETWEEN %s AND %s ORDER BY number, part_id LIMIT %d';
-	public const WITH    = 'SELECT part_id FROM %i WHERE spec = %s AND text = %s ORDER BY part_id LIMIT %d';
-	public const AFTER   = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
+	public const AFTER = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
 
 	/**
 	 * What a query returned, as rows.

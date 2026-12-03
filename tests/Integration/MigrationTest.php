@@ -422,7 +422,7 @@ final class MigrationTest extends IntegrationTestCase {
 		self::assertTrue( $runner->due(), 'init: this request reads the states, and finds none' );
 
 		// Another process ran three batches, saved its cursor and released the lock.
-		$this->writeStatesRow( array( 'batch_1' => MigrationState::pending( 'batch_1' )->started( 1 )->advanced( Cursor::at( 9 ) )->toArray() ) );
+		$this->writeStatesRow( array( 'batch_1' => ( new MigrationState( 'batch_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->advanced( Cursor::at( 9 ) )->toArray() ) );
 
 		self::assertSame( RunResult::Finished, $runner->run() );
 		self::assertSame( array( 10 ), $m->rows, 'resumed from the cursor in the table: no row written twice' );
@@ -437,7 +437,7 @@ final class MigrationTest extends IntegrationTestCase {
 		self::assertTrue( $runner->due(), 'init: this request reads the states, and finds none' );
 
 		// Another process failed and recorded a wait of five minutes.
-		$failed = MigrationState::pending( 'batch_1' )->started( 1 )->failed( 'no', time() + 300 )->toArray(); // phpcs:ignore -- the test's own clock
+		$failed = ( new MigrationState( 'batch_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->failed( 'no', time() + 300 )->toArray(); // phpcs:ignore -- the test's own clock
 		$this->writeStatesRow( array( 'batch_1' => $failed ) );
 
 		self::assertSame( RunResult::Waiting, $runner->run() );
@@ -449,7 +449,7 @@ final class MigrationTest extends IntegrationTestCase {
 	public function test_a_run_that_loses_its_lock_during_a_batch_writes_no_state(): void {
 		delete_option( Options::DB_VERSION );
 		delete_option( Options::MIGRATIONS );
-		$theirs = array( 'slow_1' => MigrationState::pending( 'slow_1' )->started( 1 )->advanced( Cursor::at( 9 ) )->toArray() );
+		$theirs = array( 'slow_1' => ( new MigrationState( 'slow_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->advanced( Cursor::at( 9 ) )->toArray() );
 		$write  = function () use ( $theirs ): void {
 			global $wpdb;
 			// The batch outlived the lock: another process took it over and has already run further.

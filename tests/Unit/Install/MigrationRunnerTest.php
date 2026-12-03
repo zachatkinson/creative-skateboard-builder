@@ -79,7 +79,7 @@ final class MigrationRunnerTest extends TestCase {
 	public function test_migrations_run_in_order_and_done_ones_are_skipped(): void {
 		$a = new CountingMigration( 'a' );
 		$b = new CountingMigration( 'b' );
-		$this->store->seed( MigrationState::pending( 'a' )->started( 1 )->finished( 2 ) );
+		$this->store->seed( ( new MigrationState( 'a', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->finished( 2 ) );
 		self::assertSame( RunResult::Finished, $this->runner( $a, $b )->run() );
 		self::assertSame( 0, $a->runs, 'already done' );
 		self::assertSame( 1, $b->runs );
@@ -202,7 +202,7 @@ final class MigrationRunnerTest extends TestCase {
 	}
 
 	public function test_a_failed_migration_is_retried_on_the_next_run_from_its_cursor(): void {
-		$this->store->seed( MigrationState::pending( 'counting_1' )->started( 1 )->advanced( \CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor::at( 2 ) )->failed( 'x', 2 ) );
+		$this->store->seed( ( new MigrationState( 'counting_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->advanced( \CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor::at( 2 ) )->failed( 'x', 2 ) );
 		$m = new CountingMigration();
 		self::assertSame( RunResult::Finished, $this->runner( $m )->run() );
 		self::assertSame( 1, $m->runs );
@@ -224,7 +224,7 @@ final class MigrationRunnerTest extends TestCase {
 				// The batch took longer than the lock lives: another request took the lock over meanwhile, and has
 				// already run further.
 				$this->store->takenOver( 1_900_000_000 );
-				$this->store->saved['slow_1'] = MigrationState::pending( 'slow_1' )->started( 1_900_000_000 )->advanced( Cursor::at( 9 ) )->toArray();
+				$this->store->saved['slow_1'] = ( new MigrationState( 'slow_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1_900_000_000 )->advanced( Cursor::at( 9 ) )->toArray();
 				return Cursor::at( $this->batches );
 			}
 		};
@@ -246,7 +246,7 @@ final class MigrationRunnerTest extends TestCase {
 			public function run( Cursor $cursor ): Cursor {
 				unset( $cursor );
 				$this->store->takenOver( 1_900_000_000 );
-				$this->store->saved['failing_1'] = MigrationState::pending( 'failing_1' )->started( 1_900_000_000 )->advanced( Cursor::at( 9 ) )->toArray();
+				$this->store->saved['failing_1'] = ( new MigrationState( 'failing_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1_900_000_000 )->advanced( Cursor::at( 9 ) )->toArray();
 				throw new \RuntimeException( 'too late' );
 			}
 		};
@@ -261,7 +261,7 @@ final class MigrationRunnerTest extends TestCase {
 		$m = new BatchMigration( 10, 3 );
 		// This request read the states on init. Since then another process ran three batches and released the lock.
 		$this->store->cached = array();
-		$this->store->saved  = array( 'batch_1' => MigrationState::pending( 'batch_1' )->started( 1 )->advanced( Cursor::at( 9 ) )->toArray() );
+		$this->store->saved  = array( 'batch_1' => ( new MigrationState( 'batch_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->advanced( Cursor::at( 9 ) )->toArray() );
 
 		self::assertSame( RunResult::Finished, $this->runner( $m )->run() );
 		self::assertSame( array( 10 ), $m->rows, 'resumed from the cursor in the table: no row is written twice' );
@@ -273,7 +273,7 @@ final class MigrationRunnerTest extends TestCase {
 		$m = new CountingMigration();
 		// This request read the states on init. Since then another process failed and recorded its wait.
 		$this->store->cached = array();
-		$failed              = MigrationState::pending( 'counting_1' )->started( 1 )->failed( 'no', $this->clock->timestamp() + 300 )->toArray();
+		$failed              = ( new MigrationState( 'counting_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->failed( 'no', $this->clock->timestamp() + 300 )->toArray();
 		$this->store->saved  = array( 'counting_1' => $failed );
 
 		self::assertSame( RunResult::Waiting, $this->runner( $m )->run() );

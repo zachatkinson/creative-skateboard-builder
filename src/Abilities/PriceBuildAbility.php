@@ -37,7 +37,7 @@ final class PriceBuildAbility extends BuildAbility {
 	 */
 	public function ability(): void {
 		wp_register_ability(
-			'creative-skateboard-builder/price-build',
+			self::NAME,
 			array(
 				'label'         => __( 'Price a build', 'creative-skateboard-builder' ),
 				'description'   => __( 'Gives what a build of a kit costs: a line for each part with its quantity and price, what the build discount takes off, the assembly fee and the total. Each amount comes in whole minor units and as the shop writes its prices. The total counts the picks; the estimate prices the board with each slot that has no pick filled by its recommendation, while one fills a slot.', 'creative-skateboard-builder' ),

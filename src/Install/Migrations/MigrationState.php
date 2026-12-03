@@ -45,17 +45,6 @@ final class MigrationState {
 	) {}
 
 	/**
-	 * A migration that has never run.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param string $key The migration's key.
-	 */
-	public static function pending( string $key ): self {
-		return new self( $key, MigrationStatus::Pending, Cursor::start() );
-	}
-
-	/**
 	 * Whether it finished.
 	 *
 	 * @since 0.1.0

@@ -892,6 +892,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
 - [D-1444 · The log port keeps the three levels the plugin logs at](#d-1444--the-log-port-keeps-the-three-levels-the-plugin-logs-at--2026-12-03)
+- [D-1445 · What the previous release calls is marked @api, and the index's two unused queries go](#d-1445--what-the-previous-release-calls-is-marked-api-and-the-indexs-two-unused-queries-go--2026-12-03)
 
 ## The decisions
 
@@ -12573,5 +12574,22 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** a constant nobody uses is a choice the reader has to rule out each time a line is logged. The baseline is to be empty by 1.7.0 (D-1196), and a level kept for later is what it was written down to clear.
 
 **Tests.** Red: with the five lines out of `phpstan-dead-code-baseline.neon`, `composer analyse:src` reported `src/Port/Logger.php:23:Unused CreativeBranding\SkateboardBuilder\Port\Logger::EMERGENCY`, and the same for `ALERT` (:24), `CRITICAL` (:25), `NOTICE` (:28) and `DEBUG` (:30). Green with the constants deleted.
+
+**Status:** Accepted.
+
+### D-1445 · What the previous release calls is marked @api, and the index's two unused queries go · 2026-12-03
+
+**Context.** M17's F-0: the dead-code baseline (D-1196) is to be empty by 1.7.0. Of its entries in the port, the repositories, the install code, the container and the abilities, three kinds were left. Some members have no caller in this release but are in `tests/Fixtures/previous-release/services.json`, which D-1271 narrowed to what 1.6.0 calls from outside each class: in the request that replaces the plugin's files, 1.6.0's classes already loaded still call them. Two queries, `SpecIndex::partsBetween()` and `::partsWith()`, had no caller but their own contract tests. A static factory, `MigrationState::pending()`, was called by tests alone. And the three abilities each named themselves twice, once in `NAME` and once in the string they registered.
+
+**Decision.**
+
+- Marked `@api`, each with the reason, which the detector's `apiPhpDoc` provider reads: `Container::set()` and `::has()`, `Port\MigrationStore::state()` and `Repository\MigrationRepository::state()`, `Install\Migrations\MigrationRegistry::keys()`, and `Port\Reindex::requestRenditions()` with `Service\IndexJobs::requestRenditions()`. 1.6.0's `RenditionsMigration` calls the last on the new `IndexJobs`. The others are pinned by D-1271's match by name, which keeps more than it must on purpose, and PreviousContainerTest fails without them.
+- `partsBetween()` and `partsWith()` go from the port, the repository (with their two statements) and the in-memory index, with their two contract cases. The table's `spec_number` and `spec_text` keys, which served them, stay: changing a table after milestone 1 is Zach's to approve, and a key nothing reads costs a little on each write only. `SpecIndexRepositoryTest`'s check that every read uses an index now explains the three reads left.
+- `MigrationState::pending()` goes. The tests build a pending state with the constructor.
+- Each ability registers under `self::NAME`. `tools/api-surface.php` reads the name from the constant where an ability registers under it, so the API snapshot still lists the three.
+
+**Why:** an `@api` mark says why a member with no caller stays, at the member, where a baseline line says nothing. A query or a factory only its own tests call is code to keep correct for no reader.
+
+**Tests.** Red for each deletion with its baseline lines out: `composer analyse:src` reported the member unused (the commits quote the lines). Green after, with each line gone from the baseline. The contract cases left run on both the repository and the in-memory index.
 
 **Status:** Accepted.
