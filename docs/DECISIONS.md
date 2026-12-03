@@ -912,6 +912,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1293 · Two sentences are joined by a translatable pattern, ListWords::sentences()](#d-1293--two-sentences-are-joined-by-a-translatable-pattern-listwordssentences--2026-12-03)
 - [D-1294 · The 3D view's off-page canvases are OffscreenCanvas, so gate 14 can read its entry](#d-1294--the-3d-views-off-page-canvases-are-offscreencanvas-so-gate-14-can-read-its-entry--2026-12-03)
 - [D-1295 · One range pattern and one pair of price words (S3-19, S3-20)](#d-1295--one-range-pattern-and-one-pair-of-price-words-s3-19-s3-20--2026-12-03)
+- [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
+- [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
+- [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
 
 ## The decisions
 
@@ -12868,6 +12871,40 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** one job each (Zach, 2 Dec); the protocol changes with the route's schema, the timing with the spec's Performance section.
 
 **Tests.** `tests/js/navigate.test.ts` runs unchanged through the navigator.
+
+**Status:** Accepted.
+
+### D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID · 2026-12-02
+
+**Context.** #223. `tools/lane-selftest.sh`'s case "a TERM ends the command and frees the lane" looked for any process named `sleep 37` with `pgrep`. Lanes and partner trees run `composer check` side by side, so another tree's self-test could hold a `sleep 37` of its own, and this tree's case failed while its own sleep was gone (M17, partner 2's gates).
+
+**Decision.** The case's command records its own PID and then becomes the sleep, `bash -c 'echo "$$" > "$1"; exec sleep 37'`, so the PID is the sleep's. The TERM is sent once the PID is written, so it reaches a command that has started, and the case passes only when the lane is free and that one process is gone (`kill -0` fails). A PID file is used, not a marker argument, because `exec` leaves the sleep's own arguments as they were and `pgrep` would still match any tree's.
+
+**Check.** With a stray `sleep 37` from another shell alive, the old case printed `FAILED: a TERM ends the command and frees the lane`, and the new one prints `ok: a TERM ends the command and frees the lane`, the stray left running. A deliberate break, the TERM and its wait taken out, made the new case fail again.
+
+**Status:** Accepted.
+
+### D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane · 2026-12-02
+
+**Context.** Found while fixing #223 (D-1411): a `sleep 37` started under `tools/lane.sh` outlived the TERM sent to it, with the lane already free. lane.sh starts the command in the background and notes its PID on the next line, `child=$!`. Bash runs a trap between two commands, so a TERM can land after the command has started and before its PID is noted. The handler then found `child` empty, killed nothing, freed the lane and exited, and the command ran on in a lane that looked free.
+
+**Decision.** The handler, `forward()`, notes the stop and acts on it only once there is a PID to end; `stop()` ends the command, waits for it and frees the lane. lane.sh checks for a noted stop twice: before it starts the command, so a stop that came first never starts it, and right after `child=$!`, so a stop that came in the window ends the command it just started. In every order the command is ended before the lane is freed. A test-only variable, `CBUILD_LANE_PAUSE`, sleeps between the start and `child=$!`, so the self-test hits the window every time; nothing else sets it.
+
+**Why:** setting the PID before the handler can act cannot be done in one step in bash, since `$!` exists only once the background command has started. Holding the stop keeps the trap's one job (end the command, then free the lane) and puts no `kill` on an empty PID.
+
+**Check.** `tools/lane-selftest.sh`'s case "a TERM before the command's PID is noted still ends it, then frees the lane": `CBUILD_LANE_PAUSE=2`, a TERM once the command has written its PID, then at most ten seconds for lane.sh to end. Red on the old handler (with the pause alone added): `FAILED: a TERM before the command's PID is noted still ends it, then frees the lane`. A deliberate break, the check after `child=$!` taken out, failed it again, since the held stop was never acted on. Restored, green.
+
+**Status:** Accepted.
+
+### D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them · 2026-12-02
+
+**Context.** Every lane met "Internal error: DCD cache file not found for hash … Please clear the PHPStan result cache" from `composer analyse` and from Infection's static-analysis step, and cleared `tmp/cache/phpstan*` by hand. The two configs already have separate tmpDirs (`tmp/cache/phpstan`, `tmp/cache/phpstan-domain`), so they were not sharing a cache. The cause is in shipmonk/dead-code-detector 1.4.2. With `cache.offloadCollectorData` at its default, true, each file's collected usages are written to `<tmpDir>/dcd/<hash>.dat` and the result cache keeps only the hash (`Cache/UsageCacheStorage.php:46-73`). After every analysis `DeadCodeRule::processNode()` calls `gc()` (`Rule/DeadCodeRule.php:207`), which deletes each file that run did not read (`UsageCacheStorage.php:113-148`). Infection checks each domain mutant with `phpstan-domain.neon`, `--tmp-file` and `--instead-of`. That run saves no result cache, but it still runs the rule, so its `gc()` deletes the unmutated class's usages file while the saved result cache still names it. The next analysis then stops. An editor running PHPStan the same way does it to `phpstan.neon`.
+
+**Decision.** Both configs set `shipmonkDeadCode.cache.offloadCollectorData: false`, the detector's own switch. The usages stay inside PHPStan's result cache, which a run with `--tmp-file` never writes, so no file is left for `gc()` to delete. The caches are not wiped on any run. A warm domain analysis took 2.2 s with the setting against 2.9 s before. The domain's result cache grows from 1.7 MB to 2.5 MB; src's is 13 MB with it. `tools/dcd-cache-selftest.sh` runs each config as a lane does, in a tmpDir of its own: analysed, then a mutant of `ReadyBuilds` with one more constant read analysed with `--tmp-file` and `--instead-of`, then analysed again. `composer gates` runs its `phpstan-domain.neon` case (about 5 s), the path Infection takes in every lane. The `phpstan.neon` case analyses all of `src/` three times (about 35 s), so it runs only when the script is called with no argument.
+
+**Why:** the fix belongs where the files are lost, and the detector names this setting for it. Wiping the cache would slow every lane's analysis, and a separate tmpDir for Infection would still let concurrent mutant runs collect each other's files.
+
+**Tests.** Red, both configs at `offloadCollectorData: true`: `bash tools/dcd-cache-selftest.sh` printed "FAIL: phpstan-domain.neon: the analysis after a mutant's lost the dead-code detector's cache (D-1443)", and the same for `phpstan.neon`, exit 1. Green with the setting: "ok" for both, "every case holds."
 
 **Status:** Accepted.
 
