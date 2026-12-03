@@ -68,7 +68,7 @@ final class SavedBuildsTest extends TestCase {
 		$this->logger = new FakeLogger();
 		$this->kits   = $kits;
 		$this->money  = new FakeMoney();
-		$this->builds = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), $this->clock, $this->logger, $this->money );
+		$this->builds = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), $this->clock, $this->logger, $this->money, $kits );
 	}
 
 	public function test_a_complete_build_is_kept_with_its_picks_in_step_order_and_its_name(): void {
@@ -384,5 +384,12 @@ final class SavedBuildsTest extends TestCase {
 		self::assertSame( array( 'code' => SavedBuilds::NOT_READY, 'uuid' => '' ), $this->builds->save( self::ANA, self::KIT, self::COMPLETE, true, 'Park' ) );
 		self::assertSame( SavedBuilds::NOT_READY, $this->builds->save( self::ANA, self::KIT, self::COMPLETE, true, 'Again', $saved['uuid'] )['code'], 'nor saved again' );
 		self::assertSame( array( 'Street' ), array_map( static fn( $build ): string => $build->name, $this->builds->of( self::ANA ) ), 'the build saved before stays' );
+	}
+
+	// D-1352: built with 1.6.0's arguments, with no kits, it saves a build of any kit, as 1.6.0 did.
+	public function test_built_as_the_previous_release_builds_it_a_build_of_any_kit_is_saved(): void {
+		$plain                = new SavedBuilds( $this->store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), $this->clock, $this->logger, $this->money );
+		$this->kits->hidden[] = self::KIT;
+		self::assertSame( SavedBuilds::SAVED, $plain->save( self::ANA, self::KIT, self::COMPLETE, true, 'Street' )['code'] );
 	}
 }

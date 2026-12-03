@@ -4,6 +4,5 @@
 	"CreativeBranding\\SkateboardBuilder\\Port\\PictureFiles::failed",
 	"CreativeBranding\\SkateboardBuilder\\Port\\PictureFiles::failure",
 	"CreativeBranding\\SkateboardBuilder\\Port\\Reindex::requestRenditionsAfter",
-	"CreativeBranding\\SkateboardBuilder\\Service\\BuildState::isPublic",
 	"CreativeBranding\\SkateboardBuilder\\Service\\PartRenditions::unrenderedAfter"
 ]
