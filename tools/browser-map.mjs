@@ -6,6 +6,8 @@
  *
  *   node tools/browser-map.mjs [<records folder>…]   the map, from tmp/coverage-map/ or the folders named
  *   node tools/browser-map.mjs --check               fails while a module is in neither of the map's lists
+ *   node tools/browser-map.mjs --stale               names the specs that declare more tests than the map knows
+ *   node tools/browser-map.mjs --grown <spec>…       of the specs given, those that declare more (focused.sh)
  *
  * A module the map names as whole runs every builder spec: a shared root, which every part of the script is built on,
  * a file of types alone, and a module no test reached. A module in neither list is one the map is older than, and
@@ -14,7 +16,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-const MAP = 'tools/browser-map.json';
+// CBUILD_BROWSER_MAP names another map, for the self-tests.
+const MAP = process.env.CBUILD_BROWSER_MAP || 'tools/browser-map.json';
 const BUILDER = 'assets/src/builder';
 
 /**
@@ -201,28 +204,98 @@ export function stale( map, all ) {
 }
 
 /**
- * Writes the map, or checks it.
+ * How many tests a spec's code declares: each `test(` or `test.only(`, `.skip(`, `.fixme(`, `.fail(` or `.slow(` that
+ * starts a line. A test made in a loop counts once, so the count is held against the same count when the map was made,
+ * never against the run's.
  *
- * @param {string[]} args The command's arguments.
+ * @param {string} code The spec's code.
+ * @return {number} The count.
+ */
+export function declarations( code ) {
+	return (
+		code.match( /^[ \t]*test(?:\.(?:only|skip|fixme|fail|slow))?\(/gm ) ??
+		[]
+	).length;
+}
+
+/**
+ * Each spec's declared tests, for the specs the map counts.
+ *
+ * @param {Record<string, number>} specs The map's specs.
+ * @return {Record<string, number>} Each spec's declarations, by spec.
+ */
+export function declaredOf( specs ) {
+	return Object.fromEntries(
+		Object.keys( specs )
+			.filter( ( spec ) => existsSync( spec ) )
+			.map( ( spec ) => [
+				spec,
+				declarations( readFileSync( spec, 'utf8' ) ),
+			] )
+	);
+}
+
+/**
+ * The specs that declare more tests now than when the map was made: a test added since has no title in the map, so
+ * focused.sh runs such a spec whole (D-1250).
+ *
+ * @param {{declared?: Record<string, number>}} map   The map.
+ * @param {string[]}                            specs The specs to look at.
+ * @return {string[]} The specs that grew.
+ */
+export function grown( map, specs ) {
+	return specs.filter(
+		( spec ) =>
+			existsSync( spec ) &&
+			undefined !== map.declared?.[ spec ] &&
+			declarations( readFileSync( spec, 'utf8' ) ) > map.declared[ spec ]
+	);
+}
+
+/**
+ * Names the specs that declare more tests than when the map was made, which focused.sh runs whole until a coverage run
+ * makes the map again.
+ *
+ * @param {{declared?: Record<string, number>}} map The map.
+ */
+function report( map ) {
+	for ( const spec of grown( map, Object.keys( map.declared ?? {} ) ) ) {
+		console.log(
+			`${ spec } declares more tests than when the map was made: it runs whole before a commit until a coverage run makes the map again.`
+		);
+	}
+}
+
+/**
+ * Checks the map: fails on what makes it stale, and names the specs that grew since, which only run whole.
+ *
  * @return {number} The exit code.
  */
-function main( args ) {
-	if ( '--check' === args[ 0 ] ) {
-		const problems = stale(
-			JSON.parse( readFileSync( MAP, 'utf8' ) ),
-			modules()
+function check() {
+	const map = JSON.parse( readFileSync( MAP, 'utf8' ) );
+	const problems = stale( map, modules() );
+	problems.forEach( ( problem ) => console.error( problem ) );
+	if ( problems.length > 0 ) {
+		console.error(
+			`The browser map is older than the builder. Make it again from a coverage run: node tools/browser-map.mjs <records>.`
 		);
-		problems.forEach( ( problem ) => console.error( problem ) );
-		if ( problems.length > 0 ) {
-			console.error(
-				`The browser map is older than the builder. Make it again from a coverage run: node tools/browser-map.mjs <records>.`
-			);
-			return 1;
-		}
-		console.log( `The browser map names every builder module.` );
-		return 0;
+		return 1;
 	}
-	const found = records( args.length > 0 ? args : [ 'tmp/coverage-map' ] );
+	console.log( `The browser map names every builder module.` );
+	report( map );
+	return 0;
+}
+
+/**
+ * Writes the map from the records in the folders given, or tmp/coverage-map/.
+ *
+ * @param {string[]} folders The folders.
+ * @return {number} The exit code.
+ */
+function write( folders ) {
+	const found = records(
+		folders.length > 0 ? folders : [ 'tmp/coverage-map' ]
+	);
 	if ( 0 === found.length ) {
 		console.error(
 			'No coverage records: run the browser tests with CBUILD_COVERAGE_MAP=1 first.'
@@ -237,6 +310,7 @@ function main( args ) {
 				about: 'Made by tools/browser-map.mjs from a Chromium coverage run (W5-cov). Read by tools/focused.sh.',
 				tests: found.length,
 				...map,
+				declared: declaredOf( map.specs ),
 			},
 			null,
 			'\t'
@@ -246,6 +320,30 @@ function main( args ) {
 		`${ MAP }: ${ Object.keys( map.modules ).length } modules mapped, ${ map.whole.length } run whole, from ${ found.length } tests.`
 	);
 	return 0;
+}
+
+/**
+ * Writes the map, checks it, reports the specs that grew, or names those of the specs given that grew.
+ *
+ * @param {string[]} args The command's arguments.
+ * @return {number} The exit code.
+ */
+function main( args ) {
+	if ( '--check' === args[ 0 ] ) {
+		return check();
+	}
+	const map = () => JSON.parse( readFileSync( MAP, 'utf8' ) );
+	if ( '--stale' === args[ 0 ] ) {
+		report( map() );
+		return 0;
+	}
+	if ( '--grown' === args[ 0 ] ) {
+		grown( map(), args.slice( 1 ) ).forEach( ( spec ) =>
+			console.log( spec )
+		);
+		return 0;
+	}
+	return write( args );
 }
 
 if (

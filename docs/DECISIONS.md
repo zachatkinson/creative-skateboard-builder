@@ -11907,3 +11907,15 @@ Over the 73 mapped modules, the median pick is 80 tests (331 by spec) and the me
 **Tests.** `npm run browser-map` passes on the map. `focused.sh --dry-run` on a change to `nav.ts` runs `shelf` and smoke whole, and 120 named tests of `3d`, `board-view`, `builder` and `guide` by a 14,252-character `-g`.
 
 **Status:** Accepted.
+
+### D-1250 · A spec that declares more tests than when the map was made runs whole; the map is made again at each landing that adds browser tests · 2026-12-02
+
+**Context.** D-1247 names tests by title, so a test added after the coverage run has no title in the map. focused.sh would run its spec by the old titles and leave it out.
+
+**Decision.** The map gains `declared`: each spec's count of `test(` declarations a line starts, with `.only`, `.skip`, `.fixme`, `.fail` and `.slow` (`declarations()` in `tools/browser-map.mjs`), counted when the map is made. Before a commit, focused.sh asks `node tools/browser-map.mjs --grown <specs>` which of the specs it would run by title declare more now, and runs those whole. The count is held against the same count when the map was made, never against the run's: a test made in a loop declares once and runs many times, and a test skipped in Chromium declares but doesn't run. A parse is used, not Playwright's `--list`: `--list` loads each spec, and `builder.spec.ts` reads the browser site's fixture as it loads, so it fails with no site. `npm run browser-map` names such specs after its check, and `--stale` names them alone. Neither fails: a grown spec is run whole, which is safe. The map is made again from a coverage dispatch (D-1244) at each landing that adds browser tests, so the grown specs go back to running by title.
+
+**Why:** a commit never waits on a coverage run, and a test the map doesn't know still runs before it.
+
+**Tests.** `tests/js/browser-map.test.ts`: the declarations counted, a describe, a step and a comment left out; a spec that grew named, one the same or gone not. `tools/focused-selftest.sh`: a new test in a spec the map names by title runs the spec whole. With the comparison turned round, that case printed its `-g`.
+
+**Status:** Accepted.

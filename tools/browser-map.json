@@ -3425,5 +3425,29 @@
 			],
 			"tests/e2e/shelf.spec.ts": "whole"
 		}
+	},
+	"declared": {
+		"tests/e2e/3d.spec.ts": 60,
+		"tests/e2e/admin-header.spec.ts": 6,
+		"tests/e2e/admin-kit.spec.ts": 16,
+		"tests/e2e/admin-layout.spec.ts": 2,
+		"tests/e2e/admin-tables.spec.ts": 8,
+		"tests/e2e/ar.spec.ts": 30,
+		"tests/e2e/board-view.spec.ts": 9,
+		"tests/e2e/build-tab.spec.ts": 23,
+		"tests/e2e/builder.spec.ts": 254,
+		"tests/e2e/cart.spec.ts": 7,
+		"tests/e2e/check.spec.ts": 2,
+		"tests/e2e/focus.spec.ts": 2,
+		"tests/e2e/french.spec.ts": 12,
+		"tests/e2e/guide.spec.ts": 16,
+		"tests/e2e/import.spec.ts": 2,
+		"tests/e2e/part-specs.spec.ts": 10,
+		"tests/e2e/settings.spec.ts": 4,
+		"tests/e2e/shelf.spec.ts": 22,
+		"tests/e2e/smoke.spec.ts": 2,
+		"tests/e2e/spec-tables.spec.ts": 4,
+		"tests/e2e/theme-header.spec.ts": 4,
+		"tests/e2e/workshop.spec.ts": 2
 	}
 }

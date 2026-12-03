@@ -26,7 +26,7 @@ ${uses}final class $1 extends IntegrationTestCase {}"
 }
 
 mkdir -p "$work/tools"
-cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$work/tools/"
+cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$here/browser-map.mjs" "$work/tools/"
 php_class src/Front/BuilderPage.php Front "final class BuilderPage { public function render(): void { new Helper(); require CBUILD_PATH . 'templates/builder/builder.php'; } }"
 php_class src/Front/Helper.php Front 'final class Helper {}'
 php_class src/Admin/CheckScreen.php Admin "final class CheckScreen { public function render(): void { include CBUILD_PATH . 'templates/admin/check.php'; } }"
@@ -96,6 +96,7 @@ file assets/src/builder/money.ts 'export const money = 1;'
 file tools/browser-map.json '{
 	"whole": [ "assets/src/builder/store-state.ts", "assets/src/builder/view.ts" ],
 	"specs": { "tests/e2e/3d.spec.ts": 3, "tests/e2e/builder.spec.ts": 10, "tests/e2e/cart.spec.ts": 2 },
+	"declared": { "tests/e2e/builder.spec.ts": 2 },
 	"modules": {
 		"assets/src/builder/ar-view.ts": { "tests/e2e/3d.spec.ts": "whole" },
 		"assets/src/builder/bar.ts": { "tests/e2e/builder.spec.ts": [ "a > b", "c", "d", "e", "f", "g" ] },
@@ -204,6 +205,10 @@ check 'edit assets/src/builder/nav.ts "// changed"; export CBUILD_GREP_LIMIT=10'
 	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
 	'  browser tests/e2e/builder.spec.ts  (its tests'"'"' titles pass the 10-character limit of a -g: run whole)' '! -g '
 unset CBUILD_GREP_LIMIT
+# D-1250: a spec that declares more tests than when the map was made runs whole, its new test with it.
+check 'edit assets/src/builder/nav.ts "// changed"; printf "\ntest( %s, async () => {} );\n" "\"a new test\"" >> tests/e2e/builder.spec.ts' \
+	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
+	'  browser tests/e2e/builder.spec.ts  (it declares more tests than when the browser map was made: run whole)' '! -g '
 # A changed test's title and the map's tests run in one -g.
 check 'edit assets/src/builder/money.ts "// changed"; sed -i.bak "s/go( 1 )/go( 2 )/" tests/e2e/builder.spec.ts && rm tests/e2e/builder.spec.ts.bak' \
 	"$pw tests/e2e/builder.spec.ts -g "\''picks a deck \(the 8\.25\)| builder\.spec\.ts (?:x\.y \(z\))$'\'

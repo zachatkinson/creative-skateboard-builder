@@ -11,7 +11,7 @@ import * as tool from '../../tools/browser-map.mjs';
  * (W5-cov).
  */
 
-const { mapOf, modules, records, ROOTS, stale } = tool;
+const { declarations, grown, mapOf, modules, records, ROOTS, stale } = tool;
 const B = 'assets/src/builder';
 let dir = '';
 
@@ -151,6 +151,40 @@ describe( 'the browser map', () => {
 				.map( ( record: { spec: string } ) => record.spec )
 				.sort()
 		).toEqual( [ 'a', 'b', 'c' ] );
+	} );
+} );
+
+describe( 'a spec that grew', () => {
+	it( 'counts each test a line starts, its only, skip, fixme, fail and slow forms included, not a describe or a step', () => {
+		expect(
+			declarations(
+				[
+					"test( 'a', async () => {} );",
+					"\ttest.only( 'b', async () => {} );",
+					"\ttest.skip( 'c', async () => {} );",
+					"test.fixme( 'd' );",
+					"test.fail( 'e' );",
+					"test.slow( 'f' );",
+					"test.describe( 'g', () => {} );",
+					"await test.step( 'h', async () => {} );",
+					"// test( 'i' )",
+					"const t = test( 'j' );",
+				].join( '\n' )
+			)
+		).toBe( 6 );
+	} );
+
+	it( 'is a spec that declares more tests than when the map was made, of those given', () => {
+		dir = mkdtempSync( path.join( tmpdir(), 'cbuild-grown-' ) );
+		const more = path.join( dir, 'more.spec.ts' );
+		const same = path.join( dir, 'same.spec.ts' );
+		writeFileSync( more, "test( 'a' );\ntest( 'b' );\n" );
+		writeFileSync( same, "test( 'a' );\n" );
+		const map = { declared: { [ more ]: 1, [ same ]: 1 } };
+		expect(
+			grown( map, [ more, same, path.join( dir, 'gone.spec.ts' ) ] )
+		).toEqual( [ more ] );
+		expect( grown( {}, [ more ] ) ).toEqual( [] );
 	} );
 } );
 

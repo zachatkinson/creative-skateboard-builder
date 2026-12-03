@@ -528,6 +528,16 @@ map_part() { # spec: the -g alternative its named tests make
 		| sed 's/[][\\.*^$?+(){}|/]/\\&/g; s/ > / (?:> )?/g' | paste -sd '|' -)"
 	printf ' %s (?:%s)$' "$(printf '%s' "${spec#tests/e2e/}" | sed 's/[][\\.*^$?+(){}|/]/\\&/g')" "$names"
 }
+# A spec that declares more tests than when the map was made holds a test the map has no title for: it runs whole
+# until a coverage run makes the map again (D-1250).
+if [ -n "$map_specs" ]; then
+	# shellcheck disable=SC2086 # one word a spec path, none with spaces
+	for spec in $(node tools/browser-map.mjs --grown $map_specs); do
+		echo "  browser ${spec}  (it declares more tests than when the browser map was made: run whole)"
+		whole_specs="$(printf '%s\n%s' "$whole_specs" "$spec" | sed '/^$/d' | sort -u)"
+	done
+	map_specs="$(printf '%s\n' "$map_specs" | grep -vxF "${whole_specs:-//}" || true)"
+fi
 for spec in $map_specs; do
 	named="$(awk -F '\t' -v s="$spec" '$1 == "e2e-map" && $2 == s { print $4 }' "$picks" | sort -u | grep -c . || true)"
 	count="$(browser_map_count "$spec")"
