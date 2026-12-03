@@ -35,10 +35,10 @@ final class AssemblyFields {
 	public static function document( array $sent, string $separator ): array {
 		return array(
 			'schema_version' => 1,
-			'default_on'     => '' !== self::text( $sent, 'default_on' ),
-			'fee'            => self::decimal( self::text( $sent, 'fee' ), $separator ),
-			'lead_time'      => self::text( $sent, 'lead_time' ),
-			'returns_notice' => self::text( $sent, 'returns_notice' ),
+			'default_on'     => SentFields::on( $sent, 'default_on' ),
+			'fee'            => self::decimal( SentFields::text( $sent, 'fee' ), $separator ),
+			'lead_time'      => SentFields::text( $sent, 'lead_time' ),
+			'returns_notice' => SentFields::text( $sent, 'returns_notice' ),
 		);
 	}
 
@@ -55,16 +55,5 @@ final class AssemblyFields {
 			return '0';
 		}
 		return '' === $separator ? $text : str_replace( $separator, '.', $text );
-	}
-
-	/**
-	 * A field's text, trimmed; empty when it was not sent or is not text.
-	 *
-	 * @param array<mixed> $fields The fields.
-	 * @param string       $name   The field.
-	 */
-	private static function text( array $fields, string $name ): string {
-		$value = $fields[ $name ] ?? '';
-		return is_string( $value ) ? trim( $value ) : '';
 	}
 }

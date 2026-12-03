@@ -538,6 +538,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1352 · A release adds no method its code calls on an object of a class the previous release shipped](#d-1352--a-release-adds-no-method-its-code-calls-on-an-object-of-a-class-the-previous-release-shipped--2026-12-03)
 - [D-1353 · Lane 3's cohesion findings move each job to its own class](#d-1353--lane-3s-cohesion-findings-move-each-job-to-its-own-class--2026-12-03)
 - [D-1581 · The cart's services read the shop's decimals from its money, and `Kits::decimals()` stays for 1.6.0's callers](#d-1581--the-carts-services-read-the-shops-decimals-from-its-money-and-kitsdecimals-stays-for-160s-callers--2026-12-03)
+- [D-1582 · X-2's cohesion moves: each rule read from its one owner in the services, the route and the order](#d-1582--x-2s-cohesion-moves-each-rule-read-from-its-one-owner-in-the-services-the-route-and-the-order--2026-12-03)
 
 ### Languages
 
@@ -14514,3 +14515,9 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Tests.** Red: `OneOwnerTest::test_no_code_asks_the_kits_port_for_the_shops_decimals` failed with `+    0 => 'Service/BuildCheck.php',` and `'Service/CartPricing.php'`. `CartPricingTest` and `BuildCartTest` now set the decimals on the money. Deliberate break: `CartPricing` asking `$this->kits->decimals()` again failed the guard and `CartPricingTest::test_the_kits_line_costs_the_assembly_fee_and_nothing_without_assembly` ("Failed asserting that 1500 is identical to 15.").
 
 **Status:** Accepted.
+
+### D-1582 · X-2's cohesion moves: each rule read from its one owner in the services, the route and the order · 2026-12-03
+
+The cross-lane findings of the cohesion review that the X-1 agents left while lane 3 held `src/Service`, `src/Rest` and `src/Order`, one bullet a finding as each lands. Each moves code to the class whose job it is, with no change in behaviour, and `OneOwnerTest` holds that no other class writes the rule again. No member is added to a class 1.6.0 shipped (D-1351, D-1352).
+
+- **C-34, a sent field.** `AssemblyFields` drops its private `text()`, a copy of `SentFields::text()` docblock and all, and reads its four fields through `SentFields::text()` and `SentFields::on()`. `on()` is `'' !== text()`, which is what `default_on` was.

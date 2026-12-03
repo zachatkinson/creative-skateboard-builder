@@ -14,8 +14,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The 1.7.0 cohesion review's cross-lane findings, the front's half (X-1): where a rule already has an owner, the front
- * calls it, and no class of the front writes it again.
+ * The 1.7.0 cohesion review's cross-lane findings, the front's half (X-1) and the other layers' (X-2): where a rule
+ * already has an owner, the code calls it, and no other class writes it again.
  */
 final class OneOwnerTest extends TestCase {
 
@@ -47,6 +47,10 @@ final class OneOwnerTest extends TestCase {
 
 	public function test_no_code_asks_the_kits_port_for_the_shops_decimals(): void {
 		self::assertSame( array(), self::writers( array( 'Abilities', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service' ), '/->kits->decimals\(\)/' ), 'C-64: Service\ShopDecimals::of(), or StateAnswer\Amounts::shops() in the front' );
+	}
+
+	public function test_a_sent_field_is_read_by_sent_fields(): void {
+		self::assertSame( array(), self::writers( array( 'Service' ), '/function text\( array \$fields, string \$name \)/', 'SentFields.php' ), 'C-34: Service\\SentFields::text()' );
 	}
 
 	public function test_amounts_are_written_in_the_decimals_the_shops_money_has(): void {
