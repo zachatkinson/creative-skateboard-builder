@@ -72,7 +72,7 @@ final class Assets {
 	 */
 	public static function enqueue( string $screen, string $dir, string $url, array $also = array() ): bool {
 		$build = self::build( $screen, $dir );
-		$kit   = self::read( self::KIT, $dir );
+		$kit   = BuiltScript::read( self::KIT, $dir );
 		if ( null === $build || null === $kit ) {
 			return false;
 		}
@@ -99,7 +99,7 @@ final class Assets {
 	 */
 	public static function later( string $screen, string $dir, string $url, string $host ): bool {
 		$build = self::build( $screen, $dir );
-		$kit   = self::read( self::KIT, $dir );
+		$kit   = BuiltScript::read( self::KIT, $dir );
 		if ( null === $build || null === $kit ) {
 			return false;
 		}
@@ -127,7 +127,7 @@ final class Assets {
 	 */
 	public static function addresses( string $screen, string $dir, string $url ): array {
 		$build = self::build( $screen, $dir );
-		$kit   = self::read( self::KIT, $dir );
+		$kit   = BuiltScript::read( self::KIT, $dir );
 		if ( null === $build || null === $kit ) {
 			return array();
 		}
@@ -155,35 +155,13 @@ final class Assets {
 	 */
 	private static function build( string $screen, string $dir ): ?array {
 		$built = self::SCREENS[ $screen ] ?? null;
-		$build = null === $built ? null : self::read( $built, $dir );
+		$build = null === $built ? null : BuiltScript::read( $built, $dir );
 		if ( null === $build ) {
 			return null;
 		}
 		// Core's preferences, with the persistence core gives them, which keep a table's view (views.ts, D-580).
 		$build['dependencies'] = array_values( array_unique( array_merge( $build['dependencies'], array( 'wp-preferences' ) ) ) );
 		return $build;
-	}
-
-	/**
-	 * A script's build, as the build wrote it beside the script.
-	 *
-	 * @param string $built The script's path in the plugin's folder, without its extension: one named in this class.
-	 * @param string $dir   The plugin's folder, with a trailing slash.
-	 * @return array{path: string, dependencies: list<non-empty-string>, version: string|false}|null Null for one not built.
-	 */
-	private static function read( string $built, string $dir ): ?array {
-		$asset = $dir . $built . '.asset.php';
-		if ( ! is_readable( $asset ) ) {
-			return null;
-		}
-		$asset_file   = require $asset; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable -- the build's own file: the plugin's folder and a script named in this class.
-		$dependencies = is_array( $asset_file ) && isset( $asset_file['dependencies'] ) && is_array( $asset_file['dependencies'] ) ? array_values( array_filter( $asset_file['dependencies'], static fn( mixed $handle ): bool => is_string( $handle ) && '' !== $handle ) ) : array();
-		$version      = is_array( $asset_file ) && isset( $asset_file['version'] ) && is_string( $asset_file['version'] ) ? $asset_file['version'] : false;
-		return array(
-			'path'         => $built,
-			'dependencies' => $dependencies,
-			'version'      => $version,
-		);
 	}
 
 	/**

@@ -893,6 +893,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1233 · The width guide and the wheel guide are a card each](#d-1233--the-width-guide-and-the-wheel-guide-are-a-card-each--2026-12-02)
 - [D-1234 · Site Health's Info tab is filled apart from its tests](#d-1234--site-healths-info-tab-is-filled-apart-from-its-tests--2026-12-02)
 - [D-1235 · One reader of the failed background work](#d-1235--one-reader-of-the-failed-background-work--2026-12-02)
+- [D-1236 · One reader of the build's script files](#d-1236--one-reader-of-the-builds-script-files--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12630,6 +12631,25 @@ All three actions classes join the screens in Infection's list of request-bound 
 - **Red run:** `FailedWorkTest`, `Error: Class "…\Service\FailedWork" not found`.
 - **Deliberate break,** `read()` counting failed jobs from the beginning: `FailedWorkTest.php:40` and `HealthTest.php:143` fail.
 - **Mutation:** Infection scores 100 % on `FailedWork`, `Health` and `CatalogueCheck`.
+- **Restored:** `composer check` passes.
+
+### D-1236 · One reader of the build's script files · 2026-12-02
+
+**Context.** The cohesion review's C-35. Three places read the `.asset.php` file the build writes beside a script: `Admin\Form\Assets::read()` for the admin kit's screens, `Admin\PartSpecs\Assets::load()` and `Cart\CartAssets::lines()`. The last two each wrote their own `is_readable()` and `require`, checked only the version, and dropped the dependencies the build lists.
+
+**Decision.**
+
+- `Admin\Form\BuiltScript::read()` is the one reader, moved from `Admin\Form\Assets`: the path, the dependencies that are handles, and the version or false.
+- `BuiltScript::needs()` puts a page's own handles after the build's, each once. Part specs and the cart register their scripts with it, so a dependency the build comes to list is loaded too. Today both builds list none, so nothing a page loads changes.
+- It sits in the admin kit (`Admin\Form`), which every presentation class may use and which may use nothing of the plugin's but WordPress (deptrac's layers). `Support` refused it there: the kit may not depend on it.
+
+**Reason.** One job per class (Zach, 2 Dec): one reader of the build's files, and no script that ignores what its build says it needs.
+
+**Evidence.**
+
+- **Red run:** `BuiltScriptTest`, `Error: Class "…\Support\BuiltScript" not found`, before the class moved to the admin kit.
+- **Deliberate break,** `read()` keeping a dependency that is not a word: `BuiltScriptTest.php:44` fails.
+- **Mutation:** Infection scores 100 % on `BuiltScript`, once a test reads a build that returns an `ArrayObject`.
 - **Restored:** `composer check` passes.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
