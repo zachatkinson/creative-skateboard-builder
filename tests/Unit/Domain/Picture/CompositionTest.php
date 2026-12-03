@@ -75,6 +75,14 @@ final class CompositionTest extends TestCase {
 		self::assertFalse( Composition::of( new Canvas( 600, 600, 'image/jpeg' ), self::layout(), array( 100 => self::art( 10, 400, 1600 ) ) )->isEmpty() );
 	}
 
+	public function test_a_board_whose_deck_has_no_art_draws_nothing_however_many_other_parts_have(): void {
+		$wheels = Composition::of( new Canvas( 480, 480, 'image/webp' ), self::layout(), array( 300 => self::art( 30, 60, 100 ), 700 => self::art( 70, 25, 800 ) ) );
+		self::assertSame( array(), $wheels->placements, 'a truck or a wheel drawn on no deck says nothing, so nothing is drawn until the deck is (D-303, WALK-1)' );
+		self::assertTrue( $wheels->isEmpty() );
+		$loose = new Layout( 300000, 500000, array( new Layer( SlotKey::WHEELS, 300, 0, 0, 300000, 500000 ) ) );
+		self::assertTrue( Composition::of( new Canvas( 480, 480, 'image/webp' ), $loose, array( 300 => self::art( 30, 60, 100 ) ) )->isEmpty(), 'nor on a layout with no deck at all' );
+	}
+
 	public function test_the_name_is_a_hash_of_the_layers_the_version_and_the_size_with_the_types_extension(): void {
 		$art   = array( 100 => self::art( 10, 400, 1600 ) );
 		$webp  = Composition::of( new Canvas( 1200, 630, 'image/webp' ), self::layout(), $art );

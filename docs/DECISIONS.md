@@ -1076,6 +1076,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1760 · The updater hashes an earlier filter's file for its own package, asks the source to forget, and names one user agent · 2026-12-03](#d-1760--the-updater-hashes-an-earlier-filters-file-for-its-own-package-asks-the-source-to-forget-and-names-one-user-agent--2026-12-03)
 - [D-1761 · Every decode of a layer image or a wheel photo is held to one pixel cap, and the wheel photos use the layers' libraries · 2026-12-03](#d-1761--every-decode-of-a-layer-image-or-a-wheel-photo-is-held-to-one-pixel-cap-and-the-wheel-photos-use-the-layers-libraries--2026-12-03)
 - [D-1762 · The template check holds each variable's type and array keys as the previous release passes them · 2026-12-03](#d-1762--the-template-check-holds-each-variables-type-and-array-keys-as-the-previous-release-passes-them--2026-12-03)
+- [D-1763 · A composed picture draws nothing when the deck has no layer image · 2026-12-03](#d-1763--a-composed-picture-draws-nothing-when-the-deck-has-no-layer-image--2026-12-03)
 
 ## The decisions
 
@@ -15803,5 +15804,15 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 - **What it cannot see.** A variable no 1.6.0 docblock typed, and a type the docblock got wrong. Sixteen 1.6.0 templates type their variables, every admin one among them.
 
 **Tests.** Red: `PreviousTemplateScopesTest::test_a_template_takes_each_variable_with_the_type_and_keys_the_previous_release_passes` with `'templates/admin/check.php: $offered takes string, not int|null'` and `'templates/admin/spec-tables.php: $charts takes list<array{… read_on: string, read: string, …}>, not …'`. `PreviousTemplatesTest` renders both with 1.6.0's variables: with the old templates it failed "Failed asserting that '<div class="wrap">…' does not contain "notice-success"" and on the warning "Undefined array key "read"".
+
+**Status:** Accepted.
+
+### D-1763 · A composed picture draws nothing when the deck has no layer image · 2026-12-03
+
+**Context.** WALK-1, from the release's walkthrough: a build saved with a deck and trucks that have no layer image and wheels that have one got a composed picture of the four wheels on white (480 by 480, `pictures/<hash>.webp`). D-303 settled that "a truck drawn on no deck says nothing, so nothing is drawn until the deck is", and the builder's stage does so; `Domain\Picture\Composition::of()` skipped each part with no art and drew the rest. 1.6.0 did the same: `Composition.php` is unchanged since v1.6.0, the same loop with its `continue`.
+
+**Decision.** `Composition::of()` places nothing unless the layout's deck has art. An empty composition is not drawn (`ComposedPictures::drawings()`), so My builds, the cart and the emails show their placeholder or the deck's photo, as for a build with nothing to draw. The same holds where another plugin leaves the deck out of one use's picture (D-309): Mature Content's emails had the trucks and wheels on white, and now have no composed picture, as the deck is the board.
+
+**Tests.** Red: `CompositionTest::test_a_board_whose_deck_has_no_art_draws_nothing_however_many_other_parts_have`, "a truck or a wheel drawn on no deck says nothing, so nothing is drawn until the deck is (D-303, WALK-1). Failed asserting that two arrays are identical." `ComposedPicturesTest::test_each_parts_layer_is_drawn_as_the_filter_answers_for_each_use` now expects two pictures, the emails' left undrawn.
 
 **Status:** Accepted.
