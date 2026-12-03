@@ -685,6 +685,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1522 · --full fails when either site is down, and --split's other half runs on its sites made fresh](#d-1522----full-fails-when-either-site-is-down-and---splits-other-half-runs-on-its-sites-made-fresh--2026-12-03)
 - [D-1525 · A bare /verify takes its lane's lock, and the shell locks clear a dead holder's lock under a clearer's lock](#d-1525--a-bare-verify-takes-its-lanes-lock-and-the-shell-locks-clear-a-dead-holders-lock-under-a-clearers-lock--2026-12-03)
 - [D-1523 · The integration toolchain is installed again when its lock changes, and the unit report is made once a /verify](#d-1523--the-integration-toolchain-is-installed-again-when-its-lock-changes-and-the-unit-report-is-made-once-a-verify--2026-12-03)
+- [D-1526 · An empty answer from WP-CLI comes with its call, exit code and stderr](#d-1526--an-empty-answer-from-wp-cli-comes-with-its-call-exit-code-and-stderr--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14598,6 +14599,21 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 - `coverage-driver.sh`'s `unit_key()` names a tree: the commit, the diff against it, the untracked files' digests, the PHP version and the driver's flags. `coverage.sh` writes it to `tmp/coverage.key` after its unit run, and `coverage-all.sh` reuses `tmp/coverage.xml` when the key is this tree's; otherwise it removes both and runs the suite, as before. The integration suite's report is never reused.
 
 **Tests.** `tools/verify-selftest.sh`: `integration.sh` with stand-ins for Composer and npx installs once, not on a second run, and again once its lock changes; `coverage-all.sh` with a stand-in php runs no unit suite beside a report of the same tree, and one once a file changes. Red: "FAILED: integration.sh installs its toolchain once, then again when its lock changes (B3)" and "FAILED: coverage-all.sh reuses the unit report of the same tree, and runs the suite once the tree changes (S1)".
+
+**Status:** Accepted.
+
+### D-1526 · An empty answer from WP-CLI comes with its call, exit code and stderr · 2026-12-03
+
+**Context.** The M17 pipeline audit's F2, F3 and F6, and #229. Three scripts threw WP-CLI's stderr away and then failed on its empty answer with nothing to say why: `upgrade.sh`'s `wp()` (#229's "the queue's batches could not be counted: ''" on the oldest leg, with no PHP error in the log), `e2e-site.sh`'s first call, whose empty answer read as the wrong lane, and `wp-env.sh`'s `running()`, whose empty version read as "WordPress of no version". `errors()` in `upgrade.sh` was compared without a check, so an empty count before and after read as "no new error".
+
+**Decision.**
+
+- `upgrade.sh`'s WP-CLI calls move to `tools/upgrade/wp.sh`, sourced. `wp()` keeps each call's command, stderr and exit code in `tmp/upgrade/wp-*.err` and `.code`, naming the newest in `tmp/upgrade/wp-last.txt`; it still returns 0, as its callers read the answer. Every caller that reads a count or a list fails through `said_nothing()`, which prints the last call, its exit code and its stderr. A list that is fairly empty ("no job waits") passes only when the call exited 0 (`wp_ok`). `errors()` is read through `counted_errors()`, which must be a number. The noise check of PHP notices is as before.
+- `e2e-site.sh` keeps its first call's stderr and exit code. An answer that is no address says WP-CLI gave none, with what it printed, and is never read as another lane.
+- `wp-env.sh`'s `running()` keeps its last try's output and prints it to stderr when no version came back.
+- #229's cause is not found: no site here to repeat it on. The issue gets a comment saying what the next failure will print.
+
+**Tests.** `tools/wp-env-retry-selftest.sh`, with WP-CLI stand-ins that fail to boot and say why on stderr only: wp-env.sh's version failure carries the reason; e2e-site.sh says WP-CLI gave no address, and why, and not that the lane is wrong; `wp.sh`'s empty answer names the call, its exit code and its stderr. Red (old `wp()` in a scratch repro): "upgrade: the queue's batches could not be counted: ''", alone; the three cases fail against the old scripts.
 
 **Status:** Accepted.
 

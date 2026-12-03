@@ -53,14 +53,11 @@ upload="$copy-$version.zip"
 from="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "tmp/upgrade/old/$copy/$slug.php")"
 
 here=wp-content/plugins/$slug
-# WP-CLI prints a deprecation of its own on PHP 8.5 (vendor/wp-cli/php-cli-tools/lib/cli/Colors.php:95, "Using null as an
-# array offset"), which is not the plugin's. It can land in the middle of the next line, so it is cut out where it is,
-# not by dropping its line; its "Deprecated: " can even be split from the rest by a line of WP-CLI's, so the rest is cut
-# alone too. A PHP deprecation, warning or notice from the plugin's own files fails the run (noise()).
 noise_file="tmp/upgrade-noise.txt"
 : > "$noise_file"
-quiet() { sed -E 's#((PHP )?Deprecated: )?Using null as an array offset is deprecated, use an empty string instead in phar://[^ ]*php-cli-tools/lib/cli/Colors\.php on line [0-9]+##g'; }
-noted() { tee >(grep -E '(Deprecated|Warning|Notice|Fatal error):' >> "$noise_file" || true); }
+# WP-CLI's calls, wp() and wp_said(), and why one answered nothing (said_nothing(), F2): tools/upgrade/wp.sh.
+# shellcheck source=tools/upgrade/wp.sh
+source tools/upgrade/wp.sh
 noise() {
 	[ -s "$noise_file" ] || return 0
 	# The plugin's own files, either copy: a notice from them fails the run. Another's (WordPress, WooCommerce, WP-CLI) is listed.
@@ -73,10 +70,6 @@ noise() {
 	fi
 	sort -u "$noise_file" | sed 's/^/   not the plugin'"'"'s: /'
 }
-wp() { npx wp-env run cli -- wp "$@" 2> >(tr -d '\r' | quiet | noted > /dev/null) | tr -d '\r' | quiet | noted || true; }
-# WP-CLI's own error lines matter here, so stderr is kept, less wp-env's progress and a WP-CLI deprecation of its own.
-wp_said() { npx wp-env run cli -- wp "$@" 2>&1 | tr -d '\r' | quiet | noted | grep -v '^ℹ\|^✔\|^✖\|^Command failed\|^\s*$' || true; }
-fail() { echo "upgrade: $1" >&2; exit 1; }
 # The plugin's data on the site as the run finds it, kept in a file and checked as the run ends (D-1022): step 1's
 # uninstall deletes every kit's documents, every part's specs and the plugin's options, the browser tests' among them.
 kept="$here/tmp/upgrade-kept.txt"
@@ -112,6 +105,13 @@ trap restore EXIT
 # A PHP error naming the copy, or a database error on one of the plugin's tables, counted in the site's debug log: a
 # queue runner the old release started keeps writing for up to 30 seconds after the update (D-378, D-1350).
 errors() { wp eval '$log = WP_CONTENT_DIR . "/debug.log"; echo is_readable( $log ) ? preg_match_all( "#PHP (Fatal|Warning|Deprecated|Notice)[^\n]*cbuild-zip|WordPress database error[^\n]*cbuild_#", (string) file_get_contents( $log ) ) : 0;' | tail -n 1; }
+# counted_errors: errors(), which must be a number: an empty answer would read as "no new error" (F2).
+counted_errors() {
+	local count
+	count="$(errors)"
+	case "$count" in '' | *[!0-9]*) said_nothing "the site's debug log could not be read: '$count'" ;; esac
+	printf '%s' "$count"
+}
 
 # No queue runner in the middle of a batch. Action Scheduler's WP-CLI runner will not start while another batch holds a
 # claim, of any group, one being the limit (WooCommerce 11.3.1, packages/action-scheduler/classes/WP_CLI/
@@ -122,7 +122,7 @@ settle() {
 	local claims='' tries=0
 	while :; do
 		claims="$(wp eval 'echo (int) ActionScheduler::store()->get_claim_count();' | tail -n 1)"
-		case "$claims" in '' | *[!0-9]*) fail "the queue's batches could not be counted: '$claims'" ;; esac
+		case "$claims" in '' | *[!0-9]*) said_nothing "the queue's batches could not be counted: '$claims'" ;; esac
 		[ "$claims" = 0 ] && return 0
 		tries=$((tries + 1))
 		[ "$tries" -lt 90 ] || fail "a queue runner still held $claims batches after three minutes"
@@ -142,7 +142,7 @@ jobs() {
 	while :; do
 		settle
 		ids="$(wp action-scheduler action list --group="$slug" --status=pending ${when[@]+"${when[@]}"} --per_page=-1 --field=id --format=ids | tail -n 1)"
-		case "$ids" in '') return 0 ;; *[!0-9\ ]*) fail "the plugin's waiting jobs could not be listed: '$ids'" ;; esac
+		case "$ids" in '') wp_ok || said_nothing "the plugin's waiting jobs could not be listed: ''"; return 0 ;; *[!0-9\ ]*) said_nothing "the plugin's waiting jobs could not be listed: '$ids'" ;; esac
 		round=$((round + 1))
 		[ "$round" -le 20 ] || fail "the plugin's jobs still queue more after 20 rounds: $ids"
 		# shellcheck disable=SC2086 # One ID a word.
@@ -152,7 +152,7 @@ jobs() {
 
 mkdir -p tmp
 counted="$(keep save "$kept")"
-case "$counted" in [0-9]*) found="$counted" ;; *) fail "the plugin's data on the site could not be kept: '$counted'" ;; esac
+case "$counted" in [0-9]*) found="$counted" ;; *) said_nothing "the plugin's data on the site could not be kept: '$counted'" ;; esac
 echo "1. The site without the plugin's data, and $from from the releases repository."
 # A runner the run before this one left working ends first, so each release's run starts from a still queue (D-427).
 settle
@@ -267,7 +267,7 @@ if [ "$clean" = 1 ]; then
 		curl -sf -o /dev/null "http://localhost:${CBUILD_PORT:-8898}/?rest_route=/cbuild/v1/kits/$kit/state" || fail "$from's state route did not answer for the kit $kit"
 	done
 fi
-before="$(errors)"
+before="$(counted_errors)"
 [ "$clean" = 1 ] || wp plugin deactivate "$copy" >/dev/null
 page="$(node tools/upgrade/upload.mjs "tmp/upgrade/$upload")"
 # The recorder goes before this release's jobs run, so it holds the old release's classes alone.
@@ -275,7 +275,8 @@ npx wp-env run cli -- bash -c "rm -f wp-content/mu-plugins/cbuild-loaded.php" >/
 echo "$page" | grep -E 'updated successfully|critical error' | sed 's/^/   /' || true
 case "$page" in *"critical error"*) fail "the update page ended in a critical error" ;; esac
 case "$page" in *"Plugin updated successfully"*) ;; *) fail "the update page did not say the plugin was updated" ;; esac
-[ "$(errors)" = "$before" ] || fail "the update logged a PHP error naming the plugin or a database error on its tables ($before before, $(errors) after)"
+after="$(counted_errors)"
+[ "$after" = "$before" ] || fail "the update logged a PHP error naming the plugin or a database error on its tables ($before before, $after after)"
 if [ "$clean" = 0 ]; then
 	wp plugin activate "$copy" >/dev/null
 	jobs due
@@ -331,8 +332,8 @@ fi
 case "$read" in *"parts missing copies 0"*) ;; *) fail "after the update, a part has no resized copies of its layer image: $read" ;; esac
 [ "$placed" = 0 ] || case "$read" in *"placed builds 1, out of place 0"*) ;; *) fail "after the update, the build $from's cart placed did not read as one build: $read" ;; esac
 [ "$layer" = 0 ] || case "$read" in *"layer copies 0,"*) fail "after the update, $from's grip has no resized copies: $read" ;; esac
-failed="$(wp action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --format=count 2>/dev/null | tail -n 1)"
-case "$failed" in ''|*[!0-9]*) fail "the plugin's failed jobs could not be counted: '$failed'" ;; esac
+failed="$(wp action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --format=count | tail -n 1)"
+case "$failed" in ''|*[!0-9]*) said_nothing "the plugin's failed jobs could not be counted: '$failed'" ;; esac
 if [ "$failed" != 0 ]; then
 	# Which, and why: each failed job's hook and arguments, and the log Action Scheduler kept of it.
 	wp_said action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --fields=id,hook,args >&2
@@ -341,7 +342,8 @@ if [ "$failed" != 0 ]; then
 	done
 	fail "after the update, $failed of the plugin's jobs failed"
 fi
-[ "$(errors)" = "$before" ] || fail "the jobs after the update logged a PHP error naming the plugin or a database error on its tables"
+after="$(counted_errors)"
+[ "$after" = "$before" ] || fail "the jobs after the update logged a PHP error naming the plugin or a database error on its tables ($before before, $after after)"
 noise
 echo "   after: $read; no failed job."
 if [ "$clean" = 1 ]; then

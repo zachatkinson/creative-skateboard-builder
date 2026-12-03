@@ -56,15 +56,23 @@ pin() {
 
 # running <command…>: the version a WP-CLI command prints in the site, the last line that is one. Straight after a fresh
 # start the site can print none for a moment, so an empty answer is asked again, up to three times in all, waiting
-# CBUILD_WP_ENV_READ_WAIT seconds between (5; the self-test's 0) (D-1088).
+# CBUILD_WP_ENV_READ_WAIT seconds between (5; the self-test's 0) (D-1088). When the third answer is still empty, what the
+# last try printed, stderr included, goes to stderr, so "no version" comes with WP-CLI's reason (F6, D-1526).
 running() {
-	local tries=0 said=""
+	local tries=0 said="" out
+	out="$(mktemp)"
 	while [ "$tries" -lt 3 ]; do
-		said="$("${wp_env[@]}" run cli ${site[@]+"${site[@]}"} "$@" 2>/dev/null | tr -d '\r' | grep -E '^[0-9]+(\.[0-9]+)+$' | tail -n 1 || true)"
+		"${wp_env[@]}" run cli ${site[@]+"${site[@]}"} "$@" > "$out" 2>&1 || true
+		said="$(tr -d '\r' < "$out" | grep -E '^[0-9]+(\.[0-9]+)+$' | tail -n 1 || true)"
 		if [ -n "$said" ]; then break; fi
 		tries=$(( tries + 1 ))
 		if [ "$tries" -lt 3 ]; then sleep "${CBUILD_WP_ENV_READ_WAIT:-5}"; fi
 	done
+	if [ -z "$said" ]; then
+		echo "WP-CLI's last answer to '$*', with no version in it:" >&2
+		tr -d '\r' < "$out" | grep -v '^ℹ\|^✔' | tail -n 20 | sed 's/^/   /' >&2
+	fi
+	rm -f "$out"
 	echo "$said"
 }
 
