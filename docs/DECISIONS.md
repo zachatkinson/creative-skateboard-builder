@@ -1074,6 +1074,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1637 · The Build tab's row selectors are written once, the mapping's help describes its lines, and the stylesheets drop the bar's board](#d-1637--the-build-tabs-row-selectors-are-written-once-the-mappings-help-describes-its-lines-and-the-stylesheets-drop-the-bars-board--2026-12-03)
 - [D-1638 · The mutants the final runs found: SavedCheck's pool, the kits' order, the shelf's schema and the saved check's tuple](#d-1638--the-mutants-the-final-runs-found-savedchecks-pool-the-kits-order-the-shelfs-schema-and-the-saved-checks-tuple--2026-12-03)
 - [D-1760 · The updater hashes an earlier filter's file for its own package, asks the source to forget, and names one user agent · 2026-12-03](#d-1760--the-updater-hashes-an-earlier-filters-file-for-its-own-package-asks-the-source-to-forget-and-names-one-user-agent--2026-12-03)
+- [D-1761 · Every decode of a layer image or a wheel photo is held to one pixel cap, and the wheel photos use the layers' libraries · 2026-12-03](#d-1761--every-decode-of-a-layer-image-or-a-wheel-photo-is-held-to-one-pixel-cap-and-the-wheel-photos-use-the-layers-libraries--2026-12-03)
 
 ## The decisions
 
@@ -15773,5 +15774,19 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 - **L3-13 itself**, the signed manifest (S8-3), stays deferred to milestone 18 for the key, as Zach decided on 3 Dec; these three are no longer part of it.
 
 **Tests.** Red: `UpdaterTest::test_a_file_an_earlier_filter_gave_for_this_plugins_package_is_checked_against_its_sha256`, "Failed asserting that '/tmp/cbuild-mf8i7s.tmp' is an instance of class "WP_Error""; `test_check_again_forgets_the_manifest_through_the_source`, "Failed asserting that 0 is identical to 1"; `test_a_package_is_checked_against_its_sha256_before_install`, "... so it was not installed.' ends with "Check for updates again, then update."". The old "another filter's answer is kept" assertion now keeps a refusal, not a path.
+
+**Status:** Accepted.
+
+### D-1761 · Every decode of a layer image or a wheel photo is held to one pixel cap, and the wheel photos use the layers' libraries · 2026-12-03
+
+**Context.** The release audit's SPEC-7, SEC-4 and PERF-9: the 1.6.0 audit's S8-1 and S4-9 (L3-21) were not built. `WpLayerFile::gd()` and `::imagick()` decoded a layer image with no size check, while only `WpWheelFaces::read()` held D-807's 4,096 by 4,096 cap. The composed-picture job, the renditions and the upload's corner check reach those decoders. A PNG is not scaled by WordPress's big-image threshold, and running out of memory in a job is a fatal no catch holds. `WpWheelFaces` kept its own `array( 'gd', 'imagick' )` and its own Imagick decode.
+
+**Decision.**
+
+- **The cap.** `Adapter\PixelCap` (new, as no constant goes on a 1.6.0 class, D-1351) holds `MOST`, 4,096 by 4,096, and `holds()`: the file's header gives a size (`wp_getimagesize()`) and it is no more than the cap. `WpLayerFile::gd()` and `::imagick()` ask it before either library reads a file, so every caller is held. A file whose header gives no size is not decoded, as D-1090 decided for wheel photos; `WpLayerImages::facts()` already refuses such a file at upload.
+- **What a refused file does.** The decoder answers null, as for a file it can't read: the picture job fails and logs its failure as before, and the upload check leaves the corners unknown. No new refusal code or copy: a layer image that large is a staff upload the 1.6.0 audit ruled "not a security item" (AUDIT-1.6.0.md:113).
+- **One cap, one list.** `WpWheelFaces::MOST_PIXELS` stays, as 1.6.0 shipped it, with `PixelCap::MOST` as its value. Its default libraries are `WpLayerFile::LIBRARIES`, and its Imagick read decodes a PNG, WebP or AVIF through `WpLayerFile::imagick()`, keeping only the JPEG read, which layers never take.
+
+**Tests.** Red: `PixelCapTest::test_a_layer_file_over_the_cap_or_of_no_known_size_is_not_decoded`, "over the cap, as its header says, refused before GD reads it. Failed asserting that an instance of class GdImage is null." Break: the check taken out of `gd()`, and the same failure.
 
 **Status:** Accepted.

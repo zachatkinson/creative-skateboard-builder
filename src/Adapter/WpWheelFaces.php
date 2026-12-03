@@ -45,7 +45,7 @@ final class WpWheelFaces implements WheelFaces {
 	/**
 	 * The most pixels a file read may hold: 4,096 by 4,096, some 64 MB once GD decodes it.
 	 */
-	public const MOST_PIXELS = 4096 * 4096;
+	public const MOST_PIXELS = PixelCap::MOST;
 
 	/**
 	 * Why a file was not decoded: it holds more than the most pixels.
@@ -74,7 +74,7 @@ final class WpWheelFaces implements WheelFaces {
 	 * @param Logger|null  $logger    Where a file too large or unreadable is logged, once.
 	 * @param int          $most      The most pixels a file read may hold: the tests pass a smaller cap.
 	 */
-	public function __construct( private array $libraries = array( 'gd', 'imagick' ), private ?Logger $logger = null, private int $most = self::MOST_PIXELS ) {}
+	public function __construct( private array $libraries = WpLayerFile::LIBRARIES, private ?Logger $logger = null, private int $most = self::MOST_PIXELS ) {}
 
 	/**
 	 * {@inheritDoc}
@@ -246,18 +246,12 @@ final class WpWheelFaces implements WheelFaces {
 	 * @return list<list<array{int, int, int, int}>>|null
 	 */
 	private static function imagick( string $file ): ?array {
-		$coder = array(
-			'image/jpeg' => 'JPEG',
-			'image/png'  => 'PNG',
-			'image/webp' => 'WEBP',
-			'image/avif' => 'AVIF',
-		)[ (string) wp_get_image_mime( $file ) ] ?? null;
-		if ( null === $coder || ! class_exists( Imagick::class ) ) {
-			return null;
-		}
+		$type = (string) wp_get_image_mime( $file );
 		try {
-			$image = new Imagick();
-			$image->readImage( $coder . ':' . $file );
+			$image = 'image/jpeg' === $type ? self::jpeg( $file ) : WpLayerFile::imagick( $file, $type );
+			if ( null === $image ) {
+				return null;
+			}
 			$image->resizeImage( self::SIDE, self::SIDE, Imagick::FILTER_TRIANGLE, 1 );
 			$pixels = $image->exportImagePixels( 0, 0, self::SIDE, self::SIDE, 'RGBA', Imagick::PIXEL_CHAR );
 		} catch ( ImagickException ) {
@@ -268,5 +262,20 @@ final class WpWheelFaces implements WheelFaces {
 			$grid[] = array_map( static fn( array $pixel ): array => array( $pixel[0] ?? 0, $pixel[1] ?? 0, $pixel[2] ?? 0, $pixel[3] ?? 0 ), array_chunk( $row, 4 ) );
 		}
 		return $grid;
+	}
+
+	/**
+	 * A JPEG read with Imagick's own coder, or null where it has none. The other types are read as the layer images
+	 * are (WpLayerFile, S4-9).
+	 *
+	 * @param string $file The file.
+	 */
+	private static function jpeg( string $file ): ?Imagick {
+		if ( ! class_exists( Imagick::class ) || array() === Imagick::queryFormats( 'JPEG' ) ) {
+			return null;
+		}
+		$image = new Imagick();
+		$image->readImage( 'JPEG:' . $file );
+		return $image;
 	}
 }
