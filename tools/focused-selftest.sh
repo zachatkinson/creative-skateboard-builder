@@ -54,6 +54,9 @@ test_class BuilderPageTest 'Front\BuilderPage'
 test_class CheckScreenTest 'Admin\CheckScreen'
 test_class ThingsTest 'Service\UsesThings'
 test_class StateRouteTest 'Rest\StateRoute'
+file tests/Integration/RollbackTest.php "<?php
+namespace ${ns}\\Tests\\Integration;
+final class RollbackTest { private const FROM = '/Fixtures/previous-schemas/'; }"
 for name in OneTest TwoTest ThreeTest FourTest; do test_class "$name"; done
 file assets/src/builder/style.scss '.cbuild { color: red; }'
 file assets/src/admin/form/style.css '.cbuild-admin { color: red; }'
@@ -125,6 +128,10 @@ file assets/src/admin/settle.ts 'export const settle = 1;'
 file assets/src/admin/build-tab.ts "import { settle } from './settle';"
 file schema/state.json '{}'
 file composer.json '{}'
+file phpstan.neon 'parameters: {}'
+file .stylelintrc.json '{}'
+file tests/Fixtures/previous-schemas/state.json '{}'
+file tests/Fixtures/api-surface.json '{}'
 file playwright.config.ts 'export default {};'
 file docs/NOTES.md 'notes'
 file tools/gates.sh 'exit 0'
@@ -283,6 +290,14 @@ check 'edit tools/integration.sh "# changed"' \
 	"Not run: a change above can't be mapped to some of the tests. Run the full /verify."
 check 'edit playwright.config.ts "// changed"' \
 	"$pw" '!tools/integration.sh'
+# S3: a static tool's config runs no integration or browser test, never the whole browser step.
+check 'edit phpstan.neon "# changed"; edit .stylelintrc.json " "' \
+	'No integration or browser test covers these changes. Run the full /verify.' '!full /verify:' '!+ '
+# U4: a fixture an integration test reads runs that test; one none reads runs nothing.
+check 'edit tests/Fixtures/previous-schemas/state.json " "' \
+	'+ bash tools/integration.sh --filter RollbackTest' '!full /verify:'
+check 'edit tests/Fixtures/api-surface.json " "' \
+	'No integration or browser test covers these changes. Run the full /verify.'
 check 'edit docs/NOTES.md "more"' \
 	'No integration or browser test covers these changes. Run the full /verify.' '!+ '
 check 'edit tools/gates.sh "# changed"' \
@@ -290,7 +305,7 @@ check 'edit tools/gates.sh "# changed"' \
 check 'test_class NewTest' \
 	'+ bash tools/integration.sh --filter NewTest'
 # shellcheck disable=SC2016 # expanded by check's eval
-check 'for t in OneTest TwoTest ThreeTest FourTest BuilderPageTest CheckScreenTest; do edit "tests/Integration/$t.php" "// changed"; done' \
+check 'for t in OneTest TwoTest ThreeTest FourTest BuilderPageTest CheckScreenTest StateRouteTest; do edit "tests/Integration/$t.php" "// changed"; done' \
 	'+ bash tools/integration.sh' '!--filter'
 check 'true' 'Nothing changed since HEAD.'
 # A base ref: what was committed since, with a clean working tree.

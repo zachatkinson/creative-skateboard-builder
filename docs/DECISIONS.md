@@ -688,6 +688,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1526 · An empty answer from WP-CLI comes with its call, exit code and stderr](#d-1526--an-empty-answer-from-wp-cli-comes-with-its-call-exit-code-and-stderr--2026-12-03)
 - [D-1527 · The site scripts keep their lanes apart, their records whole and their failures' evidence](#d-1527--the-site-scripts-keep-their-lanes-apart-their-records-whole-and-their-failures-evidence--2026-12-03)
 - [D-1528 · A /verify builds once, and the scripts run alone build first](#d-1528--a-verify-builds-once-and-the-scripts-run-alone-build-first--2026-12-03)
+- [D-1529 · focused.sh maps the static tools' configs to nothing, and a fixture to the tests that read it](#d-1529--focusedsh-maps-the-static-tools-configs-to-nothing-and-a-fixture-to-the-tests-that-read-it--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14674,6 +14675,28 @@ Every case fails against the scripts before this change.
   - `visual.sh` run alone builds first, and a failed build stops it;
   - `verify.sh` exports the flag within four lines of its build step.
 - `tools/fresh-lane-selftest.sh`: run alone it builds, then cleans and starts; a failed build cleans nothing. Its other cases run with the flag, as `verify.sh` calls it.
+
+**Status:** Accepted.
+
+### D-1529 · focused.sh maps the static tools' configs to nothing, and a fixture to the tests that read it · 2026-12-03
+
+**Context.** The M17 pipeline audit's S3 and U4.
+
+- S3: a change to a static tool's config fell to `focused.sh`'s last case, "can't be mapped with confidence". That covers `.stylelintrc.json`, `phpstan.neon`, `phpcs.xml`, `deptrac.yaml`, `eslint.config.js`, `vitest.config.mts` and `.prettierrc.js`. Before a commit, `/verify` then ran the whole Chromium step, about 46 minutes, for a file no browser test reads.
+- U4: `tests/Fixtures/*` mapped to nothing, although `RollbackTest` reads `tests/Fixtures/previous-schemas/`.
+
+**Decision.**
+
+- **S3:** `focused.sh` picks nothing for the static tools' configs. They are the stylelint, PHPStan, PHPCS, deptrac, ESLint, Vitest, Prettier, markdownlint, ShellCheck, EditorConfig, StrykerJS, Infection, the unit PHPUnit configs and Lighthouse. `/verify`'s static steps run each tool on the change. `phpunit-integration.xml.dist`, the build's configs (webpack, tsconfig) and the wp-env configs keep their whole-suite or full picks.
+- **U4:** a file under `tests/Fixtures/` is mapped by `map_fixture()` to the integration tests that read it. Their code, or a test helper's, is searched for its path, its name or its folder (`Fixtures/<folder>/`), as the pre-commit hook finds a doc's readers. A helper is followed through `map_class()`. A fixture none reads still picks nothing: the unit suite and the gates read it.
+
+**Tests.** `tools/focused-selftest.sh`:
+
+- `phpstan.neon` and `.stylelintrc.json` changed print "No integration or browser test covers these changes" and no "full /verify";
+- a schema under `tests/Fixtures/previous-schemas/` runs the `RollbackTest` stand-in, which names that folder;
+- `api-surface.json` runs nothing.
+
+The three-quarters case names one more test, as the suite grew by one. Red: "'edit phpstan.neon …' printed 'full /verify:'" and "'edit tests/Fixtures/previous-schemas/state.json " "' did not print '+ bash tools/integration.sh --filter RollbackTest'".
 
 **Status:** Accepted.
 

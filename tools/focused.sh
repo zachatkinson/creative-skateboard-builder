@@ -367,6 +367,24 @@ map_support() {
 	[ -n "$specs" ] || pick e2e-all '' "$file is used by no one spec"
 }
 
+# A file under tests/Fixtures/: the integration tests that read it, found by its path, or its folder's, in their code
+# and the tests' helpers' (U4, D-1529). A fixture no integration test reads is the unit suite's or a gate's.
+map_fixture() {
+	local file="$1" rest dir readers reader found=0
+	rest="${file#tests/Fixtures/}"
+	dir="$(dirname "$rest")"
+	readers="$(grep -rlF -e "Fixtures/${rest}" -e "Fixtures/$(basename "$rest")" ${dir:+$([ "$dir" = . ] || printf -- '-e Fixtures/%s/' "$dir")} \
+		tests/Integration tests/Support --include='*.php' 2> /dev/null || true)"
+	for reader in $readers; do
+		case "$reader" in
+			tests/Integration/*Test.php) pick int "$(basename "$reader" .php)" "reads $file" ;;
+			*) map_class "$reader" ;;
+		esac
+		found=1
+	done
+	[ "$found" -eq 1 ] || pick none "$file" "no integration test reads it; the unit suite and the gates do"
+}
+
 # The changed files: base to working tree, and untracked files.
 {
 	git diff --name-only --no-renames "$base" --
@@ -381,8 +399,15 @@ while IFS= read -r file; do
 			pick none "$file" "tested by its self-test in composer gates" ;;
 		*.md | docs/* | .github/* | languages/* | LICENSE | readme.txt | .claude/*)
 			pick none "$file" "not run by the integration or browser suites" ;;
-		tests/Unit/* | tests/js/* | tests/Benchmark/* | tests/Fixtures/* | .githooks/*)
+		tests/Unit/* | tests/js/* | tests/Benchmark/* | .githooks/*)
 			pick none "$file" "unit, Vitest, benchmark and gate cases run in /verify's other steps" ;;
+		tests/Fixtures/*) map_fixture "$file" ;;
+		# The static tools' own configs: no integration or browser test reads them, and /verify's other steps run the
+		# tools (S3, D-1529).
+		.stylelintrc.json | phpstan*.neon | phpcs.xml | deptrac.yaml | eslint.config.js | vitest.config.mts | .prettierrc.js \
+			| .prettierignore | .markdownlint-cli2.jsonc | .shellcheckrc | .editorconfig | stryker.config.mjs | infection*.json5 \
+			| phpunit.xml.dist | phpunit-domain.xml.dist | lighthouserc.cjs)
+			pick none "$file" "a static tool's config; /verify's other steps run the tool" ;;
 		composer.json | composer.lock | package.json | package-lock.json | .wp-env.json | .wp-env.tests.json \
 			| webpack.config.js | tsconfig.json | creative-skateboard-builder.php | uninstall.php | src/Plugin.php \
 			| tools/integration.sh | tools/integration/* | tools/e2e-site.sh | tools/build-assets.sh | tools/wp-env*.sh)
