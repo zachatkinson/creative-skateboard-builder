@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Service\UnitSigns;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -157,9 +158,7 @@ final class Labels {
 	 * @param Unit $unit The unit.
 	 */
 	public static function sign( Unit $unit ): string {
-		return Unit::Inch === $unit
-			? _x( 'in', 'inches, in the label of a field', 'creative-skateboard-builder' )
-			: _x( 'mm', 'millimetres, in the label of a field', 'creative-skateboard-builder' );
+		return UnitSigns::sign( $unit );
 	}
 
 	/**

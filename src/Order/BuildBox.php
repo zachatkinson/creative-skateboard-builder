@@ -103,9 +103,10 @@ final class BuildBox {
 		if ( null === $order || ! current_user_can( 'edit_shop_orders' ) ) {
 			return;
 		}
-		$view   = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );
-		$print  = array() === $view['builds'] ? '' : TicketPage::url( array( $order->get_id() ) );
-		$refund = $view['assembles'] ? WorkshopWords::refund() : '';
+		$view     = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );
+		$problems = array_merge( $view['problems'], ...array_column( $view['builds'], 'problems' ) );
+		$print    = array() === $view['builds'] ? '' : TicketPage::url( array( $order->get_id() ) );
+		$refund   = $view['assembles'] ? WorkshopWords::refund() : '';
 		include CBUILD_PATH . 'templates/admin/order-build.php';
 	}
 

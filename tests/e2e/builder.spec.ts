@@ -22,6 +22,7 @@ import {
 	watchShifts,
 } from './support/held';
 import { addedToCart } from './support/cart';
+import { stateAnswered } from './support/state';
 import { wp } from './support/cli';
 import { login } from './support/login';
 
@@ -5860,6 +5861,58 @@ test.describe( 'Motion', () => {
 		console.log( measured.join( '\n' ) );
 	} );
 
+	// #228: the Motion moments' "cart" measured a shift of 0.013 on a phone under load. The add's answer came past the
+	// 500 ms CLS leaves out, and the line that says the build is in the cart came into the review and pushed the
+	// theme's footer down. Here the add's answer is held a second, as a real host's takes, and every shift on the page
+	// counts, the page's own too: what the builder pushes is the builder's.
+	test( 'the cart’s answer a second late shifts nothing on the page', async ( {
+		page,
+	}, info ) => {
+		test.skip(
+			! info.project.name.startsWith( 'chromium' ),
+			'Only Chromium reports layout shift (the Layout Instability API).'
+		);
+		const builder = page.locator( '.cbuild' );
+		await page.goto(
+			linkTo( {
+				deck: id( 'builder-test-deck-8-0' ),
+				trucks: id( 'builder-test-trucks-139' ),
+				wheels: id( 'builder-test-wheels-54' ),
+				bearings: id( 'builder-test-bearings' ),
+				hardware: id( 'builder-test-bolts-1' ),
+				grip: id( 'builder-test-grip' ),
+				step: 'review',
+			} )
+		);
+		await expect( builder ).toHaveAttribute( 'data-ready', '' );
+		await emojiDone( page );
+		// The page's end in view, as a phone's shopper sees the review's last lines and the theme's footer.
+		await page.evaluate( () =>
+			window.scrollTo( 0, document.documentElement.scrollHeight )
+		);
+		await page.route(
+			/wc(%2F|\/)store(%2F|\/)v1(%2F|\/)cart(%2F|\/)add-item/,
+			async ( route ) => {
+				const answer = await route.fetch();
+				await new Promise( ( done ) => setTimeout( done, 1000 ) );
+				await route.fulfill( { response: answer } );
+			}
+		);
+		await watchShifts( page );
+		const from = await pageNow( page );
+		await addedToCart( page, () =>
+			builder
+				.getByRole( 'button', { name: 'Add to cart' } )
+				.first()
+				.click()
+		);
+		await expect( page.locator( '.cbuild-review__added' ) ).toBeVisible();
+		const { counted, outside, said } = await shiftsSince( page, from );
+		const all =
+			counted + outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
+		expect( all, `the cart's layout shift: ${ said }` ).toBe( 0 );
+	} );
+
 	// D-406 found the step's moment shifting with the answers held: Next pressed and its answer a second late, whether
 	// the press asked for it or took the answer asked ahead (D-355) still on its way, as a shopper who knows what they
 	// want presses Next at once. The deck step's width line, which no later step has, stayed until the answer took it,
@@ -7469,10 +7522,17 @@ test.describe( 'The board turned over', () => {
 				] );
 				await page.setViewportSize( { width, height } );
 				await page.goto( fixture().page );
-				await page
-					.locator( '.cbuild-presets' )
-					.getByRole( 'button', { name: 'Start from Street' } )
-					.click();
+				await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
+					'data-ready',
+					''
+				);
+				// The preset's answer waited for as long as it takes, then the review it draws (#227).
+				await stateAnswered( page, () =>
+					page
+						.locator( '.cbuild-presets' )
+						.getByRole( 'button', { name: 'Start from Street' } )
+						.click()
+				);
 				await expect( heading( page ) ).toHaveText(
 					/: Check your build$/
 				);

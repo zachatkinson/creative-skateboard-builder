@@ -1,0 +1,82 @@
+/*
+ * The admin's header and its tabs (Admin\BuilderHooks), in core 7.x's look (docs/research/admin-styling-2026.md,
+ * Must 2; D-1020): a white band across the content, the title at 15 pixels and 600, the sentence in grey, the action
+ * at the end; the tabs under it as text with a 2-pixel line under the current one, on one line that scrolls sideways
+ * where the screen is narrow. Each colour, size and space is core's design token where WordPress has its `wp-theme`
+ * stylesheet, 7.1 on, and the same value where it has not, as on 7.0. Logical properties, so a right-to-left page is
+ * mirrored. Printed inline under a handle with no file (D-450); the build step writes it as one line (L2-29).
+ */
+/* stylelint-disable selector-class-pattern -- WordPress's and WooCommerce's own classes, where the plugin's markup sits inside theirs. */
+/* stylelint-disable plugin-wpds/no-token-fallback-values -- WordPress 7.0 has no wp-theme stylesheet, so each token carries core's value (D-1020). */
+.cbuild-header {
+	margin-block: -10px 16px;
+	margin-inline: -22px -20px;
+	background: var(--wpds-color-background-surface-neutral-strong, #fff);
+	border-bottom: 1px solid var(--wpds-color-stroke-surface-neutral, #dcdcde);
+}
+
+.cbuild-header__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 24px;
+	padding: 16px 24px;
+}
+
+.cbuild-header__titles {
+	flex: 1 1 16rem;
+}
+
+.cbuild-header__heading,
+.cbuild-header ol,
+.cbuild-header li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 8px;
+	margin: 0;
+}
+
+.wrap .cbuild-header__title {
+	padding: 0;
+	font-size: var(--wpds-typography-font-size-lg, 15px);
+	font-weight: 600;
+	line-height: 20px;
+}
+
+.cbuild-header__subtitle {
+	margin: 4px 0 0;
+	color: var(--wpds-color-foreground-content-neutral-weak, #707070);
+}
+
+.cbuild-tabs {
+	display: flex;
+	gap: 16px;
+	overflow-x: auto;
+	white-space: nowrap;
+	padding: 0 24px;
+}
+
+.cbuild-tabs a {
+	padding: 8px 0 10px;
+	color: var(--wpds-color-foreground-content-neutral, #1e1e1e);
+	font-weight: 500;
+	text-decoration: none;
+	border-bottom: 2px solid transparent;
+}
+
+.cbuild-tabs [aria-current] {
+	border-color: var(--wp-admin-theme-color);
+}
+
+@media (max-width: 782px) {
+	.cbuild-header {
+		margin-inline: -10px -12px;
+	}
+
+	.cbuild-header__bar,
+	.cbuild-tabs {
+		padding-inline: 16px;
+	}
+}

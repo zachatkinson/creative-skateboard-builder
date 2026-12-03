@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Refused;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Submission;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\TabForm;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
@@ -264,6 +265,30 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @return array<string, string>
 	 */
 	private function terms(): array {
-		return $this->refused->terms ?? Terms::shown( $this->settings->terms() );
+		return $this->refused->terms ?? $this->shown( $this->settings->terms() );
+	}
+
+	/**
+	 * The stored terms as their fields show them: a decimal with the shop's separator (C-41; in 1.7.0's first
+	 * draft `Settings\Terms::shown()`, and from 0.4.0 to 1.6.0 `typed()`).
+	 *
+	 * @param BuildTerms $terms The terms.
+	 * @return array<string, string>
+	 */
+	private function shown( BuildTerms $terms ): array {
+		$stored   = $terms->toArray();
+		$assembly = $terms->assembly;
+		$text     = static fn( mixed $value ): string => is_string( $value ) ? $value : '';
+		return array(
+			'discount'       => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
+			'coupons'        => $terms->fixedCoupons,
+			'recommended'    => $terms->recommendedOrder,
+			'rate'           => (string) $terms->rateLimit,
+			'header'         => $terms->proxyHeader,
+			'default_on'     => true === ( $assembly['default_on'] ?? false ) ? '1' : '',
+			'fee'            => Labels::typed( $text( $assembly['fee'] ?? '' ) ),
+			'lead_time'      => $text( $assembly['lead_time'] ?? '' ),
+			'returns_notice' => $text( $assembly['returns_notice'] ?? '' ),
+		);
 	}
 }

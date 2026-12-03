@@ -1,0 +1,19 @@
+/*
+ * The Catalogue check's run (Admin\CheckScreen): its button and its last run's words on one line that wraps.
+ */
+/* stylelint-disable selector-class-pattern -- WordPress's and WooCommerce's own classes, where the plugin's markup sits inside theirs. */
+.cbuild-check__run {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	align-items: center;
+}
+
+.cbuild-check__run .submit {
+	margin: 0;
+	padding: 0;
+}
+
+.cbuild-check__run p {
+	margin: 0;
+}

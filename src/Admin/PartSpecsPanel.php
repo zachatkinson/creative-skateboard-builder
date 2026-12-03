@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets as Kit;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Assets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Groups;
@@ -240,7 +240,7 @@ final class PartSpecsPanel {
 			'specs'   => $this->form->of( $product, 'cbuild-part-specs' . $inputs->suffix, $groups, Refusals::taken( $product ), $layer ),
 			'builder' => InBuilderForm::builderForm( $product, 'cbuild-part-builder' . $inputs->suffix, $offer, $rank ),
 		);
-		$scripts = $whole ? Kit::addresses( Assets::KIT, CBUILD_PATH, CBUILD_URL ) : array();
+		$scripts = $whole ? KitAssets::addresses( Assets::KIT, CBUILD_PATH, CBUILD_URL ) : array();
 		include CBUILD_PATH . 'templates/admin/part-specs.php';
 	}
 

@@ -164,6 +164,13 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 	display: none;
 }
 
+/* The line that says the build is in the cart keeps its place out of sight until the add's answer shows it: on a host
+   that answers past the 500 ms CLS leaves out, it came in and pushed the theme's footer down (#228). */
+.cbuild .cbuild-review__added[hidden] {
+	display: block;
+	visibility: hidden;
+}
+
 /* The ready builds, while a width pressed waits for its answer: their place kept, out of sight, so the decks the answer
    brings take it rather than push them down (F20, #118; D-356). */
 :where(.cbuild[data-folded] .cbuild-presets) {

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuilderHooks;
+use CreativeBranding\SkateboardBuilder\Admin\InlineStyles;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,9 +49,11 @@ final class BuilderHooksTest extends TestCase {
 	}
 
 	public function test_the_rules_draw_the_band_the_tabs_on_one_line_and_each_token_with_cores_value(): void {
-		$GLOBALS['cbuild_test_styles'] = array();
-		$rules                         = (string) self::styled()[1][2];
 		self::assertSame( 'cbuild-builder', BuilderHooks::STYLE );
+		self::assertSame( array( 'inline', 'cbuild-builder', '' ), self::styled()[1], 'the built sheet, which a unit run has not built' );
+		// The source, as the build writes it to one line: no comments, and no space beside a brace, a colon, a semicolon or a comma.
+		$source = (string) file_get_contents( __DIR__ . '/../../../assets/src/inline/' . InlineStyles::HEADER );
+		$rules  = (string) preg_replace( array( '#/\*.*?\*/#s', '/\s*([{};:,])\s*/', '/;}/', '/\s+/' ), array( '', '$1', '}', ' ' ), $source );
 		foreach ( array(
 			'.cbuild-header{margin-block:-10px 16px;margin-inline:-22px -20px;background:var(--wpds-color-background-surface-neutral-strong,#fff);border-bottom:1px solid var(--wpds-color-stroke-surface-neutral,#dcdcde)}',
 			'.cbuild-header__bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 24px}',

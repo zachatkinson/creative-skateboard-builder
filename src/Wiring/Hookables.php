@@ -67,7 +67,7 @@ final class Hookables {
 			// Both checkouts make the order, and its items are named on pages, in emails and in wp-admin.
 			Order\OrderHooks::class                => array( Scope::Everywhere ),
 			// Emails are sent from any kind of request: a checkout, a REST call, the queue, wp-admin.
-			Order\EmailHooks::class                => array( Scope::Everywhere ),
+			Order\CustomerOrderHooks::class        => array( Scope::Everywhere ),
 			// The privacy tools answer over admin-ajax; an account is deleted from wp-admin, WP-CLI or a REST call.
 			Privacy\PrivacyHooks::class            => array( Scope::Everywhere ),
 			Order\WorkshopHooks::class             => array( Scope::Admin ),

@@ -6143,12 +6143,12 @@ msgstr "Retour aux commandes"
 msgid "None of these orders has a build to print."
 msgstr "Aucune de ces commandes n’a de montage à imprimer."
 
-#. translators: %l: the order numbers, as a list.
+#. translators: %s: the order numbers, as a list, such as "1042, 1043 and 1050".
 #: templates/admin/tickets.php:46
-msgid "Order %l has no build to print."
-msgid_plural "Orders %l have no build to print."
-msgstr[0] "La commande %l n’a aucun montage à imprimer."
-msgstr[1] "Les commandes %l n’ont aucun montage à imprimer."
+msgid "Order %s has no build to print."
+msgid_plural "Orders %s have no build to print."
+msgstr[0] "La commande %s n’a aucun montage à imprimer."
+msgstr[1] "Les commandes %s n’ont aucun montage à imprimer."
 
 #. translators: 1: how many orders one page prints; 2: how many more were picked.
 #: templates/admin/tickets.php:54

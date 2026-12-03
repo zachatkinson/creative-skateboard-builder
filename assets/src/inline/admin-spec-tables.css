@@ -1,0 +1,19 @@
+/*
+ * A maker's chart's form with no script (Admin\SpecTablesScreen): each figure beside the next, and a row's legend
+ * above its figures.
+ */
+.cbuild-field {
+	display: inline-block;
+	margin: 0 16px 12px 0;
+	vertical-align: top;
+}
+
+.cbuild-chart-row {
+	margin: 0 0 16px;
+	padding: 0;
+}
+
+.cbuild-chart-row legend {
+	font-weight: 600;
+	padding: 0 0 8px;
+}

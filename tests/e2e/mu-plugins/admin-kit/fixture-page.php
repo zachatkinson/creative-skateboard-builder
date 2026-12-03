@@ -12,7 +12,7 @@ declare( strict_types=1 );
 
 // phpcs:ignoreFile -- a test fixture outside the plugin.
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
@@ -41,7 +41,7 @@ add_action(
 			'admin_enqueue_scripts',
 			static function ( string $page ) use ( $hook ): void {
 				if ( $page === $hook && defined( 'CBUILD_PATH' ) ) {
-					Assets::enqueue( 'settings', CBUILD_PATH, CBUILD_URL );
+					KitAssets::enqueue( 'settings', CBUILD_PATH, CBUILD_URL );
 				}
 			}
 		);
