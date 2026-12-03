@@ -28,7 +28,8 @@
 #      no longer than it lists (D-895, D-1062).
 #  28. The user agent or the platform read in the plugin's TypeScript: a device is asked by feature alone (D-903).
 #  29. An HTML <model> element in a template or in src/: one inline renderer, the 3D view's (D-901).
-#  31. In SECURITY.md, a file:line, or a file, class method or function cited that is not there (S14-3, D-1252).
+#  31. In SECURITY.md, a file:line, or a file, class method or function cited that is not there (S14-3, D-1252); in
+#      CLAUDE.md, the readmes and docs/ but the history, a path, method or constant of the plugin's that is not (D-1502).
 #  32. A test's quarantine citing an issue that is not open (S9-6, D-1253).
 #  33. A cast through unknown in the plugin's TypeScript (S5-3).
 #  34. An !important in the plugin's stylesheets without its reason in a comment beside it (D-1501).
@@ -404,19 +405,30 @@ fi
 # release, so each cites a class, a method or a function, never a line, which drifts with the next commit above it;
 # and each path, Class::method() and `name()` in `path` it cites is still there (tools/gate-security-cites.php). In the
 # repository the files are git's; the self-test's tree, which is no repository, gives its own.
+# The living documents are read too: CLAUDE.md, the readmes and docs/*.md but the history (DECISIONS.md, the AUDIT-*
+# reports; CHANGELOG.md, docs/reviews/, docs/research/ and changelog.d/ are not among them). Each path under src/,
+# assets/src/, tools/, templates/ or tests/ they cite is there, and each `Class::member` of the plugin's own names a
+# method or a constant its class has (D-1502).
 security_docs=()
 for doc in SECURITY.md docs/SECURITY.md; do
 	if [ -f "$doc" ]; then security_docs+=( "$doc" ); fi
 done
-if [ "${#security_docs[@]}" -gt 0 ]; then
+living_docs=()
+for doc in CLAUDE.md README.md readme.txt docs/*.md; do
+	case "$doc" in
+		docs/DECISIONS.md | docs/AUDIT-*.md) ;;
+		*) if [ -f "$doc" ]; then living_docs+=( "$doc" ); fi ;;
+	esac
+done
+if [ "${#security_docs[@]}" -gt 0 ] || [ "${#living_docs[@]}" -gt 0 ]; then
 	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
 		cited_from="$(git ls-files)"
 	else
 		cited_from="$(find . -type f ! -path './.git/*' | sed 's|^\./||')"
 	fi
-	hits="$(php "$tools/gate-security-cites.php" "${security_docs[@]}" <<<"$cited_from")"
+	hits="$(php "$tools/gate-security-cites.php" ${security_docs[@]+"${security_docs[@]}"} --living ${living_docs[@]+"${living_docs[@]}"} <<<"$cited_from")"
 	if [ -n "$hits" ]; then
-		echo "Gate 31: SECURITY.md cites a line, or something that is no longer there; cite the class, method or function where it is now:"; echo "$hits"; status=1
+		echo "Gate 31: a document cites something that is no longer there, or SECURITY.md a line; cite the path, class, method or constant where it is now:"; echo "$hits"; status=1
 	fi
 fi
 

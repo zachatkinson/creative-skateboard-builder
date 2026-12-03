@@ -32,10 +32,16 @@ for fixture in "$fixtures"/*.fixture; do
 		*.gitattributes) cp "$fixture" "$root/.gitattributes" ;;
 		*.distignore) cp "$fixture" "$root/.distignore" ;;
 		*.readme.txt) cp "$fixture" "$root/readme.txt" ;;
-		# SECURITY.md's walks, beside a class whose one method, held(), they may cite (gate 31).
-		*.SECURITY.md)
-			mkdir -p "$root/docs"; cp "$fixture" "$root/docs/SECURITY.md"
-			printf '<?php\ndeclare( strict_types=1 );\nif ( ! defined( '"'"'ABSPATH'"'"' ) ) {\n\texit;\n}\nfinal class Probe {\n\tpublic function held(): void {}\n}\n' > "$root/src/Support/Probe.php"
+		# SECURITY.md's walks, a living document or the decisions, beside a class whose one method, held(), and one
+		# constant, KEPT, they may cite (gate 31).
+		*.SECURITY.md | *.living.md | *.decisions.md)
+			mkdir -p "$root/docs"
+			case "$name" in
+				*.SECURITY.md) cp "$fixture" "$root/docs/SECURITY.md" ;;
+				*.living.md) cp "$fixture" "$root/docs/PROBE.md" ;;
+				*) cp "$fixture" "$root/docs/DECISIONS.md" ;;
+			esac
+			printf '<?php\ndeclare( strict_types=1 );\nif ( ! defined( '"'"'ABSPATH'"'"' ) ) {\n\texit;\n}\nfinal class Probe {\n\tpublic const KEPT = 1;\n\tpublic function held(): void {}\n}\n' > "$root/src/Support/Probe.php"
 			;;
 		*.sh) mkdir -p "$root/tools"; cp "$fixture" "$root/tools/probe.sh" ;;
 		*.spec.ts) mkdir -p "$root/tests/e2e"; cp "$fixture" "$root/tests/e2e/probe.spec.ts" ;;

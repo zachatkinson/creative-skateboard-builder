@@ -674,6 +674,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-527 · The axe states test brings a control cut by the stacked bar or stage into view before each check](#d-527--the-axe-states-test-brings-a-control-cut-by-the-stacked-bar-or-stage-into-view-before-each-check--2026-11-27)
 - [D-529 · The 3D tests' walk to the cart waits for what each press promises](#d-529--the-3d-tests-walk-to-the-cart-waits-for-what-each-press-promises--2026-11-27)
 - [D-1501 · Each !important in the plugin's stylesheets carries its reason beside it, and gate 34 holds it](#d-1501--each-important-in-the-plugins-stylesheets-carries-its-reason-beside-it-and-gate-34-holds-it--2026-12-03)
+- [D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there](#d-1502--gate-31-reads-the-living-documents-the-paths-and-the-plugins-members-they-cite-are-there--2026-12-03)
 
 ### Releases and the repository
 
@@ -14391,5 +14392,25 @@ No member is added to a 1.6.0 class (D-1351): CheckScreen and BuildBox gain only
 **Why:** a reason a few lines away is a reason that can be left behind when a declaration moves. A gate on the line before is a grep a reviewer can trust.
 
 **Tests.** Red: gate 34 on the tree said `assets/src/inline/admin-build-tab.css:35: padding: 6px 12px !important;` and `:68: width: 100% !important;`. The self-test rejects a declaration with no comment, and an `.scss` rule under a block comment that ends before its selector. It passes the reason on the same line and on the line before, and a comment that says `!important`. Deliberate break: without the same-line check, the clean snippet was rejected.
+
+**Status:** Accepted.
+
+### D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there · 2026-12-03
+
+**Context.** Gate 31 (D-1252) held SECURITY.md's citations alone. The other documents a reader acts on also cite paths and members, and the splits of this milestone moved many of them. A scan found three that no longer led anywhere: `Assets::SCREENS` in ADMIN-KIT.md (the class is `KitAssets`), `StartButton::FOLLOW` in AUDIT.md (the script is `Inline::START_FOLLOW`), and `ChangePlanner::closest()` in SPEC-CONFIGURATOR.md (moved to `ClosestPart`).
+
+**Decision.**
+
+- **What it reads.** Gate 31 now also reads `CLAUDE.md`, `README.md`, `readme.txt` and `docs/*.md`. It leaves out the history: `docs/DECISIONS.md` and `docs/AUDIT-*.md`. `CHANGELOG.md`, `docs/reviews/`, `docs/research/` and `changelog.d/` are not on its list either. A history says what was, and a citation there is right when it was written.
+- **Paths.** Each path in backticks or a link that starts with `src/`, `assets/src/`, `tools/`, `templates/` or `tests/` must lead to a tracked file or folder. A trailing `:line` is dropped. A path with a placeholder or a pattern in it (`<name>`, `*`) names many and is left alone.
+- **Members.** Each `` `Class::member` `` whose class the plugin declares must name a method it declares, or a constant or an enum case it has. The class is found by its namespace, `CreativeBranding\SkateboardBuilder` or none, as a file under `src/`, or by its bare name. A name in capitals, or one the class holds as a constant, is a constant. `::class` and properties are left alone.
+- **A moved class.** A class cited with a namespace where none is, while a class of that name is elsewhere in `src/`, is reported.
+- **Not the plugin's.** A class the plugin doesn't declare, such as WooCommerce's, WordPress's or a browser's, is left alone. So is a line number: these documents may point at a line of WordPress's own source.
+- **The fixes.** The three citations now name `KitAssets::SCREENS`, `Inline::START_FOLLOW` and "a `closest()` of `ChangePlanner`'s own".
+- **The code.** The scanner is `tools/gate-security-cites.php`'s `cbuild_cites_living()`, given the documents after `--living`. SECURITY.md keeps its stricter rules.
+
+**Why:** a document that sends a reader to a method that is gone costs them the search, and the audit already found 16 such in SECURITY.md alone.
+
+**Tests.** Red: on the tree, the scan printed `docs/ADMIN-KIT.md:174: Assets declares no SCREENS`, `docs/AUDIT.md:115: StartButton declares no FOLLOW` and `docs/SPEC-CONFIGURATOR.md:185: ChangePlanner declares no closest()`. With gate 31 as it was, the self-test said "gate 31 did not reject" each of `31-a-path-gone`, `31-a-method-gone`, `31-a-constant-gone` and `31-a-class-moved`. The clean snippets pass two things. The first is the plugin's own path, folder, method (bare and namespaced) and constant, beside WooCommerce's, a browser's, `::class`, a placeholder path and a WordPress `file:line`. The second is the same gone citations in DECISIONS.md. Deliberate break: with `cbuild_cites_living()` returning at once, the four were not rejected.
 
 **Status:** Accepted.
