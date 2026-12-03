@@ -692,6 +692,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1558 · Gate 24 reads each command whole](#d-1558--gate-24-reads-each-command-whole--2026-12-03)
 - [D-1561 · The database object stays in the repositories, and gate 1b gives way to PHPCS](#d-1561--the-database-object-stays-in-the-repositories-and-gate-1b-gives-way-to-phpcs--2026-12-03)
 - [D-1562 · No date is built from the clock outside the Clock](#d-1562--no-date-is-built-from-the-clock-outside-the-clock--2026-12-03)
+- [D-1574 · A PHPStan run that says nothing fails](#d-1574--a-phpstan-run-that-says-nothing-fails--2026-12-03)
 
 ### Releases and the repository
 
@@ -14676,5 +14677,17 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** the Clock is the only clock (CLAUDE.md: Time), and each of these reads it without a function name a grep could see.
 
 **Tests.** Red: with gate 3 as it was, the self-test said "gate 3 did not reject" `3-a-bare-new-datetime` and `3-create-from-format-filled-from-now`. On the tree, gate 3 finds nothing and PHPStan only `MyBuildsView::when()`, now allowed by name: the formats in `Admin\Check\LastRun`, `Admin\SpecTables\ChartList` and `Service\TypedChart` are `U` and `!Y-m-d`. PHPStan on a scratch class in `src/Support/` reported both `new \DateTime( "now" )` and `new \DateTimeImmutable;`. Deliberate break: without the bracket-free alternative, the first snippet passed.
+
+**Status:** Accepted.
+
+### D-1574 · A PHPStan run that says nothing fails · 2026-12-03
+
+**Context.** While adding D-1562's PHPStan entry, an unquoted method name under `allowInMethods` (`- CreativeBranding\SkateboardBuilder\Front\MyBuildsView::when()`) made `composer analyse:src` end with code 0 and print nothing: PHPStan's restarted process died without a word, and the parent passed its silence on as success. Every rule, the disallowed calls, the dead-code detector and level 9 among them, passed unread, and `composer check` went on to the next step.
+
+**Decision.** `tools/phpstan/analyse.sh` runs PHPStan's analyse with the arguments given and refuses a run that ends with code 0 and no `[OK] No errors` line. `composer analyse:src` and `tools/analyse-domain.sh` run PHPStan through it. Its self-test, `tools/phpstan/analyse-selftest.sh`, is in `composer gates`: a run that says `[OK] No errors` passes, one that says nothing fails, and one that finds an error fails with PHPStan's code.
+
+**Why:** a check that can pass without running is no check; the line PHPStan prints when it has read every file is the proof it ran.
+
+**Tests.** Red: with the unquoted name back in `phpstan.neon`, `composer analyse:src` exited 0 with no output; through the wrapper it said "PHPStan ended with code 0 but said nothing of the files: the run did not happen" and failed. Quoted, both analyses print `[OK] No errors`. Deliberate break: the check made `false`, and the self-test said "FAILED: a run that ends with code 0 and says nothing exits 0, not 1".
 
 **Status:** Accepted.

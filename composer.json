@@ -51,7 +51,7 @@
 			"@analyse:src",
 			"@analyse:domain"
 		],
-		"analyse:src": "phpstan analyse --memory-limit=2G --configuration=phpstan.neon",
+		"analyse:src": "bash tools/phpstan/analyse.sh --memory-limit=2G --configuration=phpstan.neon",
 		"analyse:domain": "bash tools/analyse-domain.sh",
 		"arch": "deptrac analyse --config-file=deptrac.yaml --fail-on-uncovered --report-uncovered --no-progress",
 		"gates": [
@@ -72,6 +72,7 @@
 			"bash tools/sbom-selftest.sh",
 			"bash tools/worktree-done-selftest.sh",
 			"bash tools/hook-env-selftest.sh",
+			"bash tools/phpstan/analyse-selftest.sh",
 			"bash tools/mutate-js-selftest.sh",
 			"bash tools/ci-pick-selftest.sh",
 			"bash tools/e2e-shards-selftest.sh",
