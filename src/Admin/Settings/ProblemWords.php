@@ -48,7 +48,7 @@ final class ProblemWords {
 			SettingsEditor::RATE_INVALID      => sprintf( __( 'Enter a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), RouteTerms::RATE_MIN, RouteTerms::RATE_MAX ),
 			SettingsEditor::HEADER_INVALID    => __( 'Enter the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.', 'creative-skateboard-builder' ),
 			SettingsEditor::FEE_INVALID       => __( 'Enter an amount with up to four decimals, or 0 for none.', 'creative-skateboard-builder' ),
-			SettingsEditor::LEAD_TIME_LONG    => __( 'The lead time is too long. Use 200 characters or fewer.', 'creative-skateboard-builder' ),
+			SettingsEditor::LEAD_TIME_LONG    => __( 'The assembly time is too long. Use 200 characters or fewer.', 'creative-skateboard-builder' ),
 			SettingsEditor::RETURNS_LONG      => __( 'The returns notice is too long. Use 1,000 characters or fewer.', 'creative-skateboard-builder' ),
 		);
 		return $words[ $code ] ?? $code;

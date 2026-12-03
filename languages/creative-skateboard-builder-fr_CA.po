@@ -2614,8 +2614,8 @@ msgid "Enter an amount with up to four decimals, or 0 for none."
 msgstr "Entrez un montant avec jusqu’à quatre décimales, ou 0 pour aucun."
 
 #: src/Admin/Settings/ProblemWords.php:51
-msgid "The lead time is too long. Use 200 characters or fewer."
-msgstr "Le texte du délai est trop long. Utilisez 200 caractères ou moins."
+msgid "The assembly time is too long. Use 200 characters or fewer."
+msgstr "Le délai d’assemblage est trop long. Utilisez 200 caractères ou moins."
 
 #: src/Admin/Settings/ProblemWords.php:52
 msgid "The returns notice is too long. Use 1,000 characters or fewer."

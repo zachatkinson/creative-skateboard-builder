@@ -214,6 +214,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-474 · The 3D view is off until a kit turns it on, and its trick buttons show only then](#d-474--the-3d-view-is-off-until-a-kit-turns-it-on-and-its-trick-buttons-show-only-then--2026-11-26)
 - [D-476 · The 3D view is on for a new kit, and off for a kit saved before 1.4.0](#d-476--the-3d-view-is-on-for-a-new-kit-and-off-for-a-kit-saved-before-140--2026-11-26)
 - [D-1312 · The Settings tab's terms are described one to a method, in the order Cards holds them](#d-1312--the-settings-tabs-terms-are-described-one-to-a-method-in-the-order-cards-holds-them--2026-12-03)
+- [D-1797 · Settings refuses a long assembly time by the name its field has](#d-1797--settings-refuses-a-long-assembly-time-by-the-name-its-field-has--2026-12-03)
 
 ### The state route and the public API
 
@@ -15884,5 +15885,17 @@ French for both is in the `.po`. PRIVACY.md's line on the policy text names them
 **Why:** GDPR Articles 13(2)(a) and 5(1)(a) ask that a person is told how long their data is kept; the text is what a shop pastes into its policy, so it has to match what the plugin stores.
 
 **Tests.** Red: `PolicyTextTest::test_the_policy_says_the_undo_copy_and_the_erasure_time_and_how_long_each_is_kept`, "Failed asserting that '…' contains", the text without the Undo paragraph. The unit shims gain `wp_add_privacy_policy_content()`, which records the text. Deliberate break: the two paragraphs taken out failed it the same way.
+
+**Status:** Accepted.
+
+### D-1797 · Settings refuses a long assembly time by the name its field has · 2026-12-03
+
+**Context.** The 1.7.0 release audit's DOCS-12. 1.7.0 labels Settings' field "Assembly time" (`AssemblyFields::timeLabel()`, S11-20), and its refusal still said "The lead time is too long. Use 200 characters or fewer." SETTINGS.md copied it. It was the last admin string with the old name.
+
+**Decision.** `ProblemWords` says "The assembly time is too long. Use 200 characters or fewer.", French « Le délai d’assemblage est trop long. Utilisez 200 caractères ou moins. », the field's own French name. SETTINGS.md's table row follows. The readme's "the build's lead time" lines describe what the order emails tell the shopper, not the field, and stay.
+
+**Why:** an error names the field as the screen shows it (docs/AUDIT.md, dimension 12).
+
+**Tests.** Red: `ProblemWordsTest::test_a_long_assembly_time_is_refused_by_the_name_its_field_has`, "Failed asserting that two strings are identical." Deliberate break: the old sentence back failed it. For the lead's site run: `SettingsPageTest`'s assertion at line 499.
 
 **Status:** Accepted.

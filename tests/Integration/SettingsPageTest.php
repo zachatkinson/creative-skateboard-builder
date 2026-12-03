@@ -496,7 +496,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 	public function test_a_long_lead_time_and_a_long_notice_are_each_named(): void {
 		$page  = $this->terms( 'shop_manager', array( 'lead_time' => str_repeat( 'a', 201 ) ) );
 		$drawn = self::groups( $page );
-		self::assertStringContainsString( 'id="cbuild-terms-lead_time-problem"><p>The lead time is too long. Use 200 characters or fewer.</p>', $drawn );
+		self::assertStringContainsString( 'id="cbuild-terms-lead_time-problem"><p>The assembly time is too long. Use 200 characters or fewer.</p>', $drawn );
 		$page  = $this->terms( 'shop_manager', array( 'returns_notice' => str_repeat( 'a', 1001 ) ) );
 		$drawn = self::groups( $page );
 		self::assertStringContainsString( 'id="cbuild-terms-returns_notice-problem"><p>The returns notice is too long. Use 1,000 characters or fewer.</p>', $drawn );
