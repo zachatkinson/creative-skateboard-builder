@@ -891,7 +891,8 @@ Each suggestion is written into `docs/DECISIONS.md` as a proposed decision, so C
 
 **For the owner**, already in [Skatehouse: questions for the owner](https://claude.ai/artifact/NtszoXMTEDsu9GRekKyGbH):
 
-- 13 (trucks and bearings), 17 (assembly), 18 (returns of assembled completes) and 19 (a build discount), none answered by 9 Nov.
+- 13 (trucks and bearings), 17 (assembly), 18 (returns of assembled completes) and 19 (a build discount) were answered on 24 Oct, as [Owner answers: our review](https://claude.ai/artifact/8gAJh9VT8Nqczt78iAHpua) records: trucks in 7.75, 8 and 8.25; unassembled by default, with assembly free; an assembled complete can't be returned; and 10 % off a complete. This list said none was answered by 9 Nov, which was wrong.
+- What's still open goes to the owner as [Skatehouse: what's still open](https://claude.ai/artifact/H6TTDmoj9goaZ7r4S5inUC), which leaves out what's already answered.
 - The seven questions on shoppers' own graphics (`docs/UX-RESEARCH.md`), which only the graphic module waits on.
 - The presets come later: once trucks and bearings are in, we suggest four to six for the owner to approve.
 

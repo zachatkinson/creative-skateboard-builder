@@ -20,10 +20,11 @@
 #   templates/<d>/<t>.php  the classes that require it (or the template that requires it, followed up), mapped as
 #                          above; the builder's specs for templates/builder/; an e2e spec named <t>.spec.ts.
 #   schema/<s>.json        the classes and tests that name the file, and the scripts that import its types.
-#   assets/src/builder/*   a module tools/browser-map.json maps: the specs a coverage run saw reach it, and smoke's
-#                          (W5-cov). A shared root, a module the map runs whole or doesn't know, a new one and the
-#                          styles: the builder's specs. assets/src/<d>/<x>.ts elsewhere: the spec named after <x>,
-#                          after a file that imports it, or after <d>. npm run build runs first.
+#   assets/src/builder/*   a module tools/browser-map.json maps: the tests a coverage run saw reach it, a spec whole
+#                          or by those tests' titles, and smoke's (W5-cov, D-1247). A shared root, a module the map
+#                          runs whole or doesn't know, a new one and the styles: the builder's specs.
+#                          assets/src/<d>/<x>.ts elsewhere: the spec named after <x>, after a file that imports it, or
+#                          after <d>. npm run build runs first.
 #   tests/Integration/*    the changed test classes.
 #   tests/e2e/*.spec.ts    only the tests whose lines changed (-g with their titles; a comment right above a test is
 #                          its), or the whole spec when a change is outside any test. tests/e2e/support/<x>.ts: the
@@ -98,15 +99,22 @@ tests_naming() {
 builder_specs() {
 	grep -lF 'cbuild__' tests/e2e/*.spec.ts 2> /dev/null | grep -v '/visual\.spec\.ts$' || true
 }
-# A builder module the browser map maps, which was there before the change: the specs a coverage run saw reach it
-# (tools/browser-map.json, W5-cov; D-1199's 3D and AR list is folded into it), and smoke's, which loads the builder and
-# so finds a module that breaks the bundle it shares. Fails, picking nothing, for any other module.
+# A builder module the browser map maps, which was there before the change: the tests a coverage run saw reach it
+# (tools/browser-map.json, W5-cov; D-1199's 3D and AR list is folded into it), a spec whole or by its tests' titles
+# (D-1247), and smoke's whole, which loads the builder and so finds a module that breaks the bundle it shares. Fails,
+# picking nothing, for any other module.
 pick_mapped_specs() {
-	local file="$1" specs spec
+	local file="$1" tests spec title
 	git cat-file -e "${base}:${file}" 2> /dev/null || return 1
-	specs="$(browser_map_specs "$file")"
-	[ -n "$specs" ] || return 1
-	for spec in $specs; do pick e2e "$spec" "$file reaches it (tools/browser-map.json)"; done
+	tests="$(browser_map_tests "$file")"
+	[ -n "$tests" ] || return 1
+	while IFS="$(printf '\t')" read -r spec title; do
+		if [ "$title" = whole ]; then
+			pick e2e "$spec" "$file reaches most of its tests (tools/browser-map.json)"
+		else
+			pick e2e-map "$spec" "$file reaches these tests (tools/browser-map.json)" "$title"
+		fi
+	done <<< "$tests"
 	[ -f tests/e2e/smoke.spec.ts ] && pick e2e tests/e2e/smoke.spec.ts "smoke loads the builder's bundle, $file's"
 	return 0
 }
@@ -484,6 +492,7 @@ awk '!seen[$0]++' "$picks" | sort -s -t "$(printf '\t')" -k1,1 -k2,2 | awk -F '\
 		else if ($1 == "int-all") what = "integration, whole suite"
 		else if ($1 == "e2e") what = "browser " $2
 		else if ($1 == "e2e-title") what = "browser " $2 " > \"" $4 "\""
+		else if ($1 == "e2e-map") what = "browser " $2 ", the tests the map names"
 		else if ($1 == "e2e-all") what = "browser, every spec"
 		else if ($1 == "project") what = "browser project " $2
 		else if ($1 == "full") what = "full /verify: " $2
@@ -507,6 +516,49 @@ e2e_all=0
 grep -q '^e2e-all	' "$picks" && e2e_all=1
 whole_specs="$(awk -F '\t' '$1 == "e2e" { print $2 }' "$picks" | sort -u)"
 title_specs="$(awk -F '\t' '$1 == "e2e-title" { print $2 }' "$picks" | sort -u | grep -vxF "${whole_specs:-//}" || true)"
+# The specs the browser map names by their tests' titles (D-1247), each run by a -g of its own titles, anchored to
+# the spec's file and to the title's end, unless more than half its tests are named or the -g would pass the limit
+# an argument may be: then the spec runs whole.
+map_specs="$(awk -F '\t' '$1 == "e2e-map" { print $2 }' "$picks" | sort -u | grep -vxF "${whole_specs:-//}" || true)"
+map_expr=""
+grep_limit="${CBUILD_GREP_LIMIT:-100000}"
+map_part() { # spec: the -g alternative its named tests make
+	local spec="$1" names
+	names="$(awk -F '\t' -v s="$spec" '$1 == "e2e-map" && $2 == s { print $4 }' "$picks" | LC_ALL=C sort -u \
+		| sed 's/[][\\.*^$?+(){}|/]/\\&/g; s/ > / (?:> )?/g' | paste -sd '|' -)"
+	printf ' %s (?:%s)$' "$(printf '%s' "${spec#tests/e2e/}" | sed 's/[][\\.*^$?+(){}|/]/\\&/g')" "$names"
+}
+# A spec that declares more tests than when the map was made holds a test the map has no title for: it runs whole
+# until a coverage run makes the map again (D-1250).
+if [ -n "$map_specs" ]; then
+	# shellcheck disable=SC2086 # one word a spec path, none with spaces
+	for spec in $(node tools/browser-map.mjs --grown $map_specs); do
+		echo "  browser ${spec}  (it declares more tests than when the browser map was made: run whole)"
+		whole_specs="$(printf '%s\n%s' "$whole_specs" "$spec" | sed '/^$/d' | sort -u)"
+	done
+	map_specs="$(printf '%s\n' "$map_specs" | grep -vxF "${whole_specs:-//}" || true)"
+fi
+for spec in $map_specs; do
+	named="$(awk -F '\t' -v s="$spec" '$1 == "e2e-map" && $2 == s { print $4 }' "$picks" | sort -u | grep -c . || true)"
+	count="$(browser_map_count "$spec")"
+	if [ -n "$count" ] && [ $((named * 2)) -gt "$count" ]; then
+		echo "  browser ${spec}  (the changes reach ${named} of its ${count} tests: run whole)"
+		whole_specs="$(printf '%s\n%s' "$whole_specs" "$spec" | sed '/^$/d' | sort -u)"
+	fi
+done
+map_specs="$(printf '%s\n' "$map_specs" | grep -vxF "${whole_specs:-//}" || true)"
+while [ -n "$map_specs" ]; do
+	map_expr="$(for spec in $map_specs; do map_part "$spec"; echo; done | paste -sd '|' -)"
+	[ "${#map_expr}" -gt "$grep_limit" ] || break
+	# The spec with the most named tests runs whole, until the -g fits.
+	spec="$(awk -F '\t' '$1 == "e2e-map" { n[$2]++ } END { for (s in n) print n[s] "\t" s }' "$picks" \
+		| grep -F "$(printf '%s\n' "$map_specs")" | sort -rn | head -1 | cut -f2)"
+	echo "  browser ${spec}  (its tests' titles pass the ${grep_limit}-character limit of a -g: run whole)"
+	whole_specs="$(printf '%s\n%s' "$whole_specs" "$spec" | sed '/^$/d' | sort -u)"
+	map_specs="$(printf '%s\n' "$map_specs" | grep -vxF "$spec" || true)"
+	map_expr=""
+done
+title_specs="$(printf '%s\n' "$title_specs" | grep -vxF "${whole_specs:-//}" || true)"
 titles=""
 if [ -n "$title_specs" ]; then
 	# Only the titles of the specs not run whole, each a literal in Playwright's -g expression.
@@ -515,7 +567,7 @@ if [ -n "$title_specs" ]; then
 		$1 == "e2e-title" && ($2 in w) { print $4 }' "$picks" | sort -u)"
 fi
 
-if [ -z "$int_tests" ] && [ "$int_all" -eq 0 ] && [ -z "$whole_specs" ] && [ -z "$title_specs" ] && [ "$e2e_all" -eq 0 ]; then
+if [ -z "$int_tests" ] && [ "$int_all" -eq 0 ] && [ -z "$whole_specs" ] && [ -z "$title_specs" ] && [ -z "$map_specs" ] && [ "$e2e_all" -eq 0 ]; then
 	echo "No integration or browser test covers these changes. Run the full /verify."
 	exit 0
 fi
@@ -524,7 +576,7 @@ if [ "$dry" -eq 0 ]; then
 	if [ "$browser_only" -eq 0 ] && { [ "$int_all" -eq 1 ] || [ -n "$int_tests" ]; }; then
 		curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null || { echo "The integration site isn't up on :${CBUILD_TESTS_PORT}. Start it (npm run env:start, in this lane)." >&2; exit 1; }
 	fi
-	if [ "$e2e_all" -eq 1 ] || [ -n "$whole_specs" ] || [ -n "$title_specs" ]; then
+	if [ "$e2e_all" -eq 1 ] || [ -n "$whole_specs" ] || [ -n "$title_specs" ] || [ -n "$map_specs" ]; then
 		curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || { echo "The browser site isn't up on :${CBUILD_PORT}. Start it (npm run env:start, in this lane)." >&2; exit 1; }
 	fi
 fi
@@ -552,9 +604,14 @@ else
 		# shellcheck disable=SC2046 # one word a spec path, none with spaces
 		run npx playwright test "${projects[@]}" $(printf '%s\n' "$whole_specs")
 	fi
-	if [ -n "$title_specs" ]; then
-		grep_expr="$(printf '%s\n' "$titles" | sed 's/[][\\.*^$?+(){}|/]/\\&/g' | paste -sd '|' -)"
+	if [ -n "$title_specs" ] || [ -n "$map_specs" ]; then
+		# A changed test's title, unanchored as before, and the map's tests, each anchored to its spec (D-1247), in
+		# one run.
+		grep_expr="$( {
+			[ -z "$titles" ] || printf '%s\n' "$titles" | sed 's/[][\\.*^$?+(){}|/]/\\&/g'
+			[ -z "$map_expr" ] || printf '%s\n' "$map_expr"
+		} | paste -sd '|' -)"
 		# shellcheck disable=SC2046 # one word a spec path, none with spaces
-		run npx playwright test "${projects[@]}" $(printf '%s\n' "$title_specs") -g "$grep_expr"
+		run npx playwright test "${projects[@]}" $(printf '%s\n%s\n' "$title_specs" "$map_specs" | sed '/^$/d' | sort -u) -g "$grep_expr"
 	fi
 fi

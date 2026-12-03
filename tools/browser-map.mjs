@@ -1,10 +1,13 @@
 /**
  * The browser map, tools/browser-map.json, made from the coverage records a Chromium run writes with
- * CBUILD_COVERAGE_MAP=1 (tests/e2e/support/coverage.ts, W5-cov): each builder module with the browser specs that ran
- * its code, which tools/focused.sh reads before a commit.
+ * CBUILD_COVERAGE_MAP=1 (tests/e2e/support/coverage.ts, W5-cov): each builder module with the browser tests that ran
+ * its code, which tools/focused.sh reads before a commit. A spec is named whole where more than half its tests reach the
+ * module, else by the titles of those that do (D-1247).
  *
  *   node tools/browser-map.mjs [<records folder>…]   the map, from tmp/coverage-map/ or the folders named
  *   node tools/browser-map.mjs --check               fails while a module is in neither of the map's lists
+ *   node tools/browser-map.mjs --stale               names the specs that declare more tests than the map knows
+ *   node tools/browser-map.mjs --grown <spec>…       of the specs given, those that declare more (focused.sh)
  *
  * A module the map names as whole runs every builder spec: a shared root, which every part of the script is built on,
  * a file of types alone, and a module no test reached. A module in neither list is one the map is older than, and
@@ -13,7 +16,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-const MAP = 'tools/browser-map.json';
+// CBUILD_BROWSER_MAP names another map, for the self-tests.
+const MAP = process.env.CBUILD_BROWSER_MAP || 'tools/browser-map.json';
 const BUILDER = 'assets/src/builder';
 
 /**
@@ -68,22 +72,77 @@ export function records( folders ) {
 }
 
 /**
- * The map from the records: each module a test reached, with its specs sorted, and the whole-run list.
+ * The tests each spec ran, by their titles: a test run in both projects is one test.
  *
- * @param {{spec: string, modules: string[]}[]} found The records.
- * @param {string[]}                            all   Every builder module.
- * @return {{whole: string[], modules: Record<string, string[]>}} The map.
+ * @param {{spec: string, test: string}[]} found The records.
+ * @return {Record<string, number>} Each spec's count of tests, by spec.
  */
-export function mapOf( found, all ) {
+export function countsOf( found ) {
+	const seen = new Map();
+	for ( const record of found ) {
+		if ( ! seen.has( record.spec ) ) {
+			seen.set( record.spec, new Set() );
+		}
+		seen.get( record.spec ).add( record.test );
+	}
+	return Object.fromEntries(
+		[ ...seen ].sort().map( ( [ spec, tests ] ) => [ spec, tests.size ] )
+	);
+}
+
+/**
+ * The tests that reached each module, by spec: module, then spec, then the tests' titles.
+ *
+ * @param {{spec: string, test: string, modules: string[]}[]} found The records.
+ * @return {Map<string, Map<string, Set<string>>>} The reach.
+ */
+function reachOf( found ) {
 	const reach = new Map();
 	for ( const record of found ) {
 		for ( const module of record.modules ) {
-			if ( ! reach.has( module ) ) {
-				reach.set( module, new Set() );
-			}
-			reach.get( module ).add( record.spec );
+			const specs = reach.get( module ) ?? new Map();
+			const tests = specs.get( record.spec ) ?? new Set();
+			reach.set(
+				module,
+				specs.set( record.spec, tests.add( record.test ) )
+			);
 		}
 	}
+	return reach;
+}
+
+/**
+ * A module's specs: each the titles of the tests that reached it, sorted, or "whole" when they are more than half of
+ * the spec's tests, where running them alone saves less than it risks.
+ *
+ * @param {Map<string, Set<string>>} specs  The tests that reached the module, by spec.
+ * @param {Record<string, number>}   counts Each spec's count of tests.
+ * @return {Record<string, string[] | 'whole'>} The module's entry.
+ */
+function entryOf( specs, counts ) {
+	return Object.fromEntries(
+		[ ...specs ]
+			.sort( ( [ a ], [ b ] ) => a.localeCompare( b ) )
+			.map( ( [ spec, tests ] ) => [
+				spec,
+				tests.size * 2 > ( counts[ spec ] ?? 0 )
+					? 'whole'
+					: [ ...tests ].sort(),
+			] )
+	);
+}
+
+/**
+ * The map from the records: each module a test reached, with its specs and their tests, each spec's count of tests,
+ * and the whole-run list.
+ *
+ * @param {{spec: string, test: string, modules: string[]}[]} found The records.
+ * @param {string[]}                                          all   Every builder module.
+ * @return {{whole: string[], specs: Record<string, number>, modules: Record<string, Record<string, string[] | 'whole'>>}} The map.
+ */
+export function mapOf( found, all ) {
+	const reach = reachOf( found );
+	const counts = countsOf( found );
 	const whole = all.filter(
 		( module ) =>
 			ROOTS.includes( module ) ||
@@ -93,18 +152,18 @@ export function mapOf( found, all ) {
 	const mapped = {};
 	for ( const module of all ) {
 		if ( ! whole.includes( module ) ) {
-			mapped[ module ] = [ ...reach.get( module ) ].sort();
+			mapped[ module ] = entryOf( reach.get( module ), counts );
 		}
 	}
-	return { whole, modules: mapped };
+	return { whole, specs: counts, modules: mapped };
 }
 
 /**
  * What makes the map stale: a module in neither of its lists, a module it names that is gone, a spec it names that is
- * gone, and a shared root it doesn't name as whole.
+ * gone, a module in the map's older shape, and a shared root it doesn't name as whole.
  *
- * @param {{whole: string[], modules: Record<string, string[]>}} map The map.
- * @param {string[]}                                             all Every builder module.
+ * @param {{whole: string[], modules: Record<string, Record<string, unknown>>}} map The map.
+ * @param {string[]}                                                            all Every builder module.
  * @return {string[]} One sentence a problem.
  */
 export function stale( map, all ) {
@@ -116,10 +175,27 @@ export function stale( map, all ) {
 		...named
 			.filter( ( module ) => ! all.includes( module ) )
 			.map( ( module ) => `${ module } is in the map, not the builder.` ),
-		...[ ...new Set( Object.values( map.modules ).flat() ) ]
+		...[
+			...new Set(
+				Object.values( map.modules ).flatMap( ( specs ) =>
+					Array.isArray( specs ) ? specs : Object.keys( specs ?? {} )
+				)
+			),
+		]
 			.filter( ( spec ) => ! existsSync( spec ) )
 			.map(
 				( spec ) => `${ spec } is in the map, not the browser tests.`
+			),
+		...Object.entries( map.modules )
+			.filter(
+				( [ , specs ] ) =>
+					null === specs ||
+					'object' !== typeof specs ||
+					Array.isArray( specs )
+			)
+			.map(
+				( [ module ] ) =>
+					`${ module } is in the map's older shape, a list of specs.`
 			),
 		...ROOTS.filter( ( root ) => ! map.whole.includes( root ) ).map(
 			( root ) => `${ root } is a shared root the map doesn't run whole.`
@@ -128,28 +204,98 @@ export function stale( map, all ) {
 }
 
 /**
- * Writes the map, or checks it.
+ * How many tests a spec's code declares: each `test(` or `test.only(`, `.skip(`, `.fixme(`, `.fail(` or `.slow(` that
+ * starts a line. A test made in a loop counts once, so the count is held against the same count when the map was made,
+ * never against the run's.
  *
- * @param {string[]} args The command's arguments.
+ * @param {string} code The spec's code.
+ * @return {number} The count.
+ */
+export function declarations( code ) {
+	return (
+		code.match( /^[ \t]*test(?:\.(?:only|skip|fixme|fail|slow))?\(/gm ) ??
+		[]
+	).length;
+}
+
+/**
+ * Each spec's declared tests, for the specs the map counts.
+ *
+ * @param {Record<string, number>} specs The map's specs.
+ * @return {Record<string, number>} Each spec's declarations, by spec.
+ */
+export function declaredOf( specs ) {
+	return Object.fromEntries(
+		Object.keys( specs )
+			.filter( ( spec ) => existsSync( spec ) )
+			.map( ( spec ) => [
+				spec,
+				declarations( readFileSync( spec, 'utf8' ) ),
+			] )
+	);
+}
+
+/**
+ * The specs that declare more tests now than when the map was made: a test added since has no title in the map, so
+ * focused.sh runs such a spec whole (D-1250).
+ *
+ * @param {{declared?: Record<string, number>}} map   The map.
+ * @param {string[]}                            specs The specs to look at.
+ * @return {string[]} The specs that grew.
+ */
+export function grown( map, specs ) {
+	return specs.filter(
+		( spec ) =>
+			existsSync( spec ) &&
+			undefined !== map.declared?.[ spec ] &&
+			declarations( readFileSync( spec, 'utf8' ) ) > map.declared[ spec ]
+	);
+}
+
+/**
+ * Names the specs that declare more tests than when the map was made, which focused.sh runs whole until a coverage run
+ * makes the map again.
+ *
+ * @param {{declared?: Record<string, number>}} map The map.
+ */
+function report( map ) {
+	for ( const spec of grown( map, Object.keys( map.declared ?? {} ) ) ) {
+		console.log(
+			`${ spec } declares more tests than when the map was made: it runs whole before a commit until a coverage run makes the map again.`
+		);
+	}
+}
+
+/**
+ * Checks the map: fails on what makes it stale, and names the specs that grew since, which only run whole.
+ *
  * @return {number} The exit code.
  */
-function main( args ) {
-	if ( '--check' === args[ 0 ] ) {
-		const problems = stale(
-			JSON.parse( readFileSync( MAP, 'utf8' ) ),
-			modules()
+function check() {
+	const map = JSON.parse( readFileSync( MAP, 'utf8' ) );
+	const problems = stale( map, modules() );
+	problems.forEach( ( problem ) => console.error( problem ) );
+	if ( problems.length > 0 ) {
+		console.error(
+			`The browser map is older than the builder. Make it again from a coverage run: node tools/browser-map.mjs <records>.`
 		);
-		problems.forEach( ( problem ) => console.error( problem ) );
-		if ( problems.length > 0 ) {
-			console.error(
-				`The browser map is older than the builder. Make it again from a coverage run: node tools/browser-map.mjs <records>.`
-			);
-			return 1;
-		}
-		console.log( `The browser map names every builder module.` );
-		return 0;
+		return 1;
 	}
-	const found = records( args.length > 0 ? args : [ 'tmp/coverage-map' ] );
+	console.log( `The browser map names every builder module.` );
+	report( map );
+	return 0;
+}
+
+/**
+ * Writes the map from the records in the folders given, or tmp/coverage-map/.
+ *
+ * @param {string[]} folders The folders.
+ * @return {number} The exit code.
+ */
+function write( folders ) {
+	const found = records(
+		folders.length > 0 ? folders : [ 'tmp/coverage-map' ]
+	);
 	if ( 0 === found.length ) {
 		console.error(
 			'No coverage records: run the browser tests with CBUILD_COVERAGE_MAP=1 first.'
@@ -164,6 +310,7 @@ function main( args ) {
 				about: 'Made by tools/browser-map.mjs from a Chromium coverage run (W5-cov). Read by tools/focused.sh.',
 				tests: found.length,
 				...map,
+				declared: declaredOf( map.specs ),
 			},
 			null,
 			'\t'
@@ -173,6 +320,30 @@ function main( args ) {
 		`${ MAP }: ${ Object.keys( map.modules ).length } modules mapped, ${ map.whole.length } run whole, from ${ found.length } tests.`
 	);
 	return 0;
+}
+
+/**
+ * Writes the map, checks it, reports the specs that grew, or names those of the specs given that grew.
+ *
+ * @param {string[]} args The command's arguments.
+ * @return {number} The exit code.
+ */
+function main( args ) {
+	if ( '--check' === args[ 0 ] ) {
+		return check();
+	}
+	const map = () => JSON.parse( readFileSync( MAP, 'utf8' ) );
+	if ( '--stale' === args[ 0 ] ) {
+		report( map() );
+		return 0;
+	}
+	if ( '--grown' === args[ 0 ] ) {
+		grown( map(), args.slice( 1 ) ).forEach( ( spec ) =>
+			console.log( spec )
+		);
+		return 0;
+	}
+	return write( args );
 }
 
 if (
