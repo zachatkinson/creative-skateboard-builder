@@ -843,6 +843,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1131 · The shop's decimals are Money's, and the answers write amounts through Amounts](#d-1131--the-shops-decimals-are-moneys-and-the-answers-write-amounts-through-amounts--2026-12-02)
 - [D-1132 · The composed picture is drawn by PictureRaster, and WpPictureFiles keeps the folder](#d-1132--the-composed-picture-is-drawn-by-pictureraster-and-wppicturefiles-keeps-the-folder--2026-12-02)
 - [D-1133 · What changed in a saved build is SavedBuildCheck's](#d-1133--what-changed-in-a-saved-build-is-savedbuildchecks--2026-12-02)
+- [D-1134 · Whether swaps are offered is SwapsOffer's](#d-1134--whether-swaps-are-offered-is-swapsoffers--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12204,6 +12205,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - Lane 1's `CompareView` and `MyBuildsView` still price with their own catch. `priced()` is there for them to call at X-1.
 
 **Tests.** `SavedBuildCheckTest`: a build priced at its review, and none for a missing kit or a currency with 99 decimals. A new truck price is named, then and now, and an unchanged build is none. With the catch removed, both fail with `InvalidMoney: price_decimals_over_eight`. Infection reaches 100 % on the class. `SavedBuildsTest` keeps the reopen cases.
+
+### D-1134 · Whether swaps are offered is SwapsOffer's · 2026-12-02
+
+**Context.** The cohesion review's C-70. `Front\StateAnswer\SwapsAnswer` carried the smart swaps into the answer. It also decided whether they are offered at all: a slot to swap, the kit's switch, then `cbuild_swaps`. The review suggested `BuildSwaps::offers()`, but `BuildSwaps` is a service, and deptrac keeps WordPress, and so the filter, out of the service layer.
+
+**Decision.** `Front\StateAnswer\SwapsOffer::wanted()` holds the decision, and the filter's name and arguments do not change. `SwapsAnswer` only carries the swaps it is given. `StateAnswer` asks `SwapsOffer` before it works out any swaps.
+
+**Tests.** `StateAnswerTest::test_swaps_are_offered_where_a_slot_can_swap_and_the_plugin_answers_true` covers three cases: a whole build at its review is offered swaps, the deck step of an empty build is not, and a plugin answering `1` turns them off. With a loose truth test in place of `true ===`, the last case fails. The existing filter tests still pass.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

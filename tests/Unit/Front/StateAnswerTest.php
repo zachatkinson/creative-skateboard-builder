@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SwapsOffer;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\PartRanks;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
@@ -1771,6 +1772,18 @@ final class StateAnswerTest extends TestCase {
 		self::assertNotSame( array(), $this->swapping( self::COMPLETE, State::REVIEW )['swaps'] );
 		$GLOBALS['cbuild_test_filters']['cbuild_swaps'] = static fn( bool $offers, int $kit ): bool => ! ( $offers && self::KIT === $kit );
 		self::assertSame( array(), $this->swapping( self::COMPLETE, State::REVIEW )['swaps'] );
+	}
+
+	// C-70 (D-1134): whether swaps are offered is SwapsOffer's, and a plugin's answer counts only where it is true.
+	public function test_swaps_are_offered_where_a_slot_can_swap_and_the_plugin_answers_true(): void {
+		$review = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, self::COMPLETE, null, State::REVIEW, null );
+		$start  = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, array(), null, SlotKey::DECK, null );
+		self::assertNotNull( $review );
+		self::assertNotNull( $start );
+		self::assertTrue( SwapsOffer::wanted( $review ) );
+		self::assertFalse( SwapsOffer::wanted( $start ), 'nothing to swap' );
+		$GLOBALS['cbuild_test_filters']['cbuild_swaps'] = static fn(): int => 1;
+		self::assertFalse( SwapsOffer::wanted( $review ), 'an answer that is not true' );
 	}
 
 	// L3-17 (S3-8): a build with nothing to swap does not ask a plugin whether to offer swaps.

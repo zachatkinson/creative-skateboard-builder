@@ -33,6 +33,7 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer\StepFilters;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\StepsAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SummaryNotes;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SwapsAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SwapsOffer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\TotalAnswer;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
@@ -322,7 +323,7 @@ final class StateAnswer {
 	 */
 	private function swaps( State $state, int $decimals ): array {
 		$swapper = $this->swaps;
-		return null === $swapper || ! SwapsAnswer::wanted( $state ) ? array() : $this->timed( 'swaps', fn(): array => $swapper->of( $state, $decimals ) );
+		return null === $swapper || ! SwapsOffer::wanted( $state ) ? array() : $this->timed( 'swaps', fn(): array => $swapper->of( $state, $decimals ) );
 	}
 
 	/**
