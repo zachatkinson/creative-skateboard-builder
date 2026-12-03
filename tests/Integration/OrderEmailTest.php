@@ -217,6 +217,23 @@ final class OrderEmailTest extends CartTestCase {
 		self::assertStringNotContainsString( 'Assembled builds ship in 3 days.', $html, 'not assembled: no lead time' );
 	}
 
+	// C-104 (D-1353): a checkout sends the shop's email and the customer's in one request, and the picture is asked for
+	// once, as every page asks (D-252).
+	public function test_two_emails_in_one_request_ask_once_for_the_picture(): void {
+		$order = $this->order( false );
+		// A deck with a layer image, so there is a board to draw (as above).
+		$deck = wc_get_product( $this->parts['deck'] );
+		$deck->update_meta_data( Options::META_LAYER, (string) \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 420, 1626 ) );
+		$deck->save();
+		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE );
+		self::email( $order, false );
+		self::assertNotSame( array(), self::waiting( ComposedPictures::JOB ), 'the first email asks' );
+		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE );
+		$html = self::email( $order, false );
+		self::assertStringNotContainsString( 'cbuild-email-picture', $html, 'the email still goes without' );
+		self::assertSame( array(), self::waiting( ComposedPictures::JOB ), 'and is not asked for again' );
+	}
+
 	public function test_the_order_page_lists_parts_under_their_kit_with_the_builds_picture(): void {
 		$order = $this->order( true );
 		$deck  = wc_get_product( $this->parts['deck'] );

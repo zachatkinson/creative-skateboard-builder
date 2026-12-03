@@ -174,9 +174,10 @@ final class CustomerOrderHooks implements Hookable {
 		foreach ( $build->picks as $slot => $pick ) {
 			$parts[ $slot ] = $pick->part;
 		}
-		$url = ( $this->pictures )()->url( $build->kit, $parts, ComposedPictures::EMAIL );
+		// Until it is made, asked for once a request where the host can draw, as every page asks: a checkout sends the
+		// shop's email and the customer's together (C-104).
+		$url = ( $this->pictures )()->wanted( $build->kit, $parts, ComposedPictures::EMAIL );
 		if ( null === $url ) {
-			( $this->pictures )()->ask( $build->kit, $parts, ComposedPictures::FROM_PAGE );
 			return;
 		}
 		// Made at 600 pixels square, shown at half that, so it is sharp on a dense screen and fits a phone's mail app.
