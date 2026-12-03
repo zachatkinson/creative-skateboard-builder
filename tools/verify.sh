@@ -143,15 +143,20 @@ logs=tmp/verify
 log_of() { # the next step's log, from its words; the caller counts the step
 	printf '%s/%02d-%s.log' "$logs" "$((steps + 1))" "$(printf '%s' "$*" | tr -cs 'A-Za-z0-9' '-' | cut -c1-60 | sed 's/^-//; s/-$//')"
 }
-failed() { # <log> <the step's words>
-	echo "-- the last ${CBUILD_VERIFY_TAIL:-80} lines of $1:"
-	tail -n "${CBUILD_VERIFY_TAIL:-80}" "$1"
-	echo "FAILED: $2 (its whole output: $1)"
-	# Keep the browser run's traces: the next Playwright run clears test-results.
+# A browser step's traces, kept: the next Playwright run clears test-results. Only a browser step's (F5, D-1521): what
+# test-results holds when a gate fails is an earlier run's.
+keep_traces() {
+	local keep
 	if [ -d test-results ] && [ -n "$(ls -A test-results 2> /dev/null)" ]; then
 		keep="tmp/kept-results/$(date -u +%Y%m%dT%H%M%S)"
 		mkdir -p "$keep" && cp -R test-results/. "$keep/" && echo "Traces kept in $keep"
 	fi
+}
+failed() { # <log> <the step's words> [browser]
+	echo "-- the last ${CBUILD_VERIFY_TAIL:-80} lines of $1:"
+	tail -n "${CBUILD_VERIFY_TAIL:-80}" "$1"
+	echo "FAILED: $2 (its whole output: $1)"
+	[ "${3:-}" != browser ] || keep_traces
 	exit 1
 }
 step() {
@@ -168,7 +173,11 @@ shown() {
 	echo "== $*"
 	"$@" 2>&1 | tee "$log"
 	code="${PIPESTATUS[0]}"
-	[ "$code" -eq 0 ] || failed "$log" "$*"
+	[ "$code" -eq 0 ] || failed "$log" "$*" "${kind:-}"
+}
+# A browser step: shown, and its traces kept when it fails.
+browser() {
+	kind=browser shown "$@"
 }
 
 mkdir -p tmp
@@ -196,7 +205,7 @@ fi
 if [ -n "$half" ]; then
 	step npm run build
 	curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || { echo "FAILED: the browser site isn't up on :${CBUILD_PORT}"; exit 1; }
-	shown npx playwright test "--project=${half}" --workers=1 --reporter=line
+	browser npx playwright test "--project=${half}" --workers=1 --reporter=line
 	echo "VERIFIED (${half})"
 	exit 0
 fi
@@ -233,12 +242,12 @@ shown env CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all
 step composer i18n:check
 shown npm run plugin-check
 if [ "$full" -eq 1 ]; then
-	shown bash tools/fresh-lane.sh
+	browser bash tools/fresh-lane.sh
 fi
 
 whole=(npx playwright test --project=chromium-desktop --project=chromium-phone --workers=1 --reporter=line)
 if [ -n "$other" ]; then
-	shown npx playwright test --project=chromium-desktop --workers=1 --reporter=line
+	browser npx playwright test --project=chromium-desktop --workers=1 --reporter=line
 	wait "$other"
 	code=$?
 	tail -n 4 "tmp/split-${split_lane}.log"
@@ -252,7 +261,7 @@ if [ -n "$other" ]; then
 fi
 changed="$( { git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)"
 if [ "$full" -eq 1 ]; then
-	shown "${whole[@]}"
+	browser "${whole[@]}"
 	shown npm run upgrade
 	echo "VERIFIED (full)"
 	exit 0
@@ -260,18 +269,22 @@ fi
 # shellcheck disable=SC2086 # one word a path, none with spaces
 if [ "$(browser_for $changed)" = full ]; then
 	echo "The browser step runs whole: a change is in a builder module the browser map doesn't map, a template, a stylesheet or the tests' support."
-	shown "${whole[@]}"
+	browser "${whole[@]}"
 	echo "VERIFIED (full)"
 	exit 0
 fi
-bash tools/focused.sh --browser-only
-code=$?
+log="$(log_of bash tools/focused.sh --browser-only)"
+steps=$((steps + 1))
+echo "== bash tools/focused.sh --browser-only"
+bash tools/focused.sh --browser-only 2>&1 | tee "$log"
+code="${PIPESTATUS[0]}"
 case "$code" in
 	0) echo "VERIFIED (focused browser step; run bash tools/verify.sh --full before pushing)" ;;
 	3)
 		echo "The browser step runs whole: focused.sh can't map a change."
-		shown "${whole[@]}"
+		browser "${whole[@]}"
 		echo "VERIFIED (full)"
 		;;
-	*) echo "FAILED: the focused browser tests"; exit 1 ;;
+	# Its traces too, as a whole step's are (F4, D-1521).
+	*) failed "$log" "the focused browser tests (bash tools/focused.sh --browser-only)" browser ;;
 esac

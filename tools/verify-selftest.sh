@@ -48,7 +48,17 @@ done
 
 sleep 30 &
 holder=$!
-trap 'kill "$holder" 2> /dev/null || true; wait "$holder" 2> /dev/null || true; rm -rf "$work"' EXIT
+servers=()
+# shellcheck disable=SC2317,SC2329 # called by the trap.
+cleanup() {
+	local pid
+	for pid in "$holder" ${servers[@]+"${servers[@]}"}; do
+		kill "$pid" 2> /dev/null || true
+		wait "$pid" 2> /dev/null || true
+	done
+	rm -rf "$work"
+}
+trap cleanup EXIT
 mkdir "$work/cbuild-verify-9990.lock"
 echo "$holder" > "$work/cbuild-verify-9990.lock/pid"
 set +e
@@ -131,5 +141,34 @@ stub_tree "$work/c" lint
 reason="$(stub_run "$work/c" "$work/reason.log")"
 git worktree remove --force "$work/c"
 check "a failing gate prints its own reason (F1)" '[ "$reason" = 1 ] && grep -q "the reason: lint found a fault" "$work/reason.log" && grep -q "^FAILED: composer" "$work/reason.log"'
+
+# A site that answers on the stand-in tree's ports: Python's file server, the gates' and Composer's scripts being
+# stand-ins, so the run reaches its browser step.
+serve() { # <port>
+	python3 -m http.server "$1" --bind 127.0.0.1 > /dev/null 2>&1 &
+	servers+=("$!")
+	for _ in $(seq 50); do curl -sf "http://localhost:$1/" > /dev/null && return 0; sleep 0.1; done
+	return 1
+}
+# F5 (D-1521): a gate's failure keeps no traces; an earlier browser run's are not this run's.
+stub_tree "$work/d" lint
+mkdir -p "$work/d/test-results/old" && echo old > "$work/d/test-results/old/trace.zip"
+# shellcheck disable=SC2034 # read by check's eval.
+gate="$(stub_run "$work/d" "$work/gate.log")"
+# shellcheck disable=SC2034 # read by check's eval.
+kept_gate="$(find "$work/d/tmp" -path '*kept-results*' -name trace.zip | wc -l | tr -d ' ')"
+git worktree remove --force "$work/d"
+check "a gate's failure keeps no browser traces (F5)" '[ "$gate" = 1 ] && [ "$kept_gate" = 0 ] && ! grep -q "Traces kept" "$work/gate.log"'
+# F4 (D-1521): a failing focused browser step keeps its traces, as the whole step does.
+stub_tree "$work/e"
+printf '%s\n' '#!/usr/bin/env bash' 'mkdir -p test-results/new && echo new > test-results/new/trace.zip' 'echo "1 failed"' 'exit 1' > "$work/e/tools/focused.sh"
+serve 9993
+serve 9994
+# shellcheck disable=SC2034 # read by check's eval.
+focused="$(stub_run "$work/e" "$work/focused-fail.log")"
+# shellcheck disable=SC2034 # read by check's eval.
+kept_focused="$(find "$work/e/tmp" -path '*kept-results*' -name trace.zip | wc -l | tr -d ' ')"
+git worktree remove --force "$work/e"
+check "a failing focused browser step keeps its traces (F4)" '[ "$focused" = 1 ] && [ "$kept_focused" = 1 ] && grep -q "Traces kept" "$work/focused-fail.log"'
 
 exit "$fail"

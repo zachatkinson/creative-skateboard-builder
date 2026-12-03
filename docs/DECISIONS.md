@@ -681,6 +681,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there](#d-1502--gate-31-reads-the-living-documents-the-paths-and-the-plugins-members-they-cite-are-there--2026-12-03)
 - [D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0](#d-1503--a-tables-mount-opens-through-tablemount-as-the-admins-templates-call-it-by-name-and-mount-shipped-in-160--2026-12-03)
 - [D-1520 · No step of /verify or the pre-commit hook hides its reason: each keeps its output in a log and prints its tail on a failure](#d-1520--no-step-of-verify-or-the-pre-commit-hook-hides-its-reason-each-keeps-its-output-in-a-log-and-prints-its-tail-on-a-failure--2026-12-03)
+- [D-1521 · A failing browser step keeps its traces, the focused one included, and a failing gate keeps none](#d-1521--a-failing-browser-step-keeps-its-traces-the-focused-one-included-and-a-failing-gate-keeps-none--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14544,6 +14545,16 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 - `.githooks/pre-commit`'s readers run without `-q`, each into `tmp/pre-commit/reader-<n>.log`, and a failing one prints its last 60 lines and the log's path.
 
 **Tests.** `tools/verify-selftest.sh` runs verify.sh in a worktree whose Composer and npm scripts are stand-ins, `lint` failing with a reason of its own; `tools/pre-commit-selftest.sh` checks that M15's HOOKS.md break shows PHPUnit's own failure. Red: "FAILED: a failing gate prints its own reason (F1)" and "FAILED: it shows PHPUnit's own failure", the hook having printed only "Script phpunit … handling the test:unit event returned with error code 1".
+
+**Status:** Accepted.
+
+### D-1521 · A failing browser step keeps its traces, the focused one included, and a failing gate keeps none · 2026-12-03
+
+**Context.** The M17 pipeline audit's F4 and F5. `verify.sh`'s focused browser step ran outside `step()`, so when it failed it printed `FAILED` and exited, and the next Playwright run cleared `test-results` with its traces. And `step()` copied `test-results` on any failure, so a lint failure kept an earlier run's traces under a new timestamp, as if they were this run's.
+
+**Decision.** Traces are kept by `keep_traces()`, called only when a browser step fails: the half's project, the fresh-lane check, chromium-desktop beside a split, the whole step, and the focused step, which now runs into its own log as the other steps do (D-1520). A gate's failure keeps nothing.
+
+**Tests.** `tools/verify-selftest.sh`, in a worktree with stand-in gates and Python's file server on the stand-in ports: a failing lint beside an old `test-results` keeps no traces, and a focused step that fails keeps the traces it wrote. Red: "FAILED: a gate's failure keeps no browser traces (F5)" and "FAILED: a failing focused browser step keeps its traces (F4)".
 
 **Status:** Accepted.
 
