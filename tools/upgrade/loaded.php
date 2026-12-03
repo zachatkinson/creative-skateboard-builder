@@ -15,7 +15,10 @@
  *     runs the queue can also update the plugin;
  *   - `rest`: after a request to one of the plugin's routes is answered (`rest_post_dispatch`,
  *     wp-includes/rest-api/class-wp-rest-server.php:464).
- * Each kind is a list of class names in `tmp/upgrade/loaded-<kind>.json` of the checkout, joined with what it held.
+ * Each kind is a list of class names in `tmp/upgrade/loaded-<kind>.json` of the checkout, joined with what it held. A
+ * request is heard only while it runs the previous release, named in `tmp/upgrade/loaded-from.txt`, and that release's
+ * files are still in place: a request that began on this release, or that hears a hook once the update has swapped
+ * the files, would record this release's classes, which say nothing of the previous one's (CI's run 47152979296).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -34,12 +37,28 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param string $kind `update`, `queue` or `rest`.
  */
 function cbuild_loaded_record( string $kind ): void {
+	if ( ! cbuild_loaded_on_previous() ) {
+		return;
+	}
 	$file = WP_PLUGIN_DIR . '/creative-skateboard-builder/tmp/upgrade/loaded-' . $kind . '.json';
 	$was  = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array();
 	$now  = array_filter( get_declared_classes(), static fn( string $c ): bool => str_starts_with( $c, 'CreativeBranding\\SkateboardBuilder\\' ) );
 	$all  = array_values( array_unique( array_merge( is_array( $was ) ? array_filter( $was, 'is_string' ) : array(), $now ) ) );
 	sort( $all );
 	file_put_contents( $file, (string) wp_json_encode( $all, JSON_PRETTY_PRINT ) );
+}
+
+/**
+ * Whether this request runs the previous release and its files are still in place: the release that loaded here is
+ * the one named, and its main file on disk still says so.
+ */
+function cbuild_loaded_on_previous(): bool {
+	$named = WP_PLUGIN_DIR . '/creative-skateboard-builder/tmp/upgrade/loaded-from.txt';
+	$from  = is_readable( $named ) ? trim( (string) file_get_contents( $named ) ) : '';
+	if ( '' === $from || ! defined( 'CBUILD_VERSION' ) || CBUILD_VERSION !== $from || ! defined( 'CBUILD_FILE' ) || ! is_readable( (string) CBUILD_FILE ) ) {
+		return false;
+	}
+	return get_file_data( (string) CBUILD_FILE, array( 'version' => 'Version' ) )['version'] === $from;
 }
 
 add_filter(

@@ -10,10 +10,11 @@
  *   - a kind that wrote nothing, so the measure is not whole;
  *   - a class of `never-loaded.json` that one of them loaded: its exemption no longer holds, and the method goes on a
  *     class of its own (D-1352);
- *   - with a fixture given, a class loaded that the fixture's `loaded.json` does not list, so the fixture is the
- *     previous release's as measured.
+ *   - with a fixture given, a class the previous release shipped (its `members.json`'s) that was loaded and the
+ *     fixture's `loaded.json` does not list, so the fixture is the previous release's as measured. A class this
+ *     release adds is no measure of the previous one's, and the fixture cannot list it.
  *
- *   php tools/upgrade/loaded-check.php <folder> <never-loaded.json> [<the fixture's loaded.json>]
+ *   php tools/upgrade/loaded-check.php <folder> <never-loaded.json> [<the fixture's loaded.json> <members.json>]
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -63,9 +64,10 @@ function cbuild_loaded_kinds( string $folder ): array {
  * @param list<string>                $missing The kinds that wrote nothing.
  * @param array<string, string>       $never   The classes exempt as never loaded, each with its reason.
  * @param list<string>|null           $fixture The fixture's classes, when it is checked.
+ * @param list<string>|null           $shipped The classes the previous release shipped; null for every class loaded.
  * @return list<string>
  */
-function cbuild_loaded_problems( array $kinds, array $missing, array $never, ?array $fixture ): array {
+function cbuild_loaded_problems( array $kinds, array $missing, array $never, ?array $fixture, ?array $shipped = null ): array {
 	$problems = array_map( static fn( string $kind ): string => sprintf( 'the %s request recorded no class', $kind ), $missing );
 	foreach ( $kinds as $kind => $classes ) {
 		foreach ( array_intersect( array_keys( $never ), $classes ) as $class ) {
@@ -74,7 +76,7 @@ function cbuild_loaded_problems( array $kinds, array $missing, array $never, ?ar
 	}
 	if ( null !== $fixture ) {
 		$all = array_values( array_unique( array_merge( ...array_values( $kinds ) ) ) );
-		foreach ( array_diff( $all, $fixture ) as $class ) {
+		foreach ( array_diff( null === $shipped ? $all : array_intersect( $all, $shipped ), $fixture ) as $class ) {
 			$problems[] = sprintf( '%s is loaded and the fixture\'s loaded.json does not list it: copy tmp/upgrade/loaded.json to tests/Fixtures/previous-release/loaded.json', $class );
 		}
 	}
@@ -85,15 +87,16 @@ if ( 'cli' === PHP_SAPI && isset( $_SERVER['argv'][0] ) && realpath( (string) $_
 	$cbuild_folder  = (string) ( $_SERVER['argv'][1] ?? '' );
 	$cbuild_never   = cbuild_loaded_json( (string) ( $_SERVER['argv'][2] ?? '' ) );
 	$cbuild_fixture = isset( $_SERVER['argv'][3] ) ? ( cbuild_loaded_json( (string) $_SERVER['argv'][3] ) ?? array() ) : null;
+	$cbuild_members = isset( $_SERVER['argv'][4] ) ? cbuild_loaded_json( (string) $_SERVER['argv'][4] ) : null;
 	if ( ! is_dir( $cbuild_folder ) || ! is_array( $cbuild_never ) ) {
-		fwrite( STDERR, "Usage: php tools/upgrade/loaded-check.php <folder> <never-loaded.json> [<fixture's loaded.json>]\n" );
+		fwrite( STDERR, "Usage: php tools/upgrade/loaded-check.php <folder> <never-loaded.json> [<fixture's loaded.json> <members.json>]\n" );
 		exit( 2 );
 	}
 	[ $cbuild_kinds, $cbuild_missing ] = cbuild_loaded_kinds( $cbuild_folder );
 	$cbuild_all                        = array_values( array_unique( array() === $cbuild_kinds ? array() : array_merge( ...array_values( $cbuild_kinds ) ) ) );
 	sort( $cbuild_all );
 	file_put_contents( $cbuild_folder . '/loaded.json', json_encode( $cbuild_all, JSON_PRETTY_PRINT ) . "\n" );
-	$cbuild_problems = cbuild_loaded_problems( $cbuild_kinds, $cbuild_missing, array_filter( $cbuild_never, 'is_string' ), is_array( $cbuild_fixture ) ? array_values( array_filter( $cbuild_fixture, 'is_string' ) ) : null );
+	$cbuild_problems = cbuild_loaded_problems( $cbuild_kinds, $cbuild_missing, array_filter( $cbuild_never, 'is_string' ), is_array( $cbuild_fixture ) ? array_values( array_filter( $cbuild_fixture, 'is_string' ) ) : null, is_array( $cbuild_members ) ? array_map( 'strval', array_keys( $cbuild_members ) ) : null );
 	foreach ( $cbuild_problems as $cbuild_line ) {
 		echo $cbuild_line, "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a terminal, not a page.
 	}
