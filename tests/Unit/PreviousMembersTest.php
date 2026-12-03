@@ -38,6 +38,13 @@ final class PreviousMembersTest extends TestCase {
 		self::assertSame( array(), self::missing(), self::RULE . ' Put each member on a new class, or prove the class reaching it is one the previous release loads at boot in every request.' );
 	}
 
+	public function test_only_a_public_member_is_one_another_class_may_reach(): void {
+		require_once __DIR__ . '/../../tools/upgrade/calls.php';
+		$declared = cbuild_calls_members_in( '<?php namespace A; final class Card { public const SHOWN = 1; private const HIDDEN = 2; protected const KEPT = 3; const PLAIN = 4; public static function of() {} private static function on() {} public function label() {} final protected function kept() {} private function with() {} function plain() {} }' )['declared']['a\\card'];
+		self::assertSame( array( 'SHOWN', 'PLAIN' ), $declared['constants'], 'a private or protected constant is not reachable' );
+		self::assertSame( array( 'of', 'label', 'plain' ), $declared['methods'], 'nor is a private or protected method (D-1352)' );
+	}
+
 	public function test_a_callback_names_a_static_call_as_the_scanner_reads_it(): void {
 		require_once __DIR__ . '/../../tools/upgrade/calls.php';
 		$reached = cbuild_calls_members_in( '<?php namespace A; use B\\Card; final class Tab { public function f( array $k ): array { return array_map( array( Card::class, \'label\' ), $k ) + array_map( [ Card::class, \'title\' ], $k ) + array( Card::class, \'x\', 1 ); } }' )['reached'];

@@ -44,11 +44,6 @@ final class Field {
 	public const HELP_LIMIT = 140;
 
 	/**
-	 * A list's type: rows of columns, drawn as a table with a modal (docs/ADMIN-KIT.md), not one of DataForm's.
-	 */
-	public const ROWS = 'rows';
-
-	/**
 	 * What the field says of itself beyond its id, name, label and type, keyed as the script reads it.
 	 *
 	 * @var array<string, mixed>
@@ -175,7 +170,7 @@ final class Field {
 	 */
 	public static function rows( Rows $rows, string $name, string $label ): self {
 		self::of( $rows->id, $name, $label, 'text' );
-		$made       = new self( $rows->id, $name, $label, self::ROWS );
+		$made       = new self( $rows->id, $name, $label, RowsType::NAME );
 		$made->rows = $rows;
 		return $made;
 	}

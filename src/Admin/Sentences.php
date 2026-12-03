@@ -20,7 +20,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
@@ -140,7 +139,7 @@ final class Sentences {
 			/* translators: %s: a file's name. */
 			LayerCheck::NOT_FOUND => sprintf( __( 'Layer image was not saved: no image in the Media Library has the file name "%s".', 'creative-skateboard-builder' ), $parts[0] ),
 			/* translators: 1: a file's name. 2: the attachment IDs of the images with that name, such as 12, 40. */
-			LayerCheck::AMBIGUOUS => sprintf( __( 'Layer image was not saved: more than one image in the Media Library has the file name "%1$s" (IDs %2$s). Use the ID of the one you mean.', 'creative-skateboard-builder' ), $parts[0], self::ids( $parts[1] ?? '' ) ),
+			LayerCheck::AMBIGUOUS => sprintf( __( 'Layer image was not saved: more than one image in the Media Library has the file name "%1$s" (IDs %2$s). Use the ID of the one you mean.', 'creative-skateboard-builder' ), $parts[0], IdList::of( $parts[1] ?? '' ) ),
 			/* translators: %s: a file's media type, such as image/jpeg. */
 			LayerError::WrongType->value => sprintf( __( 'Layer image was not saved: it is %s, and a layer must be a PNG, WebP or AVIF with a transparent background.', 'creative-skateboard-builder' ), $parts[0] ),
 			/* translators: %s: a file's media type, such as image/avif. */
@@ -220,16 +219,5 @@ final class Sentences {
 			/* translators: %s: a section's name. */
 			default => sprintf( __( '%s: what was sent could not be read. Load the page again and try once more.', 'creative-skateboard-builder' ), $field ),
 		};
-	}
-
-	/**
-	 * IDs the check joined with commas, as the locale writes a list: "11, 12 and 13".
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $ids IDs joined with `, `.
-	 */
-	public static function ids( string $ids ): string {
-		return '' === $ids ? '' : Words::joined( explode( ', ', $ids ) );
 	}
 }

@@ -12501,6 +12501,11 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - **The first run found 117 calls.** About 60 were the wiring's. The other 27 methods move, each area in its own commit. Until each lands, `owed-methods.json` holds what is still to move, and it is gone once the last lands.
 - **The moves.**
   - **Domain.** `Fields::span()` becomes `Domain\Kit\RowSpan::of()`, and `Fields::keyed()` becomes `KeyedFields::of()`. Both read through the members `Fields` had in 1.6.0. `Board::wheelSide()` becomes `Domain\Picture\WheelSide::of()`, and `SavedBuild::toArray()` becomes `KeptBuild::write()`, beside its `read()`. These are classes with one job each, not wrappers: each reads or writes one thing.
+- **Public members only.** `members.json` first recorded every member, private ones too. A call to a method that is private in 1.6.0 but public in 1.7.0 then passed both checks, though it fails at run time. `calls.php` now records public members only. That exposed four reaches, and each moved:
+  - `Switches::on()` became `BuildTab\SwitchBox::value()`.
+  - `Sentences::ids()` became `Admin\IdList::of()`, read by `Sentences` and `FindingSentence`.
+  - `Field::ROWS` became `Form\RowsType::NAME`.
+  - `MyBuildsView::prime()` became `Front\BuildPartsMeta::prime()`, read by My builds and the compare.
 - **The cache.** PHPStan's result cache does not see a change to the JSON files. After changing them locally, run `vendor/bin/phpstan clear-result-cache`. CI starts without a cache.
 
 **Evidence.** Red run on `src/`, before any move: 117 errors with the identifier `cbuild.previousMethod`, among them `SavedBuildRepository.php:98` and `UndoStore.php:66`, both on `SavedBuild::toArray()`.

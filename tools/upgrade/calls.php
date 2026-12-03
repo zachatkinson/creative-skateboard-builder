@@ -350,7 +350,7 @@ function cbuild_calls_members_in( string $code ): array {
 				array_pop( $classes );
 			}
 			--$depth;
-		} elseif ( null !== $body && $token->is( T_CONST ) ) {
+		} elseif ( null !== $body && $token->is( T_CONST ) && ! cbuild_calls_hidden( $tokens, $i ) ) {
 			// `const NAME = …`, typed or not, and `const A = 1, B = 2`: each name is the one before its `=`.
 			for ( $j = $i + 1; $j < $count && ! $tokens[ $j ]->is( ';' ); $j++ ) {
 				if ( $tokens[ $j ]->is( '=' ) && $tokens[ $j - 1 ]->is( T_STRING ) ) {
@@ -359,7 +359,7 @@ function cbuild_calls_members_in( string $code ): array {
 			}
 		} elseif ( null !== $body && $token->is( T_CASE ) && null !== $next && $next->is( T_STRING ) ) {
 			$declared[ $body ]['constants'][] = $next->text;
-		} elseif ( null !== $body && $token->is( T_FUNCTION ) && null !== $next ) {
+		} elseif ( null !== $body && $token->is( T_FUNCTION ) && null !== $next && ! cbuild_calls_hidden( $tokens, $i ) ) {
 			$name = $next->is( '&' ) ? $after : $next;
 			if ( null !== $name && $name->is( T_STRING ) ) {
 				$declared[ $body ]['methods'][] = strtolower( $name->text );
@@ -385,6 +385,22 @@ function cbuild_calls_members_in( string $code ): array {
 		'declared' => $declared,
 		'reached'  => $reached,
 	);
+}
+
+/**
+ * Whether the member a `const` or `function` token starts is private or protected: one no other class can reach, so
+ * not among what it may reach of the previous release's class (D-1352).
+ *
+ * @param list<PhpToken> $tokens The file's tokens, without whitespace and comments.
+ * @param int            $at     Where the `const` or `function` is.
+ */
+function cbuild_calls_hidden( array $tokens, int $at ): bool {
+	for ( $i = $at - 1; $i >= 0 && $tokens[ $i ]->is( array( T_PUBLIC, T_PRIVATE, T_PROTECTED, T_STATIC, T_FINAL, T_ABSTRACT, T_READONLY ) ); $i-- ) {
+		if ( $tokens[ $i ]->is( array( T_PRIVATE, T_PROTECTED ) ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**

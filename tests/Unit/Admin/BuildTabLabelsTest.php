@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Presets;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Refusals;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Slots;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\SwitchBox;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Switches;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use PHPUnit\Framework\TestCase;
@@ -70,9 +71,9 @@ final class BuildTabLabelsTest extends TestCase {
 	}
 
 	public function test_a_switch_the_kit_says_nothing_of_is_on(): void {
-		self::assertSame( '1', Switches::on( array(), 'shown' ) );
-		self::assertSame( '1', Switches::on( array( 'shown' => true ), 'shown' ) );
-		self::assertSame( '', Switches::on( array( 'shown' => false ), 'shown' ) );
+		self::assertSame( '1', SwitchBox::value( array(), 'shown' ) );
+		self::assertSame( '1', SwitchBox::value( array( 'shown' => true ), 'shown' ) );
+		self::assertSame( '', SwitchBox::value( array( 'shown' => false ), 'shown' ) );
 	}
 
 	/**

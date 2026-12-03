@@ -59,7 +59,7 @@ final class Presets {
 						Cards::FIELD . '[layout][show_presets]',
 						ControlLabels::preset( 'show_presets' ),
 						'checkbox',
-						Switches::on( $layout, 'show_presets' ),
+						SwitchBox::value( $layout, 'show_presets' ),
 						array( 'note' => __( 'The presets a shopper can start from, under "Start from a ready build". A preset with a part that is gone, sold out or no longer fits is left out, and the Catalogue check lists it. Off, the presets are kept as they are.', 'creative-skateboard-builder' ) )
 					),
 				)

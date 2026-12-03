@@ -158,19 +158,6 @@ final class Switches {
 	}
 
 	/**
-	 * Whether a switch is on, as a box's value: where the kit says nothing, it is. The Layout, Presets and Guides cards'
-	 * switches read it too (the cohesion review's C-88, D-1226).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param array<mixed> $settings The document the switch is in.
-	 * @param string       $key      The switch's key in it.
-	 */
-	public static function on( array $settings, string $key ): string {
-		return false === ( $settings[ $key ] ?? true ) ? '' : '1';
-	}
-
-	/**
 	 * A switch's box with no script, which sends 0 unticked, so a form that sends none keeps the kit's.
 	 *
 	 * @param string       $key      The switch's key in the settings.
@@ -186,7 +173,7 @@ final class Switches {
 			Cards::FIELD . '[settings][' . $key . ']',
 			$label,
 			'checkbox',
-			self::on( $settings, $key ),
+			SwitchBox::value( $settings, $key ),
 			array(
 				'note'     => $note,
 				'unticked' => '0',
@@ -245,7 +232,7 @@ final class Switches {
 	 * @param array<mixed> $settings The settings document to show.
 	 */
 	private static function toggle( string $key, array $settings ): Field {
-		return Cards::toggle( $key, 'settings.' . $key, self::label( $key ), self::on( $settings, $key ) )->help( self::help( $key ) );
+		return Cards::toggle( $key, 'settings.' . $key, self::label( $key ), SwitchBox::value( $settings, $key ) )->help( self::help( $key ) );
 	}
 
 	/**

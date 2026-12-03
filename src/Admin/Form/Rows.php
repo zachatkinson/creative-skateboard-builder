@@ -124,7 +124,7 @@ final class Rows {
 	 * @throws InvalidArgumentException A column that cannot be drawn in a row.
 	 */
 	private static function column( string $id, Field $column, array $ids ): void {
-		if ( Field::ROWS === $column->type ) {
+		if ( RowsType::NAME === $column->type ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" has a list inside a list.', $id ) ) );
 		}
 		if ( ! str_starts_with( $column->name, '[' ) ) {
