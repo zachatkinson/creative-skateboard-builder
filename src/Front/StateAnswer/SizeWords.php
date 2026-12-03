@@ -12,8 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 
@@ -77,7 +77,7 @@ final class SizeWords {
 			return null;
 		}
 		return array(
-			'value'   => Shelf::named( $measure ),
+			'value'   => SizeName::of( $measure ),
 			// Bolts and risers are said in fractions (spec: Numbers and units).
 			'text'    => Words::measure( $measure, SpecKey::RiserThickness === $key || SpecKey::BoltLength === $key ),
 			'measure' => $measure,

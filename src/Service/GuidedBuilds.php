@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
+use CreativeBranding\SkateboardBuilder\Domain\Guide\Budget;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuilds;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
@@ -119,7 +120,7 @@ final readonly class GuidedBuilds {
 		for ( $place = 0; null !== $budget && $place < $decimals; $place++ ) {
 			$budget *= 10;
 		}
-		$kept  = ReadyBuilds::affordable( $totals, $budget );
+		$kept  = Budget::covers( $totals, $budget );
 		$over  = null !== $budget && array() !== $kept && $totals[ $kept[0] ] > $budget;
 		$decks = array();
 		foreach ( $kept as $at ) {

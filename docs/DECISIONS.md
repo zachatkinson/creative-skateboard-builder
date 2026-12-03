@@ -892,6 +892,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
 - [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
+- [D-1441 · A size's name is a measure's, in SizeName](#d-1441--a-sizes-name-is-a-measures-in-sizename--2026-12-02)
+- [D-1442 · What a budget covers is a class of its own, Budget](#d-1442--what-a-budget-covers-is-a-class-of-its-own-budget--2026-12-02)
 
 ## The decisions
 
@@ -12557,5 +12559,29 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** in the request that replaces the plugin's files, only the previous release's calls reach the new classes; a method it reached only from inside the class runs the new class's own code. Matching by name over-keeps (a call `$x->ranks()` keeps every service's `ranks`), which can only pin too much, never too little. The constructors are still checked, as the test builds every service.
 
 **Tests.** `tests/Unit/Tools/PreviousCallsTest.php` on a small release in a temporary folder: a call on another object, a nullsafe call, a template's call, a static call through `use … as`, a static call on a variable class and callback names are kept, as is `__invoke`; calls on `$this`, through `self::`, `static::` and `parent::`, by the class on itself, and in `vendor/` are not; the list is written as graph.php writes it. On the committed fixture, `KitEditor::fieldOf`, `BuilderView::changedWords` and `BuildCart::consider` are kept and `KitEditor::keyFrom` is dropped. A deliberate break, `BuildCart::consider` renamed, failed PreviousContainerTest with `CreativeBranding\SkateboardBuilder\Service\BuildCart::consider() is gone`.
+
+**Status:** Accepted.
+
+### D-1441 · A size's name is a measure's, in SizeName · 2026-12-02
+
+**Context.** The cohesion review of M17 (C-111): a size's name (`8.25in`, `54mm`), written by `Shelf::named()`, read by `Shelf::read()` and matched by `Shelf::NAMED`, sat on the shelf, which lists a step. Nine other files used it: the chips' index, the step's shelf service, the state route's `width` pattern, the guided start, the remembered width and the state answer's sizes.
+
+**Decision.** `Domain\Measure\SizeName` holds the name: `PATTERN`, `of()` and `read()`, each as it was. The shelf's three members are gone, and every caller names `SizeName`. They were never in `docs/HOOKS.md` or the API snapshot, so this is no public rename. The sort policy the review named as optional (a `ShelfOrder`) stays in the shelf: it is how the shelf lists, its one job. Infection's two allowed cast mutants of `Shelf::read()` move with it to `SizeName.php`.
+
+**Why:** a measure's text form belongs with the measure, so the state route, the build link and the chips read one codec that no listing change can move.
+
+**Tests.** `SizeNameTest`: the names, and S3-3's round trip, moved from `ShelfTest` unchanged. Behaviour does not change, so no red run. Deliberate break: `of()` without its inner `rtrim( ..., '0' )` fails `SizeNameTest::test_a_size_is_named_with_no_trailing_zeros_and_its_unit` ("Failed asserting that two strings are identical."), with two `StepShelfTest` cases and one `BuilderShelfTest` case.
+
+**Status:** Accepted.
+
+### D-1442 · What a budget covers is a class of its own, Budget · 2026-12-02
+
+**Context.** The cohesion review of M17 (C-113): `ReadyBuilds::affordable()` read the ready builds' totals against a shopper's budget. `ReadyBuilds` chooses the builds' parts; keeping those a budget covers is a second job, and its only caller, `GuidedBuilds`, calls it after the builds are priced.
+
+**Decision.** `Domain\Guide\Budget::covers( totals, budget )` holds the rule as it was: every build at or under the budget, else the cheapest alone, the first of two as cheap, and every build where there is no budget (D-401). `ReadyBuilds::affordable()` is gone; `GuidedBuilds` calls `Budget::covers()` on the same line. It was never in `docs/HOOKS.md` or the API snapshot. The whole amount's turn into minor units stays in `GuidedBuilds`, which lane 3 owns (S2-19's decimals and D-1211's `MinorUnits` are its).
+
+**Why:** one job a class (the split-to-cohesion rule Zach set on 2 December), and the budget rule can change without touching how parts are chosen.
+
+**Tests.** `BudgetTest` holds `ReadyBuildsTest`'s budget case, moved unchanged. Behaviour does not change, so no red run. Deliberate break: `<=` to `<` in `covers()` fails `BudgetTest::test_a_budget_keeps_the_builds_it_covers_or_the_cheapest_where_it_covers_none` at BudgetTest.php:22, "a build at the budget is in it", "Failed asserting that two arrays are identical."
 
 **Status:** Accepted.

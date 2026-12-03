@@ -23,6 +23,6 @@ NullSafeMethodCall src/Domain/Look/Shelf.php 1
 # An offered part always has a quantity: one that gives no set size where its slot takes more is blocked (R7), so
 # the cast on a ready build's cost does nothing at run time; it narrows Option's ?int for PHPStan (#134).
 CastInt src/Domain/Guide/ReadyBuilds.php 1
-# A size's name is digits alone where it is read (Shelf::NAMED), and PHP reads a string of digits as the same number in
-# sums, so the casts in Shelf::read() change nothing at run time; they hold the int PHPStan types the length as (S3-3).
-CastInt src/Domain/Look/Shelf.php 2
+# A size's name is digits alone where it is read (SizeName::PATTERN), and PHP reads a string of digits as the same number in
+# sums, so the casts in SizeName::read() change nothing at run time; they hold the int PHPStan types the length as (S3-3).
+CastInt src/Domain/Measure/SizeName.php 2
