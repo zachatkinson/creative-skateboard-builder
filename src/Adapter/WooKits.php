@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
+use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -95,6 +96,13 @@ final class WooKits implements Kits {
 	private ?ProductMeta $meta = null;
 
 	/**
+	 * What a price depends on beside the part, which the slots' parts and the rows are kept for.
+	 *
+	 * @var PriceContext
+	 */
+	private PriceContext $prices;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.4.0
@@ -106,7 +114,8 @@ final class WooKits implements Kits {
 	 * @param Clock           $clock    The time.
 	 */
 	public function __construct( private Products $products, private DocumentSchemas $schemas, private SpecIndex $index, PartFacts $facts, private Clock $clock ) {
-		$this->kept = new KeptPartFacts( $facts );
+		$this->kept   = new KeptPartFacts( $facts );
+		$this->prices = new WooPriceContext();
 	}
 
 	/**
@@ -131,6 +140,19 @@ final class WooKits implements Kits {
 	public function withMeta( ProductMeta $meta ): self {
 		$copy       = clone $this;
 		$copy->meta = $meta;
+		return $copy;
+	}
+
+	/**
+	 * A copy that asks this for what a price depends on. Called only from the container's additions (D-208).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param PriceContext $prices What a price depends on beside the part.
+	 */
+	public function withPrices( PriceContext $prices ): self {
+		$copy         = clone $this;
+		$copy->prices = $prices;
 		return $copy;
 	}
 
@@ -221,7 +243,7 @@ final class WooKits implements Kits {
 	 */
 	public function offered( int $kit, Slot $slot ): array {
 		if ( null !== $this->held ) {
-			$key = $kit . '|' . $slot->key . '|' . WooPartCards::context();
+			$key = $kit . '|' . $slot->key . '|' . $this->prices->key();
 			if ( ! isset( $this->held[ $key ] ) ) {
 				$this->held[ $key ] = $this->offeredNow( $slot );
 			}
@@ -265,7 +287,7 @@ final class WooKits implements Kits {
 			return array();
 		}
 		$now  = $this->clock->now()->getTimestamp();
-		$kept = $this->kept->fresh( WooPartCards::context(), $now, $ids, fn( array $missing ): array => $this->says( $now, ...$missing ) );
+		$kept = $this->kept->fresh( $this->prices->key(), $now, $ids, fn( array $missing ): array => $this->says( $now, ...$missing ) );
 		return WooSlotParts::of( $sources, $found, $kept );
 	}
 
@@ -342,7 +364,7 @@ final class WooKits implements Kits {
 			return;
 		}
 		$wanted = array_values( $wanted );
-		$this->kept->keep( WooPartCards::context(), $wanted, $this->says( $this->clock->now()->getTimestamp(), ...$wanted ) );
+		$this->kept->keep( $this->prices->key(), $wanted, $this->says( $this->clock->now()->getTimestamp(), ...$wanted ) );
 	}
 
 	/**

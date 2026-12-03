@@ -828,6 +828,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1116 · WooKits answers the Kits port, and four pieces do its reading](#d-1116--wookits-answers-the-kits-port-and-four-pieces-do-its-reading--2026-12-02)
 - [D-1117 · Gate 27 reads the TypeScript, in npm run check, with no allow list](#d-1117--gate-27-reads-the-typescript-in-npm-run-check-with-no-allow-list--2026-12-02)
 - [D-1118 · The services' long methods are cut at their phases](#d-1118--the-services-long-methods-are-cut-at-their-phases--2026-12-02)
+- [D-1119 · A part's card and look are kept by one reader, by part and by price context in both caches](#d-1119--a-parts-card-and-look-are-kept-by-one-reader-by-part-and-by-price-context-in-both-caches--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12037,6 +12038,20 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Left.** S13-12, a `MigrationTest` case that asks the shop while a migration waits with a column held back, is not built.
 
 **Tests.** Unchanged. Infection on `BuildState`, `StepShelf` and `MigrationRunner`: 100 % covered MSI, the two timeouts at `MigrationRunner`'s cursor loop as before.
+
+### D-1119 · A part's card and look are kept by one reader, by part and by price context in both caches · 2026-12-02
+
+**Context.** L3-20: `WooPartCards::cards()` (116 lines) and `WooPartLooks::looks()` (83) were on the size list since D-1062, and the 1.6.0 audit found them one algorithm written twice (S4-6): prime the parts' posts, read each from the object cache against its stamp, then from the parts table, then from the shop, and keep what was read in both. A look was kept by part alone in the object cache and by price context in the table. And the price context was a static on `WooPartCards`, called from three adapters (S4-7).
+
+**Decision.** Three pieces, each one job:
+
+- `Adapter\PartPosts`: finds which IDs are parts, their posts and their parents' read in two queries, and gives a part's stamp.
+- `Adapter\KeptByStamp`: keeps a part's card or look for each price context while its stamp holds, in the object cache and then the parts table, and reads the rest from the shop through the closure it is handed. Both caches are keyed by part, then by context: a part's object cache entry holds the last four contexts' values, the newest first, for a look as for a card. A look kept for one language is no longer shown in another, at the cost of a look read once for each context, as a card is. `forget()` drops a part's card and look in both.
+- `Port\PriceContext`, answered by `Adapter\WooPriceContext`: what a shown price depends on, `cbuild_price_context` unchanged. `WooPartCards`, `WooPartLooks` and `WooKits` build it in their constructors and take the container's through `withPrices()` (D-208), so a 1.6.0 container builds them as before.
+
+`cards()` and `looks()` each ask the reader and order what it gives; `fresh()` reads what missed from the shop. `WooPartCards::stamp()`, `::context()` and `::byAddress()` and `WooPartLooks::key()` stay as delegates marked `@api`, since a 1.6.0 container's callers use them (`PreviousContainerTest`); `WooCart` (lane 2's) calls `byAddress()` until X-1 moves it to the port. `WooPartCards::CONTEXTS` is `KeptByStamp::CONTEXTS`. Both size-list lines and the jscpd clone are gone.
+
+**Tests.** `WooPartLooksTest::test_a_looks_entry_holds_one_look_for_each_price_context_as_a_cards_does`, red first. S13-7: `WooPartCardsTest::test_the_hooks_are_the_ones_woocommerce_fires` asserts the card is still kept after the hooks are handed what names no product, in place of `assertTrue( true )`. The rest unchanged.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

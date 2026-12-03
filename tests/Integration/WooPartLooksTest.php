@@ -193,6 +193,23 @@ final class WooPartLooksTest extends IntegrationTestCase {
 		self::assertSame( 'Again', $this->looks()->looks( array( $id ) )[ $id ]->name );
 	}
 
+	// The 1.6.0 audit's S4-6 (D-1119): a look is kept as a card is, one for each price context in the part's entry, so a
+	// look named in one language is not shown in another.
+	public function test_a_looks_entry_holds_one_look_for_each_price_context_as_a_cards_does(): void {
+		$wheel = new WC_Product_Simple();
+		$wheel->set_name( 'In two currencies' );
+		$id    = $wheel->save();
+		$shops = get_option( 'woocommerce_currency' );
+		$this->looks()->looks( array( $id ) );
+		update_option( 'woocommerce_currency', 'EUR' );
+		$this->looks()->looks( array( $id ) );
+		update_option( 'woocommerce_currency', $shops );
+		$entry = wp_cache_get( 'look_' . $id, Options::CACHE_GROUP );
+		self::assertIsArray( $entry );
+		self::assertCount( 2, $entry['looks'] ?? array(), 'a look for each context' );
+		self::assertSame( 'In two currencies', $this->looks()->looks( array( $id ) )[ $id ]->name );
+	}
+
 	// The options audit's B1 (D-661): the product's menu order, a variation's parent's, read from the post each time.
 	// WooCommerce's Sorting writes it straight to the posts table and cleans the post's cache, with no save, so the
 	// look's stamp holds (woocommerce/src/Internal/Products/ProductsOrderingMoveService.php, `apply()`).

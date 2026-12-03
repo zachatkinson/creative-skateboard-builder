@@ -56,7 +56,10 @@ final class Additions {
 			Front\Builder::class            => static fn( object $builder, Container $c ): object => $builder instanceof Front\Builder ? $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) ) : $builder,
 			Service\SpecImport::class       => static fn( object $import, Container $c ): object => $import instanceof Service\SpecImport ? $import->withLayers( $c->get( Service\LayerCheck::class ), $c->get( Port\PartLayers::class ) ) : $import,
 			Service\SpecExport::class       => static fn( object $export, Container $c ): object => $export instanceof Service\SpecExport ? $export->withLayers( $c->get( Port\PartLayers::class ) ) : $export,
-			Adapter\WooKits::class          => static fn( object $kits, Container $c ): object => $kits instanceof Adapter\WooKits ? $kits->withMeta( $c->get( Port\ProductMeta::class ) ) : $kits,
+			Adapter\WooKits::class          => static fn( object $kits, Container $c ): object => $kits instanceof Adapter\WooKits ? $kits->withMeta( $c->get( Port\ProductMeta::class ) )->withPrices( $c->get( Port\PriceContext::class ) ) : $kits,
+			// 1.7.0: what a price depends on, as a port (S4-7, D-1119).
+			Adapter\WooPartCards::class     => static fn( object $cards, Container $c ): object => $cards instanceof Adapter\WooPartCards ? $cards->withPrices( $c->get( Port\PriceContext::class ) ) : $cards,
+			Adapter\WooPartLooks::class     => static fn( object $looks, Container $c ): object => $looks instanceof Adapter\WooPartLooks ? $looks->withPrices( $c->get( Port\PriceContext::class ) ) : $looks,
 			Service\ComposedPictures::class => static fn( object $pictures, Container $c ): object => $pictures instanceof Service\ComposedPictures ? $pictures->withLayers( $c->get( Port\ComposedLayers::class ) ) : $pictures,
 			// 1.2.0: the Builder page each kit's Build tab chose (#113, D-348).
 			Front\PageHooks::class          => static fn( object $hooks, Container $c ): object => $hooks instanceof Front\PageHooks ? $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) : $hooks,
