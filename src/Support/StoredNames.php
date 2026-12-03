@@ -28,7 +28,7 @@ final class StoredNames {
 	 *
 	 * @since 1.7.0
 	 */
-	public const string PICTURE_FAILED = 'cbuild_picture_failed';
+	public const PICTURE_FAILED = 'cbuild_picture_failed';
 
 	/**
 	 * The user option, on each site, that holds when the customer's saved builds were last erased, in UTC seconds, so
@@ -36,5 +36,5 @@ final class StoredNames {
 	 *
 	 * @since 1.7.0
 	 */
-	public const string ERASED = 'cbuild_erased';
+	public const ERASED = 'cbuild_erased';
 }

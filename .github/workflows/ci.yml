@@ -293,14 +293,11 @@ jobs:
           php -v | head -n 1 | grep -F 'PHP 7.4'
           php -l creative-skateboard-builder.php
           php -l uninstall.php
-          php -l src/Support/Requirements.php
-          # Below the floors uninstall.php loads these four itself, past the autoloader (D-043).
-          php -l src/Install/Sites.php
-          php -l src/Support/Options.php
-          php -l src/Support/Tables.php
-          php -l src/Install/Uninstaller.php
-          php -l src/Support/ThemeClasses.php
-          php -l src/Install/NetworkFile.php
+          # Below the floors uninstall.php loads its classes itself, past the autoloader (D-043): every file it
+          # requires, read from it, so a class added to that list is checked without editing this one (D-1478).
+          files="$(grep -oE "src/[A-Za-z/]+\.php" uninstall.php | sort -u)"
+          [ -n "$files" ]
+          for file in $files; do php -l "$file"; done
           # The e2e must-use plugins load on every request to the test sites, the zip lifecycle's WP-CLI run on PHP 7.4
           # among them, so they parse there too (D-574).
           for fixture in tests/e2e/mu-plugins/*.php tests/e2e/mu-plugins/*/*.php; do php -l "$fixture"; done
