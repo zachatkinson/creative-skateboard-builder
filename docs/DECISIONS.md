@@ -706,6 +706,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1568 · Gate 32 asks GitHub twice under CI](#d-1568--gate-32-asks-github-twice-under-ci--2026-12-03)
 - [D-1570 · PHPStan holds gate 2's last four names](#d-1570--phpstan-holds-gate-2s-last-four-names--2026-12-03)
 - [D-1571 · The size list and the dead-code baseline are closed](#d-1571--the-size-list-and-the-dead-code-baseline-are-closed--2026-12-03)
+- [D-1572 · The documents, the shop's name and test addresses are held by gates](#d-1572--the-documents-the-shops-name-and-test-addresses-are-held-by-gates--2026-12-03)
 
 ### Releases and the repository
 
@@ -14875,5 +14876,21 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** a list that only shrinks still admits a new entry by the same edit that adds the class; a refusal makes empty the only state.
 
 **Tests.** Red: with gate 35 absent, the self-test said "gate 35 did not reject" `35-an-entry-in-the-size-list.size-allowed.txt` and `35-an-entry-in-the-dead-code-baseline.neon`; a list of comments alone (`0-clean-an-empty-size-list`) passes, and so does the tree. Deliberate break: the comment filter dropped, and the clean list was refused.
+
+**Status:** Accepted.
+
+### D-1572 · The documents, the shop's name and test addresses are held by gates · 2026-12-03
+
+**Context.** The M17 gate audit found three of CLAUDE.md's rules held by nothing. G4: the copy rules (no em dashes, no exclamation marks) were checked on the POT (gate 8) but not on the documents. G5: nothing refused the shop's name in shipped code ("Nothing shop-specific in code"); `src/Front/PageTitle.php:67`'s translator comment named Skatehouse, and that comment reaches the POT. G6: nothing held tests to `@example.com` addresses ("Never use a real person's address in tests").
+
+**Decision.**
+
+- **Gate 36** refuses an em dash, and an exclamation mark after a word, in every Markdown file git tracks, outside code spans and double-quoted text, which give a tool's or a person's words as written. `tests/Fixtures/` is left out.
+- **Gate 37** refuses `skatehouse`, any case, in `src/`, `templates/`, `assets/src/`, the main file and `uninstall.php`, comments included. `PageTitle.php`'s translator comment now says "The shop"; the POT follows when the lead's land-i18n makes it again.
+- **Gate 38** refuses an address in `tests/` or `tools/` whose domain is not `example.com`, `.org` or `.net`, the gates' own snippets and lock files left out.
+
+**Why:** a rule only the reviewer remembers is one a tired commit breaks.
+
+**Tests.** Red: the self-test said "gate 36 did not reject" `36-an-em-dash-in-a-document.living.md` and `36-an-exclamation-mark-in-a-document.living.md`, "gate 37 did not reject 37-the-shops-name-in-a-comment" and "gate 38 did not reject 38-a-real-address-in-a-test" (an address at a `.invalid` domain). On the tree gate 37 named `src/Front/PageTitle.php:67`, now changed; gates 36 and 38 found nothing. A snippet of quoted and coded words passes. Deliberate break: gate 36's em dash test taken out, and its em dash snippet passed.
 
 **Status:** Accepted.

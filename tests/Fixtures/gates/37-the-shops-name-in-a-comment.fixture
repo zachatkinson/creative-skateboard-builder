@@ -1,0 +1,12 @@
+<?php
+declare( strict_types=1 );
+namespace CreativeBranding\SkateboardBuilder\Support;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+// Skatehouse sells the first kits.
+final class Probe {
+	public function run(): int {
+		return 2;
+	}
+}

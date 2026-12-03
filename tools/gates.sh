@@ -631,5 +631,50 @@ if gate 35; then
 	fi
 fi
 
+# 36. The copy rules on the documents (docs/STANDARDS.md: Copy): no em dash, and no exclamation mark ending a word, in
+# any Markdown file git tracks. A code span and a quotation are left out: they give a tool's words as it wrote them
+# (D-1572).
+if gate 36; then
+	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+		docs="$(git ls-files -- '*.md' ':!tests/Fixtures/' 2> /dev/null || true)"
+	else
+		docs="$(find . -name '*.md' -not -path './tests/Fixtures/*' -not -path './node_modules/*' -not -path './vendor/*' 2> /dev/null | sed 's|^\./||' || true)"
+	fi
+	if [ -n "$docs" ]; then
+		hits="$(while IFS= read -r doc; do [ -f "$doc" ] && printf '%s\0' "$doc"; done <<<"$docs" | xargs -0 awk '{ line = $0; gsub(/`[^`]*`/, "", line); gsub(/"[^"]*"/, "", line); if (line ~ /—/ || line ~ /[A-Za-z)]!([[:space:]]|$)/) print FILENAME ":" FNR ": " $0 }' || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 36: an em dash or an exclamation mark in a document (docs/STANDARDS.md: Copy):"; echo "$hits"; status=1
+		fi
+	fi
+fi
+
+# 37. The shop's name in what the plugin ships: nothing shop-specific in code (CLAUDE.md: Rules). Comments too, as a
+# translator's comment reaches the POT (D-1572).
+if gate 37; then
+	shop_dirs=()
+	for dir in src templates assets/src; do
+		if [ -d "$dir" ]; then shop_dirs+=( "$dir" ); fi
+	done
+	hits="$(grep -rniE 'skatehouse' ${shop_dirs[@]+"${shop_dirs[@]}"} "$main" uninstall.php 2> /dev/null || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 37: the shop's name in the plugin; shop choices are settings (CLAUDE.md: Rules):"; echo "$hits"; status=1
+	fi
+fi
+
+# 38. A test's address that is not example.com's, .org's or .net's: tests never use a real person's address
+# (CLAUDE.md: Never). An address after // is a URL's user, not a mailbox (D-1572).
+if gate 38; then
+	test_dirs=()
+	for dir in tests tools; do
+		if [ -d "$dir" ]; then test_dirs+=( "$dir" ); fi
+	done
+	if [ "${#test_dirs[@]}" -gt 0 ]; then
+		hits="$(grep -rnIoE '(^|[^A-Za-z0-9._%+/-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}' "${test_dirs[@]}" --exclude='*.lock' --exclude-dir=node_modules --exclude-dir=vendor 2> /dev/null | grep -v '^tests/Fixtures/gates/' | grep -vE '@example\.(com|org|net)$' || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 38: an address in a test that is not example.com's; use shopper+N@example.com:"; echo "$hits"; status=1
+		fi
+	fi
+fi
+
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi
 exit "$status"
