@@ -162,3 +162,8 @@ if ( ! function_exists( 'wp_getimagesize' ) ) {
 		return $GLOBALS['cbuild_test_image_sizes'][ $filename ] ?? false;
 	}
 }
+if ( ! function_exists( 'get_woocommerce_currency_symbol' ) ) {
+	function get_woocommerce_currency_symbol( string $currency = '' ): string {
+		return '$';
+	}
+}

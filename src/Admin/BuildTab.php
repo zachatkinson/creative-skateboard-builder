@@ -383,42 +383,42 @@ final class BuildTab {
 		$guides   = new Guides( $fields );
 		return array(
 			Codes::SLOTS    => array(
-				__( 'Slots', 'creative-skateboard-builder' ),
+				Slots::title(),
 				__( 'The parts a build is made of, in the order the builder asks for them. The deck comes first, since every other part is checked against it. What may fill a slot: a product in every category and brand named here that also has each attribute value named, and any product named itself. A slot\'s key is made when it is first saved and does not change, since builds and orders store it.', 'creative-skateboard-builder' ),
 				( new Slots( $fields ) )->groups( $shown[ Codes::SLOTS ], $known, Presets::naming( $shown[ Codes::PRESETS ] ), self::questions( $settings ) ),
 			),
 			Codes::RULES    => array(
-				__( 'Rules', 'creative-skateboard-builder' ),
+				Rules::title(),
 				__( 'What the builder checks before it offers a part. A rule that is off checks nothing. A measurement takes a decimal or a fraction: 0.25 or 1/4.', 'creative-skateboard-builder' ),
 				( new Rules( $fields ) )->groups( $shown[ Codes::RULES ] ),
 			),
 			Codes::PRESETS  => array(
-				__( 'Presets', 'creative-skateboard-builder' ),
+				Presets::title(),
 				__( 'Up to six builds a shopper can start from. Each is saved only when its parts are ones its slots take and the rules let them go together. Leave a preset\'s name and parts empty to have none.', 'creative-skateboard-builder' ),
 				( new Presets( $fields ) )->groups( $shown[ Codes::PRESETS ], $shown[ Codes::SLOTS ], $shown[ Codes::LAYOUT ] ),
 			),
 			Codes::ASSEMBLY => array(
-				__( 'Assembly', 'creative-skateboard-builder' ),
+				Assembly::title(),
 				__( 'What the shop charges to put a build together, and what the shopper is told of it.', 'creative-skateboard-builder' ),
 				( new Assembly( $fields ) )->groups( $shown[ Codes::ASSEMBLY ], $settings ),
 			),
 			Codes::PICTURE  => array(
-				__( 'Picture', 'creative-skateboard-builder' ),
+				Picture::title(),
 				__( 'How the picture of a build stacks its parts, seen from underneath with the nose up. Layer 1 is drawn first, at the bottom. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ),
 				( new Picture( $fields ) )->groups( $shown[ Codes::PICTURE ], $shown[ Codes::SLOTS ] ),
 			),
 			Codes::LAYOUT   => array(
-				__( 'Layout', 'creative-skateboard-builder' ),
+				Layout::title(),
 				__( 'How the builder is laid out on a desktop, which search its steps use, and where shoppers find it. A phone always shows the board above the step.', 'creative-skateboard-builder' ),
 				$this->layout( $fields )->groups( $shown[ Codes::LAYOUT ], $settings, $kit ),
 			),
 			Cards::GUIDE    => array(
-				__( 'Width guide', 'creative-skateboard-builder' ),
+				Guides::title( Cards::GUIDE ),
 				__( 'Under the deck step\'s question "What width do you ride?", "Not sure of your width?" opens a table of shoe sizes and the deck widths each rides.', 'creative-skateboard-builder' ),
 				$guides->width( $settings ),
 			),
 			Cards::WHEELS   => array(
-				__( 'Wheel guide', 'creative-skateboard-builder' ),
+				Guides::title( Cards::WHEELS ),
 				__( 'Before the first step, "Help me choose" asks where the shopper skates and recommends wheels in these sizes, and its ready builds have them. Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ),
 				$guides->wheels( $settings ),
 			),

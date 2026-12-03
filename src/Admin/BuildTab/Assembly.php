@@ -94,11 +94,11 @@ final class Assembly {
 			$field( 'lead_time', 'text' )->value( Cards::text( $assembly, 'lead_time' ) )->rules( maxLength: KitAssembly::MAX_LEAD_TIME ),
 			$field( 'lead_days', 'text' )->value( Cards::text( $settings, 'lead_days' ) ),
 			$field( 'returns_notice', 'text' )->control( 'textarea' )->value( Cards::text( $assembly, 'returns_notice' ) )->rules( maxLength: KitAssembly::MAX_RETURNS_NOTICE ),
-			Field::says( 'assembly_said', __( 'Assembly', 'creative-skateboard-builder' ), self::said( $assembly, $decides ) ),
+			Field::says( 'assembly_said', self::title(), self::said( $assembly, $decides ) ),
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'assembly_card', __( 'Assembly', 'creative-skateboard-builder' ), array_keys( $described ) )->closed( 'assembly_said' ),
+			'card'   => Card::of( 'assembly_card', self::title(), array_keys( $described ) )->closed( 'assembly_said' ),
 		);
 	}
 
@@ -236,5 +236,15 @@ final class Assembly {
 			'always'  => __( 'Always assembled', 'creative-skateboard-builder' ),
 			'never'   => __( 'Never assembled', 'creative-skateboard-builder' ),
 		);
+	}
+
+	/**
+	 * The card's title, said once for its section, its card and a save's notices (the cohesion review's C-88 and
+	 * C-91, D-1226).
+	 *
+	 * @since 1.7.0
+	 */
+	public static function title(): string {
+		return __( 'Assembly', 'creative-skateboard-builder' );
 	}
 }

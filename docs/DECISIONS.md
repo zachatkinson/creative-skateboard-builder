@@ -883,6 +883,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1223 · BuildCart is one door to a check, an attach and the builds they share](#d-1223--buildcart-is-one-door-to-a-check-an-attach-and-the-builds-they-share--2026-12-02)
 - [D-1224 · SpecImport runs an import, and a reader and a plan of their own do the rest](#d-1224--specimport-runs-an-import-and-a-reader-and-a-plan-of-their-own-do-the-rest--2026-12-02)
 - [D-1225 · The order is written, shown and guarded by three classes, and a line's words have one home](#d-1225--the-order-is-written-shown-and-guarded-by-three-classes-and-a-lines-words-have-one-home--2026-12-02)
+- [D-1226 · Each Build-tab card says its labels and its title once](#d-1226--each-build-tab-card-says-its-labels-and-its-title-once--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12376,6 +12377,39 @@ The two halves met only through the `$taken` and `$replacing` maps and the cache
 - **Red run:** `LineWordsTest::test_a_part_is_named_with_its_slot`, `Error: Class "CreativeBranding\SkateboardBuilder\Support\LineWords" not found`.
 - **Deliberate break,** `assemblyLine()` saying "not added" for free assembly: `LineWordsTest.php:31` fails, and so does `OrderTest::test_a_kits_line_on_the_order_says_what_its_amount_is_in_place_of_a_bare_price`.
 - **Restored:** the unit tests and the integration tests over the order, the emails, the cart, Order again, the workshop, privacy and the Store API pass. Infection kills every mutant of `LineWords` (100 % MSI). The three Order classes join OrderHooks in Infection's list of WooCommerce-bound files, which integration tests prove (D-137).
+
+### D-1226 · Each Build-tab card says its labels and its title once · 2026-12-02
+
+**Context.** The cohesion review's C-88, and the section-title half of C-91. Every Build-tab card said its fields' labels twice: once in the form with no script and once in the admin kit's. `Refusals` kept a third copy of the labels so a save's notices could name a field, and its `title()` and `BuildTab::groups()` were the third and fourth copies of each card's title. `Switches::on()` was private, and its test was re-inlined six times in Layout, Presets and Guides.
+
+**Decision.**
+
+- Each card owns its labels and its title. `Slots`, `Presets`, `Rules`, `Picture` and `Guides` get a `label($key)`, and `Page` gets a `label()`. `Assembly`, `Layout` and `Switches` already had one; `Switches` now also words `view_3d_opens` and `view_3d`.
+- Every card has a `title()`. `Guides::title($card)` covers both guides.
+- Each card's two forms call its own `label()`. `Refusals::labels()` and `Refusals::title()` call the cards. So do the sections of `BuildTab::groups()`.
+- Text said twice inside a card is said once:
+  - where the 3D view opens: its label and its help;
+  - the Save build and Link to this build notes;
+  - Show the width guide's help.
+- `Switches::on()` is public, and the cards that inlined it call it.
+
+A notice now names a field exactly as its card labels it, so three notices read differently:
+
+| Field | Before | Now |
+| --- | --- | --- |
+| Axle fit | "The axle fits within" | "With no range: the axle fits within" |
+| Riser suggestion | "Wheel over the limit by up to" | "For a wheel over the limit by up to" |
+| Fee | "Fee" | "Fee ($)", with the shop's currency |
+
+`BuildTabTest` expects the fee's new wording.
+
+**Reason.** One job per class (Zach, 2 Dec), and one home for each label, so the tab, the kit and the notices cannot drift apart. The difference above shows that they already had.
+
+**Evidence.**
+
+- **Red run:** `BuildTabLabelsTest::test_a_notice_names_a_field_by_the_label_its_card_gives_it`, `Error: Call to undefined method …\Admin\BuildTab\Slots::label()`. `test_a_switch_the_kit_says_nothing_of_is_on` fails with "Call to private method …\Switches::on()".
+- **Deliberate break,** `Refusals::labels()` giving `Rules`' `over` a word of its own again: `BuildTabLabelsTest.php:37` fails on the riser suggestion's name.
+- **Restored:** the unit tests pass, with `SwitchesTest` now reading Ready-build picks' note whole and a test that no card gives two fields one label. 292 integration tests pass over the Build tab, the kit editor, the guides, assembly and presets. The unit suite's WordPress shims gain `get_woocommerce_currency_symbol()`, which the fee's label reads. Infection kills every mutant of the cards it mutates (100 % MSI).
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

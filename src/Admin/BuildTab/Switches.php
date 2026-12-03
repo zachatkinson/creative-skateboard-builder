@@ -115,10 +115,10 @@ final class Switches {
 			}
 			// Where the 3D view opens (the options audit's T2, D-660), and See it at real size (1.6.0, D-909) after it.
 			$fields[] = $switch->visibleWhen( 'board_view', Cards::SOLID );
-			$fields[] = Field::of( 'view_3d_opens', Cards::name( 'settings.view_3d_opens' ), __( 'The 3D view opens on', 'creative-skateboard-builder' ), 'text' )
+			$fields[] = Field::of( 'view_3d_opens', Cards::name( 'settings.view_3d_opens' ), self::label( 'view_3d_opens' ), 'text' )
 				->control( 'select' )
 				->choices( self::places() )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ) )
+				->help( self::help( 'view_3d_opens' ) )
 				->value( self::opening( $settings ) )
 				->at( Cards::IDS . '-settings-view_3d_opens' )
 				->visibleWhen( 'board_view', Cards::SOLID );
@@ -167,18 +167,23 @@ final class Switches {
 			'tricks'     => __( 'Trick buttons', 'creative-skateboard-builder' ),
 			'save_build' => __( 'Save build', 'creative-skateboard-builder' ),
 			'build_link' => __( 'Link to this build', 'creative-skateboard-builder' ),
-			'board_view' => self::boardLabel(),
-			default      => __( 'See it at real size', 'creative-skateboard-builder' ),
+			'board_view'    => self::boardLabel(),
+			'view_3d_opens' => __( 'The 3D view opens on', 'creative-skateboard-builder' ),
+			'view_3d'       => __( '3D view', 'creative-skateboard-builder' ),
+			default         => __( 'See it at real size', 'creative-skateboard-builder' ),
 		};
 	}
 
 	/**
-	 * Whether a switch is on: where the kit says nothing, it is.
+	 * Whether a switch is on, as a box's value: where the kit says nothing, it is. The Layout, Presets and Guides cards'
+	 * switches read it too (the cohesion review's C-88, D-1226).
 	 *
-	 * @param array<mixed> $settings The settings document to show.
-	 * @param string       $key      The switch's key in the settings.
+	 * @since 1.7.0
+	 *
+	 * @param array<mixed> $settings The document the switch is in.
+	 * @param string       $key      The switch's key in it.
 	 */
-	private static function on( array $settings, string $key ): string {
+	public static function on( array $settings, string $key ): string {
 		return false === ( $settings[ $key ] ?? true ) ? '' : '1';
 	}
 
@@ -218,12 +223,12 @@ final class Switches {
 		return $this->fields->field(
 			Cards::IDS . '-settings-view_3d_opens',
 			Cards::FIELD . '[settings][view_3d_opens]',
-			__( 'The 3D view opens on', 'creative-skateboard-builder' ),
+			self::label( 'view_3d_opens' ),
 			'select',
 			self::opening( $settings ),
 			array(
 				'options' => self::places(),
-				'note'    => __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ),
+				'note'    => self::help( 'view_3d_opens' ),
 				'hidden'  => $hidden,
 			)
 		);
@@ -250,8 +255,7 @@ final class Switches {
 			'picks'      => __( 'A card whose part a ready build uses says which, such as "Picked for Street". Off, no card says it.', 'creative-skateboard-builder' ),
 			'ratings'    => __( 'A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce\'s star ratings are off.', 'creative-skateboard-builder' ),
 			'tricks'     => __( 'The 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. None plays until it is pressed.', 'creative-skateboard-builder' ),
-			'save_build' => __( 'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.', 'creative-skateboard-builder' ),
-			default      => __( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens.', 'creative-skateboard-builder' ),
+			default      => self::help( $key ),
 		};
 	}
 
@@ -268,6 +272,7 @@ final class Switches {
 			'tricks'     => /* translators: A field's help, 140 characters at most. */ __( 'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.', 'creative-skateboard-builder' ),
 			'save_build' => /* translators: A field's help, 140 characters at most. */ __( 'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.', 'creative-skateboard-builder' ),
 			'build_link' => /* translators: A field's help, 140 characters at most. */ __( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens.', 'creative-skateboard-builder' ),
+			'view_3d_opens' => /* translators: A field's help, 140 characters at most. */ __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ),
 			default      => /* translators: A field's help, 140 characters at most. */ __( 'On phones that can, a button in the 3D view shows the board in the room at its real size.', 'creative-skateboard-builder' ),
 		};
 	}

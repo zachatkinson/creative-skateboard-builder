@@ -241,7 +241,7 @@ final class Refusals {
 	private static function named( string $document, string $path, array $shown ): string {
 		$found = array();
 		if ( 1 === preg_match( '/\Awheel_guide\.([a-z]+)\.(from|to)\z/', $path, $found ) && null !== RidingStyle::tryFrom( $found[1] ) ) {
-			$label = 'from' === $found[2] ? __( 'Smallest wheel', 'creative-skateboard-builder' ) : __( 'Largest wheel', 'creative-skateboard-builder' );
+			$label = Guides::label( 'wheel.' . $found[2] );
 			/* translators: 1: a riding style, such as Street. 2: a field's label, such as Smallest wheel. */
 			return sprintf( __( 'Wheel guide, %1$s, %2$s', 'creative-skateboard-builder' ), Words::style( RidingStyle::from( $found[1] ) ), $label );
 		}
@@ -271,11 +271,7 @@ final class Refusals {
 	 * @param string $field The field's key in the row.
 	 */
 	private static function widthRow( int $at, string $field ): string {
-		$label = array(
-			'shoe' => __( 'Shoe size', 'creative-skateboard-builder' ),
-			'from' => __( 'Deck width from', 'creative-skateboard-builder' ),
-			'to'   => __( 'Deck width to', 'creative-skateboard-builder' ),
-		)[ $field ] ?? '';
+		$label = in_array( $field, array( 'shoe', 'from', 'to' ), true ) ? Guides::label( $field ) : '';
 		if ( '' === $label ) {
 			/* translators: %d: a row's number in the width guide, 1 to 12. */
 			return sprintf( __( 'Width guide, row %d', 'creative-skateboard-builder' ), $at + 1 );
@@ -329,48 +325,28 @@ final class Refusals {
 	 * @return array<string, string>
 	 */
 	private static function labels(): array {
-		return array(
-			'key'                => __( 'Kind of part', 'creative-skateboard-builder' ),
-			'label'              => __( 'Label', 'creative-skateboard-builder' ),
-			'help'               => __( 'Help text', 'creative-skateboard-builder' ),
-			'question'           => __( 'Question', 'creative-skateboard-builder' ),
-			'units'              => __( 'Units per build', 'creative-skateboard-builder' ),
-			'default'            => __( 'Default part', 'creative-skateboard-builder' ),
-			'sources.categories' => __( 'Categories', 'creative-skateboard-builder' ),
-			'sources.brands'     => __( 'Brands', 'creative-skateboard-builder' ),
-			'sources.products'   => __( 'Products', 'creative-skateboard-builder' ),
-			'sources.attributes' => __( 'Attribute values', 'creative-skateboard-builder' ),
-			'name'               => __( 'Name', 'creative-skateboard-builder' ),
-			'description'        => __( 'Description', 'creative-skateboard-builder' ),
-			'fee'                => __( 'Fee', 'creative-skateboard-builder' ),
-			'lead_time'          => Assembly::label( 'lead_time' ),
-			'lead_days'          => Assembly::label( 'lead_days' ),
-			'returns_notice'     => Assembly::label( 'returns_notice' ),
-			'range_tolerance'    => __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ),
-			'axle_fit'           => __( 'The axle fits within', 'creative-skateboard-builder' ),
-			'axle_warn'          => __( 'The axle warns within', 'creative-skateboard-builder' ),
-			'limits.low'         => __( 'Largest wheel on a low truck', 'creative-skateboard-builder' ),
-			'limits.mid'         => __( 'Largest wheel on a mid truck', 'creative-skateboard-builder' ),
-			'limits.high'        => __( 'Largest wheel on a high truck', 'creative-skateboard-builder' ),
-			'over'               => __( 'Wheel over the limit by up to', 'creative-skateboard-builder' ),
-			'riser'              => __( 'The riser to suggest', 'creative-skateboard-builder' ),
-			'wheelbase'          => __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ),
-			'start_button'       => Layout::label( 'start_button' ),
-			'builder_page'       => __( 'Builder page', 'creative-skateboard-builder' ),
-			'swaps'              => Layout::label( 'swaps' ),
-			'stage_side'         => Layout::label( 'stage_side' ),
-			'board_size'         => Layout::label( 'board_size' ),
-			'search'             => Layout::label( 'search' ),
-			'motion'             => Layout::label( 'motion' ),
-			'show_presets'       => __( 'Show ready builds', 'creative-skateboard-builder' ),
-			'width_guide'        => __( 'Width guide', 'creative-skateboard-builder' ),
-			'width_guide.rows'   => __( 'Width guide', 'creative-skateboard-builder' ),
-			'width_guide.shown'  => __( 'Show the width guide', 'creative-skateboard-builder' ),
-			'wheel_guide'        => __( 'Wheel guide', 'creative-skateboard-builder' ),
-			'wheel_guide.rows'   => __( 'Wheel guide', 'creative-skateboard-builder' ),
-			'view_3d'            => __( '3D view', 'creative-skateboard-builder' ),
-			'assembly'           => Assembly::label( 'assembly' ),
-		) + array_combine( self::SWITCHES, array_map( array( Switches::class, 'label' ), self::SWITCHES ) );
+		$slots    = array( 'key', 'label', 'help', 'question', 'units', 'default', 'sources.categories', 'sources.brands', 'sources.products', 'sources.attributes' );
+		$rules    = array( 'range_tolerance', 'axle_fit', 'axle_warn', 'limits.low', 'limits.mid', 'limits.high', 'over', 'riser' );
+		$assembly = array( 'fee', 'lead_time', 'lead_days', 'returns_notice', 'assembly' );
+		$layout   = array( 'start_button', 'swaps', 'stage_side', 'board_size', 'search', 'motion' );
+		$switches = array( ...self::SWITCHES, 'view_3d' );
+		return array_combine( $slots, array_map( array( Slots::class, 'label' ), $slots ) )
+			+ array_combine( $rules, array_map( array( Rules::class, 'label' ), $rules ) )
+			+ array_combine( $assembly, array_map( array( Assembly::class, 'label' ), $assembly ) )
+			+ array_combine( $layout, array_map( array( Layout::class, 'label' ), $layout ) )
+			+ array_combine( $switches, array_map( array( Switches::class, 'label' ), $switches ) )
+			+ array(
+				'name'              => Presets::label( 'name' ),
+				'description'       => Presets::label( 'description' ),
+				'show_presets'      => Presets::label( 'show_presets' ),
+				'wheelbase'         => Picture::label( 'wheelbase' ),
+				'builder_page'      => Page::label(),
+				'width_guide'       => Guides::title( Cards::GUIDE ),
+				'width_guide.rows'  => Guides::title( Cards::GUIDE ),
+				'width_guide.shown' => Guides::label( 'width_guide.shown' ),
+				'wheel_guide'       => Guides::title( Cards::WHEELS ),
+				'wheel_guide.rows'  => Guides::title( Cards::WHEELS ),
+			);
 	}
 
 	/**
@@ -380,12 +356,12 @@ final class Refusals {
 	 */
 	private static function title( string $document ): string {
 		return match ( $document ) {
-			Codes::SLOTS   => __( 'Slots', 'creative-skateboard-builder' ),
-			Codes::RULES   => __( 'Rules', 'creative-skateboard-builder' ),
-			Codes::PRESETS => __( 'Presets', 'creative-skateboard-builder' ),
-			Codes::PICTURE => __( 'Picture', 'creative-skateboard-builder' ),
-			Codes::LAYOUT, Codes::SETTINGS => __( 'Layout', 'creative-skateboard-builder' ),
-			default            => __( 'Assembly', 'creative-skateboard-builder' ),
+			Codes::SLOTS   => Slots::title(),
+			Codes::RULES   => Rules::title(),
+			Codes::PRESETS => Presets::title(),
+			Codes::PICTURE => Picture::title(),
+			Codes::LAYOUT, Codes::SETTINGS => Layout::title(),
+			default            => Assembly::title(),
 		};
 	}
 }

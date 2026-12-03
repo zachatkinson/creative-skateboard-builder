@@ -62,15 +62,15 @@ final class Guides {
 					$this->fields->field(
 						$id . '-shown',
 						$name . '[shown]',
-						__( 'Show the width guide', 'creative-skateboard-builder' ),
+						self::label( 'width_guide.shown' ),
 						'checkbox',
-						false !== ( $guide['shown'] ?? true ) ? '1' : '',
-						array( 'note' => __( 'Off, the guide is left out of the page, and its rows are kept.', 'creative-skateboard-builder' ) )
+						Switches::on( $guide, 'shown' ),
+						array( 'note' => self::shownHelp() )
 					),
 					$this->fields->field(
 						$id . '-plugins',
 						$name . '[plugins]',
-						__( 'Use the builder\'s rows', 'creative-skateboard-builder' ),
+						self::label( 'width_guide.plugins' ),
 						'checkbox',
 						$plugins ? '1' : '',
 						array( 'note' => __( 'The builder\'s rows go by US shoe size and are shown in the shopper\'s language. Ticked, the rows below are not saved: untick it to save your own. With no rows, the guide has the builder\'s.', 'creative-skateboard-builder' ) )
@@ -104,11 +104,11 @@ final class Guides {
 			$groups[] = Cards::group(
 				$id . '-' . $style->value,
 				array(
-					$this->fields->field( $id . '-' . $style->value . '-from', $name . '[' . $style->value . '][from]', Labels::labelled( __( 'Smallest wheel', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
+					$this->fields->field( $id . '-' . $style->value . '-from', $name . '[' . $style->value . '][from]', Labels::labelled( self::label( 'wheel.from' ), Labels::sign( Unit::Millimetre ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
 					$this->fields->field(
 						$id . '-' . $style->value . '-to',
 						$name . '[' . $style->value . '][to]',
-						Labels::labelled( __( 'Largest wheel', 'creative-skateboard-builder' ), Labels::sign( Unit::Millimetre ) ),
+						Labels::labelled( self::label( 'wheel.to' ), Labels::sign( Unit::Millimetre ) ),
 						'text',
 						Cards::measure( $row['to'] ?? '' ),
 						/* translators: 1: the smallest wheel size the builder recommends, such as 50 mm. 2: the largest, such as 54 mm. */
@@ -132,17 +132,17 @@ final class Guides {
 	public static function widthForm( array $settings ): array {
 		$guide   = is_array( $settings['width_guide'] ?? null ) ? $settings['width_guide'] : array();
 		$plugins = ! isset( $guide['rows'] );
-		$shownOn = false !== ( $guide['shown'] ?? true );
+		$shownOn = '1' === Switches::on( $guide, 'shown' );
 		$rows    = $plugins ? self::pluginRows() : Cards::rows( $guide, 'rows' );
 		$fields  = array(
-			Cards::toggle( 'guide_shown', 'settings.width_guide.shown', __( 'Show the width guide', 'creative-skateboard-builder' ), $shownOn ? '1' : '' )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'Off, the guide is left out of the page, and its rows are kept.', 'creative-skateboard-builder' ) ),
-			Cards::toggle( 'guide_plugins', 'settings.width_guide.plugins', __( 'Use the builder\'s rows', 'creative-skateboard-builder' ), $plugins ? '1' : '' )
+			Cards::toggle( 'guide_shown', 'settings.width_guide.shown', self::label( 'width_guide.shown' ), $shownOn ? '1' : '' )
+				->help( self::shownHelp() ),
+			Cards::toggle( 'guide_plugins', 'settings.width_guide.plugins', self::label( 'width_guide.plugins' ), $plugins ? '1' : '' )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'By US shoe size, in the shopper\'s language. Turn it off to show and save rows of your own.', 'creative-skateboard-builder' ) ),
 			self::rowsField( $rows ),
 			Field::says(
 				'guide_said',
-				__( 'Width guide', 'creative-skateboard-builder' ),
+				self::title( Cards::GUIDE ),
 				match ( true ) {
 					! $shownOn => __( 'Hidden', 'creative-skateboard-builder' ),
 					$plugins   => __( 'The builder\'s rows', 'creative-skateboard-builder' ),
@@ -153,7 +153,7 @@ final class Guides {
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'guide_card', __( 'Width guide', 'creative-skateboard-builder' ), array( 'guide_shown', 'guide_plugins', 'guide_rows' ) )->closed( 'guide_said' ),
+			'card'   => Card::of( 'guide_card', self::title( Cards::GUIDE ), array( 'guide_shown', 'guide_plugins', 'guide_rows' ) )->closed( 'guide_said' ),
 		);
 	}
 
@@ -188,13 +188,13 @@ final class Guides {
 		}
 		$fields[] = Field::says(
 			'wheels_said',
-			__( 'Wheel guide', 'creative-skateboard-builder' ),
+			self::title( Cards::WHEELS ),
 			0 === $own
 				? __( 'The builder\'s sizes', 'creative-skateboard-builder' )
 				/* translators: %d: how many riding styles have wheel sizes of the kit's own. */
 				: sprintf( _n( 'Your own sizes for %d style', 'Your own sizes for %d styles', $own, 'creative-skateboard-builder' ), $own )
 		);
-		$card = Card::of( 'wheels_card', __( 'Wheel guide', 'creative-skateboard-builder' ), $styles )
+		$card = Card::of( 'wheels_card', self::title( Cards::WHEELS ), $styles )
 			->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ) )
 			->closed( 'wheels_said' );
 		return array(
@@ -246,12 +246,12 @@ final class Guides {
 		return Cards::group(
 			$id,
 			array(
-				$this->fields->field( $id . '-shoe', $name . '[shoe]', __( 'Shoe size', 'creative-skateboard-builder' ), 'text', Cards::text( $row, 'shoe' ), array( 'max' => SizeGuide::MAX_SHOE ) ),
-				$this->fields->field( $id . '-from', $name . '[from]', Labels::labelled( __( 'Deck width from', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
+				$this->fields->field( $id . '-shoe', $name . '[shoe]', self::label( 'shoe' ), 'text', Cards::text( $row, 'shoe' ), array( 'max' => SizeGuide::MAX_SHOE ) ),
+				$this->fields->field( $id . '-from', $name . '[from]', Labels::labelled( self::label( 'from' ), Labels::sign( Unit::Inch ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
 				$this->fields->field(
 					$id . '-to',
 					$name . '[to]',
-					Labels::labelled( __( 'Deck width to', 'creative-skateboard-builder' ), Labels::sign( Unit::Inch ) ),
+					Labels::labelled( self::label( 'to' ), Labels::sign( Unit::Inch ) ),
 					'text',
 					Cards::measure( $row['to'] ?? '' ),
 					array( 'note' => __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) )
@@ -274,9 +274,9 @@ final class Guides {
 		$list   = Rows::of(
 			'guide_rows',
 			array(
-				Field::of( 'shoe', '[shoe]', __( 'Shoe size', 'creative-skateboard-builder' ), 'text' )->rules( required: true, maxLength: SizeGuide::MAX_SHOE ),
-				Field::of( 'from', '[from]', __( 'Deck width from', 'creative-skateboard-builder' ), 'text' )->suffix( $inches )->rules( required: true ),
-				Field::of( 'to', '[to]', __( 'Deck width to', 'creative-skateboard-builder' ), 'text' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) ),
+				Field::of( 'shoe', '[shoe]', self::label( 'shoe' ), 'text' )->rules( required: true, maxLength: SizeGuide::MAX_SHOE ),
+				Field::of( 'from', '[from]', self::label( 'from' ), 'text' )->suffix( $inches )->rules( required: true ),
+				Field::of( 'to', '[to]', self::label( 'to' ), 'text' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) ),
 			),
 			SizeGuide::MAX_ROWS
 		)
@@ -335,5 +335,45 @@ final class Guides {
 			),
 			WidthGuide::defaults()
 		);
+	}
+
+	/**
+	 * A guide field's label, said once for the tab, the admin kit and a save's notices (the cohesion review's C-88,
+	 * D-1226).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $key The field's key: `width_guide.shown` or `.plugins`, a width row's `shoe`, `from` or `to`, or a
+	 *                    wheel row's `wheel.from` or `wheel.to`.
+	 */
+	public static function label( string $key ): string {
+		return match ( $key ) {
+			'width_guide.shown'   => __( 'Show the width guide', 'creative-skateboard-builder' ),
+			'width_guide.plugins' => __( 'Use the builder\'s rows', 'creative-skateboard-builder' ),
+			'shoe'                => __( 'Shoe size', 'creative-skateboard-builder' ),
+			'from'                => __( 'Deck width from', 'creative-skateboard-builder' ),
+			'to'                  => __( 'Deck width to', 'creative-skateboard-builder' ),
+			'wheel.from'          => __( 'Smallest wheel', 'creative-skateboard-builder' ),
+			default               => __( 'Largest wheel', 'creative-skateboard-builder' ),
+		};
+	}
+
+	/**
+	 * A guide card's title, said once for its section, its card and a save's notices (the cohesion review's C-88 and
+	 * C-91, D-1226).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $card `Cards::GUIDE` or `Cards::WHEELS`.
+	 */
+	public static function title( string $card ): string {
+		return Cards::WHEELS === $card ? __( 'Wheel guide', 'creative-skateboard-builder' ) : __( 'Width guide', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What Show the width guide does, the same beside the box with no script and under the admin kit's switch.
+	 */
+	private static function shownHelp(): string {
+		return /* translators: A field's help, 140 characters at most. */ __( 'Off, the guide is left out of the page, and its rows are kept.', 'creative-skateboard-builder' );
 	}
 }
