@@ -138,13 +138,23 @@ final class AgainHooks implements Hookable {
 		if ( ! is_array( $cart ) ) {
 			return;
 		}
-		$kits = array();
-		foreach ( $cart as $key => $line ) {
-			$again = is_array( $line ) ? ( $line[ self::AGAIN ] ?? null ) : null;
-			if ( is_string( $again ) && null !== LineRoles::build( $line ) ) {
-				$kits[ $again ] = (string) $key;
-			}
+		[ $lines, $ids ] = self::lines( $cart );
+		$whole           = BuildAgain::whole( $lines );
+		$this->tellDropped( $whole['dropped'], $lines, $ids, $cart );
+		foreach ( $whole['dropped'] as $key ) {
+			unset( $cart[ $key ], $lines[ $key ] );
 		}
+		$cart = self::tied( $cart, $lines, $whole['children'] );
+	}
+
+	/**
+	 * The lines put back, by cart key, as BuildAgain reads them, and the past build each was put back from.
+	 *
+	 * @param array<mixed> $cart The cart's lines.
+	 * @return array{array<string, array{build: Build|null, parent: string, slot: string}>, array<string, string>}
+	 */
+	private static function lines( array $cart ): array {
+		$kits  = self::kits( $cart );
 		$lines = array();
 		$ids   = array();
 		foreach ( $cart as $key => $line ) {
@@ -160,8 +170,37 @@ final class AgainHooks implements Hookable {
 				'slot'   => Cast::str( $line[ Options::CART_SLOT ] ?? '' ),
 			);
 		}
-		$whole = BuildAgain::whole( $lines );
-		foreach ( $whole['dropped'] as $key ) {
+		return array( $lines, $ids );
+	}
+
+	/**
+	 * Each kit line put back, by the past build it was put back from.
+	 *
+	 * @param array<mixed> $cart The cart's lines.
+	 * @return array<string, string> The kit's cart key, by build.
+	 */
+	private static function kits( array $cart ): array {
+		$kits = array();
+		foreach ( $cart as $key => $line ) {
+			$again = is_array( $line ) ? ( $line[ self::AGAIN ] ?? null ) : null;
+			if ( is_string( $again ) && null !== LineRoles::build( $line ) ) {
+				$kits[ $again ] = (string) $key;
+			}
+		}
+		return $kits;
+	}
+
+	/**
+	 * Tell the shopper of each build taken out: a kit by its name, and a part of no kit, whose build was not refused
+	 * already, without one.
+	 *
+	 * @param list<string>                                                          $dropped The cart keys taken out.
+	 * @param array<string, array{build: Build|null, parent: string, slot: string}> $lines   The lines put back.
+	 * @param array<string, string>                                                 $ids     The past build of each.
+	 * @param array<mixed>                                                          $cart    The cart's lines.
+	 */
+	private function tellDropped( array $dropped, array $lines, array $ids, array $cart ): void {
+		foreach ( $dropped as $key ) {
 			$build = $lines[ $key ]['build'] ?? null;
 			if ( null !== $build ) {
 				$this->tell( self::name( $cart[ $key ] ?? null ), array() );
@@ -169,19 +208,29 @@ final class AgainHooks implements Hookable {
 				$this->tell( '', array() );
 			}
 		}
-		foreach ( $whole['dropped'] as $key ) {
-			unset( $cart[ $key ], $lines[ $key ] );
-		}
+	}
+
+	/**
+	 * The cart with each line kept tied: a part to its kit's line, a kit to its parts' lines, and the mark of
+	 * a line put back taken off.
+	 *
+	 * @param array<mixed>                                                          $cart     The cart's lines.
+	 * @param array<string, array{build: Build|null, parent: string, slot: string}> $lines    The lines kept.
+	 * @param array<string, list<string>>                                           $children Each kit line's parts.
+	 * @return array<mixed>
+	 */
+	private static function tied( array $cart, array $lines, array $children ): array {
 		foreach ( $lines as $key => $line ) {
 			$kept = Cast::map( $cart[ $key ] ?? null );
 			unset( $kept[ self::AGAIN ] );
 			if ( null === $line['build'] ) {
 				$kept[ Options::CART_PARENT ] = $line['parent'];
 			} else {
-				$kept[ Options::CART_CHILDREN ] = $whole['children'][ $key ] ?? array();
+				$kept[ Options::CART_CHILDREN ] = $children[ $key ] ?? array();
 			}
 			$cart[ $key ] = $kept;
 		}
+		return $cart;
 	}
 
 	/**
