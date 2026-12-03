@@ -89,12 +89,20 @@ bash tools/lane.sh 2 bash -c 'exit 7'
 code=$?
 set -e
 check "the command's exit code comes back" '[ "$code" = 7 ]'
-bash tools/lane.sh 2 sleep 37 &
+# The command writes its own PID and becomes the sleep, so the check reads this run's sleep alone: another tree's
+# self-test running beside this one has a `sleep 37` of its own (#223, D-1411). The TERM waits for the PID, so it
+# reaches a command that has started.
+sleeper="$work/sleeper.pid"
+# shellcheck disable=SC2016 # expanded by the inner shell.
+bash tools/lane.sh 2 bash -c 'echo "$$" > "$1"; exec sleep 37' lane-selftest "$sleeper" &
 stopped=$!
 until_held 2 || true
+for _ in $(seq 50); do [ -s "$sleeper" ] && break; sleep 0.1; done
 kill -TERM "$stopped"
 wait "$stopped" 2> /dev/null || true
-check "a TERM ends the command and frees the lane" '! held 2 && ! pgrep -f "^sleep 37$" > /dev/null'
+# shellcheck disable=SC2034 # read by check's eval.
+slept="$(cat "$sleeper" 2> /dev/null || true)"
+check "a TERM ends the command and frees the lane" '! held 2 && [ -n "$slept" ] && ! kill -0 "$slept" 2> /dev/null'
 
 # The ports are still the lane's.
 check "the lane still sets its ports" '[ "$(bash tools/lane.sh 3 bash -c "echo \$CBUILD_PORT \$CBUILD_TESTS_PORT")" = "8902 8903" ]'

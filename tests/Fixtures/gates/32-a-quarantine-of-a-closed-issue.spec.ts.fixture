@@ -1,0 +1,9 @@
+import { test } from '@playwright/test';
+import { axe } from './support/axe';
+
+test( 'a variation’s Part specs', async ( { page } ) => {
+	// Issue #22: twice under load axe's target-size has said a heading was covered. Until that is found, the rule is
+	// quarantined in this region alone.
+	const QUARANTINED = [ 'target-size' ];
+	await axe( page, "a variation's Part specs", '.fields', QUARANTINED );
+} );
