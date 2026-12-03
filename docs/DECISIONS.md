@@ -443,6 +443,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1381 · The 3D stage puts itself together; Frames schedules its drawing and the Director fits its camera](#d-1381--the-3d-stage-puts-itself-together-frames-schedules-its-drawing-and-the-director-fits-its-camera--2026-12-02)
 - [D-1382 · The 3D parts' surfaces are materials.ts's, and the texture asked for a part is read by name](#d-1382--the-3d-parts-surfaces-are-materialstss-and-the-texture-asked-for-a-part-is-read-by-name--2026-12-02)
 - [D-1383 · Quick Look's USDZ is written in quicklook.ts, named for the USDZ](#d-1383--quick-looks-usdz-is-written-in-quicklookts-named-for-the-usdz--2026-12-02)
+- [D-1384 · The 3D canvas's input gates are input.ts's; steps.ts is the camera's steps alone](#d-1384--the-3d-canvass-input-gates-are-inputtss-stepsts-is-the-cameras-steps-alone--2026-12-02)
 
 ### Cart, checkout and orders
 
@@ -12334,5 +12335,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** one job each (Zach, 2 Dec); a name says what the thing is, not that it was made.
 
 **Tests.** `tests/js/three-ar-export.test.ts` and `three-ar-quicklook.test.ts` import from the new homes, and `made`'s case is `usdzOf`'s. StrykerJS on `quicklook.ts` and `export.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1384 · The 3D canvas's input gates are input.ts's; steps.ts is the camera's steps alone · 2026-12-02
+
+**Context.** C-18 (the M17 cohesion review): `three/steps.ts` mapped a camera step to a controls call and also put the canvas's key and wheel listeners on (`keyed()`, called only by the stage). The wheel's gate is an input gate like `touch.ts`'s `fingers()`.
+
+**Decision.** `touch.ts` becomes `input.ts`, which gates the shopper's input on the canvas ahead of the controls: the keys, the wheel and the fingers. `keyed()` and its key map move there. `steps.ts` keeps `KEYS`, `Step` and `steps()`, what a turn, a tilt or a zoom does to the controls, for the keys and the buttons alike. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); the three listeners share one reason to change, how the canvas takes a shopper's hand.
+
+**Tests.** `tests/js/three-stage.test.ts` imports `SWIPE` from `input.ts`; the cases run unchanged. StrykerJS on `input.ts` and `steps.ts`: 100 %.
 
 **Status:** Accepted.
