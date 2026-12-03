@@ -373,4 +373,10 @@ final class ReadyBuildsTest extends TestCase {
 		self::assertSame( array( 2 ), ReadyBuilds::affordable( array( 30000, 25000, 20000 ), 100 ), 'the cheapest alone where it covers none' );
 		self::assertSame( array( 0, 1 ), ReadyBuilds::affordable( array( 30000, 25000 ), null ) );
 	}
+
+	public function test_the_sizes_a_ready_build_decides_are_the_size_pickers_by_their_slots_size_spec(): void {
+		$code = (string) file_get_contents( __DIR__ . '/../../../../src/Domain/Guide/ReadyBuilds.php' );
+		self::assertSame( 0, preg_match_all( '/SpecKey::(?:AxleWidth|RiserThickness|BoltLength|GripWidth)\b/', $code ), 'S1-4: SizePicker::decides() and SlotSize::spec(), not a copy of their maps' );
+		self::assertMatchesRegularExpression( '/SizePicker::decides\(.*SlotSize::spec\(/s', $code );
+	}
 }

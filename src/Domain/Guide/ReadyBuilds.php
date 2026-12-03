@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\Asking;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
@@ -44,16 +45,6 @@ use function usort;
  * @since 1.3.0
  */
 final readonly class ReadyBuilds {
-
-	/**
-	 * The size the build decides for each slot whose size it decides, past the deck's, which the answers decide.
-	 */
-	private const array SIZES = array(
-		SlotKey::TRUCKS   => SpecKey::AxleWidth,
-		SlotKey::RISERS   => SpecKey::RiserThickness,
-		SlotKey::HARDWARE => SpecKey::BoltLength,
-		SlotKey::GRIP     => SpecKey::GripWidth,
-	);
 
 	/**
 	 * What the build asks of a slot.
@@ -249,7 +240,7 @@ final readonly class ReadyBuilds {
 			}
 		}
 		$usable = array() === $fitting ? $offered : $fitting;
-		$spec   = self::SIZES[ $slot ] ?? null;
+		$spec   = self::sized( $slot );
 		if ( null === $spec ) {
 			return $usable;
 		}
@@ -321,5 +312,15 @@ final readonly class ReadyBuilds {
 			$ids[] = $option->part->id;
 		}
 		return implode( ',', $ids );
+	}
+
+	/**
+	 * The size spec the build decides for a slot whose size the size picker decides, past the deck's, which the
+	 * answers decide; null for any other slot (the 1.6.0 audit's S1-4).
+	 *
+	 * @param string $slot The slot's key.
+	 */
+	private static function sized( string $slot ): ?SpecKey {
+		return SlotKey::DECK !== $slot && SizePicker::decides( $slot ) ? SlotSize::spec( $slot ) : null;
 	}
 }
