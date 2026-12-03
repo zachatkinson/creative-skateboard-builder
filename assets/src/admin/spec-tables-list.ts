@@ -15,6 +15,7 @@ import { described } from './form/printed';
 import { reach } from './form/reach';
 import { keptView, shownView, useNarrow } from './form/phone-view';
 import { keepMenusNamed } from './form/row-names';
+import { standIn } from './form/stand-in';
 import { headed } from './form/cells';
 
 /** A chart, as the server describes it. */
@@ -301,10 +302,11 @@ export function mountCharts( list: HTMLElement ): () => void {
 			'The list of charts has no table or form of its own.'
 		);
 	}
-	const app = list.ownerDocument.createElement( 'div' );
-	app.className = 'cbuild-charts__app cbuild-views';
-	list.insertBefore( app, server );
-	server.hidden = true;
+	const { app, giveBack } = standIn(
+		list,
+		server,
+		'cbuild-charts__app cbuild-views'
+	);
 	// Each row's menu named by its chart, "Actions for Independent" (D-801).
 	const unname = keepMenusNamed( app, words.actions );
 	const root = createRoot( app );
@@ -312,8 +314,7 @@ export function mountCharts( list: HTMLElement ): () => void {
 	return () => {
 		unname();
 		root.unmount();
-		app.remove();
-		server.hidden = false;
+		giveBack();
 	};
 }
 
