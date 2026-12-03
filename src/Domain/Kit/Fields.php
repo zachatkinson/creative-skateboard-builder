@@ -258,7 +258,7 @@ final readonly class Fields {
 	 * @param string $value The string.
 	 */
 	public static function isKey( string $value ): bool {
-		return 1 === preg_match( '/\A[a-z][a-z0-9_]{0,31}\z/', $value );
+		return KeyPattern::is( $value );
 	}
 
 	/**

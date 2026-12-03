@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KeyPattern;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
@@ -34,9 +35,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class BuildArguments {
 
 	/**
-	 * What a slot's key is made of: `schema/kit-slots.json`'s own pattern.
+	 * What a slot's key is made of: the domain's pattern, which `schema/kit-slots.json` holds too (COH-8).
 	 */
-	public const string KEY = '^[a-z][a-z0-9_]{0,31}(?!\n)$';
+	public const string KEY = KeyPattern::SCHEMA;
 
 	/**
 	 * What a locale's name is made of: `fr`, `fr_CA`, `de_DE_formal`.
