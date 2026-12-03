@@ -680,6 +680,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1501 · Each !important in the plugin's stylesheets carries its reason beside it, and gate 34 holds it](#d-1501--each-important-in-the-plugins-stylesheets-carries-its-reason-beside-it-and-gate-34-holds-it--2026-12-03)
 - [D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there](#d-1502--gate-31-reads-the-living-documents-the-paths-and-the-plugins-members-they-cite-are-there--2026-12-03)
 - [D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0](#d-1503--a-tables-mount-opens-through-tablemount-as-the-admins-templates-call-it-by-name-and-mount-shipped-in-160--2026-12-03)
+- [D-1520 · No step of /verify or the pre-commit hook hides its reason: each keeps its output in a log and prints its tail on a failure](#d-1520--no-step-of-verify-or-the-pre-commit-hook-hides-its-reason-each-keeps-its-output-in-a-log-and-prints-its-tail-on-a-failure--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14530,6 +14531,19 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a member a template reaches by name is reached as surely as one a class reaches, and the fix is the one D-1351 sets: new behaviour goes on a new class.
 
 **Tests.** Red: `TemplateMembersTest::test_no_admin_template_calls_a_static_member_the_previous_releases_class_lacks` failed with `check.php reaches Admin\Form\Mount::table()` and `import-list.php reaches Admin\Form\Mount::table()`. The test reads the admin's templates. Read over every template, it also reports `templates/builder/step.php reaching Front\BuildLink::WIDTH`, which is the front's, so PreviousMembersTest's reading of `templates/` is the gate agent's. Deliberate break: `check.php` calling `Mount::table()` again made the test fail on it.
+
+**Status:** Accepted.
+
+### D-1520 · No step of /verify or the pre-commit hook hides its reason: each keeps its output in a log and prints its tail on a failure · 2026-12-03
+
+**Context.** The M17 pipeline audit's F1 (must): `/verify` ran its gates as `composer -q <script>`, and Composer 2.9.5's `-q` silences a script's stdout and stderr, so a failing gate printed only "Script … returned with error code 1". Real runs failed that way three times on `i18n:check`, once on deptrac and twice on PHPCS, with nothing to act on. The pre-commit hook's doc readers ran `composer -q` too, and their `tail -n 30` showed the same single line.
+
+**Decision.** No step may hide its reason.
+
+- `tools/verify.sh` runs each step without a quiet flag, its whole output in `tmp/verify/<n>-<its words>.log`. A quiet step (`step`) writes only to its log; a long one (`shown`: the integration suite, Plugin Check, the fresh-lane check, the browsers, the update) shows its output as it runs and keeps it too. On a failure the log's last 80 lines (`CBUILD_VERIFY_TAIL`) are printed above the `FAILED:` line, which names the log.
+- `.githooks/pre-commit`'s readers run without `-q`, each into `tmp/pre-commit/reader-<n>.log`, and a failing one prints its last 60 lines and the log's path.
+
+**Tests.** `tools/verify-selftest.sh` runs verify.sh in a worktree whose Composer and npm scripts are stand-ins, `lint` failing with a reason of its own; `tools/pre-commit-selftest.sh` checks that M15's HOOKS.md break shows PHPUnit's own failure. Red: "FAILED: a failing gate prints its own reason (F1)" and "FAILED: it shows PHPUnit's own failure", the hook having printed only "Script phpunit … handling the test:unit event returned with error code 1".
 
 **Status:** Accepted.
 

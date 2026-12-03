@@ -59,11 +59,11 @@ check "a base that is not a commit runs nothing" "fresh no-such-ref; [ \$? = 2 ]
 
 cd "$root"
 check "verify.sh --full runs it before either whole browser step" "awk '
-	/^[[:space:]]*step bash tools\/fresh-lane.sh/ && !f { f = NR }
-	/step npx playwright test --project=chromium-desktop --workers=1/ && !d { d = NR }
-	/step \"\\\$\\{whole\\[@\\]\\}\"/ && !w { w = NR }
+	/^[[:space:]]*(step|shown) bash tools\/fresh-lane.sh/ && !f { f = NR }
+	/(step|shown) npx playwright test --project=chromium-desktop --workers=1/ && !d { d = NR }
+	/(step|shown) \"\\\$\\{whole\\[@\\]\\}\"/ && !w { w = NR }
 	END { exit !(f && f < d && f < w) }' tools/verify.sh"
-check "and only with --full" "grep -B1 'step bash tools/fresh-lane.sh' tools/verify.sh | grep -q 'full\" -eq 1'"
+check "and only with --full" "grep -B1 -E '(step|shown) bash tools/fresh-lane.sh' tools/verify.sh | grep -q 'full\" -eq 1'"
 
 if [ "$fail" -ne 0 ]; then
 	echo "fresh-lane selftest: FAILED"

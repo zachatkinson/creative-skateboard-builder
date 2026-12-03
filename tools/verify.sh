@@ -135,20 +135,46 @@ finish() {
 trap finish EXIT
 trap 'stopped=1; echo "Stopped."; exit 130' INT TERM
 
-step() {
-	echo "== $*"
-	if ! "$@"; then
-		echo "FAILED: $*"
-		# Keep the browser run's traces: the next Playwright run clears test-results.
-		if [ -d test-results ] && [ -n "$(ls -A test-results 2> /dev/null)" ]; then
-			keep="tmp/kept-results/$(date -u +%Y%m%dT%H%M%S)"
-			mkdir -p "$keep" && cp -R test-results/. "$keep/" && echo "Traces kept in $keep"
-		fi
-		exit 1
+# Each step's output, whole, in tmp/verify/<n>-<its words>.log (D-1520). A step runs quietly into its log and, when it
+# fails, the log's last lines are printed above the FAILED line with the log's path, so no step hides its reason:
+# `composer -q` printed only "Script … returned with error code 1" for a failing gate (F1). The long steps (the
+# integration suite, Plugin Check, the browsers, the update) also show their output as they run (shown).
+logs=tmp/verify
+log_of() { # the next step's log, from its words; the caller counts the step
+	printf '%s/%02d-%s.log' "$logs" "$((steps + 1))" "$(printf '%s' "$*" | tr -cs 'A-Za-z0-9' '-' | cut -c1-60 | sed 's/^-//; s/-$//')"
+}
+failed() { # <log> <the step's words>
+	echo "-- the last ${CBUILD_VERIFY_TAIL:-80} lines of $1:"
+	tail -n "${CBUILD_VERIFY_TAIL:-80}" "$1"
+	echo "FAILED: $2 (its whole output: $1)"
+	# Keep the browser run's traces: the next Playwright run clears test-results.
+	if [ -d test-results ] && [ -n "$(ls -A test-results 2> /dev/null)" ]; then
+		keep="tmp/kept-results/$(date -u +%Y%m%dT%H%M%S)"
+		mkdir -p "$keep" && cp -R test-results/. "$keep/" && echo "Traces kept in $keep"
 	fi
+	exit 1
+}
+step() {
+	local log
+	log="$(log_of "$@")"
+	steps=$((steps + 1))
+	echo "== $*"
+	"$@" > "$log" 2>&1 || failed "$log" "$*"
+}
+shown() {
+	local log code
+	log="$(log_of "$@")"
+	steps=$((steps + 1))
+	echo "== $*"
+	"$@" 2>&1 | tee "$log"
+	code="${PIPESTATUS[0]}"
+	[ "$code" -eq 0 ] || failed "$log" "$*"
 }
 
 mkdir -p tmp
+rm -rf "$logs"
+mkdir -p "$logs"
+steps=0
 other=''
 if [ -n "$split_dir" ]; then
 	git -C "$split_dir" checkout -q --detach "$(git rev-parse HEAD)" || { echo "FAILED: --split could not move ${split_dir} to this commit"; exit 1; }
@@ -162,15 +188,15 @@ fi
 locks="$(cat composer.lock package-lock.json | shasum | cut -d' ' -f1)"
 mark=tmp/verify-locks
 if [ "$(cat "$mark" 2> /dev/null)" != "$locks" ]; then
-	step composer install -q
-	step npm ci --silent
+	step composer install --no-interaction
+	step npm ci
 	echo "$locks" > "$mark"
 fi
 
 if [ -n "$half" ]; then
-	step npm run -s build
+	step npm run build
 	curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || { echo "FAILED: the browser site isn't up on :${CBUILD_PORT}"; exit 1; }
-	step npx playwright test "--project=${half}" --workers=1 --reporter=line
+	shown npx playwright test "--project=${half}" --workers=1 --reporter=line
 	echo "VERIFIED (${half})"
 	exit 0
 fi
@@ -180,39 +206,39 @@ types_digest() {
 	find assets/src/types -type f -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256
 }
 
-step composer -q lint
-step composer -q analyse
-step composer -q arch
-step composer -q gates
-step composer -q test:coverage
-step composer -q api:check
+step composer lint
+step composer analyse
+step composer arch
+step composer gates
+step composer test:coverage
+step composer api:check
 # The types must be what the schemas make: regenerating them changes nothing in the tree. Before a commit the tree may
 # hold a schema's change with its types made; in CI, on a clean checkout, this is the same as against the commit.
 types_before="$(types_digest)"
-step npm run -s types
+step npm run types
 if [ "$(types_digest)" != "$types_before" ]; then
 	git status --porcelain -- assets/src/types
 	echo "FAILED: the generated types differ from what the schemas make: run npm run types"
 	exit 1
 fi
-step npm run -s check
-step npm run -s build
-step npm run -s budget
+step npm run check
+step npm run build
+step npm run budget
 
 if ! curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null; then
 	echo "VERIFIED, but wp-env is down on :${CBUILD_PORT}: the integration suite, i18n, Plugin Check and the browsers were skipped"
 	exit 0
 fi
-step env CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all
-step composer -q i18n:check
-step npm run -s plugin-check
+shown env CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all
+step composer i18n:check
+shown npm run plugin-check
 if [ "$full" -eq 1 ]; then
-	step bash tools/fresh-lane.sh
+	shown bash tools/fresh-lane.sh
 fi
 
 whole=(npx playwright test --project=chromium-desktop --project=chromium-phone --workers=1 --reporter=line)
 if [ -n "$other" ]; then
-	step npx playwright test --project=chromium-desktop --workers=1 --reporter=line
+	shown npx playwright test --project=chromium-desktop --workers=1 --reporter=line
 	wait "$other"
 	code=$?
 	tail -n 4 "tmp/split-${split_lane}.log"
@@ -220,21 +246,21 @@ if [ -n "$other" ]; then
 		echo "FAILED: chromium-phone in ${split_dir} (tmp/split-${split_lane}.log)"
 		exit 1
 	fi
-	step npm run -s upgrade
+	shown npm run upgrade
 	echo "VERIFIED (full, split with lane ${split_lane})"
 	exit 0
 fi
 changed="$( { git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)"
 if [ "$full" -eq 1 ]; then
-	step "${whole[@]}"
-	step npm run -s upgrade
+	shown "${whole[@]}"
+	shown npm run upgrade
 	echo "VERIFIED (full)"
 	exit 0
 fi
 # shellcheck disable=SC2086 # one word a path, none with spaces
 if [ "$(browser_for $changed)" = full ]; then
 	echo "The browser step runs whole: a change is in a builder module the browser map doesn't map, a template, a stylesheet or the tests' support."
-	step "${whole[@]}"
+	shown "${whole[@]}"
 	echo "VERIFIED (full)"
 	exit 0
 fi
@@ -244,7 +270,7 @@ case "$code" in
 	0) echo "VERIFIED (focused browser step; run bash tools/verify.sh --full before pushing)" ;;
 	3)
 		echo "The browser step runs whole: focused.sh can't map a change."
-		step "${whole[@]}"
+		shown "${whole[@]}"
 		echo "VERIFIED (full)"
 		;;
 	*) echo "FAILED: the focused browser tests"; exit 1 ;;

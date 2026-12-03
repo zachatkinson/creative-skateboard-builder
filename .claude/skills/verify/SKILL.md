@@ -3,7 +3,7 @@ name: verify
 description: Run every local gate (lint, analysis, architecture, grep gates, unit tests with the coverage floors, the API snapshot, the JavaScript, CSS and type checks, the asset budgets), plus the integration tests, Plugin Check and the browser tests when wp-env is up. Invoke before every commit. A push needs no local --full: CI runs it (D-1660).
 ---
 
-Run `bash tools/verify.sh` (in another checkout, `bash tools/lane.sh <n> bash tools/verify.sh`). It runs the steps below in order, stops at the first failure, and ends with `VERIFIED` or a `FAILED:` line. Report a failure's output verbatim. Docs-only commits skip this skill. Run it in bash, in the background for a long run, and read its last line: `grep -E 'FAILED|VERIFIED'`.
+Run `bash tools/verify.sh` (in another checkout, `bash tools/lane.sh <n> bash tools/verify.sh`). It runs the steps below in order, stops at the first failure, and ends with `VERIFIED` or a `FAILED:` line. Report a failure's output verbatim: each step's whole output is in `tmp/verify/<n>-<step>.log`, and a failing step prints its last lines and the log's path (D-1520). Docs-only commits skip this skill. Run it in bash, in the background for a long run, and read its last line: `grep -E 'FAILED|VERIFIED'`.
 
 A push needs no local full run: CI runs the set on every push, and a merge waits for it green (D-1660). Run `bash tools/verify.sh --full`, or `bash tools/verify.sh --full --split <lane> <checkout>` (D-570), only to reproduce a CI failure or when CI can't answer. Before a commit, the browser step is focused (D-567). Before the whole script, when wp-env is up, `bash tools/focused.sh` runs only the integration and browser tests that cover the change, so an early failure shows in minutes.
 

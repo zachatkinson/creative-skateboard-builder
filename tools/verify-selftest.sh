@@ -101,4 +101,35 @@ check "--split refuses a partner checkout with changes of its own" '[ "$split_b"
 check "--split refuses a tree with changes" '[ "$split_a" = 1 ] && grep -q "needs a clean tree" "$work/split-a.log"'
 check "--split without its lane and checkout is a usage error" '[ "$split_usage" = 2 ]'
 
+# A tree whose gates are stand-ins: each Composer and npm script passes at once but those named, which print a reason
+# and fail (by printf, so Composer's own line, which quotes the script, never holds the reason's words). Its lock files are its last run's, so nothing is installed, and no site answers on its ports.
+stub_tree() { # <dir> <failing script…>
+	local dir="$1" fails json
+	shift
+	fails="$(printf '%s\n' "$@" | jq -R . | jq -sc 'map(select(. != ""))')"
+	git worktree add -q --detach "$dir" HEAD
+	cp tools/verify.sh tools/browser-map.sh tools/ports.sh "$dir/tools/"
+	for json in composer.json package.json; do
+		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "true" end))' \
+			"$dir/$json" > "$dir/$json.new"
+		mv "$dir/$json.new" "$dir/$json"
+	done
+	mkdir -p "$dir/tmp"
+	( cd "$dir" && cat composer.lock package-lock.json | shasum | cut -d' ' -f1 > tmp/verify-locks )
+}
+stub_run() { # <dir> <log> <verify.sh's arguments…>; echoes the exit code
+	local dir="$1" log="$2"
+	shift 2
+	set +e
+	( cd "$dir" && TMPDIR="$work" CBUILD_PORT=9993 CBUILD_TESTS_PORT=9994 bash tools/verify.sh "$@" ) > "$log" 2>&1
+	echo $?
+	set -e
+}
+# F1 (D-1520): a failing gate shows its reason, not Composer's "returned with error code 1" alone.
+stub_tree "$work/c" lint
+# shellcheck disable=SC2034 # read by check's eval.
+reason="$(stub_run "$work/c" "$work/reason.log")"
+git worktree remove --force "$work/c"
+check "a failing gate prints its own reason (F1)" '[ "$reason" = 1 ] && grep -q "the reason: lint found a fault" "$work/reason.log" && grep -q "^FAILED: composer" "$work/reason.log"'
+
 exit "$fail"
