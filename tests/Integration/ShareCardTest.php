@@ -132,6 +132,18 @@ final class ShareCardTest extends CartTestCase {
 		self::assertSame( $tags['og:image'], $tags['twitter:image'] );
 	}
 
+	// C-104 (D-1353): the card asks as every page asks, through `ComposedPictures::wanted()`, so a request that makes
+	// the card twice asks the queue once for its picture (D-252).
+	public function test_a_request_asks_once_for_the_cards_picture(): void {
+		$build = array_map( 'strval', $this->picks() ) + array( 'step' => 'review' );
+		$this->head( $build );
+		self::assertCount( 1, self::waiting( Options::JOB_COMPOSE_PICTURE ), 'the page asked for the picture' );
+		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE );
+		$tags = $this->head( $build );
+		self::assertSame( array( (string) wp_get_attachment_url( $this->layer ) ), $tags['og:image'], 'the layer stands in' );
+		self::assertSame( array(), self::waiting( Options::JOB_COMPOSE_PICTURE ), 'and the same request does not ask again' );
+	}
+
 	public function test_the_clean_page_a_build_that_cannot_go_to_the_cart_and_another_seo_plugin_get_no_card_or_no_ask(): void {
 		self::assertSame( array(), $this->head( null ), 'the clean page keeps what the theme and WordPress print' );
 

@@ -103,6 +103,6 @@ final class Additions {
 	 * @return Closure(int, array<string, int>): ?string
 	 */
 	private static function tiles( Container $c ): Closure {
-		return static fn( int $kit, array $picks ): ?string => $c->get( Service\ComposedPictures::class )->tile( $kit, $picks );
+		return static fn( int $kit, array $picks ): ?string => $c->get( Service\ComposedPictures::class )->wanted( $kit, $picks, Service\ComposedPictures::CART );
 	}
 }
