@@ -1,6 +1,7 @@
 import { test as base } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { SITE } from './site';
+import { recordCoverage, recording } from './coverage';
 
 export { expect } from '@playwright/test';
 export type { Locator, Page } from '@playwright/test';
@@ -11,7 +12,20 @@ export { SITE } from './site';
  * plugins mark theirs, so a run against a real shop (WP_BASE_URL) is told apart from shoppers. Only the shop's own
  * origin gets the header: on a cross-origin request (a theme's web fonts) it would force a CORS preflight.
  */
-export const test = base.extend( {
+export const test = base.extend< { coverage: void } >( {
+	// With CBUILD_COVERAGE_MAP=1 in Chromium, the builder's modules each test reached, for the browser map (W5-cov).
+	coverage: [
+		async ( { browser, context }, provide, info ) => {
+			if ( ! recording( browser ) ) {
+				await provide( undefined );
+				return;
+			}
+			await recordCoverage( browser, context, info, () =>
+				provide( undefined )
+			);
+		},
+		{ auto: true },
+	],
 	context: async ( { context, baseURL }, provide ) => {
 		const origin = new URL( baseURL || SITE ).origin;
 		await context.route(

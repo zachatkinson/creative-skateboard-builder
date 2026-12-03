@@ -11777,3 +11777,15 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 **Tests.** The unit suite passes, the domain's coverage is 100 % of its lines and branches, and Infection holds 100 % MSI on every changed domain file.
 
 **Status:** Accepted.
+
+### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
+
+**Context.** Before a commit, a change anywhere in `assets/src/builder/` ran the whole browser step, but D-1199's 3D view and AR, which a hand-written list mapped to their specs (W5-cov, Zach approved on 2 December). A list by hand is a guess, and goes stale as modules move.
+
+**Decision.** With `CBUILD_COVERAGE_MAP=1`, in Chromium alone, `tests/e2e/support/test.ts`'s auto fixture records each test's JavaScript coverage (`tests/e2e/support/coverage.ts`): every page the test opens, through its own context or one it makes, from the page's first load (`resetOnNavigation: false`) to its close or the test's end. Each script under `build/builder/` is mapped back to its modules through its source map (`tests/e2e/support/source-map.ts`, Source Map v3's Base64 VLQ, decoded by hand: no dependency), and a module counts as reached when a function that ran holds a piece of it (`tests/e2e/support/reached.ts`). The script's own top level runs on every page that loads it, so a piece run only there reaches nothing. Each test writes one line, its spec and its modules, to `tmp/coverage-map/<project>-<pid>.jsonl`. The run needs the build's source maps, `WP_DEVTOOL=source-map npm run build`, and says so if they are missing. `node tools/browser-map.mjs [<folders>]` turns the records into `tools/browser-map.json`: each module with its specs sorted, and a `whole` list.
+
+**Why:** a map from what the tests ran is right where a guess is not, and a run of chromium-desktop and chromium-phone reaches what the focused step runs. The decoder agreed with Node's own `SourceMap.findEntry()` on every piece of the five builder chunks (95,940 pieces, no mismatch).
+
+**Tests.** `tests/js/e2e-coverage.test.ts`: the VLQ fields, the pieces' offsets and sources, the offsets a function ran (the top level and a skipped block left out), the modules reached, and the message for a build without source maps.
+
+**Status:** Accepted.
