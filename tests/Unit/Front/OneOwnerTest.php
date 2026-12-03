@@ -105,4 +105,8 @@ final class OneOwnerTest extends TestCase {
 		$pattern = '/is_type\\( Options::PRODUCT_TYPE_KIT|PRODUCT_TYPE_KIT [!=]== (?:\\$\\w+->get_type|WC_Product_Factory::get_product_type)|get_type\\(\\), Options::productTypes\\(\\)/';
 		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Support', 'Wiring' ), $pattern, 'KitType.php' ), 'S4-12, D-1109, COH-2: Support\\KitType::is()' );
 	}
+
+	public function test_a_refused_builds_parts_are_named_by_the_refusals(): void {
+		self::assertSame( array(), self::writers( array( 'Cart', 'Order', 'Front', 'Rest' ), '/\\$\\w+\\[ \\$\\w+->get_id\\(\\) \\] = \\$\\w+->get_name\\(\\)/' ), 'S11-7, COH-5: Cart\\Refusals names them through Port\\PartNames' );
+	}
 }

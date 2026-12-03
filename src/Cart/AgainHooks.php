@@ -241,17 +241,7 @@ final class AgainHooks implements Hookable {
 	 * @return list<string>
 	 */
 	private function why( int $kit, Verdict $verdict ): array {
-		if ( null === $this->refusals || array() === $verdict->problems ) {
-			return array();
-		}
-		$parts = array();
-		foreach ( $verdict->problems as $problem ) {
-			$product = null === $problem->part ? null : wc_get_product( $problem->part );
-			if ( $product instanceof WC_Product ) {
-				$parts[ $product->get_id() ] = $product->get_name();
-			}
-		}
-		return $this->refusals->sentences( $kit, $verdict, $parts );
+		return null === $this->refusals || array() === $verdict->problems ? array() : $this->refusals->sentences( $kit, $verdict );
 	}
 
 	/**

@@ -170,7 +170,7 @@ final class CartLinesTest extends CartTestCase {
 		$error = apply_filters( 'woocommerce_store_api_cart_item_quantity_validation', true, 6, $item['data'], $item );
 		self::assertInstanceOf( WP_Error::class, $error );
 		self::assertSame( 'cbuild_build_refused', $error->get_error_code() );
-		self::assertSame( 'Deck: the shop has fewer of the part chosen than a build takes. Trucks: the shop has fewer of the part chosen than a build takes.', $error->get_error_message() );
+		self::assertSame( 'Deck: the shop has fewer of Deck than a build takes. Trucks: the shop has fewer of Trucks than a build takes.', $error->get_error_message() );
 		self::assertSame(
 			array(
 				array( 'code' => 'part_short', 'slot' => 'deck', 'part' => $this->parts['deck'] ),
@@ -180,7 +180,7 @@ final class CartLinesTest extends CartTestCase {
 		);
 
 		self::assertFalse( apply_filters( 'woocommerce_update_cart_validation', true, $key, $item, 4 ) );
-		self::assertSame( array( 'Trucks: the shop has fewer of the part chosen than a build takes.' ), self::errors() );
+		self::assertSame( array( 'Trucks: the shop has fewer of Trucks than a build takes.' ), self::errors() );
 		wc_clear_notices();
 		self::assertTrue( apply_filters( 'woocommerce_update_cart_validation', true, $key, $item, 3 ) );
 

@@ -50,6 +50,7 @@ final class Bindings {
 			Port\Uploads::class          => Adapter\RequestUploads::class,
 			Port\Kits::class             => Adapter\WooKits::class,
 			Port\PartCards::class        => Adapter\WooPartCards::class,
+			Port\PartNames::class        => Adapter\WooPartNames::class,
 			Port\PartLooks::class        => Adapter\WooPartLooks::class,
 			Port\ShopperSession::class   => Adapter\WooShopperSession::class,
 			Port\PriceContext::class     => Adapter\WooPriceContext::class,

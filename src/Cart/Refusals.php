@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\PartNames;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
 
@@ -33,23 +34,26 @@ final class Refusals {
 	 *
 	 * @since 0.5.0
 	 *
-	 * @param Closure(): Kits $kits The shop's kits, for a slot's label.
+	 * @since 1.7.0 The parts' names, so a problem with a part names it (the 1.7.0 release audit's COH-5).
+	 *
+	 * @param Closure(): Kits             $kits  The shop's kits, for a slot's label.
+	 * @param (Closure(): PartNames)|null $names The parts' names; none, as 1.6.0's container builds it, names no part.
 	 */
-	public function __construct( private Closure $kits ) {}
+	public function __construct( private Closure $kits, private ?Closure $names = null ) {}
 
 	/**
 	 * Why a build is refused, as sentences.
 	 *
 	 * @since 0.5.0
 	 *
-	 * @since 1.7.0 A part named where its name is given.
+	 * @since 1.7.0 A problem with a part names the part, as the shop names it (the 1.6.0 audit's S11-7).
 	 *
-	 * @param int                $kit     The kit product's ID.
-	 * @param Verdict            $verdict What was said of the build.
-	 * @param array<int, string> $parts   Parts' names by product ID, for a problem about one; none names no part.
+	 * @param int     $kit     The kit product's ID.
+	 * @param Verdict $verdict What was said of the build.
 	 * @return non-empty-list<string>
 	 */
-	public function sentences( int $kit, Verdict $verdict, array $parts = array() ): array {
+	public function sentences( int $kit, Verdict $verdict ): array {
+		$parts     = $this->named( $verdict );
 		$sentences = array();
 		$slots     = array() === $verdict->problems ? null : ( $this->kits )()->kit( $kit )?->slots;
 		foreach ( $verdict->problems as $problem ) {
@@ -68,13 +72,12 @@ final class Refusals {
 	 *
 	 * @since 1.7.0 Each part a problem is about is named, and Edit build is the way on (the 1.6.0 audit's S11-7).
 	 *
-	 * @param int                $kit     The kit product's ID.
-	 * @param string             $name    The kit's name, as the cart's line shows it.
-	 * @param Verdict            $verdict What was said of the build.
-	 * @param array<int, string> $parts   The names of the build's parts in the cart, by product ID.
+	 * @param int     $kit     The kit product's ID.
+	 * @param string  $name    The kit's name, as the cart's line shows it.
+	 * @param Verdict $verdict What was said of the build.
 	 * @return non-empty-list<string>
 	 */
-	public function held( int $kit, string $name, Verdict $verdict, array $parts = array() ): array {
+	public function held( int $kit, string $name, Verdict $verdict ): array {
 		if ( array() === $verdict->problems ) {
 			return array(
 				CartRefusal::KitNotFound === $verdict->refusal
@@ -84,7 +87,23 @@ final class Refusals {
 		}
 		/* translators: %s: a kit's name, such as Build a complete. */
 		$lead = sprintf( __( '%s cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', 'creative-skateboard-builder' ), $name );
-		return array( $lead, ...$this->sentences( $kit, $verdict, $parts ) );
+		return array( $lead, ...$this->sentences( $kit, $verdict ) );
+	}
+
+	/**
+	 * The names of the parts the verdict's problems are about, read together; none where no problem names a part.
+	 *
+	 * @param Verdict $verdict What was said of the build.
+	 * @return array<int, string>
+	 */
+	private function named( Verdict $verdict ): array {
+		$ids = array();
+		foreach ( $verdict->problems as $problem ) {
+			if ( null !== $problem->part ) {
+				$ids[ $problem->part ] = $problem->part;
+			}
+		}
+		return null === $this->names || array() === $ids ? array() : ( $this->names )()->names( ...array_values( $ids ) );
 	}
 
 	/**
