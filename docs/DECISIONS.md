@@ -441,6 +441,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-520 · Every Yoast test runs wherever Yoast's tests run, from one filter](#d-520--every-yoast-test-runs-wherever-yoasts-tests-run-from-one-filter--2026-11-27)
 - [D-530 · The 3D view's places are held to their framing by the pixels a shopper sees](#d-530--the-3d-views-places-are-held-to-their-framing-by-the-pixels-a-shopper-sees--2026-11-27)
 - [D-1381 · The 3D stage puts itself together; Frames schedules its drawing and the Director fits its camera](#d-1381--the-3d-stage-puts-itself-together-frames-schedules-its-drawing-and-the-director-fits-its-camera--2026-12-02)
+- [D-1382 · The 3D parts' surfaces are materials.ts's, and the texture asked for a part is read by name](#d-1382--the-3d-parts-surfaces-are-materialstss-and-the-texture-asked-for-a-part-is-read-by-name--2026-12-02)
 
 ### Cart, checkout and orders
 
@@ -12308,5 +12309,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** one job each (Zach, 2 Dec); the scheduler and the sizing meet in `invalidate`, so they stay one piece, and the fit rule is the camera's.
 
 **Tests.** `tests/js/three-stage.test.ts`'s stage cases run unchanged through the stage; two new `Director.fit` cases hold the length and the width rule. StrykerJS on `frames.ts`, `stage.ts` and `director.ts`: every mutant killed but one, marked equivalent (a failure has closed the frames, so `draw` returning true asks for nothing); a third new case, a renderer given back after the stage has closed, kills the last.
+
+**Status:** Accepted.
+
+### D-1382 · The 3D parts' surfaces are materials.ts's, and the texture asked for a part is read by name · 2026-12-02
+
+**Context.** C-15, C-16 and C-20 (the M17 cohesion review): `three/parts.ts` built each slot's group and also made the materials, the ply stripes and the texture-arrival protocol. The texture asked for a part waits on its material's `userData.texture` until its image arrives (F1); that key was written in `parts.ts`, read in `dispose.ts` and `ar/export.ts`, and set aside and put back around a clone in `ar/export.ts`, with no name. `dispose.ts` had one caller, `assembly.ts`.
+
+**Decision.** `three/materials.ts` makes each part's surface: `Textures`, `COLOURS`, `rgb()`, `stripes()`, `material()` and `textured()` move there from `parts.ts`, which builds the groups alone. It names the convention: `asked( material )` is the texture asked for it, whether or not its image has arrived, and `bare( material )` is a copy without it, the material keeping its own. `dispose()` gives the GPU back for the assembly that takes parts off, so it moves into `assembly.ts` and reads `asked()`; `ar/export.ts` calls `asked()` and `bare()`. `parts.ts` keeps `TRUCK` and `BOLT`, which are sizes. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); a convention three files share is one module's, by name.
+
+**Tests.** `tests/js/three-materials.test.ts`: `asked()` before and after the image arrives, and for a part that asked for none; `bare()` copies without the texture and leaves the material its own. The other 3D tests import from the new homes. StrykerJS on `materials.ts`, `assembly.ts`, `parts.ts` and `ar/export.ts`: 100 %.
 
 **Status:** Accepted.

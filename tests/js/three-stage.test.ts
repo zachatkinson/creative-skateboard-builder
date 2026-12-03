@@ -24,11 +24,11 @@ import { Director, MOVE, ease } from '../../assets/src/builder/three/director';
 import { ends, mm } from '../../assets/src/builder/three/shapes';
 import { KEYS } from '../../assets/src/builder/three/steps';
 import { RATIO, ratio } from '../../assets/src/builder/three/frames';
-import { dispose } from '../../assets/src/builder/three/dispose';
+import { dispose } from '../../assets/src/builder/three/assembly';
 import { SWIPE } from '../../assets/src/builder/three/touch';
 import type { Drawing, Needs } from '../../assets/src/builder/three/needs';
 import { stage } from '../../assets/src/builder/three/stage';
-import { COLOURS } from '../../assets/src/builder/three/parts';
+import { COLOURS } from '../../assets/src/builder/three/materials';
 import { scene } from './support/scene';
 
 type Seen = ( entries: { isIntersecting: boolean }[] ) => void;

@@ -20,7 +20,7 @@
 import type { Group, PerspectiveCamera } from 'three';
 import type { Place, Renderer, Trick } from '../picture';
 import { Assembly } from './assembly';
-import { COLOURS } from './parts';
+import { COLOURS } from './materials';
 import type { Slot } from './scene';
 import { Frames } from './frames';
 import { keyed, type Step } from './steps';

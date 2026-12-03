@@ -2,11 +2,17 @@
  * Puts each slot's part on the 3D view's board as the scene asks, swapping only the parts a view changes, and gives back
  * what each part it takes off held (M14, #139).
  */
-import type { Group } from 'three';
+import {
+	Mesh,
+	type Group,
+	type Material,
+	type Object3D,
+	type Texture,
+} from 'three';
 import type { Renderer } from '../picture';
-import { dispose } from './dispose';
 import type { Needs } from './needs';
-import { drawnFrom, part, type Textures } from './parts';
+import { asked, type Textures } from './materials';
+import { drawnFrom, part } from './parts';
 import { SLOTS, type Slot } from './scene';
 
 /** What the assembly asks of the stage. */
@@ -116,5 +122,34 @@ export class Assembly {
 			}
 		}
 		this.drawn.clear();
+	}
+}
+
+/**
+ * Give back a group's geometries, materials and textures, each once, however many of its meshes share it.
+ *
+ * @param root The group.
+ */
+export function dispose( root: Object3D ): void {
+	const given = new Set< { dispose: () => void } >();
+	root.traverse( ( node ) => {
+		if ( ! ( node instanceof Mesh ) ) {
+			return;
+		}
+		given.add( node.geometry );
+		const materials = ( [] as Material[] ).concat( node.material );
+		for ( const one of materials ) {
+			given.add( one );
+			const map = ( one as Material & { map?: Texture | null } ).map;
+			// A texture whose image has not arrived waits on its material, not as its map (F1).
+			for ( const texture of [ map, asked( one ) ] ) {
+				if ( texture ) {
+					given.add( texture );
+				}
+			}
+		}
+	} );
+	for ( const one of given ) {
+		one.dispose();
 	}
 }

@@ -21,11 +21,11 @@ import {
 	exportRoot,
 	usdz,
 } from '../../assets/src/builder/three/ar/export';
+import { part } from '../../assets/src/builder/three/parts';
 import {
 	COLOURS,
-	part,
 	type Textures,
-} from '../../assets/src/builder/three/parts';
+} from '../../assets/src/builder/three/materials';
 import { SLOTS } from '../../assets/src/builder/three/scene';
 import { scene } from './support/scene';
 import { readUsdz } from './support/usdz';

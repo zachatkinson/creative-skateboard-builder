@@ -23,6 +23,7 @@ import {
 	type Object3D,
 } from 'three';
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
+import { asked, bare } from '../materials';
 import type { Slot } from '../scene';
 import { upright } from '../world';
 
@@ -87,12 +88,7 @@ function exportable(
 	material: MeshStandardMaterial,
 	made: { dispose: () => void }[]
 ): MeshStandardMaterial {
-	// Cloned with its userData set aside: three copies userData through JSON, and the part's texture kept there would
-	// be drawn to a data URL for nothing.
-	const kept = material.userData;
-	material.userData = {};
-	const copy = material.clone();
-	material.userData = kept;
+	const copy = bare( material );
 	made.push( copy );
 	if ( material.map instanceof DataTexture ) {
 		copy.map = canvasCopy( material.map );
@@ -129,7 +125,7 @@ export function missing( board: Object3D ): Slot[] {
 		}
 		// Every part's mesh has one material (parts.ts).
 		const material = object.material as MeshStandardMaterial;
-		if ( material.userData.texture && ! material.map ) {
+		if ( asked( material ) && ! material.map ) {
 			found.add( slotOf( object ) );
 		}
 	} );
