@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
-use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Validation;
@@ -55,8 +54,9 @@ final class BuildCheck {
 	 * @param Uuids        $uuids    Gives each build its identifier.
 	 * @param TakenBuilds  $taken    Where a build taken waits for its lines.
 	 * @param Money        $money    The shop's currency, for its decimals (C-64).
+	 * @param ShopFit      $fit      The shop's one fit engine (S2-22, D-1630).
 	 */
-	public function __construct( private Kits $kits, private Cart $cart, private ShopSettings $settings, private Uuids $uuids, private TakenBuilds $taken, private Money $money ) {}
+	public function __construct( private Kits $kits, private Cart $cart, private ShopSettings $settings, private Uuids $uuids, private TakenBuilds $taken, private Money $money, private ShopFit $fit ) {}
 
 	/**
 	 * Whether a build of a kit may go to the cart.
@@ -199,7 +199,7 @@ final class BuildCheck {
 			$picks         = $picks->with( $key, $read );
 			$found[ $key ] = array( $part );
 		}
-		$validation = ( new BuildValidator( FitEngine::standard() ) )->validate( $kit, $picks, $found );
+		$validation = ( new BuildValidator( $this->fit->engine ) )->validate( $kit, $picks, $found );
 		return array( array( ...$problems, ...$validation->problems ), $validation );
 	}
 

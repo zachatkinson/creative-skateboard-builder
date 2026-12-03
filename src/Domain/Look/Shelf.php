@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
@@ -307,7 +308,7 @@ final class Shelf {
 		usort( $names, static fn( string $a, string $b ): int => strnatcasecmp( $first[ $a ]->name, $first[ $b ]->name ) );
 		$named = array_flip( $names );
 		// The shop's own order puts its menu order in the place of the star and the sales count (D-661).
-		$own  = BuildTerms::ORDERS[1] === $this->order;
+		$own  = RecommendedOrder::MenuOrder->value === $this->order;
 		$rank = static function ( ShelfLook $card ) use ( $ask, $ranked, $index, $first, $named, $recommended, $own ): array {
 			$key   = $card->look->key;
 			$known = $first[ $key ];

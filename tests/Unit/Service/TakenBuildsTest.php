@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildAttach;
 use CreativeBranding\SkateboardBuilder\Service\BuildCheck;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\TakenBuilds;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
@@ -66,7 +67,7 @@ final class TakenBuildsTest extends TestCase {
 		$cart  = new InMemoryCart();
 		$taken = new TakenBuilds();
 		$kits->add( 77, Shop::kit(), Shop::parts() );
-		$check  = new BuildCheck( $kits, $cart, new InMemoryShopSettings(), new CountingUuids(), $taken, new FakeMoney() );
+		$check  = new BuildCheck( $kits, $cart, new InMemoryShopSettings(), new CountingUuids(), $taken, new FakeMoney(), new ShopFit() );
 		$attach = new BuildAttach( $cart, $taken );
 
 		$build = $check->consider( 77, array( 'picks' => BuildCartTest::PICKS ), 1 )->build;

@@ -68,10 +68,11 @@ final class BuildCart {
 	 * @param ShopSettings $settings The shop's settings, for the build discount.
 	 * @param Uuids        $uuids    Gives each build its identifier.
 	 * @param Money        $money    The shop's currency, for its decimals (C-64, from 1.7.0).
+	 * @param ShopFit      $fit      The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
 	 */
-	public function __construct( Kits $kits, Cart $cart, ShopSettings $settings, Uuids $uuids, Money $money ) {
+	public function __construct( Kits $kits, Cart $cart, ShopSettings $settings, Uuids $uuids, Money $money, ShopFit $fit = new ShopFit() ) {
 		$this->taken   = new TakenBuilds();
-		$this->check   = new BuildCheck( $kits, $cart, $settings, $uuids, $this->taken, $money );
+		$this->check   = new BuildCheck( $kits, $cart, $settings, $uuids, $this->taken, $money, $fit );
 		$this->attach  = new BuildAttach( $cart, $this->taken );
 		$this->pricing = new CartPricing( $kits, $settings, $money );
 	}

@@ -24,7 +24,7 @@ final class UnusedImportsTest extends TestCase {
 	 * (ChangePlanner beside ClosestPart, RiserClearance, SizePicker and Swapper), and the baseline is not this lane's.
 	 * The lead removes it with `node tools/duplication.mjs --update` and empties this list (D-1634).
 	 */
-	private const HELD = array( 'src/Domain/Fit/ChangePlanner.php: SlotKey' );
+	private const HELD = array();
 
 	public function test_each_imported_class_is_named_in_its_file(): void {
 		$unused = array();
