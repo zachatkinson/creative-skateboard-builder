@@ -1073,6 +1073,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1636 · The kits' order and the chips' limits are written once, and the classes 1.7.0 adds carry their @since](#d-1636--the-kits-order-and-the-chips-limits-are-written-once-and-the-classes-170-adds-carry-their-since--2026-12-03)
 - [D-1637 · The Build tab's row selectors are written once, the mapping's help describes its lines, and the stylesheets drop the bar's board](#d-1637--the-build-tabs-row-selectors-are-written-once-the-mappings-help-describes-its-lines-and-the-stylesheets-drop-the-bars-board--2026-12-03)
 - [D-1638 · The mutants the final runs found: SavedCheck's pool, the kits' order, the shelf's schema and the saved check's tuple](#d-1638--the-mutants-the-final-runs-found-savedchecks-pool-the-kits-order-the-shelfs-schema-and-the-saved-checks-tuple--2026-12-03)
+- [D-1700 · The signed manifest moves to milestone 18; the updater's three minors are fixed in milestone 17](#d-1700--the-signed-manifest-moves-to-milestone-18-the-updaters-three-minors-are-fixed-in-milestone-17--2026-12-03)
 
 ## The decisions
 
@@ -11321,6 +11322,8 @@ Where it differs from the plan's map, and why:
 
 **Risk.** A lost private key stops updates until a release carries a new public key, which only a manual install can bring. The key's backup is Zach's.
 
+Corrected by D-1700: Zach moved the signature to milestone 18 on 3 December, so 1.7.0 ships the manifest unsigned, as 1.6.0 did.
+
 ### D-1101 · The build abilities are rate limited per signed-in user, as the state route is per visitor · 2026-12-02
 
 **Context.** The 1.6.0 audit's S7-4: D-121 kept the build abilities to signed-in users, uncounted. Any account, a customer's included, can drive the state computation without the route's limit.
@@ -15757,5 +15760,22 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Decision.** Without Playwright's Chromium the case prints "skipped: … the update's job runs it" and the self-test holds. CI's job for Plugin Check, the zip and the update, which installs Chromium and runs `upload.mjs` for real, runs the self-test again with `CBUILD_REQUIRE_BROWSER=1`, under which a missing Chromium fails it rather than skipping.
 
 **Why:** installing a browser in the static job would add its minutes to every run for one case; the update's job has one already. The flag keeps the case from skipping unseen where it must run, as D-1566 holds a missing tool under CI.
+
+**Status:** Accepted.
+
+### D-1700 · The signed manifest moves to milestone 18; the updater's three minors are fixed in milestone 17 · 2026-12-03
+
+**Context.** D-1100 planned the manifest's Ed25519 signature for milestone 17 (L3-13, the 1.6.0 audit's S8-3), with the key pair made with Zach on 3 December. The 1.7.0 release audit (SPEC-1) found none of it built, `src/Updates/` unchanged since v1.6.0, and no record that it had moved. M17.md placed three minors in L3-13 beside it: S8-2 (`Updater::verify()` passes an earlier `upgrader_pre_download` reply through unhashed), S3-21 (`forceCheck` through the interface, and one user-agent constant) and S11-16 (the next step after a failed update, "Check for updates again").
+
+**Decision.** Zach, 3 December 2026: defer L3-13, the manifest's key, to milestone 18, and tag v1.7.0 on green.
+
+- **S8-3 moves to milestone 18:** the signature, its key, `release.yml`'s signing job and the `UpdaterTest` cases L3-13 lists, as D-1100 describes them. It is on milestone 18's list in `docs/reviews/M17.md` ("For M18").
+- **S8-2, S3-21 and S11-16 are fixed in milestone 17,** by the release audit's group C. They need no key, and they are not deferred.
+
+**Why.** AUDIT.md's bar for the updater, HTTPS and the zip's SHA-256, is met without the signature (D-1100's context), and the key needs Zach at the keyboard; the release need not wait on it.
+
+**Risk.** Until 1.8.0, whoever can write to the releases repository can replace a zip and the hash beside it, as in 1.6.0. Milestone 18's signed manifest must still be read by 1.7.0's updater, as L3-13 required of 1.6.0's.
+
+**Corrects:** D-1100's "Milestone 17 signs the manifest".
 
 **Status:** Accepted.
