@@ -826,6 +826,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1114 · One writer puts a part's kept specs on its meta](#d-1114--one-writer-puts-a-parts-kept-specs-on-its-meta--2026-12-02)
 - [D-1115 · The state route's answer is written by one piece a part, and StateAnswer puts them together](#d-1115--the-state-routes-answer-is-written-by-one-piece-a-part-and-stateanswer-puts-them-together--2026-12-02)
 - [D-1116 · WooKits answers the Kits port, and four pieces do its reading](#d-1116--wookits-answers-the-kits-port-and-four-pieces-do-its-reading--2026-12-02)
+- [D-1117 · Gate 27 reads the TypeScript, in npm run check, with no allow list](#d-1117--gate-27-reads-the-typescript-in-npm-run-check-with-no-allow-list--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -11843,3 +11844,11 @@ The plan put `slotsOf()` and `isPublic()` with the reader and `decimals()` with 
 **Tests.** The unit suite passes, the domain's coverage is 100 % of its lines and branches, and Infection holds 100 % MSI on every changed domain file.
 
 **Status:** Accepted.
+
+### D-1117 · Gate 27 reads the TypeScript, in npm run check, with no allow list · 2026-12-02
+
+**Context.** L3-27 (S5-1's gate): gate 27 measured `src/`'s PHP alone, so `view.ts` grew to 2,823 lines and `stage()` to 710 with nothing to stop it. L1-13 and lane 2's admin splits have landed, and no TypeScript module, class or function in `assets/src` is over its ceiling now.
+
+**Decision.** `tools/gate-size-ts.mjs` holds the TypeScript to PHP's ceilings: a module or a class over 600 lines, or a function, method or arrow function over 60, counted with the TypeScript compiler from its keyword to its closing brace; tests and type declarations are left out. It runs in `npm run check`, not in `tools/gates.sh`, because the static job that runs `composer gates` installs no Node packages and the compiler is one. It has no allow list: the size list is to be empty by 1.7.0 and refuse any entry after (memory: no size exceptions), so a piece over its ceiling is split. `tests/js/gate-size-ts.test.ts` is its self-test: a function of 61 lines, an arrow, a method and a module of 601 are refused, and one line fewer passes.
+
+**Left.** S5-3's grep gate on `as unknown as` waits: seven casts remain in `assets/src`, among them `moments.ts:110`'s `money.currency`, which S5-3 removes in lane 1.
