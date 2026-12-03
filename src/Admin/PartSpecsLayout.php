@@ -14,10 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The Part specs panel's look, apart from its drawing and its saves (PartSpecsPanel), which the size gate holds to
- * the lines it had (D-1062, D-1066).
+ * The Part specs panel's look as 1.6.0's PartSpecsPanel reads it. Nothing of this release reads it: the styles are
+ * assets/src/inline/admin-part-specs.css (D-1313) and the pairs are `SpecsForm::PAIRS` (the cohesion review's C-37).
+ * The class goes once the previous release is 1.7.0.
  *
  * @since 1.6.0
+ * @deprecated 1.7.0
  */
 final class PartSpecsLayout {
 
@@ -59,6 +61,11 @@ final class PartSpecsLayout {
 	 * The measurements a card draws side by side, where both are in it: a deck's width and length, its nose and tail,
 	 * the deck widths a truck fits, a truck's height and its class, a wheel's diameter and width, and a sheet of grip's
 	 * width and length (the admin styling research's Should 6, D-1066).
+	 *
+	 * @deprecated 1.7.0 `SpecsForm::PAIRS` (C-37).
+	 *
+	 * @api 1.6.0's PartSpecsPanel pairs its cards by it (`src/Admin/PartSpecsPanel.php:407` at v1.6.0), and its code may
+	 *      run on this class in the update's request (D-208, D-1450); it goes once the previous release is 1.7.0.
 	 *
 	 * @var list<array{string, string}>
 	 */

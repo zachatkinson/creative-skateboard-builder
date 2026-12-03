@@ -75,6 +75,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-302 · The store asks the state route for its view alone](#d-302--the-store-asks-the-state-route-for-its-view-alone--2026-11-23)
 - [D-1146 · What the plugin prints inline is built from assets/src/inline/ to a PHP file that returns it](#d-1146--what-the-plugin-prints-inline-is-built-from-assetssrcinline-to-a-php-file-that-returns-it--2026-12-02)
 - [D-1313 · The admin's styles are stylesheets under Stylelint, printed inline through one helper](#d-1313--the-admins-styles-are-stylesheets-under-stylelint-printed-inline-through-one-helper--2026-12-03)
+- [D-1316 · PartSpecsLayout's constants move to their readers, and the class stays for 1.6.0 alone](#d-1316--partspecslayouts-constants-move-to-their-readers-and-the-class-stays-for-160-alone--2026-12-03)
 
 ### Fit rules and pricing in the domain
 
@@ -13949,5 +13950,21 @@ The indent is one private `indent( $side )`. The page passes `inline-start`; the
 **Why an alias and not a copy:** a thin subclass cannot extend a final class, and a delegate per public method (nine of them, hooked by 1.6.0) would be a second class to keep in step.
 
 **Tests.** `CustomerOrderHooksTest`: the old name reflects as `CustomerOrderHooks`, and the indent rule is written once. Red: "Failed asserting that two strings are identical" (`CustomerOrderHooksTest.php:23`) and "Failed asserting that 2 is identical to 1" (`:28`).
+
+**Status:** Accepted.
+
+### D-1316 · PartSpecsLayout's constants move to their readers, and the class stays for 1.6.0 alone · 2026-12-03
+
+**Context.** The cohesion review's C-37. PartSpecsLayout is a methodless class carved out for the size gate (D-1062, D-1066). Its `STYLES` was read only by `PartSpecs\Assets`, and its `PAIRS` only by `PartSpecs\SpecsForm`. The finding moves each constant to its reader and deletes the class. But 1.6.0's PartSpecsPanel reads both constants (`src/Admin/PartSpecsPanel.php:216` and `:407` at v1.6.0), and that code may run on this release's classes in the update's request (D-208, D-1450).
+
+**Decision.**
+
+- The styles are `assets/src/inline/admin-part-specs.css` (D-1313).
+- The pairs are `SpecsForm::PAIRS`. SpecsForm is new in 1.7.0, so D-1351 allows the constant.
+- Nothing of this release reads PartSpecsLayout. The class and both constants are marked `@deprecated 1.7.0` and `@api`, with the 1.6.0 line each serves, and go once the previous release is 1.7.0.
+
+So the finding is met, except for the deletion, which waits for the release after.
+
+**Tests.** `PartSpecsLayoutTest`: no file in `src/` but the class itself names PartSpecsLayout, and its pairs are SpecsForm's. Red: "Failed asserting that two arrays are identical" with `+ 0 => 'SpecsForm.php'`, and "Undefined constant …\SpecsForm::PAIRS".
 
 **Status:** Accepted.
