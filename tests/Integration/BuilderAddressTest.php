@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
+use CreativeBranding\SkateboardBuilder\Front\KitAddress;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\PageHooks;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
@@ -266,6 +267,17 @@ final class BuilderAddressTest extends IntegrationTestCase {
 		self::assertSame( $own, BuilderUrl::of( $this->kit ) );
 		$hooks = $hooks->withAddress( $this->address() );
 		self::assertSame( (string) get_permalink( $page ), ( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks ), 'with it, the chosen page' );
+	}
+
+	// C-82: the fallback for a copy with no address is written once, and every caller asks it.
+	public function test_the_kits_address_is_the_chosen_page_and_the_kits_own_without_an_address(): void {
+		$page = $this->page();
+		$this->settings( array( 'builder_page' => $page ) );
+		self::assertSame( (string) get_permalink( $this->kit ), KitAddress::of( null, $this->kit ), 'a copy an earlier release built' );
+		self::assertSame( (string) get_permalink( $page ), KitAddress::of( $this->address(), $this->kit ) );
+		$kit = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $this->kit );
+		self::assertNotNull( $kit );
+		self::assertSame( (string) get_permalink( $page ), KitAddress::of( $this->address(), $this->kit, $kit ), 'the kit as the caller read it' );
 	}
 
 	// The auditor's M12 minor 8: the Build tab listed the first 500 pages by title, so a Builder page past them could

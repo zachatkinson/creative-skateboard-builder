@@ -174,7 +174,7 @@ final class MyBuildsView {
 				BuildLink::PARAM => urlencode_deep( $query ),
 				self::PARAM      => $build->uuid,
 			),
-			$this->address?->of( $build->kit, $kit ) ?? BuilderUrl::of( $build->kit )
+			KitAddress::of( $this->address, $build->kit, $kit )
 		);
 	}
 

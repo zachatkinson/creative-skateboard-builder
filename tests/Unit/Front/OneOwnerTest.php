@@ -56,4 +56,8 @@ final class OneOwnerTest extends TestCase {
 	public function test_a_saved_build_is_priced_today_by_the_saved_builds_check(): void {
 		self::assertSame( array(), self::writers( array( 'Front' ), '/catch \( InvalidMoney \)/' ), 'C-109: through SavedBuildCheck::priced()' );
 	}
+
+	public function test_the_builders_address_falls_back_in_one_place(): void {
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), '/address\?->of\(|\?\? BuilderUrl::of\(/', 'KitAddress.php' ), 'C-82: through KitAddress::of()' );
+	}
 }
