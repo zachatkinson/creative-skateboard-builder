@@ -104,17 +104,45 @@ if [ -n "$split_dir" ]; then
 	fi
 fi
 
+# The lane's own lock, as tools/lane.sh takes it, when the ports are a lane's: a bare run on lane 1 used to hold none, so
+# `bash tools/lane.sh 1 npm run upgrade`, fresh-lane.sh or visual.sh could clean its sites under it (B6, D-1525). The
+# run is made again inside the lane, which refuses at once while another command holds it, naming that command.
+case "$CBUILD_PORT" in
+	8898) lane=1 ;;
+	8900) lane=2 ;;
+	8902) lane=3 ;;
+	*) lane='' ;;
+esac
+if [ -n "$lane" ]; then
+	case " ${CBUILD_LANES_HELD:-} " in
+		*" $lane "*) ;;
+		*) exec bash tools/lane.sh "$lane" --no-wait bash tools/verify.sh "$@" ;;
+	esac
+fi
+
+# shellcheck source=tools/lock.sh
+source tools/lock.sh
 lock="${TMPDIR:-/tmp}/cbuild-verify-${CBUILD_PORT}.lock"
-if ! mkdir "$lock" 2> /dev/null; then
-	holder="$(cat "$lock/pid" 2> /dev/null || true)"
+tries=0
+until mkdir "$lock" 2> /dev/null; do
+	holder="$(lock_holder "$lock")"
 	if [ -n "$holder" ] && kill -0 "$holder" 2> /dev/null; then
 		echo "FAILED: /verify is already running on the sites at :${CBUILD_PORT} (process ${holder}). Wait for it, or stop it." >&2
 		exit 1
 	fi
-	# Its holder is gone: a run killed with no chance to clean up.
-	rm -rf "$lock"
-	mkdir "$lock"
-fi
+	# Its holder is gone: a run killed with no chance to clean up. A half-made lock is left a moment for its maker to
+	# write its pid; a dead holder's is cleared under a clearer's lock, never from under a run that took it since (B7).
+	if [ -z "$holder" ]; then
+		sleep 1
+		[ -n "$(lock_holder "$lock")" ] && continue
+	fi
+	lock_clear "$lock" "$holder"
+	tries=$((tries + 1))
+	if [ "$tries" -ge 10 ]; then
+		echo "FAILED: the lock ${lock} could not be taken." >&2
+		exit 1
+	fi
+done
 echo "$$" > "$lock/pid"
 stopped=0
 finish() {

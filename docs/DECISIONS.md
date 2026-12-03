@@ -683,6 +683,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1520 · No step of /verify or the pre-commit hook hides its reason: each keeps its output in a log and prints its tail on a failure](#d-1520--no-step-of-verify-or-the-pre-commit-hook-hides-its-reason-each-keeps-its-output-in-a-log-and-prints-its-tail-on-a-failure--2026-12-03)
 - [D-1521 · A failing browser step keeps its traces, the focused one included, and a failing gate keeps none](#d-1521--a-failing-browser-step-keeps-its-traces-the-focused-one-included-and-a-failing-gate-keeps-none--2026-12-03)
 - [D-1522 · --full fails when either site is down, and --split's other half runs on its sites made fresh](#d-1522----full-fails-when-either-site-is-down-and---splits-other-half-runs-on-its-sites-made-fresh--2026-12-03)
+- [D-1525 · A bare /verify takes its lane's lock, and the shell locks clear a dead holder's lock under a clearer's lock](#d-1525--a-bare-verify-takes-its-lanes-lock-and-the-shell-locks-clear-a-dead-holders-lock-under-a-clearers-lock--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14569,6 +14570,20 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 - `--half` runs `npm run env:clean` and `npm run env:start` after its build, through `tools/wp-env.sh` with its lane's ports as `fresh-lane.sh` does, then checks both sites, then runs its project.
 
 **Tests.** `tools/verify-selftest.sh`, with stand-in gates that note their names and no site on the ports: `--full` fails naming both sites; before a commit both down pass with the skip line, and one down fails naming the other; `--half` runs build, env:clean, env:start in that order and then stops on the sites. Red: "FAILED: --full with the sites down fails, naming them (B1)" and "FAILED: --half builds, cleans and starts its sites, then checks them (B5)". A real site's clean and start under `--split` needs a lane, and is left to the landing.
+
+**Status:** Accepted.
+
+### D-1525 · A bare /verify takes its lane's lock, and the shell locks clear a dead holder's lock under a clearer's lock · 2026-12-03
+
+**Context.** The M17 pipeline audit's B6 and B7. The lane lock (`cbuild-lane-<n>.lock`, D-918) was taken only inside `tools/lane.sh`, so a bare `bash tools/verify.sh`, CLAUDE.md's own first form, held lane 1's sites with no lane lock, and `bash tools/lane.sh 1 npm run upgrade`, `fresh-lane.sh` or `visual.sh` could clean them or uninstall the plugin under it. And both shell locks, the lane's and verify.sh's, read a dead holder's pid, then removed the lock and made it again: two waiters that both saw one dead pid each removed the lock, the second removing the first's fresh one, and both held the lane. verify.sh's second `mkdir` was not even checked. `tests/e2e/support/lock.ts` had fixed the same race with a clearer's lock (#172).
+
+**Decision.**
+
+- `tools/lock.sh`, sourced by both, clears a stale lock under `<lock>.breaking`, and only while it still holds the holder judged gone; a clearer that died at it is taken over after a minute. Both loops go round again after a clear, and verify.sh fails after ten tries.
+- verify.sh maps its `CBUILD_PORT` to its lane (8898, 8900, 8902) and, unless `CBUILD_LANES_HELD` says it already holds it, runs itself again through `tools/lane.sh <n> --no-wait`: a run on a held lane refuses at once, naming the holder, as a second /verify on the same sites does. Ports that are no lane's (the self-tests') take verify.sh's own lock alone.
+- `CBUILD_LOCK_PAUSE`, set only by `tools/lane-selftest.sh`, holds a waiter between judging the holder gone and clearing its lock.
+
+**Tests.** `tools/lane-selftest.sh`: two waiters on one dead holder's lock, the second held until the first has taken the lane, note their starts and ends, which must not interleave. `tools/verify-selftest.sh`: a stand-in run on lane 3's port, with lane 3's lock held by a live process, refuses with the holder's command and runs no gate. Red: "FAILED: two waiters on one dead holder's lock take the lane one after the other (B7)", against the old lane.sh with the same pause, and "FAILED: a bare run on a held lane refuses, naming the holder, and runs no gate (B6)".
 
 **Status:** Accepted.
 

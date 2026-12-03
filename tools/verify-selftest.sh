@@ -88,8 +88,8 @@ check "focused.sh --browser-only exits 3 for a change it can't map" '[ "$code" =
 a="$work/a"
 b="$work/b"
 git worktree add -q --detach "$a" HEAD
-cp tools/verify.sh tools/browser-map.sh "$a/tools/"
-git -C "$a" add tools/verify.sh tools/browser-map.sh
+cp tools/verify.sh tools/browser-map.sh tools/lock.sh tools/lane.sh "$a/tools/"
+git -C "$a" add tools/verify.sh tools/browser-map.sh tools/lock.sh tools/lane.sh
 git -C "$a" -c user.name=selftest -c user.email=selftest@example.com commit -q -a --allow-empty -m "selftest: this checkout's verify.sh" --no-verify
 git worktree add -q --detach "$b" "$(git -C "$a" rev-parse HEAD)"
 echo ' ' >> "$b/README.md"
@@ -118,7 +118,7 @@ stub_tree() { # <dir> <failing script…>
 	shift
 	fails="$(printf '%s\n' "$@" | jq -R . | jq -sc 'map(select(. != ""))')"
 	git worktree add -q --detach "$dir" HEAD
-	cp tools/verify.sh tools/browser-map.sh tools/ports.sh "$dir/tools/"
+	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh "$dir/tools/"
 	for json in composer.json package.json; do
 		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "printf \u0027%s\\n\u0027 \(.key) >> \"${CBUILD_STUB_LOG:-/dev/null}\"" end))' \
 			"$dir/$json" > "$dir/$json.new"
@@ -193,5 +193,19 @@ half="$(stub_port=9997 stub_run "$work/f" "$work/half.log" --half chromium-phone
 git worktree remove --force "$work/f"
 check "--half builds, cleans and starts its sites, then checks them (B5)" '[ "$half" = 1 ] && [ "$(tr "\n" " " < "$CBUILD_STUB_LOG")" = "build env:clean env:start " ] && grep -q "^FAILED: the browser site on :9997 and the integration site on :9998 is down after its start" "$work/half.log"'
 unset CBUILD_STUB_LOG
+
+# B6 (D-1525): a bare run on a lane's ports takes that lane's lock, so it refuses while another command holds the lane,
+# naming it, and runs no gate. The lock is this run's TMPDIR's, and lint fails, so a run that went on would stop there.
+stub_tree "$work/g" lint
+sleep 30 &
+servers+=("$!")
+mkdir "$work/cbuild-lane-3.lock"
+echo "$!" > "$work/cbuild-lane-3.lock/pid"
+echo 'npm run upgrade' > "$work/cbuild-lane-3.lock/command"
+# shellcheck disable=SC2034 # read by check's eval.
+lane_held="$(unset CBUILD_LANES_HELD; stub_port=8902 stub_run "$work/g" "$work/lane-held.log")"
+git worktree remove --force "$work/g"
+rm -rf "$work/cbuild-lane-3.lock"
+check "a bare run on a held lane refuses, naming the holder, and runs no gate (B6)" '[ "$lane_held" = 75 ] && grep -q "lane 3 is held by process .*npm run upgrade" "$work/lane-held.log" && ! grep -q "^== " "$work/lane-held.log"'
 
 exit "$fail"
