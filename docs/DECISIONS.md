@@ -12558,6 +12558,7 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 Lane 3's share of the cohesion audit's crossing findings (m17-cohesion.md), one bullet a finding as each lands. Each moves code to the class whose job it is, with no change in behaviour. A public member that moves is documented here and in the changelog. Removals need no ask while only the demo runs the plugin.
 
 - **C-110, the cart item's fields.** `Options::cartItemFields()` named Store API fields, which are not stored, so it moves to `Cart\CartLineExtension::fields()`, the class that gives them. `tools/api-surface.php` reads it there, and the snapshot is unchanged. 1.6.0 loads `Options` at boot (`loaded.json`), so a request that began on 1.6.0 keeps its own copy with the method. 1.6.0 never loads `CartLineExtension` before the swap, and 1.7.0's copy needs nothing from `Options`. `cssClasses()` was already gone (D-1094).
+- **C-87, the compare's CSS.** The compare's rules move from `SavedBuildHooks::STYLES` to `Front\CompareStyles::RULES`, and `STYLES` ends with them, so the page prints the same 2,194 bytes. `CompareView::refused()` stays where it is: the forms service it would fold into is lane 1's (C-79), and its one line of words is the compare's.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 
