@@ -9,10 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Picture;
 
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
+
 use function hash;
 use function intdiv;
 use function implode;
-use function max;
 use function min;
 use function substr;
 
@@ -60,8 +61,8 @@ final readonly class Composition {
 		if ( $layout->width < 1 || $layout->height < 1 ) {
 			return new self( $canvas, array() );
 		}
-		$margin = self::rounded( min( $canvas->width, $canvas->height ) * self::MARGIN, 100 );
-		$board  = self::fitted( $canvas->width - 2 * $margin, $canvas->height - 2 * $margin, $layout->width, $layout->height );
+		$margin = Rounding::halfUp( min( $canvas->width, $canvas->height ) * self::MARGIN, 100 );
+		$board  = BoxFit::into( $canvas->width - 2 * $margin, $canvas->height - 2 * $margin, $layout->width, $layout->height );
 		$left   = intdiv( $canvas->width - $board[0], 2 );
 		$top    = intdiv( $canvas->height - $board[1], 2 );
 		$placed = array();
@@ -72,13 +73,13 @@ final readonly class Composition {
 			}
 			$corner   = $layout->corner( $layer );
 			$box      = array(
-				$left + self::rounded( $corner[0] * $board[0], $layout->width ),
-				$top + self::rounded( $corner[1] * $board[1], $layout->height ),
+				$left + Rounding::halfUp( $corner[0] * $board[0], $layout->width ),
+				$top + Rounding::halfUp( $corner[1] * $board[1], $layout->height ),
 				// A box under half a pixel is fitted to one: fitted() never answers less.
-				self::rounded( $layer->width * $board[0], $layout->width ),
-				self::rounded( $layer->height * $board[1], $layout->height ),
+				Rounding::halfUp( $layer->width * $board[0], $layout->width ),
+				Rounding::halfUp( $layer->height * $board[1], $layout->height ),
 			);
-			$fit      = self::fitted( $box[2], $box[3], $image->width, $image->height );
+			$fit      = BoxFit::into( $box[2], $box[3], $image->width, $image->height );
 			$placed[] = new Placement( $image->attachment, $image->url, $box[0] + intdiv( $box[2] - $fit[0], 2 ), $box[1] + intdiv( $box[3] - $fit[1], 2 ), $fit[0], $fit[1], $blurred[ $layer->part ] ?? false );
 		}
 		return new self( $canvas, $placed );
@@ -111,33 +112,5 @@ final readonly class Composition {
 			$drawn[] = implode( '|', $line );
 		}
 		return substr( hash( 'sha256', implode( "\n", $drawn ) ), 0, 32 ) . '.' . $this->canvas->extension();
-	}
-
-	/**
-	 * A rectangle of this shape fitted into a box, keeping its shape.
-	 *
-	 * @param int $across The box's width.
-	 * @param int $down   Its height.
-	 * @param int $width  The rectangle's width.
-	 * @param int $height Its height.
-	 * @return array{int, int}
-	 */
-	private static function fitted( int $across, int $down, int $width, int $height ): array {
-		// Each side is the box's, or what the other side's fit makes it, whichever is less: one formula for a tall
-		// rectangle and a wide one, and at least a pixel.
-		return array(
-			max( 1, min( $across, self::rounded( $width * $down, $height ) ) ),
-			max( 1, min( $down, self::rounded( $height * $across, $width ) ) ),
-		);
-	}
-
-	/**
-	 * A quotient rounded to the nearest whole number, a half up.
-	 *
-	 * @param int $dividend The dividend.
-	 * @param int $divisor  The divisor, above 0.
-	 */
-	private static function rounded( int $dividend, int $divisor ): int {
-		return intdiv( 2 * $dividend + $divisor, 2 * $divisor );
 	}
 }
