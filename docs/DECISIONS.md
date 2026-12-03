@@ -891,6 +891,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1231 · The admin kit's shared words are translated in KitWords, and a table says how many more](#d-1231--the-admin-kits-shared-words-are-translated-in-kitwords-and-a-table-says-how-many-more--2026-12-02)
 - [D-1232 · The Build tab's refusals are placed apart from their words](#d-1232--the-build-tabs-refusals-are-placed-apart-from-their-words--2026-12-02)
 - [D-1233 · The width guide and the wheel guide are a card each](#d-1233--the-width-guide-and-the-wheel-guide-are-a-card-each--2026-12-02)
+- [D-1234 · Site Health's Info tab is filled apart from its tests](#d-1234--site-healths-info-tab-is-filled-apart-from-its-tests--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12589,6 +12590,26 @@ All three actions classes join the screens in Infection's list of request-bound 
 - **Deliberate break,** `kept()` reading the builder's rows backwards: `GuidesTest.php:72` and `:101` fail.
 - **Mutation:** Infection scores 100 % on `WidthGuideCard`, `WheelGuideCard`, `Guides` and `RefusalPlaces`.
 - **Restored:** the unit tests, the Build tab's integration tests and `composer check` pass.
+
+### D-1234 · Site Health's Info tab is filled apart from its tests · 2026-12-02
+
+**Context.** The cohesion review's C-96. `Health\SiteHealth` worded the four Site Health tests and also filled the Info tab, about 90 lines across `info`, `settingsInfo` and `stateInfo`. Its `routes()` also wrote the Catalogue check's route out as a literal when `self::ROUTE` already held it.
+
+**Decision.**
+
+- `Health\SiteInfo` fills the Info tab with the plugin's section: its version and its database's, the shop's settings, the specs index and the failed jobs.
+- `SiteHealth::info()` stays as the hook's callback, which the previous release names (D-208), and hands the section to `SiteInfo`.
+- `routes()` keeps the route written out, beside a comment that says why: the public API's snapshot (`composer api:check`) reads a route from the `register_rest_route()` call, and given `self::ROUTE` it lost `cbuild/v1/site-health/catalogue-check` (`ApiRemovalTest`).
+- `SiteInfo` joins `SiteHealth` in Infection's list of WordPress-bound files: it reads the settings and the migrations through WordPress, and the integration suite covers it.
+- The review's other half, a health service that reports the composed pictures' state, crosses lane 3's C-103 (`ComposedPictures`). It is left to that finding, so the two lanes don't each build one.
+
+**Reason.** One job per class (Zach, 2 Dec): the tests are one job, and the Info tab is another.
+
+**Evidence.**
+
+- **Red run:** `SiteHealthTest::test_the_info_tab_is_filled_by_site_info_and_anything_else_is_left_as_it_is`, `Error: Class "…\Health\SiteInfo" not found`.
+- **Deliberate break,** `SiteInfo` writing its section under another key: `SiteHealthTest.php:480` and `:508` fail.
+- **Restored:** 91 integration tests over Site Health, the grip's renditions and the state route pass, and so does `composer check`.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 
