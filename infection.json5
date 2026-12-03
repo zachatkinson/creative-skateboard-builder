@@ -19,6 +19,10 @@
 			"Admin/SpecTablesScreen.php",
 			"Admin/ImportScreen.php",
 			"Admin/CheckScreen.php",
+			// Each screen's form, acted on apart from its page since C-48 (D-1228): the request, the nonce and the capability.
+			"Admin/Check/CheckActions.php",
+			"Admin/Import/ImportActions.php",
+			"Admin/SpecTables/ChartActions.php",
 			"Admin/BuildTab.php",
 			// The Build tab's save, its notices and its cards' drawing (D-1061): the request, transients and templates. The
 			// cards that read WooCommerce's or WordPress's own data are left out with them: the currency (Assembly), the

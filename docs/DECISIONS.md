@@ -885,6 +885,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1225 · The order is written, shown and guarded by three classes, and a line's words have one home](#d-1225--the-order-is-written-shown-and-guarded-by-three-classes-and-a-lines-words-have-one-home--2026-12-02)
 - [D-1226 · Each Build-tab card says its labels and its title once](#d-1226--each-build-tab-card-says-its-labels-and-its-title-once--2026-12-02)
 - [D-1227 · The Build tab draws, the save reads what it needs, and a new kit's defaults have a class](#d-1227--the-build-tab-draws-the-save-reads-what-it-needs-and-a-new-kits-defaults-have-a-class--2026-12-02)
+- [D-1228 · Each Builder tab's form is acted on apart from its page](#d-1228--each-builder-tabs-form-is-acted-on-apart-from-its-page--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12439,6 +12440,38 @@ A notice now names a field exactly as its card labels it, so three notices read 
   - the unit tests pass;
   - so do 261 integration tests over the Build tab and the kit editor;
   - Infection kills every mutant of `Fresh` (100 % MSI). Infection does not mutate `Save`, which integration tests prove.
+
+### D-1228 · Each Builder tab's form is acted on apart from its page · 2026-12-02
+
+**Context.** The cohesion review's C-48. Each of the Builder page's three screens handled its tab's POST and also drew the tab, and the two halves were coupled through instance state:
+
+| Screen | State |
+| --- | --- |
+| CheckScreen | `$found`, `$ran`, `$stale`, `$asked`, `$offered` |
+| SpecTablesScreen | `$refused` |
+| ImportScreen | `$refused`, `$key` |
+
+SpecTablesScreen's own doc said "and".
+
+**Decision.** For each screen, one class acts on the form and one value holds what it came to:
+
+| Actions | Answer |
+| --- | --- |
+| `Check\CheckActions`: runs the check, asks for a reindex, or offers parts again and runs the check. `recalled()` gives the last run where nothing was asked. | `Check\CheckAnswer` |
+| `SpecTables\ChartActions`: adds, saves or deletes a chart. | `SpecTables\ChartAnswer`: where to go, or the refusal. |
+| `Import\ImportActions`: reads, confirms or discards a file. `asked()` moves here from the screen. | `Import\ImportAnswer`: where to go, why the file was refused, and the key. |
+
+Each screen keeps its constructor and its `handle()`, which is now one call to its actions class (D-208, and BuilderRequest calls it). `render()` draws from the answer. The action comparisons stay on `$_POST['cbuild_action']`, which the API surface reads.
+
+All three actions classes join the screens in Infection's list of request-bound files.
+
+**Reason.** One job per class (Zach, 2 Dec): a screen draws.
+
+**Evidence.**
+
+- **Red run:** `ScreenActionsTest`, three errors: `Class "…\Admin\Check\CheckActions" not found`, then the same for `ChartActions` and `ImportActions`.
+- **Deliberate break,** `ImportActions` answering a refused file without its key: `ScreenActionsTest.php:97` fails, "kept when the file is refused (#202)".
+- **Restored:** the unit tests pass, and so do 979 integration tests over the three screens, BuilderRequest and the builder.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

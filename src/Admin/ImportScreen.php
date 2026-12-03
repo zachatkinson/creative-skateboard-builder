@@ -15,9 +15,9 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Import\Cells;
+use CreativeBranding\SkateboardBuilder\Admin\Import\ImportActions;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
-use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
@@ -144,16 +144,6 @@ final class ImportScreen {
 		Assets::enqueue( 'import', CBUILD_PATH, CBUILD_URL );
 	}
 
-	/**
-	 * What the form sent asked for, once who sent it may ask and the nonce is theirs.
-	 */
-	private static function asked(): string {
-		if ( ! isset( $_POST['cbuild_action'] ) || ! current_user_can( 'manage_woocommerce' ) ) {
-			return '';
-		}
-		check_admin_referer( self::NONCE );
-		return is_string( $_POST['cbuild_action'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_action'] ) ) : '';
-	}
 
 	/**
 	 * The sheet, when the export's form was sent.
@@ -164,39 +154,21 @@ final class ImportScreen {
 	 */
 	public function download(): ?string {
 		// A byte-order mark first: without it a spreadsheet reads the names' accents as another alphabet.
-		return 'export' === self::asked() ? "\xEF\xBB\xBF" . $this->export->text() : null;
+		return 'export' === ImportActions::asked() ? "\xEF\xBB\xBF" . $this->export->text() : null;
 	}
 
 	/**
-	 * Act on a form that was sent.
+	 * Act on a form that was sent, as `Import\ImportActions` does it.
 	 *
 	 * @since 0.3.0
 	 *
 	 * @return string|null Where to go next, or null to draw the page: nothing was sent, or the file was refused.
 	 */
 	public function handle(): ?string {
-		$action = self::asked();
-		if ( 'discard' === $action ) {
-			$this->import->discard();
-			return self::url( array( 'notice' => 'discarded' ) );
-		}
-		if ( 'confirm' === $action ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in asked().
-			$token = isset( $_POST['cbuild_token'] ) && is_string( $_POST['cbuild_token'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_token'] ) ) : '';
-			return self::url( array( 'notice' => $this->import->confirm( $token, get_current_user_id() ) ? 'started' : 'stale' ) );
-		}
-		if ( 'read' !== $action ) {
-			return null;
-		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in asked().
-		$key       = isset( $_POST['cbuild_key'] ) && is_string( $_POST['cbuild_key'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_key'] ) ) : '';
-		$this->key = SpecSheet::SKU === $key ? SpecSheet::SKU : SpecSheet::ID;
-		try {
-			$this->refused = $this->import->read( $this->uploads->csv( self::FILE, SpecImport::MAX_BYTES ), $this->key, wc_get_price_decimal_separator(), get_current_user_id() );
-		} catch ( UploadRefused $refused ) {
-			$this->refused = array( $refused->getMessage() );
-		}
-		return array() === $this->refused ? self::url() : null;
+		$answer        = ( new ImportActions( $this->import, $this->uploads ) )->handle();
+		$this->refused = $answer->refused;
+		$this->key     = $answer->key;
+		return $answer->next;
 	}
 
 	/**

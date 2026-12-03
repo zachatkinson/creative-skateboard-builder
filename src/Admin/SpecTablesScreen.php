@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
+use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartActions;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartForms;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartList;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
@@ -38,8 +39,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * of its sizes, each added and edited in a modal, the deck range one field. The forms with no script are the page, as
  * they were.
  *
- * The screen answers WordPress's requests for the tab: it acts on what was sent and draws the page. What the list
- * shows is `SpecTables\ChartList`'s, the forms `SpecTables\ChartForms`', a refusal `SpecTables\Refusal`'s and the
+ * The screen answers WordPress's requests for the tab by drawing the page; `SpecTables\ChartActions` acts on what
+ * was sent (the cohesion review's C-48, D-1228). What the list shows is `SpecTables\ChartList`'s, the forms `SpecTables\ChartForms`', a refusal `SpecTables\Refusal`'s and the
  * rows as typed `SpecTables\TypedRows`'.
  *
  * @since 0.3.0
@@ -129,43 +130,16 @@ final class SpecTablesScreen {
 	}
 
 	/**
-	 * Act on a form that was sent.
+	 * Act on a form that was sent, as `SpecTables\ChartActions` does it.
 	 *
 	 * @since 0.3.0
 	 *
 	 * @return string|null Where to go next, or null to draw the page: nothing was sent, or what was sent was refused.
 	 */
 	public function handle(): ?string {
-		if ( ! isset( $_POST['cbuild_action'] ) || ! current_user_can( 'manage_woocommerce' ) ) {
-			return null;
-		}
-		check_admin_referer( self::NONCE );
-		$action = is_string( $_POST['cbuild_action'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_action'] ) ) : '';
-		$id     = isset( $_POST['cbuild_table'] ) && is_string( $_POST['cbuild_table'] ) ? absint( wp_unslash( $_POST['cbuild_table'] ) ) : 0;
-		$name   = isset( $_POST['cbuild_name'] ) && is_string( $_POST['cbuild_name'] ) ? sanitize_text_field( wp_unslash( $_POST['cbuild_name'] ) ) : '';
-		if ( 'delete' === $action ) {
-			return self::url( array( 'notice' => $this->editor->delete( $id ) ? 'deleted' : 'missing' ) );
-		}
-		if ( 'add' === $action ) {
-			$draft = $this->editor->add( $name );
-			$rows  = array();
-		} elseif ( 'save' === $action ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each field is sanitised in TypedRows::sent().
-			$rows  = TypedRows::sent( isset( $_POST['cbuild_rows'] ) ? wp_unslash( $_POST['cbuild_rows'] ) : array() );
-			$draft = $this->editor->save( $id, $name, $rows, wc_get_price_decimal_separator() );
-		} else {
-			return null;
-		}
-		if ( $draft->saved() ) {
-			return self::url(
-				array(
-					'table'  => 'add' === $action ? $draft->id : $id,
-					'notice' => 'add' === $action ? 'added' : 'saved',
-				)
-			);
-		}
-		$this->refused = new Refusal( $name, $rows, $draft );
-		return null;
+		$answer        = ( new ChartActions( $this->editor ) )->handle();
+		$this->refused = $answer->refused;
+		return $answer->next;
 	}
 
 	/**
