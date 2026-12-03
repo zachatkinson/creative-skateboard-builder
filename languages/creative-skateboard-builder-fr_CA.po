@@ -6403,3 +6403,15 @@ msgstr[1] "%s lignes n’ont pas été écrites."
 #: build/builder/index.js:1
 msgid "The builder kit this block sells. Type to search the shop."
 msgstr "L’Ensemble du configurateur que ce bloc vend. Tapez pour chercher dans la boutique."
+
+#: build/builder/index.js:1
+msgid "The builder kit this block sells. Type to search the shop’s kits."
+msgstr "L’Ensemble du configurateur que ce bloc vend. Tapez pour chercher parmi les ensembles de la boutique."
+
+#: build/builder/index.js:1
+msgid "Show the kit’s name as the page’s heading"
+msgstr "Afficher le nom de l’ensemble comme titre de la page"
+
+#: build/builder/index.js:1
+msgid "For a page with no title of its own. The name is then the page’s main heading."
+msgstr "Pour une page sans titre propre. Le nom devient alors le titre principal de la page."
