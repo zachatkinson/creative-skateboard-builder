@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Repository\SpecIndexRepository;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryMigrationStore;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SpecIndexCases;
 use DateTimeImmutable;
@@ -55,10 +54,10 @@ final class SpecIndexRepositoryTest extends IntegrationTestCase {
 		$stored = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE part_id = 41 ORDER BY spec', Tables::specs() ), ARRAY_A ); // phpcs:ignore
 		self::assertSame(
 			array(
-				array( 'part_id' => '41', 'spec' => 'axle_width', 'number' => '8.5000', 'text' => null, 'indexed_at' => '2026-11-10 14:30:00' ),
-				array( 'part_id' => '41', 'spec' => 'height_class', 'number' => null, 'text' => 'mid', 'indexed_at' => '2026-11-10 14:30:00' ),
-				array( 'part_id' => '41', 'spec' => 'set_size', 'number' => '2.0000', 'text' => null, 'indexed_at' => '2026-11-10 14:30:00' ),
-				array( 'part_id' => '41', 'spec' => 'spacers_built_in', 'number' => '0.0000', 'text' => null, 'indexed_at' => '2026-11-10 14:30:00' ),
+				array( 'part_id' => '41', 'spec' => 'axle_width', 'number' => '8.5000', 'text' => null, 'source' => '', 'source_ref' => '', 'indexed_at' => '2026-11-10 14:30:00' ),
+				array( 'part_id' => '41', 'spec' => 'height_class', 'number' => null, 'text' => 'mid', 'source' => '', 'source_ref' => '', 'indexed_at' => '2026-11-10 14:30:00' ),
+				array( 'part_id' => '41', 'spec' => 'set_size', 'number' => '2.0000', 'text' => null, 'source' => '', 'source_ref' => '', 'indexed_at' => '2026-11-10 14:30:00' ),
+				array( 'part_id' => '41', 'spec' => 'spacers_built_in', 'number' => '0.0000', 'text' => null, 'source' => '', 'source_ref' => '', 'indexed_at' => '2026-11-10 14:30:00' ),
 			),
 			$stored,
 			'the time is stored in UTC whatever zone it was given in'
@@ -69,33 +68,31 @@ final class SpecIndexRepositoryTest extends IntegrationTestCase {
 		self::assertTrue( $specs->has( SpecKey::SpacersBuiltIn ), 'a flag that says no is still a spec the part has' );
 	}
 
-	// The update check's run of 3 Dec (D-1349): a queue runner's request read the schema's version, 8, before another
-	// request ran the migration that drops the source columns, and every write it made after failed with "Unknown
-	// column 'source'". Whatever version a request read, the write fits the table as it is.
-	public function test_a_write_fits_the_table_whatever_version_the_request_read(): void {
+	// Zach, 3 Dec (D-1344): the source columns stay until 1.8.0, and no write names either. With their empty defaults a
+	// row needs no source, even on a database that refuses a row a column with no default is left out of.
+	public function test_a_write_names_no_source_column_and_the_table_takes_it_under_strict_mode(): void {
 		global $wpdb;
-		$store          = new InMemoryMigrationStore();
-		$store->version = '8';
-		$at             = new DateTimeImmutable( '2026-12-03 07:35:46', new DateTimeZone( 'UTC' ) );
-		$stale          = ( new SpecIndexRepository() )->withSchema( $store );
-		$stale->replace( 61, array( new IndexedSpec( SpecKey::DeckWidth, '7.7500', Origin::Field ) ), $at );
-		self::assertSame( array( 'deck_width' => '7.7500' ), $stale->specsOf( 61 )[61]->toIndex(), 'read 8, the columns gone' );
-		$stale->replace( 62, array( new IndexedSpec( SpecKey::DeckWidth, '8.0000', Origin::Field ) ), $at );
-		self::assertSame( array( 'deck_width' => '8.0000' ), $stale->specsOf( 62 )[62]->toIndex(), 'and the next write too' );
-
-		// The other way, on a database that refuses a row with no source: read 9, the columns still there.
-		$mode = (string) $wpdb->get_var( 'SELECT @@SESSION.sql_mode' ); // phpcs:ignore
-		$wpdb->query( 'ALTER TABLE ' . Tables::specs() . " ADD COLUMN source varchar(16) NOT NULL AFTER text, ADD COLUMN source_ref varchar(191) NOT NULL DEFAULT '' AFTER source" ); // phpcs:ignore
+		$at    = new DateTimeImmutable( '2026-12-03 07:35:46', new DateTimeZone( 'UTC' ) );
+		$index = new SpecIndexRepository();
+		$sent  = array();
+		$watch = static function ( string $query ) use ( &$sent ): string {
+			$sent[] = $query;
+			return $query;
+		};
+		$mode  = (string) $wpdb->get_var( 'SELECT @@SESSION.sql_mode' ); // phpcs:ignore
 		$wpdb->query( "SET SESSION sql_mode = 'STRICT_ALL_TABLES'" ); // phpcs:ignore
+		add_filter( 'query', $watch );
 		try {
-			$store->version = '9';
-			$early          = ( new SpecIndexRepository() )->withSchema( $store );
-			$early->replace( 63, array( new IndexedSpec( SpecKey::DeckWidth, '8.2500', Origin::Attribute, 'pa_width' ) ), $at );
-			self::assertSame( array( 'deck_width' => '8.2500' ), $early->specsOf( 63 )[63]->toIndex(), 'read 9, the columns still there' );
-			self::assertSame( array( 'attribute' ), $wpdb->get_col( $wpdb->prepare( 'SELECT source FROM %i WHERE part_id = 63', Tables::specs() ) ) ); // phpcs:ignore
+			$index->replace( 61, array( new IndexedSpec( SpecKey::DeckWidth, '7.7500', Origin::Attribute, 'pa_width' ) ), $at );
 		} finally {
+			remove_filter( 'query', $watch );
 			$wpdb->query( $wpdb->prepare( 'SET SESSION sql_mode = %s', $mode ) ); // phpcs:ignore
-			$wpdb->query( 'ALTER TABLE ' . Tables::specs() . ' DROP COLUMN source, DROP COLUMN source_ref' ); // phpcs:ignore
+		}
+		self::assertSame( array( 'deck_width' => '7.7500' ), $index->specsOf( 61 )[61]->toIndex() );
+		self::assertSame( array( array( '', '' ) ), $wpdb->get_results( $wpdb->prepare( 'SELECT source, source_ref FROM %i WHERE part_id = 61', Tables::specs() ), ARRAY_N ), 'each column as its default left it' ); // phpcs:ignore
+		self::assertNotSame( array(), $sent );
+		foreach ( $sent as $query ) {
+			self::assertStringNotContainsString( 'source', $query );
 		}
 	}
 

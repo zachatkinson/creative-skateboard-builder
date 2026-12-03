@@ -59,41 +59,9 @@ final class Schema {
 	}
 
 	/**
-	 * Drop the columns of a table that a release has retired, those of them it still has. dbDelta() adds and widens
-	 * columns but never drops one, so a migration names them. Idempotent: a second run finds none.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $table   The full table name.
-	 * @param string ...$gone The columns.
-	 * @return list<string> The columns named that are still there afterwards, none when every drop worked.
-	 */
-	public static function drop( string $table, string ...$gone ): array {
-		global $wpdb;
-		$there = array_values( array_intersect( $gone, self::columns( $table ) ) );
-		if ( array() !== $there ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %i per column. A migration, once.
-			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ' . implode( ', ', array_fill( 0, count( $there ), 'DROP COLUMN %i' ) ), array( $table, ...$there ) ) );
-		}
-		return array_values( array_intersect( $gone, self::columns( $table ) ) );
-	}
-
-	/**
-	 * A table's columns, as the database has them now.
-	 *
-	 * @param string $table The full table name.
-	 * @return list<string>
-	 */
-	private static function columns( string $table ): array {
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Asked by a migration, around its change.
-		$found = $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ) );
-		return array_values( array_map( 'strval', array_filter( $found, 'is_scalar' ) ) );
-	}
-
-	/**
 	 * The full CREATE TABLE set as one string, dbDelta style. The specs index: one row per part and spec, the value
-	 * as a number or a short text, and when it was read (from 1.7.0 without its source, D-1344). Saved builds: a customer's picks under a UUID.
+	 * as a number or a short text, and when it was read; its source columns are unused from 1.7.0, each with an
+	 * empty default, and dropped in 1.8.0 (D-1344). Saved builds: a customer's picks under a UUID.
 	 * Parts, from 0.4.0: one row per part and price context, what the shop says of it beside its specs (D-116).
 	 */
 	private static function sql(): string {
@@ -109,6 +77,8 @@ CREATE TABLE {$specs} (
   spec varchar(32) NOT NULL,
   number decimal(10,4) NULL,
   text varchar(64) NULL,
+  source varchar(16) NOT NULL DEFAULT '',
+  source_ref varchar(191) NOT NULL DEFAULT '',
   indexed_at datetime NOT NULL,
   PRIMARY KEY  (part_id,spec),
   KEY spec_number (spec,number),

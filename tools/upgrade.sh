@@ -109,8 +109,9 @@ restore() {
 }
 trap restore EXIT
 
-# A PHP error naming the copy, counted in the site's debug log.
-errors() { wp eval '$log = WP_CONTENT_DIR . "/debug.log"; echo is_readable( $log ) ? preg_match_all( "#PHP (Fatal|Warning|Deprecated|Notice)[^\n]*cbuild-zip#", (string) file_get_contents( $log ) ) : 0;' | tail -n 1; }
+# A PHP error naming the copy, or a database error on one of the plugin's tables, counted in the site's debug log: a
+# queue runner the old release started keeps writing for up to 30 seconds after the update (D-378, D-1350).
+errors() { wp eval '$log = WP_CONTENT_DIR . "/debug.log"; echo is_readable( $log ) ? preg_match_all( "#PHP (Fatal|Warning|Deprecated|Notice)[^\n]*cbuild-zip|WordPress database error[^\n]*cbuild_#", (string) file_get_contents( $log ) ) : 0;' | tail -n 1; }
 
 # No queue runner in the middle of a batch. Action Scheduler's WP-CLI runner will not start while another batch holds a
 # claim, of any group, one being the limit (WooCommerce 11.3.1, packages/action-scheduler/classes/WP_CLI/
@@ -253,7 +254,7 @@ page="$(node tools/upgrade/upload.mjs "tmp/upgrade/$upload")"
 echo "$page" | grep -E 'updated successfully|critical error' | sed 's/^/   /' || true
 case "$page" in *"critical error"*) fail "the update page ended in a critical error" ;; esac
 case "$page" in *"Plugin updated successfully"*) ;; *) fail "the update page did not say the plugin was updated" ;; esac
-[ "$(errors)" = "$before" ] || fail "the update logged a PHP error naming the plugin ($before before, $(errors) after)"
+[ "$(errors)" = "$before" ] || fail "the update logged a PHP error naming the plugin or a database error on its tables ($before before, $(errors) after)"
 if [ "$clean" = 0 ]; then
 	wp plugin activate "$copy" >/dev/null
 	jobs due
@@ -270,9 +271,9 @@ echo "   version|status|schema: $state; no zip left in uploads."
 # they are due, and only once the old release's runner has let go of its batch (D-427).
 jobs all
 read="$(wp eval-file "$here/tools/upgrade/seed.php" read "${seed#order:}" "$user" "$layer" "$placed" | tail -n 1)"
-# The specs index loses its source columns and keeps its rows (D-1344).
+# The specs index keeps its source columns, for 1.8.0 to drop, and its rows (D-1344).
 index="$(wp eval 'global $wpdb; $t = $wpdb->prefix . "cbuild_specs"; echo implode( ",", $wpdb->get_col( "SHOW COLUMNS FROM $t" ) ), "|", (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" );' | tail -n 1)"
-case "$index" in "part_id,spec,number,text,indexed_at|0" | "part_id,spec,number,text,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
+case "$index" in "part_id,spec,number,text,source,source_ref,indexed_at|0" | "part_id,spec,number,text,source,source_ref,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,source,source_ref,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
 case "$read" in read:*) ;; *) fail "after the update, the shop's data did not read: $read" ;; esac
 # Every preset is priced, and the old release's saved build is listed.
 # Every kit the old release read, this one reads too.
@@ -306,7 +307,7 @@ if [ "$failed" != 0 ]; then
 	done
 	fail "after the update, $failed of the plugin's jobs failed"
 fi
-[ "$(errors)" = "$before" ] || fail "the jobs after the update logged a PHP error naming the plugin"
+[ "$(errors)" = "$before" ] || fail "the jobs after the update logged a PHP error naming the plugin or a database error on its tables"
 noise
 echo "   after: $read; no failed job."
 if [ "$clean" = 1 ]; then
