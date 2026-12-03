@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
+use CreativeBranding\SkateboardBuilder\Front\Words\AssemblyWords;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,7 +38,7 @@ final class EmailNotes {
 		if ( ! $order instanceof WC_Order ) {
 			return;
 		}
-		$said = self::said( $order, true === $admin );
+		$said = self::sentences( array_map( static fn( $build ): array => $build->notes, OrderLines::read( $order )->builds ), true === $admin );
 		if ( array() === $said ) {
 			return;
 		}
@@ -53,21 +54,29 @@ final class EmailNotes {
 	}
 
 	/**
-	 * The order's builds' notes, each once.
+	 * What the builds' notes say, each once: the assembly time after its label, as the review says it (WALK-2, D-1804),
+	 * and the returns notice as the shop wrote it.
 	 *
-	 * @param WC_Order $order The order.
-	 * @param bool     $shop  Whether the email goes to the shop, which is not told the returns notice.
-	 * @return array<string, string>
+	 * @since 1.7.0
+	 *
+	 * @param array<array-key, array<array-key, string>> $notes Each build's notes, by key: `lead_time`, `returns_notice`.
+	 * @param bool                                       $shop  Whether the email goes to the shop, which is not told the
+	 *                                                          returns notice.
+	 * @return list<string>
 	 */
-	private static function said( WC_Order $order, bool $shop ): array {
+	public static function sentences( array $notes, bool $shop ): array {
 		$said = array();
-		foreach ( OrderLines::read( $order )->builds as $build ) {
-			foreach ( $build->notes as $key => $note ) {
-				if ( ! $shop || 'returns_notice' !== $key ) {
-					$said[ $note ] = $note;
+		foreach ( $notes as $build ) {
+			foreach ( $build as $key => $note ) {
+				if ( 'returns_notice' === $key && $shop ) {
+					continue;
+				}
+				$text = 'lead_time' === $key ? AssemblyWords::said( $note ) : $note;
+				if ( '' !== $text ) {
+					$said[ $text ] = $text;
 				}
 			}
 		}
-		return $said;
+		return array_values( $said );
 	}
 }

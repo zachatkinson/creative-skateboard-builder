@@ -502,6 +502,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-489 · Creative Checkout answers the delivery filters for a shopper with no address](#d-489--creative-checkout-answers-the-delivery-filters-for-a-shopper-with-no-address--2026-11-26)
 - [D-1314 · The ticket's specs are chosen by a class of their own, and the previous release's call to the words still answers](#d-1314--the-tickets-specs-are-chosen-by-a-class-of-their-own-and-the-previous-releases-call-to-the-words-still-answers--2026-12-03)
 - [D-1315 · The customer's order hooks are named for the customer's order, and 1.6.0's name is an alias of them](#d-1315--the-customers-order-hooks-are-named-for-the-customers-order-and-160s-name-is-an-alias-of-them--2026-12-03)
+- [D-1804 · The order emails say the assembly time after its label, through the review's pattern](#d-1804--the-order-emails-say-the-assembly-time-after-its-label-through-the-reviews-pattern--2026-12-03)
 
 ### Saved builds and privacy
 
@@ -15960,5 +15961,17 @@ French for both is in the `.po`. PRIVACY.md's line on the policy text names them
 **Why:** GOV.UK Design System, [Error summary](https://design-system.service.gov.uk/components/error-summary/) (an h2 title); W3C WAI, [Headings](https://www.w3.org/WAI/tutorials/page-structure/headings/) ("Skipping heading ranks can be confusing and should be avoided where possible").
 
 **Tests.** Red: `HeadingOutlineTest::test_no_heading_skips_a_level`, "Failed asserting that two arrays are identical.", with 'h3 at errors.php:14, after h1 at builder.php:42' and 'h3 at check.php:186, after h1 at builder-header.php:35'. Deliberate break: the summary back to an h3 failed it at 'errors.php:15'. For the lead's site run: `CheckScreenTest` (eight lines) and `BuilderPageTest::test_a_step_past_one_the_build_leaves_empty_stays_there_and_says_why`.
+
+**Status:** Accepted.
+
+### D-1804 · The order emails say the assembly time after its label, through the review's pattern · 2026-12-03
+
+**Context.** The 1.7.0 walkthrough's WALK-2: the customer's processing email printed the shop's assembly time bare, "Two business days" on a line of its own, after the order table (`EmailNotes::after()`; 1.6.0's `Order\EmailHooks` did the same). The review says it as "Assembly time: Two business days" (`ReviewView`, D-1288, the 1.6.0 audit's S11-20).
+
+**Decision.** `Front\Words\AssemblyWords::said()` holds the one pattern, "Assembly time: %s" with its translators comment, and nothing for an empty time. The review and `EmailNotes` both say it through it. `EmailNotes::sentences()` turns each build's notes into what the email prints, each once: the assembly time after its label, the returns notice as the shop wrote it, and no returns notice in the shop's own emails (D-596). HTML and plain-text emails print the same sentences. The French is the review's, « Délai d’assemblage : %s ».
+
+**Why:** a time on its own says nothing of what it is; the shopper reads the same words in the review and in the email.
+
+**Tests.** Red: `EmailNotesTest::test_the_assembly_time_is_said_as_the_review_says_it_and_each_note_once`, "Call to undefined method ...EmailNotes::sentences()". Deliberate break: the lead time printed without the pattern failed it, "Failed asserting that two arrays are identical." For the lead's site run: `OrderEmailTest` now expects "Assembly time: Assembled builds ship in 3 days." in the plain-text, HTML and shop's emails.
 
 **Status:** Accepted.
