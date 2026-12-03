@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 
 if ( ! defined( 'ABSPATH' ) ) {

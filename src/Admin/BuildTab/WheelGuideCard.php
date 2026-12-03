@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\GuideWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -74,7 +75,7 @@ final class WheelGuideCard {
 						array( 'note' => sprintf( __( 'Leave both empty for the builder\'s %1$s to %2$s. Leave this one empty for the smallest alone.', 'creative-skateboard-builder' ), Words::measure( $plugins->from ), Words::measure( $plugins->to ?? $plugins->from ) ) )
 					),
 				),
-				Words::style( $style )
+				GuideWords::style( $style )
 			);
 		}
 		return $groups;
@@ -98,7 +99,7 @@ final class WheelGuideCard {
 			$row      = $kept[ $style->value ] ?? array();
 			$span     = WheelGuide::plugins()->span( $style );
 			$own     += array() === $row ? 0 : 1;
-			$label    = Words::style( $style );
+			$label    = GuideWords::style( $style );
 			$path     = 'settings.wheel_guide.' . $style->value;
 			$fields[] = Cards::typed( 'wheels_' . $style->value . '_from', $path . '.from', sprintf( /* translators: %s: a riding style, such as Street. */ __( '%s, smallest wheel', 'creative-skateboard-builder' ), $label ), $row['from'] ?? '' )
 				->suffix( $millimetres )

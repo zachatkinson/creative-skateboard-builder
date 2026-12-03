@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\FindingParts;
-use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\SceneOnly;
 use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 

@@ -1007,6 +1007,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1631 · A part's and a kit's stored settings: the rules go to the domain, the adapters read through Adapter, the old Support classes stay for 1.6.0](#d-1631--a-parts-and-a-kits-stored-settings-the-rules-go-to-the-domain-the-adapters-read-through-adapter-the-old-support-classes-stay-for-160--2026-12-03)
 - [D-1632 · The domain's sets of choices are backed enums; the constants 1.6.0 reads keep their values beside them](#d-1632--the-domains-sets-of-choices-are-backed-enums-the-constants-160-reads-keep-their-values-beside-them--2026-12-03)
 - [D-1633 · The state route's rate limit and proxy header read through Service\RouteTerms, outside the domain](#d-1633--the-state-routes-rate-limit-and-proxy-header-read-through-servicerouteterms-outside-the-domain--2026-12-03)
+- [D-1634 · The plugin's own code calls the words' new homes, and a unit test refuses an import nothing uses](#d-1634--the-plugins-own-code-calls-the-words-new-homes-and-a-unit-test-refuses-an-import-nothing-uses--2026-12-03)
 
 ## The decisions
 
@@ -14550,5 +14551,23 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** the route's settings now have their own home outside the domain, and this release's code reads them only there. The domain's copy lasts one release, for the update's request.
 
 **Tests.** Red: `RouteTermsTest` failed with "Error: Class ...Service\RouteTerms not found". Green: the settings read with each malformed one as its default; the rate's bounds, 10 and 6,000, on both sides; a header's name of up to 64 characters starting with a letter; and both readings agree. `RateLimitTest` and `SettingsEditorTest` pass unchanged. Deliberate break: `read()` defaulting to `RATE_MIN` in place of `RATE_DEFAULT` failed `test_the_settings_are_read_and_anything_else_is_the_default` and `test_the_build_terms_read_them_the_same_way` ("Failed asserting that two arrays are identical.").
+
+**Status:** Accepted.
+
+### D-1634 · The plugin's own code calls the words' new homes, and a unit test refuses an import nothing uses · 2026-12-03
+
+**Context.** The M17 second pass's ADMIN-3 and ADMIN-4.
+
+- **ADMIN-3.** X-1 moved the words into `Front\Words\ListWords`, `GuideWords` and `RefusalWords`, and kept `Words::joined()`, `::style()` and `::refusal()` as delegates for 1.6.0's container (D-208). Eleven classes still called the delegates, two of them new in 1.7.0 (`IdList`, `FindingSentence`), so the delegates could not go once the previous release is 1.7.0.
+- **ADMIN-4.** M17 left four imports nothing used. Neither the PHPCS ruleset nor PHPStan reports one.
+
+**Decision.**
+
+- **The callers move.** `IdList`, `Slots`, `Picture`, `FindingSentence`, `SavedBuildExport` and `SiteHealth` call `ListWords::joined()`. The Build tab's `Refusals` and `WheelGuideCard` call `GuideWords::style()`. `CartHooks`, `LineHooks` and `Cart\Refusals` call `RefusalWords::refusal()`. `WordsDelegatesTest` refuses a call to the three delegates anywhere in `src` or `templates` but `Front\Words` itself.
+- **Unused imports go.** `UnusedImportsTest` refuses a class import whose short name appears nowhere else in its file. Besides the four the finding named, it found twelve more, all older than this wave, and they go too: `SavedBuildRepository`, `CreativeSearchRanking`, `WpLayerImages` (two), `BuildAbility`, `ChangesView`, `BuilderView`, `BuildValidator` and `RuleSettings`, and `BuildTerms` in the settings' `Terms` and `ProblemWords` after D-1633. The test counts a name in a comment as a use. The two `Health` imports the finding named matched "Site Health" in a comment and were taken out by hand. `ChangePlanner`'s unused `SlotKey` is held in the test's list: taking it out reshapes the file-head clones in `tools/duplication-baseline.json`, which is not this lane's file, so the lead takes it out with `node tools/duplication.mjs --update`.
+
+**Why:** the delegates' last callers are gone, so the delegates can go once the previous release is 1.7.0, and a test now refuses what the second pass found by hand.
+
+**Tests.** Red: `WordsDelegatesTest` listed the eleven callers, and `UnusedImportsTest` listed fourteen imports, each with "Failed asserting that two arrays are identical." Deliberate break: `IdList` calling `Words::joined()` again failed both tests, at 'src/Admin/IdList.php: Words::joined(' and 'src/Admin/IdList.php: ListWords'.
 
 **Status:** Accepted.

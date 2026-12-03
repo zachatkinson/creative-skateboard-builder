@@ -11,7 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 use Closure;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
+use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
@@ -20,7 +21,6 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Cart;
 use WC_Product;
 use WP_REST_Request;
-use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -286,7 +286,7 @@ final class CartHooks implements Hookable {
 		}
 		// The Store API's route answers with it as it is. To WooCommerce's own cart it is an exception like any
 		// other, whose message becomes the notice.
-		$refused = new RouteException( esc_html( $refusal->value ), esc_html( Words::refusal( $refusal ) ), 400 );
+		$refused = new RouteException( esc_html( $refusal->value ), esc_html( RefusalWords::refusal( $refusal ) ), 400 );
 		throw $refused;
 	}
 

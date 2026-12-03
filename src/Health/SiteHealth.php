@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Health;
 
-use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
@@ -299,7 +299,7 @@ final class SiteHealth implements Hookable {
 		if ( array() === $names ) {
 			return '';
 		}
-		$list = Words::joined( $names );
+		$list = ListWords::joined( $names );
 		if ( count( $parts ) > self::NAMED ) {
 			/* translators: %s: the names of five parts, as a list. */
 			return sprintf( __( 'Among them: %s.', 'creative-skateboard-builder' ), $list );

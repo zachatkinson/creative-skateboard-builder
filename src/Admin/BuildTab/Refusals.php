@@ -14,7 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 
@@ -184,7 +184,7 @@ final class Refusals {
 		if ( 1 === preg_match( '/\Awheel_guide\.([a-z]+)\.(from|to)\z/', $path, $found ) && null !== RidingStyle::tryFrom( $found[1] ) ) {
 			$label = WheelGuideCard::label( $found[2] );
 			/* translators: 1: a riding style, such as Street. 2: a field's label, such as Smallest wheel. */
-			return sprintf( __( 'Wheel guide, %1$s, %2$s', 'creative-skateboard-builder' ), Words::style( RidingStyle::from( $found[1] ) ), $label );
+			return sprintf( __( 'Wheel guide, %1$s, %2$s', 'creative-skateboard-builder' ), GuideWords::style( RidingStyle::from( $found[1] ) ), $label );
 		}
 		if ( 1 === preg_match( '/\Awidth_guide\.rows\[(\d+)\]\.?(.*)\z/', $path, $found ) ) {
 			return self::widthRow( (int) $found[1], $found[2] );

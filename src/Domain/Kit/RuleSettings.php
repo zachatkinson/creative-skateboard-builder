@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\HeightClass;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 /**
  * A kit's rule switches and tolerances (spec: Data model, `_cbuild_rules`; Compatibility rules). They apply when fit
