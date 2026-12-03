@@ -11,14 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use WP_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Keeps a part's card or look for each price context while its stamp holds (D-1119): in the object cache for an hour
+ * Keeps a part's card or look for each price context while its stamp holds, and forgets both (D-1119): in the object cache for an hour
  * at most (docs/STANDARDS.md, Object cache), then beside the part's facts in the parts table, where a site with no
  * persistent object cache keeps them between requests (D-289), and read afresh from the shop when neither holds it.
  *
@@ -33,6 +35,12 @@ final class KeptByStamp {
 	 * How many price contexts one entry holds; the oldest goes first.
 	 */
 	public const int CONTEXTS = 4;
+
+	/**
+	 * The most variations forgotten with their parents in one go. Past it, a variation's card is read again when its
+	 * hour ends.
+	 */
+	private const int MOST_VARIATIONS = 1000;
 
 	/**
 	 * What is kept of a part.
@@ -150,7 +158,8 @@ final class KeptByStamp {
 	}
 
 	/**
-	 * Forget every card and look kept of these parts, in each cache and every price context.
+	 * Forget every card and look kept of these parts and of their variations, in each cache and every price context:
+	 * a variation's card shows its parent's name, and its parent's photo and stock where it has none of its own.
 	 *
 	 * @since 1.7.0
 	 *
@@ -160,8 +169,20 @@ final class KeptByStamp {
 		if ( array() === $ids ) {
 			return;
 		}
-		$this->facts->clear( ...$ids );
-		foreach ( $ids as $id ) {
+		$children = new WP_Query(
+			array(
+				'post_parent__in' => $ids,
+				'post_type'       => 'product_variation',
+				'post_status'     => 'any',
+				'fields'          => 'ids',
+				'posts_per_page'  => self::MOST_VARIATIONS,
+				'orderby'         => 'none',
+				'no_found_rows'   => true,
+			)
+		);
+		$moved    = array_merge( $ids, Cast::ints( $children->posts ) );
+		$this->facts->clear( ...$moved );
+		foreach ( $moved as $id ) {
 			foreach ( self::KINDS as $kind ) {
 				wp_cache_delete( self::key( $kind, $id ), Options::CACHE_GROUP );
 			}

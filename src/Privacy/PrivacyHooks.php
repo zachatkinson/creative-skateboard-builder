@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Sites;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -249,7 +250,7 @@ final class PrivacyHooks implements Hookable {
 			return array();
 		}
 		$decimals = max( 0, wc_get_price_decimals() );
-		$money    = static fn( int $amount ): string => html_entity_decode( wp_strip_all_tags( wc_price( $amount / 10 ** $decimals, array( 'currency' => $prices->currency ) ) ), ENT_QUOTES, 'UTF-8' );
+		$money    = static fn( int $amount ): string => PlainText::of( wc_price( $amount / 10 ** $decimals, array( 'currency' => $prices->currency ) ) );
 		$lines    = array();
 		foreach ( $prices->lines as $slot => $amount ) {
 			$part = $build->picks[ $slot ] ?? null;

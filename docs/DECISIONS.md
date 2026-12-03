@@ -832,6 +832,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1120 · The state route answers a failure it did not expect with cbuild_unavailable, logged once an hour a kit](#d-1120--the-state-route-answers-a-failure-it-did-not-expect-with-cbuild_unavailable-logged-once-an-hour-a-kit--2026-12-02)
 - [D-1121 · The picture and the scene place the wheels by one rule, Board::wheelSide()](#d-1121--the-picture-and-the-scene-place-the-wheels-by-one-rule-boardwheelside--2026-12-02)
 - [D-1122 · Names and chips are ordered by the name search folds](#d-1122--names-and-chips-are-ordered-by-the-name-search-folds--2026-12-02)
+- [D-1125 · What is kept of a part forgets its variations too, and the uploads folder and plain text have one home each](#d-1125--what-is-kept-of-a-part-forgets-its-variations-too-and-the-uploads-folder-and-plain-text-have-one-home-each--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12079,6 +12080,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `Service\StepShelf` hands the domain what search already folds: `Shelved::$name` is the product's name folded, and `Shelved::$folded`, new and empty by default, holds each chip value's name folded, by facet and value, the brand's among them. `Shelf` gathers them for `Chips::groups()`, which orders a group's values by the folded name, else by the value as before. The ranked brand chips still come most carried first, the folded name breaking a tie.
 
 **Tests.** `StepShelfTest::test_names_and_chips_are_ordered_by_their_folded_names_so_an_accent_sorts_with_its_letter`, red first; each half broken alone turns it red.
+
+### D-1125 · What is kept of a part forgets its variations too, and the uploads folder and plain text have one home each · 2026-12-02
+
+**Context.** The cohesion review's C-105, C-106 and C-67, folded into L3-20 (D-1119). After D-1119, `WooPartCards::settle()` still found a part's variations itself before it asked `KeptByStamp` to forget them, so what is kept and what forgets it lived in two classes. `WpPictureFiles::folder()` and `WpLayerRenditions::where()` were the same method under two names, and `html_entity_decode( wp_strip_all_tags() )` was written out in the cards, the looks, `ShopMoney::plain()` and the privacy export. `WooKits` imported seven classes it no longer used.
+
+**Decision.** `KeptByStamp::forget()` forgets a part's variations with it, so the cards adapter only gathers what moved and hands it on. `Adapter\UploadsFolder::of( $sub )` says where one of the plugin's uploads folders is, and both file stores read it; jscpd's baseline loses their clone. `Support\PlainText::of()` turns WordPress's markup into plain text, and the four lane 3 copies call it; `ShopMoney::plain()` stays, since it is a port's answer, and delegates. The unused imports are gone. `WooPartCards::stamp()`, `byAddress()` and `context()` and `WooPartLooks::key()` stay as `@api` delegates while 1.6.0's fixture pins them; they go with C-57's caller-only comparison. The admin's three copies (CardSummaries, Assembly, EditLink) and the front's two (PageTitle, ReviewView) are other lanes' files; they move to `PlainText` with their lanes' items.
+
+**Tests.** No test changes: the adapters' integration tests (58) and the unit suite stay green. Breaking `forget()` so it leaves the variations turns `WooPartCardsTest::test_a_variation_has_its_own_name_and_price_and_its_parents_photo_where_it_has_none` red.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

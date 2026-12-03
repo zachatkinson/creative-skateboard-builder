@@ -14,9 +14,9 @@ use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\LayerMeta;
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use WC_Product;
 use WP_Post;
-use WP_Query;
 use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,12 +37,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 0.4.0
  */
 final class WooPartCards implements PartCards {
-
-	/**
-	 * The most variations forgotten with their parents in one go. Past it, a variation's card is read again when its
-	 * hour ends.
-	 */
-	private const int MOST_VARIATIONS = 1000;
 
 	/**
 	 * The size a card's photo is asked for in.
@@ -206,7 +200,7 @@ final class WooPartCards implements PartCards {
 		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
 			if ( $term instanceof WP_Term ) {
 				// A term's name is stored with its entities written out, as a title is.
-				$names[ $term->slug ] = html_entity_decode( wp_strip_all_tags( $term->name ), ENT_QUOTES, 'UTF-8' );
+				$names[ $term->slug ] = PlainText::of( $term->name );
 			}
 		}
 		return $names;
@@ -242,20 +236,8 @@ final class WooPartCards implements PartCards {
 		if ( array() === $ids ) {
 			return;
 		}
-		// A variation's card shows its parent's name, and its parent's photo and stock where it has none of its own.
-		$children = new WP_Query(
-			array(
-				'post_parent__in' => $ids,
-				'post_type'       => 'product_variation',
-				'post_status'     => 'any',
-				'fields'          => 'ids',
-				'posts_per_page'  => self::MOST_VARIATIONS,
-				'orderby'         => 'none',
-				'no_found_rows'   => true,
-			)
-		);
-		// Its look is kept beside its card, against the same stamp (D-263), and both beside the facts (D-289).
-		$this->kept->forget( ...array_merge( $ids, Cast::ints( $children->posts ) ) );
+		// Its look and its variations' go with it (KeptByStamp, D-263, D-289).
+		$this->kept->forget( ...$ids );
 	}
 
 	/**
@@ -340,7 +322,7 @@ final class WooPartCards implements PartCards {
 		$image        = $photo ?? self::image( $layer, self::LAYER_SIZE );
 		return array(
 			// WordPress stores a title with its entities written out. A card's name is plain text, which the edge escapes.
-			'name'        => html_entity_decode( wp_strip_all_tags( $product->get_name() ), ENT_QUOTES, 'UTF-8' ),
+			'name'        => PlainText::of( $product->get_name() ),
 			'url'         => $product->get_permalink(),
 			'price'       => ShopMoney::plain( wc_price( Cast::float( wc_get_price_to_display( $product ) ) ) ),
 			'stock'       => $availability['availability'],

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\Money;
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -77,6 +78,6 @@ final class ShopMoney implements Money {
 	 * @param string $price What `wc_price()` gave.
 	 */
 	public static function plain( string $price ): string {
-		return html_entity_decode( wp_strip_all_tags( $price ), ENT_QUOTES, 'UTF-8' );
+		return PlainText::of( $price );
 	}
 }

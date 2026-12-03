@@ -85,7 +85,7 @@ final class WpPictureFiles implements PictureFiles {
 		if ( $composition->isEmpty() ) {
 			return self::EMPTY;
 		}
-		$folder = self::folder();
+		$folder = UploadsFolder::of( self::FOLDER );
 		if ( null === $folder || ! wp_mkdir_p( $folder['dir'] ) ) {
 			return self::NO_FOLDER;
 		}
@@ -130,7 +130,7 @@ final class WpPictureFiles implements PictureFiles {
 	 * @param string $name A composition's name.
 	 */
 	public function url( string $name ): ?string {
-		$folder = self::folder();
+		$folder = UploadsFolder::of( self::FOLDER );
 		return null !== $folder && file_exists( $folder['dir'] . '/' . $name ) ? $folder['url'] . '/' . $name : null;
 	}
 
@@ -143,7 +143,7 @@ final class WpPictureFiles implements PictureFiles {
 	 * @param int    $now  The moment, a UTC timestamp.
 	 */
 	public function used( string $name, int $now ): void {
-		$folder = self::folder();
+		$folder = UploadsFolder::of( self::FOLDER );
 		$path   = null === $folder ? '' : $folder['dir'] . '/' . basename( $name );
 		$then   = '' !== $path && file_exists( $path ) ? filemtime( $path ) : false;
 		if ( false !== $then && $then < $now - self::TOUCHED ) {
@@ -162,7 +162,7 @@ final class WpPictureFiles implements PictureFiles {
 	 * @param int $mostBytes The most the folder may hold.
 	 */
 	public function prune( int $before, int $mostBytes ): int {
-		$folder = self::folder();
+		$folder = UploadsFolder::of( self::FOLDER );
 		if ( null === $folder || ! is_dir( $folder['dir'] ) ) {
 			return 0;
 		}
@@ -228,7 +228,7 @@ final class WpPictureFiles implements PictureFiles {
 	 * @since 0.7.0
 	 */
 	public function writable(): bool {
-		$folder = self::folder();
+		$folder = UploadsFolder::of( self::FOLDER );
 		if ( null === $folder ) {
 			return false;
 		}
@@ -398,21 +398,5 @@ final class WpPictureFiles implements PictureFiles {
 		} catch ( ImagickException ) {
 			return false;
 		}
-	}
-
-	/**
-	 * The folder, on disk and as a URL, or null when the uploads folder is not known.
-	 *
-	 * @return array{dir: string, url: string}|null
-	 */
-	private static function folder(): ?array {
-		$uploads = wp_get_upload_dir();
-		if ( ! is_string( $uploads['basedir'] ?? null ) || '' === $uploads['basedir'] || ! is_string( $uploads['baseurl'] ?? null ) ) {
-			return null;
-		}
-		return array(
-			'dir' => $uploads['basedir'] . '/' . self::FOLDER,
-			'url' => $uploads['baseurl'] . '/' . self::FOLDER,
-		);
 	}
 }
