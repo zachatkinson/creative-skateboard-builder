@@ -139,37 +139,86 @@ final readonly class BuildLink {
 	 */
 	public static function read( mixed $sent ): self {
 		$sent = is_array( $sent ) ? $sent : array();
-		$on   = $sent['_on'] ?? null;
-		$on   = is_string( $on ) && Fields::isKey( $on ) ? $on : null;
-		$step = $sent['step'] ?? $on;
-		$step = is_string( $step ) && Fields::isKey( $step ) ? $step : null;
+		$on   = self::key( $sent['_on'] ?? null );
+		$step = self::key( $sent['step'] ?? $on );
 		// A step's filters and Show more are that step's: Next, sent from the same form, leaves them behind.
-		$own      = null === $on || $on === $step;
-		$assembly = $sent['assembly'] ?? null;
-		$preset   = self::number( $sent['preset'] ?? null );
-		$was      = self::ids( $sent['_was'] ?? null );
-		$shown    = self::number( $sent['_shown'] ?? null );
+		$own = null === $on || $on === $step;
+		$was = self::ids( $sent['_was'] ?? null );
 		return new self(
 			self::ids( $sent ),
 			array() === $was ? null : $was,
 			$step,
-			'1' === $assembly || '0' === $assembly ? '1' === $assembly : null,
-			null !== $preset && $preset < Kit::MAX_PRESETS ? $preset : null,
+			self::onOff( $sent['assembly'] ?? null ),
+			self::presetOf( $sent['preset'] ?? null ),
 			$own ? self::matching( $sent['_brand'] ?? null, '/\A[a-z0-9_%-]{1,200}\z/' ) : '',
 			$own ? self::matching( $sent['_size'] ?? null, '/\A[a-z0-9._-]{1,32}\z/' ) : '',
-			! $own || null === $shown || $shown <= self::PAGE ? 0 : min( self::MOST, $shown ),
+			$own ? self::shownOf( $sent['_shown'] ?? null ) : 0,
 			self::matching( $sent['_replace'] ?? null, '/\A[a-f0-9-]{1,64}\z/' ),
 			self::left( $sent ),
-			new ShelfQuery(
-				self::matching( $sent[ self::WIDTH ] ?? null, '/' . Shelf::NAMED . '/' ),
-				$own ? self::chips( $sent['_chips'] ?? null ) : array(),
-				$own ? self::text( $sent['_q'] ?? null ) : '',
-				$own && in_array( $sent['_sort'] ?? null, ShelfAsk::SORTS, true ) ? Cast::str( $sent['_sort'] ) : ShelfAsk::SORTS[0]
-			),
+			self::shelfOf( $sent, $own ),
 			null !== $step && null === $on,
 			self::matching( $sent['_saved'] ?? null, Uuids::PATTERN ),
 			GuideAnswers::read( $sent['_guide'] ?? null ),
 			self::ids( $sent['_undo'] ?? null )
+		);
+	}
+
+	/**
+	 * A sent value that is a key, as a step's or a slot's is, or null.
+	 *
+	 * @param mixed $value The value sent.
+	 */
+	private static function key( mixed $value ): ?string {
+		return is_string( $value ) && Fields::isKey( $value ) ? $value : null;
+	}
+
+	/**
+	 * A sent on or off: '1' or '0', or null where the link does not say.
+	 *
+	 * @param mixed $value The value sent.
+	 */
+	private static function onOff( mixed $value ): ?bool {
+		return '1' === $value || '0' === $value ? '1' === $value : null;
+	}
+
+	/**
+	 * A sent preset's number, or null where it names none the kit can have.
+	 *
+	 * @param mixed $value The value sent.
+	 */
+	private static function presetOf( mixed $value ): ?int {
+		$preset = self::number( $value );
+		return null !== $preset && $preset < Kit::MAX_PRESETS ? $preset : null;
+	}
+
+	/**
+	 * How many options a sent Show more lists, at most the most a step lists, or 0 for the first page.
+	 *
+	 * @param mixed $value The value sent.
+	 */
+	private static function shownOf( mixed $value ): int {
+		$shown = self::number( $value );
+		return null === $shown || $shown <= self::PAGE ? 0 : min( self::MOST, $shown );
+	}
+
+	/**
+	 * The step's width, chips, search and sort as sent. The width holds across steps; the rest are the step's own, and
+	 * left at their defaults when another step's form sent them.
+	 *
+	 * @param array<mixed> $sent The parameters sent.
+	 * @param bool         $own  Whether the step's own filters were sent with it.
+	 */
+	private static function shelfOf( array $sent, bool $own ): ShelfQuery {
+		$width = self::matching( $sent[ self::WIDTH ] ?? null, '/' . Shelf::NAMED . '/' );
+		if ( ! $own ) {
+			return new ShelfQuery( $width );
+		}
+		$sort = $sent['_sort'] ?? null;
+		return new ShelfQuery(
+			$width,
+			self::chips( $sent['_chips'] ?? null ),
+			self::text( $sent['_q'] ?? null ),
+			in_array( $sort, ShelfAsk::SORTS, true ) ? Cast::str( $sort ) : ShelfAsk::SORTS[0]
 		);
 	}
 
@@ -197,22 +246,48 @@ final readonly class BuildLink {
 	 * @return array<string, string|array<string, string>|array<string, list<string>>>
 	 */
 	public function query( Slots $slots ): array {
-		$query = array();
-		$was   = array();
-		$undo  = array();
-		foreach ( $slots->keys() as $key ) {
-			if ( isset( $this->undo[ $key ] ) ) {
-				$undo[ $key ] = (string) $this->undo[ $key ];
-			}
+		$keys  = $slots->keys();
+		$query = $this->picked( $keys ) + $this->asked( $slots );
+		$was   = self::named( $this->was ?? array(), $keys );
+		if ( array() !== $was ) {
+			$query['_was'] = $was;
+		}
+		$query += $this->own();
+		$undo   = self::named( $this->undo, $keys );
+		if ( array() !== $undo ) {
+			$query['_undo'] = $undo;
+		}
+		return $query;
+	}
+
+	/**
+	 * The picks as parameters, in the kit's step order: a part's ID, or '0' for a slot the shopper left empty.
+	 *
+	 * @param list<string> $keys The kit's slots' keys, in step order.
+	 * @return array<string, string>
+	 */
+	private function picked( array $keys ): array {
+		$picked = array();
+		foreach ( $keys as $key ) {
 			if ( isset( $this->picks[ $key ] ) ) {
-				$query[ $key ] = (string) $this->picks[ $key ];
+				$picked[ $key ] = (string) $this->picks[ $key ];
 			} elseif ( in_array( $key, $this->none, true ) ) {
-				$query[ $key ] = '0';
-			}
-			if ( isset( $this->was[ $key ] ) ) {
-				$was[ $key ] = (string) $this->was[ $key ];
+				$picked[ $key ] = '0';
 			}
 		}
+		return $picked;
+	}
+
+	/**
+	 * The step, assembly and the preset as parameters, each left out where the link does not say. A step that is
+	 * neither one of the kit's slots nor the review is left out. Written as `$query[...]`, as tools/api-surface.php
+	 * reads the link's parameters.
+	 *
+	 * @param Slots $slots The kit's slots.
+	 * @return array<string, string>
+	 */
+	private function asked( Slots $slots ): array {
+		$query = array();
 		if ( null !== $this->step && ( self::REVIEW === $this->step || null !== $slots->get( $this->step ) ) ) {
 			$query['step'] = $this->step;
 		}
@@ -222,14 +297,24 @@ final readonly class BuildLink {
 		if ( null !== $this->preset ) {
 			$query['preset'] = (string) $this->preset;
 		}
-		if ( array() !== $was ) {
-			$query['_was'] = $was;
-		}
-		$query += $this->own();
-		if ( array() !== $undo ) {
-			$query['_undo'] = $undo;
-		}
 		return $query;
+	}
+
+	/**
+	 * Picks as parameters for the kit's slots alone, in its step order.
+	 *
+	 * @param array<string, int> $ids  Slot key to part ID.
+	 * @param list<string>       $keys The kit's slots' keys, in step order.
+	 * @return array<string, string>
+	 */
+	private static function named( array $ids, array $keys ): array {
+		$named = array();
+		foreach ( $keys as $key ) {
+			if ( isset( $ids[ $key ] ) ) {
+				$named[ $key ] = (string) $ids[ $key ];
+			}
+		}
+		return $named;
 	}
 
 	/**
