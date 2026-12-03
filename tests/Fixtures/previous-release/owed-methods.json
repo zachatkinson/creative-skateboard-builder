@@ -9,7 +9,6 @@
 	"CreativeBranding\\SkateboardBuilder\\Port\\SavedBuildStore::erased",
 	"CreativeBranding\\SkateboardBuilder\\Port\\SavedBuildStore::markErased",
 	"CreativeBranding\\SkateboardBuilder\\Service\\BuildState::isPublic",
-	"CreativeBranding\\SkateboardBuilder\\Service\\LayerCheck::needs",
 	"CreativeBranding\\SkateboardBuilder\\Service\\PartRenditions::unrenderedAfter",
 	"CreativeBranding\\SkateboardBuilder\\Service\\RateLimit::waitFor",
 	"CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::erase",

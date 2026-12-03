@@ -82,13 +82,16 @@ final class SpecImport {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param PartSpecs   $parts  What each product holds.
-	 * @param SpecTables  $tables The charts.
-	 * @param SpecWriter  $writer Checks each row.
-	 * @param ImportStore $store  Where the import waits.
-	 * @param Queue       $queue  The background queue.
-	 * @param Clock       $clock  The time.
-	 * @param Logger      $logger Where failures go.
+	 * @param PartSpecs       $parts  What each product holds.
+	 * @param SpecTables      $tables The charts.
+	 * @param SpecWriter      $writer Checks each row.
+	 * @param ImportStore     $store  Where the import waits.
+	 * @param Queue           $queue  The background queue.
+	 * @param Clock           $clock  The time.
+	 * @param Logger          $logger Where failures go.
+	 * @param LayerNeeds|null $needs  @since 1.7.0. What the picture needs of a page's parts, read together. Null only
+	 *                                where it is built with 1.6.0's seven arguments, and `LayerCheck` is then asked
+	 *                                part by part, as 1.6.0 asked it (D-1352).
 	 */
 	public function __construct(
 		private PartSpecs $parts,
@@ -97,7 +100,8 @@ final class SpecImport {
 		private ImportStore $store,
 		private Queue $queue,
 		private Clock $clock,
-		private Logger $logger
+		private Logger $logger,
+		private ?LayerNeeds $needs = null
 	) {
 		$this->reader  = new SheetReader( $parts, $clock );
 		$this->planner = new ImportPlan( $parts, $tables, $writer );
@@ -136,7 +140,7 @@ final class SpecImport {
 	public function withLayers( LayerCheck $check, PartLayers $layers ): self {
 		$copy          = clone $this;
 		$copy->layers  = $layers;
-		$copy->planner = $this->planner->withLayers( $check, $layers );
+		$copy->planner = $this->planner->withLayers( $check, $layers, $this->needs );
 		return $copy;
 	}
 

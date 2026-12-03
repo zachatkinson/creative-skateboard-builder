@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
+use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -42,11 +43,15 @@ final class LayerCheckTest extends TestCase {
 
 	private LayerCheck $check;
 
+	private LayerNeeds $needs;
+
 	protected function setUp(): void {
 		$this->images = new InMemoryLayerImages();
 		$this->kits   = new InMemoryKits();
 		$this->source = new InMemorySpecSource();
-		$this->check  = new LayerCheck( $this->images, new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $this->source ), $this->kits );
+		$indexer      = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $this->source );
+		$this->check  = new LayerCheck( $this->images, $indexer, $this->kits );
+		$this->needs  = new LayerNeeds( $indexer, $this->kits );
 		$this->kits->add( 5, KitDocuments::kit(), array() );
 		$this->kits->slotsOf[7] = array( 'trucks', 'deck' );
 		$this->source->says     = array(
@@ -74,7 +79,7 @@ final class LayerCheckTest extends TestCase {
 	public function test_the_needs_of_many_parts_read_the_kits_once_and_each_parts_slots_once(): void {
 		$this->kits->slotsOf[8] = array( 'grip' );
 		$this->kits->read       = 0;
-		$needs                  = $this->check->needs( 7, 8, 9, 0 );
+		$needs                  = $this->needs->of( 7, 8, 9, 0 );
 		self::assertSame( 1, $this->kits->read, 'the kits once' );
 		self::assertCount( 4, $this->kits->slotsAsked, 'each part\'s slots once' );
 		self::assertSame(
@@ -99,7 +104,7 @@ final class LayerCheckTest extends TestCase {
 			$needs
 		);
 		self::assertNotNull( $needs[7]['size'] );
-		self::assertSame( array(), $this->check->needs(), 'no part, no answer' );
+		self::assertSame( array(), $this->needs->of(), 'no part, no answer' );
 	}
 
 	// The auditor's 1.1.0 minor 4: one rule for a cut-out, which the Part specs panel and the CSV both ask (F18, #103).
