@@ -8,3 +8,4 @@
 - For developers: the kept part rows hook their own settle at shutdown, and WooCommerce's brands taxonomy is `Support\BrandTaxonomy::NAME` (C-68, D-1353).
 - For developers: words are asked of `Front\StateAnswer\OwnerWords` and `SizeWords`; `StateAnswer`'s forwarders stay for 1.6.0's callers (C-72, D-1353).
 - For developers: the integration suite's boot test no longer leaves the plugin's REST routes unregistered for a later test (#231, D-1353).
+- For developers: `PartsTableTest` checks the kept rows' own shutdown hook (C-68, D-1353).

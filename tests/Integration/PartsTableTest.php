@@ -497,7 +497,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		$kits = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\WooKits::class, $kits );
 		$kits->settle();
-		remove_action( 'shutdown', array( $kits, 'settle' ) );
+		self::settling( true );
 		$asked = array();
 		$count = static function ( string $query ) use ( &$asked ): string {
 			if ( str_contains( $query, \CreativeBranding\SkateboardBuilder\Support\Tables::parts() ) ) {
@@ -512,7 +512,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		wp_set_object_terms( $page, array( 'a', 'b' ), 'post_tag' );
 		wp_delete_post( $page, true );
 		self::assertSame( array(), $asked, 'no post but a product touches the table' );
-		self::assertFalse( has_action( 'shutdown', array( $kits, 'settle' ) ), 'and nothing waits for the request\'s end' );
+		self::assertSame( 0, self::settling(), 'and nothing waits for the request\'s end' );
 
 		// A product saved with a price, a category, a tag and its stock: told of many times, forgotten once.
 		$deck = wc_get_product( $this->deck );
@@ -523,12 +523,35 @@ final class PartsTableTest extends IntegrationTestCase {
 		$deck->set_stock_quantity( 4 );
 		$deck->save();
 		self::assertSame( array(), $asked, 'nothing while the request runs' );
-		self::assertSame( 10, has_action( 'shutdown', array( $kits, 'settle' ) ) );
+		self::assertSame( 1, self::settling(), 'the kept rows wait for the request\'s end, once (C-68)' );
 		$kits->settle();
 		remove_filter( 'query', $count );
 		self::assertCount( 1, array_filter( $asked, static fn( string $query ): bool => str_starts_with( $query, 'UPDATE' ) && str_contains( $query, 'SET read_at = 0' ) ), implode( "\n", $asked ) );
 		self::assertLessThanOrEqual( 2, count( $asked ), implode( "\n", $asked ) );
 		self::assertSame( 7500, $this->decks()[ $this->deck ]->price );
+	}
+
+	/**
+	 * How many kept part rows wait to be settled when the request ends: their own hook since C-68 (D-1353), not the
+	 * kits adapter's. With $remove, each is taken off, as the set-up's saves left them.
+	 *
+	 * @param bool $remove Whether to take them off.
+	 */
+	private static function settling( bool $remove = false ): int {
+		$hooks = $GLOBALS['wp_filter']['shutdown'] ?? null;
+		$found = 0;
+		foreach ( $hooks instanceof \WP_Hook ? $hooks->callbacks : array() as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$function = $callback['function'];
+				if ( is_array( $function ) && $function[0] instanceof \CreativeBranding\SkateboardBuilder\Adapter\KeptPartFacts && 'settle' === $function[1] ) {
+					++$found;
+					if ( $remove ) {
+						remove_action( 'shutdown', $function );
+					}
+				}
+			}
+		}
+		return $found;
 	}
 
 	// The 1.6.0 audit's S12-12: forgetting products asked one post a product for its parent, and a scheduled sale hands
