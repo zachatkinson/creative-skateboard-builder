@@ -23,11 +23,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * An import writes nothing until it is confirmed (spec: Admin, Import and export). The file is read once into rows,
- * which wait; `plan()` says what each row would change now, for the screen and again for each batch that writes, so
- * what is written is what the shop holds when the batch runs, not when the file was read. A cell is checked by
- * `SpecWriter`, as the Part specs panel's fields are: a column the file leaves out is left as it is, a blank cell is
- * removed, and a row with anything wrong in it is not written at all.
+ * Drives a specs import's lifecycle (spec: Admin, Import and export): a file read waits, is confirmed by the user who
+ * sent it, and is written a batch at a time in the background, each batch planned again so what is written is what
+ * the shop holds when it runs. SheetReader reads the file and ImportPlan says what each row would do (the cohesion
+ * review's C-45, D-1224); nothing is written until the import is confirmed.
  *
  * @since 0.3.0
  */
@@ -93,24 +92,34 @@ final class SpecImport {
 	 */
 	public function __construct(
 		private PartSpecs $parts,
-		private SpecTables $tables,
-		private SpecWriter $writer,
+		SpecTables $tables,
+		SpecWriter $writer,
 		private ImportStore $store,
 		private Queue $queue,
 		private Clock $clock,
 		private Logger $logger
-	) {}
+	) {
+		$this->reader  = new SheetReader( $parts, $clock );
+		$this->planner = new ImportPlan( $parts, $tables, $writer );
+	}
 
 	/**
-	 * The Layer image check and the parts' own layer images, for the `layer_image` column. Without them the column is
-	 * passed over, as a 0.9.0 container builds this class (D-208).
+	 * Reads a file into rows (D-1224).
 	 *
-	 * @var LayerCheck|null
+	 * @var SheetReader
 	 */
-	private ?LayerCheck $check = null;
+	private SheetReader $reader;
 
 	/**
-	 * The parts' own layer images.
+	 * Says what each row would do (D-1224).
+	 *
+	 * @var ImportPlan
+	 */
+	private ImportPlan $planner;
+
+	/**
+	 * The parts' own layer images, which a batch assigns. Without them the `layer_image` column is passed over, as a
+	 * 0.9.0 container builds this class (D-208).
 	 *
 	 * @var PartLayers|null
 	 */
@@ -125,9 +134,9 @@ final class SpecImport {
 	 * @param PartLayers $layers The parts' own layer images, and the Media Library's by name.
 	 */
 	public function withLayers( LayerCheck $check, PartLayers $layers ): self {
-		$copy         = clone $this;
-		$copy->check  = $check;
-		$copy->layers = $layers;
+		$copy          = clone $this;
+		$copy->layers  = $layers;
+		$copy->planner = $this->planner->withLayers( $check, $layers );
 		return $copy;
 	}
 
@@ -148,52 +157,10 @@ final class SpecImport {
 		if ( ImportState::RUNNING === $this->state()?->status ) {
 			return array( self::BUSY );
 		}
-		if ( strlen( $text ) > self::MAX_BYTES ) {
-			return array( self::FILE_BIG );
+		$state = $this->reader->read( $text, $key, $separator, $by );
+		if ( is_array( $state ) ) {
+			return $state;
 		}
-		if ( 1 !== preg_match( '//u', $text ) ) {
-			return array( self::FILE_NOT_UTF );
-		}
-		if ( str_starts_with( $text, "\xEF\xBB\xBF" ) ) {
-			$text = substr( $text, 3 );
-		}
-		// The heading, the most rows a file may have, and one more to know it has too many.
-		$rows   = Csv::parse( $text, Csv::delimiter( $text ), self::MAX_ROWS + 2 );
-		$header = array_shift( $rows );
-		if ( null === $header || array() === $rows ) {
-			return array( self::FILE_EMPTY );
-		}
-		// Read to that limit, a file has too many rows when it has the one more.
-		if ( self::MAX_ROWS + 1 === count( $rows ) ) {
-			return array( self::ROWS_MANY );
-		}
-		$key      = SpecSheet::SKU === $key ? SpecSheet::SKU : SpecSheet::ID;
-		$map      = SpecSheet::map( $header );
-		$problems = array();
-		if ( ! isset( $map['columns'][ $key ] ) ) {
-			$problems[] = self::KEY_COLUMN;
-		}
-		if ( array() !== $map['twice'] ) {
-			$problems[] = self::COLUMN_TWICE;
-		}
-		if ( array() === array_diff( array_keys( $map['columns'] ), array( SpecSheet::ID, SpecSheet::SKU, SpecSheet::NAME ) ) ) {
-			$problems[] = self::NO_SPECS;
-		}
-		if ( array() !== $problems ) {
-			return $problems;
-		}
-		// Which product each SKU names is asked once, here: a look-up a row on every draw of the page was 5,000
-		// queries for the largest file. Whether the product still has that SKU is checked on each use.
-		$found = array();
-		if ( SpecSheet::SKU === $key ) {
-			$skus = array();
-			foreach ( $rows as $row ) {
-				$skus[] = SpecRow::key( $row[ $map['columns'][ $key ] ] ?? '', $key );
-			}
-			$found = $this->parts->bySku( ...array_unique( array_filter( $skus, static fn( string $sku ): bool => '' !== $sku ) ) );
-		}
-		$now   = $this->clock->now()->getTimestamp();
-		$state = new ImportState( ImportState::WAITING, hash( 'sha256', $now . '|' . $text ), $key, $separator, $now, $map['columns'], $rows, count( $rows ), by: $by, found: $found );
 		$this->store->save( $state->toArray() );
 		return array();
 	}
@@ -306,86 +273,7 @@ final class SpecImport {
 	 *         A row is counted from 2: the heading is row 1.
 	 */
 	public function plan( ImportState $state, int $from, int $count ): array {
-		$keys = array();
-		foreach ( $state->rows as $row ) {
-			$keys[] = SpecRow::key( (string) SpecRow::cell( $state, $row, $state->key ), $state->key );
-		}
-		$often          = array_count_values( $keys );
-		$rows           = array_slice( $state->rows, $from, $count );
-		[ $ids, $held ] = $this->held( $state, array_slice( $keys, $from, $count ) );
-		$layers         = $this->layers( $state, $rows, array_slice( $keys, $from, $count ), $ids );
-		$charts         = $this->tables->all();
-		$plan           = array();
-		foreach ( $rows as $at => $row ) {
-			$key      = $keys[ $from + $at ];
-			$part     = $ids[ $key ] ?? 0;
-			$now      = $held[ $part ] ?? null;
-			$problems = SpecRow::matched( $state, $row, $key, $often[ $key ] ?? 0, $now );
-			$plan[]   = null === $now || array() !== $problems
-				? self::outcome( $from + $at, $part, $now, $problems )
-				: $this->written( $state, $row, $from + $at, $part, $now, $charts, $layers );
-		}
-		return $plan;
-	}
-
-	/**
-	 * The part each key names, and what those parts hold: by SKU, only a product that still has the SKU (D-208).
-	 *
-	 * @param ImportState  $state The import.
-	 * @param list<string> $keys  The rows' keys.
-	 * @return array{0: array<string, int>, 1: array<int, array{sku: string, name: string, fields: array<string, string>, table: int, size: string}>}
-	 */
-	private function held( ImportState $state, array $keys ): array {
-		$asked = array_filter( $keys, static fn( string $key ): bool => '' !== $key );
-		$ids   = SpecSheet::SKU === $state->key ? array_intersect_key( $state->found, array_flip( $asked ) ) : array_combine( $asked, array_map( 'intval', $asked ) );
-		$held  = $this->parts->read( ...array_values( $ids ) );
-		if ( SpecSheet::SKU === $state->key ) {
-			// A product that has since lost the SKU is no longer the row's.
-			$ids = array_filter( $ids, static fn( int $id, string $sku ): bool => ( $held[ $id ]['sku'] ?? null ) === $sku, ARRAY_FILTER_USE_BOTH );
-		}
-		return array( $ids, $held );
-	}
-
-	/**
-	 * What a row would write to the part it names: its specs, its chart and size, and its layer image.
-	 *
-	 * @param ImportState                                                                               $state  The import.
-	 * @param list<string>                                                                              $row    The row.
-	 * @param int                                                                                       $at     The row, from 0.
-	 * @param int                                                                                       $part   The part's ID.
-	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string} $now What the part holds.
-	 * @param array<int, array{name: string, table: mixed}>                                             $charts The charts, by ID.
-	 * @param LayerColumn|null                                                                          $layers The layer image column, or null.
-	 * @return array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}
-	 */
-	private function written( ImportState $state, array $row, int $at, int $part, array $now, array $charts, ?LayerColumn $layers ): array {
-		$sent = array();
-		foreach ( SpecSheet::specs() as $spec ) {
-			$typed = SpecRow::cell( $state, $row, $spec );
-			if ( null !== $typed ) {
-				$sent[ $spec ] = $typed;
-			}
-		}
-		[ $asking, $problems ] = SpecRow::asking( $state, $row, $now, $charts );
-		$naming                = array(
-			'table' => $now['table'],
-			'size'  => $now['size'],
-		);
-		$draft                 = $this->writer->draft( $sent, $now['fields'], $state->separator, $asking, $naming );
-		$changes               = SpecRow::changes( $now, $draft, $charts );
-		// Without the layer images, as a 0.9.0 container builds this class, the column is passed over (D-208).
-		$own               = $layers?->own( $part );
-		[ $layer, $wrong ] = null === $layers ? array( self::KEEP_LAYER, array() ) : $layers->asked( (string) SpecRow::cell( $state, $row, SpecSheet::LAYER ), $part );
-		if ( self::KEEP_LAYER !== $layer && null !== $layers && null !== $own ) {
-			$changes[] = SpecRow::change( SpecSheet::LAYER, $layers->fileName( $own['own'] ), $layers->fileName( $layer ) );
-		}
-		$outcome            = self::outcome( $at, $part, $now, array( ...$problems, ...$draft->problems, ...$wrong ) );
-		$outcome['layer']   = $layer;
-		$outcome['fields']  = $draft->fields;
-		$outcome['table']   = $draft->table;
-		$outcome['size']    = $draft->size;
-		$outcome['changes'] = $changes;
-		return $outcome;
+		return $this->planner->plan( $state, $from, $count );
 	}
 
 	/**
@@ -440,85 +328,13 @@ final class SpecImport {
 
 	/**
 	 * A plan's rows sorted once: the rows that change a part, how many change nothing, and each problem with its row.
-	 * A row with a problem is refused whole, whatever else it would change.
 	 *
 	 * @since 0.4.0
 	 *
 	 * @param list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}> $plan Rows, as `plan()` gives them.
 	 * @return array{changed: list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
-	 *         `rows` is how many rows the problems are about.
 	 */
 	public static function summary( array $plan ): array {
-		$changed = array();
-		$same    = 0;
-		$refused = array();
-		$rows    = 0;
-		foreach ( $plan as $row ) {
-			if ( array() !== $row['problems'] ) {
-				++$rows;
-				foreach ( $row['problems'] as $problem ) {
-					// The part as the shop names it, or its SKU, so the screen says which (D-795).
-					$refused[] = array(
-						'row'  => $row['row'],
-						'part' => '' === $row['name'] ? $row['sku'] : $row['name'],
-					) + $problem;
-				}
-			} elseif ( array() === $row['changes'] ) {
-				++$same;
-			} else {
-				$changed[] = $row;
-			}
-		}
-		return array(
-			'changed' => $changed,
-			'same'    => $same,
-			'refused' => $refused,
-			'rows'    => $rows,
-		);
-	}
-
-	/**
-	 * The `layer_image` column of some rows, read for them together, or null where the file has no such column or the
-	 * import has no layer images, as a 0.9.0 container builds it (D-208).
-	 *
-	 * @param ImportState        $state The import.
-	 * @param list<list<string>> $rows  The rows.
-	 * @param list<string>       $keys  Each row's key, as the rows are matched by it.
-	 * @param array<string, int> $ids   The part each key names.
-	 */
-	private function layers( ImportState $state, array $rows, array $keys, array $ids ): ?LayerColumn {
-		$column = $state->columns[ SpecSheet::LAYER ] ?? null;
-		if ( null === $this->layers || null === $this->check || null === $column ) {
-			return null;
-		}
-		return ( new LayerColumn( $this->check, $this->layers ) )->page(
-			array_map( static fn( string $key ): int => $ids[ $key ] ?? 0, $keys ),
-			array_map( static fn( array $row ): string => $row[ $column ] ?? '', $rows ),
-			array_values( $ids )
-		);
-	}
-
-	/**
-	 * A row's outcome before its cells are read.
-	 *
-	 * @param int                                                                                            $at       The row, from 0.
-	 * @param int                                                                                            $part     The part's ID, 0 for none.
-	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string}|null $now      What the part holds.
-	 * @param list<array{key: string, code: string, text: string}>                                           $problems What is wrong.
-	 * @return array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}
-	 */
-	private static function outcome( int $at, int $part, ?array $now, array $problems ): array {
-		return array(
-			'row'      => $at + 2,
-			'part'     => $part,
-			'name'     => $now['name'] ?? '',
-			'sku'      => $now['sku'] ?? '',
-			'fields'   => $now['fields'] ?? array(),
-			'table'    => $now['table'] ?? 0,
-			'size'     => $now['size'] ?? '',
-			'layer'    => self::KEEP_LAYER,
-			'changes'  => array(),
-			'problems' => $problems,
-		);
+		return ImportPlan::summary( $plan );
 	}
 }

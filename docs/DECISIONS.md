@@ -881,6 +881,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1220 · The specs import's summary says each count in a sentence of its own](#d-1220--the-specs-imports-summary-says-each-count-in-a-sentence-of-its-own--2026-12-02)
 - [D-1222 · Order again names the kit it could not put back, and the part that stopped it](#d-1222--order-again-names-the-kit-it-could-not-put-back-and-the-part-that-stopped-it--2026-12-02)
 - [D-1223 · BuildCart is one door to a check, an attach and the builds they share](#d-1223--buildcart-is-one-door-to-a-check-an-attach-and-the-builds-they-share--2026-12-02)
+- [D-1224 · SpecImport runs an import, and a reader and a plan of their own do the rest](#d-1224--specimport-runs-an-import-and-a-reader-and-a-plan-of-their-own-do-the-rest--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12323,6 +12324,28 @@ The two halves met only through the `$taken` and `$replacing` maps and the cache
 - **Red run:** `TakenBuildsTest::test_a_build_is_held_from_being_taken_until_it_is_claimed_once`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\TakenBuilds" not found`.
 - **Deliberate break,** `claim()` not forgetting the verdict: three tests fail, at TakenBuildsTest.php:60, BuildCartTest.php:276 and :374.
 - **Restored:** the unit tests pass, and so do the integration tests over the cart, Order again, the prices and the Store API. Infection kills every mutant (100 % MSI) of `BuildCheck`, `BuildAttach`, `TakenBuilds`, `HeldBuild` and `BuildCart`.
+
+### D-1224 · SpecImport runs an import, and a reader and a plan of their own do the rest · 2026-12-02
+
+**Context.** The cohesion review's C-45. `Service\SpecImport` (524 lines) said in its own docblock that it "reads the specs sheet, shows what it would change, and writes it once confirmed". That is three jobs: reading the file into rows, planning each row, and running the import's lifecycle and batches.
+
+**Decision.** Three classes in `Service`:
+
+| Class | Job |
+| --- | --- |
+| `SheetReader` | Reads a sheet's text into the rows of an import that waits, or gives the codes of why it cannot. It saves nothing. |
+| `ImportPlan` | Says what some of an import's rows would do now (`plan`, `summary`). It writes nothing. |
+| `SpecImport` | Drives a confirmed import's lifecycle: it keeps what the reader gives, confirms it, runs its batches and clears it. |
+
+`SpecImport` keeps its constructor and its public names, `read`, `plan`, `summary` and `withLayers`, as one-line calls, because ImportReport, ImportScreen and the specs command call them. `ImportPlan` holds the `layer_image` column's reader as one `LayerColumn`, made by `withLayers()`, in place of the separate check and layer images that had to be null together. It hands that reader only the rows whose part was found, so a missing part no longer needs a stand-in ID of 0. `SheetReader::read()` takes every argument, because its one caller passes them all.
+
+**Reason.** One job per class (Zach, 2 Dec). The reading and the plan can be tested without the store, the queue or the log.
+
+**Evidence.**
+
+- **Red run:** `ImportPiecesTest::test_a_sheet_is_read_into_a_waiting_import_or_refused_with_why`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\SheetReader" not found`.
+- **Deliberate break,** `ImportPlan::withLayers()` without its clone: `ImportPiecesTest::test_a_plan_with_layers_is_a_copy_and_the_plan_it_came_from_passes_the_column_over` fails at "the plan it was called on reads no layer images".
+- **Restored:** the unit tests pass. `SpecImportTest` and `ContainerTest` now read the layer check through the plan. Infection kills every mutant (100 % MSI) of `SheetReader`, `ImportPlan` and `SpecImport`.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 
