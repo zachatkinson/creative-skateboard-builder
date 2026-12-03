@@ -841,6 +841,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1129 · Options::cssClasses() goes, and three install statics are private, as the update check freed them](#d-1129--optionscssclasses-goes-and-three-install-statics-are-private-as-the-update-check-freed-them--2026-12-02)
 - [D-1130 · Install, privacy export and option-cache logic leave the hooks and the repository's copies](#d-1130--install-privacy-export-and-option-cache-logic-leave-the-hooks-and-the-repositorys-copies--2026-12-02)
 - [D-1131 · The shop's decimals are Money's, and the answers write amounts through Amounts](#d-1131--the-shops-decimals-are-moneys-and-the-answers-write-amounts-through-amounts--2026-12-02)
+- [D-1132 · The composed picture is drawn by PictureRaster, and WpPictureFiles keeps the folder](#d-1132--the-composed-picture-is-drawn-by-pictureraster-and-wppicturefiles-keeps-the-folder--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12181,6 +12182,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - `Kits::decimals()` stays as an `@api` method for lanes 1 and 2 (CompareView, MyBuildsView, BuildCart, CartPricing). The Lead moves those callers and deletes it at X-1.
 
 **Tests.** The unit tests that change the shop's decimals set them on `FakeMoney`. With `BuildState` and `GuidedBuilds` fixed at two decimals, three fail: "Failed asserting that 1500 is identical to 15", "20000 is identical to 200" and "priced". `ShopMoneyTest` reads 3 and 0 from WooCommerce's setting.
+
+### D-1132 · The composed picture is drawn by PictureRaster, and WpPictureFiles keeps the folder · 2026-12-02
+
+**Context.** The cohesion review's C-107. `Adapter\WpPictureFiles` drew pictures with GD or Imagick: choosing the library, blurring a layer, and writing at quality 82. It also kept the pictures folder (addresses, use, pruning, writability, the last failure). The two jobs shared nothing but the path the drawing was written to.
+
+**Decision.** `Adapter\PictureRaster` draws. It chooses the library (`library()`), draws a composition to the path it is given (`draw()`), and holds `LIBRARIES`, `QUALITY`, the blur's cells and the layer types. `WpPictureFiles` keeps the folder. It gathers the layers' files, asks the raster to draw to a temporary name, and moves the file into place. Its `library()` stays a one-line call to the raster, because the `PictureFiles` port has it. `WpPictureFiles::LIBRARIES` now points at the raster's list, and its unused `QUALITY` is gone.
+
+**Tests.** `PictureFilesTest::test_the_raster_draws_to_the_path_it_is_given_with_the_library_named`: each library draws 120 by 63 WebP to a temporary path, and nothing appears in the pictures folder. The existing drawing, AVIF, blur and folder cases are unchanged.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 
