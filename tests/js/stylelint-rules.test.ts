@@ -28,6 +28,9 @@ function broken( code: string ): string[] {
 			( run.stdout + run.stderr ).indexOf( '[' )
 		)
 	) as { warnings: { rule: string }[] }[];
+	if ( ! result ) {
+		throw new Error( `Stylelint gave no result: ${ run.stderr }` );
+	}
 	return [
 		...new Set( result.warnings.map( ( found ) => found.rule ) ),
 	].sort();
