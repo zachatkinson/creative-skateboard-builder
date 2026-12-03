@@ -1250,7 +1250,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 	public function test_the_kits_page_sends_a_visitor_to_the_builders_page_with_the_build(): void {
 		$hooks = new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) );
 		$this->go_to( get_permalink( $this->kit ) );
-		self::assertNull( $hooks->elsewhere(), 'The builder is on the kit\'s page.' );
+		self::assertNull( ( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks ), 'The builder is on the kit\'s page.' );
 
 		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
 		add_filter( 'cbuild_builder_url', static fn(): string => (string) get_permalink( $page ) );
@@ -1260,11 +1260,11 @@ final class BuilderPageTest extends IntegrationTestCase {
 		);
 		self::assertSame(
 			add_query_arg( array( 'cbuild' => array( 'deck' => (string) $this->parts['deck 8.5'], 'step' => 'trucks' ) ), (string) get_permalink( $page ) ),
-			$hooks->elsewhere()
+			( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks )
 		);
 
 		$this->go_to( get_permalink( $this->parts['deck 8.0'] ) );
-		self::assertNull( $hooks->elsewhere(), 'A product that is no kit stays where it is.' );
+		self::assertNull( ( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks ), 'A product that is no kit stays where it is.' );
 		remove_all_filters( 'cbuild_builder_url' );
 	}
 

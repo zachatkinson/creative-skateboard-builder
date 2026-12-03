@@ -55,18 +55,6 @@ parameters:
 			path: src/Front/BuildLink.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Front\\BuildLink\:\:leave$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Front/BuildLink.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Front\\BuildLink\:\:replacing$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Front/BuildLink.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\MigrationRegistry\:\:keys$#'
 			identifier: shipmonk.deadMethod
 			count: 1

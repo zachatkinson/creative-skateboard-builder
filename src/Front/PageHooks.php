@@ -224,7 +224,7 @@ final class PageHooks implements Hookable {
 	 *
 	 * @since 0.6.0
 	 */
-	public function elsewhere(): ?string {
+	private function elsewhere(): ?string {
 		if ( ! is_singular( 'product' ) ) {
 			return null;
 		}

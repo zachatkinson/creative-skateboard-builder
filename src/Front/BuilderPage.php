@@ -114,7 +114,7 @@ final class BuilderPage {
 	 *
 	 * @return array{signedIn: bool, action: string, nonce: string, saved: string}
 	 */
-	public function account(): array {
+	private function account(): array {
 		$user = get_current_user_id();
 		if ( null === $this->saved || $user < 1 ) {
 			return array(

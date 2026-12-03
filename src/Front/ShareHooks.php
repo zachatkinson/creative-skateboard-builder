@@ -99,7 +99,7 @@ final class ShareHooks implements Hookable {
 	 *
 	 * @return bool Whether the page was kept out of caches.
 	 */
-	public function keptUncached(): bool {
+	private function keptUncached(): bool {
 		// Another SEO plugin prints its own card, which this one does not change.
 		if ( 'other' === $this->seoPlugin() || true !== ( $this->card()['waiting'] ?? null ) ) {
 			return false;
@@ -231,7 +231,7 @@ final class ShareHooks implements Hookable {
 	 *
 	 * @since 0.7.0
 	 */
-	public function seoPlugin(): ?string {
+	private function seoPlugin(): ?string {
 		if ( function_exists( 'YoastSEO' ) ) {
 			return 'yoast';
 		}

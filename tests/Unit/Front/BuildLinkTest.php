@@ -230,8 +230,9 @@ final class BuildLinkTest extends TestCase {
 		self::assertSame( array( 'deck' => '12', 'trucks' => '21', 'step' => 'trucks', '_size' => '149' ), $link->filtered( '', '149' )->query( self::slots() ), 'a filter starts from the first options' );
 		self::assertSame( array( 'deck' => '12', 'trucks' => '21', 'step' => 'trucks', 'assembly' => '1', '_brand' => 'thunder', '_shown' => '48' ), $link->assembled( true )->query( self::slots() ) );
 		self::assertSame( array( 'deck' => '12', 'trucks' => '21', 'step' => 'trucks', '_was' => array( 'deck' => '11' ), '_brand' => 'thunder', '_shown' => '48' ), $link->after( array( 'deck' => 11 ) )->query( self::slots() ) );
-		self::assertSame( array( 'deck' => '12', 'trucks' => '21', 'step' => 'trucks', '_brand' => 'thunder', '_shown' => '48', '_replace' => 'abc-1' ), $link->replacing( 'abc-1' )->query( self::slots() ) );
-		self::assertSame( array( 'deck' => '12', 'trucks' => '21', 'step' => 'trucks' ), $link->after( array( 'deck' => 11 ) )->replacing( 'abc-1' )->shared()->query( self::slots() ), 'what is shared is the build and its step, as the spec has it, and nothing of the visit' );
+		$replacing = BuildLink::read( $link->after( array( 'deck' => 11 ) )->query( self::slots() ) + array( '_replace' => 'abc-1' ) );
+		self::assertSame( 'abc-1', $replacing->replace );
+		self::assertSame( array( 'deck' => '12', 'trucks' => '21', 'step' => 'trucks' ), $replacing->shared()->query( self::slots() ), 'what is shared is the build and its step, as the spec has it, and nothing of the visit' );
 	}
 
 	public function test_the_shelf_travels_as_its_width_chips_search_and_sort(): void {
@@ -270,7 +271,7 @@ final class BuildLinkTest extends TestCase {
 		);
 		self::assertSame( array( 'deck' => '12', 'step' => 'trucks', '_width' => '8.25in' ), $link->at( 'trucks' )->query( self::slots() ), 'another step keeps the width, remembered for the visit (D-242), and nothing else of the shelf' );
 		self::assertSame( array( 'deck' => '12', 'step' => 'wheels' ), $link->shared()->query( self::slots() ), 'nothing of the shelf is shared' );
-		self::assertSame( 'Retna mint', $link->showing( 60 )->assembled( true )->after( array() )->replacing( 'a' )->pick( 'deck', 13 )->filtered( '', '' )->shelf->query, 'every other change keeps it' );
+		self::assertSame( 'Retna mint', $link->showing( 60 )->assembled( true )->after( array() )->pick( 'deck', 13 )->filtered( '', '' )->shelf->query, 'every other change keeps it' );
 		self::assertSame( 0, $link->showing( 60 )->shelved( $link->shelf )->shown, 'a new shelf starts from its first page' );
 	}
 
@@ -352,21 +353,14 @@ final class BuildLinkTest extends TestCase {
 		self::assertSame( array( 'risers' => '7' ), ( new BuildLink( array( 'risers' => 7 ), none: array( 'risers' ) ) )->query( self::slots() ), 'A pick stands before a leave.' );
 	}
 
-	public function test_leaving_a_slot_takes_its_pick_out_and_picking_takes_it_back(): void {
-		$link = ( new BuildLink( array( 'deck' => 12, 'risers' => 41 ), step: 'risers', assembly: true, preset: 1, brand: 'a', size: '8in', shown: 48, replace: 'ab' ) )->leave( 'risers' );
-		self::assertSame( array( 'deck' => 12 ), $link->picks );
-		self::assertSame( array( 'risers' ), $link->none );
-		self::assertSame( array( 'risers', true, 1, 'a', '8in', 48, 'ab' ), array( $link->step, $link->assembly, $link->preset, $link->brand, $link->size, $link->shown, $link->replace ) );
-		self::assertSame( array( 'risers', 'wheels' ), $link->leave( 'wheels' )->none );
-		self::assertSame( array( 'risers' ), $link->leave( 'risers' )->none, 'Once.' );
-
-		$both = $link->leave( 'wheels' );
+	public function test_a_slot_left_comes_back_once_picked_and_every_other_change_keeps_what_was_left(): void {
+		$both = new BuildLink( array( 'deck' => 12 ), step: 'risers', none: array( 'risers', 'wheels' ) );
 		self::assertSame( array( 'wheels' ), $both->pick( 'risers', 42 )->none );
 		self::assertSame( array( 'wheels' ), $both->pick( 'risers', null )->none, 'Taken out is not left by choice.' );
 		self::assertSame( array( 0 ), array_keys( $both->pick( 'risers', null )->none ) );
 
 		// Every other change keeps what was left, a shared link too: it is part of the build.
-		foreach ( array( $both->at( 'deck' ), $both->filtered( 'b', '' ), $both->showing( 72 ), $both->assembled( false ), $both->after( array( 'deck' => 11 ) ), $both->replacing( 'cd' ), $both->shared() ) as $made ) {
+		foreach ( array( $both->at( 'deck' ), $both->filtered( 'b', '' ), $both->showing( 72 ), $both->assembled( false ), $both->after( array( 'deck' => 11 ) ), $both->shared() ) as $made ) {
 			self::assertSame( array( 'risers', 'wheels' ), $made->none );
 		}
 	}
@@ -593,7 +587,7 @@ final class BuildLinkTest extends TestCase {
 		$read = BuildLink::read( $swapped->query( self::slots() ) );
 		self::assertSame( array( 'deck' => 12, 'wheels' => 31, 'hardware' => 61 ), $read->undo, 'read back' );
 		self::assertFalse( BuildLink::read( array( '_undo' => array( 'deck' => '1' ) ) )->isClean(), 'an undo alone is a state' );
-		foreach ( array( 'at' => $read->at( 'review' ), 'pick' => $read->pick( 'grip', 7 ), 'assembled' => $read->assembled( true ), 'shared' => $read->shared(), 'after' => $read->after( array() ), 'filtered' => $read->filtered( 'a', '' ), 'showing' => $read->showing( 48 ), 'replacing' => $read->replacing( 'abc' ), 'shelved' => $read->shelved( new \CreativeBranding\SkateboardBuilder\Service\ShelfQuery() ), 'leave' => $read->leave( 'grip' ) ) as $made => $other ) {
+		foreach ( array( 'at' => $read->at( 'review' ), 'pick' => $read->pick( 'grip', 7 ), 'assembled' => $read->assembled( true ), 'shared' => $read->shared(), 'after' => $read->after( array() ), 'filtered' => $read->filtered( 'a', '' ), 'showing' => $read->showing( 48 ), 'shelved' => $read->shelved( new \CreativeBranding\SkateboardBuilder\Service\ShelfQuery() ) ) as $made => $other ) {
 			self::assertSame( array(), $other->undo, $made . ' leaves the undo behind: it is the swap\'s alone' );
 		}
 		foreach ( array( array( '_undo' => 'deck' ), array( '_undo' => array( 'deck' => 'x', 'Deck' => '1', 'trucks' => '0' ) ) ) as $sent ) {

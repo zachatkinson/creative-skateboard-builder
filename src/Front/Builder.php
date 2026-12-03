@@ -374,7 +374,7 @@ final class Builder {
 	 * @param State $state The build's state.
 	 * @return list<string>
 	 */
-	public static function steps( State $state ): array {
+	private static function steps( State $state ): array {
 		$steps    = array();
 		$needed   = self::risersNeeded( $state );
 		$included = self::bearingsIncluded( $state );

@@ -272,18 +272,6 @@ final readonly class BuildLink {
 	}
 
 	/**
-	 * The link with a slot left empty by choice: its pick taken out, and no part started on in its place.
-	 *
-	 * @since 0.6.0
-	 *
-	 * @param string $slot The slot's key.
-	 */
-	public function leave( string $slot ): self {
-		$left = $this->pick( $slot, null );
-		return new self( $left->picks, $left->was, $left->step, $left->assembly, $left->preset, $left->brand, $left->size, $left->shown, $left->replace, array_merge( $left->none, array( $slot ) ), $left->shelf );
-	}
-
-	/**
 	 * The link at another step. A step starts with no filter, its first options and no change to explain.
 	 *
 	 * @since 0.6.0
@@ -337,17 +325,6 @@ final readonly class BuildLink {
 	 */
 	public function after( array $was ): self {
 		return new self( $this->picks, $was, $this->step, $this->assembly, $this->preset, $this->brand, $this->size, $this->shown, $this->replace, $this->none, $this->shelf );
-	}
-
-	/**
-	 * The link for a build that takes the place of one in the cart.
-	 *
-	 * @since 0.6.0
-	 *
-	 * @param string $build The build's identifier.
-	 */
-	public function replacing( string $build ): self {
-		return new self( $this->picks, $this->was, $this->step, $this->assembly, $this->preset, $this->brand, $this->size, $this->shown, $build, $this->none, $this->shelf );
 	}
 
 	/**
