@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\SceneView\SceneContract;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -83,7 +84,7 @@ final class SceneTest extends TestCase {
 	private static function scene( Picks $picks, ?PictureSettings $settings = null ): array {
 		$scene = Scene::of( $picks, $settings );
 		self::assertNotNull( $scene );
-		return $scene;
+		return SceneContract::of( $scene );
 	}
 
 	/**
@@ -310,6 +311,23 @@ final class SceneTest extends TestCase {
 			self::assertSame( (int) round( $layer->x / 10 ), $places[ $at ][1], 'wheel ' . $at );
 			self::assertGreaterThanOrEqual( 0, ( 0 === $at % 2 ? -1 : 1 ) * $layer->x, 'wheel ' . $at . ' stays on its own side of the centre line' );
 		}
+	}
+
+	// The 1.6.0 audit's S1-8 (D-1123): the domain wrote the route's `view.scene`, its empty textures and colours
+	// included. It measures a SceneShape; the edge writes the contract's shape, unchanged.
+	public function test_the_domain_measures_a_scene_shape_and_leaves_the_textures_and_colours_to_the_edge(): void {
+		$shape = Scene::of( self::whole() );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Domain\Scene\SceneShape::class, $shape );
+		self::assertArrayNotHasKey( 'texture', $shape->deck );
+		self::assertArrayNotHasKey( 'color', (array) $shape->trucks );
+		self::assertArrayNotHasKey( 'texture', (array) $shape->wheels );
+		self::assertSame( 606, $shape->grip );
+		$scene = self::scene( self::whole() );
+		self::assertSame( array( 'assumed', 'deck', 'trucks', 'wheels', 'risers', 'bolts', 'grip' ), array_keys( $scene ) );
+		self::assertSame( array( 'top' => null, 'bottom' => null ), self::part( $scene, 'deck' )['texture'] );
+		self::assertSame( array( 'part' => 606, 'texture' => null ), $scene['grip'] );
+		self::assertNull( self::part( $scene, 'trucks' )['color'] );
+		self::assertSame( array( null, null ), array( self::part( $scene, 'wheels' )['texture'], self::part( $scene, 'wheels' )['color'] ) );
 	}
 
 	// The audit's F9: the axle's height is measured once, here, and the trucks and the wheels are drawn from it alike.

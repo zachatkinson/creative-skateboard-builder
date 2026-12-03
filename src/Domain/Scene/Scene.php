@@ -39,16 +39,12 @@ use function min;
  * with the trucks, as the wheels' centres are, so the view draws both from the same point (the audit's F9). Where a
  * spec is not known, a usual value stands in and `assumed` names it.
  *
- * @phpstan-type Point array{int, int}
- * @phpstan-type Shape array{
- *     assumed: list<string>,
- *     deck: array{part: int, width: int, length: int, wheelbase: int, nose: int, tail: int, concave: int, kick: int, thickness: int, plies: int, holes: array{pattern: string, spacing: int, columns: int, points: list<Point>}, texture: array{top: null, bottom: null}},
- *     trucks: array{part: int, axle: int, height: int, hanger: int, baseplate: array{length: int, width: int}, holes: list<Point>, centres: list<array{int, int, int}>, color: null}|null,
- *     wheels: array{part: int, diameter: int, width: int, contact: int, texture: null, color: null, places: list<array{int, int, int}>}|null,
- *     risers: array{part: int, thickness: int}|null,
- *     bolts: array{part: int, length: int, points: list<Point>}|null,
- *     grip: array{part: int, texture: null}|null
- * }
+ * The scene is a `SceneShape`, which says nothing of how the route writes it (S1-8, D-1123).
+ *
+ * @phpstan-import-type Point from SceneShape
+ * @phpstan-import-type Deck from SceneShape
+ * @phpstan-import-type Trucks from SceneShape
+ * @phpstan-import-type Wheels from SceneShape
  *
  * @since 1.4.0
  */
@@ -114,17 +110,15 @@ final class Scene {
 	private const int USUAL_BOLT = 10000;
 
 	/**
-	 * The scene of the picks so far, in the contract's shape (`schema/state.json`, `view.scene`), or null before a deck
-	 * with a width is picked. The kit's picture settings anchor the trucks on a deck that gives no wheelbase, as they do
-	 * in the picture. The textures are left for the edge to fill.
+	 * The scene of the picks so far, or null before a deck with a width is picked. The kit's picture settings anchor
+	 * the trucks on a deck that gives no wheelbase, as they do in the picture.
 	 *
 	 * @since 1.4.0
 	 *
 	 * @param Picks                $picks    The picks.
 	 * @param PictureSettings|null $settings The kit's picture settings.
-	 * @return Shape|null
 	 */
-	public static function of( Picks $picks, ?PictureSettings $settings = null ): ?array {
+	public static function of( Picks $picks, ?PictureSettings $settings = null ): ?SceneShape {
 		$board = Board::of( $picks, $settings );
 		if ( null === $board ) {
 			return null;
@@ -148,20 +142,17 @@ final class Scene {
 		);
 		$grip   = $picks->part( SlotKey::GRIP );
 		$under  = -( self::THICKNESS + $riser + $height );
-		return array(
-			'assumed' => array_map( static fn( SpecKey $key ): string => $key->value, $assumed ),
-			'deck'    => $deck,
-			'trucks'  => null === $trucks ? null : self::trucks( $board, $trucks, $height, $holes, $under ),
-			'wheels'  => null === $wheels ? null : self::wheels( $board, $wheels, $under ),
-			'risers'  => null === $risers ? null : array(
+		return new SceneShape(
+			$assumed,
+			$deck,
+			null === $trucks ? null : self::trucks( $board, $trucks, $height, $holes, $under ),
+			null === $wheels ? null : self::wheels( $board, $wheels, $under ),
+			null === $risers ? null : array(
 				'part'      => $risers->id,
 				'thickness' => $riser,
 			),
-			'bolts'   => $fixed,
-			'grip'    => null === $grip ? null : array(
-				'part'    => $grip->id,
-				'texture' => null,
-			),
+			$fixed,
+			$grip?->id
 		);
 	}
 
@@ -173,7 +164,7 @@ final class Scene {
 	 * @param int         $height Their height, baseplate to axle.
 	 * @param list<Point> $holes  The holes they are bolted through.
 	 * @param int         $under  How far under the deck's top the axles' centres are.
-	 * @return array{part: int, axle: int, height: int, hanger: int, baseplate: array{length: int, width: int}, holes: list<Point>, centres: list<array{int, int, int}>, color: null}
+	 * @return Trucks
 	 */
 	private static function trucks( Board $board, Part $trucks, int $height, array $holes, int $under ): array {
 		$axle = self::um( $board->axle );
@@ -192,7 +183,6 @@ final class Scene {
 				array( $out, 0, $under ),
 				array( -$out, 0, $under ),
 			),
-			'color'     => null,
 		);
 	}
 
@@ -202,7 +192,7 @@ final class Scene {
 	 * @param Board $board  The board's frame.
 	 * @param Part  $wheels The wheels.
 	 * @param int   $under  How far under the deck's top their centres are.
-	 * @return array{part: int, diameter: int, width: int, contact: int, texture: null, color: null, places: list<array{int, int, int}>}
+	 * @return Wheels
 	 */
 	private static function wheels( Board $board, Part $wheels, int $under ): array {
 		$wide = self::um( $board->wheelWidth );
@@ -211,8 +201,6 @@ final class Scene {
 			'diameter' => self::um( $board->wheel ),
 			'width'    => $wide,
 			'contact'  => intdiv( $wide, 2 ),
-			'texture'  => null,
-			'color'    => null,
 			'places'   => self::places( self::um( $board->out ), self::um( $board->wheelSide() ), $under ),
 		);
 	}
@@ -244,7 +232,7 @@ final class Scene {
 	 * @param Board                           $board   The board.
 	 * @param non-empty-list<array{int, int}> $holes   The holes, in micrometres.
 	 * @param list<SpecKey>                   $assumed The specs assumed so far, to add to.
-	 * @return array{part: int, width: int, length: int, wheelbase: int, nose: int, tail: int, concave: int, kick: int, thickness: int, plies: int, holes: array{pattern: string, spacing: int, columns: int, points: list<array{int, int}>}, texture: array{top: null, bottom: null}}
+	 * @return Deck
 	 */
 	private static function deck( Board $board, array $holes, array &$assumed ): array {
 		$specs  = $board->deck->specs;
@@ -290,10 +278,6 @@ final class Scene {
 				'spacing' => self::um( $board->spacing ),
 				'columns' => self::um( Board::HOLE_COLUMNS ),
 				'points'  => $holes,
-			),
-			'texture'   => array(
-				'top'    => null,
-				'bottom' => null,
 			),
 		);
 	}

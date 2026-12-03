@@ -832,6 +832,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1120 · The state route answers a failure it did not expect with cbuild_unavailable, logged once an hour a kit](#d-1120--the-state-route-answers-a-failure-it-did-not-expect-with-cbuild_unavailable-logged-once-an-hour-a-kit--2026-12-02)
 - [D-1121 · The picture and the scene place the wheels by one rule, Board::wheelSide()](#d-1121--the-picture-and-the-scene-place-the-wheels-by-one-rule-boardwheelside--2026-12-02)
 - [D-1122 · Names and chips are ordered by the name search folds](#d-1122--names-and-chips-are-ordered-by-the-name-search-folds--2026-12-02)
+- [D-1123 · The domain measures a SceneShape and the edge writes the contract's shape](#d-1123--the-domain-measures-a-sceneshape-and-the-edge-writes-the-contracts-shape--2026-12-02)
 - [D-1125 · What is kept of a part forgets its variations too, and the uploads folder and plain text have one home each](#d-1125--what-is-kept-of-a-part-forgets-its-variations-too-and-the-uploads-folder-and-plain-text-have-one-home-each--2026-12-02)
 - [D-1126 · The parts table's look and card columns are left alone while their migration waits](#d-1126--the-parts-tables-look-and-card-columns-are-left-alone-while-their-migration-waits--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
@@ -12097,6 +12098,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `PartFactsRepository` leaves the two columns alone until the schema's version reaches 7, the version 1.0.0's last migration (`PartsLooksMigration`, D-289) raised it to. Until then `kept()` holds nothing, `keep()` and `clear()` do nothing, and `replace()` writes the facts without them, so a part's look and card are read from the shop each time, as before 1.0.0. The version comes through the `MigrationStore` port, given by `withSchema()` (D-208); it is an autoloaded option, so the check asks the database nothing. A copy built by 1.6.0's container has no store and takes the columns as there, as it did. A first install runs the whole schema at once, so its columns are there a moment before the version says so; it reads looks afresh for that moment and no more.
 
 **Tests.** `MigrationTest::test_the_state_route_answers_with_no_database_error_while_a_migration_waits`, red first: with the columns dropped and the version at 6, the route answers 200 twice with no new error in `$EZSQL_ERROR`.
+
+### D-1123 · The domain measures a SceneShape and the edge writes the contract's shape · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-8: `Domain\Scene\Scene::of()` returned the route's `view.scene` itself, the deck's empty `texture`, the trucks' `color` and the wheels' `texture` and `color` included. Those keys are the edge's to fill from photos, so the domain wrote a shape it knew nothing about, and any change to the contract reached into the domain.
+
+**Decision.** `Scene::of()` returns a `Domain\Scene\SceneShape`, a readonly value of what the domain measures: the assumed specs, and each part's sizes and places in micrometres and tenths of a degree, with the grip as its part's ID. `Front\SceneView\SceneContract::of()` writes it in the contract's shape, adding the empty textures and colours in the keys' existing order, and `SceneView` fills them as before. The schema, `cbuild_scene`'s argument and the 3D view see the same answer.
+
+**Tests.** `SceneTest::test_the_domain_measures_a_scene_shape_and_leaves_the_textures_and_colours_to_the_edge`, red first ("Class SceneShape does not exist"). `SceneTest`'s exact scenes now read through `SceneContract`, so the contract's shape is still checked key by key.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 
