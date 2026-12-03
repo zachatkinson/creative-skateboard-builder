@@ -1,0 +1,3 @@
+# Security
+
+- **v1.7.0:** The probe checks its nonce (`Support\Probe::gone()`).

@@ -18,8 +18,10 @@ use PHPUnit\Framework\TestCase;
  * CI run (D-710 and D-880 were both found there).
  *
  * The fixtures are the previous release's: `Container.php.txt` is its `src/Container.php` and `services.json` is what
- * graph.php's `services` pass wrote of it (`tmp/upgrade/services.json`). `npm run upgrade` fails while they are not the
- * release it updates from, and says how to refresh them.
+ * graph.php's `services` pass wrote of it (`tmp/upgrade/services.json`): each service with the public methods that
+ * release's own code reaches from outside the class (`tools/upgrade/calls.php`, D-1271), which `php
+ * tools/upgrade/calls.php <its git archive> <the list>` also makes with no site. `npm run upgrade` fails while they are
+ * not the release it updates from, and says how to refresh them.
  */
 final class PreviousContainerTest extends TestCase {
 

@@ -878,6 +878,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1217 · The carts' showing of a build is six classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-six-classes-each-with-one-job--2026-12-02)
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
+- [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
+- [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
+- [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
+- [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
 
 ## The decisions
 
@@ -12295,5 +12299,161 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** a manual run is what D-1082 gives a job to prove itself on a branch, and the same site and build CI runs every spec on are what the map should measure.
 
 **Tests.** actionlint 1.7.12 and zizmor 1.32.0 (pedantic) pass on the workflow. The run itself is the coordinator's to dispatch.
+
+**Status:** Accepted.
+
+### D-1245 · The coverage fixture leaves out a test's stand-in for a builder script, and reads the build's own text from disk · 2026-12-02
+
+**Context.** CI's coverage run 47020155117 (at a0224728) failed three tests out of 1,000 on D-1241's check that a script was built with a source map. `tests/e2e/3d.spec.ts`'s "an error thrown in the view goes back to the board", on both projects, serves its own `three.js` through `page.route()`. One phone test in `tests/e2e/builder.spec.ts`, "a variable deck's button opens the variation chosen in its form", was given a `view.js` without the map's comment. A failed check also left the test's record unwritten.
+
+**Decision.** The fixture reads each builder script from the build on disk, and refuses the build if that file has no `sourceMappingURL` or no map. A script whose text Chromium gives differently is a test's stand-in, and reaches no module. A script Chromium gives no text for is taken as the build's own.
+
+**Why:** a stand-in's offsets are not the build's, so mapping them would be wrong. A missing text is the same file as loaded. The check that matters, a build made without maps, now reads the build itself.
+
+**Tests.** `tests/js/e2e-coverage.test.ts`'s "from a build on disk" cases: the build's own script with its text or none, a stand-in left out, a build made without maps refused, and a missing map named. With the stand-in check off, "leaves out a test's stand-in for the script" fails: "expected [ 'assets/src/builder/a.ts' ] to deeply equal []".
+
+**Status:** Accepted.
+
+### D-1246 · The browser map is the one CI's coverage run 47020155117 measured · 2026-12-02
+
+**Context.** D-1244's manual run of the four coverage parts at a0224728 wrote 997 records: chromium-desktop and chromium-phone, every spec but `visual`. The three tests D-1245 names wrote none. Their specs, `3d.spec.ts` and `builder.spec.ts`, are in the map through their other tests on both projects.
+
+**Decision.** `tools/browser-map.json` is `node tools/browser-map.mjs tmp/coverage-runs` on that run's artifacts. It maps 73 modules and runs 11 whole:
+
+- the five shared roots;
+- `wordpress.d.ts`, which holds types alone;
+- five modules no test ran a function of: `index.ts` (the block editor's script), `kit-search.ts`, `reset.ts`, `three/needs.ts` and `three/ar/index.ts`.
+
+A mapped module picks from 1 to 7 specs, 3 at the median, and smoke's beside them. The builder's whole set is 8 specs.
+
+- Every module under `three/` picks `3d`, `ar` and `board-view`. `three/ar/*`, `qr.ts` and `qr-dialog.ts` pick `ar` alone.
+- The store's shared modules (`nav.ts`, `turn.ts`, `press-*`, `forms.ts` and the like) pick `builder` with `3d`, `board-view`, `guide` and `shelf`.
+- `cart`, `french`, `smoke` and the admin's specs reach no builder module: their pages don't load its script, or run only its top level.
+
+**Why:** these are the specs the tests ran each module's code in. The run is a full chromium-desktop and chromium-phone pass, the same projects the focused step runs.
+
+**Tests.** `npm run browser-map` passes on the map. focused.sh's dry run on a change to `three/stage.ts` picks `3d`, `ar`, `board-view` and `smoke`.
+
+**Status:** Accepted.
+
+### D-1247 · The browser map names a spec by its tests' titles where a module reaches half its tests or fewer · 2026-12-02
+
+**Context.** D-1246's map is by spec, and `builder.spec.ts` holds 304 of the run's 499 tests. A pick that holds it was still most of the browser step: a change to `nav.ts` ran 401 tests a project, against 429 for the whole builder set.
+
+**Decision.** `tools/browser-map.mjs` keeps each record's test, by its describe blocks and title (`A > b`, as the records give it). A test run in both projects is one test. The map gains `specs`, each spec's count of tests. Each module's entry is an object from spec to `"whole"`, where the module reaches more than half the spec's tests, or to the sorted titles of the tests that reach it. `npm run browser-map` names an entry of the older shape, a list of specs, as stale.
+
+**Why:** where a module reaches most of a spec, naming its tests saves little, and every test the coverage run didn't see (one added since, one that failed in it) is still run. Where it reaches few, naming them is where the step's time goes.
+
+**Tests.** `tests/js/browser-map.test.ts`: titles by spec, sorted, once across projects; whole above half and titles at half; an entry of the older shape refused.
+
+**Status:** Accepted.
+
+### D-1248 · focused.sh runs a spec's named tests by one -g, anchored to the spec and to each title's end · 2026-12-02
+
+**Context.** D-1247's titles must select those tests and no others. Playwright matches `-g` as `new RegExp( g, 'gi' )` against a test's title path joined by spaces: an empty root, the project, the spec's file, its describe blocks, its title and any tags (`_grepTitleWithTags()` in `playwright/lib/common/index.js`, line 2929; `createTitleMatcher()` in `playwright/lib/util.js`, line 131, resets `lastIndex` each time). No spec uses tags.
+
+**Decision.** Each spec run by titles gives one alternative: a space, then `<file> (?:<title>|…)$`. The file and each title are escaped, and the `>` the records put between describe blocks may be there or not, with its space. The leading space and the file keep a title to its spec, and the `$` keeps a title from pulling in one it is the start of. The changes' titles are joined across modules. A spec runs whole when they reach more than half its tests (the map's `specs` count), or when the alternatives pass `CBUILD_GREP_LIMIT` characters, 100,000 by default, under Linux's 131,072 for one argument. The spec with the most titles goes whole first. One `npx playwright test` takes the specs run by titles and the changed tests' own titles (D-324's, unanchored as before) together. Smoke stays whole.
+
+**Why:** one run spares a second start of the suite, and anchoring by spec and title end is what keeps a title like "opens the builder" from running "opens the builder twice".
+
+**Tests.** `tools/focused-selftest.sh`: a module's titles beside a spec run whole, a test under a describe block, no title-prefix or other-spec match (by Node, as Playwright matches), more than half run whole, two modules joined, the limit, and a changed test's title in the same run. Deliberate breaks: without the `$`, "the map's -g … matches the wrong tests"; without the half rule, the six-of-ten case printed its `-g`. On the measured map, `npx playwright test --list` with `nav.ts`'s `-g` lists exactly the 10 named tests of `3d`, `board-view` and `guide`, and a check of every recorded title finds all 120 of nav.ts's named tests matched and no other.
+
+**Status:** Accepted.
+
+### D-1249 · The browser map is made again at the test level from run 47020155117 · 2026-12-02
+
+**Context.** D-1247's shape needs the map made again. The records already hold each test's title.
+
+**Decision.** `node tools/browser-map.mjs tmp/coverage-runs` on the same four artifacts. The modules in `whole` are D-1246's eleven. A pick's size, in tests a project with smoke's 5, against D-1246's spec-level map and the builder's whole set before W5-cov (429):
+
+| Change | Before W5-cov | By spec | By test |
+| --- | --- | --- | --- |
+| `nav.ts` | 429 | 401 | 147 |
+| `turn.ts` | 429 | 401 | 139 |
+| `press-onward.ts` (a store module) | 429 | 401 | 94 |
+| `chip-actions.ts` | 429 | 423 | 231 |
+| `form-actions.ts` | 429 | 424 | 424 |
+| `three/stage.ts` | 429 | 85 | 80 |
+| `ar-view.ts` | 429 | 85 | 81 |
+
+Over the 73 mapped modules, the median pick is 80 tests (331 by spec) and the mean 130. A module that reaches most of `builder.spec.ts`, as `form-actions.ts` does, still runs it whole.
+
+**Why:** the measured reach, by test, is what D-1247 asks for.
+
+**Tests.** `npm run browser-map` passes on the map. `focused.sh --dry-run` on a change to `nav.ts` runs `shelf` and smoke whole, and 120 named tests of `3d`, `board-view`, `builder` and `guide` by a 14,252-character `-g`.
+
+**Status:** Accepted.
+
+### D-1250 · A spec that declares more tests than when the map was made runs whole; the map is made again at each landing that adds browser tests · 2026-12-02
+
+**Context.** D-1247 names tests by title, so a test added after the coverage run has no title in the map. focused.sh would run its spec by the old titles and leave it out.
+
+**Decision.** The map gains `declared`: each spec's count of `test(` declarations a line starts, with `.only`, `.skip`, `.fixme`, `.fail` and `.slow` (`declarations()` in `tools/browser-map.mjs`), counted when the map is made. Before a commit, focused.sh asks `node tools/browser-map.mjs --grown <specs>` which of the specs it would run by title declare more now, and runs those whole. The count is held against the same count when the map was made, never against the run's: a test made in a loop declares once and runs many times, and a test skipped in Chromium declares but doesn't run. A parse is used, not Playwright's `--list`: `--list` loads each spec, and `builder.spec.ts` reads the browser site's fixture as it loads, so it fails with no site. `npm run browser-map` names such specs after its check, and `--stale` names them alone. Neither fails: a grown spec is run whole, which is safe. The map is made again from a coverage dispatch (D-1244) at each landing that adds browser tests, so the grown specs go back to running by title.
+
+**Why:** a commit never waits on a coverage run, and a test the map doesn't know still runs before it.
+
+**Tests.** `tests/js/browser-map.test.ts`: the declarations counted, a describe, a step and a comment left out; a spec that grew named, one the same or gone not. `tools/focused-selftest.sh`: a new test in a spec the map names by title runs the spec whole. With the comparison turned round, that case printed its `-g`.
+
+**Status:** Accepted.
+
+### D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held · 2026-12-02
+
+**Context.** The 1.6.0 audit's S14-13 (O14): `npm audit` found 8 advisories in the dev toolchain, 7 high and 1 moderate, so the weekly canary's `npm audit --audit-level=high` (`.github/workflows/canary.yml`, D-051) was red. Nothing of it ships. The high ones are `ws` (GHSA-37g9-w4hg-h9qr, below 7.5.14 and 8.23.0), reached through `@wordpress/env`'s Playground packages, `puppeteer-core`, `webpack-bundle-analyzer` and `webpack-dev-server`, and `http-proxy-middleware` (GHSA-hvp5-3mrg-q5hg); the moderate one is `fast-xml-parser` (GHSA-7cfw-w2rf-f3jc). `npm audit fix` alone also moved `@wordpress/env` from 12.2.0 to 12.3.0 to reach a newer `ws`.
+
+**Decision.** Two overrides in `package.json`, each bounded to the range the advisory names, hold `ws` at `^7.5.14` and `^8.23.0`; then `npm audit fix` moves `fast-xml-parser` to 5.12.1 and `http-proxy-middleware` to 4.2.2 within their own ranges. `@wordpress/env` stays at 12.2.0.
+
+**Why:** the overrides reach the fixed `ws` without changing the tool that starts every site, which a lane with no site cannot try, and a bounded override leaves `ws` free to move on once its parents ask for a fixed release, as the overrides before it do. `ws` 8.23.0 and 7.5.14 were published on 12 November 2026.
+
+**Tests.** `npm audit --audit-level=high` exits 1 before (8 vulnerabilities, 1 moderate and 7 high) and 0 after ("found 0 vulnerabilities"); `npm ls @wordpress/env` gives 12.2.0. `composer check`, `npm run check` and `bash tools/gates.sh` pass. The sites' runs are owed to the landing tree.
+
+**Status:** Accepted.
+
+### D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers · 2026-12-02
+
+**Context.** The 1.6.0 audit's S14-3 (O17): SECURITY.md's walks from v1.1.0 cited 16 lines that had drifted. 8a708979 swapped every line for a method, and wave 3's splits then moved eleven of the methods it named, so the citations led nowhere again within the day. The plan asked for a gate on `file:line` there; a gate that refused only line numbers would have passed all eleven.
+
+**Decision.** Gate 31 (`tools/gate-security-cites.php`) reads `SECURITY.md` and `docs/SECURITY.md` and refuses:
+
+- a file and a line (`Foo.php:12`, `` `Foo.php`:12 ``, `Foo.php:12-14`);
+- a path in backticks that no tracked file ends with, but one under `build/`, which the build makes;
+- `Class::method()` where the plugin's class of that name under `src/` declares no such method, the namespace's folders read from a qualified name; a class with an underscore in its name is WordPress's or WooCommerce's and is left alone;
+- `` `name()` in `path` `` where the file declares no such function or method.
+
+It runs in `tools/gates.sh`, so in `composer check`, `composer gates` and CI's static job, on git's list of files; the self-test's tree, which is no repository, gives its own.
+
+**Why:** a walk says what was checked and where; a citation that no longer leads to the code is a check nobody can repeat. Holding each citation to the tree means a lane that moves a cited method finds out in its own `composer check` and points SECURITY.md at the new home in the same commit. SECURITY.md is lane 3's file in M17, so a lane 1 or lane 2 split that moves a cited method asks lane 3, or leaves it to the landing tree.
+
+**Tests.** `tests/Fixtures/gates/31-*.SECURITY.md.fixture`: a line number, a gone file, a gone method and a gone function are each refused, and `0-clean-security.SECURITY.md.fixture`, which cites a method that is there, a WooCommerce class and a built file, passes. Red first: with the fixtures in and the gate not, the self-test says "gate 31 did not reject" each of the four. Deliberate breaks: the gate's report taken out, the same four; SECURITY.md before 0d145dba put back, eleven refusals; SECURITY.md before 8a708979, 46 line numbers.
+
+**Status:** Accepted.
+
+### D-1253 · Gate 32 refuses a quarantine whose issue is not open · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-6: `tests/e2e/part-specs.spec.ts` left axe's `target-size` out of a variation's Part specs for #22 (D-117), and #22 had been closed since 14 November. A quarantine that outlives its issue checks nothing and says it does. L2-16 (25ec425b) took that one off; the gate half is L3-27's.
+
+**Decision.** Gate 32: `tools/gate-exempts.php` reads every test under `tests/` (the gates' fixtures left out) for an exemption: a constant named `QUARANTINED` or `EXEMPT…`, which is how a call of axe() is given the rules it leaves out; Playwright's or Vitest's `skip`, `fixme`, `fail` and `todo`; PHPUnit's `markTestSkipped()` and `markTestIncomplete()`. Its text is the statement to its closing bracket and the comment lines just above it. Where that text says it is a quarantine ("quarantined", `QUARANTINED`), each issue it cites (`#` and a number) is looked up with `gh issue view`, and anything but `OPEN` fails the gate. Where GitHub can't be asked, offline or signed out, the gate says "Gate 32 skipped" and passes, except under CI, where it fails; CI's static job gives `composer gates` the workflow's read-only token and the repository's name.
+
+**Why:** CLAUDE.md quarantines a flaky test "with an issue the same day", so the issue is the quarantine's end date, and the gate holds it to one. A skip for what a browser can't do (`3d.spec.ts`'s no-WebGL skip, whose comment cites #173, the pull request that found it) is no quarantine, so it is read only when it says it is one. Only a cited issue is asked about, so a run with no quarantine reaches nothing; today the one quarantine, `builder.spec.ts`'s #177, is open. The self-test stands in for gh (`CBUILD_GH`), so no test reaches the network.
+
+**Tests.** `tests/Fixtures/gates/32-a-quarantine-of-a-closed-issue.spec.ts.fixture` (#22's own shape, a `QUARANTINED` constant under its comment) and `32-a-skip-quarantined-for-a-closed-issue.spec.ts.fixture` are refused; `0-clean-quarantine-of-an-open-issue.spec.ts.fixture`, a quarantine of the open #177 beside a no-WebGL skip citing the closed #22, passes. With GitHub out of reach the gate is skipped outside CI and fails under it. Red first: with the fixtures in and the gate not, the self-test says "gate 32 did not reject" both snippets, "did not say it was skipped" and "passed under CI". The scanner on `part-specs.spec.ts` before 25ec425b finds `22 …:280`.
+
+**Status:** Accepted.
+
+### D-1271 · The update's check pins only the methods the previous release calls from outside each class · 2026-12-02
+
+**Context.** C-57 (the M17 cohesion review). `tests/Fixtures/previous-release/services.json` listed every public method of every service 1.6.0 built, so PreviousContainerTest and `npm run upgrade` (D-208, D-880) failed on any one a split moved, and a delegate left behind by a split could never go, even with no caller anywhere.
+
+**Decision.** `tools/upgrade/calls.php` reads the previous release's own PHP with PHP's tokenizer and keeps, of each service's public methods, those that release reaches from outside the class:
+
+- a call by name on any receiver but `$this` (`->m(`, `?->m(`, `$class::m(`, first-class callables included);
+- a static call on that exact class, `Name::m(`, resolved through the file's namespace and its `use` lines (`as` included), but not `self::`, `static::`, `parent::` or the class naming itself;
+- a callback named in a string, `'Name::m'`, or an identifier string that ends a list after a comma (`array( $x, 'm' )`, `[ Name::class, 'm' ]`), which keeps more than it must, on purpose;
+- a magic method (`__*`).
+
+The files read are the release's main files, `src/` and `templates/`: what both its zip and `git archive` hold (`.gitattributes` matches `.distignore`, D-346), so the list is the same from either, and never `vendor/`, `build/` or a tests folder. graph.php's `services` pass narrows its reflected list through the same function before it writes it, so upgrade.sh's byte-for-byte comparison with the fixture still holds, and `php tools/upgrade/calls.php <git archive v1.6.0> tests/Fixtures/previous-release/services.json` rebuilds the fixture with no site. PreviousContainerTest's logic is unchanged; only its fixture narrows, from 1,354 methods to 1,095.
+
+**Why:** in the request that replaces the plugin's files, only the previous release's calls reach the new classes; a method it reached only from inside the class runs the new class's own code. Matching by name over-keeps (a call `$x->ranks()` keeps every service's `ranks`), which can only pin too much, never too little. The constructors are still checked, as the test builds every service.
+
+**Tests.** `tests/Unit/Tools/PreviousCallsTest.php` on a small release in a temporary folder: a call on another object, a nullsafe call, a template's call, a static call through `use … as`, a static call on a variable class and callback names are kept, as is `__invoke`; calls on `$this`, through `self::`, `static::` and `parent::`, by the class on itself, and in `vendor/` are not; the list is written as graph.php writes it. On the committed fixture, `KitEditor::fieldOf`, `BuilderView::changedWords` and `BuildCart::consider` are kept and `KitEditor::keyFrom` is dropped. A deliberate break, `BuildCart::consider` renamed, failed PreviousContainerTest with `CreativeBranding\SkateboardBuilder\Service\BuildCart::consider() is gone`.
 
 **Status:** Accepted.
