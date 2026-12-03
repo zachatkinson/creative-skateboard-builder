@@ -29,7 +29,7 @@ msgstr "https://creativebranding.ca"
 #. Description of the plugin
 #: creative-skateboard-builder.php:5
 msgid "Sells complete skateboards built from parts the shop stocks, with fit checked from specs and each part on its own cart and order line."
-msgstr "Vend des planches complètes montées à partir des pièces que le magasin a en stock, avec la compatibilité vérifiée d’après les caractéristiques et chaque pièce sur sa propre ligne de panier et de commande."
+msgstr "Vend des planches complètes montées à partir des pièces que la boutique a en stock, avec la compatibilité vérifiée d’après les caractéristiques et chaque pièce sur sa propre ligne de panier et de commande."
 
 #. Author of the plugin
 #: creative-skateboard-builder.php:10
@@ -58,7 +58,7 @@ msgstr "Les choix : chaque clé d’emplacement de l’ensemble associée à l�
 #: src/Abilities/BuildAbility.php:135
 #: src/Rest/BuildArguments.php:132
 msgid "Whether the shop assembles the build. Left out, the kit's own default."
-msgstr "Si le magasin assemble le montage. Omis, c’est la valeur par défaut de l’ensemble."
+msgstr "Si la boutique assemble le montage. Omis, c’est la valeur par défaut de l’ensemble."
 
 #: src/Abilities/CatalogueCheckAbility.php:66
 msgid "The skateboard builder: what keeps a part out of it, and what a build fits and costs."
@@ -106,7 +106,7 @@ msgstr "Chiffrer un montage"
 
 #: src/Abilities/PriceBuildAbility.php:43
 msgid "Gives what a build of a kit costs: a line for each part with its quantity and price, what the build discount takes off, the assembly fee and the total. Each amount comes in whole minor units and as the shop writes its prices. The total counts the picks; the estimate prices the board with each slot that has no pick filled by its recommendation, while one fills a slot."
-msgstr "Donne le coût d’un montage d’un ensemble : une ligne par pièce avec sa quantité et son prix, ce que retire le rabais de montage, les frais d’assemblage et le total. Chaque montant est donné en unités mineures entières et tel que le magasin écrit ses prix. Le total compte les choix ; l’estimation chiffre la planche en remplissant chaque emplacement sans choix par sa recommandation, tant qu’une recommandation remplit un emplacement."
+msgstr "Donne le coût d’un montage d’un ensemble : une ligne par pièce avec sa quantité et son prix, ce que retire le rabais de montage, les frais d’assemblage et le total. Chaque montant est donné en unités mineures entières et tel que la boutique écrit ses prix. Le total compte les choix ; l’estimation chiffre la planche en remplissant chaque emplacement sans choix par sa recommandation, tant qu’une recommandation remplit un emplacement."
 
 #: src/Abilities/PriceBuildAbility.php:93
 msgid "What the build costs."
@@ -126,7 +126,7 @@ msgstr "Ce que retire le rabais de montage."
 
 #: src/Abilities/PriceBuildAbility.php:117
 msgid "Whether the shop assembles the build."
-msgstr "Si le magasin assemble le montage."
+msgstr "Si la boutique assemble le montage."
 
 #: src/Abilities/PriceBuildAbility.php:119
 msgid "The assembly fee."
@@ -194,7 +194,7 @@ msgstr "Jusqu’à six montages à partir desquels un client peut commencer. Cha
 
 #: src/Admin/BuildTab.php:337
 msgid "What the shop charges to put a build together, and what the shopper is told of it."
-msgstr "Ce que le magasin facture pour assembler un montage, et ce qu’on en dit au client."
+msgstr "Ce que la boutique facture pour assembler un montage, et ce qu’on en dit au client."
 
 #: src/Admin/BuildTab.php:342
 msgid "How the picture of a build stacks its parts, seen from underneath with the nose up. Layer 1 is drawn first, at the bottom. A part with no layer image shows its labelled photo instead."
@@ -2262,7 +2262,7 @@ msgstr "Aucun produit ne correspond à « %s »."
 #: src/Admin/Sentences.php:108
 #, php-format
 msgid "The product with this ID does not have the SKU \"%s\". Check the row is for this shop, or match parts by SKU."
-msgstr "Le produit qui a cet ID n’a pas l’UGS « %s ». Vérifiez que la ligne est bien pour ce magasin, ou associez les pièces par UGS."
+msgstr "Le produit qui a cet ID n’a pas l’UGS « %s ». Vérifiez que la ligne est bien pour cette boutique, ou associez les pièces par UGS."
 
 #. translators: %s: a chart's name.
 #: src/Admin/Sentences.php:110
@@ -2523,7 +2523,7 @@ msgstr "Avancé : demandes des visiteurs"
 
 #: src/Admin/Settings/Cards.php:79
 msgid "The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in."
-msgstr "Le configurateur demande au magasin les prix et les stocks pendant qu’un visiteur choisit ses pièces. La limite empêche une même adresse de faire trop de demandes. L’adresse n’est jamais enregistrée : une forme brouillée en est gardée pendant la minute où elle est comptée."
+msgstr "Le configurateur demande à la boutique les prix et les stocks pendant qu’un visiteur choisit ses pièces. La limite empêche une même adresse de faire trop de demandes. L’adresse n’est jamais enregistrée : une forme brouillée en est gardée pendant la minute où elle est comptée."
 
 #. translators: %s: how many requests one address may make in a minute, such as 120.
 #: src/Admin/Settings/CardSummaries.php:54
@@ -2770,7 +2770,7 @@ msgstr "En-tête de proxy de confiance"
 
 #: src/Admin/Settings/Terms.php:154
 msgid "Leave this empty unless the shop is behind a proxy or a content delivery network that puts the visitor's address in a request header, such as X-Forwarded-For. Name the header only when every request passes through that proxy: a visitor who can send the header themselves can get past the limit."
-msgstr "Laissez ce champ vide sauf si le magasin est derrière un proxy ou un réseau de diffusion de contenu qui place l’adresse du visiteur dans un en-tête de requête, comme X-Forwarded-For. Nommez l’en-tête seulement si chaque requête passe par ce proxy : un visiteur qui peut envoyer l’en-tête lui-même peut contourner la limite."
+msgstr "Laissez ce champ vide sauf si la boutique est derrière un proxy ou un réseau de diffusion de contenu qui place l’adresse du visiteur dans un en-tête de requête, comme X-Forwarded-For. Nommez l’en-tête seulement si chaque requête passe par ce proxy : un visiteur qui peut envoyer l’en-tête lui-même peut contourner la limite."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/Terms.php:155
@@ -3308,7 +3308,7 @@ msgstr "Ce configurateur n’est pas disponible pour le moment."
 #: src/Front/BuilderPage.php:257
 #, php-format
 msgid "Shown to shop managers only: %s"
-msgstr "Affiché aux gestionnaires du magasin seulement : %s"
+msgstr "Affiché aux gestionnaires de la boutique seulement : %s"
 
 #: src/Front/BuilderView/BarView.php:52
 msgid "Back"
@@ -3429,7 +3429,7 @@ msgstr "%s : la pièce choisie n’est plus compatible."
 
 #: src/Front/BuilderView/ChangedWords.php:109
 msgid "Nothing the shop has fits here, so this slot would be left for you to choose again."
-msgstr "Rien dans le magasin n’est compatible ici, donc cet emplacement resterait vide et vous auriez à choisir de nouveau."
+msgstr "Rien dans la boutique n’est compatible ici, donc cet emplacement resterait vide et vous auriez à choisir de nouveau."
 
 #. translators: %s: a part's name.
 #: src/Front/BuilderView/ChangedWords.php:110
@@ -4102,7 +4102,7 @@ msgstr "Aucune pièce ne correspond à ces filtres."
 
 #: src/Front/BuilderView/StepWords.php:43
 msgid "Nothing the shop has fits the parts before this step. Change an earlier pick to see more."
-msgstr "Rien dans le magasin n’est compatible avec les pièces des étapes précédentes. Changez un choix précédent pour en voir plus."
+msgstr "Rien dans la boutique n’est compatible avec les pièces des étapes précédentes. Changez un choix précédent pour en voir plus."
 
 #. translators: %s: a deck width, such as 8.25″.
 #: src/Front/BuilderView/StepWords.php:44
@@ -4307,7 +4307,7 @@ msgstr "Le prix de ce montage ne peut pas être établi pour le moment."
 #: src/Front/CompareView.php:370
 #: templates/account/my-builds.php:103
 msgid "The shop no longer sells this kit."
-msgstr "Le magasin ne vend plus cet ensemble."
+msgstr "La boutique ne vend plus cet ensemble."
 
 #: src/Front/CompareView.php:373
 #: templates/account/my-builds.php:88
@@ -5042,7 +5042,7 @@ msgstr "%s : la pièce choisie ne fait pas partie de celles que cet ensemble of
 #: src/Front/Words/RefusalWords.php:76
 #, php-format
 msgid "%s: the shop has fewer of the part chosen than a build takes."
-msgstr "%s : le magasin a moins d’exemplaires de la pièce choisie qu’il n’en faut pour un montage."
+msgstr "%s : la boutique a moins d’exemplaires de la pièce choisie qu’il n’en faut pour un montage."
 
 #. translators: %s: a slot's label, such as Trucks.
 #: src/Front/Words/RefusalWords.php:79
@@ -5054,7 +5054,7 @@ msgstr "%s : la pièce choisie n’est pas compatible avec le reste du montage.
 #: src/Front/Words/RefusalWords.php:101
 #, php-format
 msgid "%1$s: the shop has fewer of %2$s than a build takes."
-msgstr "%1$s : le magasin a moins d’exemplaires de la pièce %2$s qu’il n’en faut pour un montage."
+msgstr "%1$s : la boutique a moins d’exemplaires de la pièce %2$s qu’il n’en faut pour un montage."
 
 #. translators: 1: a slot's label, such as Trucks. 2: a part's name.
 #: src/Front/Words/RefusalWords.php:103
@@ -5508,8 +5508,8 @@ msgstr "Le montage : %s."
 #, php-format
 msgid "%s board, assembled by the shop."
 msgid_plural "%s boards, assembled by the shop."
-msgstr[0] "%s planche, assemblée par le magasin."
-msgstr[1] "%s planches, assemblées par le magasin."
+msgstr[0] "%s planche, assemblée par la boutique."
+msgstr[1] "%s planches, assemblées par la boutique."
 
 #. translators: %s: a number of boards.
 #: src/Order/WorkshopWords.php:256
@@ -5634,7 +5634,7 @@ msgstr "Cet ensemble n’existe pas."
 
 #: src/Rest/BuildArguments.php:215
 msgid "This build cannot be priced in the shop's currency settings."
-msgstr "Ce montage ne peut pas être chiffré avec les réglages de devise du magasin."
+msgstr "Ce montage ne peut pas être chiffré avec les réglages de devise de la boutique."
 
 #: src/Rest/BuildArguments.php:224
 msgid "The builder could not answer just now. Try again in a moment."
@@ -5686,7 +5686,7 @@ msgstr "Creative Skateboard Builder a besoin de PHP %1$s, de WordPress %2$s et d
 
 #: src/Updates/Updater.php:193
 msgid "Complete skateboards built from the parts the shop stocks: fit checked from specs, a picture of the build, the total in view, each part its own cart and order line."
-msgstr "Des planches complètes montées à partir des pièces que le magasin a en stock : compatibilité vérifiée selon les caractéristiques, une image du montage, le total toujours visible, et une ligne de panier et de commande pour chaque pièce."
+msgstr "Des planches complètes montées à partir des pièces que la boutique a en stock : compatibilité vérifiée selon les caractéristiques, une image du montage, le total toujours visible, et une ligne de panier et de commande pour chaque pièce."
 
 #: src/Updates/Updater.php:216
 msgid "Updates for Creative Skateboard Builder are turned off on this site, so this update was not installed."
@@ -5867,7 +5867,7 @@ msgstr "Lancer la vérification"
 
 #: templates/admin/check.php:75
 msgid "The shop has no kit yet. Once it has one, the check also lists each kit's parts that lack a spec, presets that no longer fit and slots with nothing in stock."
-msgstr "Le magasin n’a pas encore d’ensemble. Dès qu’il en aura un, la vérification listera aussi les pièces de chaque ensemble auxquelles il manque une caractéristique, les modèles prêts qui ne sont plus compatibles et les emplacements sans rien en stock."
+msgstr "La boutique n’a pas encore d’ensemble. Dès qu’elle en aura un, la vérification listera aussi les pièces de chaque ensemble auxquelles il manque une caractéristique, les modèles prêts qui ne sont plus compatibles et les emplacements sans rien en stock."
 
 #. translators: %s: a host name, such as cdn.example.com.
 #: templates/admin/check.php:83
@@ -5963,8 +5963,8 @@ msgstr "Rien n’a encore été modifié. Voici ce que le fichier ferait."
 #, php-format
 msgid "%s row is the same as the shop has now."
 msgid_plural "%s rows are the same as the shop has now."
-msgstr[0] "%s ligne est identique à ce que le magasin a maintenant."
-msgstr[1] "%s lignes sont identiques à ce que le magasin a maintenant."
+msgstr[0] "%s ligne est identique à ce que la boutique a maintenant."
+msgstr[1] "%s lignes sont identiques à ce que la boutique a maintenant."
 
 #. translators: %s: a number of rows.
 #: templates/admin/import.php:76
@@ -6023,8 +6023,8 @@ msgstr[1] "%s pièces ont été modifiées."
 #, php-format
 msgid "%s row was the same as the shop had."
 msgid_plural "%s rows were the same as the shop had."
-msgstr[0] "%s ligne était identique à ce que le magasin avait."
-msgstr[1] "%s lignes étaient identiques à ce que le magasin avait."
+msgstr[0] "%s ligne était identique à ce que la boutique avait."
+msgstr[1] "%s lignes étaient identiques à ce que la boutique avait."
 
 #. translators: %s: a number of rows.
 #: templates/admin/import.php:123
@@ -6108,7 +6108,7 @@ msgstr "%1$s : %2$s"
 
 #: templates/admin/settings-mapping.php:26
 msgid "Read a spec from a product attribute your shop already fills in: the deck's width from the Width attribute, for one. Choose one of the shop's attributes from the list, which names each as WooCommerce stores it (pa_width), or type the name of an attribute a product has of its own. A variation with no value of its own takes its parent's. The unit is what a value with no unit is in. To remove a line, clear its attribute and its spec. Save to add more lines."
-msgstr "Lisez une caractéristique à partir d’un attribut de produit que votre magasin remplit déjà : la largeur de la planche à partir de l’attribut Largeur, par exemple. Choisissez un des attributs du magasin dans la liste, qui nomme chacun tel que WooCommerce l’enregistre (pa_width), ou saisissez le nom d’un attribut propre à un produit. Une variation sans valeur propre prend celle de son parent. L’unité est celle d’une valeur donnée sans unité. Pour retirer une ligne, videz son attribut et sa caractéristique. Enregistrez pour ajouter d’autres lignes."
+msgstr "Lisez une caractéristique à partir d’un attribut de produit que votre boutique remplit déjà : la largeur de la planche à partir de l’attribut Largeur, par exemple. Choisissez un des attributs de la boutique dans la liste, qui nomme chacun tel que WooCommerce l’enregistre (pa_width), ou saisissez le nom d’un attribut propre à un produit. Une variation sans valeur propre prend celle de son parent. L’unité est celle d’une valeur donnée sans unité. Pour retirer une ligne, videz son attribut et sa caractéristique. Enregistrez pour ajouter d’autres lignes."
 
 #. translators: %d: the line's number in the attribute mapping.
 #: templates/admin/settings-mapping.php:56
@@ -6406,7 +6406,7 @@ msgstr "La vue 3D ne peut pas s’afficher ici, la planche est donc montrée à 
 
 #: build/builder/index.js:1
 msgid "The builder kit this block sells. Type to search the shop’s kits."
-msgstr "L’Ensemble du configurateur que ce bloc vend. Tapez pour chercher parmi les ensembles de la boutique."
+msgstr "L’ensemble du configurateur que ce bloc vend. Tapez pour chercher parmi les ensembles de la boutique."
 
 #: build/builder/index.js:1
 msgid "Show the kit’s name as the page’s heading"

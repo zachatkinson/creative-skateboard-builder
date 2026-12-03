@@ -555,6 +555,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1321 · A measure typed with the unit's sign the admin shows reads as its unit](#d-1321--a-measure-typed-with-the-units-sign-the-admin-shows-reads-as-its-unit--2026-12-03)
 - [D-1500 · Each meaning of a string carries one translators comment, and make-pot's translators warnings fail a gate](#d-1500--each-meaning-of-a-string-carries-one-translators-comment-and-make-pots-translators-warnings-fail-a-gate--2026-12-03)
 - [D-1580 · The front's and the templates' translators comments are done, and the translators gate runs in `composer i18n:check`](#d-1580--the-fronts-and-the-templates-translators-comments-are-done-and-the-translators-gate-runs-in-composer-i18ncheck--2026-12-03)
+- [D-1790 · In French the shop is « la boutique », never « le magasin »](#d-1790--in-french-the-shop-is--la-boutique--never--le-magasin---2026-12-03)
 
 ### Performance
 
@@ -15757,5 +15758,21 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Decision.** Without Playwright's Chromium the case prints "skipped: … the update's job runs it" and the self-test holds. CI's job for Plugin Check, the zip and the update, which installs Chromium and runs `upload.mjs` for real, runs the self-test again with `CBUILD_REQUIRE_BROWSER=1`, under which a missing Chromium fails it rather than skipping.
 
 **Why:** installing a browser in the static job would add its minutes to every run for one case; the update's job has one already. The flag keeps the case from skipping unseen where it must run, as D-1566 holds a missing tool under CI.
+
+**Status:** Accepted.
+
+### D-1790 · In French the shop is « la boutique », never « le magasin » · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-14 and UX-13. The fr_CA translation said « magasin » in 24 strings and « boutique » in 15 for the one English word "shop", sometimes in one flow: « Le magasin ne vend plus cet ensemble. » in My builds beside « La boutique n’a pas répondu à temps » in the builder. D-233's glossary names the configurateur, the montage, the Illustration and the UGS, but no word for the shop. The block editor's Kit help also began « L’Ensemble », a capital after the elided article.
+
+**Decision.** « boutique », everywhere the English says "shop". The 24 « magasin » become « boutique » with their agreements (« la boutique », « de la boutique », « à la boutique », « cette boutique », « Dès qu’elle en aura un »). « reste en boutique » and « n’est plus en boutique », the idiom for still on sale, were already the word. The Kit help reads « L’ensemble du configurateur que ce bloc vend. » This adds « boutique » to D-233's glossary.
+
+**Why:**
+
+- The OQLF's Grand dictionnaire terminologique gives « boutique » as the preferred term for a shop of modest size, a « magasin de dimension modeste » (fiche 8381986, vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/8381986/boutique), and « boutique en ligne » for a commercial website that stands in for one (fiche 8869474). A skate shop selling online is both.
+- WooCommerce's own fr_CA says « boutique » (« Retour à la boutique », « Page de la boutique »), so the plugin's pages agree with the screens around them.
+- One word for one English word, as D-513 holds « remplacement » for a smart swap.
+
+French is not read by a person (D-260), so the i18n checks hold the change.
 
 **Status:** Accepted.
