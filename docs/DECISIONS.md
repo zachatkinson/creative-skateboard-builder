@@ -692,6 +692,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1530 · A focused browser run is one Playwright call and never costs more than the whole step](#d-1530--a-focused-browser-run-is-one-playwright-call-and-never-costs-more-than-the-whole-step--2026-12-03)
 - [D-1532 · The update's queue measure runs on a quiet queue with a probe job of its own](#d-1532--the-updates-queue-measure-runs-on-a-quiet-queue-with-a-probe-job-of-its-own--2026-12-03)
 - [D-1531 · A PHP class runs the browser specs that drive what it serves](#d-1531--a-php-class-runs-the-browser-specs-that-drive-what-it-serves--2026-12-03)
+- [D-1533 · The browser map keeps each spec's titles, and a title it has not seen runs the spec whole](#d-1533--the-browser-map-keeps-each-specs-titles-and-a-title-it-has-not-seen-runs-the-spec-whole--2026-12-03)
+- [D-1534 · A module the map runs whole runs whole; one added since goes in a new list and inherits](#d-1534--a-module-the-map-runs-whole-runs-whole-one-added-since-goes-in-a-new-list-and-inherits--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14783,6 +14785,26 @@ The finding's better fix, PHP coverage per browser test as W5-cov records the bu
 - an adapter whose port's users serve nothing runs no browser test.
 
 Red: each case's "did not print". Deliberate break: the cart hook test off, the cart case fails.
+
+**Status:** Accepted.
+
+### D-1533 · The browser map keeps each spec's titles, and a title it has not seen runs the spec whole · 2026-12-03
+
+**Context.** The M17 pipeline audit's U2. `grown()` flagged a spec only when it declared more tests than the map recorded. A test renamed, or one test removed and another added, kept the count, so the spec ran by the map's old titles: the renamed test matched no `-g` and ran nowhere before a commit.
+
+**Decision.** The map keeps each spec's declared titles, as the source text of the first argument of each `test(`, `test.<only|skip|fixme|fail|slow>(` and `test.describe…(` that is given a function, read from the TypeScript AST (`titles()` in `tools/browser-map.mjs`). A title made in a loop is its template, once, so the list is held against the same list from when the map was made, never against a run's titles. `grown()` flags a spec that declares more tests or any title the map lacks; `focused.sh` then runs it whole, as for D-1250. A coverage run writes the titles with the map; the map in the tree got them from each spec as it stood at the map's coverage commit, e6518058, so the two specs that already ran whole (`3d.spec.ts`, `builder.spec.ts`) still do and no other spec changes.
+
+**Tests.** `tests/js/browser-map.test.ts`: the titles a spec declares, and a renamed test with the count the same. `tools/focused-selftest.sh`: a renamed test runs its spec whole. Red: the Vitest cases fail (`titles` is not a function; the renamed spec not flagged), and the focused case "did not print '  browser tests/e2e/builder.spec.ts  (it declares more tests, or a title, …)'". Deliberate break: the title test in `grown()` off, both fail.
+
+**Status:** Accepted.
+
+### D-1534 · A module the map runs whole runs whole; one added since goes in a new list and inherits · 2026-12-03
+
+**Context.** The M17 pipeline audit's U3. The map's `whole` list held two kinds of module: those every builder spec must run for (the shared roots, files of types, modules no test reached) and a module added after the map was made (`say-again.ts`, hand-added in 47e089e5 so that `--check` passed). `browser-inherit.mjs` treated a `whole` module like any unmapped one and gave it its importers' tests, so a shared module some mapped module imports ran only that module's tests, against what the map's doc says of `whole`.
+
+**Decision.** The map has a `new` list for modules added since it was made: such a module inherits its mapped importers' tests, and `--check` and `stale()` accept it, naming one that is gone. A module in `whole` runs every builder spec, whoever imports it: `inherit()` returns "`<module> is one the map runs whole.`" for it. `say-again.ts` moves from `whole` to `new`. A coverage run empties `new`, as it maps every module it reaches.
+
+**Tests.** `tests/js/browser-inherit.test.ts`: a `whole` module runs whole though a mapped module imports it. `tests/js/browser-map.test.ts`: a module in `new` is not stale, a gone one there is. `tools/focused-selftest.sh`: a `whole` module imported by a mapped one runs the builder's specs with no `-g`; a `new` one runs its importer's titles. Red: each fails on the old tools. Deliberate break: the `whole` test in `inherit()` off, the inherit and focused cases fail.
 
 **Status:** Accepted.
 

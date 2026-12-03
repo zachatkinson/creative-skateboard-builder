@@ -120,11 +120,19 @@ file assets/src/builder/store-state.ts 'export const state = 1;'
 # spec that is gone, and two of the builder's ten tests by title (D-1247); the bar reaches six of the ten, more than
 # half; money.ts one more. The shared roots run whole. later.ts is mapped, but not yet in the repository.
 file assets/src/builder/bar.ts 'export const bar = 1;'
-file assets/src/builder/money.ts 'export const money = 1;'
+file assets/src/builder/money.ts "import { listed } from './listed';
+import { added } from './added';
+export const money = listed + added;"
+# U3: listed.ts is one the map runs whole, though a mapped module imports it; added.ts came after the map, listed in its
+# new list, and inherits.
+file assets/src/builder/listed.ts 'export const listed = 1;'
+file assets/src/builder/added.ts 'export const added = 1;'
 file tools/browser-map.json '{
-	"whole": [ "assets/src/builder/store-state.ts", "assets/src/builder/view.ts" ],
+	"whole": [ "assets/src/builder/listed.ts", "assets/src/builder/store-state.ts", "assets/src/builder/view.ts" ],
+	"new": [ "assets/src/builder/added.ts" ],
 	"specs": { "tests/e2e/3d.spec.ts": 3, "tests/e2e/builder.spec.ts": 10, "tests/e2e/cart.spec.ts": 2 },
 	"declared": { "tests/e2e/builder.spec.ts": 2 },
+	"titles": { "tests/e2e/builder.spec.ts": [ "'"'"'opens the builder'"'"'", "'"'"'picks a deck (the 8.25)'"'"'" ] },
 	"modules": {
 		"assets/src/builder/ar-view.ts": { "tests/e2e/3d.spec.ts": "whole" },
 		"assets/src/builder/bar.ts": { "tests/e2e/builder.spec.ts": [ "a > b", "c", "d", "e", "f", "g" ] },
@@ -249,7 +257,15 @@ unset CBUILD_GREP_LIMIT
 # D-1250: a spec that declares more tests than when the map was made runs whole, its new test with it.
 check 'edit assets/src/builder/nav.ts "// changed"; printf "\ntest( %s, async () => {} );\n" "\"a new test\"" >> tests/e2e/builder.spec.ts' \
 	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
-	'  browser tests/e2e/builder.spec.ts  (it declares more tests than when the browser map was made: run whole)' '! -g '
+	'  browser tests/e2e/builder.spec.ts  (it declares more tests, or a title, than when the browser map was made: run whole)' '! -g '
+# U2: a renamed test, its count the same, runs its spec whole, as the map has no title for it.
+check 'edit assets/src/builder/nav.ts "// changed"; sed -i.bak "s/opens the builder/opens the builder again/" tests/e2e/builder.spec.ts && rm tests/e2e/builder.spec.ts.bak' \
+	'  browser tests/e2e/builder.spec.ts  (it declares more tests, or a title, than when the browser map was made: run whole)' \
+	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts"
+# U3: a module the map runs whole runs the builder's specs, whoever imports it; one in the new list inherits.
+check 'edit assets/src/builder/listed.ts "// changed"' "$builder" '! -g '
+check 'edit assets/src/builder/added.ts "// changed"' \
+	"$pw tests/e2e/builder.spec.ts tests/e2e/smoke.spec.ts -g "\'' builder\.spec\.ts (?:x\.y \(z\))$| smoke\.spec\.ts '\'
 # A changed test's title and the map's tests run in one -g.
 check 'edit assets/src/builder/money.ts "// changed"; sed -i.bak "s/go( 1 )/go( 2 )/" tests/e2e/builder.spec.ts && rm tests/e2e/builder.spec.ts.bak' \
 	"$pw tests/e2e/builder.spec.ts tests/e2e/smoke.spec.ts -g "\''picks a deck \(the 8\.25\)| builder\.spec\.ts (?:x\.y \(z\))$| smoke\.spec\.ts '\'

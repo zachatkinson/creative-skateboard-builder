@@ -11,7 +11,8 @@ import * as tool from '../../tools/browser-map.mjs';
  * (W5-cov).
  */
 
-const { declarations, grown, mapOf, modules, records, ROOTS, stale } = tool;
+const { declarations, grown, mapOf, modules, records, ROOTS, stale, titles } =
+	tool;
 const B = 'assets/src/builder';
 let dir = '';
 
@@ -186,6 +187,40 @@ describe( 'a spec that grew', () => {
 		).toEqual( [ more ] );
 		expect( grown( {}, [ more ] ) ).toEqual( [] );
 	} );
+
+	it( 'reads the titles a spec declares as written, describes included, steps and calls with no function left out', () => {
+		expect(
+			titles(
+				[
+					"test.describe( 'Steps', () => {",
+					"\ttest( 'picks a deck', async () => {} );",
+					'\ttest.skip( `${ name } turns`, async () => {} );',
+					'} );',
+					"await test.step( 'a step', async () => {} );",
+					"test.fixme( 'later' );",
+				].join( '\n' )
+			)
+		).toEqual( [ "'Steps'", "'picks a deck'", '`${ name } turns`' ] );
+	} );
+
+	it( 'is a spec with a title the map has not seen, a renamed test among them, its count the same (U2)', () => {
+		dir = mkdtempSync( path.join( tmpdir(), 'cbuild-grown-' ) );
+		const renamed = path.join( dir, 'renamed.spec.ts' );
+		const same = path.join( dir, 'same.spec.ts' );
+		const fewer = path.join( dir, 'fewer.spec.ts' );
+		writeFileSync( renamed, "test( 'b', () => {} );\n" );
+		writeFileSync( same, "test( 'a', () => {} );\n" );
+		writeFileSync( fewer, "test( 'a', () => {} );\n" );
+		const map = {
+			declared: { [ renamed ]: 1, [ same ]: 1, [ fewer ]: 2 },
+			titles: {
+				[ renamed ]: [ "'a'" ],
+				[ same ]: [ "'a'" ],
+				[ fewer ]: [ "'a'", "'c'" ],
+			},
+		};
+		expect( grown( map, [ renamed, same, fewer ] ) ).toEqual( [ renamed ] );
+	} );
 } );
 
 describe( 'a stale map', () => {
@@ -206,6 +241,19 @@ describe( 'a stale map', () => {
 				all
 			)
 		).toEqual( [] );
+	} );
+
+	it( 'is none for a module added since, listed in the new list, and names a gone one there (U3)', () => {
+		expect(
+			stale(
+				{
+					whole: ROOTS,
+					new: [ `${ B }/nav.ts`, `${ B }/gone.ts` ],
+					modules: {},
+				},
+				all
+			)
+		).toEqual( [ `${ B }/gone.ts is in the map, not the builder.` ] );
 	} );
 
 	it( 'names a module in neither list, a gone module, a gone spec, an entry of the older shape and a root not run whole', () => {

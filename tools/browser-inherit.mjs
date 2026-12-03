@@ -88,15 +88,19 @@ function merge( into, entry ) {
  * The tests a module inherits from the mapped modules that import it, directly or through unmapped ones, or why it
  * inherits none.
  *
- * @param {{modules: Record<string, Record<string, string[] | 'whole'>>}} map       The map.
- * @param {string}                                                        module    The module.
- * @param {Map<string, string[]>}                                         importers Each module's importers.
- * @param {(file: string) => string}                                      read      Reads a module's code.
+ * @param {{whole?: string[], modules: Record<string, Record<string, string[] | 'whole'>>}} map       The map.
+ * @param {string}                                                                          module    The module.
+ * @param {Map<string, string[]>}                                                           importers Each module's importers.
+ * @param {(file: string) => string}                                                        read      Reads a module's code.
  * @return {{tests: Map<string, Set<string> | 'whole'>} | {why: string}} The tests, or the reason there are none.
  */
 export function inherit( map, module, importers, read ) {
 	if ( ROOTS.includes( module ) || module.endsWith( '.d.ts' ) ) {
 		return { why: `${ module } is a shared root or a file of types.` };
+	}
+	// A module the map names as whole runs every builder spec, as its doc says, whoever imports it (U3, D-1534).
+	if ( ( map.whole ?? [] ).includes( module ) ) {
+		return { why: `${ module } is one the map runs whole.` };
 	}
 	const tests = new Map();
 	const seen = new Set( [ module ] );
