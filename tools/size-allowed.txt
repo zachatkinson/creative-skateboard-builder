@@ -11,7 +11,6 @@ src/Admin/Sentences.php::Sentences::finding 83 D-1062 over its ceiling as the ga
 src/Container.php::Container 731 D-1062 over its ceiling as the gate began
 src/Container.php::Container::factories 386 D-1062 over its ceiling as the gate began
 src/Front/SceneView.php::SceneView::of 61 D-1062 over its ceiling as the gate began
-src/Front/StartButton.php::StartButton::place 77 D-1062 over its ceiling as the gate began
 src/Front/StateAnswer.php::StateAnswer 1150 D-1062 over its ceiling as the gate began
 src/Front/StateAnswer.php::StateAnswer::of 325 D-1062 over its ceiling as the gate began
 src/Front/StateAnswer.php::StateAnswer::shelf 76 D-1062 over its ceiling as the gate began

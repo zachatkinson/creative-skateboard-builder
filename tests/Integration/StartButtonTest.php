@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\StartButton;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -218,6 +219,57 @@ final class StartButtonTest extends IntegrationTestCase {
 			)
 		);
 		self::assertStringStartsWith( (string) get_permalink( $this->first ), $href( $this->shown( $this->deck ) ), 'a page taken down: the kit\'s own' );
+	}
+
+	// S12-7: the button reads the kits once. Every kit is read to choose one, and none again; a part no kit's first slot
+	// takes asks for no kit's parts.
+	public function test_the_kits_read_to_choose_one_are_not_read_again(): void {
+		$real  = $this->service( Kits::class );
+		$asked = array(
+			'kit'     => 0,
+			'offered' => 0,
+		);
+		$kits  = $this->createMock( Kits::class );
+		$kits->method( 'all' )->willReturnCallback( static fn(): array => $real->all() );
+		$kits->method( 'isPublic' )->willReturnCallback( static fn( int $kit ): bool => $real->isPublic( $kit ) );
+		$kits->method( 'slotsOf' )->willReturnCallback( static fn( int $product, ...$read ): array => $real->slotsOf( $product, ...$read ) );
+		$kits->method( 'kit' )->willReturnCallback(
+			static function ( int $kit ) use ( $real, &$asked ) {
+				++$asked['kit'];
+				return $real->kit( $kit );
+			}
+		);
+		$kits->method( 'offered' )->willReturnCallback(
+			static function ( int $kit, $slot ) use ( $real, &$asked ): array {
+				++$asked['offered'];
+				return $real->offered( $kit, $slot );
+			}
+		);
+		$button = new StartButton( static fn(): Kits => $kits );
+		$place  = function ( int $product ) use ( $button ): string {
+			$this->go_to( (string) get_permalink( $product ) );
+			$button->place();
+			ob_start();
+			do_action( 'woocommerce_after_add_to_cart_form' );
+			return (string) ob_get_clean();
+		};
+
+		self::assertStringContainsString( '>Build a complete with this deck</a>', $place( $this->deck ) );
+		self::assertSame( 1, $asked['kit'], 'the kit the shop\'s filter names is read once, and the kits chosen from are not read again' );
+		remove_all_actions( 'woocommerce_after_add_to_cart_form' );
+		$asked = array(
+			'kit'     => 0,
+			'offered' => 0,
+		);
+		self::assertSame( '', $place( $this->truck ) );
+		self::assertSame(
+			array(
+				'kit'     => 0,
+				'offered' => 0,
+			),
+			$asked,
+			'a truck no kit starts with asks for no kit and no parts'
+		);
 	}
 
 	public function test_a_part_no_kits_first_slot_offers_gets_no_button(): void {

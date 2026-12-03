@@ -51,7 +51,8 @@ final class StartButton implements Hookable {
 	 * Follows the variation chosen in WooCommerce's form: its `found_variation` and `reset_data` events
 	 * (assets/js/frontend/add-to-cart-variation.js:318, :320 in 11.3.0) carry no DOM event, so jQuery's are read. The
 	 * links are the server's, one a variation, in the button's `data-cbuild-starts`; a variation not among them keeps
-	 * the button's own.
+	 * the button's own. It is the plugin's one use of jQuery on a shop's pages, and an exception to the rule against it:
+	 * a plain listener does not hear WooCommerce's jQuery events (the 1.6.0 audit's S7-5).
 	 */
 	private const string FOLLOW = 'jQuery(function($){$(".variations_form").on("found_variation reset_data",function(e,v){$(".cbuild-start__link[data-cbuild-starts]").each(function(){var a=$(this),s=a.data("cbuildStarts")||{},d=a.data("cbuildStart");a.attr("href",v&&s[v.variation_id]?s[v.variation_id]:d);});});});';
 
@@ -180,6 +181,20 @@ final class StartButton implements Hookable {
 		$base   = $this->address?->of( $kit, $read ) ?? BuilderUrl::of( $kit );
 		$url    = ( new BuildLink() )->pick( $slot->key, $part )->address( $base, $read->slots );
 		$starts = $this->starts( $product, $kit, $slot, $read, $base );
+		self::print( $hook, Cast::int( $said['priority'] ?? 10 ), $url, $text, $starts );
+	}
+
+	/**
+	 * Print the button on its hook, with the script that matches it to Add to cart, and its rules; on a variable
+	 * product's page, the script that follows the variation chosen too.
+	 *
+	 * @param string             $hook     The action it prints on.
+	 * @param int                $priority Its priority there.
+	 * @param string             $url      The builder's address with the part picked.
+	 * @param string             $text     Its words.
+	 * @param array<int, string> $starts   Each variation's address, by its ID, or none.
+	 */
+	private static function print( string $hook, int $priority, string $url, string $text, array $starts ): void {
 		add_action(
 			$hook,
 			static function () use ( $url, $text, $starts ): void {
@@ -195,7 +210,7 @@ final class StartButton implements Hookable {
 				}
 				wp_print_inline_script_tag( self::MATCH );
 			},
-			Cast::int( $said['priority'] ?? 10 )
+			$priority
 		);
 		add_action(
 			'wp_enqueue_scripts',
@@ -244,6 +259,29 @@ final class StartButton implements Hookable {
 	}
 
 	/**
+	 * The first slot of each kit that may start with the product, by the kit's ID: each kit is read once, as every kit
+	 * is (S12-7). A kit a visitor may not see, with no slot, or whose Show "Build a complete with this deck" on its
+	 * parts' pages is off, is passed over, and the next that offers the part places it (#115, D-349). Asked of the
+	 * product, its variations are in its categories, brands and attributes; a kit that takes it in its first slot then
+	 * finds its parts among what is kept of the slot's, with no product read (the auditor's M10 review, 4).
+	 *
+	 * @param Kits $every   The kits.
+	 * @param int  $product The product's ID.
+	 * @return array<int, Slot>
+	 */
+	private static function taking( Kits $every, int $product ): array {
+		$kits = array();
+		foreach ( $every->all() as $kit => $listed ) {
+			$read = $listed['kit'];
+			$slot = $read->slots->all()[0] ?? null;
+			if ( null !== $slot && $read->settings->startButton && $every->isPublic( $kit ) && in_array( $slot->key, $every->slotsOf( $product, $read ), true ) ) {
+				$kits[ $kit ] = $slot;
+			}
+		}
+		return $kits;
+	}
+
+	/**
 	 * The kit and the part the button opens, or null where no kit offers the product first.
 	 *
 	 * @param int $product The product's ID.
@@ -256,26 +294,16 @@ final class StartButton implements Hookable {
 		}
 		$ids   = array( $product, ...array_map( Cast::int( ... ), $found->get_children() ) );
 		$every = ( $this->kits )();
-		// Asked once, of the product: its variations are in its categories, brands and attributes. A kit that takes it
-		// in its first slot then finds its parts among what is kept of the slot's, with no product read (the auditor's
-		// M10 review, 4).
-		$kits = array_keys( $every->all() );
+		$kits  = self::taking( $every, $product );
+		if ( array() === $kits ) {
+			return null;
+		}
 		$rank = array();
-		foreach ( $kits as $kit ) {
+		foreach ( array_keys( $kits ) as $kit ) {
 			$rank[ $kit ] = (int) get_post_field( 'menu_order', $kit );
 		}
-		usort( $kits, static fn( int $a, int $b ): int => array( $rank[ $a ], $a ) <=> array( $rank[ $b ], $b ) );
-		foreach ( $kits as $kit ) {
-			$read = $every->isPublic( $kit ) ? $every->kit( $kit ) : null;
-			$slot = null === $read ? null : ( $read->slots->all()[0] ?? null );
-			// A kit whose Show "Build a complete with this deck" on its parts' pages is off is passed over, and the next
-			// that offers the part places it (#115, D-349).
-			if ( null === $read || null === $slot || ! $read->settings->startButton ) {
-				continue;
-			}
-			if ( ! in_array( $slot->key, $every->slotsOf( $product, $read ), true ) ) {
-				continue;
-			}
+		uksort( $kits, static fn( int $a, int $b ): int => array( $rank[ $a ], $a ) <=> array( $rank[ $b ], $b ) );
+		foreach ( $kits as $kit => $slot ) {
 			foreach ( $every->offered( $kit, $slot ) as $part ) {
 				if ( $part->inStock && in_array( $part->id, $ids, true ) ) {
 					return array(
