@@ -745,6 +745,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1660 · CI runs the full set before a merge; a local --full runs only to reproduce a CI failure or when CI cannot answer](#d-1660--ci-runs-the-full-set-before-a-merge-a-local---full-runs-only-to-reproduce-a-ci-failure-or-when-ci-cannot-answer--2026-12-03)
 - [D-1661 · A self-test case that needs a browser runs in the job that has one, and the static job says it left it out](#d-1661--a-self-test-case-that-needs-a-browser-runs-in-the-job-that-has-one-and-the-static-job-says-it-left-it-out--2026-12-03)
 - [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
+- [D-1706 · The changelog's check refuses a fragment holding a control byte](#d-1706--the-changelogs-check-refuses-a-fragment-holding-a-control-byte--2026-12-03)
 
 ### Releases and the repository
 
@@ -15851,5 +15852,15 @@ Once an outside shop runs the plugin, which the support floor in `tools/upgrade-
 - **The guard.** `ApiSurfaceTest` (unit) fails if a `JOB` constant in `src/` names a job the snapshot lacks, or if a `LineKeys` constant is missing from `shown_order_item_keys` or appears in `order_item_keys`.
 
 **Evidence.** Red, before the tool read either class: `test_every_job_the_plugin_schedules_is_in_the_snapshot`, "cbuild_import_expiry / Failed asserting that an array contains 'cbuild_import_expiry'."; `test_the_order_items_lines_for_people_are_in_the_snapshot_apart_from_the_keys_it_hides`, "The snapshot has no shown_order_item_keys." Then `composer api:check` failed on the new groups until `api:snapshot`, and on "docs/HOOKS.md does not list scheduled_actions `cbuild_import_expiry`" until the row went in. Deliberate break: with `ImportExpiry::JOB` left out of the tool and the snapshot written again, the first test failed the same way.
+
+**Status:** Accepted.
+
+### D-1706 · The changelog's check refuses a fragment holding a control byte · 2026-12-03
+
+**Context.** The 1.7.0 release audit's DOCS-1. `changelog.d/lane3-previous-methods.md` held a NUL byte where `\U` of `Service\UserRateLimit` should have been, most likely from a shell's `printf`. `composer changelog:check` read it as text, so the 1.7.0 entry would have named a class that doesn't exist, and the assembled CHANGELOG.md would have been a binary file to every grep-based gate (em dashes, banned words), which would then stop reading it.
+
+**Decision.** `cbuild_changelog_fragment()` refuses a line holding a byte from 0x00 to 0x08, 0x0B to 0x1F or 0x7F, naming the line and the byte. A tab is text. The fragment reads `Service\UserRateLimit::wait()` again.
+
+**Evidence.** Red: `ChangelogFragmentTest::test_a_fragment_holding_a_control_byte_is_refused_with_its_line`, "Failed asserting that Array &0 [ 'Changed' => Binary String: 0x2d2060…" is identical to "line 3: a control byte (0x00); a fragment is text". With the check in and the fragment as it was, `composer changelog:check` printed "lane3-previous-methods.md: line 14: a control byte (0x00); a fragment is text". Deliberate break, the class narrowed to 0x7F: the red test failed the same way.
 
 **Status:** Accepted.

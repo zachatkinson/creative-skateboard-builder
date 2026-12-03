@@ -4,7 +4,8 @@
  * CHANGELOG.md, so no two lanes edit one file. Each fragment holds `### Added`, `### Changed`, `### Fixed` (and the
  * other Keep a Changelog headings) with bullets under them.
  *
- * - `php tools/changelog.php --check`: every fragment is headings and bullets, under headings Keep a Changelog names.
+ * - `php tools/changelog.php --check`: every fragment is headings and bullets, under headings Keep a Changelog names,
+ *   and text with no control byte.
  * - `php tools/changelog.php --assemble [<version> <date>]`: puts every fragment's bullets into CHANGELOG.md's
  *   [Unreleased] entry, under its headings in the standard order, removes the fragments, and with a version and date
  *   renames [Unreleased] to that release (`changelog-version-before-merge`). Run it before the release's pull request.
@@ -30,6 +31,11 @@ function cbuild_changelog_fragment( string $text ) {
 	$sections = array();
 	$heading  = null;
 	foreach ( explode( "\n", $text ) as $at => $line ) {
+		// A fragment is text: a control byte (a `\U` a shell's printf turned into NUL) would make the assembled
+		// CHANGELOG.md a binary file to the grep-based gates (the 1.7.0 release audit's DOCS-1, D-1706). A tab is text.
+		if ( 1 === preg_match( '/[\x00-\x08\x0B-\x1F\x7F]/', $line, $control ) ) {
+			return 'line ' . ( $at + 1 ) . ': a control byte (' . sprintf( '0x%02x', ord( $control[0] ) ) . '); a fragment is text';
+		}
 		if ( 1 === preg_match( '/^### (.+?)\s*$/', $line, $found ) ) {
 			if ( ! in_array( $found[1], CBUILD_CHANGELOG_HEADINGS, true ) ) {
 				return 'line ' . ( $at + 1 ) . ': "' . $found[1] . '" is no Keep a Changelog heading';
