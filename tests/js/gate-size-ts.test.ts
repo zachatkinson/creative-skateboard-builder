@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error The gate is a plain module of the tools.
-import { over } from '../../tools/gate-size-ts.mjs';
+import { files, over } from '../../tools/gate-size-ts.mjs';
 
 /**
  * A body of so many lines.
@@ -47,5 +47,27 @@ describe( 'gate 27 over TypeScript', () => {
 		expect(
 			over( 'b.ts', `${ lines.split( '\n' ).slice( 1 ).join( '\n' ) }\n` )
 		).toEqual( [] );
+	} );
+
+	// D-1296: a stylesheet is held to the module's ceiling, 600 lines, with no allow list.
+	it( 'refuses a stylesheet of 601 lines, and reads every one in assets/src', () => {
+		const rules = Array.from(
+			{ length: 601 },
+			( _, at ) => `.a${ at } { color: red; }`
+		).join( '\n' );
+		expect( over( 'c.scss', `${ rules }\n` ) ).toEqual( [
+			'c.scss: 601 lines, over 600',
+		] );
+		expect(
+			over(
+				'c.scss',
+				`${ rules.split( '\n' ).slice( 1 ).join( '\n' ) }\n`
+			)
+		).toEqual( [] );
+		expect( files( 'assets/src' ) ).toEqual(
+			expect.arrayContaining( [
+				expect.stringMatching( /builder[\\/]style\.scss$/ ),
+			] )
+		);
 	} );
 } );

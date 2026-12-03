@@ -101,7 +101,7 @@ final class StepView {
 			'options'   => array(),
 			'hidden'    => HiddenParts::of( array(), array() ),
 			'filters'   => FiltersView::filters( array(), '' ),
-			'more'      => ShowMore::more( array(), 0 ),
+			'more'      => ShowMore::none(),
 			'shelf'     => ShelfView::shelf( array(), '', array(), $kit ),
 			'empty'     => false,
 			'emptyText' => '',

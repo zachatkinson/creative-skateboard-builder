@@ -44,41 +44,73 @@ final class SavedBuildForms {
 	 * @since 1.7.0
 	 */
 	public function answer(): ?string {
-		$sent = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST[ SavedBuildHooks::FIELD ] ) && is_string( $_POST[ SavedBuildHooks::FIELD ] ) ? sanitize_key( wp_unslash( $_POST[ SavedBuildHooks::FIELD ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Each form's nonce is checked below, by its own action.
+		$sent = self::sent();
 		$user = get_current_user_id();
 		if ( ! in_array( $sent, array( SavedBuildHooks::SAVE, SavedBuildHooks::RENAME, SavedBuildHooks::DELETE, SavedBuildHooks::RESTORE ), true ) || $user < 1 ) {
 			return null;
 		}
-		$uuid  = self::uuid();
-		$nonce = isset( $_POST[ SavedBuildHooks::NONCE ] ) && is_string( $_POST[ SavedBuildHooks::NONCE ] ) ? sanitize_text_field( wp_unslash( $_POST[ SavedBuildHooks::NONCE ] ) ) : '';
-		if ( false === wp_verify_nonce( $nonce, SavedBuildHooks::SAVE === $sent ? SavedBuildHooks::SAVE : $sent . '_' . $uuid ) ) {
+		$uuid = self::uuid();
+		if ( false === wp_verify_nonce( self::posted( SavedBuildHooks::NONCE ), SavedBuildHooks::SAVE === $sent ? SavedBuildHooks::SAVE : $sent . '_' . $uuid ) ) {
 			wc_add_notice( __( 'That form has expired. Please try again.', 'creative-skateboard-builder' ), 'error' );
 			return SavedBuildHooks::url();
 		}
 		if ( SavedBuildHooks::RESTORE === $sent ) {
 			return $this->restore( $user, $uuid );
 		}
-		$name = isset( $_POST[ SavedBuildHooks::NAME ] ) && is_string( $_POST[ SavedBuildHooks::NAME ] ) ? sanitize_text_field( wp_unslash( $_POST[ SavedBuildHooks::NAME ] ) ) : '';
 		if ( SavedBuildHooks::SAVE === $sent ) {
-			$this->save( $user, $name, $uuid );
-			return SavedBuildHooks::url();
+			$this->save( $user, self::posted( SavedBuildHooks::NAME ), $uuid );
+		} else {
+			$this->change( $user, $sent, $uuid );
 		}
-		$gone = SavedBuildHooks::DELETE === $sent ? ( $this->saved )()->find( $user, $uuid ) : null;
-		$done = SavedBuildHooks::RENAME === $sent ? ( $this->saved )()->rename( $user, $uuid, $name ) : ( $this->saved )()->delete( $user, $uuid );
+		return SavedBuildHooks::url();
+	}
+
+	/**
+	 * Which of the plugin's forms was sent, or empty where none was.
+	 */
+	private static function sent(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Each form's nonce is checked in answer(), by its own action.
+		return isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST[ SavedBuildHooks::FIELD ] ) && is_string( $_POST[ SavedBuildHooks::FIELD ] ) ? sanitize_key( wp_unslash( $_POST[ SavedBuildHooks::FIELD ] ) ) : '';
+	}
+
+	/**
+	 * A text field the form sent, cleaned, or empty where it sent none.
+	 *
+	 * @param string $field The field's name.
+	 */
+	private static function posted( string $field ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Each form's nonce is checked in answer(), by its own action.
+		return isset( $_POST[ $field ] ) && is_string( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : '';
+	}
+
+	/**
+	 * Rename or Delete: done, and said in a notice. A deleted build is kept for Undo.
+	 *
+	 * @param int    $user The customer.
+	 * @param string $sent The form: Rename or Delete.
+	 * @param string $uuid The UUID the form names.
+	 */
+	private function change( int $user, string $sent, string $uuid ): void {
+		$rename = SavedBuildHooks::RENAME === $sent;
+		$gone   = $rename ? null : ( $this->saved )()->find( $user, $uuid );
+		$done   = $rename ? ( $this->saved )()->rename( $user, $uuid, self::posted( SavedBuildHooks::NAME ) ) : ( $this->saved )()->delete( $user, $uuid );
 		if ( ! $done && null !== ( $this->saved )()->find( $user, $uuid ) ) {
 			// Theirs, and the table refused the change: it is in the log.
 			self::failed();
-		} elseif ( ! $done ) {
-			wc_add_notice( __( 'That build is not among your saved builds.', 'creative-skateboard-builder' ), 'error' );
-		} elseif ( SavedBuildHooks::RENAME === $sent ) {
-			wc_add_notice( __( 'The build is renamed.', 'creative-skateboard-builder' ) );
-		} else {
-			wc_add_notice( __( 'The build is deleted.', 'creative-skateboard-builder' ) );
-			if ( null !== $gone ) {
-				$this->undo?->keep( $gone );
-			}
+			return;
 		}
-		return SavedBuildHooks::url();
+		if ( ! $done ) {
+			wc_add_notice( __( 'That build is not among your saved builds.', 'creative-skateboard-builder' ), 'error' );
+			return;
+		}
+		if ( $rename ) {
+			wc_add_notice( __( 'The build is renamed.', 'creative-skateboard-builder' ) );
+			return;
+		}
+		wc_add_notice( __( 'The build is deleted.', 'creative-skateboard-builder' ) );
+		if ( null !== $gone ) {
+			$this->undo?->keep( $gone );
+		}
 	}
 
 	/**

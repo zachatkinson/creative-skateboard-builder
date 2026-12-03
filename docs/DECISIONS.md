@@ -972,6 +972,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1293 · Two sentences are joined by a translatable pattern, ListWords::sentences()](#d-1293--two-sentences-are-joined-by-a-translatable-pattern-listwordssentences--2026-12-03)
 - [D-1294 · The 3D view's off-page canvases are OffscreenCanvas, so gate 14 can read its entry](#d-1294--the-3d-views-off-page-canvases-are-offscreencanvas-so-gate-14-can-read-its-entry--2026-12-03)
 - [D-1295 · One range pattern and one pair of price words (S3-19, S3-20)](#d-1295--one-range-pattern-and-one-pair-of-price-words-s3-19-s3-20--2026-12-03)
+- [D-1296 · The builder's stylesheet is one partial per piece, and gate 27 holds stylesheets to 600 lines](#d-1296--the-builders-stylesheet-is-one-partial-per-piece-and-gate-27-holds-stylesheets-to-600-lines--2026-12-03)
+- [D-1297 · The stylesheet's Stylelint adds four cascade rules, its specificity ceiling at today's maximum](#d-1297--the-stylesheets-stylelint-adds-four-cascade-rules-its-specificity-ceiling-at-todays-maximum--2026-12-03)
+- [D-1298 · The stylesheet asks for widths only at twelve named breakpoints, through one mixin, in range syntax](#d-1298--the-stylesheet-asks-for-widths-only-at-twelve-named-breakpoints-through-one-mixin-in-range-syntax--2026-12-03)
+- [D-1299 · The stylesheet's repeated measures are named Sass variables, shared in the tokens or private to a partial](#d-1299--the-stylesheets-repeated-measures-are-named-sass-variables-shared-in-the-tokens-or-private-to-a-partial--2026-12-03)
+- [D-1300 · The stylesheet's repeated blocks are mixins, not placeholders, so the cascade's order holds](#d-1300--the-stylesheets-repeated-blocks-are-mixins-not-placeholders-so-the-cascades-order-holds--2026-12-03)
+- [D-1301 · The stylesheet's 23 rules CSS coverage never saw: two deleted, the rest tested or kept with a reason · 2026-12-03](#d-1301--the-stylesheets-23-rules-css-coverage-never-saw-two-deleted-the-rest-tested-or-kept-with-a-reason--2026-12-03)
+- [D-1302 · A function over the complexity limit in a class 1.6.0 shipped is split onto a new class · 2026-12-03](#d-1302--a-function-over-the-complexity-limit-in-a-class-160-shipped-is-split-onto-a-new-class--2026-12-03)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
@@ -13540,6 +13547,189 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why.** One string written in one place: a translator's comment or a fix to either reaches every range and every card.
 
 **Tests.** `WordsTest`: "a range is written in one pattern for sizes and widths" and "a card's change against the pick says the same price and included as the delta does".
+
+**Status:** Accepted.
+
+### D-1296 · The builder's stylesheet is one partial per piece, and gate 27 holds stylesheets to 600 lines · 2026-12-03
+
+**Context.** `assets/src/builder/style.scss` was 3,552 lines, and no size gate read stylesheets. Zach's rule is one job per file (memory: split to cohesion), and gate 27 held TypeScript alone.
+
+**Decision.** The stylesheet is 21 partials under `assets/src/builder/style/`, one per piece of the builder in the order its rules had, each with one sentence for its job:
+
+- `tokens`, the values every piece is drawn with: the `--cbuild-*` properties and the Sass they share (`$panel-inset`, `$chosen`, `cbuild-pressed`, `%cbuild-hidden`);
+- `base`, `frame`, `rail`, `errors`, `step`, `skip`, `width-guide`, `filters`, `head`, `cards`, `board`, `picture`, `presets`, `review`, `waiting`, `forced-colours`, `bar`, `motion`, `focus` and `three`.
+
+`style.scss` keeps its docblock and the `@use` lines in order. A partial that reads the shared Sass loads `tokens` with `@use "tokens" as *`, which emits its CSS once, at its first load, where it was. `three` loads `sass:list` itself. The largest partial is `three`, at 537 lines. Gate 27 (`tools/gate-size-ts.mjs`) now reads every `.scss` file under `assets/src` against the module's 600-line ceiling, with no allow list.
+
+**Why.** Each partial holds one piece, so a change to the bar reads the bar's rules alone, and a stylesheet can't grow back past a reviewable size. Cutting the file into contiguous ranges keeps the cascade's order, so the split changes nothing a browser sees.
+
+**Tests.**
+
+- Proof of no change: `build/builder/style-index.css` and `style-index-rtl.css` are byte for byte the same before and after (`cmp`).
+- `npm run budget`, Stylelint and Prettier pass.
+- `tests/js/gate-size-ts.test.ts` "refuses a stylesheet of 601 lines, and reads every one in assets/src".
+- Deliberate break: the unsplit stylesheet put back fails the gate with "assets/src/builder/style.scss: 3552 lines, over 600".
+
+**Status:** Accepted.
+
+### D-1297 · The stylesheet's Stylelint adds four cascade rules, its specificity ceiling at today's maximum · 2026-12-03
+
+**Context.** WordPress's Stylelint configuration leaves out four checks that keep a stylesheet's cascade readable. The stylesheet is split into partials (D-1296), so a duplicate or an overriding rule can now sit in another file from the rule it fights.
+
+**Decision.** `.stylelintrc.json` adds four rules:
+
+- `declaration-block-no-duplicate-properties`;
+- `no-descending-specificity`;
+- `max-nesting-depth` at 3;
+- `selector-max-specificity` at `0,6,0`.
+
+The specificity ceiling is today's real maximum. Five selectors reach it, each a two-class root weight (`.cbuild.cbuild`, D-321) put over a theme's rule, or a `:has()` reaching into the bar. They are found by linting at `0,5,0`. Today's stylesheet passes all four rules with no change and no disabling comment. The optimisation that follows (D-1298 onward) may lower the ceiling, never raise it.
+
+**Why.** A duplicate property hides the first value. A weaker selector placed after a stronger one for the same element reads as if it wins when it does not. Deep nesting and heavy selectors are how a theme's rules end up outweighed by accident. With the rules in place, each of these fails `npm run lint:css` where it is written.
+
+**Tests.**
+
+- `tests/js/stylelint-rules.test.ts` lints a snippet for each rule through the project's configuration and Stylelint's own command. Its red run was four failures, such as "refuses a property set twice in one block": `expected [] to deeply equal [ 'declaration-block-no-duplicate-properties' ]`.
+- Deliberate break: a block that sets `color` twice, added to `_bar.scss`, fails with "Duplicate property "color" declaration-block-no-duplicate-properties".
+
+**Status:** Accepted.
+
+### D-1298 · The stylesheet asks for widths only at twelve named breakpoints, through one mixin, in range syntax · 2026-12-03
+
+**Context.** The stylesheet wrote its widths 36 times in four spellings. One width might appear as `max-width: 63.99rem`, `width < 64rem` and `min-width: 64rem` in different places. A builder whose container measured 63.995rem matched neither side of the 64rem pair.
+
+**Decision.** `_tokens.scss` holds the builder's twelve named breakpoints in one map, `$-breakpoints`. `@include cbuild-at(<name>)` is the one way a partial asks for a width or a height. A name is the builder's own width, through its `cbuild` container:
+
+- `wide`, 64rem and over;
+- `stacked`, under 64rem;
+- `tablet`, 48rem and over;
+- `phone`, under 48rem;
+- `compact`, 30rem and under;
+- `small`, under 26rem.
+
+A name ending in `-screen` is the screen's width or height, for a rule about the page:
+
+- `short-screen` and `tall-screen`;
+- `stacked-screen`;
+- `tiny-screen`;
+- `phone-screen` and `tablet-screen`.
+
+Each query is written in range syntax, so the two sides of a pair meet exactly. An unknown name stops the build with `@error`. The map is private to the module (`$-`), and nothing public is renamed.
+
+**Why.** One map lets a breakpoint move in one line. Range syntax closes the sub-pixel gaps that the `.99rem` spellings left.
+
+**Tests.**
+
+- Sass's own output, before and after, differs only in the 18 queries respelled from `max-width: 63.99rem`, `min-width: 64rem`, `max-width: 47.99rem`, `min-width: 48rem`, `max-width: 30rem` and `max-width: 25.99rem` to range syntax. Every rule and declaration is byte for byte the same (`diff`, after the respelling).
+- `tests/js/style-breakpoints.test.ts` "asks for a width or a height only at a named breakpoint". Its red run, on the stylesheet before the change, listed seven unnamed queries, among them `@container cbuild (max-width: 63.99rem)`.
+- Deliberate break: `_frame.scss`'s `@include cbuild-at(wide)` written back as `@container cbuild (min-width: 64rem)` fails the test, naming that query.
+
+**Status:** Accepted.
+
+### D-1299 · The stylesheet's repeated measures are named Sass variables, shared in the tokens or private to a partial · 2026-12-03
+
+**Context.** The partials wrote the same small measures as bare numbers:
+
+- 0.25rem 23 times;
+- 0.125rem 6 times;
+- 150ms 3 times;
+- 0.625rem 4 times, for two different jobs.
+
+A piece's own one-off values were bare too: the panel's 23.75rem four times, a deck's 7rem twice, the filters' 4 s fallback three times and a drawn radio's dot twice. Changing any of them meant finding every copy.
+
+**Decision.** `_tokens.scss` names the measures the pieces share:
+
+- `$gap-tight` (0.25rem), the gap inside one group;
+- `$gap-hair` (0.125rem), half of it;
+- `$stripe` (0.25rem), the coloured edge that marks a line;
+- `$quick` (150ms), a control's quick change;
+- `$button-inline` (0.625rem), a picture button's inline padding.
+
+A value one partial alone uses is that partial's private variable:
+
+- `$-panel-min` in `_frame`;
+- `$-deck-block` in `_cards`;
+- `$-settle` in `_filters`;
+- `$-dot` in `_step`.
+
+These are Sass variables, not custom properties. Nothing public is added or renamed, and a theme still restyles the builder through the `--cbuild-*` properties alone. Values that appear once, or that are part of a written calculation, stay where they are.
+
+**Why.** A measure written once is changed once. A Sass variable compiles to the same literal, so the change costs a theme nothing and adds nothing to the built CSS.
+
+**Tests.**
+
+- Sass's output is byte for byte the same before and after (`cmp`).
+- `tests/js/style-measures.test.ts` "are written by name in every partial but the tokens". Its red run on the stylesheet before the change was `expected [ '_bar.scss: gap: 0.25rem;', …(36) ] to deeply equal []`.
+- Deliberate break: one `gap: $gap-tight;` in `_bar.scss` written back as `gap: 0.25rem;` fails the test with `'_bar.scss: gap: 0.25rem;'`.
+
+**Status:** Accepted.
+
+### D-1300 · The stylesheet's repeated blocks are mixins, not placeholders, so the cascade's order holds · 2026-12-03
+
+**Context.** jscpd already reads the stylesheet: the duplication gate (D-895) scans `assets/src` in every format, `.scss` included. At its 70-token threshold it found no clone in the stylesheet. At 40 tokens, which suits CSS's short declarations, it found 13.
+
+**Decision.** Twelve of the 13 are folded. Mixins are used, not placeholders: a placeholder emits its rule where it is defined, which would reorder the cascade.
+
+In `_tokens.scss`:
+
+- `cbuild-tile`, the box shared by a card, a preset and a review row;
+- `cbuild-thumb`, a part's square thumbnail;
+- `cbuild-focus-ring`;
+- `cbuild-heading-over-side`;
+- `$board-places`, the three things that take the board's place in the picture.
+
+In the partials:
+
+- `_bar`'s `-ground` and `-clear-of-bar($bar)`;
+- `_filters`' `-pill($colour)`;
+- `_three`'s `-camera-rows($from)`;
+- the cards' tick, written once with `&::before, &::after`.
+
+The one clone left is `_bar`'s three `:root:has()` rules, which keep focus clear of the bar. They share their shape and not their values, so they stay.
+
+**Why.** A block written once is changed once. A mixin emits the same declarations in the same place, so nothing in the cascade moves.
+
+**Tests.**
+
+- Sass's compressed output is byte for byte the same before and after (`cmp`, 59,009 B).
+- Red run: jscpd at 40 tokens over `assets/src/builder/style` listed 13 clones before and 1 after.
+- The duplication gate is unchanged, with 9 clones, all in its baseline.
+
+**Status:** Accepted.
+
+### D-1301 · The stylesheet's 23 rules CSS coverage never saw: two deleted, the rest tested or kept with a reason · 2026-12-03
+
+**Context.** A Chromium run of the whole suite with CSS coverage (chromium-desktop, -phone and -tablet, no-js, fr-ca and rtl, 2,849 tests) found 23 of the builder stylesheet's 454 rules never applied. The measurement has false negatives: three rules on its list are asserted by tests that ran and passed in it (the grip sheet's size, the pressed chip's border in forced colours, and the 3D stage hidden without the script). So each rule was judged by its own evidence, and a test was run with the rule taken out.
+
+**Decision.**
+
+- **Deleted, two rules.** `.cbuild-width__chosen::-webkit-details-marker` and `.cbuild .cbuild-bar__total::-webkit-details-marker`. Chromium and Firefox never read the pseudo-element. Safari 18.4 draws a summary's triangle as a list item's marker, and WordPress's browser list starts at iOS 18.5 and Safari 26.6. Both summaries are flex boxes with `list-style: none`, so no engine in the list draws a marker for them. Playwright's WebKit 27.2 does not parse the selector (`CSS.supports( 'selector(::-webkit-details-marker)' )` is false), and with both summaries forced back to list items the marker shows with or without the rules.
+- **The LTR file's right-to-left rules, live.** `.cbuild:dir(rtl)` and `:root[dir=rtl].cbuild-back` never match in `style-index.css`, because a right-to-left page loads `style-index-rtl.css` in its place. In that file the rtl project applied both.
+- **Live, and now tested.** Each test was run red with its rule taken out:
+  - the dimmed width with no deck in stock, and the sold-out size beside the wheels picked (`builder.spec.ts`, "dims a width with no deck in stock…": `Expected: "0.55" Received: "1"` for each);
+  - the board's top keeping its maple in forced colours (the forced-colours test: `Expected: "rgb(220, 191, 143)" Received: "rgb(255, 255, 255)"`);
+  - a board that opens in 3D, on a phone held sideways, beside the picture's heading before and after the view opens (`3d.spec.ts`: "the board beside the heading", `Expected: >= 250.1875 Received: 166`). The rule's block holds ten of the 23.
+- **Live, and already tested.** Taken out, each failed its test: the grip sheet's `--cbuild-grip-size` ("a grip sheet is drawn once…"), the pressed chip's border in forced colours (`Expected: >= 3 Received: 1`), and the 3D stage hidden without the script (`board-view.spec.ts` in no-js, `Expected: hidden Received: visible`).
+- **Kept, with no browser test of the rule as written.**
+  - `:xr-overlay`: only a WebXR session with a DOM overlay matches it, and Playwright's engines start none. `ar.spec.ts`'s stand-in for `navigator.xr` (D-914) copies the page's own `:xr-overlay` rules onto a mark it sets on the overlay's root while its session runs, so the rule's declarations are applied and tested in Chromium; the coverage cannot credit the selector itself.
+  - The filters' `::details-content` at 48rem and up, `.cbuild-filters__group` and its legend: `templates/builder/step.php:107-118` renders them when the state answer has no shelf (`StepView::step()`, `FiltersView::filters()`). Only a `StateAnswer` an earlier release's container built has none (D-208), in the request that updates the plugin, which a browser test cannot reach. Unit tests hold the view.
+
+**Why:** a rule CSS coverage misses is not dead until no template and no state can make it apply. Two could not; the rest can, and the ones a test can reach now each have a test that fails without them.
+
+**Numbers.** `build/builder/style-index.css`: 58,818 B raw, 8,494 B with Brotli at 11 and 454 rules before; 58,687 B, 8,471 B and 452 rules after. The visual suite passes with its baselines unchanged.
+
+**Status:** Accepted.
+
+### D-1302 · A function over the complexity limit in a class 1.6.0 shipped is split onto a new class · 2026-12-03
+
+**Context.** Three functions moved from lane 3 to lane 1 were over the cognitive complexity limit of 15 (D-1476): `SceneView::of()` at 16, `ShelfAnswer::sizesOf()` at 16 and `SavedBuildForms::answer()` at 22 (it was `SavedBuildHooks::answer()` at 20 before C-79 moved it). `SceneView` shipped in 1.6.0; the other two are new in 1.7.0. The lane's brief adds no member of any kind, constant, static or instance method, to a class 1.6.0 shipped (D-1351).
+
+**Decision.**
+
+- `SceneView::of()` keeps its guards, the picks and the `cbuild_scene` filter. Putting the textures, the wheels' face and the tread colour on the scene is `Front\SceneView\SceneTextures`, a new class, built in `of()` with the layers' answers, the faces, the drawn parts' art and the kit. `SceneView`'s private `face()`, `url()` and `TYPE` go to it, so `SceneView` gains nothing and only loses private members.
+- `ShelfAnswer::sizesOf()` and `SavedBuildForms::answer()` are split into private named steps in their own classes, which 1.6.0 never had.
+
+**Why:** a request that began on 1.6.0 can hold 1.6.0's `SceneView`, and the rule holds whatever the member's visibility, so the new step is a class of its own, named for its one job. A private member taken away is never reached from outside the class.
 
 **Status:** Accepted.
 

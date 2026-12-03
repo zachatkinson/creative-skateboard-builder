@@ -1,0 +1,299 @@
+/**
+ * The picture's place on the stage.
+ *
+ * @see ../style.scss
+ */
+
+@use "tokens" as *;
+
+/*
+ * The picture on the stage: the heading at the top, the board filling the space under it, centred, and the button to
+ * turn it over in a row of its own at the foot, at the end, under the board and never over it (F17, #102). On a phone
+ * or a tablet the board is turned a quarter turn, so it fills the stage's width rather than its short height; the
+ * written description is the same (spec: Phone). A board is drawn left to right in either direction (D-203), so the
+ * turn is too.
+ */
+:where(.cbuild__stage .cbuild-picture) {
+	position: relative;
+	grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+	align-content: start;
+	block-size: 100%;
+	min-block-size: 0;
+}
+
+/* The picture is a <figure>, and a theme's plain rule for one outranks a rule with no weight: Storefront's normalize
+   makes every figure a block, and the board then lay over the button in Firefox. One class, as the resets (D-321). */
+.cbuild :where(.cbuild__stage .cbuild-picture) {
+	display: grid;
+}
+
+:where(.cbuild__stage) :where(.cbuild-board:not(.cbuild-board--bar)) {
+	--cbuild-board-size: 100%;
+
+	grid-row: 3;
+	align-self: center;
+	max-block-size: 100%;
+	margin-block: var(--cbuild-gap-small);
+}
+
+:where(.cbuild__stage .cbuild-picture__empty) {
+	grid-row: 3;
+	align-self: center;
+	block-size: calc(100% - 2 * var(--cbuild-gap));
+}
+
+/* The turn and, where the kit offers it, View in 3D: one row that wraps, the turn at its end and View in 3D at its start,
+   so in a narrow picture or in longer words neither covers the other, and the picture has no row of its own for the
+   button (F7, D-483). The turn comes first in the page, so a press of View in 3D is followed by the canvas it opens. */
+:where(.cbuild__stage .cbuild-picture__controls) {
+	display: flex;
+	flex-direction: row-reverse;
+	flex-wrap: wrap;
+	align-items: start;
+	gap: $gap-tight var(--cbuild-gap-small);
+	grid-row: 5;
+	justify-self: end;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+
+:where(
+	.cbuild__stage
+		.cbuild-picture__controls:has(> .cbuild-3d__open:not([hidden]))
+) {
+	justify-self: stretch;
+}
+
+:where(.cbuild__stage .cbuild-picture__turn) {
+	min-block-size: var(--cbuild-target);
+	margin: 0;
+	padding-block-end: var(--cbuild-gap-small);
+}
+
+/* A phone held sideways leaves the stage about 133 px: too short for the heading, the side line, the board and the
+   button stacked. The button goes up beside the heading and the side line, so the board keeps its own row. The two
+   are placed in their rows: left to the grid, they went after the button's, the heading took the board's row with a
+   box 1 px high, and the side line was drawn over it (F21, #119). */
+@include cbuild-at(short-screen) {
+	:where(.cbuild__stage .cbuild-picture__controls) {
+		grid-row: 1 / span 2;
+		align-self: start;
+	}
+
+	:where(.cbuild__stage .cbuild-picture__turn) {
+		padding-block-end: 0;
+	}
+
+	@include cbuild-heading-over-side;
+
+	/* Each a line high and no more: a theme's margins for a heading and a paragraph, and Storefront's heading's
+	   line-height of 1.6, took 142 px of a strip 109 px high on Storefront. Two classes, over a theme's rule for them in
+	   its content, as Kadence's `.single-content h3` and `.single-content p` (D-321). */
+	.cbuild.cbuild :where(.cbuild__stage .cbuild-picture__heading),
+	.cbuild.cbuild :where(.cbuild__stage .cbuild-picture__side) {
+		margin-block: 0;
+		line-height: 1.25;
+	}
+}
+
+/* Its row is kept, unseen, while there is no top to turn to, so a board that gains one, or loses it to a deck's
+   photo, is neither moved nor resized. Not while the stage is bare: then it holds the outline alone (#82). */
+.cbuild .cbuild__stage:not(.cbuild__stage--bare) .cbuild-picture__turn[hidden] {
+	display: flex;
+	visibility: hidden;
+}
+
+/* The turn's two buttons are the store's to show (it sets canTurn as it starts), and in a strip as short as a phone's
+   held sideways their row sizes the board: it grew from 122.6 to 130.0 px as the store took over (D-521). On a page
+   that will run the script they hold their place, unseen, from the first paint, so the store's showing them moves
+   nothing. Without the script, scripting is none and they take no room. */
+@media (scripting: enabled) {
+	.cbuild:not([data-ready]) .cbuild-picture__sides[hidden] {
+		display: inline-flex;
+		visibility: hidden;
+	}
+}
+
+/* Stacked, on a tablet as on a phone, the stage is a short strip on top: the board turned fills its width (D-280). */
+@include cbuild-at(stacked) {
+	/* As long as the stage is wide, less its edges, at most 32rem, and never thicker on its side than its row is
+	   high, so it stays whole above the button on a phone held sideways too. */
+	:where(.cbuild__stage) :where(.cbuild-board:not(.cbuild-board--bar)) {
+		--cbuild-board-size: min(
+			calc(100cqi - 3rem),
+			32rem,
+			calc(100% / (var(--cbuild-board-ratio, 1 / 4)))
+		);
+
+		/* Centred by its own size, the same in either direction, then turned: no edge for a mirrored stylesheet to swap.
+		   Upright it is longer than its row is high, where automatic margins stop centring it, so its top is worked
+		   out: the middle of its row, less half its length. Placed, the row is the board's alone, ended at the next
+		   line: `grid-row: 3` alone placed it against rows 3 to the foot, the button's with them, and where a theme's
+		   taller heading left its row short it lay over the button (the M11 walkthrough). */
+		grid-row: 3 / 4;
+		position: absolute;
+		inset-block-start: calc(50% - var(--cbuild-board-size) / 2);
+		inset-inline: 0;
+		max-block-size: none;
+		margin-block: 0;
+		margin-inline: auto;
+		rotate: -90deg;
+	}
+
+	/* The labels of the parts with no layer image under the board, as on a desktop: the board, placed, takes no cell,
+	   and they had filled its row from the top. */
+	:where(.cbuild__stage .cbuild-picture__items) {
+		grid-row: 4;
+	}
+
+	:where(.cbuild__stage .cbuild-picture__empty) {
+		block-size: auto;
+		inline-size: min(100%, 22rem);
+		aspect-ratio: 4 / 1;
+	}
+}
+
+:where(.cbuild-picture__items) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+	gap: var(--cbuild-gap-small);
+}
+
+:where(.cbuild-picture__item) {
+	display: grid;
+	gap: $gap-tight;
+	align-content: start;
+	font-size: var(--cbuild-small);
+}
+
+:where(.cbuild-picture__photo) {
+	inline-size: 100%;
+	aspect-ratio: 1;
+	object-fit: contain;
+}
+
+/*
+ * A deck with no layer image (#82): its photo in the board's place, at the board's size, and the other parts'
+ * labelled photos in a row under it, as the review shows them. On a tablet or a phone the stage is a strip, and the
+ * deck's photo fills it alone; the caption, the parts list and the review name the rest.
+ */
+:where(.cbuild__stage .cbuild-picture--hero .cbuild-picture__items) {
+	grid-row: 3;
+	grid-template-rows: minmax(0, 1fr);
+	grid-auto-rows: auto;
+	min-block-size: 0;
+}
+
+.cbuild.cbuild
+	:where(.cbuild__stage .cbuild-picture--hero .cbuild-picture__items) {
+	margin-block: var(--cbuild-gap-small);
+}
+
+:where(.cbuild__stage .cbuild-picture--hero .cbuild-picture__item:first-child) {
+	grid-column: 1 / -1;
+	grid-template-rows: minmax(0, 1fr) auto;
+	justify-items: center;
+	min-block-size: 0;
+}
+
+:where(
+	.cbuild__stage
+		.cbuild-picture--hero
+		.cbuild-picture__item:first-child
+		.cbuild-picture__photo
+) {
+	inline-size: auto;
+	max-inline-size: 100%;
+	min-block-size: 0;
+	aspect-ratio: auto;
+	object-fit: contain;
+}
+
+/* The photo's height is its row's, whatever a theme's rule for every image says: WooCommerce's `.woocommerce img` and
+   a classic theme's `img` (height auto) outweighed it at no weight, and the photo ran past its place, under the deck's
+   caption and the other parts' tiles (the M11 walkthrough). Two classes, the least over `.woocommerce img`. */
+.cbuild.cbuild
+	:where(
+		.cbuild__stage
+			.cbuild-picture--hero
+			.cbuild-picture__item:first-child
+			.cbuild-picture__photo
+	) {
+	block-size: 100%;
+}
+
+@include cbuild-at(stacked) {
+	:where(
+		.cbuild__stage
+			.cbuild-picture--hero
+			.cbuild-picture__item:not(:first-child)
+	) {
+		display: none;
+	}
+
+	/* Until there is a part to show, the stage scrolls with the page: the outline alone kept a third of a phone's
+	   screen from the step (#82). */
+	:where(.cbuild__stage--bare) {
+		position: static;
+		block-size: auto;
+		padding-block-end: var(--cbuild-gap-small);
+	}
+}
+
+/*
+ * A phone held sideways (F21, #119; D-359). The strip on top was about 116 px high, and the board in it 47 by 13 px on
+ * Kadence: the heading, the side line, the board and the button in one column left the board a row a few pixels high.
+ * The words take a column of their own at the strip's start, the heading, the side line and the button under them, and
+ * the board has the rest, as long as it is wide and as thick as the strip is high. The stage shows the board alone:
+ * the labelled photos of the parts with no layer image have no room beside it, and the caption, the bar's parts and the
+ * review name them, as for a deck's photo (D-303).
+ */
+@include cbuild-at(short-screen) {
+	/* Below the desktop's two columns, where the stage is the strip on top. */
+	@include cbuild-at(stacked) {
+		/* The words' column: as wide as "Show the underside" on one line in a theme's larger type (Twenty Twenty-Five's
+		   19.7 px), which holds the two buttons, Underside and Top, side by side (D-369). */
+		:where(.cbuild__stage .cbuild-picture) {
+			grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+			grid-template-rows: auto auto auto minmax(0, 1fr);
+			column-gap: var(--cbuild-gap-small);
+		}
+
+		:where(.cbuild__stage .cbuild-picture__controls) {
+			grid-area: 3 / 1;
+			justify-self: start;
+			justify-content: flex-end;
+			max-inline-size: 100%;
+		}
+
+		:where(.cbuild__stage) :where(#{$board-places}) {
+			grid-area: 1 / 2 / -1 / 3;
+		}
+
+		:where(.cbuild__stage) :where(.cbuild-board:not(.cbuild-board--bar)) {
+			/* Beside the board: the words' 13rem with the strip's padding, 16rem, and the gap. No custom property for
+			   them, so none joins the public API. */
+			--cbuild-board-size: min(
+				calc(100cqi - 16rem - var(--cbuild-gap-small)),
+				32rem,
+				calc(100% / (var(--cbuild-board-ratio, 1 / 4)))
+			);
+		}
+
+		:where(.cbuild__stage .cbuild-picture:not(.cbuild-picture--hero))
+			:where(.cbuild-picture__items) {
+			display: none;
+		}
+	}
+}
+
+:where(.cbuild-picture__description) {
+	margin-block-start: var(--cbuild-gap-small);
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+}
+
+/* The caption is read, not shown, as the prototype has it: the rail and the footer say the build to the eye. */
+:where(.cbuild__stage .cbuild-picture__description) {
+	@extend %cbuild-hidden;
+}

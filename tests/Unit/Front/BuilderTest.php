@@ -669,6 +669,10 @@ final class BuilderTest extends TestCase {
 		$sized = $drawn->invoke( null, $board( 420, 1626 ) );
 		self::assertIsArray( $sized );
 		self::assertSame( '29px', $sized['sizes'] );
+		// Rounded up, never down: 112 × 410 / 1626 is 28.24, and a card 28 pixels wide would be drawn short of its box.
+		$up = $drawn->invoke( null, $board( 410, 1626 ) );
+		self::assertIsArray( $up );
+		self::assertSame( '29px', $up['sizes'] );
 	}
 
 	/**
@@ -1612,6 +1616,11 @@ final class BuilderTest extends TestCase {
 			),
 			$review['fields'],
 			'The add takes the place of the build in the cart Edit build came from (D-157).'
+		);
+		self::assertSame(
+			array( 'add-to-cart', 'cbuild[picks][deck]' ),
+			array_slice( array_column( $review['fields'], 'name' ), 0, 2 ),
+			'The replacing add still sends the kit and the build, the replaced build after them.'
 		);
 		self::assertSame(
 			self::url( array_map( 'strval', self::STREET ) + array( 'step' => 'review', 'assembly' => '1' ) ),

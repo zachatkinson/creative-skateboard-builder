@@ -110,32 +110,55 @@ final class BoardPicture {
 		$width  = Cast::int( $picture['width'] ?? null );
 		$height = Cast::int( $picture['height'] ?? null );
 		$top    = $height > 0 && $width > 0 ? Cast::items( $picture['top'] ?? null ) : array();
-		$mask   = '';
-		$deck   = array();
-		foreach ( $top as $layer ) {
-			$layer = Cast::map( $layer );
-			if ( SlotKey::DECK === Cast::str( $layer['slot'] ?? null ) ) {
-				$mask = self::url( self::address( Cast::map( $layer['image'] ?? null ) ) );
-				$deck = $layer;
-				break;
-			}
-		}
+		$deck   = self::deckOf( $top );
+		$mask   = array() === $deck ? '' : self::url( self::address( Cast::map( $deck['image'] ?? null ) ) );
 		$layers = array();
 		$seen   = array();
 		foreach ( '' === $mask ? array() : $top as $layer ) {
-			$layer = Cast::map( $layer );
-			$slot  = Cast::str( $layer['slot'] ?? null );
-			// The grip takes the deck's box and outline, so it is cut where the deck is; its sheet is sized against them.
-			$style         = array( self::placed( SlotKey::GRIP === $slot ? $deck : $layer, $width, $height ) );
-			$style[]       = in_array( $slot, array( SlotKey::DECK, SlotKey::GRIP ), true ) ? '--cbuild-mask:' . $mask : '';
-			$style[]       = SlotKey::DECK === $slot ? '' : '--cbuild-image:' . self::url( self::address( Cast::map( $layer['image'] ?? null ) ) );
-			$style[]       = SlotKey::GRIP === $slot ? self::sheet( $layer, $deck ) : '';
+			$layer         = Cast::map( $layer );
+			$slot          = Cast::str( $layer['slot'] ?? null );
 			$seen[ $slot ] = ( $seen[ $slot ] ?? 0 ) + 1;
 			$layers[]      = self::layer( $slot, $seen[ $slot ], $kit, $layer ) + array(
-				'style' => implode( ';', array_filter( $style, static fn( string $part ): bool => '' !== $part ) ),
+				'style' => self::topStyle( $layer, $slot, $deck, $mask, $width, $height ),
 			);
 		}
 		return self::framed( $layers, $width, $height );
+	}
+
+	/**
+	 * The deck's layer of the board's top, the first, or none.
+	 *
+	 * @param list<mixed> $top The top's layers.
+	 * @return array<string, mixed>
+	 */
+	private static function deckOf( array $top ): array {
+		foreach ( $top as $layer ) {
+			$layer = Cast::map( $layer );
+			if ( SlotKey::DECK === Cast::str( $layer['slot'] ?? null ) ) {
+				return $layer;
+			}
+		}
+		return array();
+	}
+
+	/**
+	 * A layer of the top's style: its place, the deck's outline as the mask for the deck and the grip, its own image but
+	 * the deck's (the mask draws it), and the grip's sheet.
+	 *
+	 * @param array<string, mixed> $layer  The layer.
+	 * @param string               $slot   Its slot.
+	 * @param array<string, mixed> $deck   The deck's layer.
+	 * @param string               $mask   The deck's image, as a style's address.
+	 * @param int                  $width  The board across.
+	 * @param int                  $height The board along.
+	 */
+	private static function topStyle( array $layer, string $slot, array $deck, string $mask, int $width, int $height ): string {
+		// The grip takes the deck's box and outline, so it is cut where the deck is; its sheet is sized against them.
+		$style   = array( self::placed( SlotKey::GRIP === $slot ? $deck : $layer, $width, $height ) );
+		$style[] = in_array( $slot, array( SlotKey::DECK, SlotKey::GRIP ), true ) ? '--cbuild-mask:' . $mask : '';
+		$style[] = SlotKey::DECK === $slot ? '' : '--cbuild-image:' . self::url( self::address( Cast::map( $layer['image'] ?? null ) ) );
+		$style[] = SlotKey::GRIP === $slot ? self::sheet( $layer, $deck ) : '';
+		return implode( ';', array_filter( $style, static fn( string $part ): bool => '' !== $part ) );
 	}
 
 	/**

@@ -19,7 +19,13 @@ interface Fixture {
 	kit: number;
 	page: string;
 	parts: Record< string, number >;
-	three: { kit: number; page: string; quiet: string; graphic: string };
+	three: {
+		kit: number;
+		page: string;
+		quiet: string;
+		graphic: string;
+		first: string;
+	};
 }
 
 interface Probe {
@@ -1862,6 +1868,75 @@ test.describe( '3D view (milestone 14)', () => {
 			expect( bottom, 'the canvas’s foot' ).toBeGreaterThan( 0 );
 		} );
 	}
+
+	// The measured CSS coverage's unused rules (D-1301): a kit whose board opens in 3D, on a phone held sideways. From
+	// the first paint the board, and then the open view's frame, sits beside the picture's heading, in the column the
+	// open view gives it, and the camera's rows go under it.
+	test( 'on a phone held sideways, a board that opens in 3D is beside the heading before and after it opens', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 844, height: 390 } );
+		// The view opens once the page is idle: held until the board is measured.
+		await page.addInitScript( () => {
+			const held: Array< () => void > = [];
+			const win = window as Window & { cbuildIdle?: () => void };
+			win.requestIdleCallback = ( ( go: () => void ) => {
+				held.push( go );
+				return held.length;
+			} ) as typeof window.requestIdleCallback;
+			win.cbuildIdle = () => held.splice( 0 ).forEach( ( go ) => go() );
+		} );
+		await page.goto( build( fixture().three.first ) );
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here; the fallback tests cover it.'
+		);
+		const boxes = ( shown: string ) =>
+			page.evaluate( ( selector ) => {
+				const box = ( element: Element | null ) => {
+					const r = element?.getBoundingClientRect();
+					return r && r.width > 0
+						? {
+								left: r.left,
+								top: r.top,
+								right: r.right,
+								bottom: r.bottom,
+							}
+						: null;
+				};
+				return {
+					heading: box(
+						document.querySelector( '#cbuild-picture-heading' )
+					),
+					shown: box( document.querySelector( selector ) ),
+					moves: box( document.querySelector( '.cbuild-3d__moves' ) ),
+				};
+			}, shown );
+		const board = '.cbuild__stage .cbuild-board:not(.cbuild-board--top)';
+		await expect( page.locator( board ) ).toBeVisible();
+		const before = await boxes( board );
+		expect( before.shown, 'the board' ).not.toBeNull();
+		expect(
+			before.shown!.left,
+			'the board beside the heading'
+		).toBeGreaterThanOrEqual( before.heading!.right );
+		await page.evaluate( () =>
+			( window as Window & { cbuildIdle?: () => void } ).cbuildIdle?.()
+		);
+		await expect( page.locator( '#cbuild-picture' ) ).toHaveClass(
+			/cbuild-picture--3d/
+		);
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		const after = await boxes( '.cbuild-3d__frame' );
+		expect(
+			after.shown!.left,
+			'the frame beside the heading'
+		).toBeGreaterThanOrEqual( after.heading!.right );
+		expect(
+			after.moves!.top,
+			'the turn and zoom under the frame'
+		).toBeGreaterThanOrEqual( after.shown!.bottom - 0.5 );
+	} );
 
 	// M14's walkthrough, finding 2: on a phone held sideways the open view's 609 px frame lay over the words' column,
 	// View in 3D, which closes it, and the turn's buttons with it (D-524).

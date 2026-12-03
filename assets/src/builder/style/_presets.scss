@@ -1,0 +1,105 @@
+/**
+ * The ready builds' tiles.
+ *
+ * @see ../style.scss
+ */
+
+@use "tokens" as *;
+
+/* The presets. */
+:where(.cbuild-presets) {
+	display: grid;
+	gap: var(--cbuild-gap-small);
+}
+
+/* The ready builds' tiles, and the guided start's builds in the same tiles (#134). */
+:where(.cbuild-presets__tiles, .cbuild-guide__tiles) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+	gap: var(--cbuild-gap-small);
+}
+
+:where(.cbuild-preset) {
+	display: grid;
+	align-content: start;
+	gap: var(--cbuild-gap-small);
+	@include cbuild-tile;
+}
+
+:where(.cbuild-preset__photo) {
+	inline-size: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: contain;
+}
+
+/* A tile's lines sit close, at two classes' weight: a theme's margin for a paragraph in its content, a class and an
+   element as Kadence's `.single-content p`, outranked the reset at no weight and put 32 px under each (D-418). */
+.cbuild-preset .cbuild-preset__form > p {
+	margin: 0;
+}
+
+:where(.cbuild-preset__name, .cbuild-preset__total) {
+	font-weight: 600;
+}
+
+:where(.cbuild-preset__description, .cbuild-preset__notes) {
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+}
+
+/* The guided start (#134): a disclosure at the start, its questions one form, and the builds it recommends. */
+:where(.cbuild-guide, .cbuild-guide__builds, .cbuild-guide__form) {
+	display: grid;
+	gap: var(--cbuild-gap-small);
+}
+
+:where(.cbuild-guide__summary) {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--cbuild-target);
+	font-weight: 600;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.cbuild :where(.cbuild-guide__question) {
+	display: grid;
+	gap: $gap-tight;
+}
+
+:where(.cbuild-guide__question > legend) {
+	margin-block-end: $gap-tight;
+	font-weight: 600;
+}
+
+/* Each answer a whole row of target height, so a thumb can press its words as well as its circle. */
+:where(.cbuild-guide__choice) {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: var(--cbuild-target);
+	cursor: pointer;
+}
+
+:where(.cbuild-guide__hint, .cbuild-guide__reasons, .cbuild-guide__none) {
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+}
+
+:where(.cbuild-guide__budget) {
+	inline-size: 8rem;
+	min-block-size: var(--cbuild-target);
+}
+
+:where(.cbuild-guide__actions) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--cbuild-gap-small);
+}
+
+:where(.cbuild-guide__skip, .cbuild-guide__width) {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--cbuild-target);
+}

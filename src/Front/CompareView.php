@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
+use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\UuidPattern;
@@ -285,63 +286,106 @@ final class CompareView {
 	 * @return array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: bool|null, fee: int}
 	 */
 	private function column( SavedBuild $build ): array {
-		$changed = $this->saved->changed( $build );
-		$state   = $changed?->state;
-		$priced  = true;
-		if ( null === $changed ) {
-			try {
-				$state = $this->builds->of( $build->kit, $build->picks, null, State::REVIEW, $build->assembly );
-			} catch ( InvalidMoney ) {
-				$priced = false;
-			}
+		$changed            = $this->saved->changed( $build );
+		[ $state, $priced ] = null === $changed ? $this->today( $build ) : array( $changed->state, true );
+		[ $notes, $totals ] = null === $changed ? array( array(), array() ) : $this->changes( $changed );
+		$ready              = null !== $state && $state->ready();
+		$standing           = self::standing( $priced, $state );
+		if ( null !== $standing ) {
+			$totals[] = $standing;
 		}
-		$notes  = array();
-		$totals = array();
-		if ( null !== $changed ) {
-			$words = ChangedWords::of( $this->answer->reopened( $changed ) );
-			foreach ( $words['changes'] as $change ) {
-				$notes[ $change['slot'] ] = array( $change['text'], $change['closest'] );
-			}
-			foreach ( $words['prices'] as $price ) {
-				$notes[ $price['slot'] ][] = $price['text'];
-			}
-			if ( null !== $changed->then ) {
-				$totals[] = $words['totals'];
-			}
-		}
-		$labels = array();
-		$parts  = array();
-		$lines  = array();
-		if ( null !== $state ) {
-			foreach ( $state->kit->slots->all() as $slot ) {
-				$labels[ $slot->key ] = StateAnswer::label( $slot->label, $slot->key, $state->id );
-			}
-			foreach ( $state->quote->lines as $line ) {
-				$parts[ $line->slot ] = $line->part;
-				$lines[ $line->slot ] = $line->total;
-			}
-		}
-		$ready = null !== $state && $state->ready();
-		if ( ! $priced ) {
-			// The kit is still sold; its price can't be worked out in the shop's currency settings (S3-12, D-1138).
-			$totals[] = __( 'This build cannot be priced at the moment.', 'creative-skateboard-builder' );
-		} elseif ( null === $state ) {
-			$totals[] = __( 'The shop no longer sells this kit.', 'creative-skateboard-builder' );
-		} elseif ( ! $ready ) {
-			$totals[] = __( 'A part has changed since you saved it. Open the build to see which.', 'creative-skateboard-builder' );
-		}
+		$slots = self::slots( $state );
 		return array(
 			'uuid'     => $build->uuid,
 			'name'     => $this->view->named( $build, $state ),
 			'open'     => $this->view->open( $build ),
-			'labels'   => $labels,
-			'parts'    => $parts,
-			'lines'    => $lines,
+			'labels'   => $slots['labels'],
+			'parts'    => $slots['parts'],
+			'lines'    => $slots['lines'],
 			'notes'    => $notes,
 			'total'    => $ready ? $state->quote->total : null,
 			'totals'   => $totals,
 			'assembly' => $state?->quote->assembly,
 			'fee'      => $state?->quote->fee ?? 0,
 		);
+	}
+
+	/**
+	 * A build that has not changed since it was saved, as the shop would sell it today, and whether it can be priced.
+	 *
+	 * @param SavedBuild $build The build.
+	 * @return array{0: State|null, 1: bool} The build's state, null where the shop no longer sells the kit or the build
+	 *                                       can't be priced, and false for the second where it can't be priced.
+	 */
+	private function today( SavedBuild $build ): array {
+		try {
+			return array( $this->builds->of( $build->kit, $build->picks, null, State::REVIEW, $build->assembly ), true );
+		} catch ( InvalidMoney ) {
+			return array( null, false );
+		}
+	}
+
+	/**
+	 * What changed in a build since it was saved, as the column's notes by slot, and its totals' line where its total
+	 * then is known.
+	 *
+	 * @param Reopened $changed What changed.
+	 * @return array{0: array<string, list<string>>, 1: list<string>}
+	 */
+	private function changes( Reopened $changed ): array {
+		$words = ChangedWords::of( $this->answer->reopened( $changed ) );
+		$notes = array();
+		foreach ( $words['changes'] as $change ) {
+			$notes[ $change['slot'] ] = array( $change['text'], $change['closest'] );
+		}
+		foreach ( $words['prices'] as $price ) {
+			$notes[ $price['slot'] ][] = $price['text'];
+		}
+		return array( $notes, null === $changed->then ? array() : array( $words['totals'] ) );
+	}
+
+	/**
+	 * What the column says in place of a total, where it has none to give, or null where it has.
+	 *
+	 * @param bool       $priced Whether the build could be priced.
+	 * @param State|null $state  The build's state, null where it has none.
+	 */
+	private static function standing( bool $priced, ?State $state ): ?string {
+		if ( ! $priced ) {
+			// The kit is still sold; its price can't be worked out in the shop's currency settings (S3-12, D-1138).
+			return __( 'This build cannot be priced at the moment.', 'creative-skateboard-builder' );
+		}
+		if ( null === $state ) {
+			return __( 'The shop no longer sells this kit.', 'creative-skateboard-builder' );
+		}
+		if ( ! $state->ready() ) {
+			return __( 'A part has changed since you saved it. Open the build to see which.', 'creative-skateboard-builder' );
+		}
+		return null;
+	}
+
+	/**
+	 * The build's slots' labels, and the part and the line's price in each slot it holds.
+	 *
+	 * @param State|null $state The build's state, null where it has none.
+	 * @return array{labels: array<string, string>, parts: array<string, int>, lines: array<string, int>}
+	 */
+	private static function slots( ?State $state ): array {
+		$slots = array(
+			'labels' => array(),
+			'parts'  => array(),
+			'lines'  => array(),
+		);
+		if ( null === $state ) {
+			return $slots;
+		}
+		foreach ( $state->kit->slots->all() as $slot ) {
+			$slots['labels'][ $slot->key ] = StateAnswer::label( $slot->label, $slot->key, $state->id );
+		}
+		foreach ( $state->quote->lines as $line ) {
+			$slots['parts'][ $line->slot ] = $line->part;
+			$slots['lines'][ $line->slot ] = $line->total;
+		}
+		return $slots;
 	}
 }
