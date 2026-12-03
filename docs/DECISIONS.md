@@ -850,6 +850,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1191 · Each finding of the Catalogue check ends with what fixes it, said by a class of its own](#d-1191--each-finding-of-the-catalogue-check-ends-with-what-fixes-it-said-by-a-class-of-its-own--2026-12-02)
 - [D-1192 · A row of a specs import is read by a class of its own](#d-1192--a-row-of-a-specs-import-is-read-by-a-class-of-its-own--2026-12-02)
 - [D-1193 · An out-of-range kit setting names its own field's bound](#d-1193--an-out-of-range-kit-setting-names-its-own-fields-bound--2026-12-02)
+- [D-1194 · The admin form's three dead-code entries: one deleted, two kept for the templates](#d-1194--the-admin-forms-three-dead-code-entries-one-deleted-two-kept-for-the-templates--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11669,6 +11670,22 @@ Any other out-of-range field, such as text too long or a choice the field does n
 **Reason.** S11-2: name the limit of the field the owner typed in, and nothing else.
 
 **Evidence.** Red run, the new codes named before they existed: `KitEditorTest::test_each_thing_wrong_with_a_slot_is_named_with_its_field_and_no_slot_is_saved`, `Error: Undefined constant ...\KitEditor\Codes::UNITS_RANGE`. Also in that red run, `SentencesTest::test_each_problem_with_a_kits_setting_has_its_sentence_and_names_its_field` failed. Deliberate break, the units line taken out of `code()`: `+    3 => 'slots document_out_of_range slots[4].units'`. Restored: 51 unit tests pass, and 258 integration tests pass (BuildTab, KitEditor, Kit), with `BuildTabTest` reading "The Deck slot, Units per build: type a whole number from 1 to 99."
+
+### D-1194 · The admin form's three dead-code entries: one deleted, two kept for the templates · 2026-12-02
+
+**Context.** This is the coordinator's step after L2-23. The dead-code baseline (D-1196) held three of lane 2's admin form members:
+
+- `Form\Errors::isEmpty()`;
+- `Form\Table::open()`;
+- `Form\Table::close()`.
+
+**Decision.** `Errors::isEmpty()` is deleted. No code calls it, only `FormTest`, which now checks that `Errors::none()` holds no message through `toArray()`. Pre-release, a removal needs no ask (Zach, 2 Dec); `isEmpty()` is not in `docs/HOOKS.md` or the API snapshot.
+
+`Table::open()` and `Table::close()` are live. `templates/admin/check.php` and `templates/admin/import.php` call them by name around the server's table, and the detector reads `src/` alone. So each is marked `@api` with that reason, as D-1196 says for a member used by name. The three entries leave `phpstan-dead-code-baseline.neon`.
+
+**Reason.** The baseline is to be empty by 1.7.0 (Zach, 2 Dec). A member is deleted when it is dead, and kept with its reason when only the detector cannot see its caller.
+
+**Evidence.** Red run, the baseline's lines out with the classes as they were: `Unused ...\Admin\Form\Errors::isEmpty`, `Unused ...\Admin\Form\Table::open`, `Unused ...\Admin\Form\Table::close`, `[ERROR] Found 3 errors`. With the change: `[OK] No errors`.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 

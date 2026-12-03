@@ -61,15 +61,6 @@ final class Errors {
 	}
 
 	/**
-	 * Whether there are none.
-	 *
-	 * @since 1.5.0
-	 */
-	public function isEmpty(): bool {
-		return array() === $this->messages;
-	}
-
-	/**
 	 * The errors as the script reads them.
 	 *
 	 * @since 1.5.0
