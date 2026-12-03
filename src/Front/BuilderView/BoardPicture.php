@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -93,7 +94,7 @@ final class BoardPicture {
 	 * @param float $share The layer's width over the board's height.
 	 */
 	public static function sizes( float $share ): string {
-		return sprintf( '(min-height: %1$dpx) %2$dpx, %3$svh', self::BOARD_TALL, (int) ceil( self::BOARD_MOST * $share ), self::decimal( self::BOARD_SHARE * $share ) );
+		return sprintf( '(min-height: %1$dpx) %2$dpx, %3$svh', self::BOARD_TALL, (int) ceil( self::BOARD_MOST * $share ), LayerPlace::decimal( self::BOARD_SHARE * $share ) );
 	}
 	/**
 	 * The board's top (#46), placed as the underside is, each layer an element the stylesheet paints from its style:
@@ -178,8 +179,8 @@ final class BoardPicture {
 		}
 		return sprintf(
 			'--cbuild-grip-size:%1$s%% %2$s%%',
-			self::decimal( 100 * Cast::int( $grip['width'] ?? null ) / $across ),
-			self::decimal( 100 * Cast::int( $grip['height'] ?? null ) / $along )
+			LayerPlace::decimal( 100 * Cast::int( $grip['width'] ?? null ) / $across ),
+			LayerPlace::decimal( 100 * Cast::int( $grip['height'] ?? null ) / $along )
 		);
 	}
 
@@ -191,13 +192,7 @@ final class BoardPicture {
 	 * @param int                  $height The board along.
 	 */
 	private static function placed( array $layer, int $width, int $height ): string {
-		return sprintf(
-			'--cbuild-layer-x:%1$s%%;--cbuild-layer-y:%2$s%%;--cbuild-layer-width:%3$s%%;--cbuild-layer-height:%4$s%%',
-			self::decimal( 100 * Cast::int( $layer['x'] ?? null ) / $width ),
-			self::decimal( 100 * Cast::int( $layer['y'] ?? null ) / $height ),
-			self::decimal( 100 * Cast::int( $layer['width'] ?? null ) / $width ),
-			self::decimal( 100 * Cast::int( $layer['height'] ?? null ) / $height )
-		);
+		return LayerPlace::of( Cast::int( $layer['x'] ?? null ), Cast::int( $layer['y'] ?? null ), Cast::int( $layer['width'] ?? null ), Cast::int( $layer['height'] ?? null ), $width, $height );
 	}
 
 	/**
@@ -229,15 +224,6 @@ final class BoardPicture {
 	}
 
 	/**
-	 * A number with at most four decimals, a point whatever the locale, for a style or a size.
-	 *
-	 * @param float $number The number.
-	 */
-	private static function decimal( float $number ): string {
-		return rtrim( rtrim( sprintf( '%.4F', $number ), '0' ), '.' );
-	}
-
-	/**
 	 * A board's layers in their frame, at the picture's ratio, or nothing shown where there are none.
 	 *
 	 * @template T of array<string, mixed>
@@ -249,7 +235,7 @@ final class BoardPicture {
 	private static function framed( array $layers, int $width, int $height ): array {
 		return array(
 			'shown'  => array() !== $layers,
-			'style'  => array() === $layers ? '' : '--cbuild-board-ratio:' . $width . ' / ' . $height,
+			'style'  => array() === $layers ? '' : LayerPlace::ratio( $width, $height ),
 			'layers' => $layers,
 		);
 	}
