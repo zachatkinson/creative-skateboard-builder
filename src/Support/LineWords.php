@@ -14,10 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Words a build's lines the same wherever they are read, in the carts and on the order: a part named with its slot,
- * and what the kit's line charges for assembly, by what `AssemblyChoice::said()` says of it (the cohesion review's
- * C-76 and C-90, D-1225). `Front\BuilderView\SummaryView::assembly()` still words the builder's own "Assembly:" line,
- * and is the last to move here.
+ * Words a build's lines the same wherever they are read, in the carts, on the order and in the builder's summary: a
+ * part named with its slot, and what the kit's line charges for assembly, by what `AssemblyChoice::said()` says of it
+ * (the cohesion review's C-76 and C-90, D-1225).
  *
  * @since 1.7.0
  */
@@ -64,12 +63,35 @@ final class LineWords {
 	 * @param string                       $fee  The fee, as HTML.
 	 */
 	public static function assemblyLine( string $said, string $fee ): string {
+		return self::line( $said, $fee, 'esc_html' );
+	}
+
+	/**
+	 * The same words as text, for the builder's summary, which its template and the store escape (C-90).
+	 *
+	 * @since 1.7.0 From `Front\BuilderView\SummaryView::assembly()`.
+	 *
+	 * @param 'unsaid'|'none'|'free'|'fee' $said What the kit's rule says of the build's assembly.
+	 * @param string                       $fee  The fee, as text.
+	 */
+	public static function assemblyText( string $said, string $fee ): string {
+		return self::line( $said, $fee, static fn( string $text ): string => $text );
+	}
+
+	/**
+	 * Assembly's line, its words passed through `$escape` and the fee put in as given.
+	 *
+	 * @param 'unsaid'|'none'|'free'|'fee' $said   What the kit's rule says of the build's assembly.
+	 * @param string                       $fee    The fee.
+	 * @param callable(string): string     $escape Escapes the words.
+	 */
+	private static function line( string $said, string $fee, callable $escape ): string {
 		return match ( $said ) {
 			'unsaid' => '',
-			'none'   => esc_html__( 'Assembly: not added', 'creative-skateboard-builder' ),
-			'free'   => esc_html__( 'Assembly: free', 'creative-skateboard-builder' ),
+			'none'   => $escape( __( 'Assembly: not added', 'creative-skateboard-builder' ) ),
+			'free'   => $escape( __( 'Assembly: free', 'creative-skateboard-builder' ) ),
 			/* translators: %s: the assembly fee, such as $15.00. */
-			'fee'    => sprintf( esc_html__( 'Assembly: %s', 'creative-skateboard-builder' ), $fee ),
+			'fee'    => sprintf( $escape( __( 'Assembly: %s', 'creative-skateboard-builder' ) ), $fee ),
 		};
 	}
 }
