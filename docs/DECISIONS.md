@@ -384,6 +384,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-306 · The motion's speed gates: INP, no shift, the compositor, a trace of each moment](#d-306--the-motions-speed-gates-inp-no-shift-the-compositor-a-trace-of-each-moment--2026-11-23)
 - [D-329 · M11's motion durations stand over the older 150 to 250 ms range](#d-329--m11s-motion-durations-stand-over-the-older-150-to-250-ms-range--2026-11-23)
 - [D-413 · A part picked is outlined on the board for 600 ms, on its layer's ::after](#d-413--a-part-picked-is-outlined-on-the-board-for-600-ms-on-its-layers-after--2026-11-25)
+- [D-1311 · The review keeps the place of the line that says the build is in the cart](#d-1311--the-review-keeps-the-place-of-the-line-that-says-the-build-is-in-the-cart--2026-12-03)
 
 ### The picture
 
@@ -13403,3 +13404,17 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** a ceiling at the worst score lists nothing and exempts no function, so it is not an allow-list: any function may go up to it, but every one over 15 is in the measurement and is fixed in milestone 17. A baseline file would let the 62 stay as they are; a ceiling makes the last of them the one that holds the limit up.
 
 **Status:** Accepted. Superseded at X-1, when the limits are 15.
+
+### D-1311 · The review keeps the place of the line that says the build is in the cart · 2026-12-03
+
+**Context.** #228: the Motion test's "cart" moment measured a layout shift of 0.013 on chromium-phone under load. Its trace's sources named the theme's footer group, moved from 677 px to 733 px. On a loaded host the add's answer came past the 500 ms after a press that CLS leaves out, and `.cbuild-review__added`, `hidden` until `state.added`, came into the review's flow and pushed whatever followed the builder down. A real host's add answers that late too (the demo's state route takes 0.9 to 1.3 s, D-406).
+
+**Decision.** `.cbuild .cbuild-review__added[hidden]` is drawn as a block with `visibility: hidden`: the line keeps its place, out of sight and out of the accessibility tree, until the answer shows it. Its words are the server's from the first render, so the place is the line's own size. The 14 visual baselines of the review grow by that line (`tools/visual.sh --update-snapshots`, on purpose).
+
+**Why:** web.dev's CLS guidance: content that comes in late has its space reserved, and a shift a second after a press counts. An overlay was the other way; it would cover the review's last lines or the bar.
+
+**Tests.** `builder.spec.ts`, "the cart's answer a second late shifts nothing on the page": the add-item answer held a second, the page's end in view, every shift counted, the page's own among them. Red: `the cart's layout shift: 0.000 (outside the builder, not counted: +1200 ms 0.013 [wp-block-group 677→733])`, chromium-phone.
+
+**Left:** the same check with the state route's answers held a second also finds the picks of a step shifting when their answer lands: wheels 0.017 and a swap 0.015 on a phone (the picked card grows by "Included" and its "For less" line), and No risers 0.133 (the answer moves on to the next step). They are filed with #228, which stays open.
+
+**Status:** Accepted.
