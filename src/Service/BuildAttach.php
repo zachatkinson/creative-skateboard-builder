@@ -63,29 +63,58 @@ final class BuildAttach {
 		foreach ( $old as $gone ) {
 			$this->cart->remove( $gone );
 		}
+		$children = $this->parts( $build, $key, $line->quantity );
+		if ( null === $children ) {
+			$this->cart->remove( $key );
+			foreach ( $old as $back ) {
+				$this->cart->restore( $back );
+			}
+			return CartRefusal::NotAdded;
+		}
+		$this->cart->setChildren( $key, array_values( $children ) );
+		if ( $held > $line->quantity ) {
+			$this->hold( $build, $key, $children, $held );
+		}
+		return null;
+	}
+
+	/**
+	 * A line for each of the build's parts, tied to the kit's line, by slot; or null, with none of them left in the
+	 * cart, where one cannot be added.
+	 *
+	 * @param Build  $build    The build.
+	 * @param string $key      The kit line's cart key.
+	 * @param int    $quantity How many of the build the kit's line holds.
+	 * @return array<string, string>|null Each part line's cart key, by slot.
+	 */
+	private function parts( Build $build, string $key, int $quantity ): ?array {
 		$children = array();
 		foreach ( $build->picks as $slot => $part ) {
-			$child = $this->cart->add( $part, $build->quantities[ $slot ] * $line->quantity, $key, $slot );
+			$child = $this->cart->add( $part, $build->quantities[ $slot ] * $quantity, $key, $slot );
 			if ( null === $child ) {
 				foreach ( $children as $added ) {
 					$this->cart->remove( $added );
 				}
-				$this->cart->remove( $key );
-				foreach ( $old as $back ) {
-					$this->cart->restore( $back );
-				}
-				return CartRefusal::NotAdded;
+				return null;
 			}
 			$children[ $slot ] = $child;
 		}
-		$this->cart->setChildren( $key, array_values( $children ) );
-		if ( $held > $line->quantity ) {
-			$this->cart->setQuantity( $key, $held );
-			foreach ( $children as $slot => $child ) {
-				$this->cart->setQuantity( $child, $build->quantities[ $slot ] * $held );
-			}
+		return $children;
+	}
+
+	/**
+	 * The build's lines set to the quantity the cart held of the build it replaces.
+	 *
+	 * @param Build                 $build    The build.
+	 * @param string                $key      The kit line's cart key.
+	 * @param array<string, string> $children Each part line's cart key, by slot.
+	 * @param int                   $held     How many of the build the cart held.
+	 */
+	private function hold( Build $build, string $key, array $children, int $held ): void {
+		$this->cart->setQuantity( $key, $held );
+		foreach ( $children as $slot => $child ) {
+			$this->cart->setQuantity( $child, $build->quantities[ $slot ] * $held );
 		}
-		return null;
 	}
 
 	/**
