@@ -10,16 +10,16 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use WP_Error;
-use WC_Product;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
+use WC_Product;
+use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -211,7 +211,7 @@ final class LineHooks implements Hookable {
 		}
 		$tidied = ( $this->lines )()->tidy();
 		if ( $tidied->dropped > 0 ) {
-			wc_add_notice( esc_html( Words::refusal( CartRefusal::BuildIncomplete ) ), 'error' );
+			wc_add_notice( esc_html( RefusalWords::refusal( CartRefusal::BuildIncomplete ) ), 'error' );
 		}
 		foreach ( $tidied->refused as $key => $verdict ) {
 			$product = $cart[ $key ]['data'] ?? null;

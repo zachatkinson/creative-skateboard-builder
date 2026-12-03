@@ -12,8 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
-use CreativeBranding\SkateboardBuilder\Support\NotOffered;
-use CreativeBranding\SkateboardBuilder\Support\PartRank;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -52,7 +50,7 @@ final class InBuilderForm {
 				->help( $rank['help'] )
 				->at( $rank['id'] );
 			$whole    = $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : null;
-			$parent   = $whole instanceof WC_Product ? PartRank::own( $whole ) : null;
+			$parent   = $whole instanceof WC_Product ? HeldSettings::rank( $whole ) : null;
 			$fields[] = null === $parent ? $made : $made->placeholder( (string) $parent );
 			$set      = $set || '' !== $rank['value'];
 		}
@@ -75,7 +73,7 @@ final class InBuilderForm {
 	 * @return array{id: string, name: string, value: string, open: bool, label: string, note: string, help: string}|null
 	 */
 	public static function rank( WC_Product $product, array $groups, Inputs $inputs ): ?array {
-		$own = PartRank::own( $product );
+		$own = HeldSettings::rank( $product );
 		if ( array() === $groups && null === $own ) {
 			return null;
 		}
@@ -108,7 +106,7 @@ final class InBuilderForm {
 	 * @return array{id: string, name: string, checked: bool, label: string, note: string}|null
 	 */
 	public static function offer( WC_Product $product, array $groups, Inputs $inputs ): ?array {
-		$checked = NotOffered::own( $product );
+		$checked = HeldSettings::notOffered( $product );
 		if ( array() === $groups && ! $checked ) {
 			return null;
 		}

@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -131,13 +131,13 @@ final class Terms {
 			'note'  => sprintf(
 				/* translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000. */
 				__( 'A whole number from %1$d to %2$d. An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ),
-				BuildTerms::RATE_MIN,
-				BuildTerms::RATE_MAX
+				RouteTerms::RATE_MIN,
+				RouteTerms::RATE_MAX
 			),
 			'help'  => /* translators: A field's help, 140 characters at most. */ __( 'An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ),
-			'max'   => strlen( (string) BuildTerms::RATE_MAX ),
-			'min'   => BuildTerms::RATE_MIN,
-			'most'  => BuildTerms::RATE_MAX,
+			'max'   => strlen( (string) RouteTerms::RATE_MAX ),
+			'min'   => RouteTerms::RATE_MIN,
+			'most'  => RouteTerms::RATE_MAX,
 			'mode'  => 'numeric',
 		);
 	}

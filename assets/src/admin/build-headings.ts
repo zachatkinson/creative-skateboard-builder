@@ -4,10 +4,7 @@
  * cohesion review, C-102).
  */
 import { filled } from './form/filled';
-
-const LIST = '.cbuild-kit-rows';
-
-const ROW = '.cbuild-kit-row';
+import { LIST, ROW } from './build-rows';
 
 /**
  * Writes a slot's heading from its fields as they are typed, as a DataForm card's summary follows its field: its label,

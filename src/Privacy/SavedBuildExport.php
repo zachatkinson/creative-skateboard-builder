@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -54,7 +54,7 @@ final class SavedBuildExport {
 				),
 				array(
 					'name'  => __( 'Parts', 'creative-skateboard-builder' ),
-					'value' => Words::joined( $parts ),
+					'value' => ListWords::joined( $parts ),
 				),
 				array(
 					'name'  => __( 'Assembly', 'creative-skateboard-builder' ),
@@ -96,7 +96,7 @@ final class SavedBuildExport {
 		return array(
 			array(
 				'name'  => __( 'Prices when saved', 'creative-skateboard-builder' ),
-				'value' => Words::joined( $lines ),
+				'value' => ListWords::joined( $lines ),
 			),
 			array(
 				'name'  => __( 'Total when saved', 'creative-skateboard-builder' ),

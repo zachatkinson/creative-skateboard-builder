@@ -58,8 +58,9 @@ final class BuildState {
 	 * @param ShopSettings $settings The shop's settings, for the build discount.
 	 * @param Logger       $logger   Where a kit that does not read, and a build that cannot be priced, are written.
 	 * @param Money        $money    The shop's currency, for its decimals (C-64, from 1.7.0).
+	 * @param ShopFit      $fit      The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
 	 */
-	public function __construct( private Kits $kits, private ShopSettings $settings, private Logger $logger, private Money $money ) {}
+	public function __construct( private Kits $kits, private ShopSettings $settings, private Logger $logger, private Money $money, private ShopFit $fit = new ShopFit() ) {}
 
 	/**
 	 * The state of a build of a kit, or null when the shop has no such kit.
@@ -85,7 +86,7 @@ final class BuildState {
 			$this->logger->hourly( 'kit_unread_' . $id, Logger::WARNING, 'A kit\'s settings do not read, so the builder cannot open it. Save its Build tab; the Catalogue check lists it.', array( 'kit' => $id ) );
 			return null;
 		}
-		$engine                 = FitEngine::standard();
+		$engine                 = $this->fit->engine;
 		[ $candidates, $parts ] = $this->candidates( $id, $kit );
 		$refused                = array();
 		$picked                 = self::found( $picks, $parts, $refused );
@@ -309,7 +310,8 @@ final class BuildState {
 		if ( null === $kit ) {
 			return null;
 		}
-		return SavedCheck::of( $kit, FitEngine::standard(), $picks, $this->candidates( $id, $kit )[0], array() );
+		[ $offered ] = $this->candidates( $id, $kit );
+		return SavedCheck::of( $kit, $this->fit->engine, $picks, $offered, array() );
 	}
 
 	/**

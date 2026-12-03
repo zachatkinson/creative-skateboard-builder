@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Health;
 
-use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
@@ -270,13 +270,14 @@ final class SiteHealth implements Hookable {
 			// or copies not made yet, which "Read every part again" queues the parts' jobs to make.
 			$writes = wp_image_editor_supports( array( 'mime_type' => 'image/avif' ) ) || wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) );
 			if ( ! $writes ) {
-				$says .= ' ' . __( 'This server\'s image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then "Read every part again" on the Catalogue check makes them in the background.', 'creative-skateboard-builder' );
+				$says = ListWords::sentences( $says, __( 'This server\'s image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then "Read every part again" on the Catalogue check makes them in the background.', 'creative-skateboard-builder' ) );
 			} elseif ( false !== get_transient( Options::RENDITIONS_FAILED ) ) {
-				$says .= ' ' . __( 'Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, "Read every part again" on the Catalogue check makes the missing copies in the background.', 'creative-skateboard-builder' );
+				$says = ListWords::sentences( $says, __( 'Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, "Read every part again" on the Catalogue check makes the missing copies in the background.', 'creative-skateboard-builder' ) );
 			} else {
-				$says .= ' ' . __( '"Read every part again" on the Catalogue check makes the missing copies in the background, a part at a time.', 'creative-skateboard-builder' );
+				$says = ListWords::sentences( $says, __( '"Read every part again" on the Catalogue check makes the missing copies in the background, a part at a time.', 'creative-skateboard-builder' ) );
 			}
-			$says = trim( $says . ' ' . self::named( $parts ) );
+			$named = self::named( $parts );
+			$says  = '' === $named ? $says : ListWords::sentences( $says, $named );
 			return self::result( self::TEST_PICTURES, Health::RECOMMENDED, $label, $says, self::openCheck() );
 		}
 		return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder can compose pictures', 'creative-skateboard-builder' ), __( 'Each build added to a cart gets pictures of the built board for the cart and share cards, made in the background. Pictures not shown for 30 days are deleted.', 'creative-skateboard-builder' ), '' );
@@ -299,7 +300,7 @@ final class SiteHealth implements Hookable {
 		if ( array() === $names ) {
 			return '';
 		}
-		$list = Words::joined( $names );
+		$list = ListWords::joined( $names );
 		if ( count( $parts ) > self::NAMED ) {
 			/* translators: %s: the names of five parts, as a list. */
 			return sprintf( __( 'Among them: %s.', 'creative-skateboard-builder' ), $list );
@@ -329,7 +330,7 @@ final class SiteHealth implements Hookable {
 		if ( Health::CHECK_LAYERS === $verdict['code'] ) {
 			/* translators: %s: a number of parts. */
 			$label = sprintf( _n( 'The skateboard builder\'s Catalogue check found %s part with no layer image', 'The skateboard builder\'s Catalogue check found %s parts with no layer image', $verdict['layers'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['layers'] ) );
-			return self::result( self::TEST_CATALOGUE, $verdict['status'], $label, $layers . ' ' . __( 'Nothing it found keeps a part out of the builder.', 'creative-skateboard-builder' ), $open );
+			return self::result( self::TEST_CATALOGUE, $verdict['status'], $label, ListWords::sentences( $layers, __( 'Nothing it found keeps a part out of the builder.', 'creative-skateboard-builder' ) ), $open );
 		}
 		if ( Health::CHECK_FOUND !== $verdict['code'] ) {
 			return self::result( self::TEST_CATALOGUE, $verdict['status'], __( 'The skateboard builder\'s Catalogue check found nothing to fix', 'creative-skateboard-builder' ), __( 'The check reads every part and lists sources that disagree and values that cannot be read. It found none.', 'creative-skateboard-builder' ), '' );
@@ -338,7 +339,7 @@ final class SiteHealth implements Hookable {
 		$label = sprintf( _n( 'The skateboard builder\'s Catalogue check found %s thing to fix', 'The skateboard builder\'s Catalogue check found %s things to fix', $verdict['findings'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['findings'] ) );
 		/* translators: %s: a number of parts. */
 		$says = sprintf( _n( 'What it found is in %s part. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed.', 'What it found is in %s parts. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed.', $verdict['parts'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['parts'] ) );
-		return self::result( self::TEST_CATALOGUE, $verdict['status'], $label, '' === $layers ? $says : $says . ' ' . $layers, $open );
+		return self::result( self::TEST_CATALOGUE, $verdict['status'], $label, '' === $layers ? $says : ListWords::sentences( $says, $layers ), $open );
 	}
 
 	/**

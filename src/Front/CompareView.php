@@ -122,7 +122,7 @@ final class CompareView {
 	 * @param array{builds: list<mixed>} $table The table, from table().
 	 */
 	public static function refused( array $table ): ?string {
-		return count( $table['builds'] ) > 1 ? null : __( 'Choose two or three of your saved builds to compare.', 'creative-skateboard-builder' );
+		return count( $table['builds'] ) > 1 ? null : __( 'Choose two or more of your saved builds to compare.', 'creative-skateboard-builder' );
 	}
 
 	/**

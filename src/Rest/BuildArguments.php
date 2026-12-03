@@ -12,10 +12,11 @@ namespace CreativeBranding\SkateboardBuilder\Rest;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Chips;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
-use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use WP_Error;
@@ -168,7 +169,7 @@ final class BuildArguments {
 				'patternProperties'    => array(
 					self::KEY => array(
 						'type'     => 'array',
-						'maxItems' => 20,
+						'maxItems' => ChipLimits::VALUES,
 						'items'    => array(
 							'type'    => 'string',
 							'pattern' => self::CHIP,
@@ -185,7 +186,7 @@ final class BuildArguments {
 			'sort'  => array(
 				'description' => __( 'The order the shelf lists the step in.', 'creative-skateboard-builder' ),
 				'type'        => 'string',
-				'enum'        => ShelfAsk::SORTS,
+				'enum'        => ShelfSort::values(),
 			),
 			'from'  => array(
 				'description' => __( 'Where the shelf\'s page starts, as the last answer\'s more said.', 'creative-skateboard-builder' ),

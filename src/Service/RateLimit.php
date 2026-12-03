@@ -62,7 +62,7 @@ final class RateLimit {
 	 * @since 0.4.0
 	 */
 	public function header(): string {
-		return $this->settings->terms()->proxyHeader;
+		return RouteTerms::read( $this->settings->terms()->toArray() )->proxyHeader;
 	}
 
 	/**

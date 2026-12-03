@@ -11,7 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -198,7 +199,7 @@ final class Switches {
 			self::board( $settings )->value,
 			array(
 				'options' => self::boards(),
-				'note'    => self::boardHelp() . ' ' . __( 'Save with the 3D view or both chosen to choose its trick buttons and where it opens.', 'creative-skateboard-builder' ),
+				'note'    => ListWords::sentences( self::boardHelp(), __( 'Save with the 3D view or both chosen to choose its trick buttons and where it opens.', 'creative-skateboard-builder' ) ),
 			)
 		);
 	}
@@ -275,9 +276,9 @@ final class Switches {
 	 */
 	private static function places(): array {
 		return array(
-			'build'   => __( 'The build, as Reset view shows it', 'creative-skateboard-builder' ),
-			'graphic' => __( 'The graphic, as Graphic close-up shows it', 'creative-skateboard-builder' ),
-			'top'     => __( 'The top, as Top shows it', 'creative-skateboard-builder' ),
+			ViewOpens::Build->value   => __( 'The build, as Reset view shows it', 'creative-skateboard-builder' ),
+			ViewOpens::Graphic->value => __( 'The graphic, as Graphic close-up shows it', 'creative-skateboard-builder' ),
+			ViewOpens::Top->value     => __( 'The top, as Top shows it', 'creative-skateboard-builder' ),
 		);
 	}
 
@@ -288,7 +289,7 @@ final class Switches {
 	 */
 	private static function opening( array $settings ): string {
 		$opens = $settings['view_3d_opens'] ?? null;
-		return is_string( $opens ) && in_array( $opens, KitSettings::OPENS, true ) ? $opens : KitSettings::OPENS[0];
+		return ( is_string( $opens ) ? ViewOpens::tryFrom( $opens ) : null )->value ?? ViewOpens::Build->value;
 	}
 
 	/**

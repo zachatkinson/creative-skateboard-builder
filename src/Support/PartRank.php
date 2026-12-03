@@ -20,6 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * (#135, D-395).
  *
  * @since 1.3.0
+ *
+ * @deprecated 1.7.0 Read through `Adapter\PartMeta` and `Domain\Kit\RankText` (the 1.6.0 audit's S2-18, D-1631). It stays,
+ *             unchanged, for 1.6.0's callers (`tests/Fixtures/previous-release/members.json`): a request that began on
+ *             1.6.0 can still run them (D-208). 1.8.0 removes it.
  */
 final class PartRank {
 
@@ -27,6 +31,7 @@ final class PartRank {
 	 * The most a rank can be: nine digits.
 	 *
 	 * @since 1.3.0
+	 * @api 1.6.0's classes reach it (members.json, D-1631).
 	 */
 	public const string PATTERN = '/\A(?:0|[1-9][0-9]{0,8})\z/';
 
@@ -34,6 +39,7 @@ final class PartRank {
 	 * A product's or a variation's own rank, not its parent's, or null where it has none.
 	 *
 	 * @since 1.3.0
+	 * @api 1.6.0's classes reach it (members.json, D-1631).
 	 *
 	 * @param WC_Product $product The product or variation.
 	 */

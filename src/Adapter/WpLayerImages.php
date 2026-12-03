@@ -12,9 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\LayerMeta;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use Imagick;
 use ImagickException;
 use WC_Product;
@@ -191,7 +188,7 @@ final class WpLayerImages implements LayerImages {
 			if ( ! $product instanceof WC_Product ) {
 				continue;
 			}
-			$image = LayerMeta::own( $product );
+			$image = PartMeta::layer( $product );
 			if ( $image > 0 ) {
 				$images[ $part ] = $image;
 			} elseif ( $product->is_type( 'variation' ) ) {
@@ -201,7 +198,7 @@ final class WpLayerImages implements LayerImages {
 		$this->meta?->prime( ...array_values( $parents ) );
 		foreach ( $parents as $part => $parent ) {
 			$product = wc_get_product( $parent );
-			$image   = $product instanceof WC_Product ? LayerMeta::own( $product ) : 0;
+			$image   = $product instanceof WC_Product ? PartMeta::layer( $product ) : 0;
 			if ( $image > 0 ) {
 				$images[ $part ] = $image;
 			}

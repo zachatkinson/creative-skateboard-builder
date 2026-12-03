@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
-use CreativeBranding\SkateboardBuilder\Support\NotOffered;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 
@@ -53,7 +52,7 @@ final class WooPartsKeptOut implements PartsKeptOut {
 			if ( ! $product instanceof WC_Product ) {
 				continue;
 			}
-			if ( NotOffered::own( $product ) ) {
+			if ( PartMeta::notOffered( $product ) ) {
 				$kept[ $part ] = self::OWN;
 			} elseif ( $product->is_type( 'variation' ) ) {
 				$parents[ $part ] = $product->get_parent_id();
@@ -62,7 +61,7 @@ final class WooPartsKeptOut implements PartsKeptOut {
 		$this->prime( array_values( $parents ) );
 		foreach ( $parents as $part => $parent ) {
 			$product = wc_get_product( $parent );
-			if ( $product instanceof WC_Product && NotOffered::own( $product ) ) {
+			if ( $product instanceof WC_Product && PartMeta::notOffered( $product ) ) {
 				$kept[ $part ] = self::PRODUCT;
 			}
 		}

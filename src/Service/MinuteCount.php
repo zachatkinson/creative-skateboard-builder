@@ -50,6 +50,6 @@ final class MinuteCount {
 		$minute = intdiv( $now, RateLimit::WINDOW );
 		$key    = substr( hash_hmac( 'sha256', $minute . '|' . $who, $this->tally->salt() ), 0, 40 );
 		$count  = $this->tally->add( $key, 2 * RateLimit::WINDOW );
-		return $count > $this->settings->terms()->rateLimit ? RateLimit::WINDOW - $now % RateLimit::WINDOW : 0;
+		return $count > RouteTerms::read( $this->settings->terms()->toArray() )->rateLimit ? RateLimit::WINDOW - $now % RateLimit::WINDOW : 0;
 	}
 }

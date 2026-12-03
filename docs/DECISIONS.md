@@ -1058,6 +1058,15 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1448 · A layout no longer carries what its board assumed](#d-1448--a-layout-no-longer-carries-what-its-board-assumed--2026-12-03)
 - [D-1449 · A settings draft keeps the four-argument constructor 1.6.0 builds it with](#d-1449--a-settings-draft-keeps-the-four-argument-constructor-160-builds-it-with--2026-12-03)
 - [D-1450 · The update check holds the constructors of the classes the previous release builds with new](#d-1450--the-update-check-holds-the-constructors-of-the-classes-the-previous-release-builds-with-new--2026-12-03)
+- [D-1630 · The services share one fit engine, held by ShopFit, which both containers autowire](#d-1630--the-services-share-one-fit-engine-held-by-shopfit-which-both-containers-autowire--2026-12-03)
+- [D-1631 · A part's and a kit's stored settings: the rules go to the domain, the adapters read through Adapter, the old Support classes stay for 1.6.0](#d-1631--a-parts-and-a-kits-stored-settings-the-rules-go-to-the-domain-the-adapters-read-through-adapter-the-old-support-classes-stay-for-160--2026-12-03)
+- [D-1632 · The domain's sets of choices are backed enums; the constants 1.6.0 reads keep their values beside them](#d-1632--the-domains-sets-of-choices-are-backed-enums-the-constants-160-reads-keep-their-values-beside-them--2026-12-03)
+- [D-1633 · The state route's rate limit and proxy header read through Service\RouteTerms, outside the domain](#d-1633--the-state-routes-rate-limit-and-proxy-header-read-through-servicerouteterms-outside-the-domain--2026-12-03)
+- [D-1634 · The plugin's own code calls the words' new homes, and a unit test refuses an import nothing uses](#d-1634--the-plugins-own-code-calls-the-words-new-homes-and-a-unit-test-refuses-an-import-nothing-uses--2026-12-03)
+- [D-1635 · Translated sentences and phrases are joined through patterns, and Compare's and a refused change's words say what is so](#d-1635--translated-sentences-and-phrases-are-joined-through-patterns-and-compares-and-a-refused-changes-words-say-what-is-so--2026-12-03)
+- [D-1636 · The kits' order and the chips' limits are written once, and the classes 1.7.0 adds carry their @since](#d-1636--the-kits-order-and-the-chips-limits-are-written-once-and-the-classes-170-adds-carry-their-since--2026-12-03)
+- [D-1637 · The Build tab's row selectors are written once, the mapping's help describes its lines, and the stylesheets drop the bar's board](#d-1637--the-build-tabs-row-selectors-are-written-once-the-mappings-help-describes-its-lines-and-the-stylesheets-drop-the-bars-board--2026-12-03)
+- [D-1638 · The mutants the final runs found: SavedCheck's pool, the kits' order, the shelf's schema and the saved check's tuple](#d-1638--the-mutants-the-final-runs-found-savedchecks-pool-the-kits-order-the-shelfs-schema-and-the-saved-checks-tuple--2026-12-03)
 
 ## The decisions
 
@@ -14596,6 +14605,19 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 
 **Status:** Accepted.
 
+### D-1523 · The integration toolchain is installed again when its lock changes, and the unit report is made once a /verify · 2026-12-03
+
+**Context.** The M17 pipeline audit's B3 and S1. `tools/integration/` is a Composer project of its own (PHPUnit 9.6 and the polyfills, D-020), and `integration.sh` installed it only when `vendor/bin/phpunit` was missing, while `/verify` reinstalls only when the main `composer.lock` or `package-lock.json` changes: a checkout moved to a branch with a new toolchain lock kept its old packages. And every `/verify` ran the unit suite with line coverage twice, once in `coverage.sh` and again in `coverage-all.sh`, which deleted the first report and made the same one (45 s each).
+
+**Decision.**
+
+- `integration.sh` keeps `tools/integration/composer.lock`'s digest in `tools/integration/vendor/.cbuild-lock` and runs `composer install --working-dir=tools/integration` whenever the two differ, so every caller (`/verify`, `focused.sh`, the variants) gets it, not `/verify` alone. Its output is no longer quiet (D-1520).
+- `coverage-driver.sh`'s `unit_key()` names a tree: the commit, the diff against it, the untracked files' digests, the PHP version and the driver's flags. `coverage.sh` writes it to `tmp/coverage.key` after its unit run, and `coverage-all.sh` reuses `tmp/coverage.xml` when the key is this tree's; otherwise it removes both and runs the suite, as before. The integration suite's report is never reused.
+
+**Tests.** `tools/verify-selftest.sh`: `integration.sh` with stand-ins for Composer and npx installs once, not on a second run, and again once its lock changes; `coverage-all.sh` with a stand-in php runs no unit suite beside a report of the same tree, and one once a file changes. Red: "FAILED: integration.sh installs its toolchain once, then again when its lock changes (B3)" and "FAILED: coverage-all.sh reuses the unit report of the same tree, and runs the suite once the tree changes (S1)".
+
+**Status:** Accepted.
+
 ### D-1525 · A bare /verify takes its lane's lock, and the shell locks clear a dead holder's lock under a clearer's lock · 2026-12-03
 
 **Context.** The M17 pipeline audit's B6 and B7. The lane lock (`cbuild-lane-<n>.lock`, D-918) was taken only inside `tools/lane.sh`, so a bare `bash tools/verify.sh`, CLAUDE.md's own first form, held lane 1's sites with no lane lock, and `bash tools/lane.sh 1 npm run upgrade`, `fresh-lane.sh` or `visual.sh` could clean them or uninstall the plugin under it. And both shell locks, the lane's and verify.sh's, read a dead holder's pid, then removed the lock and made it again: two waiters that both saw one dead pid each removed the lock, the second removing the first's fresh one, and both held the lane. verify.sh's second `mkdir` was not even checked. `tests/e2e/support/lock.ts` had fixed the same race with a clearer's lock (#172).
@@ -14607,19 +14629,6 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 - `CBUILD_LOCK_PAUSE`, set only by `tools/lane-selftest.sh`, holds a waiter between judging the holder gone and clearing its lock.
 
 **Tests.** `tools/lane-selftest.sh`: two waiters on one dead holder's lock, the second held until the first has taken the lane, note their starts and ends, which must not interleave. `tools/verify-selftest.sh`: a stand-in run on lane 3's port, with lane 3's lock held by a live process, refuses with the holder's command and runs no gate. Red: "FAILED: two waiters on one dead holder's lock take the lane one after the other (B7)", against the old lane.sh with the same pause, and "FAILED: a bare run on a held lane refuses, naming the holder, and runs no gate (B6)".
-
-**Status:** Accepted.
-
-### D-1523 · The integration toolchain is installed again when its lock changes, and the unit report is made once a /verify · 2026-12-03
-
-**Context.** The M17 pipeline audit's B3 and S1. `tools/integration/` is a Composer project of its own (PHPUnit 9.6 and the polyfills, D-020), and `integration.sh` installed it only when `vendor/bin/phpunit` was missing, while `/verify` reinstalls only when the main `composer.lock` or `package-lock.json` changes: a checkout moved to a branch with a new toolchain lock kept its old packages. And every `/verify` ran the unit suite with line coverage twice, once in `coverage.sh` and again in `coverage-all.sh`, which deleted the first report and made the same one (45 s each).
-
-**Decision.**
-
-- `integration.sh` keeps `tools/integration/composer.lock`'s digest in `tools/integration/vendor/.cbuild-lock` and runs `composer install --working-dir=tools/integration` whenever the two differ, so every caller (`/verify`, `focused.sh`, the variants) gets it, not `/verify` alone. Its output is no longer quiet (D-1520).
-- `coverage-driver.sh`'s `unit_key()` names a tree: the commit, the diff against it, the untracked files' digests, the PHP version and the driver's flags. `coverage.sh` writes it to `tmp/coverage.key` after its unit run, and `coverage-all.sh` reuses `tmp/coverage.xml` when the key is this tree's; otherwise it removes both and runs the suite, as before. The integration suite's report is never reused.
-
-**Tests.** `tools/verify-selftest.sh`: `integration.sh` with stand-ins for Composer and npx installs once, not on a second run, and again once its lock changes; `coverage-all.sh` with a stand-in php runs no unit suite beside a report of the same tree, and one once a file changes. Red: "FAILED: integration.sh installs its toolchain once, then again when its lock changes (B3)" and "FAILED: coverage-all.sh reuses the unit report of the same tree, and runs the suite once the tree changes (S1)".
 
 **Status:** Accepted.
 
@@ -14742,30 +14751,6 @@ Red: the "did not print" of each changed case, and "--browser-only past the whol
 
 **Status:** Accepted.
 
-### D-1532 · The update's queue measure runs on a quiet queue with a probe job of its own · 2026-12-03
-
-**Context.** #232. `npm run upgrade`'s loaded-classes recorder (D-1352) hard-failed with "the queue request recorded no class" on lane 3, and passed on the rerun.
-
-The measure queued the old release's jobs and ran them by ID through WP-CLI. A runner that a page request or WP-Cron started could claim them first, from a request that began before the recorder (a must-use plugin) was in place. WP-CLI then found nothing to run, and no queue request was heard. Under a load of about 21, lane 3 saw both runners finish jobs 5008 and 5029 in the same second ("deleted by another process").
-
-**Decision.**
-
-- **The quiet queue:** for the measure alone, `tools/upgrade/quiet-queue.php` goes in the browser site's `wp-content/mu-plugins`, the harness's site only. It filters `action_scheduler_allow_async_request_runner` to false, so no page request starts the async runner, and defines `DISABLE_WP_CRON` for the requests it loads in. It also handles `cbuild_upgrade_probe` with a no-op.
-- **The order:** `upgrade.sh` puts the quiet queue in place, waits out any batch a runner holds (`settle`), and queues the old release's jobs. It then queues a probe job of its own (`as_enqueue_async_action( 'cbuild_upgrade_probe', …, 'cbuild-upgrade-probe' )`, in a group of its own so the plugin's failed-jobs count is untouched). It runs all of them by ID through WP-CLI on the old release, and removes the quiet queue.
-- **The check:** an empty `loaded-queue.json` fails at once, naming the recorder as broken. A queue run always happens now, since the probe is the harness's own and WP-CLI runs it.
-- **What is unchanged:** the state route's requests, the update and the jobs after it meet the queue as a shop's do (D-378), with the async runner back on. `restore()` removes the quiet queue too if the run stops early.
-
-**Tests.** `tools/site-tools-selftest.sh`:
-
-- the quiet queue, loaded under stand-ins for WordPress's hook calls, leaves the async runner off and WP-Cron off, and handles the probe;
-- `upgrade.sh` places the quiet queue, queues the probe, runs it by ID, removes the quiet queue and checks the queue kind, in that order and before `upload.mjs`.
-
-Red: both cases fail against the tree before the change. Deliberate break: the filter returning true and the check removed, both fail again.
-
-**Site proof** (for the lead): `npm run upgrade` on a lane, twice under load. Each run should record the queue kind.
-
-**Status:** Accepted.
-
 ### D-1531 · A PHP class runs the browser specs that drive what it serves · 2026-12-03
 
 **Context.** The M17 pipeline audit's U1. A PHP class added browser specs only when it, or a class one step out, required a template under `templates/builder/`. `BuildState`, `BuildCart`, `CartPricing`, `StateRoute` and `SettingsPage` each picked no browser test before a commit, although `cart.spec.ts`, the builder's specs and `settings.spec.ts` drive them. `/verify` still printed "VERIFIED (focused browser step…)".
@@ -14798,6 +14783,30 @@ The finding's better fix, PHP coverage per browser test as W5-cov records the bu
 - an adapter whose port's users serve nothing runs no browser test.
 
 Red: each case's "did not print". Deliberate break: the cart hook test off, the cart case fails.
+
+**Status:** Accepted.
+
+### D-1532 · The update's queue measure runs on a quiet queue with a probe job of its own · 2026-12-03
+
+**Context.** #232. `npm run upgrade`'s loaded-classes recorder (D-1352) hard-failed with "the queue request recorded no class" on lane 3, and passed on the rerun.
+
+The measure queued the old release's jobs and ran them by ID through WP-CLI. A runner that a page request or WP-Cron started could claim them first, from a request that began before the recorder (a must-use plugin) was in place. WP-CLI then found nothing to run, and no queue request was heard. Under a load of about 21, lane 3 saw both runners finish jobs 5008 and 5029 in the same second ("deleted by another process").
+
+**Decision.**
+
+- **The quiet queue:** for the measure alone, `tools/upgrade/quiet-queue.php` goes in the browser site's `wp-content/mu-plugins`, the harness's site only. It filters `action_scheduler_allow_async_request_runner` to false, so no page request starts the async runner, and defines `DISABLE_WP_CRON` for the requests it loads in. It also handles `cbuild_upgrade_probe` with a no-op.
+- **The order:** `upgrade.sh` puts the quiet queue in place, waits out any batch a runner holds (`settle`), and queues the old release's jobs. It then queues a probe job of its own (`as_enqueue_async_action( 'cbuild_upgrade_probe', …, 'cbuild-upgrade-probe' )`, in a group of its own so the plugin's failed-jobs count is untouched). It runs all of them by ID through WP-CLI on the old release, and removes the quiet queue.
+- **The check:** an empty `loaded-queue.json` fails at once, naming the recorder as broken. A queue run always happens now, since the probe is the harness's own and WP-CLI runs it.
+- **What is unchanged:** the state route's requests, the update and the jobs after it meet the queue as a shop's do (D-378), with the async runner back on. `restore()` removes the quiet queue too if the run stops early.
+
+**Tests.** `tools/site-tools-selftest.sh`:
+
+- the quiet queue, loaded under stand-ins for WordPress's hook calls, leaves the async runner off and WP-Cron off, and handles the probe;
+- `upgrade.sh` places the quiet queue, queues the probe, runs it by ID, removes the quiet queue and checks the queue kind, in that order and before `upload.mjs`.
+
+Red: both cases fail against the tree before the change. Deliberate break: the filter returning true and the check removed, both fail again.
+
+**Site proof** (for the lead): `npm run upgrade` on a lane, twice under load. Each run should record the queue kind.
 
 **Status:** Accepted.
 
@@ -14971,6 +14980,23 @@ Each address carries `cbuild_measure=1`. Each screen must answer with WordPress'
 - An order check on `upgrade.sh`: the recorder placed, the screens' addresses (the Builder page's three tabs, the settings tab, the part's and each kit's edit screens), `screens.mjs`, the screens file's check, then the upload.
 
 Red: both cases fail on the old files. Deliberate break: the admin join removed and the Import tab dropped; both fail.
+
+**Status:** Accepted.
+
+### D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds · 2026-12-03
+
+**Context.** The lead asked for `verify.sh --full --split` to divide the browser step's projects between the two lanes by `tools/e2e-shards.json`'s measured seconds, instead of giving chromium-phone alone to the other lane. Then D-1660 made a local `--full` only a way to reproduce a CI failure, and the lead narrowed the ask: two lanes only, and dropped if it costs more than about 30 minutes.
+
+**Measure.** No site run was possible here, so these are replayed from `tools/e2e-shards.json`, CI's longest of runs 46853670391 and 47115376774:
+
+| Split | Lane 1 (seconds) | Lane 2 (seconds) | Longest |
+| --- | --- | --- | --- |
+| Today, by project | chromium-desktop, 2038 | chromium-phone, 1956 | 2038 |
+| Pooled, heaviest file first to the lighter lane | 1998 | 1996 | 1998 |
+
+The local logs agree that the two projects take about the same time. chromium-phone took 20.2, 21.8 and 24.1 minutes on the other lane (`tmp/split-2.log` of 30 November, `csb-f/tmp/split-{1,2}.log` of 2 December).
+
+**Decision.** `--split` keeps its split by project. A weighted split saves 40 seconds of a 34-minute step, 2 %. The real imbalance is when each lane starts its browsers. The other lane starts after its build and a fresh start. This lane starts after the static steps, the integration suite, i18n, Plugin Check and the fresh-lane check, which together take most of D-1660's 71 minutes. Equal halves don't touch that. And since D-1660 the split serves only a local reproduction. No second copy of the weights or of the exactly-once check was written.
 
 **Status:** Accepted.
 
@@ -15421,6 +15447,201 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 
 **Status:** Accepted.
 
+### D-1630 · The services share one fit engine, held by ShopFit, which both containers autowire · 2026-12-03
+
+**Context.** The 1.6.0 audit's S2-22: `FitEngine::standard()` was built at nine service call sites, not injected. The plan was one engine bound in the container and given to each. But 1.6.0's container builds this release's services in the update's request (D-208), and it autowires every class-typed constructor parameter, nullable or not. It cannot build a `FitEngine`: the engine's `RuleSet` takes an array. A trailing `?FitEngine $engine = null` on `BuildSwaps` made `PreviousContainerTest` fail for `BuildSwaps`, `StateAnswer`, `Builder`, `BuilderPage` and `CompareView`: "Cannot resolve parameter $rules of ...Domain\Rule\RuleSet". D-1352's note on `LayerNeeds` found the same of a port: only a concrete class both containers can build may be a new constructor parameter.
+
+**Decision.**
+
+- `Service\ShopFit` holds the engine. It takes no constructor arguments, so both containers autowire it, and the container builds it once.
+- `CatalogueCheck`, `StepShelf`, `BuildState`, `BuildSwaps`, `GuidedBuilds`, `KitEditor` and `Front\GuidedStart` take it as an optional trailing `ShopFit $fit = new ShopFit()`. Built with 1.6.0's arguments, by its container's code or its `new` (`GuidedBuilds` is built with three, D-1450), each makes its own, as each call made one before.
+- `GuidedStart` passes its engine to the `GuidedBuilds` it builds. `KitEditor` passes its engine to `KitEditor\Notes` and `KitEditor\PresetCheck`, new in 1.7.0, which take a `FitEngine` as a required argument.
+- The domain keeps `FitEngine::standard()`, which `ShopFit` calls.
+- The ninth site, `BuildCheck::check()`, is lane 1's file in this wave and is left to the lead.
+- In 1.8.0 the parameters become required (`m17-x1-moves.md`, For M18).
+
+**Why:** one engine is built per request and given to every service that checks fit, as the audit asked, and 1.6.0's container still builds each service.
+
+**Tests.** Red: `ShopFitTest` failed with "Property ...Service\KitEditor::$fit does not exist" and the same for `CatalogueCheck`. Green: the container gives its one `ShopFit` to all seven, `KitEditor` gives that engine to its two checks, and each built by hand with only its required arguments makes its own. `PreviousContainerTest` passes. Deliberate break: `KitEditor` giving `Notes` an engine of its own failed "notes: Failed asserting that two variables reference the same object".
+
+**Status:** Accepted.
+
+### D-1631 · A part's and a kit's stored settings: the rules go to the domain, the adapters read through Adapter, the old Support classes stay for 1.6.0 · 2026-12-03
+
+**Context.** The 1.6.0 audit's S2-18: `Support\LayerMeta`, `NotOffered`, `PartRank` and `StoredKit` take `WC_Product` and hold rules, while STANDARDS.md defines Support as "small helpers with no domain knowledge". The audit asked to move them to Adapter and their decisions to the domain. deptrac lets Support use WordPress but not the domain, and lets the presentation layers use the domain and WordPress but not the adapters, which is why the four sat in Support: the adapters and the admin both read them. 1.6.0 reaches all four (`members.json`, `loaded.json`).
+
+**Decision.**
+
+- **The rules, in the domain.** `Domain\Picture\DrawnLayer` (a part's own layer image, else its parent's; a number below 1 is none), `Domain\Kit\KeptOut` (`yes` ticks a box; either the part's box or its product's keeps it out), `Domain\Kit\RankText` (a whole number up to nine digits; a variation with none takes its product's) and `Domain\Kit\StoredDocument` (a document is stored as the JSON text of an object, decoded and encoded here).
+- **The reading, in Adapter.** `Adapter\PartMeta` and `Adapter\KitDocuments` read and write the product through WooCommerce's CRUD and ask the domain. The adapters that implement the ports (`WooPartCards`, `WooPartLooks`, `WpLayerImages`, `WooShopFacts`, `WooPartsKeptOut`, `WooKitMeta`, `KitProduct`) and `PartFactsRepository` use them.
+- **The admin, on the product WooCommerce hands it.** The Part specs panel and the Build tab show and save the product WooCommerce hands them and write on that same object before WooCommerce stores it. They read it through `Admin\PartSpecs\HeldSettings` and `Admin\BuildTab\HeldDocuments`, which ask the same domain rules, so no rule is left outside the domain. A port does not fit this release. A new port cannot reach `PartSpecsPanel` or `BuildTab`, which 1.6.0's container autowires (D-1352, D-1630). The ports 1.6.0 binds read the stored product again by ID, while these write to the copy WooCommerce is about to save. The one-line meta reads beside the adapters' are the cost, and they share the keys in `Options`.
+- **The old classes stay.** The four Support classes stay unchanged, marked `@deprecated 1.7.0` and `@api` for 1.6.0's callers, since Support cannot call the domain. 1.8.0 removes them (`m17-x1-moves.md`, For M18).
+
+**Why:** the audit's move, as far as deptrac and the update's request allow. Every rule now has one home in the domain, at 100 % coverage and mutation score.
+
+**Tests.** Red: `RankTextTest` failed with "Error: Class ...Domain\Kit\RankText not found", and `KeptOutTest`, `StoredDocumentTest` and `DrawnLayerTest` likewise. Green: they cover every branch, and Infection kills every mutant in the four classes. The integration suites that cover the readers' callers are the lead's to run: `NotOfferedTest`, `PartRankTest`, `LayerImageFieldTest`, `PartSpecsPanelTest`, `BuildTabTest`, `KitProductTest`, `CartShowTest` and `StateRouteTest`. Deliberate break: `KeptOut::of()` with `&&` failed "its own: Failed asserting that false is true".
+
+**Status:** Accepted.
+
+### D-1632 · The domain's sets of choices are backed enums; the constants 1.6.0 reads keep their values beside them · 2026-12-03
+
+**Context.** The 1.6.0 audit's S1-12: STANDARDS.md says enums stand in for string constants, and the domain kept its choices as string arrays (`ShelfAsk::SORTS`, `KitLayout`'s four, `KitSettings::OPENS`, `BuildTerms::ORDERS`), with some constants untyped (`StoredSpecs`, `Fields::VERSION`). 1.6.0's classes read the arrays (`members.json`), and a request that began on 1.6.0 can still run them (D-208). A release adds no constant to a class 1.6.0 shipped (D-1351).
+
+**Decision.**
+
+- **Seven new enums.** `Domain\Look\ShelfSort`, and in `Domain\Kit`: `ViewOpens`, `StageSide`, `BoardSize`, `ShelfSearch`, `Motion` and `RecommendedOrder`. Each case is written in the old order, the default first.
+- **`values()`.** The six whose values a settings document's field or the route's schema lists have a `values()` that returns them as a `non-empty-list<string>`, written out case by case. A shared trait over `cases()` would give PHPStan only a `list<string>`, which `Fields::choice()` refuses.
+- **The old constants stay.** Each keeps its value, is now written from the enum's cases (`array( StageSide::Left->value, ... )`) and is marked `@api` for 1.6.0. `ChoicesTest` holds each one equal to its enum.
+- **Callers move.** The domain, the services, the route, the front and the admin read the enums. A label map is keyed by the case's value, and the Sort select matches on the case, with no default arm.
+- **Typed constants.** `Fields::VERSION`, `StoredSpecs`' two codes, `WheelFace`'s codes and `HeightClass::USUAL` and `HolePattern::USUAL` (as `self`) are typed. The private array constants of the enums `SpecKey`, `Severity`, `MessageCode` and `Unit` stay untyped. PHPCompatibility 2.1 reads `const array` inside an enum as a constant named `array` and fails the lint (PHPCompatibility.Keywords.ForbiddenNames.arrayFound).
+- **Left to the lead.** `Domain\Look\Shelf.php:296` still reads `BuildTerms::ORDERS[1]`. It is lane 3's file in this wave, and `RecommendedOrder::MenuOrder->value` is the change.
+
+**Why:** what STANDARDS asks, with the constants 1.6.0 reads kept and tied to the enums, so the two cannot drift.
+
+**Tests.** Red: `ChoicesTest` failed with "Error: Class ...Domain\Look\ShelfSort not found". Green: each enum's values are in order with the default first, and each old constant equals its enum. The existing tests of the layout, the settings, the build terms, the shelf's link and the Sort select pass unchanged. Deliberate break: `ShelfSort`'s cases swapped (`PriceDown` before `PriceUp`) failed both cases.
+
+**Status:** Accepted.
+
+### D-1633 · The state route's rate limit and proxy header read through Service\RouteTerms, outside the domain · 2026-12-03
+
+**Context.** The 1.6.0 audit's S1-17: `Domain\Kit\BuildTerms` kept the state route's rate limit and trusted proxy header, with their keys, bounds and readers, beside the commerce terms. Those two are the route's settings, not the shop's commerce. 1.6.0's classes read `BuildTerms`' `rateLimit`, `proxyHeader`, `RATE`, `PROXY`, `RATE_MIN`, `RATE_MAX`, `rateFrom()` and `headerFrom()` (`members.json`). The `ShopSettings` port and its adapter are 1.6.0's, so neither may gain a method (D-1352).
+
+**Decision.**
+
+- **`Service\RouteTerms`.** It holds the two settings' keys, the rate's default, least and most, `read()`, `rateFrom()` and `headerFrom()`. It reads the settings in the shape the build terms write them, so the route takes `RouteTerms::read( $settings->terms()->toArray() )` and needs no new port. While `BuildTerms` keeps its copy for 1.6.0, the rules are written once, there, and `RouteTerms`' constants and readers ask it: a second copy failed the duplication gate ("New clone: src/Domain/Kit/BuildTerms.php:172 and src/Service/RouteTerms.php:66 (31 lines)"). 1.8.0 moves the bodies into `RouteTerms`.
+- **Callers move.** `RateLimit`, `MinuteCount`, `SettingsEditor`, the settings page, its Terms fields and problem words, and Site Health's info read `RouteTerms`.
+- **`BuildTerms` keeps its copies.** It keeps the two properties and their readers unchanged, marked `@api` for 1.6.0's callers. It still writes them in `toArray()`, which is how the settings round-trip. `RouteTermsTest` holds the two readings to the same answer.
+- **In 1.8.0.** The copies in `BuildTerms` go, and `RouteTerms` reads the option through a port of its own (`m17-x1-moves.md`, For M18).
+
+**Why:** the route's settings now have their own home outside the domain, and this release's code reads them only there. The domain's copy lasts one release, for the update's request.
+
+**Tests.** Red: `RouteTermsTest` failed with "Error: Class ...Service\RouteTerms not found". Green: the settings read with each malformed one as its default; the rate's bounds, 10 and 6,000, on both sides; a header's name of up to 64 characters starting with a letter; and both readings agree. `RateLimitTest` and `SettingsEditorTest` pass unchanged. Deliberate break: `read()` defaulting to `RATE_MIN` in place of `RATE_DEFAULT` failed `test_the_settings_are_read_and_anything_else_is_the_default` and `test_the_build_terms_read_them_the_same_way` ("Failed asserting that two arrays are identical.").
+
+**Status:** Accepted.
+
+### D-1634 · The plugin's own code calls the words' new homes, and a unit test refuses an import nothing uses · 2026-12-03
+
+**Context.** The M17 second pass's ADMIN-3 and ADMIN-4.
+
+- **ADMIN-3.** X-1 moved the words into `Front\Words\ListWords`, `GuideWords` and `RefusalWords`, and kept `Words::joined()`, `::style()` and `::refusal()` as delegates for 1.6.0's container (D-208). Eleven classes still called the delegates, two of them new in 1.7.0 (`IdList`, `FindingSentence`), so the delegates could not go once the previous release is 1.7.0.
+- **ADMIN-4.** M17 left four imports nothing used. Neither the PHPCS ruleset nor PHPStan reports one.
+
+**Decision.**
+
+- **The callers move.** `IdList`, `Slots`, `Picture`, `FindingSentence`, `SavedBuildExport` and `SiteHealth` call `ListWords::joined()`. The Build tab's `Refusals` and `WheelGuideCard` call `GuideWords::style()`. `CartHooks`, `LineHooks` and `Cart\Refusals` call `RefusalWords::refusal()`. `WordsDelegatesTest` refuses a call to the three delegates anywhere in `src` or `templates` but `Front\Words` itself.
+- **Unused imports go.** `UnusedImportsTest` refuses a class import whose short name appears nowhere else in its file. Besides the four the finding named, it found twelve more, all older than this wave, and they go too: `SavedBuildRepository`, `CreativeSearchRanking`, `WpLayerImages` (two), `BuildAbility`, `ChangesView`, `BuilderView`, `BuildValidator` and `RuleSettings`, and `BuildTerms` in the settings' `Terms` and `ProblemWords` after D-1633. The test counts a name in a comment as a use. The two `Health` imports the finding named matched "Site Health" in a comment and were taken out by hand. `ChangePlanner`'s unused `SlotKey` is held in the test's list: taking it out reshapes the file-head clones in `tools/duplication-baseline.json`, which is not this lane's file, so the lead takes it out with `node tools/duplication.mjs --update`.
+
+**Why:** the delegates' last callers are gone, so the delegates can go once the previous release is 1.7.0, and a test now refuses what the second pass found by hand.
+
+**Tests.** Red: `WordsDelegatesTest` listed the eleven callers, and `UnusedImportsTest` listed fourteen imports, each with "Failed asserting that two arrays are identical." Deliberate break: `IdList` calling `Words::joined()` again failed both tests, at 'src/Admin/IdList.php: Words::joined(' and 'src/Admin/IdList.php: ListWords'.
+
+**Status:** Accepted.
+
+### D-1635 · Translated sentences and phrases are joined through patterns, and Compare's and a refused change's words say what is so · 2026-12-03
+
+**Context.** The M17 second pass's ADMIN-5, ADMIN-6, FRONT-3 and FRONT-7.
+
+- **ADMIN-5.** Each of the Build tab's arrows had the hidden name 'Move up' (or 'Move down') printed, then a space, then the row's legend. The admin kit already has the pattern 'Move up %s'.
+- **ADMIN-6.** The Board view field's note joined two translated sentences with a space written in PHP. D-1293 calls that a defect. The same join was in Site Health's pictures and catalogue tests (five places), the Layer image's note, the Offered notice and the Catalogue check's result.
+- **FRONT-3.** Compare's refusal said "two or three", which `CompareView::MOST` can change without it.
+- **FRONT-7.** A Rename or Delete the table refused said "The build could not be saved just now."
+
+**Decision.**
+
+- **The arrows.** Each arrow's name is `KitWords::list()`'s `moveUpNamed` or `moveDownNamed` with the legend in it, read once at the top of `build-tab.php`.
+- **Two sentences.** Every join named above goes through `ListWords::sentences()`, D-1293's pattern. Site Health's list of parts' names, which was joined after a `trim()`, is joined only when there is one.
+- **A test.** `JoinedSentencesTest` refuses, in `src` and `templates`, a space joined before or after a translation in PHP, and a translated phrase printed with a value printed after it.
+- **Compare.** The refusal reads "Choose two or more of your saved builds to compare." The page shows the first `MOST`, and says so in its own `_n()` sentence (S6-26).
+- **A refused change.** `change()` adds its own notice, "The build could not be changed just now. Please try again." `failed()` stays for the save and the restore.
+- **French.** The `.po` gains "Le montage n’a pas pu être modifié pour le moment. Veuillez réessayer." and the Compare entry becomes "Choisissez au moins deux de vos montages enregistrés à comparer." No other msgid changed: the joins reuse the sentences translated already, and `%1$s %2$s` is translated already (D-1293).
+
+**Why:** CLAUDE.md asks for no concatenated sentences, and a notice should name what failed.
+
+**Tests.** Red: `JoinedSentencesTest` listed the ten lines ('src/Health/SiteHealth.php:273' to 'templates/admin/build-tab.php:90'), "Failed asserting that two arrays are identical." `CompareViewTest`'s two cases now expect the new sentence. Integration, for the lead's site run: `BuildTabTest::test_each_arrows_name_is_one_pattern_a_translation_can_reorder` (a gettext filter puts the legend first) and `SavedBuildsPageTest::test_a_change_the_table_refuses_is_said_as_a_change` (a `query` filter empties the UPDATE and DELETE). Deliberate break: the Board view note joined with `' '` again failed `JoinedSentencesTest` at 'src/Admin/BuildTab/Switches.php:202'.
+
+**Status:** Accepted.
+
+### D-1636 · The kits' order and the chips' limits are written once, and the classes 1.7.0 adds carry their @since · 2026-12-03
+
+**Context.** The M17 second pass's FRONT-5, FRONT-6, CORE-9 and CORE-11.
+
+- **FRONT-5.** `StartAddress` and `StartButton` each wrote "by menu order, then by ID".
+- **FRONT-6.** `BuildLink` kept `array( 4, 20 )` of its own, while the route's schema read `Chips::MOST` and a literal 20.
+- **CORE-9.** `SpecIndexRepository::AFTER`'s docblock still named the candidate queries and the benchmark, both gone, and the constant was public though only the class reads it.
+- **CORE-11.** `ShelfIndex`, `ShelfStep` and `SizeName`, new in 1.7.0, had no `@since`.
+
+**Decision.**
+
+- **`Front\KitOrder::sort()`.** It returns kits by menu order, then by ID. `StartAddress` takes the first public kit from it, and `StartButton` walks the kits in its order. The unit shims gain `get_post_field()` for the menu order.
+- **`Domain\Look\ChipLimits`.** It is a new class, because `Chips` shipped in 1.6.0 and takes no new constant (D-1351). It holds `GROUPS`, which is `Chips::MOST`, and `VALUES = 20`. `BuildLink` reads both, and its private `CHIPS` goes. The route's `maxItems` reads `VALUES`.
+- **`AFTER`.** It is `private const string`, with the docblock "The reindex's walk". 1.6.0's own class reads only `self::AFTER`, and no other class of 1.6.0's reads it.
+- **`@since 1.7.0`.** The three classes carry it. `ClassSinceTest` refuses a class in `src` that `members.json` does not list and whose docblock has no `@since`.
+
+**Why:** one home for each rule, so the two cannot drift.
+
+**Tests.**
+
+- **Red.** `KitOrderTest` failed with "Error: Class ...Front\KitOrder not found". `ChipLimitsTest` failed with "Error: Class ...Domain\Look\ChipValues not found" (the class was later named `ChipLimits`). `ClassSinceTest` listed the three classes, "Failed asserting that two arrays are identical."
+- **Deliberate breaks.**
+  - `KitOrder` with `arsort()` failed both of its cases.
+  - `BuildLink` keeping 20 of its own, with `ChipLimits::VALUES` at 19, failed `ChipLimitsTest`: "Failed asserting that actual size 20 matches expected size 19."
+  - The three classes without `@since` failed `ClassSinceTest`.
+
+**Status:** Accepted.
+
+### D-1637 · The Build tab's row selectors are written once, the mapping's help describes its lines, and the stylesheets drop the bar's board · 2026-12-03
+
+**Context.** The M17 second pass's ADMIN-9, ADMIN-10 and FRONT-4.
+
+- **ADMIN-9.** The C-102 split copied `LIST` and `ROW` into `build-headings.ts`.
+- **ADMIN-10.** The attribute mapping's help (`cbuild-mapping-help`) and its whole-mapping problem (`cbuild-mapping-problem`) had ids nothing referenced.
+- **FRONT-4.** D-1139 took the bar's board out of `bar.php`. The stylesheets kept `:not(.cbuild-board--bar)` on every stage board, and `builder.spec.ts` kept it in a locator.
+
+**Decision.**
+
+- **The selectors.** `build-rows.ts` exports `LIST` and `ROW`, and `build-headings.ts` imports them.
+- **The mapping.** Each line's Attribute, its first control, is described by its own problem, then the whole mapping's problem where there is one, then the help. The help is long, so it describes one control a line, not all three. The Spec and Unit keep only the line's problem.
+- **The stylesheets.** `_tokens.scss`' `$board-places` and `_picture.scss`' three stage rules name `.cbuild-board` alone, and the e2e locator does too. Each sits inside `:where()`, so no rule's specificity changes.
+- **A test.** `StylesheetClassesTest` refuses a `cbuild-` class the builder's stylesheets name that no template, PHP class or script writes, beside three modifiers the code builds from a constant.
+
+**Why:** one home for each selector, ids a screen reader reaches, and no rule for markup that is gone.
+
+**Tests.**
+
+- **Red.**
+  - The Vitest case "the rows' selectors are written once" failed: `LIST` was undefined.
+  - `MappingWordsTest`'s two cases failed with "Failed asserting that two strings are identical."
+  - `StylesheetClassesTest` listed 'cbuild-board--bar'.
+- **Integration and browser, for the lead.** `SettingsPageTest::test_a_line_that_is_wrong_saves_nothing_and_is_shown_again_with_what_is_wrong` now expects the attribute's described-by with the help. The e2e locator at `builder.spec.ts:6853` is changed.
+- **Deliberate breaks.**
+  - The help left off the Attribute failed both `MappingWordsTest` cases.
+  - `:not(.cbuild-board--bar)` put back in `_picture.scss` failed `StylesheetClassesTest`.
+
+**Status:** Accepted.
+
+### D-1638 · The mutants the final runs found: SavedCheck's pool, the kits' order, the shelf's schema and the saved check's tuple · 2026-12-03
+
+**Context.** The X-3 lane's final runs.
+
+- **The domain's run.** `composer infection` on `src/Domain` at the lane's head left five mutants in `Domain\Saved\SavedCheck` that no test killed. They were in its pool (lines 114 and 135), from the D-1475 refactor, which is older than this lane. One `Coalesce` mutant there was caught by static analysis alone, and `tools/infection-static-allowed.txt` does not list it.
+- **The diff run.** `composer infection:diff` from f4849484 left six:
+  - `KitOrder`'s `(int)` cast;
+  - four `ArrayItemRemoval` mutants in the shelf's arguments of `BuildArguments`;
+  - `BuildState::check()`'s `candidates()[0]`.
+
+**Decision.**
+
+- **SavedCheck.** `fault()` keeps `?? 1`, and a test now holds it: a part with none left, on backorder and with no set size, is sold out. `pool()` leaves out a part whose count is unknown, a slot of more than one with no set size, because R7 refuses it in any build. Its `?? 1` and the mutants on it were equivalent, so they go. A test holds that a sold-out part is no replacement even where it is the nearest.
+- **KitOrder.** It reads the menu order through `Cast::int()`.
+- **BuildArguments.** `ChipLimitsTest` holds the shelf's `width`, `chips` and `sort` arguments whole.
+- **BuildState.** `check()` takes the slots' parts by destructuring (`[ $offered ] = ...`). A list and the same parts keyed by ID read alike there, so the index's mutant was equivalent.
+
+**Why:** both floors are 100 % in the domain and 98 % on the diff, with no static-only kill off the list.
+
+**Tests.** Red: Infection's escapes, as listed. Infection on `SavedCheck` alone: 35 mutants, covered MSI 100 %, no static-only kill. Deliberate break: `fault()` with `?? 0` failed `test_a_part_with_none_left_and_no_set_size_is_sold_out`, where 'no_fit' came in place of 'sold_out'. Leaving out the pool's stock test fails no test: the rules hold stock too (R7). Infection has no mutator that drops a conjunct, so that check stays as the spec words it.
+
+**Status:** Accepted.
+
 ### D-1660 · CI runs the full set before a merge; a local --full runs only to reproduce a CI failure or when CI cannot answer · 2026-12-03
 
 **Context.** CLAUDE.md asked for `bash tools/verify.sh --full` before every push, so a failure showed locally before CI's hour. D-1479 sharded CI's browser legs by measured time: the first sharded run on #218 (47194457064, 67ea4d9a) was green in 26 minutes, its longest job 25, where the unsharded draft took 66. A local `--full` takes about 71 minutes in one lane (`verify-full3.log`), so it no longer fails fast: it fails later than CI, holds a lane an agent could use, and starts from a lane's long-lived sites, which hid the fixture-order bugs CI's fresh sites found (D-1195's v1.5.0 run, the WP-CLI 3 change).
@@ -15436,22 +15657,5 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Why:** CI is the faster and the truer answer now: about 40 runners from fresh images against one Mac whose three lanes ran it at a load of about 21. The early catch stays where it is cheapest, the per-commit gates and focused tests, which take minutes.
 
 **Supersedes:** CLAUDE.md's "`--full` before every push", and the push half of D-570's `--split` (it stays for a local full run). The update run that 1.4.0's breaks made a rule before every push (D-549) runs in CI's newest leg on every push.
-
-**Status:** Accepted.
-
-### D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds · 2026-12-03
-
-**Context.** The lead asked for `verify.sh --full --split` to divide the browser step's projects between the two lanes by `tools/e2e-shards.json`'s measured seconds, instead of giving chromium-phone alone to the other lane. Then D-1660 made a local `--full` only a way to reproduce a CI failure, and the lead narrowed the ask: two lanes only, and dropped if it costs more than about 30 minutes.
-
-**Measure.** No site run was possible here, so these are replayed from `tools/e2e-shards.json`, CI's longest of runs 46853670391 and 47115376774:
-
-| Split | Lane 1 (seconds) | Lane 2 (seconds) | Longest |
-| --- | --- | --- | --- |
-| Today, by project | chromium-desktop, 2038 | chromium-phone, 1956 | 2038 |
-| Pooled, heaviest file first to the lighter lane | 1998 | 1996 | 1998 |
-
-The local logs agree that the two projects take about the same time. chromium-phone took 20.2, 21.8 and 24.1 minutes on the other lane (`tmp/split-2.log` of 30 November, `csb-f/tmp/split-{1,2}.log` of 2 December).
-
-**Decision.** `--split` keeps its split by project. A weighted split saves 40 seconds of a 34-minute step, 2 %. The real imbalance is when each lane starts its browsers. The other lane starts after its build and a fresh start. This lane starts after the static steps, the integration suite, i18n, Plugin Check and the fresh-lane check, which together take most of D-1660's 71 minutes. Equal halves don't touch that. And since D-1660 the split serves only a local reproduction. No second copy of the weights or of the exactly-once check was written.
 
 **Status:** Accepted.

@@ -14,9 +14,9 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots as KitSlots;
-use CreativeBranding\SkateboardBuilder\Front\Words;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor\SlotsDocument;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\SlotsDocument;
 use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -315,7 +315,7 @@ final class Slots {
 							count( $presets ),
 							'creative-skateboard-builder'
 						),
-						Words::joined(
+						ListWords::joined(
 							array_map(
 								/* translators: %s: a preset's name, quoted. */
 								static fn( string $name ): string => sprintf( __( '"%s"', 'creative-skateboard-builder' ), $name ),

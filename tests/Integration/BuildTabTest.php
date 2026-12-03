@@ -714,6 +714,26 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'id="cbuild_build"', $this->panel( $kit ) );
 	}
 
+	// The M17 second pass's ADMIN-5 (D-1635): each arrow's hidden name was 'Move up' and the row's legend joined with a
+	// space, so a translation could not put the row's name first.
+	public function test_each_arrows_name_is_one_pattern_a_translation_can_reorder(): void {
+		$this->as( 'shop_manager' );
+		$reorder = static fn( string $translated, string $text ): string => match ( $text ) {
+			'Move up %s'   => '%s, up',
+			'Move down %s' => '%s, down',
+			default        => $translated,
+		};
+		add_filter( 'gettext_creative-skateboard-builder', $reorder, 10, 2 );
+		try {
+			$panel = $this->panel( KitFactory::kit() );
+		} finally {
+			remove_filter( 'gettext_creative-skateboard-builder', $reorder, 10 );
+		}
+		foreach ( array( 'up', 'down' ) as $control ) {
+			self::assertSame( 1, preg_match_all( '/id="cbuild-kit-slots-1-' . $control . '"><svg[^>]*>.*?<\/svg><span class="screen-reader-text">Slot: Trucks, ' . $control . '<\/span>/', $panel ), $control );
+		}
+	}
+
 	public function test_each_slot_is_a_card_headed_by_its_label_and_units_and_moved_by_icon_buttons_named_with_it(): void {
 		$this->as( 'shop_manager' );
 		// A slot has its attribute fold once the shop has an attribute. The row is rolled back after the test; the

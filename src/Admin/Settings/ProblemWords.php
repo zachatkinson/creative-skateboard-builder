@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,7 +45,7 @@ final class ProblemWords {
 			SettingsEditor::COUPONS_INVALID   => __( 'Choose where the coupon applies from the list.', 'creative-skateboard-builder' ),
 			SettingsEditor::ORDER_UNKNOWN     => __( 'Choose the Recommended order from the list.', 'creative-skateboard-builder' ),
 			/* translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000. */
-			SettingsEditor::RATE_INVALID      => sprintf( __( 'Enter a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), BuildTerms::RATE_MIN, BuildTerms::RATE_MAX ),
+			SettingsEditor::RATE_INVALID      => sprintf( __( 'Enter a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), RouteTerms::RATE_MIN, RouteTerms::RATE_MAX ),
 			SettingsEditor::HEADER_INVALID    => __( 'Enter the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.', 'creative-skateboard-builder' ),
 			SettingsEditor::FEE_INVALID       => __( 'Enter an amount with up to four decimals, or 0 for none.', 'creative-skateboard-builder' ),
 			SettingsEditor::LEAD_TIME_LONG    => __( 'The lead time is too long. Use 200 characters or fewer.', 'creative-skateboard-builder' ),

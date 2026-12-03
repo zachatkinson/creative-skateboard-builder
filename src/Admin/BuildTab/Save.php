@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Service\KitDraft;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -68,15 +67,14 @@ final class Save {
 		$whole = '1' === ( $sent[ BuildTab::END ] ?? '' );
 		unset( $sent[ BuildTab::END ] );
 
-		$stored = StoredKit::named( $product );
+		$stored = HeldDocuments::of( $product );
 		$draft  = $this->editor->draft( $sent, $stored, wc_get_price_decimal_separator(), $this->place?->pages( $product->get_id() ) );
 		if ( ! $whole ) {
 			self::cut( $product, $draft );
 			return;
 		}
-		$keys = Options::kitDocumentNames();
 		foreach ( $draft->documents as $name => $document ) {
-			StoredKit::write( $product, $keys[ $name ], $document );
+			HeldDocuments::put( $product, $name, $document );
 		}
 
 		// The kit as the owner now sees it: what was saved, what was refused as typed, and what was left alone.

@@ -4267,10 +4267,6 @@ msgstr "Vous ne connaissez pas votre largeur ?"
 msgid "Deck width by shoe size"
 msgstr "Largeur de planche selon la pointure"
 
-#: src/Front/CompareView.php:125
-msgid "Choose two or three of your saved builds to compare."
-msgstr "Choisissez deux ou trois de vos montages enregistrés à comparer."
-
 #: src/Front/CompareView.php:244
 msgid "No total to compare"
 msgstr "Aucun total à comparer"
@@ -6442,3 +6438,11 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Front/CompareView.php:125
+msgid "Choose two or more of your saved builds to compare."
+msgstr "Choisissez au moins deux de vos montages enregistrés à comparer."
+
+#: src/Front/SavedBuildForms.php:101
+msgid "The build could not be changed just now. Please try again."
+msgstr "Le montage n’a pas pu être modifié pour le moment. Veuillez réessayer."

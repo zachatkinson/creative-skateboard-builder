@@ -95,8 +95,9 @@ final class SavedBuildForms {
 		$gone   = $rename ? null : ( $this->saved )()->find( $user, $uuid );
 		$done   = $rename ? ( $this->saved )()->rename( $user, $uuid, self::posted( SavedBuildHooks::NAME ) ) : ( $this->saved )()->delete( $user, $uuid );
 		if ( ! $done && null !== ( $this->saved )()->find( $user, $uuid ) ) {
-			// Theirs, and the table refused the change: it is in the log.
-			self::failed();
+			// Theirs, and the table refused the change: it is in the log. Said as a change, not a save (the M17 second
+			// pass's FRONT-7, D-1635).
+			wc_add_notice( __( 'The build could not be changed just now. Please try again.', 'creative-skateboard-builder' ), 'error' );
 			return;
 		}
 		if ( ! $done ) {

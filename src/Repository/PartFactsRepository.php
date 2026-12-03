@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Repository;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\RankText;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\PartRank;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -451,7 +451,7 @@ final class PartFactsRepository implements PartFacts {
 				$specs,
 				// A row kept before 1.3.0 holds no rank: read again from the shop, as a row an hour old is.
 				null === $rank ? 0 : Cast::int( $row['read_at'] ?? null ),
-				null === $rank || 1 !== preg_match( PartRank::PATTERN, $rank ) ? null : (int) $rank
+				RankText::read( $rank )
 			);
 		}
 		return $facts;

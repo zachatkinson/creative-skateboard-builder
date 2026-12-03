@@ -12,9 +12,13 @@ export interface Query {
 	( ready: () => void ): unknown;
 }
 
-const LIST = '.cbuild-kit-rows';
+/**
+ * A list of rows, and a row in it: the Build tab's slots, layers and rules. The headings read them too (M17's second
+ * pass, ADMIN-9, D-1637).
+ */
+export const LIST = '.cbuild-kit-rows';
 
-const ROW = '.cbuild-kit-row';
+export const ROW = '.cbuild-kit-row';
 
 /**
  * The rows of a list, in the order they stand in.

@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Budget;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuilds;
@@ -47,6 +46,7 @@ final readonly class GuidedBuilds {
 	 * @param Kits|null $kits  Nothing here reads it; null from this release's callers.
 	 * @param PartCards $cards The parts' cards, for a build's picture.
 	 * @param Money     $money Writes an amount as the shop does.
+	 * @param ShopFit   $fit   The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
 	 */
 	public function __construct(
 		/**
@@ -58,7 +58,8 @@ final readonly class GuidedBuilds {
 		 */
 		public ?Kits $kits,
 		private PartCards $cards,
-		private Money $money
+		private Money $money,
+		private ShopFit $fit = new ShopFit()
 	) {}
 
 	/**
@@ -110,7 +111,7 @@ final readonly class GuidedBuilds {
 	public function of( State $state, ?Measure $width, ?Span $wheels, ?int $budget ): array {
 		$kit        = $state->kit;
 		$candidates = self::candidates( $state );
-		$engine     = FitEngine::standard();
+		$engine     = $this->fit->engine;
 		$pricer     = new Pricer();
 		$decimals   = ShopDecimals::of( $this->money );
 		$made       = array();

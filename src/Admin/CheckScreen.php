@@ -25,7 +25,6 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
-use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -31,9 +31,10 @@ final class Notes {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Kits $kits Finds the parts a slot's sources take.
+	 * @param Kits      $kits   Finds the parts a slot's sources take.
+	 * @param FitEngine $engine The shop's one fit engine (S2-22, D-1630).
 	 */
-	public function __construct( private Kits $kits ) {}
+	public function __construct( private Kits $kits, private FitEngine $engine ) {}
 
 	/**
 	 * What to know of the kit as it will stand: in each slot that takes more than one unit, how many of its parts
@@ -52,7 +53,7 @@ final class Notes {
 		} catch ( InvalidDocument ) {
 			return array();
 		}
-		$engine = FitEngine::standard();
+		$engine = $this->engine;
 		$notes  = array();
 		foreach ( $kit->slots->all() as $slot ) {
 			if ( 1 === $slot->units ) {

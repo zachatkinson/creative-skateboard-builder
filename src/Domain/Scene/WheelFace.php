@@ -37,25 +37,25 @@ use function sprintf;
 final class WheelFace {
 
 	/** The photo's sides differ by more than 3 %. */
-	public const NOT_SQUARE = 'not_square';
+	public const string NOT_SQUARE = 'not_square';
 
 	/** A corner of the photo is not white or clear. */
-	public const NO_PLAIN_BACKGROUND = 'no_plain_background';
+	public const string NO_PLAIN_BACKGROUND = 'no_plain_background';
 
 	/** The wheel fills less than half the photo, or there is none. */
-	public const TOO_SMALL = 'too_small';
+	public const string TOO_SMALL = 'too_small';
 
 	/** The wheel is wider than it is tall, or taller than wide: seen at an angle. */
-	public const NOT_FACE_ON = 'not_face_on';
+	public const string NOT_FACE_ON = 'not_face_on';
 
 	/** The wheel's centre is off the photo's by more than 8 % of its side. */
-	public const NOT_CENTRED = 'not_centred';
+	public const string NOT_CENTRED = 'not_centred';
 
 	/** What fills the photo is not one round wheel: a set, a box, a pack. */
-	public const NOT_ONE_WHEEL = 'not_one_wheel';
+	public const string NOT_ONE_WHEEL = 'not_one_wheel';
 
 	/** The fewest samples a side the grid needs. */
-	private const LEAST = 16;
+	private const int LEAST = 16;
 
 	/**
 	 * A reading: a face, or a refusal.

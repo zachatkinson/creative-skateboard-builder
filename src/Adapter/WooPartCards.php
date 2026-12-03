@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\LayerMeta;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use WC_Product;
 use WP_Post;
@@ -155,7 +154,7 @@ final class WooPartCards implements PartCards {
 		$images  = array();
 		foreach ( $missed as $id => $product ) {
 			// The photo, else the layer image the card falls back to (D-282), read with the rest in one query.
-			$layers[ $id ] = LayerMeta::inUse( $product, $parents[ $product->get_parent_id() ] ?? null );
+			$layers[ $id ] = PartMeta::drawn( $product, $parents[ $product->get_parent_id() ] ?? null );
 			$photo         = Cast::int( $product->get_image_id() );
 			$photo         = $photo > 0 ? $photo : $layers[ $id ];
 			if ( $photo > 0 ) {

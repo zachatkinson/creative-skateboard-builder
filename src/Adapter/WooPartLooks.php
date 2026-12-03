@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\LayerMeta;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use WC_Product;
 use WP_Post;
@@ -166,7 +165,7 @@ final class WooPartLooks implements PartLooks {
 		return array(
 			'product'    => $owner->get_id(),
 			'photo'      => Cast::int( $product->get_image_id() ),
-			'layer'      => LayerMeta::inUse( $product, $variable ),
+			'layer'      => PartMeta::drawn( $product, $variable ),
 			// WordPress stores a title with its entities written out; this is plain text, which the edge escapes.
 			'name'       => PlainText::of( $owner->get_name() ),
 			'attributes' => $attributes,

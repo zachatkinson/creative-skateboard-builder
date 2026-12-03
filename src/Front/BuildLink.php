@@ -12,14 +12,14 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
-use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\PositiveId;
 use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 
@@ -123,11 +123,6 @@ final readonly class BuildLink {
 	) {}
 
 	/**
-	 * The most chip groups a link carries, and values a group.
-	 */
-	private const array CHIPS = array( 4, 20 );
-
-	/**
 	 * Read what a request sent under `cbuild`.
 	 *
 	 * @since 0.6.0
@@ -215,7 +210,7 @@ final readonly class BuildLink {
 			$width,
 			self::chips( $sent['_chips'] ?? null ),
 			self::text( $sent['_q'] ?? null ),
-			in_array( $sort, ShelfAsk::SORTS, true ) ? Cast::str( $sort ) : ShelfAsk::SORTS[0]
+			( is_string( $sort ) ? ShelfSort::tryFrom( $sort ) : null )->value ?? ShelfSort::Recommended->value
 		);
 	}
 
@@ -230,7 +225,7 @@ final readonly class BuildLink {
 	public function isClean(): bool {
 		return array() === $this->picks && null === $this->was && null === $this->step && null === $this->assembly && null === $this->preset
 			&& '' === $this->brand && '' === $this->size && 0 === $this->shown && '' === $this->replace && array() === $this->none
-			&& '' === $this->shelf->width && array() === $this->shelf->chips && '' === $this->shelf->query && ShelfAsk::SORTS[0] === $this->shelf->sort
+			&& '' === $this->shelf->width && array() === $this->shelf->chips && '' === $this->shelf->query && ShelfSort::Recommended->value === $this->shelf->sort
 			&& $this->guide->isEmpty()
 			&& array() === $this->undo;
 	}
@@ -332,7 +327,7 @@ final readonly class BuildLink {
 			'_saved'          => $this->saved,
 			FormFields::WIDTH => $this->shelf->width,
 			'_q'              => $this->shelf->query,
-			'_sort'           => ShelfAsk::SORTS[0] === $this->shelf->sort ? '' : $this->shelf->sort,
+			'_sort'           => ShelfSort::Recommended->value === $this->shelf->sort ? '' : $this->shelf->sort,
 			'_chips'          => $this->shelf->chips,
 			'_guide'          => $this->guide->isEmpty() ? array() : $this->guide->query(),
 		);
@@ -527,13 +522,13 @@ final readonly class BuildLink {
 	private static function chips( mixed $sent ): array {
 		$chips = array();
 		foreach ( is_array( $sent ) ? $sent : array() as $group => $values ) {
-			if ( count( $chips ) === self::CHIPS[0] || ! is_string( $group ) || ! Fields::isKey( $group ) || ! is_array( $values ) ) {
+			if ( count( $chips ) === ChipLimits::GROUPS || ! is_string( $group ) || ! Fields::isKey( $group ) || ! is_array( $values ) ) {
 				continue;
 			}
 			$kept = array();
 			foreach ( $values as $value ) {
 				$value = self::matching( $value, '/' . BuildArguments::CHIP . '/' );
-				if ( '' !== $value && count( $kept ) < self::CHIPS[1] ) {
+				if ( '' !== $value && count( $kept ) < ChipLimits::VALUES ) {
 					$kept[] = $value;
 				}
 			}

@@ -256,7 +256,7 @@ final class CompareBuildsTest extends CartTestCase {
 			$html = $this->compare( $asked );
 			self::assertStringNotContainsString( 'Ana ', $html, 'nothing of another customer\'s' );
 			self::assertStringNotContainsString( 'cbuild-compare__table', $html );
-			self::assertStringContainsString( 'Choose two or three of your saved builds to compare.', $html );
+			self::assertStringContainsString( 'Choose two or more of your saved builds to compare.', $html );
 		}
 		wp_set_current_user( 0 );
 		self::assertStringNotContainsString( 'Ana ', $this->compare( array( $a, $b ) ), 'nor to a visitor' );

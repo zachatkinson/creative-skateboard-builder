@@ -29,8 +29,8 @@ final class StoredSpecs {
 	 *
 	 * @since 0.4.0
 	 */
-	public const TABLE_MISSING = 'table_missing';
-	public const SIZE_MISSING  = 'size_missing';
+	public const string TABLE_MISSING = 'table_missing';
+	public const string SIZE_MISSING  = 'size_missing';
 
 	/**
 	 * The part's own values: those that are text and not blank, trimmed, by key. A key this version does not know is

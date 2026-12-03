@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
-use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

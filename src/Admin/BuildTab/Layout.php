@@ -11,8 +11,11 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardSize;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\KitLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Motion;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShelfSearch;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\StageSide;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -164,10 +167,10 @@ final class Layout {
 	 */
 	private static function chosen( array $document, string $key ): string {
 		$choices = match ( $key ) {
-			'stage_side' => KitLayout::SIDES,
-			'board_size' => KitLayout::SIZES,
-			'search'     => KitLayout::SEARCHES,
-			default      => KitLayout::MOTIONS,
+			'stage_side' => StageSide::values(),
+			'board_size' => BoardSize::values(),
+			'search'     => ShelfSearch::values(),
+			default      => Motion::values(),
 		};
 		return is_string( $document[ $key ] ?? null ) ? $document[ $key ] : $choices[0];
 	}
@@ -180,20 +183,20 @@ final class Layout {
 	private static function choices(): array {
 		return array(
 			'stage_side' => array(
-				'left'  => __( 'Left', 'creative-skateboard-builder' ),
-				'right' => __( 'Right', 'creative-skateboard-builder' ),
+				StageSide::Left->value  => __( 'Left', 'creative-skateboard-builder' ),
+				StageSide::Right->value => __( 'Right', 'creative-skateboard-builder' ),
 			),
 			'board_size' => array(
-				'large'    => __( 'Large, 60% of the width', 'creative-skateboard-builder' ),
-				'balanced' => __( 'Balanced, 50% of the width', 'creative-skateboard-builder' ),
+				BoardSize::Large->value    => __( 'Large, 60% of the width', 'creative-skateboard-builder' ),
+				BoardSize::Balanced->value => __( 'Balanced, 50% of the width', 'creative-skateboard-builder' ),
 			),
 			'search'     => array(
-				'creative_search' => __( 'Creative Search where it is active, the builder\'s own otherwise', 'creative-skateboard-builder' ),
-				'own'             => __( 'The builder\'s own always', 'creative-skateboard-builder' ),
+				ShelfSearch::CreativeSearch->value => __( 'Creative Search where it is active, the builder\'s own otherwise', 'creative-skateboard-builder' ),
+				ShelfSearch::Own->value            => __( 'The builder\'s own always', 'creative-skateboard-builder' ),
 			),
 			'motion'     => array(
-				'playful' => __( 'Playful: parts move onto the board', 'creative-skateboard-builder' ),
-				'subtle'  => __( 'Subtle: parts fade in, for every shopper', 'creative-skateboard-builder' ),
+				Motion::Playful->value => __( 'Playful: parts move onto the board', 'creative-skateboard-builder' ),
+				Motion::Subtle->value  => __( 'Subtle: parts fade in, for every shopper', 'creative-skateboard-builder' ),
 			),
 		);
 	}

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -112,8 +113,8 @@ final class Choices {
 	 */
 	public static function orders(): array {
 		return array(
-			BuildTerms::ORDERS[0] => __( 'Featured, then by popularity', 'creative-skateboard-builder' ),
-			BuildTerms::ORDERS[1] => __( 'The shop\'s own order', 'creative-skateboard-builder' ),
+			RecommendedOrder::BestSelling->value => __( 'Featured, then by popularity', 'creative-skateboard-builder' ),
+			RecommendedOrder::MenuOrder->value   => __( 'The shop\'s own order', 'creative-skateboard-builder' ),
 		);
 	}
 }

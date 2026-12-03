@@ -82,10 +82,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 			/* translators: %s: a number of findings. */
 			$cbuild_result = sprintf( _n( 'The check found %s thing to fix.', 'The check found %s things to fix.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) );
 			if ( $others > 0 ) {
-				$cbuild_result .= ' ' . sprintf(
-					/* translators: %s: a number of findings. */
-					_n( 'It also found %s note that keeps no part out, such as a part with no layer image.', 'It also found %s notes that keep no part out, such as parts with no layer image.', $others, 'creative-skateboard-builder' ),
-					number_format_i18n( $others )
+				$cbuild_result = \CreativeBranding\SkateboardBuilder\Front\Words\ListWords::sentences(
+					$cbuild_result,
+					sprintf(
+						/* translators: %s: a number of findings. */
+						_n( 'It also found %s note that keeps no part out, such as a part with no layer image.', 'It also found %s notes that keep no part out, such as parts with no layer image.', $others, 'creative-skateboard-builder' ),
+						number_format_i18n( $others )
+					)
 				);
 			}
 		}

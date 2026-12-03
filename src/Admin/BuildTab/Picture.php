@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -118,7 +118,7 @@ final class Picture {
 					: sprintf(
 						/* translators: %s: the slots the picture draws, bottom first, such as "Grip tape, Deck and Trucks". */
 						__( 'From the bottom: %s', 'creative-skateboard-builder' ),
-						Words::joined( array_map( static fn( string $slot ): string => $drawn['labels'][ $slot ], $drawn['order'] ) )
+						ListWords::joined( array_map( static fn( string $slot ): string => $drawn['labels'][ $slot ], $drawn['order'] ) )
 					)
 			),
 		);

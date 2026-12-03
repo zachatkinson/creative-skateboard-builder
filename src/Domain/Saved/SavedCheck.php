@@ -122,7 +122,8 @@ final readonly class SavedCheck {
 
 	/**
 	 * The parts a changed pick may change to: not the part itself, nor one the shop holds too few of either, as many
-	 * as a build takes of it (R7), as the validator counts them.
+	 * as a build takes of it (R7), as the validator counts them. A part whose count is unknown, a slot of more than one
+	 * with no set size, is left out here: R7 refuses it in any build (D-1638).
 	 *
 	 * @param Kit        $kit     The kit.
 	 * @param FitEngine  $engine  The engine.
@@ -132,7 +133,14 @@ final readonly class SavedCheck {
 	 * @return list<Part>
 	 */
 	private static function pool( Kit $kit, FitEngine $engine, string $slot, int $id, array $offered ): array {
-		return array_values( array_filter( $offered, static fn( Part $candidate ): bool => $candidate->id !== $id && $candidate->covers( $engine->quantity( $kit, $slot, $candidate ) ?? 1 ) ) );
+		$pool = array();
+		foreach ( $offered as $candidate ) {
+			$quantity = $engine->quantity( $kit, $slot, $candidate );
+			if ( $candidate->id !== $id && null !== $quantity && $candidate->covers( $quantity ) ) {
+				$pool[] = $candidate;
+			}
+		}
+		return $pool;
 	}
 
 	/**

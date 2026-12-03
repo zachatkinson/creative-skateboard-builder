@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
-use CreativeBranding\SkateboardBuilder\Support\LayerMeta;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -53,14 +53,14 @@ final class Layer {
 	 * @return array{id: string, name: string, value: string, open: bool, note: string, src: string, box: array{int, int}|null, caption: string, choose: string, remove: string, title: string, types: list<string>}
 	 */
 	public function field( WC_Product $product, string $id, string $name ): array {
-		$own       = LayerMeta::own( $product );
+		$own       = HeldSettings::layer( $product );
 		$variation = $product->is_type( 'variation' );
 		$note      = self::note( ! $this->needs->cutOut( $product ), $variation );
 		$parent    = 0 === $own && $variation ? self::parentImage( $product ) : 0;
 		$shown     = $parent > 0 ? $parent : $own;
 		if ( $parent > 0 ) {
 			/* translators: %d: an attachment's ID. */
-			$note .= ' ' . sprintf( __( 'In use: image #%d, from the parent product.', 'creative-skateboard-builder' ), $parent );
+			$note = ListWords::sentences( $note, sprintf( __( 'In use: image #%d, from the parent product.', 'creative-skateboard-builder' ), $parent ) );
 		}
 		$size    = $this->needs->size( $product );
 		$caption = self::caption( $size );
@@ -112,7 +112,7 @@ final class Layer {
 	 */
 	private static function parentImage( WC_Product $product ): int {
 		$whole = wc_get_product( $product->get_parent_id() );
-		return $whole instanceof WC_Product ? LayerMeta::own( $whole ) : 0;
+		return $whole instanceof WC_Product ? HeldSettings::layer( $whole ) : 0;
 	}
 
 	/**

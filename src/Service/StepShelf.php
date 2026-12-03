@@ -9,21 +9,21 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\KitLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShelfSearch;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Listing;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Query;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelved;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\PartLooks;
@@ -67,9 +67,10 @@ final class StepShelf {
 	 * @param Ranking      $ranking  A search engine's ranking.
 	 * @param TextFolding  $folding  How search folds text.
 	 * @param ShopSettings $settings The attribute mapping.
+	 * @param ShopFit      $fit      The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
 	 */
-	public function __construct( private PartLooks $looks, private PartCards $cards, private Ranking $ranking, private TextFolding $folding, private ShopSettings $settings ) {
-		$this->sizes = new SizePicker( FitEngine::standard() );
+	public function __construct( private PartLooks $looks, private PartCards $cards, private Ranking $ranking, private TextFolding $folding, private ShopSettings $settings, private ShopFit $fit = new ShopFit() ) {
+		$this->sizes = new SizePicker( $this->fit->engine );
 	}
 
 	/**
@@ -107,7 +108,7 @@ final class StepShelf {
 				$named[] = $group->name;
 			}
 		}
-		return new ShelfView( $listing, $labels, $sizes, $text, in_array( $query->sort, ShelfAsk::SORTS, true ) ? $query->sort : ShelfAsk::SORTS[0], $width, $this->looks->attributes( $named ), $names, $this->hidden( $ask, $listing, $current, $brands ) );
+		return new ShelfView( $listing, $labels, $sizes, $text, ( ShelfSort::tryFrom( $query->sort ) ?? ShelfSort::Recommended )->value, $width, $this->looks->attributes( $named ), $names, $this->hidden( $ask, $listing, $current, $brands ) );
 	}
 
 	/**
@@ -217,7 +218,7 @@ final class StepShelf {
 		$ranked    = null;
 		$corrected = null;
 		// A kit whose Search is its own never asks a search engine (D-255); one that allows it asks where one answers.
-		if ( '' !== $text && $query->ranked && KitLayout::SEARCHES[0] === $state->kit->layout->search ) {
+		if ( '' !== $text && $query->ranked && ShelfSearch::CreativeSearch->value === $state->kit->layout->search ) {
 			$ranking = $this->ranking->ranked( $text, $ids );
 			if ( null !== $ranking ) {
 				$ranked    = $ranking['ids'];

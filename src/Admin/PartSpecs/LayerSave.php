@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
-use CreativeBranding\SkateboardBuilder\Support\LayerMeta;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 
@@ -60,7 +59,7 @@ final class LayerSave {
 		// The image the part already has is no change, so it is not checked again: one set under 1.0.x's sizes, as a
 		// grip's swatch, keeps the product saving as it did (the auditor's 1.1.0 should-fix 1, D-307). The CSV does the
 		// same (LayerColumn::asked()).
-		if ( $id > 0 && LayerMeta::own( $product ) === $id ) {
+		if ( $id > 0 && HeldSettings::layer( $product ) === $id ) {
 			return;
 		}
 		$texts = array();

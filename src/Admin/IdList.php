@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -31,6 +31,6 @@ final class IdList {
 	 * @param string $ids IDs joined with `, `.
 	 */
 	public static function of( string $ids ): string {
-		return '' === $ids ? '' : Words::joined( explode( ', ', $ids ) );
+		return '' === $ids ? '' : ListWords::joined( explode( ', ', $ids ) );
 	}
 }

@@ -25,8 +25,8 @@ final class CompareViewTest extends TestCase {
 	 * @return iterable<string, array{int, string|null}>
 	 */
 	public static function counts(): iterable {
-		yield 'none of the customer\'s own' => array( 0, 'Choose two or three of your saved builds to compare.' );
-		yield 'one' => array( 1, 'Choose two or three of your saved builds to compare.' );
+		yield 'none of the customer\'s own' => array( 0, 'Choose two or more of your saved builds to compare.' );
+		yield 'one' => array( 1, 'Choose two or more of your saved builds to compare.' );
 		yield 'two, compared' => array( 2, null );
 		yield 'three, compared' => array( 3, null );
 	}

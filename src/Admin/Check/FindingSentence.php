@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Admin\SpecByName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
@@ -134,7 +134,7 @@ final class FindingSentence {
 		$scene = CatalogueCheck::SCENE_ASSUMED === ( $finding->values['note'] ?? '' );
 		if ( $scene && count( $names ) > 1 ) {
 			/* translators: %s: two or more specs' names, such as Nose length, Tail length and Concave depth. */
-			return sprintf( __( '%s are not filled in, so the 3D view draws the usual ones. The part is still offered. Fill them in on its Part specs to draw it as it is.', 'creative-skateboard-builder' ), Words::joined( $names ) );
+			return sprintf( __( '%s are not filled in, so the 3D view draws the usual ones. The part is still offered. Fill them in on its Part specs to draw it as it is.', 'creative-skateboard-builder' ), ListWords::joined( $names ) );
 		}
 		if ( $scene ) {
 			/* translators: %s: a spec's name, such as Nose length. */

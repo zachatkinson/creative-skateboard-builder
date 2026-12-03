@@ -17,6 +17,8 @@ use function str_pad;
 /**
  * A size as the chips, the build link and the state route name it, `8.25in` or `54mm`, and back. The name is written
  * and read here alone, so the two never drift (S3-3). Moved from `Look\Shelf`, which lists a step (C-111, D-1441).
+ *
+ * @since 1.7.0
  */
 final class SizeName {
 

@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -160,7 +159,7 @@ final class KitProduct extends WC_Product {
 	 * @return array<string, mixed>|null
 	 */
 	public function document( string $key ): ?array {
-		return StoredKit::read( $this, $key );
+		return KitDocuments::read( $this, $key );
 	}
 
 	/**

@@ -24,7 +24,6 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ReviewView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShownPanel;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StatusLine;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepView;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepWords;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\SummaryView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\SwapsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeSwitches;
