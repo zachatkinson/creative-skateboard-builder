@@ -878,6 +878,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1217 · The carts' showing of a build is six classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-six-classes-each-with-one-job--2026-12-02)
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
+- [D-1220 · The specs import's summary says each count in a sentence of its own](#d-1220--the-specs-imports-summary-says-each-count-in-a-sentence-of-its-own--2026-12-02)
 
 ## The decisions
 
@@ -12249,6 +12250,25 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 - **Red run:** `BuilderRequestTest::test_the_address_chooses_the_screen_spec_tables_unless_another_tab_is_asked_for`, `Error: Class "CreativeBranding\SkateboardBuilder\Admin\BuilderRequest" not found`.
 - **Deliberate break,** `answer()` never giving the import's file: `Failed asserting that '' starts with "\xEF\xBB\xBFid,sku,name,"`, BuilderRequestTest.php:63.
 - **Restored:** the Builder page's integration tests pass, with the import's, the check's and the spec tables' screens (969 tests, 16 skipped as before).
+
+### D-1220 · The specs import's summary says each count in a sentence of its own · 2026-12-02
+
+**Context.** M17's L2-28, the 1.6.0 audit's S3-25. `wp cbuild specs import` ended with one sentence holding three counts (`SpecsCommand.php:158`, `:169`), with no `_n()`, so "1 would stay as they are" could not be said right in English or French.
+
+**Decision.** Each summary is four sentences joined by a space: a lead, then one sentence per count, each through `_n()` with its own translators comment.
+
+- **Dry run:** "Dry run: nothing was written. 1 part would change. 1 part would stay as it is. 0 rows cannot be read."
+- **Import:** "Imported. 121 parts changed. 1 part was already as the file has it. 0 rows were not written."
+
+"%s part would change." is the import tab's own sentence (`templates/admin/import.php`), so the two surfaces share it. The French is hand-written for the seven new entries.
+
+**Reason.** `_n()` for counts, and no sentence put together from pieces (`CLAUDE.md`, Strings).
+
+**Evidence.**
+
+- **Red run:** `CliTest::test_a_dry_run_says_what_a_file_would_do_and_writes_nothing` failed at CliTest.php:188, and `test_an_import_writes_the_rows_that_read_lists_the_rest_and_exits_1_for_them` at :224.
+- **Deliberate break,** the "stay" count's plural made singular: `+'… 0 part would stay as it is. …'` at CliTest.php:196.
+- **Restored:** CliTest's 10 tests pass.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

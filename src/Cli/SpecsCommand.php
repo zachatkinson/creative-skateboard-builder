@@ -157,8 +157,18 @@ final class SpecsCommand {
 			$refused = $summary['refused'];
 			$this->import->discard();
 			self::listRefused( $refused, $format );
-			/* translators: 1: parts the file would change. 2: parts it would leave as they are. 3: rows that cannot be read. */
-			$said = sprintf( __( 'Dry run: %1$s would change, %2$s would stay as they are, %3$s cannot be read. Nothing was written.', 'creative-skateboard-builder' ), number_format_i18n( $changed ), number_format_i18n( $same ), number_format_i18n( $summary['rows'] ) );
+			$said = implode(
+				' ',
+				array(
+					__( 'Dry run: nothing was written.', 'creative-skateboard-builder' ),
+					/* translators: %s: how many parts the file would change. */
+					sprintf( _n( '%s part would change.', '%s parts would change.', $changed, 'creative-skateboard-builder' ), number_format_i18n( $changed ) ),
+					/* translators: %s: how many parts the file would leave as they are. */
+					sprintf( _n( '%s part would stay as it is.', '%s parts would stay as they are.', $same, 'creative-skateboard-builder' ), number_format_i18n( $same ) ),
+					/* translators: %s: how many of the file's rows cannot be read. */
+					sprintf( _n( '%s row cannot be read.', '%s rows cannot be read.', $summary['rows'], 'creative-skateboard-builder' ), number_format_i18n( $summary['rows'] ) ),
+				)
+			);
 			self::finish( $said, array() === $refused );
 			return;
 		}
@@ -168,8 +178,19 @@ final class SpecsCommand {
 			WP_CLI::error( __( 'A batch of the import failed. The rows before it are written, and the rest are tried again in the background. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ) );
 		}
 		self::listRefused( $state->refused, $format );
-		/* translators: 1: parts changed. 2: parts left as they were. 3: rows not written. */
-		$said = sprintf( __( 'Imported: %1$s changed, %2$s already as the file has them, %3$s not written.', 'creative-skateboard-builder' ), number_format_i18n( $state->changed ), number_format_i18n( $state->same ), number_format_i18n( self::rows( $state->refused ) ) );
+		$unwritten = self::rows( $state->refused );
+		$said      = implode(
+			' ',
+			array(
+				__( 'Imported.', 'creative-skateboard-builder' ),
+				/* translators: %s: how many parts the import changed. */
+				sprintf( _n( '%s part changed.', '%s parts changed.', $state->changed, 'creative-skateboard-builder' ), number_format_i18n( $state->changed ) ),
+				/* translators: %s: how many parts were already as the file has them. */
+				sprintf( _n( '%s part was already as the file has it.', '%s parts were already as the file has them.', $state->same, 'creative-skateboard-builder' ), number_format_i18n( $state->same ) ),
+				/* translators: %s: how many of the file's rows were not written. */
+				sprintf( _n( '%s row was not written.', '%s rows were not written.', $unwritten, 'creative-skateboard-builder' ), number_format_i18n( $unwritten ) ),
+			)
+		);
 		self::finish( $said, array() === $state->refused );
 	}
 
