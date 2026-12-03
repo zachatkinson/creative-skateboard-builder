@@ -697,6 +697,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1575 · Gate 34 reads the reason above a wrapped selector](#d-1575--gate-34-reads-the-reason-above-a-wrapped-selector--2026-12-03)
 - [D-1559 · The previous release's members are held across src/ and every template, inherited members and callbacks included](#d-1559--the-previous-releases-members-are-held-across-src-and-every-template-inherited-members-and-callbacks-included--2026-12-03)
 - [D-1560 · PreviousMethodsRule reads callables and array callbacks too](#d-1560--previousmethodsrule-reads-callables-and-array-callbacks-too--2026-12-03)
+- [D-1564 · Gate 7 reads WooCommerce's Internal namespace however it is named, and gate 8's per-cent rule has its snippet](#d-1564--gate-7-reads-woocommerces-internal-namespace-however-it-is-named-and-gate-8s-per-cent-rule-has-its-snippet--2026-12-03)
 
 ### Releases and the repository
 
@@ -14751,5 +14752,17 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** the rule is about the method a request reaches on the previous release's object; how the code names it does not change that.
 
 **Tests.** Red: with the rule as it was, `PreviousMethodsRuleTest` expected `WooPartLooks::withPrices()` (new since 1.6.0) at lines 32 and 33 of `data/Caller.php`, as `$looks->withPrices( ... )` and `array( $looks, 'withPrices' )`, and got neither; `array( $looks, 'looks' )`, a method 1.6.0 had, is not reported. The array form reads only a method the class has now, so the data's callbacks use a real one. The tree analyses clean. Deliberate break: the first-class callable no longer unwrapped, and line 32 went unreported.
+
+**Status:** Accepted.
+
+### D-1564 · Gate 7 reads WooCommerce's Internal namespace however it is named, and gate 8's per-cent rule has its snippet · 2026-12-03
+
+**Context.** The M17 gate audit found gate 7 (B13) matching `Automattic\WooCommerce\Internal\` alone, so `use Automattic\WooCommerce as Woo; Woo\Internal\…`, a grouped `use Automattic\WooCommerce\{Internal\…}` and the name in a string with doubled backslashes passed it. It also found gate 8's rule against a space before a per cent sign (B17, D-774) with no snippet, so a broken pattern would pass the self-test.
+
+**Decision.** Gate 7 matches `Internal` after `WooCommerce` and any run of backslashes, or after `WooCommerce\{` in a group. Gate 8 gets the snippet `8-space-before-per-cent.pot`.
+
+**Why:** the rule is about reaching WooCommerce's private code, which a namespace alias or a string reaches as surely as the full name.
+
+**Tests.** Red: the self-test said "gate 7 did not reject" `7-a-grouped-internal-import`, `7-an-aliased-internal-namespace` and `7-the-internal-namespace-in-a-string`. The tree is clean. Gate 8 rejects its new snippet today. Deliberate breaks: gate 8's pattern made `[0-9]  %` (two spaces), and "gate 8 did not reject 8-space-before-per-cent.pot"; gate 7's new pattern damaged, and its snippets passed.
 
 **Status:** Accepted.

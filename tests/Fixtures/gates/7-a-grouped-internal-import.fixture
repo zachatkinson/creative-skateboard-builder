@@ -1,0 +1,9 @@
+<?php
+declare( strict_types=1 );
+namespace CreativeBranding\SkateboardBuilder\Support;
+use Automattic\WooCommerce\{Internal\Features\FeaturesController};
+final class Probe {
+	public function run(): mixed {
+		return FeaturesController::class;
+	}
+}

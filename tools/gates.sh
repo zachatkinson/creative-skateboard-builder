@@ -197,10 +197,11 @@ if gate 14 || gate 15; then
 	fi
 fi
 
-# 7. Nothing private of WooCommerce's (docs/STANDARDS.md: nothing private, internal or undocumented).
+# 7. Nothing private of WooCommerce's (docs/STANDARDS.md: nothing private, internal or undocumented): the namespace
+# imported whole under an alias, in a group, or named in a string too (D-1564).
 # shellcheck disable=SC1003 # the backslashes are the regular expression's, not an escaped quote.
 if gate 7; then
-	hits="$(grep -rnE 'Automattic\\WooCommerce\\Internal\\' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+	hits="$(grep -rnE 'WooCommerce\\+(\{[^}]*)?Internal([^A-Za-z0-9_]|$)' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 7: WooCommerce's Internal namespace:"; echo "$hits"; status=1
 	fi
