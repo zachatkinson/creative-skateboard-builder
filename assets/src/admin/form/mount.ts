@@ -10,7 +10,6 @@
 import type { Field, Form, FormValidity } from '@wordpress/dataviews';
 import {
 	dataOf,
-	described,
 	fieldsOf,
 	formOf,
 	validityOf,
@@ -23,6 +22,8 @@ import {
 	type Value,
 } from './describe';
 import { drawnEdit } from './drawn';
+import { describe } from './printed';
+import { standIn } from './stand-in';
 import { post, release } from './list-post';
 import { takeOver, write } from './inputs';
 import { guard } from './leaving';
@@ -47,20 +48,6 @@ export type Drawing = {
 
 /** What draws DataForm into a box. */
 export type Draw = ( where: HTMLElement, props: Drawn ) => Drawing;
-
-/**
- * The form's description, from the JSON the server printed beside it.
- *
- * @param  kit The mount.
- * @throws {Error} A description that can't be read: the server form is left as it is.
- */
-export function describe( kit: HTMLElement ): Description {
-	return described< Description >(
-		kit,
-		'.cbuild-form__description',
-		`The form ${ kit.dataset.cbuildForm ?? '' }`
-	);
-}
 
 /**
  * A form's lists, by ID.
@@ -192,20 +179,6 @@ function held(
 }
 
 /**
- * The box DataForm is drawn in, before the server's controls, which it hides.
- *
- * @param kit    The mount.
- * @param server The server's controls.
- */
-function standIn( kit: HTMLElement, server: HTMLElement ): HTMLElement {
-	const app = document.createElement( 'div' );
-	app.className = 'cbuild-form__app cbuild-views';
-	kit.insertBefore( app, server );
-	server.hidden = true;
-	return app;
-}
-
-/**
  * Mounts DataForm over a described form.
  *
  * @param kit      The mount: `.cbuild-form`.
@@ -241,7 +214,11 @@ export function mount(
 		description,
 		() => touched || JSON.stringify( data ) !== loaded
 	);
-	const app = standIn( kit, server );
+	const { app, giveBack } = standIn(
+		kit,
+		server,
+		'cbuild-form__app cbuild-views'
+	);
 	for ( const list of lists.values() ) {
 		post( server, list, data[ list.id ] as Row[], false );
 	}
@@ -262,11 +239,10 @@ export function mount(
 	return () => {
 		unname();
 		drawing.unmount();
-		app.remove();
 		for ( const list of lists.values() ) {
 			release( server, list );
 		}
-		server.hidden = false;
+		giveBack();
 		unhold();
 	};
 }

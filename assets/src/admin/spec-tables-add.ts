@@ -26,7 +26,8 @@ import {
 	type Data,
 	type Description,
 } from './form/describe';
-import { describe } from './form/mount';
+import { buttons } from './form/buttons';
+import { describe } from './form/printed';
 
 /** What the modal is drawn from: the server's form and its words. */
 export type Adding = {
@@ -124,36 +125,6 @@ type Modalled = {
 };
 
 /**
- * The modal's buttons: Cancel, then the form's own button's words.
- *
- * @param adding What the modal was drawn from.
- * @param close  What closes the modal.
- */
-function buttons( adding: Adding, close: () => void ) {
-	return createElement(
-		'div',
-		{ className: 'cbuild-form__list-buttons' },
-		createElement(
-			Button,
-			{
-				variant: 'tertiary',
-				onClick: close,
-				// A press keeps focus in the name, so an empty name is not checked as it loses it: the check's message
-				// would push Cancel down from under the pointer, and the press would miss it (Firefox on a phone,
-				// WordPress 7.0).
-				onMouseDown: ( event: MouseEvent ) => event.preventDefault(),
-			},
-			adding.cancel
-		),
-		createElement(
-			Button,
-			{ variant: 'primary', type: 'submit' },
-			adding.submit.value
-		)
-	);
-}
-
-/**
  * The modal: DataForm for the maker's name, in a small form of its own whose sending sends the server's.
  *
  * @param props What it is drawn with.
@@ -185,7 +156,11 @@ function modal( props: Modalled ) {
 				onChange: ( edits: Partial< Data > ) =>
 					setData( { ...data, ...edits } as Data ),
 			} ),
-			buttons( adding, close )
+			// Cancel holds focus in the name as it is pressed, so the empty name's message doesn't move it away.
+			buttons(
+				{ words: adding.cancel, onClick: close, holdsFocus: true },
+				{ words: adding.submit.value }
+			)
 		)
 	);
 }

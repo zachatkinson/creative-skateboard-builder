@@ -10,10 +10,12 @@
 import { Button } from '@wordpress/components';
 import { DataViews, type View } from '@wordpress/dataviews';
 import { createElement, createRoot, useState } from '@wordpress/element';
-import { described } from './form/describe';
+import { buttons } from './form/buttons';
+import { described } from './form/printed';
 import { reach } from './form/reach';
 import { keptView, shownView, useNarrow } from './form/phone-view';
 import { keepMenusNamed } from './form/row-names';
+import { standIn } from './form/stand-in';
 import { headed } from './form/cells';
 
 /** A chart, as the server describes it. */
@@ -36,7 +38,7 @@ export type Chart = {
 const PHONE = { title: 'maker', columns: [ 'sizes', 'parts' ] };
 
 /** The list, as the server describes it. */
-export type Charts = {
+type Charts = {
 	charts: Chart[];
 	words: {
 		maker: string;
@@ -173,27 +175,17 @@ function deleting( words: Words, form: HTMLFormElement ) {
 			{ className: 'cbuild-charts__ask' },
 			createElement( 'p', null, chart?.lose ),
 			createElement( 'p', null, words.gone ),
-			createElement(
-				'div',
-				{ className: 'cbuild-form__list-buttons' },
-				createElement(
-					Button,
-					{ variant: 'tertiary', onClick: () => closeModal?.() },
-					words.keep
-				),
-				createElement(
-					Button,
-					{
-						variant: 'primary',
-						isDestructive: true,
-						onClick: () => {
-							if ( undefined !== chart ) {
-								remove( form, chart );
-							}
-						},
+			buttons(
+				{ words: words.keep, onClick: () => closeModal?.() },
+				{
+					words: words.confirm,
+					destructive: true,
+					onClick: () => {
+						if ( undefined !== chart ) {
+							remove( form, chart );
+						}
 					},
-					words.confirm
-				)
+				}
 			)
 		);
 }
@@ -310,10 +302,11 @@ export function mountCharts( list: HTMLElement ): () => void {
 			'The list of charts has no table or form of its own.'
 		);
 	}
-	const app = list.ownerDocument.createElement( 'div' );
-	app.className = 'cbuild-charts__app cbuild-views';
-	list.insertBefore( app, server );
-	server.hidden = true;
+	const { app, giveBack } = standIn(
+		list,
+		server,
+		'cbuild-charts__app cbuild-views'
+	);
 	// Each row's menu named by its chart, "Actions for Independent" (D-801).
 	const unname = keepMenusNamed( app, words.actions );
 	const root = createRoot( app );
@@ -321,8 +314,7 @@ export function mountCharts( list: HTMLElement ): () => void {
 	return () => {
 		unname();
 		root.unmount();
-		app.remove();
-		server.hidden = false;
+		giveBack();
 	};
 }
 

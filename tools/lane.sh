@@ -87,21 +87,39 @@ printf '%s\n' "$*" > "$lock/command"
 export CBUILD_LANES_HELD="${CBUILD_LANES_HELD:-} $lane"
 
 child=''
+stopping=0
 # shellcheck disable=SC2329 # called by the traps below.
 release() { rm -rf "$lock"; }
-# shellcheck disable=SC2329 # called by the traps below.
-forward() {
-	[ -n "$child" ] && kill -TERM "$child" 2> /dev/null || true
-	wait "$child" 2> /dev/null || true
+# Ends the command, waits for it, and frees the lane.
+stop() {
+	if [ -n "$child" ]; then
+		kill -TERM "$child" 2> /dev/null || true
+		wait "$child" 2> /dev/null || true
+	fi
 	release
 	exit 143
 }
+# A TERM or INT. Bash runs a trap between two commands, so one can come after the command has started and before its
+# PID is noted: then the stop is held, and acted on once the PID is (D-1412). Freeing the lane at once would leave the
+# command running in a lane that looks free.
+# shellcheck disable=SC2329 # called by the traps below.
+forward() {
+	stopping=1
+	[ -z "$child" ] || stop
+}
 trap forward INT TERM
 trap release EXIT
+# A stop before the command starts: it never starts.
+[ "$stopping" -eq 0 ] || stop
 # In the background so a TERM to this script reaches the command and still releases the lane; `<&0` keeps the
 # caller's input, which a background command in a script would otherwise lose to /dev/null.
 "$@" <&0 &
+# Only tools/lane-selftest.sh sets this: it holds the script where a TERM finds the command started and its PID not yet
+# noted, so the case for that window hits it every time (D-1412).
+[ -z "${CBUILD_LANE_PAUSE:-}" ] || sleep "$CBUILD_LANE_PAUSE"
 child=$!
+# A stop that came while the PID was not yet noted.
+[ "$stopping" -eq 0 ] || stop
 set +e
 wait "$child"
 code=$?
