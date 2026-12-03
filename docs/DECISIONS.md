@@ -897,6 +897,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1447 · The picture's renderer port and its composed implementation go; the page's renderer stands alone](#d-1447--the-pictures-renderer-port-and-its-composed-implementation-go-the-pages-renderer-stands-alone--2026-12-03)
 - [D-1448 · A layout no longer carries what its board assumed](#d-1448--a-layout-no-longer-carries-what-its-board-assumed--2026-12-03)
 - [D-1449 · A settings draft keeps the four-argument constructor 1.6.0 builds it with](#d-1449--a-settings-draft-keeps-the-four-argument-constructor-160-builds-it-with--2026-12-03)
+- [D-1450 · The update check holds the constructors of the classes the previous release builds with new](#d-1450--the-update-check-holds-the-constructors-of-the-classes-the-previous-release-builds-with-new--2026-12-03)
 
 ## The decisions
 
@@ -12648,5 +12649,23 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** a broken update holds the tag, and two unread properties cost nothing.
 
 **Tests.** `composer analyse:src` passes with the two baseline lines gone and the `@api` marks in place. With the two-argument constructor, D-1450's test fails "SettingsDraft was built with 4 arguments and its constructor takes 2 to 2".
+
+**Status:** Accepted.
+
+### D-1450 · The update check holds the constructors of the classes the previous release builds with new · 2026-12-03
+
+**Context.** PreviousContainerTest (D-208, D-880) and `npm run upgrade` check that the previous release's container builds each of its services from this release's classes, and that the public methods its code calls take what it passes (D-1271). A value class that release builds itself with `new` is no service, so nothing checked its constructor. D-1449's first pass narrowed `SettingsDraft` to two arguments while 1.6.0's `SettingsEditor` builds it with four, and every gate passed. In the update's request, the old code may run on the new class, and a constructor that no longer takes what it passes throws mid-update.
+
+**Decision.** `tools/upgrade/calls.php` records each `new Name(` the release writes, resolved through the file's namespace and `use` lines, with how many arguments it passes. Given a third argument, it writes `tests/Fixtures/previous-release/constructions.json`: each class of the release's own built from outside itself, with every count. It leaves out `new self`, `new static`, a class naming itself inside itself (that is its own old code), a call that unpacks its arguments (no count to read), anonymous classes, and classes the release does not declare. 1.6.0 builds 139 such classes. A new PreviousContainerTest case fails when one is gone or its constructor needs more arguments than a count, or declares fewer. `upgrade.sh`'s message for stale fixtures says to rebuild the file too. It does not check that the file is fresh, since the upgrade run calls no host PHP.
+
+The first run found three more constructors that changed since 1.6.0, each also on a path 1.6.0's code can take:
+
+- `Domain\Fit\Swapper`: 1.6.0's `BuildSwaps` passes the engine alone (`src/Service/BuildSwaps.php:102` at v1.6.0), and S1-2 made `$discount` required. It now defaults to 0, which is no discount, as 1.6.0 priced.
+- `Domain\Fit\ChangeList`: 1.6.0's `ChangePlanner` passes the build as it was first (`:59`, `:87`), and D-1210 removed `$before`. It is back as the first parameter, marked `@api` with that reason, and `ChangePlanner` passes it.
+- `Domain\Fit\HiddenGroup`: 1.6.0's `SlotOptions` passes the first finding fourth (`:56`), and D-1210 removed `$example`. It is back as an optional fourth parameter, marked `@api`. This release passes three, and a fourth argument from 1.6.0 lands on it.
+
+**Why:** the update's request is the one D-208 guards, and the services' check could not see this kind of break. The counts come from the release's code, so no hand-kept list goes stale.
+
+**Tests.** Red: with 5227a743's two-argument `SettingsDraft`, the new case failed "...Service\SettingsDraft was built with 4 arguments and its constructor takes 2 to 2", and also reported `ChangeList` (4 against 3 to 3), `HiddenGroup` (4 against 3 to 3) and `Swapper` (1 against 2 to 2). Green after D-1449 and the three fixes. `PreviousCallsTest` covers the constructions: a trailing comma, nested brackets, a `use` alias, a relative name, `new self`, `new static`, the class naming itself, an unpacked call, an anonymous class and an undeclared class. `SwapperTest` builds a swapper with the engine alone.
 
 **Status:** Accepted.

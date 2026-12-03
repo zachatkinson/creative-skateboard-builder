@@ -106,6 +106,13 @@ final class SwapperTest extends TestCase {
 		self::assertSame( array( 'less' => 311 ), self::offered( ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'with no discount it is less' );
 	}
 
+	// D-1450: 1.6.0's BuildSwaps builds a swapper with the engine alone, and in the update's request its code may run
+	// on this class (D-208). Built so, it prices with no discount.
+	public function test_built_with_the_engine_alone_as_1_6_0_builds_it_it_takes_no_discount(): void {
+		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( self::wheel( 311, 999 ) ) );
+		self::assertSame( array( 'less' => 311 ), self::offered( ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ) );
+	}
+
 	public function test_better_follows_price_where_the_slot_has_no_ranks(): void {
 		[ $build, $candidates ] = self::build(
 			self::wheel( 300, 1000 ),

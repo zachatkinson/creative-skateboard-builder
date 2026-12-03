@@ -21,7 +21,9 @@ use PHPUnit\Framework\TestCase;
  * graph.php's `services` pass wrote of it (`tmp/upgrade/services.json`): each service with the public methods that
  * release's own code reaches from outside the class (`tools/upgrade/calls.php`, D-1271), which `php
  * tools/upgrade/calls.php <its git archive> <the list>` also makes with no site. `npm run upgrade` fails while they are
- * not the release it updates from, and says how to refresh them.
+ * not the release it updates from, and says how to refresh them. `constructions.json` is each class of that release's
+ * own its code builds with `new` from outside the class, with the numbers of arguments it passes: the same command
+ * writes it when given that file as a third argument (D-1450).
  */
 final class PreviousContainerTest extends TestCase {
 
@@ -116,5 +118,40 @@ final class PreviousContainerTest extends TestCase {
 		self::assertSame( array(), $failed, 'a class the previous release built keeps the constructor it can build; what this release adds comes through a with…() that Container::additions() calls (D-208)' );
 		self::assertSame( self::WOOCOMMERCE_BOUND, $unloaded, 'the classes left to npm run upgrade, which need WooCommerce to load' );
 		self::assertGreaterThan( 200, count( $ids ), 'the whole list asked' );
+	}
+
+	// D-1450: the previous release's code also builds its own value classes with `new`, from this release's classes,
+	// and no services' list holds them. `constructions.json` is each such class with every number of arguments that
+	// code passes (`tools/upgrade/calls.php`); each must still load and take that many: no more required, and no fewer
+	// declared, or an argument lands on the parameter after it.
+	public function test_each_class_the_previous_release_builds_with_new_takes_the_arguments_it_passes(): void {
+		$built  = (array) json_decode( (string) file_get_contents( self::FIXTURES . 'constructions.json' ), true );
+		$failed = array();
+		foreach ( $built as $class => $counts ) {
+			$class = (string) $class;
+			try {
+				$exists = class_exists( $class ) || interface_exists( $class ) || enum_exists( $class );
+			} catch ( \Error $e ) {
+				if ( 1 === preg_match( '/^(Class|Interface) "(WC_|Automattic\\\\WooCommerce\\\\)/', $e->getMessage() ) ) {
+					continue;
+				}
+				$failed[] = sprintf( '%s does not load: %s', $class, $e->getMessage() );
+				continue;
+			}
+			if ( ! $exists ) {
+				$failed[] = sprintf( '%s is gone', $class );
+				continue;
+			}
+			$constructor = ( new \ReflectionClass( $class ) )->getConstructor();
+			$needs       = null === $constructor ? 0 : $constructor->getNumberOfRequiredParameters();
+			$takes       = null === $constructor ? 0 : ( $constructor->isVariadic() ? PHP_INT_MAX : $constructor->getNumberOfParameters() );
+			foreach ( (array) $counts as $passed ) {
+				if ( $passed < $needs || $passed > $takes ) {
+					$failed[] = sprintf( '%s was built with %d arguments and its constructor takes %d to %d', $class, $passed, $needs, $takes );
+				}
+			}
+		}
+		self::assertSame( array(), $failed, 'a class the previous release builds keeps a constructor that takes what it passes (D-208, D-1450)' );
+		self::assertGreaterThan( 100, count( $built ), 'the whole list read' );
 	}
 }
