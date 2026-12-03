@@ -10,6 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Variant;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
@@ -171,31 +174,11 @@ final class ShelfAnswer {
 		if ( null === $spec || null === $picked || SizePicker::decides( $slot ) ) {
 			return array();
 		}
-		$held = null;
-		foreach ( $shelved->look->variants as $variant ) {
-			$held = $variant->part->id === $picked->id ? $variant : $held;
-		}
+		$held = self::held( $shelved, $picked );
 		if ( null === $held ) {
 			return array();
 		}
-		$sized = array();
-		foreach ( $shelved->look->variants as $variant ) {
-			$measure = $variant->part->specs->measure( $spec );
-			$offered = $current->options->offer( $variant->part->id );
-			// A size of the part with the pick's own choices, among those the step offers.
-			if ( $variant->choices === $held->choices && null !== $measure && null !== $offered ) {
-				$named = SizeName::of( $measure );
-				$taken = $sized[ $named ] ?? null;
-				// One radio a size: the part the build holds, else the first in stock.
-				if ( null === $taken || $variant === $held || ! ( $taken['picked'] || $taken['in_stock'] ) ) {
-					$sized[ $named ] = array( 'part' => $variant->part->id ) + $size( $measure ) + array(
-						'in_stock' => $offered->available(),
-						'picked'   => $variant === $held,
-						'measure'  => $measure,
-					);
-				}
-			}
-		}
+		$sized = self::sized( $shelved, $held, $spec, $current, $size );
 		if ( count( $sized ) < 2 ) {
 			return array();
 		}
@@ -212,5 +195,51 @@ final class ShelfAnswer {
 				$sized
 			),
 		);
+	}
+
+	/**
+	 * The look's part the build holds, or null where the pick is of another look.
+	 *
+	 * @param ShelfLook $shelved The card.
+	 * @param Part      $picked  The part the step's pick is.
+	 */
+	private static function held( ShelfLook $shelved, Part $picked ): ?Variant {
+		$held = null;
+		foreach ( $shelved->look->variants as $variant ) {
+			$held = $variant->part->id === $picked->id ? $variant : $held;
+		}
+		return $held;
+	}
+
+	/**
+	 * Each size of the look with the held part's own choices, among the parts the step offers: one radio a size, the
+	 * part the build holds, else the first in stock. By size name, unsorted.
+	 *
+	 * @param ShelfLook                                             $shelved The card.
+	 * @param Variant                                               $held    The look's part the build holds.
+	 * @param SpecKey                                               $spec    The slot's size spec.
+	 * @param StateStep                                             $current The step.
+	 * @param callable(Measure): array{value: string, text: string} $size    A size as the answer names it.
+	 * @return array<string, array{part: int, value: string, text: string, in_stock: bool, picked: bool, measure: Measure}>
+	 */
+	private static function sized( ShelfLook $shelved, Variant $held, SpecKey $spec, StateStep $current, callable $size ): array {
+		$sized = array();
+		foreach ( $shelved->look->variants as $variant ) {
+			$measure = $variant->part->specs->measure( $spec );
+			$offered = $current->options->offer( $variant->part->id );
+			// A size of the part with the pick's own choices, among those the step offers.
+			if ( $variant->choices === $held->choices && null !== $measure && null !== $offered ) {
+				$named = SizeName::of( $measure );
+				$taken = $sized[ $named ] ?? null;
+				if ( null === $taken || $variant === $held || ! ( $taken['picked'] || $taken['in_stock'] ) ) {
+					$sized[ $named ] = array( 'part' => $variant->part->id ) + $size( $measure ) + array(
+						'in_stock' => $offered->available(),
+						'picked'   => $variant === $held,
+						'measure'  => $measure,
+					);
+				}
+			}
+		}
+		return $sized;
 	}
 }
