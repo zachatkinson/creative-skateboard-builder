@@ -680,6 +680,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1501 · Each !important in the plugin's stylesheets carries its reason beside it, and gate 34 holds it](#d-1501--each-important-in-the-plugins-stylesheets-carries-its-reason-beside-it-and-gate-34-holds-it--2026-12-03)
 - [D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there](#d-1502--gate-31-reads-the-living-documents-the-paths-and-the-plugins-members-they-cite-are-there--2026-12-03)
 - [D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0](#d-1503--a-tables-mount-opens-through-tablemount-as-the-admins-templates-call-it-by-name-and-mount-shipped-in-160--2026-12-03)
+- [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 
 ### Releases and the repository
 
@@ -14502,5 +14503,17 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a member a template reaches by name is reached as surely as one a class reaches, and the fix is the one D-1351 sets: new behaviour goes on a new class.
 
 **Tests.** Red: `TemplateMembersTest::test_no_admin_template_calls_a_static_member_the_previous_releases_class_lacks` failed with `check.php reaches Admin\Form\Mount::table()` and `import-list.php reaches Admin\Form\Mount::table()`. The test reads the admin's templates. Read over every template, it also reports `templates/builder/step.php reaching Front\BuildLink::WIDTH`, which is the front's, so PreviousMembersTest's reading of `templates/` is the gate agent's. Deliberate break: `check.php` calling `Mount::table()` again made the test fail on it.
+
+**Status:** Accepted.
+
+### D-1550 · ci-pick's self-test keeps its errors in a file of its own · 2026-12-03
+
+**Context.** The M17 gate audit (F1) found `tools/ci-pick-selftest.sh` writing and deleting one fixed file, `${TMPDIR:-/tmp}/ci-pick.err`. `$TMPDIR` is the user's, so every worktree shares it, and three lanes run `composer gates` at once.
+
+**Decision.** The self-test makes its own file with `mktemp` and removes it on exit. No self-test of `composer gates` writes a fixed path under `$TMPDIR`.
+
+**Why:** a self-test that fails because another lane ran it at the same moment is a flake the gate itself made.
+
+**Tests.** Red: three rounds of three concurrent runs gave 8 failures in 9, each `FAILED: a part that matches nothing fails and names the parts` or `FAILED: a part given to a job with no matrix fails`. With the change, nine concurrent runs passed. Deliberate break: the fixed path put back failed the same way.
 
 **Status:** Accepted.
