@@ -17,7 +17,7 @@ export type Column = Field< Row >;
  * @param list The list.
  */
 export function columnsOf( list: ListDescription ): Column[] {
-	const columns = fieldsOf( {
+	const columns: Column[] = fieldsOf< Row >( {
 		id: list.id,
 		fields: list.columns,
 		// Stryker disable next-line ArrayDeclaration: fieldsOf() reads a form's fields alone, never its cards.
@@ -39,9 +39,9 @@ export function columnsOf( list: ListDescription ): Column[] {
 			enableSorting: false,
 			enableHiding: false,
 			filterBy: false as const,
-		} as ( typeof columns )[ number ] );
+		} );
 	}
-	return columns as unknown as Column[];
+	return columns;
 }
 
 /**

@@ -894,6 +894,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1234 · Site Health's Info tab is filled apart from its tests](#d-1234--site-healths-info-tab-is-filled-apart-from-its-tests--2026-12-02)
 - [D-1235 · One reader of the failed background work](#d-1235--one-reader-of-the-failed-background-work--2026-12-02)
 - [D-1236 · One reader of the build's script files](#d-1236--one-reader-of-the-builds-script-files--2026-12-02)
+- [D-1237 · The admin kit's saved views and columns typed without casts](#d-1237--the-admin-kits-saved-views-and-columns-typed-without-casts--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12651,6 +12652,27 @@ All three actions classes join the screens in Infection's list of request-bound 
 - **Deliberate break,** `read()` keeping a dependency that is not a word: `BuiltScriptTest.php:44` fails.
 - **Mutation:** Infection scores 100 % on `BuiltScript`, once a test reads a build that returns an `ArrayObject`.
 - **Restored:** `composer check` passes.
+
+### D-1237 · The admin kit's saved views and columns typed without casts · 2026-12-02
+
+**Context.** The S5-3 gate is to refuse `as unknown as` in the plugin's TypeScript. Two of the last casts were in the admin kit. `views.ts` cast `@wordpress/data`'s `select` and `dispatch` to the saved views' registry, because the package types a store reached by its name as anything (`select`) or unknown (`dispatch`). `list-columns.ts` cast the list's columns, because `fieldsOf()` gave fields for a form's data (`Field< Data >`), not for one of its rows (`Field< Row >`), and DataViews' field type takes its item both ways.
+
+**Decision.**
+
+- `fieldsOf()` and the three builders behind it take the item's type, `Data` unless a caller says otherwise. `columnsOf()` asks for `fieldsOf< Row >()`, so the columns are typed as what they are, with no cast.
+- The saved views' default registry is written out over `@wordpress/data`:
+  - the preferences' value is read as unknown;
+  - `set` is read from the store's actions and called only when it is a function.
+- A store with no `set` throws "The store core/preferences keeps no preference." in place of a `TypeError` on `undefined`. Each screen's script depends on `wp-preferences` (`Admin\Form\Assets`), so the error is never expected; when it happens, it names the store.
+
+**Reason.** S5-3: a cast that hides a type also hides the shape it assumes. The registry now checks the one assumption it makes.
+
+**Evidence.**
+
+- **Red run:** the test that saves with no registry given, run on the previous `views.ts`, fails at `admin-form-views.test.ts:155` with `Received: "Cannot read properties of undefined (reading 'set')"`.
+- **Deliberate break,** the `set` check inverted: `admin-form-views.test.ts:136` and `:155` fail.
+- **Mutation:** StrykerJS scores 100 % on `describe.ts`, `list-columns.ts` and `views.ts`, with 268 mutants killed.
+- **Restored:** `npm run check` passes, and `composer check` passes.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

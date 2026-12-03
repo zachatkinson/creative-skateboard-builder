@@ -254,26 +254,26 @@ function visibility(
 }
 
 /**
- * DataForm's fields.
+ * DataForm's fields, for a form's data or, where a list's columns are described, for one of its rows.
  *
  * @param  description The form's description.
  * @param  listEdit    What draws a list, where the form has one.
  * @param  drawnEdit   What shows a part of the server's form as it was drawn, where the form has one (D-609).
  * @throws {Error} A field shown as drawn, with nothing given to show it.
  */
-export function fieldsOf(
+export function fieldsOf< Item extends Data = Data >(
 	description: Description,
 	listEdit?: ListEdit,
 	drawnEdit?: DrawnEdit
-): Field< Data >[] {
+): Field< Item >[] {
 	return description.fields.map( ( field ) => {
 		if ( isList( field ) ) {
-			return listField( field, description, listEdit );
+			return listField< Item >( field, description, listEdit );
 		}
 		if ( 'drawn' === field.control ) {
-			return drawnField( field, description, drawnEdit );
+			return drawnField< Item >( field, description, drawnEdit );
 		}
-		return plainField( field );
+		return plainField< Item >( field );
 	} );
 }
 
@@ -285,11 +285,11 @@ export function fieldsOf(
  * @param  drawnEdit   What shows it.
  * @throws {Error} Nothing given to show it.
  */
-function drawnField(
+function drawnField< Item extends Data >(
 	field: FieldDescription,
 	description: Description,
 	drawnEdit: DrawnEdit | undefined
-): Field< Data > {
+): Field< Item > {
 	if ( undefined === drawnEdit ) {
 		throw new Error(
 			`The form ${ description.id } shows ${ field.id } as the server drew it, and nothing to show it with.`
@@ -300,7 +300,7 @@ function drawnField(
 		label: field.label,
 		type: 'text',
 		Edit: drawnEdit( field ),
-	} as Field< Data >;
+	} as Field< Item >;
 }
 
 /**
@@ -328,7 +328,9 @@ function editOf( field: FieldDescription ): unknown {
  *
  * @param field The field.
  */
-function plainField( field: FieldDescription ): Field< Data > {
+function plainField< Item extends Data >(
+	field: FieldDescription
+): Field< Item > {
 	const made: Record< string, unknown > = {
 		id: field.id,
 		label: field.label,
@@ -354,7 +356,7 @@ function plainField( field: FieldDescription ): Field< Data > {
 		// turned off instead, with it as its description (D-620).
 		made.isDisabled = true;
 	}
-	return made as Field< Data >;
+	return made as Field< Item >;
 }
 
 /**
@@ -365,11 +367,11 @@ function plainField( field: FieldDescription ): Field< Data > {
  * @param  listEdit    What draws a list.
  * @throws {Error} A list with nothing given to draw it, or no words to draw it with.
  */
-function listField(
+function listField< Item extends Data >(
 	list: ListDescription,
 	description: Description,
 	listEdit: ListEdit | undefined
-): Field< Data > {
+): Field< Item > {
 	if ( undefined === listEdit || undefined === description.kit ) {
 		throw new Error(
 			`The form ${ description.id } has the list ${ list.id }, and nothing to draw it with.`
@@ -388,7 +390,7 @@ function listField(
 	if ( undefined !== shown ) {
 		made.isVisible = shown;
 	}
-	return made as Field< Data >;
+	return made as Field< Item >;
 }
 
 /**
