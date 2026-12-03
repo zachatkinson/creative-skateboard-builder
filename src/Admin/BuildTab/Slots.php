@@ -58,38 +58,53 @@ final class Slots {
 		}
 		$groups = array();
 		foreach ( $rows as $at => $row ) {
-			$id       = Cards::IDS . '-slots-' . $at;
-			$name     = Cards::FIELD . '[slots][' . $at . ']';
-			$key      = Cards::text( $row, 'key' );
-			$label    = Cards::text( $row, 'label' );
-			$sources  = is_array( $row['sources'] ?? null ) ? $row['sources'] : array();
-			$new      = '' === $key && '' === $label;
-			$fields   = array(
-				...$this->own( $id, $name, $row, ! in_array( $key, $known, true ), $asked[ $key ] ?? '' ),
-				...$this->sources( $id, $name, $sources ),
-				...$this->picks( $id, $name, $sources, $row ),
-				...$this->kept( $id, $name, $named[ $key ] ?? array(), $new ),
-			);
-			$more     = $this->attributes( $id, $name, $sources );
-			$units    = Cards::text( $row, 'units' );
-			$groups[] = array(
-				'id'     => $id,
-				// The empty row is the way to add a slot, so it says so, and stays last with no Move buttons (the walkthrough
-				// of M15, finding 15; D-774).
-				/* translators: %s: a slot's label, such as Trucks. */
-				'legend' => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : sprintf( __( 'Slot: %s', 'creative-skateboard-builder' ), '' === $label ? $key : $label ),
-				'moves'  => ! $new,
-				// Each slot is a closed card headed by its label and how many a build takes (the admin styling research's
-				// Should 5, D-1065).
-				'fold'   => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : ( '' === $label ? $key : $label ),
-				'open'   => Fields::wrong( array( ...$fields, ...$more ) ),
-				'fields' => $fields,
-				'more'   => $more,
-				/* translators: %s: how many of a slot's part a build takes, such as 4. */
-				'card'   => array( 'count' => $new || '' === $units ? '' : sprintf( __( '%s per build', 'creative-skateboard-builder' ), $units ) ),
-			);
+			$groups[] = $this->group( $at, $row, $known, $named, $asked );
 		}
 		return $groups;
+	}
+
+	/**
+	 * One slot's row: its own fields, its sources, its picks and the presets that name it, and the attributes it
+	 * reads under More.
+	 *
+	 * @param int                         $at    The row's place, from 0.
+	 * @param array<mixed>                $row   The row.
+	 * @param list<mixed>                 $known The keys the stored kit's slots have.
+	 * @param array<string, list<string>> $named The names of the presets that name each slot, by its key.
+	 * @param array<string, string>       $asked Each slot's question, by its key.
+	 * @return array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, card: array{count: string}}
+	 */
+	private function group( int $at, array $row, array $known, array $named, array $asked ): array {
+		$id      = Cards::IDS . '-slots-' . $at;
+		$name    = Cards::FIELD . '[slots][' . $at . ']';
+		$key     = Cards::text( $row, 'key' );
+		$label   = Cards::text( $row, 'label' );
+		$sources = is_array( $row['sources'] ?? null ) ? $row['sources'] : array();
+		$new     = '' === $key && '' === $label;
+		$fields  = array(
+			...$this->own( $id, $name, $row, ! in_array( $key, $known, true ), $asked[ $key ] ?? '' ),
+			...$this->sources( $id, $name, $sources ),
+			...$this->picks( $id, $name, $sources, $row ),
+			...$this->kept( $id, $name, $named[ $key ] ?? array(), $new ),
+		);
+		$more    = $this->attributes( $id, $name, $sources );
+		$units   = Cards::text( $row, 'units' );
+		return array(
+			'id'     => $id,
+			// The empty row is the way to add a slot, so it says so, and stays last with no Move buttons (the walkthrough
+			// of M15, finding 15; D-774).
+			/* translators: %s: a slot's label, such as Trucks. */
+			'legend' => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : sprintf( __( 'Slot: %s', 'creative-skateboard-builder' ), '' === $label ? $key : $label ),
+			'moves'  => ! $new,
+			// Each slot is a closed card headed by its label and how many a build takes (the admin styling research's
+			// Should 5, D-1065).
+			'fold'   => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : ( '' === $label ? $key : $label ),
+			'open'   => Fields::wrong( array( ...$fields, ...$more ) ),
+			'fields' => $fields,
+			'more'   => $more,
+			/* translators: %s: how many of a slot's part a build takes, such as 4. */
+			'card'   => array( 'count' => $new || '' === $units ? '' : sprintf( __( '%s per build', 'creative-skateboard-builder' ), $units ) ),
+		);
 	}
 
 	/**
