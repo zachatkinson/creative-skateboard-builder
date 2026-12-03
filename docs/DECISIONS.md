@@ -500,6 +500,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1135 · A build's page says noindex through Rank Math's, SEOPress's and All in One SEO's own filters](#d-1135--a-builds-page-says-noindex-through-rank-maths-seopresss-and-all-in-one-seos-own-filters--2026-12-02)
 - [D-1342 · A size's address name and words have one writer](#d-1342--a-sizes-address-name-and-words-have-one-writer--2026-12-02)
 - [D-1343 · Guided builds keep the three-argument constructor 1.6.0 builds them with](#d-1343--guided-builds-keep-the-three-argument-constructor-160-builds-them-with--2026-12-03)
+- [D-1344 · The specs index drops its source columns](#d-1344--the-specs-index-drops-its-source-columns--2026-12-03)
 
 ### Languages
 
@@ -12254,6 +12255,19 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `GuidedBuilds` takes `( ?Kits $kits, PartCards $cards, Money $money )` again. Nothing reads the kits: the decimals stay Money's (D-1131). The property is public and `@api`, as D-1449 keeps `SettingsDraft`'s, so the dead-code detector leaves it alone. This release's callers, `Front\GuidedStart` and the unit test, pass null. D-1131's other moves stand: `StateAnswer` and `GuidedStart` are autowired, and `ReopenedAnswer` and `BuildState` passed the check.
 
 **Tests.** With the two-argument constructor, `PreviousContainerTest::test_each_class_the_previous_release_builds_with_new_takes_the_arguments_it_passes` fails: "...Service\GuidedBuilds was built with 3 arguments and its constructor takes 2 to 2". With the three, it passes, and so do `GuidedBuildsTest` and the guided start's tests.
+
+### D-1344 · The specs index drops its source columns · 2026-12-03
+
+**Context.** The specs index, `{prefix}cbuild_specs`, kept where each value came from (`source`) and what in that source (`source_ref`). Only `SpecIndex::rowsOf()` read them, and nothing in `src/` called it: the Part specs panel and the Catalogue check read the sources themselves through `SpecIndexer::resolve()`. The dead-code baseline listed `rowsOf()` on the port and the repository. The index is derived, so the columns held nothing that can't be read again. Zach approved dropping them with a migration in M17 on 3 Dec, by the Lead's message.
+
+**Decision.**
+
+- `Install\Migrations\SpecSourcesMigration` (`schema_4`) drops both columns in one `ALTER TABLE`, through the new `Schema::drop()`. It drops only the columns that are still there, so a site installed on 1.7.0, whose `CREATE TABLE` has neither, finds nothing to do. When a column is still there afterwards it throws, so the runner logs it and tries again. `MigrationRegistry::VERSION` goes from 8 to 9.
+- While the migration waits, the index still writes the columns: 1.6.0's table allows no row without a source. `SpecIndexRepository::withSchema()` reads the schema's version, as `PartFactsRepository` does (D-1126), and from version 9 it writes neither column. A copy built without it is 1.6.0's container's, in the update's request, before the migration has run, so it writes them too.
+- `rowsOf()` goes from the port, the repository and the in-memory fake, and its two dead-code baseline entries go with it. The fake keeps a `held()` reader for the unit tests. `IndexedSpec` keeps its four arguments, because 1.6.0 builds it with four (D-1450).
+- HOOKS.md's index sources table, PRIVACY.md's row for the table and SPEC.md's data model say the columns are gone from 1.7.0. `npm run upgrade` checks the table's columns after the update, and that it still has rows.
+
+**Tests.** `MigrationTest::test_a_site_on_1_6_0_loses_the_spec_index_source_columns_and_keeps_its_rows` gives the table 1.6.0's columns and rows, at version 8. It then writes a part while the migration waits, runs the migration and reads every row back. A second run finds nothing to drop. Before the change it failed at "behind" (line 260): nothing was waiting. The index's shared cases, `SpecSourcesTest`, `SpecTablesTest` and `ImportScreenTest` read the sources from the indexer's resolution and the values from `specsOf()`. The shared case that said the index's rows carry their sources is gone with the columns.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

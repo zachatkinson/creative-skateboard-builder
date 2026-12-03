@@ -308,7 +308,7 @@ Its settings are product meta, each a JSON document carrying a `schema_version` 
 
 Which source wins where two disagree is a shop-wide setting as well, so the index holds one value per part and spec whichever kit reads it (D-026). From milestone 7 a part can also carry a **layer image** for the picture, an attachment ID in `_cbuild_layer`, set on the same panel.
 
-**The specs index**, table `{prefix}cbuild_specs`: one row per part and spec, with the value as a number (`DECIMAL(10,4)`) or a short text, where it came from, and when. Keyed on the part and the spec, indexed on spec and value so a slot's candidates come back in one query. Derived: rebuilt in the background from the three sources, never edited.
+**The specs index**, table `{prefix}cbuild_specs`: one row per part and spec, with the value as a number (`DECIMAL(10,4)`) or a short text, and when it was read (from 1.7.0 without where it came from: Zach, 3 Dec, D-1344). Keyed on the part and the spec, indexed on spec and value so a slot's candidates come back in one query. Derived: rebuilt in the background from the three sources, never edited.
 
 **Saved builds**, table `{prefix}cbuild_builds`: id, a UUID, the customer's user id, the kit, the picks as JSON, assembly on or off, a name the customer gives it, created and updated times. Indexed on the user. Shared links aren't stored: the picks travel in the URL as ids and are validated again on every use.
 

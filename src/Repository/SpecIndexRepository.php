@@ -10,10 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Repository;
 
 use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
+use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
@@ -44,6 +44,35 @@ final class SpecIndexRepository implements SpecIndex {
 	private array $read = array();
 
 	/**
+	 * The schema version from which the table has no `source` and `source_ref` columns: 1.7.0's, whose last migration
+	 * drops them (D-1344). A version is only ever raised, so it never changes.
+	 */
+	private const string SOURCELESS_FROM = '9';
+
+	/**
+	 * Where the schema's version is read, to keep writing the source columns while the migration that drops them
+	 * waits. None in a copy an earlier release's container built: that copy runs in the update's request, before
+	 * the migration, so it meets the columns.
+	 *
+	 * @var MigrationStore|null
+	 */
+	private ?MigrationStore $schema = null;
+
+	/**
+	 * The same, writing the source columns only while the migration that drops them waits (D-1344). Only this
+	 * release's container calls it (D-208).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param MigrationStore $schema Where the schema's version is kept.
+	 */
+	public function withSchema( MigrationStore $schema ): self {
+		$copy         = clone $this;
+		$copy->schema = $schema;
+		return $copy;
+	}
+
+	/**
 	 * Make the index hold exactly these specs for a part. Two statements, not one transaction: between them a reader
 	 * may see a spec the part has just lost beside its new values, for as long as one statement takes. The index is
 	 * derived, and the cart checks a build again when it is added.
@@ -61,17 +90,18 @@ final class SpecIndexRepository implements SpecIndex {
 			$this->forget( $partId );
 			return;
 		}
-		$when   = $at->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
-		$values = array();
-		$args   = array( Tables::specs() );
-		$kept   = array( Tables::specs(), $partId );
+		$when    = $at->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+		$sources = $this->sources();
+		$values  = array();
+		$args    = array( Tables::specs() );
+		$kept    = array( Tables::specs(), $partId );
 		foreach ( $rows as $row ) {
-			$values[] = SpecKind::Choice === $row->key->kind() ? '(%d, %s, NULL, %s, %s, %s, %s)' : '(%d, %s, %s, NULL, %s, %s, %s)';
-			array_push( $args, $partId, $row->key->value, $row->text, $row->origin->value, $row->ref, $when );
+			$values[] = ( SpecKind::Choice === $row->key->kind() ? '(%d, %s, NULL, %s, ' : '(%d, %s, %s, NULL, ' ) . ( $sources ? '%s, %s, %s)' : '%s)' );
+			array_push( $args, $partId, $row->key->value, $row->text, ...( $sources ? array( $row->origin->value, $row->ref, $when ) : array( $when ) ) );
 			$kept[] = $row->key->value;
 		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one group per row, each of the two literals above.
-		$wpdb->query( $wpdb->prepare( 'REPLACE INTO %i (part_id, spec, number, text, source, source_ref, indexed_at) VALUES ' . implode( ', ', $values ), $args ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- One of the two literal statements below, then only placeholders: one group per row, each of the literals above.
+		$wpdb->query( $wpdb->prepare( ( $sources ? self::REPLACE_SOURCED : self::REPLACE ) . implode( ', ', $values ), $args ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %s per spec kept.
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id = %d AND spec NOT IN (' . self::marks( '%s', count( $rows ) ) . ')', $kept ) );
 	}
@@ -127,36 +157,6 @@ final class SpecIndexRepository implements SpecIndex {
 	}
 
 	/**
-	 * One part's rows, with their sources, in the order of the spec keys. A row this version cannot read (a key or a
-	 * source a newer version wrote) is passed over, as `Specs::fromIndex()` passes over it.
-	 *
-	 * @since 0.3.0
-	 *
-	 * @param int $partId The part.
-	 * @return list<IndexedSpec>
-	 */
-	public function rowsOf( int $partId ): array {
-		global $wpdb;
-		$found = $wpdb->get_results( $wpdb->prepare( 'SELECT spec, number, text, source, source_ref FROM %i WHERE part_id = %d', Tables::specs(), $partId ), ARRAY_A );
-		$rows  = array();
-		foreach ( self::rows( $found ) as $row ) {
-			$key    = SpecKey::tryFrom( Cast::str( $row['spec'] ?? null ) );
-			$origin = Origin::tryFrom( Cast::str( $row['source'] ?? null ) );
-			$text   = self::text( $row );
-			if ( null !== $key && null !== $origin && null !== $text ) {
-				$rows[ $key->value ] = new IndexedSpec( $key, $text, $origin, Cast::str( $row['source_ref'] ?? null ) );
-			}
-		}
-		$ordered = array();
-		foreach ( SpecKey::cases() as $key ) {
-			if ( isset( $rows[ $key->value ] ) ) {
-				$ordered[] = $rows[ $key->value ];
-			}
-		}
-		return $ordered;
-	}
-
-	/**
 	 * The parts the index holds anything for, after a part ID, by ID.
 	 *
 	 * @since 0.3.0
@@ -176,6 +176,24 @@ final class SpecIndexRepository implements SpecIndex {
 	 * that run.
 	 */
 	public const AFTER = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
+
+	/**
+	 * The write's head: the columns, from 1.7.0's schema (D-1344).
+	 */
+	private const string REPLACE = 'REPLACE INTO %i (part_id, spec, number, text, indexed_at) VALUES ';
+
+	/**
+	 * The write's head while the migration that drops the source columns waits: 1.6.0's columns, which allow no row
+	 * without a source.
+	 */
+	private const string REPLACE_SOURCED = 'REPLACE INTO %i (part_id, spec, number, text, source, source_ref, indexed_at) VALUES ';
+
+	/**
+	 * Whether the table still has the source columns: the migration that drops them has not run (D-1344).
+	 */
+	private function sources(): bool {
+		return null === $this->schema || version_compare( $this->schema->schemaVersion(), self::SOURCELESS_FROM, '<' );
+	}
 
 	/**
 	 * What a query returned, as rows.

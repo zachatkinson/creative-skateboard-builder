@@ -58,7 +58,14 @@ final class InMemorySpecIndex implements SpecIndex {
 		return $specs;
 	}
 
-	public function rowsOf( int $partId ): array {
+	/**
+	 * One part's rows as the fake holds them, sources and all, in the order of the spec keys: the tests' reader, as
+	 * the port has none since the index stopped keeping sources (D-1344).
+	 *
+	 * @param int $partId The part.
+	 * @return list<IndexedSpec>
+	 */
+	public function held( int $partId ): array {
 		$ordered = array();
 		foreach ( SpecKey::cases() as $key ) {
 			if ( isset( $this->rows[ $partId ][ $key->value ] ) ) {

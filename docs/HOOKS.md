@@ -301,9 +301,9 @@ The rest of this milestone's items are added here as each lands.
 
 ### Index sources
 
-Where a spec's value came from, as the specs index's `source` column holds it. `source_ref` says what in that source. Which source wins where two disagree is the shop's setting; the order below is the default.
+Where a spec's value can come from, as the shop's source order names it, and as the Catalogue check's findings say. The reference says what in that source. Which source wins where two disagree is the shop's setting; the order below is the default. Until 1.7.0 the specs index kept both in its `source` and `source_ref` columns; 1.7.0's migration drops them (D-1344).
 
-| Source | Since | What it is | `source_ref` |
+| Source | Since | What it is | Reference |
 | --- | --- | --- | --- |
 | `table` | 0.3.0 | The spec table and size the part names: a maker's chart. | The table and the size. |
 | `field` | 0.3.0 | The part's own Part specs field. | Empty, or `parent` when a variation takes its parent's value. |

@@ -69,6 +69,8 @@ final class Additions {
 			Cart\ShowHooks::class                 => static fn( object $hooks, Container $c ): object => $hooks instanceof Cart\ShowHooks ? $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) : $hooks,
 			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).
 			Repository\PartFactsRepository::class => static fn( object $repository, Container $c ): object => $repository instanceof Repository\PartFactsRepository ? $repository->withSchema( $c->get( Port\MigrationStore::class ) ) : $repository,
+			// 1.7.0: the specs index's source columns written only while the migration that drops them waits (D-1344).
+			Repository\SpecIndexRepository::class => static fn( object $repository, Container $c ): object => $repository instanceof Repository\SpecIndexRepository ? $repository->withSchema( $c->get( Port\MigrationStore::class ) ) : $repository,
 			Rest\StateRoute::class                => static fn( object $route, Container $c ): object => $route instanceof Rest\StateRoute ? $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) )->withLogger( $c->lazy( Port\Logger::class ) ) : $route,
 			Admin\BuildTab::class                 => static fn( object $tab, Container $c ): object => $tab instanceof Admin\BuildTab ? $tab->withPlace( $c->get( Front\BuilderPlace::class ) ) : $tab,
 			// 1.3.0: My builds' compare (#136, D-411).

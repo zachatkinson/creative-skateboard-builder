@@ -34,6 +34,18 @@ trait SpecIndexCases {
 	}
 
 	/**
+	 * What the index holds for one part, by spec key, as `Specs::toIndex()` writes it; none for a part it does not hold.
+	 *
+	 * @param SpecIndex $index The index.
+	 * @param int       $part  The part.
+	 * @return array<string, string>
+	 */
+	private static function values( SpecIndex $index, int $part ): array {
+		$specs = $index->specsOf( $part )[ $part ] ?? null;
+		return null === $specs ? array() : $specs->toIndex();
+	}
+
+	/**
 	 * A deck: a measure in each unit's column, a choice, and where each came from.
 	 *
 	 * @return list<IndexedSpec>
@@ -74,17 +86,6 @@ trait SpecIndexCases {
 		self::assertSame( array(), $index->specsOf( 99 ) );
 	}
 
-	public function test_a_parts_rows_carry_their_sources_in_the_order_of_the_keys(): void {
-		$index = $this->index();
-		$index->replace( 11, array_reverse( self::deck() ), self::when() );
-		$rows = $index->rowsOf( 11 );
-		self::assertSame( array( SpecKey::DeckWidth, SpecKey::DeckLength, SpecKey::HolePattern ), array_map( static fn( IndexedSpec $row ): SpecKey => $row->key, $rows ) );
-		self::assertEquals( self::deck(), $rows );
-		self::assertSame( 'pa_width', $rows[0]->ref );
-		self::assertSame( Origin::Attribute, $rows[0]->origin );
-		self::assertSame( array(), $index->rowsOf( 12 ) );
-	}
-
 	public function test_replacing_writes_the_new_values_and_removes_a_spec_the_part_no_longer_has(): void {
 		$index = $this->index();
 		$index->replace( 11, self::deck(), self::when() );
@@ -99,22 +100,30 @@ trait SpecIndexCases {
 		);
 		self::assertEquals(
 			array(
-				new IndexedSpec( SpecKey::DeckWidth, '8.3750', Origin::Field ),
-				new IndexedSpec( SpecKey::HolePattern, 'new_school', Origin::Table, 'decks:8.375' ),
+				'deck_width'   => '8.3750',
+				'hole_pattern' => 'new_school',
 			),
-			$index->rowsOf( 11 ),
-			'the length is gone, the width and its source are the new ones'
+			self::values( $index, 11 ),
+			'the length is gone, the width and the pattern are the new ones'
 		);
-		self::assertEquals( self::deck( '8.5000' ), $index->rowsOf( 12 ), 'another part is not touched' );
+		self::assertEquals(
+			array(
+				'deck_width'   => '8.5000',
+				'deck_length'  => '31.8750',
+				'hole_pattern' => 'both',
+			),
+			self::values( $index, 12 ),
+			'another part is not touched'
+		);
 	}
 
 	public function test_the_same_rows_twice_leave_the_same_index(): void {
 		$index = $this->index();
 		$index->replace( 11, self::deck(), self::when() );
-		$once = $index->rowsOf( 11 );
+		$once = self::values( $index, 11 );
 		$index->replace( 11, self::deck(), self::when() );
-		self::assertEquals( $once, $index->rowsOf( 11 ) );
-		self::assertCount( 3, $index->rowsOf( 11 ) );
+		self::assertSame( $once, self::values( $index, 11 ) );
+		self::assertCount( 3, self::values( $index, 11 ) );
 	}
 
 	public function test_no_rows_and_forget_both_remove_a_part(): void {

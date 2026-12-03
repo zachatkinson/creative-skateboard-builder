@@ -86,11 +86,11 @@ final class SpecIndexerTest extends TestCase {
 				new IndexedSpec( SpecKey::MaxWheel, '56.0000', Origin::Table, '12:149' ),
 				new IndexedSpec( SpecKey::SetSize, '2', Origin::Field ),
 			),
-			$this->index->rowsOf( 7 ),
+			$this->index->held( 7 ),
 			'the chart before the field, and what only one source says from that source'
 		);
-		self::assertEquals( array( new IndexedSpec( SpecKey::DeckWidth, '8.5000', Origin::Field ) ), $this->index->rowsOf( 8 ), 'the field before the attribute' );
-		self::assertSame( array(), $this->index->rowsOf( 9 ) );
+		self::assertEquals( array( new IndexedSpec( SpecKey::DeckWidth, '8.5000', Origin::Field ) ), $this->index->held( 8 ), 'the field before the attribute' );
+		self::assertSame( array(), $this->index->held( 9 ) );
 		self::assertSame( array( array( 7, 8, 9 ) ), $fields->asked, 'each source is asked once for the batch' );
 		self::assertEquals( $this->clock->now(), $this->index->writtenAt[7] );
 		self::assertEquals( $this->clock->now(), $this->index->writtenAt[8] );
@@ -114,9 +114,9 @@ final class SpecIndexerTest extends TestCase {
 		$this->settings->order = SourceOrder::read( array( 'attribute', 'field', 'table' ) );
 		$indexer               = new SpecIndexer( $this->index, $this->settings, $this->clock, $this->fields(), $this->attributes(), $this->tables() );
 		$indexer->index( 7, 8 );
-		self::assertSame( '8.2500', $this->index->rowsOf( 8 )[0]->text );
-		self::assertSame( Origin::Attribute, $this->index->rowsOf( 8 )[0]->origin );
-		self::assertSame( Origin::Field, $this->index->rowsOf( 7 )[0]->origin );
+		self::assertSame( '8.2500', $this->index->held( 8 )[0]->text );
+		self::assertSame( Origin::Attribute, $this->index->held( 8 )[0]->origin );
+		self::assertSame( Origin::Field, $this->index->held( 7 )[0]->origin );
 	}
 
 	public function test_indexing_twice_leaves_the_index_as_indexing_once(): void {
@@ -132,7 +132,7 @@ final class SpecIndexerTest extends TestCase {
 		$fields  = $this->fields();
 		$indexer = new SpecIndexer( $this->index, $this->settings, $this->clock, $fields );
 		$indexer->index( 7, 8 );
-		self::assertCount( 2, $this->index->rowsOf( 7 ) );
+		self::assertCount( 2, $this->index->held( 7 ) );
 
 		// The product was deleted, or its fields emptied.
 		unset( $fields->says[7] );
@@ -163,7 +163,7 @@ final class SpecIndexerTest extends TestCase {
 		$sourced = $indexer->index( 7 );
 		self::assertSame( array( 7 ), array_keys( $sourced ) );
 		self::assertSame( array( 7 ), array_keys( $this->index->rows ) );
-		self::assertSame( '2', $this->index->rowsOf( 7 )[0]->text, 'and what it says of the part asked about still is' );
+		self::assertSame( '2', $this->index->held( 7 )[0]->text, 'and what it says of the part asked about still is' );
 	}
 
 	public function test_with_no_source_every_part_is_empty(): void {

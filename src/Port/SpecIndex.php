@@ -59,16 +59,6 @@ interface SpecIndex {
 	public function specsOf( int ...$partIds ): array;
 
 	/**
-	 * One part's rows, with their sources, in the order of the spec keys.
-	 *
-	 * @since 0.3.0
-	 *
-	 * @param int $partId The part.
-	 * @return list<IndexedSpec>
-	 */
-	public function rowsOf( int $partId ): array;
-
-	/**
 	 * The parts the index holds anything for, after a part ID, by ID: how a reindex walks what is already there.
 	 *
 	 * @since 0.3.0

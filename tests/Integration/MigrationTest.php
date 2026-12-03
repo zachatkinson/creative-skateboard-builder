@@ -15,6 +15,14 @@ use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\ReservedSlotKeysMigration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\SpecSourcesMigration;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
+use CreativeBranding\SkateboardBuilder\Repository\SpecIndexRepository;
+use DateTimeImmutable;
+use DateTimeZone;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\KitMeta;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -150,7 +158,7 @@ final class MigrationTest extends IntegrationTestCase {
 				$wpdb->query( 'DROP TABLE IF EXISTS ' . $parts ); // phpcs:ignore
 				$states = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $states );
-				self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2' ), array_keys( $states ) );
+				self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4' ), array_keys( $states ) );
 				$later  = array(
 					'schema_2'             => true,
 					'reserved_slot_keys_1' => true,
@@ -217,6 +225,60 @@ final class MigrationTest extends IntegrationTestCase {
 					'the row kept, its look and card empty'
 				);
 				self::assertFalse( $runner->needed() );
+			}
+		);
+	}
+
+	// Zach's approval of 3 Dec (D-1344): the specs index no longer keeps which source a value came from, nor what in it.
+	// 1.6.0 left the table with `source` and `source_ref`; while the migration waits the index still writes them, as
+	// the columns allow no row without; once it has run they are gone and every row is kept.
+	public function test_a_site_on_1_6_0_loses_the_spec_index_source_columns_and_keeps_its_rows(): void {
+		global $wpdb;
+		$specs = Tables::specs();
+		$this->withRealTables(
+			function () use ( $wpdb, $specs ): void {
+				delete_option( Options::DB_VERSION );
+				delete_option( Options::MIGRATIONS );
+				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $specs ) ); // phpcs:ignore
+
+				// As 1.6.0 left the site, with one part's rows kept.
+				$wpdb->query( 'ALTER TABLE ' . $specs . " ADD COLUMN source varchar(16) NOT NULL AFTER text, ADD COLUMN source_ref varchar(191) NOT NULL DEFAULT '' AFTER source" ); // phpcs:ignore
+				$wpdb->query( $wpdb->prepare( "INSERT INTO %i (part_id, spec, number, text, source, source_ref, indexed_at) VALUES (41, 'deck_width', 8.2500, NULL, 'attribute', 'pa_width', '2026-11-30 12:00:00'), (41, 'height_class', NULL, 'mid', 'field', '', '2026-11-30 12:00:00')", $specs ) ); // phpcs:ignore
+				$states = get_option( Options::MIGRATIONS );
+				self::assertIsArray( $states );
+				unset( $states['schema_4'] );
+				update_option( Options::MIGRATIONS, $states, false );
+				update_option( Options::DB_VERSION, '8', true );
+
+				// While the migration waits, a part indexed then gets its rows, with the columns the table still needs.
+				$at = new DateTimeImmutable( '2026-12-03 09:00:00', new DateTimeZone( 'UTC' ) );
+				$this->service( SpecIndex::class )->replace( 42, array( new IndexedSpec( SpecKey::DeckWidth, '8.5000', Origin::Field ) ), $at );
+				self::assertSame( array( 'field' ), $wpdb->get_col( $wpdb->prepare( 'SELECT source FROM %i WHERE part_id = 42', $specs ) ), 'written with the table as it is' ); // phpcs:ignore
+
+				$runner = $this->service( MigrationRunner::class );
+				self::assertTrue( $runner->needed(), 'behind' );
+				self::assertSame( RunResult::Finished, $runner->run() );
+				$columns = $wpdb->get_col( 'SHOW COLUMNS FROM ' . $specs ); // phpcs:ignore
+				self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'indexed_at' ), $columns );
+				self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ) );
+				$after = get_option( Options::MIGRATIONS );
+				self::assertIsArray( $after );
+				self::assertSame( $states, array_diff_key( $after, array( 'schema_4' => true ) ), 'the rest are as they were' );
+				self::assertFalse( $runner->needed() );
+
+				// A fresh repository, so nothing it read before the migration answers for the table.
+				$index = new SpecIndexRepository();
+				$read  = $index->specsOf( 41, 42 );
+				self::assertSame( '8.2500', $read[41]->toIndex()['deck_width'] ?? null, 'the rows 1.6.0 wrote are kept' );
+				self::assertSame( 'mid', $read[41]->toIndex()['height_class'] ?? null );
+				self::assertSame( '8.5000', $read[42]->toIndex()['deck_width'] ?? null, 'and the one written while it waited' );
+
+				// Once it has run, the index writes the rows without them.
+				$this->service( SpecIndex::class )->replace( 43, array( new IndexedSpec( SpecKey::DeckWidth, '7.7500', Origin::Table, 'independent:129' ) ), $at );
+				self::assertSame( '7.7500', $index->specsOf( 43 )[43]->toIndex()['deck_width'] ?? null );
+				self::assertTrue( ( new SpecSourcesMigration() )->run( Cursor::start() )->done, 'a second run finds nothing to drop' );
+				self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'indexed_at' ), $wpdb->get_col( 'SHOW COLUMNS FROM ' . $specs ) ); // phpcs:ignore
 			}
 		);
 	}

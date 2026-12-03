@@ -37,18 +37,6 @@ parameters:
 			path: src/Port/PartRanks.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Port\\SpecIndex\:\:rowsOf$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Port/SpecIndex.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Repository\\SpecIndexRepository\:\:rowsOf$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Repository/SpecIndexRepository.php
-
-		-
 			message: '#^Property CreativeBranding\\SkateboardBuilder\\Service\\Mismatch\:\:\$item is never read$#'
 			identifier: shipmonk.deadProperty.neverRead
 			count: 1
