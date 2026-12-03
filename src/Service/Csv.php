@@ -50,14 +50,7 @@ final class Csv {
 		for ( $at = 0; $at < $length; $at++ ) {
 			$char = $text[ $at ];
 			if ( $quoted ) {
-				if ( '"' !== $char ) {
-					$cell .= $char;
-				} elseif ( '"' === ( $text[ $at + 1 ] ?? '' ) ) {
-					$cell .= '"';
-					++$at;
-				} else {
-					$quoted = false;
-				}
+				[ $at, $quoted ] = self::quoted( $text, $at, $cell );
 				continue;
 			}
 			if ( '"' === $char && '' === $cell ) {
@@ -81,6 +74,27 @@ final class Csv {
 		$row[] = $cell;
 		self::add( $rows, $row );
 		return $rows;
+	}
+
+	/**
+	 * Read one character inside quotes: a quote doubled is one quote, and a quote alone ends them. In place, as `add()`.
+	 *
+	 * @param string $text The text.
+	 * @param int    $at   Where the character is.
+	 * @param string $cell The cell read so far.
+	 * @return array{int, bool} Where the character read ends, and whether the quotes go on.
+	 */
+	private static function quoted( string $text, int $at, string &$cell ): array {
+		$char = $text[ $at ];
+		if ( '"' !== $char ) {
+			$cell .= $char;
+			return array( $at, true );
+		}
+		if ( '"' === ( $text[ $at + 1 ] ?? '' ) ) {
+			$cell .= '"';
+			return array( $at + 1, true );
+		}
+		return array( $at, false );
 	}
 
 	/**
