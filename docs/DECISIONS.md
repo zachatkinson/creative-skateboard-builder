@@ -878,6 +878,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1217 · The carts' showing of a build is six classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-six-classes-each-with-one-job--2026-12-02)
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
+- [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
+- [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
+- [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
 - [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
 
 ## The decisions
@@ -12390,6 +12393,49 @@ Over the 73 mapped modules, the median pick is 80 tests (331 by spec) and the me
 **Why:** a commit never waits on a coverage run, and a test the map doesn't know still runs before it.
 
 **Tests.** `tests/js/browser-map.test.ts`: the declarations counted, a describe, a step and a comment left out; a spec that grew named, one the same or gone not. `tools/focused-selftest.sh`: a new test in a spec the map names by title runs the spec whole. With the comparison turned round, that case printed its `-g`.
+
+**Status:** Accepted.
+
+### D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held · 2026-12-02
+
+**Context.** The 1.6.0 audit's S14-13 (O14): `npm audit` found 8 advisories in the dev toolchain, 7 high and 1 moderate, so the weekly canary's `npm audit --audit-level=high` (`.github/workflows/canary.yml`, D-051) was red. Nothing of it ships. The high ones are `ws` (GHSA-37g9-w4hg-h9qr, below 7.5.14 and 8.23.0), reached through `@wordpress/env`'s Playground packages, `puppeteer-core`, `webpack-bundle-analyzer` and `webpack-dev-server`, and `http-proxy-middleware` (GHSA-hvp5-3mrg-q5hg); the moderate one is `fast-xml-parser` (GHSA-7cfw-w2rf-f3jc). `npm audit fix` alone also moved `@wordpress/env` from 12.2.0 to 12.3.0 to reach a newer `ws`.
+
+**Decision.** Two overrides in `package.json`, each bounded to the range the advisory names, hold `ws` at `^7.5.14` and `^8.23.0`; then `npm audit fix` moves `fast-xml-parser` to 5.12.1 and `http-proxy-middleware` to 4.2.2 within their own ranges. `@wordpress/env` stays at 12.2.0.
+
+**Why:** the overrides reach the fixed `ws` without changing the tool that starts every site, which a lane with no site cannot try, and a bounded override leaves `ws` free to move on once its parents ask for a fixed release, as the overrides before it do. `ws` 8.23.0 and 7.5.14 were published on 12 November 2026.
+
+**Tests.** `npm audit --audit-level=high` exits 1 before (8 vulnerabilities, 1 moderate and 7 high) and 0 after ("found 0 vulnerabilities"); `npm ls @wordpress/env` gives 12.2.0. `composer check`, `npm run check` and `bash tools/gates.sh` pass. The sites' runs are owed to the landing tree.
+
+**Status:** Accepted.
+
+### D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers · 2026-12-02
+
+**Context.** The 1.6.0 audit's S14-3 (O17): SECURITY.md's walks from v1.1.0 cited 16 lines that had drifted. 8a708979 swapped every line for a method, and wave 3's splits then moved eleven of the methods it named, so the citations led nowhere again within the day. The plan asked for a gate on `file:line` there; a gate that refused only line numbers would have passed all eleven.
+
+**Decision.** Gate 31 (`tools/gate-security-cites.php`) reads `SECURITY.md` and `docs/SECURITY.md` and refuses:
+
+- a file and a line (`Foo.php:12`, `` `Foo.php`:12 ``, `Foo.php:12-14`);
+- a path in backticks that no tracked file ends with, but one under `build/`, which the build makes;
+- `Class::method()` where the plugin's class of that name under `src/` declares no such method, the namespace's folders read from a qualified name; a class with an underscore in its name is WordPress's or WooCommerce's and is left alone;
+- `` `name()` in `path` `` where the file declares no such function or method.
+
+It runs in `tools/gates.sh`, so in `composer check`, `composer gates` and CI's static job, on git's list of files; the self-test's tree, which is no repository, gives its own.
+
+**Why:** a walk says what was checked and where; a citation that no longer leads to the code is a check nobody can repeat. Holding each citation to the tree means a lane that moves a cited method finds out in its own `composer check` and points SECURITY.md at the new home in the same commit. SECURITY.md is lane 3's file in M17, so a lane 1 or lane 2 split that moves a cited method asks lane 3, or leaves it to the landing tree.
+
+**Tests.** `tests/Fixtures/gates/31-*.SECURITY.md.fixture`: a line number, a gone file, a gone method and a gone function are each refused, and `0-clean-security.SECURITY.md.fixture`, which cites a method that is there, a WooCommerce class and a built file, passes. Red first: with the fixtures in and the gate not, the self-test says "gate 31 did not reject" each of the four. Deliberate breaks: the gate's report taken out, the same four; SECURITY.md before 0d145dba put back, eleven refusals; SECURITY.md before 8a708979, 46 line numbers.
+
+**Status:** Accepted.
+
+### D-1253 · Gate 32 refuses a quarantine whose issue is not open · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-6: `tests/e2e/part-specs.spec.ts` left axe's `target-size` out of a variation's Part specs for #22 (D-117), and #22 had been closed since 14 November. A quarantine that outlives its issue checks nothing and says it does. L2-16 (25ec425b) took that one off; the gate half is L3-27's.
+
+**Decision.** Gate 32: `tools/gate-exempts.php` reads every test under `tests/` (the gates' fixtures left out) for an exemption: a constant named `QUARANTINED` or `EXEMPT…`, which is how a call of axe() is given the rules it leaves out; Playwright's or Vitest's `skip`, `fixme`, `fail` and `todo`; PHPUnit's `markTestSkipped()` and `markTestIncomplete()`. Its text is the statement to its closing bracket and the comment lines just above it. Where that text says it is a quarantine ("quarantined", `QUARANTINED`), each issue it cites (`#` and a number) is looked up with `gh issue view`, and anything but `OPEN` fails the gate. Where GitHub can't be asked, offline or signed out, the gate says "Gate 32 skipped" and passes, except under CI, where it fails; CI's static job gives `composer gates` the workflow's read-only token and the repository's name.
+
+**Why:** CLAUDE.md quarantines a flaky test "with an issue the same day", so the issue is the quarantine's end date, and the gate holds it to one. A skip for what a browser can't do (`3d.spec.ts`'s no-WebGL skip, whose comment cites #173, the pull request that found it) is no quarantine, so it is read only when it says it is one. Only a cited issue is asked about, so a run with no quarantine reaches nothing; today the one quarantine, `builder.spec.ts`'s #177, is open. The self-test stands in for gh (`CBUILD_GH`), so no test reaches the network.
+
+**Tests.** `tests/Fixtures/gates/32-a-quarantine-of-a-closed-issue.spec.ts.fixture` (#22's own shape, a `QUARANTINED` constant under its comment) and `32-a-skip-quarantined-for-a-closed-issue.spec.ts.fixture` are refused; `0-clean-quarantine-of-an-open-issue.spec.ts.fixture`, a quarantine of the open #177 beside a no-WebGL skip citing the closed #22, passes. With GitHub out of reach the gate is skipped outside CI and fails under it. Red first: with the fixtures in and the gate not, the self-test says "gate 32 did not reject" both snippets, "did not say it was skipped" and "passed under CI". The scanner on `part-specs.spec.ts` before 25ec425b finds `22 …:280`.
 
 **Status:** Accepted.
 

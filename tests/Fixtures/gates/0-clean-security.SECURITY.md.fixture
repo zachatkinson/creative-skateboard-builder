@@ -1,0 +1,3 @@
+# Security
+
+- **v1.7.0:** The probe checks its nonce (`Support\Probe::held()`, `Probe::held()`, and `held()` in `src/Support/Probe.php`), WooCommerce its own (`WC_Cart::add_to_cart()`), and the build makes `build/builder/three.js`.

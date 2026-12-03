@@ -1,0 +1,8 @@
+import { test } from '@playwright/test';
+
+test( 'moves nothing as the pictures load', async () => {
+	test.skip(
+		true,
+		'Quarantined (#22) until the shift is found.'
+	);
+} );
