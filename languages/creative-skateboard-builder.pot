@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-03T18:55:31+00:00\n"
+"POT-Creation-Date: 2026-12-03T19:39:30+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -380,7 +380,7 @@ msgstr ""
 
 #: src/Admin/BuildTab/CardTitles.php:41
 #: src/Cart/KitLineData.php:140
-#: src/Front/CompareView.php:276
+#: src/Front/CompareView.php:289
 #: src/Order/OrderLineWords.php:199
 #: src/Order/OrdersList.php:47
 #: src/Privacy/SavedBuildExport.php:60
@@ -3446,7 +3446,7 @@ msgstr ""
 #: src/Front/Words/NameWords.php:42
 #: src/Front/Words/NameWords.php:102
 #: src/Order/WorkshopWords.php:236
-#: src/Support/LineWords.php:36
+#: src/Support/LineWords.php:35
 #: templates/admin/parts-table.php:45
 #, php-format
 msgid "%1$s: %2$s"
@@ -4169,66 +4169,49 @@ msgstr ""
 msgid "Back: %s"
 msgstr ""
 
-#: src/Front/BuilderView/SummaryView.php:57
+#: src/Front/BuilderView/SummaryView.php:58
 msgid "Your build"
 msgstr ""
 
-#: src/Front/BuilderView/SummaryView.php:60
+#: src/Front/BuilderView/SummaryView.php:61
 #: src/Front/Words/NameWords.php:97
 msgid "Nothing is chosen yet."
 msgstr ""
 
-#: src/Front/BuilderView/SummaryView.php:68
+#: src/Front/BuilderView/SummaryView.php:69
 msgid "Remove assembly"
 msgstr ""
 
-#: src/Front/BuilderView/SummaryView.php:68
+#: src/Front/BuilderView/SummaryView.php:69
 msgid "Add assembly"
 msgstr ""
 
 #. translators: %s: an amount of money, such as $12.00.
-#: src/Front/BuilderView/SummaryView.php:72
+#: src/Front/BuilderView/SummaryView.php:73
 #, php-format
 msgid "Build discount: %s"
 msgstr ""
 
-#: src/Front/BuilderView/SummaryView.php:73
+#: src/Front/BuilderView/SummaryView.php:74
 #: templates/builder/bar.php:19
 msgid "Total"
 msgstr ""
 
 #. translators: %s: an amount of money, such as $184.00.
-#: src/Front/BuilderView/SummaryView.php:79
+#: src/Front/BuilderView/SummaryView.php:80
 #, php-format
 msgid "A complete board from about %s"
 msgstr ""
 
 #. translators: %s: how many of a part a build takes.
-#: src/Front/BuilderView/SummaryView.php:106
+#: src/Front/BuilderView/SummaryView.php:107
 #, php-format
 msgid "× %s"
 msgstr ""
 
-#: src/Front/BuilderView/SummaryView.php:129
-#: src/Support/LineWords.php:69
-msgid "Assembly: not added"
-msgstr ""
-
-#: src/Front/BuilderView/SummaryView.php:130
-#: src/Support/LineWords.php:70
-msgid "Assembly: free"
-msgstr ""
-
-#. translators: %s: the assembly fee, such as $15.00.
-#: src/Front/BuilderView/SummaryView.php:132
-#: src/Support/LineWords.php:72
-#, php-format
-msgid "Assembly: %s"
-msgstr ""
-
 #. translators: %s: the build's total, such as $184.00.
-#: src/Front/BuilderView/SummaryView.php:144
-#: src/Front/ShareCard.php:129
+#: src/Front/BuilderView/SummaryView.php:136
+#: src/Front/ShareCard.php:130
 #, php-format
 msgid "Total: %s"
 msgstr ""
@@ -4273,56 +4256,56 @@ msgstr ""
 msgid "Deck width by shoe size"
 msgstr ""
 
-#: src/Front/CompareView.php:112
+#: src/Front/CompareView.php:125
 msgid "Choose two or three of your saved builds to compare."
 msgstr ""
 
-#: src/Front/CompareView.php:231
+#: src/Front/CompareView.php:244
 msgid "No total to compare"
 msgstr ""
 
-#: src/Front/CompareView.php:235
+#: src/Front/CompareView.php:248
 msgid "Same total"
 msgstr ""
 
-#: src/Front/CompareView.php:239
+#: src/Front/CompareView.php:252
 msgid "Lowest total"
 msgstr ""
 
 #. translators: %s: how much more this build costs than the cheapest of those compared, such as $12.00.
-#: src/Front/CompareView.php:244
+#: src/Front/CompareView.php:257
 #, php-format
 msgid "%s more than the lowest"
 msgstr ""
 
-#: src/Front/CompareView.php:267
+#: src/Front/CompareView.php:280
 #: src/Order/WorkshopWords.php:208
 msgid "Not assembled"
 msgstr ""
 
-#: src/Front/CompareView.php:268
+#: src/Front/CompareView.php:281
 msgid "Free"
 msgstr ""
 
-#: src/Front/CompareView.php:269
+#: src/Front/CompareView.php:282
 msgid "Assembled"
 msgstr ""
 
-#: src/Front/CompareView.php:356
+#: src/Front/CompareView.php:367
 msgid "This build cannot be priced at the moment."
 msgstr ""
 
-#: src/Front/CompareView.php:359
+#: src/Front/CompareView.php:370
 #: templates/account/my-builds.php:96
 msgid "The shop no longer sells this kit."
 msgstr ""
 
-#: src/Front/CompareView.php:362
+#: src/Front/CompareView.php:373
 #: templates/account/my-builds.php:81
 msgid "A part has changed since you saved it. Open the build to see which."
 msgstr ""
 
-#: src/Front/MyBuildsView.php:211
+#: src/Front/MyBuildsView.php:200
 msgid "A saved build"
 msgstr ""
 
@@ -4399,9 +4382,9 @@ msgstr[1] ""
 msgid "The build could not be saved just now. Please try again."
 msgstr ""
 
-#: src/Front/SavedBuildHooks.php:267
-#: src/Front/SavedBuildHooks.php:271
-#: src/Front/SavedBuildHooks.php:284
+#: src/Front/SavedBuildHooks.php:224
+#: src/Front/SavedBuildHooks.php:228
+#: src/Front/SavedBuildHooks.php:241
 msgid "My builds"
 msgstr ""
 
@@ -4444,21 +4427,21 @@ msgid "Length"
 msgstr ""
 
 #. translators: %s: a US shoe size, such as 7.
-#: src/Front/WidthGuide.php:133
+#: src/Front/WidthGuide.php:134
 #, php-format
 msgid "%s or smaller"
 msgstr ""
 
 #. translators: %s: a US shoe size, such as 9.
 #. translators: %s: a size, such as 59 mm.
-#: src/Front/WidthGuide.php:149
+#: src/Front/WidthGuide.php:150
 #: src/Front/Words.php:97
 #, php-format
 msgid "%s and larger"
 msgstr ""
 
 #. translators: %s: a deck width, such as 8.25″.
-#: src/Front/WidthGuide.php:165
+#: src/Front/WidthGuide.php:166
 #, php-format
 msgid "%s and wider"
 msgstr ""
@@ -5659,12 +5642,26 @@ msgctxt "millimetres, in the label of a field"
 msgid "mm"
 msgstr ""
 
-#: src/Support/LineWords.php:51
+#: src/Support/LineWords.php:50
 msgid "not added"
 msgstr ""
 
-#: src/Support/LineWords.php:52
+#: src/Support/LineWords.php:51
 msgid "free"
+msgstr ""
+
+#: src/Support/LineWords.php:91
+msgid "Assembly: not added"
+msgstr ""
+
+#: src/Support/LineWords.php:92
+msgid "Assembly: free"
+msgstr ""
+
+#. translators: %s: the assembly fee, such as $15.00.
+#: src/Support/LineWords.php:94
+#, php-format
+msgid "Assembly: %s"
 msgstr ""
 
 #. translators: 1: the PHP version the plugin needs, 2: the WordPress version, 3: the WooCommerce version.
