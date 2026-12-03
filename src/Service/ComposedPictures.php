@@ -315,6 +315,9 @@ final class ComposedPictures {
 	 * cart, which asks for each of its builds on every view, pays for the parts it already reads and a file's check.
 	 *
 	 * @since 0.7.0
+	 * @since 1.7.0 This release's pages ask `wanted()` (C-104).
+	 * @api 1.6.0's classes call it (`tests/Fixtures/previous-release/members.json`), and a request that began on 1.6.0
+	 *      still runs them (D-208, D-1445).
 	 *
 	 * @param int                $kit     The kit product's ID.
 	 * @param array<string, int> $picks   The part's ID for each slot filled.
