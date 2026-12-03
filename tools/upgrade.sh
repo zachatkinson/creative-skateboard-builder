@@ -87,7 +87,7 @@ restore() {
 	wp eval-file "$here/tools/upgrade/seed.php" clean >/dev/null
 	wp plugin deactivate "$copy" >/dev/null
 	wp plugin uninstall "$copy" --skip-delete >/dev/null
-	npx wp-env run cli -- bash -c "rm -rf wp-content/plugins/$copy" >/dev/null 2>&1 || true
+	npx wp-env run cli -- bash -c "rm -rf wp-content/plugins/$copy wp-content/mu-plugins/cbuild-loaded.php" >/dev/null 2>&1 || true
 	wp plugin activate "$slug" >/dev/null
 	# Step 1's uninstall took every kit's documents, every part's specs and the plugin's options, the browser tests' among
 	# them. The browser fixture makes its own again, and what the run kept puts back the rest, such as what a browser test
@@ -244,13 +244,31 @@ layer="${layer#layer:}"; [ "$layer" = none ] && layer=0
 placed="$(wp eval-file "$here/tools/upgrade/seed.php" placed | tail -n 1)"
 case "$placed" in placed:[0-9]*|placed:none) ;; *) fail "the build was not placed through $from's cart: $placed" ;; esac
 placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
+# From here to the update, the classes of the old release's that its requests load are recorded (D-1352): its queue
+# run, a request to its state route for each published kit, and the update's own request (tools/upgrade/loaded.php).
+[ "$clean" = 0 ] || npx wp-env run cli -- bash -c "mkdir -p wp-content/mu-plugins && cp $here/tools/upgrade/loaded.php wp-content/mu-plugins/cbuild-loaded.php" >/dev/null 2>&1 || fail "the recorder of loaded classes was not put in place"
 # The old release's jobs, not waited for: a runner a page request started may still be working through them when the
 # update comes, as on a shop, and the update must hold against it (D-378). WP-CLI's runner does nothing while it does.
+if [ "$clean" = 1 ]; then
+	queued="$(wp eval-file "$here/tools/upgrade/seed.php" jobs | tail -n 1)"
+	case "$queued" in jobs:*cbuild_*'|'[0-9]*) ;; *) fail "the old release's jobs were not queued for the measure: $queued" ;; esac
+	# Run by ID, as a runner a page request started could take them first, after the recorder has gone.
+	settle
+	# shellcheck disable=SC2086 # One ID a word.
+	wp action-scheduler action run ${queued#*|} >/dev/null
+fi
 wp action-scheduler run --group=creative-skateboard-builder >/dev/null
 echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed"
+if [ "$clean" = 1 ]; then
+	for kit in $(wp eval 'echo implode( " ", wc_get_products( array( "type" => "cbuild_kit", "limit" => 50, "return" => "ids", "status" => "publish" ) ) );' | tail -n 1); do
+		curl -sf -o /dev/null "http://localhost:${CBUILD_PORT:-8898}/?rest_route=/cbuild/v1/kits/$kit/state" || fail "$from's state route did not answer for the kit $kit"
+	done
+fi
 before="$(errors)"
 [ "$clean" = 1 ] || wp plugin deactivate "$copy" >/dev/null
 page="$(node tools/upgrade/upload.mjs "tmp/upgrade/$upload")"
+# The recorder goes before this release's jobs run, so it holds the old release's classes alone.
+npx wp-env run cli -- bash -c "rm -f wp-content/mu-plugins/cbuild-loaded.php" >/dev/null 2>&1 || true
 echo "$page" | grep -E 'updated successfully|critical error' | sed 's/^/   /' || true
 case "$page" in *"critical error"*) fail "the update page ended in a critical error" ;; esac
 case "$page" in *"Plugin updated successfully"*) ;; *) fail "the update page did not say the plugin was updated" ;; esac
@@ -265,6 +283,15 @@ state="$(wp plugin get "$copy" --field=version | tail -n 1)|$(wp plugin get "$co
 left="$(wp post list --post_type=attachment --post_mime_type=application/zip --format=count | tail -n 1)|$(npx wp-env run cli -- find wp-content/uploads -name "$upload" 2>/dev/null | tr -d '\r' | grep -c . || true)"
 [ "$left" = "0|0" ] || fail "the uploaded zip was left behind: $left (attachments|files)"
 echo "   version|status|schema: $state; no zip left in uploads."
+if [ "$clean" = 1 ]; then
+	# No class of never-loaded.json is loaded by the old release before the swap, in any kind of request; with no zip
+	# given, the fixture lists every class it loaded, as services.json lists its services (D-1352).
+	fixture=()
+	[ -n "${1:-}" ] || [ -f .wp-env.override.json ] || fixture=(tests/Fixtures/previous-release/loaded.json)
+	# shellcheck disable=SC2001 # sed indents every line of the answer; a parameter expansion would miss the first.
+	said="$(php tools/upgrade/loaded-check.php tmp/upgrade tests/Fixtures/previous-release/never-loaded.json ${fixture[@]+"${fixture[@]}"})" || { echo "$said" | sed 's/^/   /' >&2; fail "$from's loaded classes do not hold the exemptions or the fixture (D-1352)"; }
+	echo "   $said"
+fi
 # The release's own jobs after the update, then the data read by this release: the order with its lines, the old
 # release's kits and their presets, its saved build, and no failed job of the plugin's. The update's own jobs are due a
 # few minutes on, past any runner the old release started (D-378), so every waiting job is run, as the queue will once

@@ -80,7 +80,7 @@ final readonly class SizeGuide {
 				throw $refused;
 			}
 			$seen[ $shoe ] = $shoe;
-			[ $from, $to ] = $row->span( self::NARROWEST, self::WIDEST );
+			[ $from, $to ] = RowSpan::of( $row, self::NARROWEST, self::WIDEST );
 			$rows[]        = new SizeGuideRow( $shoe, Measure::of( $from, Unit::Inch ), null === $to ? null : Measure::of( $to, Unit::Inch ) );
 		}
 		return new self( $shown, $rows );

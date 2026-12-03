@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
@@ -91,8 +92,10 @@ final class SavedBuilds {
 	 * @param Clock           $clock  When.
 	 * @param Logger          $logger Where a write the table refuses is said.
 	 * @param Money|null      $money  The currency prices are shown in, for the prices a build keeps (from 1.0.0).
+	 * @param Kits|null       $kits   @since 1.7.0. Whether a visitor may see the kit. Null only where it is built
+	 *                                with 1.6.0's arguments, which saves a build of any kit, as 1.6.0 did (D-1352).
 	 */
-	public function __construct( private SavedBuildStore $store, private BuildState $builds, private Uuids $uuids, private Clock $clock, private Logger $logger, private ?Money $money = null ) {}
+	public function __construct( private SavedBuildStore $store, private BuildState $builds, private Uuids $uuids, private Clock $clock, private Logger $logger, private ?Money $money = null, private ?Kits $kits = null ) {}
 
 	/**
 	 * Keep a build for a customer. With the UUID of a build of theirs, that build is saved again, its name kept where
@@ -116,7 +119,7 @@ final class SavedBuilds {
 			return self::said( self::SIGNED_OUT );
 		}
 		// A kit no visitor may see is absent here as everywhere (D-112), and its build is not ready (S7-1, D-1104).
-		if ( ! $this->builds->isPublic( $kit ) ) {
+		if ( null !== $this->kits && ! $this->kits->isPublic( $kit ) ) {
 			return self::said( self::NOT_READY );
 		}
 		$state = $this->counted( $kit, $picks, $assembly );
@@ -270,43 +273,6 @@ final class SavedBuilds {
 	 */
 	public function forget( int $user ): int {
 		return $user > 0 ? $this->store->forget( $user ) : 0;
-	}
-
-	/**
-	 * Erase every build of a customer's, at their request through WordPress's eraser, and note the time, so a copy
-	 * kept for Undo from before it can no longer be brought back (S9-1). How many builds there were.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param int $user The customer's user ID.
-	 */
-	public function erase( int $user ): int {
-		if ( $user < 1 ) {
-			return 0;
-		}
-		$this->store->markErased( $user, $this->clock->now()->getTimestamp() );
-		return $this->store->forget( $user );
-	}
-
-	/**
-	 * Whether a customer's builds were erased at or after a time, such as a build's Delete. An erasure before it can
-	 * matter to no copy kept then or later, so its time is forgotten as it is read.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param int $user The customer's user ID.
-	 * @param int $time The time, in UTC seconds.
-	 */
-	public function erasedSince( int $user, int $time ): bool {
-		$at = $user > 0 ? $this->store->erased( $user ) : null;
-		if ( null === $at ) {
-			return false;
-		}
-		if ( $at < $time ) {
-			$this->store->markErased( $user, null );
-			return false;
-		}
-		return true;
 	}
 
 	/**

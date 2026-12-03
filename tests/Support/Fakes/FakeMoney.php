@@ -20,10 +20,6 @@ final class FakeMoney implements Money {
 
 	public int $decimals = 2;
 
-	public function decimals(): int {
-		return $this->decimals;
-	}
-
 	public function currency(): string {
 		return $this->currency;
 	}

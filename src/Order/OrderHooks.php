@@ -51,7 +51,7 @@ final class OrderHooks implements Hookable {
 	 * @param Closure(): Kits        $kits   The shop's kits, for a slot's label.
 	 */
 	public function __construct( Closure $orders, Closure $kits ) {
-		$this->writer = new BuildWriter( $orders );
+		$this->writer = new BuildWriter( $orders, $kits );
 		$this->words  = new OrderLineWords( $kits );
 	}
 

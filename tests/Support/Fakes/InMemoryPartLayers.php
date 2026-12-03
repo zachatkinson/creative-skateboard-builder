@@ -9,12 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
+use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 
 /**
  * Parts with their own layer image, the variations among them, and the Media Library's images by file name.
  */
-final class InMemoryPartLayers implements PartLayers {
+final class InMemoryPartLayers implements PartLayers, NamedLayers {
 
 	/**
 	 * Each part's own layer image, 0 for none.

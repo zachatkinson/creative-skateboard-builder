@@ -120,37 +120,13 @@ final class IndexJobs implements Reindex {
 	}
 
 	/**
-	 * The same, for one batch of the update's step, which keeps its place between runs (S14-2, O6).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param int $after The last part ID the batch before read, or 0 for the first.
-	 * @param int $most  How many parts a batch reads.
-	 * @return array{queued: int, last: int|null}
-	 */
-	public function requestRenditionsAfter( int $after, int $most ): array {
-		$batch = $this->renditions?->unrenderedAfter( $after, $most ) ?? array(
-			'parts' => array(),
-			'last'  => null,
-		);
-		return array(
-			'queued' => $this->renditionJobs( $batch['parts'] ),
-			'last'   => $batch['last'],
-		);
-	}
-
-	/**
 	 * Queue these parts' index jobs, each due AFTER_UPDATE seconds on, and none twice.
 	 *
 	 * @param list<int> $parts The parts.
 	 * @return int How many.
 	 */
 	private function renditionJobs( array $parts ): int {
-		$due = $this->clock->now()->getTimestamp() + self::AFTER_UPDATE;
-		foreach ( $parts as $part ) {
-			$this->queue->scheduleDistinct( $due, self::JOB_PART, array( 'part' => $part ) );
-		}
-		return count( $parts );
+		return RenditionBatch::queue( $this->queue, $this->clock, $parts );
 	}
 
 	/**

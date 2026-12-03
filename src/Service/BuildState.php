@@ -62,17 +62,6 @@ final class BuildState {
 	public function __construct( private Kits $kits, private ShopSettings $settings, private Logger $logger, private Money $money ) {}
 
 	/**
-	 * Whether a visitor may see this kit: published, with no password (D-112).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param int $kit A product's ID.
-	 */
-	public function isPublic( int $kit ): bool {
-		return $this->kits->isPublic( $kit );
-	}
-
-	/**
 	 * The state of a build of a kit, or null when the shop has no such kit.
 	 *
 	 * @since 0.4.0
@@ -213,7 +202,7 @@ final class BuildState {
 		$ids        = array_map( 'array_keys', $parts );
 		$validation = $validator->validate( $kit, $counted, $ids );
 		$discount   = $this->settings->terms()->discount;
-		$decimals   = $this->money->decimals();
+		$decimals   = ShopDecimals::of( $this->money );
 		$pricer     = new Pricer();
 		$presets    = array();
 		try {

@@ -55,13 +55,13 @@ final class Additions {
 			// 1.5.0: the wheels' faces, from their photos (M15).
 			Front\SceneView::class                => static fn( object $view, Container $c ): object => $view instanceof Front\SceneView ? $view->withFaces( $c->get( Port\WheelFaces::class ) ) : $view,
 			Front\Builder::class                  => static fn( object $builder, Container $c ): object => $builder instanceof Front\Builder ? $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) ) : $builder,
-			Service\SpecImport::class             => static fn( object $import, Container $c ): object => $import instanceof Service\SpecImport ? $import->withLayers( $c->get( Service\LayerCheck::class ), $c->get( Port\PartLayers::class ) ) : $import,
+			Service\SpecImport::class             => static fn( object $import, Container $c ): object => $import instanceof Service\SpecImport ? $import->withLayers( $c->get( Service\LayerCheck::class ), $c->get( Port\PartLayers::class ), $c->get( Port\NamedLayers::class ) ) : $import,
 			Service\SpecExport::class             => static fn( object $export, Container $c ): object => $export instanceof Service\SpecExport ? $export->withLayers( $c->get( Port\PartLayers::class ) ) : $export,
 			Adapter\WooKits::class                => static fn( object $kits, Container $c ): object => $kits instanceof Adapter\WooKits ? $kits->withMeta( $c->get( Port\ProductMeta::class ) )->withPrices( $c->get( Port\PriceContext::class ) ) : $kits,
 			// 1.7.0: what a price depends on, as a port (S4-7, D-1119).
 			Adapter\WooPartCards::class           => static fn( object $cards, Container $c ): object => $cards instanceof Adapter\WooPartCards ? $cards->withPrices( $c->get( Port\PriceContext::class ) ) : $cards,
 			Adapter\WooPartLooks::class           => static fn( object $looks, Container $c ): object => $looks instanceof Adapter\WooPartLooks ? $looks->withPrices( $c->get( Port\PriceContext::class ) ) : $looks,
-			Service\ComposedPictures::class       => static fn( object $pictures, Container $c ): object => $pictures instanceof Service\ComposedPictures ? $pictures->withLayers( $c->get( Port\ComposedLayers::class ) ) : $pictures,
+			Service\ComposedPictures::class       => static fn( object $pictures, Container $c ): object => $pictures instanceof Service\ComposedPictures ? $pictures->withLayers( $c->get( Port\ComposedLayers::class ), $c->get( Port\PictureFailure::class ) ) : $pictures,
 			// 1.2.0: the Builder page each kit's Build tab chose (#113, D-348).
 			Front\PageHooks::class                => static fn( object $hooks, Container $c ): object => $hooks instanceof Front\PageHooks ? $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) : $hooks,
 			Front\StartButton::class              => static fn( object $button, Container $c ): object => $button instanceof Front\StartButton ? $button->withAddress( $c->get( Front\BuilderAddress::class ) ) : $button,
@@ -77,7 +77,7 @@ final class Additions {
 			Admin\SpecTablesScreen::class         => static fn( object $screen, Container $c ): object => $screen instanceof Admin\SpecTablesScreen ? $screen->withNames( $c->get( Port\ChartNames::class ) ) : $screen,
 			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).
 			Admin\CheckScreen::class              => static fn( object $screen, Container $c ): object => $screen instanceof Admin\CheckScreen ? $screen->withRuns( $c->get( Port\CheckRuns::class ) ) : $screen,
-		) + array_fill_keys( array( Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ), static fn( object $ability, Container $c ): object => $ability instanceof Abilities\BuildAbility ? $ability->withLimit( $c->lazy( Service\RateLimit::class ) ) : $ability );
+		) + array_fill_keys( array( Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ), static fn( object $ability, Container $c ): object => $ability instanceof Abilities\BuildAbility ? $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ) : $ability );
 	}
 
 	/**

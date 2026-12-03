@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * argument. Each `Name::CONST` and `Name::m(` in `src/` that reaches one of those classes from another class must find
  * the member there, unless the class it is written in is one the previous release loads at boot in every request: the
  * request then holds the previous release's copy of it, which never runs this code.
+ * Those classes, each with its proof, are in `boot-only.json`, which PHPStan's `PreviousMethodsRule` reads too (D-1352).
  */
 final class PreviousMembersTest extends TestCase {
 
@@ -31,21 +32,37 @@ final class PreviousMembersTest extends TestCase {
 
 	private const RULE = 'A release adds no constant and no static method to a class the previous release shipped; a new member goes on a new class, named for its one job (docs/STANDARDS.md, D-1351).';
 
-	/**
-	 * The classes this release's copy of which a request that began on the previous release never runs, each with the
-	 * proof. Listed only with one: when in doubt, the member goes on a new class.
-	 *
-	 * @var array<string, string>
-	 */
-	private const BOOT_ONLY = array(
-		'CreativeBranding\\SkateboardBuilder\\Hooks\\InstallHooks' => '1.6.0\'s container registers it in Scope::Everywhere (src/Container.php:542 at v1.6.0), so Plugin::boot() builds it in every request before any file is replaced.',
-		'CreativeBranding\\SkateboardBuilder\\Cart\\PriceHooks'    => '1.6.0\'s container registers it in Scope::Everywhere (src/Container.php:558 at v1.6.0), so Plugin::boot() builds it in every request before any file is replaced.',
-		'CreativeBranding\\SkateboardBuilder\\Order\\OrderHooks'   => '1.6.0\'s container registers it in Scope::Everywhere (src/Container.php:565 at v1.6.0), so Plugin::boot() builds it in every request before any file is replaced.',
-		'CreativeBranding\\SkateboardBuilder\\Wiring\\ServiceWiring' => 'Only this release\'s Container reads it (Container::factories()), and a request that began on 1.6.0 holds 1.6.0\'s Container, which Plugin::boot() builds before any file is replaced.',
-	);
+	private const BOOT_ONLY = __DIR__ . '/../Fixtures/previous-release/boot-only.json';
 
 	public function test_no_class_reaches_a_constant_or_static_method_the_previous_releases_class_lacks(): void {
 		self::assertSame( array(), self::missing(), self::RULE . ' Put each member on a new class, or prove the class reaching it is one the previous release loads at boot in every request.' );
+	}
+
+	public function test_a_class_exempt_as_never_loaded_is_the_previous_releases_and_none_of_what_it_loaded(): void {
+		$never   = (array) json_decode( (string) file_get_contents( __DIR__ . '/../Fixtures/previous-release/never-loaded.json' ), true );
+		$loaded  = (array) json_decode( (string) file_get_contents( __DIR__ . '/../Fixtures/previous-release/loaded.json' ), true );
+		$members = (array) json_decode( (string) file_get_contents( self::FIXTURE ), true );
+		self::assertNotSame( array(), $loaded, 'loaded.json is the measure of tools/upgrade/loaded-check.php' );
+		foreach ( $never as $class => $reason ) {
+			self::assertArrayHasKey( $class, $members, 'an exempt class is one the previous release shipped' );
+			self::assertIsString( $reason );
+			self::assertStringContainsString( 'D-1352', $reason, 'each with its reason' );
+			self::assertNotContains( $class, $loaded, 'the previous release loads it before the update swaps the files, so its new methods go on a class of their own (D-1352)' );
+		}
+	}
+
+	public function test_only_a_public_member_is_one_another_class_may_reach(): void {
+		require_once __DIR__ . '/../../tools/upgrade/calls.php';
+		$declared = cbuild_calls_members_in( '<?php namespace A; final class Card { public const SHOWN = 1; private const HIDDEN = 2; protected const KEPT = 3; const PLAIN = 4; public static function of() {} private static function on() {} public function label() {} final protected function kept() {} private function with() {} function plain() {} }' )['declared']['a\\card'];
+		self::assertSame( array( 'SHOWN', 'PLAIN' ), $declared['constants'], 'a private or protected constant is not reachable' );
+		self::assertSame( array( 'of', 'label', 'plain' ), $declared['methods'], 'nor is a private or protected method (D-1352)' );
+	}
+
+	public function test_a_method_named_as_a_keyword_is_recorded_and_reached(): void {
+		require_once __DIR__ . '/../../tools/upgrade/calls.php';
+		$read = cbuild_calls_members_in( '<?php namespace A; final class Page { public function print() {} public function for( $x ) {} public function empty( $w ) {} public static function list() {} } final class Other { public function f() { return Page::list(); } }' );
+		self::assertSame( array( 'print', 'for', 'empty', 'list' ), $read['declared']['a\\page']['methods'], 'a keyword is a method\'s name after `function`' );
+		self::assertSame( 'list', $read['reached'][0]['member'] ?? '', 'and after `::` (D-1352)' );
 	}
 
 	public function test_a_callback_names_a_static_call_as_the_scanner_reads_it(): void {
@@ -68,7 +85,7 @@ final class PreviousMembersTest extends TestCase {
 			$previous[ strtolower( (string) $class ) ] = (array) $members;
 		}
 		self::assertNotSame( array(), $previous, 'the previous release\'s classes' );
-		$boot    = array_change_key_case( self::BOOT_ONLY );
+		$boot    = array_change_key_case( (array) json_decode( (string) file_get_contents( self::BOOT_ONLY ), true ) );
 		$missing = array();
 		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
 			if ( ! $file instanceof \SplFileInfo || 'php' !== $file->getExtension() ) {

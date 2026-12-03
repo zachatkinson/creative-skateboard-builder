@@ -11,8 +11,10 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\OrderBuilds;
+use CreativeBranding\SkateboardBuilder\Service\SoldBuild;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
@@ -42,8 +44,9 @@ final class BuildWriter {
 	 * @since 1.7.0
 	 *
 	 * @param Closure(): OrderBuilds $orders Builds the service, when an order has a build in it.
+	 * @param Closure(): Kits        $kits   The shop's kits, for the build as it is sold.
 	 */
-	public function __construct( private Closure $orders ) {}
+	public function __construct( private Closure $orders, private Closure $kits ) {}
 
 	/**
 	 * An order item is made from a cart line: a line of a build gets the build's keys.
@@ -140,7 +143,7 @@ final class BuildWriter {
 			}
 		}
 		$said     = static fn( string $text, string $field, string $of ): string => 'label' === $field ? StateAnswer::label( $text, $of, $build->kit ) : StateAnswer::text( $text, $field, $build->kit );
-		$snapshot = ( $this->orders )()->sold( $build, $products, $said );
+		$snapshot = ( new SoldBuild( ( $this->kits )(), ( $this->orders )() ) )->of( $build, $products, $said );
 		$told     = array();
 		foreach ( $snapshot['picks'] as $pick ) {
 			/* translators: 1: a slot's label, such as Trucks; 2: the part's name; 3: how many of it a build takes. */

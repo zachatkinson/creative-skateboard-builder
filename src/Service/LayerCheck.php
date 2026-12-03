@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
@@ -35,11 +34,6 @@ final class LayerCheck {
 	public const NOT_IMAGE = 'layer_not_image';
 	public const NOT_FOUND = 'layer_not_found';
 	public const AMBIGUOUS = 'layer_ambiguous';
-
-	/**
-	 * The parts whose specs are resolved together, as a batch of the index's jobs.
-	 */
-	private const RESOLVED = 100;
 
 	/**
 	 * Constructor.
@@ -126,12 +120,12 @@ final class LayerCheck {
 	 * whole sheet (1.1.0, F18, #103). A part in no drawn slot is held to the cut-out's rule.
 	 *
 	 * @since 1.1.0
-	 * @api The 1.6.0 container's callers (D-208); the import asks `needs()` for a sheet's parts together.
+	 * @api The 1.6.0 container's callers (D-208); the import asks `LayerNeeds` for a sheet's parts together.
 	 *
 	 * @param int $part The product's or variation's ID.
 	 */
 	public function cutOut( int $part ): bool {
-		return $this->needs( $part )[ $part ]['cutOut'];
+		return ( new LayerNeeds( $this->indexer, $this->kits ) )->of( $part )[ $part ]['cutOut'];
 	}
 
 	/**
@@ -151,54 +145,12 @@ final class LayerCheck {
 	 * The size the picture draws a part at, from the first slot it fills that the picture draws and the specs in use.
 	 *
 	 * @since 1.0.0
-	 * @api The 1.6.0 container's callers (D-208); the import asks `needs()` for a sheet's parts together.
+	 * @api The 1.6.0 container's callers (D-208); the import asks `LayerNeeds` for a sheet's parts together.
 	 *
 	 * @param int $part The product's or variation's ID.
 	 * @return array{int, int}|null Null when it fills no such slot, or lacks the spec the size comes from.
 	 */
 	public function size( int $part ): ?array {
-		return $this->needs( $part )[ $part ]['size'];
-	}
-
-	/**
-	 * What the picture needs of each part's layer image: the size it draws the part at, as `size()` says, and whether
-	 * the image must be a cut-out, as `cutOut()` says. The kits are read once and each part's slots worked out once,
-	 * so an import's sheet of 2,000 new images asks no kit a row (the 1.6.0 audit's S2-4, D-1178).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param int ...$parts Products' and variations' IDs.
-	 * @return array<int, array{size: array{int, int}|null, cutOut: bool}> By part, every part asked for.
-	 */
-	public function needs( int ...$parts ): array {
-		// Read on each call, not kept: one process runs many queued jobs, and a kit may change between them.
-		$kits  = array_column( $this->kits->all(), 'kit' );
-		$slots = array();
-		$drawn = array();
-		foreach ( $parts as $part ) {
-			$slots[ $part ] = $this->kits->slotsOf( $part, ...$kits );
-			$first          = array_values( array_intersect( Layout::DRAWN, $slots[ $part ] ) )[0] ?? null;
-			if ( null !== $first && $part > 0 ) {
-				$drawn[ $part ] = $first;
-			}
-		}
-		$sizes = array();
-		foreach ( array_chunk( array_keys( $drawn ), self::RESOLVED, true ) as $chunk ) {
-			foreach ( $this->indexer->resolve( ...$chunk ) as $part => $sourced ) {
-				$texts = array();
-				foreach ( $sourced->resolution->rows() as $row ) {
-					$texts[ $row->key->value ] = $row->text;
-				}
-				$sizes[ $part ] = Layout::drawn( $drawn[ $part ], Specs::fromIndex( $texts ) );
-			}
-		}
-		$needs = array();
-		foreach ( $slots as $part => $in ) {
-			$needs[ $part ] = array(
-				'size'   => $sizes[ $part ] ?? null,
-				'cutOut' => self::cutOutIn( $in ),
-			);
-		}
-		return $needs;
+		return ( new LayerNeeds( $this->indexer, $this->kits ) )->of( $part )[ $part ]['size'];
 	}
 }

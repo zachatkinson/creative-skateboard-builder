@@ -214,3 +214,15 @@ parameters:
         -
             function: 'wp_schedule_single_event()'
             message: 'background work through Action Scheduler'
+
+# A method this release calls on an object of a class the previous release shipped, which that release's class lacks
+# (D-1352, the instance half of D-1351's PreviousMembersTest).
+services:
+    -
+        class: CreativeBranding\SkateboardBuilder\Tools\PHPStan\PreviousMethodsRule
+        arguments:
+            members: %currentWorkingDirectory%/tests/Fixtures/previous-release/members.json
+            bootOnly: %currentWorkingDirectory%/tests/Fixtures/previous-release/boot-only.json
+            neverLoaded: %currentWorkingDirectory%/tests/Fixtures/previous-release/never-loaded.json
+        tags:
+            - phpstan.rules.rule

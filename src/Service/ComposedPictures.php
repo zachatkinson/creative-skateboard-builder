@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 
@@ -157,6 +158,15 @@ final class ComposedPictures {
 	private ?ComposedLayers $layers = null;
 
 	/**
+	 * Where the last picture that failed is kept, since 1.7.0, given by the container through `withLayers()`. Null
+	 * only while a 1.6.0 container builds the service: then no failure is kept and Site Health says none, as 1.6.0
+	 * (D-1352).
+	 *
+	 * @var PictureFailure|null
+	 */
+	private ?PictureFailure $failure = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.7.0
@@ -186,11 +196,13 @@ final class ComposedPictures {
 	 *
 	 * @since 1.1.0
 	 *
-	 * @param ComposedLayers $layers How each part is drawn in each use's picture.
+	 * @param ComposedLayers      $layers  How each part is drawn in each use's picture.
+	 * @param PictureFailure|null $failure @since 1.7.0. Where the last picture that failed is kept (D-1352).
 	 */
-	public function withLayers( ComposedLayers $layers ): self {
-		$pictures         = clone $this;
-		$pictures->layers = $layers;
+	public function withLayers( ComposedLayers $layers, ?PictureFailure $failure = null ): self {
+		$pictures          = clone $this;
+		$pictures->layers  = $layers;
+		$pictures->failure = $failure;
 		return $pictures;
 	}
 
@@ -285,7 +297,7 @@ final class ComposedPictures {
 		}
 		// Site Health reports the last failure until a job draws every picture it has (S12-2).
 		if ( '' !== $last || $there > 0 ) {
-			$this->files->failed( $last );
+			$this->failure?->failed( $last );
 		}
 		if ( $there > 0 ) {
 			// The pruning starts with the first picture, and runs daily from then; deactivation unschedules it.
@@ -455,7 +467,7 @@ final class ComposedPictures {
 		if ( self::HEALTH_FINE === $code && ! $this->files->writable() ) {
 			$code = self::HEALTH_UNWRITABLE;
 		}
-		if ( self::HEALTH_FINE === $code && '' !== $this->files->failure() ) {
+		if ( self::HEALTH_FINE === $code && '' !== ( $this->failure?->failure() ?? '' ) ) {
 			$code = PictureHealth::FAILED;
 		}
 		return array(

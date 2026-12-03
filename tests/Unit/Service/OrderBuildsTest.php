@@ -6,6 +6,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\OrderBuilds;
+use CreativeBranding\SkateboardBuilder\Service\SoldBuild;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -17,6 +18,7 @@ use PHPUnit\Framework\TestCase;
  * between an order's items. The auditor's findings 1 and 6 on milestone 5 (D-138).
  */
 #[CoversClass( OrderBuilds::class )]
+#[CoversClass( SoldBuild::class )]
 final class OrderBuildsTest extends TestCase {
 
 	private const KIT = 77;
@@ -65,7 +67,7 @@ final class OrderBuildsTest extends TestCase {
 			return strtoupper( $text );
 		};
 		$build = new Build( 'a', 78, array( 'deck' => 103, 'trucks' => 149, 'gone' => 5 ), array( 'deck' => 1, 'trucks' => 2, 'gone' => 1 ), true );
-		$sold  = $this->orders->sold( $build, array( 'trucks' => array( 'name' => 'Stage 11', 'sku' => 'IND-149' ) ), $said );
+		$sold  = ( new SoldBuild( $this->kits, $this->orders ) )->of( $build, array( 'trucks' => array( 'name' => 'Stage 11', 'sku' => 'IND-149' ) ), $said );
 		self::assertSame( array( 'label:deck', 'label:trucks', 'lead_time:', 'returns_notice:' ), $asked, 'each slot\'s label and each text said once; a slot the kit no longer has is not asked' );
 		self::assertSame( array( 'DECK', '', '' ), array( $sold['picks']['deck']['label'], $sold['picks']['deck']['name'], $sold['picks']['deck']['sku'] ) );
 		self::assertSame( array( 'TRUCKS', 'Stage 11', 'IND-149' ), array( $sold['picks']['trucks']['label'], $sold['picks']['trucks']['name'], $sold['picks']['trucks']['sku'] ) );
@@ -73,10 +75,10 @@ final class OrderBuildsTest extends TestCase {
 		self::assertSame( array( 'TWO DAYS', 'NO RETURNS ONCE GRIPPED', '2-4' ), array( $sold['lead_time'], $sold['returns_notice'], $sold['lead_days'] ) );
 
 		$asked = array();
-		$sold  = $this->orders->sold( new Build( 'b', self::KIT, array( 'deck' => 103 ), array( 'deck' => 1 ), true ), array(), $said );
+		$sold  = ( new SoldBuild( $this->kits, $this->orders ) )->of( new Build( 'b', self::KIT, array( 'deck' => 103 ), array( 'deck' => 1 ), true ), array(), $said );
 		self::assertSame( array( 'label:deck' ), $asked, 'no text said where the kit has none' );
 		self::assertSame( array( '', '', '' ), array( $sold['lead_time'], $sold['returns_notice'], $sold['lead_days'] ) );
-		self::assertSame( 'deck', $this->orders->sold( new Build( 'c', 9, array( 'deck' => 103 ), array( 'deck' => 1 ), true ), array(), $said )['picks']['deck']['label'], 'a kit that no longer reads keeps each slot by its key' );
+		self::assertSame( 'deck', ( new SoldBuild( $this->kits, $this->orders ) )->of( new Build( 'c', 9, array( 'deck' => 103 ), array( 'deck' => 1 ), true ), array(), $said )['picks']['deck']['label'], 'a kit that no longer reads keeps each slot by its key' );
 	}
 
 	public function test_the_snapshot_keeps_each_part_as_sold_in_the_builds_order(): void {

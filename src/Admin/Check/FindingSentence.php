@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
+use CreativeBranding\SkateboardBuilder\Admin\IdList;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Admin\SpecByName;
@@ -112,7 +113,7 @@ final class FindingSentence {
 			/* translators: %s: a slot's label, such as Trucks. */
 			CatalogueCheck::LAYER_MISSING => sprintf( __( 'It has no layer image, so the picture shows its labelled photo in the slot "%s". Add one on its Part specs, under Picture.', 'creative-skateboard-builder' ), $slot ),
 			/* translators: 1: a list of variations' IDs, such as 11, 12. 2: a slot's label, such as Deck. */
-			default => sprintf( __( 'Its variations %1$s share a photo, so the builder shows them as one card in the slot "%2$s" and asks for the rest after the pick. To show each as a card of its own, give each its own photo.', 'creative-skateboard-builder' ), Sentences::ids( $finding->values['parts'] ?? '' ), $slot ),
+			default => sprintf( __( 'Its variations %1$s share a photo, so the builder shows them as one card in the slot "%2$s" and asks for the rest after the pick. To show each as a card of its own, give each its own photo.', 'creative-skateboard-builder' ), IdList::of( $finding->values['parts'] ?? '' ), $slot ),
 		};
 	}
 

@@ -71,7 +71,7 @@ final class WidthGuideCard {
 						$name . '[shown]',
 						self::label( 'width_guide.shown' ),
 						'checkbox',
-						Switches::on( $guide, 'shown' ),
+						SwitchBox::value( $guide, 'shown' ),
 						array( 'note' => self::shownHelp() )
 					),
 					$this->fields->field(
@@ -101,7 +101,7 @@ final class WidthGuideCard {
 	 */
 	public static function form( array $settings ): array {
 		list( $guide, $plugins, $rows ) = self::kept( $settings );
-		$shownOn                        = '1' === Switches::on( $guide, 'shown' );
+		$shownOn                        = '1' === SwitchBox::value( $guide, 'shown' );
 		$fields                         = array(
 			Cards::toggle( self::FIRST, 'settings.width_guide.shown', self::label( 'width_guide.shown' ), $shownOn ? '1' : '' )
 				->help( self::shownHelp() ),

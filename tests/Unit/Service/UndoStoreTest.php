@@ -9,18 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\KeptBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
-use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopperSession;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -49,8 +44,8 @@ final class UndoStoreTest extends TestCase {
 		$this->session = new InMemoryShopperSession();
 		$this->clock   = new FakeClock();
 		$this->store   = new InMemorySavedBuilds();
-		$saved         = new SavedBuilds( $this->store, new BuildState( new InMemoryKits(), new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), $this->clock, new FakeLogger() );
-		$this->undo    = new UndoStore( $this->session, $this->clock, static fn(): SavedBuilds => $saved );
+		$erased        = new ErasedBuilds( $this->store, $this->store, $this->clock );
+		$this->undo    = new UndoStore( $this->session, $this->clock, static fn(): ErasedBuilds => $erased );
 	}
 
 	private static function build( int $user = self::ANA ): SavedBuild {
@@ -68,7 +63,7 @@ final class UndoStoreTest extends TestCase {
 		$this->undo->keep( self::build() );
 		$offered = $this->undo->offer( self::ANA );
 		self::assertNotNull( $offered );
-		self::assertSame( self::build()->toArray(), $offered->toArray(), 'the build whole, prices and times included' );
+		self::assertSame( KeptBuild::write( self::build() ), KeptBuild::write( $offered ), 'the build whole, prices and times included' );
 		self::assertNotNull( $this->undo->take( self::ANA, self::build()->uuid ), 'Undo still finds it after the offer' );
 		self::assertNull( $this->undo->offer( self::ANA ), 'the next view offers nothing' );
 		self::assertSame( array(), $this->session->kept );
@@ -103,7 +98,7 @@ final class UndoStoreTest extends TestCase {
 		$this->undo->keep( self::build() );
 		$kept = $this->session->kept[ UndoStore::KEY ];
 		self::assertIsArray( $kept );
-		self::assertSame( self::build()->toArray() + array( 'shown' => false, 'deleted' => $this->clock->now()->getTimestamp() ), $kept, 'kept as 1.6.0 kept it, so a copy from before the update still reads' );
+		self::assertSame( KeptBuild::write( self::build() ) + array( 'shown' => false, 'deleted' => $this->clock->now()->getTimestamp() ), $kept, 'kept as 1.6.0 kept it, so a copy from before the update still reads' );
 		$this->session->kept[ UndoStore::KEY ] = array( 'created' => 'yesterday' ) + $kept;
 		self::assertNull( $this->undo->take( self::ANA, self::build()->uuid ) );
 		self::assertSame( array(), $this->session->kept, 'an unparsed time drops the copy (S3-9)' );

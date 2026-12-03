@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Install\Migrations;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
+use CreativeBranding\SkateboardBuilder\Port\RenditionBatches;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -32,14 +33,18 @@ final class RenditionsMigration implements Migration {
 	 * Constructor.
 	 *
 	 * @since 0.8.0
-	 * @since 1.7.0 $batch, BATCH unless a test sets fewer.
+	 * @since 1.7.0 $batches and $batch.
 	 *
-	 * @param Closure(): Reindex $index  Queues the jobs of the parts whose layer images have no copies, built when the
-	 *                                   migration runs: the registry is built on any request that checks the version.
-	 * @param Logger             $logger Where how many were queued is written.
-	 * @param int                $batch  How many parts a run reads.
+	 * @param Closure(): Reindex                 $index   Queues the jobs of the parts whose layer images have no copies,
+	 *                                                    built when the migration runs: the registry is built on any request
+	 *                                                    that checks the version.
+	 * @param Logger                             $logger  Where how many were queued is written.
+	 * @param (Closure(): RenditionBatches)|null $batches @since 1.7.0. Queues one batch's jobs. Null only while a 1.6.0
+	 *                                                container builds the step: then every job is asked for in one run,
+	 *                                                as 1.6.0 did (D-1352).
+	 * @param int                                $batch   How many parts a run reads, BATCH unless a test sets fewer.
 	 */
-	public function __construct( private Closure $index, private Logger $logger, private int $batch = self::BATCH ) {}
+	public function __construct( private Closure $index, private Logger $logger, private ?Closure $batches = null, private int $batch = self::BATCH ) {}
 
 	/**
 	 * How many parts a run reads, so a shop with thousands of drawn parts updates in runs that each end well inside a
@@ -67,7 +72,11 @@ final class RenditionsMigration implements Migration {
 	 * @param Cursor $cursor The last part ID read, or the start.
 	 */
 	public function run( Cursor $cursor ): Cursor {
-		$read = ( $this->index )()->requestRenditionsAfter( (int) $cursor->position, $this->batch );
+		$batches = $this->batches;
+		$read    = null === $batches ? array(
+			'queued' => ( $this->index )()->requestRenditions(),
+			'last'   => null,
+		) : $batches()->after( (int) $cursor->position, $this->batch );
 		if ( $read['queued'] > 0 ) {
 			$this->logger->log( Logger::INFO, 'Queued the index job of each part whose layer image has no resized copies.', array( 'parts' => $read['queued'] ) );
 		}

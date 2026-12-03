@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\LayerColumn;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Service\ImportPlan;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
@@ -831,9 +832,10 @@ final class SpecImportTest extends TestCase {
 	/**
 	 * The import with the `layer_image` column read: part 7 a product with image 11 its own, 9 a variation with 12.
 	 *
+	 * @param bool $together Whether it is built as 1.7.0's container builds it, with `LayerNeeds`, or as 1.6.0's does.
 	 * @return array{0: SpecImport, 1: InMemoryPartLayers, 2: InMemoryLayerImages, 3: InMemoryKits}
 	 */
-	private function layered(): array {
+	private function layered( bool $together = true ): array {
 		$layers             = new InMemoryPartLayers();
 		$layers->own        = array(
 			7 => 11,
@@ -869,8 +871,10 @@ final class SpecImportTest extends TestCase {
 				),
 			)
 		);
-		$check         = new LayerCheck( $images, new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source ), $kits );
-		$this->import  = ( new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger ) )->withLayers( $check, $layers );
+		$indexer       = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source );
+		$check         = new LayerCheck( $images, $indexer, $kits );
+		$needs         = $together ? new LayerNeeds( $indexer, $kits ) : null;
+		$this->import  = ( new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, $needs ) )->withLayers( $check, $layers, $together ? $layers : null );
 		return array( $this->import, $layers, $images, $kits );
 	}
 
@@ -887,6 +891,28 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( array( 13, SpecImport::KEEP_LAYER, 11 ), array_column( $plan, 'layer' ) );
 		self::assertSame( array( array( 'kelly.webp', 'katie.png' ) ), $layers->lookedUp, 'the names once, together, and not the part\'s own' );
 		self::assertSame( 1, $kits->read, 'the kits once for the page' );
+	}
+
+	// D-1352: an import built with 1.6.0's arguments, without LayerNeeds and NamedLayers, asks LayerCheck a part at a
+	// time and the layers a name at a time, as 1.6.0's did, and plans the same page.
+	public function test_an_import_built_as_the_previous_release_builds_it_asks_each_part_and_plans_the_same(): void {
+		[ $import, $layers, , $kits ] = $this->layered();
+		$this->parts->add( 8, 'GR-1', array(), 0, '', 'Grip' );
+		$layers->own[8]  = 0;
+		$kits->slotsOf[8] = array( 'grip' );
+		$sheet           = "id,layer_image\n7,kelly.webp\n9,stage.webp\n8,katie.png\n";
+		self::assertSame( array(), $import->read( $sheet ) );
+		$kits->read = 0;
+		$together   = $this->plan();
+		self::assertSame( 1, $kits->read, 'built with LayerNeeds: the kits once for the page' );
+		[ , $layers, , $kits ] = $this->layered( false );
+		$layers->own[8]  = 0;
+		$kits->slotsOf[8] = array( 'grip' );
+		self::assertSame( array(), $this->import->read( $sheet ) );
+		$kits->read = 0;
+		self::assertSame( $together, $this->plan(), 'the same plan' );
+		self::assertSame( array(), $layers->lookedUp, 'without NamedLayers, each name is asked alone' );
+		self::assertSame( 4, $kits->read, 'without it: the kits for each new image\'s part, once for its size and again for its cut-out' );
 	}
 
 	// Cowork's 1.0.0 request (D-287): the column takes an attachment's ID or an image's file name, and the change

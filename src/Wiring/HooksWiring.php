@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Wiring;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Cli\CheckCommand;
 use CreativeBranding\SkateboardBuilder\Cli\ReindexCommand;
@@ -62,7 +63,7 @@ final class HooksWiring {
 			PictureHooks::class   => static fn( Container $c ): object => new PictureHooks( $c->lazy( ComposedPictures::class ) ),
 			ImportHooks::class    => static fn( Container $c ): object => new ImportHooks( $c->lazy( SpecImport::class ) ),
 			// Saved builds' services are built when a privacy tool, a deletion or an email asks.
-			PrivacyHooks::class   => static fn( Container $c ): object => new PrivacyHooks( $c->lazy( SavedBuilds::class ) ),
+			PrivacyHooks::class   => static fn( Container $c ): object => new PrivacyHooks( $c->lazy( SavedBuilds::class ), $c->lazy( ErasedBuilds::class ) ),
 			// The commands' graphs are built when WP-CLI is asked for one of them, not on every WP-CLI call (S12-8).
 			CliCommands::class    => static fn( Container $c ): object => new CliCommands( $c->lazy( SpecsCommand::class ), $c->lazy( CheckCommand::class ), $c->lazy( ReindexCommand::class ) ),
 		);

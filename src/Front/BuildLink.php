@@ -570,16 +570,4 @@ final readonly class BuildLink {
 	private static function matching( mixed $value, string $pattern ): string {
 		return is_string( $value ) && 1 === preg_match( $pattern, $value ) ? $value : '';
 	}
-
-	/**
-	 * Whether the builder is at its start: on the first step, with nothing picked and no preset. The ready builds and
-	 * the guided start show there alone; a build begun is the shopper's own.
-	 *
-	 * @since 1.7.0 From 1.3.0, `BuilderView::atStart()`.
-	 *
-	 * @param State $state The build's state.
-	 */
-	public function atStart( State $state ): bool {
-		return array() === $this->picks && null === $this->preset && ( $state->kit->slots->keys()[0] ?? '' ) === $state->step;
-	}
 }

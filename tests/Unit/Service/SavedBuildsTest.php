@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
@@ -67,7 +68,7 @@ final class SavedBuildsTest extends TestCase {
 		$this->logger = new FakeLogger();
 		$this->kits   = $kits;
 		$this->money  = new FakeMoney();
-		$this->builds = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), $this->clock, $this->logger, $this->money );
+		$this->builds = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), $this->clock, $this->logger, $this->money, $kits );
 	}
 
 	public function test_a_complete_build_is_kept_with_its_picks_in_step_order_and_its_name(): void {
@@ -355,23 +356,25 @@ final class SavedBuildsTest extends TestCase {
 		$this->builds->save( self::BEN, self::KIT, self::COMPLETE, true, 'Ben' );
 		$deleted = $this->clock->now()->getTimestamp();
 		$this->clock->advance( 60 );
-		self::assertSame( 1, $this->builds->erase( self::ANA ) );
+		self::assertSame( 1, ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( self::ANA ) );
 		self::assertSame( array(), $this->builds->of( self::ANA ) );
 		self::assertCount( 1, $this->builds->of( self::BEN ), 'no one else\'s' );
 		$erased = $this->clock->now()->getTimestamp();
 		self::assertSame( $erased, $this->store->erased( self::ANA ) );
 
-		self::assertTrue( $this->builds->erasedSince( self::ANA, $deleted ), 'deleted before the erasure' );
-		self::assertTrue( $this->builds->erasedSince( self::ANA, $erased ), 'in the same second' );
-		self::assertFalse( $this->builds->erasedSince( self::BEN, $deleted ), 'never erased' );
+		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $deleted ), 'deleted before the erasure' );
+		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $erased ), 'in the same second' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::BEN, $deleted ), 'never erased' );
 		self::assertSame( $erased, $this->store->erased( self::ANA ), 'kept while a copy may predate it' );
-		self::assertFalse( $this->builds->erasedSince( self::ANA, $erased + 1 ), 'deleted after it' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $erased + 1 ), 'deleted after it' );
 		self::assertNull( $this->store->erased( self::ANA ), 'and forgotten then' );
 
-		self::assertSame( 0, $this->builds->erase( 0 ), 'no one signed in' );
+		self::assertSame( 0, ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( 0 ), 'no one signed in' );
+		( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( 1 );
+		self::assertNotNull( $this->store->erased( 1 ), 'the first user is a customer too' );
 		self::assertNull( $this->store->erased( 0 ) );
 		$this->store->markErased( 0, 5 );
-		self::assertFalse( $this->builds->erasedSince( 0, 0 ), 'user 0 owns nothing' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( 0, 0 ), 'user 0 owns nothing' );
 	}
 
 	// The 1.6.0 audit's S7-1 (D-1104): a kit no visitor may see takes no saved build, saved again or new.
@@ -381,5 +384,12 @@ final class SavedBuildsTest extends TestCase {
 		self::assertSame( array( 'code' => SavedBuilds::NOT_READY, 'uuid' => '' ), $this->builds->save( self::ANA, self::KIT, self::COMPLETE, true, 'Park' ) );
 		self::assertSame( SavedBuilds::NOT_READY, $this->builds->save( self::ANA, self::KIT, self::COMPLETE, true, 'Again', $saved['uuid'] )['code'], 'nor saved again' );
 		self::assertSame( array( 'Street' ), array_map( static fn( $build ): string => $build->name, $this->builds->of( self::ANA ) ), 'the build saved before stays' );
+	}
+
+	// D-1352: built with 1.6.0's arguments, with no kits, it saves a build of any kit, as 1.6.0 did.
+	public function test_built_as_the_previous_release_builds_it_a_build_of_any_kit_is_saved(): void {
+		$plain                = new SavedBuilds( $this->store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), $this->clock, $this->logger, $this->money );
+		$this->kits->hidden[] = self::KIT;
+		self::assertSame( SavedBuilds::SAVED, $plain->save( self::ANA, self::KIT, self::COMPLETE, true, 'Street' )['code'] );
 	}
 }

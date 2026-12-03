@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProblemText;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShowMore;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
+use CreativeBranding\SkateboardBuilder\Front\BuildStart;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -985,7 +986,7 @@ final class BuilderViewTest extends TestCase {
 		$at = function ( BuildLink $link ): bool {
 			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, $link->step );
 			self::assertNotNull( $state );
-			return $link->atStart( $state );
+			return BuildStart::is( $state, $link );
 		};
 		self::assertTrue( $at( new BuildLink() ) );
 		self::assertTrue( $at( new BuildLink( array(), null, SlotKey::DECK ) ) );

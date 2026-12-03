@@ -136,7 +136,7 @@ final class CompareView {
 				}
 				$more   = count( $builds ) > self::MOST;
 				$builds = array_slice( $builds, 0, self::MOST );
-				MyBuildsView::prime( $this->meta, $builds );
+				BuildPartsMeta::prime( $this->meta, $builds );
 				return $this->of( $builds ) + array( 'more' => $more );
 			}
 		);

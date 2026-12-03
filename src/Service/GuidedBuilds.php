@@ -112,7 +112,7 @@ final readonly class GuidedBuilds {
 		$candidates = self::candidates( $state );
 		$engine     = FitEngine::standard();
 		$pricer     = new Pricer();
-		$decimals   = $this->money->decimals();
+		$decimals   = ShopDecimals::of( $this->money );
 		$made       = array();
 		$totals     = array();
 		foreach ( ( new ReadyBuilds( $engine ) )->choose( $kit, $candidates, $width, $wheels ) as $build ) {

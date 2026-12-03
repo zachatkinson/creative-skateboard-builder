@@ -39,16 +39,4 @@ interface Reindex {
 	 * @return int How many parts' jobs were asked for.
 	 */
 	public function requestRenditions(): int;
-
-	/**
-	 * The same, for one batch: the parts after an ID, in ID order, up to so many of them read (S14-2, O6).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param int $after The last part ID the batch before read, or 0 for the first.
-	 * @param int $most  How many parts a batch reads.
-	 * @return array{queued: int, last: int|null} How many parts' jobs were asked for, and the last ID read, or null
-	 *                                            when no part is left after the batch.
-	 */
-	public function requestRenditionsAfter( int $after, int $most ): array;
 }

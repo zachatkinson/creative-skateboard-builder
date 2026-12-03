@@ -10,12 +10,13 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
+use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 
 /**
  * Keeps each drawing it is given by name, unless it has no library.
  */
-final class InMemoryPictureFiles implements PictureFiles {
+final class InMemoryPictureFiles implements PictureFiles, PictureFailure {
 
 	/**
 	 * What was drawn, by name.

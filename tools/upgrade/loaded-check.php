@@ -1,0 +1,104 @@
+<?php
+/**
+ * The previous release's classes loaded before the update swaps the files, joined from each kind of request, and held
+ * against the classes this release calls new methods on because the previous release never loads them (D-1352).
+ *
+ * `tools/upgrade/graph.php` writes `loaded-admin.json`, `loaded-cron.json` and `loaded-cli.json` as each kind of request
+ * boots the previous release; `tools/upgrade/loaded.php` writes `loaded-update.json`, `loaded-queue.json` and
+ * `loaded-rest.json` in the update's own request, a queue run and a request to the plugin's routes. This joins them into
+ * `loaded.json` in the same folder and fails, naming each:
+ *   - a kind that wrote nothing, so the measure is not whole;
+ *   - a class of `never-loaded.json` that one of them loaded: its exemption no longer holds, and the method goes on a
+ *     class of its own (D-1352);
+ *   - with a fixture given, a class loaded that the fixture's `loaded.json` does not list, so the fixture is the
+ *     previous release's as measured.
+ *
+ *   php tools/upgrade/loaded-check.php <folder> <never-loaded.json> [<the fixture's loaded.json>]
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+// phpcs:disable WordPress.WP.AlternativeFunctions -- a command-line tool of the upgrade's, never the plugin.
+
+/**
+ * The kinds of request measured.
+ */
+const CBUILD_LOADED_KINDS = array( 'admin', 'cron', 'cli', 'update', 'queue', 'rest' );
+
+/**
+ * A JSON file's contents, or null when it is not there or not JSON.
+ *
+ * @param string $file The file.
+ */
+function cbuild_loaded_json( string $file ): mixed {
+	return is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null;
+}
+
+/**
+ * Each kind's classes, by kind, and the kinds that wrote nothing.
+ *
+ * @param string $folder Where the kinds' files are.
+ * @return array{0: array<string, list<string>>, 1: list<string>}
+ */
+function cbuild_loaded_kinds( string $folder ): array {
+	$kinds   = array();
+	$missing = array();
+	foreach ( CBUILD_LOADED_KINDS as $kind ) {
+		$read = cbuild_loaded_json( $folder . '/loaded-' . $kind . '.json' );
+		if ( ! is_array( $read ) || array() === $read ) {
+			$missing[] = $kind;
+			continue;
+		}
+		$kinds[ $kind ] = array_values( array_filter( $read, 'is_string' ) );
+	}
+	return array( $kinds, $missing );
+}
+
+/**
+ * What is wrong with the measure, one line each; none when it holds.
+ *
+ * @param array<string, list<string>> $kinds   Each kind's classes.
+ * @param list<string>                $missing The kinds that wrote nothing.
+ * @param array<string, string>       $never   The classes exempt as never loaded, each with its reason.
+ * @param list<string>|null           $fixture The fixture's classes, when it is checked.
+ * @return list<string>
+ */
+function cbuild_loaded_problems( array $kinds, array $missing, array $never, ?array $fixture ): array {
+	$problems = array_map( static fn( string $kind ): string => sprintf( 'the %s request recorded no class', $kind ), $missing );
+	foreach ( $kinds as $kind => $classes ) {
+		foreach ( array_intersect( array_keys( $never ), $classes ) as $class ) {
+			$problems[] = sprintf( '%s is loaded in the %s request, so its never-loaded exemption does not hold: its new methods go on a class of their own (D-1352)', $class, $kind );
+		}
+	}
+	if ( null !== $fixture ) {
+		$all = array_values( array_unique( array_merge( ...array_values( $kinds ) ) ) );
+		foreach ( array_diff( $all, $fixture ) as $class ) {
+			$problems[] = sprintf( '%s is loaded and the fixture\'s loaded.json does not list it: copy tmp/upgrade/loaded.json to tests/Fixtures/previous-release/loaded.json', $class );
+		}
+	}
+	return $problems;
+}
+
+if ( 'cli' === PHP_SAPI && isset( $_SERVER['argv'][0] ) && realpath( (string) $_SERVER['argv'][0] ) === __FILE__ ) {
+	$cbuild_folder  = (string) ( $_SERVER['argv'][1] ?? '' );
+	$cbuild_never   = cbuild_loaded_json( (string) ( $_SERVER['argv'][2] ?? '' ) );
+	$cbuild_fixture = isset( $_SERVER['argv'][3] ) ? ( cbuild_loaded_json( (string) $_SERVER['argv'][3] ) ?? array() ) : null;
+	if ( ! is_dir( $cbuild_folder ) || ! is_array( $cbuild_never ) ) {
+		fwrite( STDERR, "Usage: php tools/upgrade/loaded-check.php <folder> <never-loaded.json> [<fixture's loaded.json>]\n" );
+		exit( 2 );
+	}
+	[ $cbuild_kinds, $cbuild_missing ] = cbuild_loaded_kinds( $cbuild_folder );
+	$cbuild_all                        = array_values( array_unique( array() === $cbuild_kinds ? array() : array_merge( ...array_values( $cbuild_kinds ) ) ) );
+	sort( $cbuild_all );
+	file_put_contents( $cbuild_folder . '/loaded.json', json_encode( $cbuild_all, JSON_PRETTY_PRINT ) . "\n" );
+	$cbuild_problems = cbuild_loaded_problems( $cbuild_kinds, $cbuild_missing, array_filter( $cbuild_never, 'is_string' ), is_array( $cbuild_fixture ) ? array_values( array_filter( $cbuild_fixture, 'is_string' ) ) : null );
+	foreach ( $cbuild_problems as $cbuild_line ) {
+		echo $cbuild_line, "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a terminal, not a page.
+	}
+	if ( array() === $cbuild_problems ) {
+		printf( "%d of the previous release's classes loaded before the update swaps the files, over %s requests; none of never-loaded.json's.\n", count( $cbuild_all ), implode( ', ', array_keys( $cbuild_kinds ) ) );
+	}
+	exit( array() === $cbuild_problems ? 0 : 1 );
+}

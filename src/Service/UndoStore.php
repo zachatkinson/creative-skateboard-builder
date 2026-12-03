@@ -47,11 +47,11 @@ final class UndoStore {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param ShopperSession         $session The customer's session.
-	 * @param Clock                  $clock   When the Delete was, and whether Undo is still open.
-	 * @param Closure(): SavedBuilds $saved   The customer's builds, for an erasure since the Delete.
+	 * @param ShopperSession          $session The customer's session.
+	 * @param Clock                   $clock   When the Delete was, and whether Undo is still open.
+	 * @param Closure(): ErasedBuilds $erased Whether the customer's builds were erased since the Delete.
 	 */
-	public function __construct( private ShopperSession $session, private Clock $clock, private Closure $saved ) {}
+	public function __construct( private ShopperSession $session, private Clock $clock, private Closure $erased ) {}
 
 	/**
 	 * Keep a build just deleted, whole, as 1.6.0 kept it. The browser is sent its UUID alone (D-231).
@@ -63,7 +63,7 @@ final class UndoStore {
 	public function keep( SavedBuild $build ): void {
 		$this->session->set(
 			self::KEY,
-			$build->toArray() + array(
+			KeptBuild::write( $build ) + array(
 				'shown'   => false,
 				'deleted' => $this->clock->now()->getTimestamp(),
 			)
@@ -128,7 +128,7 @@ final class UndoStore {
 		$build   = KeptBuild::read( $stored );
 		// Past its time or with none, a copy that does not read, or erased since the Delete through WordPress's eraser
 		// (D-1105).
-		if ( null === $build || ! is_int( $deleted ) || $this->clock->now()->getTimestamp() - $deleted > self::MINUTES * 60 || ( $this->saved )()->erasedSince( $build->user, $deleted ) ) {
+		if ( null === $build || ! is_int( $deleted ) || $this->clock->now()->getTimestamp() - $deleted > self::MINUTES * 60 || ( $this->erased )()->since( $build->user, $deleted ) ) {
 			$this->drop();
 			return null;
 		}

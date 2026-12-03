@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
+use CreativeBranding\SkateboardBuilder\Service\DrawnParts;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -151,8 +152,7 @@ final class PartRenditionsTest extends TestCase {
 	public function test_the_parts_offered_in_drawn_slots_are_a_list_each_once(): void {
 		$this->kits->add( 3, Shop::kit(), Shop::parts() );
 		$this->kits->add( 9, Shop::kit(), Shop::parts() );
-		$offered = ( new \ReflectionMethod( PartRenditions::class, 'offered' ) )->invoke( $this->made() );
-		self::assertIsArray( $offered );
+		$offered = DrawnParts::of( $this->kits );
 		self::assertTrue( array_is_list( $offered ), 'a list, numbered from 0' );
 		self::assertSame( array_unique( $offered ), $offered, 'two kits that offer a part list it once' );
 		self::assertContains( 101, $offered );

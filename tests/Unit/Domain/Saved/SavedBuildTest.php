@@ -66,7 +66,7 @@ final class SavedBuildTest extends TestCase {
 		$then   = new DateTimeImmutable( '2026-11-01 08:30:15', new DateTimeZone( 'America/Toronto' ) );
 		$prices = new SavedPrices( 'CAD', array( 'deck' => 6000 ), 6000 );
 		$build  = new SavedBuild( '6f1c2b8e-1d5a-4c3b-9e7f-0a1b2c3d4e5f', 7, 9, array( 'deck' => 101, 'wheels' => 303 ), true, 'Mine', $then, $then->modify( '+1 hour' ), $prices );
-		$kept   = $build->toArray();
+		$kept   = KeptBuild::write( $build );
 		self::assertSame(
 			array(
 				'uuid'     => '6f1c2b8e-1d5a-4c3b-9e7f-0a1b2c3d4e5f',
@@ -83,7 +83,7 @@ final class SavedBuildTest extends TestCase {
 		);
 		$back = KeptBuild::read( $kept );
 		self::assertNotNull( $back );
-		self::assertSame( $kept, $back->toArray(), 'the same build back' );
+		self::assertSame( $kept, KeptBuild::write( $back ), 'the same build back' );
 		self::assertSame( 'UTC', $back->created->getTimezone()->getName() );
 		self::assertSame( '2026-11-01T13:30:15.000000+00:00', $back->created->format( 'Y-m-d\\TH:i:s.uP' ), 'to the second, nothing taken from the clock' );
 		self::assertEquals( $prices, $back->prices );
@@ -91,7 +91,7 @@ final class SavedBuildTest extends TestCase {
 		self::assertNotNull( $bare );
 		self::assertNull( $bare->prices, 'saved before 1.0.0' );
 		self::assertSame( array( 'deck' => 101 ), $bare->picks, 'a pick that is no slot key to a part\'s ID is left out' );
-		self::assertNull( ( new SavedBuild( 'b', 7, 9, array(), false, '', $then, $then ) )->toArray()['prices'] );
+		self::assertNull( KeptBuild::write( new SavedBuild( 'b', 7, 9, array(), false, '', $then, $then ) )['prices'] );
 		foreach ( array(
 			'none'                => null,
 			'not an array'        => 'b',

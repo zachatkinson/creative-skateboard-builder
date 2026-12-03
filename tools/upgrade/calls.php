@@ -177,11 +177,11 @@ function cbuild_calls_in( string $code ): array {
 				array_pop( $classes );
 			}
 			--$depth;
-		} elseif ( $token->is( array( T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR ) ) && null !== $next && $next->is( T_STRING ) && null !== $after && $after->is( '(' ) ) {
+		} elseif ( $token->is( array( T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR ) ) && cbuild_calls_named( $next ) && null !== $after && $after->is( '(' ) ) {
 			if ( null === $prev || ! ( $prev->is( T_VARIABLE ) && '$this' === $prev->text ) ) {
 				$names[ strtolower( $next->text ) ] = true;
 			}
-		} elseif ( $token->is( T_DOUBLE_COLON ) && null !== $next && $next->is( T_STRING ) && null !== $after && $after->is( '(' ) && null !== $prev ) {
+		} elseif ( $token->is( T_DOUBLE_COLON ) && cbuild_calls_named( $next ) && null !== $after && $after->is( '(' ) && null !== $prev ) {
 			$method = strtolower( $next->text );
 			if ( $prev->is( T_STATIC ) || ( $prev->is( T_STRING ) && in_array( strtolower( $prev->text ), array( 'self', 'parent', 'static' ), true ) ) || ( $prev->is( T_VARIABLE ) && '$this' === $prev->text ) ) {
 				continue;
@@ -350,18 +350,18 @@ function cbuild_calls_members_in( string $code ): array {
 				array_pop( $classes );
 			}
 			--$depth;
-		} elseif ( null !== $body && $token->is( T_CONST ) ) {
+		} elseif ( null !== $body && $token->is( T_CONST ) && ! cbuild_calls_hidden( $tokens, $i ) ) {
 			// `const NAME = …`, typed or not, and `const A = 1, B = 2`: each name is the one before its `=`.
 			for ( $j = $i + 1; $j < $count && ! $tokens[ $j ]->is( ';' ); $j++ ) {
-				if ( $tokens[ $j ]->is( '=' ) && $tokens[ $j - 1 ]->is( T_STRING ) ) {
+				if ( $tokens[ $j ]->is( '=' ) && cbuild_calls_named( $tokens[ $j - 1 ] ) ) {
 					$declared[ $body ]['constants'][] = $tokens[ $j - 1 ]->text;
 				}
 			}
-		} elseif ( null !== $body && $token->is( T_CASE ) && null !== $next && $next->is( T_STRING ) ) {
+		} elseif ( null !== $body && $token->is( T_CASE ) && cbuild_calls_named( $next ) ) {
 			$declared[ $body ]['constants'][] = $next->text;
-		} elseif ( null !== $body && $token->is( T_FUNCTION ) && null !== $next ) {
+		} elseif ( null !== $body && $token->is( T_FUNCTION ) && null !== $next && ! cbuild_calls_hidden( $tokens, $i ) ) {
 			$name = $next->is( '&' ) ? $after : $next;
-			if ( null !== $name && $name->is( T_STRING ) ) {
+			if ( cbuild_calls_named( $name ) ) {
 				$declared[ $body ]['methods'][] = strtolower( $name->text );
 			}
 		} elseif ( $token->is( T_DOUBLE_COLON ) && null !== $prev && $prev->is( $names_t ) && null !== $next && 'class' === strtolower( $next->text ) && null !== $after && $after->is( ',' ) && isset( $tokens[ $i + 3 ], $tokens[ $i + 4 ] ) && $tokens[ $i + 3 ]->is( T_CONSTANT_ENCAPSED_STRING ) && $tokens[ $i + 4 ]->is( array( ')', ']' ) ) && ! in_array( strtolower( $prev->text ), array( 'self', 'static', 'parent' ), true ) ) {
@@ -372,7 +372,7 @@ function cbuild_calls_members_in( string $code ): array {
 				'member' => substr( $tokens[ $i + 3 ]->text, 1, -1 ),
 				'method' => true,
 			);
-		} elseif ( $token->is( T_DOUBLE_COLON ) && null !== $prev && $prev->is( $names_t ) && null !== $next && $next->is( T_STRING ) && ! in_array( strtolower( $prev->text ), array( 'self', 'static', 'parent' ), true ) && 'class' !== strtolower( $next->text ) ) {
+		} elseif ( $token->is( T_DOUBLE_COLON ) && null !== $prev && $prev->is( $names_t ) && cbuild_calls_named( $next ) && ! in_array( strtolower( $prev->text ), array( 'self', 'static', 'parent' ), true ) && 'class' !== strtolower( $next->text ) ) {
 			$reached[] = array(
 				'from'   => array() === $classes ? '' : end( $classes )[0],
 				'class'  => cbuild_calls_resolve( $prev, $space, $uses ),
@@ -385,6 +385,32 @@ function cbuild_calls_members_in( string $code ): array {
 		'declared' => $declared,
 		'reached'  => $reached,
 	);
+}
+
+/**
+ * Whether a token is a name where a member's name stands: a plain name, or a keyword PHP takes as one there, such as
+ * `print`, `for`, `empty` or `list` (D-1352).
+ *
+ * @param PhpToken|null $token The token.
+ */
+function cbuild_calls_named( ?PhpToken $token ): bool {
+	return null !== $token && 1 === preg_match( '/^[A-Za-z_][A-Za-z0-9_]*$/', $token->text );
+}
+
+/**
+ * Whether the member a `const` or `function` token starts is private or protected: one no other class can reach, so
+ * not among what it may reach of the previous release's class (D-1352).
+ *
+ * @param list<PhpToken> $tokens The file's tokens, without whitespace and comments.
+ * @param int            $at     Where the `const` or `function` is.
+ */
+function cbuild_calls_hidden( array $tokens, int $at ): bool {
+	for ( $i = $at - 1; $i >= 0 && $tokens[ $i ]->is( array( T_PUBLIC, T_PRIVATE, T_PROTECTED, T_STATIC, T_FINAL, T_ABSTRACT, T_READONLY ) ); $i-- ) {
+		if ( $tokens[ $i ]->is( array( T_PRIVATE, T_PROTECTED ) ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**

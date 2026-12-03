@@ -18,7 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
-use CreativeBranding\SkateboardBuilder\Service\RateLimit;
+use CreativeBranding\SkateboardBuilder\Service\UserRateLimit;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_Error;
 
@@ -41,7 +41,7 @@ abstract class BuildAbility implements Hookable {
 	/**
 	 * Builds the rate limit each call is counted under, or null to count none.
 	 *
-	 * @var (Closure(): RateLimit)|null
+	 * @var (Closure(): UserRateLimit)|null
 	 */
 	private ?Closure $limit = null;
 
@@ -73,7 +73,7 @@ abstract class BuildAbility implements Hookable {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Closure(): RateLimit $limit Builds the rate limit when an ability runs.
+	 * @param Closure(): UserRateLimit $limit Builds the rate limit when an ability runs.
 	 */
 	final public function withLimit( Closure $limit ): static {
 		$this->limit = $limit;
@@ -150,7 +150,7 @@ abstract class BuildAbility implements Hookable {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	final protected function answer( mixed $input ): array|WP_Error {
-		$wait = null === $this->limit || current_user_can( 'manage_woocommerce' ) ? 0 : ( $this->limit )()->waitFor( get_current_user_id() );
+		$wait = null === $this->limit || current_user_can( 'manage_woocommerce' ) ? 0 : ( $this->limit )()->wait( get_current_user_id() );
 		if ( $wait > 0 ) {
 			return new WP_Error( 'rest_too_many_requests', BuildArguments::tooMany( $wait ), array( 'status' => 429 ) );
 		}

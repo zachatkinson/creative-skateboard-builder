@@ -47,11 +47,4 @@ interface Money {
 	 * @return array{code: string, symbol: string, decimals: int, decimal_separator: string, thousand_separator: string, format: string}
 	 */
 	public function settings(): array;
-
-	/**
-	 * How many decimals the shop's prices have: the minor units every part's price is in (C-64).
-	 *
-	 * @since 1.7.0 From 0.4.0 to 1.6.0, `Kits::decimals()`.
-	 */
-	public function decimals(): int;
 }

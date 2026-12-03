@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
-use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\IdList;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -216,7 +216,7 @@ final class FindingSentenceTest extends TestCase {
 			),
 			'variations that share a photo'          => array(
 				new CheckFinding( CatalogueCheck::LOOK_SHARED, 11, 7, 'decks', values: array( 'parts' => '11,12' ) ),
-				'Its variations ' . Sentences::ids( '11,12' ) . ' share a photo, so the builder shows them as one card in the slot "decks" and asks for the rest after the pick. To show each as a card of its own, give each its own photo.',
+				'Its variations ' . IdList::of( '11,12' ) . ' share a photo, so the builder shows them as one card in the slot "decks" and asks for the rest after the pick. To show each as a card of its own, give each its own photo.',
 			),
 			'a code with no sentence'                => array( $finding( 'something_new', 'decks', 'deck_width' ), 'something_new' ),
 		);

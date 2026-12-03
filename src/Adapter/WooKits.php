@@ -442,7 +442,7 @@ final class WooKits implements Kits {
 	 * How many decimals the shop's prices have.
 	 *
 	 * @since 0.4.0
-	 * @api `Money::decimals()` gives it now (C-64); removed at X-1.
+	 * @api `Service\ShopDecimals::of()` gives it now (C-64, D-1352); removed at X-1.
 	 */
 	public function decimals(): int {
 		return wc_get_price_decimals();
