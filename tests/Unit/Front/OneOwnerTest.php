@@ -53,6 +53,10 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( array(), self::writers( array( 'Service' ), '/function text\( array \$fields, string \$name \)/', 'SentFields.php' ), 'C-34: Service\\SentFields::text()' );
 	}
 
+	public function test_a_layers_place_on_a_board_is_written_by_layer_place(): void {
+		self::assertSame( array(), self::writers( array( 'Front', 'Order' ), "/'%\\.4F'|--cbuild-layer-x:|--cbuild-board-ratio:'/" ), 'C-5: Support\\LayerPlace::of() and ratio()' );
+	}
+
 	public function test_amounts_are_written_in_the_decimals_the_shops_money_has(): void {
 		$money           = new FakeMoney();
 		$money->decimals = 0;
