@@ -964,6 +964,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1298 · The stylesheet asks for widths only at twelve named breakpoints, through one mixin, in range syntax](#d-1298--the-stylesheet-asks-for-widths-only-at-twelve-named-breakpoints-through-one-mixin-in-range-syntax--2026-12-03)
 - [D-1299 · The stylesheet's repeated measures are named Sass variables, shared in the tokens or private to a partial](#d-1299--the-stylesheets-repeated-measures-are-named-sass-variables-shared-in-the-tokens-or-private-to-a-partial--2026-12-03)
 - [D-1300 · The stylesheet's repeated blocks are mixins, not placeholders, so the cascade's order holds](#d-1300--the-stylesheets-repeated-blocks-are-mixins-not-placeholders-so-the-cascades-order-holds--2026-12-03)
+- [D-1301 · The stylesheet's 23 rules CSS coverage never saw: two deleted, the rest tested or kept with a reason · 2026-12-03](#d-1301--the-stylesheets-23-rules-css-coverage-never-saw-two-deleted-the-rest-tested-or-kept-with-a-reason--2026-12-03)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
@@ -13679,6 +13680,29 @@ The one clone left is `_bar`'s three `:root:has()` rules, which keep focus clear
 - Sass's compressed output is byte for byte the same before and after (`cmp`, 59,009 B).
 - Red run: jscpd at 40 tokens over `assets/src/builder/style` listed 13 clones before and 1 after.
 - The duplication gate is unchanged, with 9 clones, all in its baseline.
+
+**Status:** Accepted.
+
+### D-1301 · The stylesheet's 23 rules CSS coverage never saw: two deleted, the rest tested or kept with a reason · 2026-12-03
+
+**Context.** A Chromium run of the whole suite with CSS coverage (chromium-desktop, -phone and -tablet, no-js, fr-ca and rtl, 2,849 tests) found 23 of the builder stylesheet's 454 rules never applied. The measurement has false negatives: three rules on its list are asserted by tests that ran and passed in it (the grip sheet's size, the pressed chip's border in forced colours, and the 3D stage hidden without the script). So each rule was judged by its own evidence, and a test was run with the rule taken out.
+
+**Decision.**
+
+- **Deleted, two rules.** `.cbuild-width__chosen::-webkit-details-marker` and `.cbuild .cbuild-bar__total::-webkit-details-marker`. Chromium and Firefox never read the pseudo-element. Safari 18.4 draws a summary's triangle as a list item's marker, and WordPress's browser list starts at iOS 18.5 and Safari 26.6. Both summaries are flex boxes with `list-style: none`, so no engine in the list draws a marker for them. Playwright's WebKit 27.2 does not parse the selector (`CSS.supports( 'selector(::-webkit-details-marker)' )` is false), and with both summaries forced back to list items the marker shows with or without the rules.
+- **The LTR file's right-to-left rules, live.** `.cbuild:dir(rtl)` and `:root[dir=rtl].cbuild-back` never match in `style-index.css`, because a right-to-left page loads `style-index-rtl.css` in its place. In that file the rtl project applied both.
+- **Live, and now tested.** Each test was run red with its rule taken out:
+  - the dimmed width with no deck in stock, and the sold-out size beside the wheels picked (`builder.spec.ts`, "dims a width with no deck in stock…": `Expected: "0.55" Received: "1"` for each);
+  - the board's top keeping its maple in forced colours (the forced-colours test: `Expected: "rgb(220, 191, 143)" Received: "rgb(255, 255, 255)"`);
+  - a board that opens in 3D, on a phone held sideways, beside the picture's heading before and after the view opens (`3d.spec.ts`: "the board beside the heading", `Expected: >= 250.1875 Received: 166`). The rule's block holds ten of the 23.
+- **Live, and already tested.** Taken out, each failed its test: the grip sheet's `--cbuild-grip-size` ("a grip sheet is drawn once…"), the pressed chip's border in forced colours (`Expected: >= 3 Received: 1`), and the 3D stage hidden without the script (`board-view.spec.ts` in no-js, `Expected: hidden Received: visible`).
+- **Kept, with no browser test of the rule as written.**
+  - `:xr-overlay`: only a WebXR session with a DOM overlay matches it, and Playwright's engines start none. `ar.spec.ts`'s stand-in for `navigator.xr` (D-914) copies the page's own `:xr-overlay` rules onto a mark it sets on the overlay's root while its session runs, so the rule's declarations are applied and tested in Chromium; the coverage cannot credit the selector itself.
+  - The filters' `::details-content` at 48rem and up, `.cbuild-filters__group` and its legend: `templates/builder/step.php:107-118` renders them when the state answer has no shelf (`StepView::step()`, `FiltersView::filters()`). Only a `StateAnswer` an earlier release's container built has none (D-208), in the request that updates the plugin, which a browser test cannot reach. Unit tests hold the view.
+
+**Why:** a rule CSS coverage misses is not dead until no template and no state can make it apply. Two could not; the rest can, and the ones a test can reach now each have a test that fails without them.
+
+**Numbers.** `build/builder/style-index.css`: 58,818 B raw, 8,494 B with Brotli at 11 and 454 rules before; 58,687 B, 8,471 B and 452 rules after. The visual suite passes with its baselines unchanged.
 
 **Status:** Accepted.
 

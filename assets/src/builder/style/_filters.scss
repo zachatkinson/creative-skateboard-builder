@@ -124,10 +124,6 @@ $-settle: 4s;
 	cursor: pointer;
 }
 
-:where(.cbuild-width__chosen)::-webkit-details-marker {
-	display: none;
-}
-
 :where(.cbuild-width__text) {
 	font-weight: 600;
 }

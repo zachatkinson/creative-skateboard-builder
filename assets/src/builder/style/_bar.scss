@@ -81,10 +81,6 @@
 	list-style: none;
 }
 
-.cbuild .cbuild-bar__total::-webkit-details-marker {
-	display: none;
-}
-
 /* "Total" over the sum, as the prototype's footer has it (D-285). A screen reader hears the total in its own words. */
 :where(.cbuild-bar__label) {
 	color: var(--cbuild-muted);
