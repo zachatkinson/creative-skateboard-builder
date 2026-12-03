@@ -14,8 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The REST API's namespace: the state route's, and every address of it the plugin writes (S3-22). Site Health and the
- * builder's page move to it at X-1. Not on `Options`, which a request that began on 1.6.0 holds without it (D-1351).
+ * The REST API's namespace: the state route's, Site Health's, and every address of it the plugin writes (S3-22),
+ * which `OneOwnerTest` holds to this one copy. Not on `Options`, which a request that began on 1.6.0 holds without it
+ * (D-1351).
  *
  * @since 1.7.0
  */

@@ -96,4 +96,8 @@ final class OneOwnerTest extends TestCase {
 	public function test_the_account_hooks_leave_the_compare_forms_fields_to_it(): void {
 		self::assertSame( array(), self::writers( array( 'Front' ), '/function fields\\( string \\$url \\)/', 'CompareForm.php' ), 'C-79: CompareForm::of()' );
 	}
+
+	public function test_the_rest_namespace_is_written_once(): void {
+		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Support', 'Wiring' ), "/'cbuild\\/v1/", 'RestNamespace.php' ), 'S3-22, DIFF-5: Rest\\RestNamespace::NAME' );
+	}
 }

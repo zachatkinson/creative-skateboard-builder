@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\Health;
@@ -55,10 +56,9 @@ final class SiteHealth implements Hookable {
 	private const NAMED = 5;
 
 	/**
-	 * The Catalogue check's route, for Site Health's page.
+	 * The Catalogue check's route, for Site Health's page, under `RestNamespace::NAME`.
 	 */
-	private const NAMESPACE = 'cbuild/v1';
-	private const ROUTE     = '/site-health/catalogue-check';
+	private const ROUTE = '/site-health/catalogue-check';
 
 	/**
 	 * Constructor.
@@ -96,7 +96,7 @@ final class SiteHealth implements Hookable {
 	public function routes(): void {
 		// The route written out, as `self::ROUTE` is: the public API's snapshot reads it from this call (D-1234).
 		register_rest_route(
-			self::NAMESPACE,
+			RestNamespace::NAME,
 			'/site-health/catalogue-check',
 			array(
 				'methods'             => 'GET',
@@ -142,7 +142,7 @@ final class SiteHealth implements Hookable {
 		$async                         = is_array( $tests['async'] ?? null ) ? $tests['async'] : array();
 		$async[ self::TEST_CATALOGUE ] = array(
 			'label'             => __( 'The skateboard builder\'s Catalogue check', 'creative-skateboard-builder' ),
-			'test'              => rest_url( self::NAMESPACE . self::ROUTE ),
+			'test'              => rest_url( RestNamespace::NAME . self::ROUTE ),
 			'has_rest'          => true,
 			'async_direct_test' => array( $this, 'catalogue' ),
 		);
