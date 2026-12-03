@@ -499,6 +499,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-410 · A kit's page and the Builder page print no Product markup, with WooCommerce's or Yoast's, and need no new filter](#d-410--a-kits-page-and-the-builder-page-print-no-product-markup-with-woocommerces-or-yoasts-and-need-no-new-filter--2026-11-25)
 - [D-1135 · A build's page says noindex through Rank Math's, SEOPress's and All in One SEO's own filters](#d-1135--a-builds-page-says-noindex-through-rank-maths-seopresss-and-all-in-one-seos-own-filters--2026-12-02)
 - [D-1342 · A size's address name and words have one writer](#d-1342--a-sizes-address-name-and-words-have-one-writer--2026-12-02)
+- [D-1343 · Guided builds keep the three-argument constructor 1.6.0 builds them with](#d-1343--guided-builds-keep-the-three-argument-constructor-160-builds-them-with--2026-12-03)
 
 ### Languages
 
@@ -12192,7 +12193,7 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 
 - `Port\Money::decimals()` gives the number (`ShopMoney`: WooCommerce's setting, never below none). `settings()['decimals']` reads it too.
 - Lane 3's callers move to it: `BuildState` (a fourth, autowired constructor argument), `GuidedBuilds`, and `StateAnswer`'s amounts. `ReopenedAnswer` is built with an `Amounts` (C-71).
-- `StateAnswer`, `GuidedStart` and `GuidedBuilds` drop Kits. All three are autowired or built by the plugin alone, so no 1.6.0 container builds them with the old arguments.
+- `StateAnswer` and `GuidedStart` drop Kits. `GuidedBuilds` keeps a kits argument it no longer reads, because 1.6.0's `GuidedStart` builds it with `new` (D-1343).
 - `Kits::decimals()` stays as an `@api` method for lanes 1 and 2 (CompareView, MyBuildsView, BuildCart, CartPricing). The Lead moves those callers and deletes it at X-1.
 
 **Tests.** The unit tests that change the shop's decimals set them on `FakeMoney`. With `BuildState` and `GuidedBuilds` fixed at two decimals, three fail: "Failed asserting that 1500 is identical to 15", "20000 is identical to 200" and "priced". `ShopMoneyTest` reads 3 and 0 from WooCommerce's setting.
@@ -12245,6 +12246,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `SizeWords::measured()` writes a slot's size as `{value, text}`. `SizeWords::sized()` and the shelf's chips and widths use it.
 
 **Tests.** `SizeWordsTest`: a deck at 8.25 is `8.25in` and `8.25″`, bolts at ⅞ and risers at ⅛ are fractions, and the same ⅞ on a deck is `0.875″`. With bolts left out of the fraction rule, the bolts case fails. The shelf and answer tests are unchanged.
+
+### D-1343 · Guided builds keep the three-argument constructor 1.6.0 builds them with · 2026-12-03
+
+**Context.** D-1131 took Kits out of `Service\GuidedBuilds`, on the reading that only the plugin builds it. But 1.6.0's `GuidedStart` builds it with `new` and three arguments, the kits first (`src/Front/GuidedStart.php:106` at v1.6.0). In the update's request that code can run on this release's class (D-208), so the cards would land in the kits' place and the request would end in a TypeError. D-1450's check of the classes 1.6.0 builds with `new` found it after partner 3's merge.
+
+**Decision.** `GuidedBuilds` takes `( ?Kits $kits, PartCards $cards, Money $money )` again. Nothing reads the kits: the decimals stay Money's (D-1131). The property is public and `@api`, as D-1449 keeps `SettingsDraft`'s, so the dead-code detector leaves it alone. This release's callers, `Front\GuidedStart` and the unit test, pass null. D-1131's other moves stand: `StateAnswer` and `GuidedStart` are autowired, and `ReopenedAnswer` and `BuildState` passed the check.
+
+**Tests.** With the two-argument constructor, `PreviousContainerTest::test_each_class_the_previous_release_builds_with_new_takes_the_arguments_it_passes` fails: "...Service\GuidedBuilds was built with 3 arguments and its constructor takes 2 to 2". With the three, it passes, and so do `GuidedBuildsTest` and the guided start's tests.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

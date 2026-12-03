@@ -66,7 +66,7 @@ final class GuidedBuildsTest extends TestCase {
 	 * @return array{budget: int|null, over: bool, builds: list<array<string, mixed>>}
 	 */
 	private function builds( ?Measure $width = null, ?int $budget = null, ?PartCards $cards = null ): array {
-		return ( new GuidedBuilds( $cards ?? $this->cards, $this->money ) )->of( $this->state(), $width, null, $budget );
+		return ( new GuidedBuilds( null, $cards ?? $this->cards, $this->money ) )->of( $this->state(), $width, null, $budget );
 	}
 
 	/**

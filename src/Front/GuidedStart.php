@@ -101,7 +101,7 @@ final readonly class GuidedStart {
 		$from   = self::size( $sizes['from'] ?? null );
 		$wheels = null === $from ? null : new Span( $from, self::size( $sizes['to'] ?? null ) );
 
-		$made = ( new GuidedBuilds( $this->cards, $this->money ) )->of( $state, $width, $wheels, $answers->budget );
+		$made = ( new GuidedBuilds( null, $this->cards, $this->money ) )->of( $state, $width, $wheels, $answers->budget );
 		return array(
 			'shoe'   => null === $row ? '' : $row['shoe'],
 			'width'  => $width,

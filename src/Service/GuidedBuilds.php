@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 
@@ -43,10 +44,22 @@ final readonly class GuidedBuilds {
 	 *
 	 * @since 1.3.0
 	 *
+	 * @param Kits|null $kits  Nothing here reads it; null from this release's callers.
 	 * @param PartCards $cards The parts' cards, for a build's picture.
 	 * @param Money     $money Writes an amount as the shop does.
 	 */
-	public function __construct( private PartCards $cards, private Money $money ) {}
+	public function __construct(
+		/**
+		 * The kits, which this release no longer reads: the decimals come from `$money` (C-64, D-1131).
+		 *
+		 * @api 1.6.0's GuidedStart builds guided builds with three arguments, the kits first
+		 *      (`src/Front/GuidedStart.php:106` at v1.6.0), and in the update's request its code may still run on this
+		 *      class (D-208, D-1450, D-1343).
+		 */
+		public ?Kits $kits,
+		private PartCards $cards,
+		private Money $money
+	) {}
 
 	/**
 	 * Each slot's parts at a build's start, by slot key: at the start the state holds every slot's parts against no
