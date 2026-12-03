@@ -607,6 +607,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1610 · The update check holds the previous release's reaches on this release's classes, every class, not only the services](#d-1610--the-update-check-holds-the-previous-releases-reaches-on-this-releases-classes-every-class-not-only-the-services--2026-12-03)
 - [D-1611 · A template gives a default to each variable the previous release's caller does not set](#d-1611--a-template-gives-a-default-to-each-variable-the-previous-releases-caller-does-not-set--2026-12-03)
 - [D-1612 · A constant or static method new on a class the previous release shipped is reached from another class, or goes on a class of its own](#d-1612--a-constant-or-static-method-new-on-a-class-the-previous-release-shipped-is-reached-from-another-class-or-goes-on-a-class-of-its-own--2026-12-03)
+- [D-1613 · EmailHooks' alias stays for the update checks alone, with the right reason](#d-1613--emailhooks-alias-stays-for-the-update-checks-alone-with-the-right-reason--2026-12-03)
 
 ### Tooling, CI and tests
 
@@ -14536,5 +14537,13 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 - **The moves.** `deleteErased()` becomes `Install\ErasedTimes::delete()`, which `uninstall.php` requires below the floors with the classes it already loads, so it is plain PHP 7.4 (D-1478; `php -l` on `php:7.4-cli` passes for it, `Uninstaller.php` and `uninstall.php`). `BATCH` becomes `Install\Migrations\RenditionsRunSize::PARTS`, which the step's constructor defaults to and the benchmark and the step's test read. Private would also have passed for `deleteErased()`, but the rule says no static method, and a class of its own says so plainly.
 
 **Tests.** Red: the test failed with `'Install\Migrations\RenditionsMigration::BATCH'` and `'Install\Uninstaller::deleteerased()'`. Green after the moves; `UninstallTest` still takes the erased times out.
+
+**Status:** Accepted.
+
+### D-1613 · EmailHooks' alias stays for the update checks alone, with the right reason · 2026-12-03
+
+**Context.** The second pass's ADMIN-2. `src/Order/EmailHooks.php` aliases `CustomerOrderHooks` (C-98) for 1.6.0's container, which builds `new Order\EmailHooks( … )`. The verifier confirmed that no request reaches it: 1.6.0 registers EmailHooks in `Scope::Everywhere` (`src/Container.php:567` at v1.6.0), so `Plugin::boot()` loads 1.6.0's own class in every request before a file is replaced, and `loaded.json` lists it. The comment's reason, that 1.6.0's code may run on this release's class in the update's request, was wrong.
+
+**Decision.** The alias stays, with its comment corrected: only the update checks reach it. `PreviousContainerTest` and `tools/upgrade/graph.php`'s services pass build each of 1.6.0's services from this release's classes whatever a request had loaded, and neither reads `boot-only.json`. With the file gone, `PreviousContainerTest` failed "Order\EmailHooks is gone" and "is not built: Class ... not found", and `npm run upgrade`'s graph would fail the same way. `tools/upgrade/` is the pipeline agent's, so its exemption, and the alias's removal with `WorkshopWords::ticketSpecs()` through the never-loaded route, are listed for the lead.
 
 **Status:** Accepted.
