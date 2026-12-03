@@ -344,39 +344,21 @@ final class OrderHooks implements Hookable {
 	 * @param array<string, array<string, mixed>> $cart   The cart's lines.
 	 */
 	private function kit( WC_Order_Item_Product $item, Build $build, array $values, array $cart ): void {
-		$kit    = ( $this->kits )()->kit( $build->kit );
-		$labels = array();
-		$names  = array();
-		$skus   = array();
-		foreach ( array_keys( $build->picks ) as $key ) {
-			$slot = $kit?->slots->get( $key );
-			if ( null !== $slot ) {
-				$labels[ $key ] = StateAnswer::label( $slot->label, $slot->key, $build->kit );
-			}
-		}
+		$products = array();
 		foreach ( is_array( $values[ Options::CART_CHILDREN ] ?? null ) ? $values[ Options::CART_CHILDREN ] : array() as $child ) {
 			$line    = is_string( $child ) ? ( $cart[ $child ] ?? array() ) : array();
 			$product = $line['data'] ?? null;
 			$slot    = $line[ Options::CART_SLOT ] ?? null;
 			if ( $product instanceof WC_Product && is_string( $slot ) ) {
-				$names[ $slot ] = $product->get_name();
-				$skus[ $slot ]  = $product->get_sku();
+				$products[ $slot ] = array(
+					'name' => $product->get_name(),
+					'sku'  => $product->get_sku(),
+				);
 			}
 		}
-		// The owner's words on an assembled build, as the shopper read them, for the order's emails (milestone 8).
-		$lead     = $kit?->assembly->leadTime ?? '';
-		$notice   = $kit?->assembly->returnsNotice ?? '';
-		$snapshot = ( $this->orders )()->snapshot(
-			$build,
-			$labels,
-			$names,
-			$skus,
-			'' === $lead ? '' : StateAnswer::text( $lead, 'lead_time', $build->kit ),
-			'' === $notice ? '' : StateAnswer::text( $notice, 'returns_notice', $build->kit ),
-			// The assembly time in business days, as the shopper's delivery date was counted from it (#142).
-			$kit?->settings->leadDays?->stored() ?? ''
-		);
-		$told = array();
+		$said     = static fn( string $text, string $field, string $of ): string => 'label' === $field ? StateAnswer::label( $text, $of, $build->kit ) : StateAnswer::text( $text, $field, $build->kit );
+		$snapshot = ( $this->orders )()->sold( $build, $products, $said );
+		$told     = array();
 		foreach ( $snapshot['picks'] as $pick ) {
 			/* translators: 1: a slot's label, such as Trucks; 2: the part's name; 3: how many of it a build takes. */
 			$told[] = sprintf( __( '%1$s: %2$s × %3$s', 'creative-skateboard-builder' ), $pick['label'], $pick['name'], number_format_i18n( $pick['quantity'] ) );

@@ -866,6 +866,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1212 · The cart's prices for a build are worked out by a class of their own](#d-1212--the-carts-prices-for-a-build-are-worked-out-by-a-class-of-their-own--2026-12-02)
 - [D-1213 · The shopper's session and customer are made in one place](#d-1213--the-shoppers-session-and-customer-are-made-in-one-place--2026-12-02)
 - [D-1214 · A part's kit on an order is found one way](#d-1214--a-parts-kit-on-an-order-is-found-one-way--2026-12-02)
+- [D-1215 · What an order keeps of a build is gathered by the service, not the hook](#d-1215--what-an-order-keeps-of-a-build-is-gathered-by-the-service-not-the-hook--2026-12-02)
 
 ## The decisions
 
@@ -11995,3 +11996,27 @@ So where `_cbuild_parent` was stale, the coupon found the kit and the item's nam
 **Reason.** S4-18: one way to find a part's kit on an order.
 
 **Evidence.** Red run: in `OrderTest::test_a_part_is_named_with_its_slot_wherever_the_order_lists_it`, a grip whose `_cbuild_parent` names item 999999 gives `-'Grip: Grip'` and `+'Grip'`, at OrderTest.php:555. Deliberate break, `kitOf()` without the same-build fallback: the same assertion fails at :555. Restored: 105 integration tests pass (Order, Coupon, Price, Workshop, Email).
+
+### D-1215 · What an order keeps of a build is gathered by the service, not the hook · 2026-12-02
+
+**Context.** M17's L2-24, with the 1.6.0 audit's S4-17. `Order\OrderHooks::kit()` gathered everything inside a hook callback:
+
+- each slot's label through the translation filter;
+- the parts' names and SKUs from the cart;
+- the lead time and the returns notice;
+- the assembly days.
+
+It then called `OrderBuilds::snapshot()` and wrote the item. A hook is meant to hold no logic, and the gathering could not be tested without WooCommerce.
+
+**Decision.** `Service\OrderBuilds::sold( Build, array $products, Closure $said )` gathers what the kit's item keeps and returns the snapshot:
+
+- the labels from the kit's slots, with a slot the kit no longer has kept by its key;
+- the names and SKUs the hook hands in;
+- the kit's texts, said only where the kit has them, through `$said`;
+- the assembly days.
+
+The hook reads the cart's products (WooCommerce's `WC_Product`, which the service may not touch). It answers `$said` with `StateAnswer::label()` and `::text()`, the filters a translation plugin answers. It then words the Build line and writes the meta. `snapshot()` stays public, for the previous release's container and for `sold()`.
+
+**Reason.** S4-17: the hook reads, calls one service method and writes; the service gathers and can be tested without WordPress.
+
+**Evidence.** Red run: `OrderBuildsTest::test_a_build_is_sold_with_the_owners_words_as_the_shopper_read_them`, `Error: Call to undefined method ...\Service\OrderBuilds::sold()`. Deliberate break, a kit's empty text said all the same: that test fails at OrderBuildsTest.php:77 ("no text said where the kit has none"). Restored: 9 unit tests and 75 integration tests pass (Order, Email, Workshop, Ticket, translation), and Infection on `OrderBuilds` is 100 %.

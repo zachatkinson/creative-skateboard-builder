@@ -43,6 +43,42 @@ final class OrderBuildsTest extends TestCase {
 		);
 	}
 
+	// The 1.6.0 audit's S4-17 (D-1215): what the kit's item keeps is gathered here, with no WordPress; the hook says
+	// each of the owner's words through the translation filters it hands in, and writes the item.
+	public function test_a_build_is_sold_with_the_owners_words_as_the_shopper_read_them(): void {
+		$this->kits->add(
+			78,
+			Kit::fromDocuments(
+				KitDocuments::slots(),
+				KitDocuments::rules(),
+				array( 'schema_version' => 1, 'presets' => array() ),
+				array( 'schema_version' => 1, 'default_on' => true, 'fee' => '15', 'lead_time' => 'Two days', 'returns_notice' => 'No returns once gripped' ),
+				null,
+				null,
+				array( 'schema_version' => 1, 'lead_days' => '2-4' )
+			),
+			Shop::parts()
+		);
+		$asked = array();
+		$said  = static function ( string $text, string $field, string $of ) use ( &$asked ): string {
+			$asked[] = $field . ':' . $of;
+			return strtoupper( $text );
+		};
+		$build = new Build( 'a', 78, array( 'deck' => 103, 'trucks' => 149, 'gone' => 5 ), array( 'deck' => 1, 'trucks' => 2, 'gone' => 1 ), true );
+		$sold  = $this->orders->sold( $build, array( 'trucks' => array( 'name' => 'Stage 11', 'sku' => 'IND-149' ) ), $said );
+		self::assertSame( array( 'label:deck', 'label:trucks', 'lead_time:', 'returns_notice:' ), $asked, 'each slot\'s label and each text said once; a slot the kit no longer has is not asked' );
+		self::assertSame( array( 'DECK', '', '' ), array( $sold['picks']['deck']['label'], $sold['picks']['deck']['name'], $sold['picks']['deck']['sku'] ) );
+		self::assertSame( array( 'TRUCKS', 'Stage 11', 'IND-149' ), array( $sold['picks']['trucks']['label'], $sold['picks']['trucks']['name'], $sold['picks']['trucks']['sku'] ) );
+		self::assertSame( 'gone', $sold['picks']['gone']['label'], 'kept by its key' );
+		self::assertSame( array( 'TWO DAYS', 'NO RETURNS ONCE GRIPPED', '2-4' ), array( $sold['lead_time'], $sold['returns_notice'], $sold['lead_days'] ) );
+
+		$asked = array();
+		$sold  = $this->orders->sold( new Build( 'b', self::KIT, array( 'deck' => 103 ), array( 'deck' => 1 ), true ), array(), $said );
+		self::assertSame( array( 'label:deck' ), $asked, 'no text said where the kit has none' );
+		self::assertSame( array( '', '', '' ), array( $sold['lead_time'], $sold['returns_notice'], $sold['lead_days'] ) );
+		self::assertSame( 'deck', $this->orders->sold( new Build( 'c', 9, array( 'deck' => 103 ), array( 'deck' => 1 ), true ), array(), $said )['picks']['deck']['label'], 'a kit that no longer reads keeps each slot by its key' );
+	}
+
 	public function test_the_snapshot_keeps_each_part_as_sold_in_the_builds_order(): void {
 		$build    = new Build( 'a', self::KIT, array( 'deck' => 103, 'trucks' => 149 ), array( 'deck' => 1, 'trucks' => 2 ), true );
 		$snapshot = $this->orders->snapshot( $build, array( 'deck' => 'Deck', 'trucks' => 'Trucks' ), array( 'trucks' => 'Stage 11', 'deck' => 'Eight and a half' ), array( 'trucks' => 'IND-149' ), 'Two days', 'No returns once gripped' );
