@@ -39,6 +39,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php endif; ?>
 			<?php
 			$cbuild_moves = in_array( true, array_column( $cbuild_section['groups'], 'moves' ), true );
+			// The arrows' hidden names, one pattern each with the row's name (ADMIN-5, D-1635); $cbuild_moves is whether the section has any.
+			$cbuild_arrows = \CreativeBranding\SkateboardBuilder\Admin\Form\KitWords::list();
 			// The screen's script says where a row went, in these words, once it has moved it.
 			/* translators: 1: a slot's label. 2: its new place in the list. 3: how many slots there are. */
 			$cbuild_moved = __( '%1$s is now slot %2$d of %3$d.', 'creative-skateboard-builder' );
@@ -86,8 +88,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<p class="cbuild-kit-moves">
 								<span class="cbuild-kit-handle dashicons dashicons-menu" aria-hidden="true"></span>
 								<?php // WordPress's arrowUp and arrowDown, as the admin kit's lists draw them (D-1063), each a 24 pixel target (WCAG 2.5.8) named with its row. ?>
-								<button type="button" class="cbuild-kit-move" data-cbuild-move="up" id="<?php echo esc_attr( $cbuild_group['id'] . '-up' ); ?>"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 20L12 5M17 10L12 5L7 10"/></svg><span class="screen-reader-text"><?php echo esc_html( sprintf( $cbuild_moves['moveUpNamed'], $cbuild_group['legend'] ) ); ?></span></button>
-								<button type="button" class="cbuild-kit-move" data-cbuild-move="down" id="<?php echo esc_attr( $cbuild_group['id'] . '-down' ); ?>"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 4V19M7 14L12 19L17 14"/></svg><span class="screen-reader-text"><?php echo esc_html( sprintf( $cbuild_moves['moveDownNamed'], $cbuild_group['legend'] ) ); ?></span></button>
+								<button type="button" class="cbuild-kit-move" data-cbuild-move="up" id="<?php echo esc_attr( $cbuild_group['id'] . '-up' ); ?>"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 20L12 5M17 10L12 5L7 10"/></svg><span class="screen-reader-text"><?php echo esc_html( sprintf( $cbuild_arrows['moveUpNamed'], $cbuild_group['legend'] ) ); ?></span></button>
+								<button type="button" class="cbuild-kit-move" data-cbuild-move="down" id="<?php echo esc_attr( $cbuild_group['id'] . '-down' ); ?>"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 4V19M7 14L12 19L17 14"/></svg><span class="screen-reader-text"><?php echo esc_html( sprintf( $cbuild_arrows['moveDownNamed'], $cbuild_group['legend'] ) ); ?></span></button>
 							</p>
 						<?php endif; ?>
 						<?php if ( '' !== $cbuild_group['fold'] ) : ?>
