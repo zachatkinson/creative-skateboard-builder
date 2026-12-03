@@ -28,12 +28,14 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\Phases;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use Throwable;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -55,6 +57,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - **The language asked for** is switched to once the limit is passed and switched back whatever follows, so a
  *   refusal is in it too. WordPress switches only to a language the site has installed.
  * - **Never kept by a cache:** every answer of the route, a refusal included, says `no-store`.
+ * - **A failure it did not expect** is answered `cbuild_unavailable`, a 500 in the language asked for, and logged
+ *   once an hour for each kit (S12-9, D-1120). A build the shop's currency cannot price keeps its own answer.
  *
  * @since 0.4.0
  */
@@ -113,6 +117,27 @@ final class StateRoute implements Hookable {
 	 * @var Phases|null
 	 */
 	private ?Phases $phases = null;
+
+	/**
+	 * Where a failure the route did not expect is logged (1.7.0, S12-9): none in a copy an earlier release's container
+	 * built, which answers it all the same.
+	 *
+	 * @var Logger|null
+	 */
+	private ?Logger $logger = null;
+
+	/**
+	 * The same, logging a failure it did not expect (S12-9, D-1120). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param Logger $logger The plugin's log.
+	 */
+	public function withLogger( Logger $logger ): self {
+		$copy         = clone $this;
+		$copy->logger = $logger;
+		return $copy;
+	}
 
 	/**
 	 * The same, telling a shop manager the answer's phases beside the route's time (#125, D-365). Only this release's
@@ -358,11 +383,34 @@ final class StateRoute implements Hookable {
 		$switched = null !== $request['locale'] && switch_to_locale( Cast::str( $request['locale'] ) );
 		try {
 			return $this->within( $request );
+		} catch ( Throwable $failure ) {
+			return $this->unavailable( Cast::int( $request['id'] ), $failure );
 		} finally {
 			if ( $switched ) {
 				restore_previous_locale();
 			}
 		}
+	}
+
+	/**
+	 * The answer to a failure the route did not expect: logged once an hour for the kit, since a broken route on a
+	 * busy builder would otherwise write a line on every pick, and said in plain words, naming nothing of the failure.
+	 *
+	 * @param int       $kit     The kit asked about.
+	 * @param Throwable $failure What failed.
+	 */
+	private function unavailable( int $kit, Throwable $failure ): WP_Error {
+		$this->logger?->hourly(
+			'route_' . $kit,
+			Logger::ERROR,
+			'The state route could not answer.',
+			array(
+				'kit'   => $kit,
+				'class' => $failure::class,
+				'error' => $failure->getMessage(),
+			)
+		);
+		return new WP_Error( 'cbuild_unavailable', __( 'The builder could not answer just now. Try again in a moment.', 'creative-skateboard-builder' ), array( 'status' => 500 ) );
 	}
 
 	/**

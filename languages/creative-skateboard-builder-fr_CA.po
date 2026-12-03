@@ -72,6 +72,10 @@ msgstr "Cet ensemble n’existe pas."
 msgid "This build cannot be priced in the shop's currency settings."
 msgstr "Ce montage ne peut pas être chiffré avec les réglages de devise du magasin."
 
+#: src/Rest/StateRoute.php:414
+msgid "The builder could not answer just now. Try again in a moment."
+msgstr "Le configurateur n’a pas pu répondre pour l’instant. Réessayez dans un moment."
+
 #: src/Abilities/CatalogueCheckAbility.php:66
 msgid "The skateboard builder: what keeps a part out of it, and what a build fits and costs."
 msgstr "Le configurateur de planches à roulettes : ce qui en écarte une pièce, et la compatibilité et le coût d’un montage."

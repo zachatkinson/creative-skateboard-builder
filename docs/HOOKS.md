@@ -541,6 +541,7 @@ Its refusals are REST errors, each with `code`, `message` and `data.status`:
 | `cbuild_kit_not_found` | 0.4.0 | 404 | There is no such kit, or it is one a visitor may not see: a draft, a private kit or one behind a password. The answer is the same for all of them and for everyone. |
 | `cbuild_rate_limited` | 0.4.0 | 429 | The address has asked more often this minute than the setting `rate_limit` allows. `Retry-After` gives the seconds left of the minute. |
 | `cbuild_no_price` | 0.4.0 | 500 | The shop's currency has more decimals than a build can be priced in: more than eight. |
+| `cbuild_unavailable` | 1.7.0 | 500 | The route failed in a way it did not expect. The failure is logged, once an hour for each kit, in WooCommerce's log under `creative-skateboard-builder`, and the answer says nothing of it (`@since 1.7.0`, S12-9, D-1120). |
 
 ### Filters
 

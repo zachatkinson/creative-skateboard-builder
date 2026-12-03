@@ -132,7 +132,8 @@
     "rest_error_codes": [
         "cbuild_kit_not_found",
         "cbuild_no_price",
-        "cbuild_rate_limited"
+        "cbuild_rate_limited",
+        "cbuild_unavailable"
     ],
     "abilities": [
         "creative-skateboard-builder/catalogue-check",

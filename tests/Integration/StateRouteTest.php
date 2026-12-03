@@ -406,6 +406,42 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertFalse( $this->answer( array( 'assembly' => 'false' ) )['total']['assembly'] );
 	}
 
+	// The 1.6.0 audit's S12-9 (D-1120): a throw the route did not expect was a bare 500 with no log line. It is answered
+	// `cbuild_unavailable` and logged once, and a build the shop's currency cannot price keeps its own answer.
+	public function test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once(): void {
+		$unpriced = static function (): never {
+			throw \CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney::because( \CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError::TooManyDecimals );
+		};
+		add_filter( 'cbuild_price_context', $unpriced );
+		try {
+			$refused = $this->ask();
+		} finally {
+			remove_filter( 'cbuild_price_context', $unpriced );
+		}
+		self::assertSame( array( 500, 'cbuild_no_price' ), array( $refused->get_status(), $refused->get_data()['code'] ?? null ), 'InvalidMoney keeps its answer' );
+
+		$broken = static function (): never {
+			throw new \RuntimeException( 'A plugin of the shop broke.' );
+		};
+		add_filter( 'cbuild_price_context', $broken );
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		try {
+			$first  = $this->ask();
+			$second = $this->ask();
+		} finally {
+			remove_filter( 'cbuild_price_context', $broken );
+		}
+		foreach ( array( $first, $second ) as $answer ) {
+			self::assertSame( 500, $answer->get_status() );
+			self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
+			self::assertSame( 'The builder could not answer just now. Try again in a moment.', $answer->get_data()['message'] ?? null, 'nothing of the failure' );
+		}
+		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		self::assertCount( 1, $logged, 'logged once' );
+		self::assertStringContainsString( 'A plugin of the shop broke.', $logged[0] );
+		self::assertSame( 200, $this->ask()->get_status(), 'and answered again once the failure is gone' );
+	}
+
 	public function test_a_build_link_is_answered_with_the_view_the_page_would_show(): void {
 		// Plain permalinks, where a form must carry the page's own ID: a multisite's site may have others.
 		$this->set_permalink_structure( '' );
