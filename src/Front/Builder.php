@@ -394,12 +394,7 @@ final class Builder {
 	 * @param State $state The build's state.
 	 */
 	public static function bearingsIncluded( State $state ): bool {
-		foreach ( $state->steps as $step ) {
-			if ( SlotKey::WHEELS === $step->slot->key ) {
-				return BearingRule::comesWith( $step->counted()?->part );
-			}
-		}
-		return false;
+		return BearingRule::comesWith( $state->counted()[ SlotKey::WHEELS ] ?? null );
 	}
 
 	/**

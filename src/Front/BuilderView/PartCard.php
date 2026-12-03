@@ -121,7 +121,7 @@ final readonly class PartCard {
 			'also'     => $also,
 			'hasAlso'  => '' !== $also,
 		) + $this->fit->of( $option, $card, $checked, $size ) + $this->said( $option, $card ) + array(
-			'classes' => PartClasses::classes( $this->state->id, $slot, $id, $fit, $available, $checked ),
+			'classes' => self::classes( $this->state->id, $slot, $id, $fit, $available, $checked ),
 			// From 1.1.0: the board's image, fetched as the shopper points at a deck's card (D-308).
 			'preload' => DeckThumbnail::preload( $board ),
 		) + ( DeckThumbnail::drawn( $board ) ?? array( 'drawn' => false ) + AnswerImage::image( $card['image'] ?? null ) );
@@ -255,5 +255,26 @@ final readonly class PartCard {
 			'score'        => '' === $rated ? '' : CardWords::score( Cast::float( $rating['average'] ?? null ), Cast::int( $rating['count'] ?? null ) ),
 			'hasRating'    => '' !== $rated,
 		);
+	}
+
+	/**
+	 * A card's classes, as another plugin would have them.
+	 *
+	 * @param int    $kit       The kit product's ID.
+	 * @param string $slot      The slot's key.
+	 * @param int    $part      The part's ID.
+	 * @param string $fit       The option's fit.
+	 * @param bool   $available Whether the shop can supply it.
+	 * @param bool   $checked   Whether the build counts it.
+	 */
+	private static function classes( int $kit, string $slot, int $part, string $fit, bool $available, bool $checked ): string {
+		$classes = array( 'cbuild-card', 'cbuild-card--' . sanitize_html_class( $fit ) );
+		if ( ! $available ) {
+			$classes[] = 'cbuild-card--sold-out';
+		}
+		if ( $checked ) {
+			$classes[] = 'cbuild-card--chosen';
+		}
+		return PartClasses::flagged( $classes, $kit, $slot, $part );
 	}
 }
