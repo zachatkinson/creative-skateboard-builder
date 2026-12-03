@@ -283,8 +283,8 @@ final class Rules {
 				__( 'Add a suggestion', 'creative-skateboard-builder' ),
 				__( 'Edit the suggestion', 'creative-skateboard-builder' ),
 				__( 'No riser is suggested yet. Add a suggestion to offer a riser for a wheel a little over the limit.', 'creative-skateboard-builder' ),
-				/* translators: %d: the most riser suggestions a kit takes, 6. */
-				sprintf( __( 'The rule holds %d suggestions at most.', 'creative-skateboard-builder' ), RuleSettings::MAX_RISER_STEPS )
+				/* translators: %s: the most riser suggestions a kit takes, 6. */
+				sprintf( _n( 'The rule holds %s suggestion at most.', 'The rule holds %s suggestions at most.', RuleSettings::MAX_RISER_STEPS, 'creative-skateboard-builder' ), number_format_i18n( RuleSettings::MAX_RISER_STEPS ) )
 			)
 			// M16's review, A12: the row's figure is said with its unit, through the unit's own pattern, so a screen
 			// reader hears "2 mm" and not a bare "2".

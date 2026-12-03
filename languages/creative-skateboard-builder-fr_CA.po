@@ -6501,3 +6501,73 @@ msgstr[1] "Lorsque vous supprimez un montage enregistré, une copie reste dans v
 #: src/Privacy/PrivacyHooks.php
 msgid "When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back."
 msgstr "Lorsque nous effaçons vos montages enregistrés à votre demande, nous gardons l’heure de cet effacement avec votre compte, pour qu’un montage supprimé avant ne puisse plus être restauré."
+
+#. translators: %s: the most riser suggestions a kit takes, 6.
+#, php-format
+msgid "The rule holds %s suggestion at most."
+msgid_plural "The rule holds %s suggestions at most."
+msgstr[0] "La règle contient au plus %s suggestion."
+msgstr[1] "La règle contient au plus %s suggestions."
+
+#. translators: %s: the most characters a slot's question takes, 80.
+#, php-format
+msgid "The heading of the slot's step, %s character at most. Left empty, the builder asks in its own words, such as \"Choose your deck\"."
+msgid_plural "The heading of the slot's step, %s characters at most. Left empty, the builder asks in its own words, such as \"Choose your deck\"."
+msgstr[0] "Le titre de l’étape de l’emplacement, %s caractère au plus. Laissé vide, le configurateur pose sa propre question, comme « Choisissez votre planche »."
+msgstr[1] "Le titre de l’étape de l’emplacement, %s caractères au plus. Laissé vide, le configurateur pose sa propre question, comme « Choisissez votre planche »."
+
+#. translators: %s: the most rows the width guide takes, 12.
+#, php-format
+msgid "The guide holds %s row at most."
+msgid_plural "The guide holds %s rows at most."
+msgstr[0] "Le guide contient au plus %s ligne."
+msgstr[1] "Le guide contient au plus %s lignes."
+
+#. translators: %s: the most characters a size holds, 40.
+#, php-format
+msgid "The size is too long. Use %s character or fewer."
+msgid_plural "The size is too long. Use %s characters or fewer."
+msgstr[0] "La taille est trop longue. Utilisez %s caractère ou moins."
+msgstr[1] "La taille est trop longue. Utilisez %s caractères ou moins."
+
+#. translators: 1: a field's name. 2: the most slots a kit takes, 20.
+#, php-format
+msgid "%1$s: a kit takes 1 to %2$s slot."
+msgid_plural "%1$s: a kit takes 1 to %2$s slots."
+msgstr[0] "%1$s : un ensemble accepte de 1 à %2$s emplacement."
+msgstr[1] "%1$s : un ensemble accepte de 1 à %2$s emplacements."
+
+#. translators: 1: a field's name. 2: the most presets a kit takes, 6.
+#, php-format
+msgid "%1$s: a kit takes %2$s preset at most. Remove one to add another."
+msgid_plural "%1$s: a kit takes %2$s presets at most. Remove one to add another."
+msgstr[0] "%1$s : un ensemble accepte au plus %2$s modèle prêt. Retirez-le pour en ajouter un autre."
+msgstr[1] "%1$s : un ensemble accepte au plus %2$s modèles prêts. Retirez-en un pour en ajouter un autre."
+
+#. translators: %s: the most characters a maker's name holds, 190.
+#, php-format
+msgid "The maker's name is too long. Use %s character or fewer."
+msgid_plural "The maker's name is too long. Use %s characters or fewer."
+msgstr[0] "Le nom du fabricant est trop long. Utilisez %s caractère ou moins."
+msgstr[1] "Le nom du fabricant est trop long. Utilisez %s caractères ou moins."
+
+#. translators: %s: the most characters a source holds, 200.
+#, php-format
+msgid "The source is too long. Use %s character or fewer."
+msgid_plural "The source is too long. Use %s characters or fewer."
+msgstr[0] "La source est trop longue. Utilisez %s caractère ou moins."
+msgstr[1] "La source est trop longue. Utilisez %s caractères ou moins."
+
+#. translators: %s: the most sizes a maker's chart holds, 100.
+#, php-format
+msgid "A chart holds %s size at most. Clear some rows."
+msgid_plural "A chart holds %s sizes at most. Clear some rows."
+msgstr[0] "Un tableau contient %s taille au plus. Effacez des lignes."
+msgstr[1] "Un tableau contient %s tailles au plus. Effacez des lignes."
+
+#. translators: %s: the most sizes a maker's chart holds, 100.
+#, php-format
+msgid "A chart holds %s size at most."
+msgid_plural "A chart holds %s sizes at most."
+msgstr[0] "Un tableau contient au plus %s taille."
+msgstr[1] "Un tableau contient au plus %s tailles."

@@ -563,6 +563,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1790 · In French the shop is « la boutique », never « le magasin »](#d-1790--in-french-the-shop-is--la-boutique--never--le-magasin---2026-12-03)
 - [D-1791 · English strings write the straight apostrophe and "Media Library", and the i18n check refuses the others](#d-1791--english-strings-write-the-straight-apostrophe-and-media-library-and-the-i18n-check-refuses-the-others--2026-12-03)
 - [D-1794 · A list of translated sentences is joined pair by pair through the two-sentence pattern](#d-1794--a-list-of-translated-sentences-is-joined-pair-by-pair-through-the-two-sentence-pattern--2026-12-03)
+- [D-1798 · A fixed maximum counted in a sentence goes through _n()](#d-1798--a-fixed-maximum-counted-in-a-sentence-goes-through-_n--2026-12-03)
 
 ### Performance
 
@@ -15897,5 +15898,17 @@ French for both is in the `.po`. PRIVACY.md's line on the policy text names them
 **Why:** an error names the field as the screen shows it (docs/AUDIT.md, dimension 12).
 
 **Tests.** Red: `ProblemWordsTest::test_a_long_assembly_time_is_refused_by_the_name_its_field_has`, "Failed asserting that two strings are identical." Deliberate break: the old sentence back failed it. For the lead's site run: `SettingsPageTest`'s assertion at line 499.
+
+**Status:** Accepted.
+
+### D-1798 · A fixed maximum counted in a sentence goes through _n() · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-5. Admin sentences put a constant count into `__()` with `%d`: "a kit takes 1 to %2$d slots", "%2$d presets at most", "The guide holds %d rows at most", "A chart holds %d sizes at most" (twice), "Use %d characters or fewer" (three fields, one of them in two places), and, found by the new test, "The rule holds %d suggestions at most" and "%d characters at most" in a slot's Question note. CLAUDE.md says `_n()` for counts; a language with several plural forms (Polish, Russian) needs the form for 20, 6 or 100, and the translators comments did not say the number. `CompareView` already words its own cap through `_n()` and `number_format_i18n()`.
+
+**Decision.** Each of the eleven goes through `_n( singular, plural, CONST )` with `number_format_i18n( CONST )` as a `%s`, and each translators comment names the value. "type a whole number from 1 to %2$d" stays: one end of a range counts no noun. Positions ("row %2$d of %3$d", "Line %1$d") stay too. `CountsInSentencesTest` refuses a number followed by a word, other than of, to, and or or, in a string through `__()`, `_x()` or their escaping forms, in `src` and `templates`. French for each is in the `.po`.
+
+**Why:** CLAUDE.md's rule, and the codebase's own pattern for a fixed cap (`templates/account/compare.php`).
+
+**Tests.** Red: `CountsInSentencesTest::test_no_count_in_a_sentence_is_translated_without_its_plural`, "Failed asserting that two arrays are identical.", listing 'src/Admin/BuildTab/Rules.php:287' to 'src/Admin/SpecTables/SizesField.php:199' (eleven lines). Deliberate break: the width guide's sentence back through `__()` with `%d` failed it at 'src/Admin/BuildTab/WidthGuideCard.php:252'. English output is the same for each, so the site tests that quote them stand.
 
 **Status:** Accepted.

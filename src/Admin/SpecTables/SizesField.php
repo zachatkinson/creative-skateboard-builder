@@ -195,8 +195,8 @@ final class SizesField {
 				__( 'Add a size', 'creative-skateboard-builder' ),
 				__( 'Edit the size', 'creative-skateboard-builder' ),
 				__( 'This chart has no sizes yet. Add a size for each truck the maker lists, with its figures.', 'creative-skateboard-builder' ),
-				/* translators: %d: the most sizes a maker's chart holds, 100. */
-				sprintf( __( 'A chart holds %d sizes at most.', 'creative-skateboard-builder' ), SpecTableEditor::MAX_ROWS )
+				/* translators: %s: the most sizes a maker's chart holds, 100. */
+				sprintf( _n( 'A chart holds %s size at most.', 'A chart holds %s sizes at most.', SpecTableEditor::MAX_ROWS, 'creative-skateboard-builder' ), number_format_i18n( SpecTableEditor::MAX_ROWS ) )
 			)
 			->distinct( array( 'size' ), __( 'Another row has this size. Give each size one row.', 'creative-skateboard-builder' ) );
 	}
