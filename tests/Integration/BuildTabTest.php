@@ -403,7 +403,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame(
 			array(
 				'<a href="#cbuild-kit-assembly-fee">The kit&#039;s assembly settings were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
-				'<a href="#cbuild-kit-assembly-fee">Fee: type a number, such as 0.25.</a>',
+				'<a href="#cbuild-kit-assembly-fee">Fee ($): type a number, such as 0.25.</a>',
 			),
 			self::notices()
 		);

@@ -373,7 +373,7 @@ test.describe( 'The Build tab', () => {
 		const notices = page.locator( '#woocommerce_errors' );
 		await expect( notices.getByRole( 'link' ) ).toHaveText( [
 			"The kit's assembly settings were not saved. The Build tab shows them as you typed them, with what to put right.",
-			'Fee: type a number, such as 0.25.',
+			'Fee ($): type a number, such as 0.25.',
 		] );
 		await notices.getByRole( 'link' ).first().focus();
 		await page.keyboard.press( 'Enter' );

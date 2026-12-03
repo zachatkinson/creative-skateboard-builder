@@ -253,7 +253,7 @@ final class RowsTest extends TestCase {
 			->linking( array( 5 => 'size' ) )
 			->compact();
 		$shaped = $list->drawnBy( $table )->toArray();
-		self::assertSame( 'size', $shaped['titled'] );
+		self::assertSame( array( 'title' => 'size' ), $shaped['titled'], 'the title in a table\'s shape (C-47)' );
 		self::assertSame(
 			array(
 				'size'   => 'Size',
@@ -266,7 +266,7 @@ final class RowsTest extends TestCase {
 		self::assertTrue( $shaped['compact'] );
 		self::assertSame( array( 'size', 'widths' ), $table->named(), 'each column it names, once' );
 		self::assertSame( array(), RowsTable::of()->compact()->named(), 'a density names none' );
-		self::assertSame( 'widths', $list->drawnBy( RowsTable::of()->titled( 'widths' ) )->toArray()['titled'], 'a range as the title' );
+		self::assertSame( array( 'title' => 'widths' ), $list->drawnBy( RowsTable::of()->titled( 'widths' ) )->toArray()['titled'], 'a range as the title' );
 		self::assertArrayNotHasKey( 'titled', $list->toArray(), 'the list it was called on is as it was' );
 	}
 

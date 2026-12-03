@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Admin\Form\BuiltScript;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Assets as Kit;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsLayout;
 
@@ -60,13 +61,13 @@ final class Assets {
 		wp_add_inline_style( self::STYLE, PartSpecsLayout::STYLES );
 		wp_enqueue_style( self::STYLE );
 		// A checkout that was never built has no script; the screen works without it, and the zip is checked for it.
-		$built = is_readable( CBUILD_PATH . self::BUILT . '.asset.php' ) ? require CBUILD_PATH . self::BUILT . '.asset.php' : null;
-		if ( ! is_array( $built ) || ! is_string( $built['version'] ?? null ) ) {
+		$built = BuiltScript::read( self::BUILT, CBUILD_PATH );
+		if ( null === $built || false === $built['version'] ) {
 			return;
 		}
 		// The Layer image field's button opens the media modal, whose scripts come before this one (from 0.7.0).
 		wp_enqueue_media();
-		wp_register_script( self::SCRIPT, CBUILD_URL . self::BUILT . '.js', array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ), $built['version'], array( 'in_footer' => true ) );
+		wp_register_script( self::SCRIPT, CBUILD_URL . self::BUILT . '.js', BuiltScript::needs( $built, array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ) ), $built['version'], array( 'in_footer' => true ) );
 		// The admin kit, for this script to load once the panel is opened (D-621): its styles, what it needs of
 		// WordPress and core's words for it now, before this script, and its own script then, from the address the
 		// tab's panel carries. A build without it leaves the panel as the server draws it.

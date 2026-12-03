@@ -60,18 +60,8 @@ final class RowsTable {
 	 * @throws InvalidArgumentException A column named twice.
 	 */
 	public function narrow( string $title, array $columns = array() ): self {
-		$named = array( $title, ...$columns );
-		if ( count( $named ) !== count( array_unique( $named ) ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'A list\'s table names the column "%s" twice for a phone.', $title ) ) );
-		}
-		return $this->with(
-			'narrow',
-			array(
-				'title'   => $title,
-				'columns' => array_values( $columns ),
-			),
-			$named
-		);
+		$shape = TitleColumn::narrow( $title, '', $columns );
+		return $this->with( 'narrow', $shape, TitleColumn::named( $shape ) );
 	}
 
 	/**
@@ -83,7 +73,7 @@ final class RowsTable {
 	 * @param string $title The title column's id, or the range's.
 	 */
 	public function titled( string $title ): self {
-		return $this->with( 'titled', $title, array( $title ) );
+		return $this->with( 'titled', TitleColumn::titled( $title ), array( $title ) );
 	}
 
 	/**
@@ -114,7 +104,8 @@ final class RowsTable {
 	 * @param list<string> $columns The columns' ids, or the range's.
 	 */
 	public function figures( array $columns ): self {
-		return $this->with( 'figures', array_values( $columns ), array_values( $columns ) );
+		$listed = array_values( $columns );
+		return $this->with( 'figures', $listed, $listed );
 	}
 
 	/**
@@ -128,7 +119,8 @@ final class RowsTable {
 	 * @param list<string> $columns The columns' ids.
 	 */
 	public function linking( array $columns ): self {
-		return $this->with( 'linking', array_values( $columns ), array_values( $columns ) );
+		$listed = array_values( $columns );
+		return $this->with( 'linking', $listed, $listed );
 	}
 
 	/**

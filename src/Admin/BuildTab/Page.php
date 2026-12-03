@@ -50,7 +50,7 @@ final class Page {
 		return $this->fields->field(
 			Cards::IDS . '-settings-builder_page',
 			Cards::FIELD . '[settings][builder_page]',
-			__( 'Builder page', 'creative-skateboard-builder' ),
+			self::label(),
 			'select',
 			is_int( $chosen ) || is_string( $chosen ) ? (string) $chosen : '',
 			array(
@@ -74,7 +74,7 @@ final class Page {
 		foreach ( $this->options( $document, $kit ) as $value => $title ) {
 			$choices[ (string) $value ] = $title;
 		}
-		return Field::of( 'builder_page', Cards::name( 'settings.builder_page' ), __( 'Builder page', 'creative-skateboard-builder' ), 'text' )
+		return Field::of( 'builder_page', Cards::name( 'settings.builder_page' ), self::label(), 'text' )
 			->control( 'select' )
 			->choices( $choices )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'The page shoppers build on. It lists the published pages that hold this kit\'s Builder block.', 'creative-skateboard-builder' ) )
@@ -111,5 +111,14 @@ final class Page {
 		$title = get_post( $page ) instanceof WP_Post ? trim( wp_strip_all_tags( get_the_title( $page ) ) ) : '';
 		/* translators: %d: a page's ID. */
 		return '' === $title ? sprintf( __( 'Page %d', 'creative-skateboard-builder' ), $page ) : $title;
+	}
+
+	/**
+	 * The field's label, said once for the tab, the admin kit and a save's notices (the cohesion review's C-88, D-1226).
+	 *
+	 * @since 1.7.0
+	 */
+	public static function label(): string {
+		return __( 'Builder page', 'creative-skateboard-builder' );
 	}
 }

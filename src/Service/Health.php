@@ -105,8 +105,9 @@ final class Health {
 	 * @return array{status: string, code: string, failed: int}
 	 */
 	public function jobs(): array {
-		$failed = $this->queue->failed( self::since( ReindexState::fromArray( $this->reindex->load() ) ) );
-		$import = ImportState::fromArray( $this->import->load() );
+		$work   = ( new FailedWork( $this->reindex, $this->queue, $this->import ) )->read();
+		$failed = $work['failed'];
+		$import = $work['import'];
 		$code   = self::JOBS_FINE;
 		if ( $failed > 0 ) {
 			$code = self::JOBS_FAILED;
@@ -133,45 +134,36 @@ final class Health {
 	 * @return array{status: string, code: string, findings: int, parts: int, layers: int}
 	 */
 	public static function catalogue( array $found ): array {
-		$fixes  = ThingsToFix::among( $found );
-		$parts  = array();
-		$layers = array();
-		foreach ( $fixes as $finding ) {
-			if ( $finding->part > 0 ) {
-				$parts[ $finding->part ] = $finding->part;
-			}
-		}
-		foreach ( $found as $finding ) {
-			if ( CatalogueCheck::LAYER_MISSING === $finding->code ) {
-				$layers[ $finding->part ] = $finding->part;
-			}
-		}
+		$fixes    = ThingsToFix::among( $found );
+		$parts    = CheckFinding::parts( array_filter( $fixes, static fn( CheckFinding $finding ): bool => $finding->part > 0 ) );
+		$layers   = CheckFinding::parts( array_filter( $found, static fn( CheckFinding $finding ): bool => CatalogueCheck::LAYER_MISSING === $finding->code ) );
 		$findings = count( $fixes );
 		$code     = self::CHECK_CLEAR;
 		if ( $findings > 0 ) {
 			$code = self::CHECK_FOUND;
-		} elseif ( array() !== $layers ) {
+		} elseif ( $layers > 0 ) {
 			$code = self::CHECK_LAYERS;
 		}
 		return array(
 			'status'   => self::CHECK_CLEAR === $code ? self::GOOD : self::RECOMMENDED,
 			'code'     => $code,
 			'findings' => $findings,
-			'parts'    => count( $parts ),
-			'layers'   => count( $layers ),
+			'parts'    => $parts,
+			'layers'   => $layers,
 		);
 	}
 
 	/**
-	 * The moment failed jobs count from: when the last reindex finished, or the beginning when none has.
+	 * The moment failed jobs count from, as `FailedWork::since()` says.
 	 *
 	 * @since 0.3.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param ReindexState|null $reindex The reindex's state.
 	 * @return int A UTC timestamp, 0 for the beginning.
 	 */
 	public static function since( ?ReindexState $reindex ): int {
-		return ReindexState::DONE === $reindex?->phase ? ( $reindex->finishedAt ?? 0 ) : 0;
+		return FailedWork::since( $reindex );
 	}
 
 	/**

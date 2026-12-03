@@ -154,7 +154,7 @@ final class SwitchesTest extends TestCase {
 			array_column( $flat, 'label' )
 		);
 		self::assertStringStartsWith( 'At the builder\'s start, offers a few optional questions', $flat[0]['note'] );
-		self::assertStringStartsWith( 'A card whose part a ready build uses says which', $flat[1]['note'] );
+		self::assertSame( 'A card whose part a ready build uses says which, such as "Picked for Street". Off, no card says it.', $flat[1]['note'] );
 		self::assertStringEndsWith( 'They are never shown while WooCommerce\'s star ratings are off.', $flat[2]['note'] );
 		self::assertSame( 'The 3D view is drawn from the parts\' sizes, true to scale with shapes simplified. Where a browser can\'t show it, the 2D picture stays. Save with the 3D view or both chosen to choose its trick buttons and where it opens.', $flat[3]['note'] );
 		self::assertStringStartsWith( 'The 3D view offers buttons that play an ollie', $flat[4]['note'] );

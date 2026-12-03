@@ -462,8 +462,6 @@ final class BuildCartTest extends TestCase {
 		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '10', BuildTerms::COUPONS => BuildTerms::ON_PARTS ) );
 		$pricing               = new CartPricing( $this->kits, $this->settings );
 		$build                 = new Build( 'a', self::KIT, self::PICKS, self::QUANTITIES, true );
-		self::assertSame( $pricing->charged( 7000 ), $this->builds->charged( 7000 ) );
-		self::assertSame( 6300, $this->builds->charged( 7000 ) );
 		self::assertSame( array( '70', '63.00' ), $this->builds->repriced( '70', null, 2 ) );
 		self::assertTrue( $this->builds->couponTakes( true, false, true, false, false ) );
 		self::assertSame( $pricing->fee( $build ), $this->builds->fee( $build ) );

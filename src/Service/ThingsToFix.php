@@ -38,7 +38,7 @@ final class ThingsToFix {
 			array_filter(
 				$found,
 				static fn( CheckFinding $finding ): bool => ! in_array( $finding->code, array( CatalogueCheck::LAYER_MISSING, CatalogueCheck::LOOK_SHARED, CatalogueCheck::NOT_OFFERED ), true )
-					&& ! ( CatalogueCheck::ASSUMED === $finding->code && CatalogueCheck::SCENE_ASSUMED === ( $finding->values['note'] ?? '' ) )
+					&& ! $finding->isSceneOnly()
 			)
 		);
 	}

@@ -38,6 +38,11 @@ final class Save {
 	private const KEPT = 3600;
 
 	/**
+	 * Fields that take more than one line.
+	 */
+	private const LINES = array( 'help', 'returns_notice' );
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.6.0
@@ -82,11 +87,8 @@ final class Save {
 		// The kit as the owner now sees it: what was saved, what was refused as typed, and what was left alone.
 		$shown    = array_replace( $stored, $draft->documents, $draft->refused );
 		$problems = self::refusals( $draft, $shown );
-		if ( Guides::typedOver( $sent ) ) {
-			Refusals::notice(
-				Cards::IDS . '-' . Cards::GUIDE . '-plugins',
-				__( 'Width guide: the rows you typed were not saved, since "Use the builder\'s rows" is ticked. Untick it and save again to keep them.', 'creative-skateboard-builder' )
-			);
+		if ( WidthGuideCard::typedOver( $sent ) ) {
+			RefusalPlaces::notice( Cards::IDS . '-' . Cards::GUIDE . '-plugins', Refusals::typedOver() );
 		}
 		self::unoffered( $draft, $shown );
 		self::unsized( $draft, $shown );
@@ -104,6 +106,39 @@ final class Save {
 				self::KEPT
 			);
 		}
+	}
+
+	/**
+	 * What the tab posted, each value as plain text, or null where it posted nothing (the cohesion review's C-91,
+	 * D-1227).
+	 *
+	 * @since 1.7.0 From `BuildTab::save()` (0.4.0).
+	 *
+	 * @return array<mixed>|null
+	 */
+	public static function fromPost(): ?array {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce checks woocommerce_meta_nonce before it fires the hook that saves (includes/admin/class-wc-admin-meta-boxes.php:228).
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitised in clean().
+		return isset( $_POST[ BuildTab::FIELD ] ) && is_array( $_POST[ BuildTab::FIELD ] ) ? self::clean( wp_unslash( $_POST[ BuildTab::FIELD ] ) ) : null;
+		// phpcs:enable
+	}
+
+	/**
+	 * What a refused save kept for the person who sent it: the sections as typed, by document, and the problems, read
+	 * once (the cohesion review's C-91, D-1227).
+	 *
+	 * @since 1.7.0 From `BuildTab::sections()` (1.6.0).
+	 *
+	 * @param int $kit The kit's ID.
+	 * @return array{array<mixed>, array<mixed>}
+	 */
+	public static function kept( int $kit ): array {
+		$kept = get_transient( self::transient( $kit ) );
+		delete_transient( self::transient( $kit ) );
+		return array(
+			is_array( $kept ) && is_array( $kept['refused'] ?? null ) ? $kept['refused'] : array(),
+			is_array( $kept ) && is_array( $kept['problems'] ?? null ) ? $kept['problems'] : array(),
+		);
 	}
 
 	/**
@@ -130,12 +165,12 @@ final class Save {
 		foreach ( array_keys( $typed ) as $name ) {
 			$problems[] = array(
 				'document' => $name,
-				'field'    => Refusals::section( $name ),
+				'field'    => RefusalPlaces::section( $name ),
 				'error'    => Cards::IDS . '-error-cut-' . $name,
 				'text'     => $text,
 			);
 		}
-		Refusals::notice( BuildTab::PANEL, $text );
+		RefusalPlaces::notice( BuildTab::PANEL, $text );
 		PartlySaved::mark();
 		set_transient(
 			self::transient( $product->get_id() ),
@@ -158,12 +193,12 @@ final class Save {
 		foreach ( array_keys( $draft->refused ) as $name ) {
 			if ( Codes::SETTINGS === $name && isset( $draft->documents[ $name ] ) ) {
 				// The rest of the settings was saved: each field refused is named alone, and leads to itself (D-385).
-				foreach ( Refusals::refusedFields( $draft->problems ) as $field => $path ) {
-					Refusals::notice( Cards::id( Codes::SETTINGS, $path ), Refusals::refusedField( $field ) );
+				foreach ( RefusalPlaces::refusedFields( $draft->problems ) as $field => $path ) {
+					RefusalPlaces::notice( Cards::id( Codes::SETTINGS, $path ), Refusals::refusedField( $field ) );
 				}
 				continue;
 			}
-			Refusals::notice( Refusals::first( $name, $draft->problems ), Refusals::refused( $name ) );
+			RefusalPlaces::notice( RefusalPlaces::first( $name, $draft->problems ), Refusals::refused( $name ) );
 		}
 		$problems = array();
 		foreach ( $draft->problems as $at => $problem ) {
@@ -176,7 +211,7 @@ final class Save {
 				'text'     => $text,
 				'said'     => Refusals::said( $problem, $shown ),
 			);
-			Refusals::notice( $field, $text );
+			RefusalPlaces::notice( $field, $text );
 		}
 		if ( array() !== $draft->refused || array() !== $draft->problems ) {
 			PartlySaved::mark();
@@ -193,15 +228,9 @@ final class Save {
 	private static function unoffered( KitDraft $draft, array $shown ): void {
 		foreach ( $draft->unoffered as $kept ) {
 			$part = (int) ( $kept['values']['part'] ?? 0 );
-			Refusals::notice(
+			RefusalPlaces::notice(
 				Cards::id( Codes::PRESETS, $kept['path'] ),
-				sprintf(
-					/* translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks. */
-					__( '%1$s holds %2$s, which the %3$s slot doesn\'t offer now. The preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it.', 'creative-skateboard-builder' ),
-					$kept['values']['preset'] ?? '',
-					Cards::products( array( $part ) )[ $part ] ?? '',
-					Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' )
-				)
+				Refusals::unoffered( $kept['values']['preset'] ?? '', Cards::products( array( $part ) )[ $part ] ?? '', Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' ) )
 			);
 		}
 	}
@@ -215,20 +244,31 @@ final class Save {
 	private static function unsized( KitDraft $draft, array $shown ): void {
 		foreach ( $draft->notes as $note ) {
 			$row = array_search( $note['slot'], array_column( Cards::rows( $shown[ Codes::SLOTS ] ?? null, 'slots' ), 'key' ), true );
-			Refusals::notice(
+			RefusalPlaces::notice(
 				Cards::IDS . '-slots' . ( false === $row ? '' : '-' . $row . '-units' ),
-				sprintf(
-					/* translators: 1: a number of parts. 2: a slot's label, such as Wheels. */
-					_n(
-						'%1$d part the %2$s slot takes has no set size, so the builder cannot tell how many a build needs and does not offer it. Fill in Number in a set on its Part specs.',
-						'%1$d parts the %2$s slot takes have no set size, so the builder cannot tell how many a build needs and does not offer them. Fill in Number in a set on their Part specs.',
-						$note['count'],
-						'creative-skateboard-builder'
-					),
-					$note['count'],
-					Cards::slotLabel( $shown, $note['slot'] )
-				)
+				Refusals::unsized( $note['count'], Cards::slotLabel( $shown, $note['slot'] ) )
 			);
 		}
+	}
+
+	/**
+	 * What was sent, each value as plain text. A field that takes lines keeps them.
+	 *
+	 * @param mixed $value What was sent, unslashed.
+	 * @param bool  $lines Whether the value may hold more than one line.
+	 * @return ($value is array ? array<mixed> : string)
+	 */
+	private static function clean( mixed $value, bool $lines = false ): array|string {
+		if ( is_array( $value ) ) {
+			$cleaned = array();
+			foreach ( $value as $key => $inner ) {
+				$cleaned[ $key ] = self::clean( $inner, in_array( $key, self::LINES, true ) );
+			}
+			return $cleaned;
+		}
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+		return $lines ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
 	}
 }

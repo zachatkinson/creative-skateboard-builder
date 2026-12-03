@@ -65,7 +65,6 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'saved', \CreativeBranding\SkateboardBuilder\Service\SavedBuilds::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'remembered', \CreativeBranding\SkateboardBuilder\Front\RememberedWidth::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\SavedBuilds::class, 'money', \CreativeBranding\SkateboardBuilder\Port\Money::class ),
-				array( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'check', \CreativeBranding\SkateboardBuilder\Service\LayerCheck::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'layers', \CreativeBranding\SkateboardBuilder\Port\PartLayers::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\SpecExport::class, 'layers', \CreativeBranding\SkateboardBuilder\Port\PartLayers::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\PageHooks::class, 'address', \CreativeBranding\SkateboardBuilder\Front\BuilderAddress::class ),
@@ -94,6 +93,9 @@ final class ContainerTest extends TestCase {
 			$service = $container->get( $id );
 			self::assertInstanceOf( $type, ( new \ReflectionProperty( $service, $property ) )->getValue( $service ), $id );
 		}
+		// 1.0.0's layer check, on the plan the import holds since C-45 (D-1224).
+		$planner = ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'planner' ) )->getValue( $container->get( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class ) );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Service\LayerColumn::class, ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\ImportPlan::class, 'column' ) )->getValue( $planner ) );
 		// 1.7.0's: the build abilities' rate limit (D-1107), on their parent.
 		foreach ( array( \CreativeBranding\SkateboardBuilder\Abilities\CheckBuildAbility::class, \CreativeBranding\SkateboardBuilder\Abilities\PriceBuildAbility::class ) as $ability ) {
 			self::assertInstanceOf( \Closure::class, ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Abilities\BuildAbility::class, 'limit' ) )->getValue( $container->get( $ability ) ), $ability );

@@ -48,43 +48,25 @@ final class Layer {
 	 * @since 1.7.0
 	 *
 	 * @param WC_Product $product The product or variation.
-	 * @param string     $prefix  The prefix of the product's or the variation's controls.
+	 * @param string     $id      Its control's ID, as `Inputs::id()` gives it.
 	 * @param string     $name    The name it is sent under.
 	 * @return array{id: string, name: string, value: string, open: bool, note: string, src: string, box: array{int, int}|null, caption: string, choose: string, remove: string, title: string, types: list<string>}
 	 */
-	public function field( WC_Product $product, string $prefix, string $name ): array {
-		$own   = LayerMeta::own( $product );
-		$size  = $this->needs->size( $product );
-		$shown = $own;
-		$sheet = ! $this->needs->cutOut( $product );
-		if ( $sheet ) {
-			// A grip's image is its whole sheet, shot flat, not a cut-out (F18, #103).
-			$note = $product->is_type( 'variation' )
-				? __( 'The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Left empty, the variation takes its parent product\'s, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' )
-				: __( 'The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Left empty, the picture shows the part\'s labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' );
-		} else {
-			$note = $product->is_type( 'variation' )
-				? __( 'The part\'s cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Left empty, the variation takes its parent product\'s, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' )
-				: __( 'The part\'s cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Left empty, the picture shows the part\'s labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' );
+	public function field( WC_Product $product, string $id, string $name ): array {
+		$own       = LayerMeta::own( $product );
+		$variation = $product->is_type( 'variation' );
+		$note      = self::note( ! $this->needs->cutOut( $product ), $variation );
+		$parent    = 0 === $own && $variation ? self::parentImage( $product ) : 0;
+		$shown     = $parent > 0 ? $parent : $own;
+		if ( $parent > 0 ) {
+			/* translators: %d: an attachment's ID. */
+			$note .= ' ' . sprintf( __( 'In use: image #%d, from the parent product.', 'creative-skateboard-builder' ), $parent );
 		}
-		if ( 0 === $own && $product->is_type( 'variation' ) ) {
-			$whole  = wc_get_product( $product->get_parent_id() );
-			$parent = $whole instanceof WC_Product ? LayerMeta::own( $whole ) : 0;
-			if ( $parent > 0 ) {
-				$shown = $parent;
-				/* translators: %d: an attachment's ID. */
-				$note .= ' ' . sprintf( __( 'In use: image #%d, from the parent product.', 'creative-skateboard-builder' ), $parent );
-			}
-		}
-		$caption = '';
-		if ( null !== $size ) {
-			$needs = LayerImage::needs( $size );
-			/* translators: 1: a part's width in millimetres. 2: its length. 3: a number of pixels. 4: another. */
-			$caption = sprintf( __( 'Drawn %1$s by %2$s mm, nose up. The image needs at least %3$s pixels across or %4$s along.', 'creative-skateboard-builder' ), wc_format_localized_decimal( (string) round( $size[0] / 10000, 1 ) ), wc_format_localized_decimal( (string) round( $size[1] / 10000, 1 ) ), number_format_i18n( $needs[0] ), number_format_i18n( $needs[1] ) );
-		}
-		$src = $shown > 0 ? wp_get_attachment_image_url( $shown, 'full' ) : false;
+		$size    = $this->needs->size( $product );
+		$caption = self::caption( $size );
+		$src     = $shown > 0 ? wp_get_attachment_image_url( $shown, 'full' ) : false;
 		return array(
-			'id'      => Ids::field( $prefix, 'layer' ),
+			'id'      => $id,
 			'name'    => $name,
 			'value'   => 0 === $own ? '' : (string) $own,
 			// Open where the picture draws the part, or it has an image: the same rule as the specs' groups (issue #16).
@@ -104,5 +86,47 @@ final class Layer {
 			// The chooser's filter: the domain's one list of layer types (D-210).
 			'types'   => LayerImage::TYPES,
 		);
+	}
+
+	/**
+	 * The field's note: what image it takes, a grip's whole sheet or a part's cut-out, and what an empty one leaves.
+	 *
+	 * @param bool $sheet     Whether the part's image is its whole sheet, as a grip's is (F18, #103).
+	 * @param bool $variation Whether the product is a variation, which takes its parent's.
+	 */
+	private static function note( bool $sheet, bool $variation ): string {
+		if ( $sheet ) {
+			return $variation
+				? __( 'The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Left empty, the variation takes its parent product\'s, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' )
+				: __( 'The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Left empty, the picture shows the part\'s labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' );
+		}
+		return $variation
+			? __( 'The part\'s cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Left empty, the variation takes its parent product\'s, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' )
+			: __( 'The part\'s cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Left empty, the picture shows the part\'s labelled photo. The product image and gallery stay as they are: only the builder\'s picture uses this image.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The parent product's own Layer image, where a variation takes it, or 0.
+	 *
+	 * @param WC_Product $product The variation.
+	 */
+	private static function parentImage( WC_Product $product ): int {
+		$whole = wc_get_product( $product->get_parent_id() );
+		return $whole instanceof WC_Product ? LayerMeta::own( $whole ) : 0;
+	}
+
+	/**
+	 * The preview's caption: the size the part is drawn at and the pixels its image needs, or none where its size is
+	 * not known.
+	 *
+	 * @param array{int, int}|null $size The part's width and length, in the domain's units.
+	 */
+	private static function caption( ?array $size ): string {
+		if ( null === $size ) {
+			return '';
+		}
+		$needs = LayerImage::needs( $size );
+		/* translators: 1: a part's width in millimetres. 2: its length. 3: a number of pixels. 4: another. */
+		return sprintf( __( 'Drawn %1$s by %2$s mm, nose up. The image needs at least %3$s pixels across or %4$s along.', 'creative-skateboard-builder' ), wc_format_localized_decimal( (string) round( $size[0] / 10000, 1 ) ), wc_format_localized_decimal( (string) round( $size[1] / 10000, 1 ) ), number_format_i18n( $needs[0] ), number_format_i18n( $needs[1] ) );
 	}
 }

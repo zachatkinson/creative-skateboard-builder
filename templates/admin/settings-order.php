@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<label for="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::order( (int) $cbuild_place ) ); ?>"><?php echo esc_html( $cbuild_name ); ?></label><br />
 					<select
 						id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::order( (int) $cbuild_place ) ); ?>"
-						name="cbuild_order[<?php echo esc_attr( (string) $cbuild_place ); ?>]"
+						name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::ORDER ); ?>[<?php echo esc_attr( (string) $cbuild_place ); ?>]"
 						<?php
 						$cbuild_invalid   = '' !== $problem;
 						$cbuild_describes = $cbuild_invalid ? 'cbuild-order-problem' : 'cbuild-order-help';

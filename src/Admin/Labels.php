@@ -182,6 +182,32 @@ final class Labels {
 	}
 
 	/**
+	 * A spec's name as a person reads it, from its key; a key that names no spec is shown as it is (the cohesion
+	 * review's C-56).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $name The spec's key.
+	 */
+	public static function specNamed( string $name ): string {
+		$key = SpecKey::tryFrom( $name );
+		return null === $key ? $name : self::spec( $key );
+	}
+
+	/**
+	 * A value as a person reads it, from its spec's key; the value of a key that names no spec is shown as it is.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $name The spec's key.
+	 * @param string $text The value, as the index writes it.
+	 */
+	public static function valueNamed( string $name, string $text ): string {
+		$key = SpecKey::tryFrom( $name );
+		return null === $key ? $text : self::value( $key, $text );
+	}
+
+	/**
 	 * A spec's value as a person reads it: "8.25 in", "55 mm", "New school", "Yes", "8".
 	 *
 	 * @since 0.3.0

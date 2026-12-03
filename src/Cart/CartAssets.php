@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
+use CreativeBranding\SkateboardBuilder\Admin\Form\BuiltScript;
 use Automattic\WooCommerce\Blocks\Integrations\IntegrationRegistry;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
@@ -73,11 +74,11 @@ final class CartAssets {
 		if ( ! self::holds() ) {
 			return;
 		}
-		$built = is_readable( CBUILD_PATH . self::BUILT . '.asset.php' ) ? require CBUILD_PATH . self::BUILT . '.asset.php' : null;
-		if ( is_array( $built ) && is_string( $built['version'] ?? null ) ) {
+		$built = BuiltScript::read( self::BUILT, CBUILD_PATH );
+		if ( null !== $built && false !== $built['version'] ) {
 			wp_deregister_script( self::HANDLE );
 			// WordPress's hooks, for the filter on the block's removal notices, and its data, for the notice said instead.
-			wp_register_script( self::HANDLE, CBUILD_URL . self::BUILT . '.js', array( 'wc-blocks-checkout', 'wp-hooks', 'wp-data' ), $built['version'], array( 'in_footer' => true ) );
+			wp_register_script( self::HANDLE, CBUILD_URL . self::BUILT . '.js', BuiltScript::needs( $built, array( 'wc-blocks-checkout', 'wp-hooks', 'wp-data' ) ), $built['version'], array( 'in_footer' => true ) );
 		}
 	}
 

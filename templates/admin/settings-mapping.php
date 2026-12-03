@@ -63,7 +63,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<input
 						type="text"
 						id="<?php echo esc_attr( $cbuild_id . '-attribute' ); ?>"
-						name="cbuild_mapping[<?php echo esc_attr( (string) $cbuild_index ); ?>][attribute]"
+						name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::MAPPING ); ?>[<?php echo esc_attr( (string) $cbuild_index ); ?>][attribute]"
 						value="<?php echo esc_attr( $cbuild_line['attribute'] ); ?>"
 						list="cbuild-attributes"
 						maxlength="<?php echo esc_attr( (string) $max ); ?>"
@@ -79,7 +79,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<label for="<?php echo esc_attr( $cbuild_id . '-spec' ); ?>"><?php esc_html_e( 'Spec', 'creative-skateboard-builder' ); ?></label><br />
 					<select
 						id="<?php echo esc_attr( $cbuild_id . '-spec' ); ?>"
-						name="cbuild_mapping[<?php echo esc_attr( (string) $cbuild_index ); ?>][spec]"
+						name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::MAPPING ); ?>[<?php echo esc_attr( (string) $cbuild_index ); ?>][spec]"
 						<?php
 						$cbuild_invalid   = array() !== $cbuild_wrong;
 						$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
@@ -96,7 +96,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<label for="<?php echo esc_attr( $cbuild_id . '-unit' ); ?>"><?php esc_html_e( 'Unit', 'creative-skateboard-builder' ); ?></label><br />
 					<select
 						id="<?php echo esc_attr( $cbuild_id . '-unit' ); ?>"
-						name="cbuild_mapping[<?php echo esc_attr( (string) $cbuild_index ); ?>][unit]"
+						name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::MAPPING ); ?>[<?php echo esc_attr( (string) $cbuild_index ); ?>][unit]"
 						<?php
 						$cbuild_invalid   = isset( $units_at[ $cbuild_number ] );
 						$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';

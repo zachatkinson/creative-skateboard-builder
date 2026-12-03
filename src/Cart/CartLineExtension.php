@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
+use CreativeBranding\SkateboardBuilder\Support\LineWords;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 
@@ -91,7 +92,7 @@ final class CartLineExtension {
 			'build'   => $told['build'],
 			'parent'  => $told['parent'],
 			'slot'    => $told['slot'],
-			'name'    => $part && $product instanceof WC_Product ? wp_kses_post( BuildLine::named( esc_html( $told['label'] ), $product->get_title() ) ) : '',
+			'name'    => $part && $product instanceof WC_Product ? wp_kses_post( LineWords::named( esc_html( $told['label'] ), $product->get_title() ) ) : '',
 			// What the Cart block says once for the build, in place of a notice for each part: the kit's line, which the
 			// shopper removed, gets none of WooCommerce's, and its parts each had one (Cowork's recheck, N5; D-182).
 			/* translators: %s: the kit's name, such as Street complete. */

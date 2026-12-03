@@ -364,6 +364,14 @@ function cbuild_calls_members_in( string $code ): array {
 			if ( null !== $name && $name->is( T_STRING ) ) {
 				$declared[ $body ]['methods'][] = strtolower( $name->text );
 			}
+		} elseif ( $token->is( T_DOUBLE_COLON ) && null !== $prev && $prev->is( $names_t ) && null !== $next && 'class' === strtolower( $next->text ) && null !== $after && $after->is( ',' ) && isset( $tokens[ $i + 3 ], $tokens[ $i + 4 ] ) && $tokens[ $i + 3 ]->is( T_CONSTANT_ENCAPSED_STRING ) && $tokens[ $i + 4 ]->is( array( ')', ']' ) ) && ! in_array( strtolower( $prev->text ), array( 'self', 'static', 'parent' ), true ) ) {
+			// A callback, `array( Name::class, 'm' )` or `[ Name::class, 'm' ]`: a static call made later.
+			$reached[] = array(
+				'from'   => array() === $classes ? '' : end( $classes )[0],
+				'class'  => cbuild_calls_resolve( $prev, $space, $uses ),
+				'member' => substr( $tokens[ $i + 3 ]->text, 1, -1 ),
+				'method' => true,
+			);
 		} elseif ( $token->is( T_DOUBLE_COLON ) && null !== $prev && $prev->is( $names_t ) && null !== $next && $next->is( T_STRING ) && ! in_array( strtolower( $prev->text ), array( 'self', 'static', 'parent' ), true ) && 'class' !== strtolower( $next->text ) ) {
 			$reached[] = array(
 				'from'   => array() === $classes ? '' : end( $classes )[0],
