@@ -3193,6 +3193,18 @@ msgctxt "the slot a part fills, after its kit"
 msgid "(%s)"
 msgstr "(%s)"
 
+#. translators: 1: the kit's name, such as Street complete; 2: the slot a part fills, in brackets, such as (Deck).
+#, php-format
+msgctxt "a part is part of: its kit, then its slot"
+msgid "%1$s %2$s"
+msgstr "%1$s %2$s"
+
+#. translators: 1: what a build's assembly costs, such as $15.00; 2: the Edit build link.
+#, php-format
+msgctxt "a kit's line: its assembly, then Edit build"
+msgid "%1$s %2$s"
+msgstr "%1$s %2$s"
+
 #: src/Cart/ShowHooks.php:275
 msgid "Part of"
 msgstr "Fait partie de"

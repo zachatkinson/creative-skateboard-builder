@@ -868,6 +868,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1214 · A part's kit on an order is found one way](#d-1214--a-parts-kit-on-an-order-is-found-one-way--2026-12-02)
 - [D-1215 · What an order keeps of a build is gathered by the service, not the hook](#d-1215--what-an-order-keeps-of-a-build-is-gathered-by-the-service-not-the-hook--2026-12-02)
 - [D-1216 · The cart is reached one null-safe way, and a line's role read one way](#d-1216--the-cart-is-reached-one-null-safe-way-and-a-lines-role-read-one-way--2026-12-02)
+- [D-1217 · The carts' showing of a build is five classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-five-classes-each-with-one-job--2026-12-02)
 
 ## The decisions
 
@@ -12048,3 +12049,42 @@ They also reached the cart three ways: `WooCart::cart()`, its copies in `PriceHo
 - **Red run:** `LineRolesTest::test_each_line_is_read_as_its_builds_kit_or_part_and_a_missing_cart_as_empty`, `Error: Class "CreativeBranding\SkateboardBuilder\Support\ShopCart" not found`.
 - **Deliberate break,** `kit()` taking any parent line: the same test, `Failed asserting that two strings are identical.`, LineRolesTest.php:54 ("a part whose kit line carries no build is of none").
 - **Restored:** 190 integration tests pass over the cart, prices, coupons, again, shipping, thumbnails, lines, orders and delivery, and with them `CartLinesTest`'s 9.
+
+### D-1217 · The carts' showing of a build is five classes, each with one job · 2026-12-02
+
+**Context.** M17's L2-24, with the 1.6.0 audit's S4-4 and three smaller findings.
+
+- **S4-4:** `Cart\ShowHooks` (601 lines) had five jobs: the assets, the Store API's extension and schema, the classic cart's filters, the Edit build link and the assembly wording.
+- **S4-14:** it wrote the integration's name as a literal beside `ShowHooks::SPACE`, and so did `LinesIntegration`.
+- **S4-15:** it joined "Part of" and the assembly-and-link entry by concatenation.
+- **S2-26:** it wrote `cbuild-part__slot` where `ThemeClasses::CLASS_PART_SLOT` exists, and restated `Options::cartItemFields()` in its schema.
+
+**Decision.** Each piece in `Cart` has one job:
+
+| Class | Job |
+| --- | --- |
+| `BuildLine` | Says what a line is of a build, through `LineRoles` (D-1216) and the slot's label as the shopper reads it; also `named()`. |
+| `CartAssets` | Puts the styles and the blocks' script in the page where the cart holds a build (`HANDLE`, `styles()`). |
+| `CartLineExtension` | The Store API's fields under `SPACE`. Its schema walks `Options::cartItemFields()`, and the parent line is here too. |
+| `ClassicLines` | The classic cart's price, name, row, quantity and remove filters. |
+| `ItemData` | A line's item data: a part's "Part of", or the kit's entries. |
+| `EditLink` | A kit's assembly and its Edit build link. |
+
+`ShowHooks` attaches the hooks. Each callback stays a one-line method there, because the previous release's container attaches this class (D-208); `styles()` and `schema()` are marked `@api` for it. It goes from 601 lines to 306.
+
+`ShowHooks::SPACE` and `::HANDLE` are removed: nothing in `src` reads them now, and a removal needs no ask before an outside shop runs the plugin. The names are `CartLineExtension::SPACE` and `CartAssets::HANDLE`, which `LinesIntegration`, `CartAssets::integrate()` and `BuilderPage` use (S4-14).
+
+S4-15's patterns are `_x( '%1$s %2$s' )`, each with its own context and translators comment, and French entries in fr_CA.po:
+
+- "a part is part of: its kit, then its slot";
+- "a kit's line: its assembly, then Edit build".
+
+The slot's span uses `CLASS_PART_SLOT` (S2-26). The space before the slot is now outside its span. Where a row hides the slot, a trailing space is left, which no browser draws.
+
+**Reason.** One job per class (Zach, 2 Dec), and sentences a translator can order.
+
+**Evidence.**
+
+- **Red run:** `CartShowTest::test_the_schema_names_every_key_the_store_api_gives`, `Error: Class "CreativeBranding\SkateboardBuilder\Cart\CartLineExtension" not found`. In the same run, `test_a_lines_item_data_is_put_together_by_patterns_a_translator_can_order` and the two tests of the slot's span failed.
+- **Deliberate break,** "Part of" joined by concatenation again: `-'(Trucks) Complete'` / `+'Complete (Trucks)'`, CartShowTest.php:186.
+- **Restored:** 192 integration tests pass (CartShow, BuilderPage, Cart, LineRoles, Order, Price), and analysis is clean with no new dead-code entry.

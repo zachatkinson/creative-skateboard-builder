@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
-use CreativeBranding\SkateboardBuilder\Cart\ShowHooks;
+use CreativeBranding\SkateboardBuilder\Cart\CartAssets;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\PageTitle;
@@ -110,7 +110,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/creative-skateboard-builder/layers/*' ) as $file ) {
 			wp_delete_file( (string) $file );
 		}
-		wp_dequeue_style( ShowHooks::HANDLE );
+		wp_dequeue_style( CartAssets::HANDLE );
 		wp_dequeue_style( BuilderPage::STYLE );
 		parent::tear_down();
 	}
@@ -677,10 +677,10 @@ final class BuilderPageTest extends IntegrationTestCase {
 
 	public function test_a_builder_brings_the_carts_line_styles_for_a_first_add_without_a_page_load(): void {
 		self::assertSame( array(), WC()->cart->get_cart(), 'a shopper with nothing in the cart yet' );
-		self::assertFalse( wp_style_is( ShowHooks::HANDLE ) );
+		self::assertFalse( wp_style_is( CartAssets::HANDLE ) );
 		$this->kitPage( array() );
-		self::assertTrue( wp_style_is( ShowHooks::HANDLE ), 'the Mini-Cart on this page will show a build added here (D-132, D-158)' );
-		self::assertStringContainsString( '.woocommerce-mini-cart-item.cbuild-part', implode( '', (array) wp_styles()->get_data( ShowHooks::HANDLE, 'after' ) ) );
+		self::assertTrue( wp_style_is( CartAssets::HANDLE ), 'the Mini-Cart on this page will show a build added here (D-132, D-158)' );
+		self::assertStringContainsString( '.woocommerce-mini-cart-item.cbuild-part', implode( '', (array) wp_styles()->get_data( CartAssets::HANDLE, 'after' ) ) );
 	}
 
 	public function test_the_phone_bar_sends_the_steps_form_and_links_to_the_picture(): void {
