@@ -7,6 +7,7 @@
  */
 import { mountAll, watchVariations } from './form/draw';
 import { reach } from './form/reach';
+import { PANEL } from './part-kit';
 import { REACH } from './reach-event';
 import { settle } from './settle';
 
@@ -33,7 +34,7 @@ export function opened( kit: HTMLElement ): boolean {
  * @param doc The product screen.
  */
 export function start( doc: Document ): void {
-	const tab = doc.getElementById( 'cbuild_part_specs' );
+	const tab = doc.getElementById( PANEL );
 	if ( tab ) {
 		mountAll( tab );
 	}

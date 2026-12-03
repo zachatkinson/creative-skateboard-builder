@@ -10,6 +10,7 @@
 import { Button } from '@wordpress/components';
 import { DataViews, type View } from '@wordpress/dataviews';
 import { createElement, createRoot, useState } from '@wordpress/element';
+import { buttons } from './form/buttons';
 import { described } from './form/describe';
 import { reach } from './form/reach';
 import { keptView, shownView, useNarrow } from './form/phone-view';
@@ -173,27 +174,17 @@ function deleting( words: Words, form: HTMLFormElement ) {
 			{ className: 'cbuild-charts__ask' },
 			createElement( 'p', null, chart?.lose ),
 			createElement( 'p', null, words.gone ),
-			createElement(
-				'div',
-				{ className: 'cbuild-form__list-buttons' },
-				createElement(
-					Button,
-					{ variant: 'tertiary', onClick: () => closeModal?.() },
-					words.keep
-				),
-				createElement(
-					Button,
-					{
-						variant: 'primary',
-						isDestructive: true,
-						onClick: () => {
-							if ( undefined !== chart ) {
-								remove( form, chart );
-							}
-						},
+			buttons(
+				{ words: words.keep, onClick: () => closeModal?.() },
+				{
+					words: words.confirm,
+					destructive: true,
+					onClick: () => {
+						if ( undefined !== chart ) {
+							remove( form, chart );
+						}
 					},
-					words.confirm
-				)
+				}
 			)
 		);
 }

@@ -2,10 +2,11 @@
  * Draws the modal that holds DataForm for one row of a list, as it is added or edited, in a small form of its own, so
  * the browser checks a required column there and Enter is Done (D-608, D-640).
  */
-import { Button, Modal } from '@wordpress/components';
+import { Modal } from '@wordpress/components';
 import { DataForm, type Form } from '@wordpress/dataviews';
 import { createElement, type FormEvent } from '@wordpress/element';
 import type { KitWords, ListDescription, Row } from './describe';
+import { buttons } from './buttons';
 import { backwards, type Column } from './list-columns';
 import { reversed } from './list-range';
 import { clashes, shown } from './rows';
@@ -51,29 +52,6 @@ export function checked(
 }
 
 /**
- * The modal's buttons: Cancel, and Done, which submits its form.
- *
- * @param words The kit's own words.
- * @param told  Whom Cancel tells.
- */
-function buttons( words: KitWords, told: Told ) {
-	return createElement(
-		'div',
-		{ className: 'cbuild-form__list-buttons' },
-		createElement(
-			Button,
-			{ variant: 'tertiary', onClick: told.cancelled },
-			words.cancel
-		),
-		createElement(
-			Button,
-			{ variant: 'primary', type: 'submit' },
-			words.done
-		)
-	);
-}
-
-/**
  * The modal for a row.
  *
  * @param list          The list.
@@ -115,7 +93,10 @@ export function listModal(
 					{ className: 'cbuild-form__list-clash', role: 'alert' },
 					clash
 				),
-			buttons( words, told )
+			buttons(
+				{ words: words.cancel, onClick: told.cancelled },
+				{ words: words.done }
+			)
 		)
 	);
 }

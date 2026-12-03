@@ -1,9 +1,9 @@
 /**
  * Gives a kit table its actions: the screen's action that opens a row, the action on the rows picked.
  */
-import { Button } from '@wordpress/components';
 import type { Action } from '@wordpress/dataviews';
 import { createElement } from '@wordpress/element';
+import { buttons } from './buttons';
 import { counted, send, takes } from './picked';
 import type { Picked, Record_, TableDescription } from './table';
 
@@ -79,28 +79,18 @@ function pickedAction( picked: Picked, kit: HTMLElement ): Action< Record_ > {
 				{ className: 'cbuild-table__ask' },
 				createElement( 'p', null, picked.words.lead ),
 				createElement( 'p', null, counted( picked, items.length ) ),
-				createElement(
-					'div',
-					{ className: 'cbuild-form__list-buttons' },
-					createElement(
-						Button,
-						{ variant: 'tertiary', onClick: closeModal },
-						picked.words.cancel
-					),
-					createElement(
-						Button,
-						{
-							variant: 'primary',
-							onClick: () => {
-								send(
-									kit,
-									picked,
-									items.map( ( item ) => item.id )
-								);
-							},
+				buttons(
+					{ words: picked.words.cancel, onClick: closeModal },
+					{
+						words: picked.words.confirm,
+						onClick: () => {
+							send(
+								kit,
+								picked,
+								items.map( ( item ) => item.id )
+							);
 						},
-						picked.words.confirm
-					)
+					}
 				)
 			),
 	};
