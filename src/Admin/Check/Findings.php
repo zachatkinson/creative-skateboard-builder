@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\FindingParts;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Service\SceneOnly;
 use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -60,7 +61,7 @@ final readonly class Findings {
 		return new self(
 			ThingsToFix::among( $found ),
 			self::coded( $found, CatalogueCheck::LAYER_MISSING ),
-			self::grouped( array_values( array_filter( $found, static fn( CheckFinding $finding ): bool => $finding->isSceneOnly() ) ) ),
+			self::grouped( array_values( array_filter( $found, static fn( CheckFinding $finding ): bool => SceneOnly::is( $finding ) ) ) ),
 			self::coded( $found, CatalogueCheck::LOOK_SHARED ),
 			self::coded( $found, CatalogueCheck::NOT_OFFERED ),
 		);

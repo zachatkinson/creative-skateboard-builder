@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\SceneOnly;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -165,7 +166,7 @@ final class FindingsTable {
 	 * @param CheckFinding $finding The finding.
 	 */
 	private static function kind( CheckFinding $finding ): string {
-		if ( $finding->isSceneOnly() ) {
+		if ( SceneOnly::is( $finding ) ) {
 			return self::KIND_SCENE;
 		}
 		return array(
