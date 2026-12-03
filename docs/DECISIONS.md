@@ -504,6 +504,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1345 · A kit's documents are written through StoredKit alone](#d-1345--a-kits-documents-are-written-through-storedkit-alone--2026-12-03)
 - [D-1346 · A part's rank is read only from the part as the kits read it](#d-1346--a-parts-rank-is-read-only-from-the-part-as-the-kits-read-it--2026-12-03)
 - [D-1347 · A step's page size and next page are OptionPage's](#d-1347--a-steps-page-size-and-next-page-are-optionpages--2026-12-03)
+- [D-1348 · A preset's tile picture is PresetTile's](#d-1348--a-presets-tile-picture-is-presettiles--2026-12-03)
 
 ### Languages
 
@@ -12295,6 +12296,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `OptionPage::SHOWN` (24, with D-604's reason in its docblock), `OptionPage::size( BuildLink )` and `OptionPage::more( int $matching, int $page )` hold the paging. `StateAnswer` calls them. `StateAnswer::SHOWN` goes: nothing outside `StateAnswer` named it, in this release or in 1.6.0, and removals need no ask while only the demo runs the plugin. The route's answer and the schema are as they were.
 
 **Tests.** New `OptionPageTest`. Before the move it failed with "Call to undefined method ...OptionPage::more()" and "Undefined constant ...OptionPage::SHOWN". After the move it passes, and so do `StateAnswerTest` and `BuilderTest` (141 tests). With `more()`'s cap at the most taken out, it fails: "up to the most: Failed asserting that 514 is identical to 500".
+
+### D-1348 · A preset's tile picture is PresetTile's · 2026-12-03
+
+**Context.** The cohesion review's C-74. `Front\StateAnswer\PresetAnswers` carries the kit's presets into the answer. Choosing each tile's picture sat beside that: the rider photo, else the composed picture at the cart's square, else the first part's photo, and whether it is drawn. That made two jobs in one class, and the fallback to the first part's photo was spread over the answer's array.
+
+**Decision.** New `Front\StateAnswer\PresetTile( PartCards, ?Closure $pictures )` with `of( $kit, $picks, $image, $begun, $cards ): array{image, drawn}`. It owns the whole choice: the rider photo, the composed picture, and the first part's large photo or card picture. A tile not shown, or one on a build begun, asks for no picture (D-252, D-461), and a first part with no photo is drawn (D-282). `PresetAnswers` builds one per answer and writes its two values. `PresetAnswers::first()` stays where it is, since `NamedParts` reads it too. Both classes are new in 1.7.0, so no earlier container builds them.
+
+**Tests.** New `PresetTileTest`, four cases. Before the split it failed with "Class ...PresetTile not found". After the split it passes, and so do the state answer's and builder's preset tests (195 tests). Infection on `PresetTile` and `OptionPage` killed all 58 mutants. With the rider photo's branch taken out, "the rider photo it names comes first" fails: the expected `rider.jpg` is not the tile.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 
