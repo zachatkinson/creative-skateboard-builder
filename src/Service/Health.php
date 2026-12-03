@@ -140,7 +140,7 @@ final class Health {
 			array_filter(
 				$found,
 				static fn( CheckFinding $finding ): bool => ! in_array( $finding->code, array( CatalogueCheck::LAYER_MISSING, CatalogueCheck::LOOK_SHARED, CatalogueCheck::NOT_OFFERED ), true )
-					&& ! ( CatalogueCheck::ASSUMED === $finding->code && CatalogueCheck::SCENE_ASSUMED === ( $finding->values['note'] ?? '' ) )
+					&& ! $finding->isSceneOnly()
 			)
 		);
 	}
@@ -156,32 +156,22 @@ final class Health {
 	 * @return array{status: string, code: string, findings: int, parts: int, layers: int}
 	 */
 	public static function catalogue( array $found ): array {
-		$fixes  = self::toFix( $found );
-		$parts  = array();
-		$layers = array();
-		foreach ( $fixes as $finding ) {
-			if ( $finding->part > 0 ) {
-				$parts[ $finding->part ] = $finding->part;
-			}
-		}
-		foreach ( $found as $finding ) {
-			if ( CatalogueCheck::LAYER_MISSING === $finding->code ) {
-				$layers[ $finding->part ] = $finding->part;
-			}
-		}
+		$fixes    = self::toFix( $found );
+		$parts    = CheckFinding::parts( array_filter( $fixes, static fn( CheckFinding $finding ): bool => $finding->part > 0 ) );
+		$layers   = CheckFinding::parts( array_filter( $found, static fn( CheckFinding $finding ): bool => CatalogueCheck::LAYER_MISSING === $finding->code ) );
 		$findings = count( $fixes );
 		$code     = self::CHECK_CLEAR;
 		if ( $findings > 0 ) {
 			$code = self::CHECK_FOUND;
-		} elseif ( array() !== $layers ) {
+		} elseif ( $layers > 0 ) {
 			$code = self::CHECK_LAYERS;
 		}
 		return array(
 			'status'   => self::CHECK_CLEAR === $code ? self::GOOD : self::RECOMMENDED,
 			'code'     => $code,
 			'findings' => $findings,
-			'parts'    => count( $parts ),
-			'layers'   => count( $layers ),
+			'parts'    => $parts,
+			'layers'   => $layers,
 		);
 	}
 

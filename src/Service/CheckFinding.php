@@ -40,4 +40,25 @@ final readonly class CheckFinding {
 		public string $spec = '',
 		public array $values = array()
 	) {}
+
+	/**
+	 * Whether it is a size only the 3D view assumes: the part is still offered and drawn, so there is nothing to fix
+	 * (D-485). Site Health and the Catalogue check read it here alike (the cohesion review's C-51).
+	 *
+	 * @since 1.7.0
+	 */
+	public function isSceneOnly(): bool {
+		return CatalogueCheck::ASSUMED === $this->code && CatalogueCheck::SCENE_ASSUMED === ( $this->values['note'] ?? '' );
+	}
+
+	/**
+	 * How many parts findings are about, each part once however many kits' slots it is found in.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param array<CheckFinding> $found The findings.
+	 */
+	public static function parts( array $found ): int {
+		return count( array_unique( array_map( static fn( CheckFinding $finding ): int => $finding->part, $found ) ) );
+	}
 }

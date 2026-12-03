@@ -165,7 +165,7 @@ final class FindingsTable {
 	 * @param CheckFinding $finding The finding.
 	 */
 	private static function kind( CheckFinding $finding ): string {
-		if ( Findings::scenic( $finding ) ) {
+		if ( $finding->isSceneOnly() ) {
 			return self::KIND_SCENE;
 		}
 		return array(
