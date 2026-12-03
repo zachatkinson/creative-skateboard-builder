@@ -911,6 +911,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1292 · The builder's TypeScript minors: the count's shape, the kit search, the type names and the last casts](#d-1292--the-builders-typescript-minors-the-counts-shape-the-kit-search-the-type-names-and-the-last-casts--2026-12-03)
 - [D-1293 · Two sentences are joined by a translatable pattern, ListWords::sentences()](#d-1293--two-sentences-are-joined-by-a-translatable-pattern-listwordssentences--2026-12-03)
 - [D-1294 · The 3D view's off-page canvases are OffscreenCanvas, so gate 14 can read its entry](#d-1294--the-3d-views-off-page-canvases-are-offscreencanvas-so-gate-14-can-read-its-entry--2026-12-03)
+- [D-1295 · One range pattern and one pair of price words (S3-19, S3-20)](#d-1295--one-range-pattern-and-one-pair-of-price-words-s3-19-s3-20--2026-12-03)
 
 ## The decisions
 
@@ -12711,6 +12712,18 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why.** Every engine the builder supports draws a 2D `OffscreenCanvas`: Chrome and Firefox long since, Safari from 16.4. three takes one as a texture's image (`WebGLTextures`), and both AR exporters copy one (`GLTFExporter.js:1503`, `USDZExporter.js:400`, three as installed). The fallback is the one the code already had for a canvas with no pen.
 
 **Tests.** `three-open.test.ts` "makes its sheets off the page with no element, for the maple and for each image" and "puts the image itself on its part, in the usual maple, where the browser has no OffscreenCanvas"; the browser's texture, maple and AR tests on chromium, webkit and firefox desktop.
+
+**Status:** Accepted.
+
+### D-1295 · One range pattern and one pair of price words (S3-19, S3-20) · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-19 and S3-20 (item 6 of lane 1's brief, the L1-10 leftovers): `WidthGuide::between()` and `Words::span()` each wrote "%1$s to %2$s" with its own translators comment, and `PriceWords::change()` repeated `delta()`'s "Same price" and "Included" with their contexts.
+
+**Decision.** `Words::between( $from, $to )` (`@since 1.7.0`) is the one range pattern: `Words::span()` and the width guide's rows and shoe sizes call it, and `WidthGuide::between()` goes. `PriceWords::change()` keeps its own two ("+%s over your pick", "%s less") and hands every other kind to `delta()`. The admin's sizes field (`Admin/SpecTables/SizesField.php:87`) writes the same msgid for its own column; it is lane 2's file and is left to it. The msgids, and so the French, are unchanged.
+
+**Why.** One string written in one place: a translator's comment or a fix to either reaches every range and every card.
+
+**Tests.** `WordsTest`: "a range is written in one pattern for sizes and widths" and "a card's change against the pick says the same price and included as the delta does".
 
 **Status:** Accepted.
 

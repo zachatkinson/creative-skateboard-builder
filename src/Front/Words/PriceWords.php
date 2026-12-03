@@ -64,12 +64,9 @@ final class PriceWords {
 			case 'less':
 				/* translators: %s: an amount of money, such as $8.00. What a part takes off the total, against the part picked. */
 				return sprintf( __( '%s less', 'creative-skateboard-builder' ), $amount );
-			case 'free':
-				return _x( 'Same price', 'a part that costs the same as the one picked', 'creative-skateboard-builder' );
-			case 'included':
-				return _x( 'Included', 'a part the total counts already', 'creative-skateboard-builder' );
 			default:
-				return '';
+				// Same price, Included, or nothing: the delta's own words (S3-20, D-1295).
+				return self::delta( $kind, $amount );
 		}
 	}
 }

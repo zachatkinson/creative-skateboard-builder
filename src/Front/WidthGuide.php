@@ -135,12 +135,12 @@ final class WidthGuide {
 				'to'   => Measure::inches( 77500 ),
 			),
 			array(
-				'shoe' => self::between( number_format_i18n( 7 ), number_format_i18n( 8 ) ),
+				'shoe' => Words::between( number_format_i18n( 7 ), number_format_i18n( 8 ) ),
 				'from' => Measure::inches( 77500 ),
 				'to'   => Measure::inches( 80000 ),
 			),
 			array(
-				'shoe' => self::between( number_format_i18n( 8.5, 1 ), number_format_i18n( 9 ) ),
+				'shoe' => Words::between( number_format_i18n( 8.5, 1 ), number_format_i18n( 9 ) ),
 				'from' => Measure::inches( 80000 ),
 				'to'   => Measure::inches( 82500 ),
 			),
@@ -164,17 +164,6 @@ final class WidthGuide {
 			/* translators: %s: a deck width, such as 8.25″. */
 			return sprintf( __( '%s and wider', 'creative-skateboard-builder' ), Words::measure( $from ) );
 		}
-		return $from->equals( $to ) ? Words::measure( $from ) : self::between( Words::measure( $from ), Words::measure( $to ) );
-	}
-
-	/**
-	 * A range of two numbers or widths.
-	 *
-	 * @param string $from The smaller.
-	 * @param string $to   The larger.
-	 */
-	private static function between( string $from, string $to ): string {
-		/* translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5. */
-		return sprintf( __( '%1$s to %2$s', 'creative-skateboard-builder' ), $from, $to );
+		return $from->equals( $to ) ? Words::measure( $from ) : Words::between( Words::measure( $from ), Words::measure( $to ) );
 	}
 }

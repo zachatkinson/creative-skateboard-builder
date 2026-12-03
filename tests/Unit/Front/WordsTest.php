@@ -403,6 +403,21 @@ final class WordsTest extends TestCase {
 		self::assertSame( '', PriceWords::delta( 'none', '$0.00' ) );
 	}
 
+	public function test_a_cards_change_against_the_pick_says_the_same_price_and_included_as_the_delta_does(): void {
+		self::assertSame( '+$12.00 over your pick', PriceWords::change( 'more', '$12.00' ) );
+		self::assertSame( '$8.00 less', PriceWords::change( 'less', '$8.00' ) );
+		// S3-20 (D-1295): one pair of words for both.
+		foreach ( array( 'free', 'included', 'none' ) as $kind ) {
+			self::assertSame( PriceWords::delta( $kind, '$0.00' ), PriceWords::change( $kind, '$0.00' ), $kind );
+		}
+		self::assertSame( 'Same price', PriceWords::change( 'free', '$0.00' ) );
+	}
+
+	public function test_a_range_is_written_in_one_pattern_for_sizes_and_widths(): void {
+		self::assertSame( '7 to 8', Words::between( '7', '8' ) );
+		self::assertSame( Words::between( Words::measure( Measure::inches( 75000 ) ), Words::measure( Measure::inches( 80000 ) ) ), Words::span( new Span( Measure::inches( 75000 ), Measure::inches( 80000 ) ) ) );
+	}
+
 	public function test_a_part_in_the_box_is_labelled_with_its_slot_and_what_it_has_of_a_brand_and_a_size(): void {
 		self::assertSame( 'Wheels: Retna, 54 mm', NameWords::boxed( 'Wheels', 'Retna', '54 mm' ) );
 		self::assertSame( 'Wheels: Retna', NameWords::boxed( 'Wheels', 'Retna', '' ) );
