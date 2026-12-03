@@ -38,45 +38,31 @@ final class Mount {
 	public static function open( Form $form ): string {
 		$description = $form->toArray();
 		if ( $form->hasList() ) {
-			$description['kit'] = self::words();
+			$description['kit'] = KitWords::list();
 		}
 		return self::shell( 'cbuild-form', $form->id, $description, self::summary( $form ) );
 	}
 
 	/**
-	 * The kit's own words for a list: its row actions, the snackbar after a removal and the modal's buttons.
+	 * The kit's own words for a list, as `KitWords::list()` says them.
 	 *
 	 * @since 1.5.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @return array{actions: string, edit: string, remove: string, moveUp: string, moveDown: string, moveUpNamed: string, moveDownNamed: string, removed: string, undo: string, cancel: string, done: string}
 	 */
 	public static function words(): array {
-		return array(
-			'actions'       => self::menu(),
-			'edit'          => __( 'Edit', 'creative-skateboard-builder' ),
-			'remove'        => __( 'Remove', 'creative-skateboard-builder' ),
-			'moveUp'        => __( 'Move up', 'creative-skateboard-builder' ),
-			'moveDown'      => __( 'Move down', 'creative-skateboard-builder' ),
-			/* translators: %s: the words in a row's first column, such as a layer's slot. Names the row's arrow. */
-			'moveUpNamed'   => __( 'Move up %s', 'creative-skateboard-builder' ),
-			/* translators: %s: the words in a row's first column, such as a layer's slot. Names the row's arrow. */
-			'moveDownNamed' => __( 'Move down %s', 'creative-skateboard-builder' ),
-			'removed'       => __( 'Row removed.', 'creative-skateboard-builder' ),
-			'undo'          => __( 'Undo', 'creative-skateboard-builder' ),
-			'cancel'        => __( 'Cancel', 'creative-skateboard-builder' ),
-			'done'          => __( 'Done', 'creative-skateboard-builder' ),
-		);
+		return KitWords::list();
 	}
 
 	/**
-	 * The words that name each row's menu of actions in the kit's lists and tables, by the row's first cell: DataViews
-	 * names every one "Actions" (D-801).
+	 * The words that name each row's menu, as `KitWords::menu()` says them.
 	 *
 	 * @since 1.5.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 */
 	public static function menu(): string {
-		/* translators: %s: the words in a row's first column, such as a size or a maker's name. Names the row's menu of actions. */
-		return __( 'Actions for %s', 'creative-skateboard-builder' );
+		return KitWords::menu();
 	}
 
 	/**

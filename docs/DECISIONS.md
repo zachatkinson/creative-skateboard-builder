@@ -888,6 +888,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1228 · Each Builder tab's form is acted on apart from its page](#d-1228--each-builder-tabs-form-is-acted-on-apart-from-its-page--2026-12-02)
 - [D-1229 · Mount prints a table's mount as it prints a form's](#d-1229--mount-prints-a-tables-mount-as-it-prints-a-forms--2026-12-02)
 - [D-1230 · A table's title column and phone view are said in one shape](#d-1230--a-tables-title-column-and-phone-view-are-said-in-one-shape--2026-12-02)
+- [D-1231 · The admin kit's shared words are translated in KitWords, and a table says how many more](#d-1231--the-admin-kits-shared-words-are-translated-in-kitwords-and-a-table-says-how-many-more--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12516,6 +12517,34 @@ All three actions classes join the screens in Infection's list of request-bound 
 - **Deliberate break,** `titleFields()` dropping the description: eight Vitest tests fail, among them `admin-form-table.test.ts`, "makes the title and the column under it the primary column, taken out of the others".
 - **Mutation:** StrykerJS on `title-column.ts`, `table.ts`, `phone-view.ts` and `list-layout.ts` scores 100 %. Infection scores 100 % on `TitleColumn`, `Table` and `RowsTable`; `RowsTableTest` kills the four mutants `RowsTable` already had.
 - **Restored:** 1,376 Vitest tests and the unit tests pass, and so do 134 integration tests over the spec charts, the check, the import, the mounts and the Build tab.
+
+### D-1231 · The admin kit's shared words are translated in KitWords, and a table says how many more · 2026-12-02
+
+**Context.** This covers two findings from the cohesion review.
+
+- **C-49:** `Mount` printed a form's mount and also held the kit's translated words. `Mount::menu()` was reached from `Table` and `ChartList`, which print no mount.
+- **C-50:** "And %s more." was built by hand four times: in `Check\FindingsTable`, in `Import\ReportTables` and in two templates. `Table::beyond()` existed only to feed it.
+
+**Decision.**
+
+- `Admin\Form\KitWords` translates the kit's shared words:
+  - `list()`: a list's row actions, the snackbar and the modal's buttons;
+  - `menu()`;
+  - `more($count)`.
+- `Table::toArray()` writes its own footnote from `beyond()` whenever rows were left out, so `Table::footnote()` and the two classes' footnoting are gone.
+- `templates/admin/check.php` and `import-list.php` call `KitWords::more()` for the page without the script.
+- `Mount::words()` and `Mount::menu()` stay as `@api` delegates, because the previous release calls them from outside the class (D-208, D-1271).
+
+**Reason.** One job per class (Zach, 2 Dec): Mount prints mounts, and a sentence is translated in one place.
+
+**Evidence.**
+
+- **Red run:**
+  - `KitWordsTest`: `Error: Class "…\Admin\Form\KitWords" not found`.
+  - `TableTest::test_the_script_is_given_at_most_its_limit_of_rows_and_the_rest_are_counted`: "Failed asserting that null is identical to 'And 3 more.'".
+- **Deliberate break,** the footnote only past one row: `TableTest.php:254` fails, "null is identical to 'And 1 more.'". The integration tests' 5 and 2 rows missed this break, so the boundary test was added.
+- **Mutation:** Infection scores 100 % on `KitWords`, `Table` and `Mount`.
+- **Restored:** the unit tests and the integration tests over the Catalogue check, the import, the spec charts and the mounts pass.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

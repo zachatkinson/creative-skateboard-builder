@@ -139,7 +139,7 @@ echo Mount::close();
 ```
 
 - `of( id, label, columns )`: the label names the table's region.
-- `listed( rows )`: each row's `id` and a value by column, and the address a linked column goes to. At most 5,000 go to the script (`ROWS_LIMIT`); `beyond()` counts the rest, for `footnote()` to say.
+- `listed( rows )`: each row's `id` and a value by column, and the address a linked column goes to. At most 5,000 go to the script (`ROWS_LIMIT`); `beyond()` counts the rest, and the table says "And N more." under itself from `KitWords::more()` (D-1231).
 - `numbered( column )`: whole numbers, sorted as numbers and written as the page's language writes them.
 - `searched( columns, label )`: the search field, matching those columns alone.
 - `filtered( column, choices, shown )`: a filter of the column's values, each shown by its label; `shown` is the values it opens filtered to.

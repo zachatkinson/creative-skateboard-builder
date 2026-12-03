@@ -34,22 +34,9 @@ final class ReportTables {
 	 */
 	public static function of( ImportReport $report ): array {
 		return array(
-			'changes' => self::footnoted( self::changes( $report->changes ) ),
-			'wrong'   => self::footnoted( self::wrong( $report->wrong ) ),
+			'changes' => self::changes( $report->changes ),
+			'wrong'   => self::wrong( $report->wrong ),
 		);
-	}
-
-	/**
-	 * A table that holds fewer rows than it has, with how many more.
-	 *
-	 * @param Table $table The table.
-	 */
-	private static function footnoted( Table $table ): Table {
-		if ( $table->beyond() <= 0 ) {
-			return $table;
-		}
-		/* translators: %s: how many more rows a list has than it shows. */
-		return $table->footnote( sprintf( _n( 'And %s more.', 'And %s more.', $table->beyond(), 'creative-skateboard-builder' ), number_format_i18n( $table->beyond() ) ) );
 	}
 
 	/**

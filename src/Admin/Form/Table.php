@@ -423,17 +423,6 @@ final class Table {
 	}
 
 	/**
-	 * Words the script draws under the table, translated, such as how many rows it was not given (beyond()).
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param string $words The words.
-	 */
-	public function footnote( string $words ): self {
-		return $this->with( 'footnote', $words );
-	}
-
-	/**
 	 * How many rows were not carried, past ROWS_LIMIT.
 	 *
 	 * @since 1.5.0
@@ -457,8 +446,9 @@ final class Table {
 				'columns' => array_values( $this->columns ),
 				'rows'    => $this->rows,
 				'perPage' => self::PER_PAGE,
-				'menu'    => Mount::menu(),
+				'menu'    => KitWords::menu(),
 			),
+			$this->beyond() > 0 ? array( 'footnote' => KitWords::more( $this->beyond() ) ) : array(),
 			$this->extra
 		);
 	}

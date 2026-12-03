@@ -40,8 +40,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <?php if ( $cbuild_list['more'] > 0 ) : ?>
 	<p>
 		<?php
-		/* translators: %s: how many more rows a list has than it shows. */
-		echo esc_html( sprintf( _n( 'And %s more.', 'And %s more.', $cbuild_list['more'], 'creative-skateboard-builder' ), number_format_i18n( $cbuild_list['more'] ) ) );
+		echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\Form\KitWords::more( $cbuild_list['more'] ) );
 		?>
 	</p>
 <?php endif; ?>
