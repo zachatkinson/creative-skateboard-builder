@@ -510,6 +510,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-515 · The compare's row headers stay at the region's start on a phone](#d-515--the-compares-row-headers-stay-at-the-regions-start-on-a-phone--2026-11-26)
 - [D-1138 · A saved build the shop cannot price says so in the compare, and My builds and the compare read their parts through one prime()](#d-1138--a-saved-build-the-shop-cannot-price-says-so-in-the-compare-and-my-builds-and-the-compare-read-their-parts-through-one-prime--2026-12-02)
 - [D-528 · My builds stays in the account's column: its rows stack where the column is narrow](#d-528--my-builds-stays-in-the-accounts-column-its-rows-stack-where-the-column-is-narrow--2026-11-27)
+- [D-1322 · A waiting import's user ID: PRIVACY.md says when it really goes, and no job clears it at the hour](#d-1322--a-waiting-imports-user-id-privacymd-says-when-it-really-goes-and-no-job-clears-it-at-the-hour--2026-12-03)
 
 ### SEO and sharing
 
@@ -14076,5 +14077,22 @@ What is refused is still said with the text as typed.
 - `UnitSignsTest` (integration, with a `gettext_with_context` filter for French): "8,25 po" through the Build tab's fields, a part's specs, which store what "8,25" stores, and a maker's chart.
 
 Red: "Failed asserting that two strings are identical" at `UnitSignsTest.php:44`.
+
+**Status:** Accepted.
+
+### D-1322 · A waiting import's user ID: PRIVACY.md says when it really goes, and no job clears it at the hour · 2026-12-03
+
+**Context.** The 1.6.0 audit's S9-4 (L2-28). A waiting import keeps the ID of the user who sent the file. `SpecImport::state()` deletes the import once its hour (`KEEP`) has passed, but only when something reads it. PRIVACY.md:131 said "for an hour at most". The finding allows either a scheduled clear or a reworded line.
+
+**Decision.** The line is reworded. The ID is kept while the import waits, and goes when the import is confirmed, put away or replaced, or when it is next read after its hour. The readers that delete it are the Import tab, WP-CLI's `specs` command, a queued batch and the next file. No job deletes it at the hour itself. Site Health reads the store without deleting, and the line does not claim it.
+
+**Why not the clear:**
+
+- A clear needs its own job name. `Support\Options` shipped in 1.6.0 and lists the jobs that deactivation and uninstall cancel, and it takes no new constant (D-1351). So the clear would also need a new hook class, a new list of jobs and the uninstall's reading of it.
+- A clear can't reuse `cbuild_import`, because a pending action on that hook makes `resume()` and Site Health's stalled-import check believe a batch is queued, and `enqueueUnique()` would not queue the confirmed import's first batch.
+
+The ID names no one outside the site, is readable only by a user who can manage WooCommerce, and is removed by any of the reads above. A line that says so is the proportionate fix.
+
+**Tests.** Docs only.
 
 **Status:** Accepted.
