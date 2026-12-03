@@ -208,6 +208,21 @@ git worktree remove --force "$work/g"
 rm -rf "$work/cbuild-lane-3.lock"
 check "a bare run on a held lane refuses, naming the holder, and runs no gate (B6)" '[ "$lane_held" = 75 ] && grep -q "lane 3 is held by process .*npm run upgrade" "$work/lane-held.log" && ! grep -q "^== " "$work/lane-held.log"'
 
+# S5 (D-1536): the PHP group and the JavaScript group of static steps run side by side. The lint waits for the types'
+# step to begin, which one after the other never comes; and a failure in the JavaScript group fails the run with its
+# own reason.
+stub_tree "$work/s5"
+jq '.scripts.lint = "for i in $(seq 1 100); do [ -f tmp/js-started ] && exit 0; sleep 0.1; done; echo the lint ran alone >&2; exit 1"' "$work/s5/composer.json" > "$work/s5/c.json" && mv "$work/s5/c.json" "$work/s5/composer.json"
+jq '.scripts.types = "touch tmp/js-started"' "$work/s5/package.json" > "$work/s5/p.json" && mv "$work/s5/p.json" "$work/s5/package.json"
+# shellcheck disable=SC2034 # read by check's eval.
+side="$(stub_port=9991 stub_run "$work/s5" "$work/side.log")"
+check "the static steps' two groups run side by side (S5)" '[ "$side" = 0 ] && grep -q "^VERIFIED, but wp-env is down" "$work/side.log"'
+jq '.scripts.check = "printf \"the js: check found a fault\\n\" >&2; exit 1"' "$work/s5/package.json" > "$work/s5/p.json" && mv "$work/s5/p.json" "$work/s5/package.json"
+# shellcheck disable=SC2034 # read by check's eval.
+js_fail="$(stub_port=9991 stub_run "$work/s5" "$work/js-fail.log")"
+check "and a failure in the JavaScript group fails the run with its own reason (S5)" '[ "$js_fail" = 1 ] && grep -q "the js: check found a fault" "$work/js-fail.log" && grep -q "^FAILED: npm run check" "$work/js-fail.log" && ! grep -q "^VERIFIED" "$work/js-fail.log"'
+git worktree remove --force "$work/s5"
+
 # B3 (D-1523): integration.sh installs its own toolchain again when tools/integration/composer.lock changed since its
 # last install, and not otherwise. Stand-ins for Composer and npx note their calls; the toolchain looks installed.
 toolchain="$work/toolchain"

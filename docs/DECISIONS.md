@@ -695,6 +695,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1533 · The browser map keeps each spec's titles, and a title it has not seen runs the spec whole](#d-1533--the-browser-map-keeps-each-specs-titles-and-a-title-it-has-not-seen-runs-the-spec-whole--2026-12-03)
 - [D-1534 · A module the map runs whole runs whole; one added since goes in a new list and inherits](#d-1534--a-module-the-map-runs-whole-runs-whole-one-added-since-goes-in-a-new-list-and-inherits--2026-12-03)
 - [D-1535 · The translations' landing builds first, checks the POT it made, and refuses only what its commit would hold](#d-1535--the-translations-landing-builds-first-checks-the-pot-it-made-and-refuses-only-what-its-commit-would-hold--2026-12-03)
+- [D-1536 · /verify's static steps run as two groups side by side](#d-1536--verifys-static-steps-run-as-two-groups-side-by-side--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14833,6 +14834,28 @@ Red: each case's "did not print". Deliberate break: the cart hook test off, the 
 - an untracked file elsewhere is no bar and stays out of the commit.
 
 Red: each of those cases failed on the old script. Deliberate break: the build skipped, the two build cases fail.
+
+**Status:** Accepted.
+
+### D-1536 · /verify's static steps run as two groups side by side · 2026-12-03
+
+**Context.** The M17 pipeline audit's S5. `/verify` ran its static steps one after another: lint, analyse, arch, gates, test:coverage and api:check (Composer's), then types and `npm run check`. None needs a site or reads another's output. The audit measured gates at 189 s and `npm run check` at 54 s.
+
+**Decision.** `tools/verify.sh` runs them as two groups side by side:
+
+- the PHP group: lint to api:check, in their order;
+- the JavaScript group: the types' check, then `npm run check`.
+
+Each step keeps its own log in `tmp/verify/`. The JavaScript group's logs are numbered from 20, so no two share a number. A failure in either group prints that step's tail and its `FAILED:` line, as before. The run waits for both groups and fails if either did. A stop ends the groups' own commands too.
+
+**Flaky test.** Under the two groups' load, a case of `tests/js/stylelint-rules.test.ts` passed Vitest's 5 seconds twice in this work. D-1576 had already fixed it on the milestone branch: the cases lint through Stylelint's API in the test's own process.
+
+**Tests.** `tools/verify-selftest.sh`, with stand-in scripts:
+
+- the lint waits for the types step to start, which one after the other never comes, and the run passes;
+- a failing `npm run check` fails the run with its own reason, and no VERIFIED.
+
+Red: both cases fail on the old script. Deliberate break: the PHP group run before the JavaScript one starts; both fail.
 
 **Status:** Accepted.
 

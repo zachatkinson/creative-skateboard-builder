@@ -148,6 +148,8 @@ stopped=0
 finish() {
 	if [ "$stopped" -eq 1 ]; then
 		# Its own processes, then the suite inside the container, which outlives the docker exec that started it.
+		# The static groups' own commands first (S5): they are the groups' children, not this shell's.
+		for group in ${php_pid:-} ${js_pid:-}; do pkill -TERM -P "$group" 2> /dev/null || true; done
 		pkill -TERM -P "$$" 2> /dev/null || true
 		if curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null; then
 			npx wp-env run cli --config=.wp-env.tests.json -- pkill -f "[t]ools/integration/vendor/bin/phpunit" > /dev/null 2>&1 || true
@@ -259,22 +261,39 @@ types_digest() {
 	find assets/src/types -type f -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256
 }
 
-step composer lint
-step composer analyse
-step composer arch
-step composer gates
-step composer test:coverage
-step composer api:check
-# The types must be what the schemas make: regenerating them changes nothing in the tree. Before a commit the tree may
-# hold a schema's change with its types made; in CI, on a clean checkout, this is the same as against the commit.
-types_before="$(types_digest)"
-step npm run types
-if [ "$(types_digest)" != "$types_before" ]; then
-	git status --porcelain -- assets/src/types
-	echo "FAILED: the generated types differ from what the schemas make: run npm run types"
-	exit 1
-fi
-step npm run check
+# The static steps need no site, and none reads another's output: the PHP group and the JavaScript group run side by
+# side, each in its own order into its own logs, and a failure in either prints its log's tail as before (S5, D-1536).
+# The JavaScript group's logs are numbered from 20, so the two never share a number.
+php_group() {
+	step composer lint
+	step composer analyse
+	step composer arch
+	step composer gates
+	step composer test:coverage
+	step composer api:check
+}
+js_group() {
+	steps=$((steps + 20))
+	# The types must be what the schemas make: regenerating them changes nothing in the tree. Before a commit the tree
+	# may hold a schema's change with its types made; in CI, on a clean checkout, this is the same as against the commit.
+	types_before="$(types_digest)"
+	step npm run types
+	if [ "$(types_digest)" != "$types_before" ]; then
+		git status --porcelain -- assets/src/types
+		echo "FAILED: the generated types differ from what the schemas make: run npm run types"
+		exit 1
+	fi
+	step npm run check
+}
+php_group &
+php_pid=$!
+js_group &
+js_pid=$!
+static_failed=0
+wait "$php_pid" || static_failed=1
+wait "$js_pid" || static_failed=1
+[ "$static_failed" -eq 0 ] || exit 1
+steps=$((steps + 30))
 step npm run build
 # This tree's build, from here on: build-zip.sh (Plugin Check's zip and the update's), fresh-lane.sh and visual.sh build
 # again only without it (S6, B8, D-1528).
