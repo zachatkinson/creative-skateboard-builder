@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots as KitSlots;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\SlotsDocument;
@@ -108,32 +107,15 @@ final class Slots {
 	}
 
 	/**
-	 * The slots a new kit's tab starts from: the seven parts of a complete.
+	 * The slots a new kit's tab starts from, as `Fresh` gives them.
 	 *
 	 * @since 1.6.0
+	 * @api The previous release's BuildTab calls it (PreviousContainerTest, D-208); `Fresh::slots()` is its home.
 	 *
 	 * @return array<string, mixed>
 	 */
 	public static function fresh(): array {
-		$labels = Cards::kinds();
-		$slots  = array();
-		foreach ( array(
-			SlotKey::DECK     => array( true, 1 ),
-			SlotKey::TRUCKS   => array( true, 2 ),
-			SlotKey::WHEELS   => array( true, 4 ),
-			SlotKey::RISERS   => array( false, 2 ),
-			SlotKey::BEARINGS => array( true, 8 ),
-			SlotKey::HARDWARE => array( true, 8 ),
-			SlotKey::GRIP     => array( true, 1 ),
-		) as $key => $slot ) {
-			$slots[] = array(
-				'key'      => $key,
-				'label'    => $labels[ $key ],
-				'required' => $slot[0],
-				'units'    => $slot[1],
-			);
-		}
-		return array( 'slots' => $slots );
+		return Fresh::slots();
 	}
 
 	/**

@@ -884,6 +884,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1224 · SpecImport runs an import, and a reader and a plan of their own do the rest](#d-1224--specimport-runs-an-import-and-a-reader-and-a-plan-of-their-own-do-the-rest--2026-12-02)
 - [D-1225 · The order is written, shown and guarded by three classes, and a line's words have one home](#d-1225--the-order-is-written-shown-and-guarded-by-three-classes-and-a-lines-words-have-one-home--2026-12-02)
 - [D-1226 · Each Build-tab card says its labels and its title once](#d-1226--each-build-tab-card-says-its-labels-and-its-title-once--2026-12-02)
+- [D-1227 · The Build tab draws, the save reads what it needs, and a new kit's defaults have a class](#d-1227--the-build-tab-draws-the-save-reads-what-it-needs-and-a-new-kits-defaults-have-a-class--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12410,6 +12411,34 @@ A notice now names a field exactly as its card labels it, so three notices read 
 - **Red run:** `BuildTabLabelsTest::test_a_notice_names_a_field_by_the_label_its_card_gives_it`, `Error: Call to undefined method …\Admin\BuildTab\Slots::label()`. `test_a_switch_the_kit_says_nothing_of_is_on` fails with "Call to private method …\Switches::on()".
 - **Deliberate break,** `Refusals::labels()` giving `Rules`' `over` a word of its own again: `BuildTabLabelsTest.php:37` fails on the riser suggestion's name.
 - **Restored:** the unit tests pass, with `SwitchesTest` now reading Ready-build picks' note whole and a test that no card gives two fields one label. 292 integration tests pass over the Build tab, the kit editor, the guides, assembly and presets. The unit suite's WordPress shims gain `get_woocommerce_currency_symbol()`, which the fee's label reads. Infection kills every mutant of the cards it mutates (100 % MSI).
+
+### D-1227 · The Build tab draws, the save reads what it needs, and a new kit's defaults have a class · 2026-12-02
+
+**Context.** The rest of the cohesion review's C-91; D-1226 took its section titles. Besides drawing the tab, `Admin\BuildTab` did three other jobs:
+
+- it read and sanitised `$_POST` (`save()`, `clean()`);
+- it read back the transient that `Save::save()` writes for a refused save;
+- it held a new kit's defaults (`fresh()`), with `Slots::fresh()` beside them.
+
+**Decision.**
+
+- `Save::fromPost()` reads what the tab posted, as plain text, and keeps the lines of a field that takes them. `BuildTab::save()` keeps the capability check and hands the result to `Save`.
+- `Save::kept($kit)` reads what a refused save kept, once. The writer and the reader of that transient are now one class.
+- `BuildTab\Fresh` gives the documents a kit has none of stored: `document($name, $unsaved, $assembly)` and `slots()`.
+- `Slots::fresh()` stays, marked `@api`, as a call to `Fresh::slots()`, because the previous release's BuildTab calls it (PreviousContainerTest, D-208).
+
+**Reason.** One job per class (Zach, 2 Dec): BuildTab draws the tab.
+
+**Evidence.**
+
+- **Red runs:**
+  - `FreshTest::test_a_new_kit_starts_from_a_complete_the_seeded_rules_and_the_shops_assembly`: `Error: Class "…\Admin\BuildTab\Fresh" not found`.
+  - `BuildTabSaveReadTest`: `Error: Call to undefined method …\BuildTab\Save::fromPost()` and `…::kept()`.
+- **Deliberate break,** help dropped from the fields that keep their lines: `BuildTabSaveReadTest.php:44` fails.
+- **Restored:**
+  - the unit tests pass;
+  - so do 261 integration tests over the Build tab and the kit editor;
+  - Infection kills every mutant of `Fresh` (100 % MSI). Infection does not mutate `Save`, which integration tests prove.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

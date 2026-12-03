@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fresh;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Guides;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Page;
@@ -24,7 +25,6 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Slots;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
@@ -154,11 +154,6 @@ final class BuildTab {
 		. '.cbuild-kit .cbuild-form__drawn>.options_group>h3{display:none}';
 
 	/**
-	 * Fields that take more than one line.
-	 */
-	private const LINES = array( 'help', 'returns_notice' );
-
-	/**
 	 * The kit's documents as the tab shows them, by name, once sections() has read them.
 	 *
 	 * @var array<string, array<mixed>>
@@ -279,10 +274,7 @@ final class BuildTab {
 		if ( ! $product instanceof WC_Product || ! $product->is_type( Options::PRODUCT_TYPE_KIT ) || ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce checks woocommerce_meta_nonce before it fires this hook (includes/admin/class-wc-admin-meta-boxes.php:228).
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitised in clean().
-		$sent = isset( $_POST[ self::FIELD ] ) && is_array( $_POST[ self::FIELD ] ) ? self::clean( wp_unslash( $_POST[ self::FIELD ] ) ) : null;
-		// phpcs:enable
+		$sent = Save::fromPost();
 		if ( null === $sent ) {
 			return;
 		}
@@ -296,11 +288,9 @@ final class BuildTab {
 	 * @return list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string}>, add: string}>
 	 */
 	private function sections( WC_Product $product ): array {
-		$stored = StoredKit::named( $product );
-		$kept   = get_transient( Save::transient( $product->get_id() ) );
-		delete_transient( Save::transient( $product->get_id() ) );
-		$refused             = is_array( $kept ) && is_array( $kept['refused'] ?? null ) ? $kept['refused'] : array();
-		[ $listed, $errors ] = $this->listed( is_array( $kept ) && is_array( $kept['problems'] ?? null ) ? $kept['problems'] : array() );
+		$stored                 = StoredKit::named( $product );
+		[ $refused, $problems ] = Save::kept( $product->get_id() );
+		[ $listed, $errors ]    = $this->listed( $problems );
 
 		// A kit never saved as one, with no slots stored, is new: its 3D view starts ticked (D-476). Every kit a shop sells
 		// has its slots stored, so one saved before 1.4.0 keeps the 3D view off, settings row or none.
@@ -308,7 +298,7 @@ final class BuildTab {
 		$shown   = array();
 		foreach ( array_keys( Options::kitDocumentNames() ) as $name ) {
 			$typed          = $refused[ $name ] ?? null;
-			$shown[ $name ] = is_array( $typed ) ? $typed : ( $stored[ $name ] ?? $this->fresh( $name, $unsaved ) );
+			$shown[ $name ] = is_array( $typed ) ? $typed : ( $stored[ $name ] ?? Fresh::document( $name, $unsaved, $this->settings->terms()->assembly ) );
 		}
 		$this->shown = $shown;
 		$known       = array_column( Cards::rows( $stored[ Codes::SLOTS ] ?? null, 'slots' ), 'key' );
@@ -465,29 +455,6 @@ final class BuildTab {
 	}
 
 	/**
-	 * What a new kit's tab starts from: the seven parts of a complete, the rules as seeded, no presets, and assembly
-	 * as the shop's settings have it for a new kit, and from 1.4.0 the 3D view on where the kit is new (D-476).
-	 *
-	 * @param string $name    The document's name.
-	 * @param bool   $unsaved Whether the kit has none of its tab saved: no slots stored.
-	 * @return array<string, mixed>
-	 */
-	private function fresh( string $name, bool $unsaved = false ): array {
-		return match ( true ) {
-			Codes::RULES === $name    => RuleSettings::DEFAULTS,
-			Codes::ASSEMBLY === $name => $this->settings->terms()->assembly,
-			// On for new kits, Zach said on 26 Nov (D-476).
-			Codes::SETTINGS === $name && $unsaved => array(
-				'schema_version' => 1,
-				'view_3d'        => true,
-			),
-			in_array( $name, array( Codes::PICTURE, Codes::LAYOUT, Codes::SETTINGS ), true ) => array( 'schema_version' => 1 ),
-			Codes::SLOTS === $name    => Slots::fresh(),
-			default                       => array(),
-		};
-	}
-
-	/**
 	 * Each slot's question in the settings to show, by the slot's key (C1, D-652). Anything else there is passed over.
 	 *
 	 * @param array<mixed>|null $settings The settings document to show.
@@ -501,26 +468,5 @@ final class BuildTab {
 			}
 		}
 		return $asked;
-	}
-
-	/**
-	 * What was sent, each value as plain text. A field that takes lines keeps them.
-	 *
-	 * @param mixed $value What was sent, unslashed.
-	 * @param bool  $lines Whether the value may hold more than one line.
-	 * @return ($value is array ? array<mixed> : string)
-	 */
-	private static function clean( mixed $value, bool $lines = false ): array|string {
-		if ( is_array( $value ) ) {
-			$cleaned = array();
-			foreach ( $value as $key => $inner ) {
-				$cleaned[ $key ] = self::clean( $inner, in_array( $key, self::LINES, true ) );
-			}
-			return $cleaned;
-		}
-		if ( ! is_string( $value ) ) {
-			return '';
-		}
-		return $lines ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
 	}
 }
