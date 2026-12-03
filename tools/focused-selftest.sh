@@ -7,7 +7,7 @@ set -euo pipefail
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+trap 'rm -rf "$work" "$work.s4"' EXIT
 
 ns='CreativeBranding\SkateboardBuilder'
 file() { mkdir -p "$(dirname "$work/$1")"; printf '%s\n' "$2" > "$work/$1"; }
@@ -368,6 +368,45 @@ git commit -qam 'a commit'
 base_ref=HEAD~1
 check 'true' '+ bash tools/integration.sh --filter BuilderPageTest' "$builder"
 base_ref=''
+
+# S4 (D-1537): a plain run whose browser tests pass stamps the tree, and --browser-only on the same tree and lane runs
+# nothing; an edit, another lane or a failed run leaves no match, and the tests run.
+s4="$work.s4"
+stub="$s4/bin"
+mkdir -p "$stub"
+printf '#!/usr/bin/env bash\necho "npx $*" >> "%s/npx.log"\n[ ! -f "%s/npx-fails" ]\n' "$s4" "$s4" > "$stub/npx"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$stub/curl"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$stub/npm"
+chmod +x "$stub/npx" "$stub/curl" "$stub/npm"
+focused() { PATH="$stub:$PATH" bash tools/focused.sh "$@" > "$s4/focused.out" 2>&1; }
+# shellcheck disable=SC2329 # called in stamped()'s eval.
+npx_runs() { grep -c . "$s4/npx.log" 2> /dev/null || true; }
+stamped() { # <case's words> <the condition>
+	count=$((count + 1))
+	if ! eval "$2"; then echo "focused self-test: S4: $1"; cat "$s4/focused.out"; status=1; fi
+}
+# tmp/ is ignored, as the plugin's .gitignore ignores it.
+printf 'tmp/\n' > .gitignore && git add .gitignore && git commit -qm 'tmp ignored'
+edit assets/src/builder/nav.ts '// stamped'
+: > "$s4/npx.log"
+focused || true
+stamped "a plain run runs Playwright once and stamps the tree" '[ "$(npx_runs)" = 1 ] && [ -s tmp/focused-pass ]'
+focused --browser-only || true
+stamped "--browser-only on the same tree runs nothing, saying why" '[ "$(npx_runs)" = 1 ] && grep -q "not run again" "$s4/focused.out"'
+CBUILD_PORT=9123 focused --browser-only || true
+stamped "--browser-only on another lane runs the tests" '[ "$(npx_runs)" = 2 ]'
+focused || true
+edit assets/src/builder/nav.ts '// edited after'
+focused --browser-only || true
+stamped "--browser-only after an edit runs the tests" '[ "$(npx_runs)" = 4 ]'
+touch "$s4/npx-fails"
+focused || true
+rm "$s4/npx-fails"
+stamped "a failed run stamps nothing" '[ "$(npx_runs)" = 5 ] && [ ! -e tmp/focused-pass ]'
+focused --browser-only || true
+stamped "and --browser-only then runs the tests" '[ "$(npx_runs)" = 6 ]'
+git reset -q --hard
+git clean -qfd
 
 if [ "$status" -eq 0 ]; then echo "Focused tests self-test: ${count} cases."; fi
 exit "$status"

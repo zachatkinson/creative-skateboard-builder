@@ -518,6 +518,32 @@ run() {
 	[ "$dry" -eq 1 ] || "$@"
 }
 
+# The pass stamp (S4, D-1537): a plain run whose browser tests pass writes the tree's key, the lane's port and the
+# Playwright command to tmp/focused-pass, and `--browser-only`, /verify's focused step, runs nothing when the same tree
+# would run the same command on the same lane: the advised flow ran the same picks twice. The key is the commit, the
+# diff from it and each untracked file's digest, tmp/ left out, so any edit after the pass runs them again.
+stamp=tmp/focused-pass
+tree_key() {
+	{
+		git rev-parse HEAD
+		git diff HEAD --binary
+		git ls-files --others --exclude-standard | grep -v '^tmp/' | while IFS= read -r f; do shasum "$f"; done
+		echo "${CBUILD_PORT}"
+	} | shasum | cut -d' ' -f1
+}
+browser_run() {
+	local said
+	said="$(tree_key) $(quoted "$@")"
+	if [ "$dry" -eq 0 ] && [ "$browser_only" -eq 1 ] && [ "$(cat "$stamp" 2> /dev/null)" = "$said" ]; then
+		echo "+ $(quoted "$@")"
+		echo "These browser tests passed on this tree and lane in focused.sh's last run (${stamp}): not run again."
+		return 0
+	fi
+	[ "$dry" -eq 1 ] || rm -f "$stamp"
+	run "$@"
+	[ "$dry" -eq 1 ] || { mkdir -p tmp && printf '%s\n' "$said" > "$stamp"; }
+}
+
 echo "Focused tests for the changes since ${base} (sites on :${CBUILD_PORT} and :${CBUILD_TESTS_PORT}). Run the full /verify after."
 if [ ! -s "$work/changed" ]; then
 	echo "Nothing changed since ${base}."
@@ -679,14 +705,14 @@ elif [ -n "$int_tests" ]; then
 	run bash tools/integration.sh --filter "$(printf '%s\n' "$int_tests" | paste -sd '|' -)"
 fi
 if [ "$e2e_all" -eq 1 ]; then
-	run npx playwright test "${projects[@]}"
+	browser_run npx playwright test "${projects[@]}"
 else
 	specs="$(printf '%s\n%s\n%s\n' "$whole_specs" "$title_specs" "$map_specs" | sed '/^$/d' | sort -u)"
 	if [ -z "$specs" ]; then
 		: # No browser test: the plan is the integration suite's alone.
 	elif [ -z "$title_specs" ] && [ -z "$map_specs" ]; then
 		# shellcheck disable=SC2046 # one word a spec path, none with spaces
-		run npx playwright test "${projects[@]}" $(printf '%s\n' "$specs")
+		browser_run npx playwright test "${projects[@]}" $(printf '%s\n' "$specs")
 	else
 		# One run, so the global setup and its login happen once (S8, D-1530): a changed test's title, unanchored as
 		# before; the map's tests, each anchored to its spec (D-1247); and each spec run whole as its file's name between
@@ -699,6 +725,6 @@ else
 			done
 		} | paste -sd '|' -)"
 		# shellcheck disable=SC2046 # one word a spec path, none with spaces
-		run npx playwright test "${projects[@]}" $(printf '%s\n' "$specs") -g "$grep_expr"
+		browser_run npx playwright test "${projects[@]}" $(printf '%s\n' "$specs") -g "$grep_expr"
 	fi
 fi

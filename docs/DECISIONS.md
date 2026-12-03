@@ -696,6 +696,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1534 · A module the map runs whole runs whole; one added since goes in a new list and inherits](#d-1534--a-module-the-map-runs-whole-runs-whole-one-added-since-goes-in-a-new-list-and-inherits--2026-12-03)
 - [D-1535 · The translations' landing builds first, checks the POT it made, and refuses only what its commit would hold](#d-1535--the-translations-landing-builds-first-checks-the-pot-it-made-and-refuses-only-what-its-commit-would-hold--2026-12-03)
 - [D-1536 · /verify's static steps run as two groups side by side](#d-1536--verifys-static-steps-run-as-two-groups-side-by-side--2026-12-03)
+- [D-1537 · A passing focused run stamps the tree, and /verify's focused browser step skips the same run](#d-1537--a-passing-focused-run-stamps-the-tree-and-verifys-focused-browser-step-skips-the-same-run--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14856,6 +14857,34 @@ Each step keeps its own log in `tmp/verify/`. The JavaScript group's logs are nu
 - a failing `npm run check` fails the run with its own reason, and no VERIFIED.
 
 Red: both cases fail on the old script. Deliberate break: the PHP group run before the JavaScript one starts; both fail.
+
+**Status:** Accepted.
+
+### D-1537 · A passing focused run stamps the tree, and /verify's focused browser step skips the same run · 2026-12-03
+
+**Context.** The M17 pipeline audit's S4. The advised flow is `bash tools/focused.sh` first, then `/verify`. `/verify`'s browser step is `focused.sh --browser-only` on the same tree, so it ran the same browser picks a second time.
+
+**Decision.** A pass stamp, `tmp/focused-pass`.
+
+- **Written:** when `focused.sh` runs its browser tests and they pass, whether a plain run or `--browser-only`.
+- **What it holds:**
+  - the tree's key: the commit, the diff from it, and each untracked file's digest, `tmp/` left out;
+  - the lane's browser port;
+  - the Playwright command it ran.
+- **Used:** `--browser-only` runs nothing when the stamp matches the key, port and command it would run now. It prints the command and "These browser tests passed on this tree and lane in focused.sh's last run (tmp/focused-pass): not run again."
+- **Cleared:** removed before every browser run, so a failed or stopped run leaves none.
+
+An edit after the pass, another lane, or another plan runs the tests again. The integration tests are not stamped: `/verify` runs the whole suite in its coverage step anyway.
+
+**Tests.** `tools/focused-selftest.sh`, with stand-ins for npx, npm and curl outside the throwaway repository:
+
+- a plain run runs Playwright once and stamps the tree;
+- `--browser-only` on the same tree runs nothing and says why;
+- on another lane it runs;
+- after an edit it runs;
+- a failed run stamps nothing, and `--browser-only` then runs.
+
+Red: every case fails on the old script. Deliberate break: the stamp written with an extra word, so it never matches; the cases fail.
 
 **Status:** Accepted.
 
