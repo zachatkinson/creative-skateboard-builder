@@ -77,6 +77,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1313 · The admin's styles are stylesheets under Stylelint, printed inline through one helper](#d-1313--the-admins-styles-are-stylesheets-under-stylelint-printed-inline-through-one-helper--2026-12-03)
 - [D-1316 · PartSpecsLayout's constants move to their readers, and the class stays for 1.6.0 alone](#d-1316--partspecslayouts-constants-move-to-their-readers-and-the-class-stays-for-160-alone--2026-12-03)
 - [D-1317 · The admin kit's loader is KitAssets, and Form\Assets passes 1.6.0's calls to it](#d-1317--the-admin-kits-loader-is-kitassets-and-formassets-passes-160s-calls-to-it--2026-12-03)
+- [D-1318 · A screen loaded later registers what it needs on a handle of its own](#d-1318--a-screen-loaded-later-registers-what-it-needs-on-a-handle-of-its-own--2026-12-03)
 
 ### Fit rules and pricing in the domain
 
@@ -13982,5 +13983,26 @@ So the finding is met, except for the deletion, which waits for the release afte
 - No member is added to Assets (D-1351).
 
 **Tests.** `KitAssetsTest`: no file in `src/` but Assets itself names `Admin\Form\Assets`; Assets holds only its two handles, equal to KitAssets', and its three methods. Red: `Class "…\Form\KitAssets" not found`, and "Failed asserting that two arrays are identical" listing `CheckScreen.php`, `SettingsHooks.php`, `Assets.php` and `ImportScreen.php`.
+
+**Status:** Accepted.
+
+### D-1318 · A screen loaded later registers what it needs on a handle of its own · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-31 (L2-28). `Form\Assets::later()` added the admin kit's dependencies to the loader's script by writing `wp_scripts()->registered[ $host ]->deps`, outside WordPress's API. The same finding has the screen print core's DataViews translations inline, as core does (`coreWords()`), and asks that idiom be kept.
+
+**Decision.** `KitAssets::later()` leaves the loader as its page registered it.
+
+- It registers `cbuild-admin-<screen>-needs`, a handle with no file whose dependencies are the kit's, the screen's and `wp-i18n`.
+- It enqueues that handle before the loader is enqueued, so WordPress prints them first.
+- It checks that the loader is registered through `wp_script_is()`.
+- `coreWords()` is unchanged: core's own `load_script_textdomain()` and `setLocaleData` idiom, inline before the loader.
+
+**Tests.**
+
+- `AdminFormMountTest`: the loader keeps `array( 'jquery' )`; the needs handle has no file, holds every dependency once, and is enqueued; `wp-i18n` comes before the loader in WordPress's own order.
+- `PartSpecsPanelTest`: the panel's script is left as registered, and the needs handle is enqueued first.
+- `part-specs.spec.ts` (chromium-desktop): the panel still loads DataForm once opened.
+
+Red: "Failed asserting that two arrays are identical" (the loader's dependencies).
 
 **Status:** Accepted.

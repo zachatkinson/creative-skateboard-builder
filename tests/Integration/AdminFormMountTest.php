@@ -295,7 +295,7 @@ final class AdminFormMountTest extends IntegrationTestCase {
 	}
 
 	// D-621: Part specs' kit is loaded by the product screen's script once its panel is opened, not with the page.
-	public function test_a_screen_loaded_later_gives_its_needs_to_the_script_that_loads_it_and_its_address(): void {
+	public function test_a_screen_loaded_later_registers_its_needs_before_the_script_that_loads_it_and_gives_its_address(): void {
 		wp_deregister_style( KitAssets::STYLE );
 		self::assertFalse( KitAssets::later( 'part-specs-form', CBUILD_PATH, CBUILD_URL, 'cbuild-no-such-loader' ), 'no script to load it' );
 		self::assertArrayNotHasKey( KitAssets::STYLE, wp_styles()->registered );
@@ -306,12 +306,25 @@ final class AdminFormMountTest extends IntegrationTestCase {
 			self::assertTrue( KitAssets::later( 'part-specs-form', CBUILD_PATH, CBUILD_URL, 'cbuild-loader' ) );
 			$built = require CBUILD_PATH . 'build/admin/part-specs-form.asset.php';
 			$kit   = require CBUILD_PATH . 'build/admin/kit.asset.php';
-			$deps  = wp_scripts()->registered['cbuild-loader']->deps;
-			self::assertSame( 'jquery', $deps[0], 'its own first' );
+			// S3-31: the loader is left as its page registered it; what the screen needs is a handle of its own,
+			// registered with them and enqueued before the loader is.
+			self::assertSame( array( 'jquery' ), wp_scripts()->registered['cbuild-loader']->deps, 'the loader as its page registered it' );
+			$needs = wp_scripts()->registered['cbuild-admin-part-specs-form-needs'] ?? null;
+			self::assertNotNull( $needs, 'a handle of what the screen needs' );
+			self::assertFalse( $needs->src, 'with no file' );
+			self::assertTrue( wp_script_is( 'cbuild-admin-part-specs-form-needs', 'enqueued' ) );
+			$deps = $needs->deps;
 			foreach ( array_merge( $kit['dependencies'], $built['dependencies'], array( 'wp-i18n' ) ) as $handle ) {
-				self::assertContains( $handle, $deps, 'before it, so they are there when it loads the screen: ' . $handle );
+				self::assertContains( $handle, $deps, 'before the loader, so they are there when it loads the screen: ' . $handle );
 			}
 			self::assertSame( array_values( array_unique( $deps ) ), $deps, 'each once' );
+			wp_enqueue_script( 'cbuild-loader' );
+			$order = wp_scripts();
+			$order->all_deps( $order->queue );
+			self::assertLessThan( array_search( 'cbuild-loader', $order->to_do, true ), array_search( 'wp-i18n', $order->to_do, true ), 'core\'s words need wp-i18n before the loader' );
+			$order->to_do = array();
+			wp_dequeue_script( 'cbuild-loader' );
+			wp_dequeue_script( 'cbuild-admin-part-specs-form-needs' );
 			self::assertArrayNotHasKey( 'cbuild-admin-part-specs-form', wp_scripts()->registered, 'the screen\'s own script is not on the page' );
 			// D-681: nor the script the screens share, which the loader fetches with it once the panel is opened.
 			self::assertNotContains( KitAssets::SCRIPT, $deps );
@@ -329,6 +342,7 @@ final class AdminFormMountTest extends IntegrationTestCase {
 			self::assertSame( array(), KitAssets::addresses( 'no-such-screen', CBUILD_PATH, CBUILD_URL ) );
 		} finally {
 			wp_deregister_script( 'cbuild-loader' );
+			wp_deregister_script( 'cbuild-admin-part-specs-form-needs' );
 		}
 	}
 }

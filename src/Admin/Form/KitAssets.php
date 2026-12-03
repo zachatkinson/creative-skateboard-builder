@@ -98,7 +98,7 @@ final class KitAssets {
 	 * @param string $screen The screen's entry, as build/admin/<screen>.js: one of SCREENS' keys.
 	 * @param string $dir    The plugin's folder, with a trailing slash.
 	 * @param string $url    The plugin's URL, with a trailing slash.
-	 * @param string $host   The handle of the script that loads it, registered already and enqueued after.
+	 * @param string $host   The handle of the script that loads it, registered already and enqueued after this.
 	 * @return bool Whether the screen's build, the script the screens share and the script that loads them were found.
 	 */
 	public static function later( string $screen, string $dir, string $url, string $host ): bool {
@@ -107,13 +107,16 @@ final class KitAssets {
 		if ( null === $build || null === $kit ) {
 			return false;
 		}
-		$loader = wp_scripts()->registered[ $host ] ?? null;
-		if ( null === $loader ) {
+		if ( ! wp_script_is( $host, 'registered' ) ) {
 			return false;
 		}
 		self::style( $url, $kit );
-		// What the screen needs comes before the script that loads it, as core's words do, which need wp-i18n.
-		$loader->deps = array_values( array_unique( array_merge( $loader->deps, $kit['dependencies'], $build['dependencies'], array( 'wp-i18n' ) ) ) );
+		// What the screen needs comes before the script that loads it, as core's words do, which need wp-i18n: a handle
+		// of its own with no file, registered with them and enqueued before the loader is, which is left as its page
+		// registered it (the 1.6.0 audit's S3-31).
+		$needs = 'cbuild-admin-' . $screen . '-needs';
+		wp_register_script( $needs, false, array_values( array_unique( array_merge( $kit['dependencies'], $build['dependencies'], array( 'wp-i18n' ) ) ) ), CBUILD_VERSION, true );
+		wp_enqueue_script( $needs );
 		self::coreWords( $host );
 		return true;
 	}
