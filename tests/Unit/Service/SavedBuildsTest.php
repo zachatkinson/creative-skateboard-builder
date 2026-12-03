@@ -52,6 +52,8 @@ final class SavedBuildsTest extends TestCase {
 
 	private FakeClock $clock;
 
+	private \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions $sessions;
+
 	private SavedBuilds $builds;
 
 	private FakeLogger $logger;
@@ -65,6 +67,7 @@ final class SavedBuildsTest extends TestCase {
 		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
 		$this->store  = new InMemorySavedBuilds();
 		$this->clock  = new FakeClock();
+		$this->sessions = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions();
 		$this->logger = new FakeLogger();
 		$this->kits   = $kits;
 		$this->money  = new FakeMoney();
@@ -381,25 +384,35 @@ final class SavedBuildsTest extends TestCase {
 		$this->builds->save( self::BEN, self::KIT, self::COMPLETE, true, 'Ben' );
 		$deleted = $this->clock->now()->getTimestamp();
 		$this->clock->advance( 60 );
-		self::assertSame( 1, ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( self::ANA ) );
+		self::assertSame( 1, ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->erase( self::ANA ) );
 		self::assertSame( array(), $this->builds->of( self::ANA ) );
 		self::assertCount( 1, $this->builds->of( self::BEN ), 'no one else\'s' );
 		$erased = $this->clock->now()->getTimestamp();
 		self::assertSame( $erased, $this->store->erased( self::ANA ) );
 
-		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $deleted ), 'deleted before the erasure' );
-		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $erased ), 'in the same second' );
-		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::BEN, $deleted ), 'never erased' );
+		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::ANA, $deleted ), 'deleted before the erasure' );
+		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::ANA, $erased ), 'in the same second' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::BEN, $deleted ), 'never erased' );
 		self::assertSame( $erased, $this->store->erased( self::ANA ), 'kept while a copy may predate it' );
-		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $erased + 1 ), 'deleted after it' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::ANA, $erased + 1 ), 'deleted after it' );
 		self::assertNull( $this->store->erased( self::ANA ), 'and forgotten then' );
 
-		self::assertSame( 0, ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( 0 ), 'no one signed in' );
-		( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( 1 );
+		self::assertSame( 0, ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->erase( 0 ), 'no one signed in' );
+		( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->erase( 1 );
 		self::assertNotNull( $this->store->erased( 1 ), 'the first user is a customer too' );
 		self::assertNull( $this->store->erased( 0 ) );
 		$this->store->markErased( 0, 5 );
-		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( 0, 0 ), 'user 0 owns nothing' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( 0, 0 ), 'user 0 owns nothing' );
+	}
+
+	public function test_a_deleted_builds_copy_kept_in_the_customers_session_is_reported(): void {
+		$erased = new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions );
+		self::assertFalse( $erased->copyKept( self::ANA ), 'no session' );
+		$this->sessions->sessions[ self::ANA ] = array( 'cbuild_deleted' => null );
+		self::assertFalse( $erased->copyKept( self::ANA ), 'Undo dropped it' );
+		$this->sessions->sessions[ self::ANA ] = array( 'cbuild_deleted' => array( 'uuid' => 'c0ffee' ) );
+		self::assertTrue( $erased->copyKept( self::ANA ) );
+		self::assertFalse( $erased->copyKept( self::BEN ), 'only theirs' );
 	}
 
 	// The 1.6.0 audit's S7-1 (D-1104): a kit no visitor may see takes no saved build, saved again or new.

@@ -1082,6 +1082,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1766 · The state route's once-an-hour failure mark is keyed by the failure's class, not the kit named · 2026-12-03](#d-1766--the-state-routes-once-an-hour-failure-mark-is-keyed-by-the-failures-class-not-the-kit-named--2026-12-03)
 - [D-1767 · The import's expiry job is filed in an Action Scheduler group of its own · 2026-12-03](#d-1767--the-imports-expiry-job-is-filed-in-an-action-scheduler-group-of-its-own--2026-12-03)
 - [D-1768 · The update and each activation queue a waiting import's expiry where none waits · 2026-12-03](#d-1768--the-update-and-each-activation-queue-a-waiting-imports-expiry-where-none-waits--2026-12-03)
+- [D-1769 · The eraser reports a deleted build's copy kept in the customer's session · 2026-12-03](#d-1769--the-eraser-reports-a-deleted-builds-copy-kept-in-the-customers-session--2026-12-03)
 
 ## The decisions
 
@@ -11370,7 +11371,7 @@ Where it differs from the plan's map, and why:
 
 **Why not the session row or a transient.** Deleting the row from the eraser races: an active session writes its `_data` back with `ON DUPLICATE KEY UPDATE` the next time it changes (`class-wc-session-handler.php:587-599`), and it would end the customer's cart too. Moving the copy to a per-user transient would rest Undo on storage WordPress may drop at any time, against STANDARDS.md ("transients are for caches that can vanish, never for state"). The verifier's note on S9-1 named the per-user time as the fix that holds.
 
-**What the eraser reports.** What it removed: the rows. The session's copy stays until it is next read or the session ends, but can't be brought back, so it is not reported retained. PRIVACY.md:86, :89 and the `cbuild_deleted` row say so, and add the option's row. D-231 carries a "Corrected by" line.
+**What the eraser reports.** What it removed: the rows. The session's copy stays until it is next read or the session ends, but can't be brought back, so it is not reported retained. PRIVACY.md:86, :89 and the `cbuild_deleted` row say so, and add the option's row. D-231 carries a "Corrected by" line. Corrected by D-1769: WordPress asks what is kept, not what can be restored, so from 1.7.0 the copy is reported retained, with a note, where the customer's stored session holds one.
 
 **Tests.** `PrivacyTest::test_an_erasure_stops_undo_bringing_back_a_build_deleted_before_it`: delete, erase, send Undo; nothing comes back and the copy is out of the session; a build deleted after the erasure still comes back.
 
@@ -15876,5 +15877,15 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 The hour moves to `Port\ImportExpiry::KEEP`, which `SpecImport::KEEP` now names, so both layers read one number.
 
 **Tests.** Red: `ActivationTest::test_an_import_waiting_through_a_deactivation_gets_its_expiry_again_on_activation` and `test_the_update_queues_the_expiry_of_an_import_1_6_0_left_waiting_at_once_when_its_hour_has_passed`, each "Failed asserting that actual size 0 matches expected size 1."
+
+**Status:** Accepted.
+
+### D-1769 · The eraser reports a deleted build's copy kept in the customer's session · 2026-12-03
+
+**Context.** The release audit's SEC-11. D-1105 left a deleted build's copy in the customer's WooCommerce session until it is next read or the session ends (7 days for a signed-in customer, renewed while they visit), and reported nothing retained because the copy can't be brought back. WordPress's eraser contract asks whether personal data is kept, not whether it can be restored: core's tools show `items_retained` and the eraser's messages on the request's page (`wp-admin/includes/privacy-tools.php`, `wp_privacy_process_personal_data_erasure_page()`).
+
+**Decision.** Corrects D-1105's "What the eraser reports" line; the rest of D-1105 stands, the session row still left alone for the reasons it gives. `ErasedBuilds::copyKept()` asks a new port, `Port\StoredSessions`, whether the customer's stored session holds `cbuild_deleted`. Its adapter, `Adapter\WooStoredSessions`, reads it through WooCommerce's own `WC_Session_Handler::get_session()` with the user ID as the key (WooCommerce 11.3.1, `includes/class-wc-session-handler.php:694-723`), so no SQL is added; Undo's drop leaves the key null, which counts as nothing kept. Where a copy is held, the eraser reports `items_retained => true` with one message: "A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored." The eraser 1.6.0's container builds, without `ErasedBuilds`, reports as before (D-1352).
+
+**Tests.** Red: `PrivacyTest::test_the_eraser_reports_a_deleted_builds_copy_kept_in_the_customers_session`, "the copy in the session. Failed asserting that false is true." Deliberate break (the adapter counting a dropped key): "a session with no copy. Failed asserting that true is false." Unit: `SavedBuildsTest::test_a_deleted_builds_copy_kept_in_the_customers_session_is_reported`.
 
 **Status:** Accepted.

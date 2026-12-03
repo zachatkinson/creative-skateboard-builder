@@ -131,7 +131,7 @@ final class PrivacyHooks implements Hookable {
 
 	/**
 	 * Delete the saved builds of the account with this email address, and stop Undo bringing back one deleted before
-	 * (S9-1, D-1105). Nothing is kept that can be brought back.
+	 * (S9-1, D-1105). A deleted build's copy still in the customer's session is reported kept (D-1769).
 	 *
 	 * @since 0.8.0
 	 *
@@ -142,10 +142,13 @@ final class PrivacyHooks implements Hookable {
 	public function erase( string $email, int $page = 1 ): array {
 		$user    = get_user_by( 'email', $email );
 		$removed = $user instanceof WP_User && $page < 2 && ( null === $this->erased ? ( $this->saved )()->forget( $user->ID ) : ( $this->erased )()->erase( $user->ID ) ) > 0;
+		// A build the customer deleted stays whole in their session until it is next read or the session ends. It can't
+		// be brought back past the erasure, but WordPress asks what is kept, so it is reported (SEC-11, D-1769).
+		$kept = $user instanceof WP_User && $page < 2 && null !== $this->erased && ( $this->erased )()->copyKept( $user->ID );
 		return array(
 			'items_removed'  => $removed,
-			'items_retained' => false,
-			'messages'       => array(),
+			'items_retained' => $kept,
+			'messages'       => $kept ? array( __( 'A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored.', 'creative-skateboard-builder' ) ) : array(),
 			'done'           => true,
 		);
 	}

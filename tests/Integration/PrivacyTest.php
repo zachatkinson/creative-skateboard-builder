@@ -137,6 +137,34 @@ final class PrivacyTest extends CartTestCase {
 		self::assertIsNumeric( get_user_option( 'cbuild_erased', $this->ana ), 'the erasure noted for Undo' );
 	}
 
+	// The release audit's SEC-11 (D-1769): a build just deleted stays whole in the customer's stored session until it
+	// is next read or the session ends. WordPress asks whether data is kept, so the eraser says so, and says why.
+	public function test_the_eraser_reports_a_deleted_builds_copy_kept_in_the_customers_session(): void {
+		global $wpdb;
+		$this->save( $this->ana, 'Park' );
+		$this->save( $this->ben, 'Ben\'s' );
+		$sessions = $wpdb->prefix . 'woocommerce_sessions';
+		// As WooCommerce writes a session: each value serialized, then the whole (class-wc-session-handler.php, set()
+		// and save_data()), under the customer's user ID.
+		$wpdb->replace( $sessions, array( 'session_key' => (string) $this->ana, 'session_value' => serialize( array( 'cart' => '', 'cbuild_deleted' => serialize( array( 'uuid' => 'c0ffee', 'deleted' => time() ) ) ) ), 'session_expiry' => time() + 3600 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- WooCommerce's own table and format, for the test.
+		$wpdb->replace( $sessions, array( 'session_key' => (string) $this->ben, 'session_value' => serialize( array( 'cart' => '', 'cbuild_deleted' => null ) ), 'session_expiry' => time() + 3600 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- As above; Undo's drop leaves the key null.
+		wp_cache_flush();
+		try {
+			$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
+			$erased  = call_user_func( $erasers['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 );
+			self::assertTrue( $erased['items_removed'] );
+			self::assertTrue( $erased['items_retained'], 'the copy in the session' );
+			self::assertSame( array( 'A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored.' ), $erased['messages'] );
+
+			$erased = call_user_func( $erasers['creative-skateboard-builder']['callback'], 'shopper+2@example.com', 1 );
+			self::assertTrue( $erased['items_removed'] );
+			self::assertFalse( $erased['items_retained'], 'a session with no copy' );
+			self::assertSame( array(), $erased['messages'] );
+		} finally {
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE session_key IN ( %s, %s )', $sessions, (string) $this->ana, (string) $this->ben ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test's rows.
+		}
+	}
+
 	/**
 	 * Send one of My builds' forms as the signed-in customer, and give back its error notices.
 	 *

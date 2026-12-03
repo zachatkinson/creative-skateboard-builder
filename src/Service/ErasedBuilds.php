@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ErasureMarks;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
+use CreativeBranding\SkateboardBuilder\Port\StoredSessions;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -31,11 +32,12 @@ final class ErasedBuilds {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param SavedBuildStore $store The saved builds.
-	 * @param ErasureMarks    $marks When each customer's builds were erased.
-	 * @param Clock           $clock The time.
+	 * @param SavedBuildStore $store    The saved builds.
+	 * @param ErasureMarks    $marks    When each customer's builds were erased.
+	 * @param Clock           $clock    The time.
+	 * @param StoredSessions  $sessions Each customer's stored shop session, for the copy a Delete keeps for Undo.
 	 */
-	public function __construct( private SavedBuildStore $store, private ErasureMarks $marks, private Clock $clock ) {}
+	public function __construct( private SavedBuildStore $store, private ErasureMarks $marks, private Clock $clock, private StoredSessions $sessions ) {}
 
 	/**
 	 * Erase every build of a customer's, at their request through WordPress's eraser, and note the time, so a copy
@@ -51,6 +53,19 @@ final class ErasedBuilds {
 		}
 		$this->marks->markErased( $user, $this->clock->now()->getTimestamp() );
 		return $this->store->forget( $user );
+	}
+
+	/**
+	 * Whether a build the customer deleted is still kept whole for Undo in their stored session, where it stays until
+	 * it is next read or the session ends. Past an erasure it can no longer be brought back, but it is kept, so the
+	 * eraser reports it (SEC-11, D-1769).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $user The customer's user ID.
+	 */
+	public function copyKept( int $user ): bool {
+		return $this->sessions->holds( $user, UndoStore::KEY );
 	}
 
 	/**

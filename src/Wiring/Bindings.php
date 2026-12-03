@@ -52,6 +52,7 @@ final class Bindings {
 			Port\PartCards::class        => Adapter\WooPartCards::class,
 			Port\PartLooks::class        => Adapter\WooPartLooks::class,
 			Port\ShopperSession::class   => Adapter\WooShopperSession::class,
+			Port\StoredSessions::class   => Adapter\WooStoredSessions::class,
 			Port\PriceContext::class     => Adapter\WooPriceContext::class,
 			Port\Ranking::class          => Adapter\CreativeSearchRanking::class,
 			Port\ComposedLayers::class   => Adapter\WpComposedLayers::class,
