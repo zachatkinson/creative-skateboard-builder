@@ -87,6 +87,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
   - Enums stand in for string constants.
   - Use typed constants, `#[\Override]` and property hooks where they make the code clearer, and PHP 8.5's pipe operator where it reads better.
 - **Size:** a class in `src/` stays within 600 lines and a method within 60. Gate 27 holds it; one over that must stay so for now is listed in `tools/size-allowed.txt` with its decision, and may shrink but never grow (D-895, D-1062).
+- **Cognitive complexity:** a function or method has a cognitive complexity of at most 15, SonarSource's default. `tomasvotruba/cognitive-complexity` holds it in `composer analyse`; the class-level rule is off, since gate 27 and the one-job-a-class rule hold a class (D-1475). Until milestone 17's lanes land, the configs hold an interim ceiling at the worst score measured, which only comes down and is 15 from X-1 (D-1476).
 - No globals, no static state outside the bootstrap and the container, no service locator inside the domain.
 - Errors are typed exceptions in the domain, turned into `WP_Error` or notices at the edges. No `@` suppression, and no catch that hides an error.
 - **Naming:**
@@ -194,6 +195,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 ### TypeScript
 
 - The builder's store, the Cart block filters and the admin scripts are TypeScript in `strict` mode, built by `@wordpress/scripts` and type-checked by `tsc --noEmit` in `npm run check`.
+- A function in `assets/src` has a cognitive complexity of at most 15, as in PHP: `eslint-plugin-sonarjs`'s `sonarjs/cognitive-complexity` holds it in `npm run check`, its one rule the project runs. The tests are not held to it (D-1475, D-1476).
 - The state route's response types are generated from its JSON Schema (`json-schema-to-typescript`), so the store and the server can't drift.
 - Lint with `@wordpress/eslint-plugin` (flat config) and format with `@wordpress/prettier-config`.
 - No jQuery and no framework.

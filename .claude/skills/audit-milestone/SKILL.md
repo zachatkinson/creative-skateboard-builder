@@ -1,6 +1,6 @@
 ---
 name: audit-milestone
-description: Close a milestone. Run the full gates, have the spec-reviewer and auditor agents review the diff with fresh context, fix every blocker and should-fix with a test that fails without the fix, write the review, update the docs and open the pull request.
+description: Close a milestone. Run the full gates, review the diff and the whole codebase with fresh agents (spec, audit, cohesion), verify every finding, fix every blocker and should-fix with a test that fails without the fix, write the review and the release audit, update the docs and open the pull request.
 ---
 
 1. **Everything green, in full.** With wp-env running, run `/verify`, then:
@@ -17,12 +17,17 @@ description: Close a milestone. Run the full gates, have the spec-reviewer and a
    - `composer audit:deps`
 
    Fix anything red before going on.
-2. **Two reviews with fresh context.** Start the `spec-reviewer` and `auditor` agents in parallel. Give each the milestone number; they diff the branch against `git merge-base main HEAD`. Don't give them your own view of the code.
+2. **Reviews with fresh context, of the diff and of the whole codebase (D-1091, D-1474).** Start them in parallel. Don't give any reviewer your own view of the code.
+   - **The diff:** the `spec-reviewer` and `auditor` agents, each given the milestone number; they diff the branch against `git merge-base main HEAD`. They answer whether the milestone built what it set out to, and built it well.
+   - **The whole codebase, the release audit:** about fourteen `auditor` agents, split by dimension and by area, each reading every file in its scope whole, not only what changed, and marking every rule of its dimensions with evidence. Scopes 9 to 13 (maintainability, duplication, tests, docs, the update) read whole what earlier audits sampled. Open items from earlier `docs/AUDIT-<version>.md` files are checked one by one.
+   - **Cohesion, the whole codebase (Zach, 2 Dec):** fresh agents by area (front, admin, server, domain) read every class and module whole for one job each, said in one sentence with no "and": a second job (split), logic written twice (dup), a piece too thin to stand alone (fold), a member nothing calls (dead) and a name that hides the job (name). Under the size ceiling is not done.
+   - **Verify every finding:** a second agent is told to disprove each one, with file:line, before it is counted. Only what survives goes in the review.
+   - The findings go to `docs/AUDIT-<version>.md` (the whole-codebase reads) and `docs/reviews/M<n>.md` (the diff's). Lanes take the fixes by the files they own, as in the milestone's plan.
 3. **Fix.**
    - **Blocker or should-fix:** write a test or gate that fails on the current code, fix the code, and show the test passing. Then revert the fix once and show the test failing (the deliberate break). Note both in the findings table.
    - **Should-fix you can't fix now:** stop and ask Zach to defer it. Record his answer.
    - **Minor:** fix it, or list it.
-4. **Rerun** step 1's gates on what changed.
+4. **Rerun** step 1's gates on what changed. When the fixes changed much, run the whole-codebase reads of step 2 again on the scopes they touched, until a pass finds no blocker or should-fix.
 5. **Write the review.** Fill the rest of `docs/reviews/M<n>.md`:
    - what was built, against the plan;
    - the gates table with numbers (tests, coverage, MSI for PHP and JavaScript, runs per engine and width, budgets measured, Lighthouse medians);
