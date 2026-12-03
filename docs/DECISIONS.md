@@ -1085,6 +1085,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1769 · The eraser reports a deleted build's copy kept in the customer's session · 2026-12-03](#d-1769--the-eraser-reports-a-deleted-builds-copy-kept-in-the-customers-session--2026-12-03)
 - [D-1770 · Deleting a network's site deletes its customers' erasure times · 2026-12-03](#d-1770--deleting-a-networks-site-deletes-its-customers-erasure-times--2026-12-03)
 - [D-1771 · A build's saved prices keep the decimals they were in · 2026-12-03](#d-1771--a-builds-saved-prices-keep-the-decimals-they-were-in--2026-12-03)
+- [D-1772 · A term edit moves the Catalogue check and the parts table only in a product's taxonomies · 2026-12-03](#d-1772--a-term-edit-moves-the-catalogue-check-and-the-parts-table-only-in-a-products-taxonomies--2026-12-03)
 
 ## The decisions
 
@@ -15909,5 +15910,15 @@ The hour moves to `Port\ImportExpiry::KEEP`, which `SpecImport::KEEP` now names,
 **Decision.** `SavedPrices` takes `?int $decimals` as an optional fourth argument (`@since 1.7.0`), which `SavedBuilds` fills from `Money::settings()['decimals']`, the decimals the quote's minor units were in. `toArray()` writes it into the `_prices` JSON beside the currency only where known, and `fromArray()` reads it where it is a whole number of zero or more. No column or table changes: the picks document already holds `_prices` (D-278). 1.6.0's `fromArray()` reads the keys it knows and leaves this one, and a 1.6.0 caller of the constructor with three arguments still works (D-1352). The export divides by the saved decimals and passes them to `wc_price()`; a build saved before 1.7.0 has none and is read in the shop's decimals now, as before. My builds compares prices only in the same currency, which is unchanged.
 
 **Tests.** Red: `PrivacyTest::test_the_exporter_scales_the_prices_by_the_decimals_they_were_saved_in`, "Undefined property: …SavedPrices::$decimals". Deliberate break (the export reading the shop's decimals): "the whole yen amount. Failed asserting that two strings are identical." Unit: `SavedBuildTest::test_the_decimals_are_kept_with_the_prices_where_known`.
+
+**Status:** Accepted.
+
+### D-1772 · A term edit moves the Catalogue check and the parts table only in a product's taxonomies · 2026-12-03
+
+**Context.** The release audit's PERF-2. `CardHooks::term()` runs on `edited_term` and `delete_term` for every taxonomy. It marked the Catalogue check's last run out of date and built the Kits service whatever the taxonomy, so editing a blog category, a tag or a menu made the check say "The catalogue has changed since this run". D-790's rule is "once anything a finding reads may have moved", and no finding reads such a term.
+
+**Decision.** `term()` returns at once unless the taxonomy is `product_cat`, the brand taxonomy (`BrandTaxonomy::NAME`) or an attribute's (`pa_*`). A product category marks the check out of date, as a slot reads its categories (the verifier's correction: a deleted category can empty a slot), and leaves the parts table, which holds no category. A brand or an attribute does both, as before. `product_tag` and shipping classes are read by no finding and no row.
+
+**Tests.** Red: `CardHooksTermTest::test_only_a_product_category_a_brand_or_an_attribute_term_moves_anything`, "the check reads no such term. Failed asserting that 7 is identical to 0."
 
 **Status:** Accepted.
