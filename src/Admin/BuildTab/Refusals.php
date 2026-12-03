@@ -309,4 +309,49 @@ final class Refusals {
 			default            => Assembly::title(),
 		};
 	}
+
+	/**
+	 * The width guide's notice where rows were typed while the builder's own are ticked (the cohesion review's C-95).
+	 *
+	 * @since 1.7.0
+	 */
+	public static function typedOver(): string {
+		return __( 'Width guide: the rows you typed were not saved, since "Use the builder\'s rows" is ticked. Untick it and save again to keep them.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * A preset's notice where it holds a part its slot no longer offers.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $preset The preset's name.
+	 * @param string $part   The product's name.
+	 * @param string $slot   The slot's label.
+	 */
+	public static function unoffered( string $preset, string $part, string $slot ): string {
+		/* translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks. */
+		return sprintf( __( '%1$s holds %2$s, which the %3$s slot doesn\'t offer now. The preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it.', 'creative-skateboard-builder' ), $preset, $part, $slot );
+	}
+
+	/**
+	 * A slot's notice where parts it takes have no set size, which the builder does not offer.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int    $count How many parts.
+	 * @param string $slot  The slot's label.
+	 */
+	public static function unsized( int $count, string $slot ): string {
+		return sprintf(
+			/* translators: 1: a number of parts. 2: a slot's label, such as Wheels. */
+			_n(
+				'%1$d part the %2$s slot takes has no set size, so the builder cannot tell how many a build needs and does not offer it. Fill in Number in a set on its Part specs.',
+				'%1$d parts the %2$s slot takes have no set size, so the builder cannot tell how many a build needs and does not offer them. Fill in Number in a set on their Part specs.',
+				$count,
+				'creative-skateboard-builder'
+			),
+			$count,
+			$slot
+		);
+	}
 }

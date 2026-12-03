@@ -88,10 +88,7 @@ final class Save {
 		$shown    = array_replace( $stored, $draft->documents, $draft->refused );
 		$problems = self::refusals( $draft, $shown );
 		if ( WidthGuideCard::typedOver( $sent ) ) {
-			RefusalPlaces::notice(
-				Cards::IDS . '-' . Cards::GUIDE . '-plugins',
-				__( 'Width guide: the rows you typed were not saved, since "Use the builder\'s rows" is ticked. Untick it and save again to keep them.', 'creative-skateboard-builder' )
-			);
+			RefusalPlaces::notice( Cards::IDS . '-' . Cards::GUIDE . '-plugins', Refusals::typedOver() );
 		}
 		self::unoffered( $draft, $shown );
 		self::unsized( $draft, $shown );
@@ -233,13 +230,7 @@ final class Save {
 			$part = (int) ( $kept['values']['part'] ?? 0 );
 			RefusalPlaces::notice(
 				Cards::id( Codes::PRESETS, $kept['path'] ),
-				sprintf(
-					/* translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks. */
-					__( '%1$s holds %2$s, which the %3$s slot doesn\'t offer now. The preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it.', 'creative-skateboard-builder' ),
-					$kept['values']['preset'] ?? '',
-					Cards::products( array( $part ) )[ $part ] ?? '',
-					Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' )
-				)
+				Refusals::unoffered( $kept['values']['preset'] ?? '', Cards::products( array( $part ) )[ $part ] ?? '', Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' ) )
 			);
 		}
 	}
@@ -255,17 +246,7 @@ final class Save {
 			$row = array_search( $note['slot'], array_column( Cards::rows( $shown[ Codes::SLOTS ] ?? null, 'slots' ), 'key' ), true );
 			RefusalPlaces::notice(
 				Cards::IDS . '-slots' . ( false === $row ? '' : '-' . $row . '-units' ),
-				sprintf(
-					/* translators: 1: a number of parts. 2: a slot's label, such as Wheels. */
-					_n(
-						'%1$d part the %2$s slot takes has no set size, so the builder cannot tell how many a build needs and does not offer it. Fill in Number in a set on its Part specs.',
-						'%1$d parts the %2$s slot takes have no set size, so the builder cannot tell how many a build needs and does not offer them. Fill in Number in a set on their Part specs.',
-						$note['count'],
-						'creative-skateboard-builder'
-					),
-					$note['count'],
-					Cards::slotLabel( $shown, $note['slot'] )
-				)
+				Refusals::unsized( $note['count'], Cards::slotLabel( $shown, $note['slot'] ) )
 			);
 		}
 	}
