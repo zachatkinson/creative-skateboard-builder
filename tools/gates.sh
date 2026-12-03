@@ -95,9 +95,10 @@ if gate 3; then
 	fi
 fi
 
-# 4. declare( strict_types=1 ) in every PHP file the plugin ships.
+# 4. declare( strict_types=1 ) in every PHP file the plugin ships, the templates too, as a statement at the start of its
+# line: a comment that holds the text is none (D-1565). PHPCS's Generic.PHP.RequireStrictTypes holds the same by parsing.
 if gate 4; then
-	missing="$(grep -rL 'declare( strict_types=1 );' "${php_files[@]}" --include='*.php' | grep -v '/index.php$' || true)"
+	missing="$(grep -rLE '^declare\( strict_types=1 \);' "${gate_files[@]}" --include='*.php' | grep -v '/index.php$' || true)"
 	if [ -n "$missing" ]; then
 		echo "Gate 4: missing declare( strict_types=1 ):"; echo "$missing"; status=1
 	fi
@@ -282,7 +283,7 @@ fi
 # Check asks of a file it can reach. The domain has none, and gate 13 holds that it runs nothing (the auditor's
 # 1.0.0 P4, three files without it).
 if gate 17; then
-	unguarded="$(grep -rL "defined( 'ABSPATH' )" src --include='*.php' | grep -v '^src/Domain/' || true)"
+	unguarded="$(grep -rLE "^(if \( ! defined\( 'ABSPATH' \) \) \{|defined\( 'ABSPATH' \) \|\| exit;)" src --include='*.php' | grep -v '^src/Domain/' || true)"
 	if [ -n "$unguarded" ]; then
 		echo "Gate 17: no direct-access guard (if ( ! defined( 'ABSPATH' ) ) { exit; }):"; echo "$unguarded"; status=1
 	fi

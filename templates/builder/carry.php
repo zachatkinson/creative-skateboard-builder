@@ -9,6 +9,8 @@
  * @var list<string> $cbuild_carry The lists of fields, each a path the Interactivity API reads.
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 
 foreach ( $cbuild_carry as $cbuild_fields ) :

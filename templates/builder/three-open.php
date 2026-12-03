@@ -7,6 +7,8 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 
 // From 1.5.0 not where the board opens in 3D, the kit's Board view the 3D view: the view opens itself, and no button

@@ -698,6 +698,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1559 · The previous release's members are held across src/ and every template, inherited members and callbacks included](#d-1559--the-previous-releases-members-are-held-across-src-and-every-template-inherited-members-and-callbacks-included--2026-12-03)
 - [D-1560 · PreviousMethodsRule reads callables and array callbacks too](#d-1560--previousmethodsrule-reads-callables-and-array-callbacks-too--2026-12-03)
 - [D-1564 · Gate 7 reads WooCommerce's Internal namespace however it is named, and gate 8's per-cent rule has its snippet](#d-1564--gate-7-reads-woocommerces-internal-namespace-however-it-is-named-and-gate-8s-per-cent-rule-has-its-snippet--2026-12-03)
+- [D-1565 · Every template declares strict types, and a comment is not the declaration or the guard](#d-1565--every-template-declares-strict-types-and-a-comment-is-not-the-declaration-or-the-guard--2026-12-03)
 
 ### Releases and the repository
 
@@ -14764,5 +14765,21 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** the rule is about reaching WooCommerce's private code, which a namespace alias or a string reaches as surely as the full name.
 
 **Tests.** Red: the self-test said "gate 7 did not reject" `7-a-grouped-internal-import`, `7-an-aliased-internal-namespace` and `7-the-internal-namespace-in-a-string`. The tree is clean. Gate 8 rejects its new snippet today. Deliberate breaks: gate 8's pattern made `[0-9]  %` (two spaces), and "gate 8 did not reject 8-space-before-per-cent.pot"; gate 7's new pattern damaged, and its snippets passed.
+
+**Status:** Accepted.
+
+### D-1565 · Every template declares strict types, and a comment is not the declaration or the guard · 2026-12-03
+
+**Context.** The M17 gate audit found 20 of the 37 templates without `declare( strict_types=1 );` (G1), though `docs/STANDARDS.md` asks for it in every file and no decision exempts templates: gate 4 read `src/`, the main file and `uninstall.php` alone. It also found gates 4 and 17 satisfied by a comment that held their text (B15), as `// declare( strict_types=1 );` and `// defined( 'ABSPATH' ) is checked elsewhere`, since both used `grep -L`.
+
+**Decision.**
+
+- **The templates** each declare strict types, on the line before their direct-access guard. Each of the 20 calls only WordPress's escaping and translation functions, `sprintf()` and `number_format_i18n()`, none of which strict types changes, and reads a class constant; none calls a typed method.
+- **PHPCS** runs `Generic.PHP.RequireStrictTypes` on every file `composer lint` reads, `templates/` among them, so a missing or commented declaration is refused by the parser's reading, not by text.
+- **Gate 4** reads the templates too, and matches the declaration at the start of a line. **Gate 17** matches the guard as a statement at the start of a line, either `if ( ! defined( 'ABSPATH' ) ) {` or `defined( 'ABSPATH' ) || exit;`.
+
+**Why:** a rule the standards set for every file is held for every file, and a comment is no declaration.
+
+**Tests.** Red: with the gates as they were, the self-test said "gate 4 did not reject" `4-a-comment-holding-the-declare` and `4-a-template-without-strict-types.template`, and "gate 17 did not reject 17-a-comment-holding-the-guard"; on the tree, the new gate 4 listed the 20 templates, starting `templates/account/my-builds.php`. With the templates declared, PHPCS's new sniff passes; one template with its line taken out gave "Missing required strict_types declaration". The 20 templates call `sprintf()`, `number_format_i18n()`, `_n()` and the escaping functions, none with a typed scalar parameter strict types would hold differently. Deliberate break: gate 4 without the line anchor, and "gate 4 did not reject 4-a-comment-holding-the-declare". The browser and integration suites, which render every template, need a site and are left to the lead's /verify.
 
 **Status:** Accepted.

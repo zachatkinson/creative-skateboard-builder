@@ -14,6 +14,8 @@
  * @var string|null $start With nothing saved, the builder the empty state links to; null where no kit is open (S11-21).
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
