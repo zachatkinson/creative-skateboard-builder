@@ -113,28 +113,14 @@ final class WorkshopView {
 		$rows   = array();
 		$parts  = array();
 		foreach ( $build->picks as $slot => $pick ) {
-			$specs  = array();
-			$ticket = array();
-			foreach ( $pick->specs as $key => $value ) {
-				$said = WorkshopWords::spec( $key, $value );
-				if ( null !== $said ) {
-					$specs[] = $said;
-				}
-			}
-			foreach ( WorkshopWords::ticketSpecs( $slot, $build->kit ) as $key ) {
-				$said = isset( $pick->specs[ $key ] ) ? WorkshopWords::spec( $key, $pick->specs[ $key ] ) : null;
-				if ( null !== $said ) {
-					$ticket[] = $said;
-				}
-			}
 			$rows[]         = array(
 				'slot'     => $slot,
 				'label'    => $labels[ $slot ],
 				'name'     => $pick->name,
 				'sku'      => $pick->sku,
 				'quantity' => $pick->quantity,
-				'specs'    => $specs,
-				'ticket'   => $ticket,
+				'specs'    => self::said( $pick->specs ),
+				'ticket'   => self::said( self::chosen( $pick->specs, WorkshopWords::ticketSpecs( $slot, $build->kit ) ) ),
 			);
 			$parts[ $slot ] = $pick->part;
 		}
@@ -155,6 +141,40 @@ final class WorkshopView {
 			'description' => WorkshopWords::described( $this->named( $build ) ),
 			'steps'       => WorkshopWords::steps( $parts, $build->assembly, $build->kit, $order->get_id() ),
 		);
+	}
+
+	/**
+	 * Each spec as the workshop reads it; one it does not say is left out.
+	 *
+	 * @param array<string, string> $specs The specs, by key.
+	 * @return list<array{label: string, value: string}>
+	 */
+	private static function said( array $specs ): array {
+		$said = array();
+		foreach ( $specs as $key => $value ) {
+			$one = WorkshopWords::spec( $key, $value );
+			if ( null !== $one ) {
+				$said[] = $one;
+			}
+		}
+		return $said;
+	}
+
+	/**
+	 * The specs a list of keys names, in its order, where the pick has them.
+	 *
+	 * @param array<string, string> $specs The pick's specs, by key.
+	 * @param list<string>          $keys  The keys, in their order.
+	 * @return array<string, string>
+	 */
+	private static function chosen( array $specs, array $keys ): array {
+		$chosen = array();
+		foreach ( $keys as $key ) {
+			if ( isset( $specs[ $key ] ) ) {
+				$chosen[ $key ] = $specs[ $key ];
+			}
+		}
+		return $chosen;
 	}
 
 	/**
