@@ -16,35 +16,7 @@ export interface CbuildState {
 	 * From 1.0.0: whether the wheels picked come with their bearings (the `bearings_included` spec), so the kit's bearings slot counts as filled and its step is no step (D-246).
 	 */
 	bearings_included: boolean;
-	/**
-	 * From 1.0.0: how the shop writes a price, from WooCommerce's settings and their filters, for a page that formats a total itself. `format` puts the symbol (`%1$s`) beside the amount (`%2$s`), as `get_woocommerce_price_format()` does.
-	 */
-	currency: {
-		/**
-		 * The currency's ISO 4217 code: the shop's, or a currency switcher's.
-		 */
-		code: string;
-		/**
-		 * Its symbol, as plain text.
-		 */
-		symbol: string;
-		/**
-		 * How many decimals a price shows.
-		 */
-		decimals: number;
-		/**
-		 * Between the whole amount and its decimals, as plain text with no HTML entity.
-		 */
-		decimal_separator: string;
-		/**
-		 * Between thousands, as plain text with no HTML entity.
-		 */
-		thousand_separator: string;
-		/**
-		 * Where the symbol goes, as plain text: `%1$s%2$s`, `%2$s%1$s`, or either with a no-break space (U+00A0) between, as WooCommerce has it. From 1.0.0 the space is the character, not `&nbsp;`.
-		 */
-		format: string;
-	};
+	currency: Currency;
 	/**
 	 * From 1.0.0, only on the answer to a build link that carries `_saved`, the UUID of the signed-in customer's own saved build of this kit, where it has changed since it was saved: what changed and the prices then and now (spec: A saved build that has changed; D-254, D-278). The answer's state is then the build with the closest parts in place, at the review.
 	 */
@@ -737,12 +709,7 @@ export interface CbuildState {
 			 * The total in whole minor units.
 			 */
 			amount: number;
-			/**
-			 * The answer's `currency`, as it is.
-			 */
-			currency: {
-				[k: string]: unknown;
-			};
+			currency: Currency;
 		};
 		/**
 		 * From 1.4.0 (#139, D-470): the board in three dimensions, for the 3D view to draw, as `Domain\Scene\Scene` measures it from the picks' specs and `cbuild_scene` answers. Present only where the kit's 3D view is on (`view_3d` in `_cbuild_settings`), and null before a deck with a width is picked. Every length is a whole micrometre and every angle a tenth of a degree. The origin is on the deck's top face midway between the trucks; x runs toward the nose, y across and z up. An empty slot's part is null.
@@ -920,6 +887,35 @@ export interface CbuildState {
 		};
 		[k: string]: unknown;
 	};
+}
+/**
+ * From 1.0.0: how the shop writes a price, from WooCommerce's settings and their filters, for a page that formats a total itself. `format` puts the symbol (`%1$s`) beside the amount (`%2$s`), as `get_woocommerce_price_format()` does.
+ */
+export interface Currency {
+	/**
+	 * The currency's ISO 4217 code: the shop's, or a currency switcher's.
+	 */
+	code: string;
+	/**
+	 * Its symbol, as plain text.
+	 */
+	symbol: string;
+	/**
+	 * How many decimals a price shows.
+	 */
+	decimals: number;
+	/**
+	 * Between the whole amount and its decimals, as plain text with no HTML entity.
+	 */
+	decimal_separator: string;
+	/**
+	 * Between thousands, as plain text with no HTML entity.
+	 */
+	thousand_separator: string;
+	/**
+	 * Where the symbol goes, as plain text: `%1$s%2$s`, `%2$s%1$s`, or either with a no-break space (U+00A0) between, as WooCommerce has it. From 1.0.0 the space is the character, not `&nbsp;`.
+	 */
+	format: string;
 }
 /**
  * A photo at the catalogue's size.

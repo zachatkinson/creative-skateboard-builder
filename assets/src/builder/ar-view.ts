@@ -7,6 +7,7 @@ import type { Renderer } from './picture';
 import { fail, words } from './failure';
 import { coded } from './qr-dialog';
 import { root } from './root';
+import { sayAgain } from './say-again';
 import { scened } from './picture';
 import type { State } from './shape';
 import { shareable } from './share-link';
@@ -275,7 +276,7 @@ function immersed(
 	const { overlay } = given;
 	return {
 		...given,
-		xr: ( window.navigator as unknown as { xr: XRSystem } ).xr,
+		xr: window.navigator.xr,
 		renderer: shown.gl as never,
 		// Stryker disable next-line OptionalChaining,ArrowFunction: the 3D view's chunk always lends; a renderer without it, a test's, draws nothing to hold.
 		lend: () => shown.lend?.() ?? ( () => undefined ),
@@ -293,7 +294,7 @@ function immersed(
 		// (D-1072). No failure is told: the device can show the board.
 		denied: () => {
 			state.ar.denied = true;
-			state.status = words( '.cbuild-3d__ar-denied' );
+			sayAgain( state, 'status', words( '.cbuild-3d__ar-denied' ) );
 		},
 		permissions: window.navigator.permissions,
 		ended: () => {

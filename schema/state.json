@@ -881,7 +881,7 @@
 					"required": ["amount", "currency"],
 					"properties": {
 						"amount": { "description": "The total in whole minor units.", "type": "integer" },
-						"currency": { "description": "The answer's `currency`, as it is.", "type": "object", "additionalProperties": true }
+						"currency": { "$ref": "#/properties/currency" }
 					}
 				},
 				"scene": {

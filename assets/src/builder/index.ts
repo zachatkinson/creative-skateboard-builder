@@ -5,7 +5,12 @@
 import { registerBlockType, type EditProps } from '@wordpress/blocks';
 import { createElement as el, Fragment, useState } from '@wordpress/element';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
-import { ComboboxControl, PanelBody, Placeholder } from '@wordpress/components';
+import {
+	ComboboxControl,
+	PanelBody,
+	Placeholder,
+	ToggleControl,
+} from '@wordpress/components';
 import ServerSideRender from '@wordpress/server-side-render';
 import { __ } from '@wordpress/i18n';
 import { useKits, type Found } from './kit-search';
@@ -15,9 +20,9 @@ import './style.scss';
 const NAME = 'creative-skateboard-builder/builder';
 
 /**
- * A product's title as plain text: WordPress gives it with its entities written out.
+ * A product's name as plain text: the Store API gives it with its entities written out.
  *
- * @param rendered The title as the REST API gives it.
+ * @param rendered The name as the Store API gives it.
  */
 export function plain( rendered: string ): string {
 	const text = new DOMParser().parseFromString( rendered, 'text/html' );
@@ -25,12 +30,12 @@ export function plain( rendered: string ): string {
 }
 
 /**
- * The kit chooser: a combobox over the shop's products, as the owner types.
+ * The kit chooser: a combobox over the shop's kits, as the owner types.
  *
  * @param props               The block's props.
  * @param props.attributes    Its attributes.
  * @param props.setAttributes Sets them.
- * @param found               The products the search found, listed by their titles as text.
+ * @param found               The kits the search found, listed by their names as text.
  * @param onSearchTyped       Told what the owner types.
  */
 function chooser(
@@ -43,17 +48,40 @@ function chooser(
 		__nextHasNoMarginBottom: true,
 		label: __( 'Kit', 'creative-skateboard-builder' ),
 		help: __(
-			'The builder kit this block sells. Type to search the shop.',
+			'The builder kit this block sells. Type to search the shop’s kits.',
 			'creative-skateboard-builder'
 		),
 		value: attributes.kit > 0 ? String( attributes.kit ) : null,
 		options: found.map( ( product ) => ( {
 			value: String( product.id ),
-			label: plain( product.title.rendered ),
+			label: plain( product.name ),
 		} ) ),
 		onFilterValueChange: onSearchTyped,
 		onChange: ( value: string | null ) =>
 			setAttributes( { kit: value ? Number( value ) : 0 } ),
+	} );
+}
+
+/**
+ * The toggle for the kit's name as the page's h1 (block.json's `title`), for a page with no title of its own (S5-12).
+ *
+ * @param props               The block's props.
+ * @param props.attributes    Its attributes.
+ * @param props.setAttributes Sets them.
+ */
+function heading( { attributes, setAttributes }: EditProps ) {
+	return el( ToggleControl, {
+		__nextHasNoMarginBottom: true,
+		label: __(
+			'Show the kit’s name as the page’s heading',
+			'creative-skateboard-builder'
+		),
+		help: __(
+			'For a page with no title of its own. The name is then the page’s main heading.',
+			'creative-skateboard-builder'
+		),
+		checked: true === attributes.title,
+		onChange: ( on: boolean ) => setAttributes( { title: on } ),
 	} );
 }
 
@@ -102,7 +130,8 @@ function Edit( props: EditProps ) {
 			el(
 				PanelBody,
 				{ title: __( 'Kit', 'creative-skateboard-builder' ) },
-				choose
+				choose,
+				heading( props )
 			)
 		),
 		el( 'div', useBlockProps(), preview( props.attributes, choose ) )

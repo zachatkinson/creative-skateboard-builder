@@ -14,7 +14,8 @@ import {
 import { carted, close, measured } from '../../assets/src/builder/boxes';
 import { count } from '../../assets/src/builder/count';
 import { cut } from '../../assets/src/builder/cut';
-import { money, type Currency } from '../../assets/src/builder/money';
+import { money } from '../../assets/src/builder/money';
+import type { Currency } from '../../assets/src/types/state';
 import {
 	FADE,
 	TIMES,
@@ -670,6 +671,7 @@ describe( 'a part removed', () => {
 
 describe( 'money', () => {
 	const dollars: Currency = {
+		code: 'USD',
 		symbol: '$',
 		decimals: 2,
 		decimal_separator: '.',
@@ -685,6 +687,7 @@ describe( 'money', () => {
 		expect( money( -1250, dollars ) ).toBe( '-$12.50' );
 		// fr_CA: a comma for the decimals, a no-break space for thousands and before the symbol on the right.
 		const french = {
+			code: 'CAD',
 			symbol: '$',
 			decimals: 2,
 			decimal_separator: ',',
@@ -713,6 +716,7 @@ describe( 'money', () => {
 
 describe( 'count', () => {
 	const dollars: Currency = {
+		code: 'USD',
 		symbol: '$',
 		decimals: 2,
 		decimal_separator: '.',
@@ -744,7 +748,7 @@ describe( 'count', () => {
 		count(
 			10000,
 			20000,
-			'$200.00 server',
+			'$200.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
@@ -759,8 +763,24 @@ describe( 'count', () => {
 			'$100.00',
 			'$187.50',
 			'$200.00',
-			'$200.00 server',
+			'$200.00',
 		] );
+		expect( frames ).toEqual( [] );
+	} );
+
+	// S5-13: the frames are written by the shop's settings, not through WooCommerce's filters. Where the server's own
+	// string isn't what they write, as on a shop that trims zeros, the total changes at once, never in another shape.
+	it( 'changes at once where the server writes the total another way than the frames would', () => {
+		const shown: string[] = [];
+		count(
+			11800,
+			12000,
+			'$120',
+			dollars,
+			( text ) => shown.push( text ),
+			false
+		);
+		expect( shown ).toEqual( [ '$120' ] );
 		expect( frames ).toEqual( [] );
 	} );
 
@@ -769,7 +789,7 @@ describe( 'count', () => {
 		count(
 			20000,
 			10000,
-			'last',
+			'$100.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
@@ -814,14 +834,14 @@ describe( 'count', () => {
 		count(
 			100,
 			200,
-			'first',
+			'$2.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
 		);
 		run( 0 );
 		cut();
-		expect( shown.at( -1 ) ).toBe( 'first' );
+		expect( shown ).toEqual( [ '$1.00', '$1.00', '$2.00' ] );
 		expect( cancelled ).toHaveLength( 1 );
 		run( 100 );
 		expect( shown.at( -1 ), 'the frame waiting is cancelled' ).not.toBe(
@@ -830,24 +850,28 @@ describe( 'count', () => {
 		count(
 			100,
 			300,
-			'second',
+			'$3.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
 		);
+		const second = shown.length;
 		count(
 			300,
-			400,
-			'third',
+			500,
+			'$5.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
 		);
-		expect( shown.slice( -2 ) ).toEqual( [ 'second', '$3.00' ] );
+		expect(
+			shown.slice( second ),
+			'the second lands, the third starts'
+		).toEqual( [ '$3.00', '$3.00' ] );
 		cut();
-		expect( shown.at( -1 ) ).toBe( 'third' );
+		expect( shown.at( -1 ) ).toBe( '$5.00' );
 		cut();
-		expect( shown.filter( ( text ) => 'third' === text ) ).toHaveLength(
+		expect( shown.filter( ( text ) => '$5.00' === text ) ).toHaveLength(
 			1
 		);
 	} );

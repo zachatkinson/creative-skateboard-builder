@@ -2615,6 +2615,19 @@ describe( 'copying the build link', () => {
 		expect( state.status ).toBe( 'Link copied.' );
 	} );
 
+	// S9-11: a polite region says nothing when its words are set to what it holds, so a second Copy link empties it
+	// and says the words again on the next frame, as the dimmed Next does.
+	it( 'says the link was copied again when Copy link is pressed a second time', async () => {
+		share( () => Promise.resolve() );
+		await actions.copy();
+		await actions.copy();
+		expect( state.status, 'emptied, so the region hears a change' ).toBe(
+			''
+		);
+		vi.advanceTimersToNextFrame();
+		expect( state.status ).toBe( 'Link copied.' );
+	} );
+
 	it( 'selects the link for the shopper to copy when the browser refuses', async () => {
 		const { link } = share( () => Promise.reject( new Error( 'denied' ) ) );
 		await actions.copy();

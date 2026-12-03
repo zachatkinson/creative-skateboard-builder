@@ -16,7 +16,7 @@ import type { Place } from '../picture';
 import { environment } from './environment';
 import { images } from './images';
 import { maple } from './maple';
-import { windowOf, type Drawing, type Needs } from './needs';
+import { windowOf, type Needs } from './needs';
 import { stage, type Staged } from './stage';
 import { TRICKS } from './tricks';
 
@@ -102,7 +102,7 @@ export function open( opening: Opening ): Opened {
 	const shade = maple( canvas, view, sheet() );
 	const renderer = webgl( canvas );
 	const shown = stage( {
-		renderer: renderer as unknown as Drawing,
+		renderer,
 		reduced: opening.reduced,
 		opens: opening.opens,
 		maple: shade,
@@ -112,7 +112,7 @@ export function open( opening: Opening ): Opened {
 			.deviceMemory,
 		texture: images( view, sheet ),
 		...compiling( renderer ),
-		environment,
+		environment: () => environment( renderer ),
 	} );
 	// A test reads the frames and the memory through the page's probe, which only a browser test turns on.
 	if (

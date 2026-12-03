@@ -908,6 +908,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1289 · AR's share link is its own module, and the 3D view and AR fail through one sequence](#d-1289--ars-share-link-is-its-own-module-and-the-3d-view-and-ar-fail-through-one-sequence--2026-12-02)
 - [D-1290 · The builder's head comes before its stage in the markup](#d-1290--the-builders-head-comes-before-its-stage-in-the-markup--2026-12-03)
 - [D-1291 · The builder's stylesheet decides each value once, and its gutters follow the builder's direction](#d-1291--the-builders-stylesheet-decides-each-value-once-and-its-gutters-follow-the-builders-direction--2026-12-03)
+- [D-1292 · The builder's TypeScript minors: the count's shape, the kit search, the type names and the last casts](#d-1292--the-builders-typescript-minors-the-counts-shape-the-kit-search-the-type-names-and-the-last-casts--2026-12-03)
 
 ## The decisions
 
@@ -12666,6 +12667,24 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why.** Each value decided once. A theme with uneven root padding now gets the right side in either direction. The other rules render as they did, except that the chips' band is 6 px, as on every control (WCAG 2.4.7 and 2.4.11, D-229).
 
 **Tests.** `builder.spec.ts`'s "keeps a theme's left and right padding on their own sides, in either direction": red in the rtl project before the swap (`48px 20px`), green in every project after. Stylelint, `npm run budget` (8.5 kB of the styles' 10 kB) and the browser set at /verify.
+
+**Status:** Accepted.
+
+### D-1292 · The builder's TypeScript minors: the count's shape, the kit search, the type names and the last casts · 2026-12-03
+
+**Context.** The 1.6.0 audit's TypeScript minors in the builder (L1-19), and S5-3's last casts. S5-13: the counting total's frames were written by the plugin's own formatter, which applies none of WooCommerce's price filters, so a shop that trims zeros counted "$118.00 … $119.97" and landed on "$120". S5-12: the block's kit search listed every product, and its `title` attribute had no control. S5-14: two generated interfaces were both `CbuildSettings`, and eight of the ten type files are imported by no script. S5-8: the usual maple is written in the stylesheet and in the 3D view. S5-3: five `as unknown as` casts were left in `assets/src/builder`.
+
+**Decision.**
+
+- **S5-13: the count runs only where it lands in its own shape.** `count()` compares what its frames would write for the new total with the server's own string, and changes the total at once where they differ. No route change: the server's string is the test, so any filter or currency plugin that changes the shape turns the count off, and the rest keep it.
+- **S5-12: the Store API's products route with `type=cbuild_kit`,** the search WooCommerce's own product pickers use, published products only. `/wp/v2/product` can't filter by product type: WooCommerce registers `product_type` as a private taxonomy with no REST field (`includes/class-wc-post-types.php:66-81`, WooCommerce 11.3.1), and the Store API lists the type in its `type` argument from `wc_get_product_types()` (`src/StoreApi/Routes/V1/Products.php:247-253`). A `ToggleControl` sets `title`: "Show the kit's name as the page's heading".
+- **S5-14:** the kit document's schema is titled `cbuild_kit_settings`, so its type is `CbuildKitSettings`, and `tests/js/generated-types.test.ts` holds each document's interface name apart. The eight unread type files stay generated: `npm run types` makes one from each schema in `schema/`, so a script that comes to read a stored document (the admin's, or another plugin's) has its type, and CI's check that the tree is unchanged keeps each in step with its schema.
+- **S5-8:** the z-up turn was already one `upright()` (`three/world.ts`), used by the stage and AR's export. The maple stays written twice, as the stylesheet's fallback and as `COLOURS.maple`: docs/HOOKS.md lets a theme set `--cbuild-maple` on `.cbuild` or above it, and a default set on `.cbuild` would hide one set above. A test in `three-materials.test.ts` ties the two.
+- **S5-3:** `view.money.currency` refers to the answer's own `currency` in `schema/state.json`, so the store reads the generated `Currency` and `money.ts`'s copy goes. `environment()` takes three's `WebGLRenderer`, which the chunk's entry holds and hands it, and the stage's narrower `Drawing` no longer stands in for it. AR's ply canvas is typed as the `OffscreenCanvas` it is. `navigator.xr` is read as the browser types it, possibly missing, and `press()` says it failed where there is none. No `as unknown as` is left in `assets/src/builder`. Three are outside lane 1's files: the admin's two (`admin/form/views.ts`, `list-columns.ts`) and the inline script's jQuery lookup (`inline/start-follow.ts:28`), which narrows as `Window & { jQuery?: Query }` with no cast; L3-27's gate waits on them.
+
+**Why.** S5-13: a total that counts in one shape and lands in another reads as a mistake, and a count that only fades loses nothing. S5-12: a kit chooser that offers a truck leaves an empty preview with no word why. The rest: each fact in one place, and types the compiler checks rather than asserts.
+
+**Tests.** `motion.test.ts` "changes at once where the server writes the total another way than the frames would"; `block.test.ts` for the kits' search and the toggle; `generated-types.test.ts`; `three-materials.test.ts` "the usual maple"; `three-ar-webxr.test.ts` "says failed where the browser has no XR".
 
 **Status:** Accepted.
 

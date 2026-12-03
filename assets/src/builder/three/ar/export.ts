@@ -42,7 +42,9 @@ export interface Made {
  *
  * @param texture The texture.
  */
-function canvasCopy( texture: DataTexture ): CanvasTexture | null {
+function canvasCopy(
+	texture: DataTexture
+): CanvasTexture< OffscreenCanvas > | null {
 	const { data, width, height } = texture.image as {
 		data: Uint8Array;
 		width: number;
@@ -60,7 +62,7 @@ function canvasCopy( texture: DataTexture ): CanvasTexture | null {
 	const pixels = context.createImageData( width, height );
 	pixels.data.set( data );
 	context.putImageData( pixels, 0, 0 );
-	const copy = new CanvasTexture( canvas as unknown as HTMLCanvasElement );
+	const copy = new CanvasTexture( canvas );
 	copy.colorSpace = texture.colorSpace;
 	copy.wrapS = texture.wrapS;
 	copy.flipY = texture.flipY;

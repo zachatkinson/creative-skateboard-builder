@@ -10,6 +10,8 @@
  * - The layout follows the builder's own width (container queries), so it works in a narrow column as at full width.
  */
 
+@use "sass:list";
+
 /* What the builder is drawn with. A theme sets any of these on `.cbuild` to restyle it. */
 .cbuild {
 	--cbuild-text: currentcolor;
@@ -57,6 +59,16 @@ $panel-inset: max(var(--cbuild-gap), (100% - var(--cbuild-measure)) / 2);
 
 // A chosen card: the radio checked, as the shopper's own pick paints it before the server answers.
 $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked)";
+
+// A pressed button of the picture's, filled in the accent, in bold: the board's sides and the 3D view's Open, one rule
+// each, so a theme can reach either (S5-10).
+@mixin cbuild-pressed {
+	border-color: var(--cbuild-accent);
+	background: var(--cbuild-accent);
+	color: var(--cbuild-text);
+	-webkit-text-fill-color: var(--cbuild-on-accent);
+	font-weight: 600;
+}
 
 // Read by a screen reader, not shown (S6-12).
 %cbuild-hidden {
@@ -1731,11 +1743,7 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 }
 
 .cbuild.cbuild .cbuild-picture__sides .cbuild-button[aria-pressed="true"] {
-	border-color: var(--cbuild-accent);
-	background: var(--cbuild-accent);
-	color: var(--cbuild-text);
-	-webkit-text-fill-color: var(--cbuild-on-accent);
-	font-weight: 600;
+	@include cbuild-pressed;
 }
 
 /* A tick drawn by its outline, which a mirrored stylesheet leaves as it is. */
@@ -3171,11 +3179,7 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 
 /* Pressed while the view is open, marked as the board's sides are: filled in the accent, in bold. */
 .cbuild.cbuild .cbuild-3d__open[aria-pressed="true"] {
-	border-color: var(--cbuild-accent);
-	background: var(--cbuild-accent);
-	color: var(--cbuild-text);
-	-webkit-text-fill-color: var(--cbuild-on-accent);
-	font-weight: 600;
+	@include cbuild-pressed;
 }
 
 /* One wording of the hint: a phone's gestures where the pointer is coarse, the keys where it is fine (F49, D-589). */
@@ -3391,8 +3395,14 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
  * opens. Where the view can't be shown the store marks the picture flat, and it is the 2D picture's layout again;
  * without the script, scripting is none and it is the 2D picture alone.
  */
+// The picture laid out for the 3D view from the first paint, in the stage (S5-10: written once).
+$first: ".cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)";
+
+// The camera's rows under the frame, in order.
+$camera-rows: note, keys, places, tricks, moves;
+
 @media (scripting: enabled) {
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)) {
+	:where(#{$first}) {
 		grid-template-rows:
 			auto auto minmax(0, 1fr)
 			auto auto auto auto auto auto auto;
@@ -3403,7 +3413,7 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 		display: contents;
 	}
 
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+	:where(#{$first})
 		:where(
 			.cbuild-3d__frame,
 			.cbuild-3d__note,
@@ -3417,15 +3427,14 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 		min-inline-size: 0;
 	}
 
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
-		:where(.cbuild-3d__frame) {
+	:where(#{$first}) :where(.cbuild-3d__frame) {
 		grid-row: 3;
 		margin-block: var(--cbuild-gap-small);
 	}
 
 	/* The board, the outline before a part is picked and a deck's photo share the frame's cell, placed in it, so none
 	   takes a column of its own beside the frame. */
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+	:where(#{$first})
 		:where(
 			.cbuild-board:not(.cbuild-board--bar),
 			.cbuild-picture__empty,
@@ -3434,38 +3443,18 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 		grid-column: 1 / -1;
 	}
 
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
-		:where(.cbuild-3d__note) {
-		grid-row: 4;
+	@each $row in $camera-rows {
+		:where(#{$first}) :where(.cbuild-3d__#{$row}) {
+			grid-row: list.index($camera-rows, $row) + 3;
+		}
 	}
 
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
-		:where(.cbuild-3d__keys) {
-		grid-row: 5;
-	}
-
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
-		:where(.cbuild-3d__places) {
-		grid-row: 6;
-	}
-
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
-		:where(.cbuild-3d__tricks) {
-		grid-row: 7;
-	}
-
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
-		:where(.cbuild-3d__moves) {
-		grid-row: 8;
-	}
-
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
-		:where(.cbuild-3d__ar) {
+	:where(#{$first}) :where(.cbuild-3d__ar) {
 		grid-row: 9;
 		margin-block-start: var(--cbuild-gap-small);
 	}
 
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
+	:where(#{$first})
 		:where(
 			.cbuild-3d__keys,
 			.cbuild-3d__places,
@@ -3475,8 +3464,7 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 		margin-block-start: var(--cbuild-gap-small);
 	}
 
-	:where(.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat))
-		:where(.cbuild-picture__controls, .cbuild-picture__turn) {
+	:where(#{$first}) :where(.cbuild-picture__controls, .cbuild-picture__turn) {
 		grid-row: 10;
 	}
 
@@ -3533,27 +3521,18 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 	   camera's rows go under both. */
 	@media (orientation: landscape) and (max-height: 30rem) {
 		@container cbuild (width < 64rem) {
-			:where(
-				.cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)
-			) {
+			:where(#{$first}) {
 				grid-template-rows:
 					auto auto auto minmax(0, 1fr)
 					auto auto auto auto auto;
 			}
 
-			:where(
-					.cbuild__stage
-						.cbuild-picture--first:not(.cbuild-picture--flat)
-				)
-				:where(.cbuild-3d__frame) {
+			:where(#{$first}) :where(.cbuild-3d__frame) {
 				grid-area: 1 / 2 / 5 / 3;
 				margin-block: 0;
 			}
 
-			:where(
-					.cbuild__stage
-						.cbuild-picture--first:not(.cbuild-picture--flat)
-				)
+			:where(#{$first})
 				:where(
 					.cbuild-board:not(.cbuild-board--bar),
 					.cbuild-picture__empty,
@@ -3562,51 +3541,13 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 				grid-area: 1 / 2 / 5 / 3;
 			}
 
-			:where(
-					.cbuild__stage
-						.cbuild-picture--first:not(.cbuild-picture--flat)
-				)
-				:where(.cbuild-3d__note) {
-				grid-row: 5;
+			@each $row in $camera-rows {
+				:where(#{$first}) :where(.cbuild-3d__#{$row}) {
+					grid-row: list.index($camera-rows, $row) + 4;
+				}
 			}
 
-			:where(
-					.cbuild__stage
-						.cbuild-picture--first:not(.cbuild-picture--flat)
-				)
-				:where(.cbuild-3d__keys) {
-				grid-row: 6;
-			}
-
-			:where(
-					.cbuild__stage
-						.cbuild-picture--first:not(.cbuild-picture--flat)
-				)
-				:where(.cbuild-3d__places) {
-				grid-row: 7;
-			}
-
-			:where(
-					.cbuild__stage
-						.cbuild-picture--first:not(.cbuild-picture--flat)
-				)
-				:where(.cbuild-3d__tricks) {
-				grid-row: 8;
-			}
-
-			:where(
-					.cbuild__stage
-						.cbuild-picture--first:not(.cbuild-picture--flat)
-				)
-				:where(.cbuild-3d__moves) {
-				grid-row: 9;
-			}
-
-			:where(
-					.cbuild__stage
-						.cbuild-picture--first:not(.cbuild-picture--flat)
-				)
-				:where(.cbuild-picture__controls) {
+			:where(#{$first}) :where(.cbuild-picture__controls) {
 				grid-area: 3 / 1;
 			}
 		}

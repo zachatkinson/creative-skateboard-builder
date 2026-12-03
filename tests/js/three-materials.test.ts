@@ -2,11 +2,13 @@
  * The 3D view's materials (C-15, C-16): the texture asked for a part is read by name wherever the material is given
  * back or copied, and a copy leaves it on the material it came from.
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MeshStandardMaterial, Texture } from 'three';
 import {
 	asked,
 	bare,
+	COLOURS,
 	material,
 	textured,
 } from '../../assets/src/builder/three/materials';
@@ -65,5 +67,18 @@ describe( 'bare', () => {
 		expect( copy.userData ).toEqual( {} );
 		expect( made.userData ).toBe( kept );
 		expect( asked( made ) ).toBe( pending );
+	} );
+} );
+
+// S5-8: the usual maple is written twice, as the flat board's fallback in the stylesheet and as the 3D view's colour,
+// since a theme may set --cbuild-maple on .cbuild or above it (docs/HOOKS.md), which a default set on .cbuild would hide.
+describe( 'the usual maple', () => {
+	it( 'is the same colour in the flat board and in the 3D view', () => {
+		const style = readFileSync( 'assets/src/builder/style.scss', 'utf8' );
+		const fallbacks = [
+			...style.matchAll( /var\(--cbuild-maple,\s*(#[0-9a-f]{6})\)/gi ),
+		].map( ( found ) => found[ 1 ] );
+		expect( fallbacks.length ).toBeGreaterThan( 0 );
+		expect( new Set( fallbacks ) ).toEqual( new Set( [ COLOURS.maple ] ) );
 	} );
 } );

@@ -7,6 +7,7 @@
 		"assets/src/builder/name.ts",
 		"assets/src/builder/reset.ts",
 		"assets/src/builder/root.ts",
+		"assets/src/builder/say-again.ts",
 		"assets/src/builder/shape.ts",
 		"assets/src/builder/store-state.ts",
 		"assets/src/builder/three/ar/index.ts",

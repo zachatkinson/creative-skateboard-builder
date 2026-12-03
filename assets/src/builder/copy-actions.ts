@@ -3,6 +3,7 @@
  * browser refuses, the link selected in its field for the shopper to copy (C-32).
  */
 import { root } from './root';
+import { sayAgain } from './say-again';
 import { state } from './store-state';
 
 /**
@@ -31,7 +32,7 @@ export const copyActions = {
 	 */
 	async copy(): Promise< void > {
 		if ( await copied( state.view.review.link, '.cbuild-share__link' ) ) {
-			state.status = state.view.review.copied;
+			sayAgain( state, 'status', state.view.review.copied );
 		}
 	},
 	/**
@@ -41,7 +42,7 @@ export const copyActions = {
 	async arCopy(): Promise< void > {
 		// Said in the dialog's own status: showModal() makes the builder's, outside it, inert (D-1073).
 		if ( await copied( state.ar.link, '.cbuild-3d__qr-link' ) ) {
-			state.ar.copied = state.view.review.copied;
+			sayAgain( state.ar, 'copied', state.view.review.copied );
 		}
 	},
 };
