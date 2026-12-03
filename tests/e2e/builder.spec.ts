@@ -4639,6 +4639,23 @@ test.describe( "The builder's styles", () => {
 				'0.55'
 			);
 			expect( await dim( chip( '52' ) ), 'the size picked' ).toBe( '1' );
+			// Where the pointer meets a size: the sold-out one says it can't be picked, the other that it can.
+			const pointer = ( shown: Locator ) =>
+				shown.evaluate( ( label ) => {
+					label.scrollIntoView( { block: 'center' } );
+					const box = label.getBoundingClientRect();
+					const under = document.elementFromPoint(
+						box.left + box.width / 2,
+						box.top + box.height / 2
+					);
+					return under ? getComputedStyle( under ).cursor : '';
+				} );
+			expect( await pointer( chip( '54' ) ), 'the sold-out size' ).toBe(
+				'not-allowed'
+			);
+			expect( await pointer( chip( '52' ) ), 'the size picked' ).toBe(
+				'pointer'
+			);
 		} finally {
 			stock( 'instock' );
 			runPhp(
