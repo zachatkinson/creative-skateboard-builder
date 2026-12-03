@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -57,8 +58,7 @@ final class StatusLine {
 			? sprintf( _n( '%s part no longer fits.', '%s parts no longer fit.', count( Cast::items( $changes['changes'] ?? null ) ), 'creative-skateboard-builder' ), number_format_i18n( count( Cast::items( $changes['changes'] ?? null ) ) ) )
 			: self::said( Cast::str( $picture['description'] ?? null ), $sum, isset( $total['estimate'] ) ? Cast::str( Cast::map( $total['estimate'] )['text'] ?? null ) : null );
 		if ( '' !== $moved ) {
-			/* translators: 1: what the build moved to, such as "Hard Hat is now 8.5″.". 2: what the status says after it. */
-			$status = sprintf( __( '%1$s %2$s', 'creative-skateboard-builder' ), $moved, $status );
+			$status = ListWords::sentences( $moved, $status );
 		}
 
 		return $status;

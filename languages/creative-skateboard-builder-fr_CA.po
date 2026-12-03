@@ -4051,8 +4051,8 @@ msgid_plural "%s parts no longer fit."
 msgstr[0] "%s pièce n’est plus compatible."
 msgstr[1] "%s pièces ne sont plus compatibles."
 
-#. translators: 1: what the build moved to, such as "Hard Hat is now 8.5″.". 2: what the status says after it.
-#: src/Front/BuilderView/StatusLine.php:61
+#. translators: 1: a sentence, such as "Hard Hat is now 8.5″.". 2: the sentence after it.
+#: src/Front/Words/ListWords.php:62
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"

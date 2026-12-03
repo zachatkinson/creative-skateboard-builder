@@ -909,6 +909,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1290 · The builder's head comes before its stage in the markup](#d-1290--the-builders-head-comes-before-its-stage-in-the-markup--2026-12-03)
 - [D-1291 · The builder's stylesheet decides each value once, and its gutters follow the builder's direction](#d-1291--the-builders-stylesheet-decides-each-value-once-and-its-gutters-follow-the-builders-direction--2026-12-03)
 - [D-1292 · The builder's TypeScript minors: the count's shape, the kit search, the type names and the last casts](#d-1292--the-builders-typescript-minors-the-counts-shape-the-kit-search-the-type-names-and-the-last-casts--2026-12-03)
+- [D-1293 · Two sentences are joined by a translatable pattern, ListWords::sentences()](#d-1293--two-sentences-are-joined-by-a-translatable-pattern-listwordssentences--2026-12-03)
 - [D-1294 · The 3D view's off-page canvases are OffscreenCanvas, so gate 14 can read its entry](#d-1294--the-3d-views-off-page-canvases-are-offscreencanvas-so-gate-14-can-read-its-entry--2026-12-03)
 
 ## The decisions
@@ -12686,6 +12687,18 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why.** S5-13: a total that counts in one shape and lands in another reads as a mistake, and a count that only fades loses nothing. S5-12: a kit chooser that offers a truck leaves an empty preview with no word why. The rest: each fact in one place, and types the compiler checks rather than asserts.
 
 **Tests.** `motion.test.ts` "changes at once where the server writes the total another way than the frames would"; `block.test.ts` for the kits' search and the toggle; `generated-types.test.ts`; `three-materials.test.ts` "the usual maple"; `three-ar-webxr.test.ts` "says failed where the browser has no XR".
+
+**Status:** Accepted.
+
+### D-1293 · Two sentences are joined by a translatable pattern, ListWords::sentences() · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-18 (L1-9): translated sentences were joined with `' '` in code: the empty search's two (`BuilderView.php:1612-1614` then, `BuilderView/EmptySearch.php` since the split) and Site Health's (`SiteHealth.php:274` to `:280`, `:333`, `:342`). A language that puts no space between sentences, as Chinese and Japanese do, couldn't take it out. The status line already joined its two through a translatable `%1$s %2$s` (`StatusLine.php:61`).
+
+**Decision.** One joiner, `ListWords::sentences( $first, $second )`, through that same msgid with one translators comment ("a sentence … the sentence after it"), so the French entry already there serves it. The empty search and the status line call it now. Site Health is lane 2's file and adopts it in L2-23; nothing there changes here.
+
+**Why.** A sentence's join is the translation's call, as a list's is (D-460). Reusing the status line's msgid keeps one string for one job, and its French is unchanged.
+
+**Tests.** `SentenceJoinTest`: English keeps its space; a translation of `%1$s %2$s` as `%1$s%2$s` joins the empty search's sentences with none.
 
 **Status:** Accepted.
 

@@ -55,10 +55,12 @@ final class EmptySearch {
 		if ( ! $shown ) {
 			$text = '';
 		} elseif ( array() !== $elsewhere ) {
-			/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
-			$text = sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query ) . ' '
+			$text = ListWords::sentences(
+				/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
+				sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query ),
 				/* translators: 1: what the shopper searched for. 2: deck widths, such as 8″ or 8.5″. */
-				. sprintf( __( '%1$s comes in %2$s.', 'creative-skateboard-builder' ), $query, ListWords::either( array_column( $elsewhere, 'text' ) ) );
+				sprintf( __( '%1$s comes in %2$s.', 'creative-skateboard-builder' ), $query, ListWords::either( array_column( $elsewhere, 'text' ) ) )
+			);
 		} elseif ( $why ) {
 			/* translators: %s: how many parts match the search. */
 			$text = sprintf( _n( '%s part matches, but it doesn’t fit your build.', '%s parts match, but they don’t fit your build.', $hidden, 'creative-skateboard-builder' ), number_format_i18n( $hidden ) );

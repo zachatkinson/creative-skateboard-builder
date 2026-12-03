@@ -48,6 +48,21 @@ final class ListWords {
 	}
 
 	/**
+	 * Two sentences, one after the other, as the page's language puts them (S3-18, D-1293): a translation that writes no
+	 * space between sentences, as Chinese and Japanese do, takes it out of the pattern. Each sentence ends in its own
+	 * mark.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $first  The first sentence, translated.
+	 * @param string $second The sentence after it, translated.
+	 */
+	public static function sentences( string $first, string $second ): string {
+		/* translators: 1: a sentence, such as "Hard Hat is now 8.5″.". 2: the sentence after it. */
+		return sprintf( __( '%1$s %2$s', 'creative-skateboard-builder' ), $first, $second );
+	}
+
+	/**
 	 * Values in a line: one alone, two in the pattern given, more by the list's separator and the last two in the
 	 * pattern.
 	 *
