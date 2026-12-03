@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Front\CompareForm;
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -358,5 +359,27 @@ final class CompareBuildsTest extends CartTestCase {
 		$two   = $count( array_slice( $uuids, 0, 2 ) );
 		$three = $count( $uuids );
 		self::assertLessThanOrEqual( $two + 2, $three, sprintf( '%d queries for two builds, %d for three', $two, $three ) );
+	}
+
+	// C-79: a form sent by GET drops the query its action has, so the compare's form keeps it as fields of its own.
+	public function test_the_compare_form_keeps_the_query_my_builds_address_has_as_fields(): void {
+		self::assertSame(
+			array(
+				'action' => 'http://example.org/',
+				'fields' => array(
+					'page_id'   => '7',
+					'my-builds' => '',
+				),
+			),
+			CompareForm::of( 'http://example.org/?page_id=7&my-builds' )
+		);
+		self::assertSame(
+			array(
+				'action' => 'http://example.org/my-account/my-builds/',
+				'fields' => array(),
+			),
+			CompareForm::of( 'http://example.org/my-account/my-builds/' ),
+			'pretty permalinks: the address alone'
+		);
 	}
 }

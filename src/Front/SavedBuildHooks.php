@@ -304,7 +304,7 @@ final class SavedBuildHooks implements Hookable {
 		$rows   = ( $this->view )()->rows( get_current_user_id() );
 		$action = self::url();
 		// One Compare button and a box a build, only where there are two builds to compare (#136, D-411; S6-18).
-		$compare = null === $this->compare || count( $rows ) < 2 ? null : self::fields( $action );
+		$compare = null === $this->compare || count( $rows ) < 2 ? null : CompareForm::of( $action );
 		$gone    = $this->undo()?->offer( get_current_user_id() );
 		$undo    = null === $gone ? null : array(
 			'uuid' => $gone->uuid,
@@ -371,27 +371,6 @@ final class SavedBuildHooks implements Hookable {
 	private function undo(): ?UndoStore {
 		$erased = $this->erased;
 		return null === $this->session || null === $erased ? null : new UndoStore( ( $this->session )(), $this->clock, $erased );
-	}
-
-	/**
-	 * Where the compare's form is sent, and the fields that keep the address's own query: a form sent by GET drops the
-	 * query its action has, as a site without pretty permalinks gives My builds one.
-	 *
-	 * @param string $url My builds' address.
-	 * @return array{action: string, fields: array<string, string>}
-	 */
-	private static function fields( string $url ): array {
-		$query = (string) wp_parse_url( $url, PHP_URL_QUERY );
-		$args  = array();
-		wp_parse_str( $query, $args );
-		$fields = array();
-		foreach ( $args as $key => $value ) {
-			$fields[ (string) $key ] = is_string( $value ) ? $value : '';
-		}
-		return array(
-			'action' => '' === $query ? $url : (string) strtok( $url, '?' ),
-			'fields' => $fields,
-		);
 	}
 
 	/**

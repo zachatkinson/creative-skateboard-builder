@@ -76,4 +76,8 @@ final class OneOwnerTest extends TestCase {
 	public function test_a_slot_key_and_a_chip_are_read_by_their_owners_patterns(): void {
 		self::assertSame( array(), self::writers( array( 'Front' ), '/\\[a-z\\]\\[a-z0-9_\\]\\{0,31\\}|\\[a-z0-9_%\\.-\\]\\{1,200\\}/' ), 'C-84: Fields::isKey() and BuildArguments::CHIP' );
 	}
+
+	public function test_the_account_hooks_leave_the_compare_forms_fields_to_it(): void {
+		self::assertSame( array(), self::writers( array( 'Front' ), '/function fields\\( string \\$url \\)/', 'CompareForm.php' ), 'C-79: CompareForm::of()' );
+	}
 }
