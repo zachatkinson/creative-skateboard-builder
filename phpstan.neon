@@ -55,6 +55,15 @@ parameters:
             reportUnmatched: false
     # The banned calls (CLAUDE.md: Rules), as tools/gates.sh also checks them by grep. Time goes through Port\Clock;
     # the one outbound request is the update manifest's (Updates\HttpManifestSource).
+    # The database object stays in the repositories and the installer (CLAUDE.md: Data access, D-1561): any method of
+    # wpdb's, called on whatever variable holds it, is refused elsewhere. Gate 1 refuses the class named there too.
+    disallowedMethodCalls:
+        -
+            method: 'wpdb::*()'
+            message: 'SQL lives in src/Repository/ and src/Install/'
+            allowIn:
+                - src/Repository/*
+                - src/Install/*
     disallowedFunctionCalls:
         -
             function: 'date()'

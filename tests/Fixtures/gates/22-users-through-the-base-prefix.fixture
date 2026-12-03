@@ -1,0 +1,9 @@
+<?php
+declare( strict_types=1 );
+namespace CreativeBranding\SkateboardBuilder\Repository;
+final class Probe {
+	public function run(): mixed {
+		global $wpdb;
+		return $wpdb->get_var( "SELECT COUNT(*) FROM " . $wpdb->base_prefix . "users" );
+	}
+}

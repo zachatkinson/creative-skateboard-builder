@@ -690,6 +690,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1556 · The domain calls no WordPress function, however it is written](#d-1556--the-domain-calls-no-wordpress-function-however-it-is-written--2026-12-03)
 - [D-1557 · The domain throws only its own exceptions, by type](#d-1557--the-domain-throws-only-its-own-exceptions-by-type--2026-12-03)
 - [D-1558 · Gate 24 reads each command whole](#d-1558--gate-24-reads-each-command-whole--2026-12-03)
+- [D-1561 · The database object stays in the repositories, and gate 1b gives way to PHPCS](#d-1561--the-database-object-stays-in-the-repositories-and-gate-1b-gives-way-to-phpcs--2026-12-03)
 
 ### Releases and the repository
 
@@ -14641,5 +14642,21 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** the gate is for the shapes people write. Each of these four is common in the tools, and none was held.
 
 **Tests.** Red: with the gate as it was, the self-test said "gate 24 did not reject" each of `24-a-writer-at-the-start-of-the-line`, `24-grep-q-with-another-flag`, `24-grep-m-with-a-count`, `24-a-continued-line` and `24-set-with-more-flags`. Run on the tree, the new gate finds nothing. Deliberate break: the old reader, `-[a-zA-Z]*[qm]`, and `24-grep-m-with-a-count` and `24-grep-q-with-another-flag` were not rejected.
+
+**Status:** Accepted.
+
+### D-1561 · The database object stays in the repositories, and gate 1b gives way to PHPCS · 2026-12-03
+
+**Context.** The M17 gate audit found two ways round the database rules and one gate that a stronger check repeats. Gate 22 (B7) matched core's tables only as `$wpdb->posts` and by the order tables' names, so `{$wpdb->prefix}postmeta` and `$wpdb->base_prefix . "users"` passed. Gate 1 (B8) matched wpdb's reading methods on any variable but not `query()`, `insert()`, `update()`, `delete()`, `replace()` or `prepare()`, so a `\wpdb` injected into a class outside the repositories passed it, PHPCS and deptrac. Gate 1b (R2) matched SQL interpolated into a `$wpdb` call, a form `WordPress.DB.PreparedSQL` already reports, along with the form assembled in a variable first that 1b let pass, and 1b had no snippet.
+
+**Decision.**
+
+- **Gate 22** also matches a core table (`posts`, `postmeta`, `users`, `usermeta`, `comments`, `options`) written after `prefix` or `base_prefix`, braced, concatenated or quoted.
+- **Gate 1** also refuses the class `wpdb` named outside `src/Repository/` and `src/Install/` (a type, `new`, `instanceof`), so the database can't be handed in under another name. PHPStan's `disallowedMethodCalls` refuses any method of `wpdb` outside those folders, by type, which no grep can.
+- **Gate 1b is dropped.** PHPCS's `WordPress.DB.PreparedSQL` runs on every file `composer lint` reads and reports both of its forms.
+
+**Why:** the rule is that SQL lives in the repositories (CLAUDE.md: Data access); a check that the database object itself can't leave them holds that whatever the variable is called.
+
+**Tests.** Red: with the gates as they were, the self-test said "gate 22 did not reject" `22-postmeta-through-the-prefix` and `22-users-through-the-base-prefix`, and "gate 1 did not reject 1-an-injected-wpdb". PHPStan on a scratch copy of that snippet in `src/Support/` reported `Calling wpdb::delete() is forbidden`. PHPStan reads `global $wpdb;` as `mixed`, so the type ban holds a typed `wpdb` and gate 1's `$wpdb` holds the global. A probe of 1b's two forms under `--stdin-path=src/Repository/Probe.php` gave PHPCS's `InterpolatedNotPrepared` and `NotPrepared`. The tree is clean on all three. Deliberate break: gate 22's new alternative removed, and both snippets passed.
 
 **Status:** Accepted.

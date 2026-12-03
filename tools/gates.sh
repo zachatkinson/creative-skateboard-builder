@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The grep gates (CLAUDE.md: composer gates). Each fails the run:
-#   1. SQL outside src/Repository/ and src/Install/, and SQL built from strings anywhere.
+#   1. SQL outside src/Repository/ and src/Install/, and the wpdb class named there.
 #   2. Banned functions.
 #   3. Any reading of the time outside Adapter\SystemClock (times go through Port\Clock, in UTC).
 #   Gates 1, 2 and 3 read templates/ as well as the code (S8-4).
@@ -33,7 +33,7 @@
 #  32. A test's quarantine citing an issue that is not open (S9-6, D-1253).
 #  33. A cast through unknown in the plugin's TypeScript (S5-3).
 #  34. An !important in the plugin's stylesheets without its reason in a comment beside it (D-1501).
-# Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
+# Gate 1 also covers the database's clock in a statement (1c); SQL built from strings is PHPCS's (D-1561). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
 set -euo pipefail
@@ -52,21 +52,17 @@ gates_only="${CBUILD_GATES_ONLY:-}"
 gate() { [ -z "$gates_only" ] || [ "$gates_only" = "$1" ]; }
 
 # 1. The database outside src/Repository/ and src/Install/: $wpdb by either name (Support\Tables reads its prefix and
-# nothing else), and wpdb's reading methods on any variable, so an alias does not slip by.
+# nothing else), and wpdb's reading methods on any variable, so an alias does not slip by. The class itself, named as a
+# type, in new or in instanceof, so the database is not handed in under another name; PHPStan refuses any method of
+# wpdb's outside them by type (D-1561).
 if gate 1; then
-	hits="$(grep -rnE '\$wpdb|\$GLOBALS\[\s*.wpdb.\s*\]|->(get_results|get_row|get_var|get_col)\(' "${gate_files[@]}" --include='*.php' | grep -vE '^src/(Repository|Install)/' | grep -vE "$comment" | grep -vE '^src/Support/Tables\.php:[0-9]+:\s*(global \$wpdb;|return \$wpdb->prefix )' || true)"
+	hits="$(grep -rnE '\$wpdb|\$GLOBALS\[\s*.wpdb.\s*\]|->(get_results|get_row|get_var|get_col)\(|(^|[^A-Za-z0-9_$>])\\?wpdb([^A-Za-z0-9_]|$)' "${gate_files[@]}" --include='*.php' | grep -vE '^src/(Repository|Install)/' | grep -vE "$comment" | grep -vE '^src/Support/Tables\.php:[0-9]+:\s*(global \$wpdb;|return \$wpdb->prefix )' || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 1: direct SQL outside src/Repository/ and src/Install/:"; echo "$hits"; status=1
 	fi
 fi
-# 1b. Interpolated or concatenated SQL handed to $wpdb without prepare(). A statement assembled in a variable first
-# passes here, so the repositories take only prepare()d strings and PHPCS and the review carry the rule.
-if gate 1b; then
-	hits="$(grep -rnE '\$wpdb->(query|get_results|get_row|get_var|get_col)\(\s*("[^"]*\$|'"'"'[^'"'"']*'"'"'\s*\.)' src --include='*.php' | grep -v 'prepare(' || true)"
-	if [ -n "$hits" ]; then
-		echo "Gate 1b: string-built SQL (use \$wpdb->prepare()):"; echo "$hits"; status=1
-	fi
-fi
+# 1b, SQL built from strings, is PHPCS's WordPress.DB.PreparedSQL, which reads every file composer lint does and
+# also refuses a statement assembled in a variable first (D-1561).
 
 # 1c. The database's clock in a statement: times come from Port\Clock and are bound as values. Matched in capitals, as
 # SQL is written here.
@@ -335,10 +331,11 @@ fi
 # 22. Core's tables. Products and orders are read through WooCommerce's CRUD, users through WordPress's (CLAUDE.md: Data
 # access; docs/AUDIT.md §2): a repository's SQL is on the plugin's own tables. A file that must read core's in one
 # statement is named in tools/core-tables-allowed.txt with the decision that says why, and each entry there must cite
-# one. M15's audit found a count on posts and postmeta that matched serialized meta (D-800).
+# one. M15's audit found a count on posts and postmeta that matched serialized meta (D-800). A table written after
+# $wpdb->prefix or base_prefix is matched too (D-1561).
 if gate 22; then
 	allowed="$tools/core-tables-allowed.txt"
-	core='\$wpdb->(posts|postmeta|users|usermeta)([^a-z_]|$)|(wc_orders|wc_orders_meta|wc_order_addresses|wc_order_operational_data|woocommerce_order_items|woocommerce_order_itemmeta)([^a-z_]|$)'
+	core='\$wpdb->(posts|postmeta|users|usermeta)([^a-z_]|$)|prefix\}?['"'"'".[:space:]]*(posts|postmeta|users|usermeta|comments|commentmeta|options)([^a-z_]|$)|(wc_orders|wc_orders_meta|wc_order_addresses|wc_order_operational_data|woocommerce_order_items|woocommerce_order_itemmeta)([^a-z_]|$)'
 	hits=""
 	if [ -d src/Repository ] || [ -d src/Install ]; then
 		hits="$(grep -rnE "$core" src/Repository src/Install --include='*.php' 2> /dev/null | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
