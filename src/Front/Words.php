@@ -36,7 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * The builder's other words are in `Front\Words\`, a piece a job (D-1145). Each method that moved keeps a delegate
  * here, marked `@api`, which says nothing of its own: the previous release's container builds this class with every
- * method it had (D-208), and the admin, the cart, Site Health, privacy and the state route call them until X-1.
+ * method it had (D-208), and the plugin's own code calls the pieces, which `WordsDelegatesTest` holds (DIFF-4).
  *
  * @since 0.4.0
  */

@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
@@ -55,7 +54,7 @@ final class Refusals {
 		$slots     = array() === $verdict->problems ? null : ( $this->kits )()->kit( $kit )?->slots;
 		foreach ( $verdict->problems as $problem ) {
 			$slot        = $slots?->get( $problem->slot );
-			$sentences[] = Words::named( $problem->code, null === $slot ? $problem->slot : OwnerWords::label( $slot->label, $slot->key, $kit ), null === $problem->part ? '' : $parts[ $problem->part ] ?? '' );
+			$sentences[] = RefusalWords::named( $problem->code, null === $slot ? $problem->slot : OwnerWords::label( $slot->label, $slot->key, $kit ), null === $problem->part ? '' : $parts[ $problem->part ] ?? '' );
 		}
 		return array() === $sentences ? array( RefusalWords::refusal( $verdict->refusal ?? CartRefusal::NoBuild ) ) : $sentences;
 	}

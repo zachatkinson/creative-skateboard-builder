@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -37,8 +37,8 @@ final class FindingMessages {
 				'rule'     => $finding->rule->value,
 				'code'     => $finding->code->value,
 				'severity' => $finding->severity->value,
-				'text'     => Words::finding( $finding ),
-				'short'    => Words::short( $finding ),
+				'text'     => FindingWords::finding( $finding ),
+				'short'    => FindingWords::short( $finding ),
 			);
 		}
 		return $messages;

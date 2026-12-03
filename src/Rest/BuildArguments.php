@@ -17,7 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Chips;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use WP_Error;
 
@@ -82,7 +82,7 @@ final class BuildArguments {
 	 */
 	public static function unknownSlot( ?Kit $kit, int|string ...$keys ): ?WP_Error {
 		$key = $kit?->slots->unknown( ...array_map( 'strval', $keys ) );
-		return null === $key ? null : new WP_Error( 'rest_invalid_param', Words::problem( Problem::SlotUnknown, $key ), array( 'status' => 400 ) );
+		return null === $key ? null : new WP_Error( 'rest_invalid_param', RefusalWords::problem( Problem::SlotUnknown, $key ), array( 'status' => 400 ) );
 	}
 
 	/**

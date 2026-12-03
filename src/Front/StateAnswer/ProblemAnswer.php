@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,7 +37,7 @@ final class ProblemAnswer {
 			'code'     => $problem->code->value,
 			'slot'     => $problem->slot,
 			'part'     => $problem->part,
-			'message'  => Words::problem( $problem->code, $labels[ $problem->slot ] ?? $problem->slot ),
+			'message'  => RefusalWords::problem( $problem->code, $labels[ $problem->slot ] ?? $problem->slot ),
 			'messages' => FindingMessages::of( $problem->findings ),
 		);
 	}
@@ -55,7 +55,7 @@ final class ProblemAnswer {
 	 * @return array<string, mixed>
 	 */
 	public static function refused( BuildProblem $kept, array $labels, array $held ): array {
-		return array_replace( self::of( $kept, $labels ), array( 'message' => Words::named( $kept->code, $labels[ $kept->slot ] ?? $kept->slot, null === $kept->part ? '' : $held[ $kept->part ] ?? '' ) ) );
+		return array_replace( self::of( $kept, $labels ), array( 'message' => RefusalWords::named( $kept->code, $labels[ $kept->slot ] ?? $kept->slot, null === $kept->part ? '' : $held[ $kept->part ] ?? '' ) ) );
 	}
 
 	/**
