@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Validation;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
@@ -159,6 +160,28 @@ final class BuildCheck {
 	 *         The problems; each slot's part; how many of it one build takes; the build's options.
 	 */
 	private function examine( Kit $kit, array $asked, int $more, array $leaving = array() ): array {
+		[ $problems, $validation ] = $this->validated( $kit, $asked );
+		[ $ids, $quantities ]      = self::taken( $validation->build );
+		$needed                    = $this->needed( $ids, $quantities, $more, $leaving );
+		foreach ( $ids as $slot => $part ) {
+			$option = $validation->build[ $slot ];
+			// One the validator has already found sold out or short for a single build is not said twice.
+			if ( $option->part->inStock && $option->available() && ! $option->part->covers( $needed[ $part ] ) ) {
+				$problems[] = new BuildProblem( Problem::PartShort, $slot, $part );
+			}
+		}
+		return array( $problems, $ids, $quantities, $validation->build );
+	}
+
+	/**
+	 * The picks checked as the shop is now: a slot the kit has not, or a part not in its slot, is a problem; the rest
+	 * go to the validator.
+	 *
+	 * @param Kit                $kit   The kit.
+	 * @param array<string, int> $asked The picks: slot key to part ID, 0 where what was sent is no ID.
+	 * @return array{list<BuildProblem>, Validation}
+	 */
+	private function validated( Kit $kit, array $asked ): array {
 		$picks    = Picks::none();
 		$found    = array();
 		$problems = array();
@@ -180,31 +203,46 @@ final class BuildCheck {
 			$found[ $key ] = array( $part );
 		}
 		$validation = ( new BuildValidator( FitEngine::standard() ) )->validate( $kit, $picks, $found );
-		$problems   = array( ...$problems, ...$validation->problems );
+		return array( array( ...$problems, ...$validation->problems ), $validation );
+	}
 
-		// Each part is counted across the cart: what this build takes of it, in every slot and for every copy of
-		// the build to be added, beside what the cart's lines already hold.
+	/**
+	 * Each slot's part and how many of it one build takes, for each option the build counts.
+	 *
+	 * @param array<string, Option> $build The build's options.
+	 * @return array{array<string, int>, array<string, int>}
+	 */
+	private static function taken( array $build ): array {
+		$ids        = array();
+		$quantities = array();
+		foreach ( $build as $slot => $option ) {
+			if ( null !== $option->quantity ) {
+				$ids[ $slot ]        = $option->part->id;
+				$quantities[ $slot ] = $option->quantity;
+			}
+		}
+		return array( $ids, $quantities );
+	}
+
+	/**
+	 * Each part counted across the cart: what this build takes of it, in every slot and for every copy of the build to
+	 * be added, beside what the cart's lines already hold.
+	 *
+	 * @param array<string, int> $ids        Each slot's part.
+	 * @param array<string, int> $quantities How many of it one build takes.
+	 * @param int                $more       How many of the build are to be added.
+	 * @param list<string>       $leaving    The cart's lines not counted.
+	 * @return array<int, int> How many of each part, by its ID.
+	 */
+	private function needed( array $ids, array $quantities, int $more, array $leaving ): array {
 		$needed = array();
 		foreach ( array_diff_key( $this->cart->lines(), array_flip( $leaving ) ) as $line ) {
 			$needed[ $line->part ] = ( $needed[ $line->part ] ?? 0 ) + $line->quantity;
 		}
-		$ids        = array();
-		$quantities = array();
-		foreach ( $validation->build as $slot => $option ) {
-			if ( null !== $option->quantity ) {
-				$ids[ $slot ]                = $option->part->id;
-				$quantities[ $slot ]         = $option->quantity;
-				$needed[ $option->part->id ] = ( $needed[ $option->part->id ] ?? 0 ) + $option->quantity * $more;
-			}
-		}
 		foreach ( $ids as $slot => $part ) {
-			$option = $validation->build[ $slot ];
-			// One the validator has already found sold out or short for a single build is not said twice.
-			if ( $option->part->inStock && $option->available() && ! $option->part->covers( $needed[ $part ] ) ) {
-				$problems[] = new BuildProblem( Problem::PartShort, $slot, $part );
-			}
+			$needed[ $part ] = ( $needed[ $part ] ?? 0 ) + $quantities[ $slot ] * $more;
 		}
-		return array( $problems, $ids, $quantities, $validation->build );
+		return $needed;
 	}
 
 	/**
