@@ -132,7 +132,12 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 
 = 1.7.0 =
 * A shared build's page is kept out of search results under Rank Math, SEOPress and All in One SEO, as under Yoast SEO.
-* Fixes from the 1.6.0 audit. Site Health says when the last composed picture could not be drawn.
+* Site Health says when the last composed picture could not be drawn.
+* Export Personal Data gives each saved build's prices.
+* Once a customer's personal data is erased, Undo on My builds can no longer bring back a build they deleted before.
+* Lead time is now called Assembly time on the Build tab and in Settings.
+* The phone bar no longer holds a hidden photo of the deck with a link to the picture, since the board stays in view at every width.
+* Fixes from the 1.6.0 audit, listed in CHANGELOG.md.
 
 = 1.6.0 =
 * See it at real size: on an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size in Quick Look, with an Add to cart banner where the build is ready. On Android it places the board on the floor through WebXR, and on a computer it shows a QR code that opens the build on a phone. A kit's Build tab can turn it off.

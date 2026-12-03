@@ -28,6 +28,7 @@ Everything another plugin, a theme or a shop's own code may rely on, added as it
   - [Post types](#post-types)
   - [Settings keys](#settings-keys)
   - [Options](#options-1)
+  - [User options](#user-options)
   - [Scheduled actions](#scheduled-actions-1)
   - [The specs sheet](#the-specs-sheet)
   - [The Catalogue check](#the-catalogue-check)
@@ -355,6 +356,14 @@ In the option `cbuild_settings`. [SETTINGS.md](SETTINGS.md) has each key's defau
 | `cbuild_check_run` | 1.5.0 | The Catalogue check's last run, kept until the next (D-790): `ran`, when it ran in UTC seconds, and `findings`, each a `code`, the `part`'s and `kit`'s IDs (0 where none), the `slot`'s key, the `spec` key and its `values` by name, never words. Not autoloaded. Read it, never write it. |
 | `cbuild_picture_failed` | 1.7.0 | Why the last composed picture could not be drawn, one of `PictureFiles`' reasons (`draw_failed`, `layer_unreadable` and the others), until a job draws its pictures; Site Health's pictures test reports it meanwhile (S12-2, D-1108). Not autoloaded. Read it, never write it. |
 | `cbuild_check_fresh` | 1.5.0 | `1` while nothing a finding reads changed since the Catalogue check's last run, `0` after: the screen then says its findings may be out of date (D-790). Autoloaded. Read it, never write it. |
+
+### User options
+
+Written with `update_user_option()`, so each site of a network has its own, under the site's table prefix.
+
+| Option | Since | What it holds |
+| --- | --- | --- |
+| `{prefix}cbuild_erased` | 1.7.0 | When the customer's saved builds were last erased on this site, in UTC seconds, so Undo refuses a build deleted before it (S9-1, D-1105). Uninstall deletes it for every user. Read it, never write it. |
 
 ### Scheduled actions
 
