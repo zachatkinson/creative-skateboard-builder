@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\PartCost;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 
 use function array_keys;
@@ -154,7 +154,7 @@ final readonly class Swapper {
 	 * @param Part   $part The part.
 	 */
 	private function cost( Kit $kit, string $slot, Part $part ): ?int {
-		return Pricer::cost( new Option( $part, array(), $this->engine->quantity( $kit, $slot, $part ) ), $this->discount );
+		return PartCost::of( new Option( $part, array(), $this->engine->quantity( $kit, $slot, $part ) ), $this->discount );
 	}
 
 	/**

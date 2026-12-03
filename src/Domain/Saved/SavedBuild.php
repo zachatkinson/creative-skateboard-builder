@@ -20,11 +20,6 @@ use DateTimeZone;
 final readonly class SavedBuild {
 
 	/**
-	 * How a time is kept: UTC, to the second, with no zone written.
-	 */
-	private const string MOMENT = 'Y-m-d H:i:s';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param string             $uuid     The build's UUID.
@@ -79,46 +74,9 @@ final readonly class SavedBuild {
 			'picks'    => $this->picks,
 			'assembly' => $this->assembly,
 			'name'     => $this->name,
-			'created'  => $this->created->setTimezone( $utc )->format( self::MOMENT ),
-			'updated'  => $this->updated->setTimezone( $utc )->format( self::MOMENT ),
+			'created'  => $this->created->setTimezone( $utc )->format( KeptBuild::MOMENT ),
+			'updated'  => $this->updated->setTimezone( $utc )->format( KeptBuild::MOMENT ),
 			'prices'   => $this->prices?->toArray(),
 		);
-	}
-
-	/**
-	 * From what `toArray()` gave, or null where it is not that whole: a UUID, the user and kit as whole numbers,
-	 * assembly as a flag, a name, and both times as they are kept. A pick that is no slot key to a part's ID is left
-	 * out, as an earlier release could keep one; prices that do not read are none.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param mixed $kept What was kept.
-	 */
-	public static function fromArray( mixed $kept ): ?self {
-		if ( ! is_array( $kept ) || ! is_string( $kept['uuid'] ?? null ) || '' === $kept['uuid'] || ! is_int( $kept['user'] ?? null ) || ! is_int( $kept['kit'] ?? null ) || ! is_array( $kept['picks'] ?? null ) || ! is_bool( $kept['assembly'] ?? null ) || ! is_string( $kept['name'] ?? null ) ) {
-			return null;
-		}
-		$created = self::moment( $kept['created'] ?? null );
-		$updated = self::moment( $kept['updated'] ?? null );
-		if ( null === $created || null === $updated ) {
-			return null;
-		}
-		$picks = array();
-		foreach ( $kept['picks'] as $slot => $part ) {
-			if ( is_string( $slot ) && is_int( $part ) && $part > 0 ) {
-				$picks[ $slot ] = $part;
-			}
-		}
-		return new self( $kept['uuid'], $kept['user'], $kept['kit'], $picks, $kept['assembly'], $kept['name'], $created, $updated, SavedPrices::fromArray( $kept['prices'] ?? null ) );
-	}
-
-	/**
-	 * A time as it is kept, or null where it does not read as one.
-	 *
-	 * @param mixed $kept What was kept.
-	 */
-	private static function moment( mixed $kept ): ?DateTimeImmutable {
-		$at = is_string( $kept ) ? DateTimeImmutable::createFromFormat( self::MOMENT, $kept, new DateTimeZone( 'UTC' ) ) : false;
-		return false === $at ? null : $at;
 	}
 }

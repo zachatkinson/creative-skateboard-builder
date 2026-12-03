@@ -49,20 +49,6 @@ final readonly class BearingRule implements Rule {
 	}
 
 	/**
-	 * Whether the slot is the kit's Bearings and the wheels picked come with theirs, so that it counts as filled
-	 * (D-246). The validator's rule for an empty slot and the ready builds' rule for a slot to fill both ask it (the
-	 * 1.6.0 audit's S1-16).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $slot  The slot's key.
-	 * @param Picks  $picks The picks.
-	 */
-	public static function fills( string $slot, Picks $picks ): bool {
-		return SlotKey::BEARINGS === $slot && self::included( $picks );
-	}
-
-	/**
 	 * Whether the wheels picked come with their bearings, so that the kit's Bearings slot counts as filled (D-246).
 	 * The release before this one's container calls it while an update runs (PreviousContainerTest).
 	 *

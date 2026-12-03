@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Repository;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\KeptBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
@@ -176,7 +177,7 @@ final class SavedBuildRepository implements SavedBuildStore {
 		$document = Cast::map( json_decode( Cast::str( $row['picks'] ?? null ), true ) );
 		// The table's columns as SavedBuild keeps a build (C-80): the prices sit beside the picks, under a key that is no
 		// slot key, so the picks read leave them out.
-		return SavedBuild::fromArray(
+		return KeptBuild::read(
 			array(
 				'uuid'     => Cast::str( $row['uuid'] ?? null ),
 				'user'     => Cast::int( $row['user_id'] ?? null ),

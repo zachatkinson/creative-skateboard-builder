@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Pricing\Quote;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\PartCost;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -244,11 +245,11 @@ final class PricerTest extends TestCase {
 
 	// The 1.6.0 audit's S1-2: what a build pays for a part, worked out in one place.
 	public function test_what_a_build_pays_for_an_option_is_its_discounted_price_times_its_quantity(): void {
-		self::assertSame( 4 * 1999, Pricer::cost( new Option( Parts::of( array(), 1, 1999 ), array(), 4 ), 0 ) );
-		self::assertSame( 10000, Pricer::cost( new Option( Parts::of( array(), 1, 10000 ), array(), 1 ) ), 'the shelf price, with no discount named' );
-		self::assertSame( 4 * 1799, Pricer::cost( new Option( Parts::of( array(), 1, 1999 ), array(), 4 ), 1000 ), 'each discounted and rounded, then times the quantity' );
-		self::assertSame( 2 * 500, Pricer::cost( new Option( Parts::of( array(), 1, 999 ), array(), 2 ), 5000 ), '4.995 rounded half up' );
-		self::assertNull( Pricer::cost( new Option( Parts::of( array(), 1, 1999 ), array(), null ), 0 ), 'no set size, no price in a build' );
+		self::assertSame( 4 * 1999, PartCost::of( new Option( Parts::of( array(), 1, 1999 ), array(), 4 ), 0 ) );
+		self::assertSame( 10000, PartCost::of( new Option( Parts::of( array(), 1, 10000 ), array(), 1 ) ), 'the shelf price, with no discount named' );
+		self::assertSame( 4 * 1799, PartCost::of( new Option( Parts::of( array(), 1, 1999 ), array(), 4 ), 1000 ), 'each discounted and rounded, then times the quantity' );
+		self::assertSame( 2 * 500, PartCost::of( new Option( Parts::of( array(), 1, 999 ), array(), 2 ), 5000 ), '4.995 rounded half up' );
+		self::assertNull( PartCost::of( new Option( Parts::of( array(), 1, 1999 ), array(), null ), 0 ), 'no set size, no price in a build' );
 	}
 
 	public function test_a_part_with_no_set_size_changes_nothing_and_one_counted_without_a_quantity_counts_for_nothing(): void {

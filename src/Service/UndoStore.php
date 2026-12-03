@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\KeptBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ShopperSession;
@@ -124,7 +125,7 @@ final class UndoStore {
 			return null;
 		}
 		$deleted = $stored['deleted'] ?? null;
-		$build   = SavedBuild::fromArray( $stored );
+		$build   = KeptBuild::read( $stored );
 		// Past its time or with none, a copy that does not read, or erased since the Delete through WordPress's eraser
 		// (D-1105).
 		if ( null === $build || ! is_int( $deleted ) || $this->clock->now()->getTimestamp() - $deleted > self::MINUTES * 60 || ( $this->saved )()->erasedSince( $build->user, $deleted ) ) {

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Saved;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\KeptBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use DateTimeImmutable;
@@ -80,13 +81,13 @@ final class SavedBuildTest extends TestCase {
 			),
 			$kept
 		);
-		$back = SavedBuild::fromArray( $kept );
+		$back = KeptBuild::read( $kept );
 		self::assertNotNull( $back );
 		self::assertSame( $kept, $back->toArray(), 'the same build back' );
 		self::assertSame( 'UTC', $back->created->getTimezone()->getName() );
 		self::assertSame( '2026-11-01T13:30:15.000000+00:00', $back->created->format( 'Y-m-d\\TH:i:s.uP' ), 'to the second, nothing taken from the clock' );
 		self::assertEquals( $prices, $back->prices );
-		$bare = SavedBuild::fromArray( array( 'prices' => null, 'picks' => array( 'deck' => 101, 3 => 4, 'grip' => 0, 'bolts' => '5' ) ) + $kept );
+		$bare = KeptBuild::read( array( 'prices' => null, 'picks' => array( 'deck' => 101, 3 => 4, 'grip' => 0, 'bolts' => '5' ) ) + $kept );
 		self::assertNotNull( $bare );
 		self::assertNull( $bare->prices, 'saved before 1.0.0' );
 		self::assertSame( array( 'deck' => 101 ), $bare->picks, 'a pick that is no slot key to a part\'s ID is left out' );
@@ -105,7 +106,7 @@ final class SavedBuildTest extends TestCase {
 			'a time by number'    => array( 'updated' => 1700000000 ) + $kept,
 			'a time with a zone'  => array( 'updated' => '2026-11-01 13:30:15+02:00' ) + $kept,
 		) as $why => $broken ) {
-			self::assertNull( SavedBuild::fromArray( $broken ), $why );
+			self::assertNull( KeptBuild::read( $broken ), $why );
 		}
 	}
 }

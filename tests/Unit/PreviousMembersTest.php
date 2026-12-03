@@ -51,12 +51,6 @@ final class PreviousMembersTest extends TestCase {
 	 */
 	private const OWED = array(
 		'adapter\\creativesearchranking reaches support\\cast::id()',
-		'domain\\fit\\buildvalidator reaches domain\\rule\\bearingrule::fills()',
-		'domain\\fit\\swapper reaches domain\\pricing\\pricer::cost()',
-		'domain\\guide\\readybuilds reaches domain\\pricing\\pricer::cost()',
-		'domain\\guide\\readybuilds reaches domain\\rule\\bearingrule::fills()',
-		'repository\\savedbuildrepository reaches domain\\saved\\savedbuild::fromArray()',
-		'service\\undostore reaches domain\\saved\\savedbuild::fromArray()',
 		'support\\kittype reaches support\\cast::id()',
 	);
 
