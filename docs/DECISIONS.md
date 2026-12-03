@@ -507,6 +507,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1348 · A preset's tile picture is PresetTile's](#d-1348--a-presets-tile-picture-is-presettiles--2026-12-03)
 - [D-1349 · A specs index write fits the table whatever version its request read (withdrawn)](#d-1349--a-specs-index-write-fits-the-table-whatever-version-its-request-read-withdrawn--2026-12-03)
 - [D-1350 · The update check places a build through the old release's cart](#d-1350--the-update-check-places-a-build-through-the-old-releases-cart--2026-12-03)
+- [D-1351 · A release adds no constant or static method to a class the previous release shipped](#d-1351--a-release-adds-no-constant-or-static-method-to-a-class-the-previous-release-shipped--2026-12-03)
 
 ### Languages
 
@@ -12329,6 +12330,44 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - **Counting the database's errors.** `errors()` counts "WordPress database error" lines on the plugin's tables, beside PHP errors naming the copy. When the first version of D-1344 dropped the source columns in 1.7.0, one run in three failed on 77 lines of "Unknown column 'source'". They came from an async queue runner that started on 1.6.0's files and was still indexing when the first admin page of 1.7.0 ran the migration inline: D-378's race, met by a schema change that no code in 1.7.0 can stop. Zach answered on 3 Dec: drop the columns in 1.8.0 (D-1344). With them kept, the count holds, and the 30-second race is covered by the check.
 
 **Tests.** The harness is the test. Before the jobs window it failed with "the plugin's jobs still queue more after 20 rounds: 1524". One later run failed with "after the update, 1 of the plugin's jobs failed", before failed jobs were named, and that hasn't come back. Two runs since pass, with "placed order 481 ... placed builds 1, out of place 0; no failed job". With the read made to count one line out of place, the run fails at the new check.
+
+### D-1351 · A release adds no constant or static method to a class the previous release shipped · 2026-12-03
+
+**Context.** After the merge of milestone 17's lanes, `npm run upgrade` failed. Action Scheduler job `cbuild_compose_picture` stopped with "Undefined constant CreativeBranding\SkateboardBuilder\Support\Options::PICTURE_FAILED". A queue runner 1.6.0 started kept running after the update (D-378). It had already loaded 1.6.0's `Options` at boot, then loaded 1.7.0's `WpPictureFiles` from the new files, which reads a constant 1.6.0's `Options` lacks. A picture job is not retried (D-427), so the job failed. This is likely the old unexplained "1 job failed". D-1450 closed the opposite direction, the old release's code building this release's classes. Nothing held this one.
+
+**Decision.** A release adds no constant and no static method to a class the previous release shipped. A new member goes on a new class, named for its one job. `docs/STANDARDS.md` states the rule under PHP.
+
+- **The fixture.** `tools/upgrade/calls.php` takes a fourth argument and writes `tests/Fixtures/previous-release/members.json`: each class 1.6.0 declared, with its constants and its methods. An enum's `cases()`, `from()` and `tryFrom()` count among its methods.
+- **The check.** `tests/Unit/PreviousMembersTest` reads `src/` with the same tokenizer and lists every `Name::CONST` and `Name::m(` that reaches a 1.6.0 class from another class. It fails on each member that 1.6.0's class lacks. Its message quotes the rule and this decision.
+- **Boot-only classes.** A class the previous release loads at boot in every request is exempt, because this release's copy of it never runs in a request that began on the old release. The check lists each with its proof:
+  - `InstallHooks`, `PriceHooks` and `OrderHooks`: 1.6.0 registers them in `Scope::Everywhere` (`src/Container.php:542`, `:558` and `:565` at v1.6.0), and `Plugin::boot()` builds them in every request.
+  - `ServiceWiring`: only this release's `Container` reads it, and a request that began on 1.6.0 holds 1.6.0's `Container`.
+  - `Uninstaller` is not exempt. `wpmu_drop_tables` calls it, so it can load late.
+- **The first run found 33 reaches, not 5.** The 4 classes above account for 9. The other 24 move, each area in its own commit:
+  - **Constants.**
+    - `PICTURE_FAILED` and `ERASED` go on `Support\StoredNames`, the option names this release added.
+    - `ComposedPictures::HEALTH_FAILED` goes on `Service\PictureHealth`.
+    - `Options::REST_NAMESPACE` is named in `StateRoute`, its one reader.
+    - `Uuids::PATTERN` is named in `SavedBuildForms`, its one reader.
+    - `ORDER_ASSEMBLY`, `ORDER_TOLD` and `SOURCE_META` stay on `Options`, because only boot-only classes read them.
+  - **Admin.**
+    - `Labels::labelled` becomes `Admin\UnitLabel::of`.
+    - `Sentences::specProblem` becomes `Admin\SpecProblem::sentence`.
+    - `Health::toFix` becomes `Service\ThingsToFix::among`.
+    - The Assembly card's field descriptions, `label()` and `timeLabel()` go to `Admin\BuildTab\AssemblyFields`.
+    - `SiteTime::day` moves into `ChartList`, its one caller, and reads `SiteTime::said()`.
+  - **Support.** `Cast::id` becomes `Support\PositiveId::of`.
+  - **Domain.**
+    - `Pricer::cost` becomes `Domain\Pricing\PartCost::of`.
+    - `BearingRule::fills` becomes `Domain\Rule\BearingSlot::filled`.
+    - `SavedBuild::fromArray` becomes `Domain\Saved\KeptBuild::read`.
+    - `Pricer` and `BearingRule` keep their 1.6.0 members.
+- **Moving a method.** A method with two or more callers moves to a new class, never copied into each caller. One reader can name a constant locally.
+- **Until each move lands.** The check's `OWED` list holds what is still to move. It fails both on a reach not listed and on an entry already moved, and it is gone once the last move lands.
+- **Static methods in the other direction.** `calls.php` already pins the static methods the previous release calls on this release's classes (`Name::m(` and `'Name::m'`, D-1271). This check adds the static methods this release calls on the previous release's classes.
+- **Not covered.** An instance method this release calls on an object the previous release built from its own class is not checked here. `npm run upgrade` still meets that case on a site.
+
+**Tests.** The first run listed `adapter\wppicturefiles reaches support\options::PICTURE_FAILED` among the 33. Each move takes its lines out of `OWED`, first as a red run, then as the move. `npm run upgrade` runs twice on the result and has no failed job.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

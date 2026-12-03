@@ -180,7 +180,7 @@ case "$said" in *Success:*) ;; *) fail "the services were not listed" ;; esac
 # The list names the WooCommerce methods the old release calls, so it is the newest pair's: on the oldest
 # (.wp-env.override.json, npm run env:oldest) WooCommerce 11.2 lacks 11.3's customs methods, and it is not checked (D-1023).
 if [ -z "${1:-}" ] && [ ! -f .wp-env.override.json ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && cmp -s tmp/upgrade/services.json tests/Fixtures/previous-release/services.json; }; then
-	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt and tmp/upgrade/services.json to its services.json, rebuild its constructions.json with php tools/upgrade/calls.php (D-1450), and run the unit suite (D-880)"
+	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt and tmp/upgrade/services.json to its services.json, rebuild its constructions.json and members.json with php tools/upgrade/calls.php (D-1450, D-1351), and run the unit suite (D-880)"
 fi
 for kind in admin cron cli; do
 	wp plugin install "$here/tmp/upgrade/old.zip" --force >/dev/null
