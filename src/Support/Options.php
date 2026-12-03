@@ -55,6 +55,14 @@ final class Options {
 	public const CACHE_GROUP = 'cbuild';
 
 	/**
+	 * The REST API's namespace: the state route's, and every address of it the plugin writes (S3-22). Site Health and
+	 * the builder's page move to it at X-1.
+	 *
+	 * @since 1.7.0
+	 */
+	public const string REST_NAMESPACE = 'cbuild/v1';
+
+	/**
 	 * The plugin's scope in core's preferences (`@wordpress/preferences`), which core keeps in each user's
 	 * `{prefix}persisted_preferences` meta: the admin's saved table views, under `<scope>/<screen>` (D-580).
 	 *

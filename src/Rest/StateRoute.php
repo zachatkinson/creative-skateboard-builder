@@ -35,6 +35,7 @@ use CreativeBranding\SkateboardBuilder\Service\Phases;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use Throwable;
 use WP_Error;
 use WP_REST_Request;
@@ -63,11 +64,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 0.4.0
  */
 final class StateRoute implements Hookable {
-
-	/**
-	 * The namespace.
-	 */
-	private const NAMESPACE = 'cbuild/v1';
 
 	/**
 	 * What a slot's key is made of: `schema/kit-slots.json`'s own pattern.
@@ -184,7 +180,7 @@ final class StateRoute implements Hookable {
 	 */
 	public function routes(): void {
 		register_rest_route(
-			self::NAMESPACE,
+			Options::REST_NAMESPACE,
 			'/kits/(?P<id>[1-9][0-9]{0,17})/state',
 			array(
 				'methods'             => 'GET',
@@ -567,7 +563,7 @@ final class StateRoute implements Hookable {
 	 * @return mixed
 	 */
 	public function headers( mixed $response, mixed $server, mixed $request ): mixed {
-		if ( $response instanceof WP_REST_Response && $request instanceof WP_REST_Request && 1 === preg_match( '#^/' . self::NAMESPACE . '/kits/[^/]+/state$#', $request->get_route() ) ) {
+		if ( $response instanceof WP_REST_Response && $request instanceof WP_REST_Request && 1 === preg_match( '#^/' . Options::REST_NAMESPACE . '/kits/[^/]+/state$#', $request->get_route() ) ) {
 			$response->header( 'Cache-Control', 'no-store' );
 			$response->header( 'X-Robots-Tag', 'noindex' );
 		}
