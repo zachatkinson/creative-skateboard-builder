@@ -9,7 +9,7 @@ import { mountAll, watchVariations } from './form/draw';
 import { reach } from './form/reach';
 import { PANEL } from './part-kit';
 import { REACH } from './reach-event';
-import { settle } from './settle';
+import { reachControl } from './product-tab';
 
 /**
  * Whether a kit is ready to mount: one outside a variation is, and one in a variation once its row is opened by its
@@ -43,10 +43,10 @@ export function start( doc: Document ): void {
 		if ( ! ( event.target instanceof Element ) ) {
 			return;
 		}
-		void reach( event.target ).then( ( found ) => {
-			found?.scrollIntoView( { block: 'center' } );
-			settle( doc.defaultView, found );
-		} );
+		// reach() moves focus without a scroll: the control is brought into view as a link into the product does.
+		void reach( event.target ).then( ( found ) =>
+			reachControl( doc, found )
+		);
 	} );
 }
 

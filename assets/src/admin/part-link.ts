@@ -11,6 +11,7 @@
  */
 import { PANEL, VARIATIONS, drawn } from './part-kit';
 import { REACH } from './reach-event';
+import { openTab, reachControl } from './product-tab';
 import { settle } from './settle';
 import { enable } from './spec-groups';
 
@@ -98,9 +99,7 @@ function reachServer( doc: Document, own: HTMLElement ): void {
 		group.open = true;
 		enable( group );
 	}
-	own.scrollIntoView( { block: 'center' } );
-	own.focus( { preventScroll: true } );
-	settle( doc.defaultView, own );
+	reachControl( doc, own );
 }
 
 /**
@@ -161,18 +160,6 @@ function show( at: Opening, element: Element | null ): void {
 }
 
 /**
- * Open one of WooCommerce's tabs.
- *
- * @param doc The product screen.
- * @param id  The tab's panel.
- */
-function tab( doc: Document, id: string ): void {
-	doc.querySelector< HTMLElement >(
-		`ul.wc-tabs a[href="#${ id }"]`
-	)?.click();
-}
-
-/**
  * Open a field of the panel. A field the kit stands in front of: the kit moves to its own control for it, once drawn.
  * Where the kit did not load, the server's control is the field, as before.
  *
@@ -181,7 +168,7 @@ function tab( doc: Document, id: string ): void {
  */
 function reachField( at: Opening, own: HTMLElement ): void {
 	const { doc, load } = at;
-	tab( doc, PANEL );
+	openTab( doc, PANEL );
 	if ( ! load || ! own.closest( '.cbuild-form' ) ) {
 		reachServer( doc, own );
 		return;
@@ -201,7 +188,7 @@ function reachField( at: Opening, own: HTMLElement ): void {
  * @param doc The product screen.
  */
 function reachStock( doc: Document ): void {
-	tab( doc, INVENTORY );
+	openTab( doc, INVENTORY );
 	reachServer(
 		doc,
 		STOCKS.map( ( one ) =>
@@ -246,7 +233,7 @@ function reachVariation( at: Opening, part: string ): void {
 			fields();
 		}
 	} );
-	tab( doc, VARIATIONS );
+	openTab( doc, VARIATIONS );
 }
 
 /**
@@ -277,7 +264,7 @@ export function open(
 	const part = named( hash );
 	// A field the part does not have opens the panel, so the link still lands on the part's specs.
 	if ( field( hash ) || 'panel' === part ) {
-		tab( doc, PANEL );
+		openTab( doc, PANEL );
 		show( at, doc.getElementById( PANEL ) );
 	} else if ( null !== part ) {
 		reachVariation( at, part );
