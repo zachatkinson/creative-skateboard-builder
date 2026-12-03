@@ -534,6 +534,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1350 · The update check places a build through the old release's cart](#d-1350--the-update-check-places-a-build-through-the-old-releases-cart--2026-12-03)
 - [D-1351 · A release adds no constant or static method to a class the previous release shipped](#d-1351--a-release-adds-no-constant-or-static-method-to-a-class-the-previous-release-shipped--2026-12-03)
 - [D-1352 · A release adds no method its code calls on an object of a class the previous release shipped](#d-1352--a-release-adds-no-method-its-code-calls-on-an-object-of-a-class-the-previous-release-shipped--2026-12-03)
+- [D-1353 · Lane 3's cohesion findings move each job to its own class](#d-1353--lane-3s-cohesion-findings-move-each-job-to-its-own-class--2026-12-03)
 
 ### Languages
 
@@ -12551,6 +12552,12 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - **The cache.** PHPStan's result cache does not see a change to the JSON files. After changing them locally, run `vendor/bin/phpstan clear-result-cache`. CI starts without a cache.
 
 **Evidence.** Red run on `src/`, before any move: 117 errors with the identifier `cbuild.previousMethod`, among them `SavedBuildRepository.php:98` and `UndoStore.php:66`, both on `SavedBuild::toArray()`.
+
+### D-1353 · Lane 3's cohesion findings move each job to its own class · 2026-12-03
+
+Lane 3's share of the cohesion audit's crossing findings (m17-cohesion.md), one bullet a finding as each lands. Each moves code to the class whose job it is, with no change in behaviour. A public member that moves is documented here and in the changelog. Removals need no ask while only the demo runs the plugin.
+
+- **C-110, the cart item's fields.** `Options::cartItemFields()` named Store API fields, which are not stored, so it moves to `Cart\CartLineExtension::fields()`, the class that gives them. `tools/api-surface.php` reads it there, and the snapshot is unchanged. 1.6.0 loads `Options` at boot (`loaded.json`), so a request that began on 1.6.0 keeps its own copy with the method. 1.6.0 never loads `CartLineExtension` before the swap, and 1.7.0's copy needs nothing from `Options`. `cssClasses()` was already gone (D-1094).
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

@@ -409,18 +409,6 @@ final class Options {
 	}
 
 	/**
-	 * Every field the Store API gives of a cart item under the plugin's namespace in `extensions`.
-	 *
-	 * @since 0.5.0
-	 * @api tools/api-surface.php:274 calls it by name for the API snapshot.
-	 *
-	 * @return list<string>
-	 */
-	public static function cartItemFields(): array {
-		return array( 'role', 'build', 'parent', 'slot', 'name', 'removed' );
-	}
-
-	/**
 	 * Every key the plugin puts on an order item.
 	 *
 	 * @since 0.5.0

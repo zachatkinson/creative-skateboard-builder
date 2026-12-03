@@ -155,7 +155,7 @@ final class CartShowTest extends CartTestCase {
 
 	public function test_the_schema_names_every_key_the_store_api_gives(): void {
 		$schema = CartLineExtension::schema();
-		self::assertSame( Options::cartItemFields(), array_keys( $schema ) );
+		self::assertSame( CartLineExtension::fields(), array_keys( $schema ) );
 		self::assertSame( $schema, ShowHooks::schema(), 'as the previous release\'s container asks it (D-208)' );
 		foreach ( $schema as $field ) {
 			self::assertSame( 'string', $field['type'] );

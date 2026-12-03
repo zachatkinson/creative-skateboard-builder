@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Gives the Store API's cart items what each is of a build, under the plugin's namespace in `extensions`, for the
  * Cart and Checkout blocks to group a build by, and a part's parent line from WooCommerce 11.3.0 (the 1.6.0 audit's
- * S4-4 and S2-26, D-1217). The fields are `Options::cartItemFields()`.
+ * S4-4 and S2-26, D-1217). The fields are `fields()`.
  *
  * @since 1.7.0 From 0.5.0 to 1.6.0, in `ShowHooks`.
  */
@@ -42,6 +42,19 @@ final class CartLineExtension {
 	 * @param BuildLine $line What a line is of a build.
 	 */
 	public function __construct( private BuildLine $line ) {}
+
+	/**
+	 * Every field the Store API gives of a cart item under the plugin's namespace in `extensions`: not stored, so
+	 * here and not in `Options` (C-110).
+	 *
+	 * @since 1.7.0 From 0.5.0, `Options::cartItemFields()`.
+	 * @api tools/api-surface.php calls it by name for the API snapshot.
+	 *
+	 * @return list<string>
+	 */
+	public static function fields(): array {
+		return array( 'role', 'build', 'parent', 'slot', 'name', 'removed' );
+	}
 
 	/**
 	 * Give the Store API's cart items the build's keys, under the plugin's namespace.
@@ -101,7 +114,7 @@ final class CartLineExtension {
 	}
 
 	/**
-	 * The schema of what `extension()` gives: each of `Options::cartItemFields()`, described.
+	 * The schema of what `extension()` gives: each of `fields()`, described.
 	 *
 	 * @since 1.7.0 From 0.5.0, `ShowHooks::schema()`.
 	 *
@@ -117,7 +130,7 @@ final class CartLineExtension {
 			'removed' => __( 'For a part, what the cart says when its build is removed.', 'creative-skateboard-builder' ),
 		);
 		$schema    = array();
-		foreach ( Options::cartItemFields() as $key ) {
+		foreach ( self::fields() as $key ) {
 			$schema[ $key ] = array(
 				'description' => $described[ $key ] ?? '',
 				'type'        => 'string',
