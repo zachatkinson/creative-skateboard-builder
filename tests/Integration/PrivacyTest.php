@@ -101,6 +101,32 @@ final class PrivacyTest extends CartTestCase {
 		self::assertSame( array( 'Name', 'Kit', 'Parts', 'Assembly', 'Prices when saved', 'Total when saved', 'Saved first', 'Saved last' ), array_keys( $data ) );
 	}
 
+	// The release audit's SEC-13 (D-1771): saved under a currency of no decimals, a build's prices are exported with
+	// those decimals, not the ones the shop shows now.
+	public function test_the_exporter_scales_the_prices_by_the_decimals_they_were_saved_in(): void {
+		$yen  = static fn(): string => 'JPY';
+		$none = static fn(): int => 0;
+		add_filter( 'woocommerce_currency', $yen );
+		add_filter( 'wc_get_price_decimals', $none );
+		try {
+			$this->save( $this->ana, 'Street' );
+		} finally {
+			remove_filter( 'woocommerce_currency', $yen );
+			remove_filter( 'wc_get_price_decimals', $none );
+		}
+		self::assertSame( 2, wc_get_price_decimals(), 'the shop shows two now' );
+		$build = $this->service( SavedBuilds::class )->of( $this->ana )[0];
+		self::assertNotNull( $build->prices );
+		self::assertSame( 0, $build->prices->decimals, 'kept with the prices' );
+		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
+		$data      = array_column( call_user_func( $exporters['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 )['data'][0]['data'], 'value', 'name' );
+		self::assertSame(
+			html_entity_decode( wp_strip_all_tags( wc_price( $build->prices->total, array( 'currency' => 'JPY', 'decimals' => 0 ) ) ), ENT_QUOTES, 'UTF-8' ),
+			$data['Total when saved'] ?? null,
+			'the whole yen amount'
+		);
+	}
+
 	public function test_the_eraser_deletes_the_accounts_builds_and_keeps_no_one_elses(): void {
 		$this->save( $this->ana, 'Street' );
 		$this->save( $this->ana, 'Park' );

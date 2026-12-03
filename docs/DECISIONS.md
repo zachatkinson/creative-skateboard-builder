@@ -1084,6 +1084,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1768 · The update and each activation queue a waiting import's expiry where none waits · 2026-12-03](#d-1768--the-update-and-each-activation-queue-a-waiting-imports-expiry-where-none-waits--2026-12-03)
 - [D-1769 · The eraser reports a deleted build's copy kept in the customer's session · 2026-12-03](#d-1769--the-eraser-reports-a-deleted-builds-copy-kept-in-the-customers-session--2026-12-03)
 - [D-1770 · Deleting a network's site deletes its customers' erasure times · 2026-12-03](#d-1770--deleting-a-networks-site-deletes-its-customers-erasure-times--2026-12-03)
+- [D-1771 · A build's saved prices keep the decimals they were in · 2026-12-03](#d-1771--a-builds-saved-prices-keep-the-decimals-they-were-in--2026-12-03)
 
 ## The decisions
 
@@ -15898,5 +15899,15 @@ The hour moves to `Port\ImportExpiry::KEEP`, which `SpecImport::KEEP` now names,
 **Decision.** The must-use file (`NetworkFile::content()`) also hooks `wp_delete_site`, which WordPress 7.1.5 fires once the site's row is gone (`wp-includes/ms-site.php:283`), and deletes that meta key for every user with `delete_metadata( 'user', 0, <the site's prefix>cbuild_erased, '', true )`. It is in the must-use file, not the plugin's hooks, as a network deletes sites from its admin, where the plugin need not be loaded (D-220). The file's content changes, so `NetworkFile::inPlace()` is false on a network until a network admin's next wp-admin view rewrites it (D-226, D-1130). PRIVACY.md's row adds the site's deletion.
 
 **Tests.** Red (multisite leg): `PrivacyTest::test_a_network_drops_a_deleted_sites_tables_and_a_deleted_accounts_builds_without_the_plugin`, "the erasure's time outlived its site. Failed asserting that two strings are identical." Another site's time stays.
+
+**Status:** Accepted.
+
+### D-1771 · A build's saved prices keep the decimals they were in · 2026-12-03
+
+**Context.** The release audit's SEC-13. `SavedPrices` keeps minor units and a currency, not how many decimals those units were. The export divided by the decimals of the request (`wc_get_price_decimals()`), so a build saved in a currency of no decimals under a currency switcher (D-278) and exported in a shop of two showed a hundredth of its price, against PRIVACY.md's "in the currency it was saved in". WooCommerce has no lookup of a currency's decimals by its code, so they must be kept.
+
+**Decision.** `SavedPrices` takes `?int $decimals` as an optional fourth argument (`@since 1.7.0`), which `SavedBuilds` fills from `Money::settings()['decimals']`, the decimals the quote's minor units were in. `toArray()` writes it into the `_prices` JSON beside the currency only where known, and `fromArray()` reads it where it is a whole number of zero or more. No column or table changes: the picks document already holds `_prices` (D-278). 1.6.0's `fromArray()` reads the keys it knows and leaves this one, and a 1.6.0 caller of the constructor with three arguments still works (D-1352). The export divides by the saved decimals and passes them to `wc_price()`; a build saved before 1.7.0 has none and is read in the shop's decimals now, as before. My builds compares prices only in the same currency, which is unchanged.
+
+**Tests.** Red: `PrivacyTest::test_the_exporter_scales_the_prices_by_the_decimals_they_were_saved_in`, "Undefined property: …SavedPrices::$decimals". Deliberate break (the export reading the shop's decimals): "the whole yen amount. Failed asserting that two strings are identical." Unit: `SavedBuildTest::test_the_decimals_are_kept_with_the_prices_where_known`.
 
 **Status:** Accepted.
