@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\BuiltScript;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets as Kit;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsLayout;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
+use CreativeBranding\SkateboardBuilder\Admin\InlineStyles;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -55,11 +55,7 @@ final class Assets {
 	 * @since 1.7.0
 	 */
 	public static function load(): void {
-		// A handle of the plugin's own with no file, not one another enqueues: WordPress prints what is added to it
-		// and asks for nothing (D-450).
-		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, PartSpecsLayout::STYLES );
-		wp_enqueue_style( self::STYLE );
+		InlineStyles::add( self::STYLE, array(), InlineStyles::PART_SPECS );
 		// A checkout that was never built has no script; the screen works without it, and the zip is checked for it.
 		$built = BuiltScript::read( self::BUILT, CBUILD_PATH );
 		if ( null === $built || false === $built['version'] ) {
@@ -71,7 +67,7 @@ final class Assets {
 		// The admin kit, for this script to load once the panel is opened (D-621): its styles, what it needs of
 		// WordPress and core's words for it now, before this script, and its own script then, from the address the
 		// tab's panel carries. A build without it leaves the panel as the server draws it.
-		Kit::later( self::KIT, CBUILD_PATH, CBUILD_URL, self::SCRIPT );
+		KitAssets::later( self::KIT, CBUILD_PATH, CBUILD_URL, self::SCRIPT );
 		wp_enqueue_script( self::SCRIPT );
 	}
 }

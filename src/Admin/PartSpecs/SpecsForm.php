@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
@@ -34,6 +33,24 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.7.0 From 1.5.0 to 1.6.0, part of `PartSpecsPanel`.
  */
 final class SpecsForm {
+
+	/**
+	 * The measurements a card draws side by side, where both are in it: a deck's width and length, its nose and tail,
+	 * the deck widths a truck fits, a truck's height and its class, a wheel's diameter and width, and a sheet of grip's
+	 * width and length (the admin styling research's Should 6, D-1066).
+	 *
+	 * @since 1.7.0 In 1.6.0, a constant of the panel's layout class.
+	 *
+	 * @var list<array{string, string}>
+	 */
+	public const array PAIRS = array(
+		array( 'deck_width', 'deck_length' ),
+		array( 'nose_length', 'tail_length' ),
+		array( 'deck_min', 'deck_max' ),
+		array( 'truck_height', 'height_class' ),
+		array( 'wheel_diameter', 'wheel_width' ),
+		array( 'grip_width', 'grip_length' ),
+	);
 
 	/**
 	 * Constructor.
@@ -74,7 +91,7 @@ final class SpecsForm {
 				$fields[] = self::field( $field, $readings[ $field['key'] ] ?? null, $order );
 				$ids[]    = $field['key'];
 			}
-			$card    = Card::of( 'group_' . $ids[0], $group['label'], $ids )->paired( PartSpecsLayout::PAIRS );
+			$card    = Card::of( 'group_' . $ids[0], $group['label'], $ids )->paired( self::PAIRS );
 			$cards[] = $group['open'] ? $card : $card->closed( '' );
 		}
 		if ( null !== $layer ) {

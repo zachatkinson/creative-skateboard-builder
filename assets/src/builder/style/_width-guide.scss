@@ -1,0 +1,31 @@
+/**
+ * The width guide under the width question.
+ *
+ * @see ../style.scss
+ */
+
+@use "tokens" as *;
+
+/* The width guide, under the width question: a small disclosure with a plain table. */
+:where(.cbuild-width__guide) {
+	font-size: var(--cbuild-small);
+}
+
+:where(.cbuild-width__guide > summary) {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--cbuild-target);
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+:where(.cbuild-width__table) {
+	margin-block-start: var(--cbuild-gap-small);
+	border-collapse: collapse;
+
+	:where(th, td) {
+		padding: $gap-tight 1rem $gap-tight 0;
+		border-block-end: 1px solid var(--cbuild-line);
+		text-align: start;
+	}
+}

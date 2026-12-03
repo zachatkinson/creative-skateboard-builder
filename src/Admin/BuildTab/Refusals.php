@@ -11,10 +11,12 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -77,13 +79,7 @@ final class Refusals {
 	 * @param array<string, array<mixed>|null>                                                   $shown   The kit's documents as the tab will show them.
 	 */
 	public static function said( array $problem, array $shown ): string {
-		$named = self::named( $problem['document'], $problem['path'], $shown );
-		$text  = self::problem( $problem, $shown );
-		if ( ! str_starts_with( $text, $named ) ) {
-			return $text;
-		}
-		// The colon, after a no-break space in French.
-		return (string) preg_replace( '/\A[\s\x{00A0}]*:\s*/u', '', substr( $text, strlen( $named ) ) );
+		return Labelled::without( self::named( $problem['document'], $problem['path'], $shown ), self::problem( $problem, $shown ) );
 	}
 
 	/**

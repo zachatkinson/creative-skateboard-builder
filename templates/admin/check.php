@@ -7,17 +7,8 @@
  * @var list<array{label: string, url: string, current: bool}>               $tabs  The page's tabs.
  * @var bool                                                                 $ran   Whether the check ran in this request.
  * @var int                                                                  $count  How many things it found that keep a part out, or offer it by the wrong figure.
- * @var list<array{kit: string, about: string, link: string, says: string, part: int}> $rows   Those, as far as the page lists.
- * @var int                                                                  $more   How many of those it does not list.
+ * @var array<string, array{rows: list<array{kit: string, about: string, link: string, says: string, part: int}>, more: int}> $lists Each list by `Check\Findings`' names: its rows, as far as the page lists, and how many it does not list (D-211, D-281, D-532, #116).
  * @var int                                                                  $unlaid How many parts the picture draws have no layer image.
- * @var list<array{kit: string, about: string, link: string, says: string, part: int}> $bare   Where each is offered, as far as the page lists (D-211).
- * @var int                                                                  $past   How many of those it does not list.
- * @var list<array{kit: string, about: string, link: string, says: string, part: int}> $alike  Variations that share a card, as far as the page lists (D-281).
- * @var int                                                                  $beyond How many of those it does not list.
- * @var list<array{kit: string, about: string, link: string, says: string, part: int}> $scene  Sizes only the 3D view assumes, as far as the page lists (D-532).
- * @var int                                                                  $drawn  How many of those it does not list.
- * @var list<array{kit: string, about: string, link: string, says: string, part: int}> $kept   Parts the shop keeps out of the builder, as far as the page lists (#116).
- * @var int                                                                  $aside  How many of those it does not list.
  * @var bool                                                                 $none  Whether the shop has no kit yet.
  * @var string                                                               $nonce The form's nonce action.
  * @var string                                                               $back  The tab's own address.
@@ -25,9 +16,7 @@
  * @var string                                                               $when  When the findings shown were made, as a sentence, or ''.
  * @var bool                                                                 $stale Whether they are the last run's and the catalogue changed since (D-790).
  * @var int                                                                  $others How many of the table's rows its Kind filter leaves out as it opens.
- * @var int|null                                                             $offered How many parts this request offered again, or null.
- * @var int                                                                  $left  How many parts picked this request left for the next press (D-803).
- * @var int                                                                  $most  The most parts one press offers again.
+ * @var string                                                               $offered What this request's press of "Offer in the builder again" did, or ''.
  * @var string                                                               $elsewhere The other host the 3D view's images are on, or ''.
  * @var string                                                               $offer The id of the button that offers the parts picked again.
  * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Table|null             $table The kit's table of every finding, or null with none.
@@ -71,23 +60,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</p>
 		</div>
 	<?php endif; ?>
-	<?php
-	if ( null !== $offered ) {
-		$cbuild_offered = 0 === $offered
-			? __( 'None of the parts picked was kept out, so nothing changed.', 'creative-skateboard-builder' )
-			/* translators: %s: a number of parts. */
-			: sprintf( _n( '%s part is offered in the builder again.', '%s parts are offered in the builder again.', $offered, 'creative-skateboard-builder' ), number_format_i18n( $offered ) );
-		if ( $left > 0 ) {
-			$cbuild_offered .= ' ' . sprintf(
-				/* translators: 1: a number of parts, 2: the most parts one press offers, such as 100. */
-				_n( '%1$s more part picked was left for the next press: one press offers %2$s at most.', '%1$s more parts picked were left for the next press: one press offers %2$s at most.', $left, 'creative-skateboard-builder' ),
-				number_format_i18n( $left ),
-				number_format_i18n( $most )
-			);
-		}
-		echo '<div class="notice notice-success inline" role="status"><p>' . esc_html( $cbuild_offered ) . '</p></div>';
-	}
-	?>
+	<?php if ( '' !== $offered ) : ?>
+		<div class="notice notice-success inline" role="status"><p><?php echo esc_html( $offered ); ?></p></div>
+	<?php endif; ?>
 
 	<?php if ( $asked ) : ?>
 		<div class="notice notice-success inline" role="status"><p><?php esc_html_e( 'Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is.', 'creative-skateboard-builder' ); ?></p></div>
@@ -96,7 +71,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	// The admin styling research's Should 1 (D-1063): one notice, the result with when it ran and, where the catalogue
 	// changed since, the stale run's sentence, not a notice each.
 	if ( $ran ) {
-		if ( 0 === $count && 0 === $unlaid && array() === $alike && array() === $scene ) {
+		if ( 0 === $count && 0 === $unlaid && array() === $lists['looks']['rows'] && array() === $lists['scenes']['rows'] ) {
 			$cbuild_kind   = 'success';
 			$cbuild_result = __( 'The check found nothing to fix.', 'creative-skateboard-builder' );
 		} elseif ( 0 === $count ) {
@@ -128,38 +103,38 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php
 	$cbuild_fix   = __( 'What to fix', 'creative-skateboard-builder' );
 	$cbuild_lists = array(
-		array( 'cbuild-found', __( 'What it found', 'creative-skateboard-builder' ), '', $rows, $more, $cbuild_fix ),
+		array( 'cbuild-found', __( 'What it found', 'creative-skateboard-builder' ), '', $lists['fixes']['rows'], $lists['fixes']['more'], $cbuild_fix ),
 		array(
 			'cbuild-unlaid',
 			__( 'Parts with no layer image', 'creative-skateboard-builder' ),
 			/* translators: %s: a number of parts. */
 			sprintf( _n( '%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', '%s parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', $unlaid, 'creative-skateboard-builder' ), number_format_i18n( $unlaid ) ),
-			$bare,
-			$past,
+			$lists['layers']['rows'],
+			$lists['layers']['more'],
 			$cbuild_fix,
 		),
 		array(
 			'cbuild-scene',
 			__( 'Sizes the 3D view assumes', 'creative-skateboard-builder' ),
 			__( 'These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is.', 'creative-skateboard-builder' ),
-			$scene,
-			$drawn,
+			$lists['scenes']['rows'],
+			$lists['scenes']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),
 		),
 		array(
 			'cbuild-shared',
 			__( 'Variations that share a card', 'creative-skateboard-builder' ),
 			__( 'The builder shows a product\'s variations that share a photo and a layer image as one card, and asks for what tells them apart after the pick. Give a variation a photo of its own to give it a card of its own.', 'creative-skateboard-builder' ),
-			$alike,
-			$beyond,
+			$lists['looks']['rows'],
+			$lists['looks']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),
 		),
 		array(
 			'cbuild-kept',
 			__( 'Parts kept out of the builder', 'creative-skateboard-builder' ),
 			__( 'Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part\'s Part specs to offer it again.', 'creative-skateboard-builder' ),
-			$kept,
-			$aside,
+			$lists['out']['rows'],
+			$lists['out']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),
 		),
 	);

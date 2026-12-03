@@ -74,6 +74,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-296 · Each piece of the builder is an Interactivity region of its own, and the root none](#d-296--each-piece-of-the-builder-is-an-interactivity-region-of-its-own-and-the-root-none--2026-11-20)
 - [D-302 · The store asks the state route for its view alone](#d-302--the-store-asks-the-state-route-for-its-view-alone--2026-11-23)
 - [D-1146 · What the plugin prints inline is built from assets/src/inline/ to a PHP file that returns it](#d-1146--what-the-plugin-prints-inline-is-built-from-assetssrcinline-to-a-php-file-that-returns-it--2026-12-02)
+- [D-1313 · The admin's styles are stylesheets under Stylelint, printed inline through one helper](#d-1313--the-admins-styles-are-stylesheets-under-stylelint-printed-inline-through-one-helper--2026-12-03)
+- [D-1316 · PartSpecsLayout's constants move to their readers, and the class stays for 1.6.0 alone](#d-1316--partspecslayouts-constants-move-to-their-readers-and-the-class-stays-for-160-alone--2026-12-03)
+- [D-1317 · The admin kit's loader is KitAssets, and Form\Assets passes 1.6.0's calls to it](#d-1317--the-admin-kits-loader-is-kitassets-and-formassets-passes-160s-calls-to-it--2026-12-03)
+- [D-1318 · A screen loaded later registers what it needs on a handle of its own](#d-1318--a-screen-loaded-later-registers-what-it-needs-on-a-handle-of-its-own--2026-12-03)
+- [D-1320 · Whether a sentence starts with its field's label is told one way](#d-1320--whether-a-sentence-starts-with-its-fields-label-is-told-one-way--2026-12-03)
 
 ### Fit rules and pricing in the domain
 
@@ -185,6 +190,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-608 · Settings on the admin kit: four cards, a fixed list for the sources, a column shown by another, rows kept apart](#d-608--settings-on-the-admin-kit-four-cards-a-fixed-list-for-the-sources-a-column-shown-by-another-rows-kept-apart--2026-11-28)
 - [D-609 · The Build tab on the admin kit: Slots and Presets as the server draws them, the rest DataForm's, plain rule names, tricks shown as the 3D view is ticked](#d-609--the-build-tab-on-the-admin-kit-slots-and-presets-as-the-server-draws-them-the-rest-dataforms-plain-rule-names-tricks-shown-as-the-3d-view-is-ticked--2026-11-29)
 - [D-620 · The admin kit draws a unit after a field, a read-only field with its source, and a kit once it is ready](#d-620--the-admin-kit-draws-a-unit-after-a-field-a-read-only-field-with-its-source-and-a-kit-once-it-is-ready--2026-11-29)
+- [D-1319 · The Catalogue check's lists are named once, by Findings](#d-1319--the-catalogue-checks-lists-are-named-once-by-findings--2026-12-03)
+- [D-1323 · The Catalogue check's offered sentence and the Build box's problems are made before their templates](#d-1323--the-catalogue-checks-offered-sentence-and-the-build-boxs-problems-are-made-before-their-templates--2026-12-03)
 
 ### Kits and their settings
 
@@ -206,6 +213,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-409 · Three switches in the Build tab: Help me choose, the cards' ready-build picks and their ratings](#d-409--three-switches-in-the-build-tab-help-me-choose-the-cards-ready-build-picks-and-their-ratings--2026-11-25)
 - [D-474 · The 3D view is off until a kit turns it on, and its trick buttons show only then](#d-474--the-3d-view-is-off-until-a-kit-turns-it-on-and-its-trick-buttons-show-only-then--2026-11-26)
 - [D-476 · The 3D view is on for a new kit, and off for a kit saved before 1.4.0](#d-476--the-3d-view-is-on-for-a-new-kit-and-off-for-a-kit-saved-before-140--2026-11-26)
+- [D-1312 · The Settings tab's terms are described one to a method, in the order Cards holds them](#d-1312--the-settings-tabs-terms-are-described-one-to-a-method-in-the-order-cards-holds-them--2026-12-03)
 
 ### The state route and the public API
 
@@ -384,6 +392,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-306 · The motion's speed gates: INP, no shift, the compositor, a trace of each moment](#d-306--the-motions-speed-gates-inp-no-shift-the-compositor-a-trace-of-each-moment--2026-11-23)
 - [D-329 · M11's motion durations stand over the older 150 to 250 ms range](#d-329--m11s-motion-durations-stand-over-the-older-150-to-250-ms-range--2026-11-23)
 - [D-413 · A part picked is outlined on the board for 600 ms, on its layer's ::after](#d-413--a-part-picked-is-outlined-on-the-board-for-600-ms-on-its-layers-after--2026-11-25)
+- [D-1311 · The review keeps the place of the line that says the build is in the cart](#d-1311--the-review-keeps-the-place-of-the-line-that-says-the-build-is-in-the-cart--2026-12-03)
 
 ### The picture
 
@@ -484,6 +493,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-375 · The kit's assembly time in business days, and the parts and their quantities, for a plugin that dates a delivery](#d-375--the-kits-assembly-time-in-business-days-and-the-parts-and-their-quantities-for-a-plugin-that-dates-a-delivery--2026-11-24)
 - [D-488 · The delivery filters are given the kit line an Edit build would replace, by its cart key](#d-488--the-delivery-filters-are-given-the-kit-line-an-edit-build-would-replace-by-its-cart-key--2026-11-26)
 - [D-489 · Creative Checkout answers the delivery filters for a shopper with no address](#d-489--creative-checkout-answers-the-delivery-filters-for-a-shopper-with-no-address--2026-11-26)
+- [D-1314 · The ticket's specs are chosen by a class of their own, and the previous release's call to the words still answers](#d-1314--the-tickets-specs-are-chosen-by-a-class-of-their-own-and-the-previous-releases-call-to-the-words-still-answers--2026-12-03)
+- [D-1315 · The customer's order hooks are named for the customer's order, and 1.6.0's name is an alias of them](#d-1315--the-customers-order-hooks-are-named-for-the-customers-order-and-160s-name-is-an-alias-of-them--2026-12-03)
 
 ### Saved builds and privacy
 
@@ -500,6 +511,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-515 · The compare's row headers stay at the region's start on a phone](#d-515--the-compares-row-headers-stay-at-the-regions-start-on-a-phone--2026-11-26)
 - [D-1138 · A saved build the shop cannot price says so in the compare, and My builds and the compare read their parts through one prime()](#d-1138--a-saved-build-the-shop-cannot-price-says-so-in-the-compare-and-my-builds-and-the-compare-read-their-parts-through-one-prime--2026-12-02)
 - [D-528 · My builds stays in the account's column: its rows stack where the column is narrow](#d-528--my-builds-stays-in-the-accounts-column-its-rows-stack-where-the-column-is-narrow--2026-11-27)
+- [D-1322 · A waiting import's user ID: PRIVACY.md says when it really goes, and no job clears it at the hour](#d-1322--a-waiting-imports-user-id-privacymd-says-when-it-really-goes-and-no-job-clears-it-at-the-hour--2026-12-03)
 
 ### SEO and sharing
 
@@ -533,6 +545,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-460 · A list is joined in the plugin's own words, never WordPress's translation of them](#d-460--a-list-is-joined-in-the-plugins-own-words-never-wordpresss-translation-of-them--2026-11-26)
 - [D-513 · In French a smart swap is a remplacement, not an échange](#d-513--in-french-a-smart-swap-is-a-remplacement-not-an-échange--2026-11-26)
 - [D-1143 · A part with no name is said by sentences of its own, and the change panel's words have one home in ChangesView](#d-1143--a-part-with-no-name-is-said-by-sentences-of-its-own-and-the-change-panels-words-have-one-home-in-changesview--2026-12-02)
+- [D-1321 · A measure typed with the unit's sign the admin shows reads as its unit](#d-1321--a-measure-typed-with-the-units-sign-the-admin-shows-reads-as-its-unit--2026-12-03)
 
 ### Performance
 
@@ -960,6 +973,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1293 · Two sentences are joined by a translatable pattern, ListWords::sentences()](#d-1293--two-sentences-are-joined-by-a-translatable-pattern-listwordssentences--2026-12-03)
 - [D-1294 · The 3D view's off-page canvases are OffscreenCanvas, so gate 14 can read its entry](#d-1294--the-3d-views-off-page-canvases-are-offscreencanvas-so-gate-14-can-read-its-entry--2026-12-03)
 - [D-1295 · One range pattern and one pair of price words (S3-19, S3-20)](#d-1295--one-range-pattern-and-one-pair-of-price-words-s3-19-s3-20--2026-12-03)
+- [D-1296 · The builder's stylesheet is one partial per piece, and gate 27 holds stylesheets to 600 lines](#d-1296--the-builders-stylesheet-is-one-partial-per-piece-and-gate-27-holds-stylesheets-to-600-lines--2026-12-03)
+- [D-1297 · The stylesheet's Stylelint adds four cascade rules, its specificity ceiling at today's maximum](#d-1297--the-stylesheets-stylelint-adds-four-cascade-rules-its-specificity-ceiling-at-todays-maximum--2026-12-03)
+- [D-1298 · The stylesheet asks for widths only at twelve named breakpoints, through one mixin, in range syntax](#d-1298--the-stylesheet-asks-for-widths-only-at-twelve-named-breakpoints-through-one-mixin-in-range-syntax--2026-12-03)
+- [D-1299 · The stylesheet's repeated measures are named Sass variables, shared in the tokens or private to a partial](#d-1299--the-stylesheets-repeated-measures-are-named-sass-variables-shared-in-the-tokens-or-private-to-a-partial--2026-12-03)
+- [D-1300 · The stylesheet's repeated blocks are mixins, not placeholders, so the cascade's order holds](#d-1300--the-stylesheets-repeated-blocks-are-mixins-not-placeholders-so-the-cascades-order-holds--2026-12-03)
+- [D-1301 · The stylesheet's 23 rules CSS coverage never saw: two deleted, the rest tested or kept with a reason · 2026-12-03](#d-1301--the-stylesheets-23-rules-css-coverage-never-saw-two-deleted-the-rest-tested-or-kept-with-a-reason--2026-12-03)
+- [D-1302 · A function over the complexity limit in a class 1.6.0 shipped is split onto a new class · 2026-12-03](#d-1302--a-function-over-the-complexity-limit-in-a-class-160-shipped-is-split-onto-a-new-class--2026-12-03)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
@@ -13577,6 +13597,189 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 
 **Status:** Accepted.
 
+### D-1296 · The builder's stylesheet is one partial per piece, and gate 27 holds stylesheets to 600 lines · 2026-12-03
+
+**Context.** `assets/src/builder/style.scss` was 3,552 lines, and no size gate read stylesheets. Zach's rule is one job per file (memory: split to cohesion), and gate 27 held TypeScript alone.
+
+**Decision.** The stylesheet is 21 partials under `assets/src/builder/style/`, one per piece of the builder in the order its rules had, each with one sentence for its job:
+
+- `tokens`, the values every piece is drawn with: the `--cbuild-*` properties and the Sass they share (`$panel-inset`, `$chosen`, `cbuild-pressed`, `%cbuild-hidden`);
+- `base`, `frame`, `rail`, `errors`, `step`, `skip`, `width-guide`, `filters`, `head`, `cards`, `board`, `picture`, `presets`, `review`, `waiting`, `forced-colours`, `bar`, `motion`, `focus` and `three`.
+
+`style.scss` keeps its docblock and the `@use` lines in order. A partial that reads the shared Sass loads `tokens` with `@use "tokens" as *`, which emits its CSS once, at its first load, where it was. `three` loads `sass:list` itself. The largest partial is `three`, at 537 lines. Gate 27 (`tools/gate-size-ts.mjs`) now reads every `.scss` file under `assets/src` against the module's 600-line ceiling, with no allow list.
+
+**Why.** Each partial holds one piece, so a change to the bar reads the bar's rules alone, and a stylesheet can't grow back past a reviewable size. Cutting the file into contiguous ranges keeps the cascade's order, so the split changes nothing a browser sees.
+
+**Tests.**
+
+- Proof of no change: `build/builder/style-index.css` and `style-index-rtl.css` are byte for byte the same before and after (`cmp`).
+- `npm run budget`, Stylelint and Prettier pass.
+- `tests/js/gate-size-ts.test.ts` "refuses a stylesheet of 601 lines, and reads every one in assets/src".
+- Deliberate break: the unsplit stylesheet put back fails the gate with "assets/src/builder/style.scss: 3552 lines, over 600".
+
+**Status:** Accepted.
+
+### D-1297 · The stylesheet's Stylelint adds four cascade rules, its specificity ceiling at today's maximum · 2026-12-03
+
+**Context.** WordPress's Stylelint configuration leaves out four checks that keep a stylesheet's cascade readable. The stylesheet is split into partials (D-1296), so a duplicate or an overriding rule can now sit in another file from the rule it fights.
+
+**Decision.** `.stylelintrc.json` adds four rules:
+
+- `declaration-block-no-duplicate-properties`;
+- `no-descending-specificity`;
+- `max-nesting-depth` at 3;
+- `selector-max-specificity` at `0,6,0`.
+
+The specificity ceiling is today's real maximum. Five selectors reach it, each a two-class root weight (`.cbuild.cbuild`, D-321) put over a theme's rule, or a `:has()` reaching into the bar. They are found by linting at `0,5,0`. Today's stylesheet passes all four rules with no change and no disabling comment. The optimisation that follows (D-1298 onward) may lower the ceiling, never raise it.
+
+**Why.** A duplicate property hides the first value. A weaker selector placed after a stronger one for the same element reads as if it wins when it does not. Deep nesting and heavy selectors are how a theme's rules end up outweighed by accident. With the rules in place, each of these fails `npm run lint:css` where it is written.
+
+**Tests.**
+
+- `tests/js/stylelint-rules.test.ts` lints a snippet for each rule through the project's configuration and Stylelint's own command. Its red run was four failures, such as "refuses a property set twice in one block": `expected [] to deeply equal [ 'declaration-block-no-duplicate-properties' ]`.
+- Deliberate break: a block that sets `color` twice, added to `_bar.scss`, fails with "Duplicate property "color" declaration-block-no-duplicate-properties".
+
+**Status:** Accepted.
+
+### D-1298 · The stylesheet asks for widths only at twelve named breakpoints, through one mixin, in range syntax · 2026-12-03
+
+**Context.** The stylesheet wrote its widths 36 times in four spellings. One width might appear as `max-width: 63.99rem`, `width < 64rem` and `min-width: 64rem` in different places. A builder whose container measured 63.995rem matched neither side of the 64rem pair.
+
+**Decision.** `_tokens.scss` holds the builder's twelve named breakpoints in one map, `$-breakpoints`. `@include cbuild-at(<name>)` is the one way a partial asks for a width or a height. A name is the builder's own width, through its `cbuild` container:
+
+- `wide`, 64rem and over;
+- `stacked`, under 64rem;
+- `tablet`, 48rem and over;
+- `phone`, under 48rem;
+- `compact`, 30rem and under;
+- `small`, under 26rem.
+
+A name ending in `-screen` is the screen's width or height, for a rule about the page:
+
+- `short-screen` and `tall-screen`;
+- `stacked-screen`;
+- `tiny-screen`;
+- `phone-screen` and `tablet-screen`.
+
+Each query is written in range syntax, so the two sides of a pair meet exactly. An unknown name stops the build with `@error`. The map is private to the module (`$-`), and nothing public is renamed.
+
+**Why.** One map lets a breakpoint move in one line. Range syntax closes the sub-pixel gaps that the `.99rem` spellings left.
+
+**Tests.**
+
+- Sass's own output, before and after, differs only in the 18 queries respelled from `max-width: 63.99rem`, `min-width: 64rem`, `max-width: 47.99rem`, `min-width: 48rem`, `max-width: 30rem` and `max-width: 25.99rem` to range syntax. Every rule and declaration is byte for byte the same (`diff`, after the respelling).
+- `tests/js/style-breakpoints.test.ts` "asks for a width or a height only at a named breakpoint". Its red run, on the stylesheet before the change, listed seven unnamed queries, among them `@container cbuild (max-width: 63.99rem)`.
+- Deliberate break: `_frame.scss`'s `@include cbuild-at(wide)` written back as `@container cbuild (min-width: 64rem)` fails the test, naming that query.
+
+**Status:** Accepted.
+
+### D-1299 · The stylesheet's repeated measures are named Sass variables, shared in the tokens or private to a partial · 2026-12-03
+
+**Context.** The partials wrote the same small measures as bare numbers:
+
+- 0.25rem 23 times;
+- 0.125rem 6 times;
+- 150ms 3 times;
+- 0.625rem 4 times, for two different jobs.
+
+A piece's own one-off values were bare too: the panel's 23.75rem four times, a deck's 7rem twice, the filters' 4 s fallback three times and a drawn radio's dot twice. Changing any of them meant finding every copy.
+
+**Decision.** `_tokens.scss` names the measures the pieces share:
+
+- `$gap-tight` (0.25rem), the gap inside one group;
+- `$gap-hair` (0.125rem), half of it;
+- `$stripe` (0.25rem), the coloured edge that marks a line;
+- `$quick` (150ms), a control's quick change;
+- `$button-inline` (0.625rem), a picture button's inline padding.
+
+A value one partial alone uses is that partial's private variable:
+
+- `$-panel-min` in `_frame`;
+- `$-deck-block` in `_cards`;
+- `$-settle` in `_filters`;
+- `$-dot` in `_step`.
+
+These are Sass variables, not custom properties. Nothing public is added or renamed, and a theme still restyles the builder through the `--cbuild-*` properties alone. Values that appear once, or that are part of a written calculation, stay where they are.
+
+**Why.** A measure written once is changed once. A Sass variable compiles to the same literal, so the change costs a theme nothing and adds nothing to the built CSS.
+
+**Tests.**
+
+- Sass's output is byte for byte the same before and after (`cmp`).
+- `tests/js/style-measures.test.ts` "are written by name in every partial but the tokens". Its red run on the stylesheet before the change was `expected [ '_bar.scss: gap: 0.25rem;', …(36) ] to deeply equal []`.
+- Deliberate break: one `gap: $gap-tight;` in `_bar.scss` written back as `gap: 0.25rem;` fails the test with `'_bar.scss: gap: 0.25rem;'`.
+
+**Status:** Accepted.
+
+### D-1300 · The stylesheet's repeated blocks are mixins, not placeholders, so the cascade's order holds · 2026-12-03
+
+**Context.** jscpd already reads the stylesheet: the duplication gate (D-895) scans `assets/src` in every format, `.scss` included. At its 70-token threshold it found no clone in the stylesheet. At 40 tokens, which suits CSS's short declarations, it found 13.
+
+**Decision.** Twelve of the 13 are folded. Mixins are used, not placeholders: a placeholder emits its rule where it is defined, which would reorder the cascade.
+
+In `_tokens.scss`:
+
+- `cbuild-tile`, the box shared by a card, a preset and a review row;
+- `cbuild-thumb`, a part's square thumbnail;
+- `cbuild-focus-ring`;
+- `cbuild-heading-over-side`;
+- `$board-places`, the three things that take the board's place in the picture.
+
+In the partials:
+
+- `_bar`'s `-ground` and `-clear-of-bar($bar)`;
+- `_filters`' `-pill($colour)`;
+- `_three`'s `-camera-rows($from)`;
+- the cards' tick, written once with `&::before, &::after`.
+
+The one clone left is `_bar`'s three `:root:has()` rules, which keep focus clear of the bar. They share their shape and not their values, so they stay.
+
+**Why.** A block written once is changed once. A mixin emits the same declarations in the same place, so nothing in the cascade moves.
+
+**Tests.**
+
+- Sass's compressed output is byte for byte the same before and after (`cmp`, 59,009 B).
+- Red run: jscpd at 40 tokens over `assets/src/builder/style` listed 13 clones before and 1 after.
+- The duplication gate is unchanged, with 9 clones, all in its baseline.
+
+**Status:** Accepted.
+
+### D-1301 · The stylesheet's 23 rules CSS coverage never saw: two deleted, the rest tested or kept with a reason · 2026-12-03
+
+**Context.** A Chromium run of the whole suite with CSS coverage (chromium-desktop, -phone and -tablet, no-js, fr-ca and rtl, 2,849 tests) found 23 of the builder stylesheet's 454 rules never applied. The measurement has false negatives: three rules on its list are asserted by tests that ran and passed in it (the grip sheet's size, the pressed chip's border in forced colours, and the 3D stage hidden without the script). So each rule was judged by its own evidence, and a test was run with the rule taken out.
+
+**Decision.**
+
+- **Deleted, two rules.** `.cbuild-width__chosen::-webkit-details-marker` and `.cbuild .cbuild-bar__total::-webkit-details-marker`. Chromium and Firefox never read the pseudo-element. Safari 18.4 draws a summary's triangle as a list item's marker, and WordPress's browser list starts at iOS 18.5 and Safari 26.6. Both summaries are flex boxes with `list-style: none`, so no engine in the list draws a marker for them. Playwright's WebKit 27.2 does not parse the selector (`CSS.supports( 'selector(::-webkit-details-marker)' )` is false), and with both summaries forced back to list items the marker shows with or without the rules.
+- **The LTR file's right-to-left rules, live.** `.cbuild:dir(rtl)` and `:root[dir=rtl].cbuild-back` never match in `style-index.css`, because a right-to-left page loads `style-index-rtl.css` in its place. In that file the rtl project applied both.
+- **Live, and now tested.** Each test was run red with its rule taken out:
+  - the dimmed width with no deck in stock, and the sold-out size beside the wheels picked (`builder.spec.ts`, "dims a width with no deck in stock…": `Expected: "0.55" Received: "1"` for each);
+  - the board's top keeping its maple in forced colours (the forced-colours test: `Expected: "rgb(220, 191, 143)" Received: "rgb(255, 255, 255)"`);
+  - a board that opens in 3D, on a phone held sideways, beside the picture's heading before and after the view opens (`3d.spec.ts`: "the board beside the heading", `Expected: >= 250.1875 Received: 166`). The rule's block holds ten of the 23.
+- **Live, and already tested.** Taken out, each failed its test: the grip sheet's `--cbuild-grip-size` ("a grip sheet is drawn once…"), the pressed chip's border in forced colours (`Expected: >= 3 Received: 1`), and the 3D stage hidden without the script (`board-view.spec.ts` in no-js, `Expected: hidden Received: visible`).
+- **Kept, with no browser test of the rule as written.**
+  - `:xr-overlay`: only a WebXR session with a DOM overlay matches it, and Playwright's engines start none. `ar.spec.ts`'s stand-in for `navigator.xr` (D-914) copies the page's own `:xr-overlay` rules onto a mark it sets on the overlay's root while its session runs, so the rule's declarations are applied and tested in Chromium; the coverage cannot credit the selector itself.
+  - The filters' `::details-content` at 48rem and up, `.cbuild-filters__group` and its legend: `templates/builder/step.php:107-118` renders them when the state answer has no shelf (`StepView::step()`, `FiltersView::filters()`). Only a `StateAnswer` an earlier release's container built has none (D-208), in the request that updates the plugin, which a browser test cannot reach. Unit tests hold the view.
+
+**Why:** a rule CSS coverage misses is not dead until no template and no state can make it apply. Two could not; the rest can, and the ones a test can reach now each have a test that fails without them.
+
+**Numbers.** `build/builder/style-index.css`: 58,818 B raw, 8,494 B with Brotli at 11 and 454 rules before; 58,687 B, 8,471 B and 452 rules after. The visual suite passes with its baselines unchanged.
+
+**Status:** Accepted.
+
+### D-1302 · A function over the complexity limit in a class 1.6.0 shipped is split onto a new class · 2026-12-03
+
+**Context.** Three functions moved from lane 3 to lane 1 were over the cognitive complexity limit of 15 (D-1476): `SceneView::of()` at 16, `ShelfAnswer::sizesOf()` at 16 and `SavedBuildForms::answer()` at 22 (it was `SavedBuildHooks::answer()` at 20 before C-79 moved it). `SceneView` shipped in 1.6.0; the other two are new in 1.7.0. The lane's brief adds no member of any kind, constant, static or instance method, to a class 1.6.0 shipped (D-1351).
+
+**Decision.**
+
+- `SceneView::of()` keeps its guards, the picks and the `cbuild_scene` filter. Putting the textures, the wheels' face and the tread colour on the scene is `Front\SceneView\SceneTextures`, a new class, built in `of()` with the layers' answers, the faces, the drawn parts' art and the kit. `SceneView`'s private `face()`, `url()` and `TYPE` go to it, so `SceneView` gains nothing and only loses private members.
+- `ShelfAnswer::sizesOf()` and `SavedBuildForms::answer()` are split into private named steps in their own classes, which 1.6.0 never had.
+
+**Why:** a request that began on 1.6.0 can hold 1.6.0's `SceneView`, and the rule holds whatever the member's visibility, so the new step is a class of its own, named for its one job. A private member taken away is never reached from outside the class.
+
+**Status:** Accepted.
+
 ### D-1381 · The 3D stage puts itself together; Frames schedules its drawing and the Director fits its camera · 2026-12-02
 
 **Context.** C-14 (the M17 cohesion review): `three/stage.ts` put the stage together and also ran the on-demand frame scheduler (the shown, lent, frame, visible, waiting, ready and measured fields, the observers, `invalidate`, `draw`, `bring`, `lend` and the compile gate), sized the canvas, and held the camera's fit rule, the only reason it read `shapes.ts`. C-19: `pixels.ts` had one caller, the sizing.
@@ -13911,11 +14114,243 @@ The first run found three more constructors that changed since 1.6.0, each also 
 
 **Status:** Accepted. Superseded at X-1, when the limits are 15.
 
+### D-1311 · The review keeps the place of the line that says the build is in the cart · 2026-12-03
+
+**Context.** #228: the Motion test's "cart" moment measured a layout shift of 0.013 on chromium-phone under load. Its trace's sources named the theme's footer group, moved from 677 px to 733 px. On a loaded host the add's answer came past the 500 ms after a press that CLS leaves out, and `.cbuild-review__added`, `hidden` until `state.added`, came into the review's flow and pushed whatever followed the builder down. A real host's add answers that late too (the demo's state route takes 0.9 to 1.3 s, D-406).
+
+**Decision.** `.cbuild .cbuild-review__added[hidden]` is drawn as a block with `visibility: hidden`: the line keeps its place, out of sight and out of the accessibility tree, until the answer shows it. Its words are the server's from the first render, so the place is the line's own size. The 14 visual baselines of the review grow by that line (`tools/visual.sh --update-snapshots`, on purpose).
+
+**Why:** web.dev's CLS guidance: content that comes in late has its space reserved, and a shift a second after a press counts. An overlay was the other way; it would cover the review's last lines or the bar.
+
+**Tests.** `builder.spec.ts`, "the cart's answer a second late shifts nothing on the page": the add-item answer held a second, the page's end in view, every shift counted, the page's own among them. Red: `the cart's layout shift: 0.000 (outside the builder, not counted: +1200 ms 0.013 [wp-block-group 677→733])`, chromium-phone.
+
+**Left:** the same check with the state route's answers held a second also finds the picks of a step shifting when their answer lands: wheels 0.017 and a swap 0.015 on a phone (the picked card grows by "Included" and its "For less" line), and No risers 0.133 (the answer moves on to the next step). They are filed with #228, which stays open.
+
+**Status:** Accepted.
+
+### D-1312 · The Settings tab's terms are described one to a method, in the order Cards holds them · 2026-12-03
+
+**Context.** The cohesion review's C-39. `Settings\Terms` described its nine terms in `pricing()`, `requests()` and `kits()`, one method a card, so which card holds which term was said in Terms as well as in `Cards::all()`, and the two could drift: `described()` listed the terms pricing, requests, kits, while the cards hold them pricing, kits, requests. The finding asked for one flat `described()`, and its note warned that a flat table of nine terms would pass the 60-line method limit.
+
+**Decision.** Each term is described by a private method of its own (`discount()`, `coupons()`, `recommended()`, `defaultOn()`, `fee()`, `leadTime()`, `returnsNotice()`, `rate()`, `header()`), each under 20 lines. `described()` maps each term's name to its method and walks `Cards::all()`, so the order and the membership are the cards' alone. Terms keeps one job, the terms' description and the two shapes the tab's forms read it in (`rows()` for the page with no script, `field()` for the admin kit, D-1175); reading the stored terms back (`shown()`) leaves it (C-41).
+
+**Why:** every method under 60 lines and one statement of membership. A class per card would have split one description across three classes and still named the cards in each.
+
+**Tests.** `TermsTest`: the terms come in the cards' order, each once. Red: "Failed asserting that two arrays are identical" at TermsTest.php:23.
+
+**Status:** Accepted.
+
 ### D-1477 · CI's static job installs the npm packages, which the gates' focused self-test needs · 2026-12-03
 
 **Context.** `composer gates` runs `tools/focused-selftest.sh`. Since the browser map landed (W5-cov, D-1473), a module the map doesn't know inherits its importers' tests through `tools/browser-inherit.mjs`, which imports `typescript`. CI's static job set up PHP and Composer alone, so the import failed, the module fell back to the builder's whole set, and the self-test failed on 1f20d43a: "'edit assets/src/builder/split.ts \"// changed\"' did not print '+ npx playwright test --project=chromium-desktop --project=chromium-phone tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts'" (run 47096455903, job 144218617505). Every checkout where the gates ran before had `node_modules`, so no local run saw it.
 
 **Decision.** The static job sets up Node from `.nvmrc` with npm's cache and runs `npm ci` before its first check, so the gates run where their tools are installed. The self-test is not weakened, and no case is skipped when TypeScript is missing.
+
+**Status:** Accepted.
+
+### D-1313 · The admin's styles are stylesheets under Stylelint, printed inline through one helper · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-23 and S6-28 (L2-29) and the cohesion review's C-62. Six admin classes held their CSS in PHP strings, outside Stylelint: `BuildTab::STYLES` (with two `!important`s, S3-23), `BuilderHooks::STYLES`, `ImportScreen::STYLES`, `SpecTablesScreen::STYLES`, `PartSpecsLayout::STYLES` and a literal in `CheckScreen::styles()`. Each screen repeated the register-with-no-file, add and enqueue steps, and the scrolling table's rule was written in both the check's and the import's.
+
+**Decision.** Each screen's rules are a stylesheet in `assets/src/inline/` (`admin-header.css`, `admin-build-tab.css`, `admin-check.css`, `admin-import.css`, `admin-spec-tables.css`, `admin-part-specs.css`, and `admin-scroll.css` for the one scrolling rule), which L1-15's build step writes as one line and `Support\Inline::text()` reads. `Admin\InlineStyles` (new in 1.7.0) names them and `add( $handle, $needs, ...$sheets )` registers the handle with no file, adds the sheets in order and enqueues it (D-450 unchanged). The built CSS is the old strings', but for spaces and quotes.
+
+- **Each `!important` keeps its reason in its stylesheet:** WooCommerce 11.3.1 pads a panel field as `padding:5px 20px 5px 162px!important` (`assets/css/admin.css`), and Select2 sets its box's width in its style attribute.
+- **Stylelint's disables carry their reasons:** `selector-class-pattern` where a sheet styles WordPress's or WooCommerce's own classes, and `plugin-wpds/no-token-fallback-values` in the header, whose tokens carry core's values for WordPress 7.0 (D-1020).
+- **`PartSpecsLayout::STYLES` stays,** marked deprecated: 1.6.0's `PartSpecsPanel::styles()` reads it in the update's request (D-208).
+- **Left to their lanes' or later items:** `EmailHooks::INDENT` (C-98), and the cart's and the order's `STYLES` (`CartAssets`, `BuildBox`, `TicketPage`, `OrderBoard`, which 1.6.0's `BuildBox` and `TicketPage` read).
+
+- **The unit bootstrap defines `CBUILD_PATH`** as a plugin folder with nothing built in it (`tests/Support/unbuilt-plugin/`, which does not exist). CI's unit job builds nothing, so an inline sheet reads as empty in every checkout alike. `BuilderHooksTest` checks the header's rules in their source, written to one line as the build writes them.
+
+**Why:** CSS under the CSS linter, and one way to print it (`CLAUDE.md`'s Markup rules; S6-28).
+
+**Tests.** `InlineStylesTest`: no class in `src/Admin` adds inline styles or holds a `STYLES` constant but `InlineStyles` and the kept `PartSpecsLayout`; each sheet named exists; the scrolling rule is in `admin-scroll.css` alone. Red: "Failed asserting that two arrays are identical", listing `CheckScreen`, `PartSpecs/Assets`, `ImportScreen`, `BuildTab`, `SpecTablesScreen` and `BuilderHooks`.
+
+**Status:** Accepted.
+
+### D-1314 · The ticket's specs are chosen by a class of their own, and the previous release's call to the words still answers · 2026-12-03
+
+**Context.** The cohesion review's C-97: `WorkshopWords::TICKET_SPECS` and `ticketSpecs()` choose which specs the assembly ticket shows, by slot and through `cbuild_ticket_specs`. They answer keys, not words. The finding moves them to WorkshopView, their only caller. But WorkshopView shipped in 1.6.0, and D-1351 refuses a new static method on such a class. 1.6.0's own WorkshopView also calls `WorkshopWords::ticketSpecs()` (`src/Order/WorkshopView.php:124` at v1.6.0), and that code may run on this release's classes in the update's request (D-208, D-1450).
+
+**Decision.**
+
+- `Order\TicketSpecs` (new in 1.7.0) holds the slots' specs and the filter, as `of( $slot, $kit )`. This release's WorkshopView asks it.
+- `WorkshopWords::ticketSpecs()` stays as a one-line delegate, marked `@deprecated` and `@api`, until the previous release is 1.7.0.
+- WorkshopWords holds words alone.
+- The filter, its arguments and its documentation in `docs/HOOKS.md` are unchanged.
+
+**Tests.** `TicketSpecsTest` takes the ticket-spec cases from WorkshopWordsTest. `WorkshopWordsTest` checks that the words hold no `TICKET_SPECS` and that the delegate answers as `TicketSpecs::of()`. Red: `Class "CreativeBranding\SkateboardBuilder\Order\TicketSpecs" not found`, and "Failed asserting that an array does not have the key 'TICKET_SPECS'".
+
+**Status:** Accepted.
+
+### D-1315 · The customer's order hooks are named for the customer's order, and 1.6.0's name is an alias of them · 2026-12-03
+
+**Context.** The cohesion review's C-98. `Order\EmailHooks` serves My account and the order-received page as well as the emails: `pageStyles()`, the picture under the kit's line, and `rowClass()`. A part row's indent was written twice: `INDENT` for the page, and a string in `styles()` for the emails. 1.6.0's container builds `new Order\EmailHooks( … )` and registers it (`src/Container.php:347` at v1.6.0, `constructions.json`, `services.json`). In the update's request that code may run on this release's classes (D-208, D-1450), so the old name has to build the same object.
+
+**Decision.** The class is `Order\CustomerOrderHooks`, and the wiring, the hookables list and the tests name it. `src/Order/EmailHooks.php` holds only `class_alias( CustomerOrderHooks::class, __NAMESPACE__ . '\\EmailHooks' )`, behind the direct-access guard. The autoloader loads it when 1.6.0's code asks for the old name, so `EmailHooks` *is* `CustomerOrderHooks`: the same constructor and the same methods, with no copy to keep in step. The file goes once the previous release is 1.7.0.
+
+The alias's second argument is a string, not `EmailHooks::class`, because PHPStan cannot see the alias it makes.
+
+The indent is one private `indent( $side )`. The page passes `inline-start`; the emails pass `left` or `right`, since Outlook reads no logical property.
+
+**Why an alias and not a copy:** a thin subclass cannot extend a final class, and a delegate per public method (nine of them, hooked by 1.6.0) would be a second class to keep in step.
+
+**Tests.** `CustomerOrderHooksTest`: the old name reflects as `CustomerOrderHooks`, and the indent rule is written once. Red: "Failed asserting that two strings are identical" (`CustomerOrderHooksTest.php:23`) and "Failed asserting that 2 is identical to 1" (`:28`).
+
+**Status:** Accepted.
+
+### D-1316 · PartSpecsLayout's constants move to their readers, and the class stays for 1.6.0 alone · 2026-12-03
+
+**Context.** The cohesion review's C-37. PartSpecsLayout is a methodless class carved out for the size gate (D-1062, D-1066). Its `STYLES` was read only by `PartSpecs\Assets`, and its `PAIRS` only by `PartSpecs\SpecsForm`. The finding moves each constant to its reader and deletes the class. But 1.6.0's PartSpecsPanel reads both constants (`src/Admin/PartSpecsPanel.php:216` and `:407` at v1.6.0), and that code may run on this release's classes in the update's request (D-208, D-1450).
+
+**Decision.**
+
+- The styles are `assets/src/inline/admin-part-specs.css` (D-1313).
+- The pairs are `SpecsForm::PAIRS`. SpecsForm is new in 1.7.0, so D-1351 allows the constant.
+- Nothing of this release reads PartSpecsLayout. The class and both constants are marked `@deprecated 1.7.0` and `@api`, with the 1.6.0 line each serves, and go once the previous release is 1.7.0.
+
+So the finding is met, except for the deletion, which waits for the release after.
+
+**Tests.** `PartSpecsLayoutTest`: no file in `src/` but the class itself names PartSpecsLayout, and its pairs are SpecsForm's. Red: "Failed asserting that two arrays are identical" with `+ 0 => 'SpecsForm.php'`, and "Undefined constant …\SpecsForm::PAIRS".
+
+**Status:** Accepted.
+
+### D-1317 · The admin kit's loader is KitAssets, and Form\Assets passes 1.6.0's calls to it · 2026-12-03
+
+**Context.** The cohesion review's C-61. `Admin\Form\Assets` loads the admin kit's scripts and styles. Its generic name clashed with `PartSpecs\Assets`, which had to import it as `Kit`. 1.6.0's screens call `Assets::enqueue()`, `later()` and `addresses()` (`BuildTab`, `CheckScreen`, `ImportScreen`, `SettingsHooks`, `SpecTablesScreen` and `PartSpecsPanel` at v1.6.0). That code may run on this release's classes in the update's request (D-208, D-1450).
+
+**Decision.**
+
+- The code is `Form\KitAssets` (new in 1.7.0), and every caller of this release names it.
+- `Form\Assets` keeps `STYLE`, `SCRIPT` and the three static methods, each a one-line call to KitAssets. They are marked `@deprecated 1.7.0` and `@api`, and go once the previous release is 1.7.0.
+- Assets' private constants go with the code.
+- No member is added to Assets (D-1351).
+
+**Tests.** `KitAssetsTest`: no file in `src/` but Assets itself names `Admin\Form\Assets`; Assets holds only its two handles, equal to KitAssets', and its three methods. Red: `Class "…\Form\KitAssets" not found`, and "Failed asserting that two arrays are identical" listing `CheckScreen.php`, `SettingsHooks.php`, `Assets.php` and `ImportScreen.php`.
+
+**Status:** Accepted.
+
+### D-1318 · A screen loaded later registers what it needs on a handle of its own · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-31 (L2-28). `Form\Assets::later()` added the admin kit's dependencies to the loader's script by writing `wp_scripts()->registered[ $host ]->deps`, outside WordPress's API. The same finding has the screen print core's DataViews translations inline, as core does (`coreWords()`), and asks that idiom be kept.
+
+**Decision.** `KitAssets::later()` leaves the loader as its page registered it.
+
+- It registers `cbuild-admin-<screen>-needs`, a handle with no file whose dependencies are the kit's, the screen's and `wp-i18n`.
+- It enqueues that handle before the loader is enqueued, so WordPress prints them first.
+- It checks that the loader is registered through `wp_script_is()`.
+- `coreWords()` is unchanged: core's own `load_script_textdomain()` and `setLocaleData` idiom, inline before the loader.
+
+**Tests.**
+
+- `AdminFormMountTest`: the loader keeps `array( 'jquery' )`; the needs handle has no file, holds every dependency once, and is enqueued; `wp-i18n` comes before the loader in WordPress's own order.
+- `PartSpecsPanelTest`: the panel's script is left as registered, and the needs handle is enqueued first.
+- `part-specs.spec.ts` (chromium-desktop): the panel still loads DataForm once opened.
+
+Red: "Failed asserting that two arrays are identical" (the loader's dependencies).
+
+**Status:** Accepted.
+
+### D-1319 · The Catalogue check's lists are named once, by Findings · 2026-12-03
+
+**Context.** The cohesion review's C-59. `Check\FindingsTable` re-derived the partition that `Check\Findings` makes: its own `kind()` read `isSceneOnly()` and the codes. `CheckScreen::render()` repeated `shown()` and a count of what it left out, five times, and passed ten variables to the template.
+
+**Decision.**
+
+- `Findings` (new in 1.7.0) names its lists: `FIXES`, `LAYERS`, `SCENES`, `LOOKS` and `OUT`.
+- `lists()` gives each list by its name, in the tab's order, and `all()` merges them.
+- `listed( $rows, $most )` gives each list's rows as far as the page lists them, and how many more it holds. It takes the row maker as a closure, so it needs no site.
+- `FindingsTable::of()` takes the Findings and names each finding's kind by its list. Only the things to fix are told apart by code: two sources that disagree, or a part kept out.
+- The screen asks once, and `templates/admin/check.php` reads `$lists`.
+
+**Tests.** `FindingsTest`:
+
+- The lists' names and order, each list's rows and count, that only the rows listed are made, and `all()`'s order.
+- FindingsTable names no partition code, and the screen asks `listed()` once and slices nothing.
+
+The integration suite's Catalogue check tests pass unchanged. Red: `Call to undefined method …\Findings::listed()`, and FindingsTable still naming `LOOK_SHARED`.
+
+**Status:** Accepted.
+
+### D-1320 · Whether a sentence starts with its field's label is told one way · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-29 (L2-28). The form's summary (`Form\Mount`) and the Build tab's refusals (`BuildTab\Refusals::said()`) each had their own way to tell whether a sentence starts with its field's label.
+
+- **Mount** checked for the label followed by a space, and otherwise wrote "Label: sentence". A sentence that already began "Label:" was labelled twice.
+- **Refusals** checked for the label, then took off a colon, after a no-break space in French. A sentence with the label and no colon kept a leading space.
+
+**Decision.** `Admin\Form\Labelled` (new in 1.7.0) holds the one rule. A sentence starts with its label where the label is followed by a colon (optionally after spaces or a no-break space) or by a space.
+
+- `with( $label, $text )` gives the sentence as it is, or "Label: sentence" through the same `%1$s: %2$s` string.
+- `without( $label, $text )` gives what follows the label and its colon, or the sentence as it is.
+
+Mount asks `with()` and Refusals asks `without()`.
+
+**Tests.** `LabelledTest`:
+
+- Each case: the label followed by a space, by a colon, or by a French no-break space and colon; no label; another field's word; a longer word that only starts as the label.
+- Mount and Refusals both ask it.
+
+The form, Build tab, import, Part specs and size charts integration tests pass unchanged. Red: `Class "…\Form\Labelled" not found`.
+
+**Status:** Accepted.
+
+### D-1321 · A measure typed with the unit's sign the admin shows reads as its unit · 2026-12-03
+
+**Context.** The 1.6.0 audit's S10-9 (L2-28). The admin draws a unit's sign after a measure's field, in the site's language (`Labels::sign()`, D-802): "po" for inches in French. The parser knows `"`, `in` and `mm`, so a French owner who typed "8,25 po" was refused.
+
+**Decision.** `Service\UnitSigns` (new in 1.7.0) holds the sign's two msgids, and `Labels::sign()` now asks it. `marked()` turns a translated sign at the end of a typed measure into its unit's own mark, so "8,25 po" becomes "8,25 in". It allows any space or a no-break space before the sign, and any case. A sign alone, a sign that is not at the end, and a sign that is its mark (English) are left alone.
+
+It is asked at each of the three places a typed measure comes in, before the parser:
+
+- `SentFields::measure()`, for the Build tab's fields;
+- `SpecWriter`, for a part's specs, for keys with a unit;
+- `TypedChart`, for a maker's chart, for keys with a unit.
+
+`inMarks( $text, $signs )` takes the signs as an argument, so a unit run checks the French case without translations.
+
+What is refused is still said with the text as typed.
+
+**Tests.**
+
+- `UnitSignsTest` (unit): the French cases and the English no-op.
+- `UnitSignsTest` (integration, with a `gettext_with_context` filter for French): "8,25 po" through the Build tab's fields, a part's specs, which store what "8,25" stores, and a maker's chart.
+
+Red: "Failed asserting that two strings are identical" at `UnitSignsTest.php:44`.
+
+**Status:** Accepted.
+
+### D-1322 · A waiting import's user ID: PRIVACY.md says when it really goes, and no job clears it at the hour · 2026-12-03
+
+**Context.** The 1.6.0 audit's S9-4 (L2-28). A waiting import keeps the ID of the user who sent the file. `SpecImport::state()` deletes the import once its hour (`KEEP`) has passed, but only when something reads it. PRIVACY.md:131 said "for an hour at most". The finding allows either a scheduled clear or a reworded line.
+
+**Decision.** The line is reworded. The ID is kept while the import waits, and goes when the import is confirmed, put away or replaced, or when it is next read after its hour. The readers that delete it are the Import tab, WP-CLI's `specs` command, a queued batch and the next file. No job deletes it at the hour itself. Site Health reads the store without deleting, and the line does not claim it.
+
+**Why not the clear:**
+
+- A clear needs its own job name. `Support\Options` shipped in 1.6.0 and lists the jobs that deactivation and uninstall cancel, and it takes no new constant (D-1351). So the clear would also need a new hook class, a new list of jobs and the uninstall's reading of it.
+- A clear can't reuse `cbuild_import`, because a pending action on that hook makes `resume()` and Site Health's stalled-import check believe a batch is queued, and `enqueueUnique()` would not queue the confirmed import's first batch.
+
+The ID names no one outside the site, is readable only by a user who can manage WooCommerce, and is removed by any of the reads above. A line that says so is the proportionate fix.
+
+**Tests.** Docs only.
+
+**Status:** Accepted.
+
+### D-1323 · The Catalogue check's offered sentence and the Build box's problems are made before their templates · 2026-12-03
+
+**Context.** The 1.6.0 audit's S6-18, lane 2's half (L2-28): logic in templates.
+
+- `templates/admin/check.php:74-90` made the sentence after a press of "Offer in the builder again", with its counts.
+- `templates/admin/order-build.php:19-22` merged the order's problems with each build's.
+
+**Decision.**
+
+- `Admin\Check\OfferedWords::said()` (new in 1.7.0) makes the sentence, or '' where nothing was offered. CheckScreen passes it as `$offered`, a string, and the template prints it; `$left` and `$most` leave the template.
+- `BuildBox::render()` merges the problems in one expression and passes `$problems`.
+
+No member is added to a 1.6.0 class (D-1351): CheckScreen and BuildBox gain only lines in methods they had. `builder.php` and `my-builds.php` are lane 1's half.
+
+**Tests.** `OfferedWordsTest`: the sentence for none, one, many, and many with one or more left; neither template holds the computation. The Catalogue check, workshop and order integration tests pass unchanged. Red: `Class "…\Check\OfferedWords" not found`.
 
 **Status:** Accepted.
 

@@ -14,10 +14,11 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\CheckAnswer;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingRows;
 use CreativeBranding\SkateboardBuilder\Admin\Check\Findings;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingsTable;
+use CreativeBranding\SkateboardBuilder\Admin\Check\OfferedWords;
 use CreativeBranding\SkateboardBuilder\Admin\Check\ImageHost;
 use CreativeBranding\SkateboardBuilder\Admin\Check\LastRun;
 use CreativeBranding\SkateboardBuilder\Admin\Check\Offer;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -122,13 +123,9 @@ final class CheckScreen {
 	 * @since 0.3.0
 	 */
 	public function styles(): void {
-		// A handle of the plugin's own with no file, not one another enqueues: WordPress prints what is added to it
-		// and asks for nothing (D-450).
-		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, '.cbuild-scroll{overflow-x:auto;margin:0 0 16px}.cbuild-check__run{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.cbuild-check__run .submit{margin:0;padding:0}.cbuild-check__run p{margin:0}' );
-		wp_enqueue_style( self::STYLE );
+		InlineStyles::add( self::STYLE, array(), InlineStyles::SCROLL, InlineStyles::CHECK );
 		// The admin kit draws every finding in one table in front of the server's lists (D-633).
-		Assets::enqueue( 'check', CBUILD_PATH, CBUILD_URL );
+		KitAssets::enqueue( 'check', CBUILD_PATH, CBUILD_URL );
 	}
 
 	/**
@@ -159,19 +156,10 @@ final class CheckScreen {
 		$kits      = $this->kits->all();
 		$found     = Findings::of( $all );
 		$listed    = new FindingRows( $kits, self::url() );
-		$rows      = self::shown( $listed, $found->fixes );
-		$more      = count( $found->fixes ) - count( $rows );
+		$lists     = $found->listed( $listed->of( ... ), self::SHOWN );
 		$count     = count( $found->fixes );
-		$bare      = self::shown( $listed, $found->layers );
-		$past      = count( $found->layers ) - count( $bare );
 		$unlaid    = $found->unlaid();
-		$scene     = self::shown( $listed, $found->scenes );
-		$drawn     = count( $found->scenes ) - count( $scene );
-		$alike     = self::shown( $listed, $found->looks );
-		$beyond    = count( $found->looks ) - count( $alike );
-		$kept      = self::shown( $listed, $found->out );
-		$aside     = count( $found->out ) - count( $kept );
-		$table     = $ran && array() !== $all ? FindingsTable::of( $found->all(), $listed ) : null;
+		$table     = $ran && array() !== $all ? FindingsTable::of( $found, $listed ) : null;
 		$others    = $found->others();
 		$tabs      = BuilderHooks::tabs( BuilderHooks::TAB_CHECK );
 		$nonce     = self::NONCE;
@@ -180,23 +168,10 @@ final class CheckScreen {
 		$asked     = $answer->asked;
 		$when      = self::when( $answer->ran );
 		$stale     = $answer->stale;
-		$offered   = $answer->offered['offered'] ?? null;
-		$left      = $answer->offered['left'] ?? 0;
-		$most      = Offer::LIMIT;
+		$offered   = OfferedWords::said( $answer->offered['offered'] ?? null, $answer->offered['left'] ?? 0, Offer::LIMIT );
 		$offer     = FindingsTable::OFFER;
 		$elsewhere = ImageHost::elsewhere( $kits );
 		include CBUILD_PATH . 'templates/admin/check.php';
-	}
-
-	/**
-	 * A list's rows, as far as the page lists them.
-	 *
-	 * @param FindingRows        $listed   Makes the rows.
-	 * @param list<CheckFinding> $findings The list's findings.
-	 * @return list<array{kit: string, about: string, name: string, sku: string, link: string, says: string, part: int}>
-	 */
-	private static function shown( FindingRows $listed, array $findings ): array {
-		return $listed->of( array_slice( $findings, 0, self::SHOWN ) );
 	}
 
 	/**

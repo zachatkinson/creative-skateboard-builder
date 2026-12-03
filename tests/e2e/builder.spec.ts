@@ -22,6 +22,7 @@ import {
 	watchShifts,
 } from './support/held';
 import { addedToCart } from './support/cart';
+import { stateAnswered } from './support/state';
 import { wp } from './support/cli';
 import { login } from './support/login';
 
@@ -4508,6 +4509,142 @@ test.describe( "The builder's styles", () => {
 				} )
 			)
 			.toEqual( { border: true, outline: true } );
+		// The board's top is a picture: its deck keeps its maple where the system would paint it the page's ground
+		// (D-1301). Read with forced colours, then without, so a theme's maple is the one expected.
+		const maple = async () => {
+			await page.goto(
+				linkTo( {
+					deck: id( 'builder-test-deck-8-0' ),
+					trucks: id( 'builder-test-trucks-139' ),
+					wheels: id( 'builder-test-wheels-54' ),
+					bearings: id( 'builder-test-bearings' ),
+					hardware: id( 'builder-test-bolts-1-25' ),
+					grip: id( 'builder-test-grip' ),
+					step: 'grip',
+				} )
+			);
+			const deck = page.locator(
+				'.cbuild__stage .cbuild-board--top .cbuild-board__layer--deck'
+			);
+			await expect( deck ).toBeVisible();
+			return deck.evaluate(
+				( layer ) => getComputedStyle( layer ).backgroundColor
+			);
+		};
+		const forced = await maple();
+		await page.emulateMedia( { forcedColors: 'none' } );
+		expect( forced, "the top's deck in forced colours" ).toBe(
+			await maple()
+		);
+	} );
+
+	// The measured CSS coverage's unused rules (D-1301): the total's and the chosen width's summaries draw no marker in
+	// any engine, by list-style alone. WebKit from Safari 18.4 draws the marker as a list item's, and no longer reads
+	// ::-webkit-details-marker, so the rules for it went.
+	test( 'draws no marker beside the total or the chosen width', async ( {
+		page,
+	} ) => {
+		await page.goto( linkTo( { step: 'deck', _width: '8in' } ) );
+		for ( const summary of [
+			'.cbuild-bar__total',
+			'.cbuild-width__chosen',
+		] ) {
+			await expect( page.locator( summary ) ).toBeVisible();
+			expect(
+				await page.locator( summary ).evaluate( ( shown ) => {
+					const own = getComputedStyle( shown );
+					const box = shown.getBoundingClientRect();
+					const first =
+						shown.firstElementChild!.getBoundingClientRect();
+					// From the summary's inline start, whichever way its text runs.
+					return Math.round(
+						'rtl' === own.direction
+							? box.right -
+									first.right -
+									parseFloat( own.paddingRight ) -
+									parseFloat( own.borderRightWidth )
+							: first.left -
+									box.left -
+									parseFloat( own.paddingLeft ) -
+									parseFloat( own.borderLeftWidth )
+					);
+				} ),
+				`${ summary }'s words at its start`
+			).toBe( 0 );
+		}
+	} );
+
+	// The measured CSS coverage's unused rules (D-1301): a width with no deck in stock is dimmed, and so is a sold-out
+	// size beside the picked wheels, each at the builder's --cbuild-dim.
+	test( 'dims a width with no deck in stock and a sold-out size of the wheels picked', async ( {
+		page,
+	} ) => {
+		const dim = ( shown: Locator ) =>
+			shown.evaluate( ( chip ) => getComputedStyle( chip ).opacity );
+		const stock = ( status: string ) =>
+			runPhp(
+				`$p = wc_get_product( ${ id(
+					'builder-test-deck-8-25'
+				) } ); $p->set_stock_status( '${ status }' ); $cbuild_index( $p );`
+			);
+		const wheels: Record< string, number > = {};
+		try {
+			stock( 'outofstock' );
+			await page.goto( linkTo( { step: 'deck' } ) );
+			await expect(
+				page.getByRole( 'button', { name: '8.25″, 0 in stock' } )
+			).toHaveClass( /cbuild-chip--dimmed/ );
+			expect(
+				await dim(
+					page.getByRole( 'button', { name: '8.25″, 0 in stock' } )
+				),
+				'the width with none in stock'
+			).toBe( '0.55' );
+			expect(
+				await dim(
+					page.getByRole( 'button', { name: '8″, 1 in stock' } )
+				)
+			).toBe( '1' );
+			stock( 'instock' );
+			// One look of wheels in 52 and 54 mm, the 54 sold out.
+			runPhp(
+				`$a = new WC_Product_Attribute(); $a->set_name( 'diameter' ); $a->set_options( array( '52', '54' ) ); $a->set_variation( true ); $p = new WC_Product_Variable( wc_get_product_id_by_sku( 'builder-test-wheels-look' ) ); $p->set_name( 'Builder test look wheels' ); $p->set_sku( 'builder-test-wheels-look' ); $p->set_status( 'publish' ); $p->set_attributes( array( $a ) ); $p->set_category_ids( array( get_term_by( 'slug', 'builder-test-wheels', 'product_cat' )->term_id ) ); $p->save(); foreach ( array( '52' => 'instock', '54' => 'outofstock' ) as $o => $s ) { $v = new WC_Product_Variation( wc_get_product_id_by_sku( 'builder-test-wheels-look-' . $o ) ); $v->set_parent_id( $p->get_id() ); $v->set_sku( 'builder-test-wheels-look-' . $o ); $v->set_attributes( array( 'diameter' => $o ) ); $v->set_regular_price( '31' ); $v->set_stock_status( $s ); $v->update_meta_data( '_cbuild_specs', array( 'wheel_diameter' => $o . '.0000', 'set_size' => '4' ) ); $cbuild_index( $v ); } WC_Product_Variable::sync( $p->get_id() ); $cbuild_index( wc_get_product( $p->get_id() ) );`
+			);
+			for ( const size of [ '52', '54' ] ) {
+				wheels[ size ] = Number(
+					wp(
+						`post list --post_type=product_variation --meta_key=_sku --meta_value=builder-test-wheels-look-${ size } --format=ids`
+					)
+				);
+			}
+			await page.goto(
+				linkTo( {
+					deck: id( 'builder-test-deck-8-0' ),
+					trucks: id( 'builder-test-trucks-139' ),
+					wheels: wheels[ '52' ] ?? 0,
+					step: 'wheels',
+				} )
+			);
+			const sizes = page.getByRole( 'group', {
+				name: 'Size for Builder test look wheels',
+			} );
+			await expect(
+				sizes.getByRole( 'radio', { name: '54 mm, sold out' } )
+			).toBeDisabled();
+			const chip = ( size: string ) =>
+				sizes.locator(
+					`input[value="${ wheels[ size ] }"] + .cbuild-chip`
+				);
+			expect( await dim( chip( '54' ) ), 'the sold-out size' ).toBe(
+				'0.55'
+			);
+			expect( await dim( chip( '52' ) ), 'the size picked' ).toBe( '1' );
+		} finally {
+			stock( 'instock' );
+			runPhp(
+				`foreach ( array( 'builder-test-wheels-look-52', 'builder-test-wheels-look-54', 'builder-test-wheels-look' ) as $s ) { $i = wc_get_product_id_by_sku( $s ); if ( $i ) { wc_get_product( $i )->delete( true ); } }`
+			);
+		}
 	} );
 } );
 
@@ -5858,6 +5995,58 @@ test.describe( 'Motion', () => {
 		} );
 		// eslint-disable-next-line no-console
 		console.log( measured.join( '\n' ) );
+	} );
+
+	// #228: the Motion moments' "cart" measured a shift of 0.013 on a phone under load. The add's answer came past the
+	// 500 ms CLS leaves out, and the line that says the build is in the cart came into the review and pushed the
+	// theme's footer down. Here the add's answer is held a second, as a real host's takes, and every shift on the page
+	// counts, the page's own too: what the builder pushes is the builder's.
+	test( 'the cart’s answer a second late shifts nothing on the page', async ( {
+		page,
+	}, info ) => {
+		test.skip(
+			! info.project.name.startsWith( 'chromium' ),
+			'Only Chromium reports layout shift (the Layout Instability API).'
+		);
+		const builder = page.locator( '.cbuild' );
+		await page.goto(
+			linkTo( {
+				deck: id( 'builder-test-deck-8-0' ),
+				trucks: id( 'builder-test-trucks-139' ),
+				wheels: id( 'builder-test-wheels-54' ),
+				bearings: id( 'builder-test-bearings' ),
+				hardware: id( 'builder-test-bolts-1' ),
+				grip: id( 'builder-test-grip' ),
+				step: 'review',
+			} )
+		);
+		await expect( builder ).toHaveAttribute( 'data-ready', '' );
+		await emojiDone( page );
+		// The page's end in view, as a phone's shopper sees the review's last lines and the theme's footer.
+		await page.evaluate( () =>
+			window.scrollTo( 0, document.documentElement.scrollHeight )
+		);
+		await page.route(
+			/wc(%2F|\/)store(%2F|\/)v1(%2F|\/)cart(%2F|\/)add-item/,
+			async ( route ) => {
+				const answer = await route.fetch();
+				await new Promise( ( done ) => setTimeout( done, 1000 ) );
+				await route.fulfill( { response: answer } );
+			}
+		);
+		await watchShifts( page );
+		const from = await pageNow( page );
+		await addedToCart( page, () =>
+			builder
+				.getByRole( 'button', { name: 'Add to cart' } )
+				.first()
+				.click()
+		);
+		await expect( page.locator( '.cbuild-review__added' ) ).toBeVisible();
+		const { counted, outside, said } = await shiftsSince( page, from );
+		const all =
+			counted + outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
+		expect( all, `the cart's layout shift: ${ said }` ).toBe( 0 );
 	} );
 
 	// D-406 found the step's moment shifting with the answers held: Next pressed and its answer a second late, whether
@@ -7469,10 +7658,17 @@ test.describe( 'The board turned over', () => {
 				] );
 				await page.setViewportSize( { width, height } );
 				await page.goto( fixture().page );
-				await page
-					.locator( '.cbuild-presets' )
-					.getByRole( 'button', { name: 'Start from Street' } )
-					.click();
+				await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
+					'data-ready',
+					''
+				);
+				// The preset's answer waited for as long as it takes, then the review it draws (#227).
+				await stateAnswered( page, () =>
+					page
+						.locator( '.cbuild-presets' )
+						.getByRole( 'button', { name: 'Start from Street' } )
+						.click()
+				);
 				await expect( heading( page ) ).toHaveText(
 					/: Check your build$/
 				);

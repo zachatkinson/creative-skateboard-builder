@@ -34,6 +34,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 final readonly class Findings {
 
 	/**
+	 * The name `lists()` and `listed()` give the list of what keeps a part out, or offers it by the wrong figure.
+	 *
+	 * @since 1.7.0
+	 */
+	public const string FIXES = 'fixes';
+
+	/**
+	 * The name `lists()` and `listed()` give the list of parts the picture draws with no layer image.
+	 *
+	 * @since 1.7.0
+	 */
+	public const string LAYERS = 'layers';
+
+	/**
+	 * The name `lists()` and `listed()` give the list of sizes only the 3D view assumes.
+	 *
+	 * @since 1.7.0
+	 */
+	public const string SCENES = 'scenes';
+
+	/**
+	 * The name `lists()` and `listed()` give the list of variations that share a card.
+	 *
+	 * @since 1.7.0
+	 */
+	public const string LOOKS = 'looks';
+
+	/**
+	 * The name `lists()` and `listed()` give the list of parts the shop keeps out of the builder.
+	 *
+	 * @since 1.7.0
+	 */
+	public const string OUT = 'out';
+
+	/**
 	 * The lists.
 	 *
 	 * @param list<CheckFinding> $fixes  What keeps a part out, or offers it by the wrong figure.
@@ -86,7 +121,44 @@ final readonly class Findings {
 	 * @return list<CheckFinding>
 	 */
 	public function all(): array {
-		return array_merge( $this->fixes, $this->layers, $this->scenes, $this->looks, $this->out );
+		return array_merge( ...array_values( $this->lists() ) );
+	}
+
+	/**
+	 * Each list by its name, in the tab's order: which list a finding is in, said once (the cohesion review's C-59).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return array<string, list<CheckFinding>>
+	 */
+	public function lists(): array {
+		return array(
+			self::FIXES  => $this->fixes,
+			self::LAYERS => $this->layers,
+			self::SCENES => $this->scenes,
+			self::LOOKS  => $this->looks,
+			self::OUT    => $this->out,
+		);
+	}
+
+	/**
+	 * Each list's rows as far as the page lists them, and how many more it holds.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @template Row
+	 * @param \Closure(list<CheckFinding>): list<Row> $rows Makes the rows of the findings listed.
+	 * @param int                                     $most The most rows a list shows.
+	 * @return array<string, array{rows: list<Row>, more: int}>
+	 */
+	public function listed( \Closure $rows, int $most ): array {
+		return array_map(
+			static fn( array $findings ): array => array(
+				'rows' => $rows( array_slice( $findings, 0, $most ) ),
+				'more' => max( 0, count( $findings ) - $most ),
+			),
+			$this->lists()
+		);
 	}
 
 	/**

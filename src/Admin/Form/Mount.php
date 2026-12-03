@@ -98,10 +98,7 @@ final class Mount {
 				'<li><a href="#%1$s" data-cbuild-field="%2$s">%3$s</a></li>',
 				esc_attr( self::controlId( $form, $one['id'] ) ),
 				esc_attr( $one['id'] ),
-				esc_html(
-					/* translators: 1: a field's label, 2: why the server refused its value. */
-					str_starts_with( $one['message'], $one['label'] . ' ' ) ? $one['message'] : sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $one['label'], $one['message'] )
-				)
+				esc_html( Labelled::with( $one['label'], $one['message'] ) )
 			);
 		}
 		$count = count( $refused );

@@ -119,7 +119,7 @@ final class WorkshopView {
 				'sku'      => $pick->sku,
 				'quantity' => $pick->quantity,
 				'specs'    => self::said( $pick->specs ),
-				'ticket'   => self::said( self::chosen( $pick->specs, WorkshopWords::ticketSpecs( $slot, $build->kit ) ) ),
+				'ticket'   => self::said( self::chosen( $pick->specs, TicketSpecs::of( $slot, $build->kit ) ) ),
 			);
 			$parts[ $slot ] = $pick->part;
 		}

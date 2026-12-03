@@ -1,0 +1,226 @@
+/**
+ * The progress rail across the top.
+ *
+ * @see ../style.scss
+ */
+
+@use "tokens" as *;
+
+/*
+ * Buttons: the step's Next and Back, Add to cart, the filters, Show more, Use these and Undo, Copy link.
+ *
+ * The reset is written once for two selectors, each with its own weight (#96, D-321):
+ * - every builder button at no weight, so a theme restyles one with a class;
+ * - a plain `button` again at two classes' weight. A classic theme's rule for every `button`, and its `button:hover`
+ *   and `button:focus` (an element and a pseudo-class), outweigh a reset at no weight: on Kadence, Filters and Show
+ *   the top took the theme's fill and shadow, and its `display` showed Filters on a desktop. The step's one action
+ *   keeps whatever fill a theme gives it, and what the builder hides (`[hidden]`, the step form's default button, the
+ *   step's own Next) is left out, so this never shows it. The builder's rules for a kind of button (a chip, a filter,
+ *   Filters on a desktop) sit after this at the same weight or more, and win.
+ */
+:where(.cbuild) :where(button, .cbuild-button),
+.cbuild.cbuild
+	:where(button):not(
+		:where(
+			.cbuild-button--primary,
+			.cbuild-step__next,
+			.cbuild-step__default,
+			[hidden]
+		)
+	) {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--cbuild-gap-small);
+	min-block-size: var(--cbuild-target);
+	min-inline-size: var(--cbuild-target);
+	padding-block: 0.5rem;
+	padding-inline: 1rem;
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+	background: transparent;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	line-height: 1.3;
+	cursor: pointer;
+}
+
+:where(.cbuild) :where(button:disabled),
+.cbuild.cbuild
+	:where(button:disabled):not(
+		:where(
+			.cbuild-button--primary,
+			.cbuild-step__next,
+			.cbuild-step__default,
+			[hidden]
+		)
+	) {
+	cursor: not-allowed;
+	opacity: var(--cbuild-dim);
+}
+
+:where(.cbuild-button--primary, .cbuild-step__next) {
+	border-color: var(--cbuild-accent);
+	background: var(--cbuild-accent);
+	color: var(--cbuild-on-accent);
+	font-weight: 600;
+}
+
+/*
+ * The rail (spec: The step rail): a pill a step, numbered, a done step ticked and the current one in the accent. One
+ * row of every step at every width, centred across the top on a desktop (D-268, D-330). The tick and the number are
+ * drawn here and say nothing: each step's name and state are in its text.
+ */
+:where(.cbuild-progress) {
+	padding-block: var(--cbuild-gap-small);
+	border-block-end: 1px solid var(--cbuild-line);
+}
+
+:where(.cbuild-progress__list) {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--cbuild-gap-small);
+	padding: $gap-tight;
+	counter-reset: cbuild-step;
+	font-size: var(--cbuild-small);
+}
+
+/*
+ * A phone: every step in one row that never scrolls (D-330). The step shown keeps its name; each other step is a
+ * round pill of its number, or its tick, 44 px across, its name the tooltip and still read. Six pills and the longest
+ * name are about 382 px in English and 404 px in French, so from 26rem the name sits in its pill ("1 Deck 2 3");
+ * narrower, the seven pills alone fill the row (308 px) and the name sits under the step shown. A theme's larger text
+ * or a longer translation wraps the row rather than past the edge.
+ */
+@include cbuild-at(phone) {
+	:where(.cbuild-progress__list) {
+		justify-content: space-between;
+		gap: $gap-hair;
+		padding-inline: 0;
+	}
+
+	:where(.cbuild-progress__link, .cbuild-progress__label) {
+		justify-content: center;
+		min-inline-size: var(--cbuild-target);
+		padding-inline: 0;
+	}
+
+	:where(.cbuild-progress__step--current .cbuild-progress__label) {
+		padding-inline: 0.75em;
+	}
+
+	:where(.cbuild-progress__step:not(.cbuild-progress__step--current))
+		:where(.cbuild-progress__link, .cbuild-progress__label)
+		> [aria-hidden="true"] {
+		display: none;
+	}
+
+	/*
+	 * The page's gutter at either end where the row has room (F25, #123; D-361), 16 px or the theme's own, as the
+	 * panel's: a spacer at each end that only takes space the pills leave, its margin giving back the gap beside it, so
+	 * it never wraps the row, and shrinks to nothing where seven pills fill a 320 px screen.
+	 */
+	:where(.cbuild-progress__list)::before,
+	:where(.cbuild-progress__list)::after {
+		content: "";
+		flex: 1 0 0;
+	}
+
+	:where(.cbuild-progress__list)::before {
+		max-inline-size: var(--cbuild-gutter-start);
+		margin-inline-end: -$gap-hair;
+	}
+
+	:where(.cbuild-progress__list)::after {
+		max-inline-size: var(--cbuild-gutter-end);
+		margin-inline-start: -$gap-hair;
+	}
+}
+
+/* Narrower than seven pills and a name: the step shown is a pill of its number too, its name under it, kept inside
+   the row at either end. */
+@include cbuild-at(small) {
+	/* Room for the name above the rail's border. Two classes, as the list's other resets: a theme's rule for a list in
+	   its content (Kadence's) took the padding, and the name hung under the border (F25, #123). */
+	.cbuild.cbuild .cbuild-progress__list {
+		padding-block-end: 1.5em;
+	}
+
+	:where(.cbuild-progress__step--current) {
+		position: relative;
+	}
+
+	:where(.cbuild-progress__step--current .cbuild-progress__label) {
+		padding-inline: 0;
+	}
+
+	:where(.cbuild-progress__step--current .cbuild-progress__label)
+		> [aria-hidden="true"] {
+		position: absolute;
+		inset-block-start: 100%;
+		left: 50%;
+		padding-block-start: $gap-hair;
+		transform: translateX(-50%);
+		color: var(--cbuild-text);
+		-webkit-text-fill-color: currentcolor;
+	}
+
+	:where(.cbuild-progress__step--current:first-child .cbuild-progress__label)
+		> [aria-hidden="true"] {
+		inset-inline: 0 auto;
+		transform: none;
+	}
+
+	:where(.cbuild-progress__step--current:last-child .cbuild-progress__label)
+		> [aria-hidden="true"] {
+		inset-inline: auto 0;
+		transform: none;
+	}
+}
+
+@include cbuild-at(wide) {
+	:where(.cbuild-progress__list) {
+		justify-content: center;
+	}
+}
+
+:where(.cbuild-progress__step) {
+	flex: none;
+	counter-increment: cbuild-step;
+}
+
+:where(.cbuild-progress__link, .cbuild-progress__label) {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375em;
+	box-sizing: border-box;
+	min-block-size: var(--cbuild-target);
+	padding-inline: 1em;
+	border: 1px solid var(--cbuild-line);
+	border-radius: calc(var(--cbuild-target) / 2);
+	color: var(--cbuild-muted);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+:where(.cbuild-progress__link, .cbuild-progress__label)::before {
+	content: counter(cbuild-step) / "";
+}
+
+:where(.cbuild-progress__step--done .cbuild-progress__link) {
+	border-color: var(--cbuild-accent);
+	color: var(--cbuild-text);
+}
+
+:where(.cbuild-progress__step--done .cbuild-progress__link)::before {
+	content: "\2713" / "";
+}
+
+:where(.cbuild-progress__step--current .cbuild-progress__label) {
+	border-color: var(--cbuild-accent);
+	background: var(--cbuild-accent);
+}

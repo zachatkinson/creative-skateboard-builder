@@ -37,19 +37,6 @@ final class WorkshopWords {
 	public const int STEPS_MOST = 20;
 
 	/**
-	 * The specs that matter at the bench, by slot (spec: Pricing, stock, assembly and returns, Assembly): deck width,
-	 * truck size, wheel size, riser and bolt length. A truck's size is its axle's width, which is what the snapshot
-	 * holds (D-219).
-	 */
-	private const array TICKET_SPECS = array(
-		SlotKey::DECK     => array( SpecKey::DeckWidth ),
-		SlotKey::TRUCKS   => array( SpecKey::AxleWidth ),
-		SlotKey::WHEELS   => array( SpecKey::WheelDiameter ),
-		SlotKey::RISERS   => array( SpecKey::RiserThickness ),
-		SlotKey::HARDWARE => array( SpecKey::BoltLength ),
-	);
-
-	/**
 	 * A mismatch as a sentence. A code this version does not know is shown as it is, so nothing is blank.
 	 *
 	 * @since 0.8.0
@@ -96,26 +83,17 @@ final class WorkshopWords {
 	 * The specs a ticket shows for a slot's part, as spec keys.
 	 *
 	 * @since 0.8.0
+	 * @deprecated 1.7.0 `TicketSpecs::of()` chooses them (C-97).
+	 *
+	 * @api 1.6.0's WorkshopView asks it (`src/Order/WorkshopView.php:124` at v1.6.0), and its code may run on this class
+	 *      in the update's request (D-208, D-1450); it goes once the previous release is 1.7.0.
 	 *
 	 * @param string $slot The slot's key.
 	 * @param int    $kit  The kit product's ID.
 	 * @return list<string>
 	 */
 	public static function ticketSpecs( string $slot, int $kit ): array {
-		$specs = array_map( static fn( SpecKey $key ): string => $key->value, self::TICKET_SPECS[ $slot ] ?? array() );
-		/**
-		 * Filter which specs the assembly ticket shows for a slot's part. The ticket shows those the part was sold with,
-		 * in this order, each with its name and unit; a key that is not a spec key is left out.
-		 *
-		 * @since 0.8.0
-		 *
-		 * @param list<string> $specs The spec keys, such as `deck_width`: by default deck width, the trucks' axle
-		 *                            width, wheel diameter, riser thickness and bolt length, each for its own slot.
-		 * @param string       $slot  The slot's key, such as `trucks`.
-		 * @param int          $kit   The kit product's ID.
-		 */
-		$said = apply_filters( 'cbuild_ticket_specs', $specs, $slot, $kit );
-		return array_values( array_unique( array_filter( is_array( $said ) ? $said : array(), 'is_string' ) ) );
+		return TicketSpecs::of( $slot, $kit );
 	}
 
 	/**

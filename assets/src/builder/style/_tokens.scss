@@ -1,0 +1,203 @@
+/**
+ * The values every piece of the builder is drawn with.
+ *
+ * @see ../style.scss
+ */
+
+@use "sass:list";
+@use "sass:map";
+
+/* What the builder is drawn with. A theme sets any of these on `.cbuild` to restyle it. */
+.cbuild {
+	--cbuild-text: currentcolor;
+	--cbuild-muted: color-mix(in srgb, currentcolor 72%, transparent);
+	--cbuild-line: color-mix(in srgb, currentcolor 28%, transparent);
+	--cbuild-surface: color-mix(in srgb, currentcolor 5%, transparent);
+	--cbuild-accent: var(--wp--preset--color--contrast, currentcolor);
+	--cbuild-on-accent: var(--wp--preset--color--base, Canvas);
+	--cbuild-focus: #000;
+	--cbuild-focus-contrast: #fff;
+	--cbuild-wrong: var(--wp--preset--color--vivid-red, #b32d2e);
+	--cbuild-radius: 0.5rem;
+	--cbuild-gap: var(--wp--preset--spacing--40, 1.5rem);
+	--cbuild-gap-small: var(--wp--preset--spacing--20, 0.5rem);
+	--cbuild-target: 2.75rem;
+	--cbuild-control: 1.5rem;
+	--cbuild-small: var(--wp--preset--font-size--small, 0.875rem);
+	--cbuild-card-width: 13.5rem;
+	--cbuild-ground: var(--wp--preset--color--base, Canvas);
+	--cbuild-on-ground: var(--wp--preset--color--contrast, CanvasText);
+	--cbuild-bar-height: 4.25rem;
+	--cbuild-duration: 200ms;
+	--cbuild-ease: cubic-bezier(0.2, 0, 0, 1);
+	--cbuild-focus-ring: 6px;
+	--cbuild-dim: 0.55;
+	--cbuild-measure: 40rem;
+	// The page's gutter at the builder's start and end where it is full width: the theme's own root padding, never
+	// under 16 px (D-384). The theme's padding is physical, left and right in either direction (S10-11).
+	--cbuild-gutter-start: max(1rem, var(--wp--style--root--padding-left, 0px));
+	--cbuild-gutter-end: max(1rem, var(--wp--style--root--padding-right, 0px));
+}
+
+/* Right to left, the builder's start is the theme's right padding, and its end the left (S10-11, D-1291). */
+.cbuild:dir(rtl) {
+	--cbuild-gutter-start: max(
+		1rem,
+		var(--wp--style--root--padding-right, 0px)
+	);
+	--cbuild-gutter-end: max(1rem, var(--wp--style--root--padding-left, 0px));
+}
+
+// The panel's words, at most --cbuild-measure wide in its middle (#97, D-321): its padding, and the bar's and the
+// limited line's insets, which line up with them.
+$panel-inset: max(var(--cbuild-gap), (100% - var(--cbuild-measure)) / 2);
+
+// A chosen card: the radio checked, as the shopper's own pick paints it before the server answers.
+$chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked)";
+
+// A pressed button of the picture's, filled in the accent, in bold: the board's sides and the 3D view's Open, one rule
+// each, so a theme can reach either (S5-10).
+@mixin cbuild-pressed {
+	border-color: var(--cbuild-accent);
+	background: var(--cbuild-accent);
+	color: var(--cbuild-text);
+	-webkit-text-fill-color: var(--cbuild-on-accent);
+	font-weight: 600;
+}
+
+// The small measures the pieces share (D-1299): the gap inside one group, as a mark and its words, and half of it;
+// the coloured edge that marks a line; the quick change of a control as it is pressed or shown; and a picture
+// button's inline padding, narrow enough that a pair sits on one line.
+$gap-tight: 0.25rem;
+$gap-hair: 0.125rem;
+$stripe: 0.25rem;
+$quick: 150ms;
+$button-inline: 0.625rem;
+
+// The blocks the pieces share (D-1300): a tile's box, as a card's, a preset's and a review row's; a part's square
+// thumbnail, the picture fitted into it whole; the focus ring; and the places the board takes in the picture.
+@mixin cbuild-tile {
+	padding: var(--cbuild-gap-small);
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+}
+
+@mixin cbuild-thumb {
+	block-size: auto;
+	aspect-ratio: 1;
+	object-fit: contain;
+	border-radius: calc(var(--cbuild-radius) / 2);
+}
+
+@mixin cbuild-focus-ring {
+	outline: 2px solid var(--cbuild-focus);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
+}
+
+// The stage's title over the side it shows, in the stage's first column, where its controls are laid out in rows.
+@mixin cbuild-heading-over-side {
+	:where(.cbuild__stage .cbuild-picture__heading) {
+		grid-area: 1 / 1;
+	}
+
+	:where(.cbuild__stage .cbuild-picture__side) {
+		grid-area: 2 / 1;
+	}
+}
+
+$board-places: ".cbuild-board:not(.cbuild-board--bar), .cbuild-picture__empty, .cbuild-picture--hero .cbuild-picture__items";
+
+// The builder's named breakpoints (D-1298), the one place their widths are written. Each is the builder's own width
+// (its container, cbuild) or, ending in "-screen", the screen's, where the rule is about the page, not the builder.
+// The desktop's two columns start at 64rem and a phone's single column ends at 48rem.
+$-breakpoints: (
+	wide: container "(width >= 64rem)",
+	stacked: container "(width < 64rem)",
+	tablet: container "(width >= 48rem)",
+	phone: container "(width < 48rem)",
+	compact: container "(width <= 30rem)",
+	small: container "(width < 26rem)",
+	short-screen: media "(orientation: landscape) and (max-height: 30rem)",
+	tall-screen: media "not ((orientation: landscape) and (max-height: 30rem))",
+	stacked-screen: media "(320px <= width < 64rem)",
+	tiny-screen: media "(width < 320px)",
+	phone-screen: media "(width < 48rem)",
+	tablet-screen: media "(width >= 48rem)",
+);
+
+// Its rules at a named breakpoint.
+@mixin cbuild-at($name) {
+	$query: map.get($-breakpoints, $name);
+	@if not $query {
+		@error "No breakpoint is named #{$name}.";
+	}
+	@if list.nth($query, 1) == container {
+		@container cbuild #{list.nth($query, 2)} {
+			@content;
+		}
+	} @else {
+		@media #{list.nth($query, 2)} {
+			@content;
+		}
+	}
+}
+
+// Read by a screen reader, not shown (S6-12).
+%cbuild-hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/*
+ * The phone bar's ground, where the theme names no base colour (a classic theme): the colour that contrasts with the
+ * builder's own text, so a dark theme's bar is dark and a light one's light, and its words are the builder's. Where
+ * the browser cannot work that out, `Canvas` and `CanvasText`, a pair that always reads (D-162).
+ */
+@supports (color: contrast-color(red)) {
+	.cbuild {
+		--cbuild-ground: var(
+			--wp--preset--color--base,
+			contrast-color(currentcolor)
+		);
+		--cbuild-on-ground: var(--wp--preset--color--contrast, currentcolor);
+		--cbuild-on-accent: var(
+			--wp--preset--color--base,
+			contrast-color(currentcolor)
+		);
+	}
+}
+
+/*
+ * Muted words are the text at 72 %, unless that would read under WCAG's 4.5:1 (1.4.3; D-380). A theme whose text is
+ * near the limit already, as Storefront's #6d6d6d is at 5.2:1 on white, leaves no room: at 72 % it read at 2.95:1.
+ * `Y` is the text's lightness from its channels, 0 to 255, and the opacity is the least that keeps the words on
+ * their side of the middle: dark words no lighter than 45 % laid on white, about 4.7:1, and light words no darker
+ * than 50 % laid on black, about 5.3:1. Of the two, the smaller is the one for the text's side. Words with room, as
+ * every block theme's, Kadence's and a dark scheme's have, keep 72 %; where the browser has no relative colours, so
+ * do Storefront's.
+ */
+@supports (color: rgb(from red r g b / clamp(0.5 * alpha, alpha, alpha))) {
+	.cbuild {
+		// prettier-ignore
+		--cbuild-muted: rgb(from currentcolor r g b / clamp(0.72 * alpha, alpha * min(140.25 / max(255 - (0.2126 * r + 0.7152 * g + 0.0722 * b), 1), 127.5 / max(0.2126 * r + 0.7152 * g + 0.0722 * b, 1)), alpha));
+	}
+}
+
+/*
+ * A fill in the accent. Where the theme names no colour presets (a classic theme), the accent is the text's colour,
+ * `currentcolor`, which a custom property resolves where it is used: a fill that set its own `color` would paint its
+ * ground the colour of its words. So a fill keeps the text as its `color`, and so as its ground, and paints its words
+ * in the colour on the accent, which contrasts with the text where the browser can work that out.
+ */
+.cbuild .cbuild-progress__step--current .cbuild-progress__label,
+.cbuild .cbuild-chip[aria-pressed="true"],
+.cbuild .cbuild-chips__control:checked + .cbuild-chip,
+.cbuild .cbuild__skip {
+	color: var(--cbuild-text);
+	-webkit-text-fill-color: var(--cbuild-on-accent);
+}

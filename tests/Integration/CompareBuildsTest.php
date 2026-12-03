@@ -223,6 +223,27 @@ final class CompareBuildsTest extends CartTestCase {
 		self::assertStringNotContainsString( 'The shop no longer sells this kit.', $html );
 	}
 
+	// CompareView::standing(): a build with a part kept out of the builder since it was saved, and nothing in the shop
+	// to stand in for it, says so in its column, as My builds does. With a wheel still offered, the closest fit stands in
+	// and the column has its total.
+	public function test_a_build_whose_part_went_with_no_closest_fit_says_a_part_has_changed(): void {
+		$a       = $this->saved( $this->ana, 'Street', $this->picks() );
+		$b       = $this->saved( $this->ana, 'Park', array( 'wheels' => $this->wheels ) + $this->picks() );
+		$changed = 'A part has changed since you saved it. Open the build to see which.';
+		wp_set_current_user( $this->ana );
+		self::assertStringNotContainsString( $changed, $this->compare( array( $a, $b ) ), 'nothing has changed yet' );
+		foreach ( array( $this->parts['wheels'], $this->wheels ) as $id ) {
+			$wheels = wc_get_product( $id );
+			self::assertInstanceOf( \WC_Product::class, $wheels );
+			$wheels->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
+			$wheels->save();
+		}
+		$this->service( Kits::class )->forget();
+		$html = $this->compare( array( $a, $b ) );
+		self::assertSame( 2, substr_count( $html, $changed ), 'each build, with no wheels to stand in' );
+		self::assertStringNotContainsString( 'The shop no longer sells this kit.', $html );
+	}
+
 	public function test_another_customers_builds_are_never_compared(): void {
 		$a = $this->saved( $this->ana, 'Ana street', $this->picks() );
 		$b = $this->saved( $this->ana, 'Ana park', array( 'wheels' => $this->wheels ) + $this->picks() );

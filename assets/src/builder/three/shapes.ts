@@ -152,6 +152,24 @@ export interface Face {
  */
 export function face( deck: Deck, side: 'top' | 'bottom' ): Face {
 	const along = stations( deck );
+	return {
+		...grid( deck, side, along ),
+		triangles: woven( along.length, side ),
+	};
+}
+
+/**
+ * A face's points and their texture's places: a row across the deck at each station.
+ *
+ * @param deck  The scene's deck.
+ * @param side  Which face.
+ * @param along The stations.
+ */
+function grid(
+	deck: Deck,
+	side: 'top' | 'bottom',
+	along: number[]
+): Pick< Face, 'points' | 'uvs' > {
 	const { nose, tail } = ends( deck );
 	const half = mm( deck.width ) / 2;
 	const drop = 'top' === side ? 0 : mm( deck.thickness );
@@ -162,28 +180,47 @@ export function face( deck: Deck, side: 'top' | 'bottom' ): Face {
 		for ( let at = 0; at <= GRID.across; at++ ) {
 			const y = -reach + ( 2 * reach * at ) / GRID.across;
 			points.push( x, y, surface( deck, x, y ) - drop );
-			const u = half > 0 ? ( y + half ) / ( 2 * half ) : 0.5;
-			uvs.push(
-				'top' === side ? 1 - u : u,
-				( x - tail ) / ( nose - tail )
-			);
+			uvs.push( across( y, half, side ), ( x - tail ) / ( nose - tail ) );
 		}
 	}
+	return { points, uvs };
+}
+
+/**
+ * A point's u, across the width: against y on the top, with it on the bottom (D-568). A deck of no width is its
+ * middle.
+ *
+ * @param y    The point's place across the deck.
+ * @param half Half the deck's width.
+ * @param side Which face.
+ */
+function across( y: number, half: number, side: 'top' | 'bottom' ): number {
+	const u = half > 0 ? ( y + half ) / ( 2 * half ) : 0.5;
+	return 'top' === side ? 1 - u : u;
+}
+
+/**
+ * The triangles between a face's rows, two a cell, wound counter-clockwise seen from above for the top and from
+ * below for the bottom.
+ *
+ * @param rows How many rows the face has.
+ * @param side Which face.
+ */
+function woven( rows: number, side: 'top' | 'bottom' ): number[] {
 	const row = GRID.across + 1;
 	const triangles: number[] = [];
-	for ( let i = 0; i < along.length - 1; i++ ) {
+	for ( let i = 0; i < rows - 1; i++ ) {
 		for ( let j = 0; j < GRID.across; j++ ) {
 			const a = i * row + j;
 			const b = a + row;
-			// Counter-clockwise seen from above for the top, from below for the bottom.
-			if ( 'top' === side ) {
-				triangles.push( a, b, a + 1, a + 1, b, b + 1 );
-			} else {
-				triangles.push( a, a + 1, b, a + 1, b + 1, b );
-			}
+			triangles.push(
+				...( 'top' === side
+					? [ a, b, a + 1, a + 1, b, b + 1 ]
+					: [ a, a + 1, b, a + 1, b + 1, b ] )
+			);
 		}
 	}
-	return { points, uvs, triangles };
+	return triangles;
 }
 
 /**

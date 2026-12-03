@@ -6,6 +6,7 @@
  * @package CreativeBranding\SkateboardBuilder
  *
  * @var array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<array{label: string, value: string}>, ticket: list<array{label: string, value: string}>}>, problems: list<string>, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, description: string, steps: list<string>}>, assembles: bool} $view   What the box shows.
+ * @var list<string> $problems What no longer matches: the order's, then each build's.
  * @var string                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               $print  The ticket's address, empty where there is no build to print.
  * @var string                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               $refund The refund help, empty where no build is assembled.
  */
@@ -16,17 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$cbuild_problems = $view['problems'];
-foreach ( $view['builds'] as $cbuild_build ) {
-	$cbuild_problems = array_merge( $cbuild_problems, $cbuild_build['problems'] );
-}
 ?>
 <div class="cbuild-order">
-	<?php if ( array() !== $cbuild_problems ) : ?>
+	<?php if ( array() !== $problems ) : ?>
 		<div class="notice notice-warning inline cbuild-order__mismatch">
 			<p><strong><?php esc_html_e( 'The order\'s lines no longer match the build. Check them before you print the assembly ticket.', 'creative-skateboard-builder' ); ?></strong></p>
 			<ul>
-				<?php foreach ( $cbuild_problems as $cbuild_problem ) : ?>
+				<?php foreach ( $problems as $cbuild_problem ) : ?>
 					<li><?php echo esc_html( $cbuild_problem ); ?></li>
 				<?php endforeach; ?>
 			</ul>

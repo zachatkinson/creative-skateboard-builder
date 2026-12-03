@@ -92,7 +92,7 @@ final class ChangesView {
 		$self   = new BuildLink( $kept, null, $reopened['first'], $assembly );
 		$panel  = self::panel( true, array(), $items, $prices, $words['totals'], FormFields::flat( $use->query( $slots ) ), FormFields::flat( $self->query( $slots ) ) );
 		// The status says the panel's heading, as the build's own line waits for the review.
-		return ShownPanel::of( true, false ) + array(
+		return ShownPanel::changes() + array(
 			'changes' => $panel,
 			'status'  => $panel['heading'],
 		) + $view;

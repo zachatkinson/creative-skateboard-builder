@@ -19,6 +19,8 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProblemText;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShowMore;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuildStart;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
@@ -501,10 +503,16 @@ final class BuilderViewTest extends TestCase {
 					'label' => 'Brand',
 					'chips' => array( $chip( 'bones' ), $chip( 'ricta' ) ),
 				),
+				array(
+					'name'  => 'shape',
+					'label' => 'Shape',
+					'chips' => array( $chip( 'conical' ) ),
+				),
 			),
 		);
-		$inputs = $this->step( array( 'shelf' => $shelf ), SlotKey::WHEELS )['shelf']['chips']['groups'][0]['inputs'];
-		self::assertSame( array( 'cbuild-chip-wheels-brand-0', 'cbuild-chip-wheels-brand-1' ), array_column( $inputs, 'id' ) );
+		$groups = $this->step( array( 'shelf' => $shelf ), SlotKey::WHEELS )['shelf']['chips']['groups'];
+		self::assertSame( array( 'cbuild-chip-wheels-brand-0', 'cbuild-chip-wheels-brand-1' ), array_column( $groups[0]['inputs'], 'id' ) );
+		self::assertSame( array( 'cbuild-chip-wheels-shape-0' ), array_column( $groups[1]['inputs'], 'id' ), 'each group keeps its own chips' );
 	}
 
 	/**
@@ -770,6 +778,45 @@ final class BuilderViewTest extends TestCase {
 		self::assertSame(
 			array( 'Wheels: the part chosen is no longer in the shop.', 'Wheels: the part chosen is sold out.', 'Wheels: the part chosen no longer fits.' ),
 			array_column( $words['changes'], 'text' )
+		);
+	}
+
+	// A named part says why it changed in a sentence for each reason, as one with no name does.
+	public function test_a_changed_part_with_a_name_says_why_for_each_reason(): void {
+		$change = static fn( string $reason ): array => array(
+			'slot'    => 'wheels',
+			'label'   => 'Wheels',
+			'was'     => 1,
+			'name'    => 'Bones',
+			'reason'  => $reason,
+			'closest' => null,
+		);
+		$words  = ChangedWords::of(
+			array(
+				'changes' => array( $change( 'gone' ), $change( 'sold_out' ), $change( 'blocked' ) ),
+				'prices'  => array(),
+				'then'    => null,
+				'now'     => '$100.00',
+			)
+		);
+		self::assertSame(
+			array( 'Wheels: Bones is no longer in the shop.', 'Wheels: Bones is sold out.', 'Wheels: Bones no longer fits.' ),
+			array_column( $words['changes'], 'text' )
+		);
+	}
+
+	// "0 of 0 parts shown" is not said: the step says why it lists nothing (#124). One part is counted as it is.
+	public function test_show_more_counts_what_is_shown_only_where_something_matches(): void {
+		self::assertSame( '', ShowMore::more( array( 'matching' => 0 ), 0 )['count'] );
+		self::assertSame( '1 of 1 part shown', ShowMore::more( array( 'matching' => 1 ), 1 )['count'] );
+		self::assertSame( array( false, '', '' ), array_values( array_intersect_key( ShowMore::none(), array_flip( array( 'shown', 'value', 'text' ) ) ) ) );
+	}
+
+	// Each of a part's messages is a reason of its own, in order.
+	public function test_a_parts_reasons_are_each_of_its_messages(): void {
+		self::assertSame(
+			array( array( 'text' => 'Too wide.' ), array( 'text' => 'Sold out.' ) ),
+			ProblemText::reasons( array( array( 'text' => 'Too wide.' ), array( 'text' => 'Sold out.' ) ) )
 		);
 	}
 

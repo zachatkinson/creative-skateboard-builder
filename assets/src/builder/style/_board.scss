@@ -1,0 +1,163 @@
+/**
+ * The board drawn to scale.
+ *
+ * @see ../style.scss
+ */
+
+@use "tokens" as *;
+
+/*
+ * The picture: the board, drawn to scale from the layout (D-195), then what is in the box. The view places each layer
+ * as a share of the board, so the board sets one size: at most 36rem tall, and 60% of the window below that, which
+ * the layers' `sizes` assume. A board is the same board in either direction, so its templates give it `dir="ltr"`
+ * whatever the page's, and its layers' logical edges are its left and top. The direction is in the markup, not here:
+ * the right-to-left stylesheet wp-scripts makes with rtlcss would turn `direction: ltr` into `rtl` (D-203). The
+ * outline shown before a deck is picked takes the same height (S6-8).
+ */
+:where(.cbuild-board, .cbuild-picture__empty) {
+	--cbuild-board-size: min(60vh, 36rem);
+}
+
+:where(.cbuild-board) {
+	position: relative;
+	display: block;
+	block-size: var(--cbuild-board-size);
+	aspect-ratio: var(--cbuild-board-ratio, 1 / 4);
+	margin-inline: auto;
+	margin-block-end: var(--cbuild-gap-small);
+}
+
+:where(.cbuild-board__layer) {
+	position: absolute;
+	inset-block-start: var(--cbuild-layer-y);
+	inset-inline-start: var(--cbuild-layer-x);
+	inline-size: var(--cbuild-layer-width);
+	block-size: var(--cbuild-layer-height);
+}
+
+/*
+ * The parts the motion module moves by `transform` never hold the page's scroll in place. Chrome's scroll anchoring
+ * otherwise takes the deck's layer, the first thing on the stage in view once the answer hides the empty note, and on
+ * the next layout scrolls the page by however far the deck's arrival has moved it: 5 px under a held press of Next
+ * while the chosen card settles (#80, D-185).
+ */
+:where(.cbuild-board__layer, .cbuild-picture__item) {
+	overflow-anchor: none;
+}
+
+:where(.cbuild-board__image) {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: contain;
+}
+
+/*
+ * The board's top (#46), the same board turned over about its length. Each layer is painted from its style, fitted
+ * and centred in its box as the underside's images are: the deck maple inside its own layer image's outline, a mask;
+ * the grip's sheet over that outline, cut by it; and each wheel and bolt head its own image.
+ */
+:where(.cbuild-board--top .cbuild-board__layer) {
+	background: var(--cbuild-image) center / contain no-repeat;
+}
+
+:where(.cbuild-board--top)
+	:where(.cbuild-board__layer--deck, .cbuild-board__layer--grip) {
+	mask-image: var(--cbuild-mask);
+	mask-position: center;
+	mask-repeat: no-repeat;
+	mask-size: contain;
+}
+
+:where(.cbuild-board--top .cbuild-board__layer--deck) {
+	background: var(--cbuild-maple, #dcbf8f);
+}
+
+/* A 1-inch swatch from 1.0.x, repeated nose to tail across the deck. */
+:where(.cbuild-board--top .cbuild-board__layer--grip) {
+	background: var(--cbuild-image) 0 0 / auto 100% repeat-x;
+}
+
+/*
+ * A grip's whole sheet (F18, #103): once, centred, at the sheet's size against the deck's box, which the server gives
+ * as `--cbuild-grip-size`; the deck's outline cuts it, and where a deck is wider than the sheet its maple shows.
+ */
+:where(
+	.cbuild-board--top .cbuild-board__layer--grip[style*="--cbuild-grip-size"]
+) {
+	background: var(--cbuild-image) center / var(--cbuild-grip-size) no-repeat;
+}
+
+/* One side at a time. Not under :where(), so no theme's rule shows both. */
+.cbuild-picture--top > .cbuild-board:not(.cbuild-board--top),
+.cbuild-picture:not(.cbuild-picture--top) > .cbuild-board--top {
+	display: none;
+}
+
+:where(.cbuild-picture__turn) {
+	display: flex;
+	justify-content: center;
+	margin-block-end: var(--cbuild-gap-small);
+}
+
+/*
+ * The board's two sides (F28, #128; D-369): a button a side, side by side. The side shown is filled in the accent, in
+ * bold, with a tick before its name, so it is marked by more than its colour; the other is the plain button.
+ */
+:where(.cbuild-picture__sides) {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: $gap-tight;
+}
+
+/* Narrow enough that the pair sits on one line in a phone held sideways' words column, 13rem, in a theme's larger
+   type: the tick's gap is the type's, not the theme's spacing. */
+.cbuild.cbuild .cbuild-picture__sides .cbuild-button {
+	gap: 0.375em;
+	padding-inline: $button-inline;
+	font-weight: 400;
+}
+
+.cbuild.cbuild .cbuild-picture__sides .cbuild-button[aria-pressed="true"] {
+	@include cbuild-pressed;
+}
+
+/* A tick drawn by its outline, which a mirrored stylesheet leaves as it is. */
+.cbuild.cbuild
+	.cbuild-picture__sides
+	.cbuild-button[aria-pressed="true"]::before {
+	content: "";
+	flex: none;
+	inline-size: 0.75em;
+	block-size: 0.75em;
+	background: var(--cbuild-on-accent);
+	clip-path: polygon(14% 44%, 0 59%, 39% 100%, 100% 22%, 86% 8%, 39% 72%);
+}
+
+.cbuild.cbuild :where(.cbuild-picture__heading) {
+	margin-block: 0;
+}
+
+:where(.cbuild-picture__side) {
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+}
+
+/* Until a part is picked: an outline where the board will be, with what to do in it. */
+:where(.cbuild-picture__empty) {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	block-size: var(--cbuild-board-size);
+	aspect-ratio: 1 / 4;
+	margin-inline: auto;
+	padding: var(--cbuild-gap-small);
+	border: 2px dashed var(--cbuild-line);
+	border-radius: 999px;
+	color: var(--cbuild-muted);
+	text-align: center;
+}
+
+.cbuild.cbuild :where(.cbuild-picture__empty) {
+	margin-block: var(--cbuild-gap);
+}

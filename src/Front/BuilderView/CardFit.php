@@ -33,12 +33,12 @@ final readonly class CardFit {
 	 *
 	 * @param string                                   $step    The step's slot.
 	 * @param array{fits: string, recommended: string} $against What the step's parts were checked against, as labels.
-	 * @param array{0: string, 1: string}              $asked   The width asked on the deck step, as its argument and its button say it, or empty.
+	 * @param array{0: string, 1: string}|null         $asked   The width asked on the deck step, as its argument and its button say it, or null where none is.
 	 */
 	private function __construct(
 		private string $step,
 		private array $against,
-		private array $asked,
+		private ?array $asked,
 	) {
 	}
 
@@ -56,7 +56,8 @@ final readonly class CardFit {
 		$against = self::against( Cast::strings( Cast::map( $about[ $slot ] ?? null )['against'] ?? null ), $width, static fn( string $key ): string => Cast::str( Cast::map( $about[ $key ] ?? null )['label'] ?? $key ) );
 		// The width asked, for a picked deck its look is not made in, whose card says so (#81).
 		$shelf = Cast::map( $answer['shelf'] ?? null );
-		$asked = array( WidthQuestion::shown( $shelf ), WidthQuestion::shown( $shelf, 'text' ) );
+		$value = WidthQuestion::shown( $shelf );
+		$asked = '' === $value ? null : array( $value, WidthQuestion::shown( $shelf, 'text' ) );
 		return new self( $slot, $against, $asked );
 	}
 
@@ -83,7 +84,7 @@ final readonly class CardFit {
 			}
 			$notes[] = array( 'text' => Cast::str( $message['text'] ?? null ) );
 		}
-		if ( $checked && '' !== $this->asked[0] && SlotKey::DECK === $this->step && Cast::str( Cast::map( $option['size'] ?? null )['value'] ?? null ) !== $this->asked[0] ) {
+		if ( $checked && null !== $this->asked && SlotKey::DECK === $this->step && Cast::str( Cast::map( $option['size'] ?? null )['value'] ?? null ) !== $this->asked[0] ) {
 			/* translators: 1: the picked deck's width, such as 8.25″. 2: the width asked, such as 8.5″. */
 			$notes[] = array( 'text' => sprintf( __( 'Picked in %1$s. Not made in %2$s.', 'creative-skateboard-builder' ), $size, $this->asked[1] ) );
 		}

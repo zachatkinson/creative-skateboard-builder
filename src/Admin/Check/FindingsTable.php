@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
-use CreativeBranding\SkateboardBuilder\Service\SceneOnly;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -44,6 +43,16 @@ final class FindingsTable {
 	public const OFFER = 'cbuild-offer';
 
 	/**
+	 * The kind of every finding in a list but the things to fix.
+	 */
+	private const LIST_KINDS = array(
+		Findings::LAYERS => self::KIND_LAYER,
+		Findings::SCENES => self::KIND_SCENE,
+		Findings::LOOKS  => self::KIND_SHARED,
+		Findings::OUT    => self::KIND_KEPT,
+	);
+
+	/**
 	 * The kinds of finding, as the table names them.
 	 *
 	 * @since 1.7.0
@@ -66,10 +75,12 @@ final class FindingsTable {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param list<CheckFinding> $found The findings, in the lists' order.
-	 * @param FindingRows        $rows  The findings' rows.
+	 * @param Findings    $sorted The findings, in their lists.
+	 * @param FindingRows $rows   The findings' rows.
 	 */
-	public static function of( array $found, FindingRows $rows ): Table {
+	public static function of( Findings $sorted, FindingRows $rows ): Table {
+		$found  = $sorted->all();
+		$kinds  = self::kindsOf( $sorted );
 		$listed = $rows->of( $found );
 		$named  = array();
 		$slots  = array();
@@ -83,7 +94,7 @@ final class FindingsTable {
 			if ( '' !== $row['kit'] ) {
 				$named[ $row['kit'] ] = $row['kit'];
 			}
-			$kind = self::kind( $finding );
+			$kind = $kinds[ $at ];
 			// A part kept out is its own row's id, so the rows picked post the parts; every other row's id is its place.
 			$table[] = array(
 				'id'   => self::KIND_KEPT === $kind ? (string) $finding->part : 'f' . $at,
@@ -161,19 +172,19 @@ final class FindingsTable {
 	}
 
 	/**
-	 * A finding's kind.
+	 * Each finding's kind, in `Findings::all()`'s order, by the list it is in: a thing to fix keeps a part out, or is
+	 * two sources that disagree.
 	 *
-	 * @param CheckFinding $finding The finding.
+	 * @param Findings $sorted The findings, in their lists.
+	 * @return list<string>
 	 */
-	private static function kind( CheckFinding $finding ): string {
-		if ( SceneOnly::is( $finding ) ) {
-			return self::KIND_SCENE;
+	private static function kindsOf( Findings $sorted ): array {
+		$kinds = array();
+		foreach ( $sorted->lists() as $list => $findings ) {
+			foreach ( $findings as $finding ) {
+				$kinds[] = self::LIST_KINDS[ $list ] ?? ( CatalogueCheck::DISAGREE === $finding->code ? self::KIND_DISAGREE : self::KIND_OUT );
+			}
 		}
-		return array(
-			CatalogueCheck::DISAGREE      => self::KIND_DISAGREE,
-			CatalogueCheck::LAYER_MISSING => self::KIND_LAYER,
-			CatalogueCheck::LOOK_SHARED   => self::KIND_SHARED,
-			CatalogueCheck::NOT_OFFERED   => self::KIND_KEPT,
-		)[ $finding->code ] ?? self::KIND_OUT;
+		return $kinds;
 	}
 }

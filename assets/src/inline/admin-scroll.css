@@ -1,0 +1,7 @@
+/*
+ * A wide table scrolls inside its own box, not the page: the Catalogue check's and the import's (C-62).
+ */
+.cbuild-scroll {
+	overflow-x: auto;
+	margin: 0 0 16px;
+}

@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Wiring;
 
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Order\BuildBox;
-use CreativeBranding\SkateboardBuilder\Order\EmailHooks;
+use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
 use CreativeBranding\SkateboardBuilder\Order\OrderHooks;
 use CreativeBranding\SkateboardBuilder\Order\OrdersList;
 use CreativeBranding\SkateboardBuilder\Order\TicketPage;
@@ -41,9 +41,9 @@ final class OrderWiring {
 	 */
 	public static function of(): array {
 		return array(
-			OrderHooks::class    => static fn( Container $c ): object => new OrderHooks( $c->lazy( OrderBuilds::class ), $c->lazy( Kits::class ) ),
-			WorkshopHooks::class => static fn( Container $c ): object => new WorkshopHooks( $c->lazy( BuildBox::class ), $c->lazy( TicketPage::class ), $c->lazy( OrdersList::class ) ),
-			EmailHooks::class    => static fn( Container $c ): object => new EmailHooks( $c->lazy( ComposedPictures::class ), $c->lazy( WorkshopView::class ) ),
+			OrderHooks::class         => static fn( Container $c ): object => new OrderHooks( $c->lazy( OrderBuilds::class ), $c->lazy( Kits::class ) ),
+			WorkshopHooks::class      => static fn( Container $c ): object => new WorkshopHooks( $c->lazy( BuildBox::class ), $c->lazy( TicketPage::class ), $c->lazy( OrdersList::class ) ),
+			CustomerOrderHooks::class => static fn( Container $c ): object => new CustomerOrderHooks( $c->lazy( ComposedPictures::class ), $c->lazy( WorkshopView::class ) ),
 		);
 	}
 }

@@ -1,8 +1,8 @@
 /**
- * Gate 27 over the plugin's TypeScript (S5-1, D-1117), in npm run check: no module or class in assets/src over 600
- * lines, and no function, method or arrow function over 60, counted from its keyword to its closing brace as
- * tools/gate-size.php counts PHP. Tests and type declarations are left out. TypeScript has no allow list: since 1.7.0
- * none is over, and none may be (memory: no size exceptions).
+ * Gate 27 over the plugin's TypeScript (S5-1, D-1117) and its stylesheets (D-1296), in npm run check: no module, class
+ * or stylesheet in assets/src over 600 lines, and no function, method or arrow function over 60, counted from its
+ * keyword to its closing brace as tools/gate-size.php counts PHP. Tests and type declarations are left out. Neither
+ * has an allow list: since 1.7.0 none is over, and none may be (memory: no size exceptions).
  *
  * Run: node tools/gate-size-ts.mjs
  */
@@ -18,18 +18,20 @@ export const MODULE = 600;
 export const FUNCTION = 60;
 
 /**
- * Every TypeScript file under a folder, but tests and type declarations.
+ * Every TypeScript file and stylesheet under a folder, but tests and type declarations.
  *
  * @param {string} dir The folder.
  * @return {string[]} Their paths.
  */
-function files( dir ) {
+export function files( dir ) {
 	return readdirSync( dir ).flatMap( ( entry ) => {
 		const path = join( dir, entry );
 		if ( statSync( path ).isDirectory() ) {
 			return files( path );
 		}
-		return /\.tsx?$/.test( entry ) && ! /\.(test|d)\.tsx?$/.test( entry )
+		return ( /\.tsx?$/.test( entry ) &&
+			! /\.(test|d)\.tsx?$/.test( entry ) ) ||
+			/\.scss$/.test( entry )
 			? [ path ]
 			: [];
 	} );
@@ -54,6 +56,13 @@ function named( node ) {
  * @return {string[]} What is over.
  */
 export function over( path, text ) {
+	const lines = text.replace( /\n$/, '' ).split( '\n' ).length;
+	if ( path.endsWith( '.scss' ) ) {
+		// A stylesheet has no functions to measure: its length alone.
+		return lines > MODULE
+			? [ `${ path }: ${ lines } lines, over ${ MODULE }` ]
+			: [];
+	}
 	const source = ts.createSourceFile(
 		path,
 		text,
@@ -61,7 +70,6 @@ export function over( path, text ) {
 		true
 	);
 	const found = [];
-	const lines = text.replace( /\n$/, '' ).split( '\n' ).length;
 	if ( lines > MODULE ) {
 		found.push( `${ path }: ${ lines } lines, over ${ MODULE }` );
 	}
@@ -100,12 +108,12 @@ if ( process.argv[ 1 ] === fileURLToPath( import.meta.url ) ) {
 	);
 	if ( found.length > 0 ) {
 		console.log(
-			'Gate 27: TypeScript over its ceiling; split it to one job a piece (S5-1, D-1117):'
+			'Gate 27: TypeScript or a stylesheet over its ceiling; split it to one job a piece (S5-1, D-1117, D-1296):'
 		);
 		console.log( found.join( '\n' ) );
 		process.exit( 1 );
 	}
 	console.log(
-		'Size: no TypeScript module, class or function over its ceiling.'
+		'Size: no TypeScript module, class or function, and no stylesheet, over its ceiling.'
 	);
 }

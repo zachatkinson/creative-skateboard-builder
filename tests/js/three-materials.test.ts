@@ -2,7 +2,7 @@
  * The 3D view's materials (C-15, C-16): the texture asked for a part is read by name wherever the material is given
  * back or copied, and a copy leaves it on the material it came from.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MeshStandardMaterial, Texture } from 'three';
 import {
@@ -74,7 +74,12 @@ describe( 'bare', () => {
 // since a theme may set --cbuild-maple on .cbuild or above it (docs/HOOKS.md), which a default set on .cbuild would hide.
 describe( 'the usual maple', () => {
 	it( 'is the same colour in the flat board and in the 3D view', () => {
-		const style = readFileSync( 'assets/src/builder/style.scss', 'utf8' );
+		// Every partial of the builder's stylesheet (D-1296).
+		const style = readdirSync( 'assets/src/builder/style' )
+			.map( ( name ) =>
+				readFileSync( `assets/src/builder/style/${ name }`, 'utf8' )
+			)
+			.join( '\n' );
 		const fallbacks = [
 			...style.matchAll( /var\(--cbuild-maple,\s*(#[0-9a-f]{6})\)/gi ),
 		].map( ( found ) => found[ 1 ] );
