@@ -11825,3 +11825,15 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 **Tests.** actionlint 1.7.12 and zizmor 1.32.0 (pedantic) pass on the workflow. The run itself is the coordinator's to dispatch.
 
 **Status:** Accepted.
+
+### D-1245 · The coverage fixture leaves out a test's stand-in for a builder script, and reads the build's own text from disk · 2026-12-02
+
+**Context.** CI's coverage run 47020155117 (at a0224728) failed three tests out of 1,000 on D-1241's check that a script was built with a source map. `tests/e2e/3d.spec.ts`'s "an error thrown in the view goes back to the board", on both projects, serves its own `three.js` through `page.route()`. One phone test in `tests/e2e/builder.spec.ts`, "a variable deck's button opens the variation chosen in its form", was given a `view.js` without the map's comment. A failed check also left the test's record unwritten.
+
+**Decision.** The fixture reads each builder script from the build on disk, and refuses the build if that file has no `sourceMappingURL` or no map. A script whose text Chromium gives differently is a test's stand-in, and reaches no module. A script Chromium gives no text for is taken as the build's own.
+
+**Why:** a stand-in's offsets are not the build's, so mapping them would be wrong. A missing text is the same file as loaded. The check that matters, a build made without maps, now reads the build itself.
+
+**Tests.** `tests/js/e2e-coverage.test.ts`'s "from a build on disk" cases: the build's own script with its text or none, a stand-in left out, a build made without maps refused, and a missing map named. With the stand-in check off, "leaves out a test's stand-in for the script" fails: "expected [ 'assets/src/builder/a.ts' ] to deeply equal []".
+
+**Status:** Accepted.
