@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Front\\BuildLink\:\:isClean$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Front/BuildLink.php
-
-		-
 			message: '#^Property CreativeBranding\\SkateboardBuilder\\Service\\Mismatch\:\:\$item is never read$#'
 			identifier: shipmonk.deadProperty.neverRead
 			count: 1
