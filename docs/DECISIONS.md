@@ -870,6 +870,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1216 · The cart is reached one null-safe way, and a line's role read one way](#d-1216--the-cart-is-reached-one-null-safe-way-and-a-lines-role-read-one-way--2026-12-02)
 - [D-1217 · The carts' showing of a build is six classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-six-classes-each-with-one-job--2026-12-02)
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
+- [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
 
 ## The decisions
 
@@ -12121,3 +12122,24 @@ The four baseline clones are gone, and the baseline is updated so they cannot co
 - **Red run:** `AdminPartialsTest::test_every_admin_control_is_tied_to_its_words_through_one_partial`, `Failed asserting that file ".../templates/admin/field.php" exists.` In the same run, the parts table's test failed (`0 is identical to 1`, AdminPartialsTest.php:46) and the import's (`0 is identical to 2`, :53).
 - **Deliberate break,** `field.php` never printing `aria-invalid`: three SettingsPageTest tests and SpecTablesScreenTest failed, the first at SettingsPageTest.php:179.
 - **Restored:** 234 integration tests pass over the Build tab, the settings, the spec tables, the import, the part panel, the orders, the ticket and the check. The gate reads 15 clones, down from 19.
+
+### D-1219 · The Builder page's hook sends what a request service says · 2026-12-02
+
+**Context.** M17's L2-26, the admin half of the 1.6.0 audit's S3-9. `BuilderHooks::load()` (`src/Admin/BuilderHooks.php:163-182`) chose the tab's screen, decided whether the request was for the spec sheet or a form, and sent the result, all inside the hook's callback. Only the screens' own methods could be tested; the choice between them could not.
+
+**Decision.** `Admin\BuilderRequest` says what a request to the Builder page leads to:
+
+- `screen()` returns the tab's screen: Spec tables unless the address asks for the import or the check.
+- `answer( $screen )` returns `array{file, next}`: the sheet when the import's export was asked for; otherwise, once the screen has acted on a form that was sent, the address to go to. Neither means the page draws.
+
+`BuilderHooks::load()` loads the styles, then sends what `answer()` returns: the file through a private `send()`, or the redirect. `render()` draws `screen()`. `BuilderHooks`' constructor keeps its three closures, as the previous release's container passes them (D-208), and makes the `BuilderRequest` from them.
+
+The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `PrivacyHooks::export`.
+
+**Reason.** No logic in hook callbacks (`docs/AUDIT.md`, the "hooks call services" rule in `CLAUDE.md`), so the page's choices are tested without sending headers or stopping PHP.
+
+**Evidence.**
+
+- **Red run:** `BuilderRequestTest::test_the_address_chooses_the_screen_spec_tables_unless_another_tab_is_asked_for`, `Error: Class "CreativeBranding\SkateboardBuilder\Admin\BuilderRequest" not found`.
+- **Deliberate break,** `answer()` never giving the import's file: `Failed asserting that '' starts with "\xEF\xBB\xBFid,sku,name,"`, BuilderRequestTest.php:63.
+- **Restored:** the Builder page's integration tests pass, with the import's, the check's and the spec tables' screens (969 tests, 16 skipped as before).
