@@ -906,6 +906,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1287 · A problem's words, a form's field and a Back link are each made once](#d-1287--a-problems-words-a-forms-field-and-a-back-link-are-each-made-once--2026-12-02)
 - [D-1288 · The review shows the returns notice only for a build the shop will assemble](#d-1288--the-review-shows-the-returns-notice-only-for-a-build-the-shop-will-assemble--2026-12-02)
 - [D-1289 · AR's share link is its own module, and the 3D view and AR fail through one sequence](#d-1289--ars-share-link-is-its-own-module-and-the-3d-view-and-ar-fail-through-one-sequence--2026-12-02)
+- [D-1290 · The builder's head comes before its stage in the markup](#d-1290--the-builders-head-comes-before-its-stage-in-the-markup--2026-12-03)
 
 ## The decisions
 
@@ -12633,6 +12634,18 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Decision.** `share-link.ts` holds `shareable()`. qr-dialog imports it, and ar-view imports both, so `pressAr( state )` opens the dialog itself. `realised()` and `resetAr()` are module-private. Both events go through `tell()`, each with its full `cbuild:` name as a literal for the API check. `failure.ts`'s `fail( state, failure )` runs the shared sequence in order: read whether focus was inside, fall, say it, tell the page, and send focus back where the view says. `failed()` and `focusIn()` become private to failure.ts.
 
 **Why.** One job per module, and one failure sequence for both views.
+
+**Status:** Accepted.
+
+### D-1290 · The builder's head comes before its stage in the markup · 2026-12-03
+
+**Context.** S9-12 (the 1.6.0 audit): `templates/builder/builder.php` put the stage, with the picture's h3, before the panel's head, which holds the page's h1 where the builder holds it. A screen reader met "Your board" before the product's name, against WCAG 1.3.2 (meaningful sequence) and 2.4.6 (headings and labels). The lead chose the plan's option (a), the head before the layout's other pieces, over a CSS reorder that leaves the markup as it was.
+
+**Decision.** The head (Back to the shop and the h1) is the first piece of `.cbuild__layout`, before the stage. It stays inside the layout, not above it: from 64rem the layout is the screen's height under the rail, which its `block-size` reckons from the rail's known row, and a head outside it would add a row of the theme's font size that no calc can know. Inside, it takes the grid's first row in the panel's column (`auto minmax(0, 1fr) auto`), over the panel, which scrolls under it; the stage spans the three rows. Stacked, the layout is `display: contents`, so the head is one of the builder's own rows after the rail, where the panel's top had it, and the page looks as it did. Its padding holds the space the panel's body held above it.
+
+**Why.** The page's h1 first, in the markup and the reading order alike (WCAG 1.3.2 and 2.4.6), with no layout shift and the desktop's one-screen frame kept. The Back link now stays in sight on a desktop as the panel scrolls.
+
+**Tests.** `BuilderPageTest::test_the_builders_h1_comes_before_its_other_headings`: the builder's first heading is the h1. The visual baselines remade on purpose (`bash tools/visual.sh --update-snapshots`).
 
 **Status:** Accepted.
 

@@ -329,7 +329,8 @@
    hold it off the screen's edges: the panel and the stage keep the theme's own padding, and never less than 16 px
    (D-384). */
 @container cbuild (max-width: 63.99rem) {
-	:where(.cbuild[class~="alignfull"]) :where(.cbuild__body, .cbuild__stage) {
+	:where(.cbuild[class~="alignfull"])
+		:where(.cbuild__head, .cbuild__body, .cbuild__stage) {
 		// prettier-ignore
 		padding-inline: max(1rem, var(--wp--style--root--padding-left, 0px)) max(1rem, var(--wp--style--root--padding-right, 0px));
 	}
@@ -339,7 +340,7 @@
 	:where(.cbuild__layout) {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) max(23.75rem, 40%);
-		grid-template-rows: minmax(0, 1fr) auto;
+		grid-template-rows: auto minmax(0, 1fr) auto;
 		// The screen's height under the rail: one row a target high, its list's padding, its own and its rule.
 		// prettier-ignore
 		block-size: calc(100svh - var(--cbuild-top, 0px) - var(--cbuild-target) - 2 * var(--cbuild-gap-small) - 0.5rem - 1px);
@@ -349,15 +350,22 @@
 		order: 0;
 		position: relative;
 		inset-block-start: auto;
-		grid-area: 1 / 1 / span 2;
+		grid-area: 1 / 1 / span 3;
 		block-size: auto;
 		padding: var(--cbuild-gap);
+	}
+
+	/* The head over the panel, in its column, held as the panel scrolls under it (D-1290). */
+	:where(.cbuild__head) {
+		grid-area: 1 / 2;
+		padding-inline: max(var(--cbuild-gap), (100% - 40rem) / 2);
+		border-inline-start: 1px solid var(--cbuild-line);
 	}
 
 	/* The panel, and the footer pinned under it: a row of the frame's own, after the panel in the markup so that,
 	   stacked, its sticky foot may rise as high as the builder's top (D-382). */
 	:where(.cbuild__panel) {
-		grid-area: 1 / 2;
+		grid-area: 2 / 2;
 		grid-template-rows: minmax(0, 1fr);
 		align-content: stretch;
 		min-block-size: 0;
@@ -365,7 +373,7 @@
 	}
 
 	:where(.cbuild__layout > .cbuild-bar) {
-		grid-area: 2 / 2;
+		grid-area: 3 / 2;
 		border-inline-start: 1px solid var(--cbuild-line);
 	}
 
@@ -395,6 +403,7 @@
 		grid-column: 2;
 	}
 
+	:where(.cbuild--stage-right .cbuild__head),
 	:where(.cbuild--stage-right .cbuild__panel),
 	:where(.cbuild--stage-right .cbuild__layout > .cbuild-bar) {
 		grid-column: 1;
@@ -1192,12 +1201,13 @@
 	cursor: pointer;
 }
 
-/* The panel's head: the way back to the shop, small, and the product's name where the builder holds the page's h1,
-   above the step's heading and quieter than it (spec: Where it renders). */
+/* The builder's head: the way back to the shop, small, and the product's name where the builder holds the page's h1,
+   above the step's heading and quieter than it (spec: Where it renders). First in the markup (S9-12, D-1290), it holds
+   the space the panel held above it. */
 :where(.cbuild__head) {
 	display: grid;
 	gap: 0.25rem;
-	margin-block-end: var(--cbuild-gap-small);
+	padding-block: var(--cbuild-gap) var(--cbuild-gap-small);
 }
 
 :where(.cbuild__back) {

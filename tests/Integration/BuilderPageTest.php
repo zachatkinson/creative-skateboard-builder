@@ -1348,4 +1348,19 @@ final class BuilderPageTest extends IntegrationTestCase {
 		remove_all_filters( 'woocommerce_get_price_html' );
 		remove_all_actions( 'body_class' );
 	}
+
+	// S9-12 (WCAG 1.3.2 and 2.4.6): where the builder holds the page's h1, the h1 is its first heading, before the
+	// stage's h3, in the order a screen reader reads (D-1290).
+	public function test_the_builders_h1_comes_before_its_other_headings(): void {
+		$hooks = new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) );
+		unregister_block_type( PageHooks::BLOCK );
+		$hooks->block();
+		$this->go_to( get_permalink( $this->kit ) );
+		$dom   = self::dom( do_blocks( '<!-- wp:creative-skateboard-builder/builder {"title":true} /-->' ) );
+		$found = $dom->query( '(//h1|//h2|//h3|//h4|//h5|//h6)[1]' );
+		self::assertNotFalse( $found );
+		$first = $found->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $first );
+		self::assertSame( 'h1', $first->tagName, 'the first heading: ' . trim( $first->textContent ) );
+	}
 }
