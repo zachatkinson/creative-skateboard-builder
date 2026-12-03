@@ -369,11 +369,11 @@ final class SavedBuildsPageTest extends CartTestCase {
 		$hooks = $this->service( SavedBuildHooks::class );
 		$this->container()->set(
 			SavedBuildHooks::class,
-			new SavedBuildHooks(
+			( new SavedBuildHooks(
 				fn(): SavedBuilds => $this->service( SavedBuilds::class ),
 				fn(): MyBuildsView => $this->service( MyBuildsView::class ),
 				$clock
-			)
+			) )->withSession( fn(): \CreativeBranding\SkateboardBuilder\Port\ShopperSession => $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopperSession::class ) )
 		);
 		try {
 			[ , $fields, $page ] = $this->deleteAndOfferUndo( 'Street setup' );

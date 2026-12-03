@@ -837,6 +837,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1125 · What is kept of a part forgets its variations too, and the uploads folder and plain text have one home each](#d-1125--what-is-kept-of-a-part-forgets-its-variations-too-and-the-uploads-folder-and-plain-text-have-one-home-each--2026-12-02)
 - [D-1126 · The parts table's look and card columns are left alone while their migration waits](#d-1126--the-parts-tables-look-and-card-columns-are-left-alone-while-their-migration-waits--2026-12-02)
 - [D-1127 · The build request's schema and refusals have one home, Rest\BuildArguments](#d-1127--the-build-requests-schema-and-refusals-have-one-home-restbuildarguments--2026-12-02)
+- [D-1128 · My builds' hooks only register: the forms, Undo's rules and a saved build's array each have their own home](#d-1128--my-builds-hooks-only-register-the-forms-undos-rules-and-a-saved-builds-array-each-have-their-own-home--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12128,6 +12129,20 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `Rest\BuildArguments` says what a request may ask of a build, as a schema, and words each refusal: `all()`, `picks()`, `tooMany()`, `unknownSlot()`, `noKit()`, `noPrice()` and `unavailable()`. The route and `BuildAbility` read it. `StateRoute::arguments()` stays as a one-line delegate: the API snapshot reads the route's arguments through it, and 1.6.0 called it. The 1.7.0 statics the route had (`tooMany`, `unknownSlot`, `picks`) were never released, so they move without a delegate. The route is 430 lines from 583.
 
 **Tests.** No behaviour changes: `composer api:check` holds the route's arguments' digest, and the route's and the abilities' integration tests stay green.
+
+### D-1128 · My builds' hooks only register: the forms, Undo's rules and a saved build's array each have their own home · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-9 and the cohesion review's C-78, C-79 and C-80: `Front\SavedBuildHooks` registered My builds' hooks, and it also held three other jobs. It answered the forms: it read `$_POST`, checked nonces, called `SavedBuilds` and worded the notices. It held Undo's rules: the 15-minute window, the one offer and the erasure check, all against the WooCommerce session. And it had its own `SavedBuild` serialiser, a copy of `SavedBuildRepository`'s. A copy whose time did not parse was returned as none but left in the session, and the "most kept" and "could not be saved just now" notices were written out two and three times.
+
+**Decision.**
+
+- `Domain\Saved\SavedBuild::toArray()` and `fromArray()` keep a build as a plain array, with times in UTC to the second. `fromArray()` refuses anything that is not whole by answering null, as `SavedPrices::fromArray()` does. The repository reads its rows through `fromArray()` and writes its times from `toArray()`.
+- `Port\ShopperSession` keeps a value for the shopper between requests, and `Adapter\WooShopperSession` answers it from `WC()->session`.
+- `Service\UndoStore` keeps the build just deleted and holds Undo's rules: `keep()`, `take()`, `offer()` and `drop()`. A copy that does not read, or has no time, is dropped as it is read, and a view of My builds with nothing kept writes nothing to the session. It keeps the copy under `cbuild_deleted` in 1.6.0's flat shape, so a copy made before the update still reads.
+- `Front\SavedBuildForms` answers the forms and says each notice once.
+- `SavedBuildHooks` registers the hooks. `answer()` is a one-line delegate, which 1.6.0 called. It is given the session through `withSession()` (D-208), lazily, so a request builds nothing more at boot. A copy built by 1.6.0's container offers no Undo. `fields()`, which C-79 moves to `CompareView`, stays for lane 1's L1-16.
+
+**Tests.** `UndoStoreTest` covers Undo's rules with a Clock double: one offer to the customer who deleted the build, fifteen minutes to the second, no Undo after an erasure, a copy that does not read dropped, and no write with nothing kept. `SavedBuildTest::test_a_build_is_kept_as_a_plain_array_and_read_back_only_when_whole` covers the serialiser. Both were red first, and the saved builds' integration tests stay green.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

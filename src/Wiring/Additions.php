@@ -72,7 +72,7 @@ final class Additions {
 			Rest\StateRoute::class                => static fn( object $route, Container $c ): object => $route instanceof Rest\StateRoute ? $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) )->withLogger( $c->lazy( Port\Logger::class ) ) : $route,
 			Admin\BuildTab::class                 => static fn( object $tab, Container $c ): object => $tab instanceof Admin\BuildTab ? $tab->withPlace( $c->get( Front\BuilderPlace::class ) ) : $tab,
 			// 1.3.0: My builds' compare (#136, D-411).
-			Front\SavedBuildHooks::class          => static fn( object $hooks, Container $c ): object => $hooks instanceof Front\SavedBuildHooks ? $hooks->withCompare( $c->lazy( Front\CompareView::class ) ) : $hooks,
+			Front\SavedBuildHooks::class          => static fn( object $hooks, Container $c ): object => $hooks instanceof Front\SavedBuildHooks ? $hooks->withCompare( $c->lazy( Front\CompareView::class ) )->withSession( $c->lazy( Port\ShopperSession::class ) ) : $hooks,
 			// 1.5.0: how many parts name each chart, said before one is deleted (D-654, D-710).
 			Admin\SpecTablesScreen::class         => static fn( object $screen, Container $c ): object => $screen instanceof Admin\SpecTablesScreen ? $screen->withNames( $c->get( Port\ChartNames::class ) ) : $screen,
 			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).
