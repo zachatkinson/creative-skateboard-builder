@@ -591,6 +591,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-365 · The state route's Server-Timing names the shelf, the cards and the decks' boards](#d-365--the-state-routes-server-timing-names-the-shelf-the-cards-and-the-decks-boards--2026-11-24)
 - [D-405 · A width's press takes the lead and the guided start away, and the brand row keeps its line until it is laid out again](#d-405--a-widths-press-takes-the-lead-and-the-guided-start-away-and-the-brand-row-keeps-its-line-until-it-is-laid-out-again--2026-11-25)
 - [D-434 · A part's rank is kept beside its facts and carried by the part, so smart swaps load no product](#d-434--a-parts-rank-is-kept-beside-its-facts-and-carried-by-the-part-so-smart-swaps-load-no-product--2026-11-26)
+- [D-1822 · The parts table's keep rules are the domain's, and the repository only stores](#d-1822--the-parts-tables-keep-rules-are-the-domains-and-the-repository-only-stores--2026-12-03)
 
 ### Compatibility, upgrades and uninstall
 
@@ -15898,5 +15899,15 @@ Once an outside shop runs the plugin, which the support floor in `tools/upgrade-
 - **A kept time** is `Domain\Time\Moment`: `write()` gives UTC to the second with no zone, as a `datetime` column holds it, and `read()` takes it back or gives null. `KeptBuild` and `SpecIndexRepository` both use it. `KeptBuild::MOMENT`, new in 1.7.0 and read nowhere else, is gone; nothing 1.6.0 reaches changes.
 
 **Evidence.** Red: `SavedBuildColumnsTest::test_the_list_is_the_tables_columns_but_its_id`, "Class … SavedBuildColumns not found"; `test_the_repository_writes_no_list_of_its_own`; `MomentTest::test_no_class_writes_a_time_its_own_way` on `Repository/SpecIndexRepository.php`. Deliberate break, the index's inline format put back: that case failed. `SavedBuildRepositoryTest` and `SpecIndexRepositoryTest` are the integration suite's, run in a lane.
+
+**Status:** Accepted.
+
+### D-1822 · The parts table's keep rules are the domain's, and the repository only stores · 2026-12-03
+
+**Context.** The 1.6.0 audit's S2-9, placed in M17's L3-25 and left without a commit (the 1.7.0 release audit). `PartFactsRepository` held D-289's rules beside its SQL: how long a kept look or card is believed (`KEPT_FOR`, an hour, and the `until <= now` check in `decoded()`), and when a card outlasts a rewrite of a part's facts (`same()`, its price and stock unchanged). A rule change meant reading SQL, and the rules had no test but the integration suite's `KeptLooksTest`.
+
+**Decision.** The rules are `Domain\Kit\KeepRules`: `until()` and `believed()` for the hour, and `cardKept()` for the card, given what the row held and what is written now as price, in stock and stock. The look's rule, that it outlasts any rewrite, is its class comment, since nothing has to be decided for it. The domain is the place rather than a service, because the repository has to ask while it writes and deptrac lets a repository reach the domain but no service. `PartFactsRepository` reads the row and asks; its private `KEPT_FOR` and `same()` are gone, which nothing outside the class reached. The purge of the parts table (S12-3, S12-10) is group C's and is not touched here. `KeptLooksTest` is unchanged.
+
+**Evidence.** Red: `KeepRulesTest::test_the_repository_only_stores`, "PartFactsRepository decides HOUR_IN_SECONDS", and the two rule cases, "Class …\Domain\Kit\KeepRules not found". Deliberate break, the card kept with the stock left out of the comparison: `test_a_card_outlasts_a_rewrite_only_while_its_price_and_stock_are_the_same` failed. `KeptLooksTest` runs in a lane.
 
 **Status:** Accepted.
