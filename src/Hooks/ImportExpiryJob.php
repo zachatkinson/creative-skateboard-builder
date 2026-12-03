@@ -10,8 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Hooks;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,11 +17,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A waiting import is forgotten wherever Action Scheduler runs, so this fires on any request (S9-4, D-1584).
+ * The job `Port\ImportExpiry::JOB`: a waiting import forgotten at its hour, wherever Action Scheduler runs (S9-4,
+ * D-1584). `ImportHooks` attaches it beside the import's own job, so the container builds nothing more at boot.
  *
  * @since 1.7.0
  */
-final class ImportExpiryHooks implements Hookable {
+final class ImportExpiryJob {
 
 	/**
 	 * Constructor.
@@ -33,15 +32,6 @@ final class ImportExpiryHooks implements Hookable {
 	 * @param Closure(): SpecImport $import Builds the import, when the job runs.
 	 */
 	public function __construct( private Closure $import ) {}
-
-	/**
-	 * Attach hooks.
-	 *
-	 * @since 1.7.0
-	 */
-	public function register(): void {
-		add_action( ImportExpiry::JOB, array( $this, 'run' ), 10, 0 );
-	}
 
 	/**
 	 * The job: the import read, which forgets one that waited past its hour, the sender's ID with it. An import

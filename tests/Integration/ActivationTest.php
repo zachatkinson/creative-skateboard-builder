@@ -177,6 +177,7 @@ final class ActivationTest extends IntegrationTestCase {
 		self::assertTrue( $store->acquireLock( 1_800_000_000, 300 ) );
 		self::assertCount( 1, self::pendingJobs( Options::JOB_MIGRATE ) );
 		self::assertCount( 1, self::pendingJobs( ImportExpiry::JOB ) );
+		self::assertNotFalse( has_action( ImportExpiry::JOB ), 'the plugin runs the clear (S9-4)' );
 
 		Deactivator::deactivate();
 

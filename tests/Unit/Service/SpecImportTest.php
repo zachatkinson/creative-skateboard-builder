@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
-use CreativeBranding\SkateboardBuilder\Hooks\ImportExpiryHooks;
+use CreativeBranding\SkateboardBuilder\Hooks\ImportExpiryJob;
 use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\LayerColumn;
@@ -617,11 +617,11 @@ final class SpecImportTest extends TestCase {
 	public function test_the_clear_leaves_an_import_that_is_confirmed_or_still_within_its_hour(): void {
 		$this->import->read( "id,deck_width\n7,8\n" );
 		$this->clock->advance( SpecImport::KEEP );
-		( new ImportExpiryHooks( fn(): SpecImport => $this->import ) )->run();
+		( new ImportExpiryJob( fn(): SpecImport => $this->import ) )->run();
 		self::assertNotNull( $this->store->state, 'within its hour' );
 		self::assertTrue( $this->import->confirm( (string) $this->import->state()?->token ) );
 		$this->clock->advance( SpecImport::KEEP + 1 );
-		( new ImportExpiryHooks( fn(): SpecImport => $this->import ) )->run();
+		( new ImportExpiryJob( fn(): SpecImport => $this->import ) )->run();
 		self::assertSame( ImportState::RUNNING, $this->import->state()?->status, 'a confirmed import runs on' );
 	}
 
@@ -632,7 +632,7 @@ final class SpecImportTest extends TestCase {
 		$now = $this->clock->now()->getTimestamp();
 		if ( isset( $this->queue->pending[ ImportExpiry::JOB ] ) && ( $this->queue->scheduled[ ImportExpiry::JOB ] ?? PHP_INT_MAX ) <= $now ) {
 			unset( $this->queue->pending[ ImportExpiry::JOB ] );
-			( new ImportExpiryHooks( fn(): SpecImport => $this->import ) )->run();
+			( new ImportExpiryJob( fn(): SpecImport => $this->import ) )->run();
 		}
 	}
 

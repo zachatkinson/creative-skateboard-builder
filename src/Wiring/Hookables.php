@@ -51,8 +51,6 @@ final class Hookables {
 			Hooks\SpecTableHooks::class            => array( Scope::Everywhere ),
 			// The import's job runs wherever the queue does.
 			Hooks\ImportHooks::class               => array( Scope::Everywhere ),
-			// A waiting import is forgotten at its hour wherever the queue runs (S9-4).
-			Hooks\ImportExpiryHooks::class         => array( Scope::Everywhere ),
 			// A kit is added to the cart, and the picture's job runs, on any kind of request.
 			Hooks\PictureHooks::class              => array( Scope::Everywhere ),
 			// WooCommerce builds a product from its type's class wherever one is read.
