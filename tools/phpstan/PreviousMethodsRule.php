@@ -48,6 +48,15 @@ final class PreviousMethodsRule implements Rule {
 	private array $boot = array();
 
 	/**
+	 * The previous release's classes it never loads before the update swaps the files, lower case: a request meets this
+	 * release's class of the name, so a method new to it is safe (`never-loaded.json`, held by the measure of
+	 * `tools/upgrade/loaded-check.php`).
+	 *
+	 * @var array<string, true>
+	 */
+	private array $never = array();
+
+	/**
 	 * The calls still to move, as `Class::method`, lower case, until the commits that move them land.
 	 *
 	 * @var array<string, true>
@@ -58,10 +67,11 @@ final class PreviousMethodsRule implements Rule {
 	 * Reads the lists.
 	 *
 	 * @param string $members  The path of `members.json`.
-	 * @param string $bootOnly The path of `boot-only.json`.
-	 * @param string $owed     The path of the calls still to move, a JSON list; empty for none.
+	 * @param string $bootOnly    The path of `boot-only.json`.
+	 * @param string $neverLoaded The path of `never-loaded.json`; empty for none.
+	 * @param string $owed        The path of the calls still to move, a JSON list; empty for none.
 	 */
-	public function __construct( string $members, string $bootOnly, string $owed = '' ) {
+	public function __construct( string $members, string $bootOnly, string $neverLoaded = '', string $owed = '' ) {
 		foreach ( '' === $owed ? array() : self::json( $owed ) as $call ) {
 			$this->owed[ strtolower( is_string( $call ) ? $call : '' ) ] = true;
 		}
@@ -71,6 +81,9 @@ final class PreviousMethodsRule implements Rule {
 		}
 		foreach ( array_keys( self::json( $bootOnly ) ) as $class ) {
 			$this->boot[ strtolower( (string) $class ) ] = true;
+		}
+		foreach ( array_keys( '' === $neverLoaded ? array() : self::json( $neverLoaded ) ) as $class ) {
+			$this->never[ strtolower( (string) $class ) ] = true;
 		}
 	}
 
@@ -101,7 +114,7 @@ final class PreviousMethodsRule implements Rule {
 		$errors = array();
 		foreach ( $scope->getType( $node->var )->getObjectClassReflections() as $class ) {
 			$name = strtolower( $class->getName() );
-			if ( $name === $from || ! isset( $this->previous[ $name ] ) || isset( $this->owed[ $name . '::' . strtolower( $method ) ] ) || $this->had( $class, $method ) ) {
+			if ( $name === $from || ! isset( $this->previous[ $name ] ) || isset( $this->never[ $name ] ) || isset( $this->owed[ $name . '::' . strtolower( $method ) ] ) || $this->had( $class, $method ) ) {
 				continue;
 			}
 			$errors[] = RuleErrorBuilder::message( sprintf( '%s::%s() is not a method of the previous release\'s %s. %s', $class->getName(), $method, $class->getName(), self::RULE ) )

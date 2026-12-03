@@ -244,6 +244,34 @@ if ( 'layer' === ( $cbuild_args[0] ?? '' ) ) {
 }
 
 // 0.8.0 on: a customer's saved build, made by the old release's own service, from its first kit's first preset.
+// `jobs`: one of each job the old release registers, queued for its runner, so the measure of the classes a queue run
+// loads before the update reads a run of every kind of job (tools/upgrade/loaded.php, D-1352). Each part job is for a
+// product of the shop, each picture job for a published kit with no picks, as an empty cart composes it.
+if ( 'jobs' === ( $cbuild_args[0] ?? '' ) ) {
+	$group  = 'creative-skateboard-builder';
+	$queued = array();
+	$kits   = wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 3, 'return' => 'ids', 'status' => 'publish' ) );
+	$parts  = wc_get_products( array( 'type' => 'simple', 'limit' => 3, 'return' => 'ids' ) );
+	$runs   = array(
+		'cbuild_reindex'         => array( array() ),
+		'cbuild_prune_pictures'  => array( array() ),
+		'cbuild_import'          => array( array() ),
+		'cbuild_index_part'      => array_map( static fn( $id ): array => array( (int) $id, 0 ), $parts ),
+		'cbuild_compose_picture' => array_map( static fn( $id ): array => array( (int) $id, array() ), $kits ),
+	);
+	foreach ( $runs as $hook => $each ) {
+		if ( ! has_action( $hook ) ) {
+			continue;
+		}
+		foreach ( $each as $job ) {
+			as_enqueue_async_action( $hook, $job, $group );
+		}
+		$queued[] = $hook . ' ' . count( $each );
+	}
+	echo 'jobs: ' . implode( ', ', $queued ) . "\n";
+	return;
+}
+
 if ( 'saved' === ( $cbuild_args[0] ?? '' ) ) {
 	$service = 'CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds';
 	if ( ! class_exists( $service ) ) {

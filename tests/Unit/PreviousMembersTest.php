@@ -38,6 +38,19 @@ final class PreviousMembersTest extends TestCase {
 		self::assertSame( array(), self::missing(), self::RULE . ' Put each member on a new class, or prove the class reaching it is one the previous release loads at boot in every request.' );
 	}
 
+	public function test_a_class_exempt_as_never_loaded_is_the_previous_releases_and_none_of_what_it_loaded(): void {
+		$never   = (array) json_decode( (string) file_get_contents( __DIR__ . '/../Fixtures/previous-release/never-loaded.json' ), true );
+		$loaded  = (array) json_decode( (string) file_get_contents( __DIR__ . '/../Fixtures/previous-release/loaded.json' ), true );
+		$members = (array) json_decode( (string) file_get_contents( self::FIXTURE ), true );
+		self::assertNotSame( array(), $loaded, 'loaded.json is the measure of tools/upgrade/loaded-check.php' );
+		foreach ( $never as $class => $reason ) {
+			self::assertArrayHasKey( $class, $members, 'an exempt class is one the previous release shipped' );
+			self::assertIsString( $reason );
+			self::assertStringContainsString( 'D-1352', $reason, 'each with its reason' );
+			self::assertNotContains( $class, $loaded, 'the previous release loads it before the update swaps the files, so its new methods go on a class of their own (D-1352)' );
+		}
+	}
+
 	public function test_only_a_public_member_is_one_another_class_may_reach(): void {
 		require_once __DIR__ . '/../../tools/upgrade/calls.php';
 		$declared = cbuild_calls_members_in( '<?php namespace A; final class Card { public const SHOWN = 1; private const HIDDEN = 2; protected const KEPT = 3; const PLAIN = 4; public static function of() {} private static function on() {} public function label() {} final protected function kept() {} private function with() {} function plain() {} }' )['declared']['a\\card'];

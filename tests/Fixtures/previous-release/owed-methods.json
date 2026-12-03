@@ -1,6 +1,4 @@
 [
-	"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Field::helpWhereFits",
-	"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Field::readOnly",
 	"CreativeBranding\\SkateboardBuilder\\Front\\BuildLink::atStart",
 	"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::start",
 	"CreativeBranding\\SkateboardBuilder\\Port\\Money::decimals",

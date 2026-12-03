@@ -1,0 +1,78 @@
+<?php
+/**
+ * The previous release's classes each kind of request has loaded, measured where the update can meet them (D-1352).
+ *
+ * A class the previous release has loaded stays its own for the rest of the request, even once the update has put this
+ * release's files in place: so this release's code may call on it only what the previous release had. A class it has not
+ * loaded by the moment the files are swapped comes from this release's files. `tools/upgrade.sh` puts this file in
+ * `wp-content/mu-plugins` for the update's step alone, and takes it away as the run ends. It records the plugin's
+ * declared classes:
+ *   - `update`: in the update's own request, at `upgrader_pre_install` and at `upgrader_source_selection`, the last
+ *     filter before the plugin's folder is emptied (wp-admin/includes/class-wp-upgrader.php:587, :632 and :681 in
+ *     WordPress 7.1.5);
+ *   - `queue`: after each job the queue runner runs (`action_scheduler_after_execute`, WooCommerce 11.3.1,
+ *     packages/action-scheduler/classes/abstracts/ActionScheduler_Abstract_QueueRunner.php:110), as a cron request that
+ *     runs the queue can also update the plugin;
+ *   - `rest`: after a request to one of the plugin's routes is answered (`rest_post_dispatch`,
+ *     wp-includes/rest-api/class-wp-rest-server.php:464).
+ * Each kind is a list of class names in `tmp/upgrade/loaded-<kind>.json` of the checkout, joined with what it held.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+// phpcs:disable WordPress.WP.AlternativeFunctions -- the upgrade's run in wp-env, never the plugin.
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Join the plugin's classes declared now to the kind's list.
+ *
+ * @param string $kind `update`, `queue` or `rest`.
+ */
+function cbuild_loaded_record( string $kind ): void {
+	$file = WP_PLUGIN_DIR . '/creative-skateboard-builder/tmp/upgrade/loaded-' . $kind . '.json';
+	$was  = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array();
+	$now  = array_filter( get_declared_classes(), static fn( string $c ): bool => str_starts_with( $c, 'CreativeBranding\\SkateboardBuilder\\' ) );
+	$all  = array_values( array_unique( array_merge( is_array( $was ) ? array_filter( $was, 'is_string' ) : array(), $now ) ) );
+	sort( $all );
+	file_put_contents( $file, (string) wp_json_encode( $all, JSON_PRETTY_PRINT ) );
+}
+
+add_filter(
+	'upgrader_pre_install',
+	static function ( mixed $response ): mixed {
+		cbuild_loaded_record( 'update' );
+		return $response;
+	},
+	PHP_INT_MAX
+);
+add_filter(
+	'upgrader_source_selection',
+	static function ( mixed $source ): mixed {
+		cbuild_loaded_record( 'update' );
+		return $source;
+	},
+	PHP_INT_MAX
+);
+add_action(
+	'action_scheduler_after_execute',
+	static function (): void {
+		cbuild_loaded_record( 'queue' );
+	},
+	PHP_INT_MAX
+);
+add_filter(
+	'rest_post_dispatch',
+	static function ( mixed $response, mixed $server, mixed $request ): mixed {
+		if ( $request instanceof WP_REST_Request && str_starts_with( $request->get_route(), '/cbuild/' ) ) {
+			cbuild_loaded_record( 'rest' );
+		}
+		return $response;
+	},
+	PHP_INT_MAX,
+	3
+);
