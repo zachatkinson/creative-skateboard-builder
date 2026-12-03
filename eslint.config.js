@@ -6,13 +6,11 @@ module.exports = [
 	{
 		// Cognitive complexity, at most 15 per function, SonarSource's default (docs/STANDARDS.md; approved by Zach
 		// 3 Dec 2026, D-1475). Only this rule of eslint-plugin-sonarjs runs, and only on the plugin's own scripts, not
-		// on the tests. Interim ceiling (D-1476): 17, today's worst (builder/three/shapes.ts face(), measured on
-		// 667b1492), so the branch stays green while M17's lanes bring every function to 15. It only comes down, and
-		// drops to 15 at X-1 once the lanes have landed.
+		// on the tests. D-1476's interim ceiling came down to 15 at X-2, once the lanes had landed (D-1585).
 		files: [ 'assets/src/**/*.{js,ts}' ],
 		plugins: { sonarjs },
 		rules: {
-			'sonarjs/cognitive-complexity': [ 'error', 17 ],
+			'sonarjs/cognitive-complexity': [ 'error', 15 ],
 		},
 	},
 	{

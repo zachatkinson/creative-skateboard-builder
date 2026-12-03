@@ -1000,6 +1000,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1478 · The PHP 7.4 check reads its files from uninstall.php, and the classes uninstall.php loads keep untyped constants](#d-1478--the-php-74-check-reads-its-files-from-uninstallphp-and-the-classes-uninstallphp-loads-keep-untyped-constants--2026-12-03)
 - [D-1475 · A function's cognitive complexity is at most 15, held by PHPStan and ESLint](#d-1475--a-functions-cognitive-complexity-is-at-most-15-held-by-phpstan-and-eslint--2026-12-03)
 - [D-1476 · The cognitive complexity limit starts at today's worst and drops to 15 at X-1](#d-1476--the-cognitive-complexity-limit-starts-at-todays-worst-and-drops-to-15-at-x-1--2026-12-03)
+- [D-1585 · The cognitive complexity limit is 15 in PHP, in the domain and in the scripts](#d-1585--the-cognitive-complexity-limit-is-15-in-php-in-the-domain-and-in-the-scripts--2026-12-03)
 - [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
 - [D-1444 · The log port keeps the three levels the plugin logs at](#d-1444--the-log-port-keeps-the-three-levels-the-plugin-logs-at--2026-12-03)
 - [D-1445 · What the previous release calls is marked @api, and the index's two unused queries go](#d-1445--what-the-previous-release-calls-is-marked-api-and-the-indexs-two-unused-queries-go--2026-12-03)
@@ -14551,5 +14552,17 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Why:** a user ID kept "until something reads it" has no bound a shop can state. A bound of an hour is what the import's own rule already was.
 
 **Tests.** Red: `SpecImportTest::test_a_waiting_imports_sender_is_forgotten_at_its_hour_with_nothing_reading_it` failed with "the sender's ID is still stored after the import's hour / Failed asserting that an array is null." It reads two files ten minutes apart, runs the queue's due job past the second's hour, and checks the clear is at the later file's hour. `test_the_clear_leaves_an_import_that_is_confirmed_or_still_within_its_hour` holds the handler to `state()`'s rule. `ActivationTest` holds that deactivation cancels the job. `test_a_batch_that_fails_is_logged_and_tried_again_then_the_import_stops` now lists the clear beside the retry. Deliberate break: without the `scheduleUnique()` call, the red test failed the same way.
+
+**Status:** Accepted.
+
+### D-1585 · The cognitive complexity limit is 15 in PHP, in the domain and in the scripts · 2026-12-03
+
+**Context.** D-1476 set interim ceilings at the worst scores measured on 667b1492 (53 in `src/`, 24 in `src/Domain`, 17 in `assets/src`), to come down to 15 once milestone 17's lanes had split their functions.
+
+**Decision.** `phpstan.neon` and `phpstan-domain.neon` set `cognitive_complexity.function` to 15, and `eslint.config.js` sets `sonarjs/cognitive-complexity` to 15. Every function already scored 15 or less, so none was split for it. CLAUDE.md and STANDARDS.md drop the interim ceiling.
+
+**Why:** D-1475's limit, now held as written.
+
+**Tests.** `composer analyse` and ESLint pass at 15. Deliberate break: at 14, `phpstan-domain.neon` reported "Cognitive complexity for" functions in the domain (`complexity.functionLike`), so the rule reads the code; ESLint found none at 14.
 
 **Status:** Accepted.
