@@ -12444,6 +12444,9 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
     - `BearingRule::fills` becomes `Domain\Rule\BearingSlot::filled`.
     - `SavedBuild::fromArray` becomes `Domain\Saved\KeptBuild::read`.
     - `Pricer` and `BearingRule` keep their 1.6.0 members.
+  - **Front, after merging the lead's branch.** Lane 1's code added 8 more reaches.
+    - `BuildLink::requested()` and `::sent()` become `Front\RequestedBuild::link()` and `::sent()`. `BuilderPage`, `PageHooks`, `ShareHooks` and `KitRedirect` call them.
+    - `Words::between()` becomes `Front\RangeWords::of()`.
 - **Moving a method.** A method with two or more callers moves to a new class, never copied into each caller. One reader can name a constant locally.
 - **Until each move lands.** The check's `OWED` list holds what is still to move. It fails both on a reach not listed and on an entry already moved, and it is gone once the last move lands.
 - **Static methods in the other direction.** `calls.php` already pins the static methods the previous release calls on this release's classes (`Name::m(` and `'Name::m'`, D-1271). This check adds the static methods this release calls on the previous release's classes.

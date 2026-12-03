@@ -135,12 +135,12 @@ final class WidthGuide {
 				'to'   => Measure::inches( 77500 ),
 			),
 			array(
-				'shoe' => Words::between( number_format_i18n( 7 ), number_format_i18n( 8 ) ),
+				'shoe' => RangeWords::of( number_format_i18n( 7 ), number_format_i18n( 8 ) ),
 				'from' => Measure::inches( 77500 ),
 				'to'   => Measure::inches( 80000 ),
 			),
 			array(
-				'shoe' => Words::between( number_format_i18n( 8.5, 1 ), number_format_i18n( 9 ) ),
+				'shoe' => RangeWords::of( number_format_i18n( 8.5, 1 ), number_format_i18n( 9 ) ),
 				'from' => Measure::inches( 80000 ),
 				'to'   => Measure::inches( 82500 ),
 			),
@@ -164,6 +164,6 @@ final class WidthGuide {
 			/* translators: %s: a deck width, such as 8.25″. */
 			return sprintf( __( '%s and wider', 'creative-skateboard-builder' ), Words::measure( $from ) );
 		}
-		return $from->equals( $to ) ? Words::measure( $from ) : Words::between( Words::measure( $from ), Words::measure( $to ) );
+		return $from->equals( $to ) ? Words::measure( $from ) : RangeWords::of( Words::measure( $from ), Words::measure( $to ) );
 	}
 }
