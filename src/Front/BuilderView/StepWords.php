@@ -41,8 +41,7 @@ final class StepWords {
 		}
 		return '' === $width
 			? __( 'Nothing the shop has fits the parts before this step. Change an earlier pick to see more.', 'creative-skateboard-builder' )
-			/* translators: %s: a deck width, such as 8.25″. */
-			: sprintf( __( 'No %s deck is in stock right now.', 'creative-skateboard-builder' ), $width );
+			: sprintf( /* translators: %s: a deck width, such as 8.25″. */ __( 'No %s deck is in stock right now.', 'creative-skateboard-builder' ), $width );
 	}
 
 	/**

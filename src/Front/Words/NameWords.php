@@ -38,7 +38,7 @@ final class NameWords {
 		if ( '' === $brand && '' === $size ) {
 			return $label;
 		}
-		/* translators: 1: a slot's label, such as Wheels. 2: a brand's name, or a size such as 54 mm. */
+		/* translators: 1: a slot's label, such as Deck. 2: the part's name. */
 		return sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, '' === $brand ? $size : $brand );
 	}
 

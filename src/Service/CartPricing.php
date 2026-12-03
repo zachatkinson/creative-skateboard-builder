@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,10 +35,11 @@ final class CartPricing {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Kits         $kits     The shop's kits, for the assembly fee and the currency's decimals.
+	 * @param Kits         $kits     The shop's kits, for the assembly fee.
 	 * @param ShopSettings $settings The shop's settings, for the build discount and where fixed coupons go.
+	 * @param Money        $money    The shop's currency, for its decimals (C-64).
 	 */
-	public function __construct( private Kits $kits, private ShopSettings $settings ) {}
+	public function __construct( private Kits $kits, private ShopSettings $settings, private Money $money ) {}
 
 	/**
 	 * What a part of a build is charged at: the shop's price for it, less the build discount of the shop's
@@ -104,7 +106,7 @@ final class CartPricing {
 	public function fee( Build $build ): int {
 		$kit = $build->assembly ? $this->kits->kit( $build->kit ) : null;
 		try {
-			return $kit?->assembly->fee( $this->kits->decimals() ) ?? 0;
+			return $kit?->assembly->fee( ShopDecimals::of( $this->money ) ) ?? 0;
 		} catch ( InvalidMoney ) {
 			return 0;
 		}

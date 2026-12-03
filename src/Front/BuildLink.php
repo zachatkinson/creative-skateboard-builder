@@ -21,7 +21,7 @@ use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\PositiveId;
-use CreativeBranding\SkateboardBuilder\Support\UuidPattern;
+use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -150,7 +150,7 @@ final readonly class BuildLink {
 			$own ? self::matching( $sent['_brand'] ?? null, '/\A[a-z0-9_%-]{1,200}\z/' ) : '',
 			$own ? self::matching( $sent['_size'] ?? null, '/\A[a-z0-9._-]{1,32}\z/' ) : '',
 			$own ? self::shownOf( $sent['_shown'] ?? null ) : 0,
-			self::matching( $sent['_replace'] ?? null, '/\A[a-f0-9-]{1,64}\z/' ),
+			self::matching( $sent['_replace'] ?? null, UuidPattern::PATTERN ),
 			self::left( $sent ),
 			self::shelfOf( $sent, $own ),
 			null !== $step && null === $on,

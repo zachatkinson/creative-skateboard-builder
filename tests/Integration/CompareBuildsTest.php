@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Front\CompareForm;
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Service\ShopDecimals;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -147,7 +148,7 @@ final class CompareBuildsTest extends CartTestCase {
 	}
 
 	private function money( int $amount ): string {
-		return $this->service( Money::class )->text( $amount, $this->service( Kits::class )->decimals() );
+		return $this->service( Money::class )->text( $amount, ShopDecimals::of( $this->service( Money::class ) ) );
 	}
 
 	public function test_two_builds_side_by_side_in_a_table_with_the_parts_that_differ_and_the_price_gap_in_words(): void {

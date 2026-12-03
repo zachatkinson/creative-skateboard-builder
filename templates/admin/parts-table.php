@@ -41,8 +41,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<?php else : ?>
 						<ul class="<?php echo esc_attr( $cbuild_columns['list_class'] ); ?>">
 							<?php foreach ( $cbuild_specs as $cbuild_spec ) : ?>
-								<?php /* translators: 1: a spec's name, such as Deck width; 2: its value, such as 8.5″. */ ?>
-								<li><?php echo esc_html( sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $cbuild_spec['label'], $cbuild_spec['value'] ) ); ?></li>
+								<li><?php /* translators: 1: a spec's name, such as Deck width. 2: its value, such as 8.5″. */ echo esc_html( sprintf( _x( '%1$s: %2$s', 'a spec and its value', 'creative-skateboard-builder' ), $cbuild_spec['label'], $cbuild_spec['value'] ) ); ?></li>
 							<?php endforeach; ?>
 						</ul>
 					<?php endif; ?>

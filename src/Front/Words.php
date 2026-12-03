@@ -93,7 +93,7 @@ final class Words {
 	 */
 	public static function span( Span $span ): string {
 		if ( null === $span->to ) {
-			/* translators: %s: a size, such as 59 mm. */
+			/* translators: %s: a size, such as 59 mm, or a US shoe size, such as 9. */
 			return sprintf( __( '%s and larger', 'creative-skateboard-builder' ), self::measure( $span->from ) );
 		}
 		return $span->from->equals( $span->to )

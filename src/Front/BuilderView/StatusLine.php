@@ -54,8 +54,7 @@ final class StatusLine {
 		$sum     = Cast::str( Cast::map( $total['total'] ?? null )['text'] ?? null );
 		$picture = Cast::map( $answer['picture'] ?? null );
 		$status  = array() !== $changes
-			/* translators: %s: a number of parts. */
-			? sprintf( _n( '%s part no longer fits.', '%s parts no longer fit.', count( Cast::items( $changes['changes'] ?? null ) ), 'creative-skateboard-builder' ), number_format_i18n( count( Cast::items( $changes['changes'] ?? null ) ) ) )
+			? sprintf( /* translators: %s: a number of parts. */ _n( '%s part no longer fits.', '%s parts no longer fit.', count( Cast::items( $changes['changes'] ?? null ) ), 'creative-skateboard-builder' ), number_format_i18n( count( Cast::items( $changes['changes'] ?? null ) ) ) )
 			: self::said( Cast::str( $picture['description'] ?? null ), $sum, isset( $total['estimate'] ) ? Cast::str( Cast::map( $total['estimate'] )['text'] ?? null ) : null );
 		if ( '' !== $moved ) {
 			$status = ListWords::sentences( $moved, $status );

@@ -22,8 +22,19 @@ final class CustomerOrderHooksTest extends TestCase {
 		self::assertSame( CustomerOrderHooks::class, ( new \ReflectionClass( 'CreativeBranding\\SkateboardBuilder\\Order\\EmailHooks' ) )->getName() );
 	}
 
+	public function test_the_hooks_call_and_hold_no_logic(): void {
+		$code  = (string) file_get_contents( __DIR__ . '/../../../src/Order/CustomerOrderHooks.php' );
+		$found = array();
+		foreach ( array( 'echo ', 'printf(', 'foreach', 'OrderLines::', 'first-child' ) as $logic ) {
+			if ( str_contains( $code, $logic ) ) {
+				$found[] = $logic;
+			}
+		}
+		self::assertSame( array(), $found, 'ADMIN-1: the picture, the notes, the indent and the line\'s build are their own classes\'' );
+	}
+
 	public function test_a_part_rows_indent_is_written_once(): void {
-		$code = (string) file_get_contents( __DIR__ . '/../../../src/Order/CustomerOrderHooks.php' );
+		$code = (string) file_get_contents( __DIR__ . '/../../../src/Order/PartRowIndent.php' );
 		self::assertSame( 1, substr_count( $code, 'th:first-child' ), 'the page and the emails build the one rule' );
 	}
 }

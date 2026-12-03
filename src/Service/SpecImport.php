@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\ImportStore;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use Throwable;
@@ -170,6 +171,10 @@ final class SpecImport {
 			return $state;
 		}
 		$this->store->save( $state->toArray() );
+		// Forgotten at its hour with nothing reading it, the sender's ID with it (S9-4, D-1584): the one clear, for the
+		// file read last, as this one replaces any that waited.
+		$this->queue->cancelAll( ImportExpiry::JOB );
+		$this->queue->scheduleUnique( $state->at + self::KEEP + 1, ImportExpiry::JOB );
 		return array();
 	}
 

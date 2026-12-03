@@ -32,7 +32,7 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
 
 - `composer install && npm ci`
 - `composer lint`: PHPCS with WordPress-Extra, WordPress-Docs, WordPress-VIP-Go and PHPCompatibilityWP (8.5-), zero warnings
-- `composer analyse`: PHPStan 2, level 9 on `src/` and level 10 on `src/Domain`, with the WordPress and WooCommerce stubs, the strict, deprecation and disallowed-calls rules, ShipMonk's dead-code detector, which fails on unused public code, its baseline (`phpstan-dead-code-baseline.neon`) to be cleared in M17 and kept empty (D-1196), and `tomasvotruba/cognitive-complexity`, at most 15 a function or method, the class rule off (D-1475; an interim ceiling at today's worst until X-1, D-1476). It runs through `tools/phpstan/analyse.sh`, which fails a run that exits 0 having read no rule (D-1574)
+- `composer analyse`: PHPStan 2, level 9 on `src/` and level 10 on `src/Domain`, with the WordPress and WooCommerce stubs, the strict, deprecation and disallowed-calls rules, ShipMonk's dead-code detector, which fails on unused public code, its baseline (`phpstan-dead-code-baseline.neon`) empty, and gate 35 refuses an entry (D-1196, D-1571), and `tomasvotruba/cognitive-complexity`, at most 15 a function or method, the class rule off (D-1475, D-1585). It runs through `tools/phpstan/analyse.sh`, which fails a run that exits 0 having read no rule (D-1574)
 - `composer arch`: deptrac's layers
 - `composer gates`: `tools/gates.sh`. It checks:
   - SQL outside repositories;

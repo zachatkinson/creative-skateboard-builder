@@ -37,7 +37,7 @@ final class BuildLinkTest extends TestCase {
 		self::assertTrue( ( new BuildLink() )->isClean() );
 		self::assertSame( 0, ( new BuildLink() )->shown );
 		self::assertFalse( BuildLink::read( array( 'step' => 'deck' ) )->isClean(), 'a step alone is a state' );
-		foreach ( array( array( 'assembly' => '0' ), array( 'deck' => '1' ), array( '_was' => array( 'deck' => '1' ) ), array( 'preset' => '0' ), array( '_brand' => 'a' ), array( '_size' => '8' ), array( '_shown' => '48' ), array( '_replace' => 'a' ) ) as $sent ) {
+		foreach ( array( array( 'assembly' => '0' ), array( 'deck' => '1' ), array( '_was' => array( 'deck' => '1' ) ), array( 'preset' => '0' ), array( '_brand' => 'a' ), array( '_size' => '8' ), array( '_shown' => '48' ), array( '_replace' => '0b9c4f6e-58a1-4d0e-9d57-3c1f2a6b7e10' ) ) as $sent ) {
 			self::assertFalse( BuildLink::read( $sent )->isClean(), (string) key( $sent ) );
 		}
 	}
@@ -230,8 +230,8 @@ final class BuildLinkTest extends TestCase {
 		self::assertSame( array( 'deck' => '12', 'trucks' => '21', 'step' => 'trucks', '_size' => '149' ), $link->filtered( '', '149' )->query( self::slots() ), 'a filter starts from the first options' );
 		self::assertSame( array( 'deck' => '12', 'trucks' => '21', 'step' => 'trucks', 'assembly' => '1', '_brand' => 'thunder', '_shown' => '48' ), $link->assembled( true )->query( self::slots() ) );
 		self::assertSame( array( 'deck' => '12', 'trucks' => '21', 'step' => 'trucks', '_was' => array( 'deck' => '11' ), '_brand' => 'thunder', '_shown' => '48' ), $link->after( array( 'deck' => 11 ) )->query( self::slots() ) );
-		$replacing = BuildLink::read( $link->after( array( 'deck' => 11 ) )->query( self::slots() ) + array( '_replace' => 'abc-1' ) );
-		self::assertSame( 'abc-1', $replacing->replace );
+		$replacing = BuildLink::read( $link->after( array( 'deck' => 11 ) )->query( self::slots() ) + array( '_replace' => '0b9c4f6e-58a1-4d0e-9d57-3c1f2a6b7e10' ) );
+		self::assertSame( '0b9c4f6e-58a1-4d0e-9d57-3c1f2a6b7e10', $replacing->replace );
 		self::assertSame( array( 'deck' => '12', 'trucks' => '21', 'step' => 'trucks' ), $replacing->shared()->query( self::slots() ), 'what is shared is the build and its step, as the spec has it, and nothing of the visit' );
 	}
 

@@ -513,6 +513,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1138 · A saved build the shop cannot price says so in the compare, and My builds and the compare read their parts through one prime()](#d-1138--a-saved-build-the-shop-cannot-price-says-so-in-the-compare-and-my-builds-and-the-compare-read-their-parts-through-one-prime--2026-12-02)
 - [D-528 · My builds stays in the account's column: its rows stack where the column is narrow](#d-528--my-builds-stays-in-the-accounts-column-its-rows-stack-where-the-column-is-narrow--2026-11-27)
 - [D-1322 · A waiting import's user ID: PRIVACY.md says when it really goes, and no job clears it at the hour](#d-1322--a-waiting-imports-user-id-privacymd-says-when-it-really-goes-and-no-job-clears-it-at-the-hour--2026-12-03)
+- [D-1584 · A waiting import, and the ID of the user who sent it, is cleared at its hour by a job of its own](#d-1584--a-waiting-import-and-the-id-of-the-user-who-sent-it-is-cleared-at-its-hour-by-a-job-of-its-own--2026-12-03)
 - [D-1481 · My builds' rules are an inline stylesheet, not the builder's partials](#d-1481--my-builds-rules-are-an-inline-stylesheet-not-the-builders-partials--2026-12-03)
 
 ### SEO and sharing
@@ -537,6 +538,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1351 · A release adds no constant or static method to a class the previous release shipped](#d-1351--a-release-adds-no-constant-or-static-method-to-a-class-the-previous-release-shipped--2026-12-03)
 - [D-1352 · A release adds no method its code calls on an object of a class the previous release shipped](#d-1352--a-release-adds-no-method-its-code-calls-on-an-object-of-a-class-the-previous-release-shipped--2026-12-03)
 - [D-1353 · Lane 3's cohesion findings move each job to its own class](#d-1353--lane-3s-cohesion-findings-move-each-job-to-its-own-class--2026-12-03)
+- [D-1581 · The cart's services read the shop's decimals from its money, and `Kits::decimals()` stays for 1.6.0's callers](#d-1581--the-carts-services-read-the-shops-decimals-from-its-money-and-kitsdecimals-stays-for-160s-callers--2026-12-03)
+- [D-1582 · X-2's cohesion moves: each rule read from its one owner in the services, the route and the order](#d-1582--x-2s-cohesion-moves-each-rule-read-from-its-one-owner-in-the-services-the-route-and-the-order--2026-12-03)
+- [D-1583 · The second pass's findings in the cart's check and the customer's order hooks](#d-1583--the-second-passs-findings-in-the-carts-check-and-the-customers-order-hooks--2026-12-03)
 
 ### Languages
 
@@ -550,6 +554,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1143 · A part with no name is said by sentences of its own, and the change panel's words have one home in ChangesView](#d-1143--a-part-with-no-name-is-said-by-sentences-of-its-own-and-the-change-panels-words-have-one-home-in-changesview--2026-12-02)
 - [D-1321 · A measure typed with the unit's sign the admin shows reads as its unit](#d-1321--a-measure-typed-with-the-units-sign-the-admin-shows-reads-as-its-unit--2026-12-03)
 - [D-1500 · Each meaning of a string carries one translators comment, and make-pot's translators warnings fail a gate](#d-1500--each-meaning-of-a-string-carries-one-translators-comment-and-make-pots-translators-warnings-fail-a-gate--2026-12-03)
+- [D-1580 · The front's and the templates' translators comments are done, and the translators gate runs in `composer i18n:check`](#d-1580--the-fronts-and-the-templates-translators-comments-are-done-and-the-translators-gate-runs-in-composer-i18ncheck--2026-12-03)
 
 ### Performance
 
@@ -1023,6 +1028,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1478 · The PHP 7.4 check reads its files from uninstall.php, and the classes uninstall.php loads keep untyped constants](#d-1478--the-php-74-check-reads-its-files-from-uninstallphp-and-the-classes-uninstallphp-loads-keep-untyped-constants--2026-12-03)
 - [D-1475 · A function's cognitive complexity is at most 15, held by PHPStan and ESLint](#d-1475--a-functions-cognitive-complexity-is-at-most-15-held-by-phpstan-and-eslint--2026-12-03)
 - [D-1476 · The cognitive complexity limit starts at today's worst and drops to 15 at X-1](#d-1476--the-cognitive-complexity-limit-starts-at-todays-worst-and-drops-to-15-at-x-1--2026-12-03)
+- [D-1585 · The cognitive complexity limit is 15 in PHP, in the domain and in the scripts](#d-1585--the-cognitive-complexity-limit-is-15-in-php-in-the-domain-and-in-the-scripts--2026-12-03)
 - [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
 - [D-1444 · The log port keeps the three levels the plugin logs at](#d-1444--the-log-port-keeps-the-three-levels-the-plugin-logs-at--2026-12-03)
 - [D-1445 · What the previous release calls is marked @api, and the index's two unused queries go](#d-1445--what-the-previous-release-calls-is-marked-api-and-the-indexs-two-unused-queries-go--2026-12-03)
@@ -14384,7 +14390,7 @@ The ID names no one outside the site, is readable only by a user who can manage 
 
 **Tests.** Docs only.
 
-**Status:** Accepted.
+**Status:** Superseded by D-1584, which clears the import at its hour with a job of its own: the name goes on a new class, which D-1351 allows, and not on `Options`.
 
 ### D-1323 · The Catalogue check's offered sentence and the Build box's problems are made before their templates · 2026-12-03
 
@@ -14893,6 +14899,90 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** the time went to starting Node and npx per case, not to the rules; in process the file runs in about 3 s whole.
 
 **Tests.** Red: `× passes nesting three deep, and refuses four 5236ms` and `× passes six classes of weight, and refuses seven 5684ms`, "TestTimeoutError: Test timed out in 5000ms", in `npm run check` under load. Green: 5 passed, the file in 3.2 s. Deliberate break: the configuration replaced by `{ rules: {} }`, and the four refusing cases failed.
+
+**Status:** Accepted.
+
+### D-1580 · The front's and the templates' translators comments are done, and the translators gate runs in `composer i18n:check` · 2026-12-03
+
+**Context.** D-1500 cleared the admin's, the cart's and the order's translators warnings and left the front's and the templates' 21 for X-2, with the gate off until then.
+
+**Decision.**
+
+- **A comment make-pot could not see.** In `ChangedWords`, `GuideView`, `HiddenParts`, `RailView`, `ShelfView`, `StatusLine`, `StepWords` and `SwapWords`, a comment on its own line before a ternary's `? sprintf(` or `: sprintf(` moves inside the call, just before `__()` or `_n()`, as D-1500 did.
+- **One meaning, one comment.**
+  - `%s: the part chosen is sold out.` says "a slot's label, such as Wheels." in `ChangedWords` and `RefusalWords`.
+  - `%s and larger` says "a size, such as 59 mm, or a US shoe size, such as 9." in `Words::span()` and `WidthGuide`. Both are a size and what is larger than it, and French says both the same way.
+  - `%1$s: %2$s` for a slot's label and the part (`ChangesView`, `NameWords` twice, `WorkshopWords`, `LineWords`) shares "1: a slot's label, such as Deck. 2: the part's name." In `NameWords::boxed()` the part is named by its brand or its size, which is the part's name in that place.
+- **Another meaning, its own context.** `templates/admin/parts-table.php`'s spec and its value is `_x( '%1$s: %2$s', 'a spec and its value' )`. French gets the entry, `%1$s : %2$s` with U+00A0 before the colon, as the other three contexts have.
+- **The gate.** `composer i18n:check` writes make-pot's output to `tmp/i18n-make-pot.log` and runs `tools/i18n-translators.sh` on it before `tools/i18n-check.php`. A make-pot that fails prints its output and stops the check.
+
+**Why:** D-1500's reasons. The gate is on now that no string trips it, so a new one can't.
+
+**Tests.** Red: `tools/i18n-translators.sh` on make-pot's output at f4849484 listed 21 strings, among them `The string "%1$s: %2$s" has 4 different translator comments. (src/Front/BuilderView/ChangesView.php:46)` and `The string "Total now: %s" contains placeholders but has no "translators:" comment`. After: "Translators gate: clean." Deliberate break: `RefusalWords`' comment back to "such as Trucks" made the gate fail with `The string "%s: the part chosen is sold out." has 2 different translator comments.`
+
+**Status:** Accepted.
+
+### D-1581 · The cart's services read the shop's decimals from its money, and `Kits::decimals()` stays for 1.6.0's callers · 2026-12-03
+
+**Context.** The cohesion review's C-64: how many decimals a price has is a currency fact, and it sat on the kits port. The front reads it through `StateAnswer\Amounts::shops()`, and `BuildState` and `GuidedBuilds` through `Service\ShopDecimals::of()`. `BuildCheck` and `CartPricing` still asked `Kits::decimals()`.
+
+**Decision.**
+
+- **Each layer's route.** The services ask `ShopDecimals::of( Money )`: it is a service of its own, and `Amounts` is the front's writer of money text, which a service may not reach (deptrac). The front keeps `Amounts::shops()`, which reads `ShopDecimals` itself.
+- **How the money arrives.** `BuildCart` takes the shop's `Money` as a fifth constructor parameter and passes it to `BuildCheck` and `CartPricing`, which are new in 1.7.0. `Port\Money` is bound in both containers, which autowire `BuildCart`, as `BuildState`'s fourth parameter already shows (`PreviousContainerTest`). No release builds `BuildCart` with `new`, so no construction count changes (D-1450). The decimals are read when asked, not when built, so a change to the currency's settings is seen by the next price.
+- **`Kits::decimals()` stays,** with `WooKits::decimals()`, marked `@api`. 1.6.0's `BuildCart`, `BuildState`, `GuidedBuilds`, `StateAnswer`, `CompareView` and `MyBuildsView` call it (`git grep` at v1.6.0, and `members.json` lists it on both). A request that began on 1.6.0 can run them on this release's adapter, so removing it would stop that request (D-208, D-1352). It goes once the previous release is 1.7.0.
+
+**Why:** the currency's decimals have one owner, the money, and the kits port loses a reader it should not have once 1.6.0 is no longer updated from.
+
+**Tests.** Red: `OneOwnerTest::test_no_code_asks_the_kits_port_for_the_shops_decimals` failed with `+    0 => 'Service/BuildCheck.php',` and `'Service/CartPricing.php'`. `CartPricingTest` and `BuildCartTest` now set the decimals on the money. Deliberate break: `CartPricing` asking `$this->kits->decimals()` again failed the guard and `CartPricingTest::test_the_kits_line_costs_the_assembly_fee_and_nothing_without_assembly` ("Failed asserting that 1500 is identical to 15.").
+
+**Status:** Accepted.
+
+### D-1582 · X-2's cohesion moves: each rule read from its one owner in the services, the route and the order · 2026-12-03
+
+The cross-lane findings of the cohesion review that the X-1 agents left while lane 3 held `src/Service`, `src/Rest` and `src/Order`, one bullet a finding as each lands. Each moves code to the class whose job it is, with no change in behaviour, and `OneOwnerTest` holds that no other class writes the rule again. No member is added to a class 1.6.0 shipped (D-1351, D-1352).
+
+- **C-34, a sent field.** `AssemblyFields` drops its private `text()`, a copy of `SentFields::text()` docblock and all, and reads its four fields through `SentFields::text()` and `SentFields::on()`. `on()` is `'' !== text()`, which is what `default_on` was.
+- **C-82, the builder's address.** `Rest\StateRoute::base()` asks `Front\KitAddress::of()` for the kit's builder when the request names no page that holds it, as My builds, the start button, the kit's page and the cart's Edit build do. `Rest` and `Front` are both the presentation layer in `deptrac.yaml`, so `KitAddress` stays where it is. `StateRoute` gains no member.
+- **C-5, a layer's place on a board.** `Order\OrderBoard::placed()` writes each layer's place and the board's ratio through `Support\LayerPlace::of()` and `ratio()`, as the builder's `BoardPicture` does, and its private `share()` goes. The four shares, their four decimals and the ratio are what they were. `OrderBoard` shipped in 1.6.0 and gains no member; `LayerPlace` is new in 1.7.0.
+
+### D-1583 · The second pass's findings in the cart's check and the customer's order hooks · 2026-12-03
+
+The milestone's second-pass review (`m17-second-pass.md`) sent four findings to X-2, one bullet each as it lands.
+
+- **CORE-3, a part's ID with a trailing newline.** `BuildCheck::id()` reads a part's ID with `\A` and `\z`, as `Support\PositiveId::of()` does since S2-14, so `"103\n"` is no part. It keeps its own copy, as `flag()` keeps its copy of `Cast::bool()` (D-1212): a service may not call `Support`. `BuildCartTest` sends `"103\n"` among the IDs that are no part.
+- **CORE-10, the build an edited one replaces.** The cart's check read its ID with `[a-z0-9-]{1,64}` and the build link with `[a-f0-9-]{1,64}`. Both now read it with `UuidPattern::PATTERN`, which moves from `Support` to `Port`, beside `Port\Uuids`, since a service may read a port and not `Support` (deptrac). The ID is a cart build's, which `Uuids::next()` has always given as `wp_generate_uuid4()` (`WpUuids` at v1.6.0), so 36 characters of lower-case hex and hyphens is every ID a cart can hold, and anything else names no build there. `UuidPattern` is new in 1.7.0, so the move renames nothing released. The tests' `CountingUuids` gives IDs of that shape, so the tests' edits replace as a shop's do.
+- **ADMIN-1, the customer's order hooks hold no logic.** `CustomerOrderHooks` kept every job it had as `EmailHooks`. Each now has its class, and each callback is one call: `EmailPicture::under()` (the picture or the words under a kit's line, `cbuild_email_picture` and the ask through `ComposedPictures::wanted()`), `EmailNotes::after()` (the lead time and returns notice), `PartRowIndent` (the part row's class and its one indent rule, on the page and in the emails) and `KitThumbnail::of()`. `KitLineBuild::of()` finds the build whose kit is a line. The hooks keep only the email being written, which the picture needs and which only the hooks see. The callbacks' names and the constructor stay, since 1.6.0's container builds this class as `EmailHooks` (D-1450). `CustomerOrderHooksTest` holds that the file prints nothing, loops over nothing and reads no order's lines.
+- **ADMIN-7.** `CustomerOrderHooks` says `@since 1.7.0 From 0.8.0 to 1.6.0, Order\EmailHooks.`, as the classes split from `OrderHooks` do. Its methods keep their own versions.
+
+### D-1584 · A waiting import, and the ID of the user who sent it, is cleared at its hour by a job of its own · 2026-12-03
+
+**Context.** The 1.6.0 audit's S9-4. D-1322 reworded PRIVACY.md rather than clear a waiting import at its hour, because the job's name would need a new constant on `Support\Options`, which shipped in 1.6.0 (D-1351), and could not be `cbuild_import`. A new class can hold the name, so the retention can be bounded.
+
+**Decision.**
+
+- **The job.** `SpecImport::read()`, once a file waits, cancels any clear already queued and schedules one, unique, at the file's `at` plus `KEEP` plus one second, through the queue port. The clear's handler reads the import's `state()`, which already deletes an import that waited past its hour. An import confirmed, put away or replaced since is left alone, and only the file read last has a clear.
+- **Where the name is.** `Port\ImportExpiry::JOB`, `cbuild_import_expiry`. The import that queues it is a service, the deactivation that cancels it is in `Install`, and both may read a port but not each other or `Support` (deptrac). Not on `Options` or `SpecImport`, which shipped in 1.6.0 and take no new constant (D-1351). Not `cbuild_import`, for D-1322's reason: a pending action there tells `resume()` and Site Health that a batch is queued.
+- **The handler.** `Hooks\ImportExpiryJob::run()`. `ImportHooks::register()`, which runs on every request as the queue does, attaches it beside the import's own job. It is a class of its own, as `ImportHooks` shipped in 1.6.0 and takes no new method (D-1352), and it is not a hookable of its own, so the container builds no more services at boot than `ContainerTest` allows.
+- **Deactivation and uninstall.** `Deactivator::site()` cancels the job after `Options::jobs()`, as `Options::jobs()` cannot list it. Uninstall already deletes every action of the plugin's group.
+- **The update.** 1.6.0 schedules no such job, so a request that began on 1.6.0 never meets one. `SpecImport` and `ImportHooks` keep their 1.6.0 constructors and members (D-1450, D-1351); `SpecImport::read()` calls only `cancelAll()` and `scheduleUnique()`, which 1.6.0's `Queue` has (D-1352).
+- **The docs.** PRIVACY.md says the ID goes an hour and a second after the file was read at most, and lists the action. D-1322 is superseded.
+
+**Why:** a user ID kept "until something reads it" has no bound a shop can state. A bound of an hour is what the import's own rule already was.
+
+**Tests.** Red: `SpecImportTest::test_a_waiting_imports_sender_is_forgotten_at_its_hour_with_nothing_reading_it` failed with "the sender's ID is still stored after the import's hour / Failed asserting that an array is null." It reads two files ten minutes apart, runs the queue's due job past the second's hour, and checks the clear is at the later file's hour. `test_the_clear_leaves_an_import_that_is_confirmed_or_still_within_its_hour` holds the handler to `state()`'s rule. `ActivationTest` holds that deactivation cancels the job. `test_a_batch_that_fails_is_logged_and_tried_again_then_the_import_stops` now lists the clear beside the retry. Deliberate break: without the `scheduleUnique()` call, the red test failed the same way.
+
+**Status:** Accepted.
+
+### D-1585 · The cognitive complexity limit is 15 in PHP, in the domain and in the scripts · 2026-12-03
+
+**Context.** D-1476 set interim ceilings at the worst scores measured on 667b1492 (53 in `src/`, 24 in `src/Domain`, 17 in `assets/src`), to come down to 15 once milestone 17's lanes had split their functions.
+
+**Decision.** `phpstan.neon` and `phpstan-domain.neon` set `cognitive_complexity.function` to 15, and `eslint.config.js` sets `sonarjs/cognitive-complexity` to 15. Every function already scored 15 or less, so none was split for it. CLAUDE.md and STANDARDS.md drop the interim ceiling.
+
+**Why:** D-1475's limit, now held as written.
+
+**Tests.** `composer analyse` and ESLint pass at 15. Deliberate break: at 14, `phpstan-domain.neon` reported "Cognitive complexity for" functions in the domain (`complexity.functionLike`), so the rule reads the code; ESLint found none at 14.
 
 **Status:** Accepted.
 

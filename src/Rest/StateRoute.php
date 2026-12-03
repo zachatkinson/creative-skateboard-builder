@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
-use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
+use CreativeBranding\SkateboardBuilder\Front\KitAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Hookable;
@@ -77,7 +77,7 @@ final class StateRoute implements Hookable {
 
 	/**
 	 * Where each kit's builder is, as its Build tab chose (1.2.0, #113): none in a copy an earlier release's container
-	 * built, which asks `BuilderUrl::of()` as 1.1.0 did (D-208).
+	 * built, where `KitAddress::of()` answers with `BuilderUrl::of()` as 1.1.0 did (D-208, C-82).
 	 *
 	 * @var BuilderAddress|null
 	 */
@@ -390,7 +390,7 @@ final class StateRoute implements Hookable {
 		if ( null !== $post && is_post_publicly_viewable( $post ) && ! post_password_required( $post ) && $this->place->holds( $post->ID, $kit ) ) {
 			return (string) get_permalink( $post );
 		}
-		return $this->address?->of( $kit ) ?? BuilderUrl::of( $kit );
+		return KitAddress::of( $this->address, $kit );
 	}
 
 	/**

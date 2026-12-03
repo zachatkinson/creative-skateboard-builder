@@ -104,10 +104,8 @@ final class ShelfView {
 			return SlotKey::DECK === $slot ? __( 'Brand or graphic', 'creative-skateboard-builder' ) : __( 'Brand or name', 'creative-skateboard-builder' );
 		}
 		return SlotKey::DECK === $slot
-			/* translators: %s: a brand the step sells, such as Rascals. */
-			? sprintf( __( 'Brand or graphic, like %s', 'creative-skateboard-builder' ), $example )
-			/* translators: %s: a brand the step sells, such as Bones. */
-			: sprintf( __( 'Brand or name, like %s', 'creative-skateboard-builder' ), $example );
+			? sprintf( /* translators: %s: a brand the step sells, such as Rascals. */ __( 'Brand or graphic, like %s', 'creative-skateboard-builder' ), $example )
+			: sprintf( /* translators: %s: a brand the step sells, such as Bones. */ __( 'Brand or name, like %s', 'creative-skateboard-builder' ), $example );
 	}
 
 	/**

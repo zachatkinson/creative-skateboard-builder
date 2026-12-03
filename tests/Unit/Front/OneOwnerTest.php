@@ -14,8 +14,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The 1.7.0 cohesion review's cross-lane findings, the front's half (X-1): where a rule already has an owner, the front
- * calls it, and no class of the front writes it again.
+ * The 1.7.0 cohesion review's cross-lane findings, the front's half (X-1) and the other layers' (X-2): where a rule
+ * already has an owner, the code calls it, and no other class writes it again.
  */
 final class OneOwnerTest extends TestCase {
 
@@ -45,6 +45,22 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( array(), self::writers( array( 'Front' ), '/->kits->decimals\(\)|ShopDecimals::of\(/', 'Amounts.php' ), 'C-64: through StateAnswer\Amounts::shops(), not the kits port' );
 	}
 
+	public function test_no_code_asks_the_kits_port_for_the_shops_decimals(): void {
+		self::assertSame( array(), self::writers( array( 'Abilities', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service' ), '/->kits->decimals\(\)/' ), 'C-64: Service\ShopDecimals::of(), or StateAnswer\Amounts::shops() in the front' );
+	}
+
+	public function test_a_sent_field_is_read_by_sent_fields(): void {
+		self::assertSame( array(), self::writers( array( 'Service' ), '/function text\( array \$fields, string \$name \)/', 'SentFields.php' ), 'C-34: Service\\SentFields::text()' );
+	}
+
+	public function test_a_layers_place_on_a_board_is_written_by_layer_place(): void {
+		self::assertSame( array(), self::writers( array( 'Front', 'Order' ), "/'%\\.4F'|--cbuild-layer-x:|--cbuild-board-ratio:'/" ), 'C-5: Support\\LayerPlace::of() and ratio()' );
+	}
+
+	public function test_the_build_a_cart_line_replaces_is_named_by_the_uuid_pattern(): void {
+		self::assertSame( array(), self::writers( array( 'Front', 'Service' ), '/\\[a-[fz]0-9-\\]\\{1,64\\}/' ), 'CORE-10: Port\\UuidPattern::PATTERN' );
+	}
+
 	public function test_amounts_are_written_in_the_decimals_the_shops_money_has(): void {
 		$money           = new FakeMoney();
 		$money->decimals = 0;
@@ -58,7 +74,7 @@ final class OneOwnerTest extends TestCase {
 	}
 
 	public function test_the_builders_address_falls_back_in_one_place(): void {
-		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), '/address\?->of\(|\?\? BuilderUrl::of\(/', 'KitAddress.php' ), 'C-82: through KitAddress::of()' );
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart', 'Rest' ), '/address\?->of\(|\?\? BuilderUrl::of\(/', 'KitAddress.php' ), 'C-82: through KitAddress::of()' );
 	}
 
 	public function test_a_page_asks_for_a_picture_it_shows_through_wanted(): void {

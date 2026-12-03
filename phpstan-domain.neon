@@ -10,10 +10,9 @@ parameters:
     # function or method, SonarSource's default (docs/STANDARDS.md). The class limit has no off switch in the
     # extension's schema, so its rule is ignored by identifier below: a class's size is held by tools/size-allowed.txt
     # and its cohesion by the split rule, not by a sum of its methods' scores.
-    # Interim ceiling (D-1476): 24, today's worst (Recommender::among() at 24, measured on 667b1492), so the branch stays green while
-    # M17's lanes bring every function to 15. It only comes down, and drops to 15 at X-1 once the lanes have landed.
+    # D-1476's interim ceiling came down to 15 at X-2, once the lanes had landed (D-1585).
     cognitive_complexity:
-        function: 24
+        function: 15
         class: 40
     # Infection runs this config on each mutant with --tmp-file and --instead-of, which saves no result cache. With
     # its collected usages offloaded to tmpDir/dcd, the detector's gc() then deleted every file that run did not read,
