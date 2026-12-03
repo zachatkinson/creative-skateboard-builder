@@ -10,7 +10,11 @@
 #   the zip once per tree (S6);
 # - tools/visual.sh builds when run on its own, and tools/verify.sh says it has built (B8);
 # - the update's measure of a queue run is made to happen, with no other runner (#232);
-# - Playwright's config makes no Firefox home folder in $TMPDIR (F10).
+# - Playwright's config makes no Firefox home folder in $TMPDIR (F10);
+# - tools/full-set.sh splits the release's project set over the lanes given, runs each lane's share in its checkout at
+#   this commit, and fails with the failed lane's reason (G1);
+# - tools/integration-shards.php weighs each class from the shards' JUnit reports, and writes nothing from a part run
+#   (S9).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -207,6 +211,75 @@ TMPDIR="$tmpdir" CBUILD_PORT=8902 npx playwright test --list --project=chromium-
 # shellcheck disable=SC2034 # read by check's eval.
 made="$(find "$tmpdir" -maxdepth 1 -name 'cbuild-firefox-home-*' | wc -l | tr -d ' ')"
 check "Playwright's config makes no Firefox home in \$TMPDIR (F10)" '[ "$made" = 0 ] && grep -q "Listing tests" "$work/list.out"'
+
+# G1: a throwaway repository with two checkouts; stand-ins for curl, npm, npx and composer note each lane's commands.
+fs="$work/fs"
+mkdir -p "$fs/main/tools" "$fs/bin"
+cp tools/full-set.sh tools/lane.sh tools/lock.sh tools/ports.sh "$fs/main/tools/"
+echo '{}' > "$fs/main/composer.lock" && echo '{}' > "$fs/main/package-lock.json" && printf 'tmp/\n' > "$fs/main/.gitignore"
+for tool in npx npm composer; do
+	printf '#!/usr/bin/env bash\necho "%s $* :${CBUILD_PORT}:${CBUILD_BUILT:-}:$(basename "$PWD")" >> "%s/calls.log"\n[ "$*" != "${CBUILD_STUB_FAIL:-}" ]\n' "$tool" "$fs" > "$fs/bin/$tool"
+done
+printf '#!/usr/bin/env bash\n[ "$*" != "${CBUILD_STUB_DOWN:-}" ]\n' > "$fs/bin/curl"
+printf '#!/usr/bin/env bash\necho "visual :${CBUILD_PORT}:${CBUILD_BUILT:-}" >> "%s/calls.log"\n' "$fs" > "$fs/main/tools/visual.sh"
+chmod +x "$fs/bin/"*
+(
+	cd "$fs/main" && git init -q -b main && git config user.email selftest@example.com && git config user.name selftest \
+		&& git config commit.gpgsign false && git add -A && git commit -qm base && git worktree add -q --detach ../two HEAD~0 \
+		&& echo more > more.txt && git add more.txt && git commit -qm more
+)
+full_set() { ( cd "$fs/main" && PATH="$fs/bin:$PATH" TMPDIR="$fs" bash tools/full-set.sh "$@" ) > "$fs/out" 2>&1; }
+# shellcheck disable=SC2034 # read by check's eval.
+fs_plan='  lane 1 ('"$fs"'/main): npx playwright test --project=webkit-desktop --project=webkit-phone --project=webkit-tablet && npx playwright test --project=chromium-tablet --project=no-js --project=fr-ca --project=rtl && npm run upgrade'
+check "full-set.sh's plan gives the items to the lanes in turn, the visual run and the update last in theirs (G1)" \
+	'full_set --dry-run 2:"$fs/two" && grep -qxF "$fs_plan" "$fs/out" && grep -qxF "  lane 2 ($fs/two): npx playwright test --project=firefox-desktop --project=firefox-phone --project=firefox-tablet && bash tools/visual.sh" "$fs/out" && [ ! -s "$fs/calls.log" ]'
+check "full-set.sh refuses a lane given twice, its own lane, and no checkout (G1)" \
+	'! full_set --dry-run 2:"$fs/two" 2:"$fs/two" && ! full_set --dry-run 1:"$fs/two" && ! full_set --dry-run 3:"$fs/none" && ! full_set --dry-run 2:"$fs/main"'
+check "full-set.sh runs each lane's share in its checkout, moved to this commit, built once, on its lane's port (G1)" \
+	'full_set 2:"$fs/two" && [ "$(git -C "$fs/two" rev-parse HEAD)" = "$(git -C "$fs/main" rev-parse HEAD)" ] \
+		&& grep -qxF "npx playwright test --project=webkit-desktop --project=webkit-phone --project=webkit-tablet :8898:1:main" "$fs/calls.log" \
+		&& grep -qxF "npm run upgrade :8898:1:main" "$fs/calls.log" \
+		&& grep -qxF "npx playwright test --project=firefox-desktop --project=firefox-phone --project=firefox-tablet :8900:1:two" "$fs/calls.log" \
+		&& grep -qxF "visual :8900:1" "$fs/calls.log" \
+		&& [ "$(grep -c "^npm run build " "$fs/calls.log")" = 2 ] && grep -q "^FULL SET PASSED" "$fs/out"'
+: > "$fs/calls.log"
+check "a failed lane fails the run with its reason and its log, and the other lane still runs (G1)" \
+	'! CBUILD_STUB_FAIL="playwright test --project=firefox-desktop --project=firefox-phone --project=firefox-tablet" full_set 2:"$fs/two" \
+		&& grep -q "^FAILED: lane 2 (" "$fs/out" && grep -q "^lane 1: passed" "$fs/out" && ! grep -q "visual :8900" "$fs/calls.log"'
+check "a lane whose site is down fails, saying so (G1)" \
+	'! CBUILD_STUB_DOWN="-sf http://localhost:8900/" full_set 2:"$fs/two" && grep -q "the browser site on :8900 is down" "$fs/out"'
+echo change > "$fs/two/change.txt"
+check "a checkout with changes is refused, with nothing run (G1)" \
+	': > "$fs/calls.log"; ! full_set 2:"$fs/two" && grep -q "has changes" "$fs/out" && [ ! -s "$fs/calls.log" ]'
+
+# S9: a suite of three classes, two shards' reports, and the times the split is then made from.
+sh9="$work/shards"
+mkdir -p "$sh9/tools" "$sh9/tests/Integration" "$sh9/f/integration-shard-1" "$sh9/f/integration-shard-2"
+cp tools/integration-shards.php "$sh9/tools/"
+printf '{ "about": "old", "shards": 2, "seconds": { "ATest": 1, "GoneTest": 5 } }\n' > "$sh9/tools/integration-shards.json"
+printf '<phpunit><testsuites><testsuite name="integration"><directory suffix="Test.php">tests/Integration</directory></testsuite></testsuites></phpunit>\n' > "$sh9/phpunit-integration.xml.dist"
+for class in ATest BTest CTest; do printf '<?php\n' > "$sh9/tests/Integration/$class.php"; done
+junit() { # <shard> <class=seconds…>
+	local k="$1" pair
+	shift
+	{
+		echo '<testsuites><testsuite name="integration">'
+		for pair in "$@"; do
+			echo "<testsuite name=\"${pair%%=*}\" file=\"/var/www/html/wp-content/plugins/x/tests/Integration/${pair%%=*}.php\" tests=\"2\" failures=\"0\" errors=\"0\" time=\"${pair#*=}\"/>"
+		done
+		echo '</testsuite></testsuites>'
+	} > "$sh9/f/integration-shard-$k/integration-junit.xml"
+}
+junit 1 ATest=40.04 BTest=2.5
+junit 2 CTest=9.96
+check "weigh writes each class's time from the shards' reports, a gone class dropped (S9)" \
+	'php "$sh9/tools/integration-shards.php" weigh "$sh9/f" > /dev/null && [ "$(jq -c .seconds "$sh9/tools/integration-shards.json")" = "{\"ATest\":40.0,\"BTest\":2.5,\"CTest\":10.0}" ] && [ "$(jq .shards "$sh9/tools/integration-shards.json")" = 2 ]'
+check "and the split follows them: the heaviest class alone in its shard (S9)" \
+	'php "$sh9/tools/integration-shards.php" plan | grep -qx "Shard 1 of 2: 1 classes, about 40 s"'
+junit 2 BTest=1
+cp "$sh9/tools/integration-shards.json" "$sh9/before.json"
+check "a part run's reports write nothing, naming the class with no time (S9)" \
+	'! php "$sh9/tools/integration-shards.php" weigh "$sh9/f" 2> "$sh9/err" && grep -q "tests/Integration/CTest.php" "$sh9/err" && cmp -s "$sh9/before.json" "$sh9/tools/integration-shards.json"'
 
 if [ "$fail" -ne 0 ]; then
 	echo "site-tools selftest: FAILED"

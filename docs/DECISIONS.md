@@ -697,6 +697,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1535 · The translations' landing builds first, checks the POT it made, and refuses only what its commit would hold](#d-1535--the-translations-landing-builds-first-checks-the-pot-it-made-and-refuses-only-what-its-commit-would-hold--2026-12-03)
 - [D-1536 · /verify's static steps run as two groups side by side](#d-1536--verifys-static-steps-run-as-two-groups-side-by-side--2026-12-03)
 - [D-1537 · A passing focused run stamps the tree, and /verify's focused browser step skips the same run](#d-1537--a-passing-focused-run-stamps-the-tree-and-verifys-focused-browser-step-skips-the-same-run--2026-12-03)
+- [D-1538 · tools/full-set.sh runs the projects --full leaves to CI over the lanes](#d-1538--toolsfull-setsh-runs-the-projects---full-leaves-to-ci-over-the-lanes--2026-12-03)
+- [D-1539 · The integration shards' weights are measured from CI's JUnit reports](#d-1539--the-integration-shards-weights-are-measured-from-cis-junit-reports--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14885,6 +14887,54 @@ An edit after the pass, another lane, or another plan runs the tests again. The 
 - a failed run stamps nothing, and `--browser-only` then runs.
 
 Red: every case fails on the old script. Deliberate break: the stamp written with an extra word, so it never matches; the cases fail.
+
+**Status:** Accepted.
+
+### D-1538 · tools/full-set.sh runs the projects --full leaves to CI over the lanes · 2026-12-03
+
+**Context.** The M17 pipeline audit's G1. The memory `full-project-set-before-push` and the verify skill ask for every engine and width, no-js, fr-ca, rtl, the visual run and the update, on three lanes. No script ran that set; it was put together by hand each time. D-1660 (3 December) has since made CI the gate for a push, so a local full set is for reproducing a CI failure, or for a run before CI when one is wanted.
+
+**Decision.** A new `tools/full-set.sh [--dry-run] [<lane>:<checkout>…]`.
+
+- **Lanes:** this checkout runs in its own lane, CBUILD_PORT's. Each `<lane>:<checkout>` is another lane's clean checkout, moved to this commit, as `--split` moves one (D-570).
+- **Items:** five, given to the lanes in turn. Each lane runs its own in order, so the visual run and the update, which reset or change their site, come last in theirs:
+  - WebKit's three widths, as one Playwright run;
+  - Firefox's three widths, as one Playwright run;
+  - chromium-tablet, no-js, fr-ca and rtl, as one Playwright run;
+  - `tools/visual.sh`;
+  - `npm run upgrade`.
+- **Each lane:** checks its browser site is up, installs its packages when a lock changed (verify.sh's mark), and builds once, with `CBUILD_BUILT=1` for the rest.
+- **Output:** each lane's in `tmp/full-set-<lane>.log`. The run passes only if every lane does; a failed lane prints its tail and its log's path.
+- **Left to --full:** chromium-desktop and chromium-phone.
+
+**Tests.** `tools/site-tools-selftest.sh`, in a throwaway repository with two checkouts and stand-ins for curl, npm, npx, composer and visual.sh:
+
+- the plan gives the items in turn, the visual run and the update last;
+- a lane given twice, the checkout's own lane, a path with no checkout, and this checkout given as another are refused;
+- each lane runs its share in its checkout at this commit, built once, on its own port;
+- a failed lane fails the run with its reason while the other passes;
+- a lane whose site is down fails, saying so;
+- a checkout with changes is refused with nothing run.
+
+Red: with no script, every case fails. Deliberate break: every item given to the first lane; the plan, run and failed-lane cases fail.
+
+**Status:** Accepted.
+
+### D-1539 · The integration shards' weights are measured from CI's JUnit reports · 2026-12-03
+
+**Context.** The M17 pipeline audit's S9. `tools/integration-shards.json` dates from 23 November. `php tools/integration-shards.php plan` counted 32 of the 93 classes at the median, with no time of their own, so CI's three integration shards were balanced on guesses.
+
+**Decision.** A new `weigh <folder>` command for `tools/integration-shards.php`. It reads the same JUnit reports `verify` reads, `<folder>/integration-shard-<k>/integration-junit.xml`. It writes each class's time, summed over the shards and rounded to a tenth of a second, into `tools/integration-shards.json`, keeping the shard count. A class the suite no longer has is dropped. When any class of the suite has no time, it fails and writes nothing, so a part run never replaces the weights.
+
+The weights are made from a green CI run's artifacts once a milestone and committed. The lead wires CI to keep the reports as artifacts, which `verify` already reads, so `gh run download` and `weigh` are the whole step. `ci.yml` was outside this work's files. The JSON in the tree is not rewritten here: that needs a CI run's reports.
+
+**Tests.** `tools/site-tools-selftest.sh`, with a three-class suite and two shards' reports:
+
+- `weigh` writes the summed and rounded times, drops a gone class and keeps the count;
+- `plan` then puts the heaviest class alone in its shard;
+- reports missing a class write nothing and name the class.
+
+Red: on the old script, `weigh` is unknown and all three fail. Deliberate break: the missing-class check off; the part-run case fails.
 
 **Status:** Accepted.
 
