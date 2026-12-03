@@ -2,7 +2,7 @@
  * Opens the Build tab at what a notice's link names: `#cbuild-kit-slots-2-units` opens the tab, the group the field is
  * in, or the admin kit's card for it, and moves to the field.
  */
-import { settle } from './settle';
+import { openTab, reachControl } from './product-tab';
 
 /** The Build tab's panel. */
 export const PANEL = 'cbuild_build';
@@ -81,9 +81,7 @@ export function open( doc: Document, hash: string ): void {
 	if ( ! found || ! id ) {
 		return;
 	}
-	doc.querySelector< HTMLElement >(
-		`ul.wc-tabs a[href="#${ PANEL }"]`
-	)?.click();
+	openTab( doc, PANEL );
 	const hidden = found.closest< HTMLElement >( '.cbuild-form__server' );
 	if ( hidden?.hidden ) {
 		// Behind the admin kit: its own link for the field opens the card and moves to DataForm's control (summary.ts).
@@ -100,7 +98,5 @@ export function open( doc: Document, hash: string ): void {
 	const control = found.matches( CONTROLS )
 		? found
 		: ( found.querySelector< HTMLElement >( CONTROLS ) ?? found );
-	control.scrollIntoView( { block: 'center' } );
-	control.focus( { preventScroll: true } );
-	settle( doc.defaultView, control );
+	reachControl( doc, control );
 }

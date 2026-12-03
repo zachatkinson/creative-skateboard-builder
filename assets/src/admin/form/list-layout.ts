@@ -3,6 +3,7 @@
  */
 import type { FormField, View } from '@wordpress/dataviews';
 import type { ListDescription } from './describe';
+import { titleFields } from './title-column';
 
 /**
  * What a list shows: the table's columns, and the modal's fields, a range in each where its first column was and
@@ -54,8 +55,9 @@ export function listView( list: ListDescription ): View {
 	}
 	return {
 		type: 'table',
-		fields: table.filter( ( id ) => id !== list.titled ),
-		...( undefined === list.titled ? {} : { titleField: list.titled } ),
+		...( undefined === list.titled
+			? { fields: table }
+			: titleFields( list.titled, table ) ),
 		page: 1,
 		perPage: list.max,
 		layout: {

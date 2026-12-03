@@ -333,18 +333,7 @@ final class Table {
 	 * @throws InvalidArgumentException A column the table has not, or one named twice.
 	 */
 	public function narrow( string $title, string $description = '', array $columns = array() ): self {
-		$under = '' === $description ? array() : array( $description );
-		$named = array( $title, ...$under, ...$columns );
-		foreach ( $named as $column ) {
-			$this->known( $column );
-		}
-		if ( count( $named ) !== count( array_unique( $named ) ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" names a column twice for a phone.', $this->id ) ) );
-		}
-		return $this->with(
-			'narrow',
-			array( 'title' => $title ) + ( '' === $description ? array() : array( 'description' => $description ) ) + array( 'columns' => array_values( $columns ) )
-		);
+		return $this->shaped( 'narrow', TitleColumn::narrow( $title, $description, $columns ) );
 	}
 
 	/**
@@ -360,21 +349,7 @@ final class Table {
 	 * @throws InvalidArgumentException A column the table has not, or the same column twice.
 	 */
 	public function titled( string $title, string $description = '' ): self {
-		$this->known( $title );
-		if ( '' === $description ) {
-			return $this->with( 'titled', array( 'title' => $title ) );
-		}
-		$this->known( $description );
-		if ( $title === $description ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" shows its column "%s" under itself.', $this->id, $title ) ) );
-		}
-		return $this->with(
-			'titled',
-			array(
-				'title'       => $title,
-				'description' => $description,
-			)
-		);
+		return $this->shaped( 'titled', TitleColumn::titled( $title, $description ) );
 	}
 
 	/**
@@ -448,17 +423,6 @@ final class Table {
 	}
 
 	/**
-	 * Words the script draws under the table, translated, such as how many rows it was not given (beyond()).
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param string $words The words.
-	 */
-	public function footnote( string $words ): self {
-		return $this->with( 'footnote', $words );
-	}
-
-	/**
 	 * How many rows were not carried, past ROWS_LIMIT.
 	 *
 	 * @since 1.5.0
@@ -482,38 +446,26 @@ final class Table {
 				'columns' => array_values( $this->columns ),
 				'rows'    => $this->rows,
 				'perPage' => self::PER_PAGE,
-				'menu'    => Mount::menu(),
+				'menu'    => KitWords::menu(),
 			),
+			$this->beyond() > 0 ? array( 'footnote' => KitWords::more( $this->beyond() ) ) : array(),
 			$this->extra
 		);
 	}
 
 	/**
-	 * The mount's start, with the table's description.
+	 * A copy with a title or a phone's view, once the table has each column it names.
 	 *
-	 * @since 1.5.0
-	 * @api Called by name from `templates/admin/check.php` and `templates/admin/import.php`, which the dead-code
-	 *      detector does not read (D-1196, D-1194).
-	 */
-	public function open(): string {
-		// JSON_HEX_TAG writes < and > as < and >, so no row's words can end the script early.
-		$json = wp_json_encode( $this->toArray(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES );
-		return sprintf(
-			'<div class="cbuild-table" data-cbuild-table="%1$s"><script type="application/json" class="cbuild-table__description">%2$s</script><div class="cbuild-table__server">',
-			esc_attr( $this->id ),
-			false === $json ? '{}' : $json
-		);
-	}
-
-	/**
-	 * The mount's end.
+	 * @param string                                                             $key   What, as the script reads it.
+	 * @param array{title: string, description?: string, columns?: list<string>} $shape The title or the phone's view.
 	 *
-	 * @since 1.5.0
-	 * @api Called by name from `templates/admin/check.php` and `templates/admin/import.php`, which the dead-code
-	 *      detector does not read (D-1196, D-1194).
+	 * @throws InvalidArgumentException A column the table has not.
 	 */
-	public static function close(): string {
-		return '</div></div>';
+	private function shaped( string $key, array $shape ): self {
+		foreach ( TitleColumn::named( $shape ) as $column ) {
+			$this->known( $column );
+		}
+		return $this->with( $key, $shape );
 	}
 
 	/**

@@ -1,13 +1,13 @@
 <?php
 /**
- * What the Build tab sends, read field by field.
+ * A form's fields as the browser sent them, read field by field.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
 
 declare( strict_types=1 );
 
-namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
+namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
@@ -17,12 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The Build tab's fields arrive as the browser sent them. Each document's translator reads them through these, so a
- * field is trimmed, a box is ticked and an ID is whole the same way in every document (S2-1, D-1174).
+ * The admin's forms arrive as the browser sent them. The Build tab's documents and the plugin's settings read them
+ * through these, so a field is trimmed, a box is ticked and an ID is whole the same way in every form (S2-1, D-1174;
+ * the cohesion review's C-34, D-1238). `AssemblyFields` still reads its two fields itself, and moves to these at X-1.
  *
- * @since 1.7.0
+ * @since 1.7.0 As `KitEditor\Typed`, the Build tab's alone.
  */
-final class Typed {
+final class SentFields {
 
 	/**
 	 * A field's text, trimmed; empty when it was not sent or is not text.

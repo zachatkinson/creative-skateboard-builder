@@ -32,9 +32,9 @@ final class Submission {
 	public static function sent(): array {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- The page checked the nonce (check_admin_referer) before it asks.
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitised below.
-		$lines  = isset( $_POST['cbuild_mapping'] ) && is_array( $_POST['cbuild_mapping'] ) ? wp_unslash( $_POST['cbuild_mapping'] ) : array();
-		$places = isset( $_POST['cbuild_order'] ) && is_array( $_POST['cbuild_order'] ) ? wp_unslash( $_POST['cbuild_order'] ) : array();
-		$terms  = isset( $_POST['cbuild_terms'] ) && is_array( $_POST['cbuild_terms'] ) ? wp_unslash( $_POST['cbuild_terms'] ) : null;
+		$lines  = isset( $_POST[ Controls::MAPPING ] ) && is_array( $_POST[ Controls::MAPPING ] ) ? wp_unslash( $_POST[ Controls::MAPPING ] ) : array();
+		$places = isset( $_POST[ Controls::ORDER ] ) && is_array( $_POST[ Controls::ORDER ] ) ? wp_unslash( $_POST[ Controls::ORDER ] ) : array();
+		$terms  = isset( $_POST[ Controls::TERMS ] ) && is_array( $_POST[ Controls::TERMS ] ) ? wp_unslash( $_POST[ Controls::TERMS ] ) : null;
 		// phpcs:enable
 		return array(
 			'lines' => array_values( array_map( self::line( ... ), is_array( $lines ) ? $lines : array() ) ),

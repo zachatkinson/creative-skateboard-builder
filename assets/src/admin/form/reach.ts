@@ -5,7 +5,7 @@
  * opening the card or the group it is in, and moves focus to it (D-620).
  */
 import type { Description, FieldDescription } from './describe';
-import { describe } from './mount';
+import { describe } from './printed';
 import { control } from './summary';
 
 /**

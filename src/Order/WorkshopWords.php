@@ -130,25 +130,7 @@ final class WorkshopWords {
 	 * @return list<string>
 	 */
 	public static function steps( array $parts, bool $assembly, int $kit, int $order ): array {
-		$steps = array();
-		if ( $assembly ) {
-			$has = static fn( string $slot ): bool => isset( $parts[ $slot ] );
-			if ( $has( SlotKey::GRIP ) ) {
-				$steps[] = __( 'Lay the grip tape on the deck, press it down and trim it to the edge.', 'creative-skateboard-builder' );
-			}
-			if ( $has( SlotKey::TRUCKS ) ) {
-				$steps[] = $has( SlotKey::RISERS )
-					? __( 'Bolt the trucks to the deck, with the risers between them.', 'creative-skateboard-builder' )
-					: __( 'Bolt the trucks to the deck.', 'creative-skateboard-builder' );
-			}
-			if ( $has( SlotKey::WHEELS ) && $has( SlotKey::BEARINGS ) ) {
-				$steps[] = __( 'Press the bearings into the wheels.', 'creative-skateboard-builder' );
-			}
-			if ( $has( SlotKey::WHEELS ) ) {
-				$steps[] = __( 'Put the wheels on the trucks and tighten the axle nuts until each wheel spins without wobbling.', 'creative-skateboard-builder' );
-			}
-			$steps[] = __( 'Check every bolt and nut, and spin each wheel.', 'creative-skateboard-builder' );
-		}
+		$steps = $assembly ? self::assembly( $parts ) : array();
 		/**
 		 * Filter the steps the assembly ticket lists for a build, each with a tick box, so a workshop can add, change
 		 * or remove a step without a template. Each is a sentence, shown as plain text; the ticket lists the first 20.
@@ -176,6 +158,32 @@ final class WorkshopWords {
 			}
 		}
 		return array_slice( array_unique( $listed ), 0, self::STEPS_MOST );
+	}
+
+	/**
+	 * The steps of an assembled build: one for each thing it has (grip, trucks, bearings, wheels) and a last check.
+	 *
+	 * @param array<string, int> $parts The build's parts, slot key to part ID.
+	 * @return list<string>
+	 */
+	private static function assembly( array $parts ): array {
+		$steps = array();
+		if ( isset( $parts[ SlotKey::GRIP ] ) ) {
+			$steps[] = __( 'Lay the grip tape on the deck, press it down and trim it to the edge.', 'creative-skateboard-builder' );
+		}
+		if ( isset( $parts[ SlotKey::TRUCKS ] ) ) {
+			$steps[] = isset( $parts[ SlotKey::RISERS ] )
+				? __( 'Bolt the trucks to the deck, with the risers between them.', 'creative-skateboard-builder' )
+				: __( 'Bolt the trucks to the deck.', 'creative-skateboard-builder' );
+		}
+		if ( isset( $parts[ SlotKey::WHEELS ], $parts[ SlotKey::BEARINGS ] ) ) {
+			$steps[] = __( 'Press the bearings into the wheels.', 'creative-skateboard-builder' );
+		}
+		if ( isset( $parts[ SlotKey::WHEELS ] ) ) {
+			$steps[] = __( 'Put the wheels on the trucks and tighten the axle nuts until each wheel spins without wobbling.', 'creative-skateboard-builder' );
+		}
+		$steps[] = __( 'Check every bolt and nut, and spin each wheel.', 'creative-skateboard-builder' );
+		return $steps;
 	}
 
 	/**

@@ -33,11 +33,11 @@ final class RefusalNotice {
 	 * @since 1.7.0
 	 *
 	 * @param WC_Product $product The product or variation saved.
-	 * @param string     $key     The field's key, as Ids::field() takes it.
+	 * @param string     $key     The field's key, as `Inputs::id()` takes it.
 	 * @param string     $words   What was not saved, a sentence.
 	 */
 	public static function tell( WC_Product $product, string $key, string $words ): void {
-		$field = Ids::field( Ids::FIELDS, $key );
+		$field = Inputs::product()->id( $key );
 		if ( $product->is_type( 'variation' ) ) {
 			/* translators: 1: a variation's ID. 2: a sentence saying what was not saved. */
 			$words = sprintf( __( 'Variation #%1$d: %2$s', 'creative-skateboard-builder' ), $product->get_id(), $words );

@@ -98,10 +98,7 @@ final class FindingsTable {
 		ksort( $named );
 		ksort( $slots );
 		$drawn = self::picking( self::drawn()->filtered( 'kit', $named )->filtered( 'slot', $slots ) )->listed( $table );
-		return $drawn->beyond() > 0
-			/* translators: %s: how many more rows a list has than it shows. */
-			? $drawn->footnote( sprintf( _n( 'And %s more.', 'And %s more.', $drawn->beyond(), 'creative-skateboard-builder' ), number_format_i18n( $drawn->beyond() ) ) )
-			: $drawn;
+		return $drawn;
 	}
 
 	/**
@@ -168,7 +165,7 @@ final class FindingsTable {
 	 * @param CheckFinding $finding The finding.
 	 */
 	private static function kind( CheckFinding $finding ): string {
-		if ( Findings::scenic( $finding ) ) {
+		if ( $finding->isSceneOnly() ) {
 			return self::KIND_SCENE;
 		}
 		return array(

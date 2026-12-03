@@ -4,7 +4,7 @@
  */
 import type { View } from '@wordpress/dataviews';
 import { useEffect, useState } from '@wordpress/element';
-import type { Narrow } from './table';
+import { titleFields, type Narrow } from './title-column';
 
 /** The width at and under which WordPress lays its admin out for a phone, as its own stylesheets take it. */
 export const NARROW = '(max-width: 782px)';
@@ -35,14 +35,7 @@ export function shownView(
 	if ( ! narrow || undefined === phone ) {
 		return view;
 	}
-	return {
-		...view,
-		fields: phone.columns,
-		titleField: phone.title,
-		...( undefined === phone.description
-			? {}
-			: { descriptionField: phone.description } ),
-	};
+	return { ...view, ...titleFields( phone, phone.columns ) };
 }
 
 /**

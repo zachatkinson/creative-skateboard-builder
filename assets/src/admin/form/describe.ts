@@ -14,6 +14,7 @@ import type {
 	FormValidity,
 } from '@wordpress/dataviews';
 import { PlainDate } from './date';
+import type { Narrow, Titled } from './title-column';
 
 /** A value as DataForm's data holds it. */
 export type Value = string | number | boolean;
@@ -47,28 +48,6 @@ export type FieldDescription = {
 	drawn?: string;
 };
 
-/**
- * A description the server printed as JSON in a box's own script element: a form's, a table's or Spec tables' list
- * (the 1.6.0 audit's S6-20: read once, here).
- *
- * @param  box      The box.
- * @param  selector The script element's class, as a selector.
- * @param  what     What the description is of, to name in the error: "The form settings".
- * @throws {Error} A description that can't be read: the server's controls are left as they are.
- */
-export function described< T >(
-	box: HTMLElement,
-	selector: string,
-	what: string
-): T {
-	const json = box.querySelector( `:scope > ${ selector }` );
-	try {
-		return JSON.parse( json?.textContent ?? '' ) as T;
-	} catch {
-		throw new Error( `${ what } has no description the script can read.` );
-	}
-}
-
 /** A row: each column's value, by column id. */
 export type Row = Record< string, Value >;
 
@@ -89,11 +68,11 @@ export type ListDescription = FieldDescription & {
 	/** From D-640: the columns a row carries and posts, shown neither in the table nor the modal. */
 	carried?: string[];
 	/** From D-792: what a phone's width shows of the table, as Field::narrow() describes it. */
-	narrow?: { title: string; description?: string; columns: string[] };
+	narrow?: Narrow;
 	/** From D-640: two columns shown as one range. */
 	range?: RangeDescription;
-	/** From D-1000: the table's title column at every width, as Field::titled() names it. */
-	titled?: string;
+	/** From D-1000: the table's title column at every width, as RowsTable::titled() says it (C-47). */
+	titled?: Titled;
 	/** From D-1000: the table's short headings, by column, as Field::headed() gives them. */
 	headed?: Record< string, string >;
 	/** From D-1000: the columns of figures, drawn at their cells' end. */
@@ -133,7 +112,7 @@ export type KitWords = {
 };
 
 /** A card, as src/Admin/Form/Card.php describes it. */
-export type CardDescription = {
+type CardDescription = {
 	id: string;
 	label: string;
 	fields: string[];
@@ -275,26 +254,26 @@ function visibility(
 }
 
 /**
- * DataForm's fields.
+ * DataForm's fields, for a form's data or, where a list's columns are described, for one of its rows.
  *
  * @param  description The form's description.
  * @param  listEdit    What draws a list, where the form has one.
  * @param  drawnEdit   What shows a part of the server's form as it was drawn, where the form has one (D-609).
  * @throws {Error} A field shown as drawn, with nothing given to show it.
  */
-export function fieldsOf(
+export function fieldsOf< Item extends Data = Data >(
 	description: Description,
 	listEdit?: ListEdit,
 	drawnEdit?: DrawnEdit
-): Field< Data >[] {
+): Field< Item >[] {
 	return description.fields.map( ( field ) => {
 		if ( isList( field ) ) {
-			return listField( field, description, listEdit );
+			return listField< Item >( field, description, listEdit );
 		}
 		if ( 'drawn' === field.control ) {
-			return drawnField( field, description, drawnEdit );
+			return drawnField< Item >( field, description, drawnEdit );
 		}
-		return plainField( field );
+		return plainField< Item >( field );
 	} );
 }
 
@@ -306,11 +285,11 @@ export function fieldsOf(
  * @param  drawnEdit   What shows it.
  * @throws {Error} Nothing given to show it.
  */
-function drawnField(
+function drawnField< Item extends Data >(
 	field: FieldDescription,
 	description: Description,
 	drawnEdit: DrawnEdit | undefined
-): Field< Data > {
+): Field< Item > {
 	if ( undefined === drawnEdit ) {
 		throw new Error(
 			`The form ${ description.id } shows ${ field.id } as the server drew it, and nothing to show it with.`
@@ -321,7 +300,7 @@ function drawnField(
 		label: field.label,
 		type: 'text',
 		Edit: drawnEdit( field ),
-	} as Field< Data >;
+	} as Field< Item >;
 }
 
 /**
@@ -349,7 +328,9 @@ function editOf( field: FieldDescription ): unknown {
  *
  * @param field The field.
  */
-function plainField( field: FieldDescription ): Field< Data > {
+function plainField< Item extends Data >(
+	field: FieldDescription
+): Field< Item > {
 	const made: Record< string, unknown > = {
 		id: field.id,
 		label: field.label,
@@ -375,7 +356,7 @@ function plainField( field: FieldDescription ): Field< Data > {
 		// turned off instead, with it as its description (D-620).
 		made.isDisabled = true;
 	}
-	return made as Field< Data >;
+	return made as Field< Item >;
 }
 
 /**
@@ -386,11 +367,11 @@ function plainField( field: FieldDescription ): Field< Data > {
  * @param  listEdit    What draws a list.
  * @throws {Error} A list with nothing given to draw it, or no words to draw it with.
  */
-function listField(
+function listField< Item extends Data >(
 	list: ListDescription,
 	description: Description,
 	listEdit: ListEdit | undefined
-): Field< Data > {
+): Field< Item > {
 	if ( undefined === listEdit || undefined === description.kit ) {
 		throw new Error(
 			`The form ${ description.id } has the list ${ list.id }, and nothing to draw it with.`
@@ -409,7 +390,7 @@ function listField(
 	if ( undefined !== shown ) {
 		made.isVisible = shown;
 	}
-	return made as Field< Data >;
+	return made as Field< Item >;
 }
 
 /**

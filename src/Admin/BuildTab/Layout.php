@@ -29,6 +29,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Layout {
 
 	/**
+	 * The field a notice of the layout's section, or of the settings', leads to (C-92).
+	 */
+	public const FIRST = 'stage_side';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.6.0
@@ -68,7 +73,7 @@ final class Layout {
 			Cards::FIELD . '[settings][start_button]',
 			self::label( 'start_button' ),
 			'checkbox',
-			false !== ( $settings['start_button'] ?? true ) ? '1' : '',
+			Switches::on( $settings, 'start_button' ),
 			array( 'note' => __( 'Puts "Build a complete with this deck" on the page of each part the kit\'s first slot offers. Where several kits offer a part, the one with the lowest menu order shows it, and the Products screen\'s Sorting sets that order. Off, the next of them shows it.', 'creative-skateboard-builder' ) )
 		);
 		// Smart swaps (#135, D-397): an unticked box sends 0, so a form that sends nothing keeps the kit's.
@@ -77,7 +82,7 @@ final class Layout {
 			Cards::FIELD . '[settings][swaps]',
 			self::label( 'swaps' ),
 			'checkbox',
-			false !== ( $settings['swaps'] ?? true ) ? '1' : '',
+			Switches::on( $settings, 'swaps' ),
 			array(
 				'note'     => __( 'On the review and on the chosen card, offers the same board for less and a part for less or a better one in each slot, each checked to fit the build. Off, the builder offers none.', 'creative-skateboard-builder' ),
 				'unticked' => '0',
@@ -117,14 +122,14 @@ final class Layout {
 			$fields[] = $this->page->form( $settings, $kit );
 			$ids[]    = 'builder_page';
 		}
-		$fields[] = Cards::toggle( 'start_button', 'settings.start_button', self::label( 'start_button' ), false !== ( $settings['start_button'] ?? true ) ? '1' : '' )
+		$fields[] = Cards::toggle( 'start_button', 'settings.start_button', self::label( 'start_button' ), Switches::on( $settings, 'start_button' ) )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'On the page of each part the kit\'s first slot offers.', 'creative-skateboard-builder' ) );
-		$fields[] = Cards::toggle( 'swaps', 'settings.swaps', self::label( 'swaps' ), false !== ( $settings['swaps'] ?? true ) ? '1' : '' )
+		$fields[] = Cards::toggle( 'swaps', 'settings.swaps', self::label( 'swaps' ), Switches::on( $settings, 'swaps' ) )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'Offers the same board for less, and a part for less or a better one, each checked to fit the build.', 'creative-skateboard-builder' ) );
 		$fields   = array( ...$fields, ...Switches::form( $settings ) );
 		$fields[] = Field::says(
 			'layout_said',
-			__( 'Layout', 'creative-skateboard-builder' ),
+			self::title(),
 			match ( Switches::board( $settings ) ) {
 				BoardView::Flat  => __( 'The 2D picture', 'creative-skateboard-builder' ),
 				BoardView::Solid => __( 'Opens in 3D', 'creative-skateboard-builder' ),
@@ -133,7 +138,7 @@ final class Layout {
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'layout_card', __( 'Layout', 'creative-skateboard-builder' ), array( ...$ids, 'start_button', 'swaps', ...Switches::ids() ) )->closed( 'layout_said' ),
+			'card'   => Card::of( 'layout_card', self::title(), array( ...$ids, 'start_button', 'swaps', ...Switches::ids() ) )->closed( 'layout_said' ),
 		);
 	}
 
@@ -223,5 +228,15 @@ final class Layout {
 			'search'     => /* translators: A field's help, 140 characters at most. */ __( 'Creative Search corrects typing errors and ranks matches. The builder\'s own matches the words as typed.', 'creative-skateboard-builder' ),
 			'motion'     => /* translators: A field's help, 140 characters at most. */ __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' ),
 		);
+	}
+
+	/**
+	 * The card's title, said once for its section, its card and a save's notices (the cohesion review's C-88 and
+	 * C-91, D-1226).
+	 *
+	 * @since 1.7.0
+	 */
+	public static function title(): string {
+		return __( 'Layout', 'creative-skateboard-builder' );
 	}
 }

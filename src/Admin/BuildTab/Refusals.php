@@ -14,72 +14,32 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Front\Words;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
-use WC_Admin_Meta_Boxes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * The tab's refusal wording (D-895): a problem as a sentence that names its field, that a section or a field of the
- * settings was not saved, where each notice leads, and where the admin kit's summary shows each.
+ * Words the tab's refusals (D-895): a problem as a sentence that names its field, and that a section or a field of
+ * the settings was not saved. Where each notice leads and where the admin kit's summary shows each are
+ * `RefusalPlaces`' (the cohesion review's C-92, D-1232).
  *
  * @since 1.6.0
  */
 final class Refusals {
 
 	/**
-	 * The switches a notice names by their own labels (`Switches::label()`).
-	 */
-	private const SWITCHES = array( 'guide', 'picks', 'ratings', 'board_view', 'tricks', 'ar', 'save_build', 'build_link' );
-
-	/**
-	 * What was not saved, each on the field of the form that holds it: the field whose control it names, or the list
-	 * or the part the server drew that the control is in, or for a whole section the section's first field. The field's
-	 * own control is named by its sentence without the field's name, which the summary says itself; anything deeper,
-	 * such as a row of a list, keeps its whole sentence (D-609).
+	 * As `RefusalPlaces::onForm()` says it.
 	 *
 	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param Form                                                   $form The form, as yet with none.
 	 * @param list<array{field: string, text: string, said: string}> $kept What was not saved, as the tab read it.
 	 */
 	public static function onForm( Form $form, array $kept ): Errors {
-		$homes = array();
-		foreach ( $form->ids() as $field ) {
-			$control = $form->control( $field );
-			if ( null !== $control ) {
-				$homes[ $control ] = $field;
-			}
-		}
-		// The lists and the sections, by the start their controls share.
-		$homes += array(
-			Cards::IDS . '-rules-r3-risers'           => 'r3_risers',
-			Cards::IDS . '-picture-layers'            => 'layers',
-			Cards::IDS . '-' . Cards::GUIDE . '-rows' => 'guide_rows',
-			Cards::IDS . '-' . Cards::GUIDE           => 'guide_shown',
-			Cards::IDS . '-' . Cards::WHEELS          => 'wheels_' . RidingStyle::Street->value . '_from',
-			Cards::IDS . '-' . Codes::RULES           => 'r1_on',
-			Cards::IDS . '-' . Codes::ASSEMBLY        => 'default_on',
-			Cards::IDS . '-' . Codes::PICTURE         => 'layers',
-			Cards::IDS . '-' . Codes::LAYOUT          => 'stage_side',
-			Cards::IDS . '-' . Codes::SETTINGS        => 'stage_side',
-		);
-		$errors = Errors::none();
-		foreach ( $kept as $problem ) {
-			$best = '';
-			foreach ( array_keys( $homes ) as $control ) {
-				if ( ( $problem['field'] === $control || str_starts_with( $problem['field'], $control . '-' ) ) && strlen( $control ) > strlen( $best ) ) {
-					$best = $control;
-				}
-			}
-			if ( '' !== $best ) {
-				$errors = $errors->with( $homes[ $best ], $problem['field'] === $best ? $problem['said'] : $problem['text'] );
-			}
-		}
-		return $errors;
+		return RefusalPlaces::onForm( $form, $kept );
 	}
 
 	/**
@@ -146,21 +106,16 @@ final class Refusals {
 	}
 
 	/**
-	 * The settings' fields refused, each with the path of its first problem (D-385).
+	 * As `RefusalPlaces::refusedFields()` says it.
 	 *
 	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
 	 * @return array<string, string>
 	 */
 	public static function refusedFields( array $problems ): array {
-		$fields = array();
-		foreach ( $problems as $problem ) {
-			if ( Codes::SETTINGS === $problem['document'] ) {
-				$fields[ KitEditor::fieldOf( $problem['path'] ) ] ??= $problem['path'];
-			}
-		}
-		return $fields;
+		return RefusalPlaces::refusedFields( $problems );
 	}
 
 	/**
@@ -183,53 +138,42 @@ final class Refusals {
 	}
 
 	/**
-	 * The section a document's notice leads to. The settings document (D-354) is shown in three: the Width guide where
-	 * each of its problems is the guide's, Assembly where each is the assembly time's (#142), and Layout otherwise.
+	 * As `RefusalPlaces::section()` says it.
 	 *
 	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param string                                                                                   $document The document's name.
 	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
 	 */
 	public static function section( string $document, array $problems = array() ): string {
-		if ( Codes::SETTINGS !== $document ) {
-			return Cards::IDS . '-' . $document;
-		}
-		$paths = array_column( array_filter( $problems, static fn( array $problem ): bool => Codes::SETTINGS === $problem['document'] ), 'path' );
-		$homes = array_unique( array_map( static fn( string $path ): string => Cards::home( Cards::id( Codes::SETTINGS, $path ) ), $paths ) );
-		return Cards::IDS . '-' . ( 1 === count( $homes ) ? $homes[ array_key_first( $homes ) ] : Codes::LAYOUT );
+		return RefusalPlaces::section( $document, $problems );
 	}
 
 	/**
-	 * Where a section's notice leads: its first refused field, which the tab shows as typed (the walkthrough of M15,
-	 * finding 7; D-772), or the section where none is named. The section itself is the server's, behind the admin kit,
-	 * and a link to it led nowhere.
+	 * As `RefusalPlaces::first()` says it.
 	 *
 	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param string                                                                                   $document The document's name.
 	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
 	 */
 	public static function first( string $document, array $problems ): string {
-		foreach ( $problems as $problem ) {
-			if ( $document === $problem['document'] ) {
-				return Cards::id( $document, $problem['path'] );
-			}
-		}
-		return self::section( $document, $problems );
+		return RefusalPlaces::first( $document, $problems );
 	}
 
 	/**
-	 * A notice after the save, which leads to its field.
+	 * As `RefusalPlaces::notice()` says it.
 	 *
 	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param string $field The field's ID.
 	 * @param string $text  The sentence.
 	 */
 	public static function notice( string $field, string $text ): void {
-		// WooCommerce prints its notices through wp_kses_post(), and what was typed is in these.
-		WC_Admin_Meta_Boxes::add_error( sprintf( '<a href="#%s">%s</a>', esc_attr( $field ), esc_html( $text ) ) );
+		RefusalPlaces::notice( $field, $text );
 	}
 
 	/**
@@ -242,7 +186,7 @@ final class Refusals {
 	private static function named( string $document, string $path, array $shown ): string {
 		$found = array();
 		if ( 1 === preg_match( '/\Awheel_guide\.([a-z]+)\.(from|to)\z/', $path, $found ) && null !== RidingStyle::tryFrom( $found[1] ) ) {
-			$label = 'from' === $found[2] ? __( 'Smallest wheel', 'creative-skateboard-builder' ) : __( 'Largest wheel', 'creative-skateboard-builder' );
+			$label = WheelGuideCard::label( $found[2] );
 			/* translators: 1: a riding style, such as Street. 2: a field's label, such as Smallest wheel. */
 			return sprintf( __( 'Wheel guide, %1$s, %2$s', 'creative-skateboard-builder' ), Words::style( RidingStyle::from( $found[1] ) ), $label );
 		}
@@ -272,11 +216,7 @@ final class Refusals {
 	 * @param string $field The field's key in the row.
 	 */
 	private static function widthRow( int $at, string $field ): string {
-		$label = array(
-			'shoe' => __( 'Shoe size', 'creative-skateboard-builder' ),
-			'from' => __( 'Deck width from', 'creative-skateboard-builder' ),
-			'to'   => __( 'Deck width to', 'creative-skateboard-builder' ),
-		)[ $field ] ?? '';
+		$label = in_array( $field, array( 'shoe', 'from', 'to' ), true ) ? WidthGuideCard::label( $field ) : '';
 		if ( '' === $label ) {
 			/* translators: %d: a row's number in the width guide, 1 to 12. */
 			return sprintf( __( 'Width guide, row %d', 'creative-skateboard-builder' ), $at + 1 );
@@ -330,48 +270,28 @@ final class Refusals {
 	 * @return array<string, string>
 	 */
 	private static function labels(): array {
-		return array(
-			'key'                => __( 'Kind of part', 'creative-skateboard-builder' ),
-			'label'              => __( 'Label', 'creative-skateboard-builder' ),
-			'help'               => __( 'Help text', 'creative-skateboard-builder' ),
-			'question'           => __( 'Question', 'creative-skateboard-builder' ),
-			'units'              => __( 'Units per build', 'creative-skateboard-builder' ),
-			'default'            => __( 'Default part', 'creative-skateboard-builder' ),
-			'sources.categories' => __( 'Categories', 'creative-skateboard-builder' ),
-			'sources.brands'     => __( 'Brands', 'creative-skateboard-builder' ),
-			'sources.products'   => __( 'Products', 'creative-skateboard-builder' ),
-			'sources.attributes' => __( 'Attribute values', 'creative-skateboard-builder' ),
-			'name'               => __( 'Name', 'creative-skateboard-builder' ),
-			'description'        => __( 'Description', 'creative-skateboard-builder' ),
-			'fee'                => __( 'Fee', 'creative-skateboard-builder' ),
-			'lead_time'          => Assembly::label( 'lead_time' ),
-			'lead_days'          => Assembly::label( 'lead_days' ),
-			'returns_notice'     => Assembly::label( 'returns_notice' ),
-			'range_tolerance'    => __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ),
-			'axle_fit'           => __( 'The axle fits within', 'creative-skateboard-builder' ),
-			'axle_warn'          => __( 'The axle warns within', 'creative-skateboard-builder' ),
-			'limits.low'         => __( 'Largest wheel on a low truck', 'creative-skateboard-builder' ),
-			'limits.mid'         => __( 'Largest wheel on a mid truck', 'creative-skateboard-builder' ),
-			'limits.high'        => __( 'Largest wheel on a high truck', 'creative-skateboard-builder' ),
-			'over'               => __( 'Wheel over the limit by up to', 'creative-skateboard-builder' ),
-			'riser'              => __( 'The riser to suggest', 'creative-skateboard-builder' ),
-			'wheelbase'          => __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ),
-			'start_button'       => Layout::label( 'start_button' ),
-			'builder_page'       => __( 'Builder page', 'creative-skateboard-builder' ),
-			'swaps'              => Layout::label( 'swaps' ),
-			'stage_side'         => Layout::label( 'stage_side' ),
-			'board_size'         => Layout::label( 'board_size' ),
-			'search'             => Layout::label( 'search' ),
-			'motion'             => Layout::label( 'motion' ),
-			'show_presets'       => __( 'Show ready builds', 'creative-skateboard-builder' ),
-			'width_guide'        => __( 'Width guide', 'creative-skateboard-builder' ),
-			'width_guide.rows'   => __( 'Width guide', 'creative-skateboard-builder' ),
-			'width_guide.shown'  => __( 'Show the width guide', 'creative-skateboard-builder' ),
-			'wheel_guide'        => __( 'Wheel guide', 'creative-skateboard-builder' ),
-			'wheel_guide.rows'   => __( 'Wheel guide', 'creative-skateboard-builder' ),
-			'view_3d'            => __( '3D view', 'creative-skateboard-builder' ),
-			'assembly'           => Assembly::label( 'assembly' ),
-		) + array_combine( self::SWITCHES, array_map( array( Switches::class, 'label' ), self::SWITCHES ) );
+		$slots    = array( 'key', 'label', 'help', 'question', 'units', 'default', 'sources.categories', 'sources.brands', 'sources.products', 'sources.attributes' );
+		$rules    = array( 'range_tolerance', 'axle_fit', 'axle_warn', 'limits.low', 'limits.mid', 'limits.high', 'over', 'riser' );
+		$assembly = array( 'fee', 'lead_time', 'lead_days', 'returns_notice', 'assembly' );
+		$layout   = array( 'start_button', 'swaps', 'stage_side', 'board_size', 'search', 'motion' );
+		$switches = array( ...Switches::ids(), 'view_3d' );
+		return array_combine( $slots, array_map( array( Slots::class, 'label' ), $slots ) )
+			+ array_combine( $rules, array_map( array( Rules::class, 'label' ), $rules ) )
+			+ array_combine( $assembly, array_map( array( Assembly::class, 'label' ), $assembly ) )
+			+ array_combine( $layout, array_map( array( Layout::class, 'label' ), $layout ) )
+			+ array_combine( $switches, array_map( array( Switches::class, 'label' ), $switches ) )
+			+ array(
+				'name'              => Presets::label( 'name' ),
+				'description'       => Presets::label( 'description' ),
+				'show_presets'      => Presets::label( 'show_presets' ),
+				'wheelbase'         => Picture::label( 'wheelbase' ),
+				'builder_page'      => Page::label(),
+				'width_guide'       => WidthGuideCard::title(),
+				'width_guide.rows'  => WidthGuideCard::title(),
+				'width_guide.shown' => WidthGuideCard::label( 'width_guide.shown' ),
+				'wheel_guide'       => WheelGuideCard::title(),
+				'wheel_guide.rows'  => WheelGuideCard::title(),
+			);
 	}
 
 	/**
@@ -381,12 +301,57 @@ final class Refusals {
 	 */
 	private static function title( string $document ): string {
 		return match ( $document ) {
-			Codes::SLOTS   => __( 'Slots', 'creative-skateboard-builder' ),
-			Codes::RULES   => __( 'Rules', 'creative-skateboard-builder' ),
-			Codes::PRESETS => __( 'Presets', 'creative-skateboard-builder' ),
-			Codes::PICTURE => __( 'Picture', 'creative-skateboard-builder' ),
-			Codes::LAYOUT, Codes::SETTINGS => __( 'Layout', 'creative-skateboard-builder' ),
-			default            => __( 'Assembly', 'creative-skateboard-builder' ),
+			Codes::SLOTS   => Slots::title(),
+			Codes::RULES   => Rules::title(),
+			Codes::PRESETS => Presets::title(),
+			Codes::PICTURE => Picture::title(),
+			Codes::LAYOUT, Codes::SETTINGS => Layout::title(),
+			default            => Assembly::title(),
 		};
+	}
+
+	/**
+	 * The width guide's notice where rows were typed while the builder's own are ticked (the cohesion review's C-95).
+	 *
+	 * @since 1.7.0
+	 */
+	public static function typedOver(): string {
+		return __( 'Width guide: the rows you typed were not saved, since "Use the builder\'s rows" is ticked. Untick it and save again to keep them.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * A preset's notice where it holds a part its slot no longer offers.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $preset The preset's name.
+	 * @param string $part   The product's name.
+	 * @param string $slot   The slot's label.
+	 */
+	public static function unoffered( string $preset, string $part, string $slot ): string {
+		/* translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks. */
+		return sprintf( __( '%1$s holds %2$s, which the %3$s slot doesn\'t offer now. The preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it.', 'creative-skateboard-builder' ), $preset, $part, $slot );
+	}
+
+	/**
+	 * A slot's notice where parts it takes have no set size, which the builder does not offer.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int    $count How many parts.
+	 * @param string $slot  The slot's label.
+	 */
+	public static function unsized( int $count, string $slot ): string {
+		return sprintf(
+			/* translators: 1: a number of parts. 2: a slot's label, such as Wheels. */
+			_n(
+				'%1$d part the %2$s slot takes has no set size, so the builder cannot tell how many a build needs and does not offer it. Fill in Number in a set on its Part specs.',
+				'%1$d parts the %2$s slot takes have no set size, so the builder cannot tell how many a build needs and does not offer them. Fill in Number in a set on their Part specs.',
+				$count,
+				'creative-skateboard-builder'
+			),
+			$count,
+			$slot
+		);
 	}
 }

@@ -100,7 +100,7 @@ final class TabForm {
 					->distinct( array( 'attribute', 'spec' ), __( 'This attribute already feeds this spec.', 'creative-skateboard-builder' ) )
 			)
 			->listed( $lines );
-		return Field::rows( $rows, 'cbuild_mapping', __( 'Attribute mapping', 'creative-skateboard-builder' ) )
+		return Field::rows( $rows, Controls::MAPPING, __( 'Attribute mapping', 'creative-skateboard-builder' ) )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent\'s.', 'creative-skateboard-builder' ) )
 			->at( Controls::mapping( 1 ) . '-attribute' );
 	}
@@ -120,7 +120,7 @@ final class TabForm {
 					->fixed( __( '%1$s is now source %2$d of %3$d.', 'creative-skateboard-builder' ) )
 			)
 			->listed( array_map( static fn( string $name ): array => array( 'source' => $name ), $order ) );
-		return Field::rows( $rows, 'cbuild_order', __( 'Which source wins', 'creative-skateboard-builder' ) )
+		return Field::rows( $rows, Controls::ORDER, __( 'Which source wins', 'creative-skateboard-builder' ) )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'Where two sources say different things, the one placed first is used, and the Catalogue check lists the part.', 'creative-skateboard-builder' ) )
 			->at( Controls::order( 0 ) );
 	}

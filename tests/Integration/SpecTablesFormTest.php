@@ -236,7 +236,6 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		);
 		self::assertSame( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $list['words']['empty'] );
 		self::assertSame( 'Parts', $list['words']['partsShort'], 'Parts using it, headed short (D-1000)' );
-		self::assertSame( $list['charts'], $this->screen()->charts(), "the previous release's container reads the same list (D-208)" );
 		self::assertSame( 'Actions for %s', $list['words']['actions'], "each row's menu, named by its chart (D-801)" );
 
 		// With no script the server's table is the list, with the same columns and a way to delete each chart.
@@ -398,7 +397,6 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( 'cbuild_name', $name['name'] );
 		self::assertSame( array( 'required' => true, 'maxLength' => 190 ), $name['rules'] );
 		self::assertSame( array(), $form['errors'] );
-		self::assertSame( $form, json_decode( (string) wp_json_encode( $this->screen()->adding()->toArray() ), true ), "the previous release's container reads the same form (D-208)" );
 
 		[ $screen ] = $this->send(
 			array(
@@ -450,7 +448,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( array( 'title' => 'size', 'columns' => array( 'axle_width' ) ), $sizes['narrow'], 'a phone shows the size and its axle width (D-792)' );
 		// As core's tables are (D-1000): the size the title, short headings with their units, the figures at their end,
 		// a source's addresses as links, compact rows.
-		self::assertSame( 'size', $sizes['titled'] );
+		self::assertSame( array( 'title' => 'size' ), $sizes['titled'] );
 		self::assertSame(
 			array(
 				'axle_width'   => 'Axle (in)',

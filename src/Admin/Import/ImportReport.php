@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Import;
 
+use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Service\ImportPlan;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 
@@ -22,6 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @phpstan-type Change array{row: int, part: string, column: string, from: string, to: string}
  * @phpstan-type Wrong array{row: int, part: string, key: string, code: string, text: string}
+ * @phpstan-type Worded array{row: int, part: string, column: string, problem: string}
  *
  * @since 1.7.0 From 0.3.0 to 1.6.0, inside `ImportScreen::render()`.
  */
@@ -74,7 +77,7 @@ final readonly class ImportReport {
 	private static function changes( array $changed ): array {
 		$changes = array();
 		foreach ( $changed as $row ) {
-			$part = '' === $row['name'] ? $row['sku'] : $row['name'];
+			$part = ImportPlan::part( $row );
 			foreach ( $row['changes'] as $change ) {
 				$changes[] = array(
 					'row'    => $row['row'],
@@ -86,5 +89,25 @@ final readonly class ImportReport {
 			}
 		}
 		return $changes;
+	}
+
+	/**
+	 * The rows that cannot be read, worded once for the tab with no script and the kit's table alike: each row's part,
+	 * its column as a person reads it, and what is wrong (the cohesion review's C-53).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return list<Worded>
+	 */
+	public function worded(): array {
+		return array_map(
+			static fn( array $entry ): array => array(
+				'row'     => $entry['row'],
+				'part'    => $entry['part'],
+				'column'  => Cells::column( $entry['key'] ),
+				'problem' => Sentences::rowProblem( $entry['code'], $entry['text'] ),
+			),
+			$this->wrong
+		);
 	}
 }

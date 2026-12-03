@@ -3320,21 +3320,9 @@ msgid_plural "%1$s rows written to %2$s."
 msgstr[0] "%1$s ligne écrite dans %2$s."
 msgstr[1] "%1$s lignes écrites dans %2$s."
 
-#. translators: 1: parts the file would change. 2: parts it would leave as they are. 3: rows that cannot be read.
-#: src/Cli/SpecsCommand.php:161
-#, php-format
-msgid "Dry run: %1$s would change, %2$s would stay as they are, %3$s cannot be read. Nothing was written."
-msgstr "Essai à blanc. Pièces à modifier : %1$s. Pièces inchangées : %2$s. Lignes illisibles : %3$s. Rien n’a été écrit."
-
 #: src/Cli/SpecsCommand.php:168
 msgid "A batch of the import failed. The rows before it are written, and the rest are tried again in the background. WooCommerce > Status > Logs has the reason."
 msgstr "Un lot de l’importation a échoué. Les lignes qui le précèdent sont écrites, et les autres seront réessayées en arrière-plan. La raison se trouve dans WooCommerce > État > Journaux."
-
-#. translators: 1: parts changed. 2: parts left as they were. 3: rows not written.
-#: src/Cli/SpecsCommand.php:172
-#, php-format
-msgid "Imported: %1$s changed, %2$s already as the file has them, %3$s not written."
-msgstr "Importation terminée. Pièces modifiées : %1$s. Pièces déjà conformes au fichier : %2$s. Lignes non écrites : %3$s."
 
 #. translators: %s: a file's path.
 #: src/Cli/SpecsCommand.php:232
@@ -6463,3 +6451,49 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+msgid "Dry run: nothing was written."
+msgstr "Essai à blanc : rien n’a été écrit."
+
+#. translators: %s: how many parts the file would leave as they are.
+#, php-format
+msgid "%s part would stay as it is."
+msgid_plural "%s parts would stay as they are."
+msgstr[0] "%s pièce resterait inchangée."
+msgstr[1] "%s pièces resteraient inchangées."
+
+#. translators: %s: how many of the file's rows cannot be read.
+#, php-format
+msgid "%s row cannot be read."
+msgid_plural "%s rows cannot be read."
+msgstr[0] "%s ligne est illisible."
+msgstr[1] "%s lignes sont illisibles."
+
+msgid "Imported."
+msgstr "Importation terminée."
+
+#. translators: %s: how many parts the import changed.
+#, php-format
+msgid "%s part changed."
+msgid_plural "%s parts changed."
+msgstr[0] "%s pièce modifiée."
+msgstr[1] "%s pièces modifiées."
+
+#. translators: %s: how many parts were already as the file has them.
+#, php-format
+msgid "%s part was already as the file has it."
+msgid_plural "%s parts were already as the file has them."
+msgstr[0] "%s pièce était déjà conforme au fichier."
+msgstr[1] "%s pièces étaient déjà conformes au fichier."
+
+#. translators: %s: how many of the file's rows were not written.
+#, php-format
+msgid "%s row was not written."
+msgid_plural "%s rows were not written."
+msgstr[0] "%s ligne n’a pas été écrite."
+msgstr[1] "%s lignes n’ont pas été écrites."
+
+#. translators: %s: a kit's name, such as Build a complete.
+#, php-format
+msgid "%s from that order cannot be bought as it was, so none of it was added. Build it again to order it."
+msgstr "%s, de cette commande, ne peut pas être acheté tel quel, donc aucune de ses pièces n’a été ajoutée. Refaites le montage pour le commander."

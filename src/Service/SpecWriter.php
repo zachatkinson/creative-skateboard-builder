@@ -104,29 +104,54 @@ final class SpecWriter {
 		$problems = array();
 		foreach ( SpecKey::cases() as $key ) {
 			$kept = trim( $stored[ $key->value ] ?? '' );
-			$text = trim( $sent[ $key->value ] ?? $kept );
-			if ( isset( $sent[ $key->value ] ) && '' !== $text ) {
-				$reading = Reading::typed( $key, $text, Origin::Field, '', $separator );
-				if ( ! $reading instanceof Reading ) {
-					$problems[] = array(
-						'key'  => $key->value,
-						'code' => $reading->reason,
-						'text' => $text,
-					);
-				}
-				$text = $reading instanceof Reading ? $reading->text : $kept;
-			}
+			$text = isset( $sent[ $key->value ] ) ? self::typed( $key, trim( $sent[ $key->value ] ), $kept, $separator, $problems ) : $kept;
 			if ( '' !== $text ) {
 				$fields[ $key->value ] = $text;
 			}
 		}
+		return array( $fields + self::newer( $stored ), $problems );
+	}
+
+	/**
+	 * One figure as typed: blank, it is removed; read as the index reads it; or, where it does not read, left as it was
+	 * with its problem.
+	 *
+	 * @param SpecKey                                              $key       The spec.
+	 * @param string                                               $text      What was typed, trimmed.
+	 * @param string                                               $kept      The part's own value now.
+	 * @param string                                               $separator The shop's decimal separator.
+	 * @param list<array{key: string, code: string, text: string}> $problems  What did not read, added to.
+	 */
+	private static function typed( SpecKey $key, string $text, string $kept, string $separator, array &$problems ): string {
+		if ( '' === $text ) {
+			return '';
+		}
+		$reading = Reading::typed( $key, $text, Origin::Field, '', $separator );
+		if ( $reading instanceof Reading ) {
+			return $reading->text;
+		}
+		$problems[] = array(
+			'key'  => $key->value,
+			'code' => $reading->reason,
+			'text' => $text,
+		);
+		return $kept;
+	}
+
+	/**
+	 * What a newer version wrote under a key this one does not know, left where it is.
+	 *
+	 * @param array<string, string> $stored The part's own values now.
+	 * @return array<string, string>
+	 */
+	private static function newer( array $stored ): array {
+		$newer = array();
 		foreach ( $stored as $name => $text ) {
-			// What a newer version wrote under a key this one does not know is left where it is.
 			if ( null === SpecKey::tryFrom( $name ) && '' !== trim( $text ) ) {
-				$fields[ $name ] = trim( $text );
+				$newer[ $name ] = trim( $text );
 			}
 		}
-		return array( $fields, $problems );
+		return $newer;
 	}
 
 	/**

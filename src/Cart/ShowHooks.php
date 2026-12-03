@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - The Cart and Checkout blocks read each line's role, build, parent, slot and name from the Store API
  *   (`CartLineExtension`), and the plugin's small script (`CartAssets`) gives them to WooCommerce's line filters.
  * - The Mini-Cart runs no line filter unless WooCommerce's checkout script is on the page (D-010), so a part's line
- *   says what it is part of in its item data (`ItemData`, with a kit's `EditLink`), with a class the styles indent it by.
+ *   says what it is part of in its item data (`ItemData`, with a kit's `KitLineData`), with a class the styles indent it by.
  * - A classic cart or checkout is drawn by PHP, through WooCommerce's line filters (`ClassicLines`).
  *
  * Each callback stays a method here, as the previous release's container attaches this class (D-208).
@@ -187,7 +187,7 @@ final class ShowHooks implements Hookable {
 	 * @param mixed $item The cart item.
 	 */
 	public function data( mixed $data, mixed $item = null ): mixed {
-		return ( new ItemData( $this->line(), new EditLink( $this->kits, $this->address ) ) )->data( $data, $item );
+		return ( new ItemData( $this->line(), new KitLineData( $this->kits, $this->address ) ) )->data( $data, $item );
 	}
 
 	/**

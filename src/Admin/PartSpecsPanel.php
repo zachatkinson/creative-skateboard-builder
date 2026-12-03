@@ -233,7 +233,7 @@ final class PartSpecsPanel {
 		if ( null === $offer && $inputs->variable() ) {
 			return;
 		}
-		$layer   = array() === $groups ? null : $this->layer->field( $product, $inputs->prefix, $inputs->name( 'layer' ) );
+		$layer   = array() === $groups ? null : $this->layer->field( $product, $inputs->id( 'layer' ), $inputs->name( 'layer' ) );
 		$rank    = InBuilderForm::rank( $product, $groups, $inputs );
 		$whole   = ! $inputs->variable();
 		$kit     = array(

@@ -2,12 +2,12 @@
  * Reads a table's description into what DataViews takes: a view, and fields that search and filter (docs/ADMIN-KIT.md,
  * D-630). A table is what a screen lists and nobody edits in place, such as an import's changes or the Catalogue
  * check's findings; the server prints its own table, the page with no script, and describes the same rows beside it
- * (src/Admin/Form/Table.php). Nothing here touches the page, so the whole of it is tested without one: table-mount.ts
- * mounts it, table-view.ts draws it, row-names.ts names its rows' buttons, phone-view.ts fits it to a phone, and
- * picked.ts acts on the rows picked.
+ * (src/Admin/Form/Table.php). Nothing here touches the page but its language, which a number is written in, so the
+ * whole of it is tested without one: printed.ts reads the description, table-mount.ts mounts it, table-view.ts draws
+ * it, row-names.ts names its rows' buttons, phone-view.ts fits it to a phone, and picked.ts acts on the rows picked.
  */
 import type { Field, View } from '@wordpress/dataviews';
-import { described } from './describe';
+import { titleFields, type Narrow, type Titled } from './title-column';
 
 /** A row: its id, a value by column id, and the addresses its linked columns go to. */
 export type Record_ = Record< string, string > & { id: string };
@@ -39,14 +39,8 @@ export type Picked = {
 	};
 };
 
-/** What a table shows at a phone's width: its title column, the column under it, and the columns beside them. */
-export type Narrow = { title: string; description?: string; columns: string[] };
-
-/** A table's title column, as DataViews' primary column at every width, and the column under it in grey. */
-export type Titled = { title: string; description?: string };
-
 /** How wide a column of sentences is drawn, in DataViews' `layout.styles`. */
-export type Sized = Record< string, { minWidth: string; maxWidth: string } >;
+type Sized = Record< string, { minWidth: string; maxWidth: string } >;
 
 /** A table, as src/Admin/Form/Table.php describes it. */
 export type TableDescription = {
@@ -70,20 +64,6 @@ export type TableDescription = {
 	empty?: string;
 	footnote?: string;
 };
-
-/**
- * The table's description, from the JSON the server printed beside it.
- *
- * @param  kit The mount: `.cbuild-table`.
- * @throws {Error} A description that can't be read: the server's table is left as it is.
- */
-export function describeTable( kit: HTMLElement ): TableDescription {
-	return described< TableDescription >(
-		kit,
-		'.cbuild-table__description',
-		`The table ${ kit.dataset.cbuildTable ?? '' }`
-	);
-}
 
 /**
  * The view a table opens with: every column, its first page, filtered as the server asked, with its title column.
@@ -125,14 +105,9 @@ export function titledView( table: TableDescription, view: View ): View {
 			? view
 			: ( { ...view, layout: { ...view.layout, ...styles } } as View );
 	}
-	const own = [ titled.title, titled.description ];
 	return {
 		...view,
-		fields: ( view.fields ?? [] ).filter( ( id ) => ! own.includes( id ) ),
-		titleField: titled.title,
-		...( undefined === titled.description
-			? {}
-			: { descriptionField: titled.description } ),
+		...titleFields( titled, view.fields ?? [] ),
 		layout: { ...view.layout, ...styles },
 	} as View;
 }

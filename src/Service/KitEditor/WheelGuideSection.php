@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Service\SentFields;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
@@ -37,11 +38,11 @@ final class WheelGuideSection {
 	public static function from( array $sent, string $separator ): array {
 		$rows = array();
 		foreach ( RidingStyle::cases() as $style ) {
-			$fields = Typed::filled( Typed::map( $sent[ $style->value ] ?? null ), array( 'from', 'to' ) );
+			$fields = SentFields::filled( SentFields::map( $sent[ $style->value ] ?? null ), array( 'from', 'to' ) );
 			if ( array() === $fields ) {
 				continue;
 			}
-			$rows[] = array( 'style' => $style->value ) + array_map( static fn( string $size ): string => Typed::measure( $size, Unit::Millimetre, $separator ), $fields );
+			$rows[] = array( 'style' => $style->value ) + array_map( static fn( string $size ): string => SentFields::measure( $size, Unit::Millimetre, $separator ), $fields );
 		}
 		return array() === $rows ? array() : array( 'rows' => $rows );
 	}

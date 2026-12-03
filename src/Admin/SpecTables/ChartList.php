@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitWords;
 use CreativeBranding\SkateboardBuilder\Admin\SiteTime;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
@@ -90,7 +90,7 @@ final class ChartList {
 				'partsShort' => __( 'Parts', 'creative-skateboard-builder' ),
 				'readOn'     => __( 'Read on', 'creative-skateboard-builder' ),
 				'edit'       => __( 'Edit', 'creative-skateboard-builder' ),
-				'actions'    => Mount::menu(),
+				'actions'    => KitWords::menu(),
 				'delete'     => __( 'Delete', 'creative-skateboard-builder' ),
 				'gone'       => __( 'A deleted chart cannot be brought back.', 'creative-skateboard-builder' ),
 				'confirm'    => __( 'Delete the chart', 'creative-skateboard-builder' ),

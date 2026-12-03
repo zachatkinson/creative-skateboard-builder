@@ -110,13 +110,13 @@ final class SpecsForm {
 			$made = $made->suffix( $unit );
 		}
 		if ( null === $key || null === $reading || '' !== $field['value'] ) {
-			return NoteAsHelp::on( $made, $field['note'] );
+			return $made->helpWhereFits( $field['note'] );
 		}
 		$text = null === $key->unit() ? $reading->text : Labels::typed( $reading->text );
 		if ( Origin::Field !== $reading->origin && $order->rank( $reading->origin ) < $order->rank( Origin::Field ) ) {
 			return $made->value( $text )->readOnly( $field['note'] );
 		}
-		return NoteAsHelp::on( null === $field['options'] ? $made->placeholder( $text ) : $made, $field['note'] );
+		return ( null === $field['options'] ? $made->placeholder( $text ) : $made )->helpWhereFits( $field['note'] );
 	}
 
 	/**

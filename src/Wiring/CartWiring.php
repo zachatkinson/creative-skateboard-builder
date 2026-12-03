@@ -45,7 +45,7 @@ final class CartWiring {
 			CartHooks::class      => static fn( Container $c ): object => new CartHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
 			LineHooks::class      => static fn( Container $c ): object => new LineHooks( $c->lazy( BuildLines::class ), $c->get( Refusals::class ) ),
 			ThumbnailHooks::class => static fn( Container $c ): object => new ThumbnailHooks( $c->lazy( ComposedPictures::class ) ),
-			AgainHooks::class     => static fn( Container $c ): object => new AgainHooks( $c->lazy( BuildCart::class ) ),
+			AgainHooks::class     => static fn( Container $c ): object => new AgainHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
 			PriceHooks::class     => static fn( Container $c ): object => new PriceHooks( $c->lazy( BuildCart::class ) ),
 			ShowHooks::class      => static fn( Container $c ): object => new ShowHooks( $c->lazy( Kits::class ) ),
 			Refusals::class       => static fn( Container $c ): object => new Refusals( $c->lazy( Kits::class ) ),

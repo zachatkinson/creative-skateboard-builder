@@ -73,9 +73,9 @@ final class SettingsPage extends WC_Settings_Page {
 		$this->id    = 'cbuild';
 		$this->label = __( 'Builder', 'creative-skateboard-builder' );
 		parent::__construct();
-		add_action( 'woocommerce_admin_field_cbuild_mapping', array( $this, 'mappingField' ), 10, 0 );
-		add_action( 'woocommerce_admin_field_cbuild_order', array( $this, 'orderField' ), 10, 0 );
-		add_action( 'woocommerce_admin_field_cbuild_terms', array( $this, 'termsField' ), 10, 1 );
+		add_action( 'woocommerce_admin_field_' . Controls::MAPPING, array( $this, 'mappingField' ), 10, 0 );
+		add_action( 'woocommerce_admin_field_' . Controls::ORDER, array( $this, 'orderField' ), 10, 0 );
+		add_action( 'woocommerce_admin_field_' . Controls::TERMS, array( $this, 'termsField' ), 10, 1 );
 	}
 
 	/**
@@ -102,17 +102,17 @@ final class SettingsPage extends WC_Settings_Page {
 				),
 				...( Cards::SPECS === $card ? array(
 					array(
-						'type' => 'cbuild_mapping',
-						'id'   => 'cbuild_mapping',
+						'type' => Controls::MAPPING,
+						'id'   => Controls::MAPPING,
 					),
 					array(
-						'type' => 'cbuild_order',
-						'id'   => 'cbuild_order',
+						'type' => Controls::ORDER,
+						'id'   => Controls::ORDER,
 					),
 				) : array(
 					array(
-						'type'  => 'cbuild_terms',
-						'id'    => 'cbuild_terms_' . $card,
+						'type'  => Controls::TERMS,
+						'id'    => Controls::TERMS . '_' . $card,
 						'group' => $card,
 					),
 				) ),

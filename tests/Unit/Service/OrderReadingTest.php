@@ -235,6 +235,24 @@ final class OrderReadingTest extends TestCase {
 		self::assertSame( array( 54, 4, 14 ), array( $build->picks['wheels']->part, $build->picks['wheels']->quantity, $build->picks['wheels']->item ) );
 	}
 
+	public function test_every_spec_of_text_is_kept_in_its_order(): void {
+		$snapshot          = self::snapshot( false );
+		$snapshot['picks'] = array(
+			'deck' => array(
+				'part'     => 103,
+				'quantity' => 1,
+				'specs'    => array( 'deck_width' => '8.5000', 'deck_length' => '32.0000' ),
+			),
+		);
+		$reading = OrderReading::of(
+			array(
+				new OrderLine( 11, self::KIT, 1, 'Complete', 'a', 'kit', '', true, $snapshot ),
+				new OrderLine( 12, 103, 1, 'Deck', 'a', 'part', 'deck' ),
+			)
+		);
+		self::assertSame( array( 'deck_width' => '8.5000', 'deck_length' => '32.0000' ), $reading->builds[0]->picks['deck']->specs );
+	}
+
 	public function test_a_snapshot_short_of_words_or_specs_still_reads_with_what_it_has(): void {
 		$snapshot          = self::snapshot( false );
 		$snapshot['kit']   = 'seventy-seven';

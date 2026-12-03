@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Service\SentFields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 
@@ -54,17 +55,17 @@ final class SlotsDocument {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
-			$label = Typed::text( $row, 'label' );
-			$key   = Typed::text( $row, 'key' );
+			$label = SentFields::text( $row, 'label' );
+			$key   = SentFields::text( $row, 'key' );
 			if ( ! in_array( $key, $known, true ) ) {
 				// A key is the kit's own or it is made here, once: builds and orders store it.
 				if ( '' === $label ) {
 					continue;
 				}
-				$key = self::newKey( Typed::text( $row, 'kind' ), $label, $taken );
+				$key = self::newKey( SentFields::text( $row, 'kind' ), $label, $taken );
 			}
 			$taken[]  = $key;
-			$question = Typed::text( $row, 'question' );
+			$question = SentFields::text( $row, 'question' );
 			if ( '' !== $question && 1 === preg_match( '/\A.{1,' . KitSettings::MAX_QUESTION . '}/su', $question, $cut ) ) {
 				$questions[ $key ] = rtrim( $cut[0] );
 			}
@@ -105,8 +106,8 @@ final class SlotsDocument {
 	 */
 	public static function keysOf( ?array $stored ): array {
 		$keys = array();
-		foreach ( Typed::map( $stored['slots'] ?? null ) as $slot ) {
-			$key = Typed::text( Typed::map( $slot ), 'key' );
+		foreach ( SentFields::map( $stored['slots'] ?? null ) as $slot ) {
+			$key = SentFields::text( SentFields::map( $slot ), 'key' );
 			if ( '' !== $key ) {
 				$keys[] = $key;
 			}
@@ -145,26 +146,26 @@ final class SlotsDocument {
 	 * @return array<string, mixed>
 	 */
 	private static function slot( array $row, string $key, string $label ): array {
-		$units = Typed::text( $row, 'units' );
+		$units = SentFields::text( $row, 'units' );
 		$slot  = array(
 			'key'      => $key,
 			'label'    => $label,
-			'required' => Typed::on( $row, 'required' ),
+			'required' => SentFields::on( $row, 'required' ),
 			'units'    => 1 === preg_match( '/\A\d{1,9}\z/', $units ) ? (int) $units : $units,
 		);
-		$help  = Typed::text( $row, 'help' );
+		$help  = SentFields::text( $row, 'help' );
 		if ( '' !== $help ) {
 			$slot['help'] = $help;
 		}
 		$sources = array();
 		foreach ( array( 'categories', 'brands', 'products' ) as $kind ) {
-			$ids = Typed::ids( $row[ $kind ] ?? null );
+			$ids = SentFields::ids( $row[ $kind ] ?? null );
 			if ( array() !== $ids ) {
 				$sources[ $kind ] = $ids;
 			}
 		}
-		foreach ( Typed::map( $row['attributes'] ?? null ) as $taxonomy => $terms ) {
-			$ids = Typed::ids( $terms );
+		foreach ( SentFields::map( $row['attributes'] ?? null ) as $taxonomy => $terms ) {
+			$ids = SentFields::ids( $terms );
 			if ( array() !== $ids ) {
 				$sources['attributes'][] = array(
 					'taxonomy' => (string) $taxonomy,
@@ -175,7 +176,7 @@ final class SlotsDocument {
 		if ( array() !== $sources ) {
 			$slot['sources'] = $sources;
 		}
-		$default = Typed::ids( array( $row['default'] ?? null ) );
+		$default = SentFields::ids( array( $row['default'] ?? null ) );
 		if ( array() !== $default ) {
 			$slot['default'] = $default[0];
 		}

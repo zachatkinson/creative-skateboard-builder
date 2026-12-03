@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Support\LineWords;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use WC_Product;
@@ -25,11 +26,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A kit's line's item data: what it charges for assembly, and Edit build, which opens its builder at the review with
  * the build in its address and the build it replaces, so that the add there takes this one's place (spec: Review and
- * add to cart; D-157; the 1.6.0 audit's S4-4 and S4-15, D-1217).
+ * add to cart; D-157; the 1.6.0 audit's S4-4 and S4-15, D-1217). It places both entries for each cart that prints
+ * them, so it is named for the line's data, not for the link alone (the cohesion review's C-75).
  *
  * @since 1.7.0 From 0.5.0 to 1.6.0, in `ShowHooks`.
  */
-final class EditLink {
+final class KitLineData {
 
 	/**
 	 * Constructor.
@@ -130,13 +132,8 @@ final class EditLink {
 	 * @return array{key: string, value: string, display: string, raw_key: string}|null
 	 */
 	private static function assembly( string $said, mixed $line ): ?array {
-		$html = match ( $said ) {
-			'unsaid' => null,
-			'none'   => esc_html__( 'not added', 'creative-skateboard-builder' ),
-			'free'   => esc_html__( 'free', 'creative-skateboard-builder' ),
-			'fee'    => $line instanceof WC_Product ? (string) ShopCart::held()?->get_product_price( $line ) : '',
-		};
-		if ( null === $html ) {
+		$html = LineWords::assembly( $said, $line instanceof WC_Product ? (string) ShopCart::held()?->get_product_price( $line ) : '' );
+		if ( '' === $html ) {
 			return null;
 		}
 		return array(

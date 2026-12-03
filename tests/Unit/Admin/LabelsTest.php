@@ -155,4 +155,12 @@ final class LabelsTest extends TestCase {
 		self::assertSame( 'Not rebuilt: it stopped after its failures', Labels::index( Health::INDEX_FAILED ) );
 		self::assertSame( 'index_new', Labels::index( 'index_new' ) );
 	}
+
+	// The cohesion review's C-56: a spec's name and a value, from a key that may name no spec, said one way.
+	public function test_a_key_names_its_spec_and_its_value_or_is_shown_as_it_is(): void {
+		self::assertSame( Labels::spec( SpecKey::DeckWidth ), Labels::specNamed( 'deck_width' ) );
+		self::assertSame( 'grip_colour', Labels::specNamed( 'grip_colour' ) );
+		self::assertSame( Labels::value( SpecKey::DeckWidth, '8.25' ), Labels::valueNamed( 'deck_width', '8.25' ) );
+		self::assertSame( '8.25', Labels::valueNamed( 'grip_colour', '8.25' ) );
+	}
 }

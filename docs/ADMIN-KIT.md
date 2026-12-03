@@ -80,7 +80,7 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
     - `distinct( columns, message )`: the modal refuses a row whose values in those columns are another row's, and says the message.
   - **`RowsTable`, how the table draws the rows** (`RowsTable::of()`), each column named by its id or the range's:
     - `narrow( title, columns )`: what the table shows at a phone's width, 782 pixels and under: the title column, as DataViews' primary column, and the columns beside it. A row's Edit shows the rest. Without it, every column is shown (D-792);
-    - `titled( title )`: the column drawn as DataViews' title, bold and given the spare width at every width (D-1000);
+    - `titled( title )`: the column drawn as DataViews' title, bold and given the spare width at every width (D-1000), said in a screen table's shape, `{ title }` (`TitleColumn`, D-1230);
     - `headed( headings )`: a short heading for each column named, such as "Axle (in)"; the label stays the column's name in the modal and the words a screen reader reads (D-1000);
     - `figures( columns )`: columns of numbers, aligned to their end (D-1000);
     - `linking( columns )`: columns whose addresses draw as links named by their site, held between 10 and 16 rem (D-1000);
@@ -121,7 +121,7 @@ The kit draws a list as a DataViews table with each column, and nothing else: no
 
 ## A table of records
 
-What a screen lists and nobody edits in place, such as an import's changes or the Catalogue check's findings, is a `Table` (D-630). The screen prints its own table between `$table->open()` and `Table::close()`, which is the page with no script; the script draws a DataViews table of the same rows in front of it and hides the server's.
+What a screen lists and nobody edits in place, such as an import's changes or the Catalogue check's findings, is a `Table` (D-630). The screen prints its own table between `Mount::table( $table )` and `Mount::close()` (D-1229), which is the page with no script; the script draws a DataViews table of the same rows in front of it and hides the server's.
 
 ```php
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
@@ -133,13 +133,13 @@ $table = Table::of( 'cbuild-changes', __( 'What would change', 'creative-skatebo
     ->paged( 50 )
     ->listed( $rows ); // Each row an `id` and a value for each column; listed last.
 
-echo $table->open();
+echo Mount::table( $table );
 // The server's own table, and its "And N more." where it cuts the rows.
-echo Table::close();
+echo Mount::close();
 ```
 
 - `of( id, label, columns )`: the label names the table's region.
-- `listed( rows )`: each row's `id` and a value by column, and the address a linked column goes to. At most 5,000 go to the script (`ROWS_LIMIT`); `beyond()` counts the rest, for `footnote()` to say.
+- `listed( rows )`: each row's `id` and a value by column, and the address a linked column goes to. At most 5,000 go to the script (`ROWS_LIMIT`); `beyond()` counts the rest, and the table says "And N more." under itself from `KitWords::more()` (D-1231).
 - `numbered( column )`: whole numbers, sorted as numbers and written as the page's language writes them.
 - `searched( columns, label )`: the search field, matching those columns alone.
 - `filtered( column, choices, shown )`: a filter of the column's values, each shown by its label; `shown` is the values it opens filtered to.

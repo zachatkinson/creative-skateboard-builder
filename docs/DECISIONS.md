@@ -893,6 +893,24 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1217 · The carts' showing of a build is six classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-six-classes-each-with-one-job--2026-12-02)
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
+- [D-1220 · The specs import's summary says each count in a sentence of its own](#d-1220--the-specs-imports-summary-says-each-count-in-a-sentence-of-its-own--2026-12-02)
+- [D-1222 · Order again names the kit it could not put back, and the part that stopped it](#d-1222--order-again-names-the-kit-it-could-not-put-back-and-the-part-that-stopped-it--2026-12-02)
+- [D-1223 · BuildCart is one door to a check, an attach and the builds they share](#d-1223--buildcart-is-one-door-to-a-check-an-attach-and-the-builds-they-share--2026-12-02)
+- [D-1224 · SpecImport runs an import, and a reader and a plan of their own do the rest](#d-1224--specimport-runs-an-import-and-a-reader-and-a-plan-of-their-own-do-the-rest--2026-12-02)
+- [D-1225 · The order is written, shown and guarded by three classes, and a line's words have one home](#d-1225--the-order-is-written-shown-and-guarded-by-three-classes-and-a-lines-words-have-one-home--2026-12-02)
+- [D-1226 · Each Build-tab card says its labels and its title once](#d-1226--each-build-tab-card-says-its-labels-and-its-title-once--2026-12-02)
+- [D-1227 · The Build tab draws, the save reads what it needs, and a new kit's defaults have a class](#d-1227--the-build-tab-draws-the-save-reads-what-it-needs-and-a-new-kits-defaults-have-a-class--2026-12-02)
+- [D-1228 · Each Builder tab's form is acted on apart from its page](#d-1228--each-builder-tabs-form-is-acted-on-apart-from-its-page--2026-12-02)
+- [D-1229 · Mount prints a table's mount as it prints a form's](#d-1229--mount-prints-a-tables-mount-as-it-prints-a-forms--2026-12-02)
+- [D-1230 · A table's title column and phone view are said in one shape](#d-1230--a-tables-title-column-and-phone-view-are-said-in-one-shape--2026-12-02)
+- [D-1231 · The admin kit's shared words are translated in KitWords, and a table says how many more](#d-1231--the-admin-kits-shared-words-are-translated-in-kitwords-and-a-table-says-how-many-more--2026-12-02)
+- [D-1232 · The Build tab's refusals are placed apart from their words](#d-1232--the-build-tabs-refusals-are-placed-apart-from-their-words--2026-12-02)
+- [D-1233 · The width guide and the wheel guide are a card each](#d-1233--the-width-guide-and-the-wheel-guide-are-a-card-each--2026-12-02)
+- [D-1234 · Site Health's Info tab is filled apart from its tests](#d-1234--site-healths-info-tab-is-filled-apart-from-its-tests--2026-12-02)
+- [D-1235 · One reader of the failed background work](#d-1235--one-reader-of-the-failed-background-work--2026-12-02)
+- [D-1236 · One reader of the build's script files](#d-1236--one-reader-of-the-builds-script-files--2026-12-02)
+- [D-1237 · The admin kit's saved views and columns typed without casts](#d-1237--the-admin-kits-saved-views-and-columns-typed-without-casts--2026-12-02)
+- [D-1238 · One reader of what a form sent](#d-1238--one-reader-of-what-a-form-sent--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12341,6 +12359,425 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 - **Red run:** `BuilderRequestTest::test_the_address_chooses_the_screen_spec_tables_unless_another_tab_is_asked_for`, `Error: Class "CreativeBranding\SkateboardBuilder\Admin\BuilderRequest" not found`.
 - **Deliberate break,** `answer()` never giving the import's file: `Failed asserting that '' starts with "\xEF\xBB\xBFid,sku,name,"`, BuilderRequestTest.php:63.
 - **Restored:** the Builder page's integration tests pass, with the import's, the check's and the spec tables' screens (969 tests, 16 skipped as before).
+
+### D-1220 · The specs import's summary says each count in a sentence of its own · 2026-12-02
+
+**Context.** M17's L2-28, the 1.6.0 audit's S3-25. `wp cbuild specs import` ended with one sentence holding three counts (`SpecsCommand.php:158`, `:169`), with no `_n()`, so "1 would stay as they are" could not be said right in English or French.
+
+**Decision.** Each summary is four sentences joined by a space: a lead, then one sentence per count, each through `_n()` with its own translators comment.
+
+- **Dry run:** "Dry run: nothing was written. 1 part would change. 1 part would stay as it is. 0 rows cannot be read."
+- **Import:** "Imported. 121 parts changed. 1 part was already as the file has it. 0 rows were not written."
+
+"%s part would change." is the import tab's own sentence (`templates/admin/import.php`), so the two surfaces share it. The French is hand-written for the seven new entries.
+
+**Reason.** `_n()` for counts, and no sentence put together from pieces (`CLAUDE.md`, Strings).
+
+**Evidence.**
+
+- **Red run:** `CliTest::test_a_dry_run_says_what_a_file_would_do_and_writes_nothing` failed at CliTest.php:188, and `test_an_import_writes_the_rows_that_read_lists_the_rest_and_exits_1_for_them` at :224.
+- **Deliberate break,** the "stay" count's plural made singular: `+'… 0 part would stay as it is. …'` at CliTest.php:196.
+- **Restored:** CliTest's 10 tests pass.
+
+### D-1222 · Order again names the kit it could not put back, and the part that stopped it · 2026-12-02
+
+**Context.** M17's L2-28, the 1.6.0 audit's S11-19. Order again's refusal (`AgainHooks.php:167-171`) said "A build from that order cannot be bought as it was", naming neither the build nor what stopped it. An order of two builds left the shopper to guess which one.
+
+**Decision.** The notice leads with the kit's name: "Complete from that order cannot be bought as it was, so none of it was added. Build it again to order it." It then gives the cart's own sentences for each problem, through `Cart\Refusals::sentences()`, so the part and its slot are named as the cart names them, for example "Wheels: Wheels is sold out."
+
+- **Its parts.** `AgainHooks` takes the `Refusals` as a second, optional constructor argument, so the previous release's container still builds it with one (D-208).
+- **A build dropped after WooCommerce filled the cart.** Its kit's line was put back but a part's was not, so the notice names the kit with no reason.
+- **The old sentence stays** for a part whose kit line never came back and was not refused here, the one case where the kit is not known.
+
+**Reason.** A refusal says what was refused and why (`docs/UX-RESEARCH.md`, W4: never refuse with no reason), in the cart's words.
+
+**Evidence.**
+
+- **Red run:** `OrderAgainTest::test_a_build_the_shop_would_no_longer_sell_is_not_put_back_and_nothing_of_it_is_left_loose` failed at OrderAgainTest.php:168, and `test_a_build_with_a_part_woocommerce_leaves_out_is_not_put_back_in_pieces` at :181.
+- **Deliberate break,** the lead always the old sentence: both fail again, at :168 and :181.
+- **Restored:** OrderAgainTest, OrderTest and the container's tests pass.
+
+### D-1223 · BuildCart is one door to a check, an attach and the builds they share · 2026-12-02
+
+**Context.** The cohesion review's C-63 (W5-1). `Service\BuildCart` (425 lines) held two jobs:
+
+- it decided whether a build may be bought: read the request, then consider, judge, examine and recheck;
+- it put an accepted build's lines in the cart: attach, with Edit build's replace and the rollback.
+
+The two halves met only through the `$taken` and `$replacing` maps and the cached verdict.
+
+**Decision.** Four classes in `Service`, each with one job:
+
+| Class | Job |
+| --- | --- |
+| `BuildCheck` | Decides whether a build may be bought (`consider`, `recheck`). |
+| `BuildAttach` | Puts a taken build's lines in the cart and ties them to the kit's line (`attach`, `answering`). |
+| `TakenBuilds` | Holds what this request decided until the lines are in: each taken build with the build it replaces, and the last verdict. `claim()` forgets the verdict, because the cart is about to change. |
+| `HeldBuild` | Finds a build's lines already in the cart, and how many the cart holds. Both halves read it for Edit build's add (D-157). |
+
+`BuildCart` stays as the cart hooks' one door (CartHooks, AgainHooks, PriceHooks and BuildLines hold it lazily, D-208). Its constructor is unchanged, and each method is one call to `BuildCheck`, `BuildAttach`, `TakenBuilds` or `CartPricing` (D-1212).
+
+**Reason.** One job per class (Zach, 2 Dec). The judging can now be tested without the cart's writes, and the writes without a request.
+
+**Evidence.**
+
+- **Red run:** `TakenBuildsTest::test_a_build_is_held_from_being_taken_until_it_is_claimed_once`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\TakenBuilds" not found`.
+- **Deliberate break,** `claim()` not forgetting the verdict: three tests fail, at TakenBuildsTest.php:60, BuildCartTest.php:276 and :374.
+- **Restored:** the unit tests pass, and so do the integration tests over the cart, Order again, the prices and the Store API. Infection kills every mutant (100 % MSI) of `BuildCheck`, `BuildAttach`, `TakenBuilds`, `HeldBuild` and `BuildCart`.
+
+### D-1224 · SpecImport runs an import, and a reader and a plan of their own do the rest · 2026-12-02
+
+**Context.** The cohesion review's C-45. `Service\SpecImport` (524 lines) said in its own docblock that it "reads the specs sheet, shows what it would change, and writes it once confirmed". That is three jobs: reading the file into rows, planning each row, and running the import's lifecycle and batches.
+
+**Decision.** Three classes in `Service`:
+
+| Class | Job |
+| --- | --- |
+| `SheetReader` | Reads a sheet's text into the rows of an import that waits, or gives the codes of why it cannot. It saves nothing. |
+| `ImportPlan` | Says what some of an import's rows would do now (`plan`, `summary`). It writes nothing. |
+| `SpecImport` | Drives a confirmed import's lifecycle: it keeps what the reader gives, confirms it, runs its batches and clears it. |
+
+`SpecImport` keeps its constructor and its public names, `read`, `plan`, `summary` and `withLayers`, as one-line calls, because ImportReport, ImportScreen and the specs command call them. `ImportPlan` holds the `layer_image` column's reader as one `LayerColumn`, made by `withLayers()`, in place of the separate check and layer images that had to be null together. It hands that reader only the rows whose part was found, so a missing part no longer needs a stand-in ID of 0. `SheetReader::read()` takes every argument, because its one caller passes them all.
+
+**Reason.** One job per class (Zach, 2 Dec). The reading and the plan can be tested without the store, the queue or the log.
+
+**Evidence.**
+
+- **Red run:** `ImportPiecesTest::test_a_sheet_is_read_into_a_waiting_import_or_refused_with_why`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\SheetReader" not found`.
+- **Deliberate break,** `ImportPlan::withLayers()` without its clone: `ImportPiecesTest::test_a_plan_with_layers_is_a_copy_and_the_plan_it_came_from_passes_the_column_over` fails at "the plan it was called on reads no layer images".
+- **Restored:** the unit tests pass. `SpecImportTest` and `ContainerTest` now read the layer check through the plan. Infection kills every mutant (100 % MSI) of `SheetReader`, `ImportPlan` and `SpecImport`.
+
+### D-1225 · The order is written, shown and guarded by three classes, and a line's words have one home · 2026-12-02
+
+**Context.** The cohesion review's C-89, C-90 and C-76:
+
+- **C-89.** `Order\OrderHooks` wrote a build to the order (`item`, `tie`, `kit`) and also worded the order's lines (`displayKey`, `displayValue`, `subtotal`, `meta`, `name`).
+- **C-90.** The assembly words for `AssemblyChoice::said()` were written in four places: OrderHooks twice, `Cart\EditLink` and `Front\BuilderView\SummaryView`. "Assembly" and "Build" were each said twice in OrderHooks.
+- **C-76.** `OrderHooks::name()` re-worded `Cart\BuildLine::named()`, which was wording kept in a class that says what a line is.
+
+**Decision.**
+
+| Class | Job |
+| --- | --- |
+| `Order\BuildWriter` | Writes a build to the order's items, then ties its parts to its kit by their IDs. |
+| `Order\OrderLineWords` | Shows a build's lines wherever an order's items are listed. "Assembly" and "Build" are worded once, in its `words()`, which `displayKey()` and `named()` both read. |
+| `Order\KitByHand` | Refuses a kit on the order screen's Add products. |
+| `Support\LineWords` | Words a build's lines the same in the carts and on the order: `named()` (from `BuildLine`), `assembly()` (bare) and `assemblyLine()` (after "Assembly:"). |
+
+`OrderHooks` registers the hooks. Each callback keeps its 1.6.0 name and is one call, because the previous release's container is checked for those names (D-208) and the hooks call services that hold the logic. `EditLink::assembly()`, `ClassicLines` and `CartLineExtension` call `LineWords`.
+
+`SummaryView::assembly()` is lane 1's file, and lane 1 is working in it now. The lead moves it onto `LineWords::assemblyLine()` in the landing tree. Until then, `LineWords`' docblock names it as the last copy.
+
+**Reason.** One job per class (Zach, 2 Dec), and one home for each sentence, so the carts, the order and the builder cannot word the same assembly differently.
+
+**Evidence.**
+
+- **Red run:** `LineWordsTest::test_a_part_is_named_with_its_slot`, `Error: Class "CreativeBranding\SkateboardBuilder\Support\LineWords" not found`.
+- **Deliberate break,** `assemblyLine()` saying "not added" for free assembly: `LineWordsTest.php:31` fails, and so does `OrderTest::test_a_kits_line_on_the_order_says_what_its_amount_is_in_place_of_a_bare_price`.
+- **Restored:** the unit tests and the integration tests over the order, the emails, the cart, Order again, the workshop, privacy and the Store API pass. Infection kills every mutant of `LineWords` (100 % MSI). The three Order classes join OrderHooks in Infection's list of WooCommerce-bound files, which integration tests prove (D-137).
+
+### D-1226 · Each Build-tab card says its labels and its title once · 2026-12-02
+
+**Context.** The cohesion review's C-88, and the section-title half of C-91. Every Build-tab card said its fields' labels twice: once in the form with no script and once in the admin kit's. `Refusals` kept a third copy of the labels so a save's notices could name a field, and its `title()` and `BuildTab::groups()` were the third and fourth copies of each card's title. `Switches::on()` was private, and its test was re-inlined six times in Layout, Presets and Guides.
+
+**Decision.**
+
+- Each card owns its labels and its title. `Slots`, `Presets`, `Rules`, `Picture` and `Guides` get a `label($key)`, and `Page` gets a `label()`. `Assembly`, `Layout` and `Switches` already had one; `Switches` now also words `view_3d_opens` and `view_3d`.
+- Every card has a `title()`. `Guides::title($card)` covers both guides.
+- Each card's two forms call its own `label()`. `Refusals::labels()` and `Refusals::title()` call the cards. So do the sections of `BuildTab::groups()`.
+- Text said twice inside a card is said once:
+  - where the 3D view opens: its label and its help;
+  - the Save build and Link to this build notes;
+  - Show the width guide's help.
+- `Switches::on()` is public, and the cards that inlined it call it.
+
+A notice now names a field exactly as its card labels it, so three notices read differently:
+
+| Field | Before | Now |
+| --- | --- | --- |
+| Axle fit | "The axle fits within" | "With no range: the axle fits within" |
+| Riser suggestion | "Wheel over the limit by up to" | "For a wheel over the limit by up to" |
+| Fee | "Fee" | "Fee ($)", with the shop's currency |
+
+`BuildTabTest` expects the fee's new wording.
+
+**Reason.** One job per class (Zach, 2 Dec), and one home for each label, so the tab, the kit and the notices cannot drift apart. The difference above shows that they already had.
+
+**Evidence.**
+
+- **Red run:** `BuildTabLabelsTest::test_a_notice_names_a_field_by_the_label_its_card_gives_it`, `Error: Call to undefined method …\Admin\BuildTab\Slots::label()`. `test_a_switch_the_kit_says_nothing_of_is_on` fails with "Call to private method …\Switches::on()".
+- **Deliberate break,** `Refusals::labels()` giving `Rules`' `over` a word of its own again: `BuildTabLabelsTest.php:37` fails on the riser suggestion's name.
+- **Restored:** the unit tests pass, with `SwitchesTest` now reading Ready-build picks' note whole and a test that no card gives two fields one label. 292 integration tests pass over the Build tab, the kit editor, the guides, assembly and presets. The unit suite's WordPress shims gain `get_woocommerce_currency_symbol()`, which the fee's label reads. Infection kills every mutant of the cards it mutates (100 % MSI).
+
+### D-1227 · The Build tab draws, the save reads what it needs, and a new kit's defaults have a class · 2026-12-02
+
+**Context.** The rest of the cohesion review's C-91; D-1226 took its section titles. Besides drawing the tab, `Admin\BuildTab` did three other jobs:
+
+- it read and sanitised `$_POST` (`save()`, `clean()`);
+- it read back the transient that `Save::save()` writes for a refused save;
+- it held a new kit's defaults (`fresh()`), with `Slots::fresh()` beside them.
+
+**Decision.**
+
+- `Save::fromPost()` reads what the tab posted, as plain text, and keeps the lines of a field that takes them. `BuildTab::save()` keeps the capability check and hands the result to `Save`.
+- `Save::kept($kit)` reads what a refused save kept, once. The writer and the reader of that transient are now one class.
+- `BuildTab\Fresh` gives the documents a kit has none of stored: `document($name, $unsaved, $assembly)` and `slots()`.
+- `Slots::fresh()` stays, marked `@api`, as a call to `Fresh::slots()`, because the previous release's BuildTab calls it (PreviousContainerTest, D-208).
+
+**Reason.** One job per class (Zach, 2 Dec): BuildTab draws the tab.
+
+**Evidence.**
+
+- **Red runs:**
+  - `FreshTest::test_a_new_kit_starts_from_a_complete_the_seeded_rules_and_the_shops_assembly`: `Error: Class "…\Admin\BuildTab\Fresh" not found`.
+  - `BuildTabSaveReadTest`: `Error: Call to undefined method …\BuildTab\Save::fromPost()` and `…::kept()`.
+- **Deliberate break,** help dropped from the fields that keep their lines: `BuildTabSaveReadTest.php:44` fails.
+- **Restored:**
+  - the unit tests pass;
+  - so do 261 integration tests over the Build tab and the kit editor;
+  - Infection kills every mutant of `Fresh` (100 % MSI). Infection does not mutate `Save`, which integration tests prove.
+
+### D-1228 · Each Builder tab's form is acted on apart from its page · 2026-12-02
+
+**Context.** The cohesion review's C-48. Each of the Builder page's three screens handled its tab's POST and also drew the tab, and the two halves were coupled through instance state:
+
+| Screen | State |
+| --- | --- |
+| CheckScreen | `$found`, `$ran`, `$stale`, `$asked`, `$offered` |
+| SpecTablesScreen | `$refused` |
+| ImportScreen | `$refused`, `$key` |
+
+SpecTablesScreen's own doc said "and".
+
+**Decision.** For each screen, one class acts on the form and one value holds what it came to:
+
+| Actions | Answer |
+| --- | --- |
+| `Check\CheckActions`: runs the check, asks for a reindex, or offers parts again and runs the check. `recalled()` gives the last run where nothing was asked. | `Check\CheckAnswer` |
+| `SpecTables\ChartActions`: adds, saves or deletes a chart. | `SpecTables\ChartAnswer`: where to go, or the refusal. |
+| `Import\ImportActions`: reads, confirms or discards a file. `asked()` moves here from the screen. | `Import\ImportAnswer`: where to go, why the file was refused, and the key. |
+
+Each screen keeps its constructor and its `handle()`, which is now one call to its actions class (D-208, and BuilderRequest calls it). `render()` draws from the answer. The action comparisons stay on `$_POST['cbuild_action']`, which the API surface reads.
+
+All three actions classes join the screens in Infection's list of request-bound files.
+
+**Reason.** One job per class (Zach, 2 Dec): a screen draws.
+
+**Evidence.**
+
+- **Red run:** `ScreenActionsTest`, three errors: `Class "…\Admin\Check\CheckActions" not found`, then the same for `ChartActions` and `ImportActions`.
+- **Deliberate break,** `ImportActions` answering a refused file without its key: `ScreenActionsTest.php:97` fails, "kept when the file is refused (#202)".
+- **Restored:** the unit tests pass, and so do 979 integration tests over the three screens, BuilderRequest and the builder.
+
+### D-1229 · Mount prints a table's mount as it prints a form's · 2026-12-02
+
+**Context.** The cohesion review's C-46. `Admin\Form\Table` described a DataViews table and also printed its mount. `open()` copied `Mount::open()`'s JSON encoding, its `'{}'` fallback and its shell of a box, a script and a box for the server's controls. `close()` was the same as `Mount::close()`.
+
+**Decision.**
+
+- `Mount::table($table)` opens a table's mount, and `Mount::close()` ends both kinds.
+- `Mount::open()` and `Mount::table()` share one private `shell()`, which writes the box, the description as JSON and the server's box, named `cbuild-form` or `cbuild-table`.
+- `Table::open()` and `Table::close()` are gone. `templates/admin/check.php` and `templates/admin/import-list.php` call `Mount`.
+- The markup is unchanged, byte for byte.
+
+**Reason.** One job per class (Zach, 2 Dec): Table describes a table, and Mount prints every mount.
+
+**Evidence.**
+
+- **Red run:** `AdminFormMountTest::test_a_tables_mount_holds_its_description_and_the_servers_table_as_it_was`, `Error: Call to undefined method …\Admin\Form\Mount::table()`.
+- **Deliberate break,** `shell()` writing the form's summary after the script: `AdminFormMountTest.php:108` fails.
+- **Restored:** 63 integration tests over the mounts, the Catalogue check and the import pass.
+
+### D-1230 · A table's title column and phone view are said in one shape · 2026-12-02
+
+**Context.** The cohesion review's C-47. A screen's `Table` and a list's `RowsTable` each built the title column and the phone view in their own way, and each ran its own "column named twice" check. The JSON shapes differed as well: a table's title was `{ title, description? }`, while a list's was a bare string. On the script side, `table.ts`, `list-layout.ts` and `phone-view.ts` each turned a title into DataViews' `titleField` and `descriptionField` themselves.
+
+**Decision.**
+
+- `Admin\Form\TitleColumn` says a title, `{ title, description? }`, and a phone view, `{ title, description?, columns }`, in one shape for both tables. It refuses a column under itself or a column named twice, naming the column.
+- `Table` still checks that it has each column it names. `RowsTable` records them for `Rows::drawnBy()`.
+- A list's `titled` is now `{ title }`, as a table's is.
+- In the script, `form/title-column.ts` holds the two types and `titleFields()`. `table.ts`'s `titledView()`, `list-layout.ts`'s `listView()` and `phone-view.ts`'s `shownView()` all draw through it. `describe.ts` reads the same types.
+- The coordinator chose to fix this in full and not defer it. Partner 2's admin script refactors were merged first.
+
+**Reason.** One job per class (Zach, 2 Dec): the title column is described in one place, on each side of the wire.
+
+**Evidence.**
+
+- **Red run, PHP:** `TitleColumnTest`, `Error: Class "…\Admin\Form\TitleColumn" not found`.
+- **Red run, script:** `admin-form-list.test.ts`, "draws its title, short headings, figures at their end, addresses as links and compact rows where it says": `AssertionError: expected { type: 'table', …(5) } to deeply equal …`. The old `listView()` filtered and used the list's title as a string.
+- **Deliberate break,** `titleFields()` dropping the description: eight Vitest tests fail, among them `admin-form-table.test.ts`, "makes the title and the column under it the primary column, taken out of the others".
+- **Mutation:** StrykerJS on `title-column.ts`, `table.ts`, `phone-view.ts` and `list-layout.ts` scores 100 %. Infection scores 100 % on `TitleColumn`, `Table` and `RowsTable`; `RowsTableTest` kills the four mutants `RowsTable` already had.
+- **Restored:** 1,376 Vitest tests and the unit tests pass, and so do 134 integration tests over the spec charts, the check, the import, the mounts and the Build tab.
+
+### D-1231 · The admin kit's shared words are translated in KitWords, and a table says how many more · 2026-12-02
+
+**Context.** This covers two findings from the cohesion review.
+
+- **C-49:** `Mount` printed a form's mount and also held the kit's translated words. `Mount::menu()` was reached from `Table` and `ChartList`, which print no mount.
+- **C-50:** "And %s more." was built by hand four times: in `Check\FindingsTable`, in `Import\ReportTables` and in two templates. `Table::beyond()` existed only to feed it.
+
+**Decision.**
+
+- `Admin\Form\KitWords` translates the kit's shared words:
+  - `list()`: a list's row actions, the snackbar and the modal's buttons;
+  - `menu()`;
+  - `more($count)`.
+- `Table::toArray()` writes its own footnote from `beyond()` whenever rows were left out, so `Table::footnote()` and the two classes' footnoting are gone.
+- `templates/admin/check.php` and `import-list.php` call `KitWords::more()` for the page without the script.
+- `Mount::words()` and `Mount::menu()` stay as `@api` delegates, because the previous release calls them from outside the class (D-208, D-1271).
+
+**Reason.** One job per class (Zach, 2 Dec): Mount prints mounts, and a sentence is translated in one place.
+
+**Evidence.**
+
+- **Red run:**
+  - `KitWordsTest`: `Error: Class "…\Admin\Form\KitWords" not found`.
+  - `TableTest::test_the_script_is_given_at_most_its_limit_of_rows_and_the_rest_are_counted`: "Failed asserting that null is identical to 'And 3 more.'".
+- **Deliberate break,** the footnote only past one row: `TableTest.php:254` fails, "null is identical to 'And 1 more.'". The integration tests' 5 and 2 rows missed this break, so the boundary test was added.
+- **Mutation:** Infection scores 100 % on `KitWords`, `Table` and `Mount`.
+- **Restored:** the unit tests and the integration tests over the Catalogue check, the import, the spec charts and the mounts pass.
+
+### D-1232 · The Build tab's refusals are placed apart from their words · 2026-12-02
+
+**Context.** The cohesion review's C-92. `BuildTab\Refusals` gave itself three jobs in its own docblock: wording the refusals, saying where each notice leads, and saying where the admin kit's summary shows each. The placing job (`onForm`, `section`, `first`, `refusedFields`, `notice`) held its own table of field ids, and its `SWITCHES` repeated the switches' list.
+
+**Decision.**
+
+- `BuildTab\RefusalPlaces` places the refusals: `onForm()`, `section()`, `first()`, `refusedFields()` and `notice()`. `Refusals` keeps the words.
+- Each card names the field a notice of its section lands on: `Rules::FIRST` and `RISERS`, `Assembly::FIRST`, `Picture::FIRST`, `Layout::FIRST`, and `Guides::WIDTH_FIRST`, `WIDTH_ROWS` and `WHEELS_FIRST`.
+- `onForm()` tries the controls longest first and stops at the first that starts the refused field, in place of keeping a running best.
+- The labels take the switches from `Switches::ids()`.
+- `Refusals`' five moved methods stay as `@api` delegates, because the previous release calls them from outside the class (D-208, D-1271).
+- `RefusalPlaces` is mutated: only the delegates in `Refusals` stay out of Infection's list.
+
+**Reason.** One job per class (Zach, 2 Dec). The cards own their fields, and the routing table no longer keeps its own copy of them.
+
+**Evidence.**
+
+- **Red run:** `RefusalPlacesTest`, `Error: Undefined constant …\Admin\BuildTab\Rules::FIRST` and `Error: Class "…\Admin\BuildTab\RefusalPlaces" not found`.
+- **Deliberate break,** the assembly's section summed up on the layout's field: `RefusalPlacesTest.php:64` fails.
+- **Mutation:** Infection scores 100 % on `RefusalPlaces`. The tests for a list's own refusal, the settings alone, a start with no hyphen after it, the longest start, and `first()` and `refusedFields()` kill the thirteen mutants the first run left.
+
+### D-1233 · The width guide and the wheel guide are a card each · 2026-12-02
+
+**Context.** The cohesion review's C-93. `BuildTab\Guides` held two cards that share nothing but `Fields`: the width guide and the wheel guide. It read the width guide twice, once in `width()` and once in `widthForm()`. Its `typedOver()` was a check that only the save makes.
+
+**Decision.**
+
+- **`BuildTab\WidthGuideCard`** draws the width guide. It holds `groups()`, `form()`, `typedOver()`, `label()`, `title()`, `FIRST` and `ROWS`, and reads the guide once through a private `kept()`.
+- **`BuildTab\WheelGuideCard`** draws the wheel guide. It holds `groups()`, `form()`, `label()`, `title()` and `FIRST`.
+- **`Guides`** keeps only the previous release's five calls, each one call to a card, `@api` (D-208, D-1271).
+- **`typedOver()` stays with the width card,** not in `Save` as the review suggested. It compares what was sent with the rows the card draws as the builder's. `Save` is out of Infection's reach (a request and transients), and the 1.6.0 audit's S13-3 put this check under mutation testing, which keeping it in the card preserves.
+- **The callers move to the cards:** `BuildTab`, `Save`, `Refusals` and `RefusalPlaces`. Each label key loses its prefix: the wheel card's are `from` and `to`.
+
+**Reason.** One job per class (Zach, 2 Dec): one card per class.
+
+**Evidence.**
+
+- **Red run:** `GuidesTest` and `RefusalPlacesTest`, `Error: Class "…\Admin\BuildTab\WidthGuideCard" not found`.
+- **Deliberate break,** `kept()` reading the builder's rows backwards: `GuidesTest.php:72` and `:101` fail.
+- **Mutation:** Infection scores 100 % on `WidthGuideCard`, `WheelGuideCard`, `Guides` and `RefusalPlaces`.
+- **Restored:** the unit tests, the Build tab's integration tests and `composer check` pass.
+
+### D-1234 · Site Health's Info tab is filled apart from its tests · 2026-12-02
+
+**Context.** The cohesion review's C-96. `Health\SiteHealth` worded the four Site Health tests and also filled the Info tab, about 90 lines across `info`, `settingsInfo` and `stateInfo`. Its `routes()` also wrote the Catalogue check's route out as a literal when `self::ROUTE` already held it.
+
+**Decision.**
+
+- `Health\SiteInfo` fills the Info tab with the plugin's section: its version and its database's, the shop's settings, the specs index and the failed jobs.
+- `SiteHealth::info()` stays as the hook's callback, which the previous release names (D-208), and hands the section to `SiteInfo`.
+- `routes()` keeps the route written out, beside a comment that says why: the public API's snapshot (`composer api:check`) reads a route from the `register_rest_route()` call, and given `self::ROUTE` it lost `cbuild/v1/site-health/catalogue-check` (`ApiRemovalTest`).
+- `SiteInfo` joins `SiteHealth` in Infection's list of WordPress-bound files: it reads the settings and the migrations through WordPress, and the integration suite covers it.
+- The review's other half, a health service that reports the composed pictures' state, crosses lane 3's C-103 (`ComposedPictures`). It is left to that finding, so the two lanes don't each build one.
+
+**Reason.** One job per class (Zach, 2 Dec): the tests are one job, and the Info tab is another.
+
+**Evidence.**
+
+- **Red run:** `SiteHealthTest::test_the_info_tab_is_filled_by_site_info_and_anything_else_is_left_as_it_is`, `Error: Class "…\Health\SiteInfo" not found`.
+- **Deliberate break,** `SiteInfo` writing its section under another key: `SiteHealthTest.php:480` and `:508` fail.
+- **Restored:** 91 integration tests over Site Health, the grip's renditions and the state route pass, and so does `composer check`.
+
+### D-1235 · One reader of the failed background work · 2026-12-02
+
+**Context.** The cohesion review's C-52. Site Health (`Health::jobs()`) and the Catalogue check (`CatalogueCheck::work()`) each read the failed background work themselves: the reindex's state, the failed jobs counted from `Health::since()`, and the import's state.
+
+**Decision.**
+
+- `Service\FailedWork` reads all three once. `read()` gives the reindex, the import, and the jobs that failed since the last reindex finished. `since()` moves to it from `Health`.
+- `Health::jobs()` and `CatalogueCheck::work()` build it from the stores they already hold, so neither constructor changes and the previous release's container still builds both (D-208).
+- `Health::since()` stays as an `@api` delegate (D-1271).
+- The review's optional half, splitting `CatalogueCheck` into kit checks and part-source checks, is not taken here. `CatalogueCheck` is 479 lines, and its three kinds of check share the run's caches of slots and parts. That split is a finding of its own, left for the release audit to weigh.
+
+**Reason.** One job per class (Zach, 2 Dec): there is one reader of the background work.
+
+**Evidence.**
+
+- **Red run:** `FailedWorkTest`, `Error: Class "…\Service\FailedWork" not found`.
+- **Deliberate break,** `read()` counting failed jobs from the beginning: `FailedWorkTest.php:40` and `HealthTest.php:143` fail.
+- **Mutation:** Infection scores 100 % on `FailedWork`, `Health` and `CatalogueCheck`.
+- **Restored:** `composer check` passes.
+
+### D-1236 · One reader of the build's script files · 2026-12-02
+
+**Context.** The cohesion review's C-35. Three places read the `.asset.php` file the build writes beside a script: `Admin\Form\Assets::read()` for the admin kit's screens, `Admin\PartSpecs\Assets::load()` and `Cart\CartAssets::lines()`. The last two each wrote their own `is_readable()` and `require`, checked only the version, and dropped the dependencies the build lists.
+
+**Decision.**
+
+- `Admin\Form\BuiltScript::read()` is the one reader, moved from `Admin\Form\Assets`: the path, the dependencies that are handles, and the version or false.
+- `BuiltScript::needs()` puts a page's own handles after the build's, each once. Part specs and the cart register their scripts with it, so a dependency the build comes to list is loaded too. Today both builds list none, so nothing a page loads changes.
+- It sits in the admin kit (`Admin\Form`), which every presentation class may use and which may use nothing of the plugin's but WordPress (deptrac's layers). `Support` refused it there: the kit may not depend on it.
+
+**Reason.** One job per class (Zach, 2 Dec): one reader of the build's files, and no script that ignores what its build says it needs.
+
+**Evidence.**
+
+- **Red run:** `BuiltScriptTest`, `Error: Class "…\Support\BuiltScript" not found`, before the class moved to the admin kit.
+- **Deliberate break,** `read()` keeping a dependency that is not a word: `BuiltScriptTest.php:44` fails.
+- **Mutation:** Infection scores 100 % on `BuiltScript`, once a test reads a build that returns an `ArrayObject`.
+- **Restored:** `composer check` passes.
+
+### D-1237 · The admin kit's saved views and columns typed without casts · 2026-12-02
+
+**Context.** The S5-3 gate is to refuse `as unknown as` in the plugin's TypeScript. Two of the last casts were in the admin kit. `views.ts` cast `@wordpress/data`'s `select` and `dispatch` to the saved views' registry, because the package types a store reached by its name as anything (`select`) or unknown (`dispatch`). `list-columns.ts` cast the list's columns, because `fieldsOf()` gave fields for a form's data (`Field< Data >`), not for one of its rows (`Field< Row >`), and DataViews' field type takes its item both ways.
+
+**Decision.**
+
+- `fieldsOf()` and the three builders behind it take the item's type, `Data` unless a caller says otherwise. `columnsOf()` asks for `fieldsOf< Row >()`, so the columns are typed as what they are, with no cast.
+- The saved views' default registry is written out over `@wordpress/data`:
+  - the preferences' value is read as unknown;
+  - `set` is read from the store's actions and called only when it is a function.
+- A store with no `set` throws "The store core/preferences keeps no preference." in place of a `TypeError` on `undefined`. Each screen's script depends on `wp-preferences` (`Admin\Form\Assets`), so the error is never expected; when it happens, it names the store.
+
+**Reason.** S5-3: a cast that hides a type also hides the shape it assumes. The registry now checks the one assumption it makes.
+
+**Evidence.**
+
+- **Red run:** the test that saves with no registry given, run on the previous `views.ts`, fails at `admin-form-views.test.ts:155` with `Received: "Cannot read properties of undefined (reading 'set')"`.
+- **Deliberate break,** the `set` check inverted: `admin-form-views.test.ts:136` and `:155` fail.
+- **Mutation:** StrykerJS scores 100 % on `describe.ts`, `list-columns.ts` and `views.ts`, with 268 mutants killed.
+- **Restored:** `npm run check` passes, and `composer check` passes.
+
+### D-1238 · One reader of what a form sent · 2026-12-02
+
+**Context.** The cohesion review's C-34. Three classes read a field the browser sent: `KitEditor\Typed` for the Build tab's documents, `SettingsEditor::text()` for WooCommerce > Settings > Builder, and `AssemblyFields` (`:38`, `:66`), whose copy matches `Typed`'s word for word, docblock included.
+
+**Decision.**
+
+- `KitEditor\Typed` moves out of the kit editor as `Service\SentFields`, unchanged, and the Build tab's documents call it by its new name. It was new in 1.7.0, so no release names it.
+- `SettingsEditor` drops its own reader and reads each line through `SentFields::map()` and `SentFields::text()`.
+- `AssemblyFields` sits with lane 3, which is still working in `Service`. The coordinator moves it onto `SentFields` at X-1, and the reader's docblock names it as the caller still to move.
+
+**Reason.** One job per class (Zach, 2 Dec): there is one reader of what a form sent.
+
+**Evidence.**
+
+- **Red run:** `SentFieldsTest`, `Error: Class "…\Service\SentFields" not found`.
+- **Deliberate break,** `text()` no longer trimming: `SentFieldsTest.php:28`, `SettingsEditorTest.php:88` and `:231` fail.
+- **Mutation:** Infection scores 100 % on `SentFields` and `SettingsEditor`.
+- **Restored:** `composer check` passes.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

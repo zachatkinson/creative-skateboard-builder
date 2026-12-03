@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <h3 id="<?php echo esc_attr( $cbuild_list['id'] ); ?>"><?php echo esc_html( $cbuild_list['heading'] ); ?></h3>
-<?php echo $cbuild_list['table']->open(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG. ?>
+<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::table( $cbuild_list['table'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG. ?>
 <div class="cbuild-scroll" role="region" aria-labelledby="<?php echo esc_attr( $cbuild_list['id'] ); ?>" tabindex="0">
 	<table class="widefat striped">
 		<thead>
@@ -40,9 +40,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 <?php if ( $cbuild_list['more'] > 0 ) : ?>
 	<p>
 		<?php
-		/* translators: %s: how many more rows a list has than it shows. */
-		echo esc_html( sprintf( _n( 'And %s more.', 'And %s more.', $cbuild_list['more'], 'creative-skateboard-builder' ), number_format_i18n( $cbuild_list['more'] ) ) );
+		echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\Form\KitWords::more( $cbuild_list['more'] ) );
 		?>
 	</p>
 <?php endif; ?>
-<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Table::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
+<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
