@@ -896,6 +896,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1446 · Four service members only tests read go, and the order box's unused capability constant](#d-1446--four-service-members-only-tests-read-go-and-the-order-boxs-unused-capability-constant--2026-12-03)
 - [D-1447 · The picture's renderer port and its composed implementation go; the page's renderer stands alone](#d-1447--the-pictures-renderer-port-and-its-composed-implementation-go-the-pages-renderer-stands-alone--2026-12-03)
 - [D-1448 · A layout no longer carries what its board assumed](#d-1448--a-layout-no-longer-carries-what-its-board-assumed--2026-12-03)
+- [D-1449 · A settings draft keeps the order and the problems, which the screen reads](#d-1449--a-settings-draft-keeps-the-order-and-the-problems-which-the-screen-reads--2026-12-03)
 
 ## The decisions
 
@@ -12635,5 +12636,17 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** a property only its own tests read is a second answer to keep in step with the first.
 
 **Tests.** Red, with its line out of the baseline: `composer analyse:src` reported `src/Domain/Picture/Layout.php:75:Property ...Domain\Picture\Layout::$assumed is never read`. Green after, with the line gone; `composer test:coverage` holds the domain at 100 % of lines and branches.
+
+**Status:** Accepted.
+
+### D-1449 · A settings draft keeps the order and the problems, which the screen reads · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). `Service\SettingsDraft` carried the mapping lines that read and the built terms as well as the order and the problems. The settings screen's `Admin\Settings\Refused` reads the draft's order and problems, and shows back what was typed from the request itself, so `$mapping` and `$terms` were written by `SettingsEditor::submit()` and read only by tests. The baseline held both as never read.
+
+**Decision.** `SettingsDraft` is `( order, problems )`; `SettingsEditor::submit()` builds it so (one line in lane 2's file). `SettingsEditorTest`'s eight assertions of the draft's mapping and terms go, and `AssemblyFieldsTest` compares the kit's assembly with the terms the shop saved; what the editor saves is still asserted through the settings it wrote, and whether it saved through `saved()` and the save count. The class is not a service and not public. 1.6.0's own `SettingsEditor` builds the draft with four arguments, so a settings save in the very request that replaces the files could fail; an update request saves no settings, and the screen's next request runs this release's editor.
+
+**Why:** what the screen shows back is the request's, so a copy on the draft was a second answer nobody asked for, and the assertion "the lines that read are kept for the screen" described a use that no longer exists.
+
+**Tests.** Red, with the two lines out of the baseline: `composer analyse:src` reported `src/Service/SettingsDraft.php:38:Property ...SettingsDraft::$mapping is never read` and the same for `$terms`. Green after, with the lines gone; `SettingsEditorTest` and the settings screen's tests pass.
 
 **Status:** Accepted.

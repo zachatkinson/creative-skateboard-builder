@@ -67,7 +67,6 @@ final class SettingsEditorTest extends TestCase {
 			),
 			array_map( static fn( AttributeMap $map ): array => $map->toArray(), $this->settings->mapping )
 		);
-		self::assertSame( $draft->mapping, $this->settings->mapping );
 		self::assertSame( array( 'field', 'attribute', 'table' ), $this->settings->order?->names() );
 		self::assertSame( $draft->order, $this->settings->order );
 	}
@@ -155,7 +154,6 @@ final class SettingsEditorTest extends TestCase {
 			$draft = $this->editor->submit( $lines, $order );
 			self::assertFalse( $draft->saved() );
 			self::assertNull( $draft->order );
-			self::assertCount( 1, $draft->mapping, 'the lines that read are kept for the screen' );
 			self::assertSame( array( array( 'code' => 'order_invalid', 'line' => 0 ) ), $draft->problems );
 		}
 		self::assertSame( 0, $this->settings->saves );
@@ -201,8 +199,6 @@ final class SettingsEditorTest extends TestCase {
 		$draft = $this->editor->submit( array( self::line( 'pa_width', 'deck_width' ) ), self::ORDER, self::TERMS, ',' );
 		self::assertTrue( $draft->saved() );
 		self::assertSame( 1, $this->settings->saves );
-		self::assertNotNull( $draft->terms );
-		self::assertSame( $draft->terms, $this->settings->terms() );
 		self::assertSame(
 			array(
 				'build_discount'       => '7.5',
@@ -255,7 +251,6 @@ final class SettingsEditorTest extends TestCase {
 		$this->editor->submit( array(), self::ORDER, self::TERMS, ',' );
 		$draft = $this->editor->submit( array( self::line( 'pa_width', 'deck_width' ) ), self::ORDER );
 		self::assertTrue( $draft->saved() );
-		self::assertNull( $draft->terms );
 		self::assertSame( 750, $this->settings->terms()->discount );
 		self::assertCount( 1, $this->settings->mapping );
 	}
@@ -321,12 +316,9 @@ final class SettingsEditorTest extends TestCase {
 	public function test_a_wrong_term_keeps_a_good_mapping_from_saving_and_a_wrong_line_keeps_good_terms(): void {
 		$draft = $this->editor->submit( array( self::line( 'pa_width', 'deck_width' ) ), self::ORDER, array( 'rate' => '1' ) + self::TERMS, ',' );
 		self::assertFalse( $draft->saved() );
-		self::assertNull( $draft->terms );
-		self::assertCount( 1, $draft->mapping );
 
 		$draft = $this->editor->submit( array( self::line( 'pa_width', 'nothing' ) ), self::ORDER, self::TERMS, ',' );
 		self::assertFalse( $draft->saved() );
-		self::assertNotNull( $draft->terms );
 		self::assertSame( 0, $this->settings->saves );
 		self::assertSame( 0, $this->settings->terms()->discount );
 	}

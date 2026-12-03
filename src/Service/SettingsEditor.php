@@ -132,7 +132,7 @@ final class SettingsEditor {
 				);
 			}
 		}
-		$draft = new SettingsDraft( $mapping, $sources, $problems, $built );
+		$draft = new SettingsDraft( $sources, $problems );
 		if ( null !== $sources && $draft->saved() ) {
 			$this->settings->save( $mapping, $sources, $built );
 		}

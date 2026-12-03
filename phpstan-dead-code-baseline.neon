@@ -67,18 +67,6 @@ parameters:
 			path: src/Service/OrderedPick.php
 
 		-
-			message: '#^Property CreativeBranding\\SkateboardBuilder\\Service\\SettingsDraft\:\:\$mapping is never read$#'
-			identifier: shipmonk.deadProperty.neverRead
-			count: 1
-			path: src/Service/SettingsDraft.php
-
-		-
-			message: '#^Property CreativeBranding\\SkateboardBuilder\\Service\\SettingsDraft\:\:\$terms is never read$#'
-			identifier: shipmonk.deadProperty.neverRead
-			count: 1
-			path: src/Service/SettingsDraft.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Support\\Options\:\:cssClasses$#'
 			identifier: shipmonk.deadMethod
 			count: 1
