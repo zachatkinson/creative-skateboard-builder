@@ -12249,3 +12249,51 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 - **Red run:** `BuilderRequestTest::test_the_address_chooses_the_screen_spec_tables_unless_another_tab_is_asked_for`, `Error: Class "CreativeBranding\SkateboardBuilder\Admin\BuilderRequest" not found`.
 - **Deliberate break,** `answer()` never giving the import's file: `Failed asserting that '' starts with "\xEF\xBB\xBFid,sku,name,"`, BuilderRequestTest.php:63.
 - **Restored:** the Builder page's integration tests pass, with the import's, the check's and the spec tables' screens (969 tests, 16 skipped as before).
+
+### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
+
+**Context.** Before a commit, a change anywhere in `assets/src/builder/` ran the whole browser step, but D-1199's 3D view and AR, which a hand-written list mapped to their specs (W5-cov, Zach approved on 2 December). A list by hand is a guess, and goes stale as modules move.
+
+**Decision.** With `CBUILD_COVERAGE_MAP=1`, in Chromium alone, `tests/e2e/support/test.ts`'s auto fixture records each test's JavaScript coverage (`tests/e2e/support/coverage.ts`): every page the test opens, through its own context or one it makes, from the page's first load (`resetOnNavigation: false`) to its close or the test's end. Each script under `build/builder/` is mapped back to its modules through its source map (`tests/e2e/support/source-map.ts`, Source Map v3's Base64 VLQ, decoded by hand: no dependency), and a module counts as reached when a function that ran holds a piece of it (`tests/e2e/support/reached.ts`). The script's own top level runs on every page that loads it, so a piece run only there reaches nothing. Each test writes one line, its spec and its modules, to `tmp/coverage-map/<project>-<pid>.jsonl`. The run needs the build's source maps, `WP_DEVTOOL=source-map npm run build`, and says so if they are missing. `node tools/browser-map.mjs [<folders>]` turns the records into `tools/browser-map.json`: each module with its specs sorted, and a `whole` list.
+
+**Why:** a map from what the tests ran is right where a guess is not, and a run of chromium-desktop and chromium-phone reaches what the focused step runs. The decoder agreed with Node's own `SourceMap.findEntry()` on every piece of the five builder chunks (95,940 pieces, no mismatch).
+
+**Tests.** `tests/js/e2e-coverage.test.ts`: the VLQ fields, the pieces' offsets and sources, the offsets a function ran (the top level and a skipped block left out), the modules reached, and the message for a build without source maps.
+
+**Status:** Accepted.
+
+### D-1242 · focused.sh and verify.sh pick a builder module's specs from the map; a shared root, a new module or one the map doesn't know runs the whole set · 2026-12-02
+
+**Context.** W5-cov's second half: the map is read before a commit.
+
+**Decision.** `tools/browser-map.sh`, sourced by both scripts, gives the specs the map names for a module, each still a file. `tools/focused.sh` picks those and smoke's for a builder module that was there before the change; a shared root (`name.ts`, `root.ts`, `shape.ts`, `store-state.ts`, `view.ts`), a module the map runs whole, a module it doesn't know, a new module and the styles run every builder spec, as before. `tools/verify.sh`'s whole browser step leaves out a builder `.ts` file the map maps; the templates, the styles, the tests' support and Playwright's config still run it whole. D-1199's list is gone: the 3D view and AR are modules of the map like any other. `/verify --full`, the landing and CI still run every spec.
+
+**Why:** a module no run has measured has no measured reach, so it is run as it was before the map. Smoke loads the builder, so it finds a module that breaks the bundle every spec shares.
+
+**Tests.** `tools/focused-selftest.sh` (a mapped module, a gone spec left out, a shared root, an unknown module, a new module the map already names, no map) and `tools/verify-selftest.sh` (mapped modules focused, beside an unmapped one whole, no map whole), each against a map of its own (`CBUILD_BROWSER_MAP`). A deliberate break failed the 3D view's and AR's cases in each: the map's key misspelt in `browser_map_specs` for focused.sh, `browser_for` without its map check for verify.sh.
+
+**Status:** Accepted.
+
+### D-1243 · `npm run check` fails while a builder module is in neither of the map's lists · 2026-12-02
+
+**Context.** A map older than the builder would let a new or renamed module pick nothing it reaches.
+
+**Decision.** `npm run browser-map` (`node tools/browser-map.mjs --check`, in `npm run check`) fails on a module under `assets/src/builder/` in neither list, a module or a spec the map names that is gone, and a shared root not run whole. The map names every module: one no test reached, and a file of types, is in `whole`. Until a coverage run's records are committed as the map, every module is in `whole`, which runs the whole set as before W5-cov.
+
+**Why:** the map is regenerated when a module or a spec is added or renamed (W5-cov), and the check is what says it is due.
+
+**Tests.** `tests/js/browser-map.test.ts`: the map from records, the whole list, the shared roots, the records read from nested folders, each kind of staleness, and the repository's own map.
+
+**Status:** Accepted.
+
+### D-1244 · A manual run of CI's browsers job makes the browser map's records · 2026-12-02
+
+**Context.** The map must come from a coverage run, and the site-free lane has no site. CI's browser parts each start a site of their own.
+
+**Decision.** On a `workflow_dispatch` whose `part` input holds "coverage map" alone, the scope job adds four browser parts, "coverage map, desktop 1" to "coverage map, phone 2": chromium-desktop and chromium-phone, each in two shards (`--shard=<n>/2`), so none nears the job's 60 minutes. Each builds again with `WP_DEVTOOL=source-map` on the site the job started, runs with `CBUILD_COVERAGE_MAP=1`, and uploads `tmp/coverage-map` as `coverage-map-<index>` unless the run was cancelled, as a test that failed still ran code. `gh workflow run ci.yml --ref <branch> -f job=browsers -f part='coverage map'` runs the four alone. The input reaches the script through `CBUILD_PART` in the step's env, never pasted into it, as zizmor's template-injection audit asks. A pull request's and main's runs are unchanged, as is a manual run of the browsers job that names another part or none: no rebuild, no source maps.
+
+**Why:** a manual run is what D-1082 gives a job to prove itself on a branch, and the same site and build CI runs every spec on are what the map should measure.
+
+**Tests.** actionlint 1.7.12 and zizmor 1.32.0 (pedantic) pass on the workflow. The run itself is the coordinator's to dispatch.
+
+**Status:** Accepted.

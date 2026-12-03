@@ -1,0 +1,182 @@
+/**
+ * The browser map, tools/browser-map.json, made from the coverage records a Chromium run writes with
+ * CBUILD_COVERAGE_MAP=1 (tests/e2e/support/coverage.ts, W5-cov): each builder module with the browser specs that ran
+ * its code, which tools/focused.sh reads before a commit.
+ *
+ *   node tools/browser-map.mjs [<records folder>…]   the map, from tmp/coverage-map/ or the folders named
+ *   node tools/browser-map.mjs --check               fails while a module is in neither of the map's lists
+ *
+ * A module the map names as whole runs every builder spec: a shared root, which every part of the script is built on,
+ * a file of types alone, and a module no test reached. A module in neither list is one the map is older than, and
+ * --check (in `npm run check`) fails on it, as on a module or a spec the map names that is gone.
+ */
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+const MAP = 'tools/browser-map.json';
+const BUILDER = 'assets/src/builder';
+
+/**
+ * The shared roots: the store's state and shape, its entry, its name and its root element. Every module is built on
+ * them, so their reach is the whole script's, whatever a run measured (W5-cov).
+ */
+export const ROOTS = [
+	'name.ts',
+	'root.ts',
+	'shape.ts',
+	'store-state.ts',
+	'view.ts',
+].map( ( file ) => `${ BUILDER }/${ file }` );
+
+/**
+ * Every TypeScript file under the builder's folder, by its path from the repository's root, sorted.
+ *
+ * @param {string} dir The folder.
+ * @return {string[]} The files.
+ */
+export function modules( dir = BUILDER ) {
+	return readdirSync( dir, { withFileTypes: true } )
+		.flatMap( ( entry ) => {
+			const file = `${ dir }/${ entry.name }`;
+			if ( entry.isDirectory() ) {
+				return modules( file );
+			}
+			return file.endsWith( '.ts' ) ? [ file ] : [];
+		} )
+		.sort();
+}
+
+/**
+ * The records in the folders: one JSON object a line, in every .jsonl file, each a test's spec and the modules it
+ * reached.
+ *
+ * @param {string[]} folders The folders.
+ * @return {{spec: string, modules: string[]}[]} The records.
+ */
+export function records( folders ) {
+	return folders.flatMap( ( folder ) =>
+		readdirSync( folder, { recursive: true } )
+			.map( String )
+			.filter( ( file ) => file.endsWith( '.jsonl' ) )
+			.flatMap( ( file ) =>
+				readFileSync( path.join( folder, file ), 'utf8' )
+					.split( '\n' )
+					.filter( ( line ) => '' !== line.trim() )
+					.map( ( line ) => JSON.parse( line ) )
+			)
+	);
+}
+
+/**
+ * The map from the records: each module a test reached, with its specs sorted, and the whole-run list.
+ *
+ * @param {{spec: string, modules: string[]}[]} found The records.
+ * @param {string[]}                            all   Every builder module.
+ * @return {{whole: string[], modules: Record<string, string[]>}} The map.
+ */
+export function mapOf( found, all ) {
+	const reach = new Map();
+	for ( const record of found ) {
+		for ( const module of record.modules ) {
+			if ( ! reach.has( module ) ) {
+				reach.set( module, new Set() );
+			}
+			reach.get( module ).add( record.spec );
+		}
+	}
+	const whole = all.filter(
+		( module ) =>
+			ROOTS.includes( module ) ||
+			module.endsWith( '.d.ts' ) ||
+			! reach.has( module )
+	);
+	const mapped = {};
+	for ( const module of all ) {
+		if ( ! whole.includes( module ) ) {
+			mapped[ module ] = [ ...reach.get( module ) ].sort();
+		}
+	}
+	return { whole, modules: mapped };
+}
+
+/**
+ * What makes the map stale: a module in neither of its lists, a module it names that is gone, a spec it names that is
+ * gone, and a shared root it doesn't name as whole.
+ *
+ * @param {{whole: string[], modules: Record<string, string[]>}} map The map.
+ * @param {string[]}                                             all Every builder module.
+ * @return {string[]} One sentence a problem.
+ */
+export function stale( map, all ) {
+	const named = [ ...map.whole, ...Object.keys( map.modules ) ];
+	return [
+		...all
+			.filter( ( module ) => ! named.includes( module ) )
+			.map( ( module ) => `${ module } is not in the map.` ),
+		...named
+			.filter( ( module ) => ! all.includes( module ) )
+			.map( ( module ) => `${ module } is in the map, not the builder.` ),
+		...[ ...new Set( Object.values( map.modules ).flat() ) ]
+			.filter( ( spec ) => ! existsSync( spec ) )
+			.map(
+				( spec ) => `${ spec } is in the map, not the browser tests.`
+			),
+		...ROOTS.filter( ( root ) => ! map.whole.includes( root ) ).map(
+			( root ) => `${ root } is a shared root the map doesn't run whole.`
+		),
+	];
+}
+
+/**
+ * Writes the map, or checks it.
+ *
+ * @param {string[]} args The command's arguments.
+ * @return {number} The exit code.
+ */
+function main( args ) {
+	if ( '--check' === args[ 0 ] ) {
+		const problems = stale(
+			JSON.parse( readFileSync( MAP, 'utf8' ) ),
+			modules()
+		);
+		problems.forEach( ( problem ) => console.error( problem ) );
+		if ( problems.length > 0 ) {
+			console.error(
+				`The browser map is older than the builder. Make it again from a coverage run: node tools/browser-map.mjs <records>.`
+			);
+			return 1;
+		}
+		console.log( `The browser map names every builder module.` );
+		return 0;
+	}
+	const found = records( args.length > 0 ? args : [ 'tmp/coverage-map' ] );
+	if ( 0 === found.length ) {
+		console.error(
+			'No coverage records: run the browser tests with CBUILD_COVERAGE_MAP=1 first.'
+		);
+		return 1;
+	}
+	const map = mapOf( found, modules() );
+	writeFileSync(
+		MAP,
+		JSON.stringify(
+			{
+				about: 'Made by tools/browser-map.mjs from a Chromium coverage run (W5-cov). Read by tools/focused.sh.',
+				tests: found.length,
+				...map,
+			},
+			null,
+			'\t'
+		) + '\n'
+	);
+	console.log(
+		`${ MAP }: ${ Object.keys( map.modules ).length } modules mapped, ${ map.whole.length } run whole, from ${ found.length } tests.`
+	);
+	return 0;
+}
+
+if (
+	import.meta.url === `file://${ path.resolve( process.argv[ 1 ] ?? '' ) }`
+) {
+	process.exitCode = main( process.argv.slice( 2 ) );
+}

@@ -9,9 +9,10 @@
 #
 # The browser step: before a commit, the browser tests that cover what changed since HEAD (tools/focused.sh
 # --browser-only); with --full, chromium-desktop and chromium-phone whole. The whole run is chosen before a commit too
-# when a change is where picking tests is least sure: the builder's script, a template, a stylesheet, the browser
-# tests' support files or Playwright's config, or anything focused.sh can't map. Every push runs --full first, and CI
-# runs every project, so nothing reaches main unchecked by the whole browser suite.
+# when a change is where picking tests is least sure: a builder module the browser map doesn't map to its specs
+# (W5-cov), a template, a stylesheet, the browser tests' support files or Playwright's config, or anything focused.sh
+# can't map. Every push runs --full first, and CI runs every project, so nothing reaches main unchecked by the whole
+# browser suite.
 #
 # --full ends with the update from the previous release (`npm run upgrade`) on this lane's browser site, after the
 # browser step (D-880): a class that release's container builds from these files is checked by the unit suite with no
@@ -36,15 +37,27 @@ cd "$(dirname "$0")/.." || exit 1
 # shellcheck source=tools/ports.sh
 source tools/ports.sh
 
+# shellcheck source=tools/browser-map.sh
+source tools/browser-map.sh
+
 # The changed files that make a commit's browser step the whole run.
 whole_browser='^(assets/src/builder/|templates/|tests/e2e/support/|playwright\.config\.ts$)|\.(s?css)$'
 
-# The builder's 3D view and AR, which focused.sh maps to their own specs (D-1199): the rest of the builder's script
-# still runs the whole step.
-three_browser='^assets/src/builder/(three/|three-view\.ts$|three-actions\.ts$|ar-view\.ts$|ar-actions\.ts$|qr-dialog\.ts$)'
-
+# A builder module the browser map maps to its specs (tools/browser-map.json, W5-cov) leaves the whole run to
+# focused.sh's pick, D-1199's 3D view and AR among them. A shared root, a module the map runs whole or doesn't know,
+# the templates, the styles and the tests' support still run the whole step.
 browser_for() {
-	if printf '%s\n' "$@" | grep -vE "$three_browser" | grep -qE "$whole_browser"; then echo full; else echo focused; fi
+	local file
+	for file in "$@"; do
+		case "$file" in
+			assets/src/builder/*.ts) [ -n "$(browser_map_specs "$file")" ] && continue ;;
+		esac
+		if printf '%s\n' "$file" | grep -qE "$whole_browser"; then
+			echo full
+			return 0
+		fi
+	done
+	echo focused
 }
 
 usage() {
@@ -219,7 +232,7 @@ if [ "$full" -eq 1 ]; then
 fi
 # shellcheck disable=SC2086 # one word a path, none with spaces
 if [ "$(browser_for $changed)" = full ]; then
-	echo "The browser step runs whole: a change is in the builder's script, a template, a stylesheet or the tests' support."
+	echo "The browser step runs whole: a change is in a builder module the browser map doesn't map, a template, a stylesheet or the tests' support."
 	step "${whole[@]}"
 	echo "VERIFIED (full)"
 	exit 0

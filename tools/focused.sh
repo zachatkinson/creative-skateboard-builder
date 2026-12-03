@@ -20,8 +20,10 @@
 #   templates/<d>/<t>.php  the classes that require it (or the template that requires it, followed up), mapped as
 #                          above; the builder's specs for templates/builder/; an e2e spec named <t>.spec.ts.
 #   schema/<s>.json        the classes and tests that name the file, and the scripts that import its types.
-#   assets/src/builder/*   the builder's specs. assets/src/<d>/<x>.ts elsewhere: the spec named after <x>, after
-#                          a file that imports it, or after <d>. npm run build runs first.
+#   assets/src/builder/*   a module tools/browser-map.json maps: the specs a coverage run saw reach it, and smoke's
+#                          (W5-cov). A shared root, a module the map runs whole or doesn't know, a new one and the
+#                          styles: the builder's specs. assets/src/<d>/<x>.ts elsewhere: the spec named after <x>,
+#                          after a file that imports it, or after <d>. npm run build runs first.
 #   tests/Integration/*    the changed test classes.
 #   tests/e2e/*.spec.ts    only the tests whose lines changed (-g with their titles; a comment right above a test is
 #                          its), or the whole spec when a change is outside any test. tests/e2e/support/<x>.ts: the
@@ -43,6 +45,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=tools/ports.sh
 source tools/ports.sh
+# shellcheck source=tools/browser-map.sh
+source tools/browser-map.sh
 
 dry=0
 browser_only=0
@@ -94,14 +98,16 @@ tests_naming() {
 builder_specs() {
 	grep -lF 'cbuild__' tests/e2e/*.spec.ts 2> /dev/null | grep -v '/visual\.spec\.ts$' || true
 }
-# The builder's 3D view and AR, apart from the rest of its script since view.ts was split (D-1199): their specs, and
-# smoke's, which loads the builder and so finds a module that breaks the bundle it shares.
-three_pattern='^assets/src/builder/(three/|three-view\.ts$|three-actions\.ts$|ar-view\.ts$|ar-actions\.ts$|qr-dialog\.ts$)'
-pick_three_specs() {
-	local spec
-	for spec in tests/e2e/3d.spec.ts tests/e2e/ar.spec.ts tests/e2e/board-view.spec.ts tests/e2e/smoke.spec.ts; do
-		[ -f "$spec" ] && pick e2e "$spec" "$1"
-	done
+# A builder module the browser map maps, which was there before the change: the specs a coverage run saw reach it
+# (tools/browser-map.json, W5-cov; D-1199's 3D and AR list is folded into it), and smoke's, which loads the builder and
+# so finds a module that breaks the bundle it shares. Fails, picking nothing, for any other module.
+pick_mapped_specs() {
+	local file="$1" specs spec
+	git cat-file -e "${base}:${file}" 2> /dev/null || return 1
+	specs="$(browser_map_specs "$file")"
+	[ -n "$specs" ] || return 1
+	for spec in $specs; do pick e2e "$spec" "$file reaches it (tools/browser-map.json)"; done
+	[ -f tests/e2e/smoke.spec.ts ] && pick e2e tests/e2e/smoke.spec.ts "smoke loads the builder's bundle, $file's"
 	return 0
 }
 pick_builder_specs() {
@@ -194,11 +200,7 @@ map_script() {
 	name="${name%%.*}"
 	case "$file" in
 		assets/src/builder/*)
-			if printf '%s\n' "$file" | grep -qE "$three_pattern"; then
-				pick_three_specs "$file is the builder's 3D view or AR"
-			else
-				pick_builder_specs "$file is the builder's script or style"
-			fi
+			pick_mapped_specs "$file" || pick_builder_specs "$file is the builder's, which the browser map runs whole or doesn't know"
 			return 0
 			;;
 	esac
