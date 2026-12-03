@@ -688,6 +688,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1555 · The zip holds no empty folder, and assets/ is left out whole](#d-1555--the-zip-holds-no-empty-folder-and-assets-is-left-out-whole--2026-12-03)
 - [D-1573 · Gate 27 measures keyword-named methods and plain stylesheets, each file once](#d-1573--gate-27-measures-keyword-named-methods-and-plain-stylesheets-each-file-once--2026-12-03)
 - [D-1556 · The domain calls no WordPress function, however it is written](#d-1556--the-domain-calls-no-wordpress-function-however-it-is-written--2026-12-03)
+- [D-1557 · The domain throws only its own exceptions, by type](#d-1557--the-domain-throws-only-its-own-exceptions-by-type--2026-12-03)
 
 ### Releases and the repository
 
@@ -14615,5 +14616,17 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** a grep reads text, and the domain's rule is about what a call reaches. Both now hold it, and the one that resolves names holds the forms a grep can't.
 
 **Tests.** Red: with gate 6 as it was, the self-test said "gate 6 did not reject 6-a-fully-qualified-wordpress-function". `DomainFunctionsRuleTest` reports `esc_html()` written `\esc_html(`, `apply_filters()` unqualified, and `apply_filters()` imported as `filtered`, at lines 24 to 26, and not `strtolower()` or `\strlen()`. In the unit run the shims in `tests/Support/wp-shims.php` are what tell PHPStan those two exist: a config that scans the stubs did not reach the test's reflection, so the test uses two functions the shims define. In the real analysis, `\get_option( 'x' )` added to `src/Domain/Saved/SavedPrices.php` was reported: "get_option() is not PHP's or the domain's". The domain analysis is clean with the rule on. Deliberate break: with `isBuiltin()` taken as true for all, the rule test failed with its expected errors not reported.
+
+**Status:** Accepted.
+
+### D-1557 · The domain throws only its own exceptions, by type · 2026-12-03
+
+**Context.** The M17 gate audit (B14) found gate 12 passing `use InvalidArgumentException as Bad; … throw new Bad( "x" );` in `src/Domain`. The gate matches `new …Exception(` in the text.
+
+**Decision.** A PHPStan rule, `tools/phpstan/DomainThrowsRule.php`, runs in `phpstan-domain.neon`. It reads the type of what each `throw` throws and refuses any class outside `CreativeBranding\SkateboardBuilder\Domain\`, however it is named or built: an alias, a factory, a variable. Gate 12 stays as the quick text check.
+
+**Why:** an exception of the domain's own carries its reason code (D-062); the type is what holds that, and a resolved type cannot be renamed past.
+
+**Tests.** Red: the self-test's snippet of an aliased throw passed gates.sh; `DomainThrowsRuleTest` reports `InvalidArgumentException is thrown in the domain` at line 30 of its data file, where `Bad` is thrown, and not the domain's `InvalidSpec::because()` above it. The domain analysis is clean with the rule on. In the real analysis, `throw new \InvalidArgumentException( 'x' )` added to `src/Domain/Saved/SavedPrices.php` was reported. Deliberate break: with the namespace test always true, the test failed with its expected error not reported.
 
 **Status:** Accepted.
