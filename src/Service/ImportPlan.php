@@ -155,6 +155,18 @@ final class ImportPlan {
 	}
 
 	/**
+	 * A row's part as the shop names it, or its SKU, so the screen says which (D-795): one wording for the rows that
+	 * change and the rows that cannot be read (the cohesion review's C-53).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param array{name: string, sku: string} $row The row.
+	 */
+	public static function part( array $row ): string {
+		return '' === $row['name'] ? $row['sku'] : $row['name'];
+	}
+
+	/**
 	 * A plan's rows sorted once: the rows that change a part, how many change nothing, and each problem with its row.
 	 * A row with a problem is refused whole, whatever else it would change.
 	 *
@@ -173,10 +185,9 @@ final class ImportPlan {
 			if ( array() !== $row['problems'] ) {
 				++$rows;
 				foreach ( $row['problems'] as $problem ) {
-					// The part as the shop names it, or its SKU, so the screen says which (D-795).
 					$refused[] = array(
 						'row'  => $row['row'],
-						'part' => '' === $row['name'] ? $row['sku'] : $row['name'],
+						'part' => self::part( $row ),
 					) + $problem;
 				}
 			} elseif ( array() === $row['changes'] ) {

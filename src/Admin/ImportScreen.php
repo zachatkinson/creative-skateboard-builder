@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
-use CreativeBranding\SkateboardBuilder\Admin\Import\Cells;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ImportActions;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
@@ -189,15 +188,7 @@ final class ImportScreen {
 
 		$report  = ImportReport::of( $state, $this->import );
 		$counts  = $report->counts;
-		$listed  = array_map(
-			static fn( array $entry ): array => array(
-				'row'     => $entry['row'],
-				'part'    => $entry['part'],
-				'column'  => Cells::column( $entry['key'] ),
-				'problem' => Sentences::rowProblem( $entry['code'], $entry['text'] ),
-			),
-			array_slice( $report->wrong, 0, self::SHOWN )
-		);
+		$listed  = array_slice( $report->worded(), 0, self::SHOWN );
 		$tables  = ReportTables::of( $report );
 		$more    = array(
 			'wrong'   => count( $report->wrong ) - count( $listed ),

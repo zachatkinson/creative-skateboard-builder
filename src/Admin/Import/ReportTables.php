@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Import;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
-use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -35,7 +34,7 @@ final class ReportTables {
 	public static function of( ImportReport $report ): array {
 		return array(
 			'changes' => self::changes( $report->changes ),
-			'wrong'   => self::wrong( $report->wrong ),
+			'wrong'   => self::wrong( $report ),
 		);
 	}
 
@@ -84,21 +83,17 @@ final class ReportTables {
 	/**
 	 * The rows that cannot be read, as the kit's table: filtered by column (D-631).
 	 *
-	 * @param list<array{row: int, part: string, key: string, code: string, text: string}> $wrong The problems.
+	 * @param ImportReport $report The import's report.
 	 */
-	private static function wrong( array $wrong ): Table {
+	private static function wrong( ImportReport $report ): Table {
 		$rows    = array();
 		$columns = array();
-		foreach ( $wrong as $at => $entry ) {
-			$column             = Cells::column( $entry['key'] );
-			$columns[ $column ] = $column;
-			$rows[]             = array(
-				'id'      => (string) $at,
-				'row'     => (string) $entry['row'],
-				'part'    => $entry['part'],
-				'column'  => $column,
-				'problem' => Sentences::rowProblem( $entry['code'], $entry['text'] ),
-			);
+		foreach ( $report->worded() as $at => $entry ) {
+			$columns[ $entry['column'] ] = $entry['column'];
+			$rows[]                      = array(
+				'id'  => (string) $at,
+				'row' => (string) $entry['row'],
+			) + $entry;
 		}
 		ksort( $columns );
 		return Table::of(
