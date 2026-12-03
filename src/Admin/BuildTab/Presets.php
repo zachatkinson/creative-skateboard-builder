@@ -125,12 +125,21 @@ final class Presets {
 			/* translators: %d: a preset's number, 1 to 6. */
 			$name = '' === Cards::text( $preset, 'name' ) ? sprintf( __( 'Preset %d', 'creative-skateboard-builder' ), $at + 1 ) : Cards::text( $preset, 'name' );
 			foreach ( $picks as $slot => $part ) {
-				if ( is_string( $slot ) && ( is_int( $part ) ? $part > 0 : '' !== $part && null !== $part ) ) {
+				if ( is_string( $slot ) && self::picked( $part ) ) {
 					$named[ $slot ][] = $name;
 				}
 			}
 		}
 		return $named;
+	}
+
+	/**
+	 * Whether a preset's pick names a part: an ID above 0, or any other value but none or empty.
+	 *
+	 * @param mixed $part The pick, as the document holds it.
+	 */
+	private static function picked( mixed $part ): bool {
+		return is_int( $part ) ? $part > 0 : '' !== $part && null !== $part;
 	}
 
 	/**
