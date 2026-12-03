@@ -9,6 +9,7 @@
 # - tools/build-zip.sh prints the build's own errors when it fails (F9), builds nothing under CBUILD_BUILT=1 and makes
 #   the zip once per tree (S6);
 # - tools/visual.sh builds when run on its own, and tools/verify.sh says it has built (B8);
+# - the update's measure of a queue run is made to happen, with no other runner (#232);
 # - Playwright's config makes no Firefox home folder in $TMPDIR (F10).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
@@ -164,6 +165,39 @@ code=$?
 set -e
 check "visual.sh run on its own builds first, and a failed build stops it (B8)" "[ \"\$code\" != 0 ] && grep -qx 'npm run build' '$work/vs.log'"
 check "verify.sh says it has built, straight after its build step (S6, B8)" "awk '/^step npm run build\$/ { b = NR } /^export CBUILD_BUILT=1\$/ && b && NR - b <= 4 { ok = 1 } END { exit !ok }' tools/verify.sh"
+
+# #232: the update's measure of a queue run never depends on which runner takes its jobs. The quiet queue, under
+# WordPress's few calls stood in, turns off the async runner and WP-Cron and handles the probe job; and upgrade.sh puts
+# it in place, runs the old release's jobs and the probe by ID through WP-CLI, takes it away and checks the queue kind,
+# all before the update's upload.
+qq="$work/qq"
+mkdir -p "$qq"
+cat > "$qq/load.php" << 'PHP'
+<?php
+define( 'ABSPATH', __DIR__ );
+$GLOBALS['cbuild_hooks'] = array();
+function add_filter( $hook, $callback, $priority = 10 ) { $GLOBALS['cbuild_hooks'][ $hook ][] = $callback; }
+function add_action( $hook, $callback, $priority = 10 ) { add_filter( $hook, $callback, $priority ); }
+function __return_false() { return false; }
+function __return_null() { return null; }
+require $argv[1];
+$async = true;
+foreach ( $GLOBALS['cbuild_hooks']['action_scheduler_allow_async_request_runner'] ?? array() as $callback ) {
+	$async = $callback( $async );
+}
+echo ( false === $async ? 'async off' : 'async on' ), ' ', ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ? 'cron off' : 'cron on' ), ' ', ( isset( $GLOBALS['cbuild_hooks']['cbuild_upgrade_probe'] ) ? 'probe handled' : 'probe unhandled' ), "\n";
+PHP
+# shellcheck disable=SC2034 # read by check's eval.
+quiet="$(php "$qq/load.php" "$root/tools/upgrade/quiet-queue.php" 2> /dev/null || true)"
+check "the quiet queue stops the async runner and WP-Cron, and handles the probe job (#232)" '[ "$quiet" = "async off cron off probe handled" ]'
+check "upgrade.sh quiets the queue, runs the jobs and the probe by ID, restores it and checks the queue kind, before the update (#232)" "awk '
+	/cp .*quiet-queue\\.php wp-content\\/mu-plugins/ && !q { q = NR }
+	/as_enqueue_async_action\\( \"cbuild_upgrade_probe\"/ && !p { p = NR }
+	/wp action-scheduler action run .*\"\\\$probe\"/ && !r { r = NR }
+	/rm -f wp-content\\/mu-plugins\\/cbuild-quiet-queue\\.php/ && !x { x = NR }
+	/\\[ -s tmp\\/upgrade\\/loaded-queue\\.json \\]/ && !k { k = NR }
+	/node tools\\/upgrade\\/upload\\.mjs/ && !u { u = NR }
+	END { exit !(q && q < p && p < r && r < x && x < k && k < u) }' tools/upgrade.sh"
 
 # F10: a load of the config, a Chromium-only listing (whose specs may not load without a site), makes no folder in
 # $TMPDIR.

@@ -80,7 +80,7 @@ restore() {
 	wp eval-file "$here/tools/upgrade/seed.php" clean >/dev/null
 	wp plugin deactivate "$copy" >/dev/null
 	wp plugin uninstall "$copy" --skip-delete >/dev/null
-	npx wp-env run cli -- bash -c "rm -rf wp-content/plugins/$copy wp-content/mu-plugins/cbuild-loaded.php" >/dev/null 2>&1 || true
+	npx wp-env run cli -- bash -c "rm -rf wp-content/plugins/$copy wp-content/mu-plugins/cbuild-loaded.php wp-content/mu-plugins/cbuild-quiet-queue.php" >/dev/null 2>&1 || true
 	wp plugin activate "$slug" >/dev/null
 	# Step 1's uninstall took every kit's documents, every part's specs and the plugin's options, the browser tests' among
 	# them. The browser fixture makes its own again, and what the run kept puts back the rest, such as what a browser test
@@ -253,12 +253,22 @@ printf '%s' "$from" > tmp/upgrade/loaded-from.txt
 # The old release's jobs, not waited for: a runner a page request started may still be working through them when the
 # update comes, as on a shop, and the update must hold against it (D-378). WP-CLI's runner does nothing while it does.
 if [ "$clean" = 1 ]; then
+	# The measure's queue run is made to happen (#232, D-1532): while it runs, no runner but WP-CLI's takes a job, and a
+	# probe job of the harness's own, with a handler that does nothing, runs beside the old release's. Then a queue kind
+	# with no class means the recorder broke, never that another runner took the jobs first. The quiet queue goes before
+	# the state route's requests and the update, which meet the queue as a shop's do (D-378).
+	npx wp-env run cli -- bash -c "cp $here/tools/upgrade/quiet-queue.php wp-content/mu-plugins/cbuild-quiet-queue.php" >/dev/null 2>&1 || fail "the quiet queue was not put in place"
+	# A runner a request started before it is waited for.
+	settle
 	queued="$(wp eval-file "$here/tools/upgrade/seed.php" jobs | tail -n 1)"
 	case "$queued" in jobs:*cbuild_*'|'[0-9]*) ;; *) fail "the old release's jobs were not queued for the measure: $queued" ;; esac
-	# Run by ID, as a runner a page request started could take them first, after the recorder has gone.
-	settle
+	probe="$(wp eval 'echo (int) as_enqueue_async_action( "cbuild_upgrade_probe", array(), "cbuild-upgrade-probe" );' | tail -n 1)"
+	case "$probe" in '' | 0 | *[!0-9]*) said_nothing "the queue's probe job was not queued on $from: '$probe'" ;; esac
+	# Run by ID, the probe's last.
 	# shellcheck disable=SC2086 # One ID a word.
-	wp action-scheduler action run ${queued#*|} >/dev/null
+	wp action-scheduler action run ${queued#*|} "$probe" >/dev/null
+	npx wp-env run cli -- bash -c "rm -f wp-content/mu-plugins/cbuild-quiet-queue.php" >/dev/null 2>&1 || true
+	[ -s tmp/upgrade/loaded-queue.json ] || fail "the queue run on $from recorded no class, though WP-CLI ran its jobs and the probe: the recorder (tools/upgrade/loaded.php) is broken (#232)"
 fi
 wp action-scheduler run --group=creative-skateboard-builder >/dev/null
 echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed"

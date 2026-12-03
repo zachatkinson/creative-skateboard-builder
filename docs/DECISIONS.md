@@ -690,6 +690,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1528 · A /verify builds once, and the scripts run alone build first](#d-1528--a-verify-builds-once-and-the-scripts-run-alone-build-first--2026-12-03)
 - [D-1529 · focused.sh maps the static tools' configs to nothing, and a fixture to the tests that read it](#d-1529--focusedsh-maps-the-static-tools-configs-to-nothing-and-a-fixture-to-the-tests-that-read-it--2026-12-03)
 - [D-1530 · A focused browser run is one Playwright call and never costs more than the whole step](#d-1530--a-focused-browser-run-is-one-playwright-call-and-never-costs-more-than-the-whole-step--2026-12-03)
+- [D-1532 · The update's queue measure runs on a quiet queue with a probe job of its own](#d-1532--the-updates-queue-measure-runs-on-a-quiet-queue-with-a-probe-job-of-its-own--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14722,6 +14723,30 @@ The three-quarters case names one more test, as the suite grew by one. Red: "'ed
 - `--browser-only` exits 3 there.
 
 Red: the "did not print" of each changed case, and "--browser-only past the whole step's cost exited 0, not 3".
+
+**Status:** Accepted.
+
+### D-1532 · The update's queue measure runs on a quiet queue with a probe job of its own · 2026-12-03
+
+**Context.** #232. `npm run upgrade`'s loaded-classes recorder (D-1352) hard-failed with "the queue request recorded no class" on lane 3, and passed on the rerun.
+
+The measure queued the old release's jobs and ran them by ID through WP-CLI. A runner that a page request or WP-Cron started could claim them first, from a request that began before the recorder (a must-use plugin) was in place. WP-CLI then found nothing to run, and no queue request was heard. Under a load of about 21, lane 3 saw both runners finish jobs 5008 and 5029 in the same second ("deleted by another process").
+
+**Decision.**
+
+- **The quiet queue:** for the measure alone, `tools/upgrade/quiet-queue.php` goes in the browser site's `wp-content/mu-plugins`, the harness's site only. It filters `action_scheduler_allow_async_request_runner` to false, so no page request starts the async runner, and defines `DISABLE_WP_CRON` for the requests it loads in. It also handles `cbuild_upgrade_probe` with a no-op.
+- **The order:** `upgrade.sh` puts the quiet queue in place, waits out any batch a runner holds (`settle`), and queues the old release's jobs. It then queues a probe job of its own (`as_enqueue_async_action( 'cbuild_upgrade_probe', …, 'cbuild-upgrade-probe' )`, in a group of its own so the plugin's failed-jobs count is untouched). It runs all of them by ID through WP-CLI on the old release, and removes the quiet queue.
+- **The check:** an empty `loaded-queue.json` fails at once, naming the recorder as broken. A queue run always happens now, since the probe is the harness's own and WP-CLI runs it.
+- **What is unchanged:** the state route's requests, the update and the jobs after it meet the queue as a shop's do (D-378), with the async runner back on. `restore()` removes the quiet queue too if the run stops early.
+
+**Tests.** `tools/site-tools-selftest.sh`:
+
+- the quiet queue, loaded under stand-ins for WordPress's hook calls, leaves the async runner off and WP-Cron off, and handles the probe;
+- `upgrade.sh` places the quiet queue, queues the probe, runs it by ID, removes the quiet queue and checks the queue kind, in that order and before `upload.mjs`.
+
+Red: both cases fail against the tree before the change. Deliberate break: the filter returning true and the check removed, both fail again.
+
+**Site proof** (for the lead): `npm run upgrade` on a lane, twice under load. Each run should record the queue kind.
 
 **Status:** Accepted.
 
