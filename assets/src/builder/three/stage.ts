@@ -28,7 +28,7 @@ import { lighting } from './lighting';
 import { fingers, keyed } from './input';
 import { world as made } from './world';
 import { Director } from './director';
-import type { Drawing, Needs } from './needs';
+import { windowOf, type Drawing, type Needs } from './needs';
 import { Player } from './player';
 
 /** What a test reads of a stage: the frames drawn, the renderer's memory and each slot's group. */
@@ -94,7 +94,7 @@ class Stage {
 		this.renderer = needs.renderer;
 		this.canvas = this.renderer.domElement;
 		const { canvas } = this;
-		this.view = canvas.ownerDocument.defaultView ?? window;
+		this.view = windowOf( canvas );
 		( {
 			world: this.world,
 			camera: this.camera,

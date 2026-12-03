@@ -5,20 +5,18 @@
 import type { Group } from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Place, Trick } from '../picture';
+import { progress } from './director';
+import type { Staging } from './needs';
 
 /** How long a trick asked out of sight waits for the canvas to come into view before it lands unplayed, in ms (D-602). */
 export const SHOWN = 1500;
 
 /** What the player asks of the stage. */
-export interface Played {
-	/** Whether the stage has closed. */
-	closed: () => boolean;
+export interface Played extends Staging {
 	/** Whether the shopper's device asks for reduced motion. */
 	reduced: () => boolean;
 	/** Whether the canvas is on the screen. */
 	visible: () => boolean;
-	/** Ask for a frame. */
-	invalidate: () => void;
 	/** Wait to draw until the canvas shows, and bring it into view. */
 	bring: () => void;
 	/** Send the camera to a place. */
@@ -126,8 +124,8 @@ export class Player {
 			trick.start = now;
 			this.view.clearTimeout( this.given );
 		}
-		const t = Math.min( ( now - trick.start ) / trick.trick.duration, 1 );
-		trick.trick.pose( this.board, Math.max( t, 0 ) );
+		const t = progress( now, trick.start, trick.trick.duration );
+		trick.trick.pose( this.board, t );
 		const playing = t < 1;
 		if ( ! playing ) {
 			this.land();

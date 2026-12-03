@@ -444,6 +444,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1382 · The 3D parts' surfaces are materials.ts's, and the texture asked for a part is read by name](#d-1382--the-3d-parts-surfaces-are-materialstss-and-the-texture-asked-for-a-part-is-read-by-name--2026-12-02)
 - [D-1383 · Quick Look's USDZ is written in quicklook.ts, named for the USDZ](#d-1383--quick-looks-usdz-is-written-in-quicklookts-named-for-the-usdz--2026-12-02)
 - [D-1384 · The 3D canvas's input gates are input.ts's; steps.ts is the camera's steps alone](#d-1384--the-3d-canvass-input-gates-are-inputtss-stepsts-is-the-cameras-steps-alone--2026-12-02)
+- [D-1385 · The 3D stage's pieces share one callback base, one progress and one window lookup](#d-1385--the-3d-stages-pieces-share-one-callback-base-one-progress-and-one-window-lookup--2026-12-02)
 
 ### Cart, checkout and orders
 
@@ -12347,5 +12348,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** one job each (Zach, 2 Dec); the three listeners share one reason to change, how the canvas takes a shopper's hand.
 
 **Tests.** `tests/js/three-stage.test.ts` imports `SWIPE` from `input.ts`; the cases run unchanged. StrykerJS on `input.ts` and `steps.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1385 · The 3D stage's pieces share one callback base, one progress and one window lookup · 2026-12-02
+
+**Context.** C-21 and C-22 (the M17 cohesion review): `{ closed, invalidate }` was written out in `assembly.ts`, `lighting.ts` and `player.ts`; a move's and a trick's clamped progress were each worked out in `director.ts` and `player.ts`; `ownerDocument.defaultView ?? window` was in `stage.ts`, `lighting.ts` and `index.ts`; `index.ts`'s `Opened` restated `stage.ts`'s `Staged`. `Director.placed()` was public with one caller, the director itself.
+
+**Decision.** `needs.ts` gives `Staging`, what each piece asks of the stage, which `Assembled` is and `Lit` and `Played` extend, and `windowOf( canvas )`. `director.ts` gives `progress( now, start, duration )`, from 0 to 1, which the director's move and the player's trick both read; it sits beside `ease()` because a trick is a move of the board. `Opened` is `Staged & { gl }`. `placed()` is private. Behaviour is unchanged.
+
+**Why:** one fact, one place (Zach, 2 Dec).
+
+**Tests.** `tests/js/three-stage.test.ts`: `progress()` before the start, part way and past the end. StrykerJS on `director.ts`, `player.ts`, `needs.ts` and `lighting.ts`: 100 %.
 
 **Status:** Accepted.

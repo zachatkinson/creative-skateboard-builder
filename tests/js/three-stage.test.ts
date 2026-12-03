@@ -20,7 +20,12 @@ import {
 	type Scene as World,
 } from 'three';
 import { FOV, aim, distance } from '../../assets/src/builder/three/aim';
-import { Director, MOVE, ease } from '../../assets/src/builder/three/director';
+import {
+	Director,
+	MOVE,
+	ease,
+	progress as progressAt,
+} from '../../assets/src/builder/three/director';
 import { ends, mm } from '../../assets/src/builder/three/shapes';
 import { KEYS } from '../../assets/src/builder/three/steps';
 import { RATIO, ratio } from '../../assets/src/builder/three/frames';
@@ -294,6 +299,16 @@ describe( 'distance', () => {
 			6
 		);
 		expect( distance( 800, 0.5 ) ).toBeGreaterThan( distance( 800, 1 ) );
+	} );
+} );
+
+describe( 'progress', () => {
+	it( 'is none before the start, its share part way, and whole past the end (C-21)', () => {
+		expect( progressAt( 100, 200, 500 ) ).toBe( 0 );
+		expect( progressAt( 200, 200, 500 ) ).toBe( 0 );
+		expect( progressAt( 450, 200, 500 ) ).toBe( 0.5 );
+		expect( progressAt( 700, 200, 500 ) ).toBe( 1 );
+		expect( progressAt( 900, 200, 500 ) ).toBe( 1 );
 	} );
 } );
 

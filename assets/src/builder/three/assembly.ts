@@ -10,18 +10,13 @@ import {
 	type Texture,
 } from 'three';
 import type { Renderer } from '../picture';
-import type { Needs } from './needs';
+import type { Needs, Staging } from './needs';
 import { asked, type Textures } from './materials';
 import { drawnFrom, part } from './parts';
 import { SLOTS, type Slot } from './scene';
 
 /** What the assembly asks of the stage. */
-export interface Assembled {
-	/** Whether the stage has closed. */
-	closed: () => boolean;
-	/** Ask for a frame. */
-	invalidate: () => void;
-}
+export type Assembled = Staging;
 
 export class Assembly {
 	/** Each slot's part as drawn: what it was drawn from, and its group, or null for an empty slot. */

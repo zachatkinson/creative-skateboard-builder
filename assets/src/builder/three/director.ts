@@ -23,6 +23,21 @@ export function ease( t: number ): number {
 	return t < 0.5 ? 2 * t * t : 1 - ( -2 * t + 2 ) ** 2 / 2;
 }
 
+/**
+ * How far a move or a trick is at a frame, from 0 to 1: none before it starts, and whole once its time is up (C-21).
+ *
+ * @param now      The frame's time.
+ * @param start    When it started.
+ * @param duration How long it takes.
+ */
+export function progress(
+	now: number,
+	start: number,
+	duration: number
+): number {
+	return Math.max( Math.min( ( now - start ) / duration, 1 ), 0 );
+}
+
 /** A camera move under way: when it started, and where the camera and the point it turns about go from and to. */
 interface Move {
 	start: number;
@@ -76,7 +91,7 @@ export class Director {
 	 *
 	 * @param place The place.
 	 */
-	placed( place: Place ): { position: Vector3; target: Vector3 } {
+	private placed( place: Place ): { position: Vector3; target: Vector3 } {
 		const { from, at, near } = aim( place, this.top );
 		const along = ( this.length / 2 ) * at;
 		const target = new Vector3( along, -20, 0 );
@@ -129,8 +144,8 @@ export class Director {
 		if ( ! move ) {
 			return false;
 		}
-		const t = Math.min( ( now - move.start ) / MOVE, 1 );
-		const k = ease( Math.max( t, 0 ) );
+		const t = progress( now, move.start, MOVE );
+		const k = ease( t );
 		this.camera.position.lerpVectors( move.from, move.to, k );
 		this.controls.target.lerpVectors( move.at, move.target, k );
 		this.controls.update();
