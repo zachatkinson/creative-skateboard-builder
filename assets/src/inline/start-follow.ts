@@ -9,44 +9,40 @@
  * server's, one a variation, in the button's `data-cbuild-starts`; a variation not among them keeps the button's own,
  * in `data-cbuild-start`.
  *
- * @param view The page's window, which holds WooCommerce's jQuery.
+ * The build wraps it in a function, so its names stay its own on the page (tools/inline-assets.cjs).
  */
-( function ( view: Window ): void {
-	type Found = { variation_id: number } | undefined;
-	type Wrapped = {
-		on: (
-			events: string,
-			heard: ( event: unknown, found: Found ) => void
-		) => Wrapped;
-		each: ( each: ( this: HTMLElement ) => void ) => Wrapped;
-		data: ( key: string ) => unknown;
-		attr: ( name: string, value: string ) => Wrapped;
-	};
-	type Query = {
-		( ready: ( $: Query ) => void ): void;
-		( what: string | HTMLElement ): Wrapped;
-	};
-	const jQuery = ( view as unknown as { jQuery?: Query } ).jQuery;
-	jQuery?.( ( $ ) => {
-		$( '.variations_form' ).on(
-			'found_variation reset_data',
-			( event, found ) => {
-				$( '.cbuild-start__link[data-cbuild-starts]' ).each(
-					function () {
-						const link = $( this );
-						const starts = ( link.data( 'cbuildStarts' ) ||
-							{} ) as Record< string, string >;
-						const own = String( link.data( 'cbuildStart' ) );
-						const chosen = found
-							? starts[ found.variation_id ]
-							: undefined;
-						link.attr( 'href', chosen || own );
-					}
-				);
-			}
-		);
-	} );
-} )( window );
+type Found = { variation_id: number } | undefined;
+type Wrapped = {
+	on: (
+		events: string,
+		heard: ( event: unknown, found: Found ) => void
+	) => Wrapped;
+	each: ( each: ( this: HTMLElement ) => void ) => Wrapped;
+	data: ( key: string ) => unknown;
+	attr: ( name: string, value: string ) => Wrapped;
+};
+type Query = {
+	( ready: ( $: Query ) => void ): void;
+	( what: string | HTMLElement ): Wrapped;
+};
+const jQuery = ( window as unknown as { jQuery?: Query } ).jQuery;
+jQuery?.( ( $ ) => {
+	$( '.variations_form' ).on(
+		'found_variation reset_data',
+		( event, found ) => {
+			$( '.cbuild-start__link[data-cbuild-starts]' ).each( function () {
+				const link = $( this );
+				const starts = ( link.data( 'cbuildStarts' ) || {} ) as Record<
+					string,
+					string
+				>;
+				const own = String( link.data( 'cbuildStart' ) );
+				const chosen = found ? starts[ found.variation_id ] : undefined;
+				link.attr( 'href', chosen || own );
+			} );
+		}
+	);
+} );
 
 // A module to its tests, which import it; the build drops this line, and the page gets a script (L1-15).
 export {};

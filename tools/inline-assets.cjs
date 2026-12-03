@@ -5,7 +5,8 @@
  * stylesheet CSS under Stylelint, while the page still gets them inline, with no file to ask for (D-377).
  *
  * - **A script** (`.ts`) ends in `export {};`, so its tests import it as a module, and holds no other import or
- *   export. TypeScript takes its types out and the build drops that line; nothing else is changed, so the code that
+ *   export. TypeScript takes its types out and the build drops that line, and wraps it in a function called at once, so
+ *   its names stay its own on the page as they are its module's in its tests; nothing else is changed, so the code that
  *   runs is the code tested. It must hold no "less than" sign once built: a block
  *   theme passes the template's markup through WordPress's texturizer, which takes a "<" and a later ">" in a script
  *   for a tag and turns the script's "&&" into entities (#133, D-377). The build fails on one.
@@ -51,7 +52,8 @@ function script( source, file ) {
 			`${ file } holds a "<" once built, which a block theme's texturizer takes for a tag: write the comparison with Math.min() or Math.max().`
 		);
 	}
-	return line;
+	// In a function of its own, so its names stay its own on the page: in its tests it is a module, as private.
+	return `(function () { ${ line } })();`;
 }
 
 /**

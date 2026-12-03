@@ -26,13 +26,15 @@ const { Inline, script, style, php, built } =
 		built: ( file: string, source: string ) => string;
 	};
 
-it( 'writes a script as one line, its types and comments out and its code as written', () => {
+it( 'writes a script as one line in a function of its own, its types and comments out and its code as written', () => {
 	expect(
 		script(
-			'/** A note. */\n( function ( a: number ): void {\n\t// Another.\n\tconst b: string = String( a );\n\tif ( b ) {\n\t\tvoid b;\n\t}\n} )( 1 );\n',
+			'/** A note. */\nfunction twice( a: number ): number {\n\t// Another.\n\tconst b: string = String( a );\n\tif ( b ) {\n\t\tvoid b;\n\t}\n\treturn 2 * a;\n}\ntwice( 1 );\n',
 			'x.ts'
 		)
-	).toBe( '(function (a) { const b = String(a); if (b) { void b; } })(1);' );
+	).toBe(
+		'(function () { function twice(a) { const b = String(a); if (b) { void b; } return 2 * a; } twice(1); })();'
+	);
 } );
 
 it( "refuses a script with a less-than sign once built, and lets one with a type's through", () => {
@@ -40,12 +42,14 @@ it( "refuses a script with a less-than sign once built, and lets one with a type
 		'x.ts holds a "<" once built'
 	);
 	expect( script( 'const a: Array< number > = [];', 'x.ts' ) ).toBe(
-		'const a = [];'
+		'(function () { const a = []; })();'
 	);
 } );
 
 it( 'drops the empty export its tests import it by, and refuses any other import or export', () => {
-	expect( script( 'void 1;\nexport {};\n', 'x.ts' ) ).toBe( 'void 1;' );
+	expect( script( 'void 1;\nexport {};\n', 'x.ts' ) ).toBe(
+		'(function () { void 1; })();'
+	);
 	expect( () => script( "import a from 'a';\nvoid a;", 'x.ts' ) ).toThrow(
 		'x.ts imports or exports once built'
 	);
