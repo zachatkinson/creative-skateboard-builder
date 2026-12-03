@@ -694,6 +694,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1531 · A PHP class runs the browser specs that drive what it serves](#d-1531--a-php-class-runs-the-browser-specs-that-drive-what-it-serves--2026-12-03)
 - [D-1533 · The browser map keeps each spec's titles, and a title it has not seen runs the spec whole](#d-1533--the-browser-map-keeps-each-specs-titles-and-a-title-it-has-not-seen-runs-the-spec-whole--2026-12-03)
 - [D-1534 · A module the map runs whole runs whole; one added since goes in a new list and inherits](#d-1534--a-module-the-map-runs-whole-runs-whole-one-added-since-goes-in-a-new-list-and-inherits--2026-12-03)
+- [D-1535 · The translations' landing builds first, checks the POT it made, and refuses only what its commit would hold](#d-1535--the-translations-landing-builds-first-checks-the-pot-it-made-and-refuses-only-what-its-commit-would-hold--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14805,6 +14806,33 @@ Red: each case's "did not print". Deliberate break: the cart hook test off, the 
 **Decision.** The map has a `new` list for modules added since it was made: such a module inherits its mapped importers' tests, and `--check` and `stale()` accept it, naming one that is gone. A module in `whole` runs every builder spec, whoever imports it: `inherit()` returns "`<module> is one the map runs whole.`" for it. `say-again.ts` moves from `whole` to `new`. A coverage run empties `new`, as it maps every module it reaches.
 
 **Tests.** `tests/js/browser-inherit.test.ts`: a `whole` module runs whole though a mapped module imports it. `tests/js/browser-map.test.ts`: a module in `new` is not stale, a gone one there is. `tools/focused-selftest.sh`: a `whole` module imported by a mapped one runs the builder's specs with no `-g`; a `new` one runs its importer's titles. Red: each fails on the old tools. Deliberate break: the `whole` test in `inherit()` off, the inherit and focused cases fail.
+
+**Status:** Accepted.
+
+### D-1535 · The translations' landing builds first, checks the POT it made, and refuses only what its commit would hold · 2026-12-03
+
+**Context.** The M17 pipeline audit's B2, S7 and G3, all in `tools/land-i18n.sh` (D-922).
+
+- **B2:** `make-pot` reads the built scripts, and `build/` is ignored, so the landing made the POT from whatever the checkout last built; its closing `i18n:check` compared two POTs made from the same stale build and passed.
+- **S7:** that check made the POT a second time.
+- **G3:** the script refused any untracked file, though `git add -A -- languages` never stages one, and committed with no word of how and no trailer.
+
+**Decision.**
+
+- **The build:** `npm run build` runs before `composer i18n:pot`, unless `CBUILD_BUILT=1` says the caller has just built (D-1528's flag). A failed build commits nothing.
+- **The check:** a new `composer i18n:check-po` runs `tools/i18n-check.php` on the POT the landing has just made, with no second `make-pot`. `i18n:check` stays as it was for `/verify`, which has no POT of its own to hand.
+- **What it refuses:** staged changes and changes under `languages/`. Anything else outside `languages/`, untracked files included, must be the same after the scripts as before, so the commit still holds the generated files alone.
+- **The message:** the commit's body says the script made it, from which commands, and that /verify was not run for it. It ends with `CBUILD_COMMIT_TRAILER`, the agents' Co-Authored-By line unless set (the self-test sets its own).
+
+**Tests.** `tools/landing-selftest.sh`, with a stand-in for npm beside Composer's:
+
+- it builds first, then runs the four scripts in order, the check being `i18n:check-po`;
+- a failed build makes no POT and commits nothing;
+- the message names the script and ends with the trailer;
+- a staged change outside `languages/` is refused;
+- an untracked file elsewhere is no bar and stays out of the commit.
+
+Red: each of those cases failed on the old script. Deliberate break: the build skipped, the two build cases fail.
 
 **Status:** Accepted.
 

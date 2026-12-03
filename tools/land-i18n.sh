@@ -8,10 +8,14 @@
 #   bash tools/land-i18n.sh                         the landing tree's sites, lane 1
 #   bash tools/lane.sh 2 bash tools/land-i18n.sh    a second checkout's (tools/lane.sh)
 #
-# It runs, in order and stopping at the first failure, `composer i18n:pot`, `i18n:po`, `i18n:compile` and
-# `i18n:check`, in the browser site's container as those scripts do, so the site must be up. It refuses a tree with
-# changes: the commit holds what the scripts made and nothing else. Where the files already match, it commits nothing.
-# CBUILD_COMPOSER stands in for Composer in tools/landing-selftest.sh, which needs no site.
+# It runs, in order and stopping at the first failure, `npm run build` (make-pot reads the built scripts, and build/ is
+# whatever the checkout last built; CBUILD_BUILT=1 says the caller has just built, B2), then `composer i18n:pot`,
+# `i18n:po`, `i18n:compile` and `i18n:check-po`, in the browser site's container as those scripts do, so the site must
+# be up. `i18n:check-po` is `i18n:check` on the POT just made, not a second make-pot (S7, D-1535). It refuses staged
+# changes and changes under languages/, as the commit holds what the scripts made and nothing else; an untracked file
+# elsewhere stays out of it (G3). Where the files already match, it commits nothing. Its commit says the scripts made
+# it and ends with CBUILD_COMMIT_TRAILER (the agents' Co-Authored-By line unless set). CBUILD_COMPOSER and CBUILD_NPM
+# stand in for Composer and npm in tools/landing-selftest.sh, which needs no site.
 set -euo pipefail
 # The pre-commit hook reads paths literally (GIT_LITERAL_PATHSPECS); this reads `:!languages` as git's exclusion.
 unset GIT_LITERAL_PATHSPECS
@@ -20,18 +24,28 @@ cd "$(dirname "$0")/.."
 source tools/ports.sh
 subject="i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes"
 
-if [ -n "$(git status --porcelain)" ]; then
-	echo "land-i18n: the tree has changes. Commit or remove them first: the i18n commit holds the generated files alone." >&2
+if ! git diff --cached --quiet || [ -n "$(git status --porcelain -- languages)" ]; then
+	echo "land-i18n: the tree has staged changes or changes under languages/. Commit or remove them first: the i18n commit holds the generated files alone." >&2
 	git status --short >&2
 	exit 1
 fi
+# What is outside languages/ now, untracked files included, which the scripts must leave as it is.
+outside="$(git status --porcelain -- . ':!languages')"
 read -r -a composer <<< "${CBUILD_COMPOSER:-composer}"
+read -r -a npm <<< "${CBUILD_NPM:-npm}"
 if [ -z "${CBUILD_COMPOSER:-}" ] && ! curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null; then
 	echo "land-i18n: the browser site isn't up on :${CBUILD_PORT}. Start it (npm run env:start, in this lane)." >&2
 	exit 1
 fi
 
-for script in i18n:pot i18n:po i18n:compile i18n:check; do
+if [ "${CBUILD_BUILT:-}" != 1 ]; then
+	echo "== npm run build"
+	if ! "${npm[@]}" run build; then
+		echo "land-i18n: npm run build failed; nothing was committed." >&2
+		exit 1
+	fi
+fi
+for script in i18n:pot i18n:po i18n:compile i18n:check-po; do
 	echo "== composer ${script}"
 	if ! "${composer[@]}" "$script"; then
 		echo "land-i18n: composer ${script} failed; nothing was committed." >&2
@@ -41,7 +55,7 @@ done
 
 git add -A -- languages
 others="$(git status --porcelain -- . ':!languages')"
-if [ -n "$others" ]; then
+if [ "$others" != "$outside" ]; then
 	git reset -q -- languages
 	echo "land-i18n: the scripts changed files outside languages/, and nothing was committed:" >&2
 	echo "$others" >&2
@@ -51,6 +65,8 @@ if git diff --cached --quiet; then
 	echo "land-i18n: the generated files already match the landed .po files. Nothing to commit."
 	exit 0
 fi
-git commit -q -m "$subject"
+trailer="${CBUILD_COMMIT_TRAILER-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>}"
+body="Made by tools/land-i18n.sh (D-922): npm run build, then composer i18n:pot, i18n:po, i18n:compile and i18n:check-po in the browser site's container. The files are generated; /verify was not run for this commit."
+git commit -q -m "$subject" -m "$body" ${trailer:+-m "$trailer"}
 echo "land-i18n: $(git log -1 --format='%h %s')"
 git show --stat --format= HEAD
