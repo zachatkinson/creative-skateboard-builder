@@ -85,36 +85,6 @@ parameters:
 			path: src/Order/BuildBox.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Port\\Logger\:\:ALERT$#'
-			identifier: shipmonk.deadConstant
-			count: 1
-			path: src/Port/Logger.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Port\\Logger\:\:CRITICAL$#'
-			identifier: shipmonk.deadConstant
-			count: 1
-			path: src/Port/Logger.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Port\\Logger\:\:DEBUG$#'
-			identifier: shipmonk.deadConstant
-			count: 1
-			path: src/Port/Logger.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Port\\Logger\:\:EMERGENCY$#'
-			identifier: shipmonk.deadConstant
-			count: 1
-			path: src/Port/Logger.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Port\\Logger\:\:NOTICE$#'
-			identifier: shipmonk.deadConstant
-			count: 1
-			path: src/Port/Logger.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Port\\MigrationStore\:\:state$#'
 			identifier: shipmonk.deadMethod
 			count: 1

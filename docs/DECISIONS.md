@@ -891,6 +891,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
+- [D-1444 · The log port keeps the three levels the plugin logs at](#d-1444--the-log-port-keeps-the-three-levels-the-plugin-logs-at--2026-12-03)
 
 ## The decisions
 
@@ -12560,5 +12561,17 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** setting the PID before the handler can act cannot be done in one step in bash, since `$!` exists only once the background command has started. Holding the stop keeps the trap's one job (end the command, then free the lane) and puts no `kill` on an empty PID.
 
 **Check.** `tools/lane-selftest.sh`'s case "a TERM before the command's PID is noted still ends it, then frees the lane": `CBUILD_LANE_PAUSE=2`, a TERM once the command has written its PID, then at most ten seconds for lane.sh to end. Red on the old handler (with the pause alone added): `FAILED: a TERM before the command's PID is noted still ends it, then frees the lane`. A deliberate break, the check after `child=$!` taken out, failed it again, since the held stop was never acted on. Restored, green.
+
+**Status:** Accepted.
+
+### D-1444 · The log port keeps the three levels the plugin logs at · 2026-12-03
+
+**Context.** M17's F-0a (Zach, 2 Dec) and the dead-code baseline (D-1196). `Port\Logger` named all eight of PSR-3's levels. The plugin logs at `ERROR`, `WARNING` and `INFO` only, so the detector listed `EMERGENCY`, `ALERT`, `CRITICAL`, `NOTICE` and `DEBUG` as unused, and the baseline held them.
+
+**Decision.** The five go. `Adapter\WooCommerceLogger` still hands WooCommerce's logger the level as a string, so a level comes back as one constant when code first logs at it. Nothing outside the plugin reads the constants: the port is not in `docs/HOOKS.md` or the API snapshot.
+
+**Why:** a constant nobody uses is a choice the reader has to rule out each time a line is logged. The baseline is to be empty by 1.7.0 (D-1196), and a level kept for later is what it was written down to clear.
+
+**Tests.** Red: with the five lines out of `phpstan-dead-code-baseline.neon`, `composer analyse:src` reported `src/Port/Logger.php:23:Unused CreativeBranding\SkateboardBuilder\Port\Logger::EMERGENCY`, and the same for `ALERT` (:24), `CRITICAL` (:25), `NOTICE` (:28) and `DEBUG` (:30). Green with the constants deleted.
 
 **Status:** Accepted.
