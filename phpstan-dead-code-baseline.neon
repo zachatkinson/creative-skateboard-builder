@@ -37,12 +37,6 @@ parameters:
 			path: src/Front/BuildLink.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Order\\BuildBox\:\:CAPABILITY$#'
-			identifier: shipmonk.deadConstant
-			count: 1
-			path: src/Order/BuildBox.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Port\\PartRanks\:\:ranks$#'
 			identifier: shipmonk.deadMethod
 			count: 1
@@ -73,22 +67,10 @@ parameters:
 			path: src/Service/ComposedRenderer.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Service\\KitDraft\:\:refuses$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Service/KitDraft.php
-
-		-
 			message: '#^Property CreativeBranding\\SkateboardBuilder\\Service\\Mismatch\:\:\$item is never read$#'
 			identifier: shipmonk.deadProperty.neverRead
 			count: 1
 			path: src/Service/Mismatch.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Service\\OrderReading\:\:has$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Service/OrderReading.php
 
 		-
 			message: '#^Property CreativeBranding\\SkateboardBuilder\\Service\\OrderedPick\:\:\$item is never read$#'
@@ -101,12 +83,6 @@ parameters:
 			identifier: shipmonk.deadProperty.neverRead
 			count: 1
 			path: src/Service/OrderedPick.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Service\\PartRenditions\:\:unrendered$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Service/PartRenditions.php
 
 		-
 			message: '#^Property CreativeBranding\\SkateboardBuilder\\Service\\SettingsDraft\:\:\$mapping is never read$#'

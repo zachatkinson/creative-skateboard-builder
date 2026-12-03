@@ -893,6 +893,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
 - [D-1444 · The log port keeps the three levels the plugin logs at](#d-1444--the-log-port-keeps-the-three-levels-the-plugin-logs-at--2026-12-03)
 - [D-1445 · What the previous release calls is marked @api, and the index's two unused queries go](#d-1445--what-the-previous-release-calls-is-marked-api-and-the-indexs-two-unused-queries-go--2026-12-03)
+- [D-1446 · Four service members only tests read go, and the order box's unused capability constant](#d-1446--four-service-members-only-tests-read-go-and-the-order-boxs-unused-capability-constant--2026-12-03)
 
 ## The decisions
 
@@ -12591,5 +12592,22 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** an `@api` mark says why a member with no caller stays, at the member, where a baseline line says nothing. A query or a factory only its own tests call is code to keep correct for no reader.
 
 **Tests.** Red for each deletion with its baseline lines out: `composer analyse:src` reported the member unused (the commits quote the lines). Green after, with each line gone from the baseline. The contract cases left run on both the repository and the in-memory index.
+
+**Status:** Accepted.
+
+### D-1446 · Four service members only tests read go, and the order box's unused capability constant · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). Four baseline entries in the services and the order box had no caller in `src/`: `KitDraft::refuses()`, `OrderReading::has()` and `PartRenditions::unrendered()`, which tests alone called, and `BuildBox::CAPABILITY`, which the box spelled out as `'edit_shop_orders'` in its two checks instead. None is in the previous release's list (D-1271) or in `docs/HOOKS.md`.
+
+**Decision.**
+
+- `KitDraft::refuses()` goes with its one test. The draft's `refused` keys, which the Build tab's save reads, are what the test above it already holds.
+- `OrderReading::has()` goes. The order box decides from its view's builds and problems; the reading's tests assert its builds and mismatches instead.
+- `PartRenditions::unrendered()` goes. It was `count()` of `unrenderedParts()`, which Site Health and the update call, and its note on Site Health's direct test moves to that method. Its tests count `unrenderedParts()`.
+- `BuildBox::CAPABILITY` goes. Checking it in place of the literal makes WordPress's coding standard warn that it cannot tell the capability (`WordPress.WP.Capabilities.Undetermined`), which the lint refuses, so the two checks keep `'edit_shop_orders'`, as `TicketPage` and `OrdersList` do.
+
+**Why:** a member only its own test reaches holds the test to code no shopper or owner runs. A constant the class it names does not read is the same value written twice, and only the literal satisfies the lint.
+
+**Tests.** Red, with the four lines out of the baseline, `composer analyse:src` reported each unused (the commit quotes them). Green after, with the lines gone.
 
 **Status:** Accepted.
