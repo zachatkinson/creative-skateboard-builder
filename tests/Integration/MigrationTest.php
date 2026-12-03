@@ -270,8 +270,10 @@ final class MigrationTest extends IntegrationTestCase {
 				self::assertTrue( $runner->needed(), 'behind' );
 				self::assertSame( RunResult::Finished, $runner->run() );
 				self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'source', 'source_ref', 'indexed_at' ), $wpdb->get_col( 'SHOW COLUMNS FROM ' . $specs ), 'the columns stay for 1.8.0' ); // phpcs:ignore
-				// MariaDB, wp-env's database, writes a text default as SQL does: quoted.
-				self::assertSame( array( array( 'source', "''" ), array( 'source_ref', "''" ) ), $wpdb->get_results( 'SELECT COLUMN_NAME, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = \'' . $specs . "' AND COLUMN_NAME IN ( 'source', 'source_ref' ) ORDER BY ORDINAL_POSITION", ARRAY_N ), 'each with an empty default' ); // phpcs:ignore
+				// MariaDB, wp-env's database, writes a text default as SQL does, quoted (''); MySQL 8.4 writes it bare (). Either is
+				// the empty default, and NULL (no default) is not.
+				$unquoted = static fn( array $row ): array => array( $row[0], null === $row[1] ? null : (string) preg_replace( "/^'(.*)'$/s", '$1', (string) $row[1] ) );
+				self::assertSame( array( array( 'source', '' ), array( 'source_ref', '' ) ), array_map( $unquoted, (array) $wpdb->get_results( 'SELECT COLUMN_NAME, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = \'' . $specs . "' AND COLUMN_NAME IN ( 'source', 'source_ref' ) ORDER BY ORDINAL_POSITION", ARRAY_N ) ), 'each with an empty default' ); // phpcs:ignore
 				self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ) );
 				$after = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $after );
