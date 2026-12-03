@@ -1,6 +1,4 @@
 [
 	"CreativeBranding\\SkateboardBuilder\\Front\\BuildLink::atStart",
-	"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::start",
-	"CreativeBranding\\SkateboardBuilder\\Port\\Reindex::requestRenditionsAfter",
-	"CreativeBranding\\SkateboardBuilder\\Service\\PartRenditions::unrenderedAfter"
+	"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::start"
 ]

@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
-use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -88,27 +87,7 @@ final class PartRenditions {
 	 * @return list<int>
 	 */
 	public function unrenderedParts(): array {
-		return $this->missing( ...$this->offered() );
-	}
-
-	/**
-	 * The same, for one batch: of the parts offered after an ID, in ID order, up to so many read, those with not one
-	 * rendition, and the last ID read, or null when no part is left after the batch (S14-2).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param int $after The last part ID read before, or 0.
-	 * @param int $most  How many parts to read.
-	 * @return array{parts: list<int>, last: int|null}
-	 */
-	public function unrenderedAfter( int $after, int $most ): array {
-		$offered = array_values( array_filter( $this->offered(), static fn( int $part ): bool => $part > $after ) );
-		sort( $offered );
-		$batch = array_slice( $offered, 0, max( 1, $most ) );
-		return array(
-			'parts' => array() === $batch ? array() : $this->missing( ...$batch ),
-			'last'  => count( $offered ) > count( $batch ) ? $batch[ count( $batch ) - 1 ] : null,
-		);
+		return $this->missing( ...DrawnParts::of( $this->kits ) );
 	}
 
 	/**
@@ -135,25 +114,6 @@ final class PartRenditions {
 			}
 		}
 		return $missing;
-	}
-
-	/**
-	 * Every part a kit offers in a slot the picture draws, once each.
-	 *
-	 * @return list<int>
-	 */
-	private function offered(): array {
-		$parts = array();
-		foreach ( $this->kits->all() as $id => $entry ) {
-			foreach ( $entry['kit']->slots->all() as $slot ) {
-				if ( in_array( $slot->key, Layout::DRAWN, true ) ) {
-					foreach ( $this->kits->candidates( $id, $slot->key ) as $part ) {
-						$parts[ $part->id ] = $part->id;
-					}
-				}
-			}
-		}
-		return array_keys( $parts );
 	}
 
 	/**

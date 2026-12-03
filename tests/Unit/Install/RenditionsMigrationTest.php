@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Install\Migrations\UnsizedRenditionsMigra
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
+use CreativeBranding\SkateboardBuilder\Service\RenditionBatch;
 use CreativeBranding\SkateboardBuilder\Service\SavedSources;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -72,7 +73,7 @@ final class RenditionsMigrationTest extends TestCase {
 		$queue  = new FakeQueue();
 		$logger = new FakeLogger();
 
-		$migration = new RenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $queue )->withRenditions( $parts ), $logger );
+		$migration = new RenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $queue )->withRenditions( $parts ), $logger, self::batches( $kits, $parts, $queue ) );
 		self::assertSame( 'layer_renditions_1', $migration->key() );
 		self::assertTrue( $migration->run( Cursor::start() )->done );
 		self::assertSame( array( array( IndexJobs::JOB_PART, array( 'part' => 101 ), 1_800_000_000 + IndexJobs::AFTER_UPDATE ) ), $queue->scheduledDistinct, 'the 101 alone: the 102 has no layer image and the 103 its copies' );
@@ -83,7 +84,7 @@ final class RenditionsMigrationTest extends TestCase {
 		self::assertCount( 1, $queue->scheduledDistinct, 'run again while the job waits, nothing is queued twice' );
 
 		$bare  = new InMemoryKits();
-		$quiet = new RenditionsMigration( static fn(): IndexJobs => self::jobs( $bare, $index, new FakeQueue() )->withRenditions( new PartRenditions( $bare, $index, $layers, $renditions ) ), $silent = new FakeLogger() );
+		$quiet = new RenditionsMigration( static fn(): IndexJobs => self::jobs( $bare, $index, new FakeQueue() )->withRenditions( new PartRenditions( $bare, $index, $layers, $renditions ) ), $silent = new FakeLogger(), self::batches( $bare, new PartRenditions( $bare, $index, $layers, $renditions ), new FakeQueue() ) );
 		$quiet->run( Cursor::start() );
 		self::assertSame( array(), $silent->lines, 'a site from before 0.7.0, with no layer images, queues nothing and says nothing' );
 		self::assertSame( 0, self::jobs( $bare, $index, new FakeQueue() )->requestRenditions(), 'jobs built without renditions (D-208) queue nothing' );
@@ -104,7 +105,7 @@ final class RenditionsMigrationTest extends TestCase {
 		$queue               = new FakeQueue();
 		$logger              = new FakeLogger();
 
-		$migration = new UnsizedRenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $queue )->withRenditions( $parts ), $logger );
+		$migration = new UnsizedRenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $queue )->withRenditions( $parts ), $logger, self::batches( $kits, $parts, $queue ) );
 		self::assertSame( 'layer_renditions_2', $migration->key() );
 		self::assertTrue( $migration->run( Cursor::start() )->done );
 		self::assertSame( array( array( IndexJobs::JOB_PART, array( 'part' => $grip->id ), 1_800_000_000 + IndexJobs::AFTER_UPDATE ) ), $queue->scheduledDistinct, 'the grip, which has no row in the index, its job due once a runner the earlier release started has stopped' );
@@ -113,7 +114,7 @@ final class RenditionsMigrationTest extends TestCase {
 
 		$parts->make( $grip->id );
 		$after = new FakeQueue();
-		$quiet = new UnsizedRenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $after )->withRenditions( $parts ), $silent = new FakeLogger() );
+		$quiet = new UnsizedRenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $after )->withRenditions( $parts ), $silent = new FakeLogger(), self::batches( $kits, $parts, $after ) );
 		self::assertTrue( $quiet->run( Cursor::start() )->done );
 		self::assertSame( array(), $after->scheduledDistinct, 'nothing missing, nothing queued' );
 		self::assertSame( array(), $silent->lines );
@@ -137,7 +138,7 @@ final class RenditionsMigrationTest extends TestCase {
 		$parts     = new PartRenditions( $kits, $index, $layers, new InMemoryLayerRenditions() );
 		$queue     = new FakeQueue();
 		$logger    = new FakeLogger();
-		$migration = new RenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $queue )->withRenditions( $parts ), $logger, 2 );
+		$migration = new RenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $queue )->withRenditions( $parts ), $logger, self::batches( $kits, $parts, $queue ), 2 );
 		$queued    = static fn(): array => array_map( static fn( array $job ): int => $job[1]['part'], $queue->scheduledDistinct );
 
 		$first = $migration->run( Cursor::start() );
@@ -152,6 +153,29 @@ final class RenditionsMigrationTest extends TestCase {
 		self::assertSame( array( 101, 102, 103, 104, 105 ), $queued() );
 		self::assertSame( array( 2, 2, 2, 1 ), array_column( array_column( $logger->lines, 'context' ), 'parts' ), 'each run logs the batch it read, the one run again too' );
 		self::assertSame( 200, RenditionsMigration::BATCH );
+
+		// D-1352: built as 1.6.0's container builds it, with no batches, one run asks for every job, as 1.6.0's step did.
+		$all    = new FakeQueue();
+		$before = new RenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $all )->withRenditions( $parts ), new FakeLogger() );
+		self::assertTrue( $before->run( Cursor::start() )->done );
+		$every = array_map( static fn( array $job ): int => $job[1]['part'], $all->scheduledDistinct );
+		sort( $every );
+		self::assertSame( array( 101, 102, 103, 104, 105 ), $every );
+		$unsized = new FakeQueue();
+		self::assertTrue( ( new UnsizedRenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $unsized )->withRenditions( $parts ), new FakeLogger() ) )->run( Cursor::start() )->done );
+		self::assertCount( 5, $unsized->scheduledDistinct, 'and 1.2.0\'s step the same' );
+	}
+
+	/**
+	 * The update's batches, over these fakes.
+	 *
+	 * @param InMemoryKits   $kits  The kits.
+	 * @param PartRenditions $parts The parts' renditions.
+	 * @param FakeQueue      $queue The queue.
+	 * @return \Closure(): RenditionBatch
+	 */
+	private static function batches( InMemoryKits $kits, PartRenditions $parts, FakeQueue $queue ): \Closure {
+		return static fn(): RenditionBatch => new RenditionBatch( $kits, $parts, $queue, new FakeClock() );
 	}
 
 	/**
