@@ -69,10 +69,9 @@ final class ErrorsView {
 			foreach ( Cast::items( $answer['problems'] ?? null ) as $problem ) {
 				$problem  = Cast::map( $problem );
 				$slot     = Cast::str( $problem['slot'] ?? null );
-				$code     = Problem::tryFrom( Cast::str( $problem['code'] ?? null ) );
 				$errors[] = array(
 					// A part the build holds is named: one a preset or a link brought may be one the shopper never saw.
-					'text' => null === $code ? Cast::str( $problem['message'] ?? null ) : RefusalWords::named( $code, $label( $slot ), Cast::str( $lines[ $slot ]['name'] ?? null ) ),
+					'text' => ProblemText::of( $problem, $label( $slot ), Cast::str( $lines[ $slot ]['name'] ?? null ) ),
 					'url'  => $url( $link->at( in_array( $slot, $steps, true ) ? $slot : $state->step ) ),
 				);
 			}

@@ -49,14 +49,10 @@ final class ChangesView {
 		foreach ( Cast::items( $changes['changes'] ?? null ) as $change ) {
 			$change  = Cast::map( $change );
 			$closest = Cast::map( $change['closest'] ?? null );
-			$reasons = array();
-			foreach ( Cast::items( $change['messages'] ?? null ) as $message ) {
-				$reasons[] = array( 'text' => Cast::str( Cast::map( $message )['text'] ?? null ) );
-			}
 			$items[] = array(
 				'key'     => Cast::str( $change['slot'] ?? null ),
 				'text'    => ChangedWords::reason( 'fit', Cast::str( $change['label'] ?? null ), Cast::str( $change['name'] ?? null ) ),
-				'reasons' => $reasons,
+				'reasons' => ProblemText::reasons( $change['messages'] ?? null ),
 				'closest' => ChangedWords::closest( array() === $closest ? null : Cast::str( Cast::map( $closest['card'] ?? null )['name'] ?? null ) ),
 			);
 		}

@@ -210,11 +210,7 @@ final class StepView {
 		$next  = $steps[ $place + 1 ] ?? State::REVIEW;
 		$back  = $place > 0 ? $steps[ $place - 1 ] : null;
 		return array(
-			'back' => array(
-				'shown' => null !== $back,
-				'url'   => null === $back ? '' : $url( $link->at( $back ) ),
-				'text'  => null === $back ? '' : StepWords::back( Cast::str( $about[ $back ]['label'] ?? $back ) ),
-			),
+			'back' => self::backTo( $back, $link, $url, null === $back ? '' : Cast::str( $about[ $back ]['label'] ?? $back ) ),
 			'next' => array(
 				'value'   => $next,
 				/* translators: %s: the next step's name, such as Wheels. */
@@ -224,6 +220,23 @@ final class StepView {
 				'ready'   => ! Cast::bool( $step['required'] ?? null ) || $picked,
 				'missing' => StepWords::missing( $slot, Cast::str( $step['label'] ?? $slot ) ),
 			),
+		);
+	}
+
+	/**
+	 * Back to a step: shown with its address and its words where there is a step to go back to.
+	 *
+	 * @param string|null                 $to    The step to go back to, or null for none.
+	 * @param BuildLink                   $link  The address of what is shown.
+	 * @param callable(BuildLink): string $url   Makes an address.
+	 * @param string                      $label The step's label.
+	 * @return array{shown: bool, url: string, text: string}
+	 */
+	public static function backTo( ?string $to, BuildLink $link, callable $url, string $label ): array {
+		return array(
+			'shown' => null !== $to,
+			'url'   => null === $to ? '' : $url( $link->at( $to ) ),
+			'text'  => null === $to ? '' : StepWords::back( $label ),
 		);
 	}
 }

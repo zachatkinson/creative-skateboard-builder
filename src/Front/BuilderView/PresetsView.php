@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
@@ -91,7 +90,7 @@ final class PresetsView {
 			$slot    = Cast::str( $problem['slot'] ?? null );
 			$whole   = $whole && Problem::SlotEmpty !== $code && Problem::PartNotInSlot !== $code;
 			if ( ! isset( $notes[ $slot ] ) ) {
-				$notes[ $slot ] = array( 'text' => null === $code ? Cast::str( $problem['message'] ?? null ) : RefusalWords::named( $code, $label( $slot ), Cast::str( $problem['name'] ?? null ) ) );
+				$notes[ $slot ] = array( 'text' => ProblemText::of( $problem, $label( $slot ), Cast::str( $problem['name'] ?? null ) ) );
 			}
 		}
 		return array( array_values( $notes ), $whole );

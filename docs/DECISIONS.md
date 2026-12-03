@@ -891,6 +891,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1284 · Where a kit's page sends a visitor is KitRedirect's, and the block's wrapper is BlockWrapper's](#d-1284--where-a-kits-page-sends-a-visitor-is-kitredirects-and-the-blocks-wrapper-is-blockwrappers--2026-12-02)
 - [D-1285 · Save build's state is SaveBuildState's, and the request's build is read by BuildLink](#d-1285--save-builds-state-is-savebuildstates-and-the-requests-build-is-read-by-buildlink--2026-12-02)
 - [D-1286 · The rail makes the page's heading and title, and the address says whether the build is at its start](#d-1286--the-rail-makes-the-pages-heading-and-title-and-the-address-says-whether-the-build-is-at-its-start--2026-12-02)
+- [D-1287 · A problem's words, a form's field and a Back link are each made once](#d-1287--a-problems-words-a-forms-field-and-a-back-link-are-each-made-once--2026-12-02)
 
 ## The decisions
 
@@ -12576,5 +12577,20 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Decision.** `RailView::titled()` makes the heading, the count and the title, and the rail's key is now `title`. `ReviewView::heading()` writes "Check your build" once. `BuildLink::atStart( State )` answers whether the build is at its start. `BuilderView::atStart()`, which 1.6.0 calls, delegates to it.
 
 **Why.** Each rule has one owner.
+
+**Status:** Accepted.
+
+### D-1287 · A problem's words, a form's field and a Back link are each made once · 2026-12-02
+
+**Context.** The cohesion review's C-13 found four small repeats in BuilderView's pieces:
+
+- the loop that turns a part's messages into reasons, in ChangesView and HiddenParts;
+- "name a problem by its code, else by its message", in ErrorsView and PresetsView;
+- the form's name-and-value field, in ReviewView and FormFields;
+- the Back link to a step, in StepView and BarView.
+
+**Decision.** `ProblemText::reasons()` and `ProblemText::of()` take the first two. `FormFields::pair()` makes a field, and FormFields' own build fields go through it. `StepView::backTo()` makes a Back link to a step, and both the step's Back and the bar's Back use it, the bar's for the last step and for the step ahead.
+
+**Why.** One of each, so the words and the fields cannot drift apart.
 
 **Status:** Accepted.

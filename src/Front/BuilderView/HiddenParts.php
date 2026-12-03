@@ -40,15 +40,11 @@ final class HiddenParts {
 		foreach ( Cast::items( $answer['hidden'] ?? null ) as $part ) {
 			$part    = Cast::map( $part );
 			$card    = Cast::map( $part['card'] ?? null );
-			$reasons = array();
-			foreach ( Cast::items( $part['messages'] ?? null ) as $message ) {
-				$reasons[] = array( 'text' => Cast::str( Cast::map( $message )['text'] ?? null ) );
-			}
 			$items[] = array(
 				'id'      => Cast::int( $part['id'] ?? null ),
 				'name'    => Cast::str( $card['name'] ?? null ),
 				'url'     => Cast::str( $card['url'] ?? null ),
-				'reasons' => $reasons,
+				'reasons' => ProblemText::reasons( $part['messages'] ?? null ),
 			);
 		}
 		if ( 1 === count( $groups ) ) {

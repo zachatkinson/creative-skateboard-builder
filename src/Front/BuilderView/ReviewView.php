@@ -103,8 +103,8 @@ final class ReviewView {
 	 */
 	private static function cart( State $state, array $answer, BuildLink $link, callable $url, array $counted, array $summary ): array {
 		$on        = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
-		$picks     = array_merge( FormFields::fields( BuildLink::PARAM . '[picks]', $counted, array(), $state->kit->slots->keys() ), array( self::field( BuildLink::PARAM . '[assembly]', $on ? '1' : '0' ) ) );
-		$fields    = array_merge( array( self::field( 'add-to-cart', (string) $state->id ) ), $picks );
+		$picks     = array_merge( FormFields::fields( BuildLink::PARAM . '[picks]', $counted, array(), $state->kit->slots->keys() ), array( FormFields::pair( BuildLink::PARAM . '[assembly]', $on ? '1' : '0' ) ) );
+		$fields    = array_merge( array( FormFields::pair( 'add-to-cart', (string) $state->id ) ), $picks );
 		$replacing = '' !== $link->replace;
 		$add       = $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id );
 		$ready     = Cast::bool( $answer['ready'] ?? null );
@@ -112,8 +112,8 @@ final class ReviewView {
 			'ready'      => $ready,
 			'action'     => $url( $link ),
 			// From Edit build: the add takes the place of the build in the cart it came from (D-157).
-			'fields'     => $replacing ? array_merge( $fields, array( self::field( BuildLink::PARAM . '[replace]', $link->replace ) ) ) : $fields,
-			'saveFields' => array_merge( array( self::field( SavedBuildHooks::KIT, (string) $state->id ) ), $picks ),
+			'fields'     => $replacing ? array_merge( $fields, array( FormFields::pair( BuildLink::PARAM . '[replace]', $link->replace ) ) ) : $fields,
+			'saveFields' => array_merge( array( FormFields::pair( SavedBuildHooks::KIT, (string) $state->id ) ), $picks ),
 			// From Edit build the add takes the place of the build in the cart, and says so (spec: Review and add to
 			// cart, "Saving there replaces the build"; Cowork's review, should-fix 7).
 			// From 1.5.0 a plugin words Add to cart through `cbuild_kit_text`'s `add_to_cart`; Save changes keeps its words,
@@ -173,20 +173,6 @@ final class ReviewView {
 			'action' => $plain( $add ),
 			'title'  => $plain( get_the_title( $kit ) ),
 			'price'  => $plain( $total ),
-		);
-	}
-
-	/**
-	 * A field of the form.
-	 *
-	 * @param string $name  Its name.
-	 * @param string $value Its value.
-	 * @return array{name: string, value: string}
-	 */
-	private static function field( string $name, string $value ): array {
-		return array(
-			'name'  => $name,
-			'value' => $value,
 		);
 	}
 
