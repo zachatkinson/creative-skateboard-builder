@@ -848,6 +848,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1189 · The Import tab's screen answers WordPress alone, its report, tables and cells each a class of their own](#d-1189--the-import-tabs-screen-answers-wordpress-alone-its-report-tables-and-cells-each-a-class-of-their-own--2026-12-02)
 - [D-1190 · The Catalogue check reads each slot's parts once a run, and says each kind of finding from its own method](#d-1190--the-catalogue-check-reads-each-slots-parts-once-a-run-and-says-each-kind-of-finding-from-its-own-method--2026-12-02)
 - [D-1191 · Each finding of the Catalogue check ends with what fixes it, said by a class of its own](#d-1191--each-finding-of-the-catalogue-check-ends-with-what-fixes-it-said-by-a-class-of-its-own--2026-12-02)
+- [D-1192 · A row of a specs import is read by a class of its own](#d-1192--a-row-of-a-specs-import-is-read-by-a-class-of-its-own--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -11619,6 +11620,32 @@ S11-2, the field's own bound in a kit's out-of-range sentence, is not done here.
 **Reason.** S11-9: each sentence names the problem and the fix. One class says the Catalogue check's findings.
 
 **Evidence.** Red runs, against the code before: `CheckScreenTest::test_each_findings_fix_goes_where_it_is_fixed`, `Failed asserting that null is identical to Array &0 (`, CheckScreenTest.php:841 (the row's sentence with its action not found); `FindingSentenceTest`, `Error: Class "CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence" not found`. Deliberate break, the missing spec's action left off: `-'Axle width is missing, so the part is not offered in the slot "trucks". Fill it in on its Part specs.'`. Restored: 29 unit tests, and 59 integration tests (Catalogue check, Site Health, abilities, CLI) pass.
+
+### D-1192 · A row of a specs import is read by a class of its own · 2026-12-02
+
+**Context.** M17's L2-23. `SpecImport::plan()` (104 lines, on `tools/size-allowed.txt`) did four things for each row of a specs file:
+
+- matched its part;
+- refused what was wrong with the match;
+- read its cells, chart and size;
+- listed what it would change.
+
+With it, half of the 1.6.0 audit's S2-15: the failed batch's log line passed `'error'` as a literal, not `Logger::ERROR`. The other half, in `IndexJobs`, is lane 3's L3-23.
+
+**Decision.** `plan()` puts a page of rows together in 21 lines. `held()` reads the parts the page's keys name. `written()` drafts the cells of a row whose part matched.
+
+`Service\SpecRow` reads one row against what its part holds:
+
+- `key()` and `cell()`;
+- `matched()`, which part it names and what is wrong with that;
+- `asking()`, the chart and size it asks for;
+- `changes()`, what it would change.
+
+`SpecRow` keeps the statics `SpecImport` held. The codes stay on `SpecImport`, where `Sentences` and the CLI read them. The size line leaves the list, and the class is 524 lines with `SpecRow` at 175.
+
+**Reason.** One job per class (Zach, 2 Dec): `SpecImport` runs an import, and `SpecRow` reads a row of it.
+
+**Evidence.** Red run, the size gate with the line taken out: `src/Service/SpecImport.php::SpecImport::plan: 104 lines, over the 60 a method may have`. After the split the whole class was 630 lines, over the 600 a class may have, which is why `SpecRow` holds the row reading. Deliberate break, the SKU check of a row matched by ID made false: `SpecImportTest::test_matched_by_id_a_sku_that_is_another_parts_refuses_the_row`, `Failed asserting that two arrays are identical.`, SpecImportTest.php:305. Restored: 55 unit tests and 73 integration tests (Import, Specs) pass. `Logger::ERROR` is `'error'`, so the log line is unchanged.
 
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 

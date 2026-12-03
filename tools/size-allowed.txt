@@ -23,5 +23,4 @@ src/Install/Migrations/MigrationRunner.php::MigrationRunner::run 95 D-1062 over 
 src/Rest/StateRoute.php::StateRoute::arguments 84 D-1062 over its ceiling as the gate began
 src/Service/BuildState.php::BuildState::of 107 D-1062 over its ceiling as the gate began
 src/Service/IndexJobs.php::IndexJobs::runReindex 73 D-1062 over its ceiling as the gate began
-src/Service/SpecImport.php::SpecImport::plan 104 D-1062 over its ceiling as the gate began
 src/Service/StepShelf.php::StepShelf::of 117 D-1062 over its ceiling as the gate began
