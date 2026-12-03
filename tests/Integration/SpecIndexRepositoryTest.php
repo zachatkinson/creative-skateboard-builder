@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Repository\SpecIndexRepository;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryMigrationStore;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SpecIndexCases;
 use DateTimeImmutable;
@@ -66,6 +67,36 @@ final class SpecIndexRepositoryTest extends IntegrationTestCase {
 		self::assertSame( 2, $specs->count( SpecKey::SetSize ) );
 		self::assertFalse( $specs->flag( SpecKey::SpacersBuiltIn ) );
 		self::assertTrue( $specs->has( SpecKey::SpacersBuiltIn ), 'a flag that says no is still a spec the part has' );
+	}
+
+	// The update check's run of 3 Dec (D-1349): a queue runner's request read the schema's version, 8, before another
+	// request ran the migration that drops the source columns, and every write it made after failed with "Unknown
+	// column 'source'". Whatever version a request read, the write fits the table as it is.
+	public function test_a_write_fits_the_table_whatever_version_the_request_read(): void {
+		global $wpdb;
+		$store          = new InMemoryMigrationStore();
+		$store->version = '8';
+		$at             = new DateTimeImmutable( '2026-12-03 07:35:46', new DateTimeZone( 'UTC' ) );
+		$stale          = ( new SpecIndexRepository() )->withSchema( $store );
+		$stale->replace( 61, array( new IndexedSpec( SpecKey::DeckWidth, '7.7500', Origin::Field ) ), $at );
+		self::assertSame( array( 'deck_width' => '7.7500' ), $stale->specsOf( 61 )[61]->toIndex(), 'read 8, the columns gone' );
+		$stale->replace( 62, array( new IndexedSpec( SpecKey::DeckWidth, '8.0000', Origin::Field ) ), $at );
+		self::assertSame( array( 'deck_width' => '8.0000' ), $stale->specsOf( 62 )[62]->toIndex(), 'and the next write too' );
+
+		// The other way, on a database that refuses a row with no source: read 9, the columns still there.
+		$mode = (string) $wpdb->get_var( 'SELECT @@SESSION.sql_mode' ); // phpcs:ignore
+		$wpdb->query( 'ALTER TABLE ' . Tables::specs() . " ADD COLUMN source varchar(16) NOT NULL AFTER text, ADD COLUMN source_ref varchar(191) NOT NULL DEFAULT '' AFTER source" ); // phpcs:ignore
+		$wpdb->query( "SET SESSION sql_mode = 'STRICT_ALL_TABLES'" ); // phpcs:ignore
+		try {
+			$store->version = '9';
+			$early          = ( new SpecIndexRepository() )->withSchema( $store );
+			$early->replace( 63, array( new IndexedSpec( SpecKey::DeckWidth, '8.2500', Origin::Attribute, 'pa_width' ) ), $at );
+			self::assertSame( array( 'deck_width' => '8.2500' ), $early->specsOf( 63 )[63]->toIndex(), 'read 9, the columns still there' );
+			self::assertSame( array( 'attribute' ), $wpdb->get_col( $wpdb->prepare( 'SELECT source FROM %i WHERE part_id = 63', Tables::specs() ) ) ); // phpcs:ignore
+		} finally {
+			$wpdb->query( $wpdb->prepare( 'SET SESSION sql_mode = %s', $mode ) ); // phpcs:ignore
+			$wpdb->query( 'ALTER TABLE ' . Tables::specs() . ' DROP COLUMN source, DROP COLUMN source_ref' ); // phpcs:ignore
+		}
 	}
 
 	public function test_the_same_parts_read_again_in_a_request_cost_no_query_until_the_index_is_written(): void {

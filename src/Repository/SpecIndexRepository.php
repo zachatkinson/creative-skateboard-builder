@@ -59,6 +59,13 @@ final class SpecIndexRepository implements SpecIndex {
 	private ?MigrationStore $schema = null;
 
 	/**
+	 * Whether the table has the source columns, as a write this request found it, or null until one was refused.
+	 *
+	 * @var bool|null
+	 */
+	private ?bool $sourced = null;
+
+	/**
 	 * The same, writing the source columns only while the migration that drops them waits (D-1344). Only this
 	 * release's container calls it (D-208).
 	 *
@@ -92,18 +99,41 @@ final class SpecIndexRepository implements SpecIndex {
 		}
 		$when    = $at->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
 		$sources = $this->sources();
-		$values  = array();
-		$args    = array( Tables::specs() );
 		$kept    = array( Tables::specs(), $partId );
+		foreach ( $rows as $row ) {
+			$kept[] = $row->key->value;
+		}
+		// The version this request read may be behind or ahead of the table: a queue runner's request can begin before
+		// another runs the migration (D-1349). A write the table refuses is made again in its other shape, quietly the
+		// first time, and that shape is kept for the rest of the request.
+		$quiet = $wpdb->suppress_errors();
+		$wrote = $this->write( $partId, $rows, $when, $sources );
+		$wpdb->suppress_errors( $quiet );
+		if ( ! $wrote && $this->write( $partId, $rows, $when, ! $sources ) ) {
+			$this->sourced = ! $sources;
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %s per spec kept.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id = %d AND spec NOT IN (' . self::marks( '%s', count( $rows ) ) . ')', $kept ) );
+	}
+
+	/**
+	 * One write of a part's rows, with the source columns or without. False where the table refused it.
+	 *
+	 * @param int               $partId  The part.
+	 * @param list<IndexedSpec> $rows    Its specs, one per key.
+	 * @param string            $when    When they were read, in UTC.
+	 * @param bool              $sources Whether the table has the source columns.
+	 */
+	private function write( int $partId, array $rows, string $when, bool $sources ): bool {
+		global $wpdb;
+		$values = array();
+		$args   = array( Tables::specs() );
 		foreach ( $rows as $row ) {
 			$values[] = ( SpecKind::Choice === $row->key->kind() ? '(%d, %s, NULL, %s, ' : '(%d, %s, %s, NULL, ' ) . ( $sources ? '%s, %s, %s)' : '%s)' );
 			array_push( $args, $partId, $row->key->value, $row->text, ...( $sources ? array( $row->origin->value, $row->ref, $when ) : array( $when ) ) );
-			$kept[] = $row->key->value;
 		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- One of the two literal statements below, then only placeholders: one group per row, each of the literals above.
-		$wpdb->query( $wpdb->prepare( ( $sources ? self::REPLACE_SOURCED : self::REPLACE ) . implode( ', ', $values ), $args ) );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %s per spec kept.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id = %d AND spec NOT IN (' . self::marks( '%s', count( $rows ) ) . ')', $kept ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- One of the two literal statements below, then only placeholders: one group per row, each of the literals above.
+		return false !== $wpdb->query( $wpdb->prepare( ( $sources ? self::REPLACE_SOURCED : self::REPLACE ) . implode( ', ', $values ), $args ) );
 	}
 
 	/**
@@ -189,10 +219,11 @@ final class SpecIndexRepository implements SpecIndex {
 	private const string REPLACE_SOURCED = 'REPLACE INTO %i (part_id, spec, number, text, source, source_ref, indexed_at) VALUES ';
 
 	/**
-	 * Whether the table still has the source columns: the migration that drops them has not run (D-1344).
+	 * Whether the table still has the source columns: as a refused write found it this request, else whether the
+	 * migration that drops them has not run (D-1344, D-1349).
 	 */
 	private function sources(): bool {
-		return null === $this->schema || version_compare( $this->schema->schemaVersion(), self::SOURCELESS_FROM, '<' );
+		return $this->sourced ?? ( null === $this->schema || version_compare( $this->schema->schemaVersion(), self::SOURCELESS_FROM, '<' ) );
 	}
 
 	/**

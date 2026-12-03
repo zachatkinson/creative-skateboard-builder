@@ -505,6 +505,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1346 · A part's rank is read only from the part as the kits read it](#d-1346--a-parts-rank-is-read-only-from-the-part-as-the-kits-read-it--2026-12-03)
 - [D-1347 · A step's page size and next page are OptionPage's](#d-1347--a-steps-page-size-and-next-page-are-optionpages--2026-12-03)
 - [D-1348 · A preset's tile picture is PresetTile's](#d-1348--a-presets-tile-picture-is-presettiles--2026-12-03)
+- [D-1349 · A specs index write fits the table whatever version its request read](#d-1349--a-specs-index-write-fits-the-table-whatever-version-its-request-read--2026-12-03)
 
 ### Languages
 
@@ -12304,6 +12305,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** New `Front\StateAnswer\PresetTile( PartCards, ?Closure $pictures )` with `of( $kit, $picks, $image, $begun, $cards ): array{image, drawn}`. It owns the whole choice: the rider photo, the composed picture, and the first part's large photo or card picture. A tile not shown, or one on a build begun, asks for no picture (D-252, D-461), and a first part with no photo is drawn (D-282). `PresetAnswers` builds one per answer and writes its two values. `PresetAnswers::first()` stays where it is, since `NamedParts` reads it too. Both classes are new in 1.7.0, so no earlier container builds them.
 
 **Tests.** New `PresetTileTest`, four cases. Before the split it failed with "Class ...PresetTile not found". After the split it passes, and so do the state answer's and builder's preset tests (195 tests). Infection on `PresetTile` and `OptionPage` killed all 58 mutants. With the rider photo's branch taken out, "the rider photo it names comes first" fails: the expected `rider.jpg` is not the tile.
+
+### D-1349 · A specs index write fits the table whatever version its request read · 2026-12-03
+
+**Context.** The update check of 3 Dec, from 1.6.0 to this release, logged 28 lines of "WordPress database error Unknown column 'source' in 'INSERT INTO'". They came from `cbuild_reindex` in an Action Scheduler queue runner's request. That request had read `cbuild_db_version`, 8, which is autoloaded, before another request ran D-1344's migration, so `SpecIndexRepository` kept writing the dropped columns and every part it indexed lost its rows until the next run. The check passed regardless, because it counts PHP errors and not database ones. The reverse can happen too: a request that read 9 while the columns are still there writes no source. MySQL in strict mode refuses that row, and WordPress's own mode does not.
+
+**Decision.** A write the table refuses is made again in the other shape. The first attempt runs with `$wpdb->suppress_errors()`, so the race writes nothing to the log, and the shape that worked is kept for the rest of the request (`SpecIndexRepository::$sourced`). `replace()` now builds its statement in a private `write()`, which returns whether the table took it. The version still decides the first shape, so a request that agrees with the table makes one query, as before.
+
+**Tests.** `SpecIndexRepositoryTest::test_a_write_fits_the_table_whatever_version_the_request_read` gives a repository a store that reads 8 on the table without the columns. It then gives one that reads 9 on the table with them, in `STRICT_ALL_TABLES`. Before the fix it failed at "Undefined array key 61", the row never written. With the retry taken out it fails the same way. With it, the index and migration tests pass (33 tests).
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 
