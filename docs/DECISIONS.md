@@ -215,6 +215,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-476 · The 3D view is on for a new kit, and off for a kit saved before 1.4.0](#d-476--the-3d-view-is-on-for-a-new-kit-and-off-for-a-kit-saved-before-140--2026-11-26)
 - [D-1312 · The Settings tab's terms are described one to a method, in the order Cards holds them](#d-1312--the-settings-tabs-terms-are-described-one-to-a-method-in-the-order-cards-holds-them--2026-12-03)
 - [D-1797 · Settings refuses a long assembly time by the name its field has](#d-1797--settings-refuses-a-long-assembly-time-by-the-name-its-field-has--2026-12-03)
+- [D-1800 · A Build tab row's Remove is named by one pattern with the row's name](#d-1800--a-build-tab-rows-remove-is-named-by-one-pattern-with-the-rows-name--2026-12-03)
 
 ### The state route and the public API
 
@@ -15930,5 +15931,17 @@ French for both is in the `.po`. PRIVACY.md's line on the policy text names them
 **Why:** one name for one thing (Nielsen's consistency and standards heuristic; docs/AUDIT.md, dimension 12). State on a static outlives the request's objects and is shared by every caller; on an object the container makes it belongs to the page's own services, and a test holds it without resetting a class.
 
 **Tests.** Red: `OwnTitleTest::test_the_kit_template_is_named_as_the_product_type_is` ("Failed asserting that two strings are identical.", -'Builder kit' +'Skateboard kit') and the two `OwnTitle` cases (class not found). Deliberate breaks: "Skateboard kit" back failed the name's case; `read()` without its `finally` failed `test_a_title_that_fails_still_ends_the_asking` ("Failed asserting that true is false."). `ContainerTest`'s boot budget failed (44 built) while `PageHooks` took the title itself, so it takes a closure.
+
+**Status:** Accepted.
+
+### D-1800 · A Build tab row's Remove is named by one pattern with the row's name · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-4. The width guide's Remove button printed the word "Remove", a space written in the template, then the row's legend in hidden text. D-1635 (ADMIN-5) moved the arrows beside it to `KitWords`' "Move up %s" pattern and left this one; `BuildTabTest` pinned the joined markup.
+
+**Decision.** `WidthGuideCard` gives each row's group a `removeNamed`, "Remove %s" with the row's legend, French « Retirer %s ». The template prints the visible "Remove" hidden from assistive technology and the whole name in the screen-reader text, as the arrows do; the accessible name still begins with the visible word in English (WCAG 2.5.3, Label in Name). A group with no `removeNamed`, as 1.6.0's classes draw it in a request that began on 1.6.0, prints as before. `KitWords::list()`, which the admin's script also reads, is left as it is: the script's Remove is a row menu's item, named by the menu.
+
+**Why:** a translation can then put the row's name first (D-1635's reason for the arrows).
+
+**Tests.** Red: `GuidesTest::test_each_rows_remove_is_named_by_one_pattern_with_its_row`, "Failed asserting that null is identical to 'Remove Row 2'." Deliberate break: an empty `removeNamed` failed it, "Failed asserting that two strings are identical." For the lead's site run: `BuildTabTest`'s markup at line 1498 now expects the pattern.
 
 **Status:** Accepted.

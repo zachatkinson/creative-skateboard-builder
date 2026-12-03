@@ -56,7 +56,7 @@ final class WidthGuideCard {
 	 * @since 1.7.0 From `Guides` (1.6.0).
 	 *
 	 * @param array<mixed> $document The settings document to show.
-	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string}>
+	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string, removeNamed?: string}>
 	 */
 	public function groups( array $document ): array {
 		$id                             = Cards::IDS . '-' . Cards::GUIDE;
@@ -221,8 +221,10 @@ final class WidthGuideCard {
 			),
 			$legend
 		) + array(
-			'hidden' => $hidden,
-			'remove' => __( 'Remove', 'creative-skateboard-builder' ),
+			'hidden'      => $hidden,
+			'remove'      => __( 'Remove', 'creative-skateboard-builder' ),
+			/* translators: %s: the row's name, such as Row 2. Names the row's Remove button. */
+			'removeNamed' => sprintf( __( 'Remove %s', 'creative-skateboard-builder' ), $legend ),
 		);
 	}
 

@@ -141,6 +141,13 @@ final class GuidesTest extends TestCase {
 		self::assertSame( 'cbuild-kit-settings-width_guide-rows-0-shoe', $rows['at'] );
 	}
 
+	// The 1.7.0 audit's UX-4 (D-1800): a row's Remove is named by one pattern a translation can reorder, as its arrows are.
+	public function test_each_rows_remove_is_named_by_one_pattern_with_its_row(): void {
+		$groups = ( new WidthGuideCard( new Fields() ) )->groups( array() );
+		self::assertSame( 'Remove', $groups[2]['remove'] ?? null, 'the button\'s visible word' );
+		self::assertSame( 'Remove Row 2', $groups[2]['removeNamed'] ?? null );
+	}
+
 	public function test_the_wheel_guide_is_two_sizes_a_style_with_the_builders_as_placeholders(): void {
 		$form   = WheelGuideCard::form(
 			array(

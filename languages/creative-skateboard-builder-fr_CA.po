@@ -6571,3 +6571,9 @@ msgid "A chart holds %s size at most."
 msgid_plural "A chart holds %s sizes at most."
 msgstr[0] "Un tableau contient au plus %s taille."
 msgstr[1] "Un tableau contient au plus %s tailles."
+
+#. translators: %s: the row's name, such as Row 2. Names the row's Remove button.
+#: src/Admin/BuildTab/WidthGuideCard.php
+#, php-format
+msgid "Remove %s"
+msgstr "Retirer %s"
