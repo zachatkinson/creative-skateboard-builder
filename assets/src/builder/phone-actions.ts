@@ -2,8 +2,8 @@
  * The phone's layout in the store: the filters folded behind their button, the bar fitted to the theme, and the
  * control in focus kept clear of it (D-160, D-163).
  */
-import { fit, size } from './bar';
-import { reveal } from './clearance';
+import { fit } from './bar';
+import { reveal, size } from './clearance';
 import { root } from './root';
 import { state } from './store-state';
 export const phoneActions = {

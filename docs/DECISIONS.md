@@ -328,6 +328,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-510 · On a phone the bar's buttons stay beside the total, Next's words breaking inside it](#d-510--on-a-phone-the-bars-buttons-stay-beside-the-total-nexts-words-breaking-inside-it--2026-11-26)
 - [D-512 · Next's press shows what its answer will: the deck step's width line goes, and the first step's bar takes the next step's Back](#d-512--nexts-press-shows-what-its-answer-will-the-deck-steps-width-line-goes-and-the-first-steps-bar-takes-the-next-steps-back--2026-11-26)
 - [D-521 · The turn's buttons hold their place from the first paint, so the board keeps its size as the store starts](#d-521--the-turns-buttons-hold-their-place-from-the-first-paint-so-the-board-keeps-its-size-as-the-store-starts--2026-11-27)
+- [D-1386 · What covers the page's edges is measured in clearance.ts; bar.ts fits the bar into the theme](#d-1386--what-covers-the-pages-edges-is-measured-in-clearancets-barts-fits-the-bar-into-the-theme--2026-12-02)
 
 ### Accessibility
 
@@ -12360,5 +12361,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** one fact, one place (Zach, 2 Dec).
 
 **Tests.** `tests/js/three-stage.test.ts`: `progress()` before the start, part way and past the end. StrykerJS on `director.ts`, `player.ts`, `needs.ts` and `lighting.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1386 · What covers the page's edges is measured in clearance.ts; bar.ts fits the bar into the theme · 2026-12-02
+
+**Context.** C-24 (the M17 cohesion review): `bar.ts` fitted the phone bar into the theme and also measured what sits over a control for the scroll padding: `OVER`, `above()`, `size()` and `stage()`, the last of which measures the stage's foot, not the bar. `clearance.ts`'s `measure()` was their main caller.
+
+**Decision.** The four move into `clearance.ts`, which keeps the control in focus clear of what covers the page's edges: it keeps their sizes on the page for the scroll padding and brings a control they cover into view. `bar.ts` keeps `unclip()`, `taken()` and `fit()`. `phone-actions.ts` takes `size()` from `clearance.ts`. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec).
+
+**Tests.** `tests/js/bar.test.ts` imports the four from `clearance.ts`; its cases run unchanged.
 
 **Status:** Accepted.
